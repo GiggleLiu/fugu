@@ -989,8 +989,8 @@ fn compute_k0_dyn_gw_sigma1(
             let n_all = ch_m.evals_all.len();
             let mut mask_cols = Vec::with_capacity(n_all);
             let mut de_q = Vec::with_capacity(n_all);
-            for m_idx in 0..n_all {
-                let dm = e_ref - ch_m.evals_all[m_idx];
+            for (m_idx, &em) in ch_m.evals_all.iter().enumerate() {
+                let dm = e_ref - em;
                 if dm.abs() >= 1.0e-5 {
                     mask_cols.push(m_idx);
                     de_q.push(dm);
@@ -1140,10 +1140,9 @@ fn build_sigma1_and_dsigma1(
                         let mn = nm * nn;
                         let mut inv_den = vec![0.0; mn];
                         let mut d_inv_den = vec![0.0; mn];
-                        for im in 0..nm {
-                            for in_ in 0..nn {
-                                let d =
-                                    1.0 / (e_ref + ea - ch_m.evals_virt[im] - ch_n.evals_virt[in_]);
+                        for (im, &em) in ch_m.evals_virt.iter().enumerate().take(nm) {
+                            for (in_, &en) in ch_n.evals_virt.iter().enumerate().take(nn) {
+                                let d = 1.0 / (e_ref + ea - em - en);
                                 let idx = im * nn + in_;
                                 inv_den[idx] = d;
                                 d_inv_den[idx] = -(d * d);
