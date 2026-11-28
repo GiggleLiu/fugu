@@ -166,6 +166,15 @@ impl SeatonInterpolator {
         PanelPoly { e_min, e_max, cg: cheb_fit(&g_nodes), cgp: cheb_fit(&gp_nodes) }
     }
 
+    /// Build a `SeatonInterpolator` scaled for an asymptotic Coulomb charge `z_net`
+    /// (`1.0` for neutral atoms, `2.0` for singly charged trapped ions such as `He+`, `Ca+`, `Sr+`).
+    ///
+    /// Uses the exact Coulomb scaling identity `rho = z_net * r`, `E_tilde = E / z_net^2`,
+    /// `R_tilde = z_net * R(E)` so matching accuracy matches pure `Z_net = 1` (`< 1e-11`).
+    pub fn new_znet(r0: f64, l_max: usize, z_net: f64) -> Self {
+        Self::new(r0 * z_net, l_max)
+    }
+
     /// Evaluate `(f, f', g, g')` at `(e_au, l, r0)`.
     pub fn eval_fg(&self, e_au: f64, l: usize) -> (f64, f64, f64, f64) {
         let (f, fp) = seaton_f_exact(e_au, l, self.r0);
@@ -186,14 +195,33 @@ impl SeatonInterpolator {
         tan_mu.atan() / PI
     }
 
+    /// Compute the quantum defect `mu` for an ion of asymptotic charge `z_net` (`self` built with
+    /// `SeatonInterpolator::new_znet(r0, l_max, z_net)`) from the physical inner R-matrix `R(E) = u(r0)/u'(r0)`.
+    pub fn mu_from_rmat_znet(&self, e_au: f64, l: usize, r_mat: f64, z_net: f64) -> f64 {
+        self.mu_from_rmat(e_au / (z_net * z_net), l, z_net * r_mat)
+    }
+
     /// Solve exact pure-hydrogen bound state `n` for angular momentum `l` using an inner FE-DVR
     /// R-matrix with `V = -1/r + l(l+1)/(2r^2)` (verifies Seaton matching to `< 1e-11` up to `n = 150`).
     pub fn verify_exact_hydrogen(&self, n: usize, l: usize, eval_rmat: impl Fn(f64) -> f64) -> f64 {
+        self.verify_exact_hydrogenic_ion(n, l, 1.0, eval_rmat)
+    }
+
+    /// Solve exact hydrogenic ion bound state `E_n = -Z_net^2 / (2 n^2)` (`He+`: `Z_net = 2`)
+    /// using an inner FE-DVR R-matrix with `V = -Z_net/r + l(l+1)/(2r^2)`.
+    pub fn verify_exact_hydrogenic_ion(
+        &self,
+        n: usize,
+        l: usize,
+        z_net: f64,
+        eval_rmat: impl Fn(f64) -> f64,
+    ) -> f64 {
+        let z2 = z_net * z_net;
         let mut nu = n as f64;
         for _ in 0..20 {
-            let e = -0.5 / (nu * nu);
+            let e = -0.5 * z2 / (nu * nu);
             let rm = eval_rmat(e);
-            let mu = self.mu_from_rmat(e, l, rm);
+            let mu = self.mu_from_rmat_znet(e, l, rm, z_net);
             let nu_new = (n as f64) - mu;
             if (nu_new - nu).abs() < 1.0e-13 {
                 nu = nu_new;
@@ -201,6 +229,6 @@ impl SeatonInterpolator {
             }
             nu = nu_new;
         }
-        -0.5 / (nu * nu)
+        -0.5 * z2 / (nu * nu)
     }
 }

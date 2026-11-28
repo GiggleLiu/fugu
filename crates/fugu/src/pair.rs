@@ -16,7 +16,7 @@ use crate::constants::{
     HA_TO_MHZ,
 };
 use crate::fields::single_atom_dressed_energy_au;
-use crate::numerov::{radial_e1_rydberg, radial_e2_rydberg};
+use crate::numerov::{radial_e1_rydberg_znet, radial_e2_rydberg_znet};
 
 /// Dominant pair-coupling Forster channel contributing to `C6`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -213,6 +213,7 @@ fn collect_e1_candidates(
     dn_cut: usize,
 ) -> Vec<(usize, usize, f64, f64, f64)> {
     let ad = atom.data.alpha_d_core_au.value;
+    let z_net = atom.data.z_net_f();
     let n_lo = n0.saturating_sub(dn_cut).max(atom.data.n_base(0));
     let n_hi = n0 + dn_cut;
     let mut cands = Vec::new();
@@ -229,8 +230,8 @@ fn collect_e1_candidates(
             }
             for np in n_lo.max(atom.data.n_base(lp))..=n_hi {
                 let ep = atom.energy_au(np, lp, jp);
-                let nup = 1.0 / (-2.0 * ep).max(1.0e-12).sqrt();
-                let rad = radial_e1_rydberg(nu0, l0, nup, lp, ad);
+                let nup = z_net / (-2.0 * ep).max(1.0e-12).sqrt();
+                let rad = radial_e1_rydberg_znet(nu0, l0, nup, lp, ad, z_net);
                 if rad.abs() > 1.0e-2 {
                     cands.push((np, lp, jp, nup, rad));
                 }
@@ -250,6 +251,7 @@ fn collect_e2_candidates(
     dn_cut: usize,
 ) -> Vec<(usize, usize, f64, f64, f64)> {
     let ad = atom.data.alpha_d_core_au.value;
+    let z_net = atom.data.z_net_f();
     let n_lo = n0.saturating_sub(dn_cut).max(atom.data.n_base(0));
     let n_hi = n0 + dn_cut;
     let mut cands = Vec::new();
@@ -269,8 +271,8 @@ fn collect_e2_candidates(
             }
             for np in n_lo.max(atom.data.n_base(lp))..=n_hi {
                 let ep = atom.energy_au(np, lp, jp);
-                let nup = 1.0 / (-2.0 * ep).max(1.0e-12).sqrt();
-                let rad = radial_e2_rydberg(nu0, l0, nup, lp, ad);
+                let nup = z_net / (-2.0 * ep).max(1.0e-12).sqrt();
+                let rad = radial_e2_rydberg_znet(nu0, l0, nup, lp, ad, z_net);
                 if rad.abs() > 1.0 {
                     cands.push((np, lp, jp, nup, rad));
                 }
@@ -289,6 +291,8 @@ fn pair_multipole_me(
     k2: usize,
     ad1: f64,
     ad2: f64,
+    z_net1: f64,
+    z_net2: f64,
     theta_rad: f64,
     rad_cache1: &mut HashMap<(usize, usize, usize, usize, usize), f64>,
     rad_cache2: &mut HashMap<(usize, usize, usize, usize, usize), f64>,
@@ -359,7 +363,8 @@ fn pair_multipole_me(
                    l_b: usize,
                    nu_b: f64,
                    k: usize,
-                   ad: f64|
+                   ad: f64,
+                   z_net: f64|
      -> f64 {
         let key = if (n_a, l_a) <= (n_b, l_b) {
             (n_a, l_a, n_b, l_b, k)
@@ -370,19 +375,19 @@ fn pair_multipole_me(
             return v;
         }
         let v = if k == 1 {
-            radial_e1_rydberg(nu_a, l_a, nu_b, l_b, ad)
+            radial_e1_rydberg_znet(nu_a, l_a, nu_b, l_b, ad, z_net)
         } else {
-            radial_e2_rydberg(nu_a, l_a, nu_b, l_b, ad)
+            radial_e2_rydberg_znet(nu_a, l_a, nu_b, l_b, ad, z_net)
         };
         cache.insert(key, v);
         v
     };
 
     let r1 = get_rad(
-        rad_cache1, s1.key.a.n, s1.key.a.l, s1.nu1, s2.key.a.n, s2.key.a.l, s2.nu1, k1, ad1,
+        rad_cache1, s1.key.a.n, s1.key.a.l, s1.nu1, s2.key.a.n, s2.key.a.l, s2.nu1, k1, ad1, z_net1,
     );
     let r2 = get_rad(
-        rad_cache2, s1.key.b.n, s1.key.b.l, s1.nu2, s2.key.b.n, s2.key.b.l, s2.nu2, k2, ad2,
+        rad_cache2, s1.key.b.n, s1.key.b.l, s1.nu2, s2.key.b.n, s2.key.b.l, s2.nu2, k2, ad2, z_net2,
     );
     w_ang * a1 * r1 * a2 * r2
 }
@@ -397,11 +402,13 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
     let theta_rad = cfg.theta_deg * PI / 180.0;
     let ad1 = cfg.atom1.data.alpha_d_core_au.value;
     let ad2 = cfg.atom2.data.alpha_d_core_au.value;
+    let z_net1 = cfg.atom1.data.z_net_f();
+    let z_net2 = cfg.atom2.data.z_net_f();
 
     let e0a_zero = cfg.atom1.energy_au(n0a, l0a, j0a);
     let e0b_zero = cfg.atom2.energy_au(n0b, l0b, j0b);
-    let nu0a = 1.0 / (-2.0 * e0a_zero).max(1.0e-12).sqrt();
-    let nu0b = 1.0 / (-2.0 * e0b_zero).max(1.0e-12).sqrt();
+    let nu0a = z_net1 / (-2.0 * e0a_zero).max(1.0e-12).sqrt();
+    let nu0b = z_net2 / (-2.0 * e0b_zero).max(1.0e-12).sqrt();
 
     let key0a = SingleStateKey::new(n0a, l0a, j0a, mj0a);
     let key0b = SingleStateKey::new(n0b, l0b, j0b, mj0b);
@@ -529,8 +536,8 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
             let a2_a = angular_e2_me(l0a, j0a, mj0a, l0a, j0a, mj0a, 0);
             let a2_b = angular_e2_me(l0b, j0b, mj0b, l0b, j0b, mj0b, 0);
             if a2_a.abs() > 1.0e-12 && a2_b.abs() > 1.0e-12 {
-                let r2_a = radial_e2_rydberg(nu0a, l0a, nu0a, l0a, ad1);
-                let r2_b = radial_e2_rydberg(nu0b, l0b, nu0b, l0b, ad2);
+                let r2_a = radial_e2_rydberg_znet(nu0a, l0a, nu0a, l0a, ad1, z_net1);
+                let r2_b = radial_e2_rydberg_znet(nu0b, l0b, nu0b, l0b, ad2, z_net2);
                 let w22 = multipole_angular_weight(2, 2, 0, 0, theta_rad);
                 c5_au = w22 * a2_a * r2_a * a2_b * r2_b;
             }
@@ -691,6 +698,8 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
                 2,
                 ad1,
                 ad2,
+                z_net1,
+                z_net2,
                 theta_rad,
                 &mut rad_cache1,
                 &mut rad_cache2,
@@ -705,6 +714,8 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
                 1,
                 ad1,
                 ad2,
+                z_net1,
+                z_net2,
                 theta_rad,
                 &mut rad_cache1,
                 &mut rad_cache2,
@@ -721,6 +732,8 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
                     2,
                     ad1,
                     ad2,
+                    z_net1,
+                    z_net2,
                     theta_rad,
                     &mut rad_cache1,
                     &mut rad_cache2,
@@ -732,6 +745,8 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
                     1,
                     ad1,
                     ad2,
+                    z_net1,
+                    z_net2,
                     theta_rad,
                     &mut rad_cache1,
                     &mut rad_cache2,
@@ -750,6 +765,8 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
                     2,
                     ad1,
                     ad2,
+                    z_net1,
+                    z_net2,
                     theta_rad,
                     &mut rad_cache1,
                     &mut rad_cache2,
@@ -898,8 +915,8 @@ pub fn scan_forster_resonances(
 
     let e0a = atom1.energy_au(n0a, l0a, j0a);
     let e0b = atom2.energy_au(n0b, l0b, j0b);
-    let nu0a = 1.0 / (-2.0 * e0a).max(1.0e-12).sqrt();
-    let nu0b = 1.0 / (-2.0 * e0b).max(1.0e-12).sqrt();
+    let nu0a = atom1.data.z_net_f() / (-2.0 * e0a).max(1.0e-12).sqrt();
+    let nu0b = atom2.data.z_net_f() / (-2.0 * e0b).max(1.0e-12).sqrt();
 
     let cands1 = collect_e1_candidates(atom1, n0a, l0a, j0a, nu0a, dn_cut);
     let cands2 = collect_e1_candidates(atom2, n0b, l0b, j0b, nu0b, dn_cut);
@@ -1165,12 +1182,13 @@ pub fn compute_resonant_c3(
     theta_deg: f64,
 ) -> f64 {
     let ad = atom.data.alpha_d_core_au.value;
+    let z_net = atom.data.z_net_f();
     let nu0a = atom.level(s0a.0, s0a.1, s0a.2).nu;
     let nu0b = atom.level(s0b.0, s0b.1, s0b.2).nu;
     let nu1 = atom.level(s1.0, s1.1, s1.2).nu;
     let nu2 = atom.level(s2.0, s2.1, s2.2).nu;
-    let r1 = radial_e1_rydberg(nu0a, s0a.1, nu1, s1.1, ad);
-    let r2 = radial_e1_rydberg(nu0b, s0b.1, nu2, s2.1, ad);
+    let r1 = radial_e1_rydberg_znet(nu0a, s0a.1, nu1, s1.1, ad, z_net);
+    let r2 = radial_e1_rydberg_znet(nu0b, s0b.1, nu2, s2.1, ad, z_net);
 
     let q1 = (s1.3 - s0a.3).round() as i32;
     let q2 = (s2.3 - s0b.3).round() as i32;

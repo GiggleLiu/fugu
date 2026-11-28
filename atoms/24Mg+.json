@@ -1,0 +1,89 @@
+{
+  "species": "24Mg+",
+  "class": "ion",
+  "Z": {
+    "value": 12,
+    "unit": "1",
+    "source": "IUPAC / NIST"
+  },
+  "z_net": 2,
+  "core": "[Ne]",
+  "mass_amu": {
+    "value": 23.985041697,
+    "unit": "u",
+    "source": "AME2020 / NIST"
+  },
+  "nuclear_spin_I": {
+    "value": 0.0,
+    "unit": "1",
+    "source": "NIST"
+  },
+  "Ip_cm": {
+    "value": 121267.64,
+    "unit": "cm^-1",
+    "source": "NIST ASD",
+    "uncertainty": 0.05
+  },
+  "R_mu_cm": {
+    "value": 109734.80573959857,
+    "unit": "cm^-1",
+    "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+  },
+  "alpha_d_core_au": {
+    "value": 0.489,
+    "unit": "a0^3",
+    "source": "Mg2+ core polarizability, Safronova (2011)"
+  },
+  "alpha_q_core_au": {
+    "value": 0.0,
+    "unit": "a0^5",
+    "source": "Mg2+ core polarizability, Safronova (2011)"
+  },
+  "quantum_defects": {
+    "source": "NIST ASD Mg II critically evaluated levels",
+    "series": {
+      "S1/2": [
+        1.069,
+        0.08
+      ],
+      "P1/2": [
+        0.703,
+        0.07
+      ],
+      "P3/2": [
+        0.702,
+        0.07
+      ],
+      "D3/2": [
+        0.044,
+        0.01
+      ],
+      "D5/2": [
+        0.044,
+        0.01
+      ]
+    },
+    "low_n_anchors": {
+      "3S1/2": [
+        121267.64,
+        "NIST ASD Mg II"
+      ],
+      "3P1/2": [
+        85598.33,
+        "NIST ASD Mg II"
+      ],
+      "3P3/2": [
+        85506.76,
+        "NIST ASD Mg II"
+      ],
+      "3D3/2": [
+        49776.58,
+        "NIST ASD Mg II"
+      ],
+      "3D5/2": [
+        49777.45,
+        "NIST ASD Mg II"
+      ]
+    }
+  }
+}

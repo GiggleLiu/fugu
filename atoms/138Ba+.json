@@ -1,0 +1,89 @@
+{
+  "species": "138Ba+",
+  "class": "ion",
+  "Z": {
+    "value": 56,
+    "unit": "1",
+    "source": "IUPAC / NIST"
+  },
+  "z_net": 2,
+  "core": "[Xe]",
+  "mass_amu": {
+    "value": 137.905247,
+    "unit": "u",
+    "source": "AME2020 / NIST"
+  },
+  "nuclear_spin_I": {
+    "value": 0.0,
+    "unit": "1",
+    "source": "NIST"
+  },
+  "Ip_cm": {
+    "value": 80686.3,
+    "unit": "cm^-1",
+    "source": "NIST ASD",
+    "uncertainty": 0.05
+  },
+  "R_mu_cm": {
+    "value": 109736.87915052204,
+    "unit": "cm^-1",
+    "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+  },
+  "alpha_d_core_au": {
+    "value": 10.61,
+    "unit": "a0^3",
+    "source": "Ba2+ core polarizability, Safronova, PRA 81, 052506 (2010)"
+  },
+  "alpha_q_core_au": {
+    "value": 0.0,
+    "unit": "a0^5",
+    "source": "Ba2+ core polarizability, Safronova, PRA 81, 052506 (2010)"
+  },
+  "quantum_defects": {
+    "source": "NIST ASD Ba II critically evaluated levels",
+    "series": {
+      "S1/2": [
+        3.57,
+        0.3
+      ],
+      "P1/2": [
+        3.16,
+        0.25
+      ],
+      "P3/2": [
+        3.09,
+        0.25
+      ],
+      "D3/2": [
+        2.44,
+        -0.15
+      ],
+      "D5/2": [
+        2.41,
+        -0.15
+      ]
+    },
+    "low_n_anchors": {
+      "6S1/2": [
+        80686.3,
+        "NIST ASD Ba II"
+      ],
+      "6P1/2": [
+        60424.74,
+        "NIST ASD Ba II"
+      ],
+      "6P3/2": [
+        58733.9,
+        "NIST ASD Ba II"
+      ],
+      "5D3/2": [
+        75812.448,
+        "NIST ASD Ba II"
+      ],
+      "5D5/2": [
+        75011.493,
+        "NIST ASD Ba II"
+      ]
+    }
+  }
+}

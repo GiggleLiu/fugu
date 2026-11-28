@@ -45,6 +45,10 @@ COMMANDS = [
     ("pair_yb171_54f12", ["pair", "171Yb", "54_F1/2", "--mj", "-0.5", "--b-field", "4.88", "--theta", "90", "--r-min", "3.5", "--r-max", "9.0", "--steps", "6"]),
     ("forster_yb171_54f32", ["forster", "171Yb", "54_F3/2", "--max-defect-mhz", "50"]),
     ("series_sr87_f92", ["series", "87Sr", "--l", "0", "--f", "4.5", "--n-min", "48", "--n-max", "52"]),
+    ("pol_h1_static", ["pol", "1H", "1S1/2", "--wavelength", "0"]),
+    ("pol_ca40p_static", ["pol", "40Ca+", "4S1/2", "--wavelength", "0"]),
+    ("pol_sr88p_static", ["pol", "88Sr+", "5S1/2", "--wavelength", "0"]),
+    ("level_ab_initio_z37", ["level", "--ab-initio-z", "37", "--mass", "86.90918", "15G9/2"]),
 ]
 
 numbers = {}

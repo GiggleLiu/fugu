@@ -24,7 +24,7 @@ fn run_json(args: &[&str]) -> Value {
 #[test]
 fn cli_every_subcommand_emits_valid_json() {
     let atoms = run_json(&["atom", "list"]);
-    assert_eq!(atoms.as_array().unwrap().len(), 13);
+    assert_eq!(atoms.as_array().unwrap().len(), 27);
 
     let rb = run_json(&["atom", "show", "87Rb"]);
     assert_eq!(rb["species"], "87Rb");
@@ -208,9 +208,26 @@ fn cli_every_subcommand_emits_valid_json() {
         run_json(&["series", "87Sr", "--l", "0", "--f", "4.5", "--n-min", "48", "--n-max", "51"]);
     assert!(sr87_ser.as_array().unwrap().len() >= 4);
 
+    // M3 checks: 1H exact, 40Ca+ & 88Sr+ trapped ions (Z_net=2), 24Mg divalent, and --ab-initio-z
+    let h_pol = run_json(&["pol", "1H", "1S1/2", "--wavelength", "0"]);
+    assert!((h_pol["alpha_scalar_au"].as_f64().unwrap() - 4.5).abs() < 1.0e-8);
+
+    let ca_pol = run_json(&["pol", "40Ca+", "4S1/2", "--wavelength", "0"]);
+    assert!((ca_pol["alpha_scalar_au"].as_f64().unwrap() - 76.1).abs() < 1.5);
+
+    let sr_ion_pol = run_json(&["pol", "88Sr+", "5S1/2", "--wavelength", "0"]);
+    assert!((sr_ion_pol["alpha_scalar_au"].as_f64().unwrap() - 91.3).abs() < 1.8);
+
+    let ab_z = run_json(&["level", "--ab-initio-z", "37", "--mass", "86.90918", "15G9/2"]);
+    assert!((ab_z["binding_energy_cm"].as_f64().unwrap() - 487.8).abs() < 0.2);
+
+    let ab_z_pen = run_json(&["level", "--ab-initio-z", "37", "--mass", "86.90918", "5S1/2"]);
+    assert_eq!(ab_z_pen["method"], "ab_initio_zora_dfcp");
+    assert!(ab_z_pen["uncertainty"]["rel_unc"].as_f64().unwrap() >= 0.01);
+
     let rdoc = run_json(&["reference"]);
     assert_eq!(rdoc["binary"], "fugu");
-    assert_eq!(rdoc["contract_version"], "0.3.0");
+    assert_eq!(rdoc["contract_version"], "0.4.0");
     assert!(rdoc["commands"].as_array().unwrap().len() >= 13);
 
     let ver = run_json(&["verify"]);

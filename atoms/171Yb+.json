@@ -1,0 +1,94 @@
+{
+  "species": "171Yb+",
+  "class": "ion",
+  "Z": {
+    "value": 70,
+    "unit": "1",
+    "source": "IUPAC / NIST"
+  },
+  "z_net": 2,
+  "core": "[Xe]4f14",
+  "mass_amu": {
+    "value": 170.9363258,
+    "unit": "u",
+    "source": "AME2020 / NIST"
+  },
+  "nuclear_spin_I": {
+    "value": 0.5,
+    "unit": "1",
+    "source": "NIST"
+  },
+  "Ip_cm": {
+    "value": 98231.75,
+    "unit": "cm^-1",
+    "source": "NIST ASD",
+    "uncertainty": 0.05
+  },
+  "R_mu_cm": {
+    "value": 109736.96350438094,
+    "unit": "cm^-1",
+    "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+  },
+  "alpha_d_core_au": {
+    "value": 6.39,
+    "unit": "a0^3",
+    "source": "Yb2+ core polarizability, Safronova & Safronova, PRA 79, 022512 (2009)"
+  },
+  "alpha_q_core_au": {
+    "value": 0.0,
+    "unit": "a0^5",
+    "source": "Yb2+ core polarizability, Safronova & Safronova, PRA 79, 022512 (2009)"
+  },
+  "quantum_defects": {
+    "source": "NIST ASD Yb II critically evaluated levels",
+    "series": {
+      "S1/2": [
+        3.89,
+        0.35
+      ],
+      "P1/2": [
+        3.43,
+        0.3
+      ],
+      "P3/2": [
+        3.33,
+        0.3
+      ],
+      "D3/2": [
+        2.6,
+        -0.15
+      ],
+      "D5/2": [
+        2.56,
+        -0.15
+      ]
+    },
+    "low_n_anchors": {
+      "6S1/2": [
+        98231.75,
+        "NIST ASD Yb II"
+      ],
+      "6P1/2": [
+        71169.93,
+        "NIST ASD Yb II"
+      ],
+      "6P3/2": [
+        67839.52,
+        "NIST ASD Yb II"
+      ],
+      "5D3/2": [
+        75270.95,
+        "NIST ASD Yb II"
+      ],
+      "5D5/2": [
+        73899.06,
+        "NIST ASD Yb II"
+      ]
+    }
+  },
+  "ground_hfs_GHz": {
+    "value": 12.642812118466,
+    "unit": "GHz",
+    "source": "Fisk et al., IEEE TUFFC 44, 344 (1997)"
+  }
+}

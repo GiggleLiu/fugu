@@ -60,14 +60,28 @@ pub const HA_TO_J: f64 = 4.359_744_722_207_1e-18;
 /// Atomic unit of polarizability in SI (`C m^2 / V = 4 pi eps0 a0^3`).
 pub const POL_AU_TO_SI: f64 = 1.648_777_274_36e-41;
 
-/// Generic Madelung `(n + l, n)` closed-shell ionic core configuration for any alkali `Z >= 3`.
-pub fn core_config_for_z(z: u32) -> Vec<(usize, usize)> {
-    match z {
-        3 => vec![(1, 0)],
-        11 => vec![(1, 0), (2, 0), (2, 1)],
-        19 => vec![(1, 0), (2, 0), (2, 1), (3, 0), (3, 1)],
-        37 => vec![(1, 0), (2, 0), (2, 1), (3, 0), (3, 1), (3, 2), (4, 0), (4, 1)],
-        55 => vec![
+/// Electron mass in unified atomic mass units (CODATA 2018).
+pub const M_E_AMU: f64 = 5.485_799_090_65e-4;
+
+/// Exact reduced-mass Rydberg constant `R_mu = R_inf / (1 + m_e / m_core)` in `cm^-1`,
+/// where `m_core = mass_amu - z_net * m_e` for a species with neutral atomic mass `mass_amu`
+/// and asymptotic core charge `z_net` (`1` for neutral atoms, `2` for singly charged ions).
+pub fn reduced_rydberg_cm(mass_amu: f64, z_net: usize) -> f64 {
+    let m_core = (mass_amu - (z_net as f64) * M_E_AMU).max(0.5);
+    R_INF_CM / (1.0 + M_E_AMU / m_core)
+}
+
+/// Closed-shell ionic core configuration `(n, l)` for `n_core` core electrons.
+/// Handles empty cores (`0` for `1H`/`He+`), noble-gas cores (`[He]..[Rn]`),
+/// the closed `[Xe]4f14` core (`68` electrons for `Yb+`), and generic Madelung filling.
+pub fn core_config_for_electrons(n_core: usize) -> Vec<(usize, usize)> {
+    match n_core {
+        0 => vec![],
+        2 => vec![(1, 0)],
+        10 => vec![(1, 0), (2, 0), (2, 1)],
+        18 => vec![(1, 0), (2, 0), (2, 1), (3, 0), (3, 1)],
+        36 => vec![(1, 0), (2, 0), (2, 1), (3, 0), (3, 1), (3, 2), (4, 0), (4, 1)],
+        54 => vec![
             (1, 0),
             (2, 0),
             (2, 1),
@@ -80,6 +94,37 @@ pub fn core_config_for_z(z: u32) -> Vec<(usize, usize)> {
             (5, 0),
             (5, 1),
         ],
+        68 => vec![
+            (1, 0),
+            (2, 0),
+            (2, 1),
+            (3, 0),
+            (3, 1),
+            (3, 2),
+            (4, 0),
+            (4, 1),
+            (4, 2),
+            (4, 3),
+            (5, 0),
+            (5, 1),
+        ],
+        86 => vec![
+            (1, 0),
+            (2, 0),
+            (2, 1),
+            (3, 0),
+            (3, 1),
+            (3, 2),
+            (4, 0),
+            (4, 1),
+            (4, 2),
+            (4, 3),
+            (5, 0),
+            (5, 1),
+            (5, 2),
+            (6, 0),
+            (6, 1),
+        ],
         _ => {
             let mut shells = Vec::new();
             for n in 1usize..=8 {
@@ -88,7 +133,7 @@ pub fn core_config_for_z(z: u32) -> Vec<(usize, usize)> {
                 }
             }
             shells.sort();
-            let mut rem = z.saturating_sub(1) as usize;
+            let mut rem = n_core;
             let mut cfg = Vec::new();
             for (_, n, l) in shells {
                 let cap = 2 * (2 * l + 1);
@@ -102,9 +147,25 @@ pub fn core_config_for_z(z: u32) -> Vec<(usize, usize)> {
     }
 }
 
-/// Number of occupied core shells with angular momentum `l` for atomic number `z`.
+/// Generic Madelung `(n + l, n)` closed-shell ionic core configuration for any neutral alkali `Z`.
+pub fn core_config_for_z(z: u32) -> Vec<(usize, usize)> {
+    core_config_for_electrons(z.saturating_sub(1) as usize)
+}
+
+/// Closed-shell ionic core configuration for atomic number `z` and asymptotic core charge `z_net`
+/// (`z_net = 1` for neutral atoms, `z_net = 2` for singly charged alkali-like ions).
+pub fn core_config_for_z_net(z: u32, z_net: u32) -> Vec<(usize, usize)> {
+    core_config_for_electrons(z.saturating_sub(z_net) as usize)
+}
+
+/// Number of occupied core shells with angular momentum `l` for atomic number `z` (`z_net = 1`).
 pub fn core_shells_by_l(z: u32, l: usize) -> usize {
     core_config_for_z(z).into_iter().filter(|&(_, lc)| lc == l).count()
+}
+
+/// Number of occupied core shells with angular momentum `l` for `(z, z_net)`.
+pub fn core_shells_by_l_znet(z: u32, z_net: u32, l: usize) -> usize {
+    core_config_for_z_net(z, z_net).into_iter().filter(|&(_, lc)| lc == l).count()
 }
 
 /// Spectroscopic letter for angular momentum `l`.

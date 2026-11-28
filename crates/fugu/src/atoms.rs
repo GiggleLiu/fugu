@@ -65,7 +65,11 @@ pub struct MqdtTable {
     pub low_n_levels_cm: BTreeMap<String, f64>,
 }
 
-/// Complete provenance-backed atomic record for one isotope.
+fn default_z_net() -> u32 {
+    1
+}
+
+/// Complete provenance-backed atomic record for one isotope or ion.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AtomData {
     pub species: String,
@@ -73,6 +77,9 @@ pub struct AtomData {
     pub atom_class: String,
     #[serde(rename = "Z")]
     pub z: Quantity,
+    /// Asymptotic Coulomb core charge seen by the valence electron (`1` for neutral atoms, `2` for singly charged ions).
+    #[serde(default = "default_z_net")]
+    pub z_net: u32,
     pub core: String,
     pub mass_amu: Quantity,
     #[serde(rename = "nuclear_spin_I")]
@@ -96,9 +103,99 @@ pub struct AtomData {
 }
 
 impl AtomData {
+    /// Synthesize a zero-catalog ab initio one-valence atomic or singly charged ionic record
+    /// from `(z, mass_amu, charge)` (`charge = 0` for neutral, `1` for singly charged `Z_net = 2`).
+    pub fn ab_initio(z: u32, mass_amu: f64, charge: u32) -> Result<Self> {
+        if z == 0 || z > 118 {
+            bail!("atomic number Z={z} out of range 1..=118");
+        }
+        if mass_amu <= 0.5 || !mass_amu.is_finite() {
+            bail!("nuclear mass {mass_amu} amu must be > 0.5");
+        }
+        if charge > 1 {
+            bail!("unsupported ionic charge +{charge} (supported: 0 for neutral, 1 for singly charged ion)");
+        }
+        let z_net = charge + 1;
+        if z < z_net {
+            bail!("Z={z} cannot support asymptotic core charge Z_net={z_net}");
+        }
+        let n_core = (z - z_net) as usize;
+        let r_mu = crate::constants::reduced_rydberg_cm(mass_amu, z_net as usize);
+        let core_label = match n_core {
+            0 => "bare nucleus".to_string(),
+            2 => "[He]".to_string(),
+            10 => "[Ne]".to_string(),
+            18 => "[Ar]".to_string(),
+            36 => "[Kr]".to_string(),
+            54 => "[Xe]".to_string(),
+            68 => "[Xe]4f14".to_string(),
+            86 => "[Rn]".to_string(),
+            k => format!("{k}e-core"),
+        };
+        let suffix = if charge == 1 { "+" } else { "" };
+        Ok(Self {
+            species: format!("Z{z}{suffix}(ab-initio)"),
+            atom_class: if charge == 1 { "ion".to_string() } else { "alkali".to_string() },
+            z: Quantity {
+                value: z as f64,
+                unit: "1".to_string(),
+                source: "user --ab-initio-z".to_string(),
+                uncertainty: None,
+            },
+            z_net,
+            core: core_label,
+            mass_amu: Quantity {
+                value: mass_amu,
+                unit: "u".to_string(),
+                source: "user --mass".to_string(),
+                uncertainty: None,
+            },
+            nuclear_spin_i: Quantity {
+                value: 0.0,
+                unit: "1".to_string(),
+                source: "ab-initio default".to_string(),
+                uncertainty: None,
+            },
+            ip_cm: Quantity {
+                value: (z_net as f64).powi(2) * r_mu,
+                unit: "cm^-1".to_string(),
+                source: "ab-initio ZORA DFCP placeholder".to_string(),
+                uncertainty: None,
+            },
+            r_mu_cm: Quantity {
+                value: r_mu,
+                unit: "cm^-1".to_string(),
+                source: "CODATA 2018 R_inf / (1 + m_e / m_core)".to_string(),
+                uncertainty: None,
+            },
+            alpha_d_core_au: Quantity {
+                value: 0.0,
+                unit: "a0^3".to_string(),
+                source: "ab-initio relativistic j-subshell RPA".to_string(),
+                uncertainty: None,
+            },
+            alpha_q_core_au: Quantity {
+                value: 0.0,
+                unit: "a0^5".to_string(),
+                source: "ab-initio default".to_string(),
+                uncertainty: None,
+            },
+            ground_hfs_ghz: None,
+            core_hfs_ghz: None,
+            excited_core_thresholds_cm: BTreeMap::new(),
+            quantum_defects: None,
+            mqdt: None,
+        })
+    }
+
     /// Atomic number as integer.
     pub fn atomic_number(&self) -> u32 {
         self.z.value.round() as u32
+    }
+
+    /// Asymptotic Coulomb core charge `Z_net` as `f64` (`1.0` neutral, `2.0` singly charged ion).
+    pub fn z_net_f(&self) -> f64 {
+        self.z_net.max(1) as f64
     }
 
     /// Reduced-mass Hartree energy in cm^-1 (`2 * R_mu`).
@@ -106,9 +203,19 @@ impl AtomData {
         2.0 * self.r_mu_cm.value
     }
 
-    /// True if this isotope belongs to Group 1 (alkali metal).
+    /// True if this isotope belongs to Group 1 (neutral hydrogen / alkali metal).
     pub fn is_alkali(&self) -> bool {
         self.atom_class == "alkali"
+    }
+
+    /// True if this species is a singly charged alkali-like ion (`Z_net = 2`).
+    pub fn is_ion(&self) -> bool {
+        self.atom_class == "ion"
+    }
+
+    /// True if this species has one active valence electron (`alkali` or singly charged `ion`).
+    pub fn is_one_valence(&self) -> bool {
+        self.atom_class == "alkali" || self.atom_class == "ion"
     }
 
     /// True if this isotope belongs to Group 2 / lanthanide divalent class.
@@ -118,24 +225,38 @@ impl AtomData {
 
     /// Lowest valence principal quantum number for angular momentum `l`.
     pub fn n_base(&self, l: usize) -> usize {
-        l + 1 + crate::constants::core_shells_by_l(self.atomic_number(), l)
+        l + 1 + crate::constants::core_shells_by_l_znet(self.atomic_number(), self.z_net.max(1), l)
     }
 }
 
 const EMBEDDED_ATOMS: &[(&str, &str)] = &[
+    ("1H", include_str!("../../../atoms/1H.json")),
     ("6Li", include_str!("../../../atoms/6Li.json")),
     ("7Li", include_str!("../../../atoms/7Li.json")),
     ("23Na", include_str!("../../../atoms/23Na.json")),
     ("39K", include_str!("../../../atoms/39K.json")),
+    ("40K", include_str!("../../../atoms/40K.json")),
     ("41K", include_str!("../../../atoms/41K.json")),
     ("85Rb", include_str!("../../../atoms/85Rb.json")),
     ("87Rb", include_str!("../../../atoms/87Rb.json")),
     ("133Cs", include_str!("../../../atoms/133Cs.json")),
     ("223Fr", include_str!("../../../atoms/223Fr.json")),
-    ("88Sr", include_str!("../../../atoms/88Sr.json")),
+    ("24Mg", include_str!("../../../atoms/24Mg.json")),
+    ("40Ca", include_str!("../../../atoms/40Ca.json")),
+    ("84Sr", include_str!("../../../atoms/84Sr.json")),
+    ("86Sr", include_str!("../../../atoms/86Sr.json")),
     ("87Sr", include_str!("../../../atoms/87Sr.json")),
-    ("174Yb", include_str!("../../../atoms/174Yb.json")),
+    ("88Sr", include_str!("../../../atoms/88Sr.json")),
+    ("138Ba", include_str!("../../../atoms/138Ba.json")),
     ("171Yb", include_str!("../../../atoms/171Yb.json")),
+    ("172Yb", include_str!("../../../atoms/172Yb.json")),
+    ("174Yb", include_str!("../../../atoms/174Yb.json")),
+    ("9Be+", include_str!("../../../atoms/9Be+.json")),
+    ("24Mg+", include_str!("../../../atoms/24Mg+.json")),
+    ("40Ca+", include_str!("../../../atoms/40Ca+.json")),
+    ("88Sr+", include_str!("../../../atoms/88Sr+.json")),
+    ("138Ba+", include_str!("../../../atoms/138Ba+.json")),
+    ("171Yb+", include_str!("../../../atoms/171Yb+.json")),
 ];
 
 /// Return the list of all built-in isotope records in canonical order.

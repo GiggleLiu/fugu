@@ -29,7 +29,7 @@
   #v(2pt)
   #text(size: 10.5pt)[Algorithms, key approximations, benchmark validation, and the two-electron gap] \
   #v(2pt)
-  #text(size: 9pt, fill: luma(90))[fugu technical note · v0.3.0 · 2026-11-28]
+  #text(size: 9pt, fill: luma(90))[fugu technical note · v0.4.0 · 2026-11-28]
 ]
 #v(6pt)
 
@@ -64,11 +64,11 @@ Rather than solving 4-component Dirac-Fock spinors with positron-continuum kinet
 $ hat(T)_"ZORA" (kappa) = frac(1, 2) (frac(d, d r) + frac(kappa, r))^dagger M(r) (frac(d, d r) + frac(kappa, r)), quad M(r) = frac(1, 1 - frac(V_"loc" (r), 2 c^2)) . $
 ZORA is strictly bounded from below, preserves exact variational stability on the FE-DVR grid without spurious $kappa > 0$ states, captures leading scalar-relativistic contraction and fine-structure spin-orbit splitting directly, and costs one $N times N$ real symmetric diagonalization per $(l, kappa)$ channel.
 
-For any alkali atomic number $Z >= 3$, `core_config_for_z(Z)` constructs the closed-shell ionic core by Madelung $(n+l, n)$ filling from `[He]` through `[Rn]`. Self-consistent frozen-core ZORA Dirac-Fock iterations compute the exact direct Hartree potential $V_"dir" (r)$ and nonlocal Fock exchange matrix $K_(l j)$ using relativistic angular coefficients $c_k (l_v j_v; l_c j_c) = chevron.l l_v j_v || C^((k)) || l_c j_c chevron.r^2 / (2 j_v + 1)$.
+For any one-valence species with nuclear charge $Z$ and net asymptotic core charge $Z_"net"$ equal to `1` for neutral atoms or `2` for singly charged ions, `core_config_for_z_net(Z, Z_net)` constructs the closed-shell ionic core by Madelung $(n+l, n)$ filling from the empty core of `1H` and `He+` through `[Xe]4f14` for `171Yb+` and `[Rn]` for `223Fr`. Self-consistent frozen-core ZORA Dirac-Fock iterations compute the exact direct Hartree potential $V_"dir" (r)$ and nonlocal Fock exchange matrix $K_(l j)$ using relativistic angular coefficients $c_k (l_v j_v; l_c j_c) = chevron.l l_v j_v || C^((k)) || l_c j_c chevron.r^2 / (2 j_v + 1)$.
 
 Core polarization screening comes directly from ab initio coupled relativistic $j$-subshell Random Phase Approximation, RPA or TDHF, in the symmetrized $u = (X + Y)/2$ linear-response representation:
 $ (hat(h)_(l' j') - epsilon_a - omega^2 (hat(h)_(l' j') - epsilon_a)^(-1)) u_(a -> l' j') = -chevron.l l' j' || C^((1)) || l_a j_a chevron.r (r + delta V_"dir") psi_a + delta V_"ex" [u] . $
-Exact Wigner-Eckart exchange phases $(-1)^(j_(p') + j_b + k + 1)$ on direct-order exchange $X$ and $(-1)^k$ on crossed-order exchange $Y$ preserve core spin-orbit screening asymmetries such as $4p_(3/2) - 4p_(1/2)$ in rubidium. This yields ab initio core polarizabilities within 0.1% to 1.5% of experiment: `Rb+` `9.08` vs `9.076` $a_0^3$, `K+` `5.46` vs `5.488` $a_0^3$, and `Cs+` `15.81` vs `15.73` $a_0^3$ @peper2019 @allinson2025. Converged cores cache automatically to `~/.cache/fugu`.
+Exact Wigner-Eckart exchange phases $(-1)^(j_(p') + j_b + k + 1)$ on direct-order exchange $X$ and $(-1)^k$ on crossed-order exchange $Y$ preserve core spin-orbit screening asymmetries such as $4p_(3/2) - 4p_(1/2)$ in rubidium. The same coupled solver extends directly to $L = 2$ electric-quadrupole response in `solve_rel_rpa_quadrupole`, supplying ab initio static quadrupole polarizabilities $alpha_q (0)$ for `--ab-initio-z` high-$l$ predictions without catalog tables. Dipole RPA matches both singly and doubly charged noble-gas cores to 0.1% to 1.5%: `Rb+` `9.08` vs `9.076` $a_0^3$, `K+` `5.46` vs `5.488` $a_0^3$, `Cs+` `15.81` vs `15.73` $a_0^3$, `Ca2+` `3.254` vs `3.26` $a_0^3$, `Sr2+` `5.813` vs `5.813` $a_0^3$, and `Ba2+` `10.610` vs `10.61` $a_0^3$ @peper2019 @allinson2025. Coupling these cores to the continuum Sternheimer valence solver reproduces trapped-ion static ground polarizabilities directly from first principles: `9Be+` `24.50` vs `24.50`, `24Mg+` `35.06` vs `35.04`, `40Ca+` `75.58` vs `76.1`, `88Sr+` `90.42` vs `91.3`, and `138Ba+` `122.4` vs `123.9` $a_0^3$. Converged cores cache automatically to `~/.cache/fugu`.
 
 == Continuum Sternheimer polarizability and Patenotte sum-rule subtraction
 
@@ -80,7 +80,7 @@ and the corresponding $O(omega^(-3))$ vector subtraction. Factoring out the exac
 
 == Two-panel Chebyshev-Seaton R-matrix and x = sqrt(r) Numerov integration
 
-To eliminate finite-box crowding at high $n$, the inner FE-DVR R-matrix $R(E) = frac(1, 2) sum_k |phi_k (r_0)|^2 / (E_k - E)$ at $r_0 = 35 thin a_0$ matches onto Seaton's energy-analytic Coulomb pair $(f(E, r_0), g(E, r_0))$ @seaton1983. Factoring out $sin(pi nu)$ and $cos(pi nu)$ renders $(f, g)$ entire functions of energy, approximated to $10^(-12)$ over two Chebyshev panels covering $E in [-0.08, -0.008]$ and $[-0.008, 0]$ Ha. Matching pure hydrogen at $n = 150$ recovers $E_(150) = -1/(2 dot 150^2)$ to relative error $7.5 times 10^(-13)$ in microseconds.
+To eliminate finite-box crowding at high $n$, the inner FE-DVR R-matrix $R(E) = frac(1, 2) sum_k |phi_k (r_0)|^2 / (E_k - E)$ at $r_0 = 35 thin a_0$ matches onto Seaton's energy-analytic Coulomb pair $(f(E, r_0), g(E, r_0))$ @seaton1983. Factoring out $sin(pi nu)$ and $cos(pi nu)$ renders $(f, g)$ entire functions of energy, approximated to $10^(-12)$ over two Chebyshev panels covering $E in [-0.08, -0.008]$ and $[-0.008, 0]$ Ha. Exact Coulomb coordinate scaling $rho = Z_"net" r$, $tilde(E) = E / Z_"net"^2$, and $tilde(R) = Z_"net" R(E)$ generalizes the same interpolator to arbitrary ionic charge $Z_"net"$, matching pure hydrogen at $n = 150$ to relative error $7.5 times 10^(-13)$ and `He+` at $n = 100$ to $2.8 times 10^(-12)$ in microseconds.
 
 Rydberg radial dipole and quadrupole integrals $chevron.l nu_1 l_1 | r^k | nu_2 l_2 chevron.r$ are integrated inward on the transformed coordinate $x = sqrt(r)$, $u(r) = sqrt(x) thin y(x)$, via 4th-order Numerov with core-polarization cutoff $-alpha_d (1 - e^(-(r/r_c)^6)) / (2 r^4)$ and automatic inner-turning-point divergence stopping.
 
@@ -175,10 +175,9 @@ Four compounding physical barriers explain why closing `100 MHz -> 30 MHz` on tw
 
 = Roadmap for future work
 
-To advance `fugu` from a strong alkali array tool plus divalent MQDT energy engine to full first-principles divalent parity:
+Milestones `M1` alkali lab completeness in `v0.2.0`, `M2` divalent workflow parity plus `171Yb` and `87Sr` `FJ` hyperfine MQDT in `v0.3.0`, and `M3` the 27-species neutral and `Z_net = 2` trapped-ion catalog plus ab initio quadrupole RPA and `--ab-initio-z` in `v0.4.0` are now shipped and verified in the 57-case `fugu verify --all` suite. Two Lab-to-Foundry research frontiers remain open for dedicated `rydberg-autoresearch` cycles before promotion to `M4`, `v0.5.0`:
 
-1. *Two-electron valence CI plus all-order core RPA for divalent clock magic wavelengths (`M4`, `v0.5`).* Replace the tabulated `Sr`/`Yb` clock dipole sums with a genuine two-electron FE-DVR CI+RPA solver promoted from `rydberg-autoresearch` that predicts magic wavelengths across `Mg`, `Ca`, `Sr`, `Ba`, `Ra`, and `Yb`.
-2. *Pole-safe cross-validated MQDT fitting (`M4`, `v0.5`).* Add strict closed-channel pole-exclusion bounds and leave-one-out branch verification before exposing automated MQDT fitting in the CLI, closing the holdout fragility exposed by `attempt-027`.
-3. *Expanded neutral and trapped-ion catalog (`M3`, `v0.4`).* Extend the closed-shell core solver to `Z_net = 2` singly charged alkali-like ions (`40Ca+`, `88Sr+`, `138Ba+`, `171Yb+`), add `1H`, `40K`, `84Sr`, `86Sr`, `24Mg`, `40Ca`, and `138Ba`, and expose an arbitrary-`Z` `--ab-initio-z` mode. Both `M1` alkali lab completeness (`v0.2.0`) and `M2` divalent workflow parity plus `171Yb`/`87Sr` `FJ` hyperfine MQDT (`v0.3.0`) are now shipped and verified in `fugu verify --all`.
+1. *Two-electron valence CI plus all-order core RPA for divalent clock magic wavelengths (`#7`, `M4`).* Replace the tabulated `Sr`/`Yb` clock dipole sums with a genuine two-electron FE-DVR CI+RPA solver that predicts `1S0 - 3P0` magic wavelengths across `24Mg`, `40Ca`, `88Sr`, `138Ba`, and `174Yb` without hardcoded magic-wavelength tables.
+2. *Pole-safe cross-validated MQDT fitting (`#8`, `M4`).* Add strict closed-channel pole-exclusion bounds and leave-one-out branch verification before exposing automated MQDT fitting in the CLI, closing the holdout fragility exposed by `attempt-027`.
 
 #bibliography("refs.yml", style: "ieee")

@@ -319,7 +319,7 @@
       "acceptance_gate": "Static polarizability matches exact 4.5 a0^3 to < 1e-8 and E(150S) matches exact reduced-mass Rydberg energy to < 1e-9",
       "provenance": "Exact analytical hydrogen atom",
       "negative_control": "Perturbing proton mass shifts reduced mass R_mu and 1S-2P wavelength linearly",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m3_ion_ca40_plus_dlines_and_pol",
@@ -327,14 +327,14 @@
       "issue": 1,
       "track": "foundry",
       "command": "fugu pol 40Ca+ 4S1/2 --wavelength 0",
-      "observable": "Singly charged 40Ca+ (Z_net = 2) D1/D2 wavelengths and ground static polarizability",
+      "observable": "Singly charged 40Ca+ (Z_net = 2) D1/D2 vacuum wavelengths (396.959 / 393.478 nm; air 396.847 / 393.366 nm) and ground static polarizability",
       "reference_value": 76.1,
       "reference_uncertainty": 1.5,
       "unit": "a0^3",
-      "acceptance_gate": "D1 = 396.847 nm, D2 = 393.366 nm within 0.02 nm and alpha_0 within 2% of 76.1 +/- 0.5 a0^3",
+      "acceptance_gate": "D1 = 396.959 nm, D2 = 393.478 nm vacuum within 0.02 nm and alpha_0 within 2% of 76.1 +/- 0.5 a0^3",
       "provenance": "Safronova & Safronova, PRA 83, 012503 (2011); NIST ASD",
       "negative_control": "Z_net = 2 Seaton R-matrix recovers exact He+ hydrogenic E(100S) = -2/(100^2) Ha to < 1e-9",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m3_ion_sr88_plus_dlines_and_pol",
@@ -342,14 +342,14 @@
       "issue": 1,
       "track": "foundry",
       "command": "fugu pol 88Sr+ 5S1/2 --wavelength 0",
-      "observable": "Singly charged 88Sr+ (Z_net = 2) D1/D2 wavelengths and ground static polarizability",
+      "observable": "Singly charged 88Sr+ (Z_net = 2) D1/D2 vacuum wavelengths (421.671 / 407.886 nm; air 421.552 / 407.771 nm) and ground static polarizability",
       "reference_value": 91.3,
       "reference_uncertainty": 1.8,
       "unit": "a0^3",
-      "acceptance_gate": "D1 = 421.552 nm, D2 = 407.771 nm within 0.02 nm and alpha_0 within 2% of 91.3 +/- 0.9 a0^3",
+      "acceptance_gate": "D1 = 421.671 nm, D2 = 407.886 nm vacuum within 0.02 nm and alpha_0 within 2% of 91.3 +/- 0.9 a0^3",
       "provenance": "Safronova, PRA 82, 022503 (2010); NIST ASD",
       "negative_control": "Core RPA alpha_d(Sr2+) matches published ~5.8 a0^3 without empirical tuning",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m3_arbitrary_z_ab_initio_fallback",
@@ -362,9 +362,9 @@
       "reference_uncertainty": 0.1,
       "unit": "cm^-1",
       "acceptance_gate": "Matches built-in 87Rb zero-shot high-l energy to < 1e-6 and emits honest ~1.5% ab initio uncertainty for low-n penetrating states",
-      "provenance": "Self-consistency against built-in Z=37 ZORA DFCP + j-subshell RPA core",
+      "provenance": "Self-consistency against built-in Z=37 ZORA DFCP + j-subshell dipole/quadrupole RPA core",
       "negative_control": "Changing Z or mass changes core RPA polarizability and binding energy smoothly without catalog files",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m4_mqdt_fit_pole_safe_sr88",

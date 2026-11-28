@@ -31,19 +31,19 @@ DOCS = [
         "fugu-manual.pdf",
         "Reference",
         "Command-line manual",
-        "Every subcommand, flag, unit, JSON schema, Rust library API, and live 52-case conformance scorecard.",
+        "Every subcommand, flag, unit, JSON schema, Rust library API, and live 57-case conformance scorecard.",
     ),
     (
         "fugu-tutorial.pdf",
         "Tutorial",
         "fugu by example",
-        "Worked Rydberg atom array workflows from optical tweezers and lifetimes to Stark maps, blockade gates, 88Sr parity, and 171Yb FJ hyperfine MQDT.",
+        "Worked Rydberg array and trapped-ion workflows from optical tweezers and blockade gates to 88Sr parity, 171Yb FJ MQDT, 40Ca+/88Sr+ ions, and --ab-initio-z.",
     ),
     (
         "fugu-note.pdf",
         "Physics note",
         "Algorithms and open gaps",
-        "FE-DVR, ZORA Dirac-Fock, j-subshell RPA, Seaton R-matrix, Lu-Fano MQDT, holdout validation, and the two-electron gap.",
+        "FE-DVR, ZORA Dirac-Fock, j-subshell dipole/quadrupole RPA, Seaton R-matrix, Lu-Fano MQDT, holdout validation, and the two-electron gap.",
     ),
 ]
 

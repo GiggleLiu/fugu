@@ -1,22 +1,23 @@
 //! Exact `x = sqrt(r)` Numerov Rydberg radial integrator, dipole and quadrupole
 //! radial matrix elements, diamagnetic `<r^2>`, and outer core-polarization matching.
 
-/// Integrate the Rydberg radial wavefunction `u(r)` on `x = sqrt(r)` inward from the
-/// classical outer tail `r_max = max(2 * nu * (nu + 15), 80)` down to `r_in` via 4th-order Numerov.
+/// Integrate the Rydberg radial wavefunction `u(r)` on `x = sqrt(r)` inward for asymptotic core
+/// charge `z_net` (`1.0` neutral, `2.0` singly charged ion) via 4th-order Numerov.
 ///
 /// Returns `(xs, y)` where `r = x^2`, `u(r) = sqrt(x) * y(x)`, normalized such that
 /// `int_0^inf |u(r)|^2 dr = int 2 x^2 y(x)^2 dx = 1`, with the outermost lobe positive.
-pub fn integrate_rydberg_wf_sqrt(
+pub fn integrate_rydberg_wf_sqrt_znet(
     nu: f64,
     l: usize,
     alpha_d: f64,
     r_in: f64,
     h: f64,
+    z_net: f64,
 ) -> (Vec<f64>, Vec<f64>) {
-    let e_au = -0.5 / (nu * nu);
-    let r_max = (2.0 * nu * (nu + 15.0)).max(80.0);
+    let e_au = -0.5 * z_net * z_net / (nu * nu);
+    let r_max = ((2.0 * nu * (nu + 15.0)) / z_net).max(80.0 / z_net);
     let x_max = r_max.sqrt();
-    let x_min = r_in.max(0.25).sqrt();
+    let x_min = (r_in / z_net).max(0.15).sqrt();
     let n_steps = ((x_max - x_min) / h).ceil().max(40.0) as usize;
     let hx = (x_max - x_min) / (n_steps as f64);
     let h2_12 = (hx * hx) / 12.0;
@@ -24,7 +25,7 @@ pub fn integrate_rydberg_wf_sqrt(
     let mut xs = Vec::with_capacity(n_steps + 1);
     let mut g = Vec::with_capacity(n_steps + 1);
     let ll_term = 4.0 * (l * (l + 1)) as f64 + 0.75;
-    let rc = if alpha_d > 0.0 { alpha_d.cbrt().max(1.2) } else { 1.0 };
+    let rc = if alpha_d > 0.0 { alpha_d.cbrt().max(1.0) } else { 1.0 };
 
     for i in 0..=n_steps {
         let x = x_min + hx * (i as f64);
@@ -35,7 +36,7 @@ pub fn integrate_rydberg_wf_sqrt(
         } else {
             0.0
         };
-        let gi = ll_term / (x * x) - 8.0 + 8.0 * r * (v_pol - e_au);
+        let gi = ll_term / (x * x) - 8.0 * z_net + 8.0 * r * (v_pol - e_au);
         xs.push(x);
         g.push(gi);
     }
@@ -44,9 +45,9 @@ pub fn integrate_rydberg_wf_sqrt(
     y[n_steps] = 0.0;
     y[n_steps - 1] = 1.0e-100;
 
-    let r_turn_in =
-        (l * (l + 1)) as f64 / (1.0 + (1.0 + 2.0 * e_au * (l * (l + 1)) as f64).max(0.0).sqrt());
-    let x_turn_in = r_turn_in.max(r_in).sqrt();
+    let r_turn_in = (l * (l + 1)) as f64
+        / (z_net + (z_net * z_net + 2.0 * e_au * (l * (l + 1)) as f64).max(0.0).sqrt());
+    let x_turn_in = r_turn_in.max(r_in / z_net).sqrt();
     let mut peak_abs = 0.0f64;
     let mut stop_idx = 0usize;
 
@@ -104,13 +105,32 @@ pub fn integrate_rydberg_wf_sqrt(
     (xs, y)
 }
 
+/// Integrate the neutral (`z_net = 1`) Rydberg radial wavefunction `u(r)` on `x = sqrt(r)`.
+pub fn integrate_rydberg_wf_sqrt(
+    nu: f64,
+    l: usize,
+    alpha_d: f64,
+    r_in: f64,
+    h: f64,
+) -> (Vec<f64>, Vec<f64>) {
+    integrate_rydberg_wf_sqrt_znet(nu, l, alpha_d, r_in, h, 1.0)
+}
+
 /// Evaluate radial multipole integral `<nu1 l1 | r^k | nu2 l2>` in atomic units (`a0^k`)
-/// using the exact `x = sqrt(r)` Numerov wavefunctions.
-pub fn radial_rk_rydberg(nu1: f64, l1: usize, nu2: f64, l2: usize, k: usize, alpha_d: f64) -> f64 {
+/// for asymptotic core charge `z_net`.
+pub fn radial_rk_rydberg_znet(
+    nu1: f64,
+    l1: usize,
+    nu2: f64,
+    l2: usize,
+    k: usize,
+    alpha_d: f64,
+    z_net: f64,
+) -> f64 {
     let r_in = 0.8;
-    let h = 0.025;
-    let (x1, y1) = integrate_rydberg_wf_sqrt(nu1, l1, alpha_d, r_in, h);
-    let (x2, y2) = integrate_rydberg_wf_sqrt(nu2, l2, alpha_d, r_in, h);
+    let h = 0.025 / z_net.sqrt();
+    let (x1, y1) = integrate_rydberg_wf_sqrt_znet(nu1, l1, alpha_d, r_in, h, z_net);
+    let (x2, y2) = integrate_rydberg_wf_sqrt_znet(nu2, l2, alpha_d, r_in, h, z_net);
 
     // Integrate on the shorter (inner) grid using linear interpolation on the longer grid
     let (xs_a, ys_a, xs_b, ys_b) =
@@ -141,20 +161,49 @@ pub fn radial_rk_rydberg(nu1: f64, l1: usize, nu2: f64, l2: usize, k: usize, alp
     total
 }
 
+/// Evaluate radial multipole integral `<nu1 l1 | r^k | nu2 l2>` in atomic units (`a0^k`) for `z_net = 1`.
+pub fn radial_rk_rydberg(nu1: f64, l1: usize, nu2: f64, l2: usize, k: usize, alpha_d: f64) -> f64 {
+    radial_rk_rydberg_znet(nu1, l1, nu2, l2, k, alpha_d, 1.0)
+}
+
 /// Evaluate radial overlap integral `<nu1 l1 | nu2 l2>` in atomic units (`k = 0`)
 /// used for multichannel MQDT magnetic-dipole matrix elements across hyperfine thresholds.
 pub fn radial_overlap_rydberg(nu1: f64, l1: usize, nu2: f64, l2: usize, alpha_d: f64) -> f64 {
     radial_rk_rydberg(nu1, l1, nu2, l2, 0, alpha_d)
 }
 
-/// Evaluate dipole radial integral `<nu1 l1 | r | nu2 l2>` in `a0`.
+/// Evaluate dipole radial integral `<nu1 l1 | r | nu2 l2>` in `a0` for `z_net = 1`.
 pub fn radial_e1_rydberg(nu1: f64, l1: usize, nu2: f64, l2: usize, alpha_d: f64) -> f64 {
-    radial_rk_rydberg(nu1, l1, nu2, l2, 1, alpha_d)
+    radial_rk_rydberg_znet(nu1, l1, nu2, l2, 1, alpha_d, 1.0)
 }
 
-/// Evaluate quadrupole radial integral `<nu1 l1 | r^2 | nu2 l2>` in `a0^2`.
+/// Evaluate dipole radial integral `<nu1 l1 | r | nu2 l2>` in `a0` for arbitrary `z_net`.
+pub fn radial_e1_rydberg_znet(
+    nu1: f64,
+    l1: usize,
+    nu2: f64,
+    l2: usize,
+    alpha_d: f64,
+    z_net: f64,
+) -> f64 {
+    radial_rk_rydberg_znet(nu1, l1, nu2, l2, 1, alpha_d, z_net)
+}
+
+/// Evaluate quadrupole radial integral `<nu1 l1 | r^2 | nu2 l2>` in `a0^2` for `z_net = 1`.
 pub fn radial_e2_rydberg(nu1: f64, l1: usize, nu2: f64, l2: usize, alpha_d: f64) -> f64 {
-    radial_rk_rydberg(nu1, l1, nu2, l2, 2, alpha_d)
+    radial_rk_rydberg_znet(nu1, l1, nu2, l2, 2, alpha_d, 1.0)
+}
+
+/// Evaluate quadrupole radial integral `<nu1 l1 | r^2 | nu2 l2>` in `a0^2` for arbitrary `z_net`.
+pub fn radial_e2_rydberg_znet(
+    nu1: f64,
+    l1: usize,
+    nu2: f64,
+    l2: usize,
+    alpha_d: f64,
+    z_net: f64,
+) -> f64 {
+    radial_rk_rydberg_znet(nu1, l1, nu2, l2, 2, alpha_d, z_net)
 }
 
 /// Exact inward Numerov log-derivative `u'(r0) / u(r0)` at matching radius `r0` for the

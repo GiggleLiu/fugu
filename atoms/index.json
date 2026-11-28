@@ -1,8 +1,18 @@
 {
   "species": [
     {
+      "species": "1H",
+      "Z": 1,
+      "z_net": 1,
+      "class": "alkali",
+      "core": "bare nucleus",
+      "Ip_cm": 109678.77174307,
+      "nuclear_spin_I": 0.5
+    },
+    {
       "species": "6Li",
       "Z": 3,
+      "z_net": 1,
       "class": "alkali",
       "core": "[He]",
       "Ip_cm": 43487.1142,
@@ -11,6 +21,7 @@
     {
       "species": "7Li",
       "Z": 3,
+      "z_net": 1,
       "class": "alkali",
       "core": "[He]",
       "Ip_cm": 43487.1594,
@@ -19,6 +30,7 @@
     {
       "species": "23Na",
       "Z": 11,
+      "z_net": 1,
       "class": "alkali",
       "core": "[Ne]",
       "Ip_cm": 41449.451,
@@ -27,14 +39,25 @@
     {
       "species": "39K",
       "Z": 19,
+      "z_net": 1,
       "class": "alkali",
       "core": "[Ar]",
       "Ip_cm": 35009.813971,
       "nuclear_spin_I": 1.5
     },
     {
+      "species": "40K",
+      "Z": 19,
+      "z_net": 1,
+      "class": "alkali",
+      "core": "[Ar]",
+      "Ip_cm": 35009.814,
+      "nuclear_spin_I": 4.0
+    },
+    {
       "species": "41K",
       "Z": 19,
+      "z_net": 1,
       "class": "alkali",
       "core": "[Ar]",
       "Ip_cm": 35009.814,
@@ -43,6 +66,7 @@
     {
       "species": "85Rb",
       "Z": 37,
+      "z_net": 1,
       "class": "alkali",
       "core": "[Kr]",
       "Ip_cm": 33690.7989,
@@ -51,6 +75,7 @@
     {
       "species": "87Rb",
       "Z": 37,
+      "z_net": 1,
       "class": "alkali",
       "core": "[Kr]",
       "Ip_cm": 33690.80484,
@@ -59,6 +84,7 @@
     {
       "species": "133Cs",
       "Z": 55,
+      "z_net": 1,
       "class": "alkali",
       "core": "[Xe]",
       "Ip_cm": 31406.4677325,
@@ -67,14 +93,43 @@
     {
       "species": "223Fr",
       "Z": 87,
+      "z_net": 1,
       "class": "alkali",
       "core": "[Rn]",
       "Ip_cm": 32848.872,
       "nuclear_spin_I": 1.5
     },
     {
-      "species": "88Sr",
+      "species": "24Mg",
+      "Z": 12,
+      "z_net": 1,
+      "class": "divalent",
+      "core": "[Ne]3s+",
+      "Ip_cm": 61671.05,
+      "nuclear_spin_I": 0.0
+    },
+    {
+      "species": "40Ca",
+      "Z": 20,
+      "z_net": 1,
+      "class": "divalent",
+      "core": "[Ar]4s+",
+      "Ip_cm": 49305.924,
+      "nuclear_spin_I": 0.0
+    },
+    {
+      "species": "84Sr",
       "Z": 38,
+      "z_net": 1,
+      "class": "divalent",
+      "core": "[Kr]5s+",
+      "Ip_cm": 45932.2002,
+      "nuclear_spin_I": 0.0
+    },
+    {
+      "species": "86Sr",
+      "Z": 38,
+      "z_net": 1,
       "class": "divalent",
       "core": "[Kr]5s+",
       "Ip_cm": 45932.2002,
@@ -83,25 +138,109 @@
     {
       "species": "87Sr",
       "Z": 38,
+      "z_net": 1,
       "class": "divalent",
       "core": "[Kr]5s+",
       "Ip_cm": 45932.2002,
       "nuclear_spin_I": 4.5
     },
     {
-      "species": "174Yb",
+      "species": "88Sr",
+      "Z": 38,
+      "z_net": 1,
+      "class": "divalent",
+      "core": "[Kr]5s+",
+      "Ip_cm": 45932.2002,
+      "nuclear_spin_I": 0.0
+    },
+    {
+      "species": "138Ba",
+      "Z": 56,
+      "z_net": 1,
+      "class": "divalent",
+      "core": "[Xe]6s+",
+      "Ip_cm": 42034.91,
+      "nuclear_spin_I": 0.0
+    },
+    {
+      "species": "171Yb",
       "Z": 70,
+      "z_net": 1,
+      "class": "divalent",
+      "core": "[Xe]4f14.6s+",
+      "Ip_cm": 50443.07,
+      "nuclear_spin_I": 0.5
+    },
+    {
+      "species": "172Yb",
+      "Z": 70,
+      "z_net": 1,
       "class": "divalent",
       "core": "[Xe]4f14.6s+",
       "Ip_cm": 50443.070393,
       "nuclear_spin_I": 0.0
     },
     {
-      "species": "171Yb",
+      "species": "174Yb",
       "Z": 70,
+      "z_net": 1,
       "class": "divalent",
       "core": "[Xe]4f14.6s+",
-      "Ip_cm": 50443.07,
+      "Ip_cm": 50443.070393,
+      "nuclear_spin_I": 0.0
+    },
+    {
+      "species": "9Be+",
+      "Z": 4,
+      "z_net": 2,
+      "class": "ion",
+      "core": "[He]",
+      "Ip_cm": 146882.84,
+      "nuclear_spin_I": 1.5
+    },
+    {
+      "species": "24Mg+",
+      "Z": 12,
+      "z_net": 2,
+      "class": "ion",
+      "core": "[Ne]",
+      "Ip_cm": 121267.64,
+      "nuclear_spin_I": 0.0
+    },
+    {
+      "species": "40Ca+",
+      "Z": 20,
+      "z_net": 2,
+      "class": "ion",
+      "core": "[Ar]",
+      "Ip_cm": 95751.87,
+      "nuclear_spin_I": 0.0
+    },
+    {
+      "species": "88Sr+",
+      "Z": 38,
+      "z_net": 2,
+      "class": "ion",
+      "core": "[Kr]",
+      "Ip_cm": 88965.18,
+      "nuclear_spin_I": 0.0
+    },
+    {
+      "species": "138Ba+",
+      "Z": 56,
+      "z_net": 2,
+      "class": "ion",
+      "core": "[Xe]",
+      "Ip_cm": 80686.3,
+      "nuclear_spin_I": 0.0
+    },
+    {
+      "species": "171Yb+",
+      "Z": 70,
+      "z_net": 2,
+      "class": "ion",
+      "core": "[Xe]4f14",
+      "Ip_cm": 98231.75,
       "nuclear_spin_I": 0.5
     }
   ]

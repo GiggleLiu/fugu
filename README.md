@@ -6,7 +6,7 @@
 
 `fugu` is a pure-Rust atomic structure library and command-line tool for Rydberg atom array scientists, named after the pufferfish whose inflated defense mirrors a high-$n$ Rydberg blockade sphere. It computes alkali and alkaline-earth spectra, dipole matrix elements, continuum-complete dynamic polarizabilities, tune-out and clock magic wavelengths, dilute-vapor dielectric constants, radiative and blackbody lifetimes, DC Stark and magnetic Zeeman plus diamagnetic maps, two-photon excitation Rabi budgets, and non-perturbative two-atom blockade potentials $V(R, \theta)$.
 
-The physics core combines a Gauss-Lobatto FE-DVR radial basis, self-consistent relativistic ZORA frozen-core Dirac-Fock, exact $j$-subshell RPA core response, two-panel Chebyshev-Seaton R-matrix matching, $x = \sqrt{r}$ Numerov radial integration, Patenotte high-frequency sum-rule subtraction, and Lu-Fano multichannel quantum defect theory for divalent `Sr` and `Yb`. Atomic data come from a provenance-backed database of 13 isotopes: `6Li`, `7Li`, `23Na`, `39K`, `41K`, `85Rb`, `87Rb`, `133Cs`, `223Fr`, `88Sr`, `87Sr`, `174Yb`, and `171Yb`.
+The physics core combines a Gauss-Lobatto FE-DVR radial basis, self-consistent relativistic ZORA frozen-core Dirac-Fock, exact $j$-subshell dipole and quadrupole RPA core response, two-panel Chebyshev-Seaton R-matrix matching, $x = \sqrt{r}$ Numerov radial integration, Patenotte high-frequency sum-rule subtraction, and Lu-Fano multichannel quantum defect theory for divalent `Sr` and `Yb`. Atomic data come from a provenance-backed database of 27 neutral isotopes and singly charged trapped ions: `1H`, `6Li`, `7Li`, `23Na`, `39K`, `40K`, `41K`, `85Rb`, `87Rb`, `133Cs`, `223Fr`, `24Mg`, `40Ca`, `84Sr`, `86Sr`, `87Sr`, `88Sr`, `138Ba`, `171Yb`, `172Yb`, `174Yb`, `9Be+`, `24Mg+`, `40Ca+`, `88Sr+`, `138Ba+`, and `171Yb+`, plus zero-shot arbitrary-$Z$ synthesis via `--ab-initio-z`.
 
 ## Install
 
@@ -20,8 +20,12 @@ make install    # builds fugu in release mode and installs into ~/.cargo/bin
 
 ```bash
 fugu verify                                   # run fast 6-check core verification
-fugu verify --all                             # run full 52-case user-workflow benchmark suite
+fugu verify --all                             # run full 57-case user-workflow benchmark suite
 fugu level 87Rb 70S1/2                        # binding energy, quantum defect, and 1-sigma uncertainty
+fugu pol 1H 1S1/2 --wavelength 0              # exact hydrogen static polarizability (4.500000 a0^3)
+fugu pol 40Ca+ 4S1/2 --wavelength 0           # first-principles Z_net=2 Ca+ static polarizability
+fugu pol 88Sr+ 5S1/2 --wavelength 0           # first-principles Z_net=2 Sr+ static polarizability
+fugu level --ab-initio-z 37 --mass 86.909 15G9/2  # zero-shot arbitrary-Z ab initio high-l level
 fugu transition 87Rb 5S1/2 4D5/2 --multipole e2  # cutoff-free FE-DVR electric-quadrupole transition
 fugu transition 87Rb 70S1/2 70P3/2 --e-field-v-m 1.0  # microwave single-photon Rabi frequency
 fugu pol 87Rb 70S1/2 --wavelength 1064 --waist-um 0.8 --beam bottle --power-mw 5  # LG01 bottle trap
@@ -42,7 +46,7 @@ Three Typst PDFs live in `docs/` and build cleanly into `docs/build/` via `make 
 
 | Document | Audience and purpose | Output | Source |
 |---|---|---|---|
-| Manual | Every CLI command, flag, unit, JSON schema, Rust API, and live 52-case conformance scorecard | `docs/build/fugu-manual.pdf` | `docs/manual.typ` |
+| Manual | Every CLI command, flag, unit, JSON schema, Rust API, and live 57-case conformance scorecard | `docs/build/fugu-manual.pdf` | `docs/manual.typ` |
 | Tutorial | Worked Rydberg atom array use cases with live executed CLI output and plots | `docs/build/fugu-tutorial.pdf` | `docs/tutorial.typ` |
 | Technical note | Algorithm derivations, key approximations, dev and sealed-holdout validation, and an honest analysis of the two-electron MQDT gap | `docs/build/fugu-note.pdf` | `docs/note/note.typ` |
 
@@ -54,7 +58,7 @@ Building the PDFs locally requires Typst 0.13 or newer and Python 3 with `numpy`
 |---|---|
 | `crates/fugu/` | Core atomic-structure and Rydberg-array Rust library plus physics benchmarks |
 | `crates/fugu-cli/` | Primary `fugu` CLI binary plus CLI contract tests |
-| `atoms/` | Provenance-backed JSON database of 13 isotopes |
+| `atoms/` | Provenance-backed JSON database of 27 neutral isotopes and trapped ions |
 | `assets/` | `fugu` pufferfish emblem and vector favicon |
 | `benchmarks/` | Machine-readable roadmap validation benchmarks and acceptance gates (`roadmap.json`) |
 | `docs/` | Typst sources for the API manual, worked tutorial, and technical note |
@@ -73,7 +77,7 @@ make help       # list all Makefile targets
 
 ## Known physical limits
 
-Alkali energies, high-$l$ polarization states, ground-state continuum polarizabilities, tune-out wavelengths, Stark/Zeeman maps, lifetimes, and pair blockade curves are verified against published experiments. Divalent `88Sr`, `87Sr`, `174Yb`, and `171Yb` now support perturbed MQDT spectra, channel-weighted `E1`/`E2` dipoles, `300 K` lifetimes, perturbed Lande $g_J$ and $g_F$ Zeeman shifts, DC Stark maps, two-photon excitation ladders, non-perturbative pair curves, and analytic $LS \to jj \to FJ$ nuclear-spin hyperfine mixing. Two Lab-to-Foundry research frontiers remain open and are documented in `docs/note/note.typ`: first-principles two-electron valence `CI+RPA` clock magic wavelengths across `Mg`/`Ca`/`Sr`/`Yb`, and pole-safe cross-validated MQDT fitting on sparse datasets.
+One-valence calculations across exact `1H`, neutral alkalis, `Z_net = 2` trapped ions (`9Be+`, `24Mg+`, `40Ca+`, `88Sr+`, `138Ba+`, `171Yb+`), and zero-shot `--ab-initio-z` mode are verified against published experiments and exact analytical limits. Divalent `88Sr`, `87Sr`, `174Yb`, and `171Yb` support perturbed MQDT spectra, channel-weighted `E1`/`E2` dipoles, `300 K` lifetimes, perturbed Lande $g_J$ and $g_F$ Zeeman shifts, DC Stark maps, two-photon excitation ladders, non-perturbative pair curves, and analytic $LS \to jj \to FJ$ nuclear-spin hyperfine mixing. Two Lab-to-Foundry research frontiers remain open and are documented in `docs/note/note.typ`: first-principles two-electron valence `CI+RPA` clock magic wavelengths across `Mg`/`Ca`/`Sr`/`Ba`/`Yb`, and pole-safe cross-validated MQDT fitting on sparse datasets.
 
 ## License
 

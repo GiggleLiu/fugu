@@ -85,7 +85,7 @@
 
 = Inspecting the isotope catalog and verifying the solver
 
-Start by checking which alkali and alkaline-earth isotopes ship in the built-in catalog, inspecting the provenance of `87Rb`, and running the built-in verification suite. The first call for an alkali isotope solves frozen-core relativistic ZORA Dirac-Fock and $j$-subshell RPA once and caches the converged core in `~/.cache/fugu`; every later command reuses that cache in milliseconds.
+Start by checking which neutral isotopes and singly charged trapped ions ship in the built-in catalog, inspecting the provenance of `87Rb`, and running the built-in verification suite. The first call for a one-valence species solves frozen-core relativistic ZORA Dirac-Fock and $j$-subshell dipole and quadrupole RPA once and caches the converged core in `~/.cache/fugu`; every later command reuses that cache in milliseconds.
 
 #out("atom_list")
 #out("atom_show_rb87")
@@ -121,7 +121,7 @@ Two-qubit gate fidelity in a Rydberg array depends directly on the ratio of cohe
 #out("lifetime_rb70s_300k")
 #out("lifetime_rb70s_4k")
 
-Next we evaluate electric-quadrupole (`E2`) coupling on `5S1/2 <-> 4D5/2`, microwave single-photon Rabi drive on `70S1/2 <-> 70P3/2` at `1 V/m`, and a standard `5S1/2 -> 6P3/2 -> 70S1/2` two-photon excitation ladder with a `420 nm` lower leg of `5 mW` and a `1013 nm` upper leg of `50 mW`, both focused to `20 um` waists at `500 MHz` detuning.
+Next we evaluate electric-quadrupole `E2` coupling on `5S1/2 <-> 4D5/2`, microwave single-photon Rabi drive on `70S1/2 <-> 70P3/2` at `1 V/m`, and a standard `5S1/2 -> 6P3/2 -> 70S1/2` two-photon excitation ladder with a `420 nm` lower leg of `5 mW` and a `1013 nm` upper leg of `50 mW`, both focused to `20 um` waists at `500 MHz` detuning.
 
 #out("trans_rb_e2")
 #out("trans_rb_mw")
@@ -178,3 +178,12 @@ For nuclear-spin qubits such as `171Yb` with $I = 1/2$ and `87Sr` with $I = 9/2$
 #out("pair_yb171_54f12")
 #out("forster_yb171_54f32")
 #out("series_sr87_f92")
+
+= Trapped-ion qubits, exact hydrogen, and arbitrary-Z ab initio mode
+
+`fugu` generalizes its relativistic frozen-core Dirac-Fock, $j$-subshell dipole and quadrupole RPA, Seaton R-matrix, and $x = sqrt(r)$ Numerov solvers to arbitrary asymptotic core charge $Z_"net"$ and arbitrary atomic number $Z$. The built-in catalog includes exact `1H`, neutral Group 2 atoms `24Mg`, `40Ca`, and `138Ba`, additional bosonic and fermionic isotopes `40K`, `84Sr`, `86Sr`, and `172Yb`, and six singly charged trapped-ion qubits `9Be+`, `24Mg+`, `40Ca+`, `88Sr+`, `138Ba+`, and `171Yb+`. For any unlisted atom or ion, passing `--ab-initio-z`, `--mass`, and optional `--charge 1` invokes the zero-catalog relativistic solver directly.
+
+#out("pol_h1_static")
+#out("pol_ca40p_static")
+#out("pol_sr88p_static")
+#out("level_ab_initio_z37")

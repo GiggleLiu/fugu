@@ -159,9 +159,14 @@ pub fn alkali_level_unc(data: &AtomData, lv: &AlkaliLevel) -> LevelUncertainty {
             (u, "published NIST/Steck spectroscopic anchor".to_string(), None)
         }
         "calibrated_ritz_rmu" => {
-            // Holdout-validated alkali extrapolation p95 ~ 2 ppm on binding energy.
-            let u = (2.0e-6 * eb).hypot(5.0e-5).hypot(ip_unc.min(1.0e-3));
-            (u, "calibrated Ritz series (holdout p95 ~2 ppm) + Ip".to_string(), None)
+            if data.atomic_number() == 1 {
+                let u = (1.0e-10 * eb).max(1.0e-8);
+                (u, "exact reduced-mass hydrogen Rydberg formula".to_string(), None)
+            } else {
+                // Holdout-validated alkali extrapolation p95 ~ 2 ppm on binding energy.
+                let u = (2.0e-6 * eb).hypot(5.0e-5).hypot(ip_unc.min(1.0e-3));
+                (u, "calibrated Ritz series (holdout p95 ~2 ppm) + Ip".to_string(), None)
+            }
         }
         "ab_initio_rpa_pol_dirac" => {
             // Holdout-validated zero-shot high-l p95 ~ 7 ppm + ~1.5% core polarizability scale.

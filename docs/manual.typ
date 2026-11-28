@@ -23,11 +23,11 @@
 
 #let semantics = (
   "atom": (
-    purpose: [Inspect the built-in provenance-backed catalog of 13 alkali and alkaline-earth isotopes: `6Li`, `7Li`, `23Na`, `39K`, `41K`, `85Rb`, `87Rb`, `133Cs`, `223Fr`, `88Sr`, `87Sr`, `174Yb`, and `171Yb`.],
+    purpose: [Inspect the built-in provenance-backed catalog of 27 neutral isotopes and singly charged alkaline-earth ions: `1H`, `6Li`, `7Li`, `23Na`, `39K`, `40K`, `41K`, `85Rb`, `87Rb`, `133Cs`, `223Fr`, `24Mg`, `40Ca`, `84Sr`, `86Sr`, `87Sr`, `88Sr`, `138Ba`, `171Yb`, `172Yb`, `174Yb`, `9Be+`, `24Mg+`, `40Ca+`, `88Sr+`, `138Ba+`, and `171Yb+`.],
     outputs: [Terminal table or full JSON record containing every constant with unit, source citation, and uncertainty.],
   ),
   "level": (
-    purpose: [Compute the binding energy, total energy, effective principal quantum number $n^*$, and quantum defect of a single alkali, even divalent, or odd-isotope `FJ` hyperfine divalent state. For divalent MQDT states, also reports the open-channel normalization $|Z_o|^2$, singlet and triplet amplitudes, and perturbed Lande $g_J$ or $g_F$.],
+    purpose: [Compute the binding energy, total energy, effective principal quantum number $n^*$, and quantum defect of a single hydrogenic, alkali, singly charged trapped-ion, even divalent, or odd-isotope `FJ` hyperfine divalent state, or any arbitrary atomic number $Z$ via `--ab-initio-z`. For divalent MQDT states, also reports the open-channel normalization $|Z_o|^2$, singlet and triplet amplitudes, and perturbed Lande $g_J$ or $g_F$.],
     outputs: [Binding energy in cm#super[-1], GHz, and Hartree atomic units; quantum defect; Lande $g$-factor; calculation method tag.],
   ),
   "series": (
@@ -71,7 +71,7 @@
     outputs: [Ranked channel table with zero-field defect in MHz, resonant $C_3$ in GHz $mu$m#super[3], $C_6$ contribution, and solved tuning field $E_"res"$ in mV/cm.],
   ),
   "verify": (
-    purpose: [Run built-in numerical and literature physics verification checks. Default mode runs 6 fast core checks in under one second; `--all` runs the complete 52-case user-workflow benchmark suite spanning every simulation command across `7Li`, `23Na`, `39K`, `87Rb`, `133Cs`, `88Sr`, `87Sr`, `174Yb`, and `171Yb`.],
+    purpose: [Run built-in numerical and literature physics verification checks. Default mode runs 6 fast core checks in under one second; `--all` runs the complete 57-case user-workflow benchmark suite spanning every simulation command across `1H`, `7Li`, `23Na`, `39K`, `87Rb`, `133Cs`, `88Sr`, `87Sr`, `174Yb`, `171Yb`, `40Ca+`, `88Sr+`, `138Ba+`, and arbitrary-$Z$ `--ab-initio-z`.],
     outputs: [Pass/fail scorecard table or JSON array; exits with status 1 if any check fails.],
   ),
   "reference": (
@@ -130,6 +130,9 @@ Every physics command displays an estimated 1-sigma `+/-` uncertainty inline on 
   [`--json`], [Print machine-readable JSON instead of formatted terminal tables.],
   [`--no-cache`], [Bypass `~/.cache/fugu` and solve frozen-core ZORA Dirac-Fock and RPA fresh.],
   [`--atom-file <PATH>`], [Load a custom isotope JSON file matching the `atoms/*.json` schema instead of the built-in catalog.],
+  [`--ab-initio-z <Z>`], [Synthesize a zero-shot one-valence species from nuclear charge $Z$ alone, solving ZORA Dirac-Fock plus dipole and quadrupole RPA without catalog quantum defects.],
+  [`--mass <AMU>`], [Nuclear mass in atomic mass units for `--ab-initio-z`; defaults to standard isotopic mass.],
+  [`--charge <Z_NET>`], [Net asymptotic core charge $Z_"net"$ for `--ab-initio-z`: `1` for neutral alkali or hydrogenic atoms, `2` for singly charged alkali-like ions.],
 )
 
 = Command reference
@@ -188,11 +191,11 @@ The `crates/fugu` crate exposes every solver directly for Rust applications and 
 #table(
   columns: (auto, 1fr),
   [*Module / Type*], [*Primary public API*],
-  [`fugu::atoms`], [`list_atoms()`, `load_atom(species)`, `load_atom_file(path)` returning `AtomData`.],
+  [`fugu::atoms`], [`list_atoms()`, `load_atom(species)`, `load_atom_file(path)`, `AtomData::ab_initio(z, mass_amu, charge)` returning `AtomData`.],
   [`fugu::fedvr::FeDvr`], [`graded_edges(...)`, `new(...)`, `build_zora_t(kappa, m_r)`, `build_poisson_kernels(k_max)`, `check_commutator_gauge(h1, h2)`.],
-  [`fugu::core_df`], [`solve_frozen_core_rel_hf`, `solve_rel_rpa_core`, `load_or_solve_core` with JSON disk cache.],
-  [`fugu::seaton::SeatonInterpolator`], [`new(r0, l_max)`, `eval_fg(e_au, l)`, `mu_from_rmat(e_au, l, r_mat)`, `verify_exact_hydrogen(n, l, eval_rmat)`.],
-  [`fugu::numerov`], [`integrate_rydberg_wf_sqrt`, `radial_e1_rydberg`, `radial_e2_rydberg`, `outer_logderiv_numerov`.],
+  [`fugu::core_df`], [`solve_frozen_core_rel_hf_znet`, `solve_rel_rpa_core`, `solve_rel_rpa_quadrupole`, `load_or_solve_core_znet` with JSON disk cache.],
+  [`fugu::seaton::SeatonInterpolator`], [`new(r0, l_max)`, `new_znet(r0, l_max, z_net)`, `eval_fg(e_au, l)`, `mu_from_rmat_znet(e_au, l, r_mat)`, `verify_exact_hydrogenic_ion(n, l, eval_rmat)`.],
+  [`fugu::numerov`], [`integrate_rydberg_wf_sqrt_znet`, `radial_e1_rydberg_znet`, `radial_e2_rydberg_znet`, `outer_logderiv_numerov`.],
   [`fugu::alkali::AlkaliAtom`], [`new(data)`, `level(n, l, j)`, `level_ab_initio_dfcp(...)`, `reduced_e1(...)`, `reduced_e2(...)`, `einstein_a_e2(...)`, `exact_hydrogen_e2_fedvr(...)`, `ground_dynamic_pol_au(...)`, `find_tune_out_nm(...)`, `polarizability(...)`, `ponderomotive_polarizability(...)`.],
   [`fugu::divalent::DivalentAtom`], [`new(data)`, `level(n, l, s, j)`, `series(...)`, `reduced_e1`, `reduced_e2`, `compute_single_photon_drive`, `compute_lifetime`, `compute_stark_map`, `compute_zeeman_map`, `compute_two_photon_rabi`, `compute_pair_interaction`, `scan_forster_resonances`, `clock_magic_wavelength_nm()`.],
   [`fugu::hyperfine_mqdt::HyperfineMqdtAtom`], [`new(data)`, `with_core_hfs(data, a_core_ghz)`, `series_nu(l, f, nu_min, nu_max)`, `find_level(...)`, `reduced_e1_fj`, `compute_stark_map`, `compute_zeeman_map`, `compute_pair_interaction`, `scan_forster_resonances`.],
@@ -239,5 +242,5 @@ Every row below is measured live from `fugu verify --all --json` during `make ma
 ]
 
 #note[
-  *Scope of conformance.* Alkali calculations pass across spectra, zero-shot high-$l$ series, reduced `E1` and `E2` matrix elements, microwave single-photon drive, RPA ionic cores, continuum ground-state polarizabilities, `1064 nm` point-dipole and finite-waist Gaussian/bottle optical tweezers, tune-out wavelengths, natural linewidths, `300 K` BBR lifetimes, DC Stark maps, Zeeman plus diamagnetic shifts, two-photon Rabi ladders, electric-field-tuned Forster resonances, external-field and heteronuclear `87Rb + 133Cs` pair interactions, and `C5`/`C6`/`C8` multipole curves. Divalent `88Sr`, `87Sr`, `174Yb`, and `171Yb` cover perturbed MQDT energy spectra, channel-weighted `E1`/`E2` dipoles, `300 K` lifetimes, perturbed Lande $g_J$ and $g_F$ Zeeman shifts, DC Stark maps, two-photon excitation ladders, non-perturbative pair curves, and analytic $L S -> j j -> F J$ hyperfine mixing; remaining Lab frontiers in two-electron ab initio CI+RPA clock magic wavelengths and pole-safe sparse MQDT fitting are analyzed in `fugu-note.pdf`.
+  *Scope of conformance.* One-valence calculations pass across exact hydrogen `1H`, neutral alkalis, singly charged `Z_net = 2` trapped ions `9Be+`, `24Mg+`, `40Ca+`, `88Sr+`, `138Ba+`, and `171Yb+`, and zero-shot arbitrary-$Z$ `--ab-initio-z` mode. Verified observables span spectra, zero-shot high-$l$ series, reduced `E1` and `E2` matrix elements, microwave single-photon drive, dipole and quadrupole RPA ionic cores, continuum ground-state polarizabilities, `1064 nm` point-dipole and finite-waist Gaussian/bottle optical tweezers, tune-out wavelengths, natural linewidths, `300 K` BBR lifetimes, DC Stark maps, Zeeman plus diamagnetic shifts, two-photon Rabi ladders, electric-field-tuned Forster resonances, external-field and heteronuclear `87Rb + 133Cs` pair interactions, and `C5`/`C6`/`C8` multipole curves. Divalent `88Sr`, `87Sr`, `174Yb`, and `171Yb` cover perturbed MQDT energy spectra, channel-weighted `E1`/`E2` dipoles, `300 K` lifetimes, perturbed Lande $g_J$ and $g_F$ Zeeman shifts, DC Stark maps, two-photon excitation ladders, non-perturbative pair curves, and analytic $L S -> j j -> F J$ hyperfine mixing; remaining Lab frontiers in two-electron ab initio CI+RPA clock magic wavelengths and pole-safe sparse MQDT fitting are analyzed in `fugu-note.pdf`.
 ]

@@ -12,7 +12,7 @@ use crate::constants::{
     E_CHARGE_SI, HA_TO_GHZ, HA_TO_HZ, HA_TO_MHZ, H_SI, KB_AU_PER_K, MU_B_MHZ_PER_G,
     POL_AU_TO_MHZ_PER_VCM2, POL_AU_TO_SI, TIME_AU_S,
 };
-use crate::numerov::{radial_e1_rydberg, radial_e2_rydberg};
+use crate::numerov::{radial_e1_rydberg_znet, radial_e2_rydberg_znet};
 
 /// Single point on a non-perturbative DC Stark map.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -163,6 +163,7 @@ pub fn compute_stark_map(
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new(); // (n, l, j, e_au, nu)
     let mut target_idx = 0usize;
 
+    let z_net = atom.data.z_net_f();
     for n in n_lo..=n_hi {
         for l in 0..=l_max.min(n - 1) {
             let js: Vec<f64> =
@@ -170,7 +171,7 @@ pub fn compute_stark_map(
             for j in js {
                 if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
                     let e_au = atom.energy_au(n, l, j);
-                    let nu = 1.0 / (-2.0 * e_au).max(1.0e-12).sqrt();
+                    let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
                     if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
                         target_idx = basis.len();
                     }
@@ -192,7 +193,7 @@ pub fn compute_stark_map(
             if l1.abs_diff(l2) == 1 && (j1 - j2).abs() <= 1.0 + 1.0e-9 {
                 let ang = angular_e1_me(l1, j1, mj, l2, j2, mj, 0);
                 if ang.abs() > 1.0e-12 {
-                    let rad = radial_e1_rydberg(nu1, l1, nu2, l2, ad);
+                    let rad = radial_e1_rydberg_znet(nu1, l1, nu2, l2, ad, z_net);
                     let val = ang * rad;
                     z_mat[(i, k)] = val;
                     z_mat[(k, i)] = val;
@@ -282,6 +283,7 @@ pub fn compute_zeeman_map(
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
     let mut target_idx = 0usize;
 
+    let z_net = atom.data.z_net_f();
     for n in n_lo..=n_hi {
         for l in 0..=l_max.min(n - 1) {
             if (l as i32 - l0 as i32).rem_euclid(2) != 0 {
@@ -292,7 +294,7 @@ pub fn compute_zeeman_map(
             for j in js {
                 if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
                     let e_au = atom.energy_au(n, l, j);
-                    let nu = 1.0 / (-2.0 * e_au).max(1.0e-12).sqrt();
+                    let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
                     if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
                         target_idx = basis.len();
                     }
@@ -315,7 +317,7 @@ pub fn compute_zeeman_map(
             if l1.abs_diff(l2) == 0 || l1.abs_diff(l2) == 2 {
                 let ang = angular_sin2_theta_me(l1, j1, mj, l2, j2, mj);
                 if ang.abs() > 1.0e-12 {
-                    let r2 = radial_e2_rydberg(nu1, l1, nu2, l2, ad);
+                    let r2 = radial_e2_rydberg_znet(nu1, l1, nu2, l2, ad, z_net);
                     if i == target_idx && k == target_idx {
                         r2_exp = r2;
                     }
@@ -689,6 +691,7 @@ pub fn single_atom_dressed_energy_au(
     let l_hi = l_max.max(l0 + 2);
     let need_opposite_parity = ef_au.abs() >= 1.0e-15;
 
+    let z_net = atom.data.z_net_f();
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
     let mut target_idx = 0usize;
     for n in n_lo..=n_hi {
@@ -701,7 +704,7 @@ pub fn single_atom_dressed_energy_au(
             for j in js {
                 if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
                     let e_au = atom.energy_au(n, l, j);
-                    let nu = 1.0 / (-2.0 * e_au).max(1.0e-12).sqrt();
+                    let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
                     if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
                         target_idx = basis.len();
                     }
@@ -719,7 +722,7 @@ pub fn single_atom_dressed_energy_au(
         if bf_au.abs() >= 1.0e-15 {
             let ang_d = angular_sin2_theta_me(l1, j1, mj, l1, j1, mj);
             if ang_d.abs() > 1.0e-12 {
-                let r2 = radial_e2_rydberg(nu1, l1, nu1, l1, ad);
+                let r2 = radial_e2_rydberg_znet(nu1, l1, nu1, l1, ad, z_net);
                 h[(i, i)] += 0.125 * bf_au * bf_au * ang_d * r2;
             }
         }
@@ -728,13 +731,17 @@ pub fn single_atom_dressed_energy_au(
             if ef_au.abs() >= 1.0e-15 && l1.abs_diff(l2) == 1 && (j1 - j2).abs() <= 1.0 + 1.0e-9 {
                 let ang = angular_e1_me(l1, j1, mj, l2, j2, mj, 0);
                 if ang.abs() > 1.0e-12 {
-                    val += ef_au * ang * radial_e1_rydberg(nu1, l1, nu2, l2, ad);
+                    val += ef_au * ang * radial_e1_rydberg_znet(nu1, l1, nu2, l2, ad, z_net);
                 }
             }
             if bf_au.abs() >= 1.0e-15 && (l1.abs_diff(l2) == 0 || l1.abs_diff(l2) == 2) {
                 let ang = angular_sin2_theta_me(l1, j1, mj, l2, j2, mj);
                 if ang.abs() > 1.0e-12 {
-                    val += 0.125 * bf_au * bf_au * ang * radial_e2_rydberg(nu1, l1, nu2, l2, ad);
+                    val += 0.125
+                        * bf_au
+                        * bf_au
+                        * ang
+                        * radial_e2_rydberg_znet(nu1, l1, nu2, l2, ad, z_net);
                 }
             }
             if val != 0.0 {

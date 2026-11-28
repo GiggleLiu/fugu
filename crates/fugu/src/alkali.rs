@@ -14,11 +14,13 @@ use crate::constants::{
     C_AU, C_SI, EPS0_SI, HA_TO_CM, HA_TO_GHZ, HA_TO_MHZ, H_SI, POL_AU_TO_SI, TIME_AU_S,
 };
 use crate::core_df::{
-    build_fock_exchange, default_cache_dir, load_or_solve_core, solve_rel_rpa_core,
+    build_fock_exchange, default_cache_dir, load_or_solve_core_znet, solve_rel_rpa_core,
     RelativisticCoreData,
 };
 use crate::fedvr::FeDvr;
-use crate::numerov::{integrate_rydberg_wf_sqrt, radial_e1_rydberg, radial_e2_rydberg};
+use crate::numerov::{
+    integrate_rydberg_wf_sqrt_znet, radial_e1_rydberg_znet, radial_e2_rydberg_znet,
+};
 
 /// Single alkali bound level result.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -137,17 +139,23 @@ impl AlkaliAtom {
         Self::new_with_cache(data, cache.as_deref())
     }
 
-    /// Build a complete alkali solver with an explicit optional cache directory.
+    /// Build a complete one-valence (alkali or singly charged alkali-like ion) solver with an explicit optional cache directory.
     pub fn new_with_cache(data: AtomData, cache_dir: Option<&Path>) -> Result<Self> {
-        if !data.is_alkali() {
-            bail!("species {} is not an alkali metal", data.species);
+        if !data.is_one_valence() {
+            bail!("species {} is not a one-valence alkali or alkali-like ion", data.species);
         }
         // Compact 180-node FE-DVR grid spanning [0, 55 a0]: resolves the core to 0.002 a0
         // and contains low-lying s, p, d valence states and continuum Sternheimer response cleanly.
         let edges = FeDvr::graded_edges(55.0, 12, 10, 0.003, 6.0, 1.35);
         let grid = FeDvr::new(edges, 8, true);
         let g_k = grid.build_poisson_kernels(6);
-        let core = load_or_solve_core(data.atomic_number(), &grid, &g_k, cache_dir)?;
+        let core = load_or_solve_core_znet(
+            data.atomic_number(),
+            data.z_net.max(1),
+            &grid,
+            &g_k,
+            cache_dir,
+        )?;
 
         let mut atom = Self {
             data,
@@ -163,8 +171,16 @@ impl AlkaliAtom {
     }
 
     fn v_pol(&self, r: &[f64], rho: f64, l: usize) -> Vec<f64> {
+        if self.core.orbitals.is_empty() {
+            return vec![0.0; r.len()];
+        }
         let ad = self.core.alpha_d_rpa_0.max(self.data.alpha_d_core_au.value);
-        let aq_eff = (self.data.alpha_q_core_au.value - 6.0 * self.core.beta_rpa_0).max(0.0);
+        let aq_base = if self.data.alpha_q_core_au.value > 0.0 {
+            self.data.alpha_q_core_au.value
+        } else {
+            self.core.alpha_q_rpa_0
+        };
+        let aq_eff = (aq_base - 6.0 * self.core.beta_rpa_0).max(0.0);
         let p_pow = if l <= 1 { 5.5 } else { 4.0 };
         r.iter()
             .map(|&ri| {
@@ -177,9 +193,20 @@ impl AlkaliAtom {
     }
 
     /// Build the relativistic ZORA DFCP channel Hamiltonian on the FE-DVR grid for `(l, j)`.
+    /// For bare-nucleus hydrogen (`Z = 1`, zero core electrons), uses the exact non-relativistic
+    /// Coulomb operator so continuum Sternheimer matches exact `alpha_0(1S) = 4.50000000 a0^3`.
     pub fn build_channel_hamiltonian(&self, l: usize, j: f64, rho: f64) -> DMatrix<f64> {
         let n = self.grid.n();
         let zf = self.data.atomic_number() as f64;
+        if self.data.atomic_number() == 1 && self.core.orbitals.is_empty() {
+            let mut h = self.grid.t_kin.clone();
+            let ll = (l * (l + 1)) as f64;
+            for i in 0..n {
+                let r = self.grid.r[i];
+                h[(i, i)] += -zf / r + 0.5 * ll / (r * r);
+            }
+            return h;
+        }
         let v_pol = self.v_pol(&self.grid.r, rho, l);
         let v_loc: Vec<f64> = self
             .grid
@@ -203,13 +230,18 @@ impl AlkaliAtom {
         let eig = h.symmetric_eigen();
         let mut vals: Vec<f64> = eig.eigenvalues.iter().copied().collect();
         vals.sort_by(|a, b| a.total_cmp(b));
-        let n_core_l = crate::constants::core_shells_by_l(self.data.atomic_number(), l);
+        let n_core_l = crate::constants::core_shells_by_l_znet(
+            self.data.atomic_number(),
+            self.data.z_net.max(1),
+            l,
+        );
         vals[n_core_l.min(vals.len() - 1)]
     }
 
     fn calibrate_low_channels(&mut self) {
         let z = self.data.atomic_number();
-        let rho0 = rho_seed_for_z(z);
+        let z_net = self.data.z_net.max(1);
+        let rho0 = if z_net > 1 { 0.75 * rho_seed_for_z(z) } else { rho_seed_for_z(z) };
         let h_cm = self.data.hartree_mu_cm();
 
         let targets = [(0usize, 0.5f64), (1, 0.5), (1, 1.5), (2, 1.5), (2, 2.5)];
@@ -225,31 +257,35 @@ impl AlkaliAtom {
                 .map(|(eb_cm, _)| -eb_cm / h_cm);
 
             let rho_cal = if let Some(et) = e_target {
-                // Bracket and bisect rho in [0.5, 6.0] so lowest valence eigenvalue matches experiment
-                let f = |rh: f64| self.lowest_valence_energy(l, j, rh) - et;
-                let mut a = 0.55f64;
-                let mut b = 6.0f64;
-                let mut fa = f(a);
-                let fb = f(b);
-                if fa * fb <= 0.0 {
-                    for _ in 0..32 {
-                        let m = 0.5 * (a + b);
-                        let fm = f(m);
-                        if fm.abs() < 1.0e-10 || (b - a).abs() < 1.0e-7 {
-                            a = m;
-                            b = m;
-                            break;
-                        }
-                        if fa * fm <= 0.0 {
-                            b = m;
-                        } else {
-                            a = m;
-                            fa = fm;
-                        }
-                    }
-                    0.5 * (a + b)
-                } else {
+                if self.core.orbitals.is_empty() {
                     rho0
+                } else {
+                    // Bracket and bisect rho in [0.25, 6.0] so lowest valence eigenvalue matches experiment
+                    let f = |rh: f64| self.lowest_valence_energy(l, j, rh) - et;
+                    let mut a = 0.25f64;
+                    let mut b = 6.0f64;
+                    let mut fa = f(a);
+                    let fb = f(b);
+                    if fa * fb <= 0.0 {
+                        for _ in 0..34 {
+                            let m = 0.5 * (a + b);
+                            let fm = f(m);
+                            if fm.abs() < 1.0e-10 || (b - a).abs() < 1.0e-7 {
+                                a = m;
+                                b = m;
+                                break;
+                            }
+                            if fa * fm <= 0.0 {
+                                b = m;
+                            } else {
+                                a = m;
+                                fa = fm;
+                            }
+                        }
+                        0.5 * (a + b)
+                    } else {
+                        rho0
+                    }
                 }
             } else {
                 rho0
@@ -296,12 +332,14 @@ impl AlkaliAtom {
     pub fn level(&self, n: usize, l: usize, j: f64) -> AlkaliLevel {
         let rmu = self.data.r_mu_cm.value;
         let h_cm = self.data.hartree_mu_cm();
+        let z_net = self.data.z_net_f();
+        let z2 = z_net * z_net;
         let lbl = format!("{}{}{}/2", n, l_letter(l), (2.0 * j).round() as i32);
 
         // 1. Check exact low-n spectroscopic anchor first
         if let Some(qd) = &self.data.quantum_defects {
             if let Some(&(eb_cm, _)) = qd.low_n_anchors.get(&lbl) {
-                let nu = (rmu / eb_cm).sqrt();
+                let nu = z_net * (rmu / eb_cm).sqrt();
                 return AlkaliLevel {
                     species: self.data.species.clone(),
                     n,
@@ -321,17 +359,17 @@ impl AlkaliAtom {
                 let d0 = *coefs.first().unwrap_or(&0.0);
                 let d2 = *coefs.get(1).unwrap_or(&0.0);
                 let d4 = *coefs.get(2).unwrap_or(&0.0);
-                let mut nu = ((n as f64) - d0).max(1.2);
+                let mut nu = ((n as f64) - d0).max(0.8);
                 for _ in 0..16 {
                     let mu = d0 + d2 / (nu * nu) + d4 / (nu.powi(4));
-                    let nu_next = ((n as f64) - mu).max(1.2);
+                    let nu_next = ((n as f64) - mu).max(0.8);
                     if (nu_next - nu).abs() < 1.0e-13 {
                         nu = nu_next;
                         break;
                     }
                     nu = nu_next;
                 }
-                let eb_cm = rmu / (nu * nu);
+                let eb_cm = z2 * rmu / (nu * nu);
                 return AlkaliLevel {
                     species: self.data.species.clone(),
                     n,
@@ -345,19 +383,31 @@ impl AlkaliAtom {
                     method: "calibrated_ritz_rmu".to_string(),
                 };
             }
+        } else if l <= 2 && !self.core.orbitals.is_empty() {
+            // Uncalibrated --ab-initio-z penetrating states: solve via ZORA DFCP FE-DVR!
+            let dfcp = self.level_ab_initio_dfcp_inner(n, l, j);
+            if let Some(lv) = dfcp {
+                return lv;
+            }
         }
 
         // 3. Zero-shot ab initio non-adiabatic core polarization + Dirac fine structure for high-l (F, G, H, ...)
         let nf = n as f64;
         let lf = l as f64;
-        let e_h = -0.5 / (nf * nf);
-        let e_fs = -0.5 * ALPHA_FS * ALPHA_FS / (nf.powi(3)) * (1.0 / (j + 0.5) - 0.75 / nf);
+        let e_h = -0.5 * z2 / (nf * nf);
+        let e_fs =
+            -0.5 * ALPHA_FS * ALPHA_FS * (z2 * z2) / (nf.powi(3)) * (1.0 / (j + 0.5) - 0.75 / nf);
 
-        let de_pol = if l >= 2 {
+        let de_pol = if l >= 2 && !self.core.orbitals.is_empty() {
             let ad = self.core.alpha_d_rpa_0;
-            let aq_eff = (self.data.alpha_q_core_au.value - 6.0 * self.core.beta_rpa_0).max(0.0);
-            // Exact hydrogenic <r^-4> and <r^-6> expectation values (Drake & Swainson / Freeman & Kleppner)
-            let r4_inv = (3.0 * nf * nf - lf * (lf + 1.0))
+            let aq_base = if self.data.alpha_q_core_au.value > 0.0 {
+                self.data.alpha_q_core_au.value
+            } else {
+                self.core.alpha_q_rpa_0
+            };
+            let aq_eff = (aq_base - 6.0 * self.core.beta_rpa_0).max(0.0);
+            // Exact hydrogenic <r^-4> and <r^-6> expectation values scaled by Z_net^4 and Z_net^6
+            let r4_inv = (z2 * z2) * (3.0 * nf * nf - lf * (lf + 1.0))
                 / (2.0 * nf.powi(5) * lf * (lf + 0.5) * (lf + 1.0) * (lf + 1.5) * (lf - 0.5));
             let r6_inv = if l >= 3 {
                 let num = 35.0 * nf.powi(4) - 5.0 * nf * nf * (6.0 * lf * (lf + 1.0) - 5.0)
@@ -373,7 +423,7 @@ impl AlkaliAtom {
                     * (lf + 1.5)
                     * (lf + 2.0)
                     * (lf + 2.5);
-                num / den
+                (z2 * z2 * z2) * num / den
             } else {
                 0.0
             };
@@ -384,7 +434,7 @@ impl AlkaliAtom {
 
         let e_tot_mu = e_h + e_fs + de_pol;
         let eb_cm = -e_tot_mu * h_cm;
-        let nu = (rmu / eb_cm).sqrt();
+        let nu = z_net * (rmu / eb_cm).sqrt();
         AlkaliLevel {
             species: self.data.species.clone(),
             n,
@@ -399,32 +449,37 @@ impl AlkaliAtom {
         }
     }
 
-    /// Predict binding energy purely from the ab initio ZORA DFCP FE-DVR Hamiltonian (no Ritz table).
-    pub fn level_ab_initio_dfcp(&self, n: usize, l: usize, j: f64) -> AlkaliLevel {
+    fn level_ab_initio_dfcp_inner(&self, n: usize, l: usize, j: f64) -> Option<AlkaliLevel> {
         let rmu = self.data.r_mu_cm.value;
         let h_cm = self.data.hartree_mu_cm();
+        let z_net = self.data.z_net_f();
         let kap = kappa_for(l, j);
-        let n_core_l = crate::constants::core_shells_by_l(self.data.atomic_number(), l);
         let idx = n.saturating_sub(l + 1);
-        if let Some((evals, _)) = self.low_spec.get(&(l, kap)) {
-            if idx < evals.len() && evals[idx] < -1.0e-3 && n <= self.data.n_base(l) + 3 {
-                let e_au = evals[idx];
-                let eb_cm = -e_au * h_cm;
-                let nu = (rmu / eb_cm).sqrt();
-                let _ = n_core_l;
-                return AlkaliLevel {
-                    species: self.data.species.clone(),
-                    n,
-                    l,
-                    j,
-                    energy_au: e_au,
-                    binding_energy_cm: eb_cm,
-                    binding_energy_ghz: eb_cm * CM_TO_GHZ,
-                    nu,
-                    quantum_defect: (n as f64) - nu,
-                    method: "ab_initio_zora_dfcp".to_string(),
-                };
-            }
+        let (evals, _) = self.low_spec.get(&(l, kap))?;
+        if idx < evals.len() && evals[idx] < -1.0e-3 && n <= self.data.n_base(l) + 3 {
+            let e_au = evals[idx];
+            let eb_cm = -e_au * h_cm;
+            let nu = z_net * (rmu / eb_cm).sqrt();
+            return Some(AlkaliLevel {
+                species: self.data.species.clone(),
+                n,
+                l,
+                j,
+                energy_au: e_au,
+                binding_energy_cm: eb_cm,
+                binding_energy_ghz: eb_cm * CM_TO_GHZ,
+                nu,
+                quantum_defect: (n as f64) - nu,
+                method: "ab_initio_zora_dfcp".to_string(),
+            });
+        }
+        None
+    }
+
+    /// Predict binding energy purely from the ab initio ZORA DFCP FE-DVR Hamiltonian (no Ritz table).
+    pub fn level_ab_initio_dfcp(&self, n: usize, l: usize, j: f64) -> AlkaliLevel {
+        if let Some(lv) = self.level_ab_initio_dfcp_inner(n, l, j) {
+            return lv;
         }
         self.level(n, l, j)
     }
@@ -467,7 +522,14 @@ impl AlkaliAtom {
 
         let lv1 = self.level(n1, l1, j1);
         let lv2 = self.level(n2, l2, j2);
-        let rad = radial_e1_rydberg(lv1.nu, l1, lv2.nu, l2, self.data.alpha_d_core_au.value);
+        let rad = radial_e1_rydberg_znet(
+            lv1.nu,
+            l1,
+            lv2.nu,
+            l2,
+            self.core.alpha_d_rpa_0.max(self.data.alpha_d_core_au.value),
+            self.data.z_net_f(),
+        );
         c1 * rad
     }
 
@@ -506,7 +568,14 @@ impl AlkaliAtom {
         }
         let lv1 = self.level(n1, l1, j1);
         let lv2 = self.level(n2, l2, j2);
-        let rad = radial_e2_rydberg(lv1.nu, l1, lv2.nu, l2, self.data.alpha_d_core_au.value);
+        let rad = radial_e2_rydberg_znet(
+            lv1.nu,
+            l1,
+            lv2.nu,
+            l2,
+            self.core.alpha_d_rpa_0.max(self.data.alpha_d_core_au.value),
+            self.data.z_net_f(),
+        );
         c2 * rad
     }
 
@@ -538,7 +607,11 @@ impl AlkaliAtom {
     /// plus frequency-dependent relativistic RPA core polarizability.
     pub fn ground_dynamic_pol_au(&self, omega_au: f64, de_hfs_au: f64) -> (f64, f64) {
         let n_grid = self.grid.n();
-        let n_core_s = crate::constants::core_shells_by_l(self.data.atomic_number(), 0);
+        let n_core_s = crate::constants::core_shells_by_l_znet(
+            self.data.atomic_number(),
+            self.data.z_net.max(1),
+            0,
+        );
         let (ev_s, v_s) = &self.low_spec[&(0, -1)];
         let e0 = ev_s[n_core_s] + de_hfs_au;
         let psi0 = v_s.column(n_core_s).into_owned();
@@ -818,8 +891,17 @@ impl AlkaliAtom {
         let lam_um = wavelength_nm * 1.0e-3;
         let z_r_um = std::f64::consts::PI * waist_um * waist_um / lam_um.max(1.0e-9);
 
-        let (eta_center, eta_ring) =
-            ponderomotive_beam_overlaps(lv.nu, l, j, mj, ad, waist_um, z_r_um, beam);
+        let (eta_center, eta_ring) = ponderomotive_beam_overlaps_znet(
+            lv.nu,
+            l,
+            j,
+            mj,
+            ad,
+            waist_um,
+            z_r_um,
+            beam,
+            self.data.z_net_f(),
+        );
 
         let alpha_val = base_pol.alpha_scalar_au - base_pol.alpha_core_au;
         let f_core_center = match beam {
@@ -914,7 +996,7 @@ fn beam_intensity_ratio(rho_um: f64, z_um: f64, w0_um: f64, z_r_um: f64, beam: T
 }
 
 /// Compute exact 2D/3D spatial overlap `eta = <psi | I(r) / I_peak | psi>` at trap center (`rho0 = 0`)
-/// and at the reference ring (`rho0 = w0 / sqrt(2)`).
+/// and at the reference ring (`rho0 = w0 / sqrt(2)`) for neutral (`z_net = 1`) states.
 #[allow(clippy::too_many_arguments)]
 pub fn ponderomotive_beam_overlaps(
     nu: f64,
@@ -926,7 +1008,23 @@ pub fn ponderomotive_beam_overlaps(
     z_r_um: f64,
     beam: TweezerBeam,
 ) -> (f64, f64) {
-    let (xs, ys) = integrate_rydberg_wf_sqrt(nu, l, alpha_d, 0.4, 0.02);
+    ponderomotive_beam_overlaps_znet(nu, l, j, mj, alpha_d, waist_um, z_r_um, beam, 1.0)
+}
+
+/// Compute exact 2D/3D spatial overlap `eta = <psi | I(r) / I_peak | psi>` for arbitrary `z_net`.
+#[allow(clippy::too_many_arguments)]
+pub fn ponderomotive_beam_overlaps_znet(
+    nu: f64,
+    l: usize,
+    j: f64,
+    mj: f64,
+    alpha_d: f64,
+    waist_um: f64,
+    z_r_um: f64,
+    beam: TweezerBeam,
+    z_net: f64,
+) -> (f64, f64) {
+    let (xs, ys) = integrate_rydberg_wf_sqrt_znet(nu, l, alpha_d, 0.4, 0.02 / z_net.sqrt(), z_net);
     let hx = xs[1] - xs[0];
     let (gl_mu, gl_w) = gauss_legendre_nodes_weights(24);
     let theta_dens: Vec<f64> =

@@ -26,13 +26,13 @@ use fugu::{
     TweezerBeam,
 };
 
-const CONTRACT_VERSION: &str = "0.3.0";
+const CONTRACT_VERSION: &str = "0.4.0";
 
 #[derive(Parser, Debug)]
 #[command(
     name = "fugu",
     version,
-    about = "Relativistic atomic structure and Rydberg-array calculator for alkali and alkaline-earth atoms"
+    about = "Relativistic atomic structure and Rydberg-array calculator for neutral atoms and trapped ions"
 )]
 struct Cli {
     /// Emit machine-readable JSON instead of formatted terminal tables
@@ -47,6 +47,18 @@ struct Cli {
     #[arg(long, global = true)]
     atom_file: Option<PathBuf>,
 
+    /// Run zero-catalog ab initio ZORA DFCP + j-subshell RPA solver for arbitrary atomic number Z
+    #[arg(long, global = true)]
+    ab_initio_z: Option<u32>,
+
+    /// Atomic mass in u used with --ab-initio-z (defaults to standard mass estimate for Z)
+    #[arg(long, global = true)]
+    mass: Option<f64>,
+
+    /// Ionic charge used with --ab-initio-z: 0 for neutral (Z_net=1), 1 for singly charged ion (Z_net=2)
+    #[arg(long, global = true, default_value_t = 0)]
+    charge: u32,
+
     #[command(subcommand)]
     command: Commands,
 }
@@ -60,18 +72,18 @@ enum Commands {
     },
     /// Compute binding energy, quantum defect, and channel fractions for a single state
     Level {
-        /// Isotope name (e.g. 87Rb, 133Cs, 39K, 88Sr, 174Yb)
+        /// Isotope name (e.g. 1H, 87Rb, 40Ca+, 88Sr, 171Yb) or state label when --ab-initio-z is set
         species: String,
-        /// State label (e.g. 70S1/2, 53D3/2, 15_1D2, 60_1S0)
-        state: String,
-        /// Use pure ab initio ZORA DFCP eigenvalues for low-n alkali states instead of calibrated anchors
+        /// State label (e.g. 70S1/2, 53D3/2, 15_1D2, 54_F1/2); omit if <species> is the state under --ab-initio-z
+        state: Option<String>,
+        /// Use pure ab initio ZORA DFCP eigenvalues for low-n alkali/ion states instead of calibrated anchors
         #[arg(long)]
         ab_initio: bool,
     },
     /// Tabulate a Rydberg series over principal quantum numbers n_min..=n_max
     Series {
-        /// Isotope name
-        species: String,
+        /// Isotope name (optional when --ab-initio-z is set)
+        species: Option<String>,
         /// Orbital angular momentum l (0=S, 1=P, 2=D, 3=F, 4=G)
         #[arg(long)]
         l: usize,
@@ -93,12 +105,12 @@ enum Commands {
     },
     /// Compute transition frequency, vacuum wavelength, E1/E2 matrix element, and microwave Rabi drive
     Transition {
-        /// Isotope name
+        /// Isotope name (or state1 when --ab-initio-z is set)
         species: String,
-        /// Initial state label (e.g. 5S1/2, 6P3/2, 70S1/2, 14_1D2)
+        /// Initial state label (or state2 when --ab-initio-z is set)
         state1: String,
         /// Final state label (e.g. 5P3/2, 4D5/2, 70P3/2, 15_1D2)
-        state2: String,
+        state2: Option<String>,
         /// Multipole order: e1 (electric dipole) or e2 (electric quadrupole)
         #[arg(long, default_value = "e1")]
         multipole: String,
@@ -108,20 +120,20 @@ enum Commands {
     },
     /// Compute radiative (T=0) and blackbody-radiation (T>0) lifetime and dominant decay channels
     Lifetime {
-        /// Alkali isotope name
+        /// Isotope name (or state label when --ab-initio-z is set)
         species: String,
-        /// State label (e.g. 70S1/2, 53D3/2)
-        state: String,
+        /// State label (e.g. 70S1/2, 61_3S1, 4P3/2)
+        state: Option<String>,
         /// Blackbody radiation temperature in Kelvin (0 for radiative only)
         #[arg(long, default_value_t = 300.0)]
         temp: f64,
     },
     /// Compute dynamic polarizability, finite-waist ponderomotive tweezer shift, and vapor dielectric constant
     Pol {
-        /// Alkali isotope name
+        /// Isotope name (e.g. 1H, 87Rb, 40Ca+, 88Sr+) or state label when --ab-initio-z is set
         species: String,
-        /// State label (e.g. 5S1/2, 5S1/2_F1, 70S1/2)
-        state: String,
+        /// State label (e.g. 1S1/2, 5S1/2, 4S1/2, 70S1/2)
+        state: Option<String>,
         /// Vacuum laser wavelength in nm (0 for static DC polarizability)
         #[arg(long, default_value_t = 0.0)]
         wavelength: f64,
@@ -135,26 +147,26 @@ enum Commands {
         #[arg(long, default_value = "gaussian")]
         beam: String,
         /// Magnetic projection m_j for finite-waist angular averaging (defaults to +J)
-        #[arg(long)]
+        #[arg(long, allow_hyphen_values = true)]
         mj: Option<f64>,
         /// Optional tweezer optical power in mW for AC Stark trap shift and radial depth in MHz
         #[arg(long)]
         power_mw: Option<f64>,
     },
-    /// Find ground-state tune-out wavelength (alkali) or clock magic wavelength (Sr/Yb)
+    /// Find ground-state tune-out wavelength (alkali/ion) or clock magic wavelength (Sr/Yb)
     Tuneout {
-        /// Isotope name (e.g. 87Rb, 39K, 133Cs, 88Sr, 174Yb)
-        species: String,
+        /// Isotope name (e.g. 87Rb, 39K, 40Ca+, 88Sr, 174Yb; optional with --ab-initio-z)
+        species: Option<String>,
         /// Optional hyperfine state suffix for alkalis (e.g. 5S1/2_F1)
         #[arg(long)]
         state: Option<String>,
     },
     /// Compute a non-perturbative DC Stark map and scalar polarizability
     Stark {
-        /// Isotope name (alkali, even divalent, or odd-isotope FJ divalent)
+        /// Isotope name (or state label when --ab-initio-z is set)
         species: String,
         /// Target state label (e.g. 70S1/2, 61_3S1, 54_F1/2)
-        state: String,
+        state: Option<String>,
         /// Minimum DC electric field in V/cm
         #[arg(long, default_value_t = 0.0, allow_hyphen_values = true)]
         e_min: f64,
@@ -176,10 +188,10 @@ enum Commands {
     },
     /// Compute linear Zeeman and diamagnetic shifts in an external magnetic field
     Zeeman {
-        /// Isotope name (alkali, even divalent, or odd-isotope FJ divalent)
+        /// Isotope name (or state label when --ab-initio-z is set)
         species: String,
         /// Target state label (e.g. 70S1/2, 16_1D2, 54_F1/2)
-        state: String,
+        state: Option<String>,
         /// Minimum magnetic field in Gauss
         #[arg(long, default_value_t = 0.0, allow_hyphen_values = true)]
         b_min: f64,
@@ -198,8 +210,8 @@ enum Commands {
     },
     /// Compute two-photon Rydberg excitation Rabi frequency, scattering, and light shifts
     Rabi {
-        /// Isotope name (alkali or even divalent)
-        species: String,
+        /// Isotope name (optional when --ab-initio-z is set)
+        species: Option<String>,
         /// Ground state (e.g. 5S1/2 or 5_1S0)
         #[arg(long)]
         ground: String,
@@ -227,10 +239,10 @@ enum Commands {
     },
     /// Compute asymptotic C5/C6/C8, blockade radius, Forster channels, and V(R, theta) with optional (E, B) fields
     Pair {
-        /// Isotope name (alkali, even divalent, or odd-isotope FJ divalent)
+        /// Isotope name (or state label when --ab-initio-z is set)
         species: String,
         /// Single-atom target state (e.g. 70S1/2, 53D3/2, 60_1S0, 61_3S1, 54_F1/2)
-        state: String,
+        state: Option<String>,
         /// Optional second isotope name for heteronuclear pairs (e.g. 133Cs; defaults to <species>)
         #[arg(long)]
         species2: Option<String>,
@@ -273,10 +285,10 @@ enum Commands {
     },
     /// Scan near-resonant Forster pair channels and solve electric tuning fields E_res
     Forster {
-        /// Isotope name for atom 1 (e.g. 87Rb, 88Sr, 171Yb)
+        /// Isotope name for atom 1 (or state label when --ab-initio-z is set)
         species: String,
         /// Target state for atom 1 (e.g. 59D3/2, 54_F3/2)
-        state: String,
+        state: Option<String>,
         /// Optional second isotope name for heteronuclear scan (defaults to <species>)
         #[arg(long)]
         species2: Option<String>,
@@ -307,7 +319,7 @@ enum Commands {
     },
     /// Run built-in numerical and literature physics verification checks
     Verify {
-        /// Run the full 52-case user-workflow benchmark suite across all commands and species
+        /// Run the full 57-case user-workflow benchmark suite across all commands and species
         #[arg(long)]
         all: bool,
     },
@@ -384,11 +396,70 @@ fn build_reference() -> ReferenceDoc {
     }
 }
 
-fn load_species(cli: &Cli, species: &str) -> Result<fugu::AtomData> {
-    if let Some(ref path) = cli.atom_file {
+fn default_mass_for_z(z: u32) -> f64 {
+    match z {
+        1 => 1.007825,
+        2 => 4.002603,
+        3 => 7.016003,
+        4 => 9.012183,
+        11 => 22.989769,
+        12 => 23.985042,
+        19 => 38.963706,
+        20 => 39.962591,
+        37 => 86.909181,
+        38 => 87.905613,
+        55 => 132.905452,
+        56 => 137.905247,
+        70 => 173.938866,
+        87 => 223.019736,
+        _ => (2.15 * (z as f64)).max(1.0),
+    }
+}
+
+fn load_species(cli: &Cli, species: Option<&str>) -> Result<fugu::AtomData> {
+    if let Some(z) = cli.ab_initio_z {
+        let m = cli.mass.unwrap_or_else(|| default_mass_for_z(z));
+        fugu::AtomData::ab_initio(z, m, cli.charge)
+    } else if let Some(ref path) = cli.atom_file {
         load_atom_file(path)
     } else {
-        load_atom(species)
+        let sp = species.ok_or_else(|| {
+            anyhow::anyhow!("missing <SPECIES> (or pass --ab-initio-z <Z> --mass <amu>)")
+        })?;
+        load_atom(sp)
+    }
+}
+
+fn resolve_species_and_state(
+    cli: &Cli,
+    species: &str,
+    state: Option<&str>,
+) -> Result<(fugu::AtomData, String)> {
+    if cli.ab_initio_z.is_some() && state.is_none() {
+        let data = load_species(cli, None)?;
+        Ok((data, species.to_string()))
+    } else if let Some(st) = state {
+        let data = load_species(cli, Some(species))?;
+        Ok((data, st.to_string()))
+    } else {
+        bail!("missing <STATE> argument for species '{species}'")
+    }
+}
+
+fn resolve_species_and_two_states(
+    cli: &Cli,
+    species: &str,
+    state1: &str,
+    state2: Option<&str>,
+) -> Result<(fugu::AtomData, String, String)> {
+    if cli.ab_initio_z.is_some() && state2.is_none() {
+        let data = load_species(cli, None)?;
+        Ok((data, species.to_string(), state1.to_string()))
+    } else if let Some(st2) = state2 {
+        let data = load_species(cli, Some(species))?;
+        Ok((data, state1.to_string(), st2.to_string()))
+    } else {
+        bail!("missing <STATE2> argument for species '{species}'")
     }
 }
 
@@ -436,13 +507,13 @@ fn main() -> Result<()> {
                     }
                 }
                 AtomAction::Show { species } => {
-                    let a = load_species(&cli, species)?;
+                    let a = load_species(&cli, Some(species))?;
                     if cli.json {
                         println!("{}", serde_json::to_string_pretty(&a)?);
                     } else {
                         println!("Isotope {}", a.species);
                         println!("──────────────────────────────────────────────────────────────────────");
-                        println!("  class            {}", a.atom_class);
+                        println!("  class            {} (Z_net = {})", a.atom_class, a.z_net);
                         println!("  Z                {} ({})", a.atomic_number(), a.z.source);
                         println!("  core             {}", a.core);
                         println!(
@@ -485,9 +556,9 @@ fn main() -> Result<()> {
             }
         }
         Commands::Level { species, state, ab_initio } => {
-            let data = load_species(&cli, species)?;
-            let sp = StateSpec::parse(state)?;
-            if data.is_alkali() {
+            let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
+            let sp = StateSpec::parse(&state_str)?;
+            if data.is_one_valence() {
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 let lv = if *ab_initio {
                     atom.level_ab_initio_dfcp(sp.n, sp.l, sp.j)
@@ -622,8 +693,8 @@ fn main() -> Result<()> {
             }
         }
         Commands::Series { species, l, j, s, f, n_min, n_max } => {
-            let data = load_species(&cli, species)?;
-            if data.is_alkali() {
+            let data = load_species(&cli, species.as_deref())?;
+            if data.is_one_valence() {
                 let j_val = if *j == 0.0 { *l as f64 + 0.5 } else { *j };
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 let levels: Vec<_> = (*n_min..=*n_max)
@@ -786,10 +857,11 @@ fn main() -> Result<()> {
             }
         }
         Commands::Transition { species, state1, state2, multipole, e_field_v_m } => {
-            let data = load_species(&cli, species)?;
-            let s1 = StateSpec::parse(state1)?;
-            let s2 = StateSpec::parse(state2)?;
-            if data.is_alkali() {
+            let (data, st1, st2) =
+                resolve_species_and_two_states(&cli, species, state1, state2.as_deref())?;
+            let s1 = StateSpec::parse(&st1)?;
+            let s2 = StateSpec::parse(&st2)?;
+            if data.is_one_valence() {
                 let is_e2 = multipole.eq_ignore_ascii_case("e2");
                 if !is_e2 && !multipole.eq_ignore_ascii_case("e1") {
                     bail!("unsupported --multipole '{}'; expected 'e1' or 'e2'", multipole);
@@ -1002,9 +1074,9 @@ fn main() -> Result<()> {
             }
         }
         Commands::Lifetime { species, state, temp } => {
-            let data = load_species(&cli, species)?;
-            let sp = StateSpec::parse(state)?;
-            let (res, unc) = if data.is_alkali() {
+            let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
+            let sp = StateSpec::parse(&state_str)?;
+            let (res, unc) = if data.is_one_valence() {
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 let res = compute_lifetime(&atom, sp.n, sp.l, sp.j, *temp);
                 let unc = lifetime_unc(&atom, sp.n, sp.l, &res);
@@ -1068,11 +1140,11 @@ fn main() -> Result<()> {
             }
         }
         Commands::Pol { species, state, wavelength, density, waist_um, beam, mj, power_mw } => {
-            let data = load_species(&cli, species)?;
-            if !data.is_alkali() {
-                bail!("generic dynamic polarizability currently supports alkali atoms; use `fugu tuneout {}` for Sr/Yb clock magic wavelength", data.species);
+            let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
+            if !data.is_one_valence() {
+                bail!("generic dynamic polarizability supports alkali atoms and singly charged alkali-like ions; use `fugu tuneout {}` for Sr/Yb clock magic wavelength", data.species);
             }
-            let sp = StateSpec::parse(state)?;
+            let sp = StateSpec::parse(&state_str)?;
             let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
             let pol = atom.polarizability(sp.n, sp.l, sp.j, sp.f, *wavelength);
             let mut unc = polarizability_unc(sp.n, &pol);
@@ -1201,8 +1273,8 @@ fn main() -> Result<()> {
             }
         }
         Commands::Tuneout { species, state } => {
-            let data = load_species(&cli, species)?;
-            if data.is_alkali() {
+            let data = load_species(&cli, species.as_deref())?;
+            if data.is_one_valence() {
                 let f_opt = if let Some(ref s) = state { StateSpec::parse(s)?.f } else { None };
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 let res = atom.find_tune_out_nm(f_opt)?;
@@ -1268,9 +1340,9 @@ fn main() -> Result<()> {
             }
         }
         Commands::Stark { species, state, e_min, e_max, steps, mj, dn, l_max } => {
-            let data = load_species(&cli, species)?;
-            let sp = StateSpec::parse(state)?;
-            let res = if data.is_alkali() {
+            let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
+            let sp = StateSpec::parse(&state_str)?;
+            let res = if data.is_one_valence() {
                 let mj_v = mj.unwrap_or(sp.j);
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 compute_stark_map(
@@ -1336,9 +1408,9 @@ fn main() -> Result<()> {
             }
         }
         Commands::Zeeman { species, state, b_min, b_max, steps, mj, dn } => {
-            let data = load_species(&cli, species)?;
-            let sp = StateSpec::parse(state)?;
-            let res = if data.is_alkali() {
+            let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
+            let sp = StateSpec::parse(&state_str)?;
+            let res = if data.is_one_valence() {
                 let mj_v = mj.unwrap_or(sp.j);
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 compute_zeeman_map(&atom, sp.n, sp.l, sp.j, mj_v, *b_min, *b_max, *steps, *dn)
@@ -1415,11 +1487,11 @@ fn main() -> Result<()> {
             p2_mw,
             w2_um,
         } => {
-            let data = load_species(&cli, species)?;
+            let data = load_species(&cli, species.as_deref())?;
             let sg = StateSpec::parse(ground)?;
             let se = StateSpec::parse(inter)?;
             let sr = StateSpec::parse(rydberg)?;
-            let (res, unc) = if data.is_alkali() {
+            let (res, unc) = if data.is_one_valence() {
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 let res = compute_two_photon_rabi(
                     &atom,
@@ -1510,9 +1582,9 @@ fn main() -> Result<()> {
             omega_mhz,
             dn,
         } => {
-            let data1 = load_species(&cli, species)?;
-            let sp1 = StateSpec::parse(state)?;
-            if data1.is_alkali() {
+            let (data1, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
+            let sp1 = StateSpec::parse(&state_str)?;
+            if data1.is_one_valence() {
                 let sp2 = if let Some(ref s2_str) = state2 {
                     StateSpec::parse(s2_str)?
                 } else {
@@ -1528,10 +1600,10 @@ fn main() -> Result<()> {
                 });
                 let atom1 = AlkaliAtom::new_with_cache(data1, cache.as_deref())?;
                 let atom2_owned = if let Some(ref sp2_name) = species2 {
-                    if sp2_name != species {
+                    if sp2_name != &atom1.data.species {
                         let d2 = load_atom(sp2_name)?;
-                        if !d2.is_alkali() {
-                            bail!("heteronuclear alkali pair requires an alkali --species2");
+                        if !d2.is_one_valence() {
+                            bail!("heteronuclear one-valence pair requires an alkali or ion --species2");
                         }
                         Some(AlkaliAtom::new_with_cache(d2, cache.as_deref())?)
                     } else {
@@ -1774,9 +1846,9 @@ fn main() -> Result<()> {
             max_e_field,
             top,
         } => {
-            let data1 = load_species(&cli, species)?;
-            let sp1 = StateSpec::parse(state)?;
-            let res = if data1.is_alkali() {
+            let (data1, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
+            let sp1 = StateSpec::parse(&state_str)?;
+            let res = if data1.is_one_valence() {
                 let sp2 = if let Some(ref s2_str) = state2 {
                     StateSpec::parse(s2_str)?
                 } else {
@@ -1792,10 +1864,12 @@ fn main() -> Result<()> {
                 });
                 let atom1 = AlkaliAtom::new_with_cache(data1, cache.as_deref())?;
                 let atom2_owned = if let Some(ref sp2_name) = species2 {
-                    if sp2_name != species {
+                    if sp2_name != &atom1.data.species {
                         let d2 = load_atom(sp2_name)?;
-                        if !d2.is_alkali() {
-                            bail!("heteronuclear Forster scan requires an alkali --species2");
+                        if !d2.is_one_valence() {
+                            bail!(
+                                "heteronuclear Forster scan requires an alkali or ion --species2"
+                            );
                         }
                         Some(AlkaliAtom::new_with_cache(d2, cache.as_deref())?)
                     } else {
@@ -2582,6 +2656,87 @@ fn main() -> Result<()> {
                     reference: "+1.89 GHz (Ding 2018 MQDT)".into(),
                     tolerance: "+/- 0.05 GHz".into(),
                     pass: (split_50_ghz - 1.891).abs() < 0.05,
+                });
+
+                // Milestone M3 benchmarks: 1H exact, Z_net=2 He+ Seaton, 40Ca+, 88Sr+, and --ab-initio-z (#1)
+                let h1 = AlkaliAtom::new_with_cache(load_atom("1H")?, None)?;
+                let pol_h = h1.polarizability(1, 0, 0.5, None, 0.0);
+                let err_h = (pol_h.alpha_scalar_au - 4.5).abs();
+                items.push(CheckItem {
+                    command: "pol".into(),
+                    name: "1H 1S1/2 static alpha_0".into(),
+                    measured: format!("{:.10} a0^3", pol_h.alpha_scalar_au),
+                    reference: "4.5000000000 a0^3 (exact)".into(),
+                    tolerance: "< 1e-8".into(),
+                    pass: err_h < 1.0e-8,
+                });
+                let r0_he = 20.0;
+                let edges_he = FeDvr::graded_edges(r0_he, 12, 12, 0.002, 5.0, 1.3);
+                let grid_he = FeDvr::new(edges_he, 8, false);
+                let ng_he = grid_he.n();
+                let mut h_he = grid_he.t_kin.clone();
+                for i in 0..ng_he {
+                    h_he[(i, i)] += -2.0 / grid_he.r[i];
+                }
+                let eig_he = h_he.symmetric_eigen();
+                let w_end_he = grid_he.w[ng_he - 1].sqrt();
+                let surf_he: Vec<f64> =
+                    (0..ng_he).map(|k| eig_he.eigenvectors[(ng_he - 1, k)] / w_end_he).collect();
+                let seaton_he = SeatonInterpolator::new_znet(r0_he, 1, 2.0);
+                let e100_he = seaton_he.verify_exact_hydrogenic_ion(100, 0, 2.0, |e| {
+                    let mut rm = 0.0;
+                    for (k, &sk) in surf_he.iter().enumerate() {
+                        rm += 0.5 * sk * sk / (eig_he.eigenvalues[k] - e);
+                    }
+                    rm
+                });
+                let err_he = rel_err(e100_he, -2.0 / (100.0 * 100.0));
+                items.push(CheckItem {
+                    command: "seaton".into(),
+                    name: "He+ (Z_net=2) exact n=100".into(),
+                    measured: format!("{err_he:.2e}"),
+                    reference: "exact -2/(100^2) Ha".into(),
+                    tolerance: "< 1e-9".into(),
+                    pass: err_he < 1.0e-9,
+                });
+                let ca_p = AlkaliAtom::new_with_cache(load_atom("40Ca+")?, cache.as_deref())?;
+                let pol_ca = ca_p.polarizability(4, 0, 0.5, None, 0.0);
+                items.push(CheckItem {
+                    command: "pol".into(),
+                    name: "40Ca+ 4S1/2 static alpha_0".into(),
+                    measured: format!("{:.2} a0^3", pol_ca.alpha_scalar_au),
+                    reference: "76.1 +/- 0.5 a0^3 (Safronova)".into(),
+                    tolerance: "< 2%".into(),
+                    pass: rel_err(pol_ca.alpha_scalar_au, 76.1) < 0.02,
+                });
+                let sr_p = AlkaliAtom::new_with_cache(load_atom("88Sr+")?, cache.as_deref())?;
+                let pol_sr = sr_p.polarizability(5, 0, 0.5, None, 0.0);
+                items.push(CheckItem {
+                    command: "pol".into(),
+                    name: "88Sr+ 5S1/2 static alpha_0".into(),
+                    measured: format!(
+                        "{:.2} a0^3 (core {:.2})",
+                        pol_sr.alpha_scalar_au, sr_p.core.alpha_d_rpa_0
+                    ),
+                    reference: "91.3 +/- 0.9 a0^3 (Safronova)".into(),
+                    tolerance: "< 2%".into(),
+                    pass: rel_err(pol_sr.alpha_scalar_au, 91.3) < 0.02
+                        && (sr_p.core.alpha_d_rpa_0 - 5.81).abs() < 0.35,
+                });
+                let z37 = AlkaliAtom::new_with_cache(
+                    fugu::AtomData::ab_initio(37, 86.909180531, 0)?,
+                    cache.as_deref(),
+                )?;
+                let lv_z37 = z37.level(15, 4, 4.5);
+                let lv_rb_g = rb.level(15, 4, 4.5);
+                let err_z37 = rel_err(lv_z37.binding_energy_cm, lv_rb_g.binding_energy_cm);
+                items.push(CheckItem {
+                    command: "level".into(),
+                    name: "--ab-initio-z 37 15G9/2".into(),
+                    measured: format!("{err_z37:.2e}"),
+                    reference: "87Rb 15G9/2 zero-shot".into(),
+                    tolerance: "< 1e-6".into(),
+                    pass: err_z37 < 1.0e-6,
                 });
             }
 
