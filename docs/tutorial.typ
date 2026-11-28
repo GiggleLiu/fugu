@@ -158,15 +158,23 @@ To locate electric-field-tunable Forster resonances, inspect dual-species `87Rb 
 #out("pair_rbcs_68_71")
 #out("pair_rb53d_m5")
 
-= Perturbed alkaline-earth Rydberg atoms in tweezer arrays
+= Perturbed alkaline-earth Rydberg atoms and nuclear-spin hyperfine arrays
 
-Strontium and ytterbium atoms have two valence electrons, so doubly excited core states such as `4d6s` and `4d^2 3P2` in `88Sr` cut directly through the singly excited `5s nd` Rydberg ladders and produce sharp avoided crossings. `fugu series` solves the coupled 6-channel Lu-Fano MQDT determinant across the crossing and prints the open-channel normalization $|Z_o|^2$ alongside each perturbed level. For unperturbed `1S0` states used in strontium blockade experiments, `fugu pair` evaluates asymptotic `C6` and blockade radius directly from the MQDT energies.
+Strontium and ytterbium atoms have two valence electrons, so doubly excited core states such as `4d6s` and `4d^2 3P2` in `88Sr` cut directly through the singly excited `5s nd` Rydberg ladders and produce sharp avoided crossings. `fugu series` solves the coupled 6-channel Lu-Fano MQDT determinant across the crossing and prints the open-channel normalization $|Z_o|^2$ alongside each perturbed level. Channel-weighted MQDT dipoles unlock full divalent workflow parity: `300 K` radiative plus blackbody lifetimes, perturbed Lande $g_J$ Zeeman shifts across avoided crossings, DC Stark maps, two-photon excitation ladders, and non-perturbative pair potential curves $V(R, theta)$.
 
 #out("series_sr_1d2")
 #out("series_sr_3d2")
+#out("lifetime_sr61")
+#out("zeeman_sr16_1d2")
 #out("pair_sr60s")
 
 #figure(
   image("note/fig/sr88_mqdt.svg", width: 96%),
   caption: [Coupled 6-channel Lu-Fano MQDT quantum defects and closed-channel perturber admixtures $1 - |Z_o|^2$ across the `4d6s` perturbation region in `88Sr` `1D2` and `3D2`.],
 )
+
+For nuclear-spin qubits such as `171Yb` with $I = 1/2$ and `87Sr` with $I = 9/2$, core hyperfine coupling mixes singlet and triplet Rydberg series through the exact unitary $L S -> j j -> F J$ frame transformation. Passing `FJ` state labels such as `54_F1/2` or `54_F3/2` on `171Yb` or `--f 4.5` on `87Sr` computes Fano MQDT energies, threshold-overlap Lande $g_F$ factors, anisotropic van der Waals blockade curves, and near-resonant Forster channels directly.
+
+#out("pair_yb171_54f12")
+#out("forster_yb171_54f32")
+#out("series_sr87_f92")

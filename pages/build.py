@@ -31,13 +31,13 @@ DOCS = [
         "fugu-manual.pdf",
         "Reference",
         "Command-line manual",
-        "Every subcommand, flag, unit, JSON schema, Rust library API, and live 44-case conformance scorecard.",
+        "Every subcommand, flag, unit, JSON schema, Rust library API, and live 52-case conformance scorecard.",
     ),
     (
         "fugu-tutorial.pdf",
         "Tutorial",
         "fugu by example",
-        "Worked Rydberg atom array workflows from optical tweezers and lifetimes to Stark maps, blockade gates, and 88Sr MQDT.",
+        "Worked Rydberg atom array workflows from optical tweezers and lifetimes to Stark maps, blockade gates, 88Sr parity, and 171Yb FJ hyperfine MQDT.",
     ),
     (
         "fugu-note.pdf",

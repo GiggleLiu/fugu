@@ -29,7 +29,7 @@
   #v(2pt)
   #text(size: 10.5pt)[Algorithms, key approximations, benchmark validation, and the two-electron gap] \
   #v(2pt)
-  #text(size: 9pt, fill: luma(90))[fugu technical note · v0.2.0 · 2026-11-28]
+  #text(size: 9pt, fill: luma(90))[fugu technical note · v0.3.0 · 2026-11-28]
 ]
 #v(6pt)
 
@@ -92,9 +92,9 @@ Rydberg radial dipole and quadrupole integrals $chevron.l nu_1 l_1 | r^k | nu_2 
 
 == Lu-Fano multichannel quantum defect theory for divalent atoms
 
-For #super[88]Sr, #super[87]Sr, #super[174]Yb, and #super[171]Yb, open singly excited channels $o$ couple to closed doubly excited core channels $c$ via a smooth linear reaction matrix $K(E) = K^((0)) + K^((1)) e$. Eliminating closed channels yields the exact Schur complement:
+For #super[88]Sr, #super[87]Sr, #super[174]Yb, and #super[171]Yb, open singly excited channels $o$ couple to closed doubly excited core channels $c$ via a smooth linear reaction matrix $K(E) = K^((0)) + K^((1)) e$ or Fano orthogonal rotation $U = U_"base" product R(theta_(i j) (epsilon))$. Eliminating closed channels yields the exact Schur complement:
 $ K_"eff" (E) = K_(o o) (E) - K_(o c) (K_(c c) (E) + tan(pi nu_c (E)))^(-1) K_(c o), quad det(K_"eff" (E) + tan(pi nu_o)) = 0 . $
-For coupled $J = 2$ `1D2` and `3D2` manifolds, we diagonalize the $2 times 2$ matrix $K_"eff" (E)$ continuously across a dense $nu$-grid, track eigenvectors by overlap, refine every root by Brent's method, enforce energy-ordering consistency across avoided crossings, and evaluate Seaton's exact open-channel normalization fraction $|Z_o|^2 = [1 + sum_c (nu_c / nu_o)^3 sec^2 (pi nu_c) b_c^2 / (1 + w^2)]^(-1)$.
+For coupled $J = 2$ `1D2` and `3D2` manifolds, we diagonalize the $2 times 2$ matrix $K_"eff" (E)$ continuously across a dense $nu$-grid, track eigenvectors by overlap, refine every root by Brent's method, recouple $j j -> L S$ amplitudes to extract perturbed Lande $g_J$ and channel-weighted `E1`/`E2` dipoles, and evaluate Seaton's exact open-channel normalization fraction $|Z_o|^2$. For nuclear-spin isotopes #super[171]Yb with $I = 1/2$ and #super[87]Sr with $I = 9/2$, `hyperfine_mqdt.rs` builds the exact unitary $L S -> j j -> F J$ frame transformation via Wigner 6j and 9j symbols ($U^T U = I$ to `3.7e-15`), solves the Fano determinant across the split $F_c = I plus.minus 1/2$ ionization thresholds @peper2025, and evaluates paramagnetic Lande $g_F$ with exact Numerov radial overlaps $O_(i b, i' b') = chevron.l nu_(i b) | nu_(i' b') chevron.r$ across the `12.64 GHz` #super[171]Yb#super[+] hyperfine splitting.
 
 = Key approximations and verification status
 
@@ -112,7 +112,7 @@ Every physical and numerical approximation in `fugu` is listed below with its me
   [Multipole `(E, B)` pair basis], [Angle-rotated $R^(-3)$, $R^(-4)$, and $R^(-5)$ coupling across homonuclear and heteronuclear pairs in external `(E, B)` fields], partly, [Matches Ravets 2014 `59D3/2` Forster tuning (`29.4` vs `32 +/- 4 mV/cm`), `87Rb + 133Cs` interspecies $C_6$ to `< 0.3%`, and `53D3/2` order-5 shifts; omits Le Roy exchange overlap at ultra-short $R$.],
   [Empirical 6-ch and 2-perturber MQDT], [Linear-in-energy $K(E)$ with pure $-1/r$ Coulomb channels for `88Sr` and `174Yb`], partly, [Sub-ppm on `174Yb` dev at `0.50 ppm` median, `3.98` $chi^2_"red"$ on `88Sr` dev; blind refitting on unseen splits risks stray closed-channel poles.],
   [Tabulated Sr/Yb clock CI dipole sums], [Uses published Safronova 2013 @safronova2013 and Beloy 2012 dipole lists for `1S0 - 3P0` magic wavelengths], opengap, [Matches `813.42 nm` and `759.35 nm` to `< 10 ppm`, but does not generalize to `Mg`, `Ca`, `Ba`, or `Ra`.],
-  [Omitted divalent E1, $g_J$, and $F J$ HFS], [Divalent lifetimes, Stark and Zeeman maps, perturbed `D2` pair curves, and nuclear-spin `171Yb`/`87Sr` $F J$ mixing], opengap, [Requires two-electron valence CI+all-order dipoles coupled to MQDT channel vectors $Z_i$ and analytic $L S -> j j -> F J$ frame transforms @peper2025.],
+  [Divalent E1, $g_J$, and $F J$ HFS MQDT], [Channel-weighted `E1`/`E2` dipoles, lifetimes, Stark and Zeeman maps, non-perturbative pair curves, and unitary $L S -> j j -> F J$ hyperfine MQDT @peper2025], checked, [`88Sr 61 3S1` `300 K` lifetime `97.82 us` vs `96.5 us`, `16 1D2 g_J = 1.0481`, `174Yb 30 1D2 g_J = 1.0235`, `171Yb 54.28 F=1/2` $C_6 = +34.75$ vs `34.0 +/- 3.0` GHz $mu$m#super[6], `54.56 F=3/2` Forster `2.46` vs `3.0 +/- 2.0 MHz`, and `87Sr` $I = 9/2$ mixing.],
 )
 
 = Benchmark validation: dev suite and sealed holdout
@@ -177,9 +177,8 @@ Four compounding physical barriers explain why closing `100 MHz -> 30 MHz` on tw
 
 To advance `fugu` from a strong alkali array tool plus divalent MQDT energy engine to full first-principles divalent parity:
 
-1. *Two-electron valence CI plus all-order core RPA for divalent matrix elements.* Replace the tabulated `Sr`/`Yb` clock dipole sums with a genuine two-electron FE-DVR CI+RPA solver that outputs generic E1 transitions, lifetimes, Lande $g$-factors, and magic wavelengths across `Mg`, `Ca`, `Sr`, `Ba`, `Ra`, and `Yb`.
-2. *MQDT channel-weighted divalent dipoles and $F J$ hyperfine frame transforms.* Propagate the open and closed channel vectors $Z_i$ already computed in `divalent.rs` into divalent E1 matrix elements, perturbed `1D2`/`3D2` pair potentials, and analytic $L S -> j j -> F J$ hyperfine mixing for nuclear-spin qubits #super[171]Yb with $I = 1/2$ and #super[87]Sr with $I = 9/2$ @peper2025.
-3. *Pole-safe cross-validated MQDT fitting.* Add strict closed-channel pole-exclusion bounds and leave-one-out branch verification before exposing automated MQDT fitting in the CLI, closing the holdout fragility exposed by `attempt-027`.
-4. *Expanded neutral and trapped-ion catalog (`M3`, `v0.4`).* Extend the closed-shell core solver to `Z_net = 2` singly charged alkali-like ions (`40Ca+`, `88Sr+`, `138Ba+`, `171Yb+`), add `1H`, `40K`, `84Sr`, `86Sr`, `24Mg`, `40Ca`, and `138Ba`, and expose an arbitrary-`Z` `--ab-initio-z` mode. (Alkali lab completeness items from `M1` — external `(E, B)` pair fields, heteronuclear pairs, $C_5$/$C_8$, `fugu forster`, `E2`/microwave transitions, and finite-waist `TEM00`/`LG01` ponderomotive tweezers — shipped in `v0.2.0`.)
+1. *Two-electron valence CI plus all-order core RPA for divalent clock magic wavelengths (`M4`, `v0.5`).* Replace the tabulated `Sr`/`Yb` clock dipole sums with a genuine two-electron FE-DVR CI+RPA solver promoted from `rydberg-autoresearch` that predicts magic wavelengths across `Mg`, `Ca`, `Sr`, `Ba`, `Ra`, and `Yb`.
+2. *Pole-safe cross-validated MQDT fitting (`M4`, `v0.5`).* Add strict closed-channel pole-exclusion bounds and leave-one-out branch verification before exposing automated MQDT fitting in the CLI, closing the holdout fragility exposed by `attempt-027`.
+3. *Expanded neutral and trapped-ion catalog (`M3`, `v0.4`).* Extend the closed-shell core solver to `Z_net = 2` singly charged alkali-like ions (`40Ca+`, `88Sr+`, `138Ba+`, `171Yb+`), add `1H`, `40K`, `84Sr`, `86Sr`, `24Mg`, `40Ca`, and `138Ba`, and expose an arbitrary-`Z` `--ab-initio-z` mode. Both `M1` alkali lab completeness (`v0.2.0`) and `M2` divalent workflow parity plus `171Yb`/`87Sr` `FJ` hyperfine MQDT (`v0.3.0`) are now shipped and verified in `fugu verify --all`.
 
 #bibliography("refs.yml", style: "ieee")

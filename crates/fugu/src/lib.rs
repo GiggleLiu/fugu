@@ -9,6 +9,7 @@ pub mod core_df;
 pub mod divalent;
 pub mod fedvr;
 pub mod fields;
+pub mod hyperfine_mqdt;
 pub mod numerov;
 pub mod pair;
 pub mod seaton;
@@ -26,6 +27,7 @@ pub use fields::{
     compute_two_photon_rabi, compute_zeeman_map, single_atom_dressed_energy_au, DielectricEstimate,
     LifetimeResult, SinglePhotonDriveResult, StarkResult, TwoPhotonResult, ZeemanResult,
 };
+pub use hyperfine_mqdt::{HyperfineMqdtAtom, HyperfineMqdtLevel};
 pub use pair::{
     compute_pair_interaction, compute_pair_interaction_ext, compute_resonant_c3,
     scan_forster_resonances, ForsterCandidate, ForsterScanResult, PairConfig,

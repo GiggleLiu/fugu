@@ -39,7 +39,12 @@ COMMANDS = [
     ("pair_rb53d_m5", ["pair", "87Rb", "53D3/2", "--multipole-order", "5", "--r-min", "2.5", "--r-max", "5.0", "--steps", "6"]),
     ("series_sr_1d2", ["series", "88Sr", "--l", "2", "--s", "0", "--j", "2", "--n-min", "10", "--n-max", "22"]),
     ("series_sr_3d2", ["series", "88Sr", "--l", "2", "--s", "1", "--j", "2", "--n-min", "10", "--n-max", "22"]),
-    ("pair_sr60s", ["pair", "88Sr", "60_1S0", "--omega-mhz", "2.0"]),
+    ("lifetime_sr61", ["lifetime", "88Sr", "61_3S1", "--temp", "300"]),
+    ("zeeman_sr16_1d2", ["zeeman", "88Sr", "16_1D2", "--b-min", "0", "--b-max", "50", "--steps", "6"]),
+    ("pair_sr60s", ["pair", "88Sr", "60_1S0", "--r-min", "3.5", "--r-max", "10.0", "--steps", "6", "--omega-mhz", "2.0"]),
+    ("pair_yb171_54f12", ["pair", "171Yb", "54_F1/2", "--mj", "-0.5", "--b-field", "4.88", "--theta", "90", "--r-min", "3.5", "--r-max", "9.0", "--steps", "6"]),
+    ("forster_yb171_54f32", ["forster", "171Yb", "54_F3/2", "--max-defect-mhz", "50"]),
+    ("series_sr87_f92", ["series", "87Sr", "--l", "0", "--f", "4.5", "--n-min", "48", "--n-max", "52"]),
 ]
 
 numbers = {}

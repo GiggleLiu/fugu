@@ -20,17 +20,18 @@ make install    # builds fugu in release mode and installs into ~/.cargo/bin
 
 ```bash
 fugu verify                                   # run fast 6-check core verification
-fugu verify --all                             # run full 44-case user-workflow benchmark suite
+fugu verify --all                             # run full 52-case user-workflow benchmark suite
 fugu level 87Rb 70S1/2                        # binding energy, quantum defect, and 1-sigma uncertainty
 fugu transition 87Rb 5S1/2 4D5/2 --multipole e2  # cutoff-free FE-DVR electric-quadrupole transition
 fugu transition 87Rb 70S1/2 70P3/2 --e-field-v-m 1.0  # microwave single-photon Rabi frequency
 fugu pol 87Rb 70S1/2 --wavelength 1064 --waist-um 0.8 --beam bottle --power-mw 5  # LG01 bottle trap
-fugu lifetime 87Rb 70S1/2 --temp 300          # radiative + 300 K blackbody lifetime
-fugu stark 87Rb 70S1/2 --e-min 0 --e-max 0.6  # non-perturbative DC Stark map
+fugu lifetime 88Sr 61_3S1 --temp 300          # divalent 300 K radiative + blackbody lifetime
+fugu zeeman 88Sr 16_1D2 --b-min 0 --b-max 50  # perturbed Lande g_J across the 4d6s avoided crossing
 fugu forster 87Rb 59D3/2                      # near-resonant Forster channels + Stark E_res
 fugu pair 87Rb 68S1/2 --species2 133Cs --state2 71S1/2  # heteronuclear Rb+Cs interaction curve
-fugu pair 87Rb 53D3/2 --multipole-order 5     # C5 + C6 + C8 non-perturbative pair potential
-fugu series 88Sr --l 2 --s 0 --j 2 --n-min 10 --n-max 22    # coupled 6-channel 1D2 MQDT across 4d6s
+fugu pair 171Yb 54_F1/2 --mj -0.5 --b-field 4.88 --theta 90  # odd-isotope FJ hyperfine blockade C6
+fugu forster 171Yb 54_F3/2                    # 171Yb FJ zero-field Forster resonance scan
+fugu series 87Sr --l 0 --f 4.5 --n-min 48 --n-max 52  # 87Sr I=9/2 hyperfine-mixed 5sns series
 ```
 
 Every command prints formatted tables on a terminal and machine-readable JSON when `--json` is passed. Relativistic atomic cores cache automatically in `~/.cache/fugu`, making repeat queries finish in milliseconds.
@@ -41,7 +42,7 @@ Three Typst PDFs live in `docs/` and build cleanly into `docs/build/` via `make 
 
 | Document | Audience and purpose | Output | Source |
 |---|---|---|---|
-| Manual | Every CLI command, flag, unit, JSON schema, Rust API, and live 36-case conformance scorecard | `docs/build/fugu-manual.pdf` | `docs/manual.typ` |
+| Manual | Every CLI command, flag, unit, JSON schema, Rust API, and live 52-case conformance scorecard | `docs/build/fugu-manual.pdf` | `docs/manual.typ` |
 | Tutorial | Worked Rydberg atom array use cases with live executed CLI output and plots | `docs/build/fugu-tutorial.pdf` | `docs/tutorial.typ` |
 | Technical note | Algorithm derivations, key approximations, dev and sealed-holdout validation, and an honest analysis of the two-electron MQDT gap | `docs/build/fugu-note.pdf` | `docs/note/note.typ` |
 
@@ -72,7 +73,7 @@ make help       # list all Makefile targets
 
 ## Known physical limits
 
-Alkali energies, high-$l$ polarization states, ground-state continuum polarizabilities, tune-out wavelengths, Stark/Zeeman maps, lifetimes, and pair blockade curves are verified against published experiments. Divalent `Sr` and `Yb` currently provide perturbed MQDT energy spectra, channel mixing fractions, `1S0` asymptotic $C_6$, and tabulated CI clock magic wavelengths; generic first-principles divalent dipole matrix elements, lifetimes, Lande $g$-factors, and hyperfine $FJ$ frame transformations remain open work documented in `docs/note/note.typ`.
+Alkali energies, high-$l$ polarization states, ground-state continuum polarizabilities, tune-out wavelengths, Stark/Zeeman maps, lifetimes, and pair blockade curves are verified against published experiments. Divalent `88Sr`, `87Sr`, `174Yb`, and `171Yb` now support perturbed MQDT spectra, channel-weighted `E1`/`E2` dipoles, `300 K` lifetimes, perturbed Lande $g_J$ and $g_F$ Zeeman shifts, DC Stark maps, two-photon excitation ladders, non-perturbative pair curves, and analytic $LS \to jj \to FJ$ nuclear-spin hyperfine mixing. Two Lab-to-Foundry research frontiers remain open and are documented in `docs/note/note.typ`: first-principles two-electron valence `CI+RPA` clock magic wavelengths across `Mg`/`Ca`/`Sr`/`Yb`, and pole-safe cross-validated MQDT fitting on sparse datasets.
 
 ## License
 

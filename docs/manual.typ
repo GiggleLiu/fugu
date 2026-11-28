@@ -27,19 +27,19 @@
     outputs: [Terminal table or full JSON record containing every constant with unit, source citation, and uncertainty.],
   ),
   "level": (
-    purpose: [Compute the binding energy, total energy, effective principal quantum number $n^*$, and quantum defect of a single alkali or divalent state. For divalent MQDT states, also reports the open-channel normalization $|Z_o|^2$ and closed-channel perturber admixture $1 - |Z_o|^2$.],
-    outputs: [Binding energy in cm#super[-1], GHz, and Hartree atomic units; quantum defect; calculation method tag.],
+    purpose: [Compute the binding energy, total energy, effective principal quantum number $n^*$, and quantum defect of a single alkali, even divalent, or odd-isotope `FJ` hyperfine divalent state. For divalent MQDT states, also reports the open-channel normalization $|Z_o|^2$, singlet and triplet amplitudes, and perturbed Lande $g_J$ or $g_F$.],
+    outputs: [Binding energy in cm#super[-1], GHz, and Hartree atomic units; quantum defect; Lande $g$-factor; calculation method tag.],
   ),
   "series": (
-    purpose: [Tabulate an entire Rydberg series over principal quantum numbers `n_min..=n_max`. Supports both alkali $(l, j)$ ladders and divalent $(l, s, j)$ MQDT ladders across avoided crossings.],
-    outputs: [Multi-row table or JSON array of `AlkaliLevel` or `DivalentLevel` records.],
+    purpose: [Tabulate an entire Rydberg series over principal quantum numbers `n_min..=n_max`. Supports alkali $(l, j)$ ladders, even divalent $(l, s, j)$ MQDT ladders across avoided crossings, and odd-isotope `171Yb`/`87Sr` $(l, F)$ hyperfine MQDT ladders via `--f`.],
+    outputs: [Multi-row table or JSON array of `AlkaliLevel`, `DivalentLevel`, or `HyperfineMqdtLevel` records.],
   ),
   "transition": (
-    purpose: [Compute the transition frequency in GHz, vacuum wavelength in nm, Einstein $A$ rate, and for alkalis the reduced `E1` ($e a_0$) or `E2` ($e a_0^2$) matrix element via `--multipole e1|e2`, using cutoff-free FE-DVR integrals for low-lying lines and $x = sqrt(r)$ Numerov integrals for Rydberg lines. Passing `--e-field-v-m` adds single-photon microwave or optical Rabi frequency and $pi$-pulse duration.],
+    purpose: [Compute the transition frequency in GHz, vacuum wavelength in nm, Einstein $A$ rate, and reduced `E1` ($e a_0$) or `E2` ($e a_0^2$) matrix element via `--multipole e1|e2` across both alkali and divalent species, using cutoff-free FE-DVR integrals for low-lying alkali lines and channel-weighted $x = sqrt(r)$ Numerov integrals for Rydberg and divalent lines. Passing `--e-field-v-m` adds single-photon microwave or optical Rabi frequency and $pi$-pulse duration.],
     outputs: [Frequency in GHz, vacuum wavelength in nm, reduced `E1`/`E2` matrix element, maximum Zeeman coupling, Einstein $A$, and optional single-photon Rabi budget.],
   ),
   "lifetime": (
-    purpose: [Sum spontaneous Einstein $A$ decay rates to all lower levels and Planck-weighted blackbody-radiation transition rates at arbitrary temperature $T$, reporting radiative lifetime $tau_0$, BBR lifetime $tau_"BBR"$, total lifetime $tau_"tot"$, and the 10 dominant channels.],
+    purpose: [Sum spontaneous Einstein $A$ decay rates to all lower levels and Planck-weighted blackbody-radiation transition rates at arbitrary temperature $T$ for both alkali and divalent species, reporting radiative lifetime $tau_0$, BBR lifetime $tau_"BBR"$, total lifetime $tau_"tot"$, and the 10 dominant channels.],
     outputs: [Lifetimes in microseconds, rates in s#super[-1], and ranked decay/BBR channel list.],
   ),
   "pol": (
@@ -51,27 +51,27 @@
     outputs: [Vacuum tune-out or magic wavelength in nm with reference $D_1$/$D_2$ lines or dipole model source.],
   ),
   "stark": (
-    purpose: [Diagonalize the non-perturbative DC electric-field Stark Hamiltonian $H_0 + E_z z$ across an alkali $(n plus.minus Delta n, l, j, m_j)$ manifold, tracking the dressed eigenstate by maximum bare-state overlap.],
+    purpose: [Diagonalize the non-perturbative DC electric-field Stark Hamiltonian $H_0 + E_z z$ across an alkali, even divalent, or odd-isotope `FJ` hyperfine manifold, tracking the dressed eigenstate by maximum bare-state overlap.],
     outputs: [Weak-field scalar DC polarizability in MHz/(V/cm)#super[2] and $a_0^3$, plus energy shift, overlap squared, and induced dipole moment at each electric-field step.],
   ),
   "zeeman": (
-    purpose: [Diagonalize the magnetic-field Hamiltonian $H_0 + mu_B g_J m_j B + frac(1, 8) B^2 r^2 sin^2 theta$ across same-parity $Delta l = 0, plus.minus 2$ alkali manifolds, capturing both linear Zeeman and high-$n$ diamagnetic shifts.],
-    outputs: [Lande $g_J$, expectation value $chevron.l r^2 chevron.r$, and per-field linear, diamagnetic, and total shifts in MHz.],
+    purpose: [Diagonalize the magnetic-field Hamiltonian $H_0 + mu_B g_J m_j B + frac(1, 8) B^2 r^2 sin^2 theta$ across same-parity $Delta l = 0, plus.minus 2$ alkali, even divalent, and `FJ` hyperfine manifolds, capturing perturbed Lande $g_J$ or $g_F$ factors and high-$n$ diamagnetic shifts.],
+    outputs: [Lande $g_J$ or $g_F$, expectation value $chevron.l r^2 chevron.r$, and per-field linear, diamagnetic, and total shifts in MHz.],
   ),
   "rabi": (
-    purpose: [Evaluate a two-photon Rydberg excitation ladder `ground -> inter -> rydberg` for two Gaussian laser beams, computing individual leg Rabi frequencies, effective two-photon Rabi frequency $Omega_"eff" = frac(Omega_1 Omega_2, 2 Delta)$, $pi$-pulse duration, intermediate-state scattering probability per $pi$ pulse, and ground/Rydberg AC light shifts.],
+    purpose: [Evaluate a two-photon Rydberg excitation ladder `ground -> inter -> rydberg` for two Gaussian laser beams on alkali or divalent atoms, computing individual leg Rabi frequencies, effective two-photon Rabi frequency $Omega_"eff" = frac(Omega_1 Omega_2, 2 Delta)$, $pi$-pulse duration, intermediate-state scattering probability per $pi$ pulse, and ground/Rydberg AC light shifts.],
     outputs: [Leg wavelengths in nm, reduced E1 matrix elements, Rabi frequencies in MHz, $pi$-pulse time in microseconds, scattering probability, and light shifts.],
   ),
   "pair": (
-    purpose: [Compute asymptotic van der Waals $C_6$ in GHz $mu$m#super[6], blockade radius $R_b = (frac(|C_6|, Omega))^(1/6)$, dominant Forster channels, and non-perturbative pair potential curves $V(R, theta)$ versus separation $R$ and polar angle $theta$. Supports heteronuclear pairs via `--species2`/`--state2`, external collinear `(E, B)` fields via `--e-field`/`--b-field`, and electrostatic multipole expansion up to `--multipole-order 5` adding dipole-quadrupole $C_8$ ($R^(-4)$) and first-order quadrupole-quadrupole $C_5$ ($R^(-5)$). For divalent `1S0` states, reports asymptotic $C_6$ and blockade radius from MQDT energies and Numerov dipole integrals.],
+    purpose: [Compute asymptotic van der Waals $C_6$ in GHz $mu$m#super[6], blockade radius $R_b = (frac(|C_6|, Omega))^(1/6)$, dominant Forster channels, and non-perturbative pair potential curves $V(R, theta)$ versus separation $R$ and polar angle $theta$. Supports alkali homonuclear and heteronuclear pairs via `--species2`/`--state2`, external collinear `(E, B)` fields via `--e-field`/`--b-field`, multipole expansion up to `--multipole-order 5`, channel-weighted even divalent `1S0`/`3S1`/`1D2`/`3D2` pair curves, and `171Yb`/`87Sr` nuclear-spin `FJ` hyperfine pair curves.],
     outputs: [Asymptotic $C_5$, $C_6$, $C_8$, blockade radius, field-shifted asymptotic energy, top Forster channels, and per-distance exact shift, perturbative shift, bare overlap squared, and strongest perturbing pair state.],
   ),
   "forster": (
-    purpose: [Scan all dipole-coupled pair channels within a configurable zero-field defect window `|Delta_0| <= max_defect_mhz` for homonuclear or heteronuclear alkali pairs, ranking near-resonant channels by defect and $C_3$ and solving non-perturbatively via Stark diagonalization for the exact electric tuning field $E_"res"$ where $Delta(E_"res") = 0$.],
+    purpose: [Scan all dipole-coupled pair channels within a configurable zero-field defect window `|Delta_0| <= max_defect_mhz` for alkali homonuclear or heteronuclear pairs, even divalent pairs, and odd-isotope `FJ` hyperfine pairs, ranking near-resonant channels by defect and $C_3$ and solving for alkali Stark tuning fields $E_"res"$.],
     outputs: [Ranked channel table with zero-field defect in MHz, resonant $C_3$ in GHz $mu$m#super[3], $C_6$ contribution, and solved tuning field $E_"res"$ in mV/cm.],
   ),
   "verify": (
-    purpose: [Run built-in numerical and literature physics verification checks. Default mode runs 6 fast core checks in under one second; `--all` runs the complete 44-case user-workflow benchmark suite spanning every simulation command across `7Li`, `23Na`, `39K`, `87Rb`, `133Cs`, `88Sr`, and `174Yb`.],
+    purpose: [Run built-in numerical and literature physics verification checks. Default mode runs 6 fast core checks in under one second; `--all` runs the complete 52-case user-workflow benchmark suite spanning every simulation command across `7Li`, `23Na`, `39K`, `87Rb`, `133Cs`, `88Sr`, `87Sr`, `174Yb`, and `171Yb`.],
     outputs: [Pass/fail scorecard table or JSON array; exits with status 1 if any check fails.],
   ),
   "reference": (
@@ -112,14 +112,15 @@ All inputs and outputs use explicit, standard atomic-physics and laboratory unit
 
 == State label syntax
 
-Two unambiguous state label formats are accepted across all commands:
+Three unambiguous state label formats are accepted across all commands:
 
 - *Alkali fine-structure and hyperfine states:* `<n><L><2J>/2` with optional `_F<F>`, for example `5S1/2`, `5S1/2_F1`, `6P3/2`, `53D3/2`, `70S1/2`, `45F7/2`.
-- *Divalent LS-coupled states:* `<n>_<2S+1><L><J>`, for example `60_1S0`, `15_1D2`, `15_3D2`, `20_3P1`.
+- *Even-isotope divalent LS-coupled states:* `<n>_<2S+1><L><J>`, for example `60_1S0`, `61_3S1`, `16_1D2`, `16_3D2`, `20_3P1`.
+- *Odd-isotope divalent `FJ` hyperfine states:* `<n_or_nu>_F<F>` or `<n_or_nu>_<L>_F<F>`, for example `54_F1/2`, `54.28_S_F1/2`, `54_F3/2`, `50_S_F9/2`.
 
 == Uncertainty estimation
 
-Every physics command displays an estimated 1-sigma `+/-` uncertainty inline on the terminal together with its physical basis and any active regime caveat, and emits the same numeric error budget inside an additive `"uncertainty"` object when `--json` is passed. Uncertainties are calibrated against the dev and sealed-holdout validation suite in `fugu-note.pdf`, and widen automatically when the solver enters a lower-accuracy regime such as uncalibrated `--ab-initio` penetrating states, strong Stark or short-range pair mixing, high-$n$ point-dipole optical tweezers, or odd divalent isotopes (`87Sr`, `171Yb`) where nuclear-spin $F J$ hyperfine mixing is omitted.
+Every physics command displays an estimated 1-sigma `+/-` uncertainty inline on the terminal together with its physical basis and any active regime caveat, and emits the same numeric error budget inside an additive `"uncertainty"` object when `--json` is passed. Uncertainties are calibrated against the dev and sealed-holdout validation suite in `fugu-note.pdf`, and widen automatically when the solver enters a lower-accuracy regime such as uncalibrated `--ab-initio` penetrating states, strong Stark or short-range pair mixing, or high-$n$ point-dipole optical tweezers.
 
 == Global CLI flags
 
@@ -193,10 +194,11 @@ The `crates/fugu` crate exposes every solver directly for Rust applications and 
   [`fugu::seaton::SeatonInterpolator`], [`new(r0, l_max)`, `eval_fg(e_au, l)`, `mu_from_rmat(e_au, l, r_mat)`, `verify_exact_hydrogen(n, l, eval_rmat)`.],
   [`fugu::numerov`], [`integrate_rydberg_wf_sqrt`, `radial_e1_rydberg`, `radial_e2_rydberg`, `outer_logderiv_numerov`.],
   [`fugu::alkali::AlkaliAtom`], [`new(data)`, `level(n, l, j)`, `level_ab_initio_dfcp(...)`, `reduced_e1(...)`, `reduced_e2(...)`, `einstein_a_e2(...)`, `exact_hydrogen_e2_fedvr(...)`, `ground_dynamic_pol_au(...)`, `find_tune_out_nm(...)`, `polarizability(...)`, `ponderomotive_polarizability(...)`.],
-  [`fugu::divalent::DivalentAtom`], [`new(data)`, `level(n, l, s, j)`, `series(...)`, `pair_c6_1s0(n)`, `clock_magic_wavelength_nm()`.],
+  [`fugu::divalent::DivalentAtom`], [`new(data)`, `level(n, l, s, j)`, `series(...)`, `reduced_e1`, `reduced_e2`, `compute_single_photon_drive`, `compute_lifetime`, `compute_stark_map`, `compute_zeeman_map`, `compute_two_photon_rabi`, `compute_pair_interaction`, `scan_forster_resonances`, `clock_magic_wavelength_nm()`.],
+  [`fugu::hyperfine_mqdt::HyperfineMqdtAtom`], [`new(data)`, `with_core_hfs(data, a_core_ghz)`, `series_nu(l, f, nu_min, nu_max)`, `find_level(...)`, `reduced_e1_fj`, `compute_stark_map`, `compute_zeeman_map`, `compute_pair_interaction`, `scan_forster_resonances`.],
   [`fugu::fields`], [`compute_stark_map`, `compute_zeeman_map`, `compute_lifetime`, `compute_two_photon_rabi`, `compute_single_photon_drive`, `single_atom_dressed_energy_au`, `clausius_mossotti`.],
   [`fugu::pair`], [`compute_pair_interaction`, `compute_pair_interaction_ext`, `compute_resonant_c3`, `scan_forster_resonances`.],
-  [`fugu::uncertainty`], [`alkali_level_unc`, `divalent_level_unc`, `single_photon_drive_unc`, `lifetime_unc`, `polarizability_unc`, `tweezer_pol_unc`, `stark_unc`, `zeeman_unc`, `rabi_unc`, `alkali_pair_unc`, `divalent_pair_unc`, `forster_scan_unc`.],
+  [`fugu::uncertainty`], [`alkali_level_unc`, `divalent_level_unc`, `hyperfine_level_unc`, `single_photon_drive_unc`, `divalent_single_photon_drive_unc`, `lifetime_unc`, `divalent_lifetime_unc`, `polarizability_unc`, `tweezer_pol_unc`, `stark_unc`, `zeeman_unc`, `rabi_unc`, `divalent_rabi_unc`, `alkali_pair_unc`, `divalent_pair_ext_unc`, `forster_scan_unc`.],
 )
 
 Example embedding in Rust:
@@ -237,5 +239,5 @@ Every row below is measured live from `fugu verify --all --json` during `make ma
 ]
 
 #note[
-  *Scope of conformance.* Alkali calculations pass across spectra, zero-shot high-$l$ series, reduced `E1` and `E2` matrix elements, microwave single-photon drive, RPA ionic cores, continuum ground-state polarizabilities, `1064 nm` point-dipole and finite-waist Gaussian/bottle optical tweezers, tune-out wavelengths, natural linewidths, `300 K` BBR lifetimes, DC Stark maps, Zeeman plus diamagnetic shifts, two-photon Rabi ladders, electric-field-tuned Forster resonances, external-field and heteronuclear `87Rb + 133Cs` pair interactions, and `C5`/`C6`/`C8` multipole curves. Divalent `88Sr` and `174Yb` cover perturbed MQDT energy spectra, channel mixing fractions $|Z_o|^2$, `1S0` asymptotic $C_6$, and tabulated CI clock magic wavelengths; open two-electron gaps are analyzed in `fugu-note.pdf`.
+  *Scope of conformance.* Alkali calculations pass across spectra, zero-shot high-$l$ series, reduced `E1` and `E2` matrix elements, microwave single-photon drive, RPA ionic cores, continuum ground-state polarizabilities, `1064 nm` point-dipole and finite-waist Gaussian/bottle optical tweezers, tune-out wavelengths, natural linewidths, `300 K` BBR lifetimes, DC Stark maps, Zeeman plus diamagnetic shifts, two-photon Rabi ladders, electric-field-tuned Forster resonances, external-field and heteronuclear `87Rb + 133Cs` pair interactions, and `C5`/`C6`/`C8` multipole curves. Divalent `88Sr`, `87Sr`, `174Yb`, and `171Yb` cover perturbed MQDT energy spectra, channel-weighted `E1`/`E2` dipoles, `300 K` lifetimes, perturbed Lande $g_J$ and $g_F$ Zeeman shifts, DC Stark maps, two-photon excitation ladders, non-perturbative pair curves, and analytic $L S -> j j -> F J$ hyperfine mixing; remaining Lab frontiers in two-electron ab initio CI+RPA clock magic wavelengths and pole-safe sparse MQDT fitting are analyzed in `fugu-note.pdf`.
 ]

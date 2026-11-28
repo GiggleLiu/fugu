@@ -141,6 +141,12 @@ pub fn radial_rk_rydberg(nu1: f64, l1: usize, nu2: f64, l2: usize, k: usize, alp
     total
 }
 
+/// Evaluate radial overlap integral `<nu1 l1 | nu2 l2>` in atomic units (`k = 0`)
+/// used for multichannel MQDT magnetic-dipole matrix elements across hyperfine thresholds.
+pub fn radial_overlap_rydberg(nu1: f64, l1: usize, nu2: f64, l2: usize, alpha_d: f64) -> f64 {
+    radial_rk_rydberg(nu1, l1, nu2, l2, 0, alpha_d)
+}
+
 /// Evaluate dipole radial integral `<nu1 l1 | r | nu2 l2>` in `a0`.
 pub fn radial_e1_rydberg(nu1: f64, l1: usize, nu2: f64, l2: usize, alpha_d: f64) -> f64 {
     radial_rk_rydberg(nu1, l1, nu2, l2, 1, alpha_d)

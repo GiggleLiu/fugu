@@ -59,6 +59,10 @@ pub struct MqdtTable {
     pub energy_scale: String,
     pub single_series: BTreeMap<String, MqdtSingleSeriesData>,
     pub coupled_d2: Option<MqdtCoupledD2Data>,
+    /// Low-lying NIST valence states below the Rydberg MQDT ladder (e.g. `5_1S0`, `5_3P1`, `5_1P1`)
+    /// in `cm^-1` for radiative decay and two-photon excitation ladders.
+    #[serde(default)]
+    pub low_n_levels_cm: BTreeMap<String, f64>,
 }
 
 /// Complete provenance-backed atomic record for one isotope.

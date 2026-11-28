@@ -137,8 +137,9 @@ pub fn parse_l_letter(c: char) -> Option<usize> {
     }
 }
 
-/// Parsed atomic state label supporting both alkali (`70S1/2`, `53D3/2`, `5S1/2_F1`)
-/// and divalent (`15_1D2`, `15_3D2`, `60_1S0`, `20_3P1`) notations.
+/// Parsed atomic state label supporting alkali (`70S1/2`, `53D3/2`, `5S1/2_F1`),
+/// even-isotope divalent (`15_1D2`, `15_3D2`, `60_1S0`, `20_3P1`), and odd-isotope
+/// nuclear-spin `FJ` hyperfine (`54_F1/2`, `54_F3/2`, `54.28_S_F1/2`, `50_S_F9/2`) notations.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct StateSpec {
     pub n: usize,
@@ -146,10 +147,13 @@ pub struct StateSpec {
     pub s: f64,
     pub j: f64,
     pub f: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nu_target: Option<f64>,
 }
 
 impl StateSpec {
-    /// Parse a state label string such as `70S1/2`, `53D3/2`, `5S1/2_F1`, `15_1D2`, or `60_1S0`.
+    /// Parse a state label string such as `70S1/2`, `53D3/2`, `5S1/2_F1`, `15_1D2`, `60_1S0`,
+    /// `54_F1/2`, `54.28_S_F1/2`, `54_P_F3/2`, or `50_S_F9/2`.
     pub fn parse(raw: &str) -> Result<Self> {
         let s = raw.trim();
         // Split optional `_F<val>` suffix for hyperfine levels
@@ -160,6 +164,29 @@ impl StateSpec {
         } else {
             (s, None)
         };
+
+        // Check odd-isotope FJ divalent shorthand when `_F<val>` was present:
+        //   - `<n_or_nu>_F<F>` (defaults to L=0 S-series, e.g. `54_F1/2`, `54.28_F1/2`, `54_F3/2`)
+        //   - `<n_or_nu>_<L>_F<F>` (e.g. `54_S_F1/2`, `54_P_F3/2`, `50_S_F9/2`, `54.28_S_F1/2`)
+        if f_val.is_some() {
+            if let Ok(nf) = main.parse::<f64>() {
+                let n = nf.floor().max(1.0) as usize;
+                let nu_t = if (nf - nf.floor()).abs() > 1.0e-6 { Some(nf) } else { None };
+                return Ok(Self { n, l: 0, s: 0.0, j: 0.0, f: f_val, nu_target: nu_t });
+            }
+            if let Some((n_part, l_part)) = main.split_once('_') {
+                let lt = l_part.trim();
+                if lt.len() == 1 {
+                    if let (Ok(nf), Some(l)) =
+                        (n_part.trim().parse::<f64>(), parse_l_letter(lt.chars().next().unwrap()))
+                    {
+                        let n = nf.floor().max(1.0) as usize;
+                        let nu_t = if (nf - nf.floor()).abs() > 1.0e-6 { Some(nf) } else { None };
+                        return Ok(Self { n, l, s: 0.0, j: 0.0, f: f_val, nu_target: nu_t });
+                    }
+                }
+            }
+        }
 
         // Check divalent syntax: `<n>_<2S+1><L><J>` or `<n> <2S+1><L><J>`
         if let Some((n_part, term_part)) = main.split_once('_').or_else(|| main.split_once(' ')) {
@@ -185,7 +212,7 @@ impl StateSpec {
             if mult == 0 {
                 bail!("spin multiplicity must be >= 1 in '{raw}'");
             }
-            return Ok(Self { n, l, s: (mult as f64 - 1.0) * 0.5, j, f: f_val });
+            return Ok(Self { n, l, s: (mult as f64 - 1.0) * 0.5, j, f: f_val, nu_target: None });
         }
 
         // Alkali syntax: `<n><L><2J>/2` or `<n><L><J>`
@@ -200,10 +227,10 @@ impl StateSpec {
             .ok_or_else(|| anyhow::anyhow!("invalid orbital letter '{l_c}' in '{raw}'"))?;
         let j_str = &main[pos + 1..];
         let j = if j_str.is_empty() { l as f64 + 0.5 } else { parse_half_int(j_str)? };
-        Ok(Self { n, l, s: 0.5, j, f: f_val })
+        Ok(Self { n, l, s: 0.5, j, f: f_val, nu_target: None })
     }
 
-    /// Format concisely for display (`70S1/2` for alkali, `15_1D2` for divalent).
+    /// Format concisely for display (`70S1/2` for alkali, `15_1D2` for divalent, `54_S_F1/2` for FJ).
     pub fn display_label(&self) -> String {
         if (self.s - 0.5).abs() < 1e-6 {
             let j2 = (2.0 * self.j).round() as i32;
@@ -216,6 +243,17 @@ impl StateSpec {
                 }
             } else {
                 base
+            }
+        } else if let Some(fv) = self.f {
+            let f_str = if (fv - fv.round()).abs() < 1e-6 {
+                format!("F{}", fv.round() as i32)
+            } else {
+                format!("F{}/2", (2.0 * fv).round() as i32)
+            };
+            if let Some(nu) = self.nu_target {
+                format!("{:.2}_{}_{}", nu, l_letter(self.l), f_str)
+            } else {
+                format!("{}_{}_{}", self.n, l_letter(self.l), f_str)
             }
         } else {
             let mult = (2.0 * self.s + 1.0).round() as i32;

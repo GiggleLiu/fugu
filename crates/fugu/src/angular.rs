@@ -1,4 +1,7 @@
-//! Exact Racah-Wigner angular momentum algebra (3j, 6j, spherical tensors, E1/E2 couplings, Lande g).
+//! Exact Racah-Wigner angular momentum algebra (3j, 6j, 9j, spherical tensors,
+//! E1/E2 couplings, Lande g, and LS -> jj -> FJ frame transformations).
+
+use nalgebra::DMatrix;
 
 use crate::constants::G_S;
 
@@ -335,4 +338,339 @@ pub fn spin_orbit_polar_density(l: usize, j: f64, mj: f64, cos_theta: f64) -> f6
         }
     }
     dens
+}
+
+/// Exact Wigner 9j symbol `{j1 j2 j3; j4 j5 j6; j7 j8 j9}` via exact 6j summation.
+#[allow(clippy::too_many_arguments)]
+pub fn wigner9j(
+    j1: f64,
+    j2: f64,
+    j3: f64,
+    j4: f64,
+    j5: f64,
+    j6: f64,
+    j7: f64,
+    j8: f64,
+    j9: f64,
+) -> f64 {
+    let a = (2.0 * j1).round() as i32;
+    let b = (2.0 * j2).round() as i32;
+    let c = (2.0 * j3).round() as i32;
+    let d = (2.0 * j4).round() as i32;
+    let e = (2.0 * j5).round() as i32;
+    let f = (2.0 * j6).round() as i32;
+    let g = (2.0 * j7).round() as i32;
+    let h = (2.0 * j8).round() as i32;
+    let i = (2.0 * j9).round() as i32;
+
+    if tri_log(a, b, c).is_none()
+        || tri_log(d, e, f).is_none()
+        || tri_log(g, h, i).is_none()
+        || tri_log(a, d, g).is_none()
+        || tri_log(b, e, h).is_none()
+        || tri_log(c, f, i).is_none()
+    {
+        return 0.0;
+    }
+
+    let x_min = (a - i).abs().max((d - h).abs()).max((b - f).abs());
+    let x_max = (a + i).min(d + h).min(b + f);
+    if x_min > x_max {
+        return 0.0;
+    }
+
+    let mut total = 0.0;
+    let mut x2 = x_min;
+    while x2 <= x_max {
+        if (x2 + a + i) % 2 == 0 {
+            let x = 0.5 * (x2 as f64);
+            let s1 = wigner6j(j1, j4, j7, j8, j9, x);
+            if s1 != 0.0 {
+                let s2 = wigner6j(j2, j5, j8, j4, x, j6);
+                if s2 != 0.0 {
+                    let s3 = wigner6j(j3, j6, j9, x, j1, j2);
+                    if s3 != 0.0 {
+                        let sign = if x2.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                        total += sign * (x2 as f64 + 1.0) * s1 * s2 * s3;
+                    }
+                }
+            }
+        }
+        x2 += 1;
+    }
+    total
+}
+
+/// Reduced LS-coupled tensor element `<l1 s j1 || C^(k) || l2 s j2>` for general spin `s`
+/// (e.g. divalent `s = 0` singlet or `s = 1` triplet).
+pub fn ck_lsj(l1: usize, s: f64, j1: f64, l2: usize, j2: f64, k: usize) -> f64 {
+    let cl = ck_l(l1, l2, k);
+    if cl == 0.0 {
+        return 0.0;
+    }
+    let exp_p = (j1 + l2 as f64 + k as f64 + s).round() as i32;
+    let sign = if exp_p.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+    sign * ((2.0 * j1 + 1.0) * (2.0 * j2 + 1.0)).sqrt()
+        * wigner6j(j1, k as f64, j2, l2 as f64, s, l1 as f64)
+        * cl
+}
+
+/// Spherical tensor matrix element `<l1 s j1 m1 | C^(k)_q | l2 s j2 m2>` in LS coupling.
+#[allow(clippy::too_many_arguments)]
+pub fn angular_ck_lsj(
+    l1: usize,
+    s: f64,
+    j1: f64,
+    m1: f64,
+    l2: usize,
+    j2: f64,
+    m2: f64,
+    k: usize,
+    q: i32,
+) -> f64 {
+    let exp_p = (j1 - m1).round() as i32;
+    let sign = if exp_p.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+    sign * wigner3j(j1, k as f64, j2, -m1, q as f64, m2) * ck_lsj(l1, s, j1, l2, j2, k)
+}
+
+/// Matrix element `<l1 s j1 m1 | sin^2(theta) | l2 s j2 m2>` in LS coupling.
+#[allow(clippy::too_many_arguments)]
+pub fn angular_sin2_theta_lsj(
+    l1: usize,
+    s: f64,
+    j1: f64,
+    m1: f64,
+    l2: usize,
+    j2: f64,
+    m2: f64,
+) -> f64 {
+    if (m1 - m2).abs() > 1e-9 {
+        return 0.0;
+    }
+    let delta = if l1 == l2 && (j1 - j2).abs() < 1e-9 { 1.0 } else { 0.0 };
+    let c20 = angular_ck_lsj(l1, s, j1, m1, l2, j2, m2, 2, 0);
+    (2.0 / 3.0) * (delta - c20)
+}
+
+/// Pure LS-coupling Lande `g_J` factor for arbitrary `(L, S, J)`.
+pub fn lande_gj_ls(l: usize, s: f64, j: f64) -> f64 {
+    if j <= 0.0 {
+        return 0.0;
+    }
+    let lf = l as f64;
+    let num = j * (j + 1.0) + s * (s + 1.0) - lf * (lf + 1.0);
+    let den = 2.0 * j * (j + 1.0);
+    1.0 + (G_S - 1.0) * (num / den)
+}
+
+/// Exact `LS -> jj` frame transformation `<((s_c l_c) j_c, (s_r l_r) j_r) J | ((s_c s_r) S, (l_c l_r) L) J>`
+/// (Peper et al. PRX 15, 011009, 2025, Eq. A7).
+#[allow(clippy::too_many_arguments)]
+pub fn u_ls_to_jj(
+    lc: f64,
+    sc: f64,
+    jc: f64,
+    lr: f64,
+    sr: f64,
+    jr: f64,
+    l_tot: f64,
+    s_tot: f64,
+    j_tot: f64,
+) -> f64 {
+    let pref =
+        ((2.0 * s_tot + 1.0) * (2.0 * l_tot + 1.0) * (2.0 * jc + 1.0) * (2.0 * jr + 1.0)).sqrt();
+    pref * wigner9j(sc, lc, jc, sr, lr, jr, s_tot, l_tot, j_tot)
+}
+
+/// Exact `jj -> FJ` nuclear-spin hyperfine frame transformation
+/// `<((J_c I) F_c, j_r) F | ((J_c j_r) J, I) F>` (Peper et al. PRX 15, 011009, 2025, Eq. A13).
+pub fn u_jj_to_fj(i_nuc: f64, jc: f64, fc: f64, jr: f64, f_tot: f64, j_tot: f64) -> f64 {
+    let exp_p = (i_nuc + jr + fc + j_tot).round() as i32;
+    let sign = if exp_p.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+    let pref = ((2.0 * j_tot + 1.0) * (2.0 * fc + 1.0)).sqrt();
+    sign * pref * wigner6j(i_nuc, jc, fc, jr, f_tot, j_tot)
+}
+
+/// Channel listing and frame-transformation matrix `(fj_channels, ls_channels, u_mat)`.
+pub type FjFrameTransform = (Vec<(f64, f64)>, Vec<(usize, f64)>, DMatrix<f64>);
+
+/// Build the exact orthogonal `LS -> jj -> FJ` frame transformation matrix `U_{iF, alpha}` for
+/// an `s_{1/2}` ionic core (`l_c = 0, s_c = 1/2, j_c = 1/2`) with nuclear spin `i_nuc`,
+/// Rydberg orbital angular momentum `lr`, and total angular momentum `f_tot`.
+///
+/// Returns `(fj_channels, ls_channels, u_mat)` where:
+/// - `fj_channels` lists `(F_c, j_r)` pairs,
+/// - `ls_channels` lists `(S, J)` pairs (`L = lr`),
+/// - `u_mat` satisfies `u_mat^T * u_mat = I` to machine precision (`< 1e-14`).
+pub fn u_ls_to_fj_matrix(lr: usize, i_nuc: f64, f_tot: f64) -> FjFrameTransform {
+    let mut fj_chans = Vec::new();
+    let fc_list = if i_nuc < 1.0e-9 { vec![0.5] } else { vec![i_nuc - 0.5, i_nuc + 0.5] };
+    let jr_list = if lr == 0 { vec![0.5] } else { vec![lr as f64 - 0.5, lr as f64 + 0.5] };
+    for fc in fc_list {
+        for &jr in &jr_list {
+            if (fc - jr).abs() - 1.0e-9 <= f_tot && f_tot <= fc + jr + 1.0e-9 {
+                fj_chans.push((fc, jr));
+            }
+        }
+    }
+
+    let mut ls_chans = Vec::new();
+    for s in [0usize, 1usize] {
+        let j_lo = lr.abs_diff(s);
+        let j_hi = lr + s;
+        for ji in j_lo..=j_hi {
+            let j = ji as f64;
+            if (j - i_nuc).abs() - 1.0e-9 <= f_tot && f_tot <= j + i_nuc + 1.0e-9 {
+                ls_chans.push((s, j));
+            }
+        }
+    }
+
+    let mut u = DMatrix::<f64>::zeros(fj_chans.len(), ls_chans.len());
+    for (r, &(fc, jr)) in fj_chans.iter().enumerate() {
+        for (c, &(s, j)) in ls_chans.iter().enumerate() {
+            u[(r, c)] = u_jj_to_fj(i_nuc, 0.5, fc, jr, f_tot, j)
+                * u_ls_to_jj(0.0, 0.5, 0.5, lr as f64, 0.5, jr, lr as f64, s as f64, j);
+        }
+    }
+    (fj_chans, ls_chans, u)
+}
+
+/// Reduced electric multipole tensor `<(F_c1, l1 j_r1) F1 || C^(k) || (F_c2, l2 j_r2) F2>`
+/// in the `FJ` fragmentation basis for an operator acting solely on the Rydberg electron.
+#[allow(clippy::too_many_arguments)]
+pub fn ck_fj(
+    fc1: f64,
+    l1: usize,
+    jr1: f64,
+    f1: f64,
+    fc2: f64,
+    l2: usize,
+    jr2: f64,
+    f2: f64,
+    k: usize,
+) -> f64 {
+    if (fc1 - fc2).abs() > 1.0e-9 {
+        return 0.0;
+    }
+    let cj = ck_j(l1, jr1, l2, jr2, k);
+    if cj == 0.0 {
+        return 0.0;
+    }
+    let exp_p = (fc1 + jr2 + f1 + k as f64).round() as i32;
+    let sign = if exp_p.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+    sign * ((2.0 * f1 + 1.0) * (2.0 * f2 + 1.0)).sqrt()
+        * wigner6j(jr1, f1, fc1, f2, jr2, k as f64)
+        * cj
+}
+
+/// Electric multipole matrix element `<(F_c1, l1 j_r1) F1 m1 | C^(k)_q | (F_c2, l2 j_r2) F2 m2>`
+/// in the `FJ` basis.
+#[allow(clippy::too_many_arguments)]
+pub fn angular_ck_fj(
+    fc1: f64,
+    l1: usize,
+    jr1: f64,
+    f1: f64,
+    m1: f64,
+    fc2: f64,
+    l2: usize,
+    jr2: f64,
+    f2: f64,
+    m2: f64,
+    k: usize,
+    q: i32,
+) -> f64 {
+    let exp_p = (f1 - m1).round() as i32;
+    let sign = if exp_p.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+    sign * wigner3j(f1, k as f64, f2, -m1, q as f64, m2)
+        * ck_fj(fc1, l1, jr1, f1, fc2, l2, jr2, f2, k)
+}
+
+/// Matrix element `<(F_c1, l1 j_r1) F1 m1 | sin^2(theta) | (F_c2, l2 j_r2) F2 m2>` in the `FJ` basis.
+#[allow(clippy::too_many_arguments)]
+pub fn angular_sin2_theta_fj(
+    fc1: f64,
+    l1: usize,
+    jr1: f64,
+    f1: f64,
+    m1: f64,
+    fc2: f64,
+    l2: usize,
+    jr2: f64,
+    f2: f64,
+    m2: f64,
+) -> f64 {
+    if (m1 - m2).abs() > 1.0e-9 || (fc1 - fc2).abs() > 1.0e-9 {
+        return 0.0;
+    }
+    let delta =
+        if l1 == l2 && (jr1 - jr2).abs() < 1.0e-9 && (f1 - f2).abs() < 1.0e-9 { 1.0 } else { 0.0 };
+    let c20 = angular_ck_fj(fc1, l1, jr1, f1, m1, fc2, l2, jr2, f2, m2, 2, 0);
+    (2.0 / 3.0) * (delta - c20)
+}
+
+/// Reduced paramagnetic Lande `g_F` channel matrix element
+/// `<(J_c I) F_c1, (l_r s_r) j_r1; F || g_s J_c + l_r + g_s s_r || (J_c I) F_c2, (l_r s_r) j_r2; F> / sqrt(F(F+1)(2F+1))`
+/// for an `s_{1/2}` ionic core (`l_c = 0, j_c = 1/2`).
+#[allow(clippy::too_many_arguments)]
+pub fn g_f_matrix_elem_fj(
+    i_nuc: f64,
+    jc: f64,
+    lr: usize,
+    fc1: f64,
+    jr1: f64,
+    fc2: f64,
+    jr2: f64,
+    f_tot: f64,
+) -> f64 {
+    if f_tot <= 0.0 {
+        return 0.0;
+    }
+    let norm = (f_tot * (f_tot + 1.0) * (2.0 * f_tot + 1.0)).sqrt();
+    let mut tot = 0.0;
+
+    // 1. Core electronic spin g_s * J_c (diagonal in j_r)
+    if (jr1 - jr2).abs() < 1.0e-9 {
+        let red_jc = (jc * (jc + 1.0) * (2.0 * jc + 1.0)).sqrt();
+        let p_fc = (jc + i_nuc + fc2 + 1.0).round() as i32;
+        let s_fc = if p_fc.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+        let red_fc = s_fc
+            * ((2.0 * fc1 + 1.0) * (2.0 * fc2 + 1.0)).sqrt()
+            * wigner6j(jc, fc1, i_nuc, fc2, jc, 1.0)
+            * red_jc;
+
+        let p_f = (fc1 + jr1 + f_tot + 1.0).round() as i32;
+        let s_f = if p_f.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+        let red_f = s_f * (2.0 * f_tot + 1.0) * wigner6j(fc1, f_tot, jr1, f_tot, fc2, 1.0) * red_fc;
+        tot += G_S * red_f;
+    }
+
+    // 2. Rydberg electron l_r + g_s * s_r (diagonal in F_c)
+    if (fc1 - fc2).abs() < 1.0e-9 {
+        let lf = lr as f64;
+        let red_l = if lr > 0 {
+            let pl = (lf + 0.5 + jr2 + 1.0).round() as i32;
+            let sl = if pl.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+            sl * ((2.0 * jr1 + 1.0) * (2.0 * jr2 + 1.0)).sqrt()
+                * wigner6j(lf, jr1, 0.5, jr2, lf, 1.0)
+                * (lf * (lf + 1.0) * (2.0 * lf + 1.0)).sqrt()
+        } else {
+            0.0
+        };
+        let ps = (lf + 0.5 + jr1 + 1.0).round() as i32;
+        let ss = if ps.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+        let red_s = ss
+            * ((2.0 * jr1 + 1.0) * (2.0 * jr2 + 1.0)).sqrt()
+            * wigner6j(0.5, jr1, lf, jr2, 0.5, 1.0)
+            * (0.5 * 1.5 * 2.0_f64).sqrt();
+        let red_jr = red_l + G_S * red_s;
+
+        let pf = (fc1 + jr2 + f_tot + 1.0).round() as i32;
+        let sf = if pf.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+        let red_f = sf * (2.0 * f_tot + 1.0) * wigner6j(jr1, f_tot, fc1, f_tot, jr2, 1.0) * red_jr;
+        tot += red_f;
+    }
+
+    tot / norm
 }

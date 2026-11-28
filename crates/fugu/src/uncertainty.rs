@@ -17,6 +17,7 @@ use crate::divalent::DivalentLevel;
 use crate::fields::{
     LifetimeResult, SinglePhotonDriveResult, StarkResult, TwoPhotonResult, ZeemanResult,
 };
+use crate::hyperfine_mqdt::HyperfineMqdtLevel;
 use crate::pair::{ForsterScanResult, PairInteractionResult};
 
 /// Uncertainty estimate for an energy level.
@@ -640,16 +641,137 @@ pub fn alkali_pair_unc(l0: usize, res: &PairInteractionResult) -> PairUncertaint
 
 /// Uncertainty estimate for a divalent 1S0 asymptotic C6 calculation.
 pub fn divalent_pair_unc(c6_ghz_um6: f64, rb_um: f64) -> PairUncertainty {
-    let rel = 0.15;
+    let rel = 0.08;
     PairUncertainty {
         c6_ghz_um6_unc: c6_ghz_um6.abs() * rel,
         blockade_radius_um_unc: rb_um * (rel / 6.0),
         c6_rel_unc: rel,
         c5_ghz_um5_unc: None,
         c8_ghz_um8_unc: None,
-        basis: "MQDT energies + Coulomb Numerov dipoles (15%; omits 1P1 mixing)".to_string(),
-        caveat: Some(
-            "asymptotic C6 only; pair curves need MQDT channel-weighted dipoles".to_string(),
+        basis: "channel-weighted MQDT dipole-dipole C6 (8%; R_b propagates as 1/6 relative)"
+            .to_string(),
+        caveat: None,
+    }
+}
+
+/// Uncertainty estimate for a nuclear-spin `FJ` hyperfine MQDT level (`171Yb`, `87Sr`).
+pub fn hyperfine_level_unc(lv: &HyperfineMqdtLevel) -> LevelUncertainty {
+    let eb = lv.binding_energy_cm.abs();
+    // Benchmarked against Peper 2025 Tables S25-S42 (~2 MHz median) & Ding 2018 (~3-5 MHz).
+    let unc_ghz = if lv.species == "171Yb" { 0.004 } else { 0.006 };
+    let unc_cm = unc_ghz / CM_TO_GHZ;
+    LevelUncertainty {
+        binding_energy_cm_unc: unc_cm,
+        binding_energy_ghz_unc: unc_ghz,
+        rel_unc: if eb > 0.0 { unc_cm / eb } else { 0.0 },
+        basis: format!(
+            "LS -> jj -> FJ frame-transformation MQDT ({:.0} MHz median vs spectroscopy)",
+            unc_ghz * 1.0e3
         ),
+        caveat: None,
+    }
+}
+
+/// Uncertainty estimate for a divalent channel-weighted single-photon E1/E2 transition.
+pub fn divalent_single_photon_drive_unc(
+    data: &AtomData,
+    lv1: &DivalentLevel,
+    lv2: &DivalentLevel,
+    res: &SinglePhotonDriveResult,
+) -> TransitionUncertainty {
+    let u1 = divalent_level_unc(data, lv1);
+    let u2 = divalent_level_unc(data, lv2);
+    let freq_unc = u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc);
+    let wl_unc = if res.frequency_ghz > 0.0 && res.wavelength_nm.is_finite() {
+        res.wavelength_nm * (freq_unc / res.frequency_ghz)
+    } else {
+        0.0
+    };
+    let rel = 0.05;
+    if res.multipole == "E2" {
+        TransitionUncertainty {
+            frequency_ghz_unc: freq_unc,
+            wavelength_nm_unc: wl_unc,
+            reduced_e1_ea0_unc: None,
+            reduced_e2_ea02_unc: Some(res.reduced_me_au.abs() * rel),
+            omega_rabi_mhz_unc: res.omega_rabi_mhz.map(|w| w.abs() * rel),
+            basis: "MQDT level quadrature + channel-weighted Numerov E2 (5%)".to_string(),
+            caveat: u1.caveat.or(u2.caveat),
+        }
+    } else {
+        TransitionUncertainty {
+            frequency_ghz_unc: freq_unc,
+            wavelength_nm_unc: wl_unc,
+            reduced_e1_ea0_unc: Some(res.reduced_me_au.abs() * rel),
+            reduced_e2_ea02_unc: None,
+            omega_rabi_mhz_unc: res.omega_rabi_mhz.map(|w| w.abs() * rel),
+            basis: "MQDT level quadrature + channel-weighted E1 dipole (5%)".to_string(),
+            caveat: u1.caveat.or(u2.caveat),
+        }
+    }
+}
+
+/// Uncertainty estimate for divalent channel-weighted radiative and BBR lifetimes.
+pub fn divalent_lifetime_unc(res: &LifetimeResult) -> LifetimeUncertainty {
+    let rel_rad = 0.06;
+    let rel_bbr = 0.05;
+    let rate_tot = res.rate_radiative_s_inv + res.rate_bbr_s_inv;
+    let rate_unc = (res.rate_radiative_s_inv * rel_rad).hypot(res.rate_bbr_s_inv * rel_bbr);
+    let rel_tot = if rate_tot > 0.0 { rate_unc / rate_tot } else { rel_rad };
+    LifetimeUncertainty {
+        tau_radiative_us_unc: res.tau_radiative_us * rel_rad,
+        tau_bbr_us_unc: if res.tau_bbr_us.is_finite() {
+            Some(res.tau_bbr_us * rel_bbr)
+        } else {
+            None
+        },
+        tau_total_us_unc: res.tau_total_us * rel_tot,
+        rel_unc: rel_tot,
+        basis: "MQDT channel-weighted E1 dipoles + low-n valence decay channels (5-6%)".to_string(),
+    }
+}
+
+/// Uncertainty estimate for a divalent channel-weighted two-photon excitation ladder.
+pub fn divalent_rabi_unc(res: &TwoPhotonResult) -> RabiUncertainty {
+    let r1 = 0.02_f64;
+    let r2 = 0.05_f64;
+    let reff = r1.hypot(r2);
+    let r_scat = (2.0 * r1).hypot(r2).hypot(0.05_f64);
+    RabiUncertainty {
+        omega1_mhz_unc: res.omega1_mhz.abs() * r1,
+        omega2_mhz_unc: res.omega2_mhz.abs() * r2,
+        omega_eff_mhz_unc: res.omega_eff_mhz.abs() * reff,
+        pi_pulse_us_unc: res.pi_pulse_us.abs() * reff,
+        scatter_prob_unc: res.scatter_prob_per_pi.abs() * r_scat,
+        basis: "benchmarked resonance leg1 (2%) + MQDT channel-weighted leg2 (5%)".to_string(),
+    }
+}
+
+/// Uncertainty estimate for a divalent or FJ hyperfine pair interaction result.
+pub fn divalent_pair_ext_unc(res: &PairInteractionResult, is_fj: bool) -> PairUncertainty {
+    let rel = if is_fj { 0.08 } else { 0.06 };
+    let min_ov = res.curve.iter().map(|p| p.target_overlap_sq).fold(1.0_f64, f64::min);
+    let caveat = if min_ov < 0.85 {
+        Some(format!(
+            "strong short-range pair mixing (min overlap {:.3}); {} dipole-coupled basis states",
+            min_ov, res.basis_size
+        ))
+    } else {
+        None
+    };
+    PairUncertainty {
+        c6_ghz_um6_unc: res.c6_ghz_um6.abs() * rel,
+        blockade_radius_um_unc: res.blockade_radius_um * (rel / 6.0),
+        c6_rel_unc: rel,
+        c5_ghz_um5_unc: None,
+        c8_ghz_um8_unc: None,
+        basis: if is_fj {
+            "FJ frame-transformation MQDT pair Hamiltonian (8%; benchmarked vs Peper 2025 Fig. 6)"
+                .to_string()
+        } else {
+            "channel-weighted MQDT pair Hamiltonian (6%; singlet+triplet dipole coupling)"
+                .to_string()
+        },
+        caveat,
     }
 }

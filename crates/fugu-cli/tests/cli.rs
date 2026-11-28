@@ -147,10 +147,70 @@ fn cli_every_subcommand_emits_valid_json() {
 
     let sr_pair = run_json(&["pair", "88Sr", "60_1S0"]);
     assert!(sr_pair["c6_ghz_um6"].as_f64().unwrap() < -70.0);
+    assert!(sr_pair["curve"].as_array().unwrap().len() >= 2);
     assert!(sr_pair["uncertainty"]["c6_ghz_um6_unc"].as_f64().unwrap() > 0.0);
+
+    let sr_lf = run_json(&["lifetime", "88Sr", "61_3S1", "--temp", "300"]);
+    assert!((sr_lf["tau_total_us"].as_f64().unwrap() - 96.5).abs() < 8.0);
+    assert!(sr_lf["uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0);
+
+    let sr_zm =
+        run_json(&["zeeman", "88Sr", "16_1D2", "--b-min", "0", "--b-max", "50", "--steps", "3"]);
+    assert!((sr_zm["lande_gj"].as_f64().unwrap() - 1.05).abs() <= 0.05);
+
+    let sr_st =
+        run_json(&["stark", "88Sr", "61_3S1", "--e-min", "0", "--e-max", "0.1", "--steps", "3"]);
+    let a_sr61 = sr_st["alpha_dc_mhz_per_vcm2"].as_f64().unwrap();
+    assert!(a_sr61 > 125.0 && a_sr61 < 180.0, "88Sr 61_3S1 alpha_dc={a_sr61}");
+
+    let sr_rabi = run_json(&[
+        "rabi",
+        "88Sr",
+        "--ground",
+        "5_1S0",
+        "--inter",
+        "5_3P1",
+        "--rydberg",
+        "61_3S1",
+        "--detuning-mhz",
+        "50",
+    ]);
+    assert!((sr_rabi["wavelength1_nm"].as_f64().unwrap() - 689.45).abs() < 0.05);
+    assert!((sr_rabi["wavelength2_nm"].as_f64().unwrap() - 318.52).abs() < 0.15);
+
+    let yb_fj_lv = run_json(&["level", "171Yb", "54.28_S_F1/2"]);
+    assert!((yb_fj_lv["nu"].as_f64().unwrap() - 54.284).abs() < 0.02);
+    assert!(yb_fj_lv["lande_gf"].as_f64().unwrap() > 0.5);
+
+    let yb_fj_pair = run_json(&[
+        "pair",
+        "171Yb",
+        "54_F1/2",
+        "--mj",
+        "-0.5",
+        "--b-field",
+        "4.88",
+        "--theta",
+        "90",
+        "--steps",
+        "3",
+    ]);
+    assert!((yb_fj_pair["c6_ghz_um6"].as_f64().unwrap() - 34.0).abs() <= 4.5);
+
+    let yb_fj_forster = run_json(&["forster", "171Yb", "54_F3/2", "--max-defect-mhz", "50"]);
+    assert!(
+        (yb_fj_forster["candidates"][0]["defect_zero_field_mhz"].as_f64().unwrap().abs() - 3.0)
+            .abs()
+            <= 3.0
+    );
+
+    let sr87_ser =
+        run_json(&["series", "87Sr", "--l", "0", "--f", "4.5", "--n-min", "48", "--n-max", "51"]);
+    assert!(sr87_ser.as_array().unwrap().len() >= 4);
 
     let rdoc = run_json(&["reference"]);
     assert_eq!(rdoc["binary"], "fugu");
+    assert_eq!(rdoc["contract_version"], "0.3.0");
     assert!(rdoc["commands"].as_array().unwrap().len() >= 13);
 
     let ver = run_json(&["verify"]);

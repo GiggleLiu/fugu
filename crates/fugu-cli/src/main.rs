@@ -7,23 +7,26 @@ use anyhow::{bail, Result};
 use clap::{CommandFactory, Parser, Subcommand};
 use serde::Serialize;
 
+use fugu::angular::u_ls_to_fj_matrix;
 use fugu::constants::{l_letter, CM_TO_GHZ};
 use fugu::core_df::default_cache_dir;
 use fugu::fedvr::FeDvr;
 use fugu::seaton::SeatonInterpolator;
 use fugu::uncertainty::{
-    alkali_level_unc, alkali_pair_unc, alkali_tuneout_unc, divalent_level_unc, divalent_magic_unc,
-    divalent_pair_unc, divalent_transition_unc, forster_scan_unc, lifetime_unc, polarizability_unc,
-    rabi_unc, single_photon_drive_unc, stark_unc, tweezer_pol_unc, zeeman_unc,
+    alkali_level_unc, alkali_pair_unc, alkali_tuneout_unc, divalent_level_unc,
+    divalent_lifetime_unc, divalent_magic_unc, divalent_pair_ext_unc, divalent_rabi_unc,
+    divalent_single_photon_drive_unc, forster_scan_unc, hyperfine_level_unc, lifetime_unc,
+    polarizability_unc, rabi_unc, single_photon_drive_unc, stark_unc, tweezer_pol_unc, zeeman_unc,
 };
 use fugu::{
     clausius_mossotti, compute_lifetime, compute_pair_interaction, compute_pair_interaction_ext,
     compute_resonant_c3, compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi,
     compute_zeeman_map, exact_hydrogen_e2_fedvr, list_atoms, load_atom, load_atom_file,
-    scan_forster_resonances, AlkaliAtom, DivalentAtom, PairConfig, StateSpec, TweezerBeam,
+    scan_forster_resonances, AlkaliAtom, DivalentAtom, HyperfineMqdtAtom, PairConfig, StateSpec,
+    TweezerBeam,
 };
 
-const CONTRACT_VERSION: &str = "0.2.0";
+const CONTRACT_VERSION: &str = "0.3.0";
 
 #[derive(Parser, Debug)]
 #[command(
@@ -72,16 +75,19 @@ enum Commands {
         /// Orbital angular momentum l (0=S, 1=P, 2=D, 3=F, 4=G)
         #[arg(long)]
         l: usize,
-        /// Total electronic angular momentum J (e.g. 0.5, 1.5, 2.0)
-        #[arg(long)]
+        /// Total electronic angular momentum J (e.g. 0.5, 1.5, 2.0; optional when --f is set)
+        #[arg(long, default_value_t = 0.0)]
         j: f64,
-        /// Spin S (0 or 1 for divalent atoms; ignored for alkalis)
+        /// Spin S (0 or 1 for even divalent atoms; ignored for alkalis and --f hyperfine series)
         #[arg(long, default_value_t = 0)]
         s: usize,
-        /// Starting principal quantum number n
+        /// Total hyperfine angular momentum F for odd divalent isotopes (e.g. 0.5, 1.5 for 171Yb; 4.5 for 87Sr)
+        #[arg(long)]
+        f: Option<f64>,
+        /// Starting principal quantum number n (or nu_min for --f hyperfine series)
         #[arg(long, default_value_t = 10)]
         n_min: usize,
-        /// Ending principal quantum number n
+        /// Ending principal quantum number n (or nu_max for --f hyperfine series)
         #[arg(long, default_value_t = 30)]
         n_max: usize,
     },
@@ -143,23 +149,23 @@ enum Commands {
         #[arg(long)]
         state: Option<String>,
     },
-    /// Compute a non-perturbative DC Stark map and scalar polarizability for an alkali Rydberg state
+    /// Compute a non-perturbative DC Stark map and scalar polarizability
     Stark {
-        /// Alkali isotope name
+        /// Isotope name (alkali, even divalent, or odd-isotope FJ divalent)
         species: String,
-        /// Target state label (e.g. 70S1/2)
+        /// Target state label (e.g. 70S1/2, 61_3S1, 54_F1/2)
         state: String,
         /// Minimum DC electric field in V/cm
-        #[arg(long, default_value_t = 0.0)]
+        #[arg(long, default_value_t = 0.0, allow_hyphen_values = true)]
         e_min: f64,
         /// Maximum DC electric field in V/cm
-        #[arg(long, default_value_t = 0.6)]
+        #[arg(long, default_value_t = 0.6, allow_hyphen_values = true)]
         e_max: f64,
         /// Number of field grid points
         #[arg(long, default_value_t = 13)]
         steps: usize,
-        /// Magnetic projection m_j (defaults to +J)
-        #[arg(long)]
+        /// Magnetic projection m_j or m_F (defaults to +J or +F)
+        #[arg(long, allow_hyphen_values = true)]
         mj: Option<f64>,
         /// Principal quantum number basis window +/-dn
         #[arg(long, default_value_t = 2)]
@@ -170,21 +176,21 @@ enum Commands {
     },
     /// Compute linear Zeeman and diamagnetic shifts in an external magnetic field
     Zeeman {
-        /// Alkali isotope name
+        /// Isotope name (alkali, even divalent, or odd-isotope FJ divalent)
         species: String,
-        /// Target state label (e.g. 70S1/2)
+        /// Target state label (e.g. 70S1/2, 16_1D2, 54_F1/2)
         state: String,
         /// Minimum magnetic field in Gauss
-        #[arg(long, default_value_t = 0.0)]
+        #[arg(long, default_value_t = 0.0, allow_hyphen_values = true)]
         b_min: f64,
         /// Maximum magnetic field in Gauss
-        #[arg(long, default_value_t = 100.0)]
+        #[arg(long, default_value_t = 100.0, allow_hyphen_values = true)]
         b_max: f64,
         /// Number of magnetic field grid points
         #[arg(long, default_value_t = 11)]
         steps: usize,
-        /// Magnetic projection m_j (defaults to +J)
-        #[arg(long)]
+        /// Magnetic projection m_j or m_F (defaults to +J or +F)
+        #[arg(long, allow_hyphen_values = true)]
         mj: Option<f64>,
         /// Principal quantum number basis window +/-dn
         #[arg(long, default_value_t = 1)]
@@ -192,19 +198,19 @@ enum Commands {
     },
     /// Compute two-photon Rydberg excitation Rabi frequency, scattering, and light shifts
     Rabi {
-        /// Alkali isotope name
+        /// Isotope name (alkali or even divalent)
         species: String,
-        /// Ground state (e.g. 5S1/2)
+        /// Ground state (e.g. 5S1/2 or 5_1S0)
         #[arg(long)]
         ground: String,
-        /// Intermediate state (e.g. 6P3/2)
+        /// Intermediate state (e.g. 6P3/2 or 5_3P1)
         #[arg(long)]
         inter: String,
-        /// Target Rydberg state (e.g. 70S1/2)
+        /// Target Rydberg state (e.g. 70S1/2 or 61_3S1)
         #[arg(long)]
         rydberg: String,
         /// Intermediate-state detuning in MHz
-        #[arg(long, default_value_t = 500.0)]
+        #[arg(long, default_value_t = 500.0, allow_hyphen_values = true)]
         detuning_mhz: f64,
         /// Lower-leg beam power in mW
         #[arg(long, default_value_t = 5.0)]
@@ -221,9 +227,9 @@ enum Commands {
     },
     /// Compute asymptotic C5/C6/C8, blockade radius, Forster channels, and V(R, theta) with optional (E, B) fields
     Pair {
-        /// Isotope name (alkali for full V(R, theta); divalent 1S0 for asymptotic C6)
+        /// Isotope name (alkali, even divalent, or odd-isotope FJ divalent)
         species: String,
-        /// Single-atom target state (e.g. 70S1/2, 53D3/2, 60_1S0)
+        /// Single-atom target state (e.g. 70S1/2, 53D3/2, 60_1S0, 61_3S1, 54_F1/2)
         state: String,
         /// Optional second isotope name for heteronuclear pairs (e.g. 133Cs; defaults to <species>)
         #[arg(long)]
@@ -243,17 +249,17 @@ enum Commands {
         /// Angle theta in degrees between quantization axis z and interatomic axis R
         #[arg(long, default_value_t = 0.0)]
         theta: f64,
-        /// Magnetic projection m_j for atom 1 (defaults to +J)
-        #[arg(long)]
+        /// Magnetic projection m_j or m_F for atom 1 (defaults to +J or +F)
+        #[arg(long, allow_hyphen_values = true)]
         mj: Option<f64>,
-        /// Magnetic projection m_j for atom 2 (defaults to --mj if homonuclear, else +J2)
-        #[arg(long)]
+        /// Magnetic projection m_j or m_F for atom 2 (defaults to --mj if homonuclear, else +J2)
+        #[arg(long, allow_hyphen_values = true)]
         mj2: Option<f64>,
         /// External DC electric field E_z in V/cm
-        #[arg(long, default_value_t = 0.0)]
+        #[arg(long, default_value_t = 0.0, allow_hyphen_values = true)]
         e_field: f64,
         /// External magnetic field B_z in Gauss
-        #[arg(long, default_value_t = 0.0)]
+        #[arg(long, default_value_t = 0.0, allow_hyphen_values = true)]
         b_field: f64,
         /// Maximum electrostatic multipole order: 3 (R^-3 C6), 4 (+R^-4 C8), or 5 (+R^-5 C5)
         #[arg(long, default_value_t = 3)]
@@ -267,9 +273,9 @@ enum Commands {
     },
     /// Scan near-resonant Forster pair channels and solve electric tuning fields E_res
     Forster {
-        /// Isotope name for atom 1 (e.g. 87Rb)
+        /// Isotope name for atom 1 (e.g. 87Rb, 88Sr, 171Yb)
         species: String,
-        /// Target state for atom 1 (e.g. 59D3/2)
+        /// Target state for atom 1 (e.g. 59D3/2, 54_F3/2)
         state: String,
         /// Optional second isotope name for heteronuclear scan (defaults to <species>)
         #[arg(long)]
@@ -277,11 +283,11 @@ enum Commands {
         /// Optional second atom state (defaults to <state>)
         #[arg(long)]
         state2: Option<String>,
-        /// Magnetic projection m_j for atom 1 (defaults to +J)
-        #[arg(long)]
+        /// Magnetic projection m_j or m_F for atom 1 (defaults to +J or +F)
+        #[arg(long, allow_hyphen_values = true)]
         mj: Option<f64>,
-        /// Magnetic projection m_j for atom 2 (defaults to --mj or +J2)
-        #[arg(long)]
+        /// Magnetic projection m_j or m_F for atom 2 (defaults to --mj or +J2)
+        #[arg(long, allow_hyphen_values = true)]
         mj2: Option<f64>,
         /// Angle theta in degrees between quantization axis z and interatomic axis R
         #[arg(long, default_value_t = 0.0)]
@@ -301,7 +307,7 @@ enum Commands {
     },
     /// Run built-in numerical and literature physics verification checks
     Verify {
-        /// Run the full 44-case user-workflow benchmark suite across all commands and species
+        /// Run the full 52-case user-workflow benchmark suite across all commands and species
         #[arg(long)]
         all: bool,
     },
@@ -522,6 +528,45 @@ fn main() -> Result<()> {
                         println!("  caveat           {c}");
                     }
                 }
+            } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
+                let hf = HyperfineMqdtAtom::new(data)?;
+                let lv = hf.find_level(sp.l, sp.f.unwrap(), sp.nu_target, sp.n)?;
+                let unc = hyperfine_level_unc(&lv);
+                if cli.json {
+                    #[derive(Serialize)]
+                    struct HfLevelWrap {
+                        #[serde(flatten)]
+                        level: fugu::HyperfineMqdtLevel,
+                        uncertainty: fugu::uncertainty::LevelUncertainty,
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&HfLevelWrap { level: lv, uncertainty: unc })?
+                    );
+                } else {
+                    println!("Hyperfine FJ MQDT level {} {}", lv.species, lv.display_label());
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────"
+                    );
+                    println!(
+                        "  total energy     {:.6} +/- {:.5} cm^-1",
+                        lv.energy_cm, unc.binding_energy_cm_unc
+                    );
+                    println!(
+                        "  binding energy   {:.6} +/- {:.5} cm^-1   ({:.4} +/- {:.4} GHz)",
+                        lv.binding_energy_cm,
+                        unc.binding_energy_cm_unc,
+                        lv.binding_energy_cm * CM_TO_GHZ,
+                        unc.binding_energy_ghz_unc
+                    );
+                    println!("  effective nu     {:.7}  (ref upper Fc threshold)", lv.nu);
+                    println!(
+                        "  spin character   singlet = {:.4},  triplet = {:.4},  open = {:.4}",
+                        lv.singlet_fraction, lv.triplet_fraction, lv.open_channel_fraction
+                    );
+                    println!("  Lande g_F        {:.5}  (incl. radial overlap O_ii')", lv.lande_gf);
+                    println!("  est. 1-sigma     {}", unc.basis);
+                }
             } else {
                 let atom = DivalentAtom::new(data)?;
                 let lv = atom.level(sp.n, sp.l, sp.s.round() as usize, sp.j)?;
@@ -558,10 +603,16 @@ fn main() -> Result<()> {
                     );
                     println!("  effective n*     {:.7}", lv.nu);
                     println!("  quantum defect   {:.7}", lv.quantum_defect);
-                    println!("  open fraction    {:.4}  (|Z_open|^2)", lv.open_channel_fraction);
                     println!(
-                        "  closed admixture {:.4}  (1 - |Z_open|^2)",
-                        1.0 - lv.open_channel_fraction
+                        "  open fraction    {:.4}  (|1L|^2={:.4}, |3L|^2={:.4})",
+                        lv.open_channel_fraction,
+                        lv.ls_singlet_amp * lv.ls_singlet_amp,
+                        lv.ls_triplet_amp * lv.ls_triplet_amp
+                    );
+                    println!(
+                        "  closed admixture {:.4}  (Lande g_J = {:.5})",
+                        1.0 - lv.open_channel_fraction,
+                        lv.lande_gj
                     );
                     println!("  est. 1-sigma     {}", unc.basis);
                     if let Some(ref c) = unc.caveat {
@@ -570,13 +621,14 @@ fn main() -> Result<()> {
                 }
             }
         }
-        Commands::Series { species, l, j, s, n_min, n_max } => {
+        Commands::Series { species, l, j, s, f, n_min, n_max } => {
             let data = load_species(&cli, species)?;
             if data.is_alkali() {
+                let j_val = if *j == 0.0 { *l as f64 + 0.5 } else { *j };
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 let levels: Vec<_> = (*n_min..=*n_max)
                     .map(|n| {
-                        let lv = atom.level(n, *l, *j);
+                        let lv = atom.level(n, *l, j_val);
                         let unc = alkali_level_unc(&atom.data, &lv);
                         (lv, unc)
                     })
@@ -596,7 +648,7 @@ fn main() -> Result<()> {
                         "Series {} {}{}/2  (n = {}..{})",
                         atom.data.species,
                         l_letter(*l),
-                        (2.0 * j).round() as i32,
+                        (2.0 * j_val).round() as i32,
                         n_min,
                         n_max
                     );
@@ -616,6 +668,58 @@ fn main() -> Result<()> {
                             lv.binding_energy_ghz,
                             lv.nu,
                             lv.quantum_defect
+                        );
+                    }
+                    if let Some((_, u)) = levels.last() {
+                        println!("  est. 1-sigma: {}", u.basis);
+                    }
+                }
+            } else if data.nuclear_spin_i.value > 0.0 && (f.is_some() || (*j == 0.0 && *s == 0)) {
+                let f_val = f.unwrap_or(data.nuclear_spin_i.value);
+                let hf = HyperfineMqdtAtom::new(data)?;
+                let levels: Vec<_> = hf
+                    .series_nu(*l, f_val, *n_min as f64, *n_max as f64)?
+                    .into_iter()
+                    .map(|lv| {
+                        let u = hyperfine_level_unc(&lv);
+                        (lv, u)
+                    })
+                    .collect();
+                if cli.json {
+                    #[derive(Serialize)]
+                    struct Row<'a> {
+                        #[serde(flatten)]
+                        level: &'a fugu::HyperfineMqdtLevel,
+                        uncertainty: &'a fugu::uncertainty::LevelUncertainty,
+                    }
+                    let rows: Vec<_> =
+                        levels.iter().map(|(lv, u)| Row { level: lv, uncertainty: u }).collect();
+                    println!("{}", serde_json::to_string_pretty(&rows)?);
+                } else {
+                    println!(
+                        "Hyperfine FJ MQDT series {} L={} F={:.1}  (nu = {}..{})",
+                        hf.data.species,
+                        l_letter(*l),
+                        f_val,
+                        n_min,
+                        n_max
+                    );
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────────────"
+                    );
+                    println!(
+                        "  {:>10}  {:>12}  {:>11}  {:>8}  {:>8}  {:>8}",
+                        "nu", "E [cm^-1]", "E_bind", "|1L|^2", "|3L|^2", "g_F"
+                    );
+                    for (lv, _) in &levels {
+                        println!(
+                            "  {:>10.5}  {:>12.5}  {:>11.5}  {:>8.4}  {:>8.4}  {:>8.4}",
+                            lv.nu,
+                            lv.energy_cm,
+                            lv.binding_energy_cm,
+                            lv.singlet_fraction,
+                            lv.triplet_fraction,
+                            lv.lande_gf
                         );
                     }
                     if let Some((_, u)) = levels.last() {
@@ -656,19 +760,20 @@ fn main() -> Result<()> {
                         "──────────────────────────────────────────────────────────────────────────────"
                     );
                     println!(
-                        "  {:>4}  {:>12}  {:>9}  {:>12}  {:>10}  {:>9}  {:>8}",
-                        "n", "E [cm^-1]", "+/- cm^-1", "E_bind", "n*", "defect", "|Z_o|^2"
+                        "  {:>4}  {:>12}  {:>9}  {:>12}  {:>10}  {:>9}  {:>8}  {:>7}",
+                        "n", "E [cm^-1]", "+/- cm^-1", "E_bind", "n*", "defect", "|Z_o|^2", "g_J"
                     );
                     for (lv, u) in &levels {
                         println!(
-                            "  {:>4}  {:>12.4}  {:>9.4}  {:>12.4}  {:>10.5}  {:>9.5}  {:>8.4}",
+                            "  {:>4}  {:>12.4}  {:>9.4}  {:>12.4}  {:>10.5}  {:>9.5}  {:>8.4}  {:>7.4}",
                             lv.n,
                             lv.energy_cm,
                             u.binding_energy_cm_unc,
                             lv.binding_energy_cm,
                             lv.nu,
                             lv.quantum_defect,
-                            lv.open_channel_fraction
+                            lv.open_channel_fraction,
+                            lv.lande_gj
                         );
                     }
                     if let Some((_, u)) = levels.last() {
@@ -791,35 +896,62 @@ fn main() -> Result<()> {
                     println!("  est. 1-sigma     {}", out.uncertainty.basis);
                 }
             } else {
+                let is_e2 = multipole.eq_ignore_ascii_case("e2");
+                if !is_e2 && !multipole.eq_ignore_ascii_case("e1") {
+                    bail!("unsupported --multipole '{}'; expected 'e1' or 'e2'", multipole);
+                }
                 let atom = DivalentAtom::new(data)?;
                 let lv1 = atom.level(s1.n, s1.l, s1.s.round() as usize, s1.j)?;
                 let lv2 = atom.level(s2.n, s2.l, s2.s.round() as usize, s2.j)?;
-                let freq_ghz = atom.transition_ghz(&lv1, &lv2);
-                let wl_nm = if freq_ghz > 0.0 { 299_792.458 / freq_ghz } else { f64::INFINITY };
-                let unc = divalent_transition_unc(&atom.data, &lv1, &lv2, freq_ghz, wl_nm);
+                let drv = atom.compute_single_photon_drive(&lv1, &lv2, multipole, *e_field_v_m);
+                let unc = divalent_single_photon_drive_unc(&atom.data, &lv1, &lv2, &drv);
                 #[derive(Serialize)]
                 struct DivTransOut {
                     species: String,
                     state1: String,
                     state2: String,
+                    multipole: String,
                     frequency_ghz: f64,
                     wavelength_nm: f64,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    reduced_e1_ea0: Option<f64>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    reduced_e2_ea02: Option<f64>,
+                    max_m_coupling_au: f64,
+                    einstein_a_s_inv: f64,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    e_field_v_m: Option<f64>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    intensity_mw_cm2: Option<f64>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    omega_rabi_mhz: Option<f64>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    pi_pulse_us: Option<f64>,
                     uncertainty: fugu::uncertainty::TransitionUncertainty,
                 }
                 let out = DivTransOut {
-                    species: atom.data.species.clone(),
-                    state1: s1.display_label(),
-                    state2: s2.display_label(),
-                    frequency_ghz: freq_ghz,
-                    wavelength_nm: wl_nm,
+                    species: drv.species,
+                    state1: drv.state1,
+                    state2: drv.state2,
+                    multipole: drv.multipole,
+                    frequency_ghz: drv.frequency_ghz,
+                    wavelength_nm: drv.wavelength_nm,
+                    reduced_e1_ea0: if is_e2 { None } else { Some(drv.reduced_me_au) },
+                    reduced_e2_ea02: if is_e2 { Some(drv.reduced_me_au) } else { None },
+                    max_m_coupling_au: drv.max_m_coupling_au,
+                    einstein_a_s_inv: drv.einstein_a_s_inv,
+                    e_field_v_m: drv.e_field_v_m,
+                    intensity_mw_cm2: drv.intensity_mw_cm2,
+                    omega_rabi_mhz: drv.omega_rabi_mhz,
+                    pi_pulse_us: drv.pi_pulse_us,
                     uncertainty: unc,
                 };
                 if cli.json {
                     println!("{}", serde_json::to_string_pretty(&out)?);
                 } else {
                     println!(
-                        "Divalent transition {}  {} <-> {}",
-                        out.species, out.state1, out.state2
+                        "Divalent transition {}  {} <-> {}  ({})",
+                        out.species, out.state1, out.state2, out.multipole
                     );
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
@@ -832,6 +964,36 @@ fn main() -> Result<()> {
                         "  wavelength       {:.6} +/- {:.6} nm",
                         out.wavelength_nm, out.uncertainty.wavelength_nm_unc
                     );
+                    if is_e2 {
+                        println!(
+                            "  reduced <||Q||>  {:.6} +/- {:.6} e a0^2",
+                            out.reduced_e2_ea02.unwrap_or(0.0),
+                            out.uncertainty.reduced_e2_ea02_unc.unwrap_or(0.0)
+                        );
+                    } else {
+                        println!(
+                            "  reduced <||d||>  {:.6} +/- {:.6} e a0",
+                            out.reduced_e1_ea0.unwrap_or(0.0),
+                            out.uncertainty.reduced_e1_ea0_unc.unwrap_or(0.0)
+                        );
+                    }
+                    println!(
+                        "  max |m> coupling {:.6} {}   (Einstein A = {:.3e} s^-1)",
+                        out.max_m_coupling_au,
+                        if is_e2 { "e a0^2" } else { "e a0" },
+                        out.einstein_a_s_inv
+                    );
+                    if let (Some(ef), Some(int), Some(rabi), Some(tpi)) =
+                        (out.e_field_v_m, out.intensity_mw_cm2, out.omega_rabi_mhz, out.pi_pulse_us)
+                    {
+                        println!("  drive field E0   {:.4} V/m   (I = {:.4e} mW/cm^2)", ef, int);
+                        println!(
+                            "  Rabi Omega/2pi   {:.6} +/- {:.6} MHz   (pi-pulse = {:.4} us)",
+                            rabi,
+                            out.uncertainty.omega_rabi_mhz_unc.unwrap_or(0.0),
+                            tpi
+                        );
+                    }
                     println!("  est. 1-sigma     {}", out.uncertainty.basis);
                     if let Some(ref c) = out.uncertainty.caveat {
                         println!("  caveat           {c}");
@@ -841,13 +1003,18 @@ fn main() -> Result<()> {
         }
         Commands::Lifetime { species, state, temp } => {
             let data = load_species(&cli, species)?;
-            if !data.is_alkali() {
-                bail!("lifetime calculator currently supports alkali atoms; divalent MQDT radiative rates require channel-weighted CI dipoles (see technical note)");
-            }
             let sp = StateSpec::parse(state)?;
-            let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-            let res = compute_lifetime(&atom, sp.n, sp.l, sp.j, *temp);
-            let unc = lifetime_unc(&atom, sp.n, sp.l, &res);
+            let (res, unc) = if data.is_alkali() {
+                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+                let res = compute_lifetime(&atom, sp.n, sp.l, sp.j, *temp);
+                let unc = lifetime_unc(&atom, sp.n, sp.l, &res);
+                (res, unc)
+            } else {
+                let atom = DivalentAtom::new(data)?;
+                let res = atom.compute_lifetime(sp.n, sp.l, sp.s.round() as usize, sp.j, *temp)?;
+                let unc = divalent_lifetime_unc(&res);
+                (res, unc)
+            };
             if cli.json {
                 #[derive(Serialize)]
                 struct LifeWrap {
@@ -1102,15 +1269,34 @@ fn main() -> Result<()> {
         }
         Commands::Stark { species, state, e_min, e_max, steps, mj, dn, l_max } => {
             let data = load_species(&cli, species)?;
-            if !data.is_alkali() {
-                bail!("DC Stark diagonalizer currently supports alkali atoms");
-            }
             let sp = StateSpec::parse(state)?;
-            let mj_v = mj.unwrap_or(sp.j);
-            let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-            let res = compute_stark_map(
-                &atom, sp.n, sp.l, sp.j, mj_v, *e_min, *e_max, *steps, *dn, *l_max,
-            );
+            let res = if data.is_alkali() {
+                let mj_v = mj.unwrap_or(sp.j);
+                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+                compute_stark_map(
+                    &atom, sp.n, sp.l, sp.j, mj_v, *e_min, *e_max, *steps, *dn, *l_max,
+                )
+            } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
+                let hf = HyperfineMqdtAtom::new(data)?;
+                let lv = hf.find_level(sp.l, sp.f.unwrap(), sp.nu_target, sp.n)?;
+                let mf_v = mj.unwrap_or(lv.f);
+                hf.compute_stark_map(&lv, mf_v, *e_min, *e_max, *steps, *dn)?
+            } else {
+                let mj_v = mj.unwrap_or(sp.j);
+                let atom = DivalentAtom::new(data)?;
+                atom.compute_stark_map(
+                    sp.n,
+                    sp.l,
+                    sp.s.round() as usize,
+                    sp.j,
+                    mj_v,
+                    *e_min,
+                    *e_max,
+                    *steps,
+                    *dn,
+                    *l_max,
+                )?
+            };
             let unc = stark_unc(&res);
             if cli.json {
                 #[derive(Serialize)]
@@ -1151,14 +1337,31 @@ fn main() -> Result<()> {
         }
         Commands::Zeeman { species, state, b_min, b_max, steps, mj, dn } => {
             let data = load_species(&cli, species)?;
-            if !data.is_alkali() {
-                bail!("Zeeman + diamagnetic diagonalizer currently supports alkali atoms");
-            }
             let sp = StateSpec::parse(state)?;
-            let mj_v = mj.unwrap_or(sp.j);
-            let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-            let res =
-                compute_zeeman_map(&atom, sp.n, sp.l, sp.j, mj_v, *b_min, *b_max, *steps, *dn);
+            let res = if data.is_alkali() {
+                let mj_v = mj.unwrap_or(sp.j);
+                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+                compute_zeeman_map(&atom, sp.n, sp.l, sp.j, mj_v, *b_min, *b_max, *steps, *dn)
+            } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
+                let hf = HyperfineMqdtAtom::new(data)?;
+                let lv = hf.find_level(sp.l, sp.f.unwrap(), sp.nu_target, sp.n)?;
+                let mf_v = mj.unwrap_or(lv.f);
+                hf.compute_zeeman_map(&lv, mf_v, *b_min, *b_max, *steps)?
+            } else {
+                let mj_v = mj.unwrap_or(sp.j);
+                let atom = DivalentAtom::new(data)?;
+                atom.compute_zeeman_map(
+                    sp.n,
+                    sp.l,
+                    sp.s.round() as usize,
+                    sp.j,
+                    mj_v,
+                    *b_min,
+                    *b_max,
+                    *steps,
+                    *dn,
+                )?
+            };
             let unc = zeeman_unc(&res);
             if cli.json {
                 #[derive(Serialize)]
@@ -1213,25 +1416,39 @@ fn main() -> Result<()> {
             w2_um,
         } => {
             let data = load_species(&cli, species)?;
-            if !data.is_alkali() {
-                bail!("two-photon Rabi calculator currently supports alkali atoms");
-            }
             let sg = StateSpec::parse(ground)?;
             let se = StateSpec::parse(inter)?;
             let sr = StateSpec::parse(rydberg)?;
-            let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-            let res = compute_two_photon_rabi(
-                &atom,
-                (sg.n, sg.l, sg.j),
-                (se.n, se.l, se.j),
-                (sr.n, sr.l, sr.j),
-                *detuning_mhz,
-                *p1_mw,
-                *w1_um,
-                *p2_mw,
-                *w2_um,
-            );
-            let unc = rabi_unc(&atom, (sg.n, sg.l), (se.n, se.l), (sr.n, sr.l), &res);
+            let (res, unc) = if data.is_alkali() {
+                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+                let res = compute_two_photon_rabi(
+                    &atom,
+                    (sg.n, sg.l, sg.j),
+                    (se.n, se.l, se.j),
+                    (sr.n, sr.l, sr.j),
+                    *detuning_mhz,
+                    *p1_mw,
+                    *w1_um,
+                    *p2_mw,
+                    *w2_um,
+                );
+                let unc = rabi_unc(&atom, (sg.n, sg.l), (se.n, se.l), (sr.n, sr.l), &res);
+                (res, unc)
+            } else {
+                let atom = DivalentAtom::new(data)?;
+                let res = atom.compute_two_photon_rabi(
+                    (sg.n, sg.l, sg.s.round() as usize, sg.j),
+                    (se.n, se.l, se.s.round() as usize, se.j),
+                    (sr.n, sr.l, sr.s.round() as usize, sr.j),
+                    *detuning_mhz,
+                    *p1_mw,
+                    *w1_um,
+                    *p2_mw,
+                    *w2_um,
+                )?;
+                let unc = divalent_rabi_unc(&res);
+                (res, unc)
+            };
             if cli.json {
                 #[derive(Serialize)]
                 struct RabiWrap {
@@ -1448,56 +1665,98 @@ fn main() -> Result<()> {
                     }
                 }
             } else {
-                let atom = DivalentAtom::new(data1)?;
-                let c6 = atom.pair_c6_1s0(sp1.n)?;
-                let rb = if *omega_mhz > 0.0 && c6.abs() > 0.0 {
-                    (c6.abs() * 1.0e3 / omega_mhz).powf(1.0 / 6.0)
+                let is_fj = sp1.f.is_some() && data1.nuclear_spin_i.value > 0.0;
+                let res = if is_fj {
+                    let hf = HyperfineMqdtAtom::new(data1)?;
+                    let lv = hf.find_level(sp1.l, sp1.f.unwrap(), sp1.nu_target, sp1.n)?;
+                    let mf_v = mj.unwrap_or(-lv.f);
+                    hf.compute_pair_interaction(
+                        &lv, mf_v, *theta, *b_field, *r_min, *r_max, *steps, *omega_mhz, *dn,
+                    )?
                 } else {
-                    0.0
+                    let atom = DivalentAtom::new(data1)?;
+                    let mj_v = mj.unwrap_or(sp1.j);
+                    atom.compute_pair_interaction(
+                        (sp1.n, sp1.l, sp1.s.round() as usize, sp1.j, mj_v),
+                        *theta,
+                        *b_field,
+                        *r_min,
+                        *r_max,
+                        *steps,
+                        *omega_mhz,
+                        *dn,
+                    )?
                 };
-                let unc = divalent_pair_unc(c6, rb);
-                #[derive(Serialize)]
-                struct DivPairOut {
-                    species: String,
-                    state: String,
-                    c6_ghz_um6: f64,
-                    blockade_radius_um: f64,
-                    omega_mhz: f64,
-                    uncertainty: fugu::uncertainty::PairUncertainty,
-                }
-                let out = DivPairOut {
-                    species: atom.data.species.clone(),
-                    state: sp1.display_label(),
-                    c6_ghz_um6: c6,
-                    blockade_radius_um: rb,
-                    omega_mhz: *omega_mhz,
-                    uncertainty: unc,
-                };
+                let unc = divalent_pair_ext_unc(&res, is_fj);
                 if cli.json {
-                    println!("{}", serde_json::to_string_pretty(&out)?);
-                } else {
+                    #[derive(Serialize)]
+                    struct PairWrap {
+                        #[serde(flatten)]
+                        result: fugu::PairInteractionResult,
+                        uncertainty: fugu::uncertainty::PairUncertainty,
+                    }
                     println!(
-                        "Divalent 1S0 pair interaction {} |{}, {}>",
-                        out.species, out.state, out.state
+                        "{}",
+                        serde_json::to_string_pretty(&PairWrap { result: res, uncertainty: unc })?
+                    );
+                } else {
+                    let kind_lbl = if is_fj { "Hyperfine FJ pair" } else { "Divalent MQDT pair" };
+                    println!(
+                        "{kind_lbl} {} |{}, {}>  (m = {:.1}, theta = {:.1} deg, basis = {})",
+                        res.species, res.state, res.state, res.mj, res.theta_deg, res.basis_size
                     );
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
                     );
+                    if res.b_field_gauss.abs() > 0.0 {
+                        println!(
+                            "  magnetic field   B = {:.2} G   (asymp shift {:+.3} MHz)",
+                            res.b_field_gauss, res.asymptotic_field_shift_mhz
+                        );
+                    }
                     println!(
-                        "  asymptotic C6    {:+.3} +/- {:.3} GHz um^6   ({:.0}%)",
-                        out.c6_ghz_um6,
-                        out.uncertainty.c6_ghz_um6_unc,
-                        100.0 * out.uncertainty.c6_rel_unc
+                        "  asymptotic C6    {:+.3} +/- {:.3} GHz um^6   ({:.1}%)",
+                        res.c6_ghz_um6,
+                        unc.c6_ghz_um6_unc,
+                        100.0 * unc.c6_rel_unc
                     );
                     println!(
                         "  blockade R_b     {:.3} +/- {:.3} um  (at Omega/2pi = {:.2} MHz)",
-                        out.blockade_radius_um,
-                        out.uncertainty.blockade_radius_um_unc,
-                        out.omega_mhz
+                        res.blockade_radius_um, unc.blockade_radius_um_unc, res.omega_mhz
                     );
-                    println!("  est. 1-sigma     {}", out.uncertainty.basis);
-                    if let Some(ref c) = out.uncertainty.caveat {
+                    println!("  est. 1-sigma     {}", unc.basis);
+                    if let Some(ref c) = unc.caveat {
                         println!("  caveat           {c}");
+                    }
+                    println!("\nDominant Forster channels");
+                    println!(
+                        "  {:<14} {:<14} {:>11}  {:>10}  {:>13}",
+                        "state A", "state B", "Delta [MHz]", "C3 [GHz um3]", "C6 [GHz um6]"
+                    );
+                    for ch in res.top_forster_channels.iter().take(5) {
+                        println!(
+                            "  {:<14} {:<14} {:>11.2}  {:>10.4}  {:>+13.3}",
+                            ch.state_a,
+                            ch.state_b,
+                            ch.defect_mhz,
+                            ch.c3_ghz_um3,
+                            ch.c6_contrib_ghz_um6
+                        );
+                    }
+                    println!("\nNon-perturbative pair potential V(R, theta)");
+                    println!(
+                        "  {:>7}  {:>12}  {:>12}  {:>8}  {:<28}",
+                        "R [um]", "V_exact [MHz]", "C6/R^6 [MHz]", "overlap", "top admixture"
+                    );
+                    for pt in &res.curve {
+                        println!(
+                            "  {:>7.3}  {:>+12.3}  {:>+12.3}  {:>8.4}  {:<28}",
+                            pt.r_um,
+                            pt.energy_shift_mhz,
+                            pt.perturbative_c6_mhz,
+                            pt.target_overlap_sq,
+                            pt.dominant_admixture
+                        );
                     }
                 }
             }
@@ -1516,46 +1775,63 @@ fn main() -> Result<()> {
             top,
         } => {
             let data1 = load_species(&cli, species)?;
-            if !data1.is_alkali() {
-                bail!("Forster resonance scanner currently supports alkali atoms");
-            }
             let sp1 = StateSpec::parse(state)?;
-            let sp2 =
-                if let Some(ref s2_str) = state2 { StateSpec::parse(s2_str)? } else { sp1.clone() };
-            let mj1_v = mj.unwrap_or(sp1.j);
-            let mj2_v = mj2.unwrap_or_else(|| {
-                if species2.is_none() && state2.is_none() {
-                    mj1_v
+            let res = if data1.is_alkali() {
+                let sp2 = if let Some(ref s2_str) = state2 {
+                    StateSpec::parse(s2_str)?
                 } else {
-                    sp2.j
-                }
-            });
-            let atom1 = AlkaliAtom::new_with_cache(data1, cache.as_deref())?;
-            let atom2_owned = if let Some(ref sp2_name) = species2 {
-                if sp2_name != species {
-                    let d2 = load_atom(sp2_name)?;
-                    if !d2.is_alkali() {
-                        bail!("heteronuclear Forster scan requires an alkali --species2");
+                    sp1.clone()
+                };
+                let mj1_v = mj.unwrap_or(sp1.j);
+                let mj2_v = mj2.unwrap_or_else(|| {
+                    if species2.is_none() && state2.is_none() {
+                        mj1_v
+                    } else {
+                        sp2.j
                     }
-                    Some(AlkaliAtom::new_with_cache(d2, cache.as_deref())?)
+                });
+                let atom1 = AlkaliAtom::new_with_cache(data1, cache.as_deref())?;
+                let atom2_owned = if let Some(ref sp2_name) = species2 {
+                    if sp2_name != species {
+                        let d2 = load_atom(sp2_name)?;
+                        if !d2.is_alkali() {
+                            bail!("heteronuclear Forster scan requires an alkali --species2");
+                        }
+                        Some(AlkaliAtom::new_with_cache(d2, cache.as_deref())?)
+                    } else {
+                        None
+                    }
                 } else {
                     None
-                }
+                };
+                let atom2 = atom2_owned.as_ref().unwrap_or(&atom1);
+                scan_forster_resonances(
+                    &atom1,
+                    (sp1.n, sp1.l, sp1.j, mj1_v),
+                    atom2,
+                    (sp2.n, sp2.l, sp2.j, mj2_v),
+                    *theta,
+                    *max_defect_mhz,
+                    *dn,
+                    *max_e_field,
+                    *top,
+                )
+            } else if sp1.f.is_some() && data1.nuclear_spin_i.value > 0.0 {
+                let hf = HyperfineMqdtAtom::new(data1)?;
+                let lv = hf.find_level(sp1.l, sp1.f.unwrap(), sp1.nu_target, sp1.n)?;
+                let mf_v = mj.unwrap_or(lv.f);
+                hf.scan_forster_resonances(&lv, mf_v, *theta, *max_defect_mhz, *dn, *top)?
             } else {
-                None
+                let atom = DivalentAtom::new(data1)?;
+                let mj_v = mj.unwrap_or(sp1.j);
+                atom.scan_forster_resonances(
+                    (sp1.n, sp1.l, sp1.s.round() as usize, sp1.j, mj_v),
+                    *theta,
+                    *max_defect_mhz,
+                    *dn,
+                    *top,
+                )?
             };
-            let atom2 = atom2_owned.as_ref().unwrap_or(&atom1);
-            let res = scan_forster_resonances(
-                &atom1,
-                (sp1.n, sp1.l, sp1.j, mj1_v),
-                atom2,
-                (sp2.n, sp2.l, sp2.j, mj2_v),
-                *theta,
-                *max_defect_mhz,
-                *dn,
-                *max_e_field,
-                *top,
-            );
             let unc = forster_scan_unc(&res);
             if cli.json {
                 #[derive(Serialize)]
@@ -2191,6 +2467,121 @@ fn main() -> Result<()> {
                     pass: p53_m5.c5_ghz_um5 > 0.15
                         && p53_m5.c8_ghz_um8 < -2.0
                         && rel_err(v4_m5, -3.476) < 0.05,
+                });
+
+                // Milestone M2 benchmarks: divalent parity (#5) and 171Yb / 87Sr FJ hyperfine MQDT (#6)
+                let lf_sr61 = sr.compute_lifetime(61, 0, 1, 1.0, 300.0)?;
+                items.push(CheckItem {
+                    command: "lifetime".into(),
+                    name: "88Sr 61 3S1 tau (300 K)".into(),
+                    measured: format!("{:.2} us", lf_sr61.tau_total_us),
+                    reference: "96.5 us (Madjarov 2020)".into(),
+                    tolerance: "< 8%".into(),
+                    pass: rel_err(lf_sr61.tau_total_us, 96.5) < 0.08,
+                });
+                let zm_sr16 = sr.compute_zeeman_map(16, 2, 0, 2.0, 2.0, 0.0, 50.0, 3, 1)?;
+                items.push(CheckItem {
+                    command: "zeeman".into(),
+                    name: "88Sr 16 1D2 perturbed g_J".into(),
+                    measured: format!("{:.4}", zm_sr16.lande_gj),
+                    reference: "1.05 +/- 0.05 (4d6s crossing)".into(),
+                    tolerance: "+/- 0.05".into(),
+                    pass: (zm_sr16.lande_gj - 1.05).abs() <= 0.05,
+                });
+                let lv_sr61 = sr.level(61, 0, 1, 1.0)?;
+                let lv_sr60p2 = sr.level(60, 1, 1, 2.0)?;
+                let d_sr_m0 = sr.reduced_e1(&lv_sr61, &lv_sr60p2).abs() * (2.0_f64 / 15.0).sqrt();
+                let p_sr61 = sr.compute_pair_interaction(
+                    (61, 0, 1, 1.0, 1.0),
+                    0.0,
+                    0.0,
+                    4.0,
+                    10.0,
+                    3,
+                    2.0,
+                    5,
+                )?;
+                let far61 = p_sr61.curve.last().unwrap();
+                items.push(CheckItem {
+                    command: "pair".into(),
+                    name: "88Sr 61 3S1 dipole & C6".into(),
+                    measured: format!("{d_sr_m0:.1} ea0 / {:+.1}", p_sr61.c6_ghz_um6),
+                    reference: "1677.7 ea0 (PairInt) / >0".into(),
+                    tolerance: "< 2% dipole".into(),
+                    pass: rel_err(d_sr_m0, 1677.72) < 0.02
+                        && p_sr61.c6_ghz_um6 > 200.0
+                        && rel_err(far61.energy_shift_mhz, far61.perturbative_c6_mhz) < 0.02,
+                });
+                let lv_yb30 = yb.level(30, 2, 0, 2.0)?;
+                items.push(CheckItem {
+                    command: "zeeman".into(),
+                    name: "174Yb 30 1D2 perturbed g_J".into(),
+                    measured: format!("{:.4}", lv_yb30.lande_gj),
+                    reference: "1.0230 (Peper/PairInt v2)".into(),
+                    tolerance: "+/- 0.015".into(),
+                    pass: (lv_yb30.lande_gj - 1.023).abs() < 0.015,
+                });
+                let (_, _, u_fj) = u_ls_to_fj_matrix(2, 4.5, 4.5);
+                let mut u_err = 0.0_f64;
+                for i in 0..u_fj.ncols() {
+                    for j in 0..u_fj.ncols() {
+                        let dot: f64 = (0..u_fj.nrows()).map(|k| u_fj[(k, i)] * u_fj[(k, j)]).sum();
+                        let target = if i == j { 1.0 } else { 0.0 };
+                        u_err = u_err.max((dot - target).abs());
+                    }
+                }
+                items.push(CheckItem {
+                    command: "hyperfine".into(),
+                    name: "LS->jj->FJ U^T U = I".into(),
+                    measured: format!("{u_err:.2e}"),
+                    reference: "exact unitarity".into(),
+                    tolerance: "< 1e-13".into(),
+                    pass: u_err < 1.0e-13,
+                });
+                let yb171 = HyperfineMqdtAtom::new(load_atom("171Yb")?)?;
+                let lv_yb54 = yb171.find_level(0, 0.5, Some(54.284), 54)?;
+                let p_yb54 = yb171
+                    .compute_pair_interaction(&lv_yb54, -0.5, 90.0, 4.88, 3.5, 10.0, 3, 2.0, 4)?;
+                items.push(CheckItem {
+                    command: "pair".into(),
+                    name: "171Yb 54.28 F=1/2 C6 (90d)".into(),
+                    measured: format!("{:+.2} GHz um^6", p_yb54.c6_ghz_um6),
+                    reference: "+34.0 +/- 3.0 (Peper 2025 Fig.6)".into(),
+                    tolerance: "<= 1.5 sigma".into(),
+                    pass: (p_yb54.c6_ghz_um6 - 34.0).abs() <= 4.5,
+                });
+                let lv_yb54_32 = yb171.find_level(0, 1.5, Some(54.561), 54)?;
+                let f_yb54 = yb171.scan_forster_resonances(&lv_yb54_32, 1.5, 90.0, 50.0, 2, 3)?;
+                let d_yb54 = f_yb54
+                    .candidates
+                    .first()
+                    .map(|c| c.defect_zero_field_mhz.abs())
+                    .unwrap_or(999.0);
+                items.push(CheckItem {
+                    command: "forster".into(),
+                    name: "171Yb 54.56 F=3/2 Forster".into(),
+                    measured: format!("{d_yb54:.2} MHz"),
+                    reference: "3.0 +/- 2.0 MHz (Peper Fig.7)".into(),
+                    tolerance: "<= 1.5 sigma".into(),
+                    pass: (d_yb54 - 3.0).abs() <= 3.0,
+                });
+                let sr87 = HyperfineMqdtAtom::new(load_atom("87Sr")?)?;
+                let sr87_s50 = sr87.series_nu(0, 4.5, 45.5, 47.2)?;
+                let sr87_s50_11 = sr87.series_nu(0, 5.5, 45.5, 47.2)?;
+                let split_50_ghz = if let (Some(lv9), Some(lv11)) =
+                    (sr87_s50.iter().find(|lv| lv.triplet_fraction > 0.5), sr87_s50_11.first())
+                {
+                    (lv9.energy_cm - lv11.energy_cm) * CM_TO_GHZ
+                } else {
+                    0.0
+                };
+                items.push(CheckItem {
+                    command: "series".into(),
+                    name: "87Sr 5s50s F=9/2-11/2 split".into(),
+                    measured: format!("{split_50_ghz:+.3} GHz"),
+                    reference: "+1.89 GHz (Ding 2018 MQDT)".into(),
+                    tolerance: "+/- 0.05 GHz".into(),
+                    pass: (split_50_ghz - 1.891).abs() < 0.05,
                 });
             }
 

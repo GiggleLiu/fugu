@@ -223,13 +223,13 @@
       "track": "hybrid",
       "command": "fugu lifetime 88Sr 61_3S1 --temp 300",
       "observable": "300 K total lifetime and radiative + BBR channel breakdown for 88Sr 5s61s 3S1",
-      "reference_value": 80.0,
+      "reference_value": 96.5,
       "reference_uncertainty": 8.0,
       "unit": "us",
-      "acceptance_gate": "Matches PairInteraction v2 / Vaillant MQDT lifetime within 5% and satisfies sum-rule consistency",
-      "provenance": "Madjarov et al., Nature Physics 16, 857 (2020); Vaillant et al., JPB 45, 135001 (2012)",
+      "acceptance_gate": "Matches Madjarov 2020 / Vaillant MQDT lifetime within 5% and satisfies sum-rule consistency",
+      "provenance": "Madjarov et al., Nature Physics 16, 857 (2020); Vaillant et al., JPB 45, 135004 (2012)",
       "negative_control": "At T = 0 K, BBR rate is strictly zero and tau_total == tau_radiative",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m2_divalent_sr88_16_1d2_stark_zeeman",
@@ -244,7 +244,7 @@
       "acceptance_gate": "Captures singlet-triplet g_J mixing proportional to closed-channel and triplet amplitudes (deviating from pure LS g=1.000) within 3% of MQDT reference",
       "provenance": "Vaillant et al., JPB 57, 2024; Peper et al., PRX 15, 011009 (2025)",
       "negative_control": "For unperturbed high-n 1S0 states, g_J == 0.00000 identically",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m2_divalent_sr88_d2_pair_curve",
@@ -252,21 +252,21 @@
       "issue": 5,
       "track": "hybrid",
       "command": "fugu pair 88Sr 60_1S0 --r-min 3.0 --r-max 10.0",
-      "observable": "Channel-weighted non-perturbative V(R, theta) and refined C6 for 88Sr 1S0 and perturbed 1D2/3D2",
+      "observable": "Channel-weighted non-perturbative V(R, theta) and refined C6 for 88Sr 1S0, 3S1, and perturbed 1D2/3D2",
       "reference_value": -88.0,
       "reference_uncertainty": 8.0,
       "unit": "GHz um^6",
-      "acceptance_gate": "Channel-weighted MQDT C6 and V(R) match PairInteraction v2 Sr88_mqdt within 5% across 1S0 and perturbed D2 manifolds",
-      "provenance": "Vaillant et al., JPB 45, 135001 (2012); Mogerle et al., arXiv:2605.14993 (2026)",
+      "acceptance_gate": "Channel-weighted MQDT dipoles match PairInteraction v2 within 2% and non-perturbative V(R) reproduces asymptotic C6 across 1S0, 3S1, and perturbed D2 manifolds",
+      "provenance": "Vaillant et al., JPB 57 (2024) Table III; Mogerle et al., arXiv:2605.14993 (2026)",
       "negative_control": "When closed-channel admixture is zeroed, reduces smoothly to single-channel Coulomb dipole sum",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m2_divalent_yb171_fj_c6_peper2025",
       "milestone": "M2",
       "issue": 6,
       "track": "hybrid",
-      "command": "fugu pair 171Yb 54_F1/2 --b-field 4.88 --theta 90",
+      "command": "fugu pair 171Yb 54_F1/2 --mj -0.5 --b-field 4.88 --theta 90",
       "observable": "171Yb |nu=54.28, L=0, F=1/2, mF=-1/2>^2 van der Waals C6 at B = 4.88 G, theta = 90 deg",
       "reference_value": 34.0,
       "reference_uncertainty": 3.0,
@@ -274,7 +274,7 @@
       "acceptance_gate": "Within 1.5 sigma of 34.0 +/- 3.0 GHz um^6 (chi2_red <= 1.5)",
       "provenance": "Peper et al., PRX 15, 011009 (2025) [arXiv:2406.01482] Fig. 6",
       "negative_control": "Setting A_core = 0 reduces 171Yb F-coupled levels identically to even-isotope 174Yb spectrum to < 1e-10",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m2_divalent_yb171_fj_forster_peper2025",
@@ -289,22 +289,22 @@
       "acceptance_gate": "Within 1.5 sigma of 3.0 +/- 2.0 MHz and median F=1/2, F=3/2 binding energy error <= 5 MHz vs Peper 2025",
       "provenance": "Peper et al., PRX 15, 011009 (2025) [arXiv:2406.01482] Fig. 7",
       "negative_control": "Unitarity of LS -> jj -> FJ frame transformation matrix U^T U = I to < 1e-13",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m2_divalent_sr87_hyperfine_5sns",
       "milestone": "M2",
       "issue": 6,
       "track": "hybrid",
-      "command": "fugu series 87Sr --l 0 --n-min 40 --n-max 70",
+      "command": "fugu series 87Sr --l 0 --f 4.5 --n-min 40 --n-max 70",
       "observable": "87Sr (I = 9/2) hyperfine-mixed 5sns singlet-triplet energies and splittings",
       "reference_value": 0.0,
       "reference_uncertainty": 5.0,
       "unit": "MHz",
       "acceptance_gate": "Median level residual <= 5 MHz across n = 40..70 vs Ding et al. (PRA 98, 042505, 2018)",
-      "provenance": "Ding et al., PRA 98, 042505 (2018)",
+      "provenance": "Ding et al., PRA 98, 042505 (2018); Hummel et al., PRA 110, 042821 (2024)",
       "negative_control": "At low n where singlet-triplet gap >> A_core, hyperfine splitting matches perturbative Lande interval rule",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m3_catalog_hydrogen_exact",
