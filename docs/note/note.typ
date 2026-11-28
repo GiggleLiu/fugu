@@ -23,6 +23,8 @@
 #let box-note(body) = block(fill: rgb("#f3f6fa"), inset: 9pt, radius: 3pt, width: 100%, stroke: (left: 2pt + rgb("#1f5fa8")), body)
 
 #align(center)[
+  #image("../../assets/fugu-logo.png", width: 48pt)
+  #v(4pt)
   #text(size: 16pt, weight: "bold")[Precision atomic structure for Rydberg atom arrays] \
   #v(2pt)
   #text(size: 10.5pt)[Algorithms, key approximations, benchmark validation, and the two-electron gap] \

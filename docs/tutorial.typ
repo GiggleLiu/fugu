@@ -71,6 +71,8 @@
 #show figure.caption: set text(size: 8.8pt, fill: luma(70))
 
 #align(center)[
+  #image("../assets/fugu-logo.png", width: 52pt)
+  #v(4pt)
   #text(size: 19pt, weight: "bold")[fugu by example] \
   #v(2pt)
   #text(size: 10.5pt, fill: luma(80))[Worked neutral-atom Rydberg array workflows from the command line]

@@ -1,4 +1,8 @@
-# fugu
+<p align="center">
+  <img src="assets/fugu-logo.png" alt="fugu pufferfish logo" width="128">
+</p>
+
+<h1 align="center">fugu</h1>
 
 `fugu` is a pure-Rust atomic structure library and command-line tool for Rydberg atom array scientists, named after the pufferfish whose inflated defense mirrors a high-$n$ Rydberg blockade sphere. It computes alkali and alkaline-earth spectra, dipole matrix elements, continuum-complete dynamic polarizabilities, tune-out and clock magic wavelengths, dilute-vapor dielectric constants, radiative and blackbody lifetimes, DC Stark and magnetic Zeeman plus diamagnetic maps, two-photon excitation Rabi budgets, and non-perturbative two-atom blockade potentials $V(R, \theta)$.
 
@@ -46,9 +50,12 @@ Building the PDFs locally requires Typst 0.13 or newer and Python 3 with `numpy`
 | `crates/fugu/` | Core atomic-structure and Rydberg-array Rust library plus physics benchmarks |
 | `crates/fugu-cli/` | Primary `fugu` CLI binary plus CLI contract tests |
 | `atoms/` | Provenance-backed JSON database of 13 isotopes |
+| `assets/` | `fugu` pufferfish emblem and vector favicon |
+| `benchmarks/` | Machine-readable roadmap validation benchmarks and acceptance gates (`roadmap.json`) |
 | `docs/` | Typst sources for the API manual, worked tutorial, and technical note |
 | `pages/` | Single-page GitHub Pages release site builder and OS install scripts |
 | `tools/` | Live tutorial runner, SVG figure builder, and atom-database generator |
+| `RESEARCH.md` | Dual-track autoresearch-to-release protocol (`rydberg-autoresearch` Lab to `fugu` Foundry) |
 
 ## Development
 

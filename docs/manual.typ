@@ -77,6 +77,8 @@
 )
 
 #align(center)[
+  #image("../assets/fugu-logo.png", width: 52pt)
+  #v(4pt)
   #text(size: 20pt, weight: "bold")[fugu manual] \
   #v(2pt)
   #text(size: 10.5pt, fill: luma(80))[Command-line contract #cli.contract_version · Rust library API · data formats]

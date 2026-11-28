@@ -293,6 +293,12 @@ def main() -> int:
         dst = out_dir / script_name
         dst.write_text(rendered, encoding="utf-8", newline="\n")
 
+    assets_dir = ROOT / "assets"
+    for asset_name in ("fugu-logo.png", "fugu-favicon.svg"):
+        src_asset = assets_dir / asset_name
+        if src_asset.is_file():
+            shutil.copy2(src_asset, out_dir / asset_name)
+
     tpl = (PAGES_DIR / "template.html").read_text(encoding="utf-8")
     page = (
         tpl.replace("__VERSION__", html.escape(version))
