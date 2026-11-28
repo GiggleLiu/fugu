@@ -111,6 +111,10 @@ Two unambiguous state label formats are accepted across all commands:
 - *Alkali fine-structure and hyperfine states:* `<n><L><2J>/2` with optional `_F<F>`, for example `5S1/2`, `5S1/2_F1`, `6P3/2`, `53D3/2`, `70S1/2`, `45F7/2`.
 - *Divalent LS-coupled states:* `<n>_<2S+1><L><J>`, for example `60_1S0`, `15_1D2`, `15_3D2`, `20_3P1`.
 
+== Uncertainty estimation
+
+Every physics command displays an estimated 1-sigma `+/-` uncertainty inline on the terminal together with its physical basis and any active regime caveat, and emits the same numeric error budget inside an additive `"uncertainty"` object when `--json` is passed. Uncertainties are calibrated against the dev and sealed-holdout validation suite in `fugu-note.pdf`, and widen automatically when the solver enters a lower-accuracy regime such as uncalibrated `--ab-initio` penetrating states, strong Stark or short-range pair mixing, high-$n$ point-dipole optical tweezers, or odd divalent isotopes (`87Sr`, `171Yb`) where nuclear-spin $F J$ hyperfine mixing is omitted.
+
 == Global CLI flags
 
 #table(
@@ -186,6 +190,7 @@ The `crates/fugu` crate exposes every solver directly for Rust applications and 
   [`fugu::divalent::DivalentAtom`], [`new(data)`, `level(n, l, s, j)`, `series(...)`, `pair_c6_1s0(n)`, `clock_magic_wavelength_nm()`.],
   [`fugu::fields`], [`compute_stark_map`, `compute_zeeman_map`, `compute_lifetime`, `compute_two_photon_rabi`, `clausius_mossotti`.],
   [`fugu::pair`], [`compute_pair_interaction`, `compute_resonant_c3`.],
+  [`fugu::uncertainty`], [`alkali_level_unc`, `divalent_level_unc`, `alkali_transition_unc`, `lifetime_unc`, `polarizability_unc`, `stark_unc`, `zeeman_unc`, `rabi_unc`, `alkali_pair_unc`, `divalent_pair_unc`.],
 )
 
 Example embedding in Rust:

@@ -11,6 +11,11 @@ use fugu::constants::{l_letter, omega_au_to_wavelength_nm, CM_TO_GHZ, HA_TO_GHZ}
 use fugu::core_df::default_cache_dir;
 use fugu::fedvr::FeDvr;
 use fugu::seaton::SeatonInterpolator;
+use fugu::uncertainty::{
+    alkali_level_unc, alkali_pair_unc, alkali_transition_unc, alkali_tuneout_unc,
+    divalent_level_unc, divalent_magic_unc, divalent_pair_unc, divalent_transition_unc,
+    lifetime_unc, polarizability_unc, rabi_unc, stark_unc, zeeman_unc,
+};
 use fugu::{
     clausius_mossotti, compute_lifetime, compute_pair_interaction, compute_resonant_c3,
     compute_stark_map, compute_two_photon_rabi, compute_zeeman_map, list_atoms, load_atom,
@@ -368,10 +373,17 @@ fn main() -> Result<()> {
                             a.mass_amu.value, a.mass_amu.unit, a.mass_amu.source
                         );
                         println!("  nuclear spin I   {:.1}", a.nuclear_spin_i.value);
-                        println!(
-                            "  Ip               {:.6} {} ({})",
-                            a.ip_cm.value, a.ip_cm.unit, a.ip_cm.source
-                        );
+                        if let Some(ip_u) = a.ip_cm.uncertainty {
+                            println!(
+                                "  Ip               {:.6} +/- {:.6} {} ({})",
+                                a.ip_cm.value, ip_u, a.ip_cm.unit, a.ip_cm.source
+                            );
+                        } else {
+                            println!(
+                                "  Ip               {:.6} {} ({})",
+                                a.ip_cm.value, a.ip_cm.unit, a.ip_cm.source
+                            );
+                        }
                         println!("  R_mu             {:.6} {}", a.r_mu_cm.value, a.r_mu_cm.unit);
                         println!(
                             "  alpha_d (core)   {:.4} {} ({})",
@@ -405,38 +417,73 @@ fn main() -> Result<()> {
                 } else {
                     atom.level(sp.n, sp.l, sp.j)
                 };
+                let unc = alkali_level_unc(&atom.data, &lv);
                 if cli.json {
-                    println!("{}", serde_json::to_string_pretty(&lv)?);
+                    #[derive(Serialize)]
+                    struct LevelWrap {
+                        #[serde(flatten)]
+                        level: fugu::AlkaliLevel,
+                        uncertainty: fugu::uncertainty::LevelUncertainty,
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&LevelWrap { level: lv, uncertainty: unc })?
+                    );
                 } else {
                     println!("Level {} {}", lv.species, sp.display_label());
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
                     );
                     println!(
-                        "  binding energy   {:.6} cm^-1   ({:.6} GHz)",
-                        lv.binding_energy_cm, lv.binding_energy_ghz
+                        "  binding energy   {:.6} +/- {:.6} cm^-1   ({:.6} +/- {:.6} GHz)",
+                        lv.binding_energy_cm,
+                        unc.binding_energy_cm_unc,
+                        lv.binding_energy_ghz,
+                        unc.binding_energy_ghz_unc
                     );
                     println!("  energy (a.u.)    {:.10} Ha", lv.energy_au);
                     println!("  effective n*     {:.7}", lv.nu);
                     println!("  quantum defect   {:.7}", lv.quantum_defect);
                     println!("  RPA core alpha_d {:.4} a0^3", atom.core.alpha_d_rpa_0);
                     println!("  method           {}", lv.method);
+                    println!("  est. 1-sigma     {}", unc.basis);
+                    if let Some(ref c) = unc.caveat {
+                        println!("  caveat           {c}");
+                    }
                 }
             } else {
                 let atom = DivalentAtom::new(data)?;
                 let lv = atom.level(sp.n, sp.l, sp.s.round() as usize, sp.j)?;
+                let unc = divalent_level_unc(&atom.data, &lv);
                 if cli.json {
-                    println!("{}", serde_json::to_string_pretty(&lv)?);
+                    #[derive(Serialize)]
+                    struct DivLevelWrap {
+                        #[serde(flatten)]
+                        level: fugu::DivalentLevel,
+                        uncertainty: fugu::uncertainty::LevelUncertainty,
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&DivLevelWrap {
+                            level: lv,
+                            uncertainty: unc,
+                        })?
+                    );
                 } else {
                     println!("Divalent MQDT level {} {}", atom.data.species, sp.display_label());
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
                     );
-                    println!("  total energy     {:.6} cm^-1", lv.energy_cm);
                     println!(
-                        "  binding energy   {:.6} cm^-1   ({:.6} GHz)",
+                        "  total energy     {:.6} +/- {:.4} cm^-1",
+                        lv.energy_cm, unc.binding_energy_cm_unc
+                    );
+                    println!(
+                        "  binding energy   {:.6} +/- {:.4} cm^-1   ({:.4} +/- {:.4} GHz)",
                         lv.binding_energy_cm,
-                        lv.binding_energy_cm * CM_TO_GHZ
+                        unc.binding_energy_cm_unc,
+                        lv.binding_energy_cm * CM_TO_GHZ,
+                        unc.binding_energy_ghz_unc
                     );
                     println!("  effective n*     {:.7}", lv.nu);
                     println!("  quantum defect   {:.7}", lv.quantum_defect);
@@ -445,6 +492,10 @@ fn main() -> Result<()> {
                         "  closed admixture {:.4}  (1 - |Z_open|^2)",
                         1.0 - lv.open_channel_fraction
                     );
+                    println!("  est. 1-sigma     {}", unc.basis);
+                    if let Some(ref c) = unc.caveat {
+                        println!("  caveat           {c}");
+                    }
                 }
             }
         }
@@ -452,9 +503,23 @@ fn main() -> Result<()> {
             let data = load_species(&cli, species)?;
             if data.is_alkali() {
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-                let levels: Vec<_> = (*n_min..=*n_max).map(|n| atom.level(n, *l, *j)).collect();
+                let levels: Vec<_> = (*n_min..=*n_max)
+                    .map(|n| {
+                        let lv = atom.level(n, *l, *j);
+                        let unc = alkali_level_unc(&atom.data, &lv);
+                        (lv, unc)
+                    })
+                    .collect();
                 if cli.json {
-                    println!("{}", serde_json::to_string_pretty(&levels)?);
+                    #[derive(Serialize)]
+                    struct Row<'a> {
+                        #[serde(flatten)]
+                        level: &'a fugu::AlkaliLevel,
+                        uncertainty: &'a fugu::uncertainty::LevelUncertainty,
+                    }
+                    let rows: Vec<_> =
+                        levels.iter().map(|(lv, u)| Row { level: lv, uncertainty: u }).collect();
+                    println!("{}", serde_json::to_string_pretty(&rows)?);
                 } else {
                     println!(
                         "Series {} {}{}/2  (n = {}..{})",
@@ -465,28 +530,47 @@ fn main() -> Result<()> {
                         n_max
                     );
                     println!(
-                        "──────────────────────────────────────────────────────────────────────"
+                        "──────────────────────────────────────────────────────────────────────────────"
                     );
                     println!(
-                        "  {:>4}  {:>14}  {:>14}  {:>11}  {:>10}",
-                        "n", "E_bind [cm^-1]", "E_bind [GHz]", "n*", "defect"
+                        "  {:>4}  {:>13}  {:>10}  {:>14}  {:>11}  {:>10}",
+                        "n", "E_bind [cm^-1]", "+/- cm^-1", "E_bind [GHz]", "n*", "defect"
                     );
-                    for lv in &levels {
+                    for (lv, u) in &levels {
                         println!(
-                            "  {:>4}  {:>14.6}  {:>14.6}  {:>11.6}  {:>10.6}",
+                            "  {:>4}  {:>13.6}  {:>10.5}  {:>14.6}  {:>11.6}  {:>10.6}",
                             lv.n,
                             lv.binding_energy_cm,
+                            u.binding_energy_cm_unc,
                             lv.binding_energy_ghz,
                             lv.nu,
                             lv.quantum_defect
                         );
                     }
+                    if let Some((_, u)) = levels.last() {
+                        println!("  est. 1-sigma: {}", u.basis);
+                    }
                 }
             } else {
                 let atom = DivalentAtom::new(data)?;
-                let levels = atom.series(*l, *s, *j, *n_min, *n_max);
+                let levels: Vec<_> = atom
+                    .series(*l, *s, *j, *n_min, *n_max)
+                    .into_iter()
+                    .map(|lv| {
+                        let u = divalent_level_unc(&atom.data, &lv);
+                        (lv, u)
+                    })
+                    .collect();
                 if cli.json {
-                    println!("{}", serde_json::to_string_pretty(&levels)?);
+                    #[derive(Serialize)]
+                    struct Row<'a> {
+                        #[serde(flatten)]
+                        level: &'a fugu::DivalentLevel,
+                        uncertainty: &'a fugu::uncertainty::LevelUncertainty,
+                    }
+                    let rows: Vec<_> =
+                        levels.iter().map(|(lv, u)| Row { level: lv, uncertainty: u }).collect();
+                    println!("{}", serde_json::to_string_pretty(&rows)?);
                 } else {
                     println!(
                         "Divalent MQDT series {} {}{}{}  (n = {}..{})",
@@ -498,22 +582,29 @@ fn main() -> Result<()> {
                         n_max
                     );
                     println!(
-                        "──────────────────────────────────────────────────────────────────────"
+                        "──────────────────────────────────────────────────────────────────────────────"
                     );
                     println!(
-                        "  {:>4}  {:>13}  {:>13}  {:>10}  {:>9}  {:>8}",
-                        "n", "E [cm^-1]", "E_bind [cm^-1]", "n*", "defect", "|Z_o|^2"
+                        "  {:>4}  {:>12}  {:>9}  {:>12}  {:>10}  {:>9}  {:>8}",
+                        "n", "E [cm^-1]", "+/- cm^-1", "E_bind", "n*", "defect", "|Z_o|^2"
                     );
-                    for lv in &levels {
+                    for (lv, u) in &levels {
                         println!(
-                            "  {:>4}  {:>13.4}  {:>13.4}  {:>10.5}  {:>9.5}  {:>8.4}",
+                            "  {:>4}  {:>12.4}  {:>9.4}  {:>12.4}  {:>10.5}  {:>9.5}  {:>8.4}",
                             lv.n,
                             lv.energy_cm,
+                            u.binding_energy_cm_unc,
                             lv.binding_energy_cm,
                             lv.nu,
                             lv.quantum_defect,
                             lv.open_channel_fraction
                         );
+                    }
+                    if let Some((_, u)) = levels.last() {
+                        println!("  est. 1-sigma: {}", u.basis);
+                        if let Some(ref c) = u.caveat {
+                            println!("  caveat: {c}");
+                        }
                     }
                 }
             }
@@ -530,6 +621,9 @@ fn main() -> Result<()> {
                 let freq_ghz = omega_au * HA_TO_GHZ;
                 let wl_nm = omega_au_to_wavelength_nm(omega_au);
                 let d_red = atom.reduced_e1(s1.n, s1.l, s1.j, s2.n, s2.l, s2.j);
+                let unc = alkali_transition_unc(
+                    &atom, s1.n, s1.l, s1.j, s2.n, s2.l, s2.j, freq_ghz, wl_nm, d_red,
+                );
                 #[derive(Serialize)]
                 struct TransOut {
                     species: String,
@@ -538,6 +632,7 @@ fn main() -> Result<()> {
                     frequency_ghz: f64,
                     wavelength_nm: f64,
                     reduced_e1_ea0: f64,
+                    uncertainty: fugu::uncertainty::TransitionUncertainty,
                 }
                 let out = TransOut {
                     species: atom.data.species.clone(),
@@ -546,6 +641,7 @@ fn main() -> Result<()> {
                     frequency_ghz: freq_ghz,
                     wavelength_nm: wl_nm,
                     reduced_e1_ea0: d_red,
+                    uncertainty: unc,
                 };
                 if cli.json {
                     println!("{}", serde_json::to_string_pretty(&out)?);
@@ -554,9 +650,20 @@ fn main() -> Result<()> {
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
                     );
-                    println!("  frequency        {:.6} GHz", out.frequency_ghz);
-                    println!("  wavelength       {:.6} nm", out.wavelength_nm);
-                    println!("  reduced <||d||>  {:.6} e a0", out.reduced_e1_ea0);
+                    println!(
+                        "  frequency        {:.6} +/- {:.6} GHz",
+                        out.frequency_ghz, out.uncertainty.frequency_ghz_unc
+                    );
+                    println!(
+                        "  wavelength       {:.6} +/- {:.6} nm",
+                        out.wavelength_nm, out.uncertainty.wavelength_nm_unc
+                    );
+                    println!(
+                        "  reduced <||d||>  {:.6} +/- {:.6} e a0",
+                        out.reduced_e1_ea0,
+                        out.uncertainty.reduced_e1_ea0_unc.unwrap_or(0.0)
+                    );
+                    println!("  est. 1-sigma     {}", out.uncertainty.basis);
                 }
             } else {
                 let atom = DivalentAtom::new(data)?;
@@ -564,6 +671,7 @@ fn main() -> Result<()> {
                 let lv2 = atom.level(s2.n, s2.l, s2.s.round() as usize, s2.j)?;
                 let freq_ghz = atom.transition_ghz(&lv1, &lv2);
                 let wl_nm = if freq_ghz > 0.0 { 299_792.458 / freq_ghz } else { f64::INFINITY };
+                let unc = divalent_transition_unc(&atom.data, &lv1, &lv2, freq_ghz, wl_nm);
                 #[derive(Serialize)]
                 struct DivTransOut {
                     species: String,
@@ -571,6 +679,7 @@ fn main() -> Result<()> {
                     state2: String,
                     frequency_ghz: f64,
                     wavelength_nm: f64,
+                    uncertainty: fugu::uncertainty::TransitionUncertainty,
                 }
                 let out = DivTransOut {
                     species: atom.data.species.clone(),
@@ -578,6 +687,7 @@ fn main() -> Result<()> {
                     state2: s2.display_label(),
                     frequency_ghz: freq_ghz,
                     wavelength_nm: wl_nm,
+                    uncertainty: unc,
                 };
                 if cli.json {
                     println!("{}", serde_json::to_string_pretty(&out)?);
@@ -589,8 +699,18 @@ fn main() -> Result<()> {
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
                     );
-                    println!("  frequency        {:.6} GHz", out.frequency_ghz);
-                    println!("  wavelength       {:.6} nm", out.wavelength_nm);
+                    println!(
+                        "  frequency        {:.6} +/- {:.4} GHz",
+                        out.frequency_ghz, out.uncertainty.frequency_ghz_unc
+                    );
+                    println!(
+                        "  wavelength       {:.6} +/- {:.6} nm",
+                        out.wavelength_nm, out.uncertainty.wavelength_nm_unc
+                    );
+                    println!("  est. 1-sigma     {}", out.uncertainty.basis);
+                    if let Some(ref c) = out.uncertainty.caveat {
+                        println!("  caveat           {c}");
+                    }
                 }
             }
         }
@@ -602,8 +722,18 @@ fn main() -> Result<()> {
             let sp = StateSpec::parse(state)?;
             let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
             let res = compute_lifetime(&atom, sp.n, sp.l, sp.j, *temp);
+            let unc = lifetime_unc(&atom, sp.n, sp.l, &res);
             if cli.json {
-                println!("{}", serde_json::to_string_pretty(&res)?);
+                #[derive(Serialize)]
+                struct LifeWrap {
+                    #[serde(flatten)]
+                    result: fugu::LifetimeResult,
+                    uncertainty: fugu::uncertainty::LifetimeUncertainty,
+                }
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&LifeWrap { result: res, uncertainty: unc })?
+                );
             } else {
                 println!(
                     "Lifetime {} {}  (T = {:.1} K)",
@@ -611,14 +741,27 @@ fn main() -> Result<()> {
                 );
                 println!("──────────────────────────────────────────────────────────────────────");
                 println!(
-                    "  radiative tau_0  {:.2} us   (rate = {:.1} s^-1)",
-                    res.tau_radiative_us, res.rate_radiative_s_inv
+                    "  radiative tau_0  {:.2} +/- {:.2} us   (rate = {:.1} s^-1)",
+                    res.tau_radiative_us, unc.tau_radiative_us_unc, res.rate_radiative_s_inv
                 );
+                if let Some(u_bbr) = unc.tau_bbr_us_unc {
+                    println!(
+                        "  BBR tau_BBR      {:.2} +/- {:.2} us   (rate = {:.1} s^-1)",
+                        res.tau_bbr_us, u_bbr, res.rate_bbr_s_inv
+                    );
+                } else {
+                    println!(
+                        "  BBR tau_BBR      {:.2} us   (rate = {:.1} s^-1)",
+                        res.tau_bbr_us, res.rate_bbr_s_inv
+                    );
+                }
                 println!(
-                    "  BBR tau_BBR      {:.2} us   (rate = {:.1} s^-1)",
-                    res.tau_bbr_us, res.rate_bbr_s_inv
+                    "  total lifetime   {:.2} +/- {:.2} us   ({:.1}%)",
+                    res.tau_total_us,
+                    unc.tau_total_us_unc,
+                    100.0 * unc.rel_unc
                 );
-                println!("  total lifetime   {:.2} us", res.tau_total_us);
+                println!("  est. 1-sigma     {}", unc.basis);
                 println!("\nDominant channels");
                 println!(
                     "  {:<10} {:>12}  {:>12}  {:<14}",
@@ -640,6 +783,7 @@ fn main() -> Result<()> {
             let sp = StateSpec::parse(state)?;
             let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
             let pol = atom.polarizability(sp.n, sp.l, sp.j, sp.f, *wavelength);
+            let unc = polarizability_unc(sp.n, &pol);
             let diel = density.map(|n_m3| clausius_mossotti(pol.alpha_scalar_au, n_m3));
             if cli.json {
                 #[derive(Serialize)]
@@ -648,8 +792,16 @@ fn main() -> Result<()> {
                     pol: fugu::PolarizabilityResult,
                     #[serde(skip_serializing_if = "Option::is_none")]
                     dielectric: Option<fugu::DielectricEstimate>,
+                    uncertainty: fugu::uncertainty::PolarizabilityUncertainty,
                 }
-                println!("{}", serde_json::to_string_pretty(&PolWrap { pol, dielectric: diel })?);
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&PolWrap {
+                        pol,
+                        dielectric: diel,
+                        uncertainty: unc,
+                    })?
+                );
             } else {
                 let wl_desc = if *wavelength > 0.0 {
                     format!("{:.3} nm", wavelength)
@@ -658,16 +810,29 @@ fn main() -> Result<()> {
                 };
                 println!("Polarizability {} {}  at {}", pol.species, sp.display_label(), wl_desc);
                 println!("──────────────────────────────────────────────────────────────────────");
-                println!("  alpha_scalar     {:.4} a0^3", pol.alpha_scalar_au);
+                println!(
+                    "  alpha_scalar     {:.4} +/- {:.4} a0^3   ({:.1}%)",
+                    pol.alpha_scalar_au,
+                    unc.alpha_scalar_au_unc,
+                    100.0 * unc.rel_unc
+                );
                 println!("  alpha_vector     {:.4} a0^3", pol.alpha_vector_au);
                 println!("  alpha_tensor     {:.4} a0^3", pol.alpha_tensor_au);
-                println!("  alpha_core (RPA) {:.4} a0^3", pol.alpha_core_au);
+                println!(
+                    "  alpha_core (RPA) {:.4} +/- {:.4} a0^3",
+                    pol.alpha_core_au, unc.alpha_core_au_unc
+                );
                 println!("  method           {}", pol.method);
+                println!("  est. 1-sigma     {}", unc.basis);
+                if let Some(ref c) = unc.caveat {
+                    println!("  caveat           {c}");
+                }
                 if let Some(d) = diel {
+                    let dn_unc = d.n_minus_1.abs() * unc.rel_unc;
                     println!("\nDilute vapor dielectric constant (Clausius-Mossotti)");
                     println!("  density N        {:.3e} m^-3", d.number_density_m3);
                     println!("  epsilon_r        {:.12}", d.epsilon_r);
-                    println!("  refractive n-1   {:.6e}", d.n_minus_1);
+                    println!("  refractive n-1   {:.6e} +/- {:.2e}", d.n_minus_1, dn_unc);
                 }
             }
         }
@@ -677,33 +842,50 @@ fn main() -> Result<()> {
                 let f_opt = if let Some(ref s) = state { StateSpec::parse(s)?.f } else { None };
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 let res = atom.find_tune_out_nm(f_opt)?;
+                let unc = alkali_tuneout_unc(&atom.data, &res);
                 if cli.json {
-                    println!("{}", serde_json::to_string_pretty(&res)?);
+                    #[derive(Serialize)]
+                    struct ToWrap {
+                        #[serde(flatten)]
+                        result: fugu::TuneOutResult,
+                        uncertainty: fugu::uncertainty::TuneOutUncertainty,
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&ToWrap { result: res, uncertainty: unc })?
+                    );
                 } else {
                     println!("Tune-out wavelength {} {}", res.species, res.state);
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
                     );
-                    println!("  tune-out lambda  {:.6} nm", res.wavelength_nm);
+                    println!(
+                        "  tune-out lambda  {:.6} +/- {:.4} nm",
+                        res.wavelength_nm, unc.wavelength_nm_unc
+                    );
                     println!("  D1 line          {:.4} nm", res.d1_wavelength_nm);
                     println!("  D2 line          {:.4} nm", res.d2_wavelength_nm);
                     println!("  RPA core alpha   {:.4} a0^3", res.alpha_core_at_tuneout_au);
+                    println!("  est. 1-sigma     {}", unc.basis);
                 }
             } else {
                 let atom = DivalentAtom::new(data)?;
                 let (wl, src) = atom.clock_magic_wavelength_nm()?;
+                let unc = divalent_magic_unc();
                 #[derive(Serialize)]
                 struct MagicOut {
                     species: String,
                     transition: String,
                     magic_wavelength_nm: f64,
                     source: String,
+                    uncertainty: fugu::uncertainty::TuneOutUncertainty,
                 }
                 let out = MagicOut {
                     species: atom.data.species.clone(),
                     transition: "1S0 - 3P0 clock".to_string(),
                     magic_wavelength_nm: wl,
                     source: src.to_string(),
+                    uncertainty: unc,
                 };
                 if cli.json {
                     println!("{}", serde_json::to_string_pretty(&out)?);
@@ -712,8 +894,12 @@ fn main() -> Result<()> {
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
                     );
-                    println!("  magic lambda     {:.4} nm", out.magic_wavelength_nm);
+                    println!(
+                        "  magic lambda     {:.4} +/- {:.3} nm",
+                        out.magic_wavelength_nm, out.uncertainty.wavelength_nm_unc
+                    );
                     println!("  dipole model     {}", out.source);
+                    println!("  est. 1-sigma     {}", out.uncertainty.basis);
                 }
             }
         }
@@ -728,8 +914,18 @@ fn main() -> Result<()> {
             let res = compute_stark_map(
                 &atom, sp.n, sp.l, sp.j, mj_v, *e_min, *e_max, *steps, *dn, *l_max,
             );
+            let unc = stark_unc(&res);
             if cli.json {
-                println!("{}", serde_json::to_string_pretty(&res)?);
+                #[derive(Serialize)]
+                struct StarkWrap {
+                    #[serde(flatten)]
+                    result: fugu::StarkResult,
+                    uncertainty: fugu::uncertainty::StarkUncertainty,
+                }
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&StarkWrap { result: res, uncertainty: unc })?
+                );
             } else {
                 println!(
                     "DC Stark map {} {}  (m_j = {:.1}, basis = {})",
@@ -737,9 +933,13 @@ fn main() -> Result<()> {
                 );
                 println!("──────────────────────────────────────────────────────────────────────");
                 println!(
-                    "  alpha_DC         {:.3} MHz / (V/cm)^2  ({:.3e} a0^3)",
-                    res.alpha_dc_mhz_per_vcm2, res.alpha_dc_au
+                    "  alpha_DC         {:.3} +/- {:.3} MHz / (V/cm)^2  ({:.3e} a0^3)",
+                    res.alpha_dc_mhz_per_vcm2, unc.alpha_dc_mhz_per_vcm2_unc, res.alpha_dc_au
                 );
+                println!("  est. 1-sigma     {}", unc.basis);
+                if let Some(ref c) = unc.caveat {
+                    println!("  caveat           {c}");
+                }
                 println!(
                     "\n  {:>9}  {:>13}  {:>9}  {:>12}",
                     "E [V/cm]", "shift [MHz]", "overlap", "dipole [ea0]"
@@ -762,8 +962,18 @@ fn main() -> Result<()> {
             let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
             let res =
                 compute_zeeman_map(&atom, sp.n, sp.l, sp.j, mj_v, *b_min, *b_max, *steps, *dn);
+            let unc = zeeman_unc(&res);
             if cli.json {
-                println!("{}", serde_json::to_string_pretty(&res)?);
+                #[derive(Serialize)]
+                struct ZeemanWrap {
+                    #[serde(flatten)]
+                    result: fugu::ZeemanResult,
+                    uncertainty: fugu::uncertainty::ZeemanUncertainty,
+                }
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&ZeemanWrap { result: res, uncertainty: unc })?
+                );
             } else {
                 println!(
                     "Magnetic map {} {}  (m_j = {:.1}, g_J = {:.5}, <r^2> = {:.3e} a0^2)",
@@ -771,7 +981,15 @@ fn main() -> Result<()> {
                 );
                 println!("──────────────────────────────────────────────────────────────────────");
                 println!(
-                    "  {:>8}  {:>12}  {:>13}  {:>12}  {:>8}",
+                    "  max 1-sigma      +/- {:.4} MHz (lin), +/- {:.3} MHz (dia)",
+                    unc.max_linear_mhz_unc, unc.max_diamag_mhz_unc
+                );
+                println!("  est. 1-sigma     {}", unc.basis);
+                if let Some(ref c) = unc.caveat {
+                    println!("  caveat           {c}");
+                }
+                println!(
+                    "\n  {:>8}  {:>12}  {:>13}  {:>12}  {:>8}",
                     "B [G]", "linear [MHz]", "diamag [MHz]", "total [MHz]", "overlap"
                 );
                 for pt in &res.points {
@@ -816,8 +1034,18 @@ fn main() -> Result<()> {
                 *p2_mw,
                 *w2_um,
             );
+            let unc = rabi_unc(&atom, (sg.n, sg.l), (se.n, se.l), (sr.n, sr.l), &res);
             if cli.json {
-                println!("{}", serde_json::to_string_pretty(&res)?);
+                #[derive(Serialize)]
+                struct RabiWrap {
+                    #[serde(flatten)]
+                    result: fugu::TwoPhotonResult,
+                    uncertainty: fugu::uncertainty::RabiUncertainty,
+                }
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&RabiWrap { result: res, uncertainty: unc })?
+                );
             } else {
                 println!(
                     "Two-photon excitation {}  {} -> {} -> {}",
@@ -825,26 +1053,30 @@ fn main() -> Result<()> {
                 );
                 println!("──────────────────────────────────────────────────────────────────────");
                 println!(
-                    "  leg 1            {:.4} nm   <||d||> = {:.4} e a0   Omega_1/2pi = {:.3} MHz",
-                    res.wavelength1_nm, res.d1_reduced_ea0, res.omega1_mhz
+                    "  leg 1            {:.4} nm   <||d||> = {:.4} e a0   Omega_1/2pi = {:.3} +/- {:.3} MHz",
+                    res.wavelength1_nm, res.d1_reduced_ea0, res.omega1_mhz, unc.omega1_mhz_unc
                 );
                 println!(
-                    "  leg 2            {:.4} nm   <||d||> = {:.5} e a0   Omega_2/2pi = {:.3} MHz",
-                    res.wavelength2_nm, res.d2_reduced_ea0, res.omega2_mhz
+                    "  leg 2            {:.4} nm   <||d||> = {:.5} e a0   Omega_2/2pi = {:.3} +/- {:.3} MHz",
+                    res.wavelength2_nm, res.d2_reduced_ea0, res.omega2_mhz, unc.omega2_mhz_unc
                 );
                 println!(
                     "  detuning Delta   {:.1} MHz  (inter Gamma/2pi = {:.3} MHz)",
                     res.detuning_mhz, res.inter_gamma_mhz
                 );
                 println!(
-                    "  effective Omega  {:.4} MHz  (pi-pulse time = {:.4} us)",
-                    res.omega_eff_mhz, res.pi_pulse_us
+                    "  effective Omega  {:.4} +/- {:.4} MHz  (pi-pulse = {:.4} +/- {:.4} us)",
+                    res.omega_eff_mhz, unc.omega_eff_mhz_unc, res.pi_pulse_us, unc.pi_pulse_us_unc
                 );
-                println!("  scatter / pi     {:.3e}", res.scatter_prob_per_pi);
+                println!(
+                    "  scatter / pi     {:.3e} +/- {:.2e}",
+                    res.scatter_prob_per_pi, unc.scatter_prob_unc
+                );
                 println!(
                     "  light shifts     ground {:+.4} MHz, Rydberg {:+.4} MHz",
                     res.light_shift_ground_mhz, res.light_shift_rydberg_mhz
                 );
+                println!("  est. 1-sigma     {}", unc.basis);
             }
         }
         Commands::Pair { species, state, r_min, r_max, steps, theta, mj, omega_mhz, dn } => {
@@ -856,22 +1088,41 @@ fn main() -> Result<()> {
                 let res = compute_pair_interaction(
                     &atom, sp.n, sp.l, sp.j, mj_v, *theta, *r_min, *r_max, *steps, *omega_mhz, *dn,
                 );
+                let unc = alkali_pair_unc(sp.l, &res);
                 if cli.json {
-                    println!("{}", serde_json::to_string_pretty(&res)?);
+                    #[derive(Serialize)]
+                    struct PairWrap {
+                        #[serde(flatten)]
+                        result: fugu::PairInteractionResult,
+                        uncertainty: fugu::uncertainty::PairUncertainty,
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&PairWrap { result: res, uncertainty: unc })?
+                    );
                 } else {
                     println!(
-                        "Pair interaction {} |{0}, {0}>  (m_j = {:.1}, theta = {:.1} deg, basis = {})",
-                        res.species, res.mj, res.theta_deg, res.basis_size
+                        "Pair interaction {} |{}, {}>  (m_j = {:.1}, theta = {:.1} deg, basis = {})",
+                        res.species, res.state, res.state, res.mj, res.theta_deg, res.basis_size
                     );
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
                     );
                     println!("  state            {}", res.state);
-                    println!("  asymptotic C6    {:+.3} GHz um^6", res.c6_ghz_um6);
                     println!(
-                        "  blockade R_b     {:.3} um  (at Omega/2pi = {:.2} MHz)",
-                        res.blockade_radius_um, res.omega_mhz
+                        "  asymptotic C6    {:+.3} +/- {:.3} GHz um^6   ({:.1}%)",
+                        res.c6_ghz_um6,
+                        unc.c6_ghz_um6_unc,
+                        100.0 * unc.c6_rel_unc
                     );
+                    println!(
+                        "  blockade R_b     {:.3} +/- {:.3} um  (at Omega/2pi = {:.2} MHz)",
+                        res.blockade_radius_um, unc.blockade_radius_um_unc, res.omega_mhz
+                    );
+                    println!("  est. 1-sigma     {}", unc.basis);
+                    if let Some(ref c) = unc.caveat {
+                        println!("  caveat           {c}");
+                    }
                     println!("\nDominant Forster channels");
                     println!(
                         "  {:<10} {:<10} {:>11}  {:>10}  {:>13}",
@@ -911,6 +1162,7 @@ fn main() -> Result<()> {
                 } else {
                     0.0
                 };
+                let unc = divalent_pair_unc(c6, rb);
                 #[derive(Serialize)]
                 struct DivPairOut {
                     species: String,
@@ -918,6 +1170,7 @@ fn main() -> Result<()> {
                     c6_ghz_um6: f64,
                     blockade_radius_um: f64,
                     omega_mhz: f64,
+                    uncertainty: fugu::uncertainty::PairUncertainty,
                 }
                 let out = DivPairOut {
                     species: atom.data.species.clone(),
@@ -925,6 +1178,7 @@ fn main() -> Result<()> {
                     c6_ghz_um6: c6,
                     blockade_radius_um: rb,
                     omega_mhz: *omega_mhz,
+                    uncertainty: unc,
                 };
                 if cli.json {
                     println!("{}", serde_json::to_string_pretty(&out)?);
@@ -936,11 +1190,22 @@ fn main() -> Result<()> {
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
                     );
-                    println!("  asymptotic C6    {:+.3} GHz um^6", out.c6_ghz_um6);
                     println!(
-                        "  blockade R_b     {:.3} um  (at Omega/2pi = {:.2} MHz)",
-                        out.blockade_radius_um, out.omega_mhz
+                        "  asymptotic C6    {:+.3} +/- {:.3} GHz um^6   ({:.0}%)",
+                        out.c6_ghz_um6,
+                        out.uncertainty.c6_ghz_um6_unc,
+                        100.0 * out.uncertainty.c6_rel_unc
                     );
+                    println!(
+                        "  blockade R_b     {:.3} +/- {:.3} um  (at Omega/2pi = {:.2} MHz)",
+                        out.blockade_radius_um,
+                        out.uncertainty.blockade_radius_um_unc,
+                        out.omega_mhz
+                    );
+                    println!("  est. 1-sigma     {}", out.uncertainty.basis);
+                    if let Some(ref c) = out.uncertainty.caveat {
+                        println!("  caveat           {c}");
+                    }
                 }
             }
         }

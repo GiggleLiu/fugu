@@ -12,6 +12,7 @@ pub mod fields;
 pub mod numerov;
 pub mod pair;
 pub mod seaton;
+pub mod uncertainty;
 
 pub use alkali::{AlkaliAtom, AlkaliLevel, PolarizabilityResult, TuneOutResult};
 pub use atoms::{list_atoms, load_atom, load_atom_file, AtomData};
