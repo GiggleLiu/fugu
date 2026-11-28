@@ -177,7 +177,9 @@ impl DivalentAtom {
             for &(e2, r2) in &cands {
                 let de = (e1 + e2) - 2.0 * e0_au;
                 if de.abs() > 1.0e-12 {
-                    c6_au += (2.0 / 3.0) * (r1 * r2).powi(2) / de;
+                    // V(R) = C6 / R^6 = -sum |V_dd|^2 / (E_k - E_0); for 1S0 + 1S0 -> 1P1 + 1P1,
+                    // angular sum over (q1, q2) gives 6 * (1/3)^2 = 2/3.
+                    c6_au -= (2.0 / 3.0) * (r1 * r2).powi(2) / de;
                 }
             }
         }

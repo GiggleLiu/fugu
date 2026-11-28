@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+"""Assemble the single-page GitHub Pages release site into _site/."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import html
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGES_DIR = Path(__file__).resolve().parent
+
+DEFAULT_BASE_URL = "https://giggleliu.github.io/fugu"
+
+TARGETS = [
+    ("macos", "aarch64-apple-darwin", "tar.gz", "Apple Silicon (arm64)"),
+    ("macos", "x86_64-apple-darwin", "tar.gz", "Intel (x86_64)"),
+    ("linux", "x86_64-unknown-linux-musl", "tar.gz", "Linux x86_64 (static musl)"),
+    ("windows", "x86_64-pc-windows-msvc", "zip", "Windows x86_64"),
+]
+
+DOCS = [
+    (
+        "fugu-manual.pdf",
+        "Reference",
+        "Command-line manual",
+        "Every subcommand, flag, unit, JSON schema, Rust library API, and live 36-case conformance scorecard.",
+    ),
+    (
+        "fugu-tutorial.pdf",
+        "Tutorial",
+        "fugu by example",
+        "Worked Rydberg atom array workflows from optical tweezers and lifetimes to Stark maps, blockade gates, and 88Sr MQDT.",
+    ),
+    (
+        "fugu-note.pdf",
+        "Physics note",
+        "Algorithms and open gaps",
+        "FE-DVR, ZORA Dirac-Fock, j-subshell RPA, Seaton R-matrix, Lu-Fano MQDT, holdout validation, and the two-electron gap.",
+    ),
+]
+
+DL_ICON = (
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M8 2.5v8M4.75 7.75L8 11l3.25-3.25M3 13.5h10"/></svg>'
+)
+
+OPEN_ICON = (
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M5.5 3.5h7v7M12.5 3.5L3.5 12.5"/></svg>'
+)
+
+
+def read_version() -> str:
+    cargo = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
+    m = re.search(r'(?m)^version\s*=\s*"([^"]+)"', cargo)
+    if not m:
+        raise RuntimeError("could not find workspace version in Cargo.toml")
+    return m.group(1)
+
+
+def read_commit() -> str:
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=ROOT,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+        return out.strip()
+    except Exception:
+        return "unknown"
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def pdf_pages(path: Path) -> int | None:
+    data = path.read_bytes()
+    counts = [int(m.group(1)) for m in re.finditer(rb"/Type\s*/Pages\b[^>]*?/Count\s+(\d+)", data, re.S)]
+    if counts:
+        return max(counts)
+    counts = [int(m.group(1)) for m in re.finditer(rb"/Count\s+(\d+)\b[^>]*?/Type\s*/Pages\b", data, re.S)]
+    if counts:
+        return max(counts)
+    return None
+
+
+def fmt_size(num_bytes: int) -> str:
+    if num_bytes < 1024:
+        return f"{num_bytes} B"
+    if num_bytes < 1024 * 1024:
+        return f"{num_bytes / 1024:.0f} KB"
+    return f"{num_bytes / (1024 * 1024):.1f} MB"
+
+
+def render_download_items(items: list[dict]) -> str:
+    rows = []
+    for item in items:
+        label = html.escape(item["label"])
+        fname = html.escape(item["filename"])
+        if item["present"]:
+            size = html.escape(fmt_size(item["bytes"]))
+            rows.append(
+                f'<a class="archive-row" href="releases/{fname}" download>\n'
+                f'                <span class="archive-left">\n'
+                f'                  <span class="archive-name">{label}</span>\n'
+                f'                  <span class="archive-file">{fname}</span>\n'
+                f'                </span>\n'
+                f'                <span class="archive-right">\n'
+                f'                  <span class="archive-size">{size}</span>\n'
+                f'                  <span class="archive-dl">{DL_ICON}<span>Download</span></span>\n'
+                f'                </span>\n'
+                f'              </a>'
+            )
+        else:
+            rows.append(
+                f'<div class="archive-row is-missing">\n'
+                f'                <span class="archive-left">\n'
+                f'                  <span class="archive-name">{label}</span>\n'
+                f'                  <span class="archive-file">{fname}</span>\n'
+                f'                </span>\n'
+                f'                <span class="archive-right">\n'
+                f'                  <span class="archive-size">local preview</span>\n'
+                f'                </span>\n'
+                f'              </div>'
+            )
+    return "\n              ".join(rows)
+
+
+def render_doc_cards(docs_info: list[dict]) -> str:
+    cards = []
+    for doc in docs_info:
+        kicker = html.escape(doc["kicker"])
+        title = html.escape(doc["title"])
+        desc = html.escape(doc["description"])
+        fname = html.escape(doc["filename"])
+        size = html.escape(fmt_size(doc["bytes"]))
+        pages = f"{doc['pages']} pp" if doc["pages"] else ""
+        cards.append(
+            f'<article class="doc-card">\n'
+            f'          <div>\n'
+            f'            <div class="doc-meta">\n'
+            f'              <span class="doc-kicker">{kicker}</span>\n'
+            f'              <span>{html.escape(pages)}</span>\n'
+            f'            </div>\n'
+            f'            <h3 class="doc-title">{title}</h3>\n'
+            f'            <p class="doc-desc">{desc}</p>\n'
+            f'          </div>\n'
+            f'          <div class="doc-actions">\n'
+            f'            <a class="doc-read" href="docs/{fname}"><span>Read PDF</span>{OPEN_ICON}</a>\n'
+            f'            <a class="doc-dl" href="docs/{fname}" download>{DL_ICON}<span>Download</span><span class="doc-size">{size}</span></a>\n'
+            f'          </div>\n'
+            f'        </article>'
+        )
+    return "\n        ".join(cards)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--docs-dir", type=Path, required=True, help="Directory with compiled PDFs")
+    parser.add_argument("--releases-dir", type=Path, default=None, help="Directory with built release archives")
+    parser.add_argument("--require-releases", action="store_true", help="Fail if any target archive is missing")
+    parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="Public base URL of the GitHub Pages site")
+    parser.add_argument("--out", type=Path, default=ROOT / "_site", help="Output directory")
+    args = parser.parse_args()
+
+    base_url = args.base_url.rstrip("/")
+    version = read_version()
+    commit = read_commit()
+    built_date = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+
+    out_dir: Path = args.out
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    docs_out = out_dir / "docs"
+    rel_out = out_dir / "releases"
+    docs_out.mkdir(parents=True)
+    rel_out.mkdir(parents=True)
+
+    docs_info: list[dict] = []
+    missing_docs: list[str] = []
+    for fname, kicker, title, desc in DOCS:
+        src = args.docs_dir / fname
+        if not src.is_file():
+            missing_docs.append(str(src))
+            continue
+        dst = docs_out / fname
+        shutil.copy2(src, dst)
+        docs_info.append(
+            {
+                "filename": fname,
+                "kicker": kicker,
+                "title": title,
+                "description": desc,
+                "pages": pdf_pages(dst),
+                "bytes": dst.stat().st_size,
+                "sha256": sha256_file(dst),
+            }
+        )
+    if missing_docs:
+        print("error: missing documentation PDFs:\n  " + "\n  ".join(missing_docs), file=sys.stderr)
+        return 1
+
+    by_os: dict[str, list[dict]] = {"macos": [], "linux": [], "windows": []}
+    sums_lines: list[str] = []
+    manifest_targets: list[dict] = []
+    missing_releases: list[str] = []
+
+    for os_key, target, ext, label in TARGETS:
+        fname = f"fugu-v{version}-{target}.{ext}"
+        src = (args.releases_dir / fname) if args.releases_dir else None
+        if src is not None and src.is_file():
+            dst = rel_out / fname
+            shutil.copy2(src, dst)
+            digest = sha256_file(dst)
+            size = dst.stat().st_size
+            sums_lines.append(f"{digest}  {fname}")
+            entry = {
+                "os": os_key,
+                "target": target,
+                "label": label,
+                "filename": fname,
+                "bytes": size,
+                "sha256": digest,
+                "present": True,
+            }
+            by_os[os_key].append(entry)
+            manifest_targets.append({k: v for k, v in entry.items() if k != "present"})
+        else:
+            missing_releases.append(fname)
+            by_os[os_key].append(
+                {
+                    "os": os_key,
+                    "target": target,
+                    "label": label,
+                    "filename": fname,
+                    "bytes": 0,
+                    "sha256": "",
+                    "present": False,
+                }
+            )
+
+    if args.require_releases and missing_releases:
+        print("error: missing release archives:\n  " + "\n  ".join(missing_releases), file=sys.stderr)
+        return 1
+
+    (rel_out / "SHA256SUMS.txt").write_text(
+        ("\n".join(sums_lines) + "\n") if sums_lines else "# No release archives in local preview build.\n",
+        encoding="utf-8",
+    )
+    (rel_out / "latest.json").write_text(
+        json.dumps(
+            {
+                "version": version,
+                "commit": commit,
+                "built_date": built_date,
+                "base_url": base_url,
+                "targets": manifest_targets,
+                "docs": [
+                    {
+                        "filename": d["filename"],
+                        "pages": d["pages"],
+                        "bytes": d["bytes"],
+                        "sha256": d["sha256"],
+                    }
+                    for d in docs_info
+                ],
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    for script_name in ("install.sh", "install.ps1"):
+        raw = (PAGES_DIR / script_name).read_text(encoding="utf-8")
+        rendered = raw.replace("__BASE_URL__", base_url).replace("__VERSION__", version)
+        dst = out_dir / script_name
+        dst.write_text(rendered, encoding="utf-8", newline="\n")
+
+    tpl = (PAGES_DIR / "template.html").read_text(encoding="utf-8")
+    page = (
+        tpl.replace("__VERSION__", html.escape(version))
+        .replace("__COMMIT__", html.escape(commit))
+        .replace("__BUILT_DATE__", html.escape(built_date))
+        .replace("__BASE_URL__", html.escape(base_url))
+        .replace("__MACOS_DOWNLOADS__", render_download_items(by_os["macos"]))
+        .replace("__LINUX_DOWNLOADS__", render_download_items(by_os["linux"]))
+        .replace("__WINDOWS_DOWNLOADS__", render_download_items(by_os["windows"]))
+        .replace("__DOC_CARDS__", render_doc_cards(docs_info))
+    )
+    (out_dir / "index.html").write_text(page, encoding="utf-8")
+    (out_dir / ".nojekyll").write_text("", encoding="utf-8")
+
+    print(
+        f"Built {out_dir}: v{version} ({commit}), "
+        f"{len(manifest_targets)} release archives, {len(docs_info)} PDFs"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

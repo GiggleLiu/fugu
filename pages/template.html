@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>fugu v__VERSION__</title>
+  <meta name="description" content="Install fugu on macOS, Linux, or Windows and read the manual, tutorial, and technical note PDFs for Rydberg atom array calculations.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23277765'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23b5e8d8' stroke-width='1.5' stroke-dasharray='2.5 2.5'/%3E%3Ccircle cx='16' cy='16' r='5.2' fill='none' stroke='%23ffffff' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='16' r='2.1' fill='%23ffffff'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('fugu-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8f9f8;
+      --surface: #ffffff;
+      --surface-subtle: #f3f5f4;
+      --surface-sunken: #eaeeec;
+      --ink: #1b2421;
+      --ink-2: #485450;
+      --ink-3: #707d78;
+      --accent: #277765;
+      --accent-hover: #1b5c4d;
+      --accent-soft: #e6f2ee;
+      --accent-border: rgba(39, 119, 101, 0.32);
+      --rule: #dfe4e1;
+      --rule-soft: #ebeef0;
+      --term-bg: #17201c;
+      --term-border: #2a3731;
+      --term-fg: #e2eae6;
+      --term-prompt: #72d6b4;
+      --term-btn: #222e28;
+      --term-btn-hover: #2d3c35;
+      --shadow-card: 0 1px 2px rgba(20, 30, 26, 0.04), 0 10px 28px -16px rgba(20, 30, 26, 0.14);
+      --shadow-pill: 0 1px 2px rgba(20, 30, 26, 0.08);
+      --shadow-hover: 0 6px 20px -12px rgba(20, 30, 26, 0.16);
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "DejaVu Sans Mono", monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #111514;
+        --surface: #181e1c;
+        --surface-subtle: #141917;
+        --surface-sunken: #0e1210;
+        --ink: #e5ebe8;
+        --ink-2: #a5b2ad;
+        --ink-3: #74827d;
+        --accent: #6dd4b2;
+        --accent-hover: #90e2c6;
+        --accent-soft: rgba(109, 212, 178, 0.12);
+        --accent-border: rgba(109, 212, 178, 0.34);
+        --rule: #28322e;
+        --rule-soft: #202825;
+        --term-bg: #0c100e;
+        --term-border: #242e2a;
+        --term-fg: #e5ebe8;
+        --term-prompt: #6dd4b2;
+        --term-btn: #18201d;
+        --term-btn-hover: #222c28;
+        --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 14px 32px -18px rgba(0, 0, 0, 0.55);
+        --shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-hover: 0 8px 24px -14px rgba(0, 0, 0, 0.6);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111514;
+      --surface: #181e1c;
+      --surface-subtle: #141917;
+      --surface-sunken: #0e1210;
+      --ink: #e5ebe8;
+      --ink-2: #a5b2ad;
+      --ink-3: #74827d;
+      --accent: #6dd4b2;
+      --accent-hover: #90e2c6;
+      --accent-soft: rgba(109, 212, 178, 0.12);
+      --accent-border: rgba(109, 212, 178, 0.34);
+      --rule: #28322e;
+      --rule-soft: #202825;
+      --term-bg: #0c100e;
+      --term-border: #242e2a;
+      --term-fg: #e5ebe8;
+      --term-prompt: #6dd4b2;
+      --term-btn: #18201d;
+      --term-btn-hover: #222c28;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28), 0 14px 32px -18px rgba(0, 0, 0, 0.55);
+      --shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-hover: 0 8px 24px -14px rgba(0, 0, 0, 0.6);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { background: var(--bg); }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      border-top: 2px solid var(--accent);
+    }
+
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 52px 24px 72px;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      transition: color 140ms ease;
+    }
+
+    a:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.875em;
+    }
+
+    p code, li code {
+      background: var(--surface-sunken);
+      color: var(--ink);
+      padding: 1.5px 5px;
+      border-radius: 4px;
+    }
+
+    header {
+      padding-bottom: 30px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 38px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mark {
+      width: 30px;
+      height: 30px;
+      flex: none;
+      display: block;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .theme-btn {
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 8px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--ink);
+    }
+
+    .theme-btn svg { width: 15px; height: 15px; }
+    .theme-btn .icon-sun { display: none; }
+    .theme-btn .icon-moon { display: block; }
+    :root[data-theme="dark"] .theme-btn .icon-sun { display: block; }
+    :root[data-theme="dark"] .theme-btn .icon-moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-btn .icon-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-btn .icon-moon { display: none; }
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--ink-2);
+      max-width: 66ch;
+    }
+
+    section { margin-bottom: 46px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface-sunken);
+      border: 1px solid var(--rule);
+    }
+
+    .tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      padding: 5px 12px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+    }
+
+    .tab svg { width: 13px; height: 13px; opacity: 0.72; flex: none; }
+    .tab:hover { color: var(--ink); }
+
+    .tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--rule-soft);
+      box-shadow: var(--shadow-pill);
+    }
+
+    .tab[aria-selected="true"] svg { opacity: 1; color: var(--accent); }
+
+    .install-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .install-main { padding: 22px 24px 20px; }
+
+    .cmd-label {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 550;
+      color: var(--ink-2);
+    }
+
+    .cmd-label.step { margin-top: 18px; }
+
+    .terminal {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 12px 13px 16px;
+      background: var(--term-bg);
+      border: 1px solid var(--term-border);
+      border-radius: 8px;
+      color: var(--term-fg);
+    }
+
+    .prompt {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--term-prompt);
+      user-select: none;
+      flex: none;
+    }
+
+    .terminal pre {
+      margin: 0;
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--term-fg);
+      scrollbar-width: thin;
+    }
+
+    .copy-btn {
+      appearance: none;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--term-border);
+      background: var(--term-btn);
+      color: var(--term-fg);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--term-btn-hover);
+      border-color: rgba(114, 214, 180, 0.5);
+    }
+
+    .copy-btn.is-copied {
+      border-color: var(--term-prompt);
+      color: var(--term-prompt);
+    }
+
+    .copy-btn svg { width: 13px; height: 13px; display: block; }
+
+    .archives-bar {
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--rule);
+      padding: 14px 24px 16px;
+    }
+
+    .archives-label {
+      margin: 0 0 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-3);
+    }
+
+    .archive-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .archive-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--rule-soft);
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      transition: border-color 140ms ease;
+    }
+
+    a.archive-row:hover { border-color: var(--accent-border); text-decoration: none; color: var(--ink); }
+    .archive-left { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
+    .archive-name { font-size: 13.5px; font-weight: 550; }
+    .archive-file { font-family: var(--mono); font-size: 12px; color: var(--ink-3); overflow-wrap: anywhere; }
+    .archive-right { display: inline-flex; align-items: center; gap: 10px; flex: none; font-size: 12.5px; }
+    .archive-size { font-family: var(--mono); color: var(--ink-3); }
+    .archive-dl { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 600; }
+    .archive-dl svg { width: 13px; height: 13px; display: block; }
+    .archive-row.is-missing { opacity: 0.65; }
+
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 11px;
+      padding: 18px 18px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+    }
+
+    .doc-card:hover {
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-1px);
+    }
+
+    .doc-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .doc-kicker {
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .doc-title {
+      margin: 0 0 6px;
+      font-family: var(--serif);
+      font-size: 16.5px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .doc-desc { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+
+    .doc-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule-soft);
+      font-size: 13px;
+    }
+
+    .doc-read { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+    .doc-dl { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-3); font-weight: 500; white-space: nowrap; }
+    .doc-size { margin-left: 2px; font-size: 12px; font-weight: 400; color: var(--ink-3); }
+    .doc-dl:hover { color: var(--ink); text-decoration: none; }
+    .doc-actions svg { width: 13px; height: 13px; display: block; }
+
+    footer {
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+      font-size: 12.5px;
+      color: var(--ink-3);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    footer code { color: var(--ink-2); font-size: 12px; }
+
+    @media (max-width: 740px) { .doc-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) {
+      main { padding: 32px 16px 52px; }
+      .install-main, .archives-bar { padding-left: 16px; padding-right: 16px; }
+      .archive-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="topbar">
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7.25" fill="var(--accent-soft)" stroke="var(--accent-border)" stroke-width="1.5"/>
+            <circle cx="16" cy="16" r="9.5" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="2.6 2.4" opacity="0.65"/>
+            <circle cx="16" cy="16" r="5.0" stroke="var(--accent)" stroke-width="1.6"/>
+            <circle cx="16" cy="16" r="2.1" fill="var(--accent)"/>
+          </svg>
+          <h1>fugu</h1>
+          <span class="version-pill">v__VERSION__</span>
+        </div>
+        <div class="topbar-right">
+          <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p class="lead">
+        Pure-Rust atomic structure library and CLI for Rydberg atom array scientists. Computes
+        alkali and alkaline-earth spectra, dipole matrix elements, continuum dynamic polarizabilities,
+        tune-out and magic wavelengths, lifetimes, DC Stark and Zeeman maps, two-photon Rabi budgets,
+        and non-perturbative pair blockade potentials from a single self-contained <code>fugu</code> binary
+        with an embedded 13-isotope catalog.
+      </p>
+    </header>
+
+    <section aria-labelledby="install-heading">
+      <div class="section-head">
+        <h2 id="install-heading">Install</h2>
+        <div class="segmented" role="tablist" aria-label="Operating system">
+          <button class="tab" role="tab" id="tab-macos" aria-controls="panel-macos" aria-selected="true" data-os="macos">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.6 8.4c0-1.5 1.2-2.2 1.3-2.3-.7-1-1.8-1.2-2.2-1.2-.9-.1-1.8.6-2.3.6s-1.2-.6-1.9-.5c-1 0-1.9.6-2.4 1.5-1 1.8-.3 4.4.7 5.8.5.7 1.1 1.5 1.8 1.4.7 0 1-.5 1.9-.5s1.1.5 1.9.5c.8 0 1.3-.7 1.8-1.4.6-.8.8-1.6.8-1.7 0 0-1.4-.5-1.4-2.2zM10.1 3.8c.4-.5.7-1.2.6-1.9-.6 0-1.3.4-1.7.9-.4.4-.7 1.1-.6 1.8.7.1 1.3-.3 1.7-.8z"/></svg>
+            macOS
+          </button>
+          <button class="tab" role="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="false" data-os="linux">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.75" y="2.5" width="12.5" height="11" rx="2"/><path d="M4.75 6.25L7 8.25l-2.25 2M8.5 10.25h2.75"/></svg>
+            Linux
+          </button>
+          <button class="tab" role="tab" id="tab-windows" aria-controls="panel-windows" aria-selected="false" data-os="windows">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 3.3l5.3-.7v4.9H2V3.3zm6.2-.8L14 1.7v5.8H8.2V2.5zM2 8.4h5.3v4.9L2 12.6V8.4zm6.2 0H14v5.8l-5.8-.8V8.4z"/></svg>
+            Windows
+          </button>
+        </div>
+      </div>
+
+      <div class="install-card">
+        <div role="tabpanel" id="panel-macos" aria-labelledby="tab-macos">
+          <div class="install-main">
+            <p class="cmd-label">1. Open Terminal and run:</p>
+            <div class="terminal">
+              <span class="prompt" aria-hidden="true">$</span>
+              <pre id="cmd-macos">curl -fsSL __BASE_URL__/install.sh | sh</pre>
+              <button class="copy-btn" type="button" data-copy="cmd-macos" aria-label="Copy macOS install command">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <p class="cmd-label step">2. Verify physics and installation:</p>
+            <div class="terminal">
+              <span class="prompt" aria-hidden="true">$</span>
+              <pre id="verify-macos">fugu verify</pre>
+              <button class="copy-btn" type="button" data-copy="verify-macos" aria-label="Copy macOS check command">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+          <div class="archives-bar">
+            <p class="archives-label">Direct archives</p>
+            <div class="archive-list">
+              __MACOS_DOWNLOADS__
+            </div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" hidden>
+          <div class="install-main">
+            <p class="cmd-label">1. Open a terminal and run:</p>
+            <div class="terminal">
+              <span class="prompt" aria-hidden="true">$</span>
+              <pre id="cmd-linux">curl -fsSL __BASE_URL__/install.sh | sh</pre>
+              <button class="copy-btn" type="button" data-copy="cmd-linux" aria-label="Copy Linux install command">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <p class="cmd-label step">2. Verify physics and installation:</p>
+            <div class="terminal">
+              <span class="prompt" aria-hidden="true">$</span>
+              <pre id="verify-linux">fugu verify</pre>
+              <button class="copy-btn" type="button" data-copy="verify-linux" aria-label="Copy Linux check command">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+          <div class="archives-bar">
+            <p class="archives-label">Direct archives</p>
+            <div class="archive-list">
+              __LINUX_DOWNLOADS__
+            </div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-windows" aria-labelledby="tab-windows" hidden>
+          <div class="install-main">
+            <p class="cmd-label">1. Open PowerShell and run:</p>
+            <div class="terminal">
+              <span class="prompt" aria-hidden="true">PS&gt;</span>
+              <pre id="cmd-windows">irm __BASE_URL__/install.ps1 | iex</pre>
+              <button class="copy-btn" type="button" data-copy="cmd-windows" aria-label="Copy Windows install command">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <p class="cmd-label step">2. Open a new PowerShell window and check that it works:</p>
+            <div class="terminal">
+              <span class="prompt" aria-hidden="true">PS&gt;</span>
+              <pre id="verify-windows">fugu verify</pre>
+              <button class="copy-btn" type="button" data-copy="verify-windows" aria-label="Copy Windows check command">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+          <div class="archives-bar">
+            <p class="archives-label">Direct archives</p>
+            <div class="archive-list">
+              __WINDOWS_DOWNLOADS__
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="manuals-heading">
+      <div class="section-head">
+        <h2 id="manuals-heading">Documentation</h2>
+      </div>
+      <div class="doc-grid">
+        __DOC_CARDS__
+      </div>
+    </section>
+
+    <footer>
+      <span>fugu v__VERSION__ &middot; Apache License 2.0</span>
+      <span>Built from commit <code>__COMMIT__</code> on __BUILT_DATE__</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+      var panels = {
+        macos: document.getElementById('panel-macos'),
+        linux: document.getElementById('panel-linux'),
+        windows: document.getElementById('panel-windows')
+      };
+
+      function selectOs(os, focusTab) {
+        if (!panels[os]) return;
+        tabs.forEach(function (tab) {
+          var active = tab.getAttribute('data-os') === os;
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+          tab.setAttribute('tabindex', active ? '0' : '-1');
+          if (active && focusTab) tab.focus();
+        });
+        Object.keys(panels).forEach(function (key) {
+          panels[key].hidden = key !== os;
+        });
+      }
+
+      tabs.forEach(function (tab, idx) {
+        tab.addEventListener('click', function () {
+          selectOs(tab.getAttribute('data-os'), false);
+        });
+        tab.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            var next = (idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+            selectOs(tabs[next].getAttribute('data-os'), true);
+          }
+        });
+      });
+
+      var ua = (navigator.userAgent || '').toLowerCase();
+      if (ua.indexOf('win') !== -1) {
+        selectOs('windows', false);
+      } else if (ua.indexOf('linux') !== -1 && ua.indexOf('android') === -1) {
+        selectOs('linux', false);
+      } else {
+        selectOs('macos', false);
+      }
+
+      var themeBtn = document.getElementById('theme-toggle');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var current = document.documentElement.getAttribute('data-theme');
+          var isDark = current === 'dark' || (!current && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var next = isDark ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('fugu-theme', next); } catch (e) {}
+        });
+      }
+
+      var copyButtons = Array.prototype.slice.call(document.querySelectorAll('[data-copy]'));
+      copyButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = document.getElementById(btn.getAttribute('data-copy'));
+          if (!target) return;
+          var text = target.textContent || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              var label = btn.querySelector('span') || btn;
+              var prev = label.textContent;
+              label.textContent = 'Copied';
+              btn.classList.add('is-copied');
+              setTimeout(function () {
+                label.textContent = prev;
+                btn.classList.remove('is-copied');
+              }, 1500);
+            });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

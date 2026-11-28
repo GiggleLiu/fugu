@@ -2,6 +2,7 @@
 // Build from repository root:  make manual
 #let root = sys.inputs.at("artifacts", default: "../target/manual")
 #let cli = json(root + "/cli-reference.json")
+#let bench = json(root + "/benchmarks.json")
 #let commands = cli.commands
 
 #let ink = rgb("253a34")
@@ -66,8 +67,8 @@
     outputs: [Asymptotic $C_6$, blockade radius, top Forster channels, and per-distance exact shift, perturbative $C_6/R^6$, bare overlap squared, and strongest perturbing pair state.],
   ),
   "verify": (
-    purpose: [Run built-in numerical and experimental sanity checks: exact hydrogen at $n = 150$, FE-DVR generalized commutator TRK gauge identity, #super[87]Rb RPA core polarizability, tune-out wavelength, $70S_(1/2)$ $C_6$, and #super[88]Sr $16 thin attach(D, tl: 1, br: 2)$ MQDT avoided crossing.],
-    outputs: [Pass/fail scorecard table; exits with status 1 if any check fails.],
+    purpose: [Run built-in numerical and literature physics verification checks. Default mode runs 6 fast core checks in under one second; `--all` runs the complete 36-case user-workflow benchmark suite spanning every simulation command across `7Li`, `23Na`, `39K`, `87Rb`, `133Cs`, `88Sr`, and `174Yb`.],
+    outputs: [Pass/fail scorecard table or JSON array; exits with status 1 if any check fails.],
   ),
   "reference": (
     purpose: [Emit the live Clap CLI metadata as JSON so this manual stays synchronized with the compiled binary.],
@@ -199,3 +200,31 @@ fn main() -> anyhow::Result<()> {
     Ok(())
 }
 ```
+
+= Benchmarks and conformance
+
+Every row below is measured live from `fugu verify --all --json` during `make manual`. Together with the integration suites in `crates/fugu/tests/benchmarks.rs` and `crates/fugu-cli/tests/cli.rs`, these checks verify every advertised CLI simulation against primary experimental measurements, high-precision many-body theory, or exact analytical limits.
+
+#let pass-badge = box(inset: (x: 3.5pt, y: 1.2pt), radius: 2pt, fill: rgb("#e4f2e7"), text(size: 7.4pt, fill: rgb("#2b7a3d"), weight: "bold", [PASS]))
+#let fail-badge = box(inset: (x: 3.5pt, y: 1.2pt), radius: 2pt, fill: rgb("#f8e3e3"), text(size: 7.4pt, fill: rgb("#a32d2d"), weight: "bold", [FAIL]))
+
+#block[
+  #set text(size: 8.1pt)
+  #show raw: set text(size: 7.3pt)
+  #table(
+    columns: (auto, 1.35fr, auto, 1.45fr, auto, auto),
+    [*Cmd*], [*User-case benchmark*], [*Measured*], [*Published reference*], [*Tol.*], [*Status*],
+    ..bench.map(b => (
+      raw(b.command),
+      [#b.name],
+      raw(b.measured),
+      [#b.reference],
+      raw(b.tolerance),
+      if b.pass { pass-badge } else { fail-badge },
+    )).flatten()
+  )
+]
+
+#note[
+  *Scope of conformance.* Alkali calculations pass across spectra, zero-shot high-$l$ series, reduced E1 matrix elements, RPA ionic cores, continuum ground-state polarizabilities, `1064 nm` optical tweezer polarizabilities, tune-out wavelengths, natural linewidths, `300 K` BBR lifetimes, DC Stark maps, Zeeman plus diamagnetic shifts, two-photon Rabi ladders, van der Waals $C_6$ with angular anisotropy, and resonant Forster $C_3$. Divalent `88Sr` and `174Yb` cover perturbed MQDT energy spectra, channel mixing fractions $|Z_o|^2$, `1S0` asymptotic $C_6$, and tabulated CI clock magic wavelengths; open two-electron gaps are analyzed in `fugu-note.pdf`.
+]

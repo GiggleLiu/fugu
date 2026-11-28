@@ -1,6 +1,6 @@
 # fugu: build, test, and documentation. Run from the repository root.
 .PHONY: help build install uninstall test fmt fmt-check clippy check \
-        manual tutorial note docs clean
+        manual tutorial note docs pages clean
 
 DOCS_OUT := docs/build
 PYTHON ?= python3
@@ -31,9 +31,10 @@ clippy:
 
 check: fmt-check clippy test  ## fmt, clippy, and tests
 
-manual: build  ## Build docs/build/fugu-manual.pdf from live CLI reference
+manual: build  ## Build docs/build/fugu-manual.pdf from live CLI reference and benchmarks
 	@mkdir -p $(DOCS_OUT) target/manual
 	./target/release/fugu reference > target/manual/cli-reference.json
+	./target/release/fugu verify --all --json > target/manual/benchmarks.json
 	typst compile --root . docs/manual.typ $(DOCS_OUT)/fugu-manual.pdf
 
 tutorial: build  ## Build docs/build/fugu-tutorial.pdf from live CLI runs
@@ -48,6 +49,9 @@ note: tutorial  ## Build docs/build/fugu-note.pdf (technical note for researcher
 
 docs: manual tutorial note  ## Build all three Typst documentation PDFs
 
+pages: docs  ## Assemble the single-page release site and PDFs into _site/
+	$(PYTHON) pages/build.py --docs-dir $(DOCS_OUT) --out _site
+
 clean:
 	cargo clean
-	rm -rf $(DOCS_OUT) target/manual
+	rm -rf $(DOCS_OUT) target/manual _site

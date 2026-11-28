@@ -1,0 +1,113 @@
+//! End-to-end CLI contract and JSON schema tests for the `fugu` binary.
+
+use std::path::PathBuf;
+use std::process::Command;
+
+use serde_json::Value;
+
+fn fugu_bin() -> Command {
+    Command::new(env!("CARGO_BIN_EXE_fugu"))
+}
+
+fn run_json(args: &[&str]) -> Value {
+    let out = fugu_bin().arg("--json").args(args).output().expect("failed to execute fugu");
+    assert!(
+        out.status.success(),
+        "fugu --json {:?} failed:\nstdout: {}\nstderr: {}",
+        args,
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    serde_json::from_slice(&out.stdout).expect("stdout must be valid JSON")
+}
+
+#[test]
+fn cli_every_subcommand_emits_valid_json() {
+    let atoms = run_json(&["atom", "list"]);
+    assert_eq!(atoms.as_array().unwrap().len(), 13);
+
+    let rb = run_json(&["atom", "show", "87Rb"]);
+    assert_eq!(rb["species"], "87Rb");
+    assert_eq!(rb["class"], "alkali");
+
+    let lv = run_json(&["level", "87Rb", "70S1/2"]);
+    assert!(lv["binding_energy_cm"].as_f64().unwrap() > 24.0);
+
+    let sr_lv = run_json(&["level", "88Sr", "16_1D2"]);
+    assert!(sr_lv["open_channel_fraction"].as_f64().unwrap() < 0.99);
+
+    let ser =
+        run_json(&["series", "133Cs", "--l", "4", "--j", "4.5", "--n-min", "12", "--n-max", "14"]);
+    assert_eq!(ser.as_array().unwrap().len(), 3);
+
+    let tr = run_json(&["transition", "87Rb", "5S1/2", "5P3/2"]);
+    assert!((tr["wavelength_nm"].as_f64().unwrap() - 780.24).abs() < 0.1);
+    assert!(tr["reduced_e1_ea0"].as_f64().unwrap().abs() > 5.9);
+
+    let lf = run_json(&["lifetime", "87Rb", "70S1/2", "--temp", "300"]);
+    assert!(lf["tau_total_us"].as_f64().unwrap() > 140.0);
+
+    let pol = run_json(&["pol", "87Rb", "5S1/2", "--wavelength", "0", "--density", "1e18"]);
+    assert!(pol["alpha_scalar_au"].as_f64().unwrap() > 315.0);
+    assert!(pol["dielectric"]["epsilon_r"].as_f64().unwrap() > 1.0);
+
+    let to = run_json(&["tuneout", "87Rb", "--state", "5S1/2_F1"]);
+    assert!((to["wavelength_nm"].as_f64().unwrap() - 790.033).abs() < 0.02);
+
+    let magic = run_json(&["tuneout", "88Sr"]);
+    assert!((magic["magic_wavelength_nm"].as_f64().unwrap() - 813.42).abs() < 0.05);
+
+    let st =
+        run_json(&["stark", "87Rb", "70S1/2", "--e-min", "0", "--e-max", "0.3", "--steps", "3"]);
+    assert_eq!(st["points"].as_array().unwrap().len(), 3);
+
+    let zm =
+        run_json(&["zeeman", "87Rb", "70S1/2", "--b-min", "0", "--b-max", "50", "--steps", "3"]);
+    assert_eq!(zm["points"].as_array().unwrap().len(), 3);
+
+    let rabi = run_json(&[
+        "rabi",
+        "87Rb",
+        "--ground",
+        "5S1/2",
+        "--inter",
+        "6P3/2",
+        "--rydberg",
+        "70S1/2",
+        "--detuning-mhz",
+        "500",
+    ]);
+    assert!((rabi["wavelength1_nm"].as_f64().unwrap() - 420.30).abs() < 0.05);
+
+    let pair = run_json(&["pair", "87Rb", "70S1/2", "--steps", "3"]);
+    assert!(pair["c6_ghz_um6"].as_f64().unwrap() > 800.0);
+
+    let sr_pair = run_json(&["pair", "88Sr", "60_1S0"]);
+    assert!(sr_pair["c6_ghz_um6"].as_f64().unwrap() < -70.0);
+
+    let rdoc = run_json(&["reference"]);
+    assert_eq!(rdoc["binary"], "fugu");
+    assert!(rdoc["commands"].as_array().unwrap().len() >= 12);
+
+    let ver = run_json(&["verify"]);
+    assert!(ver.as_array().unwrap().iter().all(|c| c["pass"].as_bool() == Some(true)));
+}
+
+#[test]
+fn cli_atom_file_override_and_error_exit_codes() {
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let rb_json = manifest_dir.join("../../atoms/87Rb.json");
+    let out = fugu_bin()
+        .args(["--json", "--atom-file", rb_json.to_str().unwrap(), "level", "87Rb", "70S1/2"])
+        .output()
+        .expect("run with --atom-file");
+    assert!(out.status.success());
+    let val: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(val["species"], "87Rb");
+
+    let bad_species = fugu_bin().args(["level", "999Unobtanium", "10S1/2"]).output().unwrap();
+    assert!(!bad_species.status.success());
+
+    let bad_state = fugu_bin().args(["level", "87Rb", "not_a_state"]).output().unwrap();
+    assert!(!bad_state.status.success());
+}

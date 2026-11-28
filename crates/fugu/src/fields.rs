@@ -360,8 +360,6 @@ pub fn compute_lifetime(
     temperature_k: f64,
 ) -> LifetimeResult {
     let e0 = atom.energy_au(n0, l0, j0);
-    let nu0 = 1.0 / (-2.0 * e0).max(1.0e-12).sqrt();
-    let ad = atom.data.alpha_d_core_au.value;
     let pref_a = 4.0 / (3.0 * C_AU.powi(3) * (2.0 * j0 + 1.0) * TIME_AU_S);
 
     let mut rate_rad = 0.0;
@@ -381,8 +379,7 @@ pub fn compute_lifetime(
             if (jp - j0).abs() > 1.0 + 1.0e-9 {
                 continue;
             }
-            let c1 = ck_j(l0, j0, lp, jp, 1);
-            if c1.abs() < 1.0e-12 {
+            if ck_j(l0, j0, lp, jp, 1).abs() < 1.0e-12 {
                 continue;
             }
             for np in n_min..=n_max {
@@ -391,9 +388,7 @@ pub fn compute_lifetime(
                 if omega < 1.0e-10 {
                     continue;
                 }
-                let nup = 1.0 / (-2.0 * ep).max(1.0e-12).sqrt();
-                let rad = radial_e1_rydberg(nu0, l0, nup, lp, ad);
-                let d_red = c1 * rad;
+                let d_red = atom.reduced_e1(n0, l0, j0, np, lp, jp);
                 let a_rate = pref_a * omega.powi(3) * d_red * d_red;
 
                 let lbl = format!("{}{}{}/2", np, l_letter(lp), (2.0 * jp).round() as i32);

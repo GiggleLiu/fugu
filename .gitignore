@@ -1,5 +1,6 @@
 /target
 /docs/build
+/_site
+**/__pycache__/
+*.pyc
 .DS_Store
-*.swp
-__pycache__/

@@ -15,7 +15,8 @@ make install    # builds fugu in release mode and installs into ~/.cargo/bin
 ## Quick start
 
 ```bash
-fugu verify                                   # run built-in hydrogen, TRK, Rb, and Sr checks
+fugu verify                                   # run fast 6-check core verification
+fugu verify --all                             # run full 36-case user-workflow benchmark suite
 fugu level 87Rb 70S1/2                        # binding energy and quantum defect
 fugu pol 87Rb 5S1/2 --wavelength 0 --density 1e18  # static polarizability and vapor dielectric constant
 fugu lifetime 87Rb 70S1/2 --temp 300          # radiative + 300 K blackbody lifetime
@@ -28,11 +29,11 @@ Every command prints formatted tables on a terminal and machine-readable JSON wh
 
 ## Documentation
 
-Three Typst PDFs live in `docs/` and build cleanly into `docs/build/` via `make docs`:
+Three Typst PDFs live in `docs/` and build cleanly into `docs/build/` via `make docs`, and `make pages` assembles the single-page release site into `_site/`:
 
 | Document | Audience and purpose | Output | Source |
 |---|---|---|---|
-| Manual | Every CLI command, flag, unit, JSON schema, and Rust library API generated from live `fugu reference` | `docs/build/fugu-manual.pdf` | `docs/manual.typ` |
+| Manual | Every CLI command, flag, unit, JSON schema, Rust API, and live 36-case conformance scorecard | `docs/build/fugu-manual.pdf` | `docs/manual.typ` |
 | Tutorial | Worked Rydberg atom array use cases with live executed CLI output and plots | `docs/build/fugu-tutorial.pdf` | `docs/tutorial.typ` |
 | Technical note | Algorithm derivations, key approximations, dev and sealed-holdout validation, and an honest analysis of the two-electron MQDT gap | `docs/build/fugu-note.pdf` | `docs/note/note.typ` |
 
@@ -42,17 +43,19 @@ Building the PDFs locally requires Typst 0.13 or newer and Python 3 with `numpy`
 
 | Path | Contents |
 |---|---|
-| `crates/fugu/` | Core atomic-structure and Rydberg-array Rust library |
-| `crates/fugu-cli/` | Primary `fugu` CLI binary |
+| `crates/fugu/` | Core atomic-structure and Rydberg-array Rust library plus physics benchmarks |
+| `crates/fugu-cli/` | Primary `fugu` CLI binary plus CLI contract tests |
 | `atoms/` | Provenance-backed JSON database of 13 isotopes |
 | `docs/` | Typst sources for the API manual, worked tutorial, and technical note |
+| `pages/` | Single-page GitHub Pages release site builder and OS install scripts |
 | `tools/` | Live tutorial runner, SVG figure builder, and atom-database generator |
 
 ## Development
 
 ```bash
-make check      # cargo fmt --check, clippy -D warnings, and release physics tests
-make docs       # regenerate live CLI captures, SVG figures, and all three Typst PDFs
+make check      # cargo fmt --check, clippy -D warnings, physics benchmarks, and CLI tests
+make docs       # regenerate live CLI captures, conformance table, SVG figures, and all three PDFs
+make pages      # build the single-page release site in _site/
 make help       # list all Makefile targets
 ```
 
