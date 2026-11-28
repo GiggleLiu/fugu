@@ -1,0 +1,120 @@
+{
+  "species": "6Li",
+  "class": "alkali",
+  "Z": {
+    "value": 3,
+    "unit": "1",
+    "source": "IUPAC / NIST"
+  },
+  "core": "[He]",
+  "mass_amu": {
+    "value": 6.0151228874,
+    "unit": "u",
+    "source": "AME2020 / NIST"
+  },
+  "nuclear_spin_I": {
+    "value": 1.0,
+    "unit": "1",
+    "source": "NIST / Steck"
+  },
+  "Ip_cm": {
+    "value": 43487.1142,
+    "unit": "cm^-1",
+    "uncertainty": 4e-05,
+    "source": "NIST ASD / Bushaw et al., PRA 75, 052503 (2007)"
+  },
+  "R_mu_cm": {
+    "value": 109727.3076255781,
+    "unit": "cm^-1",
+    "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+  },
+  "alpha_d_core_au": {
+    "value": 0.1923,
+    "unit": "a0^3",
+    "source": "Cooke et al., PRA 16, 1141 (1977); Safronova et al."
+  },
+  "alpha_q_core_au": {
+    "value": 0.113,
+    "unit": "a0^5",
+    "source": "Cooke et al., PRA 16, 1141 (1977); Safronova et al."
+  },
+  "ground_hfs_GHz": {
+    "value": 0.228205259,
+    "unit": "GHz",
+    "source": "Beckmann et al., Z. Phys. 270, 173 (1974)"
+  },
+  "quantum_defects": {
+    "source": "Goy et al., PRA 33, 3538 (1986); Bushaw et al., PRA 75, 052503 (2007)",
+    "series": {
+      "S1/2": [
+        0.3995101,
+        0.029,
+        0.0
+      ],
+      "P1/2": [
+        0.047178,
+        -0.024,
+        0.0
+      ],
+      "P3/2": [
+        0.0471665,
+        -0.024,
+        0.0
+      ],
+      "D3/2": [
+        0.002129,
+        -0.0149,
+        0.0
+      ],
+      "D5/2": [
+        0.002129,
+        -0.0149,
+        0.0
+      ],
+      "F5/2": [
+        0.0003,
+        0.0,
+        0.0
+      ],
+      "F7/2": [
+        0.0003,
+        0.0,
+        0.0
+      ]
+    },
+    "low_n_anchors": {
+      "2S1/2": [
+        43487.1142,
+        "NIST ASD / Bushaw et al., PRA 75, 052503 (2007)"
+      ],
+      "2P1/2": [
+        28583.494,
+        "NIST ASD"
+      ],
+      "2P3/2": [
+        28583.159,
+        "NIST ASD"
+      ],
+      "3S1/2": [
+        16281.07,
+        "NIST ASD"
+      ],
+      "3P1/2": [
+        12561.75,
+        "NIST ASD"
+      ],
+      "3P3/2": [
+        12561.65,
+        "NIST ASD"
+      ],
+      "3D3/2": [
+        12204.04,
+        "NIST ASD"
+      ],
+      "3D5/2": [
+        12204.0,
+        "NIST ASD"
+      ]
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "species": [
+    {
+      "species": "6Li",
+      "Z": 3,
+      "class": "alkali",
+      "core": "[He]",
+      "Ip_cm": 43487.1142,
+      "nuclear_spin_I": 1.0
+    },
+    {
+      "species": "7Li",
+      "Z": 3,
+      "class": "alkali",
+      "core": "[He]",
+      "Ip_cm": 43487.1594,
+      "nuclear_spin_I": 1.5
+    },
+    {
+      "species": "23Na",
+      "Z": 11,
+      "class": "alkali",
+      "core": "[Ne]",
+      "Ip_cm": 41449.451,
+      "nuclear_spin_I": 1.5
+    },
+    {
+      "species": "39K",
+      "Z": 19,
+      "class": "alkali",
+      "core": "[Ar]",
+      "Ip_cm": 35009.813971,
+      "nuclear_spin_I": 1.5
+    },
+    {
+      "species": "41K",
+      "Z": 19,
+      "class": "alkali",
+      "core": "[Ar]",
+      "Ip_cm": 35009.814,
+      "nuclear_spin_I": 1.5
+    },
+    {
+      "species": "85Rb",
+      "Z": 37,
+      "class": "alkali",
+      "core": "[Kr]",
+      "Ip_cm": 33690.7989,
+      "nuclear_spin_I": 2.5
+    },
+    {
+      "species": "87Rb",
+      "Z": 37,
+      "class": "alkali",
+      "core": "[Kr]",
+      "Ip_cm": 33690.80484,
+      "nuclear_spin_I": 1.5
+    },
+    {
+      "species": "133Cs",
+      "Z": 55,
+      "class": "alkali",
+      "core": "[Xe]",
+      "Ip_cm": 31406.4677325,
+      "nuclear_spin_I": 3.5
+    },
+    {
+      "species": "223Fr",
+      "Z": 87,
+      "class": "alkali",
+      "core": "[Rn]",
+      "Ip_cm": 32848.872,
+      "nuclear_spin_I": 1.5
+    },
+    {
+      "species": "88Sr",
+      "Z": 38,
+      "class": "divalent",
+      "core": "[Kr]5s+",
+      "Ip_cm": 45932.2002,
+      "nuclear_spin_I": 0.0
+    },
+    {
+      "species": "87Sr",
+      "Z": 38,
+      "class": "divalent",
+      "core": "[Kr]5s+",
+      "Ip_cm": 45932.2002,
+      "nuclear_spin_I": 4.5
+    },
+    {
+      "species": "174Yb",
+      "Z": 70,
+      "class": "divalent",
+      "core": "[Xe]4f14.6s+",
+      "Ip_cm": 50443.070393,
+      "nuclear_spin_I": 0.0
+    },
+    {
+      "species": "171Yb",
+      "Z": 70,
+      "class": "divalent",
+      "core": "[Xe]4f14.6s+",
+      "Ip_cm": 50443.07,
+      "nuclear_spin_I": 0.5
+    }
+  ]
+}

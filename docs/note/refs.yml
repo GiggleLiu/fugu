@@ -1,0 +1,211 @@
+mack2011:
+  type: article
+  title: Measurement of absolute transition frequencies of 87Rb to nS and nD Rydberg states by means of electromagnetically induced transparency
+  author:
+    - Mack, M.
+    - Karlewski, F.
+    - Hattermann, H.
+    - Höckh, S.
+    - Jessen, F.
+    - Cano, D.
+    - Fortágh, J.
+  date: 2011
+  parent:
+    type: periodical
+    title: Physical Review A
+    volume: 83
+  page-range: "052515"
+
+peper2019:
+  type: article
+  title: Precision measurement of the ionization energy and quantum defects of 39K I
+  author:
+    - Peper, M.
+    - Helmrich, F.
+    - Butscher, J.
+    - Agner, J. A.
+    - Schmutz, H.
+    - Merkt, F.
+    - Deiglmayr, J.
+  date: 2019
+  parent:
+    type: periodical
+    title: Physical Review A
+    volume: 100
+  page-range: "012501"
+
+allinson2025:
+  type: article
+  title: Determination of quantum defects and core polarizability of atomic cesium via terahertz and radio-frequency spectroscopy in thermal vapor
+  author:
+    - Allinson, G.
+    - Downes, L. A.
+    - Adams, C. S.
+    - Weatherill, K. J.
+  date: 2025
+  parent:
+    type: periodical
+    title: Physical Review A
+    volume: 111
+  page-range: "062802"
+
+vaillant2024:
+  type: article
+  title: Addendum to Multichannel quantum defect theory of strontium bound Rydberg states
+  author:
+    - Vaillant, C. L.
+    - Jones, M. P. A.
+    - Potvliege, R. M.
+  date: 2024
+  parent:
+    type: periodical
+    title: Journal of Physics B
+    volume: 57
+  page-range: "099401"
+
+potvliege2024:
+  type: article
+  title: mqdtfit, a collection of Python functions for empirical multichannel quantum defect theory
+  author:
+    - Potvliege, R. M.
+  date: 2024
+  parent:
+    type: periodical
+    title: Computer Physics Communications
+    volume: 300
+  page-range: "109190"
+
+peper2025:
+  type: article
+  title: Spectroscopy and modeling of 171Yb Rydberg states for high-fidelity two-qubit gates
+  author:
+    - Peper, M.
+    - Li, Y.
+    - Yang, D. Y.
+    - Zoest, T.
+    - Thompson, J. D.
+  date: 2025
+  parent:
+    type: periodical
+    title: Physical Review X
+    volume: 15
+  page-range: "011009"
+
+roberts2023:
+  type: article
+  title: Relativistic all-order atomic structure calculations with ampsci
+  author:
+    - Roberts, B. M.
+    - Fairhall, C. J.
+    - Ginges, J. S. M.
+  date: 2023
+  parent:
+    type: periodical
+    title: Physical Review A
+    volume: 107
+  page-range: "052812"
+
+patenotte2026:
+  type: article
+  title: Absence of far-detuned attractive optical traps for alkali Rydberg atoms
+  author:
+    - Patenotte, G. E.
+    - Kim, Y.
+    - Gebretsadkan, S.
+    - Ni, K.-K.
+  date: 2026
+  parent:
+    type: periodical
+    title: Physical Review A
+
+seaton1983:
+  type: article
+  title: Quantum defect theory
+  author:
+    - Seaton, M. J.
+  date: 1983
+  parent:
+    type: periodical
+    title: Reports on Progress in Physics
+    volume: 46
+  page-range: "167-257"
+
+beguin2013:
+  type: article
+  title: Direct measurement of the van der Waals interaction between two Rydberg atoms
+  author:
+    - Béguin, L.
+    - Vernier, A.
+    - Chicireanu, R.
+    - Lahaye, T.
+    - Browaeys, A.
+  date: 2013
+  parent:
+    type: periodical
+    title: Physical Review Letters
+    volume: 110
+  page-range: "263201"
+
+leonard2015:
+  type: article
+  title: High-precision measurement of the 87Rb tune-out wavelength
+  author:
+    - Leonard, R. H.
+    - Fallon, A. J.
+    - Sackett, C. A.
+    - Safronova, M. S.
+  date: 2015
+  parent:
+    type: periodical
+    title: Physical Review A
+    volume: 92
+  page-range: "052501"
+
+safronova2013:
+  type: article
+  title: Blackbody-radiation shift in the Sr optical atomic clock
+  author:
+    - Safronova, M. S.
+    - Porsev, S. G.
+    - Safronova, U. I.
+    - Kozlov, M. G.
+    - Clark, C. W.
+  date: 2013
+  parent:
+    type: periodical
+    title: Physical Review A
+    volume: 87
+  page-range: "012509"
+
+sSibalic2017:
+  type: article
+  title: ARC, an open-source library for calculating properties of alkali Rydberg atoms
+  author:
+    - Šibalić, N.
+    - Pritchard, J. D.
+    - Adams, C. S.
+    - Weatherill, K. J.
+  date: 2017
+  parent:
+    type: periodical
+    title: Computer Physics Communications
+    volume: 220
+  page-range: "319-331"
+
+weber2017:
+  type: article
+  title: Calculation of Rydberg interaction potentials
+  author:
+    - Weber, S.
+    - Tresp, C.
+    - Menke, H.
+    - Urvoy, A.
+    - Firstenberg, O.
+    - Büchler, H. P.
+    - Hofferberth, S.
+  date: 2017
+  parent:
+    type: periodical
+    title: Journal of Physics B
+    volume: 50
+  page-range: "133001"

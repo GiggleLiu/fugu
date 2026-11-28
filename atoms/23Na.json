@@ -1,0 +1,112 @@
+{
+  "species": "23Na",
+  "class": "alkali",
+  "Z": {
+    "value": 11,
+    "unit": "1",
+    "source": "IUPAC / NIST"
+  },
+  "core": "[Ne]",
+  "mass_amu": {
+    "value": 22.989769282,
+    "unit": "u",
+    "source": "AME2020 / NIST"
+  },
+  "nuclear_spin_I": {
+    "value": 1.5,
+    "unit": "1",
+    "source": "NIST / Steck"
+  },
+  "Ip_cm": {
+    "value": 41449.451,
+    "unit": "cm^-1",
+    "uncertainty": 0.002,
+    "source": "NIST ASD / Ciocca et al., PRA 46, 7094 (1992)"
+  },
+  "R_mu_cm": {
+    "value": 109734.6971391255,
+    "unit": "cm^-1",
+    "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+  },
+  "alpha_d_core_au": {
+    "value": 0.9448,
+    "unit": "a0^3",
+    "source": "Freeman & Kleppner, PRA 14, 1614 (1976); ARC"
+  },
+  "alpha_q_core_au": {
+    "value": 1.52,
+    "unit": "a0^5",
+    "source": "Freeman & Kleppner, PRA 14, 1614 (1976); ARC"
+  },
+  "ground_hfs_GHz": {
+    "value": 1.7716261288,
+    "unit": "GHz",
+    "source": "Steck, Sodium D Line Data"
+  },
+  "quantum_defects": {
+    "source": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+    "series": {
+      "S1/2": [
+        1.347964,
+        0.06067,
+        0.0
+      ],
+      "P1/2": [
+        0.85538,
+        0.11363,
+        0.0
+      ],
+      "P3/2": [
+        0.854565,
+        0.11419,
+        0.0
+      ],
+      "D3/2": [
+        0.015543,
+        -0.08535,
+        0.0
+      ],
+      "D5/2": [
+        0.015543,
+        -0.08535,
+        0.0
+      ],
+      "F5/2": [
+        0.00145,
+        -0.0017,
+        0.0
+      ],
+      "F7/2": [
+        0.00145,
+        -0.0017,
+        0.0
+      ]
+    },
+    "low_n_anchors": {
+      "3S1/2": [
+        41449.451,
+        "NIST ASD / Ciocca et al., PRA 46, 7094 (1992)"
+      ],
+      "3P1/2": [
+        24493.282,
+        "NIST ASD"
+      ],
+      "3P3/2": [
+        24476.086,
+        "NIST ASD"
+      ],
+      "4S1/2": [
+        15709.498,
+        "NIST ASD"
+      ],
+      "3D3/2": [
+        12276.578,
+        "NIST ASD"
+      ],
+      "3D5/2": [
+        12276.627,
+        "NIST ASD"
+      ]
+    }
+  }
+}

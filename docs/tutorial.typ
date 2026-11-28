@@ -1,0 +1,161 @@
+// fugu by example: worked Rydberg atom array use cases driven by live CLI runs.
+// Build from repository root:  make tutorial
+#let ink = rgb("253a34")
+#let teal = rgb("277765")
+#let pale = rgb("eef2ef")
+#let term-bg = rgb("17201c")
+#let term-edge = rgb("2c3a33")
+#let term-fg = rgb("dce6e0")
+#let term-accent = rgb("72d6b4")
+#let term-head = rgb("f2c879")
+
+#let term-block(breakable: true, body) = block(
+  width: 100%,
+  inset: (x: 10pt, y: 8pt),
+  radius: 4pt,
+  fill: term-bg,
+  stroke: 0.6pt + term-edge,
+  breakable: breakable,
+  above: 0.8em,
+  below: 1.0em,
+  {
+    set par(leading: 0.48em, justify: false)
+    set text(fill: term-fg)
+    show raw: set text(font: "DejaVu Sans Mono", size: 7.1pt)
+    body
+  },
+)
+
+#let nums = json("../target/manual/tutorial/numbers.json")
+
+#let out(name, breakable: true) = {
+  let lines = read("../target/manual/tutorial/" + name + ".txt").trim("\n").split("\n")
+  let cmd = lines.at(0).trim("$ ", at: start)
+  let body = lines.slice(1)
+  while body.len() > 0 and body.first().trim() == "" { body = body.slice(1) }
+  let styled(l) = {
+    let t = l.trim()
+    if t == "" { raw(" ") }
+    else if t.clusters().all(c => c == "─" or c == " ") { text(fill: term-edge, raw(l)) }
+    else if not l.starts-with(" ") { text(fill: term-head, weight: "bold", raw(l)) }
+    else { raw(l) }
+  }
+  let keep = 5
+  term-block(breakable: breakable, {
+    block(breakable: false, spacing: 0pt, width: 100%, {
+      text(fill: term-accent, weight: "bold", raw("$ "))
+      text(weight: "bold", raw(cmd))
+      v(4pt, weak: true)
+      line(length: 100%, stroke: 0.4pt + term-edge)
+      v(4pt, weak: true)
+      body.slice(0, calc.min(keep, body.len())).map(styled).join(linebreak())
+    })
+    if body.len() > keep {
+      linebreak()
+      body.slice(keep).map(styled).join(linebreak())
+    }
+  })
+}
+
+#let callout(body) = block(width: 100%, inset: 9pt, fill: pale, stroke: (left: 2pt + teal), body)
+
+#set document(title: "fugu by example")
+#set page(paper: "a4", margin: (x: 2.0cm, y: 1.9cm), numbering: "1")
+#set text(font: "New Computer Modern", size: 10.1pt, fill: ink)
+#set par(justify: false, leading: 0.62em, spacing: 0.88em)
+#set heading(numbering: "1.")
+#show heading: set block(sticky: true)
+#show heading.where(level: 1): set text(size: 13.5pt)
+#show heading.where(level: 2): set text(size: 11pt)
+#show link: set text(fill: teal)
+#show figure.caption: set text(size: 8.8pt, fill: luma(70))
+
+#align(center)[
+  #text(size: 19pt, weight: "bold")[fugu by example] \
+  #v(2pt)
+  #text(size: 10.5pt, fill: luma(80))[Worked neutral-atom Rydberg array workflows from the command line]
+]
+#v(6pt)
+
+#callout[
+  Every command output and figure in this tutorial was generated directly by running `target/release/fugu` during `make tutorial`. Pass `--json` to any command to pipe the same structured records into Python, Julia, or pulse simulators.
+]
+
+= Inspecting the isotope catalog and verifying the solver
+
+Start by checking which alkali and alkaline-earth isotopes ship in the built-in catalog, inspecting the provenance of `87Rb`, and running the built-in verification suite. The first call for an alkali isotope solves frozen-core relativistic ZORA Dirac-Fock and $j$-subshell RPA once and caches the converged core in `~/.cache/fugu`; every later command reuses that cache in milliseconds.
+
+#out("atom_list")
+#out("atom_show_rb87")
+#out("verify")
+
+= High-n alkali spectroscopy and zero-shot high-l states
+
+Neutral-atom array labs routinely work at principal quantum numbers `n = 50..100` for optical-tweezer blockade gates and also track high-angular-momentum `F` and `G` states that govern Forster resonances and microwave spectroscopy. For calibrated `S`, `P`, `D`, and `F` series, `fugu` solves the self-consistent reduced-mass Ritz equation; for unseen high-$l$ branches like `133Cs` `nG9/2`, it switches automatically to zero-shot ab initio RPA core polarization plus Dirac fine structure.
+
+#out("level_rb70s")
+#out("level_cs45f")
+#out("series_cs_g")
+
+= Optical trapping, tune-out wavelengths, and vapor dielectric constant
+
+Optical tweezers and state-selective lattices depend on dynamic polarizabilities across wide wavelength ranges. For alkali ground states, `fugu pol` solves continuum-complete FE-DVR Sternheimer equations coupled to frequency-dependent $j$-subshell RPA core response, avoiding discrete sum-over-states truncation error. Adding `--density` converts the scalar polarizability into the dilute-vapor dielectric constant $epsilon_r$ and refractivity $n - 1$ through the Clausius-Mossotti relation.
+
+For excited Rydberg states in an optical tweezer at `1064 nm`, `fugu pol` applies Patenotte high-frequency sum-rule subtraction around the free-electron ponderomotive limit $-1/omega^2$, which keeps scalar, vector, and tensor components stable without summing thousands of continuum states.
+
+#out("pol_rb_static")
+#out("pol_rb70s_1064")
+
+Tune-out wavelengths locate exact zero crossings where a ground-state atom feels zero AC Stark shift, while clock magic wavelengths equalize the polarizabilities of `1S0` and `3P0` in alkaline-earth optical clocks and tweezers.
+
+#out("tuneout_rb87")
+#out("tuneout_sr88")
+
+= Coherence budgets and two-photon excitation design
+
+Two-qubit gate fidelity in a Rydberg array depends directly on the ratio of coherent gate speed to spontaneous and blackbody-radiation decay. Below we compare the `87Rb` `70S1/2` lifetime at room temperature `300 K` against a cryogenic `4 K` environment, showing how blackbody transitions to neighboring `69P` and `70P` states cut the room-temperature lifetime nearly in half.
+
+#out("lifetime_rb70s_300k")
+#out("lifetime_rb70s_4k")
+
+Next we evaluate a standard `5S1/2 -> 6P3/2 -> 70S1/2` two-photon excitation ladder with a `420 nm` lower leg of `5 mW` and a `1013 nm` upper leg of `50 mW`, both focused to `20 um` waists at `500 MHz` detuning. The command reports exact leg wavelengths, reduced E1 matrix elements, individual and effective two-photon Rabi frequencies, $pi$-pulse duration, photon scattering probability per $pi$ pulse, and differential light shifts.
+
+#out("rabi_rb70s")
+
+= External DC electric and magnetic fields
+
+Stray electric fields near dielectric vacuum windows shift high-$n$ Rydberg lines quadratically at low fields and mix adjacent manifolds at stronger fields. Likewise, bias magnetic fields produce both linear Zeeman splittings and quadratic diamagnetic shifts proportional to $B^2 chevron.l r^2 chevron.r$, which grow as $n^4$ and become significant at `n = 70` even below `100 G`.
+
+#out("stark_rb70s")
+#out("zeeman_rb70s")
+
+#figure(
+  image("note/fig/stark_zeeman.svg", width: 96%),
+  caption: [Non-perturbative DC Stark shift and magnetic linear Zeeman plus diamagnetic shift for `87Rb` `70S1/2` computed directly from the live CLI runs above.],
+)
+
+= Designing a Rydberg blockade gate and checking angular anisotropy
+
+Isotropic `nS1/2` states are the workhorse for 2D blockade arrays, whereas `nD3/2` states exhibit strong angular anisotropy and short-range Forster mixing. `fugu pair` computes the exact asymptotic $C_6$, blockade radius $R_b = (frac(|C_6|, Omega))^(1/6)$ at a chosen Rabi frequency, the five dominant Forster channels, and a non-perturbative pair potential curve $V(R, theta)$ with bare-state overlap $|chevron.l s_0 s_0 | Psi(R) chevron.r|^2$ so you can spot where short-range state mixing breaks the simple $C_6 / R^6$ approximation.
+
+#out("pair_rb70s")
+#out("pair_rb53d_0")
+#out("pair_rb53d_90")
+
+#figure(
+  image("note/fig/pair_blockade.svg", width: 96%),
+  caption: [Left: exact non-perturbative pair potential versus asymptotic $C_6 / R^6$ for `87Rb` `|70S1/2, 70S1/2>` at `Omega / 2pi = 2 MHz`. Right: angular anisotropy between `theta = 0 deg` and `theta = 90 deg` for `|53D3/2, 53D3/2>`, showing how bare-state overlap drops below 0.9 at short separation.],
+)
+
+= Perturbed alkaline-earth Rydberg atoms in tweezer arrays
+
+Strontium and ytterbium atoms have two valence electrons, so doubly excited core states such as `4d6s` and `4d^2 3P2` in `88Sr` cut directly through the singly excited `5s nd` Rydberg ladders and produce sharp avoided crossings. `fugu series` solves the coupled 6-channel Lu-Fano MQDT determinant across the crossing and prints the open-channel normalization $|Z_o|^2$ alongside each perturbed level. For unperturbed `1S0` states used in strontium blockade experiments, `fugu pair` evaluates asymptotic `C6` and blockade radius directly from the MQDT energies.
+
+#out("series_sr_1d2")
+#out("series_sr_3d2")
+#out("pair_sr60s")
+
+#figure(
+  image("note/fig/sr88_mqdt.svg", width: 96%),
+  caption: [Coupled 6-channel Lu-Fano MQDT quantum defects and closed-channel perturber admixtures $1 - |Z_o|^2$ across the `4d6s` perturbation region in `88Sr` `1D2` and `3D2`.],
+)

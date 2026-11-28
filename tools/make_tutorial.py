@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Run every tutorial CLI command against target/release/fugu and capture live output + numbers."""
+import json
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BIN = ROOT / "target" / "release" / "fugu"
+OUT = ROOT / "target" / "manual" / "tutorial"
+OUT.mkdir(parents=True, exist_ok=True)
+
+COMMANDS = [
+    ("atom_list", ["atom", "list"]),
+    ("atom_show_rb87", ["atom", "show", "87Rb"]),
+    ("verify", ["verify"]),
+    ("level_rb70s", ["level", "87Rb", "70S1/2"]),
+    ("level_cs45f", ["level", "133Cs", "45F7/2"]),
+    ("series_cs_g", ["series", "133Cs", "--l", "4", "--j", "4.5", "--n-min", "10", "--n-max", "16"]),
+    ("pol_rb_static", ["pol", "87Rb", "5S1/2", "--wavelength", "0", "--density", "1e18"]),
+    ("pol_rb70s_1064", ["pol", "87Rb", "70S1/2", "--wavelength", "1064"]),
+    ("tuneout_rb87", ["tuneout", "87Rb", "--state", "5S1/2_F1"]),
+    ("tuneout_sr88", ["tuneout", "88Sr"]),
+    ("lifetime_rb70s_300k", ["lifetime", "87Rb", "70S1/2", "--temp", "300"]),
+    ("lifetime_rb70s_4k", ["lifetime", "87Rb", "70S1/2", "--temp", "4"]),
+    ("rabi_rb70s", [
+        "rabi", "87Rb", "--ground", "5S1/2", "--inter", "6P3/2", "--rydberg", "70S1/2",
+        "--detuning-mhz", "500", "--p1-mw", "5", "--w1-um", "20", "--p2-mw", "50", "--w2-um", "20",
+    ]),
+    ("stark_rb70s", ["stark", "87Rb", "70S1/2", "--e-min", "0", "--e-max", "0.6", "--steps", "13"]),
+    ("zeeman_rb70s", ["zeeman", "87Rb", "70S1/2", "--b-min", "0", "--b-max", "100", "--steps", "11"]),
+    ("pair_rb70s", ["pair", "87Rb", "70S1/2", "--r-min", "4.0", "--r-max", "12.0", "--steps", "17", "--omega-mhz", "2.0"]),
+    ("pair_rb53d_0", ["pair", "87Rb", "53D3/2", "--r-min", "3.0", "--r-max", "9.0", "--steps", "13", "--theta", "0", "--omega-mhz", "2.0"]),
+    ("pair_rb53d_90", ["pair", "87Rb", "53D3/2", "--r-min", "3.0", "--r-max", "9.0", "--steps", "13", "--theta", "90", "--omega-mhz", "2.0"]),
+    ("series_sr_1d2", ["series", "88Sr", "--l", "2", "--s", "0", "--j", "2", "--n-min", "10", "--n-max", "22"]),
+    ("series_sr_3d2", ["series", "88Sr", "--l", "2", "--s", "1", "--j", "2", "--n-min", "10", "--n-max", "22"]),
+    ("pair_sr60s", ["pair", "88Sr", "60_1S0", "--omega-mhz", "2.0"]),
+]
+
+numbers = {}
+for name, args in COMMANDS:
+    cmd_str = "fugu " + " ".join(args)
+    res_txt = subprocess.run([str(BIN), *args], capture_output=True, text=True, check=True)
+    (OUT / f"{name}.txt").write_text(f"$ {cmd_str}\n{res_txt.stdout}")
+
+    res_json = subprocess.run([str(BIN), "--json", *args], capture_output=True, text=True, check=True)
+    parsed = json.loads(res_json.stdout)
+    (OUT / f"{name}.json").write_text(json.dumps(parsed, indent=2) + "\n")
+    numbers[name] = parsed
+    print(f"captured {name}")
+
+(OUT / "numbers.json").write_text(json.dumps(numbers, indent=2) + "\n")
+print(f"Wrote {len(COMMANDS)} live tutorial captures to {OUT}")

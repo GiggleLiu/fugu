@@ -1,0 +1,120 @@
+{
+  "species": "39K",
+  "class": "alkali",
+  "Z": {
+    "value": 19,
+    "unit": "1",
+    "source": "IUPAC / NIST"
+  },
+  "core": "[Ar]",
+  "mass_amu": {
+    "value": 38.9637064864,
+    "unit": "u",
+    "source": "AME2020 / NIST"
+  },
+  "nuclear_spin_I": {
+    "value": 1.5,
+    "unit": "1",
+    "source": "NIST / Steck"
+  },
+  "Ip_cm": {
+    "value": 35009.813971,
+    "unit": "cm^-1",
+    "uncertainty": 2.2e-06,
+    "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]"
+  },
+  "R_mu_cm": {
+    "value": 109735.7706620612,
+    "unit": "cm^-1",
+    "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+  },
+  "alpha_d_core_au": {
+    "value": 5.331,
+    "unit": "a0^3",
+    "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]"
+  },
+  "alpha_q_core_au": {
+    "value": 17.7,
+    "unit": "a0^5",
+    "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]"
+  },
+  "ground_hfs_GHz": {
+    "value": 0.4617197201,
+    "unit": "GHz",
+    "source": "Arimondo et al., RMP 49, 31 (1977)"
+  },
+  "quantum_defects": {
+    "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
+    "series": {
+      "S1/2": [
+        2.1801985,
+        0.13558,
+        0.0759
+      ],
+      "P1/2": [
+        1.713892,
+        0.233294,
+        0.16137
+      ],
+      "P3/2": [
+        1.710848,
+        0.235437,
+        0.11551
+      ],
+      "D3/2": [
+        0.27697,
+        -1.024911,
+        -0.709174
+      ],
+      "D5/2": [
+        0.277158,
+        -1.025635,
+        -0.59201
+      ],
+      "F5/2": [
+        0.0094571,
+        -0.0445,
+        0.0
+      ],
+      "F7/2": [
+        0.0094571,
+        -0.0445,
+        0.0
+      ]
+    },
+    "low_n_anchors": {
+      "4S1/2": [
+        35009.813971,
+        "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]"
+      ],
+      "4P1/2": [
+        22024.628247,
+        "NIST ASD"
+      ],
+      "4P3/2": [
+        21966.917944,
+        "NIST ASD"
+      ],
+      "5S1/2": [
+        13983.262971,
+        "NIST ASD"
+      ],
+      "5P1/2": [
+        10308.431971,
+        "NIST ASD"
+      ],
+      "5P3/2": [
+        10289.674971,
+        "NIST ASD"
+      ],
+      "3D3/2": [
+        13472.825971,
+        "NIST ASD"
+      ],
+      "3D5/2": [
+        13475.133971,
+        "NIST ASD"
+      ]
+    }
+  }
+}

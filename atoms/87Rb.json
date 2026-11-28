@@ -1,0 +1,120 @@
+{
+  "species": "87Rb",
+  "class": "alkali",
+  "Z": {
+    "value": 37,
+    "unit": "1",
+    "source": "IUPAC / NIST"
+  },
+  "core": "[Kr]",
+  "mass_amu": {
+    "value": 86.909180531,
+    "unit": "u",
+    "source": "AME2020 / NIST"
+  },
+  "nuclear_spin_I": {
+    "value": 1.5,
+    "unit": "1",
+    "source": "NIST / Steck"
+  },
+  "Ip_cm": {
+    "value": 33690.80484,
+    "unit": "cm^-1",
+    "uncertainty": 1e-05,
+    "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] (5S1/2 cog; F=1 limit = 33690.94644(1) cm^-1)"
+  },
+  "R_mu_cm": {
+    "value": 109736.6230080654,
+    "unit": "cm^-1",
+    "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+  },
+  "alpha_d_core_au": {
+    "value": 9.076,
+    "unit": "a0^3",
+    "source": "Berl et al., PRA 102, 062818 (2020)"
+  },
+  "alpha_q_core_au": {
+    "value": 35.4,
+    "unit": "a0^5",
+    "source": "Berl et al., PRA 102, 062818 (2020)"
+  },
+  "ground_hfs_GHz": {
+    "value": 6.8346826109,
+    "unit": "GHz",
+    "source": "Steck, Rubidium 87 D Line Data"
+  },
+  "quantum_defects": {
+    "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221]; Li et al., PRA 67, 052502 (2003)",
+    "series": {
+      "S1/2": [
+        3.1311807,
+        0.1787,
+        -1.8
+      ],
+      "P1/2": [
+        2.6548849,
+        0.29,
+        0.0
+      ],
+      "P3/2": [
+        2.6416737,
+        0.295,
+        0.0
+      ],
+      "D3/2": [
+        1.34809171,
+        -0.60286,
+        0.0
+      ],
+      "D5/2": [
+        1.34646572,
+        -0.596,
+        0.0
+      ],
+      "F5/2": [
+        0.0165192,
+        -0.085,
+        0.0
+      ],
+      "F7/2": [
+        0.0165437,
+        -0.086,
+        0.0
+      ]
+    },
+    "low_n_anchors": {
+      "5S1/2": [
+        33690.80484,
+        "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] (5S1/2 cog; F=1 limit = 33690.94644(1) cm^-1)"
+      ],
+      "5P1/2": [
+        21111.853855,
+        "Barwood et al. (1991) / Steck 87Rb"
+      ],
+      "5P3/2": [
+        20874.25545,
+        "Ye et al. (1996) / Steck 87Rb"
+      ],
+      "6S1/2": [
+        13558.2948,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "6P1/2": [
+        9975.7238,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "6P3/2": [
+        9898.2138,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "4D3/2": [
+        14335.1558,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "4D5/2": [
+        14335.6018,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ]
+    }
+  }
+}

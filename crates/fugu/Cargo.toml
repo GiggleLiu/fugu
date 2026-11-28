@@ -1,0 +1,16 @@
+[package]
+name = "fugu"
+description = "Relativistic FE-DVR, RPA, R-matrix, and MQDT atomic structure and Rydberg-array physics library"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+nalgebra.workspace = true
+rayon.workspace = true
+anyhow.workspace = true

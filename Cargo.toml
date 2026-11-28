@@ -1,0 +1,25 @@
+[workspace]
+members = ["crates/fugu", "crates/fugu-cli"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "Apache-2.0"
+repository = "https://github.com/GiggleLiu/fugu"
+publish = false
+
+[workspace.dependencies]
+fugu = { path = "crates/fugu" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1" }
+nalgebra = "0.33"
+rayon = "1"
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+debug = false

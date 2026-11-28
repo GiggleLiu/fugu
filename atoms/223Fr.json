@@ -1,0 +1,90 @@
+{
+  "species": "223Fr",
+  "class": "alkali",
+  "Z": {
+    "value": 87,
+    "unit": "1",
+    "source": "IUPAC / NIST"
+  },
+  "core": "[Rn]",
+  "mass_amu": {
+    "value": 223.0197359,
+    "unit": "u",
+    "source": "AME2020 / NIST"
+  },
+  "nuclear_spin_I": {
+    "value": 1.5,
+    "unit": "1",
+    "source": "NIST / Steck"
+  },
+  "Ip_cm": {
+    "value": 32848.872,
+    "unit": "cm^-1",
+    "uncertainty": 0.002,
+    "source": "Arnold et al., JPB 23, 3511 (1990)"
+  },
+  "R_mu_cm": {
+    "value": 109737.046,
+    "unit": "cm^-1",
+    "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+  },
+  "alpha_d_core_au": {
+    "value": 20.38,
+    "unit": "a0^3",
+    "source": "Safronova et al., PRA 76, 042504 (2007)"
+  },
+  "alpha_q_core_au": {
+    "value": 0.0,
+    "unit": "a0^5",
+    "source": "Safronova et al., PRA 76, 042504 (2007)"
+  },
+  "ground_hfs_GHz": {
+    "value": 46.131,
+    "unit": "GHz",
+    "source": "Coc et al., Phys. Lett. B 163, 66 (1985)"
+  },
+  "quantum_defects": {
+    "source": "Simsarian et al., PRA 59, 195 (1999) / pure ab initio ZORA DFCP for high-n",
+    "series": {
+      "S1/2": [
+        5.071,
+        0.25,
+        0.0
+      ],
+      "P1/2": [
+        4.624,
+        0.38,
+        0.0
+      ],
+      "P3/2": [
+        4.544,
+        0.4,
+        0.0
+      ],
+      "D3/2": [
+        3.5,
+        0.05,
+        0.0
+      ],
+      "D5/2": [
+        3.47,
+        0.05,
+        0.0
+      ]
+    },
+    "low_n_anchors": {
+      "7S1/2": [
+        32848.872,
+        "Arnold et al., JPB 23, 3511 (1990)"
+      ],
+      "7P1/2": [
+        20611.46,
+        "Simsarian et al., PRA 59, 195 (1999)"
+      ],
+      "7P3/2": [
+        18924.85,
+        "Simsarian et al., PRA 59, 195 (1999)"
+      ]
+    }
+  }
+}
