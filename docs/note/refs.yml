@@ -209,3 +209,30 @@ weber2017:
     title: Journal of Physics B
     volume: 50
   page-range: "133001"
+
+dzuba2010:
+  type: article
+  title: Dynamic polarizabilities and related properties of clock states of the ytterbium atom
+  author:
+    - Dzuba, V. A.
+    - Derevianko, A.
+  date: 2010
+  parent:
+    type: periodical
+    title: Journal of Physics B
+    volume: 43
+  page-range: "074011"
+
+safronova2012:
+  type: article
+  title: "Ytterbium in quantum gases and atomic clocks: van der Waals interactions and blackbody shifts"
+  author:
+    - Safronova, M. S.
+    - Porsev, S. G.
+    - Clark, C. W.
+  date: 2012
+  parent:
+    type: periodical
+    title: Physical Review Letters
+    volume: 109
+  page-range: "230802"

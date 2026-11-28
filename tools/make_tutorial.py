@@ -49,6 +49,10 @@ COMMANDS = [
     ("pol_ca40p_static", ["pol", "40Ca+", "4S1/2", "--wavelength", "0"]),
     ("pol_sr88p_static", ["pol", "88Sr+", "5S1/2", "--wavelength", "0"]),
     ("level_ab_initio_z37", ["level", "--ab-initio-z", "37", "--mass", "86.90918", "15G9/2"]),
+    ("fit_mqdt_sr88", ["fit-mqdt", "--species", "88Sr", "--series", "1D2,3D2"]),
+    ("tuneout_mg24_ci", ["tuneout", "24Mg", "--ab-initio-ci"]),
+    ("tuneout_sr88_ci", ["tuneout", "88Sr", "--ab-initio-ci"]),
+    ("pol_mg24_static", ["pol", "24Mg", "3_1S0", "--wavelength", "0"]),
 ]
 
 numbers = {}

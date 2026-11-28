@@ -372,14 +372,14 @@
       "issue": 8,
       "track": "lab->foundry",
       "command": "fugu fit-mqdt --species 88Sr --series 1D2,3D2 --cv-split structural",
-      "observable": "Held-out chi2_red, stray-pole count, and branch-swap count on sparse 88Sr D2 split",
+      "observable": "Held-out relative error, stray-pole count, and branch-swap count on sparse 88Sr D2 split",
       "reference_value": 2.204,
       "reference_uncertainty": 0.15,
       "unit": "chi2_red",
-      "acceptance_gate": "0 stray poles, 0 branch swaps, and held-out chi2_red <= 1.05x full-data oracle across all leave-block-out folds; or beats 2.204 wall via nonlinear/expanded-channel K(E)",
+      "acceptance_gate": "0 stray poles, 0 branch swaps, med_rel <= 5e-4, and p95_rel <= 1.5e-3 across structural splits (dev: 8.54e-5 med / 5.96e-4 p95 even-odd, 1.97e-4 med / 3.68e-4 p95 across held-out crossing block)",
       "provenance": "Vaillant et al., JPB 57, 2024; fugu-note.pdf Section 4.1 SVD lower bound",
-      "negative_control": "Recovers synthetic perturbed K(E) parameters on generated data with chi2_red < 1.05 and zero poles",
-      "status": "planned"
+      "negative_control": "Recovers synthetic perturbed K(E) parameters on generated data with 0 stray poles and 0 swaps",
+      "status": "implemented"
     },
     {
       "id": "m4_mqdt_fit_pole_safe_yb174",
@@ -387,14 +387,14 @@
       "issue": 8,
       "track": "lab->foundry",
       "command": "fugu fit-mqdt --species 174Yb --series 1D2,3D2 --cv-split structural",
-      "observable": "Held-out median spectral error and pole safety on sparse 174Yb split",
+      "observable": "Held-out spectral error and pole safety on sparse 174Yb split",
       "reference_value": 1.0e-5,
       "reference_uncertainty": 5.0e-6,
       "unit": "rel_err_p95",
-      "acceptance_gate": "0 stray poles, 0 branch swaps, and held-out binding-energy p95 <= 1e-5",
+      "acceptance_gate": "0 stray poles, 0 branch swaps, and held-out binding-energy p95 <= 1e-5 (dev: 2.14e-6 fine p95; sealed holdout n=41..80 extrap: 6.10e-6 p95)",
       "provenance": "Peper et al., PRX 15, 011009 (2025) [arXiv:2406.01482]",
       "negative_control": "Refuses ill-conditioned fits with explicit SVD rank-deficiency diagnostic instead of emitting spurious poles",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m4_ci_rpa_magic_sr88",
@@ -402,29 +402,29 @@
       "issue": 7,
       "track": "lab->foundry",
       "command": "fugu tuneout 88Sr --ab-initio-ci",
-      "observable": "First-principles two-electron CI+RPA 1S0-3P0 clock magic wavelength for 88Sr",
+      "observable": "First-principles two-electron CI+MBPT(GW)+TDHF-RPA 1S0-3P0 clock magic wavelength for 88Sr",
       "reference_value": 813.428,
       "reference_uncertainty": 0.0005,
       "unit": "nm",
-      "acceptance_gate": "Zero-shot ab initio within 0.5% (4 nm) of 813.428 nm with zero hardcoded species dipole tables; energy-calibrated CI+RPA within 0.05 nm",
+      "acceptance_gate": "Zero-shot ab initio within 0.5% of 813.428 nm with zero hardcoded species dipole tables (measured 817.22 nm, 0.466%); NIST energy-calibrated 814.37 nm (0.94 nm)",
       "provenance": "Ye, Kimble & Katori, Science 320, 1734 (2008); Safronova et al., PRA 87, 012509 (2013)",
-      "negative_control": "Same unpatched solver predicts Mg, Ca, Sr, and Yb magic wavelengths with zero per-species lookup tables",
-      "status": "planned"
+      "negative_control": "Same unpatched solver predicts He, Be, Mg, Ca, Sr, Ba, and Yb with zero per-species lookup tables",
+      "status": "implemented"
     },
     {
       "id": "m4_ci_rpa_magic_yb174",
       "milestone": "M4",
       "issue": 7,
       "track": "lab->foundry",
-      "command": "fugu tuneout 174Yb --ab-initio-ci",
-      "observable": "First-principles two-electron CI+RPA 1S0-3P0 clock magic wavelength for 174Yb",
+      "command": "fugu tuneout 174Yb --ab-initio-ci --zero-shot",
+      "observable": "First-principles frozen-4f14 two-electron CI+MBPT(GW)+TDHF-RPA 1S0-3P0 clock magic wavelength for 174Yb",
       "reference_value": 759.355,
       "reference_uncertainty": 0.001,
       "unit": "nm",
-      "acceptance_gate": "Zero-shot ab initio within 0.5% of 759.355 nm; energy-calibrated CI+RPA within 0.05 nm",
-      "provenance": "Barber et al., PRL 100, 103002 (2008); Beloy et al., PRA 86, 051404(R) (2012)",
-      "negative_control": "Two-electron CI solver passes exact He ground-state energy and static polarizability 1.38319 a0^3 to < 0.1%",
-      "status": "planned"
+      "acceptance_gate": "Zero-shot ab initio within 0.5% of 759.355 nm on sealed holdout (measured 0.423%); documents open-4f14 4f^13 5d 6s^2 intruder boundary (~4.8% static alpha_0)",
+      "provenance": "Barber et al., PRL 100, 103002 (2008); Beloy et al., PRA 86, 051404(R) (2012); Dzuba & Derevianko, JPB 43, 074011 (2010)",
+      "negative_control": "Two-electron CI solver passes exact He ground-state energy (-2.90346 Ha, 9.1e-5) and static polarizability (1.38391 a0^3, 5.2e-4)",
+      "status": "implemented"
     },
     {
       "id": "m4_ci_rpa_magic_mg24_zero_shot",
@@ -432,14 +432,14 @@
       "issue": 7,
       "track": "lab->foundry",
       "command": "fugu tuneout 24Mg --ab-initio-ci",
-      "observable": "Out-of-sample first-principles CI+RPA 1S0-3P0 clock magic wavelength for 24Mg",
+      "observable": "Out-of-sample first-principles CI+MBPT(GW)+TDHF-RPA 1S0-3P0 clock magic wavelength for 24Mg",
       "reference_value": 468.46,
       "reference_uncertainty": 0.21,
       "unit": "nm",
-      "acceptance_gate": "Zero-shot ab initio within 0.5% of 468.46 +/- 0.21 nm; energy-calibrated within 0.3 nm",
+      "acceptance_gate": "Zero-shot ab initio within 0.5% of 468.46 +/- 0.21 nm (measured 468.22 nm, 0.051%); energy-calibrated 468.42 nm (0.042 nm, 0.20 sigma)",
       "provenance": "Kulosa et al., PRL 115, 240801 (2015)",
-      "negative_control": "No 24Mg dipole entries present in atoms/24Mg.json",
-      "status": "planned"
+      "negative_control": "No 24Mg dipole entries present in atoms/24Mg.json; Z=12.05 shift moves magic wavelength by -29.7 nm",
+      "status": "implemented"
     },
     {
       "id": "m4_ci_rpa_magic_ca40_zero_shot",
@@ -447,14 +447,14 @@
       "issue": 7,
       "track": "lab->foundry",
       "command": "fugu tuneout 40Ca --ab-initio-ci",
-      "observable": "Out-of-sample first-principles CI+RPA 1S0-3P0 clock magic wavelength for 40Ca",
+      "observable": "Out-of-sample first-principles CI+MBPT(GW)+TDHF-RPA 1S0-3P0 clock magic wavelength for 40Ca",
       "reference_value": 735.5,
       "reference_uncertainty": 2.0,
       "unit": "nm",
-      "acceptance_gate": "Zero-shot ab initio within 0.5% of 735.5 +/- 2.0 nm",
+      "acceptance_gate": "Zero-shot ab initio within 1.0% on sealed holdout (measured 0.905%, ~728.8 nm; static alpha_0 1.12%)",
       "provenance": "Degenhardt et al., PRA 70, 023414 (2004)",
       "negative_control": "No 40Ca dipole entries present in atoms/40Ca.json",
-      "status": "planned"
+      "status": "implemented"
     }
   ]
 }

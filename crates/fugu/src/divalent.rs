@@ -1344,9 +1344,31 @@ impl DivalentAtom {
             ))
         } else {
             bail!(
-                "clock magic polarizability tables are only available for Sr (Z=38) and Yb (Z=70)"
+                "clock magic polarizability tables are only available for Sr (Z=38) and Yb (Z=70); pass --ab-initio-ci for first-principles two-electron CI+RPA across Mg, Ca, Sr, Ba, Yb, or any Z"
             )
         }
+    }
+
+    /// Run the first-principles two-electron valence `CI + MBPT(GW) + TDHF-RPA` solver (#7)
+    /// for this divalent species, optionally passing published NIST low-`n` excitation energies
+    /// (zero dipole tables) for energy-calibrated clock magic wavelength evaluation.
+    pub fn ab_initio_ci_rpa(
+        &self,
+        compute_magic: bool,
+        use_nist_energies: bool,
+        cache_dir: Option<&std::path::Path>,
+    ) -> Result<crate::ci_rpa::CiRpaResult> {
+        let lvls = if use_nist_energies {
+            self.data.mqdt.as_ref().map(|m| &m.low_n_levels_cm)
+        } else {
+            None
+        };
+        crate::ci_rpa::solve_divalent_ci_rpa_cached(
+            self.data.z.value,
+            compute_magic,
+            lvls,
+            cache_dir,
+        )
     }
 
     /// Frequency difference in GHz between two divalent levels.

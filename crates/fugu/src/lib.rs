@@ -4,12 +4,14 @@
 pub mod alkali;
 pub mod angular;
 pub mod atoms;
+pub mod ci_rpa;
 pub mod constants;
 pub mod core_df;
 pub mod divalent;
 pub mod fedvr;
 pub mod fields;
 pub mod hyperfine_mqdt;
+pub mod mqdt_fit;
 pub mod numerov;
 pub mod pair;
 pub mod seaton;
@@ -20,6 +22,9 @@ pub use alkali::{
     PolarizabilityResult, TuneOutResult, TweezerBeam, TweezerPolarizabilityResult,
 };
 pub use atoms::{list_atoms, load_atom, load_atom_file, AtomData};
+pub use ci_rpa::{
+    solve_divalent_ci_rpa, solve_divalent_ci_rpa_cached, CiOscillator, CiRpaResult, CiRpaTransition,
+};
 pub use constants::StateSpec;
 pub use divalent::{DivalentAtom, DivalentLevel};
 pub use fields::{
@@ -28,6 +33,11 @@ pub use fields::{
     LifetimeResult, SinglePhotonDriveResult, StarkResult, TwoPhotonResult, ZeemanResult,
 };
 pub use hyperfine_mqdt::{HyperfineMqdtAtom, HyperfineMqdtLevel};
+pub use mqdt_fit::{
+    assign_and_predict_queries, asymptotic_mu_ref, build_builtin_mqdt_fit_input,
+    fit_mqdt_pole_safe, MqdtBoundRoot, MqdtFitInput, MqdtFitKind, MqdtFitResult, MqdtLevelPoint,
+    MqdtQueryPoint, PoleSafeMqdtModel,
+};
 pub use pair::{
     compute_pair_interaction, compute_pair_interaction_ext, compute_resonant_c3,
     scan_forster_resonances, ForsterCandidate, ForsterScanResult, PairConfig,

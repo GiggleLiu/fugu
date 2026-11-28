@@ -187,3 +187,14 @@ For nuclear-spin qubits such as `171Yb` with $I = 1/2$ and `87Sr` with $I = 9/2$
 #out("pol_ca40p_static")
 #out("pol_sr88p_static")
 #out("level_ab_initio_z37")
+
+= Pole-safe MQDT fitting and first-principles two-electron CI+RPA
+
+Experimentalists fitting newly measured divalent Rydberg lines need an MQDT fitter that refuses rank-deficient inputs and never drops a stray closed-channel pole between training energies. `fugu fit-mqdt` fits cotangent-pole Lu-Fano models with leave-block-out cross-validation and audits every fitted spectrum for stray poles and branch swaps.
+
+For two-electron clock magic wavelengths and divalent static or dynamic polarizabilities without tabulated dipole lists, `fugu tuneout --ab-initio-ci` and `fugu pol` solve the two-valence `CI+MBPT(GW)+TDHF-RPA` equations directly from nuclear charge $Z$ on a dual Sturmian FE-DVR basis. On `24Mg`, where `fugu` stores no hardcoded dipole table, `fugu tuneout 24Mg --ab-initio-ci` predicts the `1S0 - 3P0` clock magic wavelength directly, and `fugu pol 24Mg 3_1S0 --wavelength 0` computes the ground-state static polarizability from the same converged two-electron solver.
+
+#out("fit_mqdt_sr88")
+#out("tuneout_mg24_ci")
+#out("tuneout_sr88_ci")
+#out("pol_mg24_static")

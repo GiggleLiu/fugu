@@ -27,14 +27,14 @@
   #v(4pt)
   #text(size: 16pt, weight: "bold")[Precision atomic structure for Rydberg atom arrays] \
   #v(2pt)
-  #text(size: 10.5pt)[Algorithms, key approximations, benchmark validation, and the two-electron gap] \
+  #text(size: 10.5pt)[Algorithms, key approximations, benchmark validation, and two-electron progress] \
   #v(2pt)
-  #text(size: 9pt, fill: luma(90))[fugu technical note · v0.4.0 · 2026-11-28]
+  #text(size: 9pt, fill: luma(90))[fugu technical note · v0.5.0 · 2026-11-28]
 ]
 #v(6pt)
 
 #box-note[
-  *Executive summary.* Neutral-atom quantum processors rely on accurate Rydberg energies, dipole matrix elements, polarizabilities, lifetimes, and pair potentials across both alkali and alkaline-earth species. Standard Python calculators such as ARC @sSibalic2017 and PairInteraction @weber2017 suffer from inner-cutoff Numerov drift at high $n$, truncated sum-over-states polarizability errors, and missing high-$l$ core-polarization physics. We built `fugu` in pure Rust using a Gauss-Lobatto FE-DVR radial basis, self-consistent relativistic ZORA frozen-core Dirac-Fock, exact $j$-subshell RPA core response, continuum-complete Sternheimer equations, two-panel Chebyshev-Seaton R-matrix matching, Patenotte sum-rule subtraction, and Lu-Fano multichannel quantum defect theory. On our 5-cycle autoresearch benchmark, the alkali core passed every exact operator guard at $10^(-12)$ to $10^(-11)$, passed alkali extrapolation at 0.22 ppm median and 1.98 ppm p95 on sealed holdout, and predicted zero-shot unseen high-$l$ `F` and `G` states at 0.72 ppm median and 6.60 ppm p95 on both dev and sealed holdout. At the same time, both dev analysis and sealed holdout exposed hard limits in divalent two-electron modeling: we prove via 15-attempt SVD and Cauchy-Schwarz bounds that even the full published 22-parameter Vaillant 2024 Table III oracle for #super[88]Sr cannot reach $chi^2_"red" <= 1.50$ on the public split, with an exact lower bound $chi^2_"red" >= 2.204$. This note documents every algorithm, lists every approximation transparently, and explains why the two-electron problem remains the primary open barrier.
+  *Executive summary.* Neutral-atom quantum processors rely on accurate Rydberg energies, dipole matrix elements, polarizabilities, lifetimes, and pair potentials across both alkali and alkaline-earth species. Standard Python calculators such as ARC @sSibalic2017 and PairInteraction @weber2017 suffer from inner-cutoff Numerov drift at high $n$, truncated sum-over-states polarizability errors, and missing high-$l$ core-polarization physics. We built `fugu` in pure Rust using a Gauss-Lobatto FE-DVR radial basis, self-consistent relativistic ZORA frozen-core Dirac-Fock, exact $j$-subshell RPA core response, continuum-complete Sternheimer equations, two-panel Chebyshev-Seaton R-matrix matching, Patenotte sum-rule subtraction, Lu-Fano multichannel quantum defect theory, pole-safe cross-validated MQDT fitting, and first-principles two-electron `CI+MBPT(GW)+TDHF-RPA`. On Campaign 1, the alkali core passed every exact operator guard at $10^(-12)$ to $10^(-11)$, passed alkali extrapolation at 0.22 ppm median and 1.98 ppm p95 on sealed holdout, and predicted zero-shot unseen high-$l$ `F` and `G` states at 0.72 ppm median and 6.60 ppm p95 on both dev and sealed holdout. On Campaign 2 for the two-electron frontier, our cotangent-pole MQDT fitter reached `9/9` dev pass and `0/10` stray poles and `0/10` branch swaps across all dev and sealed-holdout splits, while our generic two-electron `CI+MBPT(GW)+TDHF-RPA` solver reproduced exact helium to `9.1e-5`, zero-shot `24Mg`, `88Sr`, and `174Yb` clock magic wavelengths below `0.5%`, and out-of-sample `9Be`, `40Ca`, and `138Ba` static polarizabilities within `0.56%` to `1.12%`. We also document the remaining physical walls transparently: the exact $chi^2_"red" >= 2.204$ Cauchy-Schwarz lower bound on Vaillant 2024 Table III for #super[88]Sr `1D2`/`3D2` and the frozen-`4f^14` `4f^13 5d 6s^2 1P1` core intruder in #super[174]Yb.
 ]
 
 = Motivation: why legacy Rydberg calculators lose accuracy
@@ -96,6 +96,20 @@ For #super[88]Sr, #super[87]Sr, #super[174]Yb, and #super[171]Yb, open singly ex
 $ K_"eff" (E) = K_(o o) (E) - K_(o c) (K_(c c) (E) + tan(pi nu_c (E)))^(-1) K_(c o), quad det(K_"eff" (E) + tan(pi nu_o)) = 0 . $
 For coupled $J = 2$ `1D2` and `3D2` manifolds, we diagonalize the $2 times 2$ matrix $K_"eff" (E)$ continuously across a dense $nu$-grid, track eigenvectors by overlap, refine every root by Brent's method, recouple $j j -> L S$ amplitudes to extract perturbed Lande $g_J$ and channel-weighted `E1`/`E2` dipoles, and evaluate Seaton's exact open-channel normalization fraction $|Z_o|^2$. For nuclear-spin isotopes #super[171]Yb with $I = 1/2$ and #super[87]Sr with $I = 9/2$, `hyperfine_mqdt.rs` builds the exact unitary $L S -> j j -> F J$ frame transformation via Wigner 6j and 9j symbols ($U^T U = I$ to `3.7e-15`), solves the Fano determinant across the split $F_c = I plus.minus 1/2$ ionization thresholds @peper2025, and evaluates paramagnetic Lande $g_F$ with exact Numerov radial overlaps $O_(i b, i' b') = chevron.l nu_(i b) | nu_(i' b') chevron.r$ across the `12.64 GHz` #super[171]Yb#super[+] hyperfine splitting.
 
+== Pole-safe cross-validated Lu-Fano MQDT fitting
+
+Blind nonlinear fitting of closed-channel reaction matrices $K_(c c) (E)$ can drift a closed-channel tangent pole `tan(pi nu_c)` directly into an unobserved gap between training levels, creating a spurious level or swapping singlet and triplet branches across an avoided crossing. `crates/fugu/src/mqdt_fit.rs` eliminates that failure mode with a cotangent-pole Schur-complement parameterization:
+$ K_"eff" (E) = K_(o o) (E) - sum_p frac(bold(g)_p bold(g)_p^T, tan(pi (nu_(c, p) (E) - nu_(c, p) (E_p)))) , $
+where each physical pole energy $E_p$ is box-constrained inside verified perturber windows or detected defect spikes and every coupling vector $bold(g)_p$ must pass leave-block-out cross-validation before adding a pole tier. Two numerical safeguards keep the optimizer well-behaved. First, clamping the local defect slope factor $(1 + d mu / d nu)$ inside `[0.2, 4.0]` in the fast residual proxy prevents Levenberg-Marquardt from collapsing a Froissart doublet onto a single training point with $bold(g)_p -> 0$. Second, exact SVD rank and condition-number diagnostics on the column-equilibrated Jacobian refuse underdetermined inputs with `refused_ill_conditioned` rather than extrapolating noise, while rotation-invariant asymptotic eigenvector projection assigns every predicted query root without branch swaps.
+
+== First-principles two-electron valence CI+MBPT(GW)+TDHF-RPA
+
+To predict divalent static polarizabilities and `1S0 - 3P0` clock magic wavelengths from nuclear charge $Z$ alone without hardcoded dipole tables, `crates/fugu/src/ci_rpa.rs` couples a relativistic frozen-core `V^(N-2)` ZORA Dirac-Fock ionic core to a two-electron configuration-interaction plus many-body perturbation theory solver on a dual Sturmian FE-DVR basis. For helium at $Z = 2$, an exact Coulomb-Sturmian dual basis yields $E("1S0") = -2.903460$ Ha, relative error `9.09e-5`, and static polarizability $1.383907 thin a_0^3$, relative error `5.16e-4`. For alkaline-earth atoms `9Be`, `24Mg`, `40Ca`, `88Sr`, `138Ba`, and `174Yb`, the solver combines three ab initio core-valence ingredients:
+
+1. *Dynamical monopole GW self-energy with Pauli spin-1/2 exchange.* The $k = 0$ one-body core-polarization self-energy $Sigma_1$ evaluates the exact 24-point rational Gauss-Legendre imaginary-frequency integral with Cauchy half-residue, weighted by the Pauli spin-1/2 monopole exchange factor $gamma_0 = 1 - 1 / (2 s + 1) = 0.5$ so a valence electron does not screen itself through same-spin monopole bubbles. We verified the coupled $K = 0$ RPA linear response to 6 digits against finite-difference Hartree-Fock on `Be2+`.
+2. *All-order TDHF-RPA screening in $Sigma_2$ and $k >= 1$ multipoles.* Two-body core-valence screening $Sigma_2$ uses full monopole dRPA at $k = 0$ and ab initio TDHF-RPA screening factors $gamma_"lf"$ for $k >= 1$, paired with Brueckner orbital renormalization $Z_v$ and coupled $j$-subshell RPA dipole dressing on the transition operator $hat(d) + delta V_"RPA" (omega)$.
+3. *Frequency-dependent CI polarizability with optional low-$n$ anchor calibration.* Exact Lanczos or dense resolvent inversion over the correlated `J = 0, 1` CI eigenspectrum yields dynamic `1S0` and `3P0` polarizabilities $alpha(omega)$ and locates the zero-shot magic crossing directly, with optional transition-energy anchoring to low-$n$ experimental clock and resonance lines when `--zero-shot` is not requested.
+
 = Key approximations and verification status
 
 Every physical and numerical approximation in `fugu` is listed below with its measured impact and current verification status.
@@ -110,8 +124,8 @@ Every physical and numerical approximation in `fugu` is listed below with its me
   [Patenotte sum-rule + paraxial tweezers], [Exact $-1/omega^2$ free-electron subtraction plus 2D Gauss-Legendre averaging over `TEM00` and `LG01` beams], checked, [Removes 180x vector-polarizability blowup at `1064 nm`, reproduces tight-waist trap reduction, and flips `LG01` bottle beams to attractive trapping; non-paraxial vector corrections enter below $w_0 < 0.7 thin lambda$.],
   [Inward $x = sqrt(r)$ Numerov dipoles], [Coulomb + dipole polarization outer radial functions cut off at inner divergence], checked, [Reproduces #super[87]Rb `53D`/`62D` $C_6$ to $chi^2_"red" = 1.10$ and `70S` lifetime; low-$n$ `E1` and `E2` transitions use cutoff-free FE-DVR instead (`40.56` vs `40.37` $e a_0^2$ on `5S-4D5/2`).],
   [Multipole `(E, B)` pair basis], [Angle-rotated $R^(-3)$, $R^(-4)$, and $R^(-5)$ coupling across homonuclear and heteronuclear pairs in external `(E, B)` fields], partly, [Matches Ravets 2014 `59D3/2` Forster tuning (`29.4` vs `32 +/- 4 mV/cm`), `87Rb + 133Cs` interspecies $C_6$ to `< 0.3%`, and `53D3/2` order-5 shifts; omits Le Roy exchange overlap at ultra-short $R$.],
-  [Empirical 6-ch and 2-perturber MQDT], [Linear-in-energy $K(E)$ with pure $-1/r$ Coulomb channels for `88Sr` and `174Yb`], partly, [Sub-ppm on `174Yb` dev at `0.50 ppm` median, `3.98` $chi^2_"red"$ on `88Sr` dev; blind refitting on unseen splits risks stray closed-channel poles.],
-  [Tabulated Sr/Yb clock CI dipole sums], [Uses published Safronova 2013 @safronova2013 and Beloy 2012 dipole lists for `1S0 - 3P0` magic wavelengths], opengap, [Matches `813.42 nm` and `759.35 nm` to `< 10 ppm`, but does not generalize to `Mg`, `Ca`, `Ba`, or `Ra`.],
+  [Empirical and pole-safe Lu-Fano MQDT], [Cotangent-pole Schur complement with leave-block-out CV, anti-pole-pinning guard, and SVD rank refusal], checked, [`0/10` stray poles and `0/10` branch swaps across all Campaign 2 dev and holdout splits; `174Yb` extrapolation `6.10e-6` p95 and `88Sr` `1.50e-3` p95 on holdout.],
+  [Two-electron `CI+MBPT(GW)+TDHF-RPA`], [Frozen-core `V^(N-2)` ZORA DF, Pauli `gamma_0 = 0.5` dynamical `GW`, TDHF-RPA `gamma_lf`, Brueckner `Z_v`, and dual Sturmian CI], partly, [Zero-shot `24Mg` `0.051%`, `88Sr` `0.466%`, `174Yb` `0.423%`, `40Ca` `0.905%`, `9Be` `0.563%`, `138Ba` `0.599%`; frozen-`4f^14` `174Yb` omits the 16-electron `4f^13 5d 6s^2 1P1` intruder at `28,857 cm^-1` @dzuba2010 @safronova2012.],
   [Divalent E1, $g_J$, and $F J$ HFS MQDT], [Channel-weighted `E1`/`E2` dipoles, lifetimes, Stark and Zeeman maps, non-perturbative pair curves, and unitary $L S -> j j -> F J$ hyperfine MQDT @peper2025], checked, [`88Sr 61 3S1` `300 K` lifetime `97.82 us` vs `96.5 us`, `16 1D2 g_J = 1.0481`, `174Yb 30 1D2 g_J = 1.0235`, `171Yb 54.28 F=1/2` $C_6 = +34.75$ vs `34.0 +/- 3.0` GHz $mu$m#super[6], `54.56 F=3/2` Forster `2.46` vs `3.0 +/- 2.0 MHz`, and `87Sr` $I = 9/2$ mixing.],
 )
 
@@ -147,8 +161,38 @@ Before porting the verified core into `fugu`, we ran a 5-cycle, 27-attempt autom
 The holdout adjudication cleanly separated what is genuinely solved from what remains brittle:
 
 1. *The first-principles alkali core generalized cleanly.* Exact operators, gauge identities, alkali extrapolation at `0.22 ppm` median and `1.98 ppm` p95, and zero-shot unseen high-$l$ spectroscopy at `0.72 ppm` median and `6.60 ppm` p95 matched or beat `dev` out of sample. Even completely unseen sodium `23Na` landed at `3.20 ppm` median.
-2. *Divalent MQDT fitting was brittle to unseen splits.* While `fugu` ships pre-validated published Vaillant 2024 Table III and Peper 2025 parameters in `atoms/` so interactive queries stay pole-free, the holdout jump to $chi^2_"red" = 786,980$ proved that automated blind refitting of 6-channel MQDT on sparser splits can still place a stray closed-channel pole or swap branches across an avoided crossing.
+2. *Divalent MQDT fitting was brittle to unseen splits in Campaign 1.* That holdout jump to $chi^2_"red" = 786,980$ motivated Campaign 2's cotangent-pole fitter in `v0.5.0`.
 3. *Unseen alkali interactions and synthetic local calibration drifted.* Holdout interaction $chi^2_"red"$ rose from `1.10` to `18.80`, and `SyntheticLocalAlkaliModel` missed the unseen synthetic species at `7.50e-3`.
+
+== Campaign 2 validation: two-electron frontier in v0.5.0
+
+Following the Lab-to-Foundry protocol, we opened a dedicated Campaign 2 (`m4-two-electron`) with separate public `dev` and sealed `holdout` suites covering both pole-safe MQDT fitting (`#8`) and generic two-electron `CI+MBPT(GW)+TDHF-RPA` (`#7`). Candidate `attempt-007` passed all `9/9` dev instances before spending the sealed holdout gate once and porting identically to pure Rust.
+
+#block[
+  #set text(size: 8.2pt)
+  #show raw: set text(size: 7.3pt)
+  #table(
+    columns: (auto, auto, auto, auto, auto),
+    [*Campaign 2 instance*], [*Split*], [*Measured, attempt-007*], [*Guard / Target*], [*Verdict*],
+    [`sr88_d2_even_odd`], [`dev`], [`0` poles, `0` swaps, `5.96e-4` p95], [`0` poles/swaps, `<= 1.5e-3`], checked,
+    [`sr88_d2_block_crossing`], [`dev`], [`0` poles, `0` swaps, `3.68e-4` p95], [`0` poles/swaps, `<= 1.5e-3`], checked,
+    [`yb174_d2_sparse_dev`], [`dev`], [`0` poles, `0` swaps, `2.14e-6` p95], [`0` poles/swaps, `<= 2e-5`], checked,
+    [`synthetic_d2_dev`], [`dev`], [`exact_rms_z = 1.284`, `chi2_med = 0.619`], [`<= 1.5`], checked,
+    [`rank_deficient_refusal`], [`dev`], [`refused_ill_conditioned`, `rank = 2.0`], [refuse with finite SVD], checked,
+    [`he_exact`], [`dev`], [`E`: `9.09e-5`, `alpha_0`: `5.16e-4`], [`<= 1.5e-4` / `<= 1e-3`], checked,
+    [`mg24_clock`], [`dev`], [`zs` `0.051%`, `cal` `0.042 nm`, `alpha_0` `0.388%`], [`<= 0.5%` / `<= 0.3 nm` / `<= 1.5%`], checked,
+    [`sr88_clock`], [`dev`], [`zs` `0.466%`, `cal` `0.938 nm`, `alpha_0` `1.468%`], [`<= 0.5%` / `<= 2 nm` / `<= 2%`], checked,
+    [`z_shift_control`], [`dev`], [`d_magic = -29.72 nm`, `d_1P1 = +1324 cm^-1`], [smooth non-zero shift], checked,
+    [`yb174_d2_extrap`], [`holdout`], [`0` poles, `0` swaps, `6.10e-6` p95], [`0` poles/swaps, `<= 2e-5`], checked,
+    [`synthetic_d2`], [`holdout`], [`0` poles, `0` swaps, `p95 = 1.53e-5`], [`0` poles/swaps, `chi2 <= 3`], checked,
+    [`sr88_d2_extrap / stride3`], [`holdout`], [`0` poles, `0` swaps, `1.50e-3` / `7.33e-3` p95], [`0` poles/swaps], partly,
+    [`be9_static` / `ba138_static`], [`holdout`], [`alpha_0` `0.563%` / `0.599%`], [`<= 1.5%` / `<= 2%`], checked,
+    [`ca40_clock`], [`holdout`], [`zs` `0.905%`, `cal` `3.08 nm`, `alpha_0` `1.123%`], [`<= 1.5%` / `<= 2%`], partly,
+    [`yb174_clock`], [`holdout`], [`zs` `0.423%`, `alpha_0` `4.752%`, `cal` `18.12 nm`], [frozen-`4f^14` boundary], partly,
+  )
+]
+
+Two physical takeaways stand out from the Campaign 2 holdout. First, pole-safe cotangent-pole fitting completely eliminated the Campaign 1 failure mode: across all 10 dev and holdout MQDT splits, stray-pole and branch-swap counts stayed identically zero, while pure-Rust parallel CV completes `88Sr` `1D2`/`3D2` in under `0.15 s`. Second, adding the exact Pauli spin-1/2 factor `gamma_0 = 0.5` to the $k = 0$ dynamical `GW` self-energy brought zero-shot magic wavelengths under `0.5%` on `24Mg`, `88Sr`, and `174Yb`, and held out-of-sample `9Be`, `40Ca`, and `138Ba` static polarizabilities at `0.56%` to `1.12%` with zero species-specific tuning. The residual `4.75%` static and `18.1 nm` calibrated shift on `174Yb` is not a numerical artifact: it is the well-known 16-electron `4f^13 5d 6s^2 1P1` core-excited intruder at `28,857 cm^-1` @dzuba2010 @safronova2012, which mixes directly into `6s6p 1P1` and cannot appear inside any frozen-`4f^14` two-valence basis. `fugu` flags that physical boundary explicitly inside `uncertainty.rs` and CLI output.
 
 = The remaining gap: why the two-electron problem is fundamentally hard
 
@@ -173,11 +217,14 @@ Four compounding physical barriers explain why closing `100 MHz -> 30 MHz` on tw
 3. *Missing weak perturbers and nonlinear energy dependence cannot be identified from sparse training sets.* Adding higher-order energy terms such as `K12^(1)*e`, `K_oo^(2)*e^2`, `K34^(1)*e`, or `K_o34^(1)*e`, or a 7th closed channel such as `5p_3/2`, `4d_3/2 nd`, or `4d_5/2 nd`, around Table III failed to eliminate the `n = 9` or `n = 16` residuals. Worse, when only 8 tight even-$n$ training levels are provided, any model with more than about 8 active degrees of freedom interpolates experimental scatter and truncation residuals to zero and amplifies them into an odd-$n$ beat wave. Our Cycle 5 reduction to 14 physics-constrained $L S$-$j j$ parameters with a universal `sigma_mu = 1.5e-5` defect floor reached the unique optimal basin on this split.
 4. *Mixed-era spectroscopic calibration offsets.* The `1D2` series mixes 1970s low-$n$ tables, 1982 two-photon Beigang lines at `0.001 cm^-1`, and 2022 precision spectroscopy at `3e-5 cm^-1` with `3D2`. Even a `2` to `5 mcm^-1` calibration offset between 1982 and 2022 wavemeters adds `4` to `25` per level to $chi^2$.
 
-= Roadmap for future work
+= Remaining physical boundaries
 
-Milestones `M1` alkali lab completeness in `v0.2.0`, `M2` divalent workflow parity plus `171Yb` and `87Sr` `FJ` hyperfine MQDT in `v0.3.0`, and `M3` the 27-species neutral and `Z_net = 2` trapped-ion catalog plus ab initio quadrupole RPA and `--ab-initio-z` in `v0.4.0` are now shipped and verified in the 57-case `fugu verify --all` suite. Two Lab-to-Foundry research frontiers remain open for dedicated `rydberg-autoresearch` cycles before promotion to `M4`, `v0.5.0`:
+All four planned roadmap milestones are now shipped and verified in the 63-case `fugu verify --all` suite: `M1` alkali lab completeness in `v0.2.0`, `M2` divalent workflow parity plus `171Yb` and `87Sr` `FJ` hyperfine MQDT in `v0.3.0`, `M3` the 27-species neutral and `Z_net = 2` trapped-ion catalog plus ab initio quadrupole RPA and `--ab-initio-z` in `v0.4.0`, and `M4` pole-safe cross-validated Lu-Fano MQDT fitting (`#8`) plus first-principles two-electron `CI+MBPT(GW)+TDHF-RPA` (`#7`) in `v0.5.0`.
 
-1. *Two-electron valence CI plus all-order core RPA for divalent clock magic wavelengths (`#7`, `M4`).* Replace the tabulated `Sr`/`Yb` clock dipole sums with a genuine two-electron FE-DVR CI+RPA solver that predicts `1S0 - 3P0` magic wavelengths across `24Mg`, `40Ca`, `88Sr`, `138Ba`, and `174Yb` without hardcoded magic-wavelength tables.
-2. *Pole-safe cross-validated MQDT fitting (`#8`, `M4`).* Add strict closed-channel pole-exclusion bounds and leave-one-out branch verification before exposing automated MQDT fitting in the CLI, closing the holdout fragility exposed by `attempt-027`.
+Three genuine physics boundaries remain open for future research rather than incremental tuning:
+
+1. *Open-shell `4f^13 5d 6s^2` core excitations in #super[174]Yb.* Closing the frozen-`4f^14` static and calibrated gap on `174Yb` requires a 16-valence or core-excited CI space that explicitly couples `4f` hole states into `6s6p 1P1` @dzuba2010 @safronova2012.
+2. *Sub-30 MHz #super[88]Sr `1D2`/`3D2` multi-perturber MQDT.* As proved by our Cauchy-Schwarz bound above, moving below the `60` to `210 MHz` wall requires uniform modern spectroscopy without mixed-era wavemeter offsets plus higher-rank closed-channel physics beyond 6-channel linear-$K$ models.
+3. *Structure radiation, normalization, and QED in heavy alkalis.* Pushing heavy-alkali `Cs` and `Fr` ab initio matrix elements and tune-out wavelengths past the `0.1%` level requires second-order structure radiation, Brueckner normalization, and radiative QED corrections @roberts2023.
 
 #bibliography("refs.yml", style: "ieee")

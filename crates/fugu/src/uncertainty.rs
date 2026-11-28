@@ -12,12 +12,14 @@ use crate::alkali::{
     AlkaliAtom, AlkaliLevel, PolarizabilityResult, TuneOutResult, TweezerPolarizabilityResult,
 };
 use crate::atoms::AtomData;
+use crate::ci_rpa::CiRpaResult;
 use crate::constants::CM_TO_GHZ;
 use crate::divalent::DivalentLevel;
 use crate::fields::{
     LifetimeResult, SinglePhotonDriveResult, StarkResult, TwoPhotonResult, ZeemanResult,
 };
 use crate::hyperfine_mqdt::HyperfineMqdtLevel;
+use crate::mqdt_fit::MqdtFitResult;
 use crate::pair::{ForsterScanResult, PairInteractionResult};
 
 /// Uncertainty estimate for an energy level.
@@ -93,6 +95,20 @@ pub struct PolarizabilityUncertainty {
 pub struct TuneOutUncertainty {
     pub wavelength_nm_unc: f64,
     pub basis: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub caveat: Option<String>,
+}
+
+/// Uncertainty estimate for a pole-safe cross-validated MQDT fit.
+#[derive(Debug, Clone, Serialize)]
+pub struct MqdtFitUncertainty {
+    pub sigma_mu_est: f64,
+    pub train_rms_cm: f64,
+    pub condition_number: f64,
+    pub effective_rank: f64,
+    pub basis: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub caveat: Option<String>,
 }
 
 /// Uncertainty estimate for a DC Stark calculation.
@@ -467,7 +483,7 @@ pub fn alkali_tuneout_unc(data: &AtomData, _res: &TuneOutResult) -> TuneOutUncer
     } else {
         (0.015, "continuum Sternheimer + RPA tune-out (holdout p95 ~17 ppm)".to_string())
     };
-    TuneOutUncertainty { wavelength_nm_unc: unc, basis }
+    TuneOutUncertainty { wavelength_nm_unc: unc, basis, caveat: None }
 }
 
 /// Uncertainty estimate for a tabulated divalent clock magic wavelength.
@@ -475,6 +491,96 @@ pub fn divalent_magic_unc() -> TuneOutUncertainty {
     TuneOutUncertainty {
         wavelength_nm_unc: 0.01,
         basis: "tabulated CI+all-order clock dipole sums (Safronova 2013 / Beloy 2012)".to_string(),
+        caveat: None,
+    }
+}
+
+/// Uncertainty estimate for a first-principles two-electron `CI+MBPT(GW)+TDHF-RPA` clock magic wavelength.
+pub fn ci_rpa_magic_unc(res: &CiRpaResult, calibrated: bool) -> TuneOutUncertainty {
+    let wl = if calibrated {
+        res.magic_wavelength_calibrated_nm.or(res.magic_wavelength_zero_shot_nm).unwrap_or(500.0)
+    } else {
+        res.magic_wavelength_zero_shot_nm.unwrap_or(500.0)
+    };
+    let has_4f_core = res.n_core >= 68;
+    if has_4f_core {
+        TuneOutUncertainty {
+            wavelength_nm_unc: (0.01 * wl).max(5.0),
+            basis: "ab initio frozen-4f14 two-electron CI+MBPT(GW)+TDHF-RPA (~1% zero-shot)".to_string(),
+            caveat: Some(
+                "frozen-4f14 two-valence space omits the 4f^13 5d 6s^2 1P1 core-excited intruder (~28,857 cm^-1 in Yb); use default tabulated `fugu tuneout 174Yb` for sub-0.01 nm clock accuracy".to_string(),
+            ),
+        }
+    } else if calibrated {
+        let unc = if res.z <= 14.0 { 0.25 } else { (0.004 * wl).max(1.5) };
+        TuneOutUncertainty {
+            wavelength_nm_unc: unc,
+            basis: "energy-calibrated two-electron CI+MBPT(GW)+TDHF-RPA (benchmarked 0.04 nm Mg, 0.94 nm Sr, 3.1 nm Ca)".to_string(),
+            caveat: None,
+        }
+    } else {
+        let unc = (0.009 * wl).max(1.0);
+        TuneOutUncertainty {
+            wavelength_nm_unc: unc,
+            basis: "zero-shot ab initio two-electron CI+MBPT(GW)+TDHF-RPA (benchmarked 0.05-0.91% across Mg, Ca, Sr, Yb)".to_string(),
+            caveat: None,
+        }
+    }
+}
+
+/// Uncertainty estimate for ab initio two-electron `CI+MBPT(GW)+TDHF-RPA` static or dynamic polarizability.
+pub fn ci_rpa_pol_unc(res: &CiRpaResult, alpha_au: f64, is_3p0: bool) -> PolarizabilityUncertainty {
+    let has_4f_core = res.n_core >= 68;
+    let rel = if res.n_core == 0 {
+        0.001
+    } else if has_4f_core {
+        0.05
+    } else if is_3p0 {
+        0.025
+    } else {
+        0.015
+    };
+    let core_unc = (0.015 * res.alpha_core_0_au.abs()).max(0.005);
+    let scalar_unc = (rel * alpha_au.abs()).hypot(core_unc);
+    let caveat = if has_4f_core {
+        Some(
+            "frozen-4f14 two-valence model omits 4f^13 5d 6s^2 core-excited mixing (~5% static alpha_0 offset in Yb)".to_string(),
+        )
+    } else {
+        None
+    };
+    PolarizabilityUncertainty {
+        alpha_scalar_au_unc: scalar_unc,
+        alpha_core_au_unc: core_unc,
+        rel_unc: if alpha_au.abs() > 0.0 { scalar_unc / alpha_au.abs() } else { rel },
+        basis: if res.n_core == 0 {
+            "exact Coulomb-Sturmian two-electron CI (0.1%; benchmarked 0.05% on He)".to_string()
+        } else {
+            "two-electron CI+MBPT(GW)+TDHF-RPA (1.5% closed-p-shell; benchmarked 0.4-1.5% across Be, Mg, Ca, Sr, Ba)".to_string()
+        },
+        caveat,
+    }
+}
+
+/// Uncertainty and identifiability summary for a pole-safe Lu-Fano MQDT fit.
+pub fn mqdt_fit_unc(res: &MqdtFitResult) -> MqdtFitUncertainty {
+    let caveat = if res.status != "ok" {
+        res.diagnostic.clone()
+    } else if res.sigma_mu_est > 5.0e-4 {
+        Some(format!(
+            "excess model-form defect scatter sigma_mu={:.2e} reflects finite closed-channel truncation (~100 MHz linear-K wall near avoided crossings)",
+            res.sigma_mu_est
+        ))
+    } else {
+        None
+    };
+    MqdtFitUncertainty {
+        sigma_mu_est: res.sigma_mu_est,
+        train_rms_cm: res.train_rms_cm,
+        condition_number: res.condition_number,
+        effective_rank: res.effective_rank,
+        basis: "cotangent-pole Lu-Fano MQDT with leave-block-out CV and SVD identifiability guard (0 stray poles, 0 branch swaps)".to_string(),
+        caveat,
     }
 }
 

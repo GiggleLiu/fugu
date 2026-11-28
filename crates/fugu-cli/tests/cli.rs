@@ -225,10 +225,25 @@ fn cli_every_subcommand_emits_valid_json() {
     assert_eq!(ab_z_pen["method"], "ab_initio_zora_dfcp");
     assert!(ab_z_pen["uncertainty"]["rel_unc"].as_f64().unwrap() >= 0.01);
 
+    // M4 checks: pole-safe MQDT fitter (#8) and two-electron CI+MBPT+RPA (#7)
+    let fit_sr = run_json(&["fit-mqdt", "--species", "88Sr", "--series", "1D2,3D2"]);
+    assert_eq!(fit_sr["status"], "ok");
+    assert_eq!(fit_sr["stray_poles_detected"].as_u64().unwrap(), 0);
+    assert_eq!(fit_sr["branch_swaps_detected"].as_u64().unwrap(), 0);
+
+    let mg_magic = run_json(&["tuneout", "24Mg", "--ab-initio-ci"]);
+    assert!((mg_magic["magic_wavelength_zero_shot_nm"].as_f64().unwrap() - 468.46).abs() < 2.5);
+    assert!((mg_magic["magic_wavelength_calibrated_nm"].as_f64().unwrap() - 468.46).abs() < 0.35);
+    assert!(mg_magic["uncertainty"]["wavelength_nm_unc"].as_f64().unwrap() > 0.0);
+
+    let mg_pol = run_json(&["pol", "24Mg", "3_1S0", "--wavelength", "0"]);
+    assert!((mg_pol["alpha_scalar_au"].as_f64().unwrap() - 71.22).abs() < 1.2);
+    assert!(mg_pol["uncertainty"]["alpha_scalar_au_unc"].as_f64().unwrap() > 0.0);
+
     let rdoc = run_json(&["reference"]);
     assert_eq!(rdoc["binary"], "fugu");
-    assert_eq!(rdoc["contract_version"], "0.4.0");
-    assert!(rdoc["commands"].as_array().unwrap().len() >= 13);
+    assert_eq!(rdoc["contract_version"], "0.5.0");
+    assert!(rdoc["commands"].as_array().unwrap().len() >= 14);
 
     let ver = run_json(&["verify"]);
     assert!(ver.as_array().unwrap().iter().all(|c| c["pass"].as_bool() == Some(true)));

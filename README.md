@@ -6,7 +6,7 @@
 
 `fugu` is a pure-Rust atomic structure library and command-line tool for Rydberg atom array scientists, named after the pufferfish whose inflated defense mirrors a high-$n$ Rydberg blockade sphere. It computes alkali and alkaline-earth spectra, dipole matrix elements, continuum-complete dynamic polarizabilities, tune-out and clock magic wavelengths, dilute-vapor dielectric constants, radiative and blackbody lifetimes, DC Stark and magnetic Zeeman plus diamagnetic maps, two-photon excitation Rabi budgets, and non-perturbative two-atom blockade potentials $V(R, \theta)$.
 
-The physics core combines a Gauss-Lobatto FE-DVR radial basis, self-consistent relativistic ZORA frozen-core Dirac-Fock, exact $j$-subshell dipole and quadrupole RPA core response, two-panel Chebyshev-Seaton R-matrix matching, $x = \sqrt{r}$ Numerov radial integration, Patenotte high-frequency sum-rule subtraction, and Lu-Fano multichannel quantum defect theory for divalent `Sr` and `Yb`. Atomic data come from a provenance-backed database of 27 neutral isotopes and singly charged trapped ions: `1H`, `6Li`, `7Li`, `23Na`, `39K`, `40K`, `41K`, `85Rb`, `87Rb`, `133Cs`, `223Fr`, `24Mg`, `40Ca`, `84Sr`, `86Sr`, `87Sr`, `88Sr`, `138Ba`, `171Yb`, `172Yb`, `174Yb`, `9Be+`, `24Mg+`, `40Ca+`, `88Sr+`, `138Ba+`, and `171Yb+`, plus zero-shot arbitrary-$Z$ synthesis via `--ab-initio-z`.
+The physics core combines a Gauss-Lobatto FE-DVR radial basis, self-consistent relativistic ZORA frozen-core Dirac-Fock, exact $j$-subshell dipole and quadrupole RPA core response, two-panel Chebyshev-Seaton R-matrix matching, $x = \sqrt{r}$ Numerov radial integration, Patenotte high-frequency sum-rule subtraction, pole-safe structurally cross-validated Lu-Fano MQDT fitting, and a first-principles two-electron valence `CI+MBPT(GW)+TDHF-RPA` solver. Atomic data come from a provenance-backed database of 27 neutral isotopes and singly charged trapped ions: `1H`, `6Li`, `7Li`, `23Na`, `39K`, `40K`, `41K`, `85Rb`, `87Rb`, `133Cs`, `223Fr`, `24Mg`, `40Ca`, `84Sr`, `86Sr`, `87Sr`, `88Sr`, `138Ba`, `171Yb`, `172Yb`, `174Yb`, `9Be+`, `24Mg+`, `40Ca+`, `88Sr+`, `138Ba+`, and `171Yb+`, plus zero-shot arbitrary-$Z$ synthesis via `--ab-initio-z`.
 
 ## Install
 
@@ -20,11 +20,15 @@ make install    # builds fugu in release mode and installs into ~/.cargo/bin
 
 ```bash
 fugu verify                                   # run fast 6-check core verification
-fugu verify --all                             # run full 57-case user-workflow benchmark suite
+fugu verify --all                             # run full 63-case user-workflow benchmark suite
 fugu level 87Rb 70S1/2                        # binding energy, quantum defect, and 1-sigma uncertainty
 fugu pol 1H 1S1/2 --wavelength 0              # exact hydrogen static polarizability (4.500000 a0^3)
 fugu pol 40Ca+ 4S1/2 --wavelength 0           # first-principles Z_net=2 Ca+ static polarizability
 fugu pol 88Sr+ 5S1/2 --wavelength 0           # first-principles Z_net=2 Sr+ static polarizability
+fugu pol 24Mg 3_1S0 --wavelength 0            # ab initio two-electron CI+MBPT+RPA polarizability
+fugu tuneout 24Mg --ab-initio-ci              # ab initio CI+MBPT+RPA clock magic wavelength (468.22 nm zs)
+fugu tuneout 88Sr --ab-initio-ci              # ab initio CI+MBPT+RPA clock magic wavelength (817.22 nm zs)
+fugu fit-mqdt --species 88Sr --series 1D2,3D2 --cv-split structural  # pole-safe cross-validated MQDT fit
 fugu level --ab-initio-z 37 --mass 86.909 15G9/2  # zero-shot arbitrary-Z ab initio high-l level
 fugu transition 87Rb 5S1/2 4D5/2 --multipole e2  # cutoff-free FE-DVR electric-quadrupole transition
 fugu transition 87Rb 70S1/2 70P3/2 --e-field-v-m 1.0  # microwave single-photon Rabi frequency
@@ -38,7 +42,7 @@ fugu forster 171Yb 54_F3/2                    # 171Yb FJ zero-field Forster reso
 fugu series 87Sr --l 0 --f 4.5 --n-min 48 --n-max 52  # 87Sr I=9/2 hyperfine-mixed 5sns series
 ```
 
-Every command prints formatted tables on a terminal and machine-readable JSON when `--json` is passed. Relativistic atomic cores cache automatically in `~/.cache/fugu`, making repeat queries finish in milliseconds.
+Every command prints formatted tables on a terminal and machine-readable JSON when `--json` is passed. Relativistic atomic cores and two-electron CI+RPA solutions cache automatically in `~/.cache/fugu`, making repeat queries finish in milliseconds.
 
 ## Documentation
 
@@ -46,7 +50,7 @@ Three Typst PDFs live in `docs/` and build cleanly into `docs/build/` via `make 
 
 | Document | Audience and purpose | Output | Source |
 |---|---|---|---|
-| Manual | Every CLI command, flag, unit, JSON schema, Rust API, and live 57-case conformance scorecard | `docs/build/fugu-manual.pdf` | `docs/manual.typ` |
+| Manual | Every CLI command, flag, unit, JSON schema, Rust API, and live 63-case conformance scorecard | `docs/build/fugu-manual.pdf` | `docs/manual.typ` |
 | Tutorial | Worked Rydberg atom array use cases with live executed CLI output and plots | `docs/build/fugu-tutorial.pdf` | `docs/tutorial.typ` |
 | Technical note | Algorithm derivations, key approximations, dev and sealed-holdout validation, and an honest analysis of the two-electron MQDT gap | `docs/build/fugu-note.pdf` | `docs/note/note.typ` |
 
@@ -77,7 +81,7 @@ make help       # list all Makefile targets
 
 ## Known physical limits
 
-One-valence calculations across exact `1H`, neutral alkalis, `Z_net = 2` trapped ions (`9Be+`, `24Mg+`, `40Ca+`, `88Sr+`, `138Ba+`, `171Yb+`), and zero-shot `--ab-initio-z` mode are verified against published experiments and exact analytical limits. Divalent `88Sr`, `87Sr`, `174Yb`, and `171Yb` support perturbed MQDT spectra, channel-weighted `E1`/`E2` dipoles, `300 K` lifetimes, perturbed Lande $g_J$ and $g_F$ Zeeman shifts, DC Stark maps, two-photon excitation ladders, non-perturbative pair curves, and analytic $LS \to jj \to FJ$ nuclear-spin hyperfine mixing. Two Lab-to-Foundry research frontiers remain open and are documented in `docs/note/note.typ`: first-principles two-electron valence `CI+RPA` clock magic wavelengths across `Mg`/`Ca`/`Sr`/`Ba`/`Yb`, and pole-safe cross-validated MQDT fitting on sparse datasets.
+One-valence calculations across exact `1H`, neutral alkalis, `Z_net = 2` trapped ions, and zero-shot `--ab-initio-z` mode are verified against published experiments and exact analytical limits. Divalent `24Mg`, `40Ca`, `88Sr`, `87Sr`, `138Ba`, `174Yb`, and `171Yb` support perturbed MQDT spectra, pole-safe structurally cross-validated `fit-mqdt`, channel-weighted `E1`/`E2` dipoles, `300 K` lifetimes, perturbed Lande $g_J$ and $g_F$ Zeeman shifts, DC Stark maps, two-photon excitation ladders, non-perturbative pair curves, analytic $LS \to jj \to FJ$ nuclear-spin hyperfine mixing, and first-principles two-electron `CI+MBPT(GW)+TDHF-RPA` clock magic wavelengths and polarizabilities. Two genuine physical boundaries remain documented in `docs/note/note.typ`: in `174Yb`, the frozen-`4f14` two-valence CI space omits the 16-electron `4f^13 5d 6s^2 1P1` core intruder at `28,857 cm^-1`, causing a `4.8%` static polarizability offset while zero-shot magic wavelength remains within `0.42%`; and in heavy alkalis such as `133Cs`, omitted second-order structure radiation and normalization enters at `~0.1 nm` on tune-out wavelengths.
 
 ## License
 

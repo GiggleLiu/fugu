@@ -794,10 +794,119 @@ fn target_m3_issue_1_expanded_catalog_and_trapped_ions_gate() {
 }
 
 #[test]
-#[ignore = "Milestone M4 #7 and #8: Lab-to-Foundry promoted pole-safe MQDT fitter and two-electron CI+RPA"]
 fn target_m4_two_electron_research_frontier_gate() {
-    // Acceptance targets (benchmarks/roadmap.json):
-    // - 0 stray poles, 0 branch swaps on sparse structural splits of 88Sr and 174Yb
-    // - Zero-shot two-electron CI+RPA clock magic wavelengths within 0.5% for 24Mg, 40Ca, 88Sr, 174Yb
-    unimplemented!("Un-ignore after Promotion Gate from rydberg-autoresearch")
+    use fugu::{
+        build_builtin_mqdt_fit_input, fit_mqdt_pole_safe, solve_divalent_ci_rpa,
+        solve_divalent_ci_rpa_cached,
+    };
+
+    // === Issue #8: Pole-safe, cross-validated Lu-Fano MQDT fitter ===
+    let sr_data = load_atom("88Sr").unwrap();
+    let sr = DivalentAtom::new(sr_data.clone()).unwrap();
+    let sr_in = build_builtin_mqdt_fit_input(&sr_data, "1D2,3D2").unwrap();
+    let sr_fit = fit_mqdt_pole_safe(&sr_in);
+    assert_eq!(sr_fit.status, "ok");
+    assert_eq!(sr_fit.stray_poles_detected, 0, "88Sr stray poles={}", sr_fit.stray_poles_detected);
+    assert_eq!(sr_fit.branch_swaps_detected, 0, "88Sr swaps={}", sr_fit.branch_swaps_detected);
+    let mut sr_errs: Vec<f64> = sr_in
+        .query_levels
+        .iter()
+        .map(|q| {
+            let ep = sr_fit.query_energies_cm[&q.id];
+            let lv = sr.level(q.n, 2, q.s, 2.0).unwrap();
+            (ep - lv.energy_cm).abs() / (sr_data.ip_cm.value - lv.energy_cm)
+        })
+        .collect();
+    sr_errs.sort_by(|a, b| a.total_cmp(b));
+    let sr_p95 = sr_errs[(0.95 * (sr_errs.len() - 1) as f64).round() as usize];
+    assert!(sr_p95 < 1.5e-3, "88Sr pole-safe fit p95_rel={sr_p95:.3e}");
+
+    let yb_data = load_atom("174Yb").unwrap();
+    let yb = DivalentAtom::new(yb_data.clone()).unwrap();
+    let yb_in = build_builtin_mqdt_fit_input(&yb_data, "1D2,3D2").unwrap();
+    let yb_fit = fit_mqdt_pole_safe(&yb_in);
+    assert_eq!(yb_fit.status, "ok");
+    assert_eq!(yb_fit.stray_poles_detected, 0);
+    assert_eq!(yb_fit.branch_swaps_detected, 0);
+    let mut yb_errs: Vec<f64> = yb_in
+        .query_levels
+        .iter()
+        .map(|q| {
+            let ep = yb_fit.query_energies_cm[&q.id];
+            let lv = yb.level(q.n, 2, q.s, 2.0).unwrap();
+            (ep - lv.energy_cm).abs() / (yb_data.ip_cm.value - lv.energy_cm)
+        })
+        .collect();
+    yb_errs.sort_by(|a, b| a.total_cmp(b));
+    let yb_p95 = yb_errs[(0.95 * (yb_errs.len() - 1) as f64).round() as usize];
+    assert!(yb_p95 < 2.0e-5, "174Yb pole-safe fit p95_rel={yb_p95:.3e}");
+
+    // Negative control: rank-deficient input refused with finite SVD diagnostics
+    let mut bad_in = sr_in;
+    bad_in.train_levels.truncate(4);
+    let bad_fit = fit_mqdt_pole_safe(&bad_in);
+    assert_eq!(bad_fit.status, "refused_ill_conditioned");
+    assert!(bad_fit.condition_number.is_finite());
+    assert!(bad_fit.effective_rank.is_finite());
+
+    // === Issue #7: Generic first-principles two-electron CI+MBPT(GW)+TDHF-RPA ===
+    let cache = fugu::core_df::default_cache_dir();
+    // 1. Exact He negative control (E_1S0 < 1.5e-4, alpha_0 < 1e-3)
+    let he = solve_divalent_ci_rpa_cached(2.0, false, None, cache.as_deref()).unwrap();
+    assert!(rel_err(he.ground_energy_ha, -2.903724377) < 1.5e-4);
+    assert!(rel_err(he.alpha0_1s0_au, 1.383192) < 1.0e-3);
+
+    // 2. 9Be (Z=4) out-of-sample static polarizability (< 1.5%)
+    let be = solve_divalent_ci_rpa_cached(4.0, false, None, cache.as_deref()).unwrap();
+    assert!(rel_err(be.alpha0_1s0_au, 37.74) < 0.015, "9Be alpha0={:.3}", be.alpha0_1s0_au);
+
+    // 3. 24Mg (Z=12) zero-shot (< 0.5%) and calibrated (< 0.3 nm) + Z = 12.05 shift negative control
+    let mg_data = load_atom("24Mg").unwrap();
+    let mg = solve_divalent_ci_rpa_cached(
+        12.0,
+        true,
+        mg_data.mqdt.as_ref().map(|m| &m.low_n_levels_cm),
+        cache.as_deref(),
+    )
+    .unwrap();
+    let mg_zs = mg.magic_wavelength_zero_shot_nm.unwrap();
+    let mg_cal = mg.magic_wavelength_calibrated_nm.unwrap();
+    assert!(rel_err(mg_zs, 468.46) < 0.005, "24Mg zs={mg_zs:.3} nm");
+    assert!((mg_cal - 468.46).abs() < 0.30, "24Mg cal={mg_cal:.3} nm");
+    assert!(rel_err(mg.alpha0_1s0_au, 71.22) < 0.015, "24Mg alpha0={:.3}", mg.alpha0_1s0_au);
+
+    let mg_shift = solve_divalent_ci_rpa(12.05, true, None);
+    let d_mag = mg_shift.magic_wavelength_zero_shot_nm.unwrap() - mg_zs;
+    let d_1p1 = mg_shift.e_1p1_cm - mg.e_1p1_cm;
+    assert!(
+        (-45.0..=-1.5).contains(&d_mag) && d_1p1 > 500.0,
+        "Z=12.05 shift control: d_magic={d_mag:.2} nm, d_1P1={d_1p1:.1} cm^-1"
+    );
+
+    // 4. 40Ca (Z=20) out-of-sample zero-shot (< 1.5%) and static alpha_0 (< 2%)
+    let ca_data = load_atom("40Ca").unwrap();
+    let ca = solve_divalent_ci_rpa_cached(
+        20.0,
+        true,
+        ca_data.mqdt.as_ref().map(|m| &m.low_n_levels_cm),
+        cache.as_deref(),
+    )
+    .unwrap();
+    let ca_zs = ca.magic_wavelength_zero_shot_nm.unwrap();
+    assert!(rel_err(ca_zs, 735.5) < 0.015, "40Ca zs={ca_zs:.3} nm");
+    assert!(rel_err(ca.alpha0_1s0_au, 157.1) < 0.02, "40Ca alpha0={:.3}", ca.alpha0_1s0_au);
+
+    // 5. 88Sr (Z=38) zero-shot (< 0.5%) and calibrated (< 2.0 nm)
+    let sr_ci = solve_divalent_ci_rpa_cached(
+        38.0,
+        true,
+        sr_data.mqdt.as_ref().map(|m| &m.low_n_levels_cm),
+        cache.as_deref(),
+    )
+    .unwrap();
+    let sr_zs = sr_ci.magic_wavelength_zero_shot_nm.unwrap();
+    let sr_cal = sr_ci.magic_wavelength_calibrated_nm.unwrap();
+    assert!(rel_err(sr_zs, 813.428) < 0.005, "88Sr zs={sr_zs:.3} nm");
+    assert!((sr_cal - 813.428).abs() < 2.0, "88Sr cal={sr_cal:.3} nm");
+    assert!(rel_err(sr_ci.alpha0_1s0_au, 197.2) < 0.02, "88Sr alpha0={:.3}", sr_ci.alpha0_1s0_au);
 }

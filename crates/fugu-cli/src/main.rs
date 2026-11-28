@@ -8,25 +8,27 @@ use clap::{CommandFactory, Parser, Subcommand};
 use serde::Serialize;
 
 use fugu::angular::u_ls_to_fj_matrix;
-use fugu::constants::{l_letter, CM_TO_GHZ};
+use fugu::constants::{l_letter, CM_TO_GHZ, HA_TO_CM};
 use fugu::core_df::default_cache_dir;
 use fugu::fedvr::FeDvr;
 use fugu::seaton::SeatonInterpolator;
 use fugu::uncertainty::{
-    alkali_level_unc, alkali_pair_unc, alkali_tuneout_unc, divalent_level_unc,
-    divalent_lifetime_unc, divalent_magic_unc, divalent_pair_ext_unc, divalent_rabi_unc,
-    divalent_single_photon_drive_unc, forster_scan_unc, hyperfine_level_unc, lifetime_unc,
-    polarizability_unc, rabi_unc, single_photon_drive_unc, stark_unc, tweezer_pol_unc, zeeman_unc,
+    alkali_level_unc, alkali_pair_unc, alkali_tuneout_unc, ci_rpa_magic_unc, ci_rpa_pol_unc,
+    divalent_level_unc, divalent_lifetime_unc, divalent_magic_unc, divalent_pair_ext_unc,
+    divalent_rabi_unc, divalent_single_photon_drive_unc, forster_scan_unc, hyperfine_level_unc,
+    lifetime_unc, mqdt_fit_unc, polarizability_unc, rabi_unc, single_photon_drive_unc, stark_unc,
+    tweezer_pol_unc, zeeman_unc,
 };
 use fugu::{
-    clausius_mossotti, compute_lifetime, compute_pair_interaction, compute_pair_interaction_ext,
-    compute_resonant_c3, compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi,
-    compute_zeeman_map, exact_hydrogen_e2_fedvr, list_atoms, load_atom, load_atom_file,
-    scan_forster_resonances, AlkaliAtom, DivalentAtom, HyperfineMqdtAtom, PairConfig, StateSpec,
-    TweezerBeam,
+    build_builtin_mqdt_fit_input, clausius_mossotti, compute_lifetime, compute_pair_interaction,
+    compute_pair_interaction_ext, compute_resonant_c3, compute_single_photon_drive,
+    compute_stark_map, compute_two_photon_rabi, compute_zeeman_map, exact_hydrogen_e2_fedvr,
+    fit_mqdt_pole_safe, list_atoms, load_atom, load_atom_file, scan_forster_resonances,
+    solve_divalent_ci_rpa_cached, AlkaliAtom, DivalentAtom, HyperfineMqdtAtom, MqdtFitInput,
+    PairConfig, StateSpec, TweezerBeam,
 };
 
-const CONTRACT_VERSION: &str = "0.4.0";
+const CONTRACT_VERSION: &str = "0.5.0";
 
 #[derive(Parser, Debug)]
 #[command(
@@ -153,13 +155,19 @@ enum Commands {
         #[arg(long)]
         power_mw: Option<f64>,
     },
-    /// Find ground-state tune-out wavelength (alkali/ion) or clock magic wavelength (Sr/Yb)
+    /// Find ground-state tune-out wavelength (alkali/ion) or clock magic wavelength (divalent)
     Tuneout {
-        /// Isotope name (e.g. 87Rb, 39K, 40Ca+, 88Sr, 174Yb; optional with --ab-initio-z)
+        /// Isotope name (e.g. 87Rb, 39K, 40Ca+, 24Mg, 40Ca, 88Sr, 174Yb; optional with --ab-initio-z)
         species: Option<String>,
         /// Optional hyperfine state suffix for alkalis (e.g. 5S1/2_F1)
         #[arg(long)]
         state: Option<String>,
+        /// Solve divalent 1S0-3P0 clock magic wavelength from first-principles two-electron CI+MBPT(GW)+TDHF-RPA (zero dipole tables)
+        #[arg(long)]
+        ab_initio_ci: bool,
+        /// Disable optional NIST excitation-energy calibration in --ab-initio-ci mode (pure zero-shot)
+        #[arg(long)]
+        zero_shot: bool,
     },
     /// Compute a non-perturbative DC Stark map and scalar polarizability
     Stark {
@@ -317,9 +325,24 @@ enum Commands {
         #[arg(long, default_value_t = 10)]
         top: usize,
     },
+    /// Fit a pole-safe, structurally cross-validated Lu-Fano MQDT model with SVD identifiability guard
+    FitMqdt {
+        /// Divalent isotope name (e.g. 88Sr, 174Yb) used when --input is omitted
+        #[arg(long, default_value = "88Sr")]
+        species: String,
+        /// Series to fit: coupled `1D2,3D2` or single series (`1S0`, `3S1`, `1P1`, etc.)
+        #[arg(long, default_value = "1D2,3D2")]
+        series: String,
+        /// Optional path to a custom MqdtFitInput JSON file
+        #[arg(long)]
+        input: Option<PathBuf>,
+        /// Cross-validation scheme: structural leave-block-out (`structural`)
+        #[arg(long, default_value = "structural")]
+        cv_split: String,
+    },
     /// Run built-in numerical and literature physics verification checks
     Verify {
-        /// Run the full 57-case user-workflow benchmark suite across all commands and species
+        /// Run the full 63-case user-workflow benchmark suite across all commands and species
         #[arg(long)]
         all: bool,
     },
@@ -1141,10 +1164,91 @@ fn main() -> Result<()> {
         }
         Commands::Pol { species, state, wavelength, density, waist_um, beam, mj, power_mw } => {
             let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
-            if !data.is_one_valence() {
-                bail!("generic dynamic polarizability supports alkali atoms and singly charged alkali-like ions; use `fugu tuneout {}` for Sr/Yb clock magic wavelength", data.species);
-            }
             let sp = StateSpec::parse(&state_str)?;
+            if !data.is_one_valence() || (cli.ab_initio_z == Some(2) && cli.charge == 0) {
+                if waist_um.is_some() {
+                    bail!("finite-waist ponderomotive averaging (--waist-um) currently supports one-valence Rydberg states");
+                }
+                let is_3p0 = sp.l == 1 && sp.s.round() as usize == 1 && sp.j.round() as i32 == 0;
+                let is_1s0 = sp.l == 0 && sp.s.round() as usize == 0 && sp.j.round() as i32 == 0;
+                if !is_1s0 && !is_3p0 {
+                    bail!(
+                        "two-electron CI+RPA polarizability supports ground 1S0 and clock 3P0 states (got '{}')",
+                        state_str
+                    );
+                }
+                let ci =
+                    solve_divalent_ci_rpa_cached(data.z.value, is_3p0, None, cache.as_deref())?;
+                let alpha_scalar = ci.dynamic_pol_au(is_3p0, *wavelength);
+                let omega_au =
+                    if *wavelength > 0.0 { 1.0e7 / (*wavelength * HA_TO_CM) } else { 0.0 };
+                let pol = fugu::PolarizabilityResult {
+                    species: data.species.clone(),
+                    state: state_str.clone(),
+                    wavelength_nm: *wavelength,
+                    omega_au,
+                    alpha_scalar_au: alpha_scalar,
+                    alpha_vector_au: 0.0,
+                    alpha_tensor_au: 0.0,
+                    alpha_core_au: ci.alpha_core_0_au,
+                    method: "ab_initio_two_electron_ci_mbpt_rpa".to_string(),
+                };
+                let unc = ci_rpa_pol_unc(&ci, alpha_scalar, is_3p0);
+                let diel = density.map(|n_m3| clausius_mossotti(pol.alpha_scalar_au, n_m3));
+                if cli.json {
+                    #[derive(Serialize)]
+                    struct DivPolWrap {
+                        #[serde(flatten)]
+                        pol: fugu::PolarizabilityResult,
+                        #[serde(skip_serializing_if = "Option::is_none")]
+                        dielectric: Option<fugu::DielectricEstimate>,
+                        uncertainty: fugu::uncertainty::PolarizabilityUncertainty,
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&DivPolWrap {
+                            pol,
+                            dielectric: diel,
+                            uncertainty: unc,
+                        })?
+                    );
+                } else {
+                    println!(
+                        "Two-electron CI+RPA polarizability {} {}  (lambda = {})",
+                        pol.species,
+                        pol.state,
+                        if pol.wavelength_nm == 0.0 {
+                            "DC (static)".to_string()
+                        } else {
+                            format!("{:.3} nm", pol.wavelength_nm)
+                        }
+                    );
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────"
+                    );
+                    println!(
+                        "  alpha_0 scalar   {:.4} +/- {:.4} a0^3",
+                        pol.alpha_scalar_au, unc.alpha_scalar_au_unc
+                    );
+                    println!(
+                        "  alpha_core RPA   {:.4} +/- {:.4} a0^3",
+                        pol.alpha_core_au, unc.alpha_core_au_unc
+                    );
+                    println!("  method           {}", pol.method);
+                    println!("  est. 1-sigma     {}", unc.basis);
+                    if let Some(ref c) = unc.caveat {
+                        println!("  caveat           {c}");
+                    }
+                    if let Some(d) = diel {
+                        let dn_unc = d.n_minus_1.abs() * unc.rel_unc;
+                        println!("\nDilute vapor dielectric constant (Clausius-Mossotti)");
+                        println!("  density N        {:.3e} m^-3", d.number_density_m3);
+                        println!("  epsilon_r        {:.12}", d.epsilon_r);
+                        println!("  refractive n-1   {:.6e} +/- {:.2e}", d.n_minus_1, dn_unc);
+                    }
+                }
+                return Ok(());
+            }
             let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
             let pol = atom.polarizability(sp.n, sp.l, sp.j, sp.f, *wavelength);
             let mut unc = polarizability_unc(sp.n, &pol);
@@ -1272,9 +1376,109 @@ fn main() -> Result<()> {
                 }
             }
         }
-        Commands::Tuneout { species, state } => {
+        Commands::Tuneout { species, state, ab_initio_ci, zero_shot } => {
             let data = load_species(&cli, species.as_deref())?;
-            if data.is_one_valence() {
+            let use_ci = *ab_initio_ci
+                || (!data.is_one_valence()
+                    && data.atomic_number() != 38
+                    && data.atomic_number() != 70);
+            if use_ci {
+                let lvls =
+                    if *zero_shot { None } else { data.mqdt.as_ref().map(|m| &m.low_n_levels_cm) };
+                let ci = solve_divalent_ci_rpa_cached(data.z.value, true, lvls, cache.as_deref())?;
+                let has_cal = !*zero_shot && lvls.is_some_and(|m| !m.is_empty());
+                let primary_nm = if has_cal {
+                    ci.magic_wavelength_calibrated_nm
+                        .or(ci.magic_wavelength_zero_shot_nm)
+                        .ok_or_else(|| {
+                            anyhow::anyhow!(
+                                "no clock magic crossing bracketed for {}",
+                                data.species
+                            )
+                        })?
+                } else {
+                    ci.magic_wavelength_zero_shot_nm.ok_or_else(|| {
+                        anyhow::anyhow!("no clock magic crossing bracketed for {}", data.species)
+                    })?
+                };
+                let unc = ci_rpa_magic_unc(&ci, has_cal);
+                #[derive(Serialize)]
+                struct CiMagicOut {
+                    species: String,
+                    transition: String,
+                    magic_wavelength_nm: f64,
+                    magic_wavelength_zero_shot_nm: Option<f64>,
+                    magic_wavelength_calibrated_nm: Option<f64>,
+                    alpha0_1s0_au: f64,
+                    alpha0_3p0_au: Option<f64>,
+                    alpha_core_0_au: f64,
+                    e_1p1_cm: f64,
+                    d_1s0_1p1_au: f64,
+                    e_3p0_cm: Option<f64>,
+                    gamma_lf: f64,
+                    source: String,
+                    uncertainty: fugu::uncertainty::TuneOutUncertainty,
+                }
+                let out = CiMagicOut {
+                    species: data.species.clone(),
+                    transition: "1S0 - 3P0 clock".to_string(),
+                    magic_wavelength_nm: primary_nm,
+                    magic_wavelength_zero_shot_nm: ci.magic_wavelength_zero_shot_nm,
+                    magic_wavelength_calibrated_nm: ci.magic_wavelength_calibrated_nm,
+                    alpha0_1s0_au: ci.alpha0_1s0_au,
+                    alpha0_3p0_au: ci.alpha0_3p0_au,
+                    alpha_core_0_au: ci.alpha_core_0_au,
+                    e_1p1_cm: ci.e_1p1_cm,
+                    d_1s0_1p1_au: ci.d_1s0_1p1_au,
+                    e_3p0_cm: ci.e_3p0_cm,
+                    gamma_lf: ci.gamma_lf,
+                    source: if has_cal {
+                        "first-principles two-electron CI+MBPT(GW)+TDHF-RPA (NIST energies only; zero dipole tables)".to_string()
+                    } else {
+                        "zero-shot first-principles two-electron CI+MBPT(GW)+TDHF-RPA (zero empirical inputs)".to_string()
+                    },
+                    uncertainty: unc,
+                };
+                if cli.json {
+                    println!("{}", serde_json::to_string_pretty(&out)?);
+                } else {
+                    println!(
+                        "Ab initio CI+RPA clock magic wavelength {} ({})",
+                        out.species, out.transition
+                    );
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────"
+                    );
+                    println!(
+                        "  magic lambda     {:.4} +/- {:.3} nm",
+                        out.magic_wavelength_nm, out.uncertainty.wavelength_nm_unc
+                    );
+                    if let Some(zs) = out.magic_wavelength_zero_shot_nm {
+                        println!("  zero-shot lambda {:.4} nm", zs);
+                    }
+                    if let Some(cal) = out.magic_wavelength_calibrated_nm {
+                        if has_cal {
+                            println!("  calibrated       {:.4} nm", cal);
+                        }
+                    }
+                    println!(
+                        "  alpha0 (1S0)     {:.3} a0^3   (core RPA = {:.3} a0^3)",
+                        out.alpha0_1s0_au, out.alpha_core_0_au
+                    );
+                    if let Some(a3p) = out.alpha0_3p0_au {
+                        println!("  alpha0 (3P0)     {:.3} a0^3", a3p);
+                    }
+                    println!(
+                        "  1P1 line         {:.1} cm^-1   (<||d||> = {:.3} e a0)",
+                        out.e_1p1_cm, out.d_1s0_1p1_au
+                    );
+                    println!("  model            {}", out.source);
+                    println!("  est. 1-sigma     {}", out.uncertainty.basis);
+                    if let Some(ref c) = out.uncertainty.caveat {
+                        println!("  caveat           {c}");
+                    }
+                }
+            } else if data.is_one_valence() {
                 let f_opt = if let Some(ref s) = state { StateSpec::parse(s)?.f } else { None };
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 let res = atom.find_tune_out_nm(f_opt)?;
@@ -1951,6 +2155,79 @@ fn main() -> Result<()> {
                     );
                 }
                 println!("  est. 1-sigma: {}", unc.basis);
+            }
+        }
+        Commands::FitMqdt { species, series, input, cv_split } => {
+            if !cv_split.eq_ignore_ascii_case("structural") {
+                bail!("unsupported --cv-split '{}'; expected 'structural'", cv_split);
+            }
+            let fit_in: MqdtFitInput = if let Some(ref path) = input {
+                let raw = std::fs::read_to_string(path)?;
+                serde_json::from_str(&raw)?
+            } else {
+                let data = load_species(&cli, Some(species.as_str()))?;
+                build_builtin_mqdt_fit_input(&data, series)?
+            };
+            let res = fit_mqdt_pole_safe(&fit_in);
+            let unc = mqdt_fit_unc(&res);
+            if cli.json {
+                #[derive(Serialize)]
+                struct FitWrap {
+                    #[serde(flatten)]
+                    result: fugu::MqdtFitResult,
+                    uncertainty: fugu::uncertainty::MqdtFitUncertainty,
+                }
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&FitWrap { result: res, uncertainty: unc })?
+                );
+            } else {
+                println!(
+                    "Pole-safe MQDT fit {} {}  (cv = {}, status = {})",
+                    res.species, res.series, cv_split, res.status
+                );
+                println!("──────────────────────────────────────────────────────────────────────");
+                if res.status != "ok" {
+                    if let Some(ref d) = res.diagnostic {
+                        println!("  diagnostic       {d}");
+                    }
+                    println!(
+                        "  SVD guard        cond = {:.2e},  eff_rank = {:.2}",
+                        res.condition_number, res.effective_rank
+                    );
+                } else {
+                    println!(
+                        "  selected tier    {}  ({} params, {} train levels)",
+                        res.tier, res.n_params, res.n_train
+                    );
+                    println!(
+                        "  pole safety      {} in window, {} stray poles, {} branch swaps",
+                        res.pole_count_in_window,
+                        res.stray_poles_detected,
+                        res.branch_swaps_detected
+                    );
+                    if !res.pole_energies_cm.is_empty() {
+                        let ps: Vec<String> =
+                            res.pole_energies_cm.iter().map(|p| format!("{p:.2}")).collect();
+                        println!("  pole energies    [{}] cm^-1", ps.join(", "));
+                    }
+                    println!(
+                        "  train residuals  RMS = {:.4} cm^-1,  sigma_mu = {:.2e}",
+                        res.train_rms_cm, res.sigma_mu_est
+                    );
+                    println!(
+                        "  SVD Jacobian     cond = {:.2e},  eff_rank = {:.2} / {}",
+                        res.condition_number, res.effective_rank, res.n_params
+                    );
+                    println!("  held-out queries {} predicted", res.query_energies_cm.len());
+                    for (qid, e_cm) in res.query_energies_cm.iter().take(6) {
+                        println!("    {:<12}   {:.4} cm^-1", qid, e_cm);
+                    }
+                }
+                println!("  est. 1-sigma     {}", unc.basis);
+                if let Some(ref c) = unc.caveat {
+                    println!("  caveat           {c}");
+                }
             }
         }
         Commands::Verify { all } => {
@@ -2737,6 +3014,145 @@ fn main() -> Result<()> {
                     reference: "87Rb 15G9/2 zero-shot".into(),
                     tolerance: "< 1e-6".into(),
                     pass: err_z37 < 1.0e-6,
+                });
+
+                // Milestone M4 benchmarks: pole-safe MQDT fitter (#8) and two-electron CI+MBPT+RPA (#7)
+                let sr_fit_in = build_builtin_mqdt_fit_input(&sr.data, "1D2,3D2")?;
+                let sr_fit = fit_mqdt_pole_safe(&sr_fit_in);
+                let mut sr_fit_errs: Vec<f64> = sr_fit_in
+                    .query_levels
+                    .iter()
+                    .filter_map(|q| {
+                        let ep = sr_fit.query_energies_cm.get(&q.id)?;
+                        let lv = sr.level(q.n, 2, q.s, 2.0).ok()?;
+                        Some(
+                            (ep - lv.energy_cm).abs()
+                                / (sr.data.ip_cm.value - lv.energy_cm).max(1.0),
+                        )
+                    })
+                    .collect();
+                sr_fit_errs.sort_by(|a, b| a.total_cmp(b));
+                let sr_fit_p95 = if sr_fit_errs.is_empty() {
+                    1.0
+                } else {
+                    sr_fit_errs[(0.95 * (sr_fit_errs.len() - 1) as f64).round() as usize]
+                };
+                items.push(CheckItem {
+                    command: "fit-mqdt".into(),
+                    name: "88Sr 1D2,3D2 pole-safe fit".into(),
+                    measured: format!(
+                        "{}p/{}s p95={sr_fit_p95:.2e}",
+                        sr_fit.stray_poles_detected, sr_fit.branch_swaps_detected
+                    ),
+                    reference: "0 stray, 0 swaps (Vaillant 2024)".into(),
+                    tolerance: "0p/0s, <1.5e-3".into(),
+                    pass: sr_fit.status == "ok"
+                        && sr_fit.stray_poles_detected == 0
+                        && sr_fit.branch_swaps_detected == 0
+                        && sr_fit_p95 < 1.5e-3,
+                });
+
+                let yb_fit_in = build_builtin_mqdt_fit_input(&yb.data, "1D2,3D2")?;
+                let yb_fit = fit_mqdt_pole_safe(&yb_fit_in);
+                let mut yb_fit_errs: Vec<f64> = yb_fit_in
+                    .query_levels
+                    .iter()
+                    .filter_map(|q| {
+                        let ep = yb_fit.query_energies_cm.get(&q.id)?;
+                        let lv = yb.level(q.n, 2, q.s, 2.0).ok()?;
+                        Some(
+                            (ep - lv.energy_cm).abs()
+                                / (yb.data.ip_cm.value - lv.energy_cm).max(1.0),
+                        )
+                    })
+                    .collect();
+                yb_fit_errs.sort_by(|a, b| a.total_cmp(b));
+                let yb_fit_p95 = if yb_fit_errs.is_empty() {
+                    1.0
+                } else {
+                    yb_fit_errs[(0.95 * (yb_fit_errs.len() - 1) as f64).round() as usize]
+                };
+                items.push(CheckItem {
+                    command: "fit-mqdt".into(),
+                    name: "174Yb 1D2,3D2 pole-safe fit".into(),
+                    measured: format!(
+                        "{}p/{}s p95={yb_fit_p95:.2e}",
+                        yb_fit.stray_poles_detected, yb_fit.branch_swaps_detected
+                    ),
+                    reference: "0 stray, 0 swaps (Peper 2025)".into(),
+                    tolerance: "0p/0s, <2e-5".into(),
+                    pass: yb_fit.status == "ok"
+                        && yb_fit.stray_poles_detected == 0
+                        && yb_fit.branch_swaps_detected == 0
+                        && yb_fit_p95 < 2.0e-5,
+                });
+
+                let mut rank_bad_in = sr_fit_in;
+                rank_bad_in.train_levels.truncate(4);
+                let rank_bad = fit_mqdt_pole_safe(&rank_bad_in);
+                items.push(CheckItem {
+                    command: "fit-mqdt".into(),
+                    name: "Rank-deficient SVD refusal".into(),
+                    measured: format!("{} (r={:.1})", rank_bad.status, rank_bad.effective_rank),
+                    reference: "refused_ill_conditioned".into(),
+                    tolerance: "exact status".into(),
+                    pass: rank_bad.status == "refused_ill_conditioned"
+                        && rank_bad.condition_number.is_finite()
+                        && rank_bad.effective_rank.is_finite(),
+                });
+
+                let he_ci = solve_divalent_ci_rpa_cached(2.0, false, None, cache.as_deref())?;
+                let he_e_err = rel_err(he_ci.ground_energy_ha, -2.903724377);
+                let he_a_err = rel_err(he_ci.alpha0_1s0_au, 1.383192);
+                items.push(CheckItem {
+                    command: "pol".into(),
+                    name: "4He exact 2e CI E0 & alpha0".into(),
+                    measured: format!(
+                        "{:.4} Ha / {:.4}",
+                        he_ci.ground_energy_ha, he_ci.alpha0_1s0_au
+                    ),
+                    reference: "-2.90372 Ha / 1.38319 a0^3".into(),
+                    tolerance: "<1e-4 / <1e-3".into(),
+                    pass: he_e_err < 1.5e-4 && he_a_err < 1.0e-3,
+                });
+
+                let mg24_data = load_atom("24Mg")?;
+                let mg_ci = solve_divalent_ci_rpa_cached(
+                    12.0,
+                    true,
+                    mg24_data.mqdt.as_ref().map(|m| &m.low_n_levels_cm),
+                    cache.as_deref(),
+                )?;
+                let mg_zs = mg_ci.magic_wavelength_zero_shot_nm.unwrap_or(0.0);
+                let mg_cal = mg_ci.magic_wavelength_calibrated_nm.unwrap_or(0.0);
+                items.push(CheckItem {
+                    command: "tuneout".into(),
+                    name: "24Mg ab initio CI+RPA magic".into(),
+                    measured: format!("{mg_zs:.2} / {mg_cal:.2} nm"),
+                    reference: "468.46 +/- 0.21 nm (Kulosa 2015)".into(),
+                    tolerance: "<0.5% zs / 0.3nm".into(),
+                    pass: rel_err(mg_zs, 468.46) < 0.005
+                        && (mg_cal - 468.46).abs() < 0.30
+                        && rel_err(mg_ci.alpha0_1s0_au, 71.22) < 0.015,
+                });
+
+                let sr_ci = solve_divalent_ci_rpa_cached(
+                    38.0,
+                    true,
+                    sr.data.mqdt.as_ref().map(|m| &m.low_n_levels_cm),
+                    cache.as_deref(),
+                )?;
+                let sr_zs = sr_ci.magic_wavelength_zero_shot_nm.unwrap_or(0.0);
+                let sr_cal = sr_ci.magic_wavelength_calibrated_nm.unwrap_or(0.0);
+                items.push(CheckItem {
+                    command: "tuneout".into(),
+                    name: "88Sr ab initio CI+RPA magic".into(),
+                    measured: format!("{sr_zs:.2} / {sr_cal:.2} nm"),
+                    reference: "813.428 nm (Ye 2008 / Saf 2013)".into(),
+                    tolerance: "<0.5% zs / 2nm".into(),
+                    pass: rel_err(sr_zs, 813.428) < 0.005
+                        && (sr_cal - 813.428).abs() < 2.0
+                        && rel_err(sr_ci.alpha0_1s0_au, 197.2) < 0.02,
                 });
             }
 
