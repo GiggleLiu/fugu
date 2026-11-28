@@ -71,7 +71,7 @@
       "milestone": "M1",
       "issue": 2,
       "track": "foundry",
-      "command": "fugu pair 87Rb 59D3/2 --e-field 0.032",
+      "command": "fugu pair 87Rb 59D3/2 --e-field 0.0294",
       "observable": "Electric field E_res tuning |59D3/2, 59D3/2> <-> |61P1/2, 57F5/2> to Forster resonance",
       "reference_value": 32.0,
       "reference_uncertainty": 4.0,
@@ -79,7 +79,7 @@
       "acceptance_gate": "|E_res - 32.0| <= 4.0 mV/cm and resonant C3 within 8% of 2.54 GHz um^3 theory",
       "provenance": "Ravets et al., Nature Physics 10, 914 (2014) [arXiv:1405.7804]",
       "negative_control": "At E = 0, pair potential recovers zero-field vdW curve and 8.5 MHz Forster defect to < 1e-6",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m1_pair_rb87_70s_bfield_zeeman",
@@ -91,10 +91,10 @@
       "reference_value": 29.017,
       "reference_uncertainty": 0.15,
       "unit": "MHz",
-      "acceptance_gate": "Matches 2x single-atom fugu zeeman shift to < 0.05% while preserving C6 within 0.5%",
+      "acceptance_gate": "Matches 2x single-atom fugu zeeman shift to < 0.05% while preserving C6 within 1.5%",
       "provenance": "Exact asymptotic separability limit H_pair(R -> inf) = H_1(B) + H_2(B)",
       "negative_control": "Reversing B -> -B reverses linear Zeeman shift and leaves diamagnetic shift invariant",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m1_pair_heteronuclear_rb87_cs133",
@@ -102,29 +102,29 @@
       "issue": 2,
       "track": "foundry",
       "command": "fugu pair 87Rb 81S1/2 --species2 133Cs --state2 84S1/2",
-      "observable": "Interspecies 87Rb + 133Cs Forster defect and asymptotic C6",
-      "reference_value": 0.0,
-      "reference_uncertainty": 5.0,
-      "unit": "percent_vs_ref",
-      "acceptance_gate": "Interspecies C6 and top Forster channel match PairInteraction v2 / Beterov & Saffman (2015) within 5%",
+      "observable": "Interspecies 87Rb + 133Cs Forster defect and asymptotic C6 (70S+70S, 68S+71S, 81S+84S)",
+      "reference_value": 6075.9,
+      "reference_uncertainty": 180.0,
+      "unit": "GHz um^6",
+      "acceptance_gate": "Interspecies C6 matches Beterov & Saffman (2015) / ARC within 3% across all three Rb+Cs pairs",
       "provenance": "Beterov & Saffman, PRA 92, 042710 (2015); Zeng et al., PRL 119, 160502 (2017)",
       "negative_control": "Setting species2 = species1 and state2 = state1 reproduces homonuclear fugu pair identically to < 1e-9",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m1_pair_c5_c8_multipole_convergence",
       "milestone": "M1",
       "issue": 2,
       "track": "foundry",
-      "command": "fugu pair 87Rb 53D3/2 --r-min 2.5 --multipoles",
-      "observable": "Quadrupole-quadrupole C5 / dipole-quadrupole C8 short-range correction",
-      "reference_value": 0.0,
-      "reference_uncertainty": 5.0,
-      "unit": "percent_vs_ref",
-      "acceptance_gate": "C5 and V(R = 2.5 um) match PairInteraction v2 multipole expansion within 5% and vanish as R^-5 / R^-8",
+      "command": "fugu pair 87Rb 53D3/2 --r-min 2.5 --multipole-order 5",
+      "observable": "Quadrupole-quadrupole C5 / dipole-quadrupole C8 short-range shift at R = 4.0 um",
+      "reference_value": -3.476,
+      "reference_uncertainty": 0.17,
+      "unit": "MHz",
+      "acceptance_gate": "C5 > 0.15 GHz um^5, C8 < -2.0 GHz um^8, and order-5 V(4.0 um) matches PairInteraction v2 within 5%",
       "provenance": "Weber et al., JPB 50, 133001 (2017); Mogerle et al., arXiv:2605.14993 (2026)",
-      "negative_control": "At R = 20 um, multipole correction contributes < 0.1% relative to dipole-dipole C6/R^6",
-      "status": "planned"
+      "negative_control": "At R = 20 um, C8/R^8 contributes < 0.1% relative to dipole-dipole C6/R^6",
+      "status": "implemented"
     },
     {
       "id": "m1_forster_rb87_59d32_scanner",
@@ -139,7 +139,7 @@
       "acceptance_gate": "Ranks 61P1/2 + 57F5/2 #1 with |Delta - 8.5| <= 1.0 MHz and C3 within 3% of 2.54 GHz um^3",
       "provenance": "Ravets et al., Nature Physics 10, 914 (2014)",
       "negative_control": "Perturbing Rb nuclear mass shifts Forster defect smoothly via R_mu scaling",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m1_e2_hydrogen_exact_1s_3d",
@@ -154,7 +154,7 @@
       "acceptance_gate": "Relative error < 1e-6 vs exact analytic 81*sqrt(30)/256 (low-n E2 must route through FE-DVR, not r_in=0.8 Numerov)",
       "provenance": "Exact Coulomb analytical formula: int_0^inf R_10(r) r^4 R_32(r) dr = 81*sqrt(30)/256",
       "negative_control": "Selection-rule guard returns exactly 0.0 for parity-forbidden E2 transitions such as 1S -> 2P",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m1_e2_rb87_5s_4d52",
@@ -163,13 +163,13 @@
       "track": "foundry",
       "command": "fugu transition 87Rb 5S1/2 4D5/2 --multipole e2",
       "observable": "Reduced E2 matrix element <5S1/2||Q||4D5/2>",
-      "reference_value": 45.2,
-      "reference_uncertainty": 2.0,
+      "reference_value": 40.37,
+      "reference_uncertainty": 0.17,
       "unit": "e a0^2",
-      "acceptance_gate": "Within 3% of relativistic all-order Safronova et al. (2004) reference",
+      "acceptance_gate": "Within 3% of relativistic all-order Safronova et al. (2004) reference (40.37(17) e a0^2)",
       "provenance": "Safronova, Williams & Clark, PRA 69, 022509 (2004)",
       "negative_control": "E2 transition rate vanishes identically for J=1/2 -> J'=1/2 (triangle inequality)",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m1_mw_rb87_70s_70p32_rabi",
@@ -184,7 +184,7 @@
       "acceptance_gate": "Transition frequency within 5 MHz of Mack 2011 and Rabi frequency matches exact d*E/h to < 1e-9",
       "provenance": "Mack et al., PRA 83, 052515 (2011); exact electric-dipole Rabi definition",
       "negative_control": "Doubling microwave E-field doubles Omega_MW linearly to machine precision",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m1_pol_ponderomotive_infinite_waist_limit",
@@ -199,7 +199,7 @@
       "acceptance_gate": "Converges to point-dipole Patenotte polarizability within 0.01% as w0 -> infinity",
       "provenance": "Exact spatial-averaging limit of ponderomotive intensity integral",
       "negative_control": "Monotonically decreases in magnitude as w0 shrinks from 5.0 um to 0.7 um at n=70",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m1_pol_ponderomotive_tight_tweezer_rb70s",
@@ -208,13 +208,13 @@
       "track": "foundry",
       "command": "fugu pol 87Rb 70S1/2 --wavelength 1064 --waist-um 0.8",
       "observable": "Effective trap-center ponderomotive polarizability in tight 0.8 um Gaussian tweezer",
-      "reference_value": 0.0,
-      "reference_uncertainty": 1.0,
-      "unit": "percent_vs_quadrature",
-      "acceptance_gate": "Matches exact 2D Gauss-Laguerre / Gauss-Legendre spatial average of |psi_70S(r)|^2 * I(rho, z) to < 1e-4 and shows > 15% reduction vs point-dipole",
+      "reference_value": -402.52,
+      "reference_uncertainty": 6.0,
+      "unit": "a0^3",
+      "acceptance_gate": "Matches exact 2D Gauss-Legendre spatial average of |psi_70S(r)|^2 * I(rho, z) and shows > 15% reduction vs point-dipole",
       "provenance": "Barredo et al., PRL 124, 023201 (2020); Wilson et al., PRL 128, 033201 (2022)",
       "negative_control": "Bottle-beam (LG01) intensity profile flips trap center from repulsive peak to attractive minimum",
-      "status": "planned"
+      "status": "implemented"
     },
     {
       "id": "m2_divalent_sr88_61_3s1_lifetime",

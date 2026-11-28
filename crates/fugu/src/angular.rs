@@ -215,3 +215,124 @@ pub fn angular_sin2_theta_me(l1: usize, j1: f64, m1: f64, l2: usize, j2: f64, m2
     let c20 = angular_e2_me(l1, j1, m1, l2, j2, m2, 0);
     (2.0 / 3.0) * (delta - c20)
 }
+
+/// Exact Clebsch-Gordan coefficient `<j1 m1; j2 m2 | j m>`.
+pub fn clebsch_gordan(j1: f64, m1: f64, j2: f64, m2: f64, j: f64, m: f64) -> f64 {
+    if ((m1 + m2) - m).abs() > 1e-9 {
+        return 0.0;
+    }
+    let exp_p = (j1 - j2 + m).round() as i32;
+    let sign = if exp_p.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+    sign * (2.0 * j + 1.0).sqrt() * wigner3j(j1, j2, j, m1, m2, -m)
+}
+
+/// Exact Wigner small-d matrix element `d^(j)_{mp, m}(theta)` for integer rank `j`
+/// in the standard Rose/Edmonds convention `<j mp | exp(-i theta J_y) | j m>`.
+pub fn wigner_small_d(j: usize, mp: i32, m: i32, theta_rad: f64) -> f64 {
+    let ji = j as i32;
+    if mp.abs() > ji || m.abs() > ji {
+        return 0.0;
+    }
+    let c = (0.5 * theta_rad).cos();
+    let s = (0.5 * theta_rad).sin();
+    let pref =
+        (0.5 * (ln_fact(ji + mp) + ln_fact(ji - mp) + ln_fact(ji + m) + ln_fact(ji - m))).exp();
+    let k_min = 0.max(m - mp);
+    let k_max = (ji + m).min(ji - mp);
+    let mut sum = 0.0;
+    for k in k_min..=k_max {
+        let log_den = ln_fact(ji + m - k) + ln_fact(k) + ln_fact(mp - m + k) + ln_fact(ji - mp - k);
+        let sign = if (mp - m + k).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+        let c_pow = 2 * ji + m - mp - 2 * k;
+        let s_pow = mp - m + 2 * k;
+        sum += sign * c.powi(c_pow) * s.powi(s_pow) * (-log_den).exp();
+    }
+    pref * sum
+}
+
+/// Exact spherical-tensor multipole interaction coefficient `C^(k1, k2)_{q1, q2}(theta)`
+/// for two atoms separated by `R_hat = (sin theta, 0, cos theta)` in the quantization frame `z`:
+///
+/// `V_{k1, k2}(R, theta) = (1 / R^(k1 + k2 + 1)) * sum_{q1, q2} C^(k1, k2)_{q1, q2}(theta)
+///                        * [r1^k1 C^(k1)_{q1}(1)] * [r2^k2 C^(k2)_{q2}(2)]`.
+///
+/// Verified against exact Cartesian expansion of `1/|R + r2 - r1|` for `(k1, k2) in {(1,1), (1,2), (2,1), (2,2)}`.
+pub fn multipole_angular_weight(k1: usize, k2: usize, q1: i32, q2: i32, theta_rad: f64) -> f64 {
+    let k1i = k1 as i32;
+    let k2i = k2 as i32;
+    if q1.abs() > k1i || q2.abs() > k2i {
+        return 0.0;
+    }
+    let k_min = k1i.min(k2i);
+    let sgn_k2 = if k2.is_multiple_of(2) { 1.0 } else { -1.0 };
+    let log_num = ln_fact(k1i + k2i);
+    let mut total = 0.0;
+    for qp in -k_min..=k_min {
+        let log_den =
+            0.5 * (ln_fact(k1i + qp) + ln_fact(k1i - qp) + ln_fact(k2i + qp) + ln_fact(k2i - qp));
+        let f_q = sgn_k2 * (log_num - log_den).exp();
+        total +=
+            f_q * wigner_small_d(k1, q1, qp, theta_rad) * wigner_small_d(k2, q2, -qp, theta_rad);
+    }
+    total
+}
+
+/// Orthonormalized associated Legendre polynomial `Y_{l, m}` polar factor
+/// `sqrt((2l + 1)/2 * (l - |m|)! / (l + |m|)!) * P_l^{|m|}(x)` such that
+/// `int_{-1}^1 [polar_ylm(l, m, x)]^2 dx = 1`.
+pub fn polar_ylm_norm(l: usize, m: i32, x: f64) -> f64 {
+    let ma = m.unsigned_abs() as usize;
+    if ma > l {
+        return 0.0;
+    }
+    // Start with P_m^m(x) = (-1)^m (2m-1)!! (1 - x^2)^(m/2)
+    let somx2 = (1.0 - x * x).max(0.0).sqrt();
+    let mut pmm = 1.0;
+    if ma > 0 {
+        let mut fact = 1.0;
+        for _ in 1..=ma {
+            pmm *= -fact * somx2;
+            fact += 2.0;
+        }
+    }
+    let plm = if l == ma {
+        pmm
+    } else {
+        let mut pmmp1 = x * (2 * ma + 1) as f64 * pmm;
+        if l == ma + 1 {
+            pmmp1
+        } else {
+            let mut pll = 0.0;
+            for ll in (ma + 2)..=l {
+                pll = (x * (2 * ll - 1) as f64 * pmmp1 - (ll + ma - 1) as f64 * pmm)
+                    / ((ll - ma) as f64);
+                pmm = pmmp1;
+                pmmp1 = pll;
+            }
+            pll
+        }
+    };
+    let norm = (0.5 * (0.5 * (2 * l + 1) as f64).ln()
+        - (0.5 * (ln_fact((l + ma) as i32) - ln_fact((l - ma) as i32))))
+    .exp();
+    norm * plm
+}
+
+/// Azimuthally integrated polar probability density `Theta_{l, j, mj}(cos theta)` normalized so
+/// `int_{-1}^1 Theta_{l, j, mj}(mu) dmu = 1`.
+pub fn spin_orbit_polar_density(l: usize, j: f64, mj: f64, cos_theta: f64) -> f64 {
+    let mut dens = 0.0;
+    for ms in [-0.5_f64, 0.5_f64] {
+        let ml = mj - ms;
+        let ml_i = ml.round() as i32;
+        if (ml - ml_i as f64).abs() > 1e-6 || ml_i.unsigned_abs() as usize > l {
+            continue;
+        }
+        let cg = clebsch_gordan(l as f64, ml, 0.5, ms, j, mj);
+        if cg.abs() > 1e-12 {
+            let y = polar_ylm_norm(l, ml_i, cos_theta);
+            dens += cg * cg * y * y;
+        }
+    }
+    dens
+}

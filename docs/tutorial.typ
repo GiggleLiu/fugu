@@ -103,10 +103,11 @@ Neutral-atom array labs routinely work at principal quantum numbers `n = 50..100
 
 Optical tweezers and state-selective lattices depend on dynamic polarizabilities across wide wavelength ranges. For alkali ground states, `fugu pol` solves continuum-complete FE-DVR Sternheimer equations coupled to frequency-dependent $j$-subshell RPA core response, avoiding discrete sum-over-states truncation error. Adding `--density` converts the scalar polarizability into the dilute-vapor dielectric constant $epsilon_r$ and refractivity $n - 1$ through the Clausius-Mossotti relation.
 
-For excited Rydberg states in an optical tweezer at `1064 nm`, `fugu pol` applies Patenotte high-frequency sum-rule subtraction around the free-electron ponderomotive limit $-1/omega^2$, which keeps scalar, vector, and tensor components stable without summing thousands of continuum states.
+For excited Rydberg states in an optical tweezer at `1064 nm`, `fugu pol` applies Patenotte high-frequency sum-rule subtraction around the free-electron ponderomotive limit $-1/omega^2$. When the Rydberg orbital approaches the optical beam waist, passing `--waist-um` and `--beam gaussian|bottle` averages the ponderomotive potential over the 3D intensity profile of a `TEM00` tweezer or hollow `LG01` bottle beam, showing how a bottle trap turns the repulsive ponderomotive shift into an attractive trap at beam center.
 
 #out("pol_rb_static")
 #out("pol_rb70s_1064")
+#out("pol_rb70s_bottle")
 
 Tune-out wavelengths locate exact zero crossings where a ground-state atom feels zero AC Stark shift, while clock magic wavelengths equalize the polarizabilities of `1S0` and `3P0` in alkaline-earth optical clocks and tweezers.
 
@@ -120,8 +121,10 @@ Two-qubit gate fidelity in a Rydberg array depends directly on the ratio of cohe
 #out("lifetime_rb70s_300k")
 #out("lifetime_rb70s_4k")
 
-Next we evaluate a standard `5S1/2 -> 6P3/2 -> 70S1/2` two-photon excitation ladder with a `420 nm` lower leg of `5 mW` and a `1013 nm` upper leg of `50 mW`, both focused to `20 um` waists at `500 MHz` detuning. The command reports exact leg wavelengths, reduced E1 matrix elements, individual and effective two-photon Rabi frequencies, $pi$-pulse duration, photon scattering probability per $pi$ pulse, and differential light shifts.
+Next we evaluate electric-quadrupole (`E2`) coupling on `5S1/2 <-> 4D5/2`, microwave single-photon Rabi drive on `70S1/2 <-> 70P3/2` at `1 V/m`, and a standard `5S1/2 -> 6P3/2 -> 70S1/2` two-photon excitation ladder with a `420 nm` lower leg of `5 mW` and a `1013 nm` upper leg of `50 mW`, both focused to `20 um` waists at `500 MHz` detuning.
 
+#out("trans_rb_e2")
+#out("trans_rb_mw")
 #out("rabi_rb70s")
 
 = External DC electric and magnetic fields
@@ -148,6 +151,12 @@ Isotropic `nS1/2` states are the workhorse for 2D blockade arrays, whereas `nD3/
   image("note/fig/pair_blockade.svg", width: 96%),
   caption: [Left: exact non-perturbative pair potential versus asymptotic $C_6 / R^6$ for `87Rb` `|70S1/2, 70S1/2>` at `Omega / 2pi = 2 MHz`. Right: angular anisotropy between `theta = 0 deg` and `theta = 90 deg` for `|53D3/2, 53D3/2>`, showing how bare-state overlap drops below 0.9 at short separation.],
 )
+
+To locate electric-field-tunable Forster resonances, inspect dual-species `87Rb + 133Cs` arrays, or include short-range quadrupole-quadrupole $C_5$ and dipole-quadrupole $C_8$ multipoles, combine `fugu forster` with the `--species2`, `--state2`, `--e-field`, `--b-field`, and `--multipole-order 5` options on `fugu pair`.
+
+#out("forster_rb59d")
+#out("pair_rbcs_68_71")
+#out("pair_rb53d_m5")
 
 = Perturbed alkaline-earth Rydberg atoms in tweezer arrays
 

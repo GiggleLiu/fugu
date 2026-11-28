@@ -1,16 +1,22 @@
-//! Two-atom Rydberg interaction engine: asymptotic van der Waals `C6`, resonant dipole-dipole `C3`,
-//! blockade radius `R_b`, dominant Forster channels, and non-perturbative pair potential curves
-//! `V(R, theta)` via exact angular-rotated dipole-dipole diagonalization.
+//! Two-atom Rydberg interaction engine: asymptotic van der Waals `C6`, first-order quadrupole `C5`,
+//! dipole-quadrupole `C8`, resonant dipole-dipole `C3`, blockade radius `R_b`, dominant Forster
+//! resonances with electric-field tuning `E_res`, heteronuclear pairs, external `(E, B)` fields,
+//! and non-perturbative pair potential curves `V(R, theta)`.
 
+use std::collections::{BTreeMap, HashMap};
 use std::f64::consts::PI;
 
 use nalgebra::DMatrix;
 use serde::{Deserialize, Serialize};
 
 use crate::alkali::AlkaliAtom;
-use crate::angular::angular_e1_me;
-use crate::constants::{l_letter, A0_UM, C3_AU_TO_GHZ_UM3, C6_AU_TO_GHZ_UM6, HA_TO_GHZ, HA_TO_MHZ};
-use crate::numerov::radial_e1_rydberg;
+use crate::angular::{angular_e1_me, angular_e2_me, multipole_angular_weight};
+use crate::constants::{
+    l_letter, A0_UM, C3_AU_TO_GHZ_UM3, C5_AU_TO_GHZ_UM5, C6_AU_TO_GHZ_UM6, C8_AU_TO_GHZ_UM8,
+    HA_TO_MHZ,
+};
+use crate::fields::single_atom_dressed_energy_au;
+use crate::numerov::{radial_e1_rydberg, radial_e2_rydberg};
 
 /// Dominant pair-coupling Forster channel contributing to `C6`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -22,24 +28,78 @@ pub struct ForsterChannel {
     pub c6_contrib_ghz_um6: f64,
 }
 
+/// One candidate channel returned by the `fugu forster` resonance scanner.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ForsterCandidate {
+    pub state_a: String,
+    pub state_b: String,
+    pub m_a: f64,
+    pub m_b: f64,
+    pub defect_zero_field_mhz: f64,
+    pub c3_ghz_um3: f64,
+    pub c6_contrib_ghz_um6: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub e_res_v_cm: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub e_res_mv_cm: Option<f64>,
+}
+
+/// Complete Forster resonance scan result for a homonuclear or heteronuclear pair.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ForsterScanResult {
+    pub species1: String,
+    pub state1: String,
+    pub mj1: f64,
+    pub species2: String,
+    pub state2: String,
+    pub mj2: f64,
+    pub theta_deg: f64,
+    pub max_defect_mhz: f64,
+    pub candidates: Vec<ForsterCandidate>,
+}
+
 /// One distance point on a non-perturbative pair potential curve `V(R, theta)`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PairCurvePoint {
     pub r_um: f64,
     pub energy_shift_mhz: f64,
     pub perturbative_c6_mhz: f64,
+    #[serde(default)]
+    pub perturbative_total_mhz: f64,
     pub target_overlap_sq: f64,
     pub dominant_admixture: String,
 }
 
-/// Complete two-atom interaction calculation for an alkali pair `|n l j m_j; n l j m_j>`.
+/// Complete two-atom interaction calculation for a homonuclear or heteronuclear alkali pair.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PairInteractionResult {
     pub species: String,
     pub state: String,
     pub mj: f64,
+    #[serde(default)]
+    pub species2: String,
+    #[serde(default)]
+    pub state2: String,
+    #[serde(default)]
+    pub mj2: f64,
     pub theta_deg: f64,
+    #[serde(default)]
+    pub e_field_v_cm: f64,
+    #[serde(default)]
+    pub b_field_gauss: f64,
+    #[serde(default)]
+    pub multipole_order: usize,
+    #[serde(default)]
+    pub single_atom_shift_a_mhz: f64,
+    #[serde(default)]
+    pub single_atom_shift_b_mhz: f64,
+    #[serde(default)]
+    pub asymptotic_field_shift_mhz: f64,
+    #[serde(default)]
+    pub c5_ghz_um5: f64,
     pub c6_ghz_um6: f64,
+    #[serde(default)]
+    pub c8_ghz_um8: f64,
     pub blockade_radius_um: f64,
     pub omega_mhz: f64,
     pub basis_size: usize,
@@ -47,95 +107,115 @@ pub struct PairInteractionResult {
     pub curve: Vec<PairCurvePoint>,
 }
 
-/// Exact Wigner small-d rotation `d^(2)_{0, q}(theta)` for the dipole-dipole interaction tensor
-/// at polar angle `theta` between the quantization axis `z` and interatomic vector `R`:
-///
-/// `V_dd(R, theta) = (1 / R^3) * sum_{q1, q2} C_{q1, q2}(theta) d^(1)_{q1} d^(2)_{q2}`.
-///
-/// Expressing `V_dd = (d1 . d2 - 3 (d1 . R_hat)(d2 . R_hat)) / R^3` in spherical basis `q in {-1, 0, +1}`
-/// for `R_hat = (sin theta, 0, cos theta)` gives exact, transparent coefficients!
-fn dd_angular_weight(q1: i32, q2: i32, theta_rad: f64) -> f64 {
-    let ct = theta_rad.cos();
-    let st = theta_rad.sin();
-    // Spherical components of R_hat = (sin theta, 0, cos theta):
-    // R_{+1} = -sin(theta) / sqrt(2),  R_0 = cos(theta),  R_{-1} = +sin(theta) / sqrt(2)
-    // Scalar product d . R_hat = sum_q (-1)^q d_q R_{-q}:
-    // For q = +1: (-1)^1 R_{-1} = -st / sqrt(2)
-    // For q =  0: R_0 = ct
-    // For q = -1: (-1)^{-1} R_{+1} = +st / sqrt(2)
-    let r_dot = |q: i32| -> f64 {
-        match q {
-            1 => -st / std::f64::consts::SQRT_2,
-            0 => ct,
-            -1 => st / std::f64::consts::SQRT_2,
-            _ => 0.0,
-        }
-    };
-    let dot_term = if q1 + q2 == 0 {
-        if q1 == 0 {
-            1.0
-        } else {
-            -1.0
-        }
-    } else {
-        0.0
-    };
-    dot_term - 3.0 * r_dot(q1) * r_dot(q2)
+/// Configuration for a generalized two-atom alkali interaction calculation.
+pub struct PairConfig<'a> {
+    pub atom1: &'a AlkaliAtom,
+    pub state1: (usize, usize, f64, f64),
+    pub atom2: &'a AlkaliAtom,
+    pub state2: (usize, usize, f64, f64),
+    pub theta_deg: f64,
+    pub e_field_v_cm: f64,
+    pub b_field_gauss: f64,
+    pub multipole_order: usize,
+    pub r_min_um: f64,
+    pub r_max_um: f64,
+    pub steps: usize,
+    pub omega_mhz: f64,
+    pub dn_cut: usize,
 }
 
-#[derive(Debug, Clone)]
-struct PairState {
-    n1: usize,
-    l1: usize,
-    j1: f64,
-    n2: usize,
-    l2: usize,
-    j2: f64,
-    defect_au: f64,
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+struct SingleStateKey {
+    n: usize,
+    l: usize,
+    j2: i32,
+    m2: i32,
 }
 
-impl PairState {
-    fn label(&self) -> String {
-        let j1_2 = (2.0 * self.j1).round() as i32;
-        let j2_2 = (2.0 * self.j2).round() as i32;
-        format!(
-            "{}{}{}/2 + {}{}{}/2",
-            self.n1,
-            l_letter(self.l1),
-            j1_2,
-            self.n2,
-            l_letter(self.l2),
-            j2_2
-        )
+impl SingleStateKey {
+    fn new(n: usize, l: usize, j: f64, m: f64) -> Self {
+        Self { n, l, j2: (2.0 * j).round() as i32, m2: (2.0 * m).round() as i32 }
+    }
+    fn j(self) -> f64 {
+        0.5 * self.j2 as f64
+    }
+    fn m(self) -> f64 {
+        0.5 * self.m2 as f64
+    }
+    fn label(self) -> String {
+        format!("{}{}{}/2", self.n, l_letter(self.l), self.j2)
     }
 }
 
-/// Compute asymptotic `C6`, dominant Forster resonances, blockade radius, and non-perturbative
-/// pair potential curve `V(R, theta)` for two identical alkali atoms in `(n0, l0, j0, mj0)`.
-#[allow(clippy::too_many_arguments)]
-pub fn compute_pair_interaction(
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+struct PairBasisKey {
+    a: SingleStateKey,
+    b: SingleStateKey,
+}
+
+#[derive(Debug, Clone)]
+struct PairBasisState {
+    key: PairBasisKey,
+    nu1: f64,
+    nu2: f64,
+    defect_au: f64,
+}
+
+impl PairBasisState {
+    fn label(&self) -> String {
+        format!("{} + {}", self.key.a.label(), self.key.b.label())
+    }
+}
+
+fn fmt_state(n: usize, l: usize, j: f64) -> String {
+    format!("{}{}{}/2", n, l_letter(l), (2.0 * j).round() as i32)
+}
+
+/// Evaluate cached single-atom dressed energy `E(E_z, B_z)` in Hartree atomic units.
+fn dressed_energy_cached(
+    cache: &mut HashMap<SingleStateKey, f64>,
+    atom: &AlkaliAtom,
+    key: SingleStateKey,
+    e_field_v_cm: f64,
+    b_field_gauss: f64,
+) -> f64 {
+    if let Some(&val) = cache.get(&key) {
+        return val;
+    }
+    let e = if e_field_v_cm.abs() < 1.0e-12 && b_field_gauss.abs() < 1.0e-12 {
+        atom.energy_au(key.n, key.l, key.j())
+    } else {
+        let dn = if e_field_v_cm.abs() >= 1.0e-12 { 2 } else { 1 };
+        let l_max = (key.l + 2).max(5);
+        single_atom_dressed_energy_au(
+            atom,
+            key.n,
+            key.l,
+            key.j(),
+            key.m(),
+            e_field_v_cm,
+            b_field_gauss,
+            dn,
+            l_max,
+        )
+    };
+    cache.insert(key, e);
+    e
+}
+
+/// Collect dipole-coupled single-atom states `(n, l, j, nu, rad_e1)` reachable from `(n0, l0, j0)`.
+fn collect_e1_candidates(
     atom: &AlkaliAtom,
     n0: usize,
     l0: usize,
     j0: f64,
-    mj0: f64,
-    theta_deg: f64,
-    r_min_um: f64,
-    r_max_um: f64,
-    steps: usize,
-    omega_mhz: f64,
+    nu0: f64,
     dn_cut: usize,
-) -> PairInteractionResult {
-    let e0 = atom.energy_au(n0, l0, j0);
-    let nu0 = 1.0 / (-2.0 * e0).max(1.0e-12).sqrt();
+) -> Vec<(usize, usize, f64, f64, f64)> {
     let ad = atom.data.alpha_d_core_au.value;
-    let theta_rad = theta_deg * PI / 180.0;
-
-    // Collect single-atom dipole-coupled states reachable from (n0, l0, j0)
-    let mut single_cands: Vec<(usize, usize, f64, f64, f64)> = Vec::new(); // (n, l, j, e_au, rad_e1)
     let n_lo = n0.saturating_sub(dn_cut).max(atom.data.n_base(0));
     let n_hi = n0 + dn_cut;
-
+    let mut cands = Vec::new();
     for dl in [-1i32, 1i32] {
         let lp_i = l0 as i32 + dl;
         if lp_i < 0 {
@@ -152,81 +232,399 @@ pub fn compute_pair_interaction(
                 let nup = 1.0 / (-2.0 * ep).max(1.0e-12).sqrt();
                 let rad = radial_e1_rydberg(nu0, l0, nup, lp, ad);
                 if rad.abs() > 1.0e-2 {
-                    single_cands.push((np, lp, jp, ep, rad));
+                    cands.push((np, lp, jp, nup, rad));
                 }
             }
         }
     }
+    cands
+}
 
-    // Compute exact perturbative C6 and rank all dipole-coupled pair states for non-perturbative basis
-    let mut c6_au = 0.0;
-    let mut channel_scores: Vec<(f64, ForsterChannel)> = Vec::new();
-    let mut coupled_states: Vec<(f64, PairState, f64)> = Vec::new(); // (|V|^2/|dE|, state, v_dd_au)
-
-    for &(n1, l1, j1, e1, r1) in &single_cands {
-        for &(n2, l2, j2, e2, r2) in &single_cands {
-            let defect_au = (e1 + e2) - 2.0 * e0;
-            if defect_au.abs() < 1.0e-12 {
+/// Collect quadrupole-coupled single-atom states `(n, l, j, nu, rad_e2)` reachable from `(n0, l0, j0)`.
+fn collect_e2_candidates(
+    atom: &AlkaliAtom,
+    n0: usize,
+    l0: usize,
+    j0: f64,
+    nu0: f64,
+    dn_cut: usize,
+) -> Vec<(usize, usize, f64, f64, f64)> {
+    let ad = atom.data.alpha_d_core_au.value;
+    let n_lo = n0.saturating_sub(dn_cut).max(atom.data.n_base(0));
+    let n_hi = n0 + dn_cut;
+    let mut cands = Vec::new();
+    for dl in [-2i32, 0i32, 2i32] {
+        let lp_i = l0 as i32 + dl;
+        if lp_i < 0 {
+            continue;
+        }
+        let lp = lp_i as usize;
+        if l0 + lp < 2 {
+            continue; // S -> S quadrupole forbidden
+        }
+        let js: Vec<f64> = if lp == 0 { vec![0.5] } else { vec![lp as f64 - 0.5, lp as f64 + 0.5] };
+        for jp in js {
+            if (jp - j0).abs() > 2.0 + 1.0e-9 || (jp + j0) < 2.0 - 1.0e-9 {
                 continue;
             }
-            // Sum over accessible m1, m2 within Delta m in {-1, 0, +1}
+            for np in n_lo.max(atom.data.n_base(lp))..=n_hi {
+                let ep = atom.energy_au(np, lp, jp);
+                let nup = 1.0 / (-2.0 * ep).max(1.0e-12).sqrt();
+                let rad = radial_e2_rydberg(nu0, l0, nup, lp, ad);
+                if rad.abs() > 1.0 {
+                    cands.push((np, lp, jp, nup, rad));
+                }
+            }
+        }
+    }
+    cands
+}
+
+/// Evaluate exact multipole matrix element `<s1a, s1b | V_{k1, k2}(R=1, theta) | s2a, s2b>` in a.u.
+#[allow(clippy::too_many_arguments)]
+fn pair_multipole_me(
+    s1: &PairBasisState,
+    s2: &PairBasisState,
+    k1: usize,
+    k2: usize,
+    ad1: f64,
+    ad2: f64,
+    theta_rad: f64,
+    rad_cache1: &mut HashMap<(usize, usize, usize, usize, usize), f64>,
+    rad_cache2: &mut HashMap<(usize, usize, usize, usize, usize), f64>,
+) -> f64 {
+    let q1 = (s1.key.a.m2 - s2.key.a.m2) / 2;
+    let q2 = (s1.key.b.m2 - s2.key.b.m2) / 2;
+    if q1.abs() > k1 as i32 || q2.abs() > k2 as i32 {
+        return 0.0;
+    }
+    let w_ang = multipole_angular_weight(k1, k2, q1, q2, theta_rad);
+    if w_ang.abs() < 1.0e-12 {
+        return 0.0;
+    }
+    let a1 = if k1 == 1 {
+        angular_e1_me(
+            s1.key.a.l,
+            s1.key.a.j(),
+            s1.key.a.m(),
+            s2.key.a.l,
+            s2.key.a.j(),
+            s2.key.a.m(),
+            q1,
+        )
+    } else {
+        angular_e2_me(
+            s1.key.a.l,
+            s1.key.a.j(),
+            s1.key.a.m(),
+            s2.key.a.l,
+            s2.key.a.j(),
+            s2.key.a.m(),
+            q1,
+        )
+    };
+    if a1.abs() < 1.0e-12 {
+        return 0.0;
+    }
+    let a2 = if k2 == 1 {
+        angular_e1_me(
+            s1.key.b.l,
+            s1.key.b.j(),
+            s1.key.b.m(),
+            s2.key.b.l,
+            s2.key.b.j(),
+            s2.key.b.m(),
+            q2,
+        )
+    } else {
+        angular_e2_me(
+            s1.key.b.l,
+            s1.key.b.j(),
+            s1.key.b.m(),
+            s2.key.b.l,
+            s2.key.b.j(),
+            s2.key.b.m(),
+            q2,
+        )
+    };
+    if a2.abs() < 1.0e-12 {
+        return 0.0;
+    }
+
+    let get_rad = |cache: &mut HashMap<(usize, usize, usize, usize, usize), f64>,
+                   n_a: usize,
+                   l_a: usize,
+                   nu_a: f64,
+                   n_b: usize,
+                   l_b: usize,
+                   nu_b: f64,
+                   k: usize,
+                   ad: f64|
+     -> f64 {
+        let key = if (n_a, l_a) <= (n_b, l_b) {
+            (n_a, l_a, n_b, l_b, k)
+        } else {
+            (n_b, l_b, n_a, l_a, k)
+        };
+        if let Some(&v) = cache.get(&key) {
+            return v;
+        }
+        let v = if k == 1 {
+            radial_e1_rydberg(nu_a, l_a, nu_b, l_b, ad)
+        } else {
+            radial_e2_rydberg(nu_a, l_a, nu_b, l_b, ad)
+        };
+        cache.insert(key, v);
+        v
+    };
+
+    let r1 = get_rad(
+        rad_cache1, s1.key.a.n, s1.key.a.l, s1.nu1, s2.key.a.n, s2.key.a.l, s2.nu1, k1, ad1,
+    );
+    let r2 = get_rad(
+        rad_cache2, s1.key.b.n, s1.key.b.l, s1.nu2, s2.key.b.n, s2.key.b.l, s2.nu2, k2, ad2,
+    );
+    w_ang * a1 * r1 * a2 * r2
+}
+
+/// Compute generalized two-atom interaction supporting external `(E, B)` fields, heteronuclear
+/// pairs (`atom1 != atom2` or `state1 != state2`), and multipole orders `3` (`R^-3`), `4`
+/// (`R^-3 + R^-4` -> `C8`), and `5` (`R^-3 + R^-4 + R^-5` -> `C5 + C6 + C8`).
+pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResult {
+    let (n0a, l0a, j0a, mj0a) = cfg.state1;
+    let (n0b, l0b, j0b, mj0b) = cfg.state2;
+    let order = cfg.multipole_order.clamp(3, 5);
+    let theta_rad = cfg.theta_deg * PI / 180.0;
+    let ad1 = cfg.atom1.data.alpha_d_core_au.value;
+    let ad2 = cfg.atom2.data.alpha_d_core_au.value;
+
+    let e0a_zero = cfg.atom1.energy_au(n0a, l0a, j0a);
+    let e0b_zero = cfg.atom2.energy_au(n0b, l0b, j0b);
+    let nu0a = 1.0 / (-2.0 * e0a_zero).max(1.0e-12).sqrt();
+    let nu0b = 1.0 / (-2.0 * e0b_zero).max(1.0e-12).sqrt();
+
+    let key0a = SingleStateKey::new(n0a, l0a, j0a, mj0a);
+    let key0b = SingleStateKey::new(n0b, l0b, j0b, mj0b);
+    let mut e_cache1: HashMap<SingleStateKey, f64> = HashMap::new();
+    let mut e_cache2: HashMap<SingleStateKey, f64> = HashMap::new();
+
+    let e0a =
+        dressed_energy_cached(&mut e_cache1, cfg.atom1, key0a, cfg.e_field_v_cm, cfg.b_field_gauss);
+    let e0b =
+        dressed_energy_cached(&mut e_cache2, cfg.atom2, key0b, cfg.e_field_v_cm, cfg.b_field_gauss);
+    let shift_a_mhz = (e0a - e0a_zero) * HA_TO_MHZ;
+    let shift_b_mhz = (e0b - e0b_zero) * HA_TO_MHZ;
+    let asymp_shift_mhz = shift_a_mhz + shift_b_mhz;
+
+    let cands1_e1 = collect_e1_candidates(cfg.atom1, n0a, l0a, j0a, nu0a, cfg.dn_cut);
+    let cands2_e1 = collect_e1_candidates(cfg.atom2, n0b, l0b, j0b, nu0b, cfg.dn_cut);
+
+    // 1. Dipole-dipole C6 and top Forster channels
+    let mut c6_au = 0.0;
+    let mut channel_scores: Vec<(f64, ForsterChannel)> = Vec::new();
+    let mut dd_candidates: BTreeMap<PairBasisKey, (f64, PairBasisState, f64)> = BTreeMap::new();
+
+    for &(n1, l1, j1, nu1, r1) in &cands1_e1 {
+        for &(n2, l2, j2, nu2, r2) in &cands2_e1 {
             let mut ch_v2 = 0.0;
+            let mut ch_c6_au = 0.0;
+            let mut rep_defect_au = (cfg.atom1.energy_au(n1, l1, j1)
+                + cfg.atom2.energy_au(n2, l2, j2))
+                - (e0a_zero + e0b_zero);
+            let mut best_v2_m = 0.0;
+
             for q1 in -1i32..=1 {
-                let m1 = mj0 + q1 as f64;
+                let m1 = mj0a + q1 as f64;
                 if m1.abs() > j1 + 1.0e-9 {
                     continue;
                 }
-                let a1 = angular_e1_me(l1, j1, m1, l0, j0, mj0, q1);
+                let a1 = angular_e1_me(l1, j1, m1, l0a, j0a, mj0a, q1);
                 if a1.abs() < 1.0e-12 {
                     continue;
                 }
                 for q2 in -1i32..=1 {
-                    let m2 = mj0 + q2 as f64;
+                    let m2 = mj0b + q2 as f64;
                     if m2.abs() > j2 + 1.0e-9 {
                         continue;
                     }
-                    let w_ang = dd_angular_weight(q1, q2, theta_rad);
+                    let w_ang = multipole_angular_weight(1, 1, q1, q2, theta_rad);
                     if w_ang.abs() < 1.0e-12 {
                         continue;
                     }
-                    let a2 = angular_e1_me(l2, j2, m2, l0, j0, mj0, q2);
+                    let a2 = angular_e1_me(l2, j2, m2, l0b, j0b, mj0b, q2);
                     if a2.abs() < 1.0e-12 {
                         continue;
                     }
                     let v_dd = w_ang * a1 * r1 * a2 * r2;
                     let v2 = v_dd * v_dd;
+                    if v2 < 1.0e-20 {
+                        continue;
+                    }
+                    let k1_s = SingleStateKey::new(n1, l1, j1, m1);
+                    let k2_s = SingleStateKey::new(n2, l2, j2, m2);
+                    let e1 = dressed_energy_cached(
+                        &mut e_cache1,
+                        cfg.atom1,
+                        k1_s,
+                        cfg.e_field_v_cm,
+                        cfg.b_field_gauss,
+                    );
+                    let e2 = dressed_energy_cached(
+                        &mut e_cache2,
+                        cfg.atom2,
+                        k2_s,
+                        cfg.e_field_v_cm,
+                        cfg.b_field_gauss,
+                    );
+                    let defect_au = (e1 + e2) - (e0a + e0b);
                     ch_v2 += v2;
-                    let weight = v2 / defect_au.abs();
-                    coupled_states.push((
+                    if defect_au.abs() >= 1.0e-11 {
+                        ch_c6_au += -v2 / defect_au;
+                    }
+                    if v2 > best_v2_m {
+                        best_v2_m = v2;
+                        rep_defect_au = defect_au;
+                    }
+
+                    let pk = PairBasisKey { a: k1_s, b: k2_s };
+                    if pk.a == key0a && pk.b == key0b {
+                        continue;
+                    }
+                    let weight = v2 / defect_au.abs().max(1.0e-10);
+                    dd_candidates.entry(pk).or_insert((
                         weight,
-                        PairState { n1, l1, j1, n2, l2, j2, defect_au },
+                        PairBasisState { key: pk, nu1, nu2, defect_au },
                         v_dd,
                     ));
                 }
             }
+
             if ch_v2 > 1.0e-20 {
-                // C6 = -sum |V_dd|^2 / Delta_E  (convention: repulsive shift V(R) = +C6 / R^6 when Delta_E < 0 -> C6 > 0)
-                let c6_ch_au = -ch_v2 / defect_au;
-                c6_au += c6_ch_au;
-                let j1_2 = (2.0 * j1).round() as i32;
-                let j2_2 = (2.0 * j2).round() as i32;
+                c6_au += ch_c6_au;
                 channel_scores.push((
-                    c6_ch_au.abs(),
+                    ch_c6_au.abs(),
                     ForsterChannel {
-                        state_a: format!("{}{}{}/2", n1, l_letter(l1), j1_2),
-                        state_b: format!("{}{}{}/2", n2, l_letter(l2), j2_2),
-                        defect_mhz: defect_au * HA_TO_MHZ,
+                        state_a: fmt_state(n1, l1, j1),
+                        state_b: fmt_state(n2, l2, j2),
+                        defect_mhz: rep_defect_au * HA_TO_MHZ,
                         c3_ghz_um3: ch_v2.sqrt() * C3_AU_TO_GHZ_UM3,
-                        c6_contrib_ghz_um6: c6_ch_au * C6_AU_TO_GHZ_UM6,
+                        c6_contrib_ghz_um6: ch_c6_au * C6_AU_TO_GHZ_UM6,
                     },
                 ));
             }
         }
     }
 
+    // 2. Higher multipoles: dipole-quadrupole C8 (order >= 4) and quadrupole-quadrupole C5 (order >= 5)
+    let mut c5_au = 0.0;
+    let mut c8_au = 0.0;
+    let mut extra_mp_candidates: BTreeMap<PairBasisKey, (f64, PairBasisState)> = BTreeMap::new();
+
+    if order >= 4 {
+        let cands1_e2 = collect_e2_candidates(cfg.atom1, n0a, l0a, j0a, nu0a, cfg.dn_cut.min(4));
+        let cands2_e2 = collect_e2_candidates(cfg.atom2, n0b, l0b, j0b, nu0b, cfg.dn_cut.min(4));
+
+        // First-order diagonal quadrupole-quadrupole C5 for j >= 1
+        if order >= 5 {
+            let a2_a = angular_e2_me(l0a, j0a, mj0a, l0a, j0a, mj0a, 0);
+            let a2_b = angular_e2_me(l0b, j0b, mj0b, l0b, j0b, mj0b, 0);
+            if a2_a.abs() > 1.0e-12 && a2_b.abs() > 1.0e-12 {
+                let r2_a = radial_e2_rydberg(nu0a, l0a, nu0a, l0a, ad1);
+                let r2_b = radial_e2_rydberg(nu0b, l0b, nu0b, l0b, ad2);
+                let w22 = multipole_angular_weight(2, 2, 0, 0, theta_rad);
+                c5_au = w22 * a2_a * r2_a * a2_b * r2_b;
+            }
+        }
+
+        // Helper to accumulate dipole-quadrupole (1,2) and (2,1) couplings into C8 and basis
+        let mut add_dq = |k1: usize,
+                          k2: usize,
+                          list1: &[(usize, usize, f64, f64, f64)],
+                          list2: &[(usize, usize, f64, f64, f64)]| {
+            let q1_lim = k1 as i32;
+            let q2_lim = k2 as i32;
+            for &(n1, l1, j1, nu1, r1) in list1 {
+                for &(n2, l2, j2, nu2, r2) in list2 {
+                    for q1 in -q1_lim..=q1_lim {
+                        let m1 = mj0a + q1 as f64;
+                        if m1.abs() > j1 + 1.0e-9 {
+                            continue;
+                        }
+                        let a1 = if k1 == 1 {
+                            angular_e1_me(l1, j1, m1, l0a, j0a, mj0a, q1)
+                        } else {
+                            angular_e2_me(l1, j1, m1, l0a, j0a, mj0a, q1)
+                        };
+                        if a1.abs() < 1.0e-12 {
+                            continue;
+                        }
+                        for q2 in -q2_lim..=q2_lim {
+                            let m2 = mj0b + q2 as f64;
+                            if m2.abs() > j2 + 1.0e-9 {
+                                continue;
+                            }
+                            let w_ang = multipole_angular_weight(k1, k2, q1, q2, theta_rad);
+                            if w_ang.abs() < 1.0e-12 {
+                                continue;
+                            }
+                            let a2 = if k2 == 1 {
+                                angular_e1_me(l2, j2, m2, l0b, j0b, mj0b, q2)
+                            } else {
+                                angular_e2_me(l2, j2, m2, l0b, j0b, mj0b, q2)
+                            };
+                            if a2.abs() < 1.0e-12 {
+                                continue;
+                            }
+                            let v_dq = w_ang * a1 * r1 * a2 * r2;
+                            let v2 = v_dq * v_dq;
+                            if v2 < 1.0e-16 {
+                                continue;
+                            }
+                            let k1_s = SingleStateKey::new(n1, l1, j1, m1);
+                            let k2_s = SingleStateKey::new(n2, l2, j2, m2);
+                            let pk = PairBasisKey { a: k1_s, b: k2_s };
+                            if pk.a == key0a && pk.b == key0b {
+                                continue;
+                            }
+                            let e1 = dressed_energy_cached(
+                                &mut e_cache1,
+                                cfg.atom1,
+                                k1_s,
+                                cfg.e_field_v_cm,
+                                cfg.b_field_gauss,
+                            );
+                            let e2 = dressed_energy_cached(
+                                &mut e_cache2,
+                                cfg.atom2,
+                                k2_s,
+                                cfg.e_field_v_cm,
+                                cfg.b_field_gauss,
+                            );
+                            let defect_au = (e1 + e2) - (e0a + e0b);
+                            if defect_au.abs() < 1.0e-12 {
+                                continue;
+                            }
+                            c8_au += -v2 / defect_au;
+                            let weight = v2 / defect_au.abs().max(1.0e-10);
+                            extra_mp_candidates.entry(pk).or_insert((
+                                weight,
+                                PairBasisState { key: pk, nu1, nu2, defect_au },
+                            ));
+                        }
+                    }
+                }
+            }
+        };
+
+        add_dq(1, 2, &cands1_e1, &cands2_e2);
+        add_dq(2, 1, &cands1_e2, &cands2_e1);
+    }
+
+    let c5_ghz_um5 = c5_au * C5_AU_TO_GHZ_UM5;
     let c6_ghz_um6 = c6_au * C6_AU_TO_GHZ_UM6;
-    let blockade_radius_um = if omega_mhz > 0.0 && c6_ghz_um6.abs() > 0.0 {
-        (c6_ghz_um6.abs() * 1.0e3 / omega_mhz).powf(1.0 / 6.0)
+    let c8_ghz_um8 = c8_au * C8_AU_TO_GHZ_UM8;
+    let blockade_radius_um = if cfg.omega_mhz > 0.0 && c6_ghz_um6.abs() > 0.0 {
+        (c6_ghz_um6.abs() * 1.0e3 / cfg.omega_mhz).powf(1.0 / 6.0)
     } else {
         0.0
     };
@@ -235,31 +633,157 @@ pub fn compute_pair_interaction(
     let top_forster_channels: Vec<ForsterChannel> =
         channel_scores.into_iter().take(8).map(|(_, c)| c).collect();
 
-    // Build compact non-perturbative pair basis: target state (index 0) + top 70 dipole-coupled pair states
-    coupled_states.sort_by(|a, b| b.0.total_cmp(&a.0));
-    coupled_states.truncate(70);
-    let dim = 1 + coupled_states.len();
+    // 3. Assemble non-perturbative pair basis: target (index 0) + top dipole states (+ top multipole states)
+    let mut dd_vec: Vec<(f64, PairBasisState, f64)> = dd_candidates.into_values().collect();
+    dd_vec.sort_by(|a, b| b.0.total_cmp(&a.0));
+    dd_vec.truncate(70);
 
-    // Assemble R^-3 interaction matrix M_dd (exact target-to-coupled couplings + intra-coupled couplings!)
-    let mut m_dd = DMatrix::<f64>::zeros(dim, dim);
-    for (idx, &(_, _, v_dd)) in coupled_states.iter().enumerate() {
-        m_dd[(0, idx + 1)] = v_dd;
-        m_dd[(idx + 1, 0)] = v_dd;
+    let target_state = PairBasisState {
+        key: PairBasisKey { a: key0a, b: key0b },
+        nu1: nu0a,
+        nu2: nu0b,
+        defect_au: 0.0,
+    };
+
+    let mut basis: Vec<PairBasisState> = Vec::with_capacity(1 + dd_vec.len() + 25);
+    let mut in_basis: BTreeMap<PairBasisKey, usize> = BTreeMap::new();
+    in_basis.insert(target_state.key, 0);
+    basis.push(target_state);
+
+    for (_, ps, _) in &dd_vec {
+        if let std::collections::btree_map::Entry::Vacant(e) = in_basis.entry(ps.key) {
+            e.insert(basis.len());
+            basis.push(ps.clone());
+        }
     }
 
-    // Evaluate non-perturbative pair potential curve V(R, theta) across r_min_um..=r_max_um
-    let n_pts = steps.max(2);
+    if order >= 4 {
+        let mut mp_vec: Vec<(f64, PairBasisState)> = extra_mp_candidates.into_values().collect();
+        mp_vec.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let mut added = 0usize;
+        for (_, ps) in mp_vec {
+            if added >= 25 {
+                break;
+            }
+            if let std::collections::btree_map::Entry::Vacant(e) = in_basis.entry(ps.key) {
+                e.insert(basis.len());
+                basis.push(ps);
+                added += 1;
+            }
+        }
+    }
+
+    let dim = basis.len();
+    let mut m_dd = DMatrix::<f64>::zeros(dim, dim);
+    let mut m_dq = DMatrix::<f64>::zeros(dim, dim);
+    let mut m_qq = DMatrix::<f64>::zeros(dim, dim);
+
+    let mut rad_cache1: HashMap<(usize, usize, usize, usize, usize), f64> = HashMap::new();
+    let mut rad_cache2: HashMap<(usize, usize, usize, usize, usize), f64> = HashMap::new();
+
+    for i in 0..dim {
+        // Diagonal quadrupole-quadrupole (first-order R^-5) on all basis states when order >= 5
+        if order >= 5 {
+            let v_qq_diag = pair_multipole_me(
+                &basis[i],
+                &basis[i],
+                2,
+                2,
+                ad1,
+                ad2,
+                theta_rad,
+                &mut rad_cache1,
+                &mut rad_cache2,
+            );
+            m_qq[(i, i)] = v_qq_diag;
+        }
+        for j in (i + 1)..dim {
+            let v_dd = pair_multipole_me(
+                &basis[i],
+                &basis[j],
+                1,
+                1,
+                ad1,
+                ad2,
+                theta_rad,
+                &mut rad_cache1,
+                &mut rad_cache2,
+            );
+            if v_dd.abs() > 1.0e-14 {
+                m_dd[(i, j)] = v_dd;
+                m_dd[(j, i)] = v_dd;
+            }
+            if order >= 4 {
+                let v_12 = pair_multipole_me(
+                    &basis[i],
+                    &basis[j],
+                    1,
+                    2,
+                    ad1,
+                    ad2,
+                    theta_rad,
+                    &mut rad_cache1,
+                    &mut rad_cache2,
+                );
+                let v_21 = pair_multipole_me(
+                    &basis[i],
+                    &basis[j],
+                    2,
+                    1,
+                    ad1,
+                    ad2,
+                    theta_rad,
+                    &mut rad_cache1,
+                    &mut rad_cache2,
+                );
+                let v_dq = v_12 + v_21;
+                if v_dq.abs() > 1.0e-14 {
+                    m_dq[(i, j)] = v_dq;
+                    m_dq[(j, i)] = v_dq;
+                }
+            }
+            if order >= 5 {
+                let v_qq = pair_multipole_me(
+                    &basis[i],
+                    &basis[j],
+                    2,
+                    2,
+                    ad1,
+                    ad2,
+                    theta_rad,
+                    &mut rad_cache1,
+                    &mut rad_cache2,
+                );
+                if v_qq.abs() > 1.0e-14 {
+                    m_qq[(i, j)] = v_qq;
+                    m_qq[(j, i)] = v_qq;
+                }
+            }
+        }
+    }
+
+    // 4. Evaluate non-perturbative pair potential curve V(R, theta) across r_min_um..=r_max_um
+    let n_pts = cfg.steps.max(2);
     let mut curve = Vec::with_capacity(n_pts);
     for s in 0..n_pts {
         let t = (s as f64) / ((n_pts - 1) as f64);
-        let r_um = r_min_um + t * (r_max_um - r_min_um);
+        let r_um = cfg.r_min_um + t * (cfg.r_max_um - cfg.r_min_um);
         let r_au = r_um / A0_UM;
         let inv_r3 = 1.0 / (r_au * r_au * r_au);
 
         let mut h = &m_dd * inv_r3;
-        for (idx, (_, ps, _)) in coupled_states.iter().enumerate() {
-            h[(idx + 1, idx + 1)] = ps.defect_au;
+        if order >= 4 {
+            let inv_r4 = inv_r3 / r_au;
+            h += &m_dq * inv_r4;
         }
+        if order >= 5 {
+            let inv_r5 = inv_r3 / (r_au * r_au);
+            h += &m_qq * inv_r5;
+        }
+        for (idx, ps) in basis.iter().enumerate().skip(1) {
+            h[(idx, idx)] += ps.defect_au;
+        }
+
         let eig = h.symmetric_eigen();
         let mut best_col = 0usize;
         let mut best_ov = -1.0f64;
@@ -271,13 +795,15 @@ pub fn compute_pair_interaction(
             }
         }
         let e_shift_mhz = eig.eigenvalues[best_col] * HA_TO_MHZ;
-        let pert_mhz = (c6_ghz_um6 * 1.0e3) / r_um.powi(6);
+        let pert_c6_mhz = (c6_ghz_um6 * 1.0e3) / r_um.powi(6);
+        let pert_tot_mhz = pert_c6_mhz
+            + if order >= 5 { (c5_ghz_um5 * 1.0e3) / r_um.powi(5) } else { 0.0 }
+            + if order >= 4 { (c8_ghz_um8 * 1.0e3) / r_um.powi(8) } else { 0.0 };
 
-        // Identify strongest perturbing pair state in the eigenstate
         let mut max_adm = 0.0f64;
         let mut adm_lbl = "none".to_string();
-        for (idx, (_, ps, _)) in coupled_states.iter().enumerate() {
-            let w = eig.eigenvectors[(idx + 1, best_col)].powi(2);
+        for (idx, ps) in basis.iter().enumerate().skip(1) {
+            let w = eig.eigenvectors[(idx, best_col)].powi(2);
             if w > max_adm {
                 max_adm = w;
                 adm_lbl = format!("{} ({:.1}%)", ps.label(), 100.0 * w);
@@ -287,25 +813,343 @@ pub fn compute_pair_interaction(
         curve.push(PairCurvePoint {
             r_um,
             energy_shift_mhz: e_shift_mhz,
-            perturbative_c6_mhz: pert_mhz,
+            perturbative_c6_mhz: pert_c6_mhz,
+            perturbative_total_mhz: pert_tot_mhz,
             target_overlap_sq: best_ov,
             dominant_admixture: adm_lbl,
         });
     }
 
-    let j2 = (2.0 * j0).round() as i32;
-    let _ = HA_TO_GHZ;
     PairInteractionResult {
-        species: atom.data.species.clone(),
-        state: format!("{}{}{}/2", n0, l_letter(l0), j2),
-        mj: mj0,
-        theta_deg,
+        species: cfg.atom1.data.species.clone(),
+        state: fmt_state(n0a, l0a, j0a),
+        mj: mj0a,
+        species2: cfg.atom2.data.species.clone(),
+        state2: fmt_state(n0b, l0b, j0b),
+        mj2: mj0b,
+        theta_deg: cfg.theta_deg,
+        e_field_v_cm: cfg.e_field_v_cm,
+        b_field_gauss: cfg.b_field_gauss,
+        multipole_order: order,
+        single_atom_shift_a_mhz: shift_a_mhz,
+        single_atom_shift_b_mhz: shift_b_mhz,
+        asymptotic_field_shift_mhz: asymp_shift_mhz,
+        c5_ghz_um5,
         c6_ghz_um6,
+        c8_ghz_um8,
         blockade_radius_um,
-        omega_mhz,
+        omega_mhz: cfg.omega_mhz,
         basis_size: dim,
         top_forster_channels,
         curve,
+    }
+}
+
+/// Compute asymptotic `C6`, dominant Forster resonances, blockade radius, and non-perturbative
+/// pair potential curve `V(R, theta)` for two identical alkali atoms in `(n0, l0, j0, mj0)` at zero field.
+#[allow(clippy::too_many_arguments)]
+pub fn compute_pair_interaction(
+    atom: &AlkaliAtom,
+    n0: usize,
+    l0: usize,
+    j0: f64,
+    mj0: f64,
+    theta_deg: f64,
+    r_min_um: f64,
+    r_max_um: f64,
+    steps: usize,
+    omega_mhz: f64,
+    dn_cut: usize,
+) -> PairInteractionResult {
+    compute_pair_interaction_ext(&PairConfig {
+        atom1: atom,
+        state1: (n0, l0, j0, mj0),
+        atom2: atom,
+        state2: (n0, l0, j0, mj0),
+        theta_deg,
+        e_field_v_cm: 0.0,
+        b_field_gauss: 0.0,
+        multipole_order: 3,
+        r_min_um,
+        r_max_um,
+        steps,
+        omega_mhz,
+        dn_cut,
+    })
+}
+
+/// Scan all dipole-coupled Forster channels within `max_defect_mhz` and solve non-perturbatively
+/// for the electric tuning field `E_res` that brings the top channels into exact resonance `Delta(E) = 0`.
+#[allow(clippy::too_many_arguments)]
+pub fn scan_forster_resonances(
+    atom1: &AlkaliAtom,
+    state1: (usize, usize, f64, f64),
+    atom2: &AlkaliAtom,
+    state2: (usize, usize, f64, f64),
+    theta_deg: f64,
+    max_defect_mhz: f64,
+    dn_cut: usize,
+    max_e_field_v_cm: f64,
+    top_k: usize,
+) -> ForsterScanResult {
+    let (n0a, l0a, j0a, mj0a) = state1;
+    let (n0b, l0b, j0b, mj0b) = state2;
+    let theta_rad = theta_deg * PI / 180.0;
+
+    let e0a = atom1.energy_au(n0a, l0a, j0a);
+    let e0b = atom2.energy_au(n0b, l0b, j0b);
+    let nu0a = 1.0 / (-2.0 * e0a).max(1.0e-12).sqrt();
+    let nu0b = 1.0 / (-2.0 * e0b).max(1.0e-12).sqrt();
+
+    let cands1 = collect_e1_candidates(atom1, n0a, l0a, j0a, nu0a, dn_cut);
+    let cands2 = collect_e1_candidates(atom2, n0b, l0b, j0b, nu0b, dn_cut);
+
+    let same_pair = atom1.data.species == atom2.data.species
+        && n0a == n0b
+        && l0a == l0b
+        && (j0a - j0b).abs() < 1e-6
+        && (mj0a - mj0b).abs() < 1e-6;
+
+    struct RawChan {
+        n1: usize,
+        l1: usize,
+        j1: f64,
+        m1: f64,
+        n2: usize,
+        l2: usize,
+        j2: f64,
+        m2: f64,
+        defect_mhz: f64,
+        c3_ghz_um3: f64,
+        c6_ghz_um6: f64,
+    }
+
+    let mut seen_pair_labels: BTreeMap<(String, String), RawChan> = BTreeMap::new();
+
+    for &(n1, l1, j1, _nu1, r1) in &cands1 {
+        let e1 = atom1.energy_au(n1, l1, j1);
+        for &(n2, l2, j2, _nu2, r2) in &cands2 {
+            let e2 = atom2.energy_au(n2, l2, j2);
+            let defect_au = (e1 + e2) - (e0a + e0b);
+            let defect_mhz = defect_au * HA_TO_MHZ;
+            if defect_mhz.abs() > max_defect_mhz || defect_au.abs() < 1.0e-12 {
+                continue;
+            }
+
+            let mut ch_v2 = 0.0;
+            let mut best_v2 = 0.0;
+            let mut best_m1 = mj0a;
+            let mut best_m2 = mj0b;
+            for q1 in -1i32..=1 {
+                let m1 = mj0a + q1 as f64;
+                if m1.abs() > j1 + 1.0e-9 {
+                    continue;
+                }
+                let a1 = angular_e1_me(l1, j1, m1, l0a, j0a, mj0a, q1);
+                if a1.abs() < 1.0e-12 {
+                    continue;
+                }
+                for q2 in -1i32..=1 {
+                    let m2 = mj0b + q2 as f64;
+                    if m2.abs() > j2 + 1.0e-9 {
+                        continue;
+                    }
+                    let w_ang = multipole_angular_weight(1, 1, q1, q2, theta_rad);
+                    if w_ang.abs() < 1.0e-12 {
+                        continue;
+                    }
+                    let a2 = angular_e1_me(l2, j2, m2, l0b, j0b, mj0b, q2);
+                    if a2.abs() < 1.0e-12 {
+                        continue;
+                    }
+                    let v = w_ang * a1 * r1 * a2 * r2;
+                    let v2 = v * v;
+                    ch_v2 += v2;
+                    if v2 > best_v2 {
+                        best_v2 = v2;
+                        best_m1 = m1;
+                        best_m2 = m2;
+                    }
+                }
+            }
+
+            let c3 = ch_v2.sqrt() * C3_AU_TO_GHZ_UM3;
+            if c3 < 1.0e-3 {
+                continue;
+            }
+            let c6 = (-ch_v2 / defect_au) * C6_AU_TO_GHZ_UM6;
+
+            let la = fmt_state(n1, l1, j1);
+            let lb = fmt_state(n2, l2, j2);
+            let canon_key = if same_pair && la > lb {
+                (lb.clone(), la.clone())
+            } else {
+                (la.clone(), lb.clone())
+            };
+            if same_pair && seen_pair_labels.contains_key(&canon_key) {
+                continue;
+            }
+            seen_pair_labels.insert(
+                canon_key,
+                RawChan {
+                    n1,
+                    l1,
+                    j1,
+                    m1: best_m1,
+                    n2,
+                    l2,
+                    j2,
+                    m2: best_m2,
+                    defect_mhz,
+                    c3_ghz_um3: c3,
+                    c6_ghz_um6: c6,
+                },
+            );
+        }
+    }
+
+    let mut raw: Vec<RawChan> = seen_pair_labels.into_values().collect();
+    // Rank by smallest |Delta_0| first (tie-broken by strongest C3)
+    raw.sort_by(|a, b| {
+        a.defect_mhz
+            .abs()
+            .total_cmp(&b.defect_mhz.abs())
+            .then_with(|| b.c3_ghz_um3.total_cmp(&a.c3_ghz_um3))
+    });
+    raw.truncate(top_k.max(1));
+
+    // Non-perturbative electric-field tuning root finder for top candidates
+    let grid_e: Vec<f64> = {
+        let mut g = vec![0.0];
+        let mut e = 0.005;
+        while e <= max_e_field_v_cm {
+            g.push(e);
+            e = if e < 0.05 {
+                e + 0.005
+            } else if e < 0.25 {
+                e + 0.025
+            } else if e < 1.0 {
+                e + 0.1
+            } else {
+                e + 0.5
+            };
+        }
+        if *g.last().unwrap() < max_e_field_v_cm {
+            g.push(max_e_field_v_cm);
+        }
+        g
+    };
+
+    let mut candidates = Vec::with_capacity(raw.len());
+    for (idx, rc) in raw.into_iter().enumerate() {
+        let e_res = if idx < 8 && max_e_field_v_cm > 0.0 {
+            let eval_defect = |ef: f64| -> f64 {
+                let ea = single_atom_dressed_energy_au(
+                    atom1,
+                    n0a,
+                    l0a,
+                    j0a,
+                    mj0a,
+                    ef,
+                    0.0,
+                    2,
+                    (l0a + 2).max(5),
+                );
+                let eb = single_atom_dressed_energy_au(
+                    atom2,
+                    n0b,
+                    l0b,
+                    j0b,
+                    mj0b,
+                    ef,
+                    0.0,
+                    2,
+                    (l0b + 2).max(5),
+                );
+                let e1 = single_atom_dressed_energy_au(
+                    atom1,
+                    rc.n1,
+                    rc.l1,
+                    rc.j1,
+                    rc.m1,
+                    ef,
+                    0.0,
+                    2,
+                    (rc.l1 + 2).max(5),
+                );
+                let e2 = single_atom_dressed_energy_au(
+                    atom2,
+                    rc.n2,
+                    rc.l2,
+                    rc.j2,
+                    rc.m2,
+                    ef,
+                    0.0,
+                    2,
+                    (rc.l2 + 2).max(5),
+                );
+                ((e1 + e2) - (ea + eb)) * HA_TO_MHZ
+            };
+
+            let d0 = rc.defect_mhz;
+            let mut prev_e = 0.0;
+            let mut prev_d = d0;
+            let mut root = None;
+            for &ef in grid_e.iter().skip(1) {
+                let d_cur = eval_defect(ef);
+                if prev_d * d_cur <= 0.0 {
+                    let mut lo = prev_e;
+                    let mut hi = ef;
+                    let mut f_lo = prev_d;
+                    for _ in 0..24 {
+                        let mid = 0.5 * (lo + hi);
+                        let f_mid = eval_defect(mid);
+                        if f_mid.abs() < 1.0e-4 || (hi - lo) < 1.0e-6 {
+                            lo = mid;
+                            hi = mid;
+                            break;
+                        }
+                        if f_lo * f_mid <= 0.0 {
+                            hi = mid;
+                        } else {
+                            lo = mid;
+                            f_lo = f_mid;
+                        }
+                    }
+                    root = Some(0.5 * (lo + hi));
+                    break;
+                }
+                prev_e = ef;
+                prev_d = d_cur;
+            }
+            root
+        } else {
+            None
+        };
+
+        candidates.push(ForsterCandidate {
+            state_a: fmt_state(rc.n1, rc.l1, rc.j1),
+            state_b: fmt_state(rc.n2, rc.l2, rc.j2),
+            m_a: rc.m1,
+            m_b: rc.m2,
+            defect_zero_field_mhz: rc.defect_mhz,
+            c3_ghz_um3: rc.c3_ghz_um3,
+            c6_contrib_ghz_um6: rc.c6_ghz_um6,
+            e_res_v_cm: e_res,
+            e_res_mv_cm: e_res.map(|v| v * 1.0e3),
+        });
+    }
+
+    ForsterScanResult {
+        species1: atom1.data.species.clone(),
+        state1: fmt_state(n0a, l0a, j0a),
+        mj1: mj0a,
+        species2: atom2.data.species.clone(),
+        state2: fmt_state(n0b, l0b, j0b),
+        mj2: mj0b,
+        theta_deg,
+        max_defect_mhz,
+        candidates,
     }
 }
 
@@ -332,6 +1176,6 @@ pub fn compute_resonant_c3(
     let q2 = (s2.3 - s0b.3).round() as i32;
     let a1 = angular_e1_me(s1.1, s1.2, s1.3, s0a.1, s0a.2, s0a.3, q1);
     let a2 = angular_e1_me(s2.1, s2.2, s2.3, s0b.1, s0b.2, s0b.3, q2);
-    let w = dd_angular_weight(q1, q2, theta_deg * PI / 180.0);
+    let w = multipole_angular_weight(1, 1, q1, q2, theta_deg * PI / 180.0);
     (w * a1 * r1 * a2 * r2).abs() * C3_AU_TO_GHZ_UM3
 }

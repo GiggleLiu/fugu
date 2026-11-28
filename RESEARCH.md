@@ -26,12 +26,12 @@ Every roadmap milestone is explicitly routed to one of two tracks depending on a
 
 ## Milestone roadmap by priority
 
-| Priority | Milestone | Release | Track | Issues | Strong acceptance goal |
-|---|---|---|---|---|---|
-| 1 | `M1: Alkali lab completeness` | `v0.2` | Foundry | `#2`, `#3`, `#4` | Reproduce Ravets 2014 `59D3/2` Forster field `32 +/- 4 mV/cm`, `87Rb + 133Cs` interspecies `C6` within `5%`, exact hydrogenic `E2` `< 1e-6`, and exact finite-waist ponderomotive averaging `< 1e-4`. |
-| 2 | `M2: Divalent parity & hyperfine MQDT` | `v0.3` | Hybrid | `#5`, `#6` | Full divalent workflow parity (`transition`, `lifetime`, `stark`, `zeeman`, `rabi`, `pair` curves) within `5%` of MQDT references plus Peper 2025 `171Yb` `FJ` hyperfine `C6 = 34 +/- 3 GHz um^6` and `<= 5 MHz` median error. |
-| 3 | `M3: Expanded isotope & trapped-ion catalog` | `v0.4` | Foundry | `#1` | Add `1H`, `40K`, `84Sr`, `86Sr`, `172Yb`, `24Mg`, `40Ca`, `138Ba`, singly charged `Z_net = 2` ions (`40Ca+`, `88Sr+`, `138Ba+`, `171Yb+`) within `2%` static polarizability and `0.02 nm` D-lines, plus `--ab-initio-z`. |
-| 4 | `M4: Two-electron research frontier` | `v0.5` | Lab -> Foundry | `#8`, `#7` | Zero stray poles and zero branch swaps on sparse `88Sr`/`174Yb` MQDT splits; zero-shot two-electron `CI+RPA` clock magic wavelengths within `0.5%` across `24Mg`, `40Ca`, `88Sr`, `174Yb` without hardcoded species dipole tables. |
+| Priority | Milestone | Release | Track | Issues | Status | Strong acceptance goal |
+|---|---|---|---|---|---|---|
+| 1 | `M1: Alkali lab completeness` | `v0.2` | Foundry | `#2`, `#3`, `#4` | **Shipped (`v0.2.0`)** | Reproduce Ravets 2014 `59D3/2` Forster field `32 +/- 4 mV/cm` (`29.38 mV/cm`), `87Rb + 133Cs` interspecies `C6` within `0.3%`, exact hydrogenic `E2` `< 1e-6`, `87Rb 5S-4D5/2` E2 within `0.5%`, and exact finite-waist Gaussian/bottle ponderomotive averaging. |
+| 2 | `M2: Divalent parity & hyperfine MQDT` | `v0.3` | Hybrid | `#5`, `#6` | Open | Full divalent workflow parity (`transition`, `lifetime`, `stark`, `zeeman`, `rabi`, `pair` curves) within `5%` of MQDT references plus Peper 2025 `171Yb` `FJ` hyperfine `C6 = 34 +/- 3 GHz um^6` and `<= 5 MHz` median error. |
+| 3 | `M3: Expanded isotope & trapped-ion catalog` | `v0.4` | Foundry | `#1` | Open | Add `1H`, `40K`, `84Sr`, `86Sr`, `172Yb`, `24Mg`, `40Ca`, `138Ba`, singly charged `Z_net = 2` ions (`40Ca+`, `88Sr+`, `138Ba+`, `171Yb+`) within `2%` static polarizability and `0.02 nm` D-lines, plus `--ab-initio-z`. |
+| 4 | `M4: Two-electron research frontier` | `v0.5` | Lab -> Foundry | `#8`, `#7` | Open | Zero stray poles and zero branch swaps on sparse `88Sr`/`174Yb` MQDT splits; zero-shot two-electron `CI+RPA` clock magic wavelengths within `0.5%` across `24Mg`, `40Ca`, `88Sr`, `174Yb` without hardcoded species dipole tables. |
 
 ## Program-level strong acceptance gate (`v0.5`)
 

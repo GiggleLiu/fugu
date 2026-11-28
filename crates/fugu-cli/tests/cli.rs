@@ -51,6 +51,15 @@ fn cli_every_subcommand_emits_valid_json() {
     assert!(tr["reduced_e1_ea0"].as_f64().unwrap().abs() > 5.9);
     assert!(tr["uncertainty"]["reduced_e1_ea0_unc"].as_f64().unwrap() > 0.0);
 
+    let tr_e2 = run_json(&["transition", "87Rb", "5S1/2", "4D5/2", "--multipole", "e2"]);
+    assert_eq!(tr_e2["multipole"], "E2");
+    assert!((tr_e2["reduced_e2_ea02"].as_f64().unwrap().abs() - 40.37).abs() < 1.5);
+    assert!(tr_e2["uncertainty"]["reduced_e2_ea02_unc"].as_f64().unwrap() > 0.0);
+
+    let tr_mw = run_json(&["transition", "87Rb", "70S1/2", "70P3/2", "--e-field-v-m", "1.0"]);
+    assert!(tr_mw["omega_rabi_mhz"].as_f64().unwrap() > 30.0);
+    assert!(tr_mw["uncertainty"]["omega_rabi_mhz_unc"].as_f64().unwrap() > 0.0);
+
     let lf = run_json(&["lifetime", "87Rb", "70S1/2", "--temp", "300"]);
     assert!(lf["tau_total_us"].as_f64().unwrap() > 140.0);
     assert!(lf["uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0);
@@ -59,6 +68,23 @@ fn cli_every_subcommand_emits_valid_json() {
     assert!(pol["alpha_scalar_au"].as_f64().unwrap() > 315.0);
     assert!(pol["dielectric"]["epsilon_r"].as_f64().unwrap() > 1.0);
     assert!(pol["uncertainty"]["alpha_scalar_au_unc"].as_f64().unwrap() > 0.0);
+
+    let pol_tw = run_json(&[
+        "pol",
+        "87Rb",
+        "70S1/2",
+        "--wavelength",
+        "1064",
+        "--waist-um",
+        "0.8",
+        "--beam",
+        "bottle",
+        "--power-mw",
+        "5.0",
+    ]);
+    assert_eq!(pol_tw["tweezer"]["trap_character"], "attractive");
+    assert!(pol_tw["tweezer"]["trap_depth_mhz"].as_f64().unwrap() > 0.5);
+    assert!(pol_tw["tweezer_uncertainty"]["alpha_eff_center_au_unc"].as_f64().unwrap() > 0.0);
 
     let to = run_json(&["tuneout", "87Rb", "--state", "5S1/2_F1"]);
     assert!((to["wavelength_nm"].as_f64().unwrap() - 790.033).abs() < 0.02);
@@ -97,13 +123,35 @@ fn cli_every_subcommand_emits_valid_json() {
     assert!(pair["c6_ghz_um6"].as_f64().unwrap() > 800.0);
     assert!(pair["uncertainty"]["c6_ghz_um6_unc"].as_f64().unwrap() > 0.0);
 
+    let pair_het = run_json(&[
+        "pair",
+        "87Rb",
+        "70S1/2",
+        "--species2",
+        "133Cs",
+        "--state2",
+        "70S1/2",
+        "--steps",
+        "3",
+    ]);
+    assert!((pair_het["c6_ghz_um6"].as_f64().unwrap() - 1127.3).abs() < 35.0);
+
+    let pair_m5 = run_json(&["pair", "87Rb", "53D3/2", "--multipole-order", "5", "--steps", "3"]);
+    assert!(pair_m5["c5_ghz_um5"].as_f64().unwrap() > 0.15);
+    assert!(pair_m5["c8_ghz_um8"].as_f64().unwrap() < -2.0);
+    assert!(pair_m5["uncertainty"]["c5_ghz_um5_unc"].as_f64().unwrap() > 0.0);
+
+    let forster = run_json(&["forster", "87Rb", "59D3/2", "--max-defect-mhz", "100"]);
+    assert!((forster["candidates"][0]["e_res_mv_cm"].as_f64().unwrap() - 32.0).abs() <= 4.0);
+    assert!(forster["uncertainty"]["defect_mhz_unc"].as_f64().unwrap() > 0.0);
+
     let sr_pair = run_json(&["pair", "88Sr", "60_1S0"]);
     assert!(sr_pair["c6_ghz_um6"].as_f64().unwrap() < -70.0);
     assert!(sr_pair["uncertainty"]["c6_ghz_um6_unc"].as_f64().unwrap() > 0.0);
 
     let rdoc = run_json(&["reference"]);
     assert_eq!(rdoc["binary"], "fugu");
-    assert!(rdoc["commands"].as_array().unwrap().len() >= 12);
+    assert!(rdoc["commands"].as_array().unwrap().len() >= 13);
 
     let ver = run_json(&["verify"]);
     assert!(ver.as_array().unwrap().iter().all(|c| c["pass"].as_bool() == Some(true)));

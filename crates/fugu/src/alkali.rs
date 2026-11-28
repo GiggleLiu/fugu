@@ -7,18 +7,18 @@ use anyhow::{bail, Result};
 use nalgebra::{DMatrix, DVector};
 use serde::{Deserialize, Serialize};
 
-use crate::angular::{ck_j, wigner6j};
+use crate::angular::{ck_j, spin_orbit_polar_density, wigner6j};
 use crate::atoms::AtomData;
 use crate::constants::{
-    l_letter, omega_au_to_wavelength_nm, wavelength_nm_to_omega_au, ALPHA_FS, CM_TO_GHZ, HA_TO_GHZ,
-    HA_TO_MHZ,
+    l_letter, omega_au_to_wavelength_nm, wavelength_nm_to_omega_au, A0_UM, ALPHA_FS, CM_TO_GHZ,
+    C_AU, C_SI, EPS0_SI, HA_TO_CM, HA_TO_GHZ, HA_TO_MHZ, H_SI, POL_AU_TO_SI, TIME_AU_S,
 };
 use crate::core_df::{
     build_fock_exchange, default_cache_dir, load_or_solve_core, solve_rel_rpa_core,
     RelativisticCoreData,
 };
 use crate::fedvr::FeDvr;
-use crate::numerov::radial_e1_rydberg;
+use crate::numerov::{integrate_rydberg_wf_sqrt, radial_e1_rydberg, radial_e2_rydberg};
 
 /// Single alkali bound level result.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -47,6 +47,41 @@ pub struct PolarizabilityResult {
     pub alpha_tensor_au: f64,
     pub alpha_core_au: f64,
     pub method: String,
+}
+
+/// Optical tweezer beam profile for finite-waist ponderomotive averaging.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum TweezerBeam {
+    /// Fundamental Gaussian tweezer `TEM00`: `I(rho, z) = I0 (w0/w(z))^2 exp(-2 rho^2 / w(z)^2)`.
+    Gaussian,
+    /// Hollow Laguerre-Gaussian bottle beam `LG01`: `I(rho, z) = e * I0 (w0/w(z))^2 (2 rho^2 / w(z)^2) exp(-2 rho^2 / w(z)^2)`.
+    Bottle,
+}
+
+/// Finite-waist ponderomotive dynamic polarizability and trap-depth result.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TweezerPolarizabilityResult {
+    pub species: String,
+    pub state: String,
+    pub mj: f64,
+    pub wavelength_nm: f64,
+    pub waist_um: f64,
+    pub rayleigh_range_um: f64,
+    pub beam: TweezerBeam,
+    pub point_dipole_alpha_au: f64,
+    pub alpha_core_au: f64,
+    pub eta_pond_center: f64,
+    pub eta_pond_ring: f64,
+    pub alpha_eff_center_au: f64,
+    pub alpha_eff_ring_au: f64,
+    pub trap_character: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub power_mw: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shift_center_mhz: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trap_depth_mhz: Option<f64>,
 }
 
 /// Tune-out wavelength result.
@@ -242,9 +277,10 @@ impl AlkaliAtom {
         }
     }
 
-    /// Predict energy in reduced-mass atomic units (`-eb_cm / (2 * R_mu)`) for `(n, l, j)`.
+    /// Predict energy in standard Hartree atomic units (`-eb_cm / (2 * R_inf)`) for `(n, l, j)`.
+    /// Preserves exact isotope reduced-mass scaling (`R_mu / R_inf`) when converted via `HA_TO_GHZ` / `HA_TO_MHZ`.
     pub fn energy_au(&self, n: usize, l: usize, j: f64) -> f64 {
-        -self.binding_energy_cm(n, l, j) / self.data.hartree_mu_cm()
+        -self.binding_energy_cm(n, l, j) / HA_TO_CM
     }
 
     /// Predict binding energy in `cm^-1` for `(n, l, j)`.
@@ -271,7 +307,7 @@ impl AlkaliAtom {
                     n,
                     l,
                     j,
-                    energy_au: -eb_cm / h_cm,
+                    energy_au: -eb_cm / HA_TO_CM,
                     binding_energy_cm: eb_cm,
                     binding_energy_ghz: eb_cm * CM_TO_GHZ,
                     nu,
@@ -301,7 +337,7 @@ impl AlkaliAtom {
                     n,
                     l,
                     j,
-                    energy_au: -eb_cm / h_cm,
+                    energy_au: -eb_cm / HA_TO_CM,
                     binding_energy_cm: eb_cm,
                     binding_energy_ghz: eb_cm * CM_TO_GHZ,
                     nu,
@@ -346,15 +382,15 @@ impl AlkaliAtom {
             0.0
         };
 
-        let e_tot = e_h + e_fs + de_pol;
-        let eb_cm = -e_tot * h_cm;
+        let e_tot_mu = e_h + e_fs + de_pol;
+        let eb_cm = -e_tot_mu * h_cm;
         let nu = (rmu / eb_cm).sqrt();
         AlkaliLevel {
             species: self.data.species.clone(),
             n,
             l,
             j,
-            energy_au: e_tot,
+            energy_au: -eb_cm / HA_TO_CM,
             binding_energy_cm: eb_cm,
             binding_energy_ghz: eb_cm * CM_TO_GHZ,
             nu,
@@ -433,6 +469,68 @@ impl AlkaliAtom {
         let lv2 = self.level(n2, l2, j2);
         let rad = radial_e1_rydberg(lv1.nu, l1, lv2.nu, l2, self.data.alpha_d_core_au.value);
         c1 * rad
+    }
+
+    /// Reduced electric-quadrupole (E2) matrix element `<n1 l1 j1 || r^2 C^(2) || n2 l2 j2>`
+    /// in atomic units (`e a0^2`).
+    ///
+    /// Enforces exact parity and triangle selection rules via `ck_j(..., 2)`. Low-lying
+    /// transitions (`n <= n_base(l) + 2`) integrate on the cutoff-free FE-DVR radial grid;
+    /// Rydberg transitions use `x = sqrt(r)` Numerov integration.
+    pub fn reduced_e2(&self, n1: usize, l1: usize, j1: f64, n2: usize, l2: usize, j2: f64) -> f64 {
+        let c2 = ck_j(l1, j1, l2, j2, 2);
+        if c2.abs() < 1.0e-12 {
+            return 0.0;
+        }
+        let k1 = (l1, kappa_for(l1, j1));
+        let k2 = (l2, kappa_for(l2, j2));
+        if n1 <= self.data.n_base(l1) + 2
+            && n2 <= self.data.n_base(l2) + 2
+            && self.low_spec.contains_key(&k1)
+            && self.low_spec.contains_key(&k2)
+        {
+            let idx1 = n1 - (l1 + 1);
+            let idx2 = n2 - (l2 + 1);
+            let (ev1, v1) = &self.low_spec[&k1];
+            let (ev2, v2) = &self.low_spec[&k2];
+            if idx1 < ev1.len() && idx2 < ev2.len() {
+                let p1 = v1.column(idx1);
+                let p2 = v2.column(idx2);
+                let mut rad = 0.0;
+                for i in 0..self.grid.n() {
+                    let r = self.grid.r[i];
+                    rad += p1[i] * r * r * p2[i];
+                }
+                return c2 * rad;
+            }
+        }
+        let lv1 = self.level(n1, l1, j1);
+        let lv2 = self.level(n2, l2, j2);
+        let rad = radial_e2_rydberg(lv1.nu, l1, lv2.nu, l2, self.data.alpha_d_core_au.value);
+        c2 * rad
+    }
+
+    /// Spontaneous electric-quadrupole Einstein `A_E2` decay rate in `s^-1` from the upper state
+    /// of the pair `(n1, l1, j1) <-> (n2, l2, j2)`.
+    pub fn einstein_a_e2(
+        &self,
+        n1: usize,
+        l1: usize,
+        j1: f64,
+        n2: usize,
+        l2: usize,
+        j2: f64,
+    ) -> f64 {
+        let e1 = self.energy_au(n1, l1, j1);
+        let e2 = self.energy_au(n2, l2, j2);
+        let omega = (e2 - e1).abs();
+        if omega < 1.0e-12 {
+            return 0.0;
+        }
+        let j_upper = if e2 > e1 { j2 } else { j1 };
+        let q_red = self.reduced_e2(n1, l1, j1, n2, l2, j2);
+        let s_e2 = q_red * q_red;
+        (omega.powi(5) * s_e2) / (15.0 * C_AU.powi(5) * (2.0 * j_upper + 1.0) * TIME_AU_S)
     }
 
     /// Continuum-complete ground-state dynamic polarizability `alpha_0(omega)` in `a0^3`
@@ -695,4 +793,240 @@ impl AlkaliAtom {
             },
         }
     }
+
+    /// Compute finite-waist ponderomotive dynamic polarizability and trap depth for a Rydberg state
+    /// in a Gaussian (`TEM00`) or hollow bottle (`LG01`) optical tweezer of waist `waist_um`.
+    ///
+    /// Combines the point-like ionic core AC Stark response at the atom's position with exact 2D
+    /// spatial averaging of the Rydberg electron probability density `|psi_{n l j mj}(r)|^2`
+    /// over the 3D paraxial beam intensity profile `I(rho, z)`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn ponderomotive_polarizability(
+        &self,
+        n: usize,
+        l: usize,
+        j: f64,
+        mj: f64,
+        wavelength_nm: f64,
+        waist_um: f64,
+        beam: TweezerBeam,
+        power_mw: Option<f64>,
+    ) -> TweezerPolarizabilityResult {
+        let base_pol = self.polarizability(n, l, j, None, wavelength_nm);
+        let lv = self.level(n, l, j);
+        let ad = self.data.alpha_d_core_au.value;
+        let lam_um = wavelength_nm * 1.0e-3;
+        let z_r_um = std::f64::consts::PI * waist_um * waist_um / lam_um.max(1.0e-9);
+
+        let (eta_center, eta_ring) =
+            ponderomotive_beam_overlaps(lv.nu, l, j, mj, ad, waist_um, z_r_um, beam);
+
+        let alpha_val = base_pol.alpha_scalar_au - base_pol.alpha_core_au;
+        let f_core_center = match beam {
+            TweezerBeam::Gaussian => 1.0,
+            TweezerBeam::Bottle => 0.0,
+        };
+        let f_core_ring = match beam {
+            TweezerBeam::Gaussian => (-1.0_f64).exp(), // rho = w0 / sqrt(2) -> exp(-2 rho^2 / w0^2) = e^-1
+            TweezerBeam::Bottle => 1.0, // normalized peak intensity at ring rho = w0 / sqrt(2)
+        };
+
+        let alpha_eff_center = base_pol.alpha_core_au * f_core_center + alpha_val * eta_center;
+        let alpha_eff_ring = base_pol.alpha_core_au * f_core_ring + alpha_val * eta_ring;
+
+        // Energy shift U = -const * alpha_eff * I0, so center is trapped (U_center < U_ring) iff alpha_eff_center > alpha_eff_ring!
+        let trap_character = if alpha_eff_center > alpha_eff_ring {
+            "attractive".to_string()
+        } else {
+            "repulsive".to_string()
+        };
+
+        let (shift_center_mhz, trap_depth_mhz) = if let Some(p_mw) = power_mw {
+            let p_w = p_mw * 1.0e-3;
+            let w_m = waist_um * 1.0e-6;
+            // Peak intensity I0 = 2 P / (pi w0^2) for Gaussian; for normalized LG01 total power P = pi w0^2 I_peak * e / 2 -> I_peak = 2 P / (e * pi w0^2)
+            let i0_si = match beam {
+                TweezerBeam::Gaussian => 2.0 * p_w / (std::f64::consts::PI * w_m * w_m),
+                TweezerBeam::Bottle => {
+                    2.0 * p_w / (std::f64::consts::E * std::f64::consts::PI * w_m * w_m)
+                }
+            };
+            let au_to_mhz = (POL_AU_TO_SI * i0_si) / (2.0 * C_SI * EPS0_SI * H_SI) * 1.0e-6;
+            let u_center = -alpha_eff_center * au_to_mhz;
+            let u_ring = -alpha_eff_ring * au_to_mhz;
+            (Some(u_center), Some(u_ring - u_center))
+        } else {
+            (None, None)
+        };
+
+        TweezerPolarizabilityResult {
+            species: self.data.species.clone(),
+            state: base_pol.state,
+            mj,
+            wavelength_nm,
+            waist_um,
+            rayleigh_range_um: z_r_um,
+            beam,
+            point_dipole_alpha_au: base_pol.alpha_scalar_au,
+            alpha_core_au: base_pol.alpha_core_au,
+            eta_pond_center: eta_center,
+            eta_pond_ring: eta_ring,
+            alpha_eff_center_au: alpha_eff_center,
+            alpha_eff_ring_au: alpha_eff_ring,
+            trap_character,
+            power_mw,
+            shift_center_mhz,
+            trap_depth_mhz,
+        }
+    }
+}
+
+/// Exact Gauss-Legendre nodes and weights on `[-1, 1]` via symmetric Golub-Welsch tridiagonal solve.
+fn gauss_legendre_nodes_weights(n: usize) -> (Vec<f64>, Vec<f64>) {
+    let mut jac = DMatrix::<f64>::zeros(n, n);
+    for i in 0..(n - 1) {
+        let k = (i + 1) as f64;
+        let b = k / (4.0 * k * k - 1.0).sqrt();
+        jac[(i, i + 1)] = b;
+        jac[(i + 1, i)] = b;
+    }
+    let eig = jac.symmetric_eigen();
+    let mut pairs: Vec<(f64, f64)> = (0..n)
+        .map(|i| {
+            let x = eig.eigenvalues[i];
+            let w = 2.0 * eig.eigenvectors[(0, i)].powi(2);
+            (x, w)
+        })
+        .collect();
+    pairs.sort_by(|a, b| a.0.total_cmp(&b.0));
+    (pairs.iter().map(|p| p.0).collect(), pairs.iter().map(|p| p.1).collect())
+}
+
+/// Normalized optical intensity profile `I(rho, z) / I_peak` for Gaussian (`TEM00`) or bottle (`LG01`) beams.
+fn beam_intensity_ratio(rho_um: f64, z_um: f64, w0_um: f64, z_r_um: f64, beam: TweezerBeam) -> f64 {
+    let wz_sq = w0_um * w0_um * (1.0 + (z_um / z_r_um).powi(2));
+    let w_ratio_sq = (w0_um * w0_um) / wz_sq;
+    let u = 2.0 * rho_um * rho_um / wz_sq;
+    match beam {
+        TweezerBeam::Gaussian => w_ratio_sq * (-u).exp(),
+        TweezerBeam::Bottle => std::f64::consts::E * w_ratio_sq * u * (-u).exp(),
+    }
+}
+
+/// Compute exact 2D/3D spatial overlap `eta = <psi | I(r) / I_peak | psi>` at trap center (`rho0 = 0`)
+/// and at the reference ring (`rho0 = w0 / sqrt(2)`).
+#[allow(clippy::too_many_arguments)]
+pub fn ponderomotive_beam_overlaps(
+    nu: f64,
+    l: usize,
+    j: f64,
+    mj: f64,
+    alpha_d: f64,
+    waist_um: f64,
+    z_r_um: f64,
+    beam: TweezerBeam,
+) -> (f64, f64) {
+    let (xs, ys) = integrate_rydberg_wf_sqrt(nu, l, alpha_d, 0.4, 0.02);
+    let hx = xs[1] - xs[0];
+    let (gl_mu, gl_w) = gauss_legendre_nodes_weights(24);
+    let theta_dens: Vec<f64> =
+        gl_mu.iter().map(|&mu| spin_orbit_polar_density(l, j, mj, mu)).collect();
+
+    let rho0_ring = waist_um / std::f64::consts::SQRT_2;
+    let n_phi = 16usize;
+    let cos_phis: Vec<f64> = (0..n_phi)
+        .map(|k| (2.0 * std::f64::consts::PI * (k as f64) / (n_phi as f64)).cos())
+        .collect();
+
+    let mut eta_center = 0.0;
+    let mut eta_ring = 0.0;
+    let mut norm_check = 0.0;
+
+    for (i, (&x, &y)) in xs.iter().zip(ys.iter()).enumerate() {
+        let p_rad = 2.0 * x * x * y * y;
+        if p_rad < 1.0e-18 {
+            continue;
+        }
+        let wt_r = if i == 0 || i + 1 == xs.len() { 0.5 } else { 1.0 } * hx;
+        let r_um = x * x * A0_UM;
+        norm_check += wt_r * p_rad;
+
+        let mut ang_c = 0.0;
+        let mut ang_r = 0.0;
+        for ((&mu, &w_mu), &dens) in gl_mu.iter().zip(gl_w.iter()).zip(theta_dens.iter()) {
+            let sin_th = (1.0 - mu * mu).max(0.0).sqrt();
+            let rho_e = r_um * sin_th;
+            let z_e = r_um * mu;
+            let w_ang = w_mu * dens;
+            ang_c += w_ang * beam_intensity_ratio(rho_e, z_e, waist_um, z_r_um, beam);
+
+            let mut phi_avg = 0.0;
+            for &cphi in &cos_phis {
+                let rho_tot =
+                    (rho0_ring * rho0_ring + rho_e * rho_e + 2.0 * rho0_ring * rho_e * cphi)
+                        .max(0.0)
+                        .sqrt();
+                phi_avg += beam_intensity_ratio(rho_tot, z_e, waist_um, z_r_um, beam);
+            }
+            ang_r += w_ang * (phi_avg / (n_phi as f64));
+        }
+        eta_center += wt_r * p_rad * ang_c;
+        eta_ring += wt_r * p_rad * ang_r;
+    }
+
+    if norm_check > 0.0 {
+        (eta_center / norm_check, eta_ring / norm_check)
+    } else {
+        (0.0, 0.0)
+    }
+}
+
+/// Exact cutoff-free FE-DVR hydrogenic `E2` radial and reduced matrix elements
+/// `(<n1 l1 | r^2 | n2 l2>, <n1 l1 j1 || r^2 C^(2) || n2 l2 j2>)` for pure `-1/r` Coulomb potential.
+pub fn exact_hydrogen_e2_fedvr(
+    n1: usize,
+    l1: usize,
+    j1: f64,
+    n2: usize,
+    l2: usize,
+    j2: f64,
+) -> (f64, f64) {
+    let c2 = ck_j(l1, j1, l2, j2, 2);
+    if c2.abs() < 1.0e-12 {
+        return (0.0, 0.0);
+    }
+    let n_max = n1.max(n2) as f64;
+    let r_max = (2.0 * n_max * (n_max + 8.0)).max(55.0);
+    let edges = FeDvr::graded_edges(r_max, 12, 12, 0.005, 6.0, 1.3);
+    let grid = FeDvr::new(edges, 8, true);
+    let ng = grid.n();
+
+    let solve_l = |n: usize, l: usize| -> DVector<f64> {
+        let mut h = grid.t_kin.clone();
+        let ll = (l * (l + 1)) as f64;
+        for i in 0..ng {
+            let r = grid.r[i];
+            h[(i, i)] += -1.0 / r + 0.5 * ll / (r * r);
+        }
+        let eig = h.symmetric_eigen();
+        let mut order: Vec<usize> = (0..ng).collect();
+        order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
+        let idx = n - (l + 1);
+        let mut v = eig.eigenvectors.column(order[idx]).into_owned();
+        if let Some(&sig) = v.iter().rev().find(|&&x| x.abs() > 1e-4) {
+            if sig < 0.0 {
+                v = -v;
+            }
+        }
+        v
+    };
+
+    let p1 = solve_l(n1, l1);
+    let p2 = solve_l(n2, l2);
+    let mut rad = 0.0;
+    for i in 0..ng {
+        let r = grid.r[i];
+        rad += p1[i] * r * r * p2[i];
+    }
+    (rad, c2 * rad)
 }

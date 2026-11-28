@@ -6,10 +6,11 @@ use nalgebra::DMatrix;
 use serde::{Deserialize, Serialize};
 
 use crate::alkali::AlkaliAtom;
-use crate::angular::{angular_e1_me, angular_sin2_theta_me, ck_j, lande_gj};
+use crate::angular::{angular_e1_me, angular_sin2_theta_me, ck_j, lande_gj, wigner3j};
 use crate::constants::{
-    l_letter, B_AU_GAUSS, C_AU, EPS0_SI, E_AU_V_PER_CM, E_CHARGE_SI, HA_TO_GHZ, HA_TO_HZ,
-    HA_TO_MHZ, H_SI, KB_AU_PER_K, MU_B_MHZ_PER_G, POL_AU_TO_MHZ_PER_VCM2, POL_AU_TO_SI, TIME_AU_S,
+    l_letter, omega_au_to_wavelength_nm, A0_M, B_AU_GAUSS, C_AU, C_SI, EPS0_SI, E_AU_V_PER_CM,
+    E_CHARGE_SI, HA_TO_GHZ, HA_TO_HZ, HA_TO_MHZ, H_SI, KB_AU_PER_K, MU_B_MHZ_PER_G,
+    POL_AU_TO_MHZ_PER_VCM2, POL_AU_TO_SI, TIME_AU_S,
 };
 use crate::numerov::{radial_e1_rydberg, radial_e2_rydberg};
 
@@ -107,6 +108,29 @@ pub struct DielectricEstimate {
     pub number_density_m3: f64,
     pub epsilon_r: f64,
     pub n_minus_1: f64,
+}
+
+/// Single-photon E1 (optical or microwave) or E2 transition and drive calculation.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SinglePhotonDriveResult {
+    pub species: String,
+    pub state1: String,
+    pub state2: String,
+    pub multipole: String,
+    pub frequency_ghz: f64,
+    pub wavelength_nm: f64,
+    pub reduced_me_au: f64,
+    pub reduced_me_unit: String,
+    pub max_m_coupling_au: f64,
+    pub einstein_a_s_inv: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub e_field_v_m: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub intensity_mw_cm2: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub omega_rabi_mhz: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pi_pulse_us: Option<f64>,
 }
 
 /// Compute real relative permittivity `epsilon_r` and `n - 1` of a dilute atomic gas
@@ -538,4 +562,197 @@ pub fn compute_two_photon_rabi(
         light_shift_ground_mhz,
         light_shift_rydberg_mhz,
     }
+}
+
+/// Compute single-photon `E1` (optical or microwave) or `E2` transition properties and optional
+/// single-photon Rabi frequency `Omega / (2 pi)` for an oscillating electric field `e_field_v_m` (V/m).
+pub fn compute_single_photon_drive(
+    atom: &AlkaliAtom,
+    s1: (usize, usize, f64),
+    s2: (usize, usize, f64),
+    multipole: &str,
+    e_field_v_m: Option<f64>,
+) -> SinglePhotonDriveResult {
+    let (n1, l1, j1) = s1;
+    let (n2, l2, j2) = s2;
+    let e1 = atom.energy_au(n1, l1, j1);
+    let e2 = atom.energy_au(n2, l2, j2);
+    let omega_au = (e2 - e1).abs();
+    let freq_ghz = omega_au * HA_TO_GHZ;
+    let wl_nm = omega_au_to_wavelength_nm(omega_au);
+    let j_upper = if e2 >= e1 { j2 } else { j1 };
+
+    let is_e2 = multipole.eq_ignore_ascii_case("e2");
+    let k_rank = if is_e2 { 2usize } else { 1usize };
+
+    let (reduced_me_au, reduced_me_unit, einstein_a_s_inv) = if is_e2 {
+        let q = atom.reduced_e2(n1, l1, j1, n2, l2, j2);
+        let a = atom.einstein_a_e2(n1, l1, j1, n2, l2, j2);
+        (q, "e a0^2".to_string(), a)
+    } else {
+        let d = atom.reduced_e1(n1, l1, j1, n2, l2, j2);
+        let pref_a = 4.0 / (3.0 * C_AU.powi(3) * (2.0 * j_upper + 1.0) * TIME_AU_S);
+        let a = pref_a * omega_au.powi(3) * d * d;
+        (d, "e a0".to_string(), a)
+    };
+
+    // Maximum Zeeman-resolved coupling |<j1 m1 | T^(k)_q | j2 m2>| across allowed (m1, m2, q).
+    let j1_2 = (2.0 * j1).round() as i32;
+    let j2_2 = (2.0 * j2).round() as i32;
+    let mut max_3j = 0.0_f64;
+    let mut m1_2 = -j1_2;
+    while m1_2 <= j1_2 {
+        let m1 = 0.5 * m1_2 as f64;
+        let mut m2_2 = -j2_2;
+        while m2_2 <= j2_2 {
+            let m2 = 0.5 * m2_2 as f64;
+            let q = ((m1_2 - m2_2) / 2) as f64;
+            if q.abs() <= k_rank as f64 + 1e-9 {
+                let w = wigner3j(j1, k_rank as f64, j2, -m1, q, m2).abs();
+                if w > max_3j {
+                    max_3j = w;
+                }
+            }
+            m2_2 += 2;
+        }
+        m1_2 += 2;
+    }
+    let max_m_coupling_au = max_3j * reduced_me_au.abs();
+
+    let (intensity_mw_cm2, omega_rabi_mhz, pi_pulse_us) = if let Some(ef) = e_field_v_m {
+        let ef_abs = ef.abs();
+        let intensity = 0.5 * C_SI * EPS0_SI * ef_abs * ef_abs * 0.1; // W/m^2 -> mW/cm^2
+        let rabi_mhz = if is_e2 {
+            // Plane-wave E2 coupling: Omega / (2 pi) = (k * E0 * e * a0^2 * |Q_eff|) / (2 * sqrt(6) * h)
+            let k_si = if wl_nm.is_finite() && wl_nm > 0.0 {
+                2.0 * std::f64::consts::PI / (wl_nm * 1.0e-9)
+            } else {
+                0.0
+            };
+            (k_si * ef_abs * E_CHARGE_SI * A0_M * A0_M * max_m_coupling_au
+                / (2.0 * 6.0_f64.sqrt() * H_SI))
+                * 1.0e-6
+        } else {
+            // Single-photon E1 Rabi frequency: Omega / (2 pi) = (d_eff * E0) / h
+            (max_m_coupling_au * E_CHARGE_SI * A0_M * ef_abs / H_SI) * 1.0e-6
+        };
+        let t_pi = if rabi_mhz > 0.0 { 0.5 / rabi_mhz } else { f64::INFINITY };
+        (Some(intensity), Some(rabi_mhz), Some(t_pi))
+    } else {
+        (None, None, None)
+    };
+
+    let fmt_s =
+        |n: usize, l: usize, j: f64| format!("{}{}{}/2", n, l_letter(l), (2.0 * j).round() as i32);
+    SinglePhotonDriveResult {
+        species: atom.data.species.clone(),
+        state1: fmt_s(n1, l1, j1),
+        state2: fmt_s(n2, l2, j2),
+        multipole: if is_e2 { "E2".to_string() } else { "E1".to_string() },
+        frequency_ghz: freq_ghz,
+        wavelength_nm: wl_nm,
+        reduced_me_au,
+        reduced_me_unit,
+        max_m_coupling_au,
+        einstein_a_s_inv,
+        e_field_v_m,
+        intensity_mw_cm2,
+        omega_rabi_mhz,
+        pi_pulse_us,
+    }
+}
+
+/// Compute the exact single-atom dressed eigenenergy `E(E_z, B_z)` in atomic units for state
+/// `(n0, l0, j0, mj)` in collinear electric (`e_field_v_cm`) and magnetic (`b_field_gauss`) fields.
+#[allow(clippy::too_many_arguments)]
+pub fn single_atom_dressed_energy_au(
+    atom: &AlkaliAtom,
+    n0: usize,
+    l0: usize,
+    j0: f64,
+    mj: f64,
+    e_field_v_cm: f64,
+    b_field_gauss: f64,
+    dn: usize,
+    l_max: usize,
+) -> f64 {
+    let e0 = atom.energy_au(n0, l0, j0);
+    if e_field_v_cm.abs() < 1.0e-12 && b_field_gauss.abs() < 1.0e-12 {
+        return e0;
+    }
+
+    let ef_au = e_field_v_cm / E_AU_V_PER_CM;
+    let bf_au = b_field_gauss / B_AU_GAUSS;
+    let ad = atom.data.alpha_d_core_au.value;
+    let n_lo = n0.saturating_sub(dn).max(atom.data.n_base(0));
+    let n_hi = n0 + dn;
+    let l_hi = l_max.max(l0 + 2);
+    let need_opposite_parity = ef_au.abs() >= 1.0e-15;
+
+    let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
+    let mut target_idx = 0usize;
+    for n in n_lo..=n_hi {
+        for l in 0..=l_hi.min(n - 1) {
+            if !need_opposite_parity && (l as i32 - l0 as i32).rem_euclid(2) != 0 {
+                continue;
+            }
+            let js: Vec<f64> =
+                if l == 0 { vec![0.5] } else { vec![l as f64 - 0.5, l as f64 + 0.5] };
+            for j in js {
+                if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
+                    let e_au = atom.energy_au(n, l, j);
+                    let nu = 1.0 / (-2.0 * e_au).max(1.0e-12).sqrt();
+                    if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
+                        target_idx = basis.len();
+                    }
+                    basis.push((n, l, j, e_au, nu));
+                }
+            }
+        }
+    }
+
+    let dim = basis.len();
+    let mut h = DMatrix::<f64>::zeros(dim, dim);
+    for (i, &(_, l1, j1, e_au, nu1)) in basis.iter().enumerate() {
+        let lin_au = 0.5 * lande_gj(l1, j1) * mj * bf_au;
+        h[(i, i)] = (e_au - e0) + lin_au;
+        if bf_au.abs() >= 1.0e-15 {
+            let ang_d = angular_sin2_theta_me(l1, j1, mj, l1, j1, mj);
+            if ang_d.abs() > 1.0e-12 {
+                let r2 = radial_e2_rydberg(nu1, l1, nu1, l1, ad);
+                h[(i, i)] += 0.125 * bf_au * bf_au * ang_d * r2;
+            }
+        }
+        for (k, &(_, l2, j2, _, nu2)) in basis.iter().enumerate().skip(i + 1) {
+            let mut val = 0.0;
+            if ef_au.abs() >= 1.0e-15 && l1.abs_diff(l2) == 1 && (j1 - j2).abs() <= 1.0 + 1.0e-9 {
+                let ang = angular_e1_me(l1, j1, mj, l2, j2, mj, 0);
+                if ang.abs() > 1.0e-12 {
+                    val += ef_au * ang * radial_e1_rydberg(nu1, l1, nu2, l2, ad);
+                }
+            }
+            if bf_au.abs() >= 1.0e-15 && (l1.abs_diff(l2) == 0 || l1.abs_diff(l2) == 2) {
+                let ang = angular_sin2_theta_me(l1, j1, mj, l2, j2, mj);
+                if ang.abs() > 1.0e-12 {
+                    val += 0.125 * bf_au * bf_au * ang * radial_e2_rydberg(nu1, l1, nu2, l2, ad);
+                }
+            }
+            if val != 0.0 {
+                h[(i, k)] = val;
+                h[(k, i)] = val;
+            }
+        }
+    }
+
+    let eig = h.symmetric_eigen();
+    let mut best_col = 0usize;
+    let mut best_ov = -1.0f64;
+    for c in 0..dim {
+        let ov = eig.eigenvectors[(target_idx, c)].powi(2);
+        if ov > best_ov {
+            best_ov = ov;
+            best_col = c;
+        }
+    }
+    e0 + eig.eigenvalues[best_col]
 }

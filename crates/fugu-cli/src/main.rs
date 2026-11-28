@@ -7,22 +7,23 @@ use anyhow::{bail, Result};
 use clap::{CommandFactory, Parser, Subcommand};
 use serde::Serialize;
 
-use fugu::constants::{l_letter, omega_au_to_wavelength_nm, CM_TO_GHZ, HA_TO_GHZ};
+use fugu::constants::{l_letter, CM_TO_GHZ};
 use fugu::core_df::default_cache_dir;
 use fugu::fedvr::FeDvr;
 use fugu::seaton::SeatonInterpolator;
 use fugu::uncertainty::{
-    alkali_level_unc, alkali_pair_unc, alkali_transition_unc, alkali_tuneout_unc,
-    divalent_level_unc, divalent_magic_unc, divalent_pair_unc, divalent_transition_unc,
-    lifetime_unc, polarizability_unc, rabi_unc, stark_unc, zeeman_unc,
+    alkali_level_unc, alkali_pair_unc, alkali_tuneout_unc, divalent_level_unc, divalent_magic_unc,
+    divalent_pair_unc, divalent_transition_unc, forster_scan_unc, lifetime_unc, polarizability_unc,
+    rabi_unc, single_photon_drive_unc, stark_unc, tweezer_pol_unc, zeeman_unc,
 };
 use fugu::{
-    clausius_mossotti, compute_lifetime, compute_pair_interaction, compute_resonant_c3,
-    compute_stark_map, compute_two_photon_rabi, compute_zeeman_map, list_atoms, load_atom,
-    load_atom_file, AlkaliAtom, DivalentAtom, StateSpec,
+    clausius_mossotti, compute_lifetime, compute_pair_interaction, compute_pair_interaction_ext,
+    compute_resonant_c3, compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi,
+    compute_zeeman_map, exact_hydrogen_e2_fedvr, list_atoms, load_atom, load_atom_file,
+    scan_forster_resonances, AlkaliAtom, DivalentAtom, PairConfig, StateSpec, TweezerBeam,
 };
 
-const CONTRACT_VERSION: &str = "0.1.0";
+const CONTRACT_VERSION: &str = "0.2.0";
 
 #[derive(Parser, Debug)]
 #[command(
@@ -84,14 +85,20 @@ enum Commands {
         #[arg(long, default_value_t = 30)]
         n_max: usize,
     },
-    /// Compute transition frequency, vacuum wavelength, and reduced E1 matrix element
+    /// Compute transition frequency, vacuum wavelength, E1/E2 matrix element, and microwave Rabi drive
     Transition {
         /// Isotope name
         species: String,
-        /// Initial state label (e.g. 5S1/2, 6P3/2, 14_1D2)
+        /// Initial state label (e.g. 5S1/2, 6P3/2, 70S1/2, 14_1D2)
         state1: String,
-        /// Final state label (e.g. 5P3/2, 70S1/2, 15_1D2)
+        /// Final state label (e.g. 5P3/2, 4D5/2, 70P3/2, 15_1D2)
         state2: String,
+        /// Multipole order: e1 (electric dipole) or e2 (electric quadrupole)
+        #[arg(long, default_value = "e1")]
+        multipole: String,
+        /// Optional oscillating electric field amplitude in V/m for single-photon microwave/optical Rabi rate
+        #[arg(long)]
+        e_field_v_m: Option<f64>,
     },
     /// Compute radiative (T=0) and blackbody-radiation (T>0) lifetime and dominant decay channels
     Lifetime {
@@ -103,7 +110,7 @@ enum Commands {
         #[arg(long, default_value_t = 300.0)]
         temp: f64,
     },
-    /// Compute dynamic polarizability, AC Stark shift, and optional dilute-vapor dielectric constant
+    /// Compute dynamic polarizability, finite-waist ponderomotive tweezer shift, and vapor dielectric constant
     Pol {
         /// Alkali isotope name
         species: String,
@@ -115,6 +122,18 @@ enum Commands {
         /// Optional atomic vapor number density in m^-3 for Clausius-Mossotti dielectric constant
         #[arg(long)]
         density: Option<f64>,
+        /// Optional optical tweezer 1/e^2 beam waist in um for finite-waist ponderomotive averaging
+        #[arg(long)]
+        waist_um: Option<f64>,
+        /// Optical tweezer beam profile when --waist-um is set: gaussian (TEM00) or bottle (LG01)
+        #[arg(long, default_value = "gaussian")]
+        beam: String,
+        /// Magnetic projection m_j for finite-waist angular averaging (defaults to +J)
+        #[arg(long)]
+        mj: Option<f64>,
+        /// Optional tweezer optical power in mW for AC Stark trap shift and radial depth in MHz
+        #[arg(long)]
+        power_mw: Option<f64>,
     },
     /// Find ground-state tune-out wavelength (alkali) or clock magic wavelength (Sr/Yb)
     Tuneout {
@@ -200,12 +219,18 @@ enum Commands {
         #[arg(long, default_value_t = 20.0)]
         w2_um: f64,
     },
-    /// Compute asymptotic C6, blockade radius, Forster channels, and non-perturbative pair potential V(R, theta)
+    /// Compute asymptotic C5/C6/C8, blockade radius, Forster channels, and V(R, theta) with optional (E, B) fields
     Pair {
         /// Isotope name (alkali for full V(R, theta); divalent 1S0 for asymptotic C6)
         species: String,
         /// Single-atom target state (e.g. 70S1/2, 53D3/2, 60_1S0)
         state: String,
+        /// Optional second isotope name for heteronuclear pairs (e.g. 133Cs; defaults to <species>)
+        #[arg(long)]
+        species2: Option<String>,
+        /// Optional second atom state (e.g. 84S1/2; defaults to <state>)
+        #[arg(long)]
+        state2: Option<String>,
         /// Minimum interatomic distance in um
         #[arg(long, default_value_t = 3.5)]
         r_min: f64,
@@ -218,9 +243,21 @@ enum Commands {
         /// Angle theta in degrees between quantization axis z and interatomic axis R
         #[arg(long, default_value_t = 0.0)]
         theta: f64,
-        /// Magnetic projection m_j (defaults to +J)
+        /// Magnetic projection m_j for atom 1 (defaults to +J)
         #[arg(long)]
         mj: Option<f64>,
+        /// Magnetic projection m_j for atom 2 (defaults to --mj if homonuclear, else +J2)
+        #[arg(long)]
+        mj2: Option<f64>,
+        /// External DC electric field E_z in V/cm
+        #[arg(long, default_value_t = 0.0)]
+        e_field: f64,
+        /// External magnetic field B_z in Gauss
+        #[arg(long, default_value_t = 0.0)]
+        b_field: f64,
+        /// Maximum electrostatic multipole order: 3 (R^-3 C6), 4 (+R^-4 C8), or 5 (+R^-5 C5)
+        #[arg(long, default_value_t = 3)]
+        multipole_order: usize,
         /// Reference laser Rabi frequency in MHz for blockade radius R_b = (|C6|/Omega)^(1/6)
         #[arg(long, default_value_t = 2.0)]
         omega_mhz: f64,
@@ -228,9 +265,43 @@ enum Commands {
         #[arg(long, default_value_t = 5)]
         dn: usize,
     },
+    /// Scan near-resonant Forster pair channels and solve electric tuning fields E_res
+    Forster {
+        /// Isotope name for atom 1 (e.g. 87Rb)
+        species: String,
+        /// Target state for atom 1 (e.g. 59D3/2)
+        state: String,
+        /// Optional second isotope name for heteronuclear scan (defaults to <species>)
+        #[arg(long)]
+        species2: Option<String>,
+        /// Optional second atom state (defaults to <state>)
+        #[arg(long)]
+        state2: Option<String>,
+        /// Magnetic projection m_j for atom 1 (defaults to +J)
+        #[arg(long)]
+        mj: Option<f64>,
+        /// Magnetic projection m_j for atom 2 (defaults to --mj or +J2)
+        #[arg(long)]
+        mj2: Option<f64>,
+        /// Angle theta in degrees between quantization axis z and interatomic axis R
+        #[arg(long, default_value_t = 0.0)]
+        theta: f64,
+        /// Maximum zero-field Forster defect window |Delta_0| in MHz
+        #[arg(long, default_value_t = 500.0)]
+        max_defect_mhz: f64,
+        /// Principal quantum number search window +/-dn
+        #[arg(long, default_value_t = 4)]
+        dn: usize,
+        /// Maximum DC electric field in V/cm searched for exact Forster tuning E_res
+        #[arg(long, default_value_t = 2.0)]
+        max_e_field: f64,
+        /// Maximum number of ranked channels to display
+        #[arg(long, default_value_t = 10)]
+        top: usize,
+    },
     /// Run built-in numerical and literature physics verification checks
     Verify {
-        /// Run the full 36-case user-workflow benchmark suite across all commands and species
+        /// Run the full 44-case user-workflow benchmark suite across all commands and species
         #[arg(long)]
         all: bool,
     },
@@ -609,44 +680,73 @@ fn main() -> Result<()> {
                 }
             }
         }
-        Commands::Transition { species, state1, state2 } => {
+        Commands::Transition { species, state1, state2, multipole, e_field_v_m } => {
             let data = load_species(&cli, species)?;
             let s1 = StateSpec::parse(state1)?;
             let s2 = StateSpec::parse(state2)?;
             if data.is_alkali() {
+                let is_e2 = multipole.eq_ignore_ascii_case("e2");
+                if !is_e2 && !multipole.eq_ignore_ascii_case("e1") {
+                    bail!("unsupported --multipole '{}'; expected 'e1' or 'e2'", multipole);
+                }
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-                let e1 = atom.energy_au(s1.n, s1.l, s1.j);
-                let e2 = atom.energy_au(s2.n, s2.l, s2.j);
-                let omega_au = (e2 - e1).abs();
-                let freq_ghz = omega_au * HA_TO_GHZ;
-                let wl_nm = omega_au_to_wavelength_nm(omega_au);
-                let d_red = atom.reduced_e1(s1.n, s1.l, s1.j, s2.n, s2.l, s2.j);
-                let unc = alkali_transition_unc(
-                    &atom, s1.n, s1.l, s1.j, s2.n, s2.l, s2.j, freq_ghz, wl_nm, d_red,
+                let drv = compute_single_photon_drive(
+                    &atom,
+                    (s1.n, s1.l, s1.j),
+                    (s2.n, s2.l, s2.j),
+                    multipole,
+                    *e_field_v_m,
                 );
+                let unc =
+                    single_photon_drive_unc(&atom, (s1.n, s1.l, s1.j), (s2.n, s2.l, s2.j), &drv);
                 #[derive(Serialize)]
                 struct TransOut {
                     species: String,
                     state1: String,
                     state2: String,
+                    multipole: String,
                     frequency_ghz: f64,
                     wavelength_nm: f64,
-                    reduced_e1_ea0: f64,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    reduced_e1_ea0: Option<f64>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    reduced_e2_ea02: Option<f64>,
+                    max_m_coupling_au: f64,
+                    einstein_a_s_inv: f64,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    e_field_v_m: Option<f64>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    intensity_mw_cm2: Option<f64>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    omega_rabi_mhz: Option<f64>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    pi_pulse_us: Option<f64>,
                     uncertainty: fugu::uncertainty::TransitionUncertainty,
                 }
                 let out = TransOut {
-                    species: atom.data.species.clone(),
+                    species: drv.species,
                     state1: s1.display_label(),
                     state2: s2.display_label(),
-                    frequency_ghz: freq_ghz,
-                    wavelength_nm: wl_nm,
-                    reduced_e1_ea0: d_red,
+                    multipole: drv.multipole,
+                    frequency_ghz: drv.frequency_ghz,
+                    wavelength_nm: drv.wavelength_nm,
+                    reduced_e1_ea0: if is_e2 { None } else { Some(drv.reduced_me_au) },
+                    reduced_e2_ea02: if is_e2 { Some(drv.reduced_me_au) } else { None },
+                    max_m_coupling_au: drv.max_m_coupling_au,
+                    einstein_a_s_inv: drv.einstein_a_s_inv,
+                    e_field_v_m: drv.e_field_v_m,
+                    intensity_mw_cm2: drv.intensity_mw_cm2,
+                    omega_rabi_mhz: drv.omega_rabi_mhz,
+                    pi_pulse_us: drv.pi_pulse_us,
                     uncertainty: unc,
                 };
                 if cli.json {
                     println!("{}", serde_json::to_string_pretty(&out)?);
                 } else {
-                    println!("Transition {}  {} <-> {}", out.species, out.state1, out.state2);
+                    println!(
+                        "Transition {}  {} <-> {}  ({})",
+                        out.species, out.state1, out.state2, out.multipole
+                    );
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
                     );
@@ -658,11 +758,36 @@ fn main() -> Result<()> {
                         "  wavelength       {:.6} +/- {:.6} nm",
                         out.wavelength_nm, out.uncertainty.wavelength_nm_unc
                     );
+                    if is_e2 {
+                        println!(
+                            "  reduced <||Q||>  {:.6} +/- {:.6} e a0^2",
+                            out.reduced_e2_ea02.unwrap_or(0.0),
+                            out.uncertainty.reduced_e2_ea02_unc.unwrap_or(0.0)
+                        );
+                    } else {
+                        println!(
+                            "  reduced <||d||>  {:.6} +/- {:.6} e a0",
+                            out.reduced_e1_ea0.unwrap_or(0.0),
+                            out.uncertainty.reduced_e1_ea0_unc.unwrap_or(0.0)
+                        );
+                    }
                     println!(
-                        "  reduced <||d||>  {:.6} +/- {:.6} e a0",
-                        out.reduced_e1_ea0,
-                        out.uncertainty.reduced_e1_ea0_unc.unwrap_or(0.0)
+                        "  max |m> coupling {:.6} {}   (Einstein A = {:.3e} s^-1)",
+                        out.max_m_coupling_au,
+                        if is_e2 { "e a0^2" } else { "e a0" },
+                        out.einstein_a_s_inv
                     );
+                    if let (Some(ef), Some(int), Some(rabi), Some(tpi)) =
+                        (out.e_field_v_m, out.intensity_mw_cm2, out.omega_rabi_mhz, out.pi_pulse_us)
+                    {
+                        println!("  drive field E0   {:.4} V/m   (I = {:.4e} mW/cm^2)", ef, int);
+                        println!(
+                            "  Rabi Omega/2pi   {:.6} +/- {:.6} MHz   (pi-pulse = {:.4} us)",
+                            rabi,
+                            out.uncertainty.omega_rabi_mhz_unc.unwrap_or(0.0),
+                            tpi
+                        );
+                    }
                     println!("  est. 1-sigma     {}", out.uncertainty.basis);
                 }
             } else {
@@ -775,7 +900,7 @@ fn main() -> Result<()> {
                 }
             }
         }
-        Commands::Pol { species, state, wavelength, density } => {
+        Commands::Pol { species, state, wavelength, density, waist_um, beam, mj, power_mw } => {
             let data = load_species(&cli, species)?;
             if !data.is_alkali() {
                 bail!("generic dynamic polarizability currently supports alkali atoms; use `fugu tuneout {}` for Sr/Yb clock magic wavelength", data.species);
@@ -783,8 +908,40 @@ fn main() -> Result<()> {
             let sp = StateSpec::parse(state)?;
             let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
             let pol = atom.polarizability(sp.n, sp.l, sp.j, sp.f, *wavelength);
-            let unc = polarizability_unc(sp.n, &pol);
+            let mut unc = polarizability_unc(sp.n, &pol);
             let diel = density.map(|n_m3| clausius_mossotti(pol.alpha_scalar_au, n_m3));
+
+            let tweezer = if let Some(w0) = *waist_um {
+                if *wavelength <= 0.0 {
+                    bail!("--waist-um requires a positive optical --wavelength in nm");
+                }
+                if w0 <= 0.0 {
+                    bail!("--waist-um must be positive");
+                }
+                let beam_kind = match beam.to_ascii_lowercase().as_str() {
+                    "gaussian" | "tem00" => TweezerBeam::Gaussian,
+                    "bottle" | "lg01" => TweezerBeam::Bottle,
+                    other => {
+                        bail!("unsupported --beam '{}'; expected 'gaussian' or 'bottle'", other)
+                    }
+                };
+                unc.caveat = None;
+                let mj_v = mj.unwrap_or(sp.j);
+                Some(atom.ponderomotive_polarizability(
+                    sp.n,
+                    sp.l,
+                    sp.j,
+                    mj_v,
+                    *wavelength,
+                    w0,
+                    beam_kind,
+                    *power_mw,
+                ))
+            } else {
+                None
+            };
+            let tweezer_unc = tweezer.as_ref().map(tweezer_pol_unc);
+
             if cli.json {
                 #[derive(Serialize)]
                 struct PolWrap {
@@ -792,14 +949,20 @@ fn main() -> Result<()> {
                     pol: fugu::PolarizabilityResult,
                     #[serde(skip_serializing_if = "Option::is_none")]
                     dielectric: Option<fugu::DielectricEstimate>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    tweezer: Option<fugu::TweezerPolarizabilityResult>,
                     uncertainty: fugu::uncertainty::PolarizabilityUncertainty,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    tweezer_uncertainty: Option<fugu::uncertainty::TweezerUncertainty>,
                 }
                 println!(
                     "{}",
                     serde_json::to_string_pretty(&PolWrap {
                         pol,
                         dielectric: diel,
+                        tweezer,
                         uncertainty: unc,
+                        tweezer_uncertainty: tweezer_unc,
                     })?
                 );
             } else {
@@ -826,6 +989,40 @@ fn main() -> Result<()> {
                 println!("  est. 1-sigma     {}", unc.basis);
                 if let Some(ref c) = unc.caveat {
                     println!("  caveat           {c}");
+                }
+                if let (Some(tw), Some(tu)) = (&tweezer, &tweezer_unc) {
+                    let bname = match tw.beam {
+                        TweezerBeam::Gaussian => "Gaussian TEM00",
+                        TweezerBeam::Bottle => "Bottle LG01",
+                    };
+                    println!(
+                        "\nFinite-waist ponderomotive trap ({bname}, w0 = {:.3} um, z_R = {:.3} um)",
+                        tw.waist_um, tw.rayleigh_range_um
+                    );
+                    println!(
+                        "  eta_pond         center = {:.5},  ring (w0/sqrt2) = {:.5}",
+                        tw.eta_pond_center, tw.eta_pond_ring
+                    );
+                    println!(
+                        "  alpha_eff center {:.4} +/- {:.4} a0^3",
+                        tw.alpha_eff_center_au, tu.alpha_eff_center_au_unc
+                    );
+                    println!(
+                        "  alpha_eff ring   {:.4} +/- {:.4} a0^3   (trap: {})",
+                        tw.alpha_eff_ring_au, tu.alpha_eff_ring_au_unc, tw.trap_character
+                    );
+                    if let (Some(p), Some(sh), Some(depth)) =
+                        (tw.power_mw, tw.shift_center_mhz, tw.trap_depth_mhz)
+                    {
+                        println!(
+                            "  trap @ {:.2} mW   center shift {:+.3} MHz,  radial depth {:+.3} MHz",
+                            p, sh, depth
+                        );
+                    }
+                    println!("  est. 1-sigma     {}", tu.basis);
+                    if let Some(ref c) = tu.caveat {
+                        println!("  caveat           {c}");
+                    }
                 }
                 if let Some(d) = diel {
                     let dn_unc = d.n_minus_1.abs() * unc.rel_unc;
@@ -1079,16 +1276,70 @@ fn main() -> Result<()> {
                 println!("  est. 1-sigma     {}", unc.basis);
             }
         }
-        Commands::Pair { species, state, r_min, r_max, steps, theta, mj, omega_mhz, dn } => {
-            let data = load_species(&cli, species)?;
-            let sp = StateSpec::parse(state)?;
-            if data.is_alkali() {
-                let mj_v = mj.unwrap_or(sp.j);
-                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-                let res = compute_pair_interaction(
-                    &atom, sp.n, sp.l, sp.j, mj_v, *theta, *r_min, *r_max, *steps, *omega_mhz, *dn,
-                );
-                let unc = alkali_pair_unc(sp.l, &res);
+        Commands::Pair {
+            species,
+            state,
+            species2,
+            state2,
+            r_min,
+            r_max,
+            steps,
+            theta,
+            mj,
+            mj2,
+            e_field,
+            b_field,
+            multipole_order,
+            omega_mhz,
+            dn,
+        } => {
+            let data1 = load_species(&cli, species)?;
+            let sp1 = StateSpec::parse(state)?;
+            if data1.is_alkali() {
+                let sp2 = if let Some(ref s2_str) = state2 {
+                    StateSpec::parse(s2_str)?
+                } else {
+                    sp1.clone()
+                };
+                let mj1_v = mj.unwrap_or(sp1.j);
+                let mj2_v = mj2.unwrap_or_else(|| {
+                    if species2.is_none() && state2.is_none() {
+                        mj1_v
+                    } else {
+                        sp2.j
+                    }
+                });
+                let atom1 = AlkaliAtom::new_with_cache(data1, cache.as_deref())?;
+                let atom2_owned = if let Some(ref sp2_name) = species2 {
+                    if sp2_name != species {
+                        let d2 = load_atom(sp2_name)?;
+                        if !d2.is_alkali() {
+                            bail!("heteronuclear alkali pair requires an alkali --species2");
+                        }
+                        Some(AlkaliAtom::new_with_cache(d2, cache.as_deref())?)
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                };
+                let atom2 = atom2_owned.as_ref().unwrap_or(&atom1);
+                let res = compute_pair_interaction_ext(&PairConfig {
+                    atom1: &atom1,
+                    state1: (sp1.n, sp1.l, sp1.j, mj1_v),
+                    atom2,
+                    state2: (sp2.n, sp2.l, sp2.j, mj2_v),
+                    theta_deg: *theta,
+                    e_field_v_cm: *e_field,
+                    b_field_gauss: *b_field,
+                    multipole_order: *multipole_order,
+                    r_min_um: *r_min,
+                    r_max_um: *r_max,
+                    steps: *steps,
+                    omega_mhz: *omega_mhz,
+                    dn_cut: *dn,
+                });
+                let unc = alkali_pair_unc(sp1.l.max(sp2.l), &res);
                 if cli.json {
                     #[derive(Serialize)]
                     struct PairWrap {
@@ -1101,20 +1352,55 @@ fn main() -> Result<()> {
                         serde_json::to_string_pretty(&PairWrap { result: res, uncertainty: unc })?
                     );
                 } else {
-                    println!(
-                        "Pair interaction {} |{}, {}>  (m_j = {:.1}, theta = {:.1} deg, basis = {})",
-                        res.species, res.state, res.state, res.mj, res.theta_deg, res.basis_size
-                    );
+                    let is_hetero = res.species != res.species2 || res.state != res.state2;
+                    if is_hetero {
+                        println!(
+                            "Pair interaction |{} {}, {} {}>  (theta = {:.1} deg, order = {}, basis = {})",
+                            res.species, res.state, res.species2, res.state2, res.theta_deg, res.multipole_order, res.basis_size
+                        );
+                    } else {
+                        println!(
+                            "Pair interaction {} |{}, {}>  (m_j = {:.1}, theta = {:.1} deg, basis = {})",
+                            res.species, res.state, res.state, res.mj, res.theta_deg, res.basis_size
+                        );
+                    }
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
                     );
-                    println!("  state            {}", res.state);
+                    if is_hetero {
+                        println!(
+                            "  states           {} {} (m={:.1}) + {} {} (m={:.1})",
+                            res.species, res.state, res.mj, res.species2, res.state2, res.mj2
+                        );
+                    } else {
+                        println!("  state            {}", res.state);
+                    }
+                    if res.e_field_v_cm.abs() > 0.0 || res.b_field_gauss.abs() > 0.0 {
+                        println!(
+                            "  external fields  E = {:.4} V/cm,  B = {:.2} G   (asymp shift {:+.3} MHz)",
+                            res.e_field_v_cm, res.b_field_gauss, res.asymptotic_field_shift_mhz
+                        );
+                    }
+                    if res.multipole_order >= 5 {
+                        println!(
+                            "  first-order C5   {:+.4} +/- {:.4} GHz um^5",
+                            res.c5_ghz_um5,
+                            unc.c5_ghz_um5_unc.unwrap_or(0.0)
+                        );
+                    }
                     println!(
                         "  asymptotic C6    {:+.3} +/- {:.3} GHz um^6   ({:.1}%)",
                         res.c6_ghz_um6,
                         unc.c6_ghz_um6_unc,
                         100.0 * unc.c6_rel_unc
                     );
+                    if res.multipole_order >= 4 {
+                        println!(
+                            "  dipole-quad C8   {:+.3} +/- {:.3} GHz um^8",
+                            res.c8_ghz_um8,
+                            unc.c8_ghz_um8_unc.unwrap_or(0.0)
+                        );
+                    }
                     println!(
                         "  blockade R_b     {:.3} +/- {:.3} um  (at Omega/2pi = {:.2} MHz)",
                         res.blockade_radius_um, unc.blockade_radius_um_unc, res.omega_mhz
@@ -1139,24 +1425,31 @@ fn main() -> Result<()> {
                         );
                     }
                     println!("\nNon-perturbative pair potential V(R, theta)");
+                    let pert_hdr =
+                        if res.multipole_order >= 4 { "V_pert [MHz]" } else { "C6/R^6 [MHz]" };
                     println!(
                         "  {:>7}  {:>12}  {:>12}  {:>8}  {:<26}",
-                        "R [um]", "V_exact [MHz]", "C6/R^6 [MHz]", "overlap", "top admixture"
+                        "R [um]", "V_exact [MHz]", pert_hdr, "overlap", "top admixture"
                     );
                     for pt in &res.curve {
+                        let pv = if res.multipole_order >= 4 {
+                            pt.perturbative_total_mhz
+                        } else {
+                            pt.perturbative_c6_mhz
+                        };
                         println!(
                             "  {:>7.3}  {:>+12.3}  {:>+12.3}  {:>8.4}  {:<26}",
                             pt.r_um,
                             pt.energy_shift_mhz,
-                            pt.perturbative_c6_mhz,
+                            pv,
                             pt.target_overlap_sq,
                             pt.dominant_admixture
                         );
                     }
                 }
             } else {
-                let atom = DivalentAtom::new(data)?;
-                let c6 = atom.pair_c6_1s0(sp.n)?;
+                let atom = DivalentAtom::new(data1)?;
+                let c6 = atom.pair_c6_1s0(sp1.n)?;
                 let rb = if *omega_mhz > 0.0 && c6.abs() > 0.0 {
                     (c6.abs() * 1.0e3 / omega_mhz).powf(1.0 / 6.0)
                 } else {
@@ -1174,7 +1467,7 @@ fn main() -> Result<()> {
                 }
                 let out = DivPairOut {
                     species: atom.data.species.clone(),
-                    state: sp.display_label(),
+                    state: sp1.display_label(),
                     c6_ghz_um6: c6,
                     blockade_radius_um: rb,
                     omega_mhz: *omega_mhz,
@@ -1207,6 +1500,107 @@ fn main() -> Result<()> {
                         println!("  caveat           {c}");
                     }
                 }
+            }
+        }
+        Commands::Forster {
+            species,
+            state,
+            species2,
+            state2,
+            mj,
+            mj2,
+            theta,
+            max_defect_mhz,
+            dn,
+            max_e_field,
+            top,
+        } => {
+            let data1 = load_species(&cli, species)?;
+            if !data1.is_alkali() {
+                bail!("Forster resonance scanner currently supports alkali atoms");
+            }
+            let sp1 = StateSpec::parse(state)?;
+            let sp2 =
+                if let Some(ref s2_str) = state2 { StateSpec::parse(s2_str)? } else { sp1.clone() };
+            let mj1_v = mj.unwrap_or(sp1.j);
+            let mj2_v = mj2.unwrap_or_else(|| {
+                if species2.is_none() && state2.is_none() {
+                    mj1_v
+                } else {
+                    sp2.j
+                }
+            });
+            let atom1 = AlkaliAtom::new_with_cache(data1, cache.as_deref())?;
+            let atom2_owned = if let Some(ref sp2_name) = species2 {
+                if sp2_name != species {
+                    let d2 = load_atom(sp2_name)?;
+                    if !d2.is_alkali() {
+                        bail!("heteronuclear Forster scan requires an alkali --species2");
+                    }
+                    Some(AlkaliAtom::new_with_cache(d2, cache.as_deref())?)
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
+            let atom2 = atom2_owned.as_ref().unwrap_or(&atom1);
+            let res = scan_forster_resonances(
+                &atom1,
+                (sp1.n, sp1.l, sp1.j, mj1_v),
+                atom2,
+                (sp2.n, sp2.l, sp2.j, mj2_v),
+                *theta,
+                *max_defect_mhz,
+                *dn,
+                *max_e_field,
+                *top,
+            );
+            let unc = forster_scan_unc(&res);
+            if cli.json {
+                #[derive(Serialize)]
+                struct ForsterWrap {
+                    #[serde(flatten)]
+                    result: fugu::ForsterScanResult,
+                    uncertainty: fugu::uncertainty::ForsterScanUncertainty,
+                }
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&ForsterWrap { result: res, uncertainty: unc })?
+                );
+            } else {
+                println!(
+                    "Forster resonance scan |{} {}, {} {}>  (|Delta| <= {:.0} MHz, theta = {:.1} deg)",
+                    res.species1, res.state1, res.species2, res.state2, res.max_defect_mhz, res.theta_deg
+                );
+                println!(
+                    "──────────────────────────────────────────────────────────────────────────────"
+                );
+                println!(
+                    "  {:<10} {:<10} {:>11}  {:>11}  {:>12}  {:>13}",
+                    "state A",
+                    "state B",
+                    "Delta [MHz]",
+                    "C3 [GHz um3]",
+                    "C6 [GHz um6]",
+                    "E_res [mV/cm]"
+                );
+                for c in &res.candidates {
+                    let e_str = match c.e_res_mv_cm {
+                        Some(v) => format!("{:.2}", v),
+                        None => "-".to_string(),
+                    };
+                    println!(
+                        "  {:<10} {:<10} {:>+11.2}  {:>11.4}  {:>+12.2}  {:>13}",
+                        c.state_a,
+                        c.state_b,
+                        c.defect_zero_field_mhz,
+                        c.c3_ghz_um3,
+                        c.c6_contrib_ghz_um6,
+                        e_str
+                    );
+                }
+                println!("  est. 1-sigma: {}", unc.basis);
             }
         }
         Commands::Verify { all } => {
@@ -1624,6 +2018,179 @@ fn main() -> Result<()> {
                     reference: "attractive C6 < 0 (Vaillant 2012)".into(),
                     tolerance: "-110..-70".into(),
                     pass: c6_sr60 < -70.0 && c6_sr60 > -110.0,
+                });
+
+                // Milestone M1 benchmarks: E2, finite-waist tweezers, Forster tuning, external B, Rb+Cs, C5/C8
+                let (h_e2_rad, _) = exact_hydrogen_e2_fedvr(1, 0, 0.5, 3, 2, 2.5);
+                let h_e2_exact = 81.0 * 30.0_f64.sqrt() / 256.0;
+                items.push(CheckItem {
+                    command: "transition".into(),
+                    name: "1H 1S-3D exact E2 <r^2>".into(),
+                    measured: format!("{:.2e}", rel_err(h_e2_rad.abs(), h_e2_exact)),
+                    reference: "81*sqrt(30)/256 (exact)".into(),
+                    tolerance: "< 1e-6".into(),
+                    pass: rel_err(h_e2_rad.abs(), h_e2_exact) < 1.0e-6,
+                });
+                let q_rb_5s4d = rb.reduced_e2(5, 0, 0.5, 4, 2, 2.5).abs();
+                items.push(CheckItem {
+                    command: "transition".into(),
+                    name: "87Rb 5S-4D5/2 |<||Q||>|".into(),
+                    measured: format!("{q_rb_5s4d:.3} e a0^2"),
+                    reference: "40.37 e a0^2 (Safronova 2004)".into(),
+                    tolerance: "< 3%".into(),
+                    pass: rel_err(q_rb_5s4d, 40.37) < 0.03,
+                });
+                let tw_g = rb.ponderomotive_polarizability(
+                    70,
+                    0,
+                    0.5,
+                    0.5,
+                    1064.0,
+                    0.8,
+                    TweezerBeam::Gaussian,
+                    Some(5.0),
+                );
+                let tw_b = rb.ponderomotive_polarizability(
+                    70,
+                    0,
+                    0.5,
+                    0.5,
+                    1064.0,
+                    0.8,
+                    TweezerBeam::Bottle,
+                    Some(5.0),
+                );
+                let red_pct = 100.0
+                    * (1.0 - tw_g.alpha_eff_center_au.abs() / tw_g.point_dipole_alpha_au.abs());
+                items.push(CheckItem {
+                    command: "pol".into(),
+                    name: "87Rb 70S w0=0.8um tweezer".into(),
+                    measured: format!("-{red_pct:.1}% / {}", tw_b.trap_character),
+                    reference: ">15% red / bottle attractive".into(),
+                    tolerance: "Gauss<0, LG01>0".into(),
+                    pass: red_pct > 15.0
+                        && tw_g.trap_character == "repulsive"
+                        && tw_b.trap_character == "attractive",
+                });
+                let f59 = scan_forster_resonances(
+                    &rb,
+                    (59, 2, 1.5, 1.5),
+                    &rb,
+                    (59, 2, 1.5, 1.5),
+                    0.0,
+                    100.0,
+                    4,
+                    0.2,
+                    3,
+                );
+                let e_res_mv = f59.candidates.first().and_then(|c| c.e_res_mv_cm).unwrap_or(0.0);
+                items.push(CheckItem {
+                    command: "forster".into(),
+                    name: "87Rb 59D3/2 Forster E_res".into(),
+                    measured: format!("{e_res_mv:.2} mV/cm"),
+                    reference: "32 +/- 4 mV/cm (Ravets 2014)".into(),
+                    tolerance: "+/- 4 mV/cm".into(),
+                    pass: (e_res_mv - 32.0).abs() <= 4.0,
+                });
+                let p70_b = compute_pair_interaction_ext(&PairConfig {
+                    atom1: &rb,
+                    state1: (70, 0, 0.5, 0.5),
+                    atom2: &rb,
+                    state2: (70, 0, 0.5, 0.5),
+                    theta_deg: 0.0,
+                    e_field_v_cm: 0.0,
+                    b_field_gauss: 10.0,
+                    multipole_order: 3,
+                    r_min_um: 10.0,
+                    r_max_um: 50.0,
+                    steps: 3,
+                    omega_mhz: 2.0,
+                    dn_cut: 5,
+                });
+                let zm10 = compute_zeeman_map(&rb, 70, 0, 0.5, 0.5, 0.0, 10.0, 2, 1)
+                    .points
+                    .last()
+                    .map(|p| p.total_shift_mhz)
+                    .unwrap_or(0.0);
+                items.push(CheckItem {
+                    command: "pair".into(),
+                    name: "87Rb 70S B=10G asymptote".into(),
+                    measured: format!("{:+.3} MHz", p70_b.asymptotic_field_shift_mhz),
+                    reference: format!("{:+.3} MHz (2x single Zeeman)", 2.0 * zm10),
+                    tolerance: "< 0.05%".into(),
+                    pass: rel_err(p70_b.asymptotic_field_shift_mhz, 2.0 * zm10) < 5.0e-4,
+                });
+                let p_rbcs_70 = compute_pair_interaction_ext(&PairConfig {
+                    atom1: &rb,
+                    state1: (70, 0, 0.5, 0.5),
+                    atom2: &cs,
+                    state2: (70, 0, 0.5, 0.5),
+                    theta_deg: 0.0,
+                    e_field_v_cm: 0.0,
+                    b_field_gauss: 0.0,
+                    multipole_order: 3,
+                    r_min_um: 6.0,
+                    r_max_um: 12.0,
+                    steps: 3,
+                    omega_mhz: 2.0,
+                    dn_cut: 5,
+                });
+                items.push(CheckItem {
+                    command: "pair".into(),
+                    name: "87Rb 70S + 133Cs 70S C6".into(),
+                    measured: format!("{:+.1} GHz um^6", p_rbcs_70.c6_ghz_um6),
+                    reference: "+1127.3 GHz um^6 (Beterov/ARC)".into(),
+                    tolerance: "< 3%".into(),
+                    pass: rel_err(p_rbcs_70.c6_ghz_um6, 1127.3) < 0.03,
+                });
+                let p_rbcs_68 = compute_pair_interaction_ext(&PairConfig {
+                    atom1: &rb,
+                    state1: (68, 0, 0.5, 0.5),
+                    atom2: &cs,
+                    state2: (71, 0, 0.5, 0.5),
+                    theta_deg: 0.0,
+                    e_field_v_cm: 0.0,
+                    b_field_gauss: 0.0,
+                    multipole_order: 3,
+                    r_min_um: 6.0,
+                    r_max_um: 12.0,
+                    steps: 3,
+                    omega_mhz: 2.0,
+                    dn_cut: 5,
+                });
+                items.push(CheckItem {
+                    command: "pair".into(),
+                    name: "87Rb 68S + 133Cs 71S C6".into(),
+                    measured: format!("{:+.1} GHz um^6", p_rbcs_68.c6_ghz_um6),
+                    reference: "-1788.4 GHz um^6 (Beterov/ARC)".into(),
+                    tolerance: "< 3%".into(),
+                    pass: rel_err(p_rbcs_68.c6_ghz_um6, -1788.4) < 0.03,
+                });
+                let p53_m5 = compute_pair_interaction_ext(&PairConfig {
+                    atom1: &rb,
+                    state1: (53, 2, 1.5, 1.5),
+                    atom2: &rb,
+                    state2: (53, 2, 1.5, 1.5),
+                    theta_deg: 0.0,
+                    e_field_v_cm: 0.0,
+                    b_field_gauss: 0.0,
+                    multipole_order: 5,
+                    r_min_um: 4.0,
+                    r_max_um: 8.0,
+                    steps: 3,
+                    omega_mhz: 2.0,
+                    dn_cut: 5,
+                });
+                let v4_m5 = p53_m5.curve.first().map(|p| p.energy_shift_mhz).unwrap_or(0.0);
+                items.push(CheckItem {
+                    command: "pair".into(),
+                    name: "87Rb 53D3/2 order-5 V(4um)".into(),
+                    measured: format!("{v4_m5:+.3} MHz (C5={:+.3})", p53_m5.c5_ghz_um5),
+                    reference: "-3.476 MHz (PairInteraction v2)".into(),
+                    tolerance: "< 5%".into(),
+                    pass: p53_m5.c5_ghz_um5 > 0.15
+                        && p53_m5.c8_ghz_um8 < -2.0
+                        && rel_err(v4_m5, -3.476) < 0.05,
                 });
             }
 

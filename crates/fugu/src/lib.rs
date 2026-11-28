@@ -14,13 +14,20 @@ pub mod pair;
 pub mod seaton;
 pub mod uncertainty;
 
-pub use alkali::{AlkaliAtom, AlkaliLevel, PolarizabilityResult, TuneOutResult};
+pub use alkali::{
+    exact_hydrogen_e2_fedvr, ponderomotive_beam_overlaps, AlkaliAtom, AlkaliLevel,
+    PolarizabilityResult, TuneOutResult, TweezerBeam, TweezerPolarizabilityResult,
+};
 pub use atoms::{list_atoms, load_atom, load_atom_file, AtomData};
 pub use constants::StateSpec;
 pub use divalent::{DivalentAtom, DivalentLevel};
 pub use fields::{
-    clausius_mossotti, compute_lifetime, compute_stark_map, compute_two_photon_rabi,
-    compute_zeeman_map, DielectricEstimate, LifetimeResult, StarkResult, TwoPhotonResult,
-    ZeemanResult,
+    clausius_mossotti, compute_lifetime, compute_single_photon_drive, compute_stark_map,
+    compute_two_photon_rabi, compute_zeeman_map, single_atom_dressed_energy_au, DielectricEstimate,
+    LifetimeResult, SinglePhotonDriveResult, StarkResult, TwoPhotonResult, ZeemanResult,
 };
-pub use pair::{compute_pair_interaction, compute_resonant_c3, PairInteractionResult};
+pub use pair::{
+    compute_pair_interaction, compute_pair_interaction_ext, compute_resonant_c3,
+    scan_forster_resonances, ForsterCandidate, ForsterScanResult, PairConfig,
+    PairInteractionResult,
+};

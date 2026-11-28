@@ -31,7 +31,7 @@ DOCS = [
         "fugu-manual.pdf",
         "Reference",
         "Command-line manual",
-        "Every subcommand, flag, unit, JSON schema, Rust library API, and live 36-case conformance scorecard.",
+        "Every subcommand, flag, unit, JSON schema, Rust library API, and live 44-case conformance scorecard.",
     ),
     (
         "fugu-tutorial.pdf",

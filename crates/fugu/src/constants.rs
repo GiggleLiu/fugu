@@ -39,8 +39,12 @@ pub const KB_AU_PER_K: f64 = 3.166_811_563_455_6e-6;
 pub const POL_AU_TO_MHZ_PER_VCM2: f64 = HA_TO_MHZ / (E_AU_V_PER_CM * E_AU_V_PER_CM);
 /// Atomic unit of `C3` (`E_h * a0^3`) to `GHz * um^3`.
 pub const C3_AU_TO_GHZ_UM3: f64 = HA_TO_GHZ * A0_UM * A0_UM * A0_UM;
+/// Atomic unit of `C5` (`E_h * a0^5`) to `GHz * um^5`.
+pub const C5_AU_TO_GHZ_UM5: f64 = HA_TO_GHZ * A0_UM * A0_UM * A0_UM * A0_UM * A0_UM;
 /// Atomic unit of `C6` (`E_h * a0^6`) to `GHz * um^6`.
 pub const C6_AU_TO_GHZ_UM6: f64 = HA_TO_GHZ * A0_UM * A0_UM * A0_UM * A0_UM * A0_UM * A0_UM;
+/// Atomic unit of `C8` (`E_h * a0^8`) to `GHz * um^8`.
+pub const C8_AU_TO_GHZ_UM8: f64 = C6_AU_TO_GHZ_UM6 * A0_UM * A0_UM;
 /// Atomic unit of time (`hbar / E_h`) in seconds.
 pub const TIME_AU_S: f64 = 2.418_884_326_585_7e-17;
 /// Vacuum permittivity `epsilon_0` in SI (F/m).

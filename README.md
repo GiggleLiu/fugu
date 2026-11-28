@@ -20,12 +20,16 @@ make install    # builds fugu in release mode and installs into ~/.cargo/bin
 
 ```bash
 fugu verify                                   # run fast 6-check core verification
-fugu verify --all                             # run full 36-case user-workflow benchmark suite
-fugu level 87Rb 70S1/2                        # binding energy and quantum defect
-fugu pol 87Rb 5S1/2 --wavelength 0 --density 1e18  # static polarizability and vapor dielectric constant
+fugu verify --all                             # run full 44-case user-workflow benchmark suite
+fugu level 87Rb 70S1/2                        # binding energy, quantum defect, and 1-sigma uncertainty
+fugu transition 87Rb 5S1/2 4D5/2 --multipole e2  # cutoff-free FE-DVR electric-quadrupole transition
+fugu transition 87Rb 70S1/2 70P3/2 --e-field-v-m 1.0  # microwave single-photon Rabi frequency
+fugu pol 87Rb 70S1/2 --wavelength 1064 --waist-um 0.8 --beam bottle --power-mw 5  # LG01 bottle trap
 fugu lifetime 87Rb 70S1/2 --temp 300          # radiative + 300 K blackbody lifetime
 fugu stark 87Rb 70S1/2 --e-min 0 --e-max 0.6  # non-perturbative DC Stark map
-fugu pair 87Rb 70S1/2 --r-min 4 --r-max 12 --omega-mhz 2.0  # C6, R_b, and V(R) blockade curve
+fugu forster 87Rb 59D3/2                      # near-resonant Forster channels + Stark E_res
+fugu pair 87Rb 68S1/2 --species2 133Cs --state2 71S1/2  # heteronuclear Rb+Cs interaction curve
+fugu pair 87Rb 53D3/2 --multipole-order 5     # C5 + C6 + C8 non-perturbative pair potential
 fugu series 88Sr --l 2 --s 0 --j 2 --n-min 10 --n-max 22    # coupled 6-channel 1D2 MQDT across 4d6s
 ```
 
