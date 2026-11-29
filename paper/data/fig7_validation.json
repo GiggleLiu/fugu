@@ -1,0 +1,838 @@
+{
+  "benchmarks_65": [
+    {
+      "command": "seaton",
+      "measured": "7.53e-13",
+      "name": "exact_hydrogen_n150",
+      "pass": true,
+      "reference": "exact -1/(2*150^2) Ha",
+      "tolerance": "< 1e-9"
+    },
+    {
+      "command": "fedvr",
+      "measured": "1.57e-12",
+      "name": "fe_dvr_commutator_trk",
+      "pass": true,
+      "reference": "exact commutator TRK",
+      "tolerance": "< 1e-11"
+    },
+    {
+      "command": "pol",
+      "measured": "9.0765 a₀³",
+      "name": "87Rb⁺ core RPA α_d",
+      "pass": true,
+      "reference": "9.076 a₀³ (Berl 2020)",
+      "tolerance": "± 0.25 a₀³"
+    },
+    {
+      "command": "tuneout",
+      "measured": "790.0317 nm",
+      "name": "87Rb 5S₁/₂ F=2 tune-out",
+      "pass": true,
+      "reference": "790.0324 nm (Leonard 2015)",
+      "tolerance": "± 0.005 nm"
+    },
+    {
+      "command": "pair",
+      "measured": "+862.6 GHz·μm⁶",
+      "name": "87Rb 70S₁/₂ C₆",
+      "pass": true,
+      "reference": "+858 GHz·μm⁶ (Beguin/ARC)",
+      "tolerance": "< 3%"
+    },
+    {
+      "command": "level",
+      "measured": "45362.1374 cm⁻¹",
+      "name": "88Sr 16 ¹D₂ MQDT",
+      "pass": true,
+      "reference": "45362.1413 cm⁻¹ (Vaillant 2024)",
+      "tolerance": "± 0.02 cm⁻¹"
+    },
+    {
+      "command": "level",
+      "measured": "24.5417 cm⁻¹",
+      "name": "87Rb 70S₁/₂ E_bind",
+      "pass": true,
+      "reference": "24.5417 cm⁻¹ (Mack 2011)",
+      "tolerance": "± 0.002 cm⁻¹"
+    },
+    {
+      "command": "series",
+      "measured": "488.157 cm⁻¹",
+      "name": "133Cs 15G₉/₂ zero-shot",
+      "pass": true,
+      "reference": "488.157 cm⁻¹ (Allinson 2025)",
+      "tolerance": "± 0.05 cm⁻¹"
+    },
+    {
+      "command": "level",
+      "measured": "45350.5213 cm⁻¹",
+      "name": "88Sr 16 ³D₂ MQDT",
+      "pass": true,
+      "reference": "45350.5239 cm⁻¹ (Vaillant 2024)",
+      "tolerance": "± 0.02 cm⁻¹"
+    },
+    {
+      "command": "level",
+      "measured": "50240.0361 cm⁻¹",
+      "name": "174Yb 26 ³D₂ MQDT",
+      "pass": true,
+      "reference": "50240.0358 cm⁻¹ (Peper 2025)",
+      "tolerance": "± 0.05 cm⁻¹"
+    },
+    {
+      "command": "transition",
+      "measured": "4.2411 e a₀",
+      "name": "87Rb 5S₁/₂-5P₁/₂ |⟨‖d‖⟩|",
+      "pass": true,
+      "reference": "4.231 e a₀ (Steck/Safronova)",
+      "tolerance": "< 0.5%"
+    },
+    {
+      "command": "transition",
+      "measured": "5.9854 e a₀",
+      "name": "87Rb 5S₁/₂-5P₃/₂ |⟨‖d‖⟩|",
+      "pass": true,
+      "reference": "5.978 e a₀ (Steck/Safronova)",
+      "tolerance": "< 0.5%"
+    },
+    {
+      "command": "transition",
+      "measured": "0.5241 e a₀",
+      "name": "87Rb 5S₁/₂-6P₃/₂ |⟨‖d‖⟩|",
+      "pass": true,
+      "reference": "0.5230 e a₀ (Herold 2012)",
+      "tolerance": "< 1.0%"
+    },
+    {
+      "command": "transition",
+      "measured": "5.8196 e a₀",
+      "name": "39K 4S₁/₂-4P₃/₂ |⟨‖d‖⟩|",
+      "pass": true,
+      "reference": "5.807 e a₀ (Safronova)",
+      "tolerance": "< 0.5%"
+    },
+    {
+      "command": "transition",
+      "measured": "6.3386 e a₀",
+      "name": "133Cs 6S₁/₂-6P₃/₂ |⟨‖d‖⟩|",
+      "pass": true,
+      "reference": "6.335 e a₀ (Steck/Safronova)",
+      "tolerance": "< 0.5%"
+    },
+    {
+      "command": "pol",
+      "measured": "15.812 a₀³",
+      "name": "133Cs⁺ core RPA α_d",
+      "pass": true,
+      "reference": "15.73 a₀³ (Allinson 2025)",
+      "tolerance": "± 0.35 a₀³"
+    },
+    {
+      "command": "pol",
+      "measured": "164.21 a₀³",
+      "name": "7Li 2S₁/₂ static α₀",
+      "pass": true,
+      "reference": "164.2 a₀³ (Miffre 2006)",
+      "tolerance": "± 1.5 a₀³"
+    },
+    {
+      "command": "pol",
+      "measured": "163.39 a₀³",
+      "name": "23Na 3S₁/₂ static α₀",
+      "pass": true,
+      "reference": "162.7 a₀³ (Ekstrom 1995)",
+      "tolerance": "± 1.5 a₀³"
+    },
+    {
+      "command": "pol",
+      "measured": "291.82 a₀³",
+      "name": "39K 4S₁/₂ static α₀",
+      "pass": true,
+      "reference": "290.6 a₀³ (Holmgren 2010)",
+      "tolerance": "± 2.5 a₀³"
+    },
+    {
+      "command": "pol",
+      "measured": "319.68 a₀³",
+      "name": "87Rb 5S₁/₂ static α₀",
+      "pass": true,
+      "reference": "319.8 a₀³ (Gregoire 2015)",
+      "tolerance": "± 2.0 a₀³"
+    },
+    {
+      "command": "pol",
+      "measured": "400.91 a₀³",
+      "name": "133Cs 6S₁/₂ static α₀",
+      "pass": true,
+      "reference": "400.8 a₀³ (Gregoire 2015)",
+      "tolerance": "± 2.5 a₀³"
+    },
+    {
+      "command": "pol",
+      "measured": "-536.24 a₀³",
+      "name": "87Rb 70S₁/₂ 1064nm tweezer",
+      "pass": true,
+      "reference": "-536.2 a₀³ (Patenotte 2026)",
+      "tolerance": "± 3.0 a₀³"
+    },
+    {
+      "command": "tuneout",
+      "measured": "790.0175 nm",
+      "name": "87Rb 5S₁/₂ F=1 tune-out",
+      "pass": true,
+      "reference": "790.0186 nm (Schmidt 2016)",
+      "tolerance": "± 0.005 nm"
+    },
+    {
+      "command": "tuneout",
+      "measured": "768.9705 nm",
+      "name": "39K 4S₁/₂ tune-out",
+      "pass": true,
+      "reference": "768.971 nm (Holmgren 2012)",
+      "tolerance": "± 0.005 nm"
+    },
+    {
+      "command": "tuneout",
+      "measured": "813.4225 nm",
+      "name": "88Sr ¹S₀-³P₀ clock magic",
+      "pass": true,
+      "reference": "813.427 nm (Safronova 2013)",
+      "tolerance": "± 0.02 nm"
+    },
+    {
+      "command": "tuneout",
+      "measured": "759.3534 nm",
+      "name": "174Yb ¹S₀-³P₀ clock magic",
+      "pass": true,
+      "reference": "759.354 nm (Beloy 2012)",
+      "tolerance": "± 0.02 nm"
+    },
+    {
+      "command": "lifetime",
+      "measured": "6.080 MHz",
+      "name": "87Rb 5P₃/₂ linewidth Γ/2π",
+      "pass": true,
+      "reference": "6.065 MHz (Steck)",
+      "tolerance": "< 1.0%"
+    },
+    {
+      "command": "lifetime",
+      "measured": "5.231 MHz",
+      "name": "133Cs 6P₃/₂ linewidth Γ/2π",
+      "pass": true,
+      "reference": "5.222 MHz (Steck)",
+      "tolerance": "< 1.0%"
+    },
+    {
+      "command": "lifetime",
+      "measured": "62.59 μs",
+      "name": "87Rb 50S₁/₂ τ (300 K)",
+      "pass": true,
+      "reference": "62.43 μs (ARC / Šibalić 2017)",
+      "tolerance": "< 1.5%"
+    },
+    {
+      "command": "lifetime",
+      "measured": "147.03 μs",
+      "name": "87Rb 70S₁/₂ τ (300 K)",
+      "pass": true,
+      "reference": "146.51 μs (ARC / Šibalić 2017)",
+      "tolerance": "< 1.5%"
+    },
+    {
+      "command": "stark",
+      "measured": "524.82 MHz/(V/cm)²",
+      "name": "87Rb 70S₁/₂ DC α₀",
+      "pass": true,
+      "reference": "532 MHz/(V/cm)² (O'Sullivan 1985)",
+      "tolerance": "< 3%"
+    },
+    {
+      "command": "zeeman",
+      "measured": "49.597 MHz",
+      "name": "87Rb 70S₁/₂ diamag (100 G)",
+      "pass": true,
+      "reference": "49.596 MHz (exact ⟨r²⟩)",
+      "tolerance": "< 0.5%"
+    },
+    {
+      "command": "rabi",
+      "measured": "420.299 / 1012.79 nm",
+      "name": "87Rb 5S-6P₃/₂-70S ladder",
+      "pass": true,
+      "reference": "420.298 / 1012.79 nm (NIST)",
+      "tolerance": "± 0.05 nm"
+    },
+    {
+      "command": "pair",
+      "measured": "16.59 GHz·μm⁶",
+      "name": "87Rb 53D₃/₂ |C₆| (θ=0°)",
+      "pass": true,
+      "reference": "16.9 GHz·μm⁶ th (Beguin 2013)",
+      "tolerance": "< 5%"
+    },
+    {
+      "command": "pair",
+      "measured": "766.5 GHz·μm⁶",
+      "name": "87Rb 62D₃/₂ |C₆| (θ=0°)",
+      "pass": true,
+      "reference": "766 GHz·μm⁶ th (Beguin 2013)",
+      "tolerance": "< 3%"
+    },
+    {
+      "command": "pair",
+      "measured": "8864 GHz·μm⁶",
+      "name": "87Rb 82D₃/₂ |C₆| (θ=0°)",
+      "pass": true,
+      "reference": "8870 GHz·μm⁶ th (Beguin 2013)",
+      "tolerance": "< 3%"
+    },
+    {
+      "command": "pair",
+      "measured": "2.545 GHz·μm³",
+      "name": "87Rb 59D₃/₂ Forster C₃",
+      "pass": true,
+      "reference": "2.54 GHz·μm³ th (Ravets 2014)",
+      "tolerance": "< 3%"
+    },
+    {
+      "command": "pair",
+      "measured": "-87.65 GHz·μm⁶",
+      "name": "88Sr 60 ¹S₀ attractive C₆",
+      "pass": true,
+      "reference": "attractive C₆ < 0 (Vaillant 2012)",
+      "tolerance": "-110..-70"
+    },
+    {
+      "command": "transition",
+      "measured": "3.68e-11",
+      "name": "1H 1S-3D exact E2 ⟨r²⟩",
+      "pass": true,
+      "reference": "81√30/256 (exact)",
+      "tolerance": "< 1e-6"
+    },
+    {
+      "command": "transition",
+      "measured": "40.496 e a₀²",
+      "name": "87Rb 5S-4D₅/₂ |⟨‖Q‖⟩|",
+      "pass": true,
+      "reference": "40.37 e a₀² (Safronova 2004)",
+      "tolerance": "< 1.5%"
+    },
+    {
+      "command": "pol",
+      "measured": "-24.9% / attractive",
+      "name": "87Rb 70S w₀=0.8μm tweezer",
+      "pass": true,
+      "reference": ">15% red / bottle attractive",
+      "tolerance": "Gauss<0, LG01>0"
+    },
+    {
+      "command": "forster",
+      "measured": "29.37 mV/cm",
+      "name": "87Rb 59D₃/₂ Forster E_res",
+      "pass": true,
+      "reference": "32 ± 4 mV/cm (Ravets 2014)",
+      "tolerance": "± 4 mV/cm"
+    },
+    {
+      "command": "pair",
+      "measured": "+29.017 MHz",
+      "name": "87Rb 70S B=10G asymptote",
+      "pass": true,
+      "reference": "+29.017 MHz (2× single Zeeman)",
+      "tolerance": "< 0.05%"
+    },
+    {
+      "command": "pair",
+      "measured": "+1127.4 GHz·μm⁶",
+      "name": "87Rb 70S + 133Cs 70S C₆",
+      "pass": true,
+      "reference": "+1127.3 GHz·μm⁶ (Beterov/ARC)",
+      "tolerance": "< 3%"
+    },
+    {
+      "command": "pair",
+      "measured": "-1787.8 GHz·μm⁶",
+      "name": "87Rb 68S + 133Cs 71S C₆",
+      "pass": true,
+      "reference": "-1788.4 GHz·μm⁶ (Beterov/ARC)",
+      "tolerance": "< 3%"
+    },
+    {
+      "command": "pair",
+      "measured": "-3.568 MHz (C₅=+0.207)",
+      "name": "87Rb 53D₃/₂ order-5 V(4μm)",
+      "pass": true,
+      "reference": "-3.476 MHz (PairInteraction v2)",
+      "tolerance": "< 5%"
+    },
+    {
+      "command": "lifetime",
+      "measured": "98.19 μs",
+      "name": "88Sr 61 ³S₁ τ (300 K)",
+      "pass": true,
+      "reference": "96.5 μs (Madjarov 2020)",
+      "tolerance": "< 8%"
+    },
+    {
+      "command": "zeeman",
+      "measured": "1.0481",
+      "name": "88Sr 16 ¹D₂ perturbed g_J",
+      "pass": true,
+      "reference": "1.05 ± 0.05 (4d6s crossing)",
+      "tolerance": "± 0.05"
+    },
+    {
+      "command": "pair",
+      "measured": "1698.2 e a₀ / +254.3",
+      "name": "88Sr 61 ³S₁ dipole & C₆",
+      "pass": true,
+      "reference": "1677.7 e a₀ (PairInt) / >0",
+      "tolerance": "< 2% dipole"
+    },
+    {
+      "command": "zeeman",
+      "measured": "1.0235",
+      "name": "174Yb 30 ¹D₂ perturbed g_J",
+      "pass": true,
+      "reference": "1.0230 (Peper/PairInt v2)",
+      "tolerance": "± 0.015"
+    },
+    {
+      "command": "hyperfine",
+      "measured": "3.66e-15",
+      "name": "LS→jj→FJ UᵀU = I",
+      "pass": true,
+      "reference": "exact unitarity",
+      "tolerance": "< 1e-13"
+    },
+    {
+      "command": "pair",
+      "measured": "+34.76 GHz·μm⁶",
+      "name": "171Yb 54.28 F=1/2 C₆ (90°)",
+      "pass": true,
+      "reference": "+34.0 ± 3.0 (Peper 2025 Fig.6)",
+      "tolerance": "≤ 1.5σ"
+    },
+    {
+      "command": "forster",
+      "measured": "2.46 MHz",
+      "name": "171Yb 54.56 F=3/2 Forster",
+      "pass": true,
+      "reference": "3.0 ± 2.0 MHz (Peper Fig.7)",
+      "tolerance": "≤ 1.5σ"
+    },
+    {
+      "command": "series",
+      "measured": "+1.938 GHz",
+      "name": "87Sr 5s50s F=9/2-11/2 split",
+      "pass": true,
+      "reference": "+1.89 GHz (Ding 2018 MQDT)",
+      "tolerance": "± 0.05 GHz"
+    },
+    {
+      "command": "pol",
+      "measured": "4.5000000000 a₀³",
+      "name": "1H 1S₁/₂ static α₀",
+      "pass": true,
+      "reference": "4.5000000000 a₀³ (exact)",
+      "tolerance": "< 1e-8"
+    },
+    {
+      "command": "seaton",
+      "measured": "2.77e-12",
+      "name": "He⁺ (Z_net=2) exact n=100",
+      "pass": true,
+      "reference": "exact -2/(100²) Ha",
+      "tolerance": "< 1e-9"
+    },
+    {
+      "command": "pol",
+      "measured": "76.30 a₀³",
+      "name": "40Ca⁺ 4S₁/₂ static α₀",
+      "pass": true,
+      "reference": "76.1 ± 0.5 a₀³ (Safronova)",
+      "tolerance": "< 1%"
+    },
+    {
+      "command": "pol",
+      "measured": "91.45 a₀³ (core 5.81)",
+      "name": "88Sr⁺ 5S₁/₂ static α₀",
+      "pass": true,
+      "reference": "91.3 ± 0.9 a₀³ (Safronova)",
+      "tolerance": "< 1%"
+    },
+    {
+      "command": "level",
+      "measured": "1.22e-8",
+      "name": "--ab-initio-z 37 15G₉/₂",
+      "pass": true,
+      "reference": "87Rb 15G₉/₂ zero-shot",
+      "tolerance": "< 1e-6"
+    },
+    {
+      "command": "fit-mqdt",
+      "measured": "0p/0s p95=7.71e-4",
+      "name": "88Sr ¹D₂,³D₂ pole-safe fit",
+      "pass": true,
+      "reference": "0 stray, 0 swaps (Vaillant 2024)",
+      "tolerance": "0p/0s, <1.5e-3"
+    },
+    {
+      "command": "fit-mqdt",
+      "measured": "0p/0s p95=2.93e-6",
+      "name": "174Yb ¹D₂,³D₂ pole-safe fit",
+      "pass": true,
+      "reference": "0 stray, 0 swaps (Peper 2025)",
+      "tolerance": "0p/0s, <2e-5"
+    },
+    {
+      "command": "fit-mqdt",
+      "measured": "refused_ill_conditioned (r=4.0)",
+      "name": "Rank-deficient SVD refusal",
+      "pass": true,
+      "reference": "refused_ill_conditioned",
+      "tolerance": "exact status"
+    },
+    {
+      "command": "pol",
+      "measured": "-2.9035 Ha / 1.3839",
+      "name": "4He exact 2e CI E₀ & α₀",
+      "pass": true,
+      "reference": "-2.90372 Ha / 1.38319 a₀³",
+      "tolerance": "<1e-4 / <1e-3"
+    },
+    {
+      "command": "tuneout",
+      "measured": "468.22 / 468.42 nm",
+      "name": "24Mg ab initio CI+RPA magic",
+      "pass": true,
+      "reference": "468.46 ± 0.21 nm (Kulosa 2015)",
+      "tolerance": "<0.5% zs / 0.3nm"
+    },
+    {
+      "command": "tuneout",
+      "measured": "817.22 / 814.37 nm",
+      "name": "88Sr ab initio CI+RPA magic",
+      "pass": true,
+      "reference": "813.428 nm (Ye 2008 / Saf 2013)",
+      "tolerance": "<0.5% zs / 2nm"
+    }
+  ],
+  "campaign1_dev": {
+    "environment": {
+      "image_or_lock": "venv-py3.11.8+macos-sandbox-exec",
+      "kind": "fallback",
+      "reason": "Docker daemon not running; isolated locked .venv + macOS sandbox-exec Seatbelt profile blocking network, private/validator/database/kb/third_party reads, and banned packages"
+    },
+    "errors": [],
+    "metrics": {
+      "exp_interaction_chi2_red": 1.0997506684008238,
+      "exp_tuneout_rel_err_max": 6.7299388464042094e-6,
+      "gauge_trk_err": 1.528888127211303e-12,
+      "num_op_err": 2.139404981004964e-11,
+      "runtime_seconds": 114.2396,
+      "spectral_by_family": {
+        "alkali_extrap_fs": {
+          "count": 78,
+          "median_rel_err": 1.7299116139696193e-7,
+          "p95_rel_err": 4.069011400950675e-6,
+          "pass": true
+        },
+        "divalent_perturbed": {
+          "count": 57,
+          "median_rel_err": 4.950366096184215e-7,
+          "p95_rel_err": 2.2038504156102877e-6,
+          "pass": true
+        },
+        "unseen_high_l": {
+          "count": 59,
+          "median_rel_err": 7.263219649329704e-7,
+          "p95_rel_err": 5.588495769671712e-6,
+          "pass": true
+        },
+        "unseen_isotope": {
+          "count": 8,
+          "median_rel_err": 2.7699011720997946e-7,
+          "p95_rel_err": 7.220306641889882e-6,
+          "pass": true
+        }
+      },
+      "spectral_coarse_chi2_red": 3.9824550569470056,
+      "spectral_rel_err_median": 3.558182782886996e-7,
+      "spectral_rel_err_p95": 5.472839028975902e-6,
+      "synthetic_shift_pass": true
+    },
+    "passed_goal": false,
+    "per_instance": [
+      {
+        "detail": "max_rel_err=4.380e-12",
+        "instance": "exact_hydrogen_n150",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "max_op_err=1.024e-11, max_gauge_trk=8.513e-13",
+        "instance": "exact_op_dev_local_rb",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "max_op_err=2.139e-11, max_gauge_trk=1.529e-12",
+        "instance": "exact_op_dev_nonlocal_cs",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "max_gauge_trk=6.891e-13",
+        "instance": "model_self_consistency",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "mass+op+causality passed (causality_med=5.767e-04)",
+        "instance": "synthetic_shift_probes",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "n=78, med=1.730e-07 (goal 1.0e-06), p95=4.069e-06 (goal 1.0e-05)",
+        "instance": "spectra_alkali_extrap_fs",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "n=57, med=4.950e-07 (goal 1.0e-06), p95=2.204e-06 (goal 1.0e-05)",
+        "instance": "spectra_divalent_perturbed",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "n=59, med=7.263e-07 (goal 1.0e-06), p95=5.588e-06 (goal 1.0e-05)",
+        "instance": "spectra_unseen_high_l",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "n=8, med=2.770e-07 (goal 1.0e-06), p95=7.220e-06 (goal 1.0e-05)",
+        "instance": "spectra_unseen_isotope",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "n=81, chi2_red=3.982 (goal <= 1.5)",
+        "instance": "spectra_coarse_lit_chi2",
+        "result": "fail",
+        "seconds": 0.0
+      },
+      {
+        "detail": "tuneout_max_rel=6.730e-06 (goal 1.0e-05), chi2_red=1.100 (goal 1.5)",
+        "instance": "exp_interactions",
+        "result": "pass",
+        "seconds": 0.0
+      }
+    ],
+    "score": 2.6549700379646706,
+    "status": "scored"
+  },
+  "campaign1_holdout": {
+    "environment": {
+      "image_or_lock": "venv-py3.11.8+macos-sandbox-exec",
+      "kind": "fallback",
+      "reason": "Docker daemon not running; isolated locked .venv + macOS sandbox-exec Seatbelt profile blocking network, private/validator/database/kb/third_party reads, and banned packages"
+    },
+    "errors": [
+      {
+        "hint": "Your solver must fit short-range parameters from problem['experimental_tasks']['training_levels'] and predict unseen high-l via alpha_d_core_au (not hardcode real elements).",
+        "what": "Synthetic species generalization median rel_err=7.496e-03 > guard 1.0e-03.",
+        "where": "synthetic_shift:causality"
+      }
+    ],
+    "metrics": {
+      "exp_interaction_chi2_red": 18.795271248553387,
+      "exp_tuneout_rel_err_max": 0.00001739067896002628,
+      "gauge_trk_err": 1.3151890898862188e-11,
+      "num_op_err": 1.295195878195432e-11,
+      "runtime_seconds": 148.0542,
+      "spectral_by_family": {
+        "alkali_extrap_fs": {
+          "count": 64,
+          "median_rel_err": 2.2441324503881415e-7,
+          "p95_rel_err": 1.9826372231507e-6,
+          "pass": true
+        },
+        "divalent_perturbed": {
+          "count": 50,
+          "median_rel_err": 3.25449766731337e-6,
+          "p95_rel_err": 0.00001234883078103394,
+          "pass": false
+        },
+        "unseen_high_l": {
+          "count": 36,
+          "median_rel_err": 7.236899125852856e-7,
+          "p95_rel_err": 6.604369209756435e-6,
+          "pass": true
+        },
+        "unseen_species_na": {
+          "count": 8,
+          "median_rel_err": 3.1971877786822935e-6,
+          "p95_rel_err": 0.000026065514430321673,
+          "pass": false
+        }
+      },
+      "spectral_coarse_chi2_red": 786980.0306164594,
+      "spectral_rel_err_median": 7.102563552014819e-7,
+      "spectral_rel_err_p95": 0.000010128663270847535,
+      "synthetic_shift_pass": false
+    },
+    "passed_goal": false,
+    "per_instance": [
+      {
+        "detail": "max_rel_err=4.380e-12",
+        "instance": "exact_hydrogen_n150",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "max_op_err=3.670e-12, max_gauge_trk=2.101e-12",
+        "instance": "exact_op_holdout_local_k",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "max_op_err=1.295e-11, max_gauge_trk=5.091e-12",
+        "instance": "exact_op_holdout_nonlocal_heavy",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "max_gauge_trk=1.301e-12",
+        "instance": "model_self_consistency",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "failed (1 errors; causality_med=7.496e-03)",
+        "instance": "synthetic_shift_probes",
+        "result": "fail",
+        "seconds": 0.0
+      },
+      {
+        "detail": "n=64, med=2.244e-07 (goal 1.0e-06), p95=1.983e-06 (goal 1.0e-05)",
+        "instance": "spectra_alkali_extrap_fs",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "n=50, med=3.254e-06 (goal 1.0e-06), p95=1.235e-05 (goal 1.0e-05)",
+        "instance": "spectra_divalent_perturbed",
+        "result": "fail",
+        "seconds": 0.0
+      },
+      {
+        "detail": "n=36, med=7.237e-07 (goal 1.0e-06), p95=6.604e-06 (goal 1.0e-05)",
+        "instance": "spectra_unseen_high_l",
+        "result": "pass",
+        "seconds": 0.0
+      },
+      {
+        "detail": "n=8, med=3.197e-06 (goal 1.0e-06), p95=2.607e-05 (goal 1.0e-05)",
+        "instance": "spectra_unseen_species_na",
+        "result": "fail",
+        "seconds": 0.0
+      },
+      {
+        "detail": "n=102, chi2_red=786980.031 (goal <= 1.5)",
+        "instance": "spectra_coarse_lit_chi2",
+        "result": "fail",
+        "seconds": 0.0
+      },
+      {
+        "detail": "tuneout_max_rel=1.739e-05 (goal 1.0e-05), chi2_red=18.795 (goal 1.5)",
+        "instance": "exp_interactions",
+        "result": "fail",
+        "seconds": 0.0
+      }
+    ],
+    "score": null,
+    "status": "rejected"
+  },
+  "campaign2_holdout": {
+    "ci_rpa": {
+      "max_alpha0_rel_err": 0.047519847270642464,
+      "max_zero_shot_magic_rel_err": 0.009047250849254049,
+      "pass": false,
+      "tasks": {
+        "ba138_static": {
+          "alpha0_rel_err": 0.005987823814717588,
+          "pass": true
+        },
+        "be9_static": {
+          "alpha0_rel_err": 0.005629371991486982,
+          "pass": true
+        },
+        "ca40_clock": {
+          "alpha0_rel_err": 0.011232737576903188,
+          "magic_calibrated_abs_err_nm": 3.078931530802379,
+          "magic_zero_shot_rel_err": 0.009047250849254049,
+          "pass": false
+        },
+        "yb174_clock": {
+          "alpha0_rel_err": 0.047519847270642464,
+          "magic_calibrated_abs_err_nm": 18.1154477391475,
+          "magic_zero_shot_rel_err": 0.00422797735487885,
+          "pass": false
+        }
+      }
+    },
+    "elapsed_s": 163.15,
+    "instances": "holdout",
+    "mqdt": {
+      "pass": false,
+      "tasks": {
+        "sr88_1s0_extrap_holdout": {
+          "branch_swaps": 0,
+          "chi2_red": 83567.2809,
+          "pass": false,
+          "rel_err_p95": 0.0011549660507099166,
+          "stray_poles": 0
+        },
+        "sr88_d2_extrap_holdout": {
+          "branch_swaps": 0,
+          "chi2_red": 34922.6165,
+          "pass": false,
+          "rel_err_p95": 0.0014963743228214514,
+          "stray_poles": 0
+        },
+        "sr88_d2_stride3_holdout": {
+          "branch_swaps": 0,
+          "chi2_red": 5453966.9318,
+          "pass": false,
+          "rel_err_p95": 0.007331151612919449,
+          "stray_poles": 0
+        },
+        "synthetic_d2_holdout": {
+          "branch_swaps": 0,
+          "chi2_red": 2.8535,
+          "pass": true,
+          "rel_err_p95": 0.000015264418800446523,
+          "stray_poles": 0
+        },
+        "yb174_d2_extrap_holdout": {
+          "branch_swaps": 0,
+          "chi2_red": 62.7823,
+          "pass": true,
+          "rel_err_p95": 6.099544088381093e-6,
+          "stray_poles": 0
+        }
+      },
+      "total_branch_swaps": 0,
+      "total_stray_poles": 0
+    },
+    "passed_goal": false,
+    "status": "scored",
+    "track": "all"
+  }
+}

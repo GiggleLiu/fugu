@@ -1,0 +1,65 @@
+\section{Continuum Sternheimer response, sum-rule subtraction, and tweezer averaging}
+\label{app:traps}
+
+This appendix details the three frequency-dependent optical-response methods introduced in Sec.~\ref{sec:traps}.
+
+\subsection{Reduced-mass continuum Sternheimer equation}
+
+For an alkali ground state $|0\rangle = |n_0 S_{1/2}\rangle$ of energy $E_0$ in a laser field of vacuum angular frequency $\omega = 2\pi c / \lambda$, the exact second-order AC Stark shift defines the dynamic scalar polarizability $\alpha_0(\omega)$. Rather than truncating a sum over intermediate bound $P$ states and losing the ionization continuum, we solve two linear inhomogeneous Sternheimer equations directly on the complete $N$-node FE-DVR basis for both $j_p = 1/2$ and $j_p = 3/2$ \cite{sternheimer_1954_electronic,dalgarno_1955_exact}.
+
+Because the calibrated channel Hamiltonians $H_{P_j}$ sit on the isotope's reduced-mass Hartree energy scale $2 R_\mu = 2 R_\infty / (1 + m_e / M_{\mathrm{core}})$, the external laser frequency $\omega$ and ground-state hyperfine energy shift $\Delta E_{\mathrm{HFS}}(F)$ must be mapped onto the same reduced-mass scale:
+\begin{equation}
+\omega_\mu = \omega\,\frac{R_\infty}{R_\mu}, \qquad \Delta E_{\mathrm{HFS},\mu} = \Delta E_{\mathrm{HFS}}(F)\,\frac{R_\infty}{R_\mu},
+\label{eq:reduced_mass_freq}
+\end{equation}
+where $\Delta E_{\mathrm{HFS}}(F) = \frac{1}{2} A_{\mathrm{HFS}}\bigl[F(F+1) - I(I+1) - \frac{3}{4}\bigr]$. Writing $E_0(F) = E_0 + \Delta E_{\mathrm{HFS},\mu}$ and projecting the RPA-screened dipole vector $|b_{j_p}(\omega)\rangle = Q_{\mathrm{virt}}^{(P_{j_p})} T_{\mathrm{RPA}}^{(1)}(\omega)|\psi_0\rangle$ onto the virtual subspace, we solve
+\begin{equation}
+\bigl(H_{P_{j_p}} - E_0(F) \pm \omega_\mu\bigr) |\psi_{j_p}^{\pm}\rangle = |b_{j_p}(\omega)\rangle
+\label{eq:sternheimer}
+\end{equation}
+via dense LU factorization. Summing both $j_p$ channels and adding the frequency-dependent relativistic core polarizability from Appendix~\ref{app:rpa} yields
+\begin{equation}
+\alpha_0(\omega) = \alpha_1^{\mathrm{core}}(\omega) + \frac{1}{6}\sum_{j_p \in \{1/2, 3/2\}} \Bigl(\langle b_{j_p} | \psi_{j_p}^{+} \rangle + \langle b_{j_p} | \psi_{j_p}^{-} \rangle\Bigr),
+\label{eq:alpha_sternheimer}
+\end{equation}
+where the prefactor $1/6 = 1/[3(2j_0 + 1)]$ accounts for spherical averaging over $j_0 = 1/2$. Because Eq.~\eqref{eq:sternheimer} inverts the entire FE-DVR Hamiltonian, all bound states and discretized continuum states enter simultaneously with zero truncation error. Tune-out wavelengths solve $\alpha_0(\omega_{\mathrm{to}}) = 0$ between the $D_1$ and $D_2$ resonances via 45-step bisection to $10^{-12}$ fractional tolerance.
+
+\subsection{Patenotte high-frequency sum-rule subtraction for Rydberg states}
+
+For a Rydberg state $|0\rangle = |n l j\rangle$ illuminated by an optical tweezer at $\lambda = 1064\,\mathrm{nm}$, the photon frequency $\omega \approx 0.0428\,E_h$ exceeds neighboring Rydberg transition frequencies $\Delta E_k = E_k - E_0 \sim n^{-3}$ by four orders of magnitude. Evaluating the textbook sum-over-states expressions directly over a finite shell window $n' \in [n - \Delta n, n + \Delta n]$,
+\begin{align}
+\alpha_0^{\mathrm{naive}}(\omega) &= \alpha_1^{\mathrm{core}}(0) + \frac{2}{3(2j+1)} \sum_k \frac{\Delta E_k \, |d_{0k}|^2}{\Delta E_k^2 - \omega^2}, \\
+\alpha_v^{\mathrm{naive}}(\omega) &= -\sum_k (-1)^{j + j_k + 1} \sqrt{\frac{6j}{(j+1)(2j+1)}} \begin{Bmatrix} 1 & 1 & 1 \\ j & j & j_k \end{Bmatrix} \frac{\omega \, |d_{0k}|^2}{\Delta E_k^2 - \omega^2},
+\end{align}
+fails catastrophically because the leading $O(\omega^{-2})$ scalar sum and the leading $O(\omega^{-1})$ vector sum rely on exact cancellation across all bound and continuum states \cite{topcu_2013_dynamic,patenotte_2026_absence}.
+
+We eliminate both truncation artifacts algebraically using two exact operator identities: the Thomas-Reiche-Kuhn sum rule $\frac{2}{3(2j+1)}\sum_k \Delta E_k |d_{0k}|^2 = 1$ for a single valence electron, and the exact dipole commutator $[r_\mu, r_\nu] = 0$, which forces the leading $O(\omega^{-1})$ vector sum to vanish identically. Applying the identities
+\begin{align}
+\frac{\Delta E_k}{\Delta E_k^2 - \omega^2} &= -\frac{\Delta E_k}{\omega^2} + \frac{\Delta E_k^3}{\omega^2(\Delta E_k^2 - \omega^2)}, \\
+\frac{-\omega}{\Delta E_k^2 - \omega^2} &= \frac{1}{\omega} - \frac{\Delta E_k^2}{\omega(\Delta E_k^2 - \omega^2)}
+\end{align}
+transforms the scalar and vector polarizabilities into rapidly convergent $O(\omega^{-4})$ and $O(\omega^{-3})$ residual sums anchored to the exact free-electron ponderomotive limit $-1/\omega^2$:
+\begin{align}
+\alpha_0(\omega) &= -\frac{1}{\omega^2} + \alpha_1^{\mathrm{core}}(0) + \frac{2}{3(2j+1)}\sum_k \frac{\Delta E_k^3 \, |d_{0k}|^2}{\omega^2(\Delta E_k^2 - \omega^2)}, \label{eq:pat_scalar} \\
+\alpha_v(\omega) &= \sum_k (-1)^{j + j_k + 1}\sqrt{\frac{6j}{(j+1)(2j+1)}} \begin{Bmatrix} 1 & 1 & 1 \\ j & j & j_k \end{Bmatrix} \frac{\Delta E_k^2 \, |d_{0k}|^2}{\omega(\Delta E_k^2 - \omega^2)}. \label{eq:pat_vector}
+\end{align}
+Because the numerators carry extra powers of $\Delta E_k^2 \sim n^{-6}$, Eqs.~\eqref{eq:pat_scalar} and \eqref{eq:pat_vector} converge to five significant digits already at $\Delta n = 2$.
+
+\subsection{Two-dimensional paraxial ponderomotive tweezer averaging}
+
+When the Rydberg electron orbit radius $2n^2 a_0$ approaches the laser waist $w_0$, the valence electron samples a spatially varying laser intensity $I(\mathbf{r}_{\mathrm{atom}} + \mathbf{r}_e)$ while the compact ionic core sits at $\mathbf{r}_{\mathrm{atom}}$ \cite{wilson_2019_trapping}. For a paraxial beam of waist $w_0$, Rayleigh range $z_R = \pi w_0^2 / \lambda$, and spot size $w(z) = w_0 \sqrt{1 + (z/z_R)^2}$, the normalized intensity profiles $f(\rho, z) = I(\rho, z)/I_{\mathrm{peak}}$ for a fundamental Gaussian $\mathrm{TEM}_{00}$ tweezer and a hollow Laguerre-Gaussian $\mathrm{LG}_{01}$ bottle beam are
+\begin{align}
+f_{\mathrm{Gauss}}(\rho, z) &= \frac{w_0^2}{w(z)^2} \exp\!\left(-\frac{2\rho^2}{w(z)^2}\right), \\
+f_{\mathrm{Bottle}}(\rho, z) &= e\,\frac{w_0^2}{w(z)^2}\left(\frac{2\rho^2}{w(z)^2}\right)\exp\!\left(-\frac{2\rho^2}{w(z)^2}\right),
+\end{align}
+with peak intensities $I_{\mathrm{peak}}^{\mathrm{Gauss}} = 2P/(\pi w_0^2)$ and $I_{\mathrm{peak}}^{\mathrm{Bottle}} = 2P/(e\pi w_0^2)$ for total power $P$.
+
+For an atom displaced radially by $\rho_0$ in the focal plane $z = 0$, the orbit-averaged intensity overlap is
+\begin{equation}
+\eta(\rho_0) = \int_0^\infty |u_{nl}(r)|^2\,dr \int_{-1}^{1} \rho_{ljm_j}(\mu)\,d\mu \int_0^{2\pi} \frac{d\phi}{2\pi}\, f\!\left(\sqrt{\rho_0^2 + r^2(1-\mu^2) + 2\rho_0 r\sqrt{1-\mu^2}\cos\phi},\; r\mu\right),
+\label{eq:pond_eta}
+\end{equation}
+where $\rho_{ljm_j}(\mu) = \sum_{m_s=\pm 1/2} |C_{l, m_j - m_s; 1/2, m_s}^{j, m_j}|^2 \int_0^{2\pi} |Y_{l, m_j - m_s}(\arccos\mu, \phi)|^2\,d\phi$ is the exact spin-orbit-coupled polar probability density. We evaluate Eq.~\eqref{eq:pond_eta} numerically using 24-point Gauss-Legendre quadrature in $\mu = \cos\theta$, 16-point trapezoidal quadrature in $\phi$, and the $x = \sqrt{r}$ Numerov radial grid. Combining the point-like core and orbit-averaged valence responses yields the effective optical potential
+\begin{equation}
+U_{\mathrm{pond}}(\rho_0) = -\frac{I_{\mathrm{peak}}}{2\varepsilon_0 c}\Bigl[\alpha_1^{\mathrm{core}} f(\rho_0, 0) + \bigl(\alpha_0(\omega) - \alpha_1^{\mathrm{core}}\bigr)\eta(\rho_0)\Bigr].
+\end{equation}

@@ -1,0 +1,96 @@
+\section{Graded finite-element discretization, ZORA relativity, and exact Poisson kernels}
+\label{app:fedvr}
+
+This appendix provides the complete mathematical formulation of the radial cavity discretization used in Sec.~\ref{sec:cavity}. All equations use Hartree atomic units where $\hbar = m_e = e = 4\pi\varepsilon_0 = 1$, the Bohr radius is $a_0 = 1$, energy is in Hartree $E_h = 2 R_\infty$, and the speed of light is $c = \alpha^{-1} \approx 137.035999084$.
+
+\subsection{Graded Gauss-Lobatto finite-element basis}
+
+We partition the radial interval $[0, r_{\max}]$ into $N_{\mathrm{el}} = N_{\mathrm{core}} + N_{\mathrm{outer}}$ contiguous elements $[a_e, b_e]$ of width $h_e = b_e - a_e$. Near the nucleus, $N_{\mathrm{core}}$ elements grow geometrically from $h_{\min}$ to a matching radius $r_{\mathrm{mid}}$,
+\begin{equation}
+a_0 = 0, \qquad a_e = h_{\min} \left(\frac{r_{\mathrm{mid}}}{h_{\min}}\right)^{e / N_{\mathrm{core}}}, \quad e = 1,\dots,N_{\mathrm{core}}.
+\end{equation}
+Outside $r_{\mathrm{mid}}$, $N_{\mathrm{outer}}$ elements follow a power-graded grid,
+\begin{equation}
+a_{N_{\mathrm{core}} + m} = r_{\mathrm{mid}} + (r_{\max} - r_{\mathrm{mid}}) \left(\frac{m}{N_{\mathrm{outer}}}\right)^{p_{\mathrm{exp}}}, \quad m = 1,\dots,N_{\mathrm{outer}}.
+\end{equation}
+For single-valence atoms and ions, our production cavity uses $r_{\max} = 55\,a_0$, $N_{\mathrm{core}} = 12$, $N_{\mathrm{outer}} = 10$, $h_{\min} = 0.003\,a_0$, $r_{\mathrm{mid}} = 6.0\,a_0$, and $p_{\mathrm{exp}} = 1.35$.
+
+Inside each element $e$, we place $p + 1$ Legendre-Gauss-Lobatto nodes $\xi_k \in [-1, 1]$ for $k = 0,\dots,p$, consisting of the endpoints $\xi_0 = -1$, $\xi_p = 1$, and the $p-1$ roots of $P_p'(\xi) = 0$ found by Newton iteration. The reference weights and Lagrange spectral derivative matrix are \cite{rescigno_2000_numerical,baye_2015_lagrange}
+\begin{align}
+w_k^{\mathrm{ref}} &= \frac{2}{p(p+1)[P_p(\xi_k)]^2}, \\
+D_{jk}^{\mathrm{ref}} &=
+\begin{cases}
+\dfrac{P_p(\xi_j)}{P_p(\xi_k)(\xi_j - \xi_k)}, & j \neq k, \\[6pt]
+-\dfrac{p(p+1)}{4}, & j = k = 0, \\[6pt]
+\dfrac{p(p+1)}{4}, & j = k = p, \\[6pt]
+0, & \text{otherwise}.
+\end{cases}
+\end{align}
+Mapping $\xi_k$ to physical coordinates gives $r_{e,k} = \frac{1}{2}[(b_e - a_e)\xi_k + (a_e + b_e)]$. Neighboring elements share their interface node $b_e = a_{e+1}$ by summing a single bridge basis function spanning both adjacent elements. Enforcing Dirichlet boundary conditions $u(0) = 0$ and $u(r_{\max}) = 0$ drops the first and last global nodes, leaving $N = N_{\mathrm{el}} p - 1$ interior nodes $r_i$ with global quadrature weights $w_i$ equal to $\frac{1}{2} h_e w_k^{\mathrm{ref}}$ at element interiors and $\frac{1}{2}(h_e w_p^{\mathrm{ref}} + h_{e+1} w_0^{\mathrm{ref}})$ at element bridges. At $p = 8$ and $N_{\mathrm{el}} = 22$, this yields $N = 175$ basis functions.
+
+Defining orthonormal finite-element discrete variable representation, or FE-DVR, basis functions $\phi_i(r) = \chi_i(r)/\sqrt{w_i}$, any radial wavefunction $u(r) = r R(r)$ expands as $u(r) = \sum_{i=1}^N \psi_i \phi_i(r)$ with $\psi_i = \sqrt{w_i}\,u(r_i)$ and exact quadrature inner product $\int_0^{r_{\max}} u_a(r) u_b(r)\,dr = \sum_{i=1}^N \psi_{a,i}\psi_{b,i}$. Every local potential $V(r)$ is strictly diagonal in this basis:
+\begin{equation}
+\langle \phi_i | V | \phi_j \rangle = V(r_i)\,\delta_{ij}.
+\label{eq:fedvr_local}
+\end{equation}
+Integrating by parts once yields the symmetric, block-sparse non-relativistic kinetic matrix:
+\begin{equation}
+T_{ij} = \frac{1}{2}\sum_{e} \frac{2}{h_e} \sum_{k=0}^p w_k^{\mathrm{ref}} \frac{D_{k,\alpha(i)}^{\mathrm{ref}} D_{k,\beta(j)}^{\mathrm{ref}}}{\sqrt{w_i w_j}},
+\end{equation}
+where $\alpha(i)$ and $\beta(j)$ denote the local indices of global nodes $i$ and $j$ within element $e$.
+
+\subsection{Relativistic ZORA kinetic and spin-orbit operator}
+
+To capture scalar-relativistic contraction and spin-orbit splitting without four-component variational collapse \cite{drake_1981_application,lenthe_1993_relativistic,lenthe_1994_relativistic}, we factor the relativistic kinetic energy in each Dirac partial wave labeled by integer $\kappa$: $\kappa = -(l+1)$ for $j = l + 1/2$ and $\kappa = +l$ for $j = l - 1/2$. Given a local spherical potential $V_{\mathrm{loc}}(r) = -Z/r + V_{\mathrm{dir}}(r)$, the zeroth-order regular approximation, or ZORA, mass factor is
+\begin{equation}
+M(r) = \frac{1}{1 - V_{\mathrm{loc}}(r)/(2c^2)}.
+\label{eq:zora_mass}
+\end{equation}
+Because $V_{\mathrm{loc}}(r) < 0$ everywhere inside an attractive atomic potential, $0 < M(r) \le 1$ strictly. The positive-definite ZORA kinetic-plus-spin-orbit operator is
+\begin{equation}
+T_{\mathrm{ZORA}}(\kappa) = \frac{1}{2}\left(\frac{d}{dr} + \frac{\kappa}{r}\right)^\dagger M(r) \left(\frac{d}{dr} + \frac{\kappa}{r}\right).
+\label{eq:zora_op}
+\end{equation}
+In the FE-DVR basis, we define the local element matrix $O_{ka}^{(e)} = (2/h_e) D_{ka}^{\mathrm{ref}} + (\kappa / r_{e,k})\delta_{ka}$ and assemble
+\begin{equation}
+\bigl[T_{\mathrm{ZORA}}(\kappa)\bigr]_{ij} = \frac{1}{2\sqrt{w_i w_j}} \sum_e \frac{h_e}{2} \sum_{k=0}^p w_k^{\mathrm{ref}} M(r_{e,k})\, O_{k,\alpha(i)}^{(e)} O_{k,\beta(j)}^{(e)}.
+\end{equation}
+Because $T_{\mathrm{ZORA}}(\kappa)$ is a congruence of a positive-definite diagonal matrix, its spectrum is strictly bounded below regardless of nuclear charge $Z$ or polynomial order $p$.
+
+\subsection{Exact boundary-corrected Poisson kernels}
+
+Two-electron Coulomb repulsion requires radial Slater potentials of multipole rank $k$:
+\begin{equation}
+\frac{y_k(a,b; r)}{r} = \int_0^{r_{\max}} \frac{r_<^k}{r_>^{k+1}} u_a(r') u_b(r')\,dr'.
+\end{equation}
+Direct double summation over grid nodes suffers from the derivative cusp at $r = r'$. Instead, we exploit the fact that $y_k(r)$ solves the radial Poisson boundary-value problem \cite{mccurdy_2004_solving}
+\begin{equation}
+\left(-\frac{d^2}{dr^2} + \frac{k(k+1)}{r^2}\right) y_k(r) = \frac{2k+1}{r}\,u_a(r) u_b(r),
+\end{equation}
+subject to $y_k(0) = 0$ and the exact multipole boundary condition $y_k(r_{\max}) = Q_k / r_{\max}^k$, where $Q_k = \int_0^{r_{\max}} r'^k u_a(r') u_b(r')\,dr'$. Splitting $y_k(r) = y_k^{(0)}(r) + (r / r_{\max})^k Q_k / r_{\max}^k$ separates the homogeneous boundary solution from the zero-Dirichlet particular solution $y_k^{(0)}(r)$ solved by inverting the FE-DVR operator $A^{(k)} = 2 T + \operatorname{diag}\bigl(k(k+1)/r_i^2\bigr)$. Collecting both parts yields the dense, symmetric Poisson kernel matrix $G^{(k)}$ acting directly on DVR coefficient products $\rho_j = \psi_{a,j}\psi_{b,j}$:
+\begin{equation}
+G_{ij}^{(k)} = \frac{2k+1}{r_i \sqrt{w_i}\, r_j \sqrt{w_j}}\,\bigl[A^{(k)}\bigr]^{-1}_{ij} + \frac{r_i^k r_j^k}{r_{\max}^{2k+1}}.
+\label{eq:poisson_kernel}
+\end{equation}
+Evaluating any Slater potential reduces to a single matrix-vector product, $y_k(r_i)/r_i = \sum_j G_{ij}^{(k)} \psi_{a,j}\psi_{b,j}$, while preserving exponential FE-DVR convergence across the Coulomb cusp.
+
+\subsection{Frozen-core ZORA Dirac-Fock and generalized commutator TRK proof}
+
+For a closed-shell ionic core with occupied subshells $\{a = (n_a, l_a, j_a)\}$, the direct Hartree potential is $V_{\mathrm{dir}}(r_i) = \sum_a (2j_a + 1)\sum_j G_{ij}^{(0)}\psi_{a,j}^2$. The nonlocal Fock exchange operator acting on a valence partial wave $(l, j)$ is assembled directly from $G^{(k)}$:
+\begin{equation}
+\bigl[K_{\mathrm{ex}}(l,j)\bigr]_{ij} = -\sum_a \sum_{k} \frac{\langle l j \| C^{(k)} \| l_a j_a \rangle^2}{2j + 1}\, \psi_{a,i} G_{ij}^{(k)} \psi_{a,j},
+\label{eq:fock_ex}
+\end{equation}
+where the relativistic reduced matrix element of the spherical tensor $C^{(k)}$ is
+\begin{equation}
+\langle l_1 j_1 \| C^{(k)} \| l_2 j_2 \rangle = (-1)^{j_1 + 1/2} \sqrt{(2j_1 + 1)(2j_2 + 1)} \begin{pmatrix} j_1 & k & j_2 \\ 1/2 & 0 & -1/2 \end{pmatrix}
+\end{equation}
+whenever $l_1 + l_2 + k$ is even, and zero otherwise. Self-consistent field iterations mix $V_{\mathrm{dir}}$ and core orbitals with damping until $\max_a |\Delta \varepsilon_a| < 10^{-11}\,E_h$.
+
+For any two Hermitian channel Hamiltonians $H_1$ and $H_2$ discretized on the same FE-DVR grid with diagonal coordinate operator $R = \operatorname{diag}(r_i)$, complete eigenbases $H_1 |\psi_0\rangle = E_0 |\psi_0\rangle$ and $H_2 |m\rangle = E_m |m\rangle$ obey two exact finite-basis operator identities regardless of nonlocal exchange or ZORA terms \cite{starace_1971_length,savukov_2000_equality,ismailbeigi_2001_coupling}:
+\begin{align}
+\langle m | H_2 R - R H_1 | \psi_0 \rangle &= (E_m - E_0)\langle m | R | \psi_0 \rangle, \\
+\sum_{m=1}^N (E_m - E_0)\bigl|\langle m | R | \psi_0 \rangle\bigr|^2 &= \langle \psi_0 | R(H_2 R - R H_1) | \psi_0 \rangle.
+\label{eq:gen_trk}
+\end{align}
+Eq.~\eqref{eq:gen_trk} generalizes the Thomas-Reiche-Kuhn sum rule to relativistic and nonlocal operators. Evaluating both identities provides our Tier-1 zero-parameter check on Hermiticity, completeness, and exchange-commutator consistency.

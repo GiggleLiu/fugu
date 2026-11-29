@@ -1,0 +1,229 @@
+{
+  "pol_ablation": [
+    {
+      "species": "7Li",
+      "label": "7Li",
+      "z": 3,
+      "is_ion": false,
+      "ref_val": 164.2,
+      "ref_unc": 1.1,
+      "ref_cite": "Miffre 2006",
+      "df_bare": 168.9315581832931,
+      "dfcp_bare": 165.48856748359563,
+      "brueckner_bare": 165.51302232724044,
+      "brueckner_dir_rpa": 164.2161923108675,
+      "full_rpa": 164.20642775844763
+    },
+    {
+      "species": "23Na",
+      "label": "23Na",
+      "z": 11,
+      "is_ion": false,
+      "ref_val": 162.7,
+      "ref_unc": 0.8,
+      "ref_cite": "Ekstrom 1995",
+      "df_bare": 188.60471777344515,
+      "dfcp_bare": 167.36548887289598,
+      "brueckner_bare": 167.62975085291336,
+      "brueckner_dir_rpa": 163.25309409220145,
+      "full_rpa": 163.3907216973304
+    },
+    {
+      "species": "39K",
+      "label": "39K",
+      "z": 19,
+      "is_ion": false,
+      "ref_val": 290.6,
+      "ref_unc": 1.4,
+      "ref_cite": "Holmgren 2010",
+      "df_bare": 400.7863501307346,
+      "dfcp_bare": 315.7653217958123,
+      "brueckner_bare": 315.87419142218477,
+      "brueckner_dir_rpa": 290.79777710340323,
+      "full_rpa": 291.8226310717774
+    },
+    {
+      "species": "87Rb",
+      "label": "87Rb",
+      "z": 37,
+      "is_ion": false,
+      "ref_val": 319.8,
+      "ref_unc": 0.5,
+      "ref_cite": "Gregoire 2015",
+      "df_bare": 475.23652897913945,
+      "dfcp_bare": 355.3808643318644,
+      "brueckner_bare": 355.3352480624135,
+      "brueckner_dir_rpa": 317.965246157779,
+      "full_rpa": 319.6767657310411
+    },
+    {
+      "species": "133Cs",
+      "label": "133Cs",
+      "z": 55,
+      "is_ion": false,
+      "ref_val": 400.8,
+      "ref_unc": 0.6,
+      "ref_cite": "Gregoire 2015",
+      "df_bare": 648.4696063197005,
+      "dfcp_bare": 461.549801415714,
+      "brueckner_bare": 460.7173260248849,
+      "brueckner_dir_rpa": 397.88382381358457,
+      "full_rpa": 400.9129303386976
+    },
+    {
+      "species": "40Ca+",
+      "label": "40Ca+",
+      "z": 20,
+      "is_ion": true,
+      "ref_val": 76.1,
+      "ref_unc": 0.5,
+      "ref_cite": "Safronova 2011",
+      "df_bare": 95.68191969882673,
+      "dfcp_bare": 86.00966450216924,
+      "brueckner_bare": 86.21802896439188,
+      "brueckner_dir_rpa": 75.81341614810523,
+      "full_rpa": 76.2958644335891
+    },
+    {
+      "species": "88Sr+",
+      "label": "88Sr+",
+      "z": 38,
+      "is_ion": true,
+      "ref_val": 91.3,
+      "ref_unc": 0.9,
+      "ref_cite": "Safronova 2010",
+      "df_bare": 121.23750052223849,
+      "dfcp_bare": 106.76564973935761,
+      "brueckner_bare": 106.93590914362812,
+      "brueckner_dir_rpa": 90.62033730174934,
+      "full_rpa": 91.44604963275691
+    }
+  ],
+  "trans_ablation": [
+    {
+      "label": "Rb 5S-5P3/2",
+      "kind": "E1",
+      "ref_val": 5.978,
+      "ref_unc": 0.004,
+      "ref_cite": "Steck/Safronova",
+      "df_bare": 6.80352382097278,
+      "brueckner_bare": 6.309867499322481,
+      "brueckner_dir_rpa": 5.970079246904473,
+      "full_rpa": 5.985354230677115
+    },
+    {
+      "label": "Rb 5S-6P3/2\n(Cooper min.)",
+      "kind": "E1",
+      "ref_val": 0.523,
+      "ref_unc": 0.0008,
+      "ref_cite": "Herold 2012",
+      "df_bare": 0.6046684651923584,
+      "brueckner_bare": 0.6671675345292138,
+      "brueckner_dir_rpa": 0.5155645721631874,
+      "full_rpa": 0.5241067341212609
+    },
+    {
+      "label": "K 4S-4P3/2",
+      "kind": "E1",
+      "ref_val": 5.807,
+      "ref_unc": 0.008,
+      "ref_cite": "Safronova 2008",
+      "df_bare": 6.439936302267578,
+      "brueckner_bare": 6.0555671965240645,
+      "brueckner_dir_rpa": 5.809316259589764,
+      "full_rpa": 5.819595009414349
+    },
+    {
+      "label": "Cs 6S-6P3/2",
+      "kind": "E1",
+      "ref_val": 6.335,
+      "ref_unc": 0.005,
+      "ref_cite": "Steck/Safronova",
+      "df_bare": 7.429571506732536,
+      "brueckner_bare": 6.795564242057226,
+      "brueckner_dir_rpa": 6.3172974396208215,
+      "full_rpa": 6.338559725930488
+    },
+    {
+      "label": "Rb 5S-4D5/2\n(E2 quad.)",
+      "kind": "E2",
+      "ref_val": 40.37,
+      "ref_unc": 0.25,
+      "ref_cite": "Safronova 2004",
+      "df_bare": 47.65736972834542,
+      "brueckner_bare": 40.62423894914435,
+      "brueckner_dir_rpa": 40.353945667174536,
+      "full_rpa": 40.49569939215334
+    }
+  ],
+  "trk_sweep": [
+    {
+      "order_p": 3,
+      "n_nodes": 65,
+      "h_gauge_err": 1.2009054872622312e-12,
+      "h_trk_err": 3.1087966157558133e-15,
+      "rb_df_gauge_err": 3.028901406019631e-14,
+      "rb_df_trk_err": 2.2305003116585755e-15
+    },
+    {
+      "order_p": 4,
+      "n_nodes": 87,
+      "h_gauge_err": 2.9204871736550844e-13,
+      "h_trk_err": 3.2566563387165787e-15,
+      "rb_df_gauge_err": 8.11816192232745e-14,
+      "rb_df_trk_err": 3.271764588158902e-15
+    },
+    {
+      "order_p": 5,
+      "n_nodes": 109,
+      "h_gauge_err": 9.568722804652306e-13,
+      "h_trk_err": 1.894780653859021e-14,
+      "rb_df_gauge_err": 2.8166796566847024e-13,
+      "rb_df_trk_err": 2.0225537998732302e-14
+    },
+    {
+      "order_p": 6,
+      "n_nodes": 131,
+      "h_gauge_err": 7.111084005870034e-13,
+      "h_trk_err": 1.6579330513172432e-14,
+      "rb_df_gauge_err": 5.541882281233571e-14,
+      "rb_df_trk_err": 4.134339037487146e-14
+    },
+    {
+      "order_p": 7,
+      "n_nodes": 153,
+      "h_gauge_err": 1.3876254364582838e-12,
+      "h_trk_err": 6.409687595635666e-14,
+      "rb_df_gauge_err": 6.955280513388307e-14,
+      "rb_df_trk_err": 1.264096568297224e-14
+    },
+    {
+      "order_p": 8,
+      "n_nodes": 175,
+      "h_gauge_err": 1.2215650070169581e-12,
+      "h_trk_err": 5.551115123127697e-14,
+      "rb_df_gauge_err": 1.7086388088499632e-13,
+      "rb_df_trk_err": 3.0784470670031694e-14
+    },
+    {
+      "order_p": 9,
+      "n_nodes": 197,
+      "h_gauge_err": 3.961036442151502e-12,
+      "h_trk_err": 3.4786988104921715e-14,
+      "rb_df_gauge_err": 1.391104202141128e-13,
+      "rb_df_trk_err": 2.5288087763499765e-14
+    },
+    {
+      "order_p": 10,
+      "n_nodes": 219,
+      "h_gauge_err": 3.4155440014752133e-12,
+      "h_trk_err": 2.694141206423695e-14,
+      "rb_df_gauge_err": 6.667704856002261e-13,
+      "rb_df_trk_err": 1.054405343242789e-13
+    }
+  ],
+  "rb_prod_gauge_err": 2.772435682598347e-13,
+  "rb_prod_trk_err": 2.2307588459272143e-15,
+  "h1_alpha0": 4.500000000004618,
+  "h1_alpha0_err": 4.617639604020951e-12
+}

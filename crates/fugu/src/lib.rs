@@ -23,7 +23,8 @@ pub use alkali::{
 };
 pub use atoms::{list_atoms, load_atom, load_atom_file, AtomData};
 pub use ci_rpa::{
-    solve_divalent_ci_rpa, solve_divalent_ci_rpa_cached, CiOscillator, CiRpaResult, CiRpaTransition,
+    solve_divalent_ci_rpa, solve_divalent_ci_rpa_ablation, solve_divalent_ci_rpa_cached,
+    CiOscillator, CiRpaResult, CiRpaTransition,
 };
 pub use constants::StateSpec;
 pub use divalent::{DivalentAtom, DivalentLevel};

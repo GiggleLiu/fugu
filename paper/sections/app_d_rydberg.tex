@@ -1,0 +1,67 @@
+\section{Chebyshev-Seaton R-matrix, $C^1$ bridge-node stitching, and multipole pair diagonalization}
+\label{app:rydberg}
+
+This appendix presents the self-contained algorithms enabling cutoff-free Rydberg spectra, transition moments, lifetimes, and pair potentials across $n = 6$ to $150$ in Sec.~\ref{sec:rydberg}.
+
+\subsection{Two-panel Chebyshev-Seaton R-matrix quantization}
+
+For an outer electron moving in a Coulomb field $-Z_{\mathrm{net}}/r$ outside a compact core of radius $r_0$, the regular and irregular energy-analytic Coulomb functions $f(\varepsilon, l; r)$ and $g(\varepsilon, l; r)$ are smooth across the ionization threshold $\varepsilon = 0$ \cite{seaton_1982_coulomb,seaton_2002_coulomb}. On scaled radial coordinate $\rho = Z_{\mathrm{net}} r$ and scaled energy $\tilde{\varepsilon} = 2E / Z_{\mathrm{net}}^2 = -1/\nu^2$, matching the inner R-matrix logarithmic derivative $b(\varepsilon) = r_0 u'(r_0)/u(r_0)$ to the decaying outer Whittaker combination $f \cos(\pi\mu) + g \sin(\pi\mu)$ yields the exact bound-state quantization condition
+\begin{equation}
+\tan\bigl(\pi \nu(E)\bigr) + \tan\bigl(\pi \mu(E)\bigr) = 0,
+\end{equation}
+where the quantum defect $\mu(E)$ is extracted from the Wronskian ratio at $r_0$ \cite{bloch_1957_une,descouvemont_2010_r}. Evaluating $f$ and $g$ on two Chebyshev panels covering the inner turning region and the intermediate matching zone eliminates exponential overflow and achieves $7.5\times 10^{-13}$ relative accuracy on hydrogen at $n = 150$ and $2.8\times 10^{-12}$ on $\mathrm{He}^+$ at $n = 100$.
+
+\subsection{Shared-grid fourth-order Simpson $x = \sqrt{r}$ Numerov integration}
+
+To compute Rydberg radial wavefunctions up to $r_{\max} = 2\nu(\nu + 15)/Z_{\mathrm{net}}$ without grid crowding near the origin, we transform to $x = \sqrt{r}$ and $u(r) = \sqrt{x}\,y(x)$ \cite{zimmerman_1979_stark,bhatti_1981_analysis}. The radial Schr\"odinger equation becomes
+\begin{equation}
+\frac{d^2 y}{dx^2} = g(x)\,y(x), \qquad g(x) = \frac{4l(l+1) + 3/4}{x^2} - 8 Z_{\mathrm{net}} + 8 x^2 \bigl[V_{\mathrm{pol}}(x^2) - E\bigr],
+\label{eq:numerov_sqrt}
+\end{equation}
+with outer core-polarization potential $V_{\mathrm{pol}}(r) = -\frac{1}{2}\alpha_d^{\mathrm{core}} r^{-4}[1 - \exp(-(r/r_c)^6)]$. Integrating inward from $x_{\max} = \sqrt{r_{\max}}$ with step $h_x$ via the fourth-order Numerov recurrence
+\begin{equation}
+\left(1 - \frac{h_x^2}{12} g_{k-1}\right) y_{k-1} = \left(2 + \frac{5 h_x^2}{6} g_k\right) y_k - \left(1 - \frac{h_x^2}{12} g_{k+1}\right) y_{k+1}
+\end{equation}
+stops before the inner divergence wall and normalizes $\int 2 x^2 y(x)^2\,dx = 1$. Anchoring $x_{\min} = \sqrt{\max(r_{\mathrm{in}}/Z_{\mathrm{net}}, 0.15)}$ and snapping $x_{\max}$ to an integer multiple of $h_x$ guarantees that any two Rydberg states share identical grid nodes $x_k$. Radial E1 and E2 integrals $\int 2 x^4 y_1 y_2\,dx$ and $\int 2 x^6 y_1 y_2\,dx$ then require zero interpolation and are evaluated by composite fourth-order Simpson quadrature, matching exact analytical hydrogenic matrix elements $\langle 50S | r | 50P \rangle$ to $1.6\times 10^{-8}$.
+
+\subsection{Exact $C^1$ FE-DVR bridge-node matching for low-$n$ to Rydberg transitions}
+
+For hybrid transitions between a compact low-$n$ orbital inside the $55\,a_0$ FE-DVR cavity and an extended Rydberg state of effective quantum number $\nu$, bare inward Numerov integration suffers from inner-cutoff drift while naive $C^0$ value-only cavity matching creates a derivative kink at the seam. We eliminate both errors by enforcing exact $C^1$ continuity of both $u(r_m)$ and $u'(r_m)$ at an exact FE-DVR element bridge node $m = (e_m + 1)p - 1$ chosen in $[20, 48]\,a_0 / Z_{\mathrm{net}}$ where $|u_{\mathrm{out}}(r_m)|$ is maximal.
+
+First, we evaluate $u_{\mathrm{out}}(r_m)$ and $u'_{\mathrm{out}}(r_m)$ from four-point cubic Lagrange interpolation of the inward $x = \sqrt{r}$ Numerov solution, and assemble outer DVR coefficients $u_{\mathrm{ext},j} = \sqrt{w_j}\,u_{\mathrm{out}}(r_j)$ for $j \ge m$. Because the FE-DVR Hamiltonian couples adjacent elements only across shared bridge nodes, the inner wavefunction vector $\mathbf{u}_{\mathrm{in}} \in \mathbb{R}^m$ satisfies the driven boundary-value linear system
+\begin{equation}
+\bigl[H_{\mathrm{DF}}^{(0:m, 0:m)} + \operatorname{diag}\bigl(V_{\mathrm{pol}}(r_{0:m}; \rho)\bigr) - E_{\mathrm{Ryd}} I\bigr]\mathbf{u}_{\mathrm{in}} = -H_{\mathrm{DF}}^{(0:m, m:N)}\mathbf{u}_{\mathrm{ext}}.
+\label{eq:c1_bvp}
+\end{equation}
+The inner radial derivative at the right endpoint of element $e_m$ is exact spectrally:
+\begin{equation}
+u'_{\mathrm{in}}(r_m^-) = \frac{2}{h_{e_m}}\left[D_{p,p}^{\mathrm{ref}} u_{\mathrm{out}}(r_m) + \sum_{k=0}^{p-1} D_{p,k}^{\mathrm{ref}} \frac{u_{\mathrm{in}, \mathrm{map}(e_m, k)}}{\sqrt{w_{\mathrm{map}(e_m, k)}}}\right].
+\label{eq:c1_deriv}
+\end{equation}
+To avoid singularities when tuning the smooth core-polarization cutoff radius $\rho$, we define the bounded matching phase angle
+\begin{equation}
+\Delta\phi(\rho) = \operatorname{atan2}\!\Bigl(u_m\bigl(u'_{\mathrm{in}} - u'_{\mathrm{out}}\bigr),\; u_m^2 + u'_{\mathrm{out}} u'_{\mathrm{in}}\Bigr) \in (-\pi, \pi),
+\label{eq:atan2_match}
+\end{equation}
+which jumps across $\pm\pi$ at Dirichlet poles of Eq.~\eqref{eq:c1_bvp} and crosses zero smoothly only when $u'_{\mathrm{in}}(r_m^-) = u'_{\mathrm{out}}(r_m)$ identically. Bisection on the physical zero-crossing bracket closest to the core seed radius converges $|\Delta\phi| < 10^{-8}$. For bare-nucleus hydrogen and $\mathrm{He}^+$, $V_{\mathrm{pol}} \equiv 0$ already satisfies $\Delta\phi = 0$.
+
+Total normalization splices exact Gauss-Lobatto quadrature over $[0, r_m]$, including the left-half bridge weight $w_{\mathrm{left}} = h_{e_m}/[p(p+1)]$, onto the outer Numerov norm over $[r_m, \infty)$:
+\begin{equation}
+\mathcal{N} = 1 - \int_0^{r_m} u_{\mathrm{out}}(r)^2\,dr + \|\mathbf{u}_{\mathrm{in}}\|_2^2 + w_{\mathrm{left}} u_{\mathrm{out}}(r_m)^2.
+\end{equation}
+Rescaling $\mathbf{u}_{\mathrm{full}} = [\mathbf{u}_{\mathrm{in}}, \mathbf{u}_{\mathrm{ext}}] / \sqrt{\mathcal{N}}$ yields an RPA-compatible FE-DVR wavefunction whose reduced dipole matrix element $\langle \psi_{\mathrm{low}} \| T_{\mathrm{RPA}}^{(1)} \| \mathbf{u}_{\mathrm{full}} \rangle$ includes full core exchange and nonlocal screening with zero inner cutoff.
+
+\subsection{Radiative lifetimes, blackbody decay, and order-5 multipole pair Hamiltonian}
+
+Spontaneous Einstein $A$ decay rates and finite-temperature blackbody radiation transition rates from state $|0\rangle = |n_0 l_0 j_0\rangle$ to all dipole-allowed levels $|k\rangle$ are
+\begin{equation}
+A_{0 \to k} = \frac{4 \omega_{0k}^3}{3 c^3 (2j_0 + 1)} \bigl|\langle 0 \| d_{\mathrm{eff}} \| k \rangle\bigr|^2, \qquad \Gamma_{\mathrm{BBR}} = \sum_k \frac{A_{0 \to k}}{\exp\bigl(\hbar|\omega_{0k}| / (k_B T)\bigr) - 1},
+\end{equation}
+giving $\tau_{\mathrm{tot}}^{-1} = \sum_{E_k < E_0} A_{0 \to k} + \Gamma_{\mathrm{BBR}}$.
+
+For two Rydberg atoms separated by distance $R$ at angle $\theta$ relative to the quantization axis in external electric field $E$ and magnetic field $B$, we first diagonalize single-atom Stark-Zeeman-diamagnetic Hamiltonians including the exact $r^2 \sin^2\theta$ diamagnetic term. We then construct the pair basis $\{|a, b\rangle\}$ within energy cutoff and $\Delta n$ window around the target pair and assemble the non-perturbative multipole interaction up to order $q_{\max} = 5$ \cite{weber_2016_calculation,mgerle_2026_pairinteraction}:
+\begin{equation}
+V_{\mathrm{int}}(R, \theta) = \frac{V_{dd}(\theta)}{R^3} + \frac{V_{dq + qd}(\theta)}{R^4} + \frac{V_{qq}(\theta)}{R^5},
+\label{eq:multipole_pair}
+\end{equation}
+where each rank-$(k_1, k_2)$ operator contracts Wigner-$3j$ angular factors rotated by Wigner $d$-matrices at angle $\theta$ with shared-grid E1 and E2 radial integrals. Exact diagonalization at each $R$ tracks the eigenstate maximizing $|\langle \Psi(R) | a_0 b_0 \rangle|^2$, yielding both short-range non-perturbative shifts $V(R,\theta)$ and asymptotic coefficients $C_5$, $C_6$, and $C_8$.

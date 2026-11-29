@@ -1,0 +1,50 @@
+\section{Causal cotangent-pole MQDT fitting and unitary nuclear-spin frame transformations}
+\label{app:mqdt}
+
+This appendix documents the pole-safe multichannel quantum defect theory, or MQDT, fitter and the unitary $LS \to jj \to FJ$ hyperfine frame transformation presented in Sec.~\ref{sec:mqdt}.
+
+\subsection{Causal cotangent-pole Schur-complement MQDT}
+
+Consider a Rydberg series with $n_o \in \{1, 2\}$ open collision channels attached to the ground ionic threshold $I_0$ and $n_c$ closed perturber channels attached to excited thresholds $I_p > I_0$. Standard MQDT determines bound states from $\det[K(E) + \tan(\pi\nu(E))] = 0$, where $\nu_i(E) = \sqrt{R_\mu / (I_i - E)}$ \cite{seaton_1983_quantum,aymar_1996_multichannel}. Because $\tan(\pi\nu)$ diverges whenever $\nu \in \mathbb{Z} + \frac{1}{2}$, unconstrained fits of the full $(n_o + n_c)\times(n_o + n_c)$ reaction matrix $K$ suffer coordinate singularities, non-causal negative slopes, and spurious pole-zero Froissart doublets \cite{cooke_1985_multichannel,nakatsukasa_2016_aaa,vaillant_2024_addendum}.
+
+We first extract the circular mean asymptotic quantum defect $\mu_{\mathrm{ref}} \in [0, 1)$ from the upper third of the training levels and eliminate all closed channels exactly via the Schur complement into an effective $n_o \times n_o$ open-channel reaction matrix \cite{aymar_1996_multichannel}:
+\begin{equation}
+K_{\mathrm{eff}}(E) = K_{oo}^{(0)} + \frac{E - I_0}{E_{\mathrm{scale}}} K_{oo}^{(1)} - \sum_{p=1}^{n_c} \mathbf{g}_p \mathbf{g}_p^\top \cot\!\Bigl(\pi \bigl[\nu_{c,p}(E) - \nu_{c,p}(E_p)\bigr]\Bigr),
+\label{eq:keff_cot}
+\end{equation}
+where $K_{oo}^{(0)}$ and $K_{oo}^{(1)}$ are symmetric $n_o \times n_o$ background matrices, $E_p$ is the exact bare energy of closed-channel perturber pole $p$, and $\mathbf{g}_p \in \mathbb{R}^{n_o}$ is its channel coupling vector. Because each rank-one dyad $\mathbf{g}_p \mathbf{g}_p^\top$ is positive semidefinite and $\frac{d}{dE}[-\cot(\pi\nu_{c,p})] = +\pi \csc^2(\pi\nu_{c,p})\,\frac{d\nu_{c,p}}{dE} > 0$, every closed-channel pole strictly increases the eigenphase with energy, guaranteeing physical causality $d\mu / dE > 0$ everywhere. The exact number of perturber poles inside any window $[E_{\min}, E_{\max}]$ also follows topologically by counting integers in $[\nu_{c,p}(E_{\min}) - \nu_{c,p}(E_p),\, \nu_{c,p}(E_{\max}) - \nu_{c,p}(E_p)]$.
+
+Bound-state energies solve the $n_o \times n_o$ eigenvalue quantization condition
+\begin{equation}
+\det\!\Bigl[K_{\mathrm{eff}}(E) + \tan\!\bigl(\pi(\nu_o(E) + \mu_{\mathrm{ref}})\bigr) I_{n_o}\Bigr] = 0.
+\end{equation}
+Denoting eigenvalues of $K_{\mathrm{eff}}$ by $\lambda_\alpha(E)$ with eigenvectors $\mathbf{v}_\alpha$, the eigenquantum defects $\mu_\alpha(E) = \mu_{\mathrm{ref}} + \pi^{-1}\arctan\lambda_\alpha(E)$ are bounded and smooth across $\tan(\pi\nu_o)$ divergences, while the open-channel normalization fraction is
+\begin{equation}
+|Z_o|^2 = \left(1 + \frac{1}{\pi}\frac{d\mu_\alpha}{d\nu_o}\right)^{-1} \in (0, 1].
+\end{equation}
+
+\subsection{Anti-Froissart slope guard, structural CV, and SVD identifiability refusal}
+
+During nonlinear Levenberg-Marquardt proxy optimization, an unconstrained rational fit can drive a pole $E_p$ arbitrarily close to a single noisy training datum with tiny coupling $\|\mathbf{g}_p\| \to 0$, creating a Froissart doublet with extreme local slope $d\mu/d\nu_o \gg 1$ that ruins out-of-sample predictions \cite{gonnet_2013_robust,nakatsukasa_2016_aaa}. We block Froissart doublets with two mechanisms:
+\begin{enumerate}
+\item During proxy minimization, we evaluate residuals in wrapped quantum-defect units $\Delta\mu_k = \operatorname{wrap}_{[-1/2, 1/2]}\bigl(\nu_{o,k} + \mu_\alpha(E_k)\bigr)$ and clamp the effective slope factor $1 + d\mu/d\nu_o$ whenever an optimizer trial attempts to pin a pole onto a datum, followed by exact Newton polishing of the true bound-root energies $E_k^{\mathrm{pred}}$.
+\item We select model tier, choosing zero, one, or two poles and background slope order, via boundary-preserving leave-block-out cross-validation with bounded Huber-like log-loss in quantum-defect units.
+\end{enumerate}
+
+After convergence, we assemble the weighted Jacobian $J_{ki} = (\partial E_k^{\mathrm{pred}} / \partial \theta_i) / u_k$ at the training points and compute its singular values $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_P \ge 0$ \cite{hansen_1998_rank,transtrum_2015_perspective}. We define the condition number $\kappa(J) = \sigma_1 / \sigma_P$ and Shannon-entropy effective rank
+\begin{equation}
+r_{\mathrm{eff}} = \exp\!\left(-\sum_{i=1}^P p_i \ln p_i\right), \qquad p_i = \frac{\sigma_i^2}{\sum_j \sigma_j^2}.
+\end{equation}
+If training coverage leaves model parameters unidentifiable, specifically when $n_{\mathrm{train}} < n_{\mathrm{params}}$ or $r_{\mathrm{eff}}$ falls below the minimal parameter rank required for the active tier, the fitter returns \texttt{status = "refused\_ill\_conditioned"} rather than emitting an overfit model. When accepted, it also estimates the excess model-form quantum-defect floor $\hat{\sigma}_\mu$ by subtracting observational variance in quadrature.
+
+\subsection{Unitary $LS \to jj \to FJ$ nuclear-spin hyperfine frame transformation}
+
+In odd alkaline-earth and lanthanide isotopes with nonzero nuclear spin $I$, such as $^{171}\text{Yb}$ with $I = 1/2$ and $^{87}\text{Sr}$ with $I = 9/2$, the singly charged ionic core splits into two hyperfine thresholds $F_c = I \pm 1/2$ separated by $\Delta E_{\mathrm{HFS}}^{\mathrm{core}}$ of $12.64\,\mathrm{GHz}$ in $^{171}\text{Yb}^+$ and $1.00\,\mathrm{GHz}$ in $^{87}\text{Sr}^+$ \cite{ding_2018_spectroscopy,peper_2024_spectroscopy}. Inside the short-range core, electrostatic exchange dominates and the two-electron eigenchannels follow $LS$ coupling $|((s_c l_r) L, (s_c s_r) S) J, I; F\rangle$; at large radius, the Rydberg electron decouples into $jj$-and-hyperfine collision channels $|(I s_c) F_c, (l_r s_r) j_r; F\rangle$.
+
+We connect the two bases through the exact unitary product $U_{i,\bar{\alpha}} = \sum_J U_{i, J}^{(jj \to FJ)} U_{J, \bar{\alpha}}^{(LS \to jj)}$ built from Wigner $9j$ and $6j$ recoupling symbols \cite{peper_2024_spectroscopy,hummel_2024_engineering}:
+\begin{align}
+U^{(LS \to jj)}_{(l_r j_r), (L S); J} &= \sqrt{(2L+1)(2S+1)(2j_r+1)\cdot 2} \begin{Bmatrix} 0 & 1/2 & 1/2 \\ l_r & 1/2 & j_r \\ L & S & J \end{Bmatrix}, \\
+U^{(jj \to FJ)}_{(F_c j_r), (I J); F} &= (-1)^{I + 1/2 + j_r + F} \sqrt{(2F_c + 1)(2J + 1)} \begin{Bmatrix} I & 1/2 & F_c \\ j_r & F & J \end{Bmatrix}.
+\label{eq:ls_jj_fj}
+\end{align}
+By unitarity, $U^\top U = I$ holds to $3.7\times 10^{-15}$ in double precision. Applying the short-range eigenchannel defects $\mu_\alpha(\varepsilon)$ and Euler rotations $V(\varepsilon)$ determined from the spin-zero even isotope yields the Fano MQDT boundary matrix $F_{i\alpha}(E) = \sum_{\bar{\alpha}} U_{i\bar{\alpha}} V_{\bar{\alpha}\alpha}(E) \sin\!\bigl[\pi(\nu_i(E) + \mu_\alpha(E))\bigr]$. Bound states satisfy $\det F(E) = 0$; normalized collision-channel amplitudes $A_i$ enter exact channel-weighted reduced dipoles, paramagnetic Land\'e $g_F$ factors with radial overlaps $O_{i,i'}$ across the two $F_c$ thresholds, and non-perturbative $FJ$-coupled pair blockade curves $V(R, \theta, B)$.

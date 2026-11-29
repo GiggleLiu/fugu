@@ -1,0 +1,56 @@
+\section{Coupled relativistic TDHF-RPA screening and nonlocal Brueckner correlation}
+\label{app:rpa}
+
+This appendix derives the coupled $j$-subshell time-dependent Hartree-Fock random-phase approximation, or TDHF-RPA, for multipole ranks $L = 1$ and $L = 2$ and the second-order nonlocal Brueckner self-energy $\Sigma_1$ discussed in Sec.~\ref{sec:core}.
+
+\subsection{Coupled $j$-subshell TDHF-RPA equations}
+
+Apply a weak monochromatic external multipole field of rank $L \in \{1, 2\}$ and frequency $\omega$ with radial profile $t^{(L)}(r) = r^L$. In linear response, each occupied core orbital $|a\rangle = |n_a l_a j_a\rangle$ of energy $\varepsilon_a$ acquires perturbed virtual admixtures $|\delta \psi_{a \to \beta}^{\pm}\rangle$ in every dipole- or quadrupole-allowed channel $\beta = (l_\beta, j_\beta)$ satisfying parity $(-1)^{l_a + l_\beta + L} = +1$ and $|j_a - j_\beta| \le L \le j_a + j_\beta$ \cite{dalgarno_1966_time,johnson_1976_relativistic,johnson_1979_multichannel}. Defining the symmetric linear combination $u_{a\beta}(r) = \frac{1}{2}\bigl(\delta\psi_{a\to\beta}^{+}(r) + \delta\psi_{a\to\beta}^{-}(r)\bigr)$ in the static limit or solving the coupled $\pm \omega$ pair directly at finite $\omega$, the perturbed core orbital satisfies the inhomogeneous Sternheimer-RPA equation
+\begin{equation}
+\bigl(H_{\mathrm{DF}}^{(\beta)} - \varepsilon_a \mp \omega\bigr)\, \delta\psi_{a\to\beta}^{\pm} = -Q_{\mathrm{virt}}^{(\beta)}\, \Bigl[\langle \beta \| C^{(L)} \| a \rangle \bigl(r^L + \delta V_{\mathrm{dir}}^{(L)}\bigr)\psi_a + \delta V_{\mathrm{ex}}^{(L)}[\delta\psi]\psi_a\Bigr],
+\label{eq:rpa_core}
+\end{equation}
+where $Q_{\mathrm{virt}}^{(\beta)} = I - \sum_{c \in \beta} |\psi_c\rangle\langle\psi_c|$ projects out occupied core states of symmetry $\beta$ via orthogonalization plus a $+50\,E_h$ level shift on the core subspace.
+
+The induced core multipole density is
+\begin{equation}
+\delta\rho^{(L)}_i(\omega) = \sum_{a,\beta} \langle \beta \| C^{(L)} \| a \rangle \, \psi_{a,i}\, \frac{\delta\psi_{a\to\beta,i}^{+}(\omega) + \delta\psi_{a\to\beta,i}^{-}(\omega)}{2},
+\end{equation}
+which produces the direct Hartree screening potential via the exact rank-$L$ FE-DVR Poisson kernel:
+\begin{equation}
+\delta V_{\mathrm{dir}}^{(L)}(\omega) = \frac{2}{2L+1}\, G^{(L)} \delta\rho^{(L)}(\omega).
+\label{eq:dv_dir}
+\end{equation}
+The core multipole polarizability and non-adiabatic dipole parameter $\beta_{\mathrm{core}}$ follow directly from the converged solution:
+\begin{align}
+\alpha_L^{\mathrm{core}}(\omega) &= -\frac{2}{2L+1} \sum_{i=1}^N r_i^L\, \delta\rho^{(L)}_i(\omega), \\
+\beta_{\mathrm{core}} &= \frac{1}{3}\sum_{a,\beta} \bigl\langle u_{a\beta}(0) \big| u_{a\beta}(0) \bigr\rangle.
+\end{align}
+We iterate Eq.~\eqref{eq:rpa_core} with linear mixing $0.4\,u_{\mathrm{old}} + 0.6\,u_{\mathrm{new}}$ until $\max_{a,\beta} \|u_{\mathrm{new}} - u_{\mathrm{old}}\|_\infty < 10^{-9}$.
+
+\subsection{Full nonlocal direct-plus-exchange screened valence operators}
+
+Once the core response vectors $u_{a\beta}$ converge, the effective RPA-screened reduced multipole operator $T_{\mathrm{RPA}}^{(L)}$ mapping a valence state $|v_2\rangle = |l_2 j_2\rangle$ into $|v_1\rangle = |l_1 j_1\rangle$ contains three physical terms: the bare external field $r^L$, the local direct core screening $\delta V_{\mathrm{dir}}^{(L)}$, and the exact nonlocal direct-order ($X$) and crossed-order ($Y$) exchange screening mediated by core excitations \cite{johnson_2007_atomic}:
+\begin{align}
+\bigl(T_{\mathrm{RPA}}^{(L)} \psi_{v_2}\bigr)_i &= \langle v_1 \| C^{(L)} \| v_2 \rangle \bigl(r_i^L + \delta V_{\mathrm{dir},i}^{(L)}\bigr)\psi_{v_2,i} \nonumber\\
+&\quad - \sum_{a,\beta}\sum_{k} (-1)^{j_\beta + j_a + k + L} \begin{Bmatrix} j_1 & L & j_2 \\ j_a & k & j_\beta \end{Bmatrix} \langle v_1 \| C^{(k)} \| \beta \rangle \langle a \| C^{(k)} \| v_2 \rangle\, u_{a\beta,i} \bigl[G^{(k)}(\psi_a \circ \psi_{v_2})\bigr]_i \nonumber\\
+&\quad - \sum_{a,\beta}\sum_{k} (-1)^{k + L + 1} \begin{Bmatrix} j_1 & L & j_2 \\ j_\beta & k & j_a \end{Bmatrix} \langle v_1 \| C^{(k)} \| a \rangle \langle \beta \| C^{(k)} \| v_2 \rangle\, \psi_{a,i} \bigl[G^{(k)}(u_{a\beta} \circ \psi_{v_2})\bigr]_i.
+\label{eq:rpa_val}
+\end{align}
+Here $(f \circ g)_j = f_j g_j$ denotes the elementwise DVR product, and both $k$ sums obey parity and triangle selection rules. Taking the dot product $\psi_{v_1}^\top (T_{\mathrm{RPA}}^{(L)} \psi_{v_2})$ yields the exact reduced E1 ($L=1$) or E2 ($L=2$) matrix element $\langle v_1 \| T_{\mathrm{RPA}}^{(L)} \| v_2 \rangle$. Setting $u_{a\beta} = 0$ in Eq.~\eqref{eq:rpa_val} recovers the direct-RPA-only ablation shown in Fig.~\ref{fig:core_ladder}, whereas setting both $\delta V_{\mathrm{dir}}^{(L)} = 0$ and $u_{a\beta} = 0$ recovers the bare operator $r^L$.
+
+\subsection{Nonlocal second-order Brueckner correlation operator $\Sigma_1$}
+
+In frozen-core Dirac-Fock, a valence electron cannot polarize the closed core. Second-order Rayleigh-Schr\"odinger many-body perturbation theory adds four Goldstone diagrams for the nonlocal correlation self-energy $\Sigma_1(E)$ acting on valence channel $(l, j)$ \cite{dzuba_1987_correlation,lindgren_1986_atomic,johnson_2007_atomic}: direct and exchange two-particle one-hole ($2p1h$) diagrams with one core hole $a$ and two virtual states $m, n$, plus direct and exchange one-particle two-hole ($1p2h$) diagrams with two core holes $a, b$ and one virtual state $m$.
+
+For each valence channel $(l, j)$, we project $\Sigma_1$ onto the lowest $m_{\mathrm{act}} = 20$ virtual Dirac-Fock eigenstates $\{|v\rangle\}$ spanning both bound valence states and low-energy discretized continuum states:
+\begin{align}
+\bigl[\Sigma_1(E_{\mathrm{ref}})\bigr]_{vw} &= \frac{1}{2j+1}\sum_{a, m, n}\sum_{k} \frac{X_k(v a; m n)\, \tilde{X}_k(w a; m n)}{E_{\mathrm{ref}} + \varepsilon_a - \varepsilon_m - \varepsilon_n} \nonumber\\
+&\quad + \frac{1}{2j+1}\sum_{a, b, m}\sum_{k} \frac{X_k(v m; a b)\, \tilde{X}_k(w m; a b)}{E_{\mathrm{ref}} + \varepsilon_m - \varepsilon_a - \varepsilon_b},
+\label{eq:brueckner_sigma1}
+\end{align}
+where $X_k(pq; rs) = \langle p \| C^{(k)} \| r \rangle \langle q \| C^{(k)} \| s \rangle R_k(pq; rs)$ is the relativistic reduced Coulomb integral evaluated through $G^{(k)}$, and the antisymmetrized combination is
+\begin{equation}
+\tilde{X}_k(pq; rs) = \frac{1}{2k+1} X_k(pq; rs) + \sum_{k'} (-1)^{k + k' + 1} \begin{Bmatrix} j_p & j_r & k \\ j_q & j_s & k' \end{Bmatrix} X_{k'}(pq; sr).
+\end{equation}
+To account for higher-order screening beyond second order while preserving exact $D_1$ and $D_2$ optical transition poles, we follow the standard Brueckner scaling procedure \cite{dzuba_1989_summation}: for each orbital angular momentum $l$, a single spin-orbit-averaged scalar factor $\lambda_l \approx 0.75\text{ to }1.05$ tunes the center-of-gravity binding energy of $H_{\mathrm{DF}} + \lambda_l \Sigma_1$ to the lowest valence doublet anchor, and any residual fine-structure energy difference of order $5\text{ to }15\,\mathrm{cm}^{-1}$ is applied purely to the lowest eigenstate energy without altering higher orbitals or the $p_{1/2}/p_{3/2}$ radial wavefunction ratio.

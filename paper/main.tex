@@ -1,0 +1,57 @@
+\documentclass[aps,prx,reprint,superscriptaddress,amsmath,amssymb,floatfix,longbibliography]{revtex4-2}
+
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[dvipsnames]{xcolor}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=MidnightBlue,
+    citecolor=MidnightBlue,
+    urlcolor=MidnightBlue
+}
+
+\begin{document}
+
+\title{How to compute a real atom to high precision: multiscale structure, core screening, and verified physical limits}
+
+\author{Jin-Guo Liu}
+\email{jinguoliu@hkust-gz.edu.cn}
+\affiliation{Hong Kong University of Science and Technology (Guangzhou), Guangzhou 511453, China}
+
+\date{\today}
+
+\begin{abstract}
+Neutral-atom quantum processors, trapped-ion gates, and optical lattice clocks now operate at error budgets where atomic energy levels, dipole transition strengths, light shifts, decay lifetimes, and two-atom forces are primary hardware bottlenecks. Computing a single heavy atom accurately is surprisingly hard because its electrons span five orders of magnitude in radius, from a picometer relativistic core through dozens of polarizable core shells to micrometer-wide Rydberg orbits. Existing tools split this problem between cavity-confined relativistic many-body solvers and empirical Rydberg calculators with hand-tuned inner cutoffs. Here we present both a self-contained pedagogical guide for physicists outside atomic physics and a unified open-source Rust solver, \texttt{fugu}, organized strictly by experimental precision needs. By combining a graded finite-element relativistic cavity, nonlocal core-valence correlation with full exchange screening, reduced-mass continuum response, high-frequency sum-rule subtraction, exact value-and-slope bridge matching onto high-$n$ orbits, two-electron configuration interaction with Pauli-corrected dynamical $GW$ screening, and causal pole-safe multichannel scattering with unitary nuclear-spin frame transformations, we achieve sub-$0.4\%$ alkali and trapped-ion polarizabilities, $+0.21\%$ Cooper-minimum dipoles, $0.6$ to $1.4\,\mathrm{ppm}$ tune-out wavelengths, $-0.03\%$ to $+0.35\%$ Rydberg lifetimes against \texttt{ARC}, sub-$0.91\%$ zero-shot divalent clock magic wavelengths, and $0/10$ stray-pole multichannel fits across $65/65$ live benchmarks. Equally important, sealed out-of-sample holdout testing exposes where blind fitting fails and establishes three quantitative physical walls: a Cauchy-Schwarz lower bound $\chi^2_{\mathrm{red}} \ge 2.204$ on $^{88}\text{Sr}$ spectroscopy, a $+4.7\%$ frozen-$4f^{14}$ intruder wall in $^{174}\text{Yb}$, and the rising $0.1\%$ to $1\%$ QED and Breit floor toward francium.
+\end{abstract}
+
+\maketitle
+
+\input{sections/01_intro}
+\input{sections/02_cavity}
+\input{sections/03_core}
+\input{sections/04_traps}
+\input{sections/05_rydberg}
+\input{sections/06_divalent}
+\input{sections/07_mqdt}
+\input{sections/08_validation}
+\input{sections/09_conclusion}
+
+\appendix
+\onecolumngrid
+\input{sections/app_a_fedvr}
+\input{sections/app_b_rpa}
+\input{sections/app_c_traps}
+\input{sections/app_d_rydberg}
+\input{sections/app_e_ci_gw}
+\input{sections/app_f_mqdt}
+\input{sections/app_g_validation}
+
+\clearpage
+\twocolumngrid
+\bibliography{references}
+
+\end{document}
