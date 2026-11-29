@@ -232,6 +232,7 @@ fn generate_fig2(
         ref_val: f64,
         ref_unc: f64,
         ref_cite: String,
+        ref_kind: String,
         df_bare: f64,
         dfcp_bare: f64,
         brueckner_bare: f64,
@@ -239,22 +240,22 @@ fn generate_fig2(
         full_rpa: f64,
     }
 
-    let pol_refs: [(&str, &str, f64, f64, &str); 7] = [
-        ("7Li", "7Li", 164.2, 1.1, "Miffre 2006"),
-        ("23Na", "23Na", 162.7, 0.8, "Ekstrom 1995"),
-        ("39K", "39K", 290.6, 1.4, "Holmgren 2010"),
-        ("87Rb", "87Rb", 319.8, 0.5, "Gregoire 2015"),
-        ("133Cs", "133Cs", 400.8, 0.6, "Gregoire 2015"),
-        ("40Ca+", "40Ca+", 76.1, 0.5, "Safronova 2011"),
-        ("88Sr+", "88Sr+", 91.3, 0.9, "Safronova 2010"),
+    let pol_refs: [(&str, &str, f64, f64, &str, &str); 7] = [
+        ("7Li", "7Li", 164.2, 1.1, "Miffre 2006", "expt"),
+        ("23Na", "23Na", 162.7, 0.8, "Ekstrom 1995", "expt"),
+        ("39K", "39K", 290.0, 0.5, "Gregoire 2015", "expt"),
+        ("87Rb", "87Rb", 320.1, 0.6, "Gregoire 2015", "expt"),
+        ("133Cs", "133Cs", 401.2, 0.7, "Gregoire 2015", "expt"),
+        ("40Ca+", "40Ca+", 76.1, 0.5, "Safronova 2011", "theory"),
+        ("88Sr+", "88Sr+", 91.3, 0.9, "Safronova 2010", "theory"),
     ];
 
     let mut pol_rows = Vec::new();
-    for (sp, lbl, rv, ru, cite) in pol_refs {
+    for (sp, lbl, rv, ru, cite, kind) in pol_refs {
         let a = &atoms[sp];
         let (df, cp, b_bare, b_dir, full) = a.ablation_static_pol_au();
         println!(
-            "    {sp:6} alpha0: DF={df:6.2} DFCP={cp:6.2} Brueck={b_bare:6.2} DirRPA={b_dir:6.2} FullRPA={full:6.2} (ref {rv:.2})"
+            "    {sp:6} alpha0: DF={df:6.2} DFCP={cp:6.2} Brueck={b_bare:6.2} DirRPA={b_dir:6.2} FullRPA={full:6.2} (ref {rv:.2} [{kind}])"
         );
         pol_rows.push(PolAblationRow {
             species: sp.to_string(),
@@ -264,6 +265,7 @@ fn generate_fig2(
             ref_val: rv,
             ref_unc: ru,
             ref_cite: cite.to_string(),
+            ref_kind: kind.to_string(),
             df_bare: df,
             dfcp_bare: cp,
             brueckner_bare: b_bare,
@@ -822,11 +824,19 @@ struct DivalentAblationRow {
     split: String,
     ref_alpha0: f64,
     ref_alpha0_cite: String,
+    ref_alpha0_kind: String,
     ref_magic_nm: Option<f64>,
     ref_magic_cite: Option<String>,
+    ref_magic_kind: Option<String>,
+    ref_delta_alpha_au: Option<f64>,
+    ref_delta_alpha_unc: Option<f64>,
+    ref_delta_alpha_cite: Option<String>,
+    ref_delta_alpha_kind: Option<String>,
     bare_ci_alpha0: f64,
     gw_gamma1_alpha0: f64,
     gw_gamma05_alpha0: f64,
+    gw_gamma05_alpha0_3p0: Option<f64>,
+    gw_gamma05_delta_alpha: Option<f64>,
     bare_ci_magic_nm: Option<f64>,
     gw_gamma1_magic_nm: Option<f64>,
     gw_gamma05_magic_nm: Option<f64>,
@@ -839,14 +849,47 @@ struct DivalentAblationRow {
 fn generate_fig5(out_dir: &Path) -> Result<Vec<DivalentAblationRow>> {
     println!("[Fig 5] Divalent CI + MBPT(GW) Pauli self-screening ablation (gamma0 = 1.0 vs 0.5)...");
 
-    let specs: [(&str, u32, &str, f64, &str, Option<(f64, &str)>); 7] = [
-        ("4He", 2, "dev", 1.38319, "Pachucki 2000", None),
-        ("9Be", 4, "holdout", 37.74, "Mitroy 2010", None),
-        ("24Mg", 12, "dev", 71.22, "Porsev 2006 / Mitroy 2010", Some((468.46, "Kulosa 2015"))),
-        ("40Ca", 20, "holdout", 160.8, "Mitroy 2010 / Saf. 2012", Some((735.5, "Degenhardt 2005"))),
-        ("88Sr", 38, "dev", 197.2, "Safronova 2013", Some((813.428, "Ye 2008 / Saf. 2013"))),
-        ("138Ba", 56, "holdout", 273.5, "Mitroy 2010", None),
-        ("174Yb", 70, "holdout", 139.4, "Safronova 2012", Some((759.354, "Beloy 2012"))),
+    type MagicSpec = (&'static str, f64, &'static str, f64, f64, &'static str, &'static str);
+    let specs: [(&str, u32, &str, f64, &str, &str, Option<MagicSpec>); 7] = [
+        ("4He", 2, "dev", 1.38319, "Pachucki 2000", "theory", None),
+        ("9Be", 4, "holdout", 37.74, "Mitroy 2010", "theory", None),
+        (
+            "24Mg",
+            12,
+            "dev",
+            71.22,
+            "Porsev 2006 / Mitroy 2010",
+            "theory",
+            Some(("expt", 468.46, "Kulosa 2015", 29.9, 0.7, "Porsev 2006", "theory")),
+        ),
+        (
+            "40Ca",
+            20,
+            "holdout",
+            160.8,
+            "Mitroy 2010 / Saf. 2012",
+            "theory",
+            Some(("theory", 735.5, "Degenhardt 2005", 133.0, 7.0, "Porsev 2006", "theory")),
+        ),
+        (
+            "88Sr",
+            38,
+            "dev",
+            197.2,
+            "Safronova 2013",
+            "theory",
+            Some(("expt", 813.428, "Ye 2008 / Nicholson 2015", 247.379, 0.007, "Middelmann 2012", "expt")),
+        ),
+        ("138Ba", 56, "holdout", 273.5, "Mitroy 2010", "theory", None),
+        (
+            "174Yb",
+            70,
+            "holdout",
+            141.0,
+            "Safronova 2012",
+            "theory",
+            Some(("expt", 759.354, "Beloy 2012", 145.726, 0.003, "Sherman 2012", "expt")),
+        ),
     ];
 
     let mut rows = Vec::new();
@@ -856,7 +899,7 @@ fn generate_fig5(out_dir: &Path) -> Result<Vec<DivalentAblationRow>> {
     let mut sr_1s0_g10 = Vec::new();
     let mut sr_3p0_g10 = Vec::new();
 
-    for (sp, z, split, ref_a0, ref_cite, magic_opt) in specs {
+    for (sp, z, split, ref_a0, ref_cite, ref_kind, magic_opt) in specs {
         let compute_magic = magic_opt.is_some();
         let low_levels: Option<BTreeMap<String, f64>> = load_atom(sp)
             .ok()
@@ -872,12 +915,14 @@ fn generate_fig5(out_dir: &Path) -> Result<Vec<DivalentAblationRow>> {
             0.5,
             true,
         );
+        let da_clock = r_g05.alpha0_3p0_au.map(|a3| a3 - r_g05.alpha0_1s0_au);
 
         println!(
-            "    {sp:6} (Z={z:2}, {split:7}): alpha0 bareCI={:6.2} GW(g=1)={:6.2} GW(g=0.5)={:6.2} (ref {ref_a0:6.2}) | magic g=1:{:?} g=0.5:{:?}",
+            "    {sp:6} (Z={z:2}, {split:7}): alpha0 bareCI={:6.2} GW(g=1)={:6.2} GW(g=0.5)={:6.2} (ref {ref_a0:6.2}) | dAlpha={:?} | magic g=1:{:?} g=0.5:{:?}",
             r_bare.alpha0_1s0_au,
             r_g10.alpha0_1s0_au,
             r_g05.alpha0_1s0_au,
+            da_clock.map(|x| (x * 100.0).round() / 100.0),
             r_g10.magic_wavelength_zero_shot_nm.map(|x| (x * 100.0).round() / 100.0),
             r_g05.magic_wavelength_zero_shot_nm.map(|x| (x * 100.0).round() / 100.0),
         );
@@ -899,11 +944,19 @@ fn generate_fig5(out_dir: &Path) -> Result<Vec<DivalentAblationRow>> {
             split: split.to_string(),
             ref_alpha0: ref_a0,
             ref_alpha0_cite: ref_cite.to_string(),
-            ref_magic_nm: magic_opt.map(|m| m.0),
-            ref_magic_cite: magic_opt.map(|m| m.1.to_string()),
+            ref_alpha0_kind: ref_kind.to_string(),
+            ref_magic_nm: magic_opt.map(|m| m.1),
+            ref_magic_cite: magic_opt.map(|m| m.2.to_string()),
+            ref_magic_kind: magic_opt.map(|m| m.0.to_string()),
+            ref_delta_alpha_au: magic_opt.map(|m| m.3),
+            ref_delta_alpha_unc: magic_opt.map(|m| m.4),
+            ref_delta_alpha_cite: magic_opt.map(|m| m.5.to_string()),
+            ref_delta_alpha_kind: magic_opt.map(|m| m.6.to_string()),
             bare_ci_alpha0: r_bare.alpha0_1s0_au,
             gw_gamma1_alpha0: r_g10.alpha0_1s0_au,
             gw_gamma05_alpha0: r_g05.alpha0_1s0_au,
+            gw_gamma05_alpha0_3p0: r_g05.alpha0_3p0_au,
+            gw_gamma05_delta_alpha: da_clock,
             bare_ci_magic_nm: r_bare.magic_wavelength_zero_shot_nm,
             gw_gamma1_magic_nm: r_g10.magic_wavelength_zero_shot_nm,
             gw_gamma05_magic_nm: r_g05.magic_wavelength_zero_shot_nm,
@@ -1220,9 +1273,9 @@ fn generate_fig7_and_fig8(
     let heavy_specs: [(&str, usize, f64, f64, f64, Option<f64>); 6] = [
         ("7Li", 2, 164.2, 4.6889, 3.3168, None),
         ("23Na", 3, 162.7, 4.9838, 3.5246, None),
-        ("39K", 4, 290.6, 5.807, 4.106, None),
-        ("87Rb", 5, 319.8, 5.978, 4.231, Some(0.046)),
-        ("133Cs", 6, 400.8, 6.335, 4.5057, Some(0.080)),
+        ("39K", 4, 290.0, 5.807, 4.106, None),
+        ("87Rb", 5, 320.1, 5.978, 4.231, Some(0.046)),
+        ("133Cs", 6, 401.2, 6.335, 4.5057, Some(0.080)),
         ("223Fr", 7, 317.8, 5.898, 4.277, Some(0.178)),
     ];
     let mut heavy_rows = Vec::new();

@@ -14,8 +14,9 @@ use serde::Serialize;
 
 use fugu::atoms::load_atom;
 use fugu::constants::{omega_au_to_wavelength_nm, C_AU, HA_TO_CM};
-use fugu::core_df::solve_frozen_core_rel_hf_znet;
+use fugu::core_df::{apply_rpa_dipole_to_vec, solve_frozen_core_rel_hf_znet};
 use fugu::fedvr::FeDvr;
+use fugu::fields::compute_lifetime;
 use fugu::AlkaliAtom;
 
 fn main() -> Result<()> {
@@ -32,7 +33,7 @@ fn main() -> Result<()> {
     }
     let edges = FeDvr::graded_edges(55.0, 12, 10, 0.003, 6.0, 1.35);
     let grid_ref = FeDvr::new(edges.clone(), 12, true);
-    let gk_ref = grid_ref.build_poisson_kernels(2);
+    let gk_ref = grid_ref.build_poisson_kernels(4);
     let (_, orbs_ref) = solve_frozen_core_rel_hf_znet(37, 1, &grid_ref, &gk_ref);
     let rb_e1s_ref = orbs_ref
         .iter()
@@ -64,7 +65,7 @@ fn main() -> Result<()> {
         let x = m_mat.lu().solve(&rhs).unwrap();
         let alpha0_1h = (2.0 / 3.0) * rhs.dot(&x);
 
-        let gk = grid.build_poisson_kernels(2);
+        let gk = grid.build_poisson_kernels(4);
         let (_, orbs) = solve_frozen_core_rel_hf_znet(37, 1, &grid, &gk);
         let rb_e1s = orbs.iter().find(|o| o.n == 1 && o.l == 0).unwrap().energy_au;
 
@@ -72,7 +73,7 @@ fn main() -> Result<()> {
         let h_a_err = (alpha0_1h - 4.5).abs() / 4.5;
         let rb_e_err = (rb_e1s - rb_e1s_ref).abs() / rb_e1s_ref.abs();
         println!(
-            "  p={p:2} (N={ng:3}): 1H E_1s err={h_e_err:.2e} alpha0 err={h_a_err:.2e} | 87Rb 1s err={rb_e_err:.2e}"
+            "  p={p:2} (N={ng:3}): 1H E_1s err={h_e_err:.2e} alpha0 err={h_a_err:.2e} | 87Rb 1s={rb_e1s:.10} (ref={rb_e1s_ref:.10}, err={rb_e_err:.2e})"
         );
         conv_rows.push(SpectralConvRow {
             order_p: p,
@@ -232,6 +233,139 @@ fn main() -> Result<()> {
         out_dir.join("fig8_zora_fs_wall.json"),
         serde_json::to_string_pretty(&fs_rows)?,
     )?;
-    println!("Wrote supplementary datasets for Figs. 2c, 3a, 8c!");
+
+    // 4. Fig 2 inset: 87Rb 5S1/2 - 6P3/2 Cooper-minimum radial dipole integrand
+    //    (bare Brueckner radial operator vs full exchange TDHF-RPA dressed dipole)
+    #[derive(Serialize)]
+    struct CooperIntegrandData {
+        r_au: Vec<f64>,
+        u_5s: Vec<f64>,
+        u_6p3: Vec<f64>,
+        integrand_bare: Vec<f64>,
+        integrand_rpa: Vec<f64>,
+        cum_bare: Vec<f64>,
+        cum_rpa: Vec<f64>,
+        d_brueckner_bare: f64,
+        d_full_rpa: f64,
+        d_ref: f64,
+    }
+    let psi_5s = rb87.low_orbital_dvr(0, 0.5, 4).expect("Rb 5s");
+    let psi_6p = rb87.low_orbital_dvr(1, 1.5, 4).expect("Rb 6p3/2");
+    // Angular reduced factor <1,3/2 || C^(1) || 0,1/2> = -sqrt(4/3) = -1.154700538
+    let ang_c1 = -(4.0_f64 / 3.0).sqrt();
+    let d_rpa_vec = apply_rpa_dipole_to_vec(
+        1,
+        1.5,
+        0,
+        0.5,
+        &psi_5s,
+        &rb87.grid,
+        &rb87.g_k,
+        &rb87.core.orbitals,
+        &rb87.core.dv_rpa_0,
+        &rb87.core.rpa_u_0,
+    );
+    // Align overall sign so total Brueckner integral is positive (standard convention)
+    let raw_bare: f64 = (0..rb87.grid.n())
+        .map(|i| psi_6p[i] * ang_c1 * rb87.grid.r[i] * psi_5s[i])
+        .sum();
+    let sign = if raw_bare >= 0.0 { 1.0 } else { -1.0 };
+    let mut r_au = Vec::new();
+    let mut u_5s = Vec::new();
+    let mut u_6p3 = Vec::new();
+    let mut integrand_bare = Vec::new();
+    let mut integrand_rpa = Vec::new();
+    let mut cum_bare = Vec::new();
+    let mut cum_rpa = Vec::new();
+    let mut acc_b = 0.0;
+    let mut acc_r = 0.0;
+    for i in 0..rb87.grid.n() {
+        let ri = rb87.grid.r[i];
+        let wi = rb87.grid.w[i];
+        let sqw = wi.sqrt();
+        let u5 = psi_5s[i] / sqw;
+        let u6 = psi_6p[i] / sqw;
+        let term_b = sign * psi_6p[i] * ang_c1 * ri * psi_5s[i];
+        let term_r = sign * psi_6p[i] * d_rpa_vec[i];
+        acc_b += term_b;
+        acc_r += term_r;
+        if ri <= 35.0 {
+            r_au.push(ri);
+            u_5s.push(u5);
+            u_6p3.push(u6);
+            integrand_bare.push(term_b / wi);
+            integrand_rpa.push(term_r / wi);
+            cum_bare.push(acc_b);
+            cum_rpa.push(acc_r);
+        }
+    }
+    println!(
+        "  Cooper 87Rb 5S-6P3/2: Brueckner={:.4} vs FullRPA={:.4} (Herold 2012 ref 0.5230(8))",
+        acc_b.abs(),
+        acc_r.abs()
+    );
+    let coop_data = CooperIntegrandData {
+        r_au,
+        u_5s,
+        u_6p3,
+        integrand_bare,
+        integrand_rpa,
+        cum_bare,
+        cum_rpa,
+        d_brueckner_bare: acc_b.abs(),
+        d_full_rpa: acc_r.abs(),
+        d_ref: 0.5230,
+    };
+    fs::write(
+        out_dir.join("fig2_cooper_integrand.json"),
+        serde_json::to_string_pretty(&coop_data)?,
+    )?;
+
+    // 5. Fig 4b experimental Rydberg lifetime anchor: Branden et al. (2010, J. Phys. B 43, 015002, Table 5)
+    #[derive(Serialize)]
+    struct BrandenRow {
+        n: usize,
+        tau300_expt_us: f64,
+        tau300_expt_unc_us: f64,
+        tau300_fugu_us: f64,
+        tau0_fugu_us: f64,
+        rel_err_pct: f64,
+        z_score: f64,
+    }
+    let branden_specs: [(usize, f64, f64); 6] = [
+        (30, 18.9, 0.8),
+        (35, 24.4, 1.0),
+        (40, 34.2, 0.9),
+        (42, 40.9, 1.2),
+        (43, 40.1, 1.6),
+        (45, 50.8, 2.4),
+    ];
+    let mut branden_rows = Vec::new();
+    for (n, expt, unc) in branden_specs {
+        let lt = compute_lifetime(&rb87, n, 0, 0.5, 300.0);
+        let t300 = lt.tau_total_us;
+        let t0 = lt.tau_radiative_us;
+        let rel = 100.0 * (t300 - expt) / expt;
+        let z = (t300 - expt) / unc;
+        println!(
+            "  Branden 2010 Rb {n}S 300K: fugu={t300:5.2} us vs expt={expt:5.2}({:.1}) us ({rel:+.1}%, z={z:+.2} sigma)",
+            unc
+        );
+        branden_rows.push(BrandenRow {
+            n,
+            tau300_expt_us: expt,
+            tau300_expt_unc_us: unc,
+            tau300_fugu_us: t300,
+            tau0_fugu_us: t0,
+            rel_err_pct: rel,
+            z_score: z,
+        });
+    }
+    fs::write(
+        out_dir.join("fig4_branden_expt.json"),
+        serde_json::to_string_pretty(&branden_rows)?,
+    )?;
+
+    println!("Wrote supplementary datasets for Figs. 2c, 2-inset, 3a, 4b-expt, 8c!");
     Ok(())
 }

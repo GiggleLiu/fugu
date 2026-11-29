@@ -1,52 +1,57 @@
-\section{Two-electron CI+MBPT($GW$)+TDHF-RPA and Pauli self-screening}
+\section{Two-electron CI+MBPT($GW$)+TDHF-RPA and monopole self-screening}
 \label{app:ci_gw}
 
-This appendix presents the self-contained equations for the first-principles two-valence solver introduced in Sec.~\ref{sec:divalent}. The algorithm takes only nuclear charge $Z$ as input, using zero species dipole tables or empirical magic-wavelength lookups.
+This appendix documents the zero-species-parameter two-valence solver presented in Sec.~\ref{sec:divalent}. The algorithm takes only nuclear charge $Z$ as input, using no species dipole tables or empirical magic-wavelength lookups.
 
 \subsection{Relativistic $V^{N-2}$ core and dual-basis Sturmian FE-DVR orbitals}
 
-For closed-shell divalent atoms with $Z \ge 4$, we construct a graded FE-DVR cavity of radius $r_{\max} = 32\,a_0$ with $N_{\mathrm{core}} = 10$, $N_{\mathrm{outer}} = 12$, polynomial order $p = 7$, and $h_{\min} = 0.004\,\max(Z/10, 1)^{-1/4}\,a_0$. We solve the self-consistent ZORA Dirac-Fock equations for the doubly charged $(Z - 2)$-electron closed core, known as the $V^{N-2}$ potential \cite{dzuba_1996_combination,safronova_2009_development}. For coreless helium at $Z = 2$, we set $r_{\max} = 20\,a_0$, $l_{\max} = 6$, and build exact Coulomb-Sturmian orbitals satisfying $(T_l + \frac{1}{2}\zeta^2 I)\phi = \lambda r^{-1} \phi$ with $\zeta = 1.9$.
+For closed-shell divalent atoms with $Z \ge 4$, we construct a graded FE-DVR cavity of radius $r_{\max} = 32\,a_0$ with $N_{\mathrm{core}} = 10$, $N_{\mathrm{outer}} = 12$, polynomial order $p = 7$, and $h_{\min} = 0.004\,\max(Z/10, 1)^{-1/4}\,a_0$. We solve the self-consistent ZORA Dirac-Fock equations for the doubly charged $(Z - 2)$-electron closed core, known as the $V^{N-2}$ potential \cite{dzuba_1996_combination,safronova_2009_development}. For coreless helium at $Z = 2$, we set $r_{\max} = 20\,a_0$, $l_{\max} = 6$, and construct Coulomb-Sturmian orbitals satisfying $(T_l + \frac{1}{2}\zeta^2 I)\phi = \lambda r^{-1} \phi$ with $\zeta = 1.9$.
 
-Standard box eigenstates converge slowly for two-electron correlation because high-energy box states oscillate out to $r_{\max}$ rather than localizing in the valence correlation region. We therefore build a compact dual Sturmian basis in each active angular channel $(l, j)$ for $l \le 3$: first, we keep the $m_{\mathrm{bound}} = 5$ lowest physical valence eigenstates of $H_{\mathrm{DF}}^{(l,j)}$; second, we solve the localized Sturmian generalized eigenproblem inside the correlation radius $r_{\mathrm{corr}} = 2.6 \langle r_{ns} \rangle$ to generate $m_{\mathrm{corr}} = 10$ sharply localized correlating orbitals; third, we Gram-Schmidt orthogonalize all $m = 15$ orbitals against the occupied core and against each other, then rediagonalize $H_{\mathrm{DF}}$ in the active subspace.
+Box eigenstates converge slowly for two-electron correlation because high-energy box states oscillate out to $r_{\max}$ rather than localizing in the valence correlation region. We therefore build a compact dual Sturmian basis in each active angular channel $(l, j)$ for $l \le 3$. First, we retain the $m_{\mathrm{bound}} = 5$ lowest physical valence eigenstates of $H_{\mathrm{DF}}^{(l,j)}$. Second, we solve the localized Sturmian generalized eigenproblem inside the correlation radius $r_{\mathrm{corr}} = 2.6 \langle r_{ns} \rangle$ to generate $m_{\mathrm{corr}} = 10$ sharply localized correlating orbitals. Third, we Gram-Schmidt orthogonalize all $m = 15$ orbitals against the occupied core and against each other, then rediagonalize $H_{\mathrm{DF}}$ in the active subspace.
 
 \subsection{Multipole-resolved screening and dynamical $GW$ monopole self-energy}
 
-Core dipole linear response via Appendix~\ref{app:rpa} supplies the exact coupled TDHF-RPA core polarizability $\alpha_d^{\mathrm{TDHF-RPA}}(0)$ and screened dipole operators. To carry core screening cleanly into both one-body $\Sigma_1$ and two-body $\Sigma_2$ correlation operators, we first evaluate the independent-particle polarizability bubbles $\Pi_0^{(k)}(0)$ for multipoles $k = 0,\dots,4$ on the FE-DVR grid:
+Core dipole linear response via Appendix~\ref{app:rpa} supplies the coupled TDHF-RPA core polarizability $\alpha_d^{\mathrm{TDHF-RPA}}(0)$ and screened dipole operators. To propagate core screening consistently into both one-body $\Sigma_1$ and two-body $\Sigma_2$ correlation operators, we first compute independent-particle polarizability bubbles $\Pi_0^{(k)}(i, j; \omega)$ for multipoles $k = 0,\dots,4$ on the FE-DVR grid:
 \begin{equation}
-\Pi_0^{(k)}(i, j; \omega) = -2 \sum_{a, m \in \mathrm{virt}} \langle a \| C^{(k)} \| m \rangle^2 \frac{\Delta_{ma}}{\Delta_{ma}^2 + \omega^2}\, \psi_{a,i}\psi_{m,i}\,\psi_{a,j}\psi_{m,j},
+\Pi_0^{(k)}(i, j; \omega) = -2 \sum_{a,\, m \in \mathrm{virt}} \langle a \| C^{(k)} \| m \rangle^2 \frac{\Delta_{ma}}{\Delta_{ma}^2 + \omega^2}\, \psi_{a,i}\psi_{m,i}\,\psi_{a,j}\psi_{m,j},
 \end{equation}
-where $\Delta_{ma} = \varepsilon_m - \varepsilon_a$. For multipoles $k \ge 1$, direct RPA without exchange over-screens the core polarizability $\alpha_d^{\mathrm{dRPA}} < \alpha_d^{\mathrm{TDHF-RPA}}$. We determine a single ab initio dipole local-field factor $\gamma_{\mathrm{lf}} \in [0, 1]$ by Brent root-finding so that the screened dipole response
+where $\Delta_{ma} = \varepsilon_m - \varepsilon_a$. For multipoles $k \ge 1$, direct RPA without exchange over-screens the core response and underestimates $\alpha_d^{\mathrm{TDHF-RPA}}(0)$. We therefore determine a single ab initio dipole local-field factor $\gamma_{\mathrm{lf}} \in [0, 1]$ by Brent root-finding so that the static screened interaction
 \begin{equation}
 W^{(k)}(0) = \bigl[I - \gamma_k G^{(k)}\Pi_0^{(k)}(0)\bigr]^{-1} G^{(k)}, \qquad \Delta W^{(k)} = G^{(k)}\Pi_0^{(k)}(0) W^{(k)}(0),
 \end{equation}
-reproduces $\alpha_d^{\mathrm{TDHF-RPA}}(0)$ identically at $k = 1$. In the two-electron valence-valence interaction $V_2^{(k)} = G^{(k)} + \Delta W^{(k)}$, we use full direct monopole screening $\gamma_0 = 1$ for $k = 0$ and $\gamma_k = \gamma_{\mathrm{lf}}$ for $k = 1,\dots,4$.
+matches $\alpha_d^{\mathrm{TDHF-RPA}}(0)$ identically at $k = 1$. Solving this root condition from first principles yields $\gamma_{\mathrm{lf}} = 0.00$ in $^4\text{He}$, $^9\text{Be}$, and $^{24}\text{Mg}$; $0.069$ in $^{40}\text{Ca}$; $0.104$ in $^{88}\text{Sr}$; $0.157$ in $^{138}\text{Ba}$; and $0.192$ in $^{174}\text{Yb}$. In the two-electron valence-valence interaction, we use $V_2^{(k)} = G^{(k)} + \Delta W^{(k)}$ for $k = 0,\dots,4$ and unscreened bare $G^{(k)}$ for $k = 5, 6$. Inside $V_2^{(k)}$, we retain full monopole screening $\gamma_0 = 1$ at $k = 0$ because two distinct valence electrons interact through the complete core density response, and apply $\gamma_k = \gamma_{\mathrm{lf}}$ for $k = 1,\dots,4$.
 
-In the one-body self-energy $\Sigma_1$ acting on valence channel $(l, j)$, the $k = 0$ monopole bubble chain dominates radial core-valence contraction. Rather than evaluating a static monopole bubble, we compute the exact frequency-dependent dynamical $GW$ self-energy along the imaginary frequency axis plus real-axis pole residues \cite{hedin_1965_new,golze_2019_gw}. In a localized closed-shell atomic core, an electron with spin projection $\sigma \in \{\uparrow, \downarrow\}$ cannot screen itself via the $k = 0$ monopole ring diagram \cite{nelson_2007_self,romaniello_2009_self,ren_2015_beyond}. For spin-$1/2$ closed shells with $2s + 1 = 2$ spin channels, removing the unphysical same-spin self-screening bubble multiplies the monopole RPA denominator by the exact Pauli factor
+In the one-body self-energy $\Sigma_1$ acting on valence channel $(l, j)$, the $k = 0$ monopole bubble chain drives radial core-valence contraction and is strongly frequency-dependent. Rather than evaluating a static monopole bubble, we compute the dynamical $GW$ self-energy via imaginary-frequency contour integration plus real-axis pole residues \cite{hedin_1965_new,golze_2019_gw}. In a localized atomic shell, unrestricted direct monopole screening at $\gamma_0 = 1$ allows a valence electron to screen its own field through same-spin monopole bubbles \cite{nelson_2007_self,romaniello_2009_self,ren_2015_beyond}. For spin-$1/2$ closed shells with $2s + 1 = 2$ spin channels, we suppress same-spin self-screening in $\Sigma_1^{(k=0)}$ via the physically motivated single-spin ansatz
 \begin{equation}
 \gamma_0 = 1 - \frac{1}{2s + 1} = \frac{1}{2}.
 \label{eq:pauli_gamma0}
 \end{equation}
-Thus the dynamical screened monopole kernel at imaginary frequency $i\omega$ is
+This ansatz is not an exact diagrammatic cancellation of all vertex corrections; rather, it removes the diagonal same-spin monopole ring term inside the one-body bubble chain while preserving full two-body screening in $V_2^{(0)}$. The resulting dynamical screened monopole kernel at imaginary frequency $i\omega$ is
 \begin{equation}
 \Delta W^{(0)}(i\omega) = G^{(0)} \Pi_0^{(0)}(i\omega)\bigl[I - \gamma_0 G^{(0)}\Pi_0^{(0)}(i\omega)\bigr]^{-1} G^{(0)}.
 \end{equation}
-Mapping $\omega(x) = s_{\mathrm{scale}}(1 + x)/(1 - x)$ with $s_{\mathrm{scale}} = 2.5\,E_h$ onto $24$-point Gauss-Legendre quadrature nodes $(x_q, w_q)$ on $[-1, 1]$ gives the exact contour integral plus Cauchy half-residue at the reference pole $m = v$ and full residues for lower virtual states $\varepsilon_m < E_{\mathrm{ref}}$:
+Mapping $\omega(x) = s_{\mathrm{scale}}(1 + x)/(1 - x)$ with $s_{\mathrm{scale}} = 2.5\,E_h$ onto $24$-point Gauss-Legendre quadrature nodes $(x_q, w_q)$ on $[-1, 1]$ gives transformed frequency weights
+\begin{equation}
+w_{\omega,q} = w_q\,\frac{2 s_{\mathrm{scale}}}{(1 - x_q)^2}.
+\end{equation}
+Evaluating the imaginary-axis integral over all channel orbitals $m$, core and virtual alike, together with the Cauchy half-residue at the reference pole and full real-axis residues for lower virtual orbitals $\varepsilon_m < E_{\mathrm{ref}}$ below the core excitation threshold gives
 \begin{align}
 K_{ij}^{(0)}(E_{\mathrm{ref}}) &= -\frac{1}{\pi}\sum_{q=1}^{24} w_{\omega,q} \sum_{m : |\Delta_m| > 10^{-5}} \frac{\Delta_m}{\Delta_m^2 + \omega_q^2}\,\psi_{m,i}\psi_{m,j}\,\Delta W_{ij}^{(0)}(i\omega_q) \nonumber\\
-&\quad + \frac{1}{2}\sum_{m : |\Delta_m| \le 10^{-5}} \psi_{m,i}\psi_{m,j}\,\Delta W_{ij}^{(0)}(0) + \sum_{m \in \mathrm{virt},\, \Delta_m > 10^{-5}} \psi_{m,i}\psi_{m,j}\,\Delta W_{ij}^{(0)}(\Delta_m),
+&\quad + \frac{1}{2}\sum_{m \in \mathrm{virt},\, |\Delta_m| \le 10^{-5}} \psi_{m,i}\psi_{m,j}\,\Delta W_{ij}^{(0)}(0) \nonumber\\
+&\quad + \sum_{m \in \mathrm{virt},\, \Delta_m > 10^{-5}} \psi_{m,i}\psi_{m,j}\,\Delta W_{ij}^{(0)}(\Delta_m),
 \end{align}
-where $\Delta_m = E_{\mathrm{ref}} - \varepsilon_m$. Projecting onto the active orbital basis yields $\Sigma_1^{(k=0)} = \Psi_v^\top K^{(0)} \Psi_v$, which combines with the $k \ge 1$ screened $2p1h + 1p2h$ diagrams of Eq.~\eqref{eq:brueckner_sigma1}.
+where $\Delta_m = E_{\mathrm{ref}} - \varepsilon_m$, and $\Delta W^{(0)}(\Delta_m)$ is evaluated on the real frequency axis using $\Delta_{ma}^2 - \Delta_m^2$ in the polarizability denominator. Projecting onto the active orbital basis yields $\Sigma_1^{(k=0)} = \Psi_v^\top K^{(0)} \Psi_v$, which combines with the $k \ge 1$ screened $2p1h + 1p2h$ diagrams of Eq.~\eqref{eq:brueckner_sigma1}.
 
-\subsection{Quasiparticle normalization, two-electron CI, and clock magic crossing}
+\subsection{Quasiparticle normalization, two-electron CI, and clock observables}
 
-Because $\Sigma_1(E)$ depends on energy, the physical valence orbital carries quasiparticle weight $Z_v = \bigl(I - \partial\Sigma_1 / \partial E\bigr)^{-1/2}$, where $\partial\Sigma_1 / \partial E$ is evaluated analytically from the squared energy denominators $-(E_{\mathrm{ref}} + \varepsilon_a - \varepsilon_m - \varepsilon_n)^{-2}$. We transform the single-particle Hamiltonian and RPA-screened dipole matrix by $h_1 \to Z_v h_1 Z_v$ and $d_{\mathrm{eff}} \to Z_v d_{\mathrm{eff}} Z_v$.
+Because $\Sigma_1(E)$ depends on energy, the dressed valence orbital carries quasiparticle normalization $Z_v = \bigl(I - \partial\Sigma_1 / \partial E\bigr)^{-1/2}$, where $\partial\Sigma_1 / \partial E$ follows analytically from the squared energy denominators $-(E_{\mathrm{ref}} + \varepsilon_a - \varepsilon_m - \varepsilon_n)^{-2}$. We transform the one-body Hamiltonian and RPA-screened dipole matrix by $h_1 \to Z_v h_1 Z_v$ and $d_{\mathrm{eff}} \to Z_v d_{\mathrm{eff}} Z_v$.
 
-Within each total angular-momentum and parity sector $J^\pi \in \{0^e, 1^o, 0^o, 1^e\}$, we form all antisymmetrized $jj$-coupled two-electron configuration-state functions $|ab; J\rangle$ from the active orbital set and diagonalize the screened two-electron CI Hamiltonian
+Within each total angular-momentum and parity sector $J^\pi \in \{0^e, 1^o, 0^o, 1^e\}$, we build all antisymmetrized $jj$-coupled two-electron configuration-state functions $|ab; J\rangle$ from the active orbital set and diagonalize the screened two-electron CI Hamiltonian
 \begin{equation}
 H_{\mathrm{CI}} = \sum_{p=1}^2 h_1(p) + \sum_{k=0}^{2 l_{\max}} V_2^{(k)}(1, 2) \, \mathbf{C}^{(k)}(1)\cdot\mathbf{C}^{(k)}(2),
 \end{equation}
-recovering the ground clock state $^1S_0$ ($0^e$), the upper clock state $^3P_0$ ($0^o$), and complete dipole-allowed intermediate manifolds $1^o$ and $1^e$. Summing CI reduced dipole matrix elements $d_{ab}^{\mathrm{CI}} = \langle \Psi_a \| d_{\mathrm{eff}}(1) + d_{\mathrm{eff}}(2) \| \Psi_b \rangle$ over all resolved eigenstates yields exact dynamic polarizabilities
+recovering the ground clock state $^1S_0$ in $0^e$, the upper clock state $^3P_0$ in $0^o$, and complete dipole-allowed intermediate manifolds in $1^o$ and $1^e$. Summing CI reduced dipole matrix elements $d_{ab}^{\mathrm{CI}} = \langle \Psi_a \| d_{\mathrm{eff}}(1) + d_{\mathrm{eff}}(2) \| \Psi_b \rangle$ over all resolved eigenstates yields the dynamic polarizabilities
 \begin{equation}
 \alpha_a(\omega) = \alpha_1^{\mathrm{core}}(\omega) + \Delta\alpha_{vc}^{(a)} + \frac{2}{3(2J_a + 1)}\sum_b \frac{\Delta E_{ba}\,|d_{ab}^{\mathrm{CI}}|^2}{\Delta E_{ba}^2 - \omega^2},
 \end{equation}
-where $\Delta\alpha_{vc}^{(a)}$ corrects Pauli blocking of core excitations into occupied valence orbitals. Zero-shot clock magic wavelengths solve $\alpha_{^1S_0}(\omega_{\mathrm{magic}}) = \alpha_{^3P_0}(\omega_{\mathrm{magic}})$ directly from the ab initio CI spectrum.
+where $\Delta\alpha_{vc}^{(a)}$ corrects Pauli blocking of core excitations into occupied valence orbitals. Zero-species-parameter clock magic wavelengths solve $\alpha_{^1S_0}(\omega_{\mathrm{magic}}) = \alpha_{^3P_0}(\omega_{\mathrm{magic}})$, and the static clock differential polarizability governing blackbody radiation shifts is $\Delta\alpha = \alpha_{^3P_0}(0) - \alpha_{^1S_0}(0)$.
