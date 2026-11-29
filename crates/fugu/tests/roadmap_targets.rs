@@ -782,11 +782,16 @@ fn target_m3_issue_1_expanded_catalog_and_trapped_ions_gate() {
         lv_z37_15g.binding_energy_cm,
         lv_rb_15g.binding_energy_cm
     );
-    // Penetrating 5S1/2 in --ab-initio-z emits honest ~1.5% uncalibrated DFCP uncertainty
+    // Penetrating 5S1/2 in --ab-initio-z uses pure ab initio ZORA DF + Brueckner Sigma_1 (~1.0% unc)
     let lv_z37_5s = z37.level(5, 0, 0.5);
     assert_eq!(lv_z37_5s.method, "ab_initio_zora_dfcp");
+    assert!(
+        rel_err(lv_z37_5s.binding_energy_cm, 33690.805) < 0.012,
+        "--ab-initio-z 37 5S1/2={:.2} vs 33690.81 cm^-1",
+        lv_z37_5s.binding_energy_cm
+    );
     let u_z37_5s = fugu::uncertainty::alkali_level_unc(&z37.data, &lv_z37_5s);
-    assert!((u_z37_5s.rel_unc - 0.015).abs() < 0.002);
+    assert!((u_z37_5s.rel_unc - 0.010).abs() < 0.002);
     // Negative control: changing Z or mass changes core RPA alpha_d and energy smoothly
     let z19 = AlkaliAtom::new(AtomData::ab_initio(19, 38.9637, 0).unwrap()).unwrap();
     assert!((z19.core.alpha_d_rpa_0 - 5.46).abs() < 0.15);

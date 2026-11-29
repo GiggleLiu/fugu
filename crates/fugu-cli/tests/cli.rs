@@ -86,8 +86,8 @@ fn cli_every_subcommand_emits_valid_json() {
     assert!(pol_tw["tweezer"]["trap_depth_mhz"].as_f64().unwrap() > 0.5);
     assert!(pol_tw["tweezer_uncertainty"]["alpha_eff_center_au_unc"].as_f64().unwrap() > 0.0);
 
-    let to = run_json(&["tuneout", "87Rb", "--state", "5S1/2_F1"]);
-    assert!((to["wavelength_nm"].as_f64().unwrap() - 790.033).abs() < 0.02);
+    let to = run_json(&["tuneout", "87Rb", "--state", "5S1/2_F2"]);
+    assert!((to["wavelength_nm"].as_f64().unwrap() - 790.0324).abs() < 0.005);
     assert!(to["uncertainty"]["wavelength_nm_unc"].as_f64().unwrap() > 0.0);
 
     let magic = run_json(&["tuneout", "88Sr"]);
@@ -211,6 +211,8 @@ fn cli_every_subcommand_emits_valid_json() {
     // M3 checks: 1H exact, 40Ca+ & 88Sr+ trapped ions (Z_net=2), 24Mg divalent, and --ab-initio-z
     let h_pol = run_json(&["pol", "1H", "1S1/2", "--wavelength", "0"]);
     assert!((h_pol["alpha_scalar_au"].as_f64().unwrap() - 4.5).abs() < 1.0e-8);
+    assert!(h_pol["uncertainty"]["rel_unc"].as_f64().unwrap() <= 1.0e-8);
+    assert_eq!(h_pol["uncertainty"]["alpha_core_au_unc"].as_f64().unwrap(), 0.0);
 
     let ca_pol = run_json(&["pol", "40Ca+", "4S1/2", "--wavelength", "0"]);
     assert!((ca_pol["alpha_scalar_au"].as_f64().unwrap() - 76.1).abs() < 1.5);
@@ -242,7 +244,7 @@ fn cli_every_subcommand_emits_valid_json() {
 
     let rdoc = run_json(&["reference"]);
     assert_eq!(rdoc["binary"], "fugu");
-    assert_eq!(rdoc["contract_version"], "0.5.0");
+    assert_eq!(rdoc["contract_version"], "0.5.1");
     assert!(rdoc["commands"].as_array().unwrap().len() >= 14);
 
     let ver = run_json(&["verify"]);

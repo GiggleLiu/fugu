@@ -19,7 +19,7 @@ COMMANDS = [
     ("pol_rb_static", ["pol", "87Rb", "5S1/2", "--wavelength", "0", "--density", "1e18"]),
     ("pol_rb70s_1064", ["pol", "87Rb", "70S1/2", "--wavelength", "1064"]),
     ("pol_rb70s_bottle", ["pol", "87Rb", "70S1/2", "--wavelength", "1064", "--waist-um", "0.8", "--beam", "bottle", "--power-mw", "5.0"]),
-    ("tuneout_rb87", ["tuneout", "87Rb", "--state", "5S1/2_F1"]),
+    ("tuneout_rb87", ["tuneout", "87Rb", "--state", "5S1/2_F2"]),
     ("tuneout_sr88", ["tuneout", "88Sr"]),
     ("lifetime_rb70s_300k", ["lifetime", "87Rb", "70S1/2", "--temp", "300"]),
     ("lifetime_rb70s_4k", ["lifetime", "87Rb", "70S1/2", "--temp", "4"]),

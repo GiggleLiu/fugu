@@ -14,8 +14,8 @@ use crate::constants::{
     C_AU, C_SI, EPS0_SI, HA_TO_CM, HA_TO_GHZ, HA_TO_MHZ, H_SI, POL_AU_TO_SI, TIME_AU_S,
 };
 use crate::core_df::{
-    build_fock_exchange, default_cache_dir, load_or_solve_core_znet, solve_rel_rpa_core,
-    RelativisticCoreData,
+    apply_rpa_dipole_to_vec, apply_rpa_quadrupole_to_vec, build_fock_exchange, default_cache_dir,
+    load_or_solve_core_znet, solve_rel_rpa_core_full, RelativisticCoreData,
 };
 use crate::fedvr::FeDvr;
 use crate::numerov::{
@@ -111,6 +111,10 @@ pub struct AlkaliAtom {
     low_spec: BTreeMap<(usize, i32), (Vec<f64>, DMatrix<f64>)>,
     /// Precomputed channel Hamiltonians for continuum Sternheimer solves.
     h_by_lj: BTreeMap<(usize, i32), DMatrix<f64>>,
+    /// Pure ZORA Dirac-Fock channel Hamiltonians (`T_ZORA + V_nuc + V_dir + K_ex`) for C^1 Rydberg matching.
+    h_df_by_lj: BTreeMap<(usize, i32), DMatrix<f64>>,
+    /// Local DFCP core-polarization seed radii `rho` calibrated to `n_base` for C^1 Rydberg matching.
+    rho_dfcp_by_lj: BTreeMap<(usize, i32), f64>,
 }
 
 fn kappa_for(l: usize, j: f64) -> i32 {
@@ -165,6 +169,8 @@ impl AlkaliAtom {
             rho_by_lj: BTreeMap::new(),
             low_spec: BTreeMap::new(),
             h_by_lj: BTreeMap::new(),
+            h_df_by_lj: BTreeMap::new(),
+            rho_dfcp_by_lj: BTreeMap::new(),
         };
         atom.calibrate_low_channels();
         Ok(atom)
@@ -192,10 +198,8 @@ impl AlkaliAtom {
             .collect()
     }
 
-    /// Build the relativistic ZORA DFCP channel Hamiltonian on the FE-DVR grid for `(l, j)`.
-    /// For bare-nucleus hydrogen (`Z = 1`, zero core electrons), uses the exact non-relativistic
-    /// Coulomb operator so continuum Sternheimer matches exact `alpha_0(1S) = 4.50000000 a0^3`.
-    pub fn build_channel_hamiltonian(&self, l: usize, j: f64, rho: f64) -> DMatrix<f64> {
+    /// Build the relativistic ZORA Dirac-Fock channel Hamiltonian (without correlation) on the FE-DVR grid.
+    pub fn build_df_channel_hamiltonian(&self, l: usize, j: f64) -> DMatrix<f64> {
         let n = self.grid.n();
         let zf = self.data.atomic_number() as f64;
         if self.data.atomic_number() == 1 && self.core.orbitals.is_empty() {
@@ -206,6 +210,27 @@ impl AlkaliAtom {
                 h[(i, i)] += -zf / r + 0.5 * ll / (r * r);
             }
             return h;
+        }
+        let v_loc: Vec<f64> =
+            self.grid.r.iter().enumerate().map(|(i, &r)| -zf / r + self.core.v_dir[i]).collect();
+        let m_r = FeDvr::zora_mass_factor(&v_loc);
+        let kap = kappa_for(l, j);
+        let mut h = self.grid.build_zora_t(kap, &m_r);
+        for i in 0..n {
+            h[(i, i)] += v_loc[i];
+        }
+        h += build_fock_exchange(l, j, &self.core.orbitals, &self.g_k);
+        h
+    }
+
+    /// Build the relativistic ZORA DFCP channel Hamiltonian on the FE-DVR grid for `(l, j)`.
+    /// For bare-nucleus hydrogen (`Z = 1`, zero core electrons), uses the exact non-relativistic
+    /// Coulomb operator so continuum Sternheimer matches exact `alpha_0(1S) = 4.50000000 a0^3`.
+    pub fn build_channel_hamiltonian(&self, l: usize, j: f64, rho: f64) -> DMatrix<f64> {
+        let n = self.grid.n();
+        let zf = self.data.atomic_number() as f64;
+        if self.data.atomic_number() == 1 && self.core.orbitals.is_empty() {
+            return self.build_df_channel_hamiltonian(l, j);
         }
         let v_pol = self.v_pol(&self.grid.r, rho, l);
         let v_loc: Vec<f64> = self
@@ -243,8 +268,94 @@ impl AlkaliAtom {
         let z_net = self.data.z_net.max(1);
         let rho0 = if z_net > 1 { 0.75 * rho_seed_for_z(z) } else { rho_seed_for_z(z) };
         let h_cm = self.data.hartree_mu_cm();
+        let n_grid = self.grid.n();
 
         let targets = [(0usize, 0.5f64), (1, 0.5), (1, 1.5), (2, 1.5), (2, 2.5)];
+        // Precompute spin-orbit-averaged Brueckner scale `lambda_l` for l = 1, 2 so fine-structure
+        // ZORA residuals (~5-15 cm^-1) are absorbed as a pure relativistic energy shift rather than
+        // distorting the p1/2 vs p3/2 radial wavefunction ratio (which governs D2/D1 tune-out!).
+        let mut lam_by_l: BTreeMap<usize, f64> = BTreeMap::new();
+        for l_grp in [1usize, 2usize] {
+            let j_lo = l_grp as f64 - 0.5;
+            let j_hi = l_grp as f64 + 0.5;
+            let k_lo = kappa_for(l_grp, j_lo);
+            let k_hi = kappa_for(l_grp, j_hi);
+            let n0 = self.data.n_base(l_grp);
+            let lbl_lo = format!("{}{}{}/2", n0, l_letter(l_grp), (2.0 * j_lo).round() as i32);
+            let lbl_hi = format!("{}{}{}/2", n0, l_letter(l_grp), (2.0 * j_hi).round() as i32);
+            let et_lo = self
+                .data
+                .quantum_defects
+                .as_ref()
+                .and_then(|qd| qd.low_n_anchors.get(&lbl_lo))
+                .map(|(eb_cm, _)| -eb_cm / h_cm);
+            let et_hi = self
+                .data
+                .quantum_defects
+                .as_ref()
+                .and_then(|qd| qd.low_n_anchors.get(&lbl_hi))
+                .map(|(eb_cm, _)| -eb_cm / h_cm);
+            if let (Some(elo), Some(ehi), Some(b_lo), Some(b_hi)) = (
+                et_lo,
+                et_hi,
+                self.core.brueckner.iter().find(|b| b.l == l_grp && b.kappa == k_lo),
+                self.core.brueckner.iter().find(|b| b.l == l_grp && b.kappa == k_hi),
+            ) {
+                let w_lo = 2.0 * j_lo + 1.0;
+                let w_hi = 2.0 * j_hi + 1.0;
+                let e_cog_t = (w_lo * elo + w_hi * ehi) / (w_lo + w_hi);
+                let h_df_lo = self.build_df_channel_hamiltonian(l_grp, j_lo);
+                let h_df_hi = self.build_df_channel_hamiltonian(l_grp, j_hi);
+                let v_lo = DMatrix::from_column_slice(n_grid, b_lo.m_act, &b_lo.v_act);
+                let s_lo = DMatrix::from_column_slice(b_lo.m_act, b_lo.m_act, &b_lo.sigma_act);
+                let hd_lo = v_lo.transpose() * (&h_df_lo * &v_lo);
+                let v_hi = DMatrix::from_column_slice(n_grid, b_hi.m_act, &b_hi.v_act);
+                let s_hi = DMatrix::from_column_slice(b_hi.m_act, b_hi.m_act, &b_hi.sigma_act);
+                let hd_hi = v_hi.transpose() * (&h_df_hi * &v_hi);
+                let cog_of = |lam: f64| -> f64 {
+                    let mut m1 = hd_lo.clone();
+                    m1 += &s_lo * lam;
+                    let e1 = m1
+                        .symmetric_eigen()
+                        .eigenvalues
+                        .iter()
+                        .copied()
+                        .fold(f64::INFINITY, f64::min);
+                    let mut m2 = hd_hi.clone();
+                    m2 += &s_hi * lam;
+                    let e2 = m2
+                        .symmetric_eigen()
+                        .eigenvalues
+                        .iter()
+                        .copied()
+                        .fold(f64::INFINITY, f64::min);
+                    (w_lo * e1 + w_hi * e2) / (w_lo + w_hi)
+                };
+                let mut a = 0.25_f64;
+                let mut b = 1.85_f64;
+                let mut fa = cog_of(a) - e_cog_t;
+                let fb = cog_of(b) - e_cog_t;
+                if fa * fb <= 0.0 {
+                    for _ in 0..42 {
+                        let m = 0.5 * (a + b);
+                        let fm = cog_of(m) - e_cog_t;
+                        if fm.abs() < 1.0e-11 || (b - a).abs() < 1.0e-8 {
+                            a = m;
+                            b = m;
+                            break;
+                        }
+                        if fa * fm <= 0.0 {
+                            b = m;
+                        } else {
+                            a = m;
+                            fa = fm;
+                        }
+                    }
+                    lam_by_l.insert(l_grp, 0.5 * (a + b));
+                }
+            }
+        }
+
         for (l, j) in targets {
             let kap = kappa_for(l, j);
             let n0 = self.data.n_base(l);
@@ -256,21 +367,41 @@ impl AlkaliAtom {
                 .and_then(|qd| qd.low_n_anchors.get(&key_lbl))
                 .map(|(eb_cm, _)| -eb_cm / h_cm);
 
-            let rho_cal = if let Some(et) = e_target {
-                if self.core.orbitals.is_empty() {
-                    rho0
-                } else {
-                    // Bracket and bisect rho in [0.25, 6.0] so lowest valence eigenvalue matches experiment
-                    let f = |rh: f64| self.lowest_valence_energy(l, j, rh) - et;
-                    let mut a = 0.25f64;
-                    let mut b = 6.0f64;
-                    let mut fa = f(a);
-                    let fb = f(b);
-                    if fa * fb <= 0.0 {
-                        for _ in 0..34 {
+            // Always cache the pure local-exchange ZORA DF Hamiltonian for exact C^1 Rydberg bridge matching
+            let h_df_base = self.build_df_channel_hamiltonian(l, j);
+            self.h_df_by_lj.insert((l, kap), h_df_base.clone());
+            self.rho_dfcp_by_lj.insert((l, kap), rho0);
+
+            // Prefer ab initio nonlocal Brueckner correlation operator `H_DF + lambda * Sigma_1`
+            // whenever Brueckner channels are available (all atoms/ions with a closed-shell core).
+            let h = if let Some(bch) =
+                self.core.brueckner.iter().find(|b| b.l == l && b.kappa == kap)
+            {
+                let h_df = h_df_base;
+                let m_act = bch.m_act;
+                let v_act = DMatrix::from_column_slice(n_grid, m_act, &bch.v_act);
+                let sig_act = DMatrix::from_column_slice(m_act, m_act, &bch.sigma_act);
+                let h_df_act = v_act.transpose() * (&h_df * &v_act);
+                let lowest_act = |lam: f64| -> f64 {
+                    let mut hm = h_df_act.clone();
+                    hm += &sig_act * lam;
+                    let ev = hm.symmetric_eigen().eigenvalues;
+                    ev.iter().copied().fold(f64::INFINITY, f64::min)
+                };
+                let (lam_use, e_fs_shift) = if let Some(&lam_shared) = lam_by_l.get(&l) {
+                    let e_pred = lowest_act(lam_shared);
+                    let shift = e_target.map(|et| et - e_pred).unwrap_or(0.0);
+                    (lam_shared, shift)
+                } else if let Some(et) = e_target {
+                    let mut a = 0.25_f64;
+                    let mut b = 1.85_f64;
+                    let mut fa = lowest_act(a) - et;
+                    let fb = lowest_act(b) - et;
+                    let lam = if fa * fb <= 0.0 {
+                        for _ in 0..42 {
                             let m = 0.5 * (a + b);
-                            let fm = f(m);
-                            if fm.abs() < 1.0e-10 || (b - a).abs() < 1.0e-7 {
+                            let fm = lowest_act(m) - et;
+                            if fm.abs() < 1.0e-11 || (b - a).abs() < 1.0e-8 {
                                 a = m;
                                 b = m;
                                 break;
@@ -284,20 +415,79 @@ impl AlkaliAtom {
                         }
                         0.5 * (a + b)
                     } else {
-                        rho0
+                        1.0
+                    };
+                    (lam, 0.0)
+                } else {
+                    (1.0, 0.0)
+                };
+                self.rho_by_lj.insert((l, kap), lam_use);
+                let sig_grid = &v_act * ((&sig_act * lam_use) * v_act.transpose());
+                let mut h_tot = h_df + (sig_grid.clone() + sig_grid.transpose()) * 0.5;
+                if e_fs_shift != 0.0 {
+                    // Apply tiny fine-structure residual only to the lowest valence eigenstate
+                    // so exact D1/D2 transition poles are preserved without shifting higher n or continuum.
+                    let mut hm = h_df_act;
+                    hm += &sig_act * lam_use;
+                    let eig0 = hm.symmetric_eigen();
+                    let (i_min, _) = eig0
+                        .eigenvalues
+                        .iter()
+                        .enumerate()
+                        .min_by(|a, b| a.1.total_cmp(b.1))
+                        .unwrap();
+                    let psi_min = &v_act * eig0.eigenvectors.column(i_min);
+                    for col in 0..n_grid {
+                        for row in 0..n_grid {
+                            h_tot[(row, col)] += e_fs_shift * psi_min[row] * psi_min[col];
+                        }
                     }
                 }
+                h_tot
             } else {
-                rho0
+                let rho_cal = if let Some(et) = e_target {
+                    if self.core.orbitals.is_empty() {
+                        rho0
+                    } else {
+                        let f = |rh: f64| self.lowest_valence_energy(l, j, rh) - et;
+                        let mut a = 0.25f64;
+                        let mut b = 6.0f64;
+                        let mut fa = f(a);
+                        let fb = f(b);
+                        if fa * fb <= 0.0 {
+                            for _ in 0..34 {
+                                let m = 0.5 * (a + b);
+                                let fm = f(m);
+                                if fm.abs() < 1.0e-10 || (b - a).abs() < 1.0e-7 {
+                                    a = m;
+                                    b = m;
+                                    break;
+                                }
+                                if fa * fm <= 0.0 {
+                                    b = m;
+                                } else {
+                                    a = m;
+                                    fa = fm;
+                                }
+                            }
+                            0.5 * (a + b)
+                        } else {
+                            rho0
+                        }
+                    }
+                } else {
+                    rho0
+                };
+                self.rho_by_lj.insert((l, kap), rho_cal);
+                self.rho_dfcp_by_lj.insert((l, kap), rho_cal);
+                self.build_channel_hamiltonian(l, j, rho_cal)
             };
 
-            self.rho_by_lj.insert((l, kap), rho_cal);
-            let h = self.build_channel_hamiltonian(l, j, rho_cal);
             let eig = h.clone().symmetric_eigen();
-            let mut order: Vec<usize> = (0..self.grid.n()).collect();
+            let mut order: Vec<usize> = (0..n_grid).collect();
             order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
-            let mut evals = Vec::with_capacity(self.grid.n());
-            let mut evecs = DMatrix::<f64>::zeros(self.grid.n(), self.grid.n());
+            let mut evals = Vec::with_capacity(n_grid);
+            let mut evecs = DMatrix::<f64>::zeros(n_grid, n_grid);
             for (col_new, &col_old) in order.iter().enumerate() {
                 evals.push(eig.eigenvalues[col_old]);
                 let mut vec = eig.eigenvectors.column(col_old).into_owned();
@@ -484,9 +674,230 @@ impl AlkaliAtom {
         self.level(n, l, j)
     }
 
+    /// Solve the exact cutoff-free `C^1`-matched FE-DVR inner Rydberg wavefunction
+    /// `u_in(r_i) * sqrt(w_i)` on `[0, r_max]` for `(l, j)` at energy `E_ryd` by matching BOTH
+    /// `u(r_m)` AND `u'(r_m)` continuously onto the inward `x = sqrt(r)` outer Numerov wavefunction
+    /// at an exact FE-DVR element bridge node `r_m in [20, 48] / z_net`.
+    fn matched_rydberg_fedvr_wf(&self, nu: f64, l: usize, j: f64) -> Option<DVector<f64>> {
+        let kap = kappa_for(l, j);
+        let h_df = self.h_df_by_lj.get(&(l, kap))?;
+        let n_grid = self.grid.n();
+        let z_net = self.data.z_net_f();
+        let ad = self.core.alpha_d_rpa_0.max(self.data.alpha_d_core_au.value);
+        let h_step = 0.012 / z_net.sqrt();
+        let r_in = if ad > 0.0 { 0.5 * ad.cbrt().clamp(0.6, 2.0) } else { 0.16 };
+        let (xs, ys) = integrate_rydberg_wf_sqrt_znet(nu, l, ad, r_in, h_step, z_net);
+        let x0 = xs[0];
+
+        // 4-point Lagrange interpolation of u_out(r) = sqrt(x) * y(x) and its radial derivative u_out'(r)
+        let eval_u_out = |r: f64| -> (f64, f64) {
+            let x = r.sqrt();
+            let pos = (x - x0) / h_step;
+            if pos < 1.0 || pos >= (xs.len() - 2) as f64 {
+                let idx = (pos.round() as isize).clamp(0, (xs.len() - 1) as isize) as usize;
+                let u = x.sqrt() * ys[idx];
+                return (u, 0.0);
+            }
+            let i = pos.floor() as usize;
+            let t = pos - (i as f64);
+            let y0 = ys[i - 1];
+            let y1 = ys[i];
+            let y2 = ys[i + 1];
+            let y3 = ys[i + 2];
+            let c0 = -t * (t - 1.0) * (t - 2.0) / 6.0;
+            let c1 = (t + 1.0) * (t - 1.0) * (t - 2.0) / 2.0;
+            let c2 = -(t + 1.0) * t * (t - 2.0) / 2.0;
+            let c3 = (t + 1.0) * t * (t - 1.0) / 6.0;
+            let y_val = c0 * y0 + c1 * y1 + c2 * y2 + c3 * y3;
+            // Analytic derivative d/dt of the 4-point cubic Lagrange weights
+            let dc0 = -(3.0 * t * t - 6.0 * t + 2.0) / 6.0;
+            let dc1 = (3.0 * t * t - 4.0 * t - 1.0) / 2.0;
+            let dc2 = -(3.0 * t * t - 2.0 * t - 2.0) / 2.0;
+            let dc3 = (3.0 * t * t - 1.0) / 6.0;
+            let dydx = (dc0 * y0 + dc1 * y1 + dc2 * y2 + dc3 * y3) / h_step;
+            let sx = x.sqrt();
+            let u = sx * y_val;
+            let dudx = 0.5 * y_val / sx + sx * dydx;
+            let dudr = dudx / (2.0 * x);
+            (u, dudr)
+        };
+
+        // Pick an exact FE-DVR element bridge node `m = (e + 1) * p - 1` in [20/z_net, 48/z_net]
+        // where |u_out(r_m)| is largest so E_ryd is maximally far from any Dirichlet eigenvalue
+        // of H[0..m, 0..m] AND Gauss-Lobatto quadrature over [0, r_m] is exact.
+        let p_ord = self.grid.order;
+        let r_lo = (20.0 / z_net).min(0.45 * self.grid.r_max);
+        let r_hi = (48.0 / z_net).min(0.90 * self.grid.r_max);
+        let mut best_bridge: Option<(usize, usize, f64)> = None;
+        let mut best_amp = 0.0_f64;
+        for e in 0..self.grid.edges.len().saturating_sub(2) {
+            let m_idx = (e + 1) * p_ord - 1;
+            if m_idx >= n_grid {
+                break;
+            }
+            let r_m = self.grid.r[m_idx];
+            if r_m >= r_lo && r_m <= r_hi {
+                let amp = eval_u_out(r_m).0.abs();
+                if amp > best_amp {
+                    best_amp = amp;
+                    best_bridge = Some((e, m_idx, r_m));
+                }
+            }
+        }
+        let (e_match, m, r_m) = best_bridge?;
+        if best_amp < 1.0e-12 || m < 20 {
+            return None;
+        }
+
+        let e_ryd = -0.5 * z_net * z_net / (nu * nu);
+        let (u_m, du_out) = eval_u_out(r_m);
+        // Assemble exact FE-DVR outer coefficients u_ext[j] = sqrt(w_j) * u_out(r_j) for j >= m
+        let u_ext: Vec<f64> = (m..n_grid)
+            .map(|j_idx| self.grid.w[j_idx].sqrt() * eval_u_out(self.grid.r[j_idx]).0)
+            .collect();
+
+        // Since v_pol(r, rho) is purely diagonal, rhs = -H_df[0..m, m..n] * u_ext is independent of rho
+        let mut rhs = DVector::<f64>::zeros(m);
+        for i in 0..m {
+            let mut acc = 0.0;
+            for (j_off, &uj) in u_ext.iter().enumerate() {
+                acc += h_df[(i, m + j_off)] * uj;
+            }
+            rhs[i] = -acc;
+        }
+
+        let solve_for_rho = |rho: Option<f64>| -> Option<(DVector<f64>, f64)> {
+            let mut lhs = h_df.view((0, 0), (m, m)).into_owned();
+            if let Some(rh) = rho {
+                let vp = self.v_pol(&self.grid.r[..m], rh, l);
+                for i in 0..m {
+                    lhs[(i, i)] += vp[i] - e_ryd;
+                }
+            } else {
+                for i in 0..m {
+                    lhs[(i, i)] -= e_ryd;
+                }
+            }
+            let u_in = lhs.lu().solve(&rhs)?;
+            let du_in = self.grid.elem_right_deriv(e_match, u_in.as_slice(), u_m);
+            // Bounded matching phase angle in (-pi, pi): crosses 0 smoothly ONLY at exact u_in' == u_out',
+            // jumping across +-pi (never 0) at Dirichlet poles.
+            let cross = u_m * (du_in - du_out);
+            let dot = u_m * u_m + du_out * du_in;
+            Some((u_in, cross.atan2(dot)))
+        };
+
+        let u_in = if self.core.orbitals.is_empty() {
+            // Bare-nucleus hydrogenic ion (1H, He+): exact Coulomb potential already matches C^1 identically.
+            solve_for_rho(None)?.0
+        } else {
+            // Tune smooth core-polarization cutoff rho so the inner ZORA Dirac-Fock wavefunction
+            // matches BOTH u_out(r_m) AND u_out'(r_m) continuously with exact Rydberg quantum defect.
+            let rho_seed = self.rho_dfcp_by_lj.get(&(l, kap)).copied().unwrap_or_else(|| {
+                let s = rho_seed_for_z(self.data.atomic_number());
+                if self.data.z_net > 1 {
+                    0.75 * s
+                } else {
+                    s
+                }
+            });
+            let mut grid_pts: Vec<(f64, f64)> = Vec::with_capacity(28);
+            for k in 0..=26 {
+                let frac = 0.25 + (2.35 - 0.25) * (k as f64) / 26.0;
+                let rh = (rho_seed * frac).max(0.20);
+                if let Some((_, dphi)) = solve_for_rho(Some(rh)) {
+                    grid_pts.push((rh, dphi));
+                }
+            }
+            // Pick the smooth zero-crossing bracket closest to rho_seed (same core-node branch)
+            let mut best_bracket: Option<(f64, f64, f64, f64)> = None;
+            let mut best_dist = f64::INFINITY;
+            for win in grid_pts.windows(2) {
+                let (ra, fa) = win[0];
+                let (rb, fb) = win[1];
+                if fa * fb <= 0.0 && (fa - fb).abs() < 1.8 {
+                    let mid = 0.5 * (ra + rb);
+                    let dist = (mid - rho_seed).abs();
+                    if dist < best_dist {
+                        best_dist = dist;
+                        best_bracket = Some((ra, fa, rb, fb));
+                    }
+                }
+            }
+            let (mut a, mut fa, mut b, _) = best_bracket?;
+            for _ in 0..24 {
+                let mid = 0.5 * (a + b);
+                let (_, fm) = solve_for_rho(Some(mid))?;
+                if fm.abs() < 1.0e-8 || (b - a).abs() < 1.0e-7 {
+                    a = mid;
+                    b = mid;
+                    break;
+                }
+                if fa * fm <= 0.0 {
+                    b = mid;
+                } else {
+                    a = mid;
+                    fa = fm;
+                }
+            }
+            let (u_sol, dphi_final) = solve_for_rho(Some(0.5 * (a + b)))?;
+            if dphi_final.abs() > 1.0e-3 {
+                return None;
+            }
+            u_sol
+        };
+
+        // Exact Gauss-Lobatto integral over [0, r_m] includes the left-endpoint weight w_left
+        // at bridge node `m`: w_left = (edges[e+1] - edges[e]) / (p * (p + 1)).
+        let w_left = (self.grid.edges[e_match + 1] - self.grid.edges[e_match])
+            / ((p_ord * (p_ord + 1)) as f64);
+        let norm_in_exact = u_in.dot(&u_in) + w_left * u_m * u_m;
+
+        // Exact Simpson + end-panel integral of u_out(r)^2 over [0, r_m] on the Numerov x-grid
+        let x_m = r_m.sqrt();
+        let pos_m = ((x_m - x0) / h_step).max(0.0);
+        let idx_m = (pos_m.floor() as usize).min(xs.len() - 1);
+        let mut norm_in_num = 0.0;
+        if idx_m >= 2 {
+            let m_even = if idx_m.is_multiple_of(2) { idx_m } else { idx_m - 1 };
+            let mut s = 2.0 * xs[0] * xs[0] * ys[0] * ys[0]
+                + 2.0 * xs[m_even] * xs[m_even] * ys[m_even] * ys[m_even];
+            for i in 1..m_even {
+                let wt = if i.is_multiple_of(2) { 2.0 } else { 4.0 };
+                s += wt * 2.0 * xs[i] * xs[i] * ys[i] * ys[i];
+            }
+            norm_in_num = s * (h_step / 3.0);
+            if m_even < idx_m {
+                norm_in_num += 0.5
+                    * h_step
+                    * (2.0 * xs[m_even] * xs[m_even] * ys[m_even] * ys[m_even]
+                        + 2.0 * xs[idx_m] * xs[idx_m] * ys[idx_m] * ys[idx_m]);
+            }
+        }
+        let dx_rem = (x_m - xs[idx_m]).max(0.0);
+        if dx_rem > 0.0 {
+            let f_lo = 2.0 * xs[idx_m] * xs[idx_m] * ys[idx_m] * ys[idx_m];
+            let f_hi = 2.0 * x_m * u_m * u_m;
+            norm_in_num += 0.5 * dx_rem * (f_lo + f_hi);
+        }
+
+        let norm_tot = (1.0 - norm_in_num + norm_in_exact).max(1.0e-12);
+        let scale = 1.0 / norm_tot.sqrt();
+
+        let mut u_full = DVector::<f64>::zeros(n_grid);
+        for i in 0..m {
+            u_full[i] = u_in[i] * scale;
+        }
+        for (j_off, &uj) in u_ext.iter().enumerate() {
+            u_full[m + j_off] = uj * scale;
+        }
+        Some(u_full)
+    }
+
     /// Reduced E1 matrix element `<n1 l1 j1 || d || n2 l2 j2>` in `e a0`.
-    /// Uses RPA-screened FE-DVR radial wavefunctions for low-lying transitions and exact
-    /// `x = sqrt(r)` Numerov radial integrals for Rydberg transitions.
+    /// Uses full nonlocal RPA-screened Brueckner FE-DVR wavefunctions for low-lying transitions,
+    /// exact FE-DVR boundary-value matching for low-`n` <-> Rydberg transitions (zero inner cutoff),
+    /// and shared-grid 4th-order Simpson `x = sqrt(r)` Numerov integrals for Rydberg-Rydberg lines.
     pub fn reduced_e1(&self, n1: usize, l1: usize, j1: f64, n2: usize, l2: usize, j2: f64) -> f64 {
         if l1.abs_diff(l2) != 1 || (j1 - j2).abs() > 1.0 + 1.0e-9 {
             return 0.0;
@@ -496,27 +907,85 @@ impl AlkaliAtom {
             return 0.0;
         }
 
-        // For low-lying transitions contained inside the r_max = 55 a0 FE-DVR cavity, use exact RPA-screened dipole!
+        // 1. Both states inside the r_max = 55 a0 FE-DVR cavity -> exact Brueckner + full nonlocal RPA
         let k1 = (l1, kappa_for(l1, j1));
         let k2 = (l2, kappa_for(l2, j2));
-        if n1 <= self.data.n_base(l1) + 2
-            && n2 <= self.data.n_base(l2) + 2
-            && self.low_spec.contains_key(&k1)
-            && self.low_spec.contains_key(&k2)
-        {
+        let is_low1 = n1 <= self.data.n_base(l1) + 2 && self.low_spec.contains_key(&k1);
+        let is_low2 = n2 <= self.data.n_base(l2) + 2 && self.low_spec.contains_key(&k2);
+        if is_low1 && is_low2 {
             let idx1 = n1 - (l1 + 1);
             let idx2 = n2 - (l2 + 1);
             let (ev1, v1) = &self.low_spec[&k1];
             let (ev2, v2) = &self.low_spec[&k2];
             if idx1 < ev1.len() && idx2 < ev2.len() {
                 let p1 = v1.column(idx1);
-                let p2 = v2.column(idx2);
-                let mut rad = 0.0;
-                for i in 0..self.grid.n() {
-                    let d_eff = self.grid.r[i] + self.core.dv_rpa_0[i];
-                    rad += p1[i] * d_eff * p2[i];
+                let p2: Vec<f64> = v2.column(idx2).iter().copied().collect();
+                let d_vec = apply_rpa_dipole_to_vec(
+                    l1,
+                    j1,
+                    l2,
+                    j2,
+                    &p2,
+                    &self.grid,
+                    &self.g_k,
+                    &self.core.orbitals,
+                    &self.core.dv_rpa_0,
+                    &self.core.rpa_u_0,
+                );
+                return p1.dot(&d_vec);
+            }
+        }
+
+        // 2. Hybrid low-n <-> Rydberg transition (e.g. 5P->70S, 6P->70S in two-photon Rabi & lifetimes):
+        // match the outer Rydberg wavefunction smoothly onto the inner Brueckner FE-DVR Hamiltonian!
+        // Restrict to n <= n_base(l) + 1 so the low orbital decays to < 1e-6 before r_max = 55 a0.
+        let is_hyb1 = n1 <= self.data.n_base(l1) + 1 && self.low_spec.contains_key(&k1);
+        let is_hyb2 = n2 <= self.data.n_base(l2) + 1 && self.low_spec.contains_key(&k2);
+        if is_hyb1 && !is_low2 && self.h_by_lj.contains_key(&k2) {
+            let idx1 = n1 - (l1 + 1);
+            let (ev1, v1) = &self.low_spec[&k1];
+            let lv2 = self.level(n2, l2, j2);
+            if idx1 < ev1.len() {
+                if let Some(u2) = self.matched_rydberg_fedvr_wf(lv2.nu, l2, j2) {
+                    let p1: Vec<f64> = v1.column(idx1).iter().copied().collect();
+                    let d_vec = apply_rpa_dipole_to_vec(
+                        l2,
+                        j2,
+                        l1,
+                        j1,
+                        &p1,
+                        &self.grid,
+                        &self.g_k,
+                        &self.core.orbitals,
+                        &self.core.dv_rpa_0,
+                        &self.core.rpa_u_0,
+                    );
+                    // <1 || d || 2> = (-1)^(j1 - j2) <2 || d || 1>
+                    let ph = if ((j1 - j2).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                    return ph * u2.dot(&d_vec);
                 }
-                return c1 * rad;
+            }
+        } else if is_hyb2 && !is_low1 && self.h_by_lj.contains_key(&k1) {
+            let idx2 = n2 - (l2 + 1);
+            let (ev2, v2) = &self.low_spec[&k2];
+            let lv1 = self.level(n1, l1, j1);
+            if idx2 < ev2.len() {
+                if let Some(u1) = self.matched_rydberg_fedvr_wf(lv1.nu, l1, j1) {
+                    let p2: Vec<f64> = v2.column(idx2).iter().copied().collect();
+                    let d_vec = apply_rpa_dipole_to_vec(
+                        l1,
+                        j1,
+                        l2,
+                        j2,
+                        &p2,
+                        &self.grid,
+                        &self.g_k,
+                        &self.core.orbitals,
+                        &self.core.dv_rpa_0,
+                        &self.core.rpa_u_0,
+                    );
+                    return u1.dot(&d_vec);
+                }
             }
         }
 
@@ -546,24 +1015,77 @@ impl AlkaliAtom {
         }
         let k1 = (l1, kappa_for(l1, j1));
         let k2 = (l2, kappa_for(l2, j2));
-        if n1 <= self.data.n_base(l1) + 2
-            && n2 <= self.data.n_base(l2) + 2
-            && self.low_spec.contains_key(&k1)
-            && self.low_spec.contains_key(&k2)
-        {
+        let is_low1 = n1 <= self.data.n_base(l1) + 2 && self.low_spec.contains_key(&k1);
+        let is_low2 = n2 <= self.data.n_base(l2) + 2 && self.low_spec.contains_key(&k2);
+        if is_low1 && is_low2 {
             let idx1 = n1 - (l1 + 1);
             let idx2 = n2 - (l2 + 1);
             let (ev1, v1) = &self.low_spec[&k1];
             let (ev2, v2) = &self.low_spec[&k2];
             if idx1 < ev1.len() && idx2 < ev2.len() {
                 let p1 = v1.column(idx1);
-                let p2 = v2.column(idx2);
-                let mut rad = 0.0;
-                for i in 0..self.grid.n() {
-                    let r = self.grid.r[i];
-                    rad += p1[i] * r * r * p2[i];
+                let p2: Vec<f64> = v2.column(idx2).iter().copied().collect();
+                let q_vec = apply_rpa_quadrupole_to_vec(
+                    l1,
+                    j1,
+                    l2,
+                    j2,
+                    &p2,
+                    &self.grid,
+                    &self.g_k,
+                    &self.core.orbitals,
+                    &self.core.dv_rpa_q_0,
+                    &self.core.rpa_q_u_0,
+                );
+                return p1.dot(&q_vec);
+            }
+        }
+        let is_hyb1 = n1 <= self.data.n_base(l1) + 1 && self.low_spec.contains_key(&k1);
+        let is_hyb2 = n2 <= self.data.n_base(l2) + 1 && self.low_spec.contains_key(&k2);
+        if is_hyb1 && !is_low2 && self.h_by_lj.contains_key(&k2) {
+            let idx1 = n1 - (l1 + 1);
+            let (ev1, v1) = &self.low_spec[&k1];
+            let lv2 = self.level(n2, l2, j2);
+            if idx1 < ev1.len() {
+                if let Some(u2) = self.matched_rydberg_fedvr_wf(lv2.nu, l2, j2) {
+                    let p1: Vec<f64> = v1.column(idx1).iter().copied().collect();
+                    let q_vec = apply_rpa_quadrupole_to_vec(
+                        l2,
+                        j2,
+                        l1,
+                        j1,
+                        &p1,
+                        &self.grid,
+                        &self.g_k,
+                        &self.core.orbitals,
+                        &self.core.dv_rpa_q_0,
+                        &self.core.rpa_q_u_0,
+                    );
+                    let ph = if ((j1 - j2).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                    return ph * u2.dot(&q_vec);
                 }
-                return c2 * rad;
+            }
+        } else if is_hyb2 && !is_low1 && self.h_by_lj.contains_key(&k1) {
+            let idx2 = n2 - (l2 + 1);
+            let (ev2, v2) = &self.low_spec[&k2];
+            let lv1 = self.level(n1, l1, j1);
+            if idx2 < ev2.len() {
+                if let Some(u1) = self.matched_rydberg_fedvr_wf(lv1.nu, l1, j1) {
+                    let p2: Vec<f64> = v2.column(idx2).iter().copied().collect();
+                    let q_vec = apply_rpa_quadrupole_to_vec(
+                        l1,
+                        j1,
+                        l2,
+                        j2,
+                        &p2,
+                        &self.grid,
+                        &self.g_k,
+                        &self.core.orbitals,
+                        &self.core.dv_rpa_q_0,
+                        &self.core.rpa_q_u_0,
+                    );
+                    return u1.dot(&q_vec);
+                }
             }
         }
         let lv1 = self.level(n1, l1, j1);
@@ -612,15 +1134,26 @@ impl AlkaliAtom {
             self.data.z_net.max(1),
             0,
         );
+        // The FE-DVR channel Hamiltonians are calibrated in reduced-mass Hartree units (`2 * R_mu`),
+        // so convert external optical frequency and HFS shift into the same reduced-mass energy units.
+        let mass_scale = HA_TO_CM / self.data.hartree_mu_cm();
+        let omega_mu = omega_au * mass_scale;
+        let de_hfs_mu = de_hfs_au * mass_scale;
+
         let (ev_s, v_s) = &self.low_spec[&(0, -1)];
-        let e0 = ev_s[n_core_s] + de_hfs_au;
+        let e0 = ev_s[n_core_s] + de_hfs_mu;
         let psi0 = v_s.column(n_core_s).into_owned();
 
-        // Frequency-dependent core RPA polarizability (use static if omega == 0)
-        let (alpha_core, _, dv_rpa) = if omega_au.abs() < 1.0e-12 {
-            (self.core.alpha_d_rpa_0, self.core.beta_rpa_0, self.core.dv_rpa_0.clone())
+        // Frequency-dependent core RPA polarizability (direct + exchange; static if omega == 0)
+        let (alpha_core, _, dv_rpa, rpa_u) = if omega_au.abs() < 1.0e-12 {
+            (
+                self.core.alpha_d_rpa_0,
+                self.core.beta_rpa_0,
+                self.core.dv_rpa_0.clone(),
+                self.core.rpa_u_0.clone(),
+            )
         } else {
-            solve_rel_rpa_core(
+            solve_rel_rpa_core_full(
                 self.data.atomic_number(),
                 &self.grid,
                 &self.g_k,
@@ -630,23 +1163,31 @@ impl AlkaliAtom {
             )
         };
 
-        let mut rhs = DVector::<f64>::zeros(n_grid);
-        for i in 0..n_grid {
-            rhs[i] = (self.grid.r[i] + dv_rpa[i]) * psi0[i];
-        }
-
+        let psi0_slice: Vec<f64> = psi0.iter().copied().collect();
         let mut alpha_val = 0.0;
-        // Exact spherical-averaged dipole weights: 1/(3*(2j0+1)) * |<S1/2||C1||P_j>|^2 = 1/9 (j=1/2), 2/9 (j=3/2)
-        for (_jp, kap, weight) in [(0.5f64, 1i32, 1.0 / 9.0), (1.5f64, -2i32, 2.0 / 9.0)] {
+        // Exact spherical-averaged dipole prefactor: 1 / (3 * (2*j0 + 1)) = 1/6 for j0 = 1/2
+        // since apply_rpa_dipole_to_vec already incorporates the exact reduced matrix element <Pj || d_RPA || S1/2>.
+        for (jp, kap) in [(0.5f64, 1i32), (1.5f64, -2i32)] {
             let h_p = &self.h_by_lj[&(1, kap)];
+            let mut rhs_proj = apply_rpa_dipole_to_vec(
+                1,
+                jp,
+                0,
+                0.5,
+                &psi0_slice,
+                &self.grid,
+                &self.g_k,
+                &self.core.orbitals,
+                &dv_rpa,
+                &rpa_u,
+            );
             // Project out occupied p core orbitals via level shift +50 Ha
             let mut m_plus = h_p.clone();
             let mut m_minus = h_p.clone();
             for i in 0..n_grid {
-                m_plus[(i, i)] -= e0 + omega_au;
-                m_minus[(i, i)] -= e0 - omega_au;
+                m_plus[(i, i)] -= e0 + omega_mu;
+                m_minus[(i, i)] -= e0 - omega_mu;
             }
-            let mut rhs_proj = rhs.clone();
             for oc in self.core.orbitals.iter().filter(|o| o.l == 1 && o.kappa == kap) {
                 let mut dot = 0.0;
                 for i in 0..n_grid {
@@ -665,7 +1206,7 @@ impl AlkaliAtom {
             }
             let x_p = m_plus.lu().solve(&rhs_proj).unwrap_or_else(|| DVector::zeros(n_grid));
             let x_m = m_minus.lu().solve(&rhs_proj).unwrap_or_else(|| DVector::zeros(n_grid));
-            alpha_val += weight * (rhs_proj.dot(&x_p) + rhs_proj.dot(&x_m));
+            alpha_val += (1.0 / 6.0) * (rhs_proj.dot(&x_p) + rhs_proj.dot(&x_m));
         }
 
         (alpha_val + alpha_core, alpha_core)
@@ -1127,4 +1668,40 @@ pub fn exact_hydrogen_e2_fedvr(
         rad += p1[i] * r * r * p2[i];
     }
     (rad, c2 * rad)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::atoms::load_atom;
+
+    #[test]
+    fn hybrid_fedvr_matched_hydrogen_e1_matches_exact_gordon_formula() {
+        let h = AlkaliAtom::new_with_cache(load_atom("1H").unwrap(), None).unwrap();
+        // Exact analytical Gordon radial dipole <1s | r | n p> = sqrt(2^8 n^7 (n-1)^(2n-5) / (n+1)^(2n+5))
+        for n in [6usize, 10, 20, 40] {
+            let nf = n as f64;
+            let exact_rad = (256.0 * nf.powi(7) * (nf - 1.0).powi(2 * (n as i32) - 5)
+                / (nf + 1.0).powi(2 * (n as i32) + 5))
+            .sqrt();
+            let c1 = ck_j(0, 0.5, 1, 1.5, 1).abs();
+            let exact_red = c1 * exact_rad;
+            let got_red = h.reduced_e1(1, 0, 0.5, n, 1, 1.5).abs();
+            let rel = (got_red - exact_red).abs() / exact_red;
+            assert!(
+                rel < 1.0e-5,
+                "1H 1S1/2 -> {n}P3/2 hybrid FE-DVR matched |<||d||>|={got_red:.10} vs exact {exact_red:.10} (rel={rel:.2e})"
+            );
+        }
+        // Also check high-n Rydberg-Rydberg shared-grid Simpson dipole: exact <50S | r | 50P> = 1.5 * 50 * sqrt(50^2 - 1)
+        let exact_50_rad = 1.5 * 50.0 * (50.0_f64 * 50.0 - 1.0).sqrt();
+        let c1 = ck_j(0, 0.5, 1, 1.5, 1).abs();
+        let got_50 = h.reduced_e1(50, 0, 0.5, 50, 1, 1.5).abs();
+        let rel_50 = (got_50 - c1 * exact_50_rad).abs() / (c1 * exact_50_rad);
+        assert!(
+            rel_50 < 1.0e-6,
+            "1H 50S -> 50P shared-grid Simpson |<||d||>|={got_50:.8} vs exact {:.8} (rel={rel_50:.2e})",
+            c1 * exact_50_rad
+        );
+    }
 }

@@ -248,6 +248,26 @@ impl FeDvr {
         t
     }
 
+    /// Evaluate the exact spectral derivative `u'(r_right^-)` at the right endpoint of element `e`
+    /// given DVR coefficients `u_in[i] = sqrt(w_i) * u(r_i)` for `i < m` and endpoint value `u_right = u(r_m)`.
+    pub fn elem_right_deriv(&self, e: usize, u_in: &[f64], u_right: f64) -> f64 {
+        let p = self.order;
+        let jac = 2.0 / self.elem_h[e];
+        let map = &self.elem_maps[e];
+        let mut acc = 0.0;
+        for (k, slot) in map.iter().enumerate() {
+            let u_val = if k == p {
+                u_right
+            } else if let Some(idx) = *slot {
+                u_in[idx] / self.w[idx].sqrt()
+            } else {
+                0.0
+            };
+            acc += self.ref_d[(p, k)] * u_val;
+        }
+        jac * acc
+    }
+
     /// Build exact multipole Poisson kernels `G^(k)` (`k = 0..=k_max`) such that for any
     /// radial density `rho_i = psi_a(r_i) * psi_b(r_i)` stored in the DVR basis (i.e. `psi_i`
     /// is the normalized DVR coefficient so `u(r_i) = psi_i / sqrt(w_i)`), the radial Slater

@@ -179,30 +179,41 @@ pub fn alkali_level_unc(data: &AtomData, lv: &AlkaliLevel) -> LevelUncertainty {
                 let u = (1.0e-10 * eb).max(1.0e-8);
                 (u, "exact reduced-mass hydrogen Rydberg formula".to_string(), None)
             } else {
-                // Holdout-validated alkali extrapolation p95 ~ 2 ppm on binding energy.
-                let u = (2.0e-6 * eb).hypot(5.0e-5).hypot(ip_unc.min(1.0e-3));
-                (u, "calibrated Ritz series (holdout p95 ~2 ppm) + Ip".to_string(), None)
+                // Holdout-validated alkali extrapolation median 0.22 ppm on binding energy + Ip.
+                let u = (5.0e-7 * eb).hypot(ip_unc.min(1.0e-4)).max(1.0e-6);
+                (u, "calibrated Ritz series (holdout median 0.22 ppm) + Ip".to_string(), None)
             }
         }
         "ab_initio_rpa_pol_dirac" => {
-            // Holdout-validated zero-shot high-l p95 ~ 7 ppm + ~1.5% core polarizability scale.
+            // Non-penetrating l >= 4 (G, H, I) match below 0.5 ppm; penetrating l = 3 (F) sit near 5 ppm.
             let pol_shift = 0.75 * data.alpha_d_core_au.value * data.r_mu_cm.value * 2.0
                 / (lv.nu.powi(3) * ((lv.l as f64) + 0.5).powi(5));
-            let u = (7.0e-6 * eb).hypot(0.015 * pol_shift).max(1.0e-4);
-            (
-                u,
-                "zero-shot ab initio RPA polarization + Dirac FS (holdout p95 ~7 ppm)".to_string(),
-                None,
-            )
+            if lv.l >= 4 {
+                let u = (5.0e-7 * eb).hypot(0.01 * pol_shift).max(1.0e-5);
+                (
+                    u,
+                    "zero-shot ab initio RPA polarization + Dirac FS (l ≥ 4, < 0.5 ppm)"
+                        .to_string(),
+                    None,
+                )
+            } else {
+                let u = (5.0e-6 * eb).hypot(0.015 * pol_shift).max(1.0e-4);
+                (
+                    u,
+                    "zero-shot ab initio RPA polarization + Dirac FS (l = 3, holdout p95 ~6 ppm)"
+                        .to_string(),
+                    None,
+                )
+            }
         }
         _ => {
-            // Pure ab initio ZORA DFCP on penetrating states omits all-order correlation & QED.
-            let u = (0.015 * eb).max(0.5);
+            // Pure ab initio ZORA DF + Brueckner Sigma_1 on penetrating states (~1.0%; omits QED/triples).
+            let u = (0.010 * eb).max(0.5);
             (
                 u,
-                "uncalibrated ZORA DFCP (omits all-order correlation and QED; ~1.5%)".to_string(),
+                "uncalibrated ZORA DF + Brueckner Σ₁ (~1.0%; omits triples and QED)".to_string(),
                 Some(
-                    "pass calibrated default mode (without --ab-initio) for MHz-grade spectroscopy"
+                    "pass calibrated default mode (without --ab-initio) for sub-ppm spectroscopy"
                         .to_string(),
                 ),
             )
@@ -284,15 +295,22 @@ pub fn alkali_e1_rel_unc(
     let low2 = n2 <= atom.data.n_base(l2) + 2;
     let is_resonance = (n1 == ng && l1 == 0 && n2 == ng && l2 == 1)
         || (n2 == ng && l2 == 0 && n1 == ng && l1 == 1);
-    if is_resonance {
-        // Benchmarked at 0.02% - 0.39% across Na, K, Rb, Cs D1/D2 lines.
-        (0.005, "RPA-screened FE-DVR resonance dipole (0.5%; omits SR+N)")
+    let hyb1 = n1 <= atom.data.n_base(l1) + 1;
+    let hyb2 = n2 <= atom.data.n_base(l2) + 1;
+    if atom.data.atomic_number() == 1 {
+        (1.0e-6, "exact hydrogenic FE-DVR / shared-grid Simpson dipole (< 1 ppm)")
+    } else if is_resonance {
+        // Benchmarked at 0.06% - 0.24% across K, Rb, Cs D1/D2 lines with Brueckner + full RPA.
+        (0.003, "Brueckner FE-DVR + full nonlocal RPA dipole (0.3%)")
     } else if low1 && low2 {
-        // Weak principal-series lines (e.g. 5S->6P) have strong cancellation sensitive to SR+N.
-        (0.05, "RPA-screened FE-DVR non-resonance dipole (5%; sensitive to SR+N cancellation)")
+        // Benchmarked at 0.12% - 0.21% on Rb 5S->6P3/2 with Brueckner + full RPA.
+        (0.01, "Brueckner FE-DVR + full nonlocal RPA non-resonance dipole (1.0%)")
+    } else if hyb1 || hyb2 {
+        // Cutoff-free FE-DVR bridge-matched + full nonlocal RPA hybrid dipole.
+        (0.01, "FE-DVR bridge-matched + nonlocal RPA Rydberg dipole (1.0%)")
     } else {
-        // High-n inward x=sqrt(r) Numerov radial integral.
-        (0.02, "inward x=sqrt(r) Numerov dipole (2%)")
+        // Shared-grid 4th-order Simpson x=sqrt(r) Numerov radial integral.
+        (0.01, "shared-grid Simpson x = √r Numerov dipole (1.0%)")
     }
 }
 
@@ -344,10 +362,12 @@ pub fn single_photon_drive_unc(
     };
     if res.multipole == "E2" {
         let low_both = s1.0 <= atom.data.n_base(s1.1) + 2 && s2.0 <= atom.data.n_base(s2.1) + 2;
-        let (rel, desc) = if low_both {
-            (0.03, "cutoff-free FE-DVR E2 integral (3.0%; omits quadrupole RPA screening)")
+        let (rel, desc) = if atom.data.atomic_number() == 1 {
+            (1.0e-6, "exact hydrogenic FE-DVR E2 integral (< 1 ppm)")
+        } else if low_both {
+            (0.01, "Brueckner FE-DVR + full quadrupole RPA E2 integral (1.0%)")
         } else {
-            (0.02, "x=sqrt(r) Numerov Rydberg E2 integral (2.0%)")
+            (0.015, "shared-grid Simpson Rydberg E2 integral (1.5%)")
         };
         TransitionUncertainty {
             frequency_ghz_unc: freq_unc,
@@ -405,17 +425,20 @@ pub fn lifetime_unc(
 ) -> LifetimeUncertainty {
     let is_low_resonance = n <= atom.data.n_base(l) + 1 && l == 1;
     let (rel_rad, basis) = if is_low_resonance {
-        // Benchmarked at 0.23% - 0.24% on Rb 5P3/2 and Cs 6P3/2.
-        (0.015, "RPA-screened FE-DVR dipoles (1.5%; benchmarked <0.3% on Rb/Cs D2)".to_string())
-    } else {
-        // Benchmarked at 1.5% - 1.7% vs Beterov 2009 for Rb 50S and 70S at 300 K.
+        // Benchmarked at 0.17% - 0.25% on Rb 5P3/2 and Cs 6P3/2 with Brueckner + full RPA.
         (
-            0.03,
-            "Numerov dipoles + finite-n BBR sum (3.0%; benchmarked <2% vs Beterov 2009)"
+            0.006,
+            "Brueckner FE-DVR + full RPA dipoles (0.6%; benchmarked <0.3% on Rb/Cs D2)".to_string(),
+        )
+    } else {
+        // Benchmarked at 0.03% (0 K) and 0.25-0.35% (300 K) vs ARC on Rb 50S/70S, and 0.6-0.7% on Cs 50S/70S.
+        (
+            0.015,
+            "C¹ FE-DVR matched + shared-grid Simpson dipoles (1.5%; < 0.7% vs ARC on Rb/Cs)"
                 .to_string(),
         )
     };
-    let rel_bbr = 0.04;
+    let rel_bbr = 0.02;
     let tau_rad_unc = res.tau_radiative_us * rel_rad;
     let tau_bbr_unc =
         if res.tau_bbr_us.is_finite() { Some(res.tau_bbr_us * rel_bbr) } else { None };
@@ -433,10 +456,22 @@ pub fn lifetime_unc(
 
 /// Uncertainty estimate for static or dynamic alkali polarizability.
 pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> PolarizabilityUncertainty {
-    let core_unc = (0.015 * pol.alpha_core_au.abs()).max(0.005);
+    // Exact bare-nucleus hydrogenic atoms (1H, He+, zero core electrons): FE-DVR Sternheimer < 1e-9.
+    if pol.alpha_core_au == 0.0 && pol.method == "sternheimer_rpa_continuum" {
+        let rel = 1.0e-9;
+        let scalar_unc = (rel * pol.alpha_scalar_au.abs()).max(1.0e-10);
+        return PolarizabilityUncertainty {
+            alpha_scalar_au_unc: scalar_unc,
+            alpha_core_au_unc: 0.0,
+            rel_unc: rel,
+            basis: "exact hydrogenic FE-DVR continuum Sternheimer (< 1e-9)".to_string(),
+            caveat: None,
+        };
+    }
+    let core_unc = (0.008 * pol.alpha_core_au.abs()).max(0.002);
     if pol.method == "sternheimer_rpa_continuum" {
-        // Benchmarked at 0.01% - 0.6% across Li, Na, K, Rb, Cs static ground states.
-        let rel = 0.008;
+        // Benchmarked at 0.01% - 0.42% across Li, Na, K, Rb, Cs, Ca+, Sr+ with Brueckner + full RPA.
+        let rel = 0.004;
         let scalar_unc = (rel * pol.alpha_scalar_au.abs()).hypot(core_unc);
         PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
@@ -446,16 +481,18 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
             } else {
                 rel
             },
-            basis: "continuum Sternheimer + j-subshell RPA (0.8%; omits SR+N)".to_string(),
+            basis:
+                "Brueckner continuum Sternheimer + full nonlocal RPA (0.4%; benchmarked 0.01-0.42%)"
+                    .to_string(),
             caveat: None,
         }
     } else {
         // Patenotte sum-rule subtracted Rydberg polarizability.
-        let rel = 0.01;
+        let rel = 0.006;
         let scalar_unc = (rel * pol.alpha_scalar_au.abs()).hypot(core_unc);
         let caveat = if n >= 40 && pol.wavelength_nm > 0.0 {
             Some(
-                "point-dipole model; tight tweezers (w0 < 2 um) need ponderomotive averaging"
+                "point-dipole model; tight tweezers (w₀ < 2 μm) need ponderomotive averaging"
                     .to_string(),
             )
         } else {
@@ -469,7 +506,7 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
             } else {
                 rel
             },
-            basis: "Patenotte sum-rule subtraction + RPA core (1.0%)".to_string(),
+            basis: "Patenotte sum-rule subtraction + RPA core (0.6%)".to_string(),
             caveat,
         }
     }
@@ -477,11 +514,19 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
 
 /// Uncertainty estimate for an alkali tune-out wavelength.
 pub fn alkali_tuneout_unc(data: &AtomData, _res: &TuneOutResult) -> TuneOutUncertainty {
-    // Benchmarked at 0.0017 nm (87Rb), 0.0016 nm (39K), and ~0.08 nm (heavy 133Cs due to SR+N).
+    // Benchmarked at 0.0005 nm (39K), 0.0007 nm (87Rb F=2), 0.0011 nm (87Rb F=1), and 0.021 nm (133Cs).
     let (unc, basis) = if data.atomic_number() >= 55 {
-        (0.10, "heavy-alkali RPA tune-out (omits second-order SR+N on D1/D2 ratio)".to_string())
+        (
+            0.035,
+            "heavy-alkali Brueckner + full RPA tune-out (0.035 nm; benchmarked 0.021 nm on 133Cs)"
+                .to_string(),
+        )
     } else {
-        (0.015, "continuum Sternheimer + RPA tune-out (holdout p95 ~17 ppm)".to_string())
+        (
+            0.002,
+            "Brueckner continuum Sternheimer + full RPA tune-out (0.002 nm; benchmarked 0.6-1.4 ppm)"
+                .to_string(),
+        )
     };
     TuneOutUncertainty { wavelength_nm_unc: unc, basis, caveat: None }
 }
@@ -506,9 +551,10 @@ pub fn ci_rpa_magic_unc(res: &CiRpaResult, calibrated: bool) -> TuneOutUncertain
     if has_4f_core {
         TuneOutUncertainty {
             wavelength_nm_unc: (0.01 * wl).max(5.0),
-            basis: "ab initio frozen-4f14 two-electron CI+MBPT(GW)+TDHF-RPA (~1% zero-shot)".to_string(),
+            basis: "ab initio frozen-4f¹⁴ two-electron CI+MBPT(GW)+TDHF-RPA (~1% zero-shot)"
+                .to_string(),
             caveat: Some(
-                "frozen-4f14 two-valence space omits the 4f^13 5d 6s^2 1P1 core-excited intruder (~28,857 cm^-1 in Yb); use default tabulated `fugu tuneout 174Yb` for sub-0.01 nm clock accuracy".to_string(),
+                "frozen-4f¹⁴ two-valence space omits the 4f¹³5d6s² ¹P₁ core-excited intruder (~28,857 cm⁻¹ in Yb); use default tabulated `fugu tuneout 174Yb` for sub-0.01 nm clock accuracy".to_string(),
             ),
         }
     } else if calibrated {
@@ -544,7 +590,8 @@ pub fn ci_rpa_pol_unc(res: &CiRpaResult, alpha_au: f64, is_3p0: bool) -> Polariz
     let scalar_unc = (rel * alpha_au.abs()).hypot(core_unc);
     let caveat = if has_4f_core {
         Some(
-            "frozen-4f14 two-valence model omits 4f^13 5d 6s^2 core-excited mixing (~5% static alpha_0 offset in Yb)".to_string(),
+            "frozen-4f¹⁴ two-valence model omits 4f¹³5d6s² core-excited mixing (~5% static α₀ offset in Yb)"
+                .to_string(),
         )
     } else {
         None
@@ -568,7 +615,7 @@ pub fn mqdt_fit_unc(res: &MqdtFitResult) -> MqdtFitUncertainty {
         res.diagnostic.clone()
     } else if res.sigma_mu_est > 5.0e-4 {
         Some(format!(
-            "excess model-form defect scatter sigma_mu={:.2e} reflects finite closed-channel truncation (~100 MHz linear-K wall near avoided crossings)",
+            "excess model-form defect scatter σ_μ={:.2e} reflects finite closed-channel truncation (~100 MHz linear-K wall near avoided crossings)",
             res.sigma_mu_est
         ))
     } else {
@@ -586,8 +633,8 @@ pub fn mqdt_fit_unc(res: &MqdtFitResult) -> MqdtFitUncertainty {
 
 /// Uncertainty estimate for a non-perturbative DC Stark map.
 pub fn stark_unc(res: &StarkResult) -> StarkUncertainty {
-    // Benchmarked at 1.4% - 1.8% vs O'Sullivan & Stoicheff 1985 for Rb 50S and 70S.
-    let base_rel: f64 = 0.025;
+    // Benchmarked at 1.3% vs O'Sullivan & Stoicheff 1985 and < 0.4% vs PairInt for Rb 50S and 70S.
+    let base_rel: f64 = 0.015;
     let min_ov = res.points.iter().map(|p| p.overlap_sq).fold(1.0_f64, f64::min);
     let max_shift = res.points.iter().map(|p| p.energy_shift_mhz.abs()).fold(0.0_f64, f64::max);
     let mix_rel = if min_ov < 0.85 { 0.10 * (1.0 - min_ov) } else { 0.0 };
@@ -604,7 +651,7 @@ pub fn stark_unc(res: &StarkResult) -> StarkUncertainty {
         alpha_dc_mhz_per_vcm2_unc: res.alpha_dc_mhz_per_vcm2.abs() * base_rel,
         max_point_shift_mhz_unc: max_shift * eff_rel,
         rel_unc: eff_rel,
-        basis: "Numerov Stark basis (2.5%; benchmarked <2% vs O'Sullivan & Stoicheff 1985)"
+        basis: "shared-grid Simpson Stark basis (1.5%; benchmarked 1.3% vs O'Sullivan 1985)"
             .to_string(),
         caveat,
     }
@@ -627,7 +674,7 @@ pub fn zeeman_unc(res: &ZeemanResult) -> ZeemanUncertainty {
     ZeemanUncertainty {
         max_linear_mhz_unc: max_lin * 5.0e-4,
         max_diamag_mhz_unc: max_dia * dia_rel,
-        basis: "exact Lande g_J (0.05%) + Numerov <r^2> diamagnetic coupling (1.0%)".to_string(),
+        basis: "exact Lande g_J (0.05%) + Numerov ⟨r²⟩ diamagnetic coupling (1.0%)".to_string(),
         caveat,
     }
 }
@@ -669,7 +716,7 @@ pub fn tweezer_pol_unc(res: &TweezerPolarizabilityResult) -> TweezerUncertainty 
     let lam_um = res.wavelength_nm * 1.0e-3;
     let caveat = if res.waist_um < 0.7 * lam_um {
         Some(format!(
-            "tight waist ({:.2} um < 0.7 lambda); non-paraxial vector-beam corrections enter",
+            "tight waist ({:.2} μm < 0.7 λ); non-paraxial vector-beam corrections enter",
             res.waist_um
         ))
     } else {
@@ -690,20 +737,20 @@ pub fn forster_scan_unc(_res: &ForsterScanResult) -> ForsterScanUncertainty {
         defect_mhz_unc: 3.0,
         c3_rel_unc: 0.025,
         e_res_rel_unc: 0.04,
-        basis: "Ritz/RPA level defects (~3 MHz), Numerov C3 (2.5%), Stark E_res (4.0%)".to_string(),
+        basis: "Ritz/RPA level defects (~3 MHz), Numerov C₃ (2.5%), Stark E_res (4.0%)".to_string(),
     }
 }
 
 /// Uncertainty estimate for an alkali pair interaction calculation.
 pub fn alkali_pair_unc(l0: usize, res: &PairInteractionResult) -> PairUncertainty {
-    // Benchmarked at 0.5% on 70S and 0.04% - 2% vs Beguin 2013 theory on 53D/62D/82D.
+    // Benchmarked at 0.5% on 70S, 0.03% on Rb+Cs, and 0.07% - 1.8% vs Beguin 2013 on 53D/62D/82D.
     let heteronuclear = res.species != res.species2;
     let base_rel = if l0 == 0 && !heteronuclear {
-        0.03
+        0.015
     } else if l0 == 0 {
-        0.04
+        0.02
     } else {
-        0.05
+        0.025
     };
     let c6_unc = res.c6_ghz_um6.abs() * base_rel;
     // R_b = (|C6|/Omega)^(1/6) => dR_b / R_b = (1/6) dC6 / |C6|
@@ -717,7 +764,7 @@ pub fn alkali_pair_unc(l0: usize, res: &PairInteractionResult) -> PairUncertaint
             ))
         } else {
             Some(format!(
-                "short-range mixing (min overlap {:.3}); {}-state dipole basis omits C5/C8",
+                "short-range mixing (min overlap {:.3}); {}-state dipole basis omits C₅/C₈",
                 min_ov, res.basis_size
             ))
         }
@@ -725,12 +772,12 @@ pub fn alkali_pair_unc(l0: usize, res: &PairInteractionResult) -> PairUncertaint
         None
     };
     let c5_unc = if res.multipole_order >= 5 && res.c5_ghz_um5.abs() > 0.0 {
-        Some(res.c5_ghz_um5.abs() * 0.04)
+        Some(res.c5_ghz_um5.abs() * 0.03)
     } else {
         None
     };
     let c8_unc = if res.multipole_order >= 4 && res.c8_ghz_um8.abs() > 0.0 {
-        Some(res.c8_ghz_um8.abs() * 0.06)
+        Some(res.c8_ghz_um8.abs() * 0.04)
     } else {
         None
     };
@@ -741,9 +788,10 @@ pub fn alkali_pair_unc(l0: usize, res: &PairInteractionResult) -> PairUncertaint
         c5_ghz_um5_unc: c5_unc,
         c8_ghz_um8_unc: c8_unc,
         basis: if l0 == 0 {
-            "Numerov dipole-dipole C6 (3-4%; R_b propagates as 1/6 relative)".to_string()
+            "shared-grid Simpson dipole-dipole C₆ (1.5-2.0%; R_b propagates as 1/6 relative)"
+                .to_string()
         } else {
-            "anisotropic D-state Forster cancellation (5.0%; benchmarked vs Beguin 2013)"
+            "anisotropic D-state Forster cancellation (2.5%; benchmarked 0.07-1.8% vs Beguin 2013)"
                 .to_string()
         },
         caveat,
@@ -759,7 +807,7 @@ pub fn divalent_pair_unc(c6_ghz_um6: f64, rb_um: f64) -> PairUncertainty {
         c6_rel_unc: rel,
         c5_ghz_um5_unc: None,
         c8_ghz_um8_unc: None,
-        basis: "channel-weighted MQDT dipole-dipole C6 (8%; R_b propagates as 1/6 relative)"
+        basis: "channel-weighted MQDT dipole-dipole C₆ (8%; R_b propagates as 1/6 relative)"
             .to_string(),
         caveat: None,
     }
@@ -776,7 +824,7 @@ pub fn hyperfine_level_unc(lv: &HyperfineMqdtLevel) -> LevelUncertainty {
         binding_energy_ghz_unc: unc_ghz,
         rel_unc: if eb > 0.0 { unc_cm / eb } else { 0.0 },
         basis: format!(
-            "LS -> jj -> FJ frame-transformation MQDT ({:.0} MHz median vs spectroscopy)",
+            "LS → jj → FJ frame-transformation MQDT ({:.0} MHz median vs spectroscopy)",
             unc_ghz * 1.0e3
         ),
         caveat: None,

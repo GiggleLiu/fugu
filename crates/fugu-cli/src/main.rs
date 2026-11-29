@@ -28,7 +28,7 @@ use fugu::{
     PairConfig, StateSpec, TweezerBeam,
 };
 
-const CONTRACT_VERSION: &str = "0.5.0";
+const CONTRACT_VERSION: &str = "0.5.1";
 
 #[derive(Parser, Debug)]
 #[command(
@@ -187,7 +187,7 @@ enum Commands {
         /// Magnetic projection m_j or m_F (defaults to +J or +F)
         #[arg(long, allow_hyphen_values = true)]
         mj: Option<f64>,
-        /// Principal quantum number basis window +/-dn
+        /// Principal quantum number basis window ±dn
         #[arg(long, default_value_t = 2)]
         dn: usize,
         /// Maximum orbital angular momentum included in Stark manifold
@@ -212,7 +212,7 @@ enum Commands {
         /// Magnetic projection m_j or m_F (defaults to +J or +F)
         #[arg(long, allow_hyphen_values = true)]
         mj: Option<f64>,
-        /// Principal quantum number basis window +/-dn
+        /// Principal quantum number basis window ±dn
         #[arg(long, default_value_t = 1)]
         dn: usize,
     },
@@ -287,7 +287,7 @@ enum Commands {
         /// Reference laser Rabi frequency in MHz for blockade radius R_b = (|C6|/Omega)^(1/6)
         #[arg(long, default_value_t = 2.0)]
         omega_mhz: f64,
-        /// Principal quantum number basis window +/-dn
+        /// Principal quantum number basis window ±dn
         #[arg(long, default_value_t = 5)]
         dn: usize,
     },
@@ -315,7 +315,7 @@ enum Commands {
         /// Maximum zero-field Forster defect window |Delta_0| in MHz
         #[arg(long, default_value_t = 500.0)]
         max_defect_mhz: f64,
-        /// Principal quantum number search window +/-dn
+        /// Principal quantum number search window ±dn
         #[arg(long, default_value_t = 4)]
         dn: usize,
         /// Maximum DC electric field in V/cm searched for exact Forster tuning E_res
@@ -513,7 +513,7 @@ fn main() -> Result<()> {
                         println!("──────────────────────────────────────────────────────────────────────");
                         println!(
                             "  {:<7} {:>3}  {:<9} {:<14} {:>12}  {:>4}  {:>8}",
-                            "species", "Z", "class", "core", "Ip [cm^-1]", "I", "alpha_d"
+                            "species", "Z", "class", "core", "Ip [cm⁻¹]", "I", "α_d"
                         );
                         for a in &all {
                             println!(
@@ -546,21 +546,19 @@ fn main() -> Result<()> {
                         println!("  nuclear spin I   {:.1}", a.nuclear_spin_i.value);
                         if let Some(ip_u) = a.ip_cm.uncertainty {
                             println!(
-                                "  Ip               {:.6} +/- {:.6} {} ({})",
-                                a.ip_cm.value, ip_u, a.ip_cm.unit, a.ip_cm.source
+                                "  Ip               {:.6} ± {:.6} cm⁻¹ ({})",
+                                a.ip_cm.value, ip_u, a.ip_cm.source
                             );
                         } else {
                             println!(
-                                "  Ip               {:.6} {} ({})",
-                                a.ip_cm.value, a.ip_cm.unit, a.ip_cm.source
+                                "  Ip               {:.6} cm⁻¹ ({})",
+                                a.ip_cm.value, a.ip_cm.source
                             );
                         }
-                        println!("  R_mu             {:.6} {}", a.r_mu_cm.value, a.r_mu_cm.unit);
+                        println!("  R_μ              {:.6} cm⁻¹", a.r_mu_cm.value);
                         println!(
-                            "  alpha_d (core)   {:.4} {} ({})",
-                            a.alpha_d_core_au.value,
-                            a.alpha_d_core_au.unit,
-                            a.alpha_d_core_au.source
+                            "  α_d (core)       {:.4} a₀³ ({})",
+                            a.alpha_d_core_au.value, a.alpha_d_core_au.source
                         );
                         if let Some(ref hfs) = a.ground_hfs_ghz {
                             println!(
@@ -569,7 +567,7 @@ fn main() -> Result<()> {
                             );
                         }
                         if !a.excited_core_thresholds_cm.is_empty() {
-                            println!("\nExcited ionic-core thresholds [cm^-1]");
+                            println!("\nExcited ionic-core thresholds [cm⁻¹]");
                             for (k, v) in &a.excited_core_thresholds_cm {
                                 println!("  {:<16} {:>12.4}", k, v);
                             }
@@ -606,7 +604,7 @@ fn main() -> Result<()> {
                         "──────────────────────────────────────────────────────────────────────"
                     );
                     println!(
-                        "  binding energy   {:.6} +/- {:.6} cm^-1   ({:.6} +/- {:.6} GHz)",
+                        "  binding energy   {:.6} ± {:.6} cm⁻¹   ({:.6} ± {:.6} GHz)",
                         lv.binding_energy_cm,
                         unc.binding_energy_cm_unc,
                         lv.binding_energy_ghz,
@@ -615,9 +613,9 @@ fn main() -> Result<()> {
                     println!("  energy (a.u.)    {:.10} Ha", lv.energy_au);
                     println!("  effective n*     {:.7}", lv.nu);
                     println!("  quantum defect   {:.7}", lv.quantum_defect);
-                    println!("  RPA core alpha_d {:.4} a0^3", atom.core.alpha_d_rpa_0);
+                    println!("  RPA core α_d     {:.4} a₀³", atom.core.alpha_d_rpa_0);
                     println!("  method           {}", lv.method);
-                    println!("  est. 1-sigma     {}", unc.basis);
+                    println!("  est. 1σ          {}", unc.basis);
                     if let Some(ref c) = unc.caveat {
                         println!("  caveat           {c}");
                     }
@@ -643,23 +641,23 @@ fn main() -> Result<()> {
                         "──────────────────────────────────────────────────────────────────────"
                     );
                     println!(
-                        "  total energy     {:.6} +/- {:.5} cm^-1",
+                        "  total energy     {:.6} ± {:.5} cm⁻¹",
                         lv.energy_cm, unc.binding_energy_cm_unc
                     );
                     println!(
-                        "  binding energy   {:.6} +/- {:.5} cm^-1   ({:.4} +/- {:.4} GHz)",
+                        "  binding energy   {:.6} ± {:.5} cm⁻¹   ({:.4} ± {:.4} GHz)",
                         lv.binding_energy_cm,
                         unc.binding_energy_cm_unc,
                         lv.binding_energy_cm * CM_TO_GHZ,
                         unc.binding_energy_ghz_unc
                     );
-                    println!("  effective nu     {:.7}  (ref upper Fc threshold)", lv.nu);
+                    println!("  effective ν      {:.7}  (ref upper Fc threshold)", lv.nu);
                     println!(
                         "  spin character   singlet = {:.4},  triplet = {:.4},  open = {:.4}",
                         lv.singlet_fraction, lv.triplet_fraction, lv.open_channel_fraction
                     );
                     println!("  Lande g_F        {:.5}  (incl. radial overlap O_ii')", lv.lande_gf);
-                    println!("  est. 1-sigma     {}", unc.basis);
+                    println!("  est. 1σ          {}", unc.basis);
                 }
             } else {
                 let atom = DivalentAtom::new(data)?;
@@ -685,11 +683,11 @@ fn main() -> Result<()> {
                         "──────────────────────────────────────────────────────────────────────"
                     );
                     println!(
-                        "  total energy     {:.6} +/- {:.4} cm^-1",
+                        "  total energy     {:.6} ± {:.4} cm⁻¹",
                         lv.energy_cm, unc.binding_energy_cm_unc
                     );
                     println!(
-                        "  binding energy   {:.6} +/- {:.4} cm^-1   ({:.4} +/- {:.4} GHz)",
+                        "  binding energy   {:.6} ± {:.4} cm⁻¹   ({:.4} ± {:.4} GHz)",
                         lv.binding_energy_cm,
                         unc.binding_energy_cm_unc,
                         lv.binding_energy_cm * CM_TO_GHZ,
@@ -698,7 +696,7 @@ fn main() -> Result<()> {
                     println!("  effective n*     {:.7}", lv.nu);
                     println!("  quantum defect   {:.7}", lv.quantum_defect);
                     println!(
-                        "  open fraction    {:.4}  (|1L|^2={:.4}, |3L|^2={:.4})",
+                        "  open fraction    {:.4}  (|¹L|²={:.4}, |³L|²={:.4})",
                         lv.open_channel_fraction,
                         lv.ls_singlet_amp * lv.ls_singlet_amp,
                         lv.ls_triplet_amp * lv.ls_triplet_amp
@@ -708,7 +706,7 @@ fn main() -> Result<()> {
                         1.0 - lv.open_channel_fraction,
                         lv.lande_gj
                     );
-                    println!("  est. 1-sigma     {}", unc.basis);
+                    println!("  est. 1σ          {}", unc.basis);
                     if let Some(ref c) = unc.caveat {
                         println!("  caveat           {c}");
                     }
@@ -751,7 +749,7 @@ fn main() -> Result<()> {
                     );
                     println!(
                         "  {:>4}  {:>13}  {:>10}  {:>14}  {:>11}  {:>10}",
-                        "n", "E_bind [cm^-1]", "+/- cm^-1", "E_bind [GHz]", "n*", "defect"
+                        "n", "E_bind [cm⁻¹]", "± cm⁻¹", "E_bind [GHz]", "n*", "defect"
                     );
                     for (lv, u) in &levels {
                         println!(
@@ -765,7 +763,7 @@ fn main() -> Result<()> {
                         );
                     }
                     if let Some((_, u)) = levels.last() {
-                        println!("  est. 1-sigma: {}", u.basis);
+                        println!("  est. 1σ: {}", u.basis);
                     }
                 }
             } else if data.nuclear_spin_i.value > 0.0 && (f.is_some() || (*j == 0.0 && *s == 0)) {
@@ -791,7 +789,7 @@ fn main() -> Result<()> {
                     println!("{}", serde_json::to_string_pretty(&rows)?);
                 } else {
                     println!(
-                        "Hyperfine FJ MQDT series {} L={} F={:.1}  (nu = {}..{})",
+                        "Hyperfine FJ MQDT series {} L={} F={:.1}  (ν = {}..{})",
                         hf.data.species,
                         l_letter(*l),
                         f_val,
@@ -803,7 +801,7 @@ fn main() -> Result<()> {
                     );
                     println!(
                         "  {:>10}  {:>12}  {:>11}  {:>8}  {:>8}  {:>8}",
-                        "nu", "E [cm^-1]", "E_bind", "|1L|^2", "|3L|^2", "g_F"
+                        "ν", "E [cm⁻¹]", "E_bind", "|¹L|²", "|³L|²", "g_F"
                     );
                     for (lv, _) in &levels {
                         println!(
@@ -817,7 +815,7 @@ fn main() -> Result<()> {
                         );
                     }
                     if let Some((_, u)) = levels.last() {
-                        println!("  est. 1-sigma: {}", u.basis);
+                        println!("  est. 1σ: {}", u.basis);
                     }
                 }
             } else {
@@ -855,7 +853,7 @@ fn main() -> Result<()> {
                     );
                     println!(
                         "  {:>4}  {:>12}  {:>9}  {:>12}  {:>10}  {:>9}  {:>8}  {:>7}",
-                        "n", "E [cm^-1]", "+/- cm^-1", "E_bind", "n*", "defect", "|Z_o|^2", "g_J"
+                        "n", "E [cm⁻¹]", "± cm⁻¹", "E_bind", "n*", "defect", "|Z_o|²", "g_J"
                     );
                     for (lv, u) in &levels {
                         println!(
@@ -871,7 +869,7 @@ fn main() -> Result<()> {
                         );
                     }
                     if let Some((_, u)) = levels.last() {
-                        println!("  est. 1-sigma: {}", u.basis);
+                        println!("  est. 1σ: {}", u.basis);
                         if let Some(ref c) = u.caveat {
                             println!("  caveat: {c}");
                         }
@@ -944,51 +942,51 @@ fn main() -> Result<()> {
                     println!("{}", serde_json::to_string_pretty(&out)?);
                 } else {
                     println!(
-                        "Transition {}  {} <-> {}  ({})",
+                        "Transition {}  {} ↔ {}  ({})",
                         out.species, out.state1, out.state2, out.multipole
                     );
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
                     );
                     println!(
-                        "  frequency        {:.6} +/- {:.6} GHz",
+                        "  frequency        {:.6} ± {:.6} GHz",
                         out.frequency_ghz, out.uncertainty.frequency_ghz_unc
                     );
                     println!(
-                        "  wavelength       {:.6} +/- {:.6} nm",
+                        "  wavelength       {:.6} ± {:.6} nm",
                         out.wavelength_nm, out.uncertainty.wavelength_nm_unc
                     );
                     if is_e2 {
                         println!(
-                            "  reduced <||Q||>  {:.6} +/- {:.6} e a0^2",
+                            "  reduced ⟨‖Q‖⟩    {:.6} ± {:.6} e a₀²",
                             out.reduced_e2_ea02.unwrap_or(0.0),
                             out.uncertainty.reduced_e2_ea02_unc.unwrap_or(0.0)
                         );
                     } else {
                         println!(
-                            "  reduced <||d||>  {:.6} +/- {:.6} e a0",
+                            "  reduced ⟨‖d‖⟩    {:.6} ± {:.6} e a₀",
                             out.reduced_e1_ea0.unwrap_or(0.0),
                             out.uncertainty.reduced_e1_ea0_unc.unwrap_or(0.0)
                         );
                     }
                     println!(
-                        "  max |m> coupling {:.6} {}   (Einstein A = {:.3e} s^-1)",
+                        "  max |m⟩ coupling {:.6} {}   (Einstein A = {:.3e} s⁻¹)",
                         out.max_m_coupling_au,
-                        if is_e2 { "e a0^2" } else { "e a0" },
+                        if is_e2 { "e a₀²" } else { "e a₀" },
                         out.einstein_a_s_inv
                     );
                     if let (Some(ef), Some(int), Some(rabi), Some(tpi)) =
                         (out.e_field_v_m, out.intensity_mw_cm2, out.omega_rabi_mhz, out.pi_pulse_us)
                     {
-                        println!("  drive field E0   {:.4} V/m   (I = {:.4e} mW/cm^2)", ef, int);
+                        println!("  drive field E₀   {:.4} V/m   (I = {:.4e} mW/cm²)", ef, int);
                         println!(
-                            "  Rabi Omega/2pi   {:.6} +/- {:.6} MHz   (pi-pulse = {:.4} us)",
+                            "  Rabi Ω/2π        {:.6} ± {:.6} MHz   (π-pulse = {:.4} μs)",
                             rabi,
                             out.uncertainty.omega_rabi_mhz_unc.unwrap_or(0.0),
                             tpi
                         );
                     }
-                    println!("  est. 1-sigma     {}", out.uncertainty.basis);
+                    println!("  est. 1σ          {}", out.uncertainty.basis);
                 }
             } else {
                 let is_e2 = multipole.eq_ignore_ascii_case("e2");
@@ -1045,51 +1043,51 @@ fn main() -> Result<()> {
                     println!("{}", serde_json::to_string_pretty(&out)?);
                 } else {
                     println!(
-                        "Divalent transition {}  {} <-> {}  ({})",
+                        "Divalent transition {}  {} ↔ {}  ({})",
                         out.species, out.state1, out.state2, out.multipole
                     );
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
                     );
                     println!(
-                        "  frequency        {:.6} +/- {:.4} GHz",
+                        "  frequency        {:.6} ± {:.4} GHz",
                         out.frequency_ghz, out.uncertainty.frequency_ghz_unc
                     );
                     println!(
-                        "  wavelength       {:.6} +/- {:.6} nm",
+                        "  wavelength       {:.6} ± {:.6} nm",
                         out.wavelength_nm, out.uncertainty.wavelength_nm_unc
                     );
                     if is_e2 {
                         println!(
-                            "  reduced <||Q||>  {:.6} +/- {:.6} e a0^2",
+                            "  reduced ⟨‖Q‖⟩    {:.6} ± {:.6} e a₀²",
                             out.reduced_e2_ea02.unwrap_or(0.0),
                             out.uncertainty.reduced_e2_ea02_unc.unwrap_or(0.0)
                         );
                     } else {
                         println!(
-                            "  reduced <||d||>  {:.6} +/- {:.6} e a0",
+                            "  reduced ⟨‖d‖⟩    {:.6} ± {:.6} e a₀",
                             out.reduced_e1_ea0.unwrap_or(0.0),
                             out.uncertainty.reduced_e1_ea0_unc.unwrap_or(0.0)
                         );
                     }
                     println!(
-                        "  max |m> coupling {:.6} {}   (Einstein A = {:.3e} s^-1)",
+                        "  max |m⟩ coupling {:.6} {}   (Einstein A = {:.3e} s⁻¹)",
                         out.max_m_coupling_au,
-                        if is_e2 { "e a0^2" } else { "e a0" },
+                        if is_e2 { "e a₀²" } else { "e a₀" },
                         out.einstein_a_s_inv
                     );
                     if let (Some(ef), Some(int), Some(rabi), Some(tpi)) =
                         (out.e_field_v_m, out.intensity_mw_cm2, out.omega_rabi_mhz, out.pi_pulse_us)
                     {
-                        println!("  drive field E0   {:.4} V/m   (I = {:.4e} mW/cm^2)", ef, int);
+                        println!("  drive field E₀   {:.4} V/m   (I = {:.4e} mW/cm²)", ef, int);
                         println!(
-                            "  Rabi Omega/2pi   {:.6} +/- {:.6} MHz   (pi-pulse = {:.4} us)",
+                            "  Rabi Ω/2π        {:.6} ± {:.6} MHz   (π-pulse = {:.4} μs)",
                             rabi,
                             out.uncertainty.omega_rabi_mhz_unc.unwrap_or(0.0),
                             tpi
                         );
                     }
-                    println!("  est. 1-sigma     {}", out.uncertainty.basis);
+                    println!("  est. 1σ          {}", out.uncertainty.basis);
                     if let Some(ref c) = out.uncertainty.caveat {
                         println!("  caveat           {c}");
                     }
@@ -1128,31 +1126,31 @@ fn main() -> Result<()> {
                 );
                 println!("──────────────────────────────────────────────────────────────────────");
                 println!(
-                    "  radiative tau_0  {:.2} +/- {:.2} us   (rate = {:.1} s^-1)",
+                    "  radiative τ₀     {:.2} ± {:.2} μs   (rate = {:.1} s⁻¹)",
                     res.tau_radiative_us, unc.tau_radiative_us_unc, res.rate_radiative_s_inv
                 );
                 if let Some(u_bbr) = unc.tau_bbr_us_unc {
                     println!(
-                        "  BBR tau_BBR      {:.2} +/- {:.2} us   (rate = {:.1} s^-1)",
+                        "  BBR τ_BBR        {:.2} ± {:.2} μs   (rate = {:.1} s⁻¹)",
                         res.tau_bbr_us, u_bbr, res.rate_bbr_s_inv
                     );
                 } else {
                     println!(
-                        "  BBR tau_BBR      {:.2} us   (rate = {:.1} s^-1)",
+                        "  BBR τ_BBR        {:.2} μs   (rate = {:.1} s⁻¹)",
                         res.tau_bbr_us, res.rate_bbr_s_inv
                     );
                 }
                 println!(
-                    "  total lifetime   {:.2} +/- {:.2} us   ({:.1}%)",
+                    "  total lifetime   {:.2} ± {:.2} μs   ({:.1}%)",
                     res.tau_total_us,
                     unc.tau_total_us_unc,
                     100.0 * unc.rel_unc
                 );
-                println!("  est. 1-sigma     {}", unc.basis);
+                println!("  est. 1σ          {}", unc.basis);
                 println!("\nDominant channels");
                 println!(
                     "  {:<10} {:>12}  {:>12}  {:<14}",
-                    "final", "freq [GHz]", "rate [s^-1]", "process"
+                    "final", "freq [GHz]", "rate [s⁻¹]", "process"
                 );
                 for ch in &res.top_channels {
                     println!(
@@ -1214,7 +1212,7 @@ fn main() -> Result<()> {
                     );
                 } else {
                     println!(
-                        "Two-electron CI+RPA polarizability {} {}  (lambda = {})",
+                        "Two-electron CI+RPA polarizability {} {}  (λ = {})",
                         pol.species,
                         pol.state,
                         if pol.wavelength_nm == 0.0 {
@@ -1227,24 +1225,24 @@ fn main() -> Result<()> {
                         "──────────────────────────────────────────────────────────────────────"
                     );
                     println!(
-                        "  alpha_0 scalar   {:.4} +/- {:.4} a0^3",
+                        "  α₀ scalar        {:.4} ± {:.4} a₀³",
                         pol.alpha_scalar_au, unc.alpha_scalar_au_unc
                     );
                     println!(
-                        "  alpha_core RPA   {:.4} +/- {:.4} a0^3",
+                        "  α_core RPA       {:.4} ± {:.4} a₀³",
                         pol.alpha_core_au, unc.alpha_core_au_unc
                     );
                     println!("  method           {}", pol.method);
-                    println!("  est. 1-sigma     {}", unc.basis);
+                    println!("  est. 1σ          {}", unc.basis);
                     if let Some(ref c) = unc.caveat {
                         println!("  caveat           {c}");
                     }
                     if let Some(d) = diel {
                         let dn_unc = d.n_minus_1.abs() * unc.rel_unc;
                         println!("\nDilute vapor dielectric constant (Clausius-Mossotti)");
-                        println!("  density N        {:.3e} m^-3", d.number_density_m3);
-                        println!("  epsilon_r        {:.12}", d.epsilon_r);
-                        println!("  refractive n-1   {:.6e} +/- {:.2e}", d.n_minus_1, dn_unc);
+                        println!("  density N        {:.3e} m⁻³", d.number_density_m3);
+                        println!("  ε_r              {:.12}", d.epsilon_r);
+                        println!("  refractive n-1   {:.6e} ± {:.2e}", d.n_minus_1, dn_unc);
                     }
                 }
                 return Ok(());
@@ -1316,20 +1314,27 @@ fn main() -> Result<()> {
                 };
                 println!("Polarizability {} {}  at {}", pol.species, sp.display_label(), wl_desc);
                 println!("──────────────────────────────────────────────────────────────────────");
+                if unc.rel_unc < 1.0e-6 {
+                    println!(
+                        "  α_scalar         {:.10} ± {:.2e} a₀³   ({:.2e})",
+                        pol.alpha_scalar_au, unc.alpha_scalar_au_unc, unc.rel_unc
+                    );
+                } else {
+                    println!(
+                        "  α_scalar         {:.4} ± {:.4} a₀³   ({:.1}%)",
+                        pol.alpha_scalar_au,
+                        unc.alpha_scalar_au_unc,
+                        100.0 * unc.rel_unc
+                    );
+                }
+                println!("  α_vector         {:.4} a₀³", pol.alpha_vector_au);
+                println!("  α_tensor         {:.4} a₀³", pol.alpha_tensor_au);
                 println!(
-                    "  alpha_scalar     {:.4} +/- {:.4} a0^3   ({:.1}%)",
-                    pol.alpha_scalar_au,
-                    unc.alpha_scalar_au_unc,
-                    100.0 * unc.rel_unc
-                );
-                println!("  alpha_vector     {:.4} a0^3", pol.alpha_vector_au);
-                println!("  alpha_tensor     {:.4} a0^3", pol.alpha_tensor_au);
-                println!(
-                    "  alpha_core (RPA) {:.4} +/- {:.4} a0^3",
+                    "  α_core (RPA)     {:.4} ± {:.4} a₀³",
                     pol.alpha_core_au, unc.alpha_core_au_unc
                 );
                 println!("  method           {}", pol.method);
-                println!("  est. 1-sigma     {}", unc.basis);
+                println!("  est. 1σ          {}", unc.basis);
                 if let Some(ref c) = unc.caveat {
                     println!("  caveat           {c}");
                 }
@@ -1339,19 +1344,19 @@ fn main() -> Result<()> {
                         TweezerBeam::Bottle => "Bottle LG01",
                     };
                     println!(
-                        "\nFinite-waist ponderomotive trap ({bname}, w0 = {:.3} um, z_R = {:.3} um)",
+                        "\nFinite-waist ponderomotive trap ({bname}, w₀ = {:.3} μm, z_R = {:.3} μm)",
                         tw.waist_um, tw.rayleigh_range_um
                     );
                     println!(
-                        "  eta_pond         center = {:.5},  ring (w0/sqrt2) = {:.5}",
+                        "  η_pond           center = {:.5},  ring (w₀/√2) = {:.5}",
                         tw.eta_pond_center, tw.eta_pond_ring
                     );
                     println!(
-                        "  alpha_eff center {:.4} +/- {:.4} a0^3",
+                        "  α_eff center     {:.4} ± {:.4} a₀³",
                         tw.alpha_eff_center_au, tu.alpha_eff_center_au_unc
                     );
                     println!(
-                        "  alpha_eff ring   {:.4} +/- {:.4} a0^3   (trap: {})",
+                        "  α_eff ring       {:.4} ± {:.4} a₀³   (trap: {})",
                         tw.alpha_eff_ring_au, tu.alpha_eff_ring_au_unc, tw.trap_character
                     );
                     if let (Some(p), Some(sh), Some(depth)) =
@@ -1362,7 +1367,7 @@ fn main() -> Result<()> {
                             p, sh, depth
                         );
                     }
-                    println!("  est. 1-sigma     {}", tu.basis);
+                    println!("  est. 1σ          {}", tu.basis);
                     if let Some(ref c) = tu.caveat {
                         println!("  caveat           {c}");
                     }
@@ -1370,9 +1375,9 @@ fn main() -> Result<()> {
                 if let Some(d) = diel {
                     let dn_unc = d.n_minus_1.abs() * unc.rel_unc;
                     println!("\nDilute vapor dielectric constant (Clausius-Mossotti)");
-                    println!("  density N        {:.3e} m^-3", d.number_density_m3);
-                    println!("  epsilon_r        {:.12}", d.epsilon_r);
-                    println!("  refractive n-1   {:.6e} +/- {:.2e}", d.n_minus_1, dn_unc);
+                    println!("  density N        {:.3e} m⁻³", d.number_density_m3);
+                    println!("  ε_r              {:.12}", d.epsilon_r);
+                    println!("  refractive n-1   {:.6e} ± {:.2e}", d.n_minus_1, dn_unc);
                 }
             }
         }
@@ -1450,30 +1455,30 @@ fn main() -> Result<()> {
                         "──────────────────────────────────────────────────────────────────────"
                     );
                     println!(
-                        "  magic lambda     {:.4} +/- {:.3} nm",
+                        "  magic λ          {:.4} ± {:.3} nm",
                         out.magic_wavelength_nm, out.uncertainty.wavelength_nm_unc
                     );
                     if let Some(zs) = out.magic_wavelength_zero_shot_nm {
-                        println!("  zero-shot lambda {:.4} nm", zs);
+                        println!("  zero-shot λ      {:.4} nm", zs);
                     }
                     if let Some(cal) = out.magic_wavelength_calibrated_nm {
                         if has_cal {
-                            println!("  calibrated       {:.4} nm", cal);
+                            println!("  calibrated λ     {:.4} nm", cal);
                         }
                     }
                     println!(
-                        "  alpha0 (1S0)     {:.3} a0^3   (core RPA = {:.3} a0^3)",
+                        "  α₀ (¹S₀)         {:.3} a₀³   (core RPA = {:.3} a₀³)",
                         out.alpha0_1s0_au, out.alpha_core_0_au
                     );
                     if let Some(a3p) = out.alpha0_3p0_au {
-                        println!("  alpha0 (3P0)     {:.3} a0^3", a3p);
+                        println!("  α₀ (³P₀)         {:.3} a₀³", a3p);
                     }
                     println!(
-                        "  1P1 line         {:.1} cm^-1   (<||d||> = {:.3} e a0)",
+                        "  ¹P₁ line         {:.1} cm⁻¹   (⟨‖d‖⟩ = {:.3} e a₀)",
                         out.e_1p1_cm, out.d_1s0_1p1_au
                     );
                     println!("  model            {}", out.source);
-                    println!("  est. 1-sigma     {}", out.uncertainty.basis);
+                    println!("  est. 1σ          {}", out.uncertainty.basis);
                     if let Some(ref c) = out.uncertainty.caveat {
                         println!("  caveat           {c}");
                     }
@@ -1500,13 +1505,13 @@ fn main() -> Result<()> {
                         "──────────────────────────────────────────────────────────────────────"
                     );
                     println!(
-                        "  tune-out lambda  {:.6} +/- {:.4} nm",
+                        "  tune-out λ       {:.6} ± {:.4} nm",
                         res.wavelength_nm, unc.wavelength_nm_unc
                     );
-                    println!("  D1 line          {:.4} nm", res.d1_wavelength_nm);
-                    println!("  D2 line          {:.4} nm", res.d2_wavelength_nm);
-                    println!("  RPA core alpha   {:.4} a0^3", res.alpha_core_at_tuneout_au);
-                    println!("  est. 1-sigma     {}", unc.basis);
+                    println!("  D₁ line          {:.4} nm", res.d1_wavelength_nm);
+                    println!("  D₂ line          {:.4} nm", res.d2_wavelength_nm);
+                    println!("  RPA core α       {:.4} a₀³", res.alpha_core_at_tuneout_au);
+                    println!("  est. 1σ          {}", unc.basis);
                 }
             } else {
                 let atom = DivalentAtom::new(data)?;
@@ -1535,11 +1540,11 @@ fn main() -> Result<()> {
                         "──────────────────────────────────────────────────────────────────────"
                     );
                     println!(
-                        "  magic lambda     {:.4} +/- {:.3} nm",
+                        "  magic λ          {:.4} ± {:.3} nm",
                         out.magic_wavelength_nm, out.uncertainty.wavelength_nm_unc
                     );
                     println!("  dipole model     {}", out.source);
-                    println!("  est. 1-sigma     {}", out.uncertainty.basis);
+                    println!("  est. 1σ          {}", out.uncertainty.basis);
                 }
             }
         }
@@ -1592,16 +1597,16 @@ fn main() -> Result<()> {
                 );
                 println!("──────────────────────────────────────────────────────────────────────");
                 println!(
-                    "  alpha_DC         {:.3} +/- {:.3} MHz / (V/cm)^2  ({:.3e} a0^3)",
+                    "  α_DC             {:.3} ± {:.3} MHz / (V/cm)²  ({:.3e} a₀³)",
                     res.alpha_dc_mhz_per_vcm2, unc.alpha_dc_mhz_per_vcm2_unc, res.alpha_dc_au
                 );
-                println!("  est. 1-sigma     {}", unc.basis);
+                println!("  est. 1σ          {}", unc.basis);
                 if let Some(ref c) = unc.caveat {
                     println!("  caveat           {c}");
                 }
                 println!(
                     "\n  {:>9}  {:>13}  {:>9}  {:>12}",
-                    "E [V/cm]", "shift [MHz]", "overlap", "dipole [ea0]"
+                    "E [V/cm]", "shift [MHz]", "overlap", "dipole [ea₀]"
                 );
                 for pt in &res.points {
                     println!(
@@ -1652,15 +1657,15 @@ fn main() -> Result<()> {
                 );
             } else {
                 println!(
-                    "Magnetic map {} {}  (m_j = {:.1}, g_J = {:.5}, <r^2> = {:.3e} a0^2)",
+                    "Magnetic map {} {}  (m_j = {:.1}, g_J = {:.5}, ⟨r²⟩ = {:.3e} a₀²)",
                     res.species, res.state, res.mj, res.lande_gj, res.r2_expectation_a02
                 );
                 println!("──────────────────────────────────────────────────────────────────────");
                 println!(
-                    "  max 1-sigma      +/- {:.4} MHz (lin), +/- {:.3} MHz (dia)",
+                    "  max 1σ           ± {:.4} MHz (lin), ± {:.3} MHz (dia)",
                     unc.max_linear_mhz_unc, unc.max_diamag_mhz_unc
                 );
-                println!("  est. 1-sigma     {}", unc.basis);
+                println!("  est. 1σ          {}", unc.basis);
                 if let Some(ref c) = unc.caveat {
                     println!("  caveat           {c}");
                 }
@@ -1738,35 +1743,35 @@ fn main() -> Result<()> {
                 );
             } else {
                 println!(
-                    "Two-photon excitation {}  {} -> {} -> {}",
+                    "Two-photon excitation {}  {} → {} → {}",
                     res.species, res.ground_state, res.intermediate_state, res.rydberg_state
                 );
                 println!("──────────────────────────────────────────────────────────────────────");
                 println!(
-                    "  leg 1            {:.4} nm   <||d||> = {:.4} e a0   Omega_1/2pi = {:.3} +/- {:.3} MHz",
+                    "  leg 1            {:.4} nm   ⟨‖d‖⟩ = {:.4} e a₀   Ω₁/2π = {:.3} ± {:.3} MHz",
                     res.wavelength1_nm, res.d1_reduced_ea0, res.omega1_mhz, unc.omega1_mhz_unc
                 );
                 println!(
-                    "  leg 2            {:.4} nm   <||d||> = {:.5} e a0   Omega_2/2pi = {:.3} +/- {:.3} MHz",
+                    "  leg 2            {:.4} nm   ⟨‖d‖⟩ = {:.5} e a₀   Ω₂/2π = {:.3} ± {:.3} MHz",
                     res.wavelength2_nm, res.d2_reduced_ea0, res.omega2_mhz, unc.omega2_mhz_unc
                 );
                 println!(
-                    "  detuning Delta   {:.1} MHz  (inter Gamma/2pi = {:.3} MHz)",
+                    "  detuning Δ       {:.1} MHz  (inter Γ/2π = {:.3} MHz)",
                     res.detuning_mhz, res.inter_gamma_mhz
                 );
                 println!(
-                    "  effective Omega  {:.4} +/- {:.4} MHz  (pi-pulse = {:.4} +/- {:.4} us)",
+                    "  effective Ω      {:.4} ± {:.4} MHz  (π-pulse = {:.4} ± {:.4} μs)",
                     res.omega_eff_mhz, unc.omega_eff_mhz_unc, res.pi_pulse_us, unc.pi_pulse_us_unc
                 );
                 println!(
-                    "  scatter / pi     {:.3e} +/- {:.2e}",
+                    "  scatter / π      {:.3e} ± {:.2e}",
                     res.scatter_prob_per_pi, unc.scatter_prob_unc
                 );
                 println!(
                     "  light shifts     ground {:+.4} MHz, Rydberg {:+.4} MHz",
                     res.light_shift_ground_mhz, res.light_shift_rydberg_mhz
                 );
-                println!("  est. 1-sigma     {}", unc.basis);
+                println!("  est. 1σ          {}", unc.basis);
             }
         }
         Commands::Pair {
@@ -1848,13 +1853,24 @@ fn main() -> Result<()> {
                     let is_hetero = res.species != res.species2 || res.state != res.state2;
                     if is_hetero {
                         println!(
-                            "Pair interaction |{} {}, {} {}>  (theta = {:.1} deg, order = {}, basis = {})",
-                            res.species, res.state, res.species2, res.state2, res.theta_deg, res.multipole_order, res.basis_size
+                            "Pair interaction |{} {}, {} {}⟩  (θ = {:.1}°, order = {}, basis = {})",
+                            res.species,
+                            res.state,
+                            res.species2,
+                            res.state2,
+                            res.theta_deg,
+                            res.multipole_order,
+                            res.basis_size
                         );
                     } else {
                         println!(
-                            "Pair interaction {} |{}, {}>  (m_j = {:.1}, theta = {:.1} deg, basis = {})",
-                            res.species, res.state, res.state, res.mj, res.theta_deg, res.basis_size
+                            "Pair interaction {} |{}, {}⟩  (m_j = {:.1}, θ = {:.1}°, basis = {})",
+                            res.species,
+                            res.state,
+                            res.state,
+                            res.mj,
+                            res.theta_deg,
+                            res.basis_size
                         );
                     }
                     println!(
@@ -1876,36 +1892,36 @@ fn main() -> Result<()> {
                     }
                     if res.multipole_order >= 5 {
                         println!(
-                            "  first-order C5   {:+.4} +/- {:.4} GHz um^5",
+                            "  first-order C₅   {:+.4} ± {:.4} GHz·μm⁵",
                             res.c5_ghz_um5,
                             unc.c5_ghz_um5_unc.unwrap_or(0.0)
                         );
                     }
                     println!(
-                        "  asymptotic C6    {:+.3} +/- {:.3} GHz um^6   ({:.1}%)",
+                        "  asymptotic C₆    {:+.3} ± {:.3} GHz·μm⁶   ({:.1}%)",
                         res.c6_ghz_um6,
                         unc.c6_ghz_um6_unc,
                         100.0 * unc.c6_rel_unc
                     );
                     if res.multipole_order >= 4 {
                         println!(
-                            "  dipole-quad C8   {:+.3} +/- {:.3} GHz um^8",
+                            "  dipole-quad C₈   {:+.3} ± {:.3} GHz·μm⁸",
                             res.c8_ghz_um8,
                             unc.c8_ghz_um8_unc.unwrap_or(0.0)
                         );
                     }
                     println!(
-                        "  blockade R_b     {:.3} +/- {:.3} um  (at Omega/2pi = {:.2} MHz)",
+                        "  blockade R_b     {:.3} ± {:.3} μm  (at Ω/2π = {:.2} MHz)",
                         res.blockade_radius_um, unc.blockade_radius_um_unc, res.omega_mhz
                     );
-                    println!("  est. 1-sigma     {}", unc.basis);
+                    println!("  est. 1σ          {}", unc.basis);
                     if let Some(ref c) = unc.caveat {
                         println!("  caveat           {c}");
                     }
                     println!("\nDominant Forster channels");
                     println!(
                         "  {:<10} {:<10} {:>11}  {:>10}  {:>13}",
-                        "state A", "state B", "Delta [MHz]", "C3 [GHz um3]", "C6 [GHz um6]"
+                        "state A", "state B", "Δ [MHz]", "C₃ [GHz·μm³]", "C₆ [GHz·μm⁶]"
                     );
                     for ch in res.top_forster_channels.iter().take(5) {
                         println!(
@@ -1917,12 +1933,12 @@ fn main() -> Result<()> {
                             ch.c6_contrib_ghz_um6
                         );
                     }
-                    println!("\nNon-perturbative pair potential V(R, theta)");
+                    println!("\nNon-perturbative pair potential V(R, θ)");
                     let pert_hdr =
-                        if res.multipole_order >= 4 { "V_pert [MHz]" } else { "C6/R^6 [MHz]" };
+                        if res.multipole_order >= 4 { "V_pert [MHz]" } else { "C₆/R⁶ [MHz]" };
                     println!(
                         "  {:>7}  {:>12}  {:>12}  {:>8}  {:<26}",
-                        "R [um]", "V_exact [MHz]", pert_hdr, "overlap", "top admixture"
+                        "R [μm]", "V_exact [MHz]", pert_hdr, "overlap", "top admixture"
                     );
                     for pt in &res.curve {
                         let pv = if res.multipole_order >= 4 {
@@ -1978,7 +1994,7 @@ fn main() -> Result<()> {
                 } else {
                     let kind_lbl = if is_fj { "Hyperfine FJ pair" } else { "Divalent MQDT pair" };
                     println!(
-                        "{kind_lbl} {} |{}, {}>  (m = {:.1}, theta = {:.1} deg, basis = {})",
+                        "{kind_lbl} {} |{}, {}⟩  (m = {:.1}, θ = {:.1}°, basis = {})",
                         res.species, res.state, res.state, res.mj, res.theta_deg, res.basis_size
                     );
                     println!(
@@ -1991,27 +2007,27 @@ fn main() -> Result<()> {
                         );
                     }
                     println!(
-                        "  asymptotic C6    {:+.3} +/- {:.3} GHz um^6   ({:.1}%)",
+                        "  asymptotic C₆    {:+.3} ± {:.3} GHz·μm⁶   ({:.1}%)",
                         res.c6_ghz_um6,
                         unc.c6_ghz_um6_unc,
                         100.0 * unc.c6_rel_unc
                     );
                     println!(
-                        "  blockade R_b     {:.3} +/- {:.3} um  (at Omega/2pi = {:.2} MHz)",
+                        "  blockade R_b     {:.3} ± {:.3} μm  (at Ω/2π = {:.2} MHz)",
                         res.blockade_radius_um, unc.blockade_radius_um_unc, res.omega_mhz
                     );
-                    println!("  est. 1-sigma     {}", unc.basis);
+                    println!("  est. 1σ          {}", unc.basis);
                     if let Some(ref c) = unc.caveat {
                         println!("  caveat           {c}");
                     }
                     println!("\nDominant Forster channels");
                     println!(
-                        "  {:<14} {:<14} {:>11}  {:>10}  {:>13}",
-                        "state A", "state B", "Delta [MHz]", "C3 [GHz um3]", "C6 [GHz um6]"
+                        "  {:<14} {:<14} {:>11}  {:>12}  {:>13}",
+                        "state A", "state B", "Δ [MHz]", "C₃ [GHz·μm³]", "C₆ [GHz·μm⁶]"
                     );
                     for ch in res.top_forster_channels.iter().take(5) {
                         println!(
-                            "  {:<14} {:<14} {:>11.2}  {:>10.4}  {:>+13.3}",
+                            "  {:<14} {:<14} {:>11.2}  {:>12.4}  {:>+13.3}",
                             ch.state_a,
                             ch.state_b,
                             ch.defect_mhz,
@@ -2019,10 +2035,10 @@ fn main() -> Result<()> {
                             ch.c6_contrib_ghz_um6
                         );
                     }
-                    println!("\nNon-perturbative pair potential V(R, theta)");
+                    println!("\nNon-perturbative pair potential V(R, θ)");
                     println!(
                         "  {:>7}  {:>12}  {:>12}  {:>8}  {:<28}",
-                        "R [um]", "V_exact [MHz]", "C6/R^6 [MHz]", "overlap", "top admixture"
+                        "R [μm]", "V_exact [MHz]", "C₆/R⁶ [MHz]", "overlap", "top admixture"
                     );
                     for pt in &res.curve {
                         println!(
@@ -2124,19 +2140,24 @@ fn main() -> Result<()> {
                 );
             } else {
                 println!(
-                    "Forster resonance scan |{} {}, {} {}>  (|Delta| <= {:.0} MHz, theta = {:.1} deg)",
-                    res.species1, res.state1, res.species2, res.state2, res.max_defect_mhz, res.theta_deg
+                    "Forster resonance scan |{} {}, {} {}⟩  (|Δ| ≤ {:.0} MHz, θ = {:.1}°)",
+                    res.species1,
+                    res.state1,
+                    res.species2,
+                    res.state2,
+                    res.max_defect_mhz,
+                    res.theta_deg
                 );
                 println!(
                     "──────────────────────────────────────────────────────────────────────────────"
                 );
                 println!(
-                    "  {:<10} {:<10} {:>11}  {:>11}  {:>12}  {:>13}",
+                    "  {:<10} {:<10} {:>11}  {:>12}  {:>12}  {:>13}",
                     "state A",
                     "state B",
-                    "Delta [MHz]",
-                    "C3 [GHz um3]",
-                    "C6 [GHz um6]",
+                    "Δ [MHz]",
+                    "C₃ [GHz·μm³]",
+                    "C₆ [GHz·μm⁶]",
                     "E_res [mV/cm]"
                 );
                 for c in &res.candidates {
@@ -2145,7 +2166,7 @@ fn main() -> Result<()> {
                         None => "-".to_string(),
                     };
                     println!(
-                        "  {:<10} {:<10} {:>+11.2}  {:>11.4}  {:>+12.2}  {:>13}",
+                        "  {:<10} {:<10} {:>+11.2}  {:>12.4}  {:>+12.2}  {:>13}",
                         c.state_a,
                         c.state_b,
                         c.defect_zero_field_mhz,
@@ -2154,7 +2175,7 @@ fn main() -> Result<()> {
                         e_str
                     );
                 }
-                println!("  est. 1-sigma: {}", unc.basis);
+                println!("  est. 1σ: {}", unc.basis);
             }
         }
         Commands::FitMqdt { species, series, input, cv_split } => {
@@ -2209,10 +2230,10 @@ fn main() -> Result<()> {
                     if !res.pole_energies_cm.is_empty() {
                         let ps: Vec<String> =
                             res.pole_energies_cm.iter().map(|p| format!("{p:.2}")).collect();
-                        println!("  pole energies    [{}] cm^-1", ps.join(", "));
+                        println!("  pole energies    [{}] cm⁻¹", ps.join(", "));
                     }
                     println!(
-                        "  train residuals  RMS = {:.4} cm^-1,  sigma_mu = {:.2e}",
+                        "  train residuals  RMS = {:.4} cm⁻¹,  σ_μ = {:.2e}",
                         res.train_rms_cm, res.sigma_mu_est
                     );
                     println!(
@@ -2221,10 +2242,10 @@ fn main() -> Result<()> {
                     );
                     println!("  held-out queries {} predicted", res.query_energies_cm.len());
                     for (qid, e_cm) in res.query_energies_cm.iter().take(6) {
-                        println!("    {:<12}   {:.4} cm^-1", qid, e_cm);
+                        println!("    {:<12}   {:.4} cm⁻¹", qid, e_cm);
                     }
                 }
-                println!("  est. 1-sigma     {}", unc.basis);
+                println!("  est. 1σ          {}", unc.basis);
                 if let Some(ref c) = unc.caveat {
                     println!("  caveat           {c}");
                 }
@@ -2297,27 +2318,27 @@ fn main() -> Result<()> {
             let a_rb = rb.core.alpha_d_rpa_0;
             items.push(CheckItem {
                 command: "pol".into(),
-                name: "87Rb+ core RPA alpha_d".into(),
-                measured: format!("{a_rb:.4} a0^3"),
-                reference: "9.076 a0^3 (Berl 2020)".into(),
-                tolerance: "+/- 0.25 a0^3".into(),
+                name: "87Rb⁺ core RPA α_d".into(),
+                measured: format!("{a_rb:.4} a₀³"),
+                reference: "9.076 a₀³ (Berl 2020)".into(),
+                tolerance: "± 0.25 a₀³".into(),
                 pass: (a_rb - 9.076).abs() < 0.25,
             });
-            let to_rb = rb.find_tune_out_nm(Some(1.0))?.wavelength_nm;
+            let to_rb_f2 = rb.find_tune_out_nm(Some(2.0))?.wavelength_nm;
             items.push(CheckItem {
                 command: "tuneout".into(),
-                name: "87Rb 5S1/2 F=1 tune-out".into(),
-                measured: format!("{to_rb:.4} nm"),
-                reference: "790.032 nm (Leonard 2015)".into(),
-                tolerance: "+/- 0.02 nm".into(),
-                pass: (to_rb - 790.032).abs() < 0.02,
+                name: "87Rb 5S₁/₂ F=2 tune-out".into(),
+                measured: format!("{to_rb_f2:.4} nm"),
+                reference: "790.0324 nm (Leonard 2015)".into(),
+                tolerance: "± 0.005 nm".into(),
+                pass: (to_rb_f2 - 790.032388).abs() < 0.005,
             });
             let p70 = compute_pair_interaction(&rb, 70, 0, 0.5, 0.5, 0.0, 6.0, 12.0, 4, 2.0, 5);
             items.push(CheckItem {
                 command: "pair".into(),
-                name: "87Rb 70S1/2 C6".into(),
-                measured: format!("{:+.1} GHz um^6", p70.c6_ghz_um6),
-                reference: "+858 GHz um^6 (Beguin/ARC)".into(),
+                name: "87Rb 70S₁/₂ C₆".into(),
+                measured: format!("{:+.1} GHz·μm⁶", p70.c6_ghz_um6),
+                reference: "+858 GHz·μm⁶ (Beguin/ARC)".into(),
                 tolerance: "< 3%".into(),
                 pass: rel_err(p70.c6_ghz_um6, 858.0) < 0.03,
             });
@@ -2325,10 +2346,10 @@ fn main() -> Result<()> {
             let lv16 = sr.level(16, 2, 0, 2.0)?;
             items.push(CheckItem {
                 command: "level".into(),
-                name: "88Sr 16 1D2 MQDT".into(),
-                measured: format!("{:.4} cm^-1", lv16.energy_cm),
-                reference: "45362.1413 cm^-1 (Vaillant 2024)".into(),
-                tolerance: "+/- 0.02 cm^-1".into(),
+                name: "88Sr 16 ¹D₂ MQDT".into(),
+                measured: format!("{:.4} cm⁻¹", lv16.energy_cm),
+                reference: "45362.1413 cm⁻¹ (Vaillant 2024)".into(),
+                tolerance: "± 0.02 cm⁻¹".into(),
                 pass: (lv16.energy_cm - 45362.14128).abs() < 0.02,
             });
 
@@ -2343,169 +2364,187 @@ fn main() -> Result<()> {
                 let lv_rb70 = rb.level(70, 0, 0.5);
                 items.push(CheckItem {
                     command: "level".into(),
-                    name: "87Rb 70S1/2 E_bind".into(),
-                    measured: format!("{:.4} cm^-1", lv_rb70.binding_energy_cm),
-                    reference: "24.5417 cm^-1 (Mack 2011)".into(),
-                    tolerance: "+/- 0.002 cm^-1".into(),
+                    name: "87Rb 70S₁/₂ E_bind".into(),
+                    measured: format!("{:.4} cm⁻¹", lv_rb70.binding_energy_cm),
+                    reference: "24.5417 cm⁻¹ (Mack 2011)".into(),
+                    tolerance: "± 0.002 cm⁻¹".into(),
                     pass: (lv_rb70.binding_energy_cm - 24.5417).abs() < 0.002,
                 });
                 let lv_cs15g = cs.level(15, 4, 4.5);
                 items.push(CheckItem {
                     command: "series".into(),
-                    name: "133Cs 15G9/2 zero-shot".into(),
-                    measured: format!("{:.3} cm^-1", lv_cs15g.binding_energy_cm),
-                    reference: "488.157 cm^-1 (Allinson 2025)".into(),
-                    tolerance: "+/- 0.05 cm^-1".into(),
+                    name: "133Cs 15G₉/₂ zero-shot".into(),
+                    measured: format!("{:.3} cm⁻¹", lv_cs15g.binding_energy_cm),
+                    reference: "488.157 cm⁻¹ (Allinson 2025)".into(),
+                    tolerance: "± 0.05 cm⁻¹".into(),
                     pass: (lv_cs15g.binding_energy_cm - 488.157).abs() < 0.05,
                 });
                 let lv_sr16_3 = sr.level(16, 2, 1, 2.0)?;
                 items.push(CheckItem {
                     command: "level".into(),
-                    name: "88Sr 16 3D2 MQDT".into(),
-                    measured: format!("{:.4} cm^-1", lv_sr16_3.energy_cm),
-                    reference: "45350.5239 cm^-1 (Vaillant 2024)".into(),
-                    tolerance: "+/- 0.02 cm^-1".into(),
+                    name: "88Sr 16 ³D₂ MQDT".into(),
+                    measured: format!("{:.4} cm⁻¹", lv_sr16_3.energy_cm),
+                    reference: "45350.5239 cm⁻¹ (Vaillant 2024)".into(),
+                    tolerance: "± 0.02 cm⁻¹".into(),
                     pass: (lv_sr16_3.energy_cm - 45350.52392).abs() < 0.02,
                 });
                 let lv_yb26 = yb.level(26, 2, 1, 2.0)?;
                 items.push(CheckItem {
                     command: "level".into(),
-                    name: "174Yb 26 3D2 MQDT".into(),
-                    measured: format!("{:.4} cm^-1", lv_yb26.energy_cm),
-                    reference: "50240.0358 cm^-1 (Peper 2025)".into(),
-                    tolerance: "+/- 0.05 cm^-1".into(),
+                    name: "174Yb 26 ³D₂ MQDT".into(),
+                    measured: format!("{:.4} cm⁻¹", lv_yb26.energy_cm),
+                    reference: "50240.0358 cm⁻¹ (Peper 2025)".into(),
+                    tolerance: "± 0.05 cm⁻¹".into(),
                     pass: (lv_yb26.energy_cm - 50240.0358).abs() < 0.05,
                 });
 
-                // Transitions: reduced E1 matrix elements
+                // Transitions: reduced E1 matrix elements (Brueckner + full nonlocal RPA)
                 let d_rb_d1 = rb.reduced_e1(5, 0, 0.5, 5, 1, 0.5).abs();
                 items.push(CheckItem {
                     command: "transition".into(),
-                    name: "87Rb 5S1/2-5P1/2 |<||d||>|".into(),
-                    measured: format!("{d_rb_d1:.4} e a0"),
-                    reference: "4.231 e a0 (Steck/Safronova)".into(),
-                    tolerance: "< 1.0%".into(),
-                    pass: rel_err(d_rb_d1, 4.231) < 0.01,
+                    name: "87Rb 5S₁/₂-5P₁/₂ |⟨‖d‖⟩|".into(),
+                    measured: format!("{d_rb_d1:.4} e a₀"),
+                    reference: "4.231 e a₀ (Steck/Safronova)".into(),
+                    tolerance: "< 0.5%".into(),
+                    pass: rel_err(d_rb_d1, 4.231) < 0.005,
                 });
                 let d_rb_d2 = rb.reduced_e1(5, 0, 0.5, 5, 1, 1.5).abs();
                 items.push(CheckItem {
                     command: "transition".into(),
-                    name: "87Rb 5S1/2-5P3/2 |<||d||>|".into(),
-                    measured: format!("{d_rb_d2:.4} e a0"),
-                    reference: "5.978 e a0 (Steck/Safronova)".into(),
+                    name: "87Rb 5S₁/₂-5P₃/₂ |⟨‖d‖⟩|".into(),
+                    measured: format!("{d_rb_d2:.4} e a₀"),
+                    reference: "5.978 e a₀ (Steck/Safronova)".into(),
+                    tolerance: "< 0.5%".into(),
+                    pass: rel_err(d_rb_d2, 5.978) < 0.005,
+                });
+                let d_rb_6p = rb.reduced_e1(5, 0, 0.5, 6, 1, 1.5).abs();
+                items.push(CheckItem {
+                    command: "transition".into(),
+                    name: "87Rb 5S₁/₂-6P₃/₂ |⟨‖d‖⟩|".into(),
+                    measured: format!("{d_rb_6p:.4} e a₀"),
+                    reference: "0.5230 e a₀ (Herold 2012)".into(),
                     tolerance: "< 1.0%".into(),
-                    pass: rel_err(d_rb_d2, 5.978) < 0.01,
+                    pass: rel_err(d_rb_6p, 0.5230) < 0.01,
                 });
                 let d_k_d2 = k39.reduced_e1(4, 0, 0.5, 4, 1, 1.5).abs();
                 items.push(CheckItem {
                     command: "transition".into(),
-                    name: "39K 4S1/2-4P3/2 |<||d||>|".into(),
-                    measured: format!("{d_k_d2:.4} e a0"),
-                    reference: "5.807 e a0 (Safronova)".into(),
-                    tolerance: "< 1.0%".into(),
-                    pass: rel_err(d_k_d2, 5.807) < 0.01,
+                    name: "39K 4S₁/₂-4P₃/₂ |⟨‖d‖⟩|".into(),
+                    measured: format!("{d_k_d2:.4} e a₀"),
+                    reference: "5.807 e a₀ (Safronova)".into(),
+                    tolerance: "< 0.5%".into(),
+                    pass: rel_err(d_k_d2, 5.807) < 0.005,
                 });
                 let d_cs_d2 = cs.reduced_e1(6, 0, 0.5, 6, 1, 1.5).abs();
                 items.push(CheckItem {
                     command: "transition".into(),
-                    name: "133Cs 6S1/2-6P3/2 |<||d||>|".into(),
-                    measured: format!("{d_cs_d2:.4} e a0"),
-                    reference: "6.335 e a0 (Steck/Safronova)".into(),
-                    tolerance: "< 1.0%".into(),
-                    pass: rel_err(d_cs_d2, 6.335) < 0.01,
+                    name: "133Cs 6S₁/₂-6P₃/₂ |⟨‖d‖⟩|".into(),
+                    measured: format!("{d_cs_d2:.4} e a₀"),
+                    reference: "6.335 e a₀ (Steck/Safronova)".into(),
+                    tolerance: "< 0.5%".into(),
+                    pass: rel_err(d_cs_d2, 6.335) < 0.005,
                 });
 
                 // Polarizabilities: core RPA, ground static, 1064 nm Rydberg tweezer
                 let a_cs = cs.core.alpha_d_rpa_0;
                 items.push(CheckItem {
                     command: "pol".into(),
-                    name: "133Cs+ core RPA alpha_d".into(),
-                    measured: format!("{a_cs:.3} a0^3"),
-                    reference: "15.73 a0^3 (Allinson 2025)".into(),
-                    tolerance: "+/- 0.35 a0^3".into(),
+                    name: "133Cs⁺ core RPA α_d".into(),
+                    measured: format!("{a_cs:.3} a₀³"),
+                    reference: "15.73 a₀³ (Allinson 2025)".into(),
+                    tolerance: "± 0.35 a₀³".into(),
                     pass: (a_cs - 15.73).abs() < 0.35,
                 });
                 let pol_li = li.polarizability(2, 0, 0.5, None, 0.0).alpha_scalar_au;
                 items.push(CheckItem {
                     command: "pol".into(),
-                    name: "7Li 2S1/2 static alpha_0".into(),
-                    measured: format!("{pol_li:.2} a0^3"),
-                    reference: "164.2 a0^3 (Miffre 2006)".into(),
-                    tolerance: "+/- 2.5 a0^3".into(),
-                    pass: (pol_li - 164.2).abs() < 2.5,
+                    name: "7Li 2S₁/₂ static α₀".into(),
+                    measured: format!("{pol_li:.2} a₀³"),
+                    reference: "164.2 a₀³ (Miffre 2006)".into(),
+                    tolerance: "± 1.5 a₀³".into(),
+                    pass: (pol_li - 164.2).abs() < 1.5,
                 });
                 let pol_na = na.polarizability(3, 0, 0.5, None, 0.0).alpha_scalar_au;
                 items.push(CheckItem {
                     command: "pol".into(),
-                    name: "23Na 3S1/2 static alpha_0".into(),
-                    measured: format!("{pol_na:.2} a0^3"),
-                    reference: "162.7 a0^3 (Ekstrom 1995)".into(),
-                    tolerance: "+/- 2.5 a0^3".into(),
-                    pass: (pol_na - 162.7).abs() < 2.5,
+                    name: "23Na 3S₁/₂ static α₀".into(),
+                    measured: format!("{pol_na:.2} a₀³"),
+                    reference: "162.7 a₀³ (Ekstrom 1995)".into(),
+                    tolerance: "± 1.5 a₀³".into(),
+                    pass: (pol_na - 162.7).abs() < 1.5,
                 });
                 let pol_k = k39.polarizability(4, 0, 0.5, None, 0.0).alpha_scalar_au;
                 items.push(CheckItem {
                     command: "pol".into(),
-                    name: "39K 4S1/2 static alpha_0".into(),
-                    measured: format!("{pol_k:.2} a0^3"),
-                    reference: "290.6 a0^3 (Holmgren 2010)".into(),
-                    tolerance: "+/- 4.0 a0^3".into(),
-                    pass: (pol_k - 290.6).abs() < 4.0,
+                    name: "39K 4S₁/₂ static α₀".into(),
+                    measured: format!("{pol_k:.2} a₀³"),
+                    reference: "290.6 a₀³ (Holmgren 2010)".into(),
+                    tolerance: "± 2.5 a₀³".into(),
+                    pass: (pol_k - 290.6).abs() < 2.5,
                 });
                 let pol_rb = rb.polarizability(5, 0, 0.5, None, 0.0).alpha_scalar_au;
                 items.push(CheckItem {
                     command: "pol".into(),
-                    name: "87Rb 5S1/2 static alpha_0".into(),
-                    measured: format!("{pol_rb:.2} a0^3"),
-                    reference: "319.8 a0^3 (Gregoire 2015)".into(),
-                    tolerance: "+/- 4.0 a0^3".into(),
-                    pass: (pol_rb - 319.8).abs() < 4.0,
+                    name: "87Rb 5S₁/₂ static α₀".into(),
+                    measured: format!("{pol_rb:.2} a₀³"),
+                    reference: "319.8 a₀³ (Gregoire 2015)".into(),
+                    tolerance: "± 2.0 a₀³".into(),
+                    pass: (pol_rb - 319.8).abs() < 2.0,
                 });
                 let pol_cs = cs.polarizability(6, 0, 0.5, None, 0.0).alpha_scalar_au;
                 items.push(CheckItem {
                     command: "pol".into(),
-                    name: "133Cs 6S1/2 static alpha_0".into(),
-                    measured: format!("{pol_cs:.2} a0^3"),
-                    reference: "400.8 a0^3 (Gregoire 2015)".into(),
-                    tolerance: "+/- 4.0 a0^3".into(),
-                    pass: (pol_cs - 400.8).abs() < 4.0,
+                    name: "133Cs 6S₁/₂ static α₀".into(),
+                    measured: format!("{pol_cs:.2} a₀³"),
+                    reference: "400.8 a₀³ (Gregoire 2015)".into(),
+                    tolerance: "± 2.5 a₀³".into(),
+                    pass: (pol_cs - 400.8).abs() < 2.5,
                 });
                 let pol_ryd = rb.polarizability(70, 0, 0.5, None, 1064.0).alpha_scalar_au;
                 items.push(CheckItem {
                     command: "pol".into(),
-                    name: "87Rb 70S1/2 1064nm tweezer".into(),
-                    measured: format!("{pol_ryd:.2} a0^3"),
-                    reference: "-536.2 a0^3 (Patenotte 2026)".into(),
-                    tolerance: "+/- 3.0 a0^3".into(),
+                    name: "87Rb 70S₁/₂ 1064nm tweezer".into(),
+                    measured: format!("{pol_ryd:.2} a₀³"),
+                    reference: "-536.2 a₀³ (Patenotte 2026)".into(),
+                    tolerance: "± 3.0 a₀³".into(),
                     pass: (pol_ryd - (-536.2)).abs() < 3.0,
                 });
 
                 // Tune-out and clock magic wavelengths
+                let to_rb_f1 = rb.find_tune_out_nm(Some(1.0))?.wavelength_nm;
+                items.push(CheckItem {
+                    command: "tuneout".into(),
+                    name: "87Rb 5S₁/₂ F=1 tune-out".into(),
+                    measured: format!("{to_rb_f1:.4} nm"),
+                    reference: "790.0186 nm (Schmidt 2016)".into(),
+                    tolerance: "± 0.005 nm".into(),
+                    pass: (to_rb_f1 - 790.01858).abs() < 0.005,
+                });
                 let to_k = k39.find_tune_out_nm(None)?.wavelength_nm;
                 items.push(CheckItem {
                     command: "tuneout".into(),
-                    name: "39K 4S1/2 tune-out".into(),
+                    name: "39K 4S₁/₂ tune-out".into(),
                     measured: format!("{to_k:.4} nm"),
                     reference: "768.971 nm (Holmgren 2012)".into(),
-                    tolerance: "+/- 0.02 nm".into(),
-                    pass: (to_k - 768.971).abs() < 0.02,
+                    tolerance: "± 0.005 nm".into(),
+                    pass: (to_k - 768.971).abs() < 0.005,
                 });
                 let (magic_sr, _) = sr.clock_magic_wavelength_nm()?;
                 items.push(CheckItem {
                     command: "tuneout".into(),
-                    name: "88Sr 1S0-3P0 clock magic".into(),
+                    name: "88Sr ¹S₀-³P₀ clock magic".into(),
                     measured: format!("{magic_sr:.4} nm"),
                     reference: "813.427 nm (Safronova 2013)".into(),
-                    tolerance: "+/- 0.02 nm".into(),
+                    tolerance: "± 0.02 nm".into(),
                     pass: (magic_sr - 813.427).abs() < 0.02,
                 });
                 let (magic_yb, _) = yb.clock_magic_wavelength_nm()?;
                 items.push(CheckItem {
                     command: "tuneout".into(),
-                    name: "174Yb 1S0-3P0 clock magic".into(),
+                    name: "174Yb ¹S₀-³P₀ clock magic".into(),
                     measured: format!("{magic_yb:.4} nm"),
                     reference: "759.354 nm (Beloy 2012)".into(),
-                    tolerance: "+/- 0.02 nm".into(),
+                    tolerance: "± 0.02 nm".into(),
                     pass: (magic_yb - 759.354).abs() < 0.02,
                 });
 
@@ -2514,58 +2553,58 @@ fn main() -> Result<()> {
                 let g_rb5p = lf_rb5p.rate_radiative_s_inv / (2.0 * PI * 1.0e6);
                 items.push(CheckItem {
                     command: "lifetime".into(),
-                    name: "87Rb 5P3/2 linewidth Gamma/2pi".into(),
+                    name: "87Rb 5P₃/₂ linewidth Γ/2π".into(),
                     measured: format!("{g_rb5p:.3} MHz"),
                     reference: "6.065 MHz (Steck)".into(),
-                    tolerance: "< 1.5%".into(),
-                    pass: rel_err(g_rb5p, 6.065) < 0.015,
+                    tolerance: "< 1.0%".into(),
+                    pass: rel_err(g_rb5p, 6.065) < 0.01,
                 });
                 let lf_cs6p = compute_lifetime(&cs, 6, 1, 1.5, 0.0);
                 let g_cs6p = lf_cs6p.rate_radiative_s_inv / (2.0 * PI * 1.0e6);
                 items.push(CheckItem {
                     command: "lifetime".into(),
-                    name: "133Cs 6P3/2 linewidth Gamma/2pi".into(),
+                    name: "133Cs 6P₃/₂ linewidth Γ/2π".into(),
                     measured: format!("{g_cs6p:.3} MHz"),
                     reference: "5.222 MHz (Steck)".into(),
-                    tolerance: "< 1.5%".into(),
-                    pass: rel_err(g_cs6p, 5.222) < 0.015,
+                    tolerance: "< 1.0%".into(),
+                    pass: rel_err(g_cs6p, 5.222) < 0.01,
                 });
                 let lf_rb50 = compute_lifetime(&rb, 50, 0, 0.5, 300.0);
                 items.push(CheckItem {
                     command: "lifetime".into(),
-                    name: "87Rb 50S1/2 tau (300 K)".into(),
-                    measured: format!("{:.2} us", lf_rb50.tau_total_us),
-                    reference: "65.1 us (Beterov 2009)".into(),
-                    tolerance: "< 4%".into(),
-                    pass: rel_err(lf_rb50.tau_total_us, 65.1) < 0.04,
+                    name: "87Rb 50S₁/₂ τ (300 K)".into(),
+                    measured: format!("{:.2} μs", lf_rb50.tau_total_us),
+                    reference: "62.43 μs (ARC / Šibalić 2017)".into(),
+                    tolerance: "< 1.5%".into(),
+                    pass: rel_err(lf_rb50.tau_total_us, 62.432) < 0.015,
                 });
                 let lf_rb70 = compute_lifetime(&rb, 70, 0, 0.5, 300.0);
                 items.push(CheckItem {
                     command: "lifetime".into(),
-                    name: "87Rb 70S1/2 tau (300 K)".into(),
-                    measured: format!("{:.2} us", lf_rb70.tau_total_us),
-                    reference: "152.0 us (Beterov 2009/ARC)".into(),
-                    tolerance: "< 4%".into(),
-                    pass: rel_err(lf_rb70.tau_total_us, 152.0) < 0.04,
+                    name: "87Rb 70S₁/₂ τ (300 K)".into(),
+                    measured: format!("{:.2} μs", lf_rb70.tau_total_us),
+                    reference: "146.51 μs (ARC / Šibalić 2017)".into(),
+                    tolerance: "< 1.5%".into(),
+                    pass: rel_err(lf_rb70.tau_total_us, 146.509) < 0.015,
                 });
 
                 // Stark, Zeeman, Rabi
                 let st70 = compute_stark_map(&rb, 70, 0, 0.5, 0.5, 0.0, 0.5, 5, 2, 4);
                 items.push(CheckItem {
                     command: "stark".into(),
-                    name: "87Rb 70S1/2 DC alpha_0".into(),
-                    measured: format!("{:.2} MHz/(V/cm)^2", st70.alpha_dc_mhz_per_vcm2),
-                    reference: "532 MHz/(V/cm)^2 (O'Sullivan 1985)".into(),
-                    tolerance: "< 4%".into(),
-                    pass: rel_err(st70.alpha_dc_mhz_per_vcm2, 532.0) < 0.04,
+                    name: "87Rb 70S₁/₂ DC α₀".into(),
+                    measured: format!("{:.2} MHz/(V/cm)²", st70.alpha_dc_mhz_per_vcm2),
+                    reference: "532 MHz/(V/cm)² (O'Sullivan 1985)".into(),
+                    tolerance: "< 3%".into(),
+                    pass: rel_err(st70.alpha_dc_mhz_per_vcm2, 532.0) < 0.03,
                 });
                 let zm70 = compute_zeeman_map(&rb, 70, 0, 0.5, 0.5, 0.0, 100.0, 3, 1);
                 let dia100 = zm70.points.last().map(|p| p.diamagnetic_shift_mhz).unwrap_or(0.0);
                 items.push(CheckItem {
                     command: "zeeman".into(),
-                    name: "87Rb 70S1/2 diamag (100 G)".into(),
+                    name: "87Rb 70S₁/₂ diamag (100 G)".into(),
                     measured: format!("{dia100:.3} MHz"),
-                    reference: "49.596 MHz (exact <r^2>)".into(),
+                    reference: "49.596 MHz (exact ⟨r²⟩)".into(),
                     tolerance: "< 0.5%".into(),
                     pass: rel_err(dia100, 49.596) < 0.005,
                 });
@@ -2582,13 +2621,13 @@ fn main() -> Result<()> {
                 );
                 items.push(CheckItem {
                     command: "rabi".into(),
-                    name: "87Rb 5S-6P3/2-70S ladder".into(),
+                    name: "87Rb 5S-6P₃/₂-70S ladder".into(),
                     measured: format!(
                         "{:.3} / {:.2} nm",
                         tp_blue.wavelength1_nm, tp_blue.wavelength2_nm
                     ),
                     reference: "420.298 / 1012.79 nm (NIST)".into(),
-                    tolerance: "+/- 0.05 nm".into(),
+                    tolerance: "± 0.05 nm".into(),
                     pass: (tp_blue.wavelength1_nm - 420.298).abs() < 0.02
                         && (tp_blue.wavelength2_nm - 1012.79).abs() < 0.05,
                 });
@@ -2597,27 +2636,27 @@ fn main() -> Result<()> {
                 let p53 = compute_pair_interaction(&rb, 53, 2, 1.5, 1.5, 0.0, 4.0, 8.0, 3, 2.0, 5);
                 items.push(CheckItem {
                     command: "pair".into(),
-                    name: "87Rb 53D3/2 |C6| (theta=0)".into(),
-                    measured: format!("{:.2} GHz um^6", p53.c6_ghz_um6.abs()),
-                    reference: "16.9 GHz um^6 th (Beguin 2013)".into(),
+                    name: "87Rb 53D₃/₂ |C₆| (θ=0°)".into(),
+                    measured: format!("{:.2} GHz·μm⁶", p53.c6_ghz_um6.abs()),
+                    reference: "16.9 GHz·μm⁶ th (Beguin 2013)".into(),
                     tolerance: "< 5%".into(),
                     pass: rel_err(p53.c6_ghz_um6.abs(), 16.9) < 0.05,
                 });
                 let p62 = compute_pair_interaction(&rb, 62, 2, 1.5, 1.5, 0.0, 5.0, 10.0, 3, 2.0, 5);
                 items.push(CheckItem {
                     command: "pair".into(),
-                    name: "87Rb 62D3/2 |C6| (theta=0)".into(),
-                    measured: format!("{:.1} GHz um^6", p62.c6_ghz_um6.abs()),
-                    reference: "766 GHz um^6 th (Beguin 2013)".into(),
+                    name: "87Rb 62D₃/₂ |C₆| (θ=0°)".into(),
+                    measured: format!("{:.1} GHz·μm⁶", p62.c6_ghz_um6.abs()),
+                    reference: "766 GHz·μm⁶ th (Beguin 2013)".into(),
                     tolerance: "< 3%".into(),
                     pass: rel_err(p62.c6_ghz_um6.abs(), 766.0) < 0.03,
                 });
                 let p82 = compute_pair_interaction(&rb, 82, 2, 1.5, 1.5, 0.0, 8.0, 14.0, 3, 2.0, 5);
                 items.push(CheckItem {
                     command: "pair".into(),
-                    name: "87Rb 82D3/2 |C6| (theta=0)".into(),
-                    measured: format!("{:.0} GHz um^6", p82.c6_ghz_um6.abs()),
-                    reference: "8870 GHz um^6 th (Beguin 2013)".into(),
+                    name: "87Rb 82D₃/₂ |C₆| (θ=0°)".into(),
+                    measured: format!("{:.0} GHz·μm⁶", p82.c6_ghz_um6.abs()),
+                    reference: "8870 GHz·μm⁶ th (Beguin 2013)".into(),
                     tolerance: "< 3%".into(),
                     pass: rel_err(p82.c6_ghz_um6.abs(), 8870.0) < 0.03,
                 });
@@ -2631,18 +2670,18 @@ fn main() -> Result<()> {
                 );
                 items.push(CheckItem {
                     command: "pair".into(),
-                    name: "87Rb 59D3/2 Forster C3".into(),
-                    measured: format!("{c3_59d:.3} GHz um^3"),
-                    reference: "2.54 GHz um^3 th (Ravets 2014)".into(),
+                    name: "87Rb 59D₃/₂ Forster C₃".into(),
+                    measured: format!("{c3_59d:.3} GHz·μm³"),
+                    reference: "2.54 GHz·μm³ th (Ravets 2014)".into(),
                     tolerance: "< 3%".into(),
                     pass: rel_err(c3_59d, 2.54) < 0.03,
                 });
                 let c6_sr60 = sr.pair_c6_1s0(60)?;
                 items.push(CheckItem {
                     command: "pair".into(),
-                    name: "88Sr 60 1S0 attractive C6".into(),
-                    measured: format!("{c6_sr60:+.2} GHz um^6"),
-                    reference: "attractive C6 < 0 (Vaillant 2012)".into(),
+                    name: "88Sr 60 ¹S₀ attractive C₆".into(),
+                    measured: format!("{c6_sr60:+.2} GHz·μm⁶"),
+                    reference: "attractive C₆ < 0 (Vaillant 2012)".into(),
                     tolerance: "-110..-70".into(),
                     pass: c6_sr60 < -70.0 && c6_sr60 > -110.0,
                 });
@@ -2652,20 +2691,20 @@ fn main() -> Result<()> {
                 let h_e2_exact = 81.0 * 30.0_f64.sqrt() / 256.0;
                 items.push(CheckItem {
                     command: "transition".into(),
-                    name: "1H 1S-3D exact E2 <r^2>".into(),
+                    name: "1H 1S-3D exact E2 ⟨r²⟩".into(),
                     measured: format!("{:.2e}", rel_err(h_e2_rad.abs(), h_e2_exact)),
-                    reference: "81*sqrt(30)/256 (exact)".into(),
+                    reference: "81√30/256 (exact)".into(),
                     tolerance: "< 1e-6".into(),
                     pass: rel_err(h_e2_rad.abs(), h_e2_exact) < 1.0e-6,
                 });
                 let q_rb_5s4d = rb.reduced_e2(5, 0, 0.5, 4, 2, 2.5).abs();
                 items.push(CheckItem {
                     command: "transition".into(),
-                    name: "87Rb 5S-4D5/2 |<||Q||>|".into(),
-                    measured: format!("{q_rb_5s4d:.3} e a0^2"),
-                    reference: "40.37 e a0^2 (Safronova 2004)".into(),
-                    tolerance: "< 3%".into(),
-                    pass: rel_err(q_rb_5s4d, 40.37) < 0.03,
+                    name: "87Rb 5S-4D₅/₂ |⟨‖Q‖⟩|".into(),
+                    measured: format!("{q_rb_5s4d:.3} e a₀²"),
+                    reference: "40.37 e a₀² (Safronova 2004)".into(),
+                    tolerance: "< 1.5%".into(),
+                    pass: rel_err(q_rb_5s4d, 40.37) < 0.015,
                 });
                 let tw_g = rb.ponderomotive_polarizability(
                     70,
@@ -2691,7 +2730,7 @@ fn main() -> Result<()> {
                     * (1.0 - tw_g.alpha_eff_center_au.abs() / tw_g.point_dipole_alpha_au.abs());
                 items.push(CheckItem {
                     command: "pol".into(),
-                    name: "87Rb 70S w0=0.8um tweezer".into(),
+                    name: "87Rb 70S w₀=0.8μm tweezer".into(),
                     measured: format!("-{red_pct:.1}% / {}", tw_b.trap_character),
                     reference: ">15% red / bottle attractive".into(),
                     tolerance: "Gauss<0, LG01>0".into(),
@@ -2713,10 +2752,10 @@ fn main() -> Result<()> {
                 let e_res_mv = f59.candidates.first().and_then(|c| c.e_res_mv_cm).unwrap_or(0.0);
                 items.push(CheckItem {
                     command: "forster".into(),
-                    name: "87Rb 59D3/2 Forster E_res".into(),
+                    name: "87Rb 59D₃/₂ Forster E_res".into(),
                     measured: format!("{e_res_mv:.2} mV/cm"),
-                    reference: "32 +/- 4 mV/cm (Ravets 2014)".into(),
-                    tolerance: "+/- 4 mV/cm".into(),
+                    reference: "32 ± 4 mV/cm (Ravets 2014)".into(),
+                    tolerance: "± 4 mV/cm".into(),
                     pass: (e_res_mv - 32.0).abs() <= 4.0,
                 });
                 let p70_b = compute_pair_interaction_ext(&PairConfig {
@@ -2743,7 +2782,7 @@ fn main() -> Result<()> {
                     command: "pair".into(),
                     name: "87Rb 70S B=10G asymptote".into(),
                     measured: format!("{:+.3} MHz", p70_b.asymptotic_field_shift_mhz),
-                    reference: format!("{:+.3} MHz (2x single Zeeman)", 2.0 * zm10),
+                    reference: format!("{:+.3} MHz (2× single Zeeman)", 2.0 * zm10),
                     tolerance: "< 0.05%".into(),
                     pass: rel_err(p70_b.asymptotic_field_shift_mhz, 2.0 * zm10) < 5.0e-4,
                 });
@@ -2764,9 +2803,9 @@ fn main() -> Result<()> {
                 });
                 items.push(CheckItem {
                     command: "pair".into(),
-                    name: "87Rb 70S + 133Cs 70S C6".into(),
-                    measured: format!("{:+.1} GHz um^6", p_rbcs_70.c6_ghz_um6),
-                    reference: "+1127.3 GHz um^6 (Beterov/ARC)".into(),
+                    name: "87Rb 70S + 133Cs 70S C₆".into(),
+                    measured: format!("{:+.1} GHz·μm⁶", p_rbcs_70.c6_ghz_um6),
+                    reference: "+1127.3 GHz·μm⁶ (Beterov/ARC)".into(),
                     tolerance: "< 3%".into(),
                     pass: rel_err(p_rbcs_70.c6_ghz_um6, 1127.3) < 0.03,
                 });
@@ -2787,9 +2826,9 @@ fn main() -> Result<()> {
                 });
                 items.push(CheckItem {
                     command: "pair".into(),
-                    name: "87Rb 68S + 133Cs 71S C6".into(),
-                    measured: format!("{:+.1} GHz um^6", p_rbcs_68.c6_ghz_um6),
-                    reference: "-1788.4 GHz um^6 (Beterov/ARC)".into(),
+                    name: "87Rb 68S + 133Cs 71S C₆".into(),
+                    measured: format!("{:+.1} GHz·μm⁶", p_rbcs_68.c6_ghz_um6),
+                    reference: "-1788.4 GHz·μm⁶ (Beterov/ARC)".into(),
                     tolerance: "< 3%".into(),
                     pass: rel_err(p_rbcs_68.c6_ghz_um6, -1788.4) < 0.03,
                 });
@@ -2811,8 +2850,8 @@ fn main() -> Result<()> {
                 let v4_m5 = p53_m5.curve.first().map(|p| p.energy_shift_mhz).unwrap_or(0.0);
                 items.push(CheckItem {
                     command: "pair".into(),
-                    name: "87Rb 53D3/2 order-5 V(4um)".into(),
-                    measured: format!("{v4_m5:+.3} MHz (C5={:+.3})", p53_m5.c5_ghz_um5),
+                    name: "87Rb 53D₃/₂ order-5 V(4μm)".into(),
+                    measured: format!("{v4_m5:+.3} MHz (C₅={:+.3})", p53_m5.c5_ghz_um5),
                     reference: "-3.476 MHz (PairInteraction v2)".into(),
                     tolerance: "< 5%".into(),
                     pass: p53_m5.c5_ghz_um5 > 0.15
@@ -2824,19 +2863,19 @@ fn main() -> Result<()> {
                 let lf_sr61 = sr.compute_lifetime(61, 0, 1, 1.0, 300.0)?;
                 items.push(CheckItem {
                     command: "lifetime".into(),
-                    name: "88Sr 61 3S1 tau (300 K)".into(),
-                    measured: format!("{:.2} us", lf_sr61.tau_total_us),
-                    reference: "96.5 us (Madjarov 2020)".into(),
+                    name: "88Sr 61 ³S₁ τ (300 K)".into(),
+                    measured: format!("{:.2} μs", lf_sr61.tau_total_us),
+                    reference: "96.5 μs (Madjarov 2020)".into(),
                     tolerance: "< 8%".into(),
                     pass: rel_err(lf_sr61.tau_total_us, 96.5) < 0.08,
                 });
                 let zm_sr16 = sr.compute_zeeman_map(16, 2, 0, 2.0, 2.0, 0.0, 50.0, 3, 1)?;
                 items.push(CheckItem {
                     command: "zeeman".into(),
-                    name: "88Sr 16 1D2 perturbed g_J".into(),
+                    name: "88Sr 16 ¹D₂ perturbed g_J".into(),
                     measured: format!("{:.4}", zm_sr16.lande_gj),
-                    reference: "1.05 +/- 0.05 (4d6s crossing)".into(),
-                    tolerance: "+/- 0.05".into(),
+                    reference: "1.05 ± 0.05 (4d6s crossing)".into(),
+                    tolerance: "± 0.05".into(),
                     pass: (zm_sr16.lande_gj - 1.05).abs() <= 0.05,
                 });
                 let lv_sr61 = sr.level(61, 0, 1, 1.0)?;
@@ -2855,9 +2894,9 @@ fn main() -> Result<()> {
                 let far61 = p_sr61.curve.last().unwrap();
                 items.push(CheckItem {
                     command: "pair".into(),
-                    name: "88Sr 61 3S1 dipole & C6".into(),
-                    measured: format!("{d_sr_m0:.1} ea0 / {:+.1}", p_sr61.c6_ghz_um6),
-                    reference: "1677.7 ea0 (PairInt) / >0".into(),
+                    name: "88Sr 61 ³S₁ dipole & C₆".into(),
+                    measured: format!("{d_sr_m0:.1} e a₀ / {:+.1}", p_sr61.c6_ghz_um6),
+                    reference: "1677.7 e a₀ (PairInt) / >0".into(),
                     tolerance: "< 2% dipole".into(),
                     pass: rel_err(d_sr_m0, 1677.72) < 0.02
                         && p_sr61.c6_ghz_um6 > 200.0
@@ -2866,10 +2905,10 @@ fn main() -> Result<()> {
                 let lv_yb30 = yb.level(30, 2, 0, 2.0)?;
                 items.push(CheckItem {
                     command: "zeeman".into(),
-                    name: "174Yb 30 1D2 perturbed g_J".into(),
+                    name: "174Yb 30 ¹D₂ perturbed g_J".into(),
                     measured: format!("{:.4}", lv_yb30.lande_gj),
                     reference: "1.0230 (Peper/PairInt v2)".into(),
-                    tolerance: "+/- 0.015".into(),
+                    tolerance: "± 0.015".into(),
                     pass: (lv_yb30.lande_gj - 1.023).abs() < 0.015,
                 });
                 let (_, _, u_fj) = u_ls_to_fj_matrix(2, 4.5, 4.5);
@@ -2883,7 +2922,7 @@ fn main() -> Result<()> {
                 }
                 items.push(CheckItem {
                     command: "hyperfine".into(),
-                    name: "LS->jj->FJ U^T U = I".into(),
+                    name: "LS→jj→FJ UᵀU = I".into(),
                     measured: format!("{u_err:.2e}"),
                     reference: "exact unitarity".into(),
                     tolerance: "< 1e-13".into(),
@@ -2895,10 +2934,10 @@ fn main() -> Result<()> {
                     .compute_pair_interaction(&lv_yb54, -0.5, 90.0, 4.88, 3.5, 10.0, 3, 2.0, 4)?;
                 items.push(CheckItem {
                     command: "pair".into(),
-                    name: "171Yb 54.28 F=1/2 C6 (90d)".into(),
-                    measured: format!("{:+.2} GHz um^6", p_yb54.c6_ghz_um6),
-                    reference: "+34.0 +/- 3.0 (Peper 2025 Fig.6)".into(),
-                    tolerance: "<= 1.5 sigma".into(),
+                    name: "171Yb 54.28 F=1/2 C₆ (90°)".into(),
+                    measured: format!("{:+.2} GHz·μm⁶", p_yb54.c6_ghz_um6),
+                    reference: "+34.0 ± 3.0 (Peper 2025 Fig.6)".into(),
+                    tolerance: "≤ 1.5σ".into(),
                     pass: (p_yb54.c6_ghz_um6 - 34.0).abs() <= 4.5,
                 });
                 let lv_yb54_32 = yb171.find_level(0, 1.5, Some(54.561), 54)?;
@@ -2912,8 +2951,8 @@ fn main() -> Result<()> {
                     command: "forster".into(),
                     name: "171Yb 54.56 F=3/2 Forster".into(),
                     measured: format!("{d_yb54:.2} MHz"),
-                    reference: "3.0 +/- 2.0 MHz (Peper Fig.7)".into(),
-                    tolerance: "<= 1.5 sigma".into(),
+                    reference: "3.0 ± 2.0 MHz (Peper Fig.7)".into(),
+                    tolerance: "≤ 1.5σ".into(),
                     pass: (d_yb54 - 3.0).abs() <= 3.0,
                 });
                 let sr87 = HyperfineMqdtAtom::new(load_atom("87Sr")?)?;
@@ -2931,7 +2970,7 @@ fn main() -> Result<()> {
                     name: "87Sr 5s50s F=9/2-11/2 split".into(),
                     measured: format!("{split_50_ghz:+.3} GHz"),
                     reference: "+1.89 GHz (Ding 2018 MQDT)".into(),
-                    tolerance: "+/- 0.05 GHz".into(),
+                    tolerance: "± 0.05 GHz".into(),
                     pass: (split_50_ghz - 1.891).abs() < 0.05,
                 });
 
@@ -2941,9 +2980,9 @@ fn main() -> Result<()> {
                 let err_h = (pol_h.alpha_scalar_au - 4.5).abs();
                 items.push(CheckItem {
                     command: "pol".into(),
-                    name: "1H 1S1/2 static alpha_0".into(),
-                    measured: format!("{:.10} a0^3", pol_h.alpha_scalar_au),
-                    reference: "4.5000000000 a0^3 (exact)".into(),
+                    name: "1H 1S₁/₂ static α₀".into(),
+                    measured: format!("{:.10} a₀³", pol_h.alpha_scalar_au),
+                    reference: "4.5000000000 a₀³ (exact)".into(),
                     tolerance: "< 1e-8".into(),
                     pass: err_h < 1.0e-8,
                 });
@@ -2970,9 +3009,9 @@ fn main() -> Result<()> {
                 let err_he = rel_err(e100_he, -2.0 / (100.0 * 100.0));
                 items.push(CheckItem {
                     command: "seaton".into(),
-                    name: "He+ (Z_net=2) exact n=100".into(),
+                    name: "He⁺ (Z_net=2) exact n=100".into(),
                     measured: format!("{err_he:.2e}"),
-                    reference: "exact -2/(100^2) Ha".into(),
+                    reference: "exact -2/(100²) Ha".into(),
                     tolerance: "< 1e-9".into(),
                     pass: err_he < 1.0e-9,
                 });
@@ -2980,24 +3019,24 @@ fn main() -> Result<()> {
                 let pol_ca = ca_p.polarizability(4, 0, 0.5, None, 0.0);
                 items.push(CheckItem {
                     command: "pol".into(),
-                    name: "40Ca+ 4S1/2 static alpha_0".into(),
-                    measured: format!("{:.2} a0^3", pol_ca.alpha_scalar_au),
-                    reference: "76.1 +/- 0.5 a0^3 (Safronova)".into(),
-                    tolerance: "< 2%".into(),
-                    pass: rel_err(pol_ca.alpha_scalar_au, 76.1) < 0.02,
+                    name: "40Ca⁺ 4S₁/₂ static α₀".into(),
+                    measured: format!("{:.2} a₀³", pol_ca.alpha_scalar_au),
+                    reference: "76.1 ± 0.5 a₀³ (Safronova)".into(),
+                    tolerance: "< 1%".into(),
+                    pass: rel_err(pol_ca.alpha_scalar_au, 76.1) < 0.01,
                 });
                 let sr_p = AlkaliAtom::new_with_cache(load_atom("88Sr+")?, cache.as_deref())?;
                 let pol_sr = sr_p.polarizability(5, 0, 0.5, None, 0.0);
                 items.push(CheckItem {
                     command: "pol".into(),
-                    name: "88Sr+ 5S1/2 static alpha_0".into(),
+                    name: "88Sr⁺ 5S₁/₂ static α₀".into(),
                     measured: format!(
-                        "{:.2} a0^3 (core {:.2})",
+                        "{:.2} a₀³ (core {:.2})",
                         pol_sr.alpha_scalar_au, sr_p.core.alpha_d_rpa_0
                     ),
-                    reference: "91.3 +/- 0.9 a0^3 (Safronova)".into(),
-                    tolerance: "< 2%".into(),
-                    pass: rel_err(pol_sr.alpha_scalar_au, 91.3) < 0.02
+                    reference: "91.3 ± 0.9 a₀³ (Safronova)".into(),
+                    tolerance: "< 1%".into(),
+                    pass: rel_err(pol_sr.alpha_scalar_au, 91.3) < 0.01
                         && (sr_p.core.alpha_d_rpa_0 - 5.81).abs() < 0.35,
                 });
                 let z37 = AlkaliAtom::new_with_cache(
@@ -3009,9 +3048,9 @@ fn main() -> Result<()> {
                 let err_z37 = rel_err(lv_z37.binding_energy_cm, lv_rb_g.binding_energy_cm);
                 items.push(CheckItem {
                     command: "level".into(),
-                    name: "--ab-initio-z 37 15G9/2".into(),
+                    name: "--ab-initio-z 37 15G₉/₂".into(),
                     measured: format!("{err_z37:.2e}"),
-                    reference: "87Rb 15G9/2 zero-shot".into(),
+                    reference: "87Rb 15G₉/₂ zero-shot".into(),
                     tolerance: "< 1e-6".into(),
                     pass: err_z37 < 1.0e-6,
                 });
@@ -3039,7 +3078,7 @@ fn main() -> Result<()> {
                 };
                 items.push(CheckItem {
                     command: "fit-mqdt".into(),
-                    name: "88Sr 1D2,3D2 pole-safe fit".into(),
+                    name: "88Sr ¹D₂,³D₂ pole-safe fit".into(),
                     measured: format!(
                         "{}p/{}s p95={sr_fit_p95:.2e}",
                         sr_fit.stray_poles_detected, sr_fit.branch_swaps_detected
@@ -3074,7 +3113,7 @@ fn main() -> Result<()> {
                 };
                 items.push(CheckItem {
                     command: "fit-mqdt".into(),
-                    name: "174Yb 1D2,3D2 pole-safe fit".into(),
+                    name: "174Yb ¹D₂,³D₂ pole-safe fit".into(),
                     measured: format!(
                         "{}p/{}s p95={yb_fit_p95:.2e}",
                         yb_fit.stray_poles_detected, yb_fit.branch_swaps_detected
@@ -3106,12 +3145,12 @@ fn main() -> Result<()> {
                 let he_a_err = rel_err(he_ci.alpha0_1s0_au, 1.383192);
                 items.push(CheckItem {
                     command: "pol".into(),
-                    name: "4He exact 2e CI E0 & alpha0".into(),
+                    name: "4He exact 2e CI E₀ & α₀".into(),
                     measured: format!(
                         "{:.4} Ha / {:.4}",
                         he_ci.ground_energy_ha, he_ci.alpha0_1s0_au
                     ),
-                    reference: "-2.90372 Ha / 1.38319 a0^3".into(),
+                    reference: "-2.90372 Ha / 1.38319 a₀³".into(),
                     tolerance: "<1e-4 / <1e-3".into(),
                     pass: he_e_err < 1.5e-4 && he_a_err < 1.0e-3,
                 });
@@ -3129,7 +3168,7 @@ fn main() -> Result<()> {
                     command: "tuneout".into(),
                     name: "24Mg ab initio CI+RPA magic".into(),
                     measured: format!("{mg_zs:.2} / {mg_cal:.2} nm"),
-                    reference: "468.46 +/- 0.21 nm (Kulosa 2015)".into(),
+                    reference: "468.46 ± 0.21 nm (Kulosa 2015)".into(),
                     tolerance: "<0.5% zs / 0.3nm".into(),
                     pass: rel_err(mg_zs, 468.46) < 0.005
                         && (mg_cal - 468.46).abs() < 0.30

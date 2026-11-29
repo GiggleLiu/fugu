@@ -31,7 +31,7 @@ DOCS = [
         "fugu-manual.pdf",
         "Reference",
         "Command-line manual",
-        "Every subcommand, flag, unit, JSON schema, Rust library API, and live 63-case conformance scorecard.",
+        "Every subcommand, flag, unit, JSON schema, Rust library API, and live 65-case conformance scorecard.",
     ),
     (
         "fugu-tutorial.pdf",
@@ -43,7 +43,7 @@ DOCS = [
         "fugu-note.pdf",
         "Physics note",
         "Algorithms and validation",
-        "FE-DVR, ZORA Dirac-Fock, j-subshell RPA, Seaton R-matrix, pole-safe Lu-Fano MQDT, two-electron CI+MBPT(GW)+TDHF-RPA, holdout validation, and remaining physical boundaries.",
+        "FE-DVR, ZORA Dirac-Fock, nonlocal Brueckner Sigma_1, full TDHF-RPA exchange, Seaton R-matrix, pole-safe Lu-Fano MQDT, two-electron CI+MBPT(GW)+TDHF-RPA, and holdout validation.",
     ),
 ]
 

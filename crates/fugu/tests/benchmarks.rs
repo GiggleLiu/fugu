@@ -143,9 +143,12 @@ fn benchmark_e1_dipoles_polarizabilities_and_tuneouts() {
     assert!((cm.epsilon_r - (1.0 + 2.0 * cm.n_minus_1)).abs() < 1.0e-15);
 
     // Tune-out and clock magic wavelengths
-    assert!((k39.find_tune_out_nm(None).unwrap().wavelength_nm - 768.971).abs() < 0.02);
-    assert!((rb.find_tune_out_nm(Some(1.0)).unwrap().wavelength_nm - 790.032).abs() < 0.02);
-    assert!((cs.find_tune_out_nm(Some(4.0)).unwrap().wavelength_nm - 880.25).abs() < 0.15);
+    assert!((k39.find_tune_out_nm(None).unwrap().wavelength_nm - 768.971).abs() < 0.005);
+    assert!((rb.find_tune_out_nm(Some(2.0)).unwrap().wavelength_nm - 790.032388).abs() < 0.005);
+    assert!((rb.find_tune_out_nm(Some(1.0)).unwrap().wavelength_nm - 790.01858).abs() < 0.005);
+    assert!((cs.find_tune_out_nm(Some(4.0)).unwrap().wavelength_nm - 880.25).abs() < 0.05);
+    // Cooper-minimum 87Rb 5S1/2 -> 6P3/2 dipole (Herold 2012: 0.5230 +/- 0.0008 e a0)
+    assert!(rel_err(rb.reduced_e1(5, 0, 0.5, 6, 1, 1.5).abs(), 0.5230) < 0.01);
 
     let sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
     let yb = DivalentAtom::new(load_atom("174Yb").unwrap()).unwrap();
@@ -167,11 +170,23 @@ fn benchmark_lifetimes_stark_zeeman_and_rabi() {
     let gamma_cs6p_mhz = lf_cs6p.rate_radiative_s_inv / (2.0 * PI * 1.0e6);
     assert!(rel_err(gamma_cs6p_mhz, 5.222) < 0.015, "Cs 6P3/2 Gamma={gamma_cs6p_mhz}");
 
-    // 300 K Rydberg effective lifetimes vs Beterov et al., PRA 79, 052504 (2009) (< 4%)
+    // 0 K radiative and 300 K BBR Rydberg lifetimes vs quantum-mechanical ARC (Šibalić 2017) (< 1.5%)
     let lf_rb50 = compute_lifetime(&rb, 50, 0, 0.5, 300.0);
-    assert!(rel_err(lf_rb50.tau_total_us, 65.1) < 0.04, "Rb 50S 300K={}", lf_rb50.tau_total_us);
+    assert!(
+        rel_err(lf_rb50.tau_radiative_us, 128.759) < 0.01,
+        "Rb 50S 0K={}",
+        lf_rb50.tau_radiative_us
+    );
+    assert!(rel_err(lf_rb50.tau_total_us, 62.432) < 0.015, "Rb 50S 300K={}", lf_rb50.tau_total_us);
     let lf_rb70 = compute_lifetime(&rb, 70, 0, 0.5, 300.0);
-    assert!(rel_err(lf_rb70.tau_total_us, 152.0) < 0.04, "Rb 70S 300K={}", lf_rb70.tau_total_us);
+    assert!(
+        rel_err(lf_rb70.tau_radiative_us, 374.036) < 0.01,
+        "Rb 70S 0K={}",
+        lf_rb70.tau_radiative_us
+    );
+    assert!(rel_err(lf_rb70.tau_total_us, 146.509) < 0.015, "Rb 70S 300K={}", lf_rb70.tau_total_us);
+    // Hybrid C^1 FE-DVR bridge-matched dipole vs Safronova 2011 all-order (< 1.5%)
+    assert!(rel_err(rb.reduced_e1(5, 1, 1.5, 8, 0, 0.5).abs(), 0.710) < 0.015);
 
     // DC Stark polarizabilities vs O'Sullivan & Stoicheff, PRA 31, 2718 (1985) (< 4%)
     let st50 = compute_stark_map(&rb, 50, 0, 0.5, 0.5, 0.0, 1.0, 5, 2, 4);

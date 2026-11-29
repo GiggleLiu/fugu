@@ -102,11 +102,15 @@ fn rb87_physics_benchmarks() {
     let lv70 = rb.level(70, 0, 0.5);
     assert!((lv70.nu - 66.8688).abs() < 1.0e-3);
 
-    // Ground-state static polarizability (exp 319.8 a.u.) and tune-out wavelength (~790.03 nm)
+    // Ground-state static polarizability (exp 319.8 a.u.) and F=2 tune-out wavelength (790.0324 nm, Leonard 2015)
     let pol0 = rb.polarizability(5, 0, 0.5, None, 0.0);
-    assert!((pol0.alpha_scalar_au - 319.8).abs() < 6.0, "87Rb alpha0 = {}", pol0.alpha_scalar_au);
-    let to = rb.find_tune_out_nm(Some(1.0)).unwrap();
-    assert!((to.wavelength_nm - 790.032).abs() < 0.05, "87Rb tuneout = {}", to.wavelength_nm);
+    assert!((pol0.alpha_scalar_au - 319.8).abs() < 2.0, "87Rb alpha0 = {}", pol0.alpha_scalar_au);
+    let to = rb.find_tune_out_nm(Some(2.0)).unwrap();
+    assert!(
+        (to.wavelength_nm - 790.032388).abs() < 0.005,
+        "87Rb F=2 tuneout = {}",
+        to.wavelength_nm
+    );
 
     // 70S1/2 lifetime at 300 K (literature ~ 145 us)
     let lf = compute_lifetime(&rb, 70, 0, 0.5, 300.0);

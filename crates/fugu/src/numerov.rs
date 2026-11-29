@@ -4,6 +4,10 @@
 /// Integrate the Rydberg radial wavefunction `u(r)` on `x = sqrt(r)` inward for asymptotic core
 /// charge `z_net` (`1.0` neutral, `2.0` singly charged ion) via 4th-order Numerov.
 ///
+/// The grid uses exact uniform spacing `hx` anchored at `x_min = sqrt(max(r_in / z_net, 0.15))`,
+/// so any two states integrated with the same `(r_in, hx, z_net)` share identical grid points
+/// `xs[i]` with zero interpolation error.
+///
 /// Returns `(xs, y)` where `r = x^2`, `u(r) = sqrt(x) * y(x)`, normalized such that
 /// `int_0^inf |u(r)|^2 dr = int 2 x^2 y(x)^2 dx = 1`, with the outermost lobe positive.
 pub fn integrate_rydberg_wf_sqrt_znet(
@@ -16,10 +20,11 @@ pub fn integrate_rydberg_wf_sqrt_znet(
 ) -> (Vec<f64>, Vec<f64>) {
     let e_au = -0.5 * z_net * z_net / (nu * nu);
     let r_max = ((2.0 * nu * (nu + 15.0)) / z_net).max(80.0 / z_net);
-    let x_max = r_max.sqrt();
+    let x_max_raw = r_max.sqrt();
     let x_min = (r_in / z_net).max(0.15).sqrt();
-    let n_steps = ((x_max - x_min) / h).ceil().max(40.0) as usize;
-    let hx = (x_max - x_min) / (n_steps as f64);
+    // Snap x_max to an integer multiple of `h` above `x_min` so two states share identical nodes!
+    let n_steps = ((x_max_raw - x_min) / h).ceil().max(40.0) as usize;
+    let hx = h;
     let h2_12 = (hx * hx) / 12.0;
 
     let mut xs = Vec::with_capacity(n_steps + 1);
@@ -80,12 +85,8 @@ pub fn integrate_rydberg_wf_sqrt_znet(
         }
     }
 
-    // Normalize: int u(r)^2 dr = int 2 * x^2 * y(x)^2 dx = 1
-    let mut norm2 = 0.0;
-    for i in stop_idx..=n_steps {
-        let wt = if i == stop_idx || i == n_steps { 0.5 } else { 1.0 };
-        norm2 += wt * 2.0 * xs[i] * xs[i] * y[i] * y[i] * hx;
-    }
+    // 4th-order Simpson normalization: int u(r)^2 dr = int 2 * x^2 * y(x)^2 dx = 1
+    let norm2 = simpson_integral(stop_idx, n_steps, hx, |i| 2.0 * xs[i] * xs[i] * y[i] * y[i]);
     let inv_norm = if norm2 > 0.0 { 1.0 / norm2.sqrt() } else { 1.0 };
 
     // Fix sign so outermost significant lobe is positive
@@ -105,6 +106,30 @@ pub fn integrate_rydberg_wf_sqrt_znet(
     (xs, y)
 }
 
+/// Composite Simpson's rule (with trapezoidal end-panel if interval count is odd) on `[i0..=i1]`.
+#[inline]
+fn simpson_integral(i0: usize, i1: usize, h: f64, f: impl Fn(usize) -> f64) -> f64 {
+    if i1 <= i0 {
+        return 0.0;
+    }
+    let m = i1 - i0;
+    if m == 1 {
+        return 0.5 * h * (f(i0) + f(i1));
+    }
+    let m_even = if m.is_multiple_of(2) { m } else { m - 1 };
+    let i_end = i0 + m_even;
+    let mut s = f(i0) + f(i_end);
+    for idx in (i0 + 1)..i_end {
+        let w = if (idx - i0).is_multiple_of(2) { 2.0 } else { 4.0 };
+        s += w * f(idx);
+    }
+    let mut tot = s * (h / 3.0);
+    if i_end < i1 {
+        tot += 0.5 * h * (f(i_end) + f(i1));
+    }
+    tot
+}
+
 /// Integrate the neutral (`z_net = 1`) Rydberg radial wavefunction `u(r)` on `x = sqrt(r)`.
 pub fn integrate_rydberg_wf_sqrt(
     nu: f64,
@@ -117,7 +142,9 @@ pub fn integrate_rydberg_wf_sqrt(
 }
 
 /// Evaluate radial multipole integral `<nu1 l1 | r^k | nu2 l2>` in atomic units (`a0^k`)
-/// for asymptotic core charge `z_net`.
+/// for asymptotic core charge `z_net` on an exact shared `x = sqrt(r)` grid with Simpson
+/// quadrature (zero interpolation error) and Weisheit/Hameed core-polarization dipole screening
+/// for `k = 1`.
 pub fn radial_rk_rydberg_znet(
     nu1: f64,
     l1: usize,
@@ -127,38 +154,32 @@ pub fn radial_rk_rydberg_znet(
     alpha_d: f64,
     z_net: f64,
 ) -> f64 {
-    let r_in = 0.8;
-    let h = 0.025 / z_net.sqrt();
+    let r_in = if alpha_d > 0.0 { 0.5 * alpha_d.cbrt().clamp(0.6, 2.0) } else { 0.16 };
+    let h = 0.012 / z_net.sqrt();
     let (x1, y1) = integrate_rydberg_wf_sqrt_znet(nu1, l1, alpha_d, r_in, h, z_net);
     let (x2, y2) = integrate_rydberg_wf_sqrt_znet(nu2, l2, alpha_d, r_in, h, z_net);
 
-    // Integrate on the shorter (inner) grid using linear interpolation on the longer grid
-    let (xs_a, ys_a, xs_b, ys_b) =
-        if x1.len() <= x2.len() { (&x1, &y1, &x2, &y2) } else { (&x2, &y2, &x1, &y1) };
-    let hx_a = xs_a[1] - xs_a[0];
-    let hx_b = xs_b[1] - xs_b[0];
-    let x0_b = xs_b[0];
-    let nb = xs_b.len();
-
-    let mut total = 0.0;
-    for i in 0..xs_a.len() {
-        let xa = xs_a[i];
-        let ya = ys_a[i];
-        if ya == 0.0 {
-            continue;
-        }
-        let pos = (xa - x0_b) / hx_b;
-        if pos < 0.0 || pos >= (nb - 1) as f64 {
-            continue;
-        }
-        let j = pos.floor() as usize;
-        let t = pos - (j as f64);
-        let yb = ys_b[j] * (1.0 - t) + ys_b[j + 1] * t;
-        let r_pow = (xa * xa).powi(k as i32);
-        let wt = if i == 0 || i + 1 == xs_a.len() { 0.5 } else { 1.0 };
-        total += wt * 2.0 * xa * xa * r_pow * ya * yb * hx_a;
+    let n_common = x1.len().min(x2.len());
+    if n_common < 2 {
+        return 0.0;
     }
-    total
+    let rc = if alpha_d > 0.0 { alpha_d.cbrt().max(1.0) } else { 1.0 };
+    simpson_integral(0, n_common - 1, h, |i| {
+        let ya = y1[i];
+        let yb = y2[i];
+        if ya == 0.0 || yb == 0.0 {
+            return 0.0;
+        }
+        let x = x1[i];
+        let r = x * x;
+        let op = if k == 1 && alpha_d > 0.0 {
+            let cut = 1.0 - (-(r / rc).powi(3)).exp();
+            r * (1.0 - alpha_d * cut / (r * r * r))
+        } else {
+            r.powi(k as i32)
+        };
+        2.0 * r * op * ya * yb
+    })
 }
 
 /// Evaluate radial multipole integral `<nu1 l1 | r^k | nu2 l2>` in atomic units (`a0^k`) for `z_net = 1`.
