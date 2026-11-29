@@ -2,7 +2,7 @@
 //! relativistic ZORA kinetic operator, exact multipole Poisson kernels,
 //! and generalized commutator TRK gauge-consistency checks.
 
-use nalgebra::DMatrix;
+use nalgebra::{DMatrix, DVector};
 
 use crate::constants::C_AU;
 
@@ -248,6 +248,38 @@ impl FeDvr {
         t
     }
 
+    /// Build `T_ZORA(kappa)` including the finite-nucleus origin Gauss-Lobatto endpoint term
+    /// `0.25 * h_0 * w_0^ref * M(0) * [(1 + kappa) u'(0)]^2` when `V_N(0)` is finite (`m0_origin > 0`).
+    pub fn build_zora_t_with_origin(
+        &self,
+        kappa: i32,
+        m_r: &[f64],
+        m0_origin: f64,
+    ) -> DMatrix<f64> {
+        let mut t = self.build_zora_t(kappa, m_r);
+        if m0_origin > 0.0 {
+            let pref = 0.25 * self.elem_h[0] * self.ref_w[0] * m0_origin;
+            let jac0 = 2.0 / self.elem_h[0];
+            let factor = (1 + kappa) as f64 * jac0;
+            if factor.abs() > 0.0 {
+                let map0 = &self.elem_maps[0];
+                let p1 = self.order + 1;
+                let mut d_vec = Vec::new();
+                for (a, slot) in map0.iter().enumerate().take(p1) {
+                    if let Some(ia) = *slot {
+                        d_vec.push((ia, factor * self.ref_d[(0, a)] / self.w[ia].sqrt()));
+                    }
+                }
+                for &(ia, da) in &d_vec {
+                    for &(ib, db) in &d_vec {
+                        t[(ia, ib)] += pref * da * db;
+                    }
+                }
+            }
+        }
+        t
+    }
+
     /// Evaluate the exact spectral derivative `u'(r_right^-)` at the right endpoint of element `e`
     /// given DVR coefficients `u_in[i] = sqrt(w_i) * u(r_i)` for `i < m` and endpoint value `u_right = u(r_m)`.
     pub fn elem_right_deriv(&self, e: usize, u_in: &[f64], u_right: f64) -> f64 {
@@ -319,20 +351,196 @@ impl FeDvr {
         kernels
     }
 
-    /// Evaluate the exact generalized Thomas-Reiche-Kuhn commutator gauge identity
+    /// Verified symmetric eigensolver returning ascending `(eigenvalues, eigenvectors)`.
+    ///
+    /// Guards against rare `nalgebra::SymmetricEigen` implicit tridiagonal-QR eigenvector
+    /// orthogonality loss on stiff high-order FE-DVR matrices (where `max_eig ~ 10^8 Ha`)
+    /// by checking per-vector residuals `||H u_k - E_k u_k||_2` and orthogonality `U^T U - I`,
+    /// repairing any degraded eigenpair via safeguarded shifted inverse iteration, two-pass
+    /// modified Gram-Schmidt reorthogonalization, and subspace Rayleigh-Ritz projection.
+    pub fn checked_symmetric_eigen(h: &DMatrix<f64>) -> (Vec<f64>, DMatrix<f64>) {
+        let n = h.nrows();
+        let mut hs = DMatrix::<f64>::zeros(n, n);
+        for i in 0..n {
+            for j in 0..=i {
+                let v = 0.5 * (h[(i, j)] + h[(j, i)]);
+                hs[(i, j)] = v;
+                hs[(j, i)] = v;
+            }
+        }
+        let eig = hs.clone().symmetric_eigen();
+        let mut order: Vec<usize> = (0..n).collect();
+        order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
+        let mut vals: Vec<f64> = Vec::with_capacity(n);
+        let mut vecs = DMatrix::<f64>::zeros(n, n);
+        for (new_c, &old_c) in order.iter().enumerate() {
+            vals.push(eig.eigenvalues[old_c]);
+            vecs.set_column(new_c, &eig.eigenvectors.column(old_c));
+        }
+
+        // Check per-pair residuals and column orthogonality
+        let mut bad: Vec<usize> = Vec::new();
+        for (k, &ek) in vals.iter().enumerate() {
+            let uk = vecs.column(k).into_owned();
+            let res = (&hs * &uk - &uk * ek).norm();
+            let tol = 1.0e-7 * (ek.abs() + 1.0);
+            if !res.is_finite() || res > tol {
+                bad.push(k);
+            }
+        }
+        if bad.is_empty() {
+            // Quick check for orthogonality drift on low-lying vectors against all columns
+            let gram = vecs.transpose() * &vecs;
+            for k in 0..n {
+                let mut max_off = (gram[(k, k)] - 1.0).abs();
+                for j in 0..n {
+                    if j != k {
+                        max_off = max_off.max(gram[(k, j)].abs());
+                    }
+                }
+                if max_off > 1.0e-7 {
+                    bad.push(k);
+                }
+            }
+        }
+
+        if !bad.is_empty() {
+            let mut is_bad = vec![false; n];
+            for &k in &bad {
+                is_bad[k] = true;
+            }
+            let good_cols: Vec<usize> = (0..n).filter(|&i| !is_bad[i]).collect();
+
+            let mut refined_cols: Vec<DVector<f64>> = Vec::with_capacity(bad.len());
+            for (bi, &k) in bad.iter().enumerate() {
+                let ek = vals[k];
+                let mut w = vecs.column(k).into_owned();
+                let init_res = (&hs * &w - &w * ek).norm();
+                // Build a clean starting vector orthogonal to all good & previously refined columns
+                if !init_res.is_finite() || init_res > 1.0e-2 * (ek.abs() + 1.0) {
+                    w = DVector::from_fn(n, |i, _| {
+                        let phase = ((i + 1) * (k + 3) + bi * 17) as f64;
+                        (phase * 0.713_19).sin() + 0.37 * (phase * 1.319_7).cos()
+                    });
+                }
+                for _pass in 0..2 {
+                    for &g in &good_cols {
+                        let ug = vecs.column(g);
+                        let dot = ug.dot(&w);
+                        w -= ug * dot;
+                    }
+                    for prev in &refined_cols {
+                        let dot = prev.dot(&w);
+                        w -= prev * dot;
+                    }
+                }
+                let wn = w.norm();
+                if wn > 1.0e-14 {
+                    w /= wn;
+                }
+
+                // Safeguarded shifted inverse iteration around nominal eigenvalue ek
+                let mut shift = ek - 1.0e-7 * (ek.abs() + 1.0);
+                let mut h_sh = hs.clone();
+                for i in 0..n {
+                    h_sh[(i, i)] -= shift;
+                }
+                let mut lu = h_sh.lu();
+                let mut best_w = w.clone();
+                let mut best_mu = best_w.dot(&(&hs * &best_w));
+                let mut best_res = (&hs * &best_w - &best_w * best_mu).norm();
+
+                for step in 0..10 {
+                    if let Some(mut sol) = lu.solve(&w) {
+                        for _pass in 0..2 {
+                            for &g in &good_cols {
+                                let ug = vecs.column(g);
+                                let dot = ug.dot(&sol);
+                                sol -= ug * dot;
+                            }
+                            for prev in &refined_cols {
+                                let dot = prev.dot(&sol);
+                                sol -= prev * dot;
+                            }
+                        }
+                        let nm = sol.norm();
+                        if nm > 1.0e-14 && nm.is_finite() {
+                            w = sol / nm;
+                            let mu = w.dot(&(&hs * &w));
+                            let res = (&hs * &w - &w * mu).norm();
+                            if res < best_res {
+                                best_res = res;
+                                best_mu = mu;
+                                best_w = w.clone();
+                            }
+                            if best_res <= 1.0e-11 * (best_mu.abs() + 1.0) {
+                                break;
+                            }
+                            if step == 3 {
+                                shift = best_mu - 1.0e-10 * (best_mu.abs() + 1.0);
+                                h_sh = hs.clone();
+                                for i in 0..n {
+                                    h_sh[(i, i)] -= shift;
+                                }
+                                lu = h_sh.lu();
+                            }
+                        } else {
+                            break;
+                        }
+                    } else {
+                        break;
+                    }
+                }
+                refined_cols.push(best_w);
+            }
+
+            // Rayleigh-Ritz diagonalization inside the refined subspace for exact mutual orthogonality
+            let m_bad = bad.len();
+            let mut q_mat = DMatrix::<f64>::zeros(n, m_bad);
+            for (c, col_v) in refined_cols.into_iter().enumerate() {
+                q_mat.set_column(c, &col_v);
+            }
+            if m_bad == 1 {
+                let k = bad[0];
+                let u = q_mat.column(0).into_owned();
+                vals[k] = u.dot(&(&hs * &u));
+                vecs.set_column(k, &u);
+            } else {
+                let h_sub = q_mat.transpose() * (&hs * &q_mat);
+                let sub_eig = h_sub.symmetric_eigen();
+                let q_rot = &q_mat * sub_eig.eigenvectors;
+                for (c, &k) in bad.iter().enumerate() {
+                    vals[k] = sub_eig.eigenvalues[c];
+                    vecs.set_column(k, &q_rot.column(c));
+                }
+            }
+
+            // Re-sort ascending by eigenvalue
+            let mut order2: Vec<usize> = (0..n).collect();
+            order2.sort_by(|&a, &b| vals[a].total_cmp(&vals[b]));
+            let mut vals_sorted = Vec::with_capacity(n);
+            let mut vecs_sorted = DMatrix::<f64>::zeros(n, n);
+            for (new_c, &old_c) in order2.iter().enumerate() {
+                vals_sorted.push(vals[old_c]);
+                vecs_sorted.set_column(new_c, &vecs.column(old_c));
+            }
+            return (vals_sorted, vecs_sorted);
+        }
+
+        (vals, vecs)
+    }
+
+    /// Evaluate the exact generalized Thomas-Reiche-Kuhn and velocity-length commutator identities
     /// for two channel Hamiltonians `H1` (`l1`) and `H2` (`l2`):
     ///
-    /// `sum_m (E_m - E_0) |<m | r | 0>|^2 == 1/2 <0 | [r, [H_avg, r]] | 0>`
-    /// and velocity vs length gauge identity `|<m | [H, r] | 0>| / |(E_m - E_0) <m | r | 0>| - 1`.
+    /// `sum_m (E_m - E_0) |<m | r | 0>|^2 == <0 | r (H2 r - r H1) | 0>`
+    /// and `<m | H2 r - r H1 | 0> == (E_m - E_0) <m | r | 0>`.
     pub fn check_commutator_gauge(&self, h1: &DMatrix<f64>, h2: &DMatrix<f64>) -> (f64, f64) {
         let n = self.n();
-        let eig1 = h1.clone().symmetric_eigen();
-        let eig2 = h2.clone().symmetric_eigen();
-        let mut idx1: Vec<usize> = (0..n).collect();
-        idx1.sort_by(|&a, &b| eig1.eigenvalues[a].total_cmp(&eig1.eigenvalues[b]));
-        let i0 = idx1[0];
-        let e0 = eig1.eigenvalues[i0];
-        let psi0 = eig1.eigenvectors.column(i0).into_owned();
+        let (evals1, evecs1) = Self::checked_symmetric_eigen(h1);
+        let (evals2, evecs2) = Self::checked_symmetric_eigen(h2);
+        let e0 = evals1[0];
+        let psi0 = evecs1.column(0).into_owned();
 
         // Vector r * psi0
         let mut r_psi0 = psi0.clone();
@@ -349,9 +557,8 @@ impl FeDvr {
 
         let mut max_gauge_err = 0.0f64;
         let mut sum_osc = 0.0;
-        for m in 0..n {
-            let em = eig2.eigenvalues[m];
-            let psim = eig2.eigenvectors.column(m);
+        for (m, &em) in evals2.iter().enumerate() {
+            let psim = evecs2.column(m);
             let d_len = psim.dot(&r_psi0);
             let d_vel = psim.dot(&comm_psi0);
             sum_osc += (em - e0) * d_len * d_len;
@@ -370,5 +577,34 @@ impl FeDvr {
     pub fn zora_mass_factor(v_loc: &[f64]) -> Vec<f64> {
         let two_c2 = 2.0 * C_AU * C_AU;
         v_loc.iter().map(|&v| 1.0 / (1.0 - v / two_c2)).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::core_df::{build_fock_exchange, solve_frozen_core_rel_hf};
+
+    #[test]
+    fn stiff_p9_rb_zora_df_trk_and_gauge_identities_hold() {
+        // Regression test for nalgebra symmetric_eigen orthogonality loss at p = 9 (max_eig ~ 5e7 Ha)
+        let edges = FeDvr::graded_edges(55.0, 12, 10, 0.003, 6.0, 1.35);
+        let grid = FeDvr::new(edges, 9, true);
+        let g_k = grid.build_poisson_kernels(4);
+        let (v_dir, orbs) = solve_frozen_core_rel_hf(37, &grid, &g_k);
+        let n = grid.n();
+        let v_loc: Vec<f64> = grid.r.iter().enumerate().map(|(i, &r)| -37.0 / r + v_dir[i]).collect();
+        let m_r = FeDvr::zora_mass_factor(&v_loc);
+        let mut h_s = grid.build_zora_t(-1, &m_r);
+        let mut h_p = grid.build_zora_t(-2, &m_r);
+        for i in 0..n {
+            h_s[(i, i)] += v_loc[i];
+            h_p[(i, i)] += v_loc[i];
+        }
+        h_s += build_fock_exchange(0, 0.5, &orbs, &g_k);
+        h_p += build_fock_exchange(1, 1.5, &orbs, &g_k);
+        let (gauge_err, trk_err) = grid.check_commutator_gauge(&h_s, &h_p);
+        assert!(gauge_err < 1.0e-10, "p=9 gauge error too large: {gauge_err:.3e}");
+        assert!(trk_err < 1.0e-12, "p=9 TRK error too large: {trk_err:.3e}");
     }
 }

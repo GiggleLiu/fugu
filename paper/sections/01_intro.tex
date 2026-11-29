@@ -22,9 +22,9 @@ Because of this multiscale tension, existing atomic-structure software splits in
 Section & Target observable & Naive failure & Method in \texttt{fugu} & Empirical inputs & App. \tabularnewline
 \midrule
 Sec.~\ref{sec:cavity}: Cavity & $Z = 1\text{ to }87$ radial grid & Uniform grid skips core; naive 4c Dirac collapses & Graded FE-DVR, exact Poisson $G^{(k)}$, ZORA, TRK checks & None ($Z$ only) & \ref{app:fedvr} \tabularnewline
-Sec.~\ref{sec:core}: Core & Static $\alpha_0$, E1/E2 lines & Bare DF off $3\%\text{ to }62\%$; bare Cooper $+27.6\%$ & Nonlocal Brueckner $\Sigma_1$ + coupled $L=1,2$ exchange RPA & Lowest $D_1, D_2$ energies ($\lambda_l$) & \ref{app:rpa} \tabularnewline
+Sec.~\ref{sec:core}: Core & Static $\alpha_0$, E1/E2 lines & Bare DF off $3\%\text{ to }62\%$; bare Cooper $+27.6\%$ & Nonlocal Brueckner $\Sigma_1$ + coupled $L=1,2$ exchange RPA & Lowest $ns, np, d$ binding $E$ ($\lambda_l$) & \ref{app:rpa} \tabularnewline
 Sec.~\ref{sec:traps}: Light traps & Tune-outs, $1064\,\mathrm{nm}$ traps & Infinite mass $-15\,\mathrm{ppm}$; sum blows $|\alpha_v|$ $10^5\times$ & Reduced-mass Sternheimer, sum-rule subtraction, 3D average & $D_1, D_2$, mass, ground HFS & \ref{app:traps} \tabularnewline
-Sec.~\ref{sec:rydberg}: Rydberg & $n \le 150$, $\tau$, pair $V(R)$ & Box crowding; $C^0$ kink biases $\tau$ by $-3.5\%$ & Chebyshev-Seaton R-matrix, $C^1$ bridge match, order-5 pair & Ritz quantum defects; tuned $r_{\mathrm{cp}}$ & \ref{app:rydberg} \tabularnewline
+Sec.~\ref{sec:rydberg}: Rydberg & $n \le 150$, $\tau$, pair $V(R)$ & Box crowding; $C^0$ kink biases $\tau$ by $-3.5\%$ & Chebyshev-Seaton R-matrix, $C^1$ bridge, BBR PI, order-5 pair & Ritz quantum defects; tuned $r_{\mathrm{cp}}$ & \ref{app:rydberg} \tabularnewline
 Sec.~\ref{sec:divalent}: Two $e^-$ & Divalent $\alpha_0$, $\lambda_{\mathrm{magic}}$, $\Delta\alpha$ & Bare CI off $3\%\text{ to }18\%$; $\gamma_0=1$ self-screens $d$ & Dual-Sturmian CI+MBPT($GW$)+RPA with $\gamma_0 = 1/2$ & None ($Z$ only; opt. exp. $E$) & \ref{app:ci_gw} \tabularnewline
 Sec.~\ref{sec:mqdt}: MQDT & Perturbed Sr/Yb, odd-$A$ $V(R)$ & Tangent fit spawns Froissart poles and swaps & Cotangent-pole Schur MQDT, CV + SVD guard, $LS\to jj\to FJ$ & Measured $E_n$, core HFS $A$ & \ref{app:mqdt} \tabularnewline
 Sec.~\ref{sec:validation}: Limits & Generalization, error budgets & Unconstrained fit collapses $200{,}000\times$ out of sample & Three-tier validation, residual $1\sigma$ bars, systematic limits & Published ref. benchmarks & \ref{app:validation} \tabularnewline
@@ -49,7 +49,7 @@ Physical quantity & Reference (Expt. / Th.) & Prior open baseline & Specialized 
 $^{87}\text{Rb}$ static $\alpha_0$ & $320.1(6)\,a_0^3$ (Expt. \cite{gregoire_2015_measurements}) & Bare DF: $475.2$ ($+48.5\%$); \texttt{ARC} sum: $318.8$ ($-0.41\%$) & CCSD: $318.5$ ($-0.5\%$, ab initio \cite{safronova_2011_critically}) & $\mathbf{319.68\,a_0^3}$ ($-0.13\%$, $-0.7\sigma$) & $58\,\mathrm{ms}$ vs. $8\,\mathrm{ms}$ \tabularnewline
 $^{87}\text{Rb}$ $5S\text{--}6P_{3/2}$ Cooper $E1$ & $0.5230(8)\,e a_0$ (Expt. \cite{herold_2012_precision}) & \texttt{ARC 3.0}: $0.5410$ ($+3.44\%$); bare $\Sigma_1$: $0.667$ ($+27.6\%$) & All-order: $0.523$ ($<0.2\%$ \cite{safronova_2011_critically}) & $\mathbf{0.5241\,e a_0}$ ($+0.21\%$, $16\times$ closer than \texttt{ARC}) & $39\,\mathrm{ms}$ vs. $0.2\,\mathrm{ms}$ (table) \tabularnewline
 $^{87}\text{Rb}$ $F=2$ tune-out $\lambda_{\mathrm{to}}$ & $790.03239(3)\,\mathrm{nm}$ (Expt. \cite{leonard_2015_high}) & No recoil: $-7.1\,\mathrm{ppm}$; no core: $-5.4\,\mathrm{ppm}$; \texttt{ARC}: N/A & All-order: $790.032\,\mathrm{nm}$ ($\sim 0.5\,\mathrm{ppm}$ \cite{leonard_2015_high}) & $\mathbf{790.0317\,\mathrm{nm}}$ ($-0.82\,\mathrm{ppm}$ of $\lambda_{\mathrm{to}}$) & $8.9\,\mathrm{s}$ cached ($16.4\,\mathrm{s}$ cold) \tabularnewline
-$^{87}\text{Rb}$ $40S$ $300\,\mathrm{K}$ lifetime & $34.2(9)\,\mu\mathrm{s}$ (Expt. \cite{branden_2010_radiative}); $34.56$ (\texttt{ARC}) & Value-only $C^0$ splice: $33.89\,\mu\mathrm{s}$ ($-1.9\%$ vs. \texttt{ARC}) & Beterov quasiclassical: $34.6\,\mu\mathrm{s}$ \cite{beterov_2008_quasiclassical} & $\mathbf{34.57\,\mu\mathrm{s}}$ ($+0.4\sigma$ Expt.; $+0.04\%$ \texttt{ARC}) & $88\,\mathrm{ms}$ vs. $25\,\mathrm{ms}$ \tabularnewline
+$^{87}\text{Rb}$ $40S$ $300\,\mathrm{K}$ lifetime & $34.2(9)\,\mu\mathrm{s}$ (Expt. \cite{branden_2010_radiative}); $34.56$ (\texttt{ARC}) & Value-only $C^0$ splice: $33.89\,\mu\mathrm{s}$ ($-1.9\%$ vs. \texttt{ARC}) & Beterov quasiclassical: $34.6\,\mu\mathrm{s}$ \cite{beterov_2008_quasiclassical} & $\mathbf{34.37\,\mu\mathrm{s}}$ ($+0.19\sigma$, w/ PI); $34.57$ (bb, $+0.04\%$ \texttt{ARC}) & $88\,\mathrm{ms}$ vs. $25\,\mathrm{ms}$ \tabularnewline
 $^{87}\text{Rb}$ $70S$ pair $C_6$ & $-862.7\,\mathrm{GHz}\,\mu\mathrm{m}^6$ (Th., \texttt{ARC 3.0}) & \texttt{ARC 3.0} pert. $C_6$: $-862.7$ & \texttt{PairInt v2} non-pert. \cite{mgerle_2026_pairinteraction} & $\mathbf{-862.6\,\mathrm{GHz}\,\mu\mathrm{m}^6}$ (10-pt non-pert. curve) & $\mathbf{51\,\mathrm{ms}}$ vs. $157\,\mathrm{ms}$ ($3.1\times$ faster) \tabularnewline
 $^{87}\text{Rb}$ $53D_{3/2}$ order-5 $V(4\,\mu\mathrm{m})$ & $-3.476\,\mathrm{MHz}$ (Th., \texttt{PairInt v2}) & \texttt{ARC 3.0} pert. $C_6$: $16.01\,\mathrm{GHz}\,\mu\mathrm{m}^6$ & \texttt{PairInt v2} order-5 \cite{mgerle_2026_pairinteraction} & $\mathbf{-3.568\,\mathrm{MHz}}$ ($+2.6\%$, $C_5=+0.207$) & $\mathbf{99\,\mathrm{ms}}$ vs. $231\,\mathrm{ms}$ ($2.3\times$ faster) \tabularnewline
 $^{88}\text{Sr}$ $^1S_0\text{--}^3P_0$ magic $\lambda_{\mathrm{m}}$ & $813.428\,\mathrm{nm}$ (Expt. \cite{safronova_2012_blackbody}) & Bare 2e CI: $713.9\,\mathrm{nm}$ ($-12.2\%$); \texttt{ARC}: N/A & CI+all-order: $813.4\,\mathrm{nm}$ (exp. $E$ \cite{safronova_2012_blackbody}) & $\mathbf{817.2\,\mathrm{nm}}$ ($+0.47\%$, $Z$ only) / $814.4$ (exp. $E$) & $50\,\mathrm{s}$ cold (full 2e CI+$GW$) \tabularnewline
@@ -61,7 +61,7 @@ $^{171}\text{Yb}$ $54.28\,F=\frac{1}{2}$ $C_6(90^\circ)$ & $+34.0(3.0)\,\mathrm{
 \end{tabular}
 \end{table*}
 
-\begin{table*}[tp]
+\begin{table*}[t]
 \centering
 \caption{Capability and trade-off map comparing \texttt{fugu} against established relativistic atomic-structure codes and Rydberg toolkits, including explicit limitations.}
 \label{tab:comparison}
@@ -81,7 +81,7 @@ Code / suite & Spatial basis & Relativity / nucleus & Core corr. & High-$n$ brid
 \texttt{ARC 3.0} \cite{robertson_2020_arc} & $x=\sqrt{r}$ Numerov & Empirical $V_l(r)$ & Parametric & Hard cutoff & Ritz / basic & $C_6$ + Stark & Fast 1e Rydberg; weak on Cooper / 2e \tabularnewline
 \texttt{PairInt v2} \cite{mgerle_2026_pairinteraction} & $x=\sqrt{r}$ Numerov & Empirical / MQDT & Parametric & Hard cutoff & Fano MQDT & Full order-5 & Strong pair physics; external MQDT input \tabularnewline
 \texttt{mqdtfit} \cite{potvliege_2024_mqdtfit} & Analytical MQDT & Empirical $K(E)$ & Implicit & Exact Seaton & Multi-ch. fit & None & Dedicated MQDT fitting only \tabularnewline
-\textbf{\texttt{fugu}} & Graded FE-DVR & ZORA, point nuc., no Breit/QED & $\Sigma_1$ ($\lambda_l$ cal. 1e) + RPA / $GW$ & $C^1$ bridge (tuned $r_{\mathrm{cp}}$) & $\le 2$e CI+$GW$ + pole-safe MQDT & Full order-5 + $FJ$ & Unified ms to $50\,\mathrm{s}$ pipeline; post-hoc $1\sigma$ bars \tabularnewline
+\textbf{\texttt{fugu}} & Graded FE-DVR & ZORA, point nuc. (Fermi diag.), no Breit/QED & $\Sigma_1$ ($\lambda_l$ cal. 1e) + RPA / $GW$ & $C^1$ bridge + BBR PI & $\le 2$e CI+$GW$ + pole-safe MQDT & Full order-5 + $FJ$ & Unified ms to $50\,\mathrm{s}$ pipeline; audited $1\sigma$ bars \tabularnewline
 \bottomrule
 \end{tabular}
 \end{table*}

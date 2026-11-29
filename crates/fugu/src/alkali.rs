@@ -115,6 +115,8 @@ pub struct AlkaliAtom {
     h_df_by_lj: BTreeMap<(usize, i32), DMatrix<f64>>,
     /// Local DFCP core-polarization seed radii `rho` calibrated to `n_base` for C^1 Rydberg matching.
     rho_dfcp_by_lj: BTreeMap<(usize, i32), f64>,
+    /// Whether spectroscopic low-`n` anchors calibrate `lambda_l`, fine-structure shifts, and `level()`.
+    calibrate_brueckner: bool,
 }
 
 fn kappa_for(l: usize, j: f64) -> i32 {
@@ -140,11 +142,27 @@ impl AlkaliAtom {
     /// Build a complete alkali solver using the default disk cache (`~/.cache/fugu`).
     pub fn new(data: AtomData) -> Result<Self> {
         let cache = default_cache_dir();
-        Self::new_with_cache(data, cache.as_deref())
+        Self::new_with_options(data, cache.as_deref(), true)
+    }
+
+    /// Build a pure ab initio (unscaled `lambda_l = 1`, zero fine-structure shift, zero empirical
+    /// energy anchor lookup) one-valence solver for direct comparison against calibrated `AlkaliAtom::new`.
+    pub fn new_unscaled(data: AtomData) -> Result<Self> {
+        let cache = default_cache_dir();
+        Self::new_with_options(data, cache.as_deref(), false)
     }
 
     /// Build a complete one-valence (alkali or singly charged alkali-like ion) solver with an explicit optional cache directory.
     pub fn new_with_cache(data: AtomData, cache_dir: Option<&Path>) -> Result<Self> {
+        Self::new_with_options(data, cache_dir, true)
+    }
+
+    /// Build a one-valence solver with explicit cache directory and Brueckner calibration mode.
+    pub fn new_with_options(
+        data: AtomData,
+        cache_dir: Option<&Path>,
+        calibrate_brueckner: bool,
+    ) -> Result<Self> {
         if !data.is_one_valence() {
             bail!("species {} is not a one-valence alkali or alkali-like ion", data.species);
         }
@@ -171,6 +189,7 @@ impl AlkaliAtom {
             h_by_lj: BTreeMap::new(),
             h_df_by_lj: BTreeMap::new(),
             rho_dfcp_by_lj: BTreeMap::new(),
+            calibrate_brueckner,
         };
         atom.calibrate_low_channels();
         Ok(atom)
@@ -275,7 +294,8 @@ impl AlkaliAtom {
         // ZORA residuals (~5-15 cm^-1) are absorbed as a pure relativistic energy shift rather than
         // distorting the p1/2 vs p3/2 radial wavefunction ratio (which governs D2/D1 tune-out!).
         let mut lam_by_l: BTreeMap<usize, f64> = BTreeMap::new();
-        for l_grp in [1usize, 2usize] {
+        if self.calibrate_brueckner {
+            for l_grp in [1usize, 2usize] {
             let j_lo = l_grp as f64 - 0.5;
             let j_hi = l_grp as f64 + 0.5;
             let k_lo = kappa_for(l_grp, j_lo);
@@ -355,17 +375,21 @@ impl AlkaliAtom {
                 }
             }
         }
+        }
 
         for (l, j) in targets {
             let kap = kappa_for(l, j);
             let n0 = self.data.n_base(l);
             let key_lbl = format!("{}{}{}/2", n0, l_letter(l), (2.0 * j).round() as i32);
-            let e_target = self
-                .data
-                .quantum_defects
-                .as_ref()
-                .and_then(|qd| qd.low_n_anchors.get(&key_lbl))
-                .map(|(eb_cm, _)| -eb_cm / h_cm);
+            let e_target = if self.calibrate_brueckner {
+                self.data
+                    .quantum_defects
+                    .as_ref()
+                    .and_then(|qd| qd.low_n_anchors.get(&key_lbl))
+                    .map(|(eb_cm, _)| -eb_cm / h_cm)
+            } else {
+                None
+            };
 
             // Always cache the pure local-exchange ZORA DF Hamiltonian for exact C^1 Rydberg bridge matching
             let h_df_base = self.build_df_channel_hamiltonian(l, j);
@@ -525,6 +549,29 @@ impl AlkaliAtom {
         let z_net = self.data.z_net_f();
         let z2 = z_net * z_net;
         let lbl = format!("{}{}{}/2", n, l_letter(l), (2.0 * j).round() as i32);
+
+        // 0. Pure ab initio (unscaled lambda_l = 1) eigensystem energies when calibration is disabled
+        if !self.calibrate_brueckner && l <= 2 {
+            let kap = kappa_for(l, j);
+            if let (Some((evals, _)), Some(idx)) = (self.low_spec.get(&(l, kap)), n.checked_sub(l + 1)) {
+                if idx < evals.len() && evals[idx] < 0.0 {
+                    let eb_cm = -evals[idx] * h_cm;
+                    let nu = z_net * (rmu / eb_cm).sqrt();
+                    return AlkaliLevel {
+                        species: self.data.species.clone(),
+                        n,
+                        l,
+                        j,
+                        energy_au: -eb_cm / HA_TO_CM,
+                        binding_energy_cm: eb_cm,
+                        binding_energy_ghz: eb_cm * CM_TO_GHZ,
+                        nu,
+                        quantum_defect: (n as f64) - nu,
+                        method: "ab_initio_brueckner_fedvr".to_string(),
+                    };
+                }
+            }
+        }
 
         // 1. Check exact low-n spectroscopic anchor first
         if let Some(qd) = &self.data.quantum_defects {
@@ -1210,6 +1257,90 @@ impl AlkaliAtom {
         }
 
         (alpha_val + alpha_core, alpha_core)
+    }
+
+    /// Valence-core Pauli-blocking counterterm `delta_alpha_vc(omega)` (`a0^3`) subtracting the
+    /// core `c -> v` dipole excitations blocked by the single occupied `ns_{1/2}` valence electron.
+    ///
+    /// Returns `(delta_vc_bare, delta_vc_rpa)`:
+    /// - `delta_vc_bare`: independent-particle counterterm `-(1/3) sum_c (e_v - e_c) |<c||d||v>|^2 / ((e_v - e_c)^2 - w^2)`.
+    /// - `delta_vc_rpa`: linear-response TDHF-RPA projection `-(1/3) sum_c (e_v - e_c) <c||d||v><c||d_RPA||v> / ((e_v - e_c)^2 - w^2)`
+    ///   using the converged ionic-core RPA field. Identically zero for `Li` (`1s^2` core, no `p` core shells).
+    pub fn delta_alpha_vc_au(&self, omega_au: f64) -> (f64, f64) {
+        if self.core.orbitals.is_empty() {
+            return (0.0, 0.0);
+        }
+        let n_grid = self.grid.n();
+        let n_core_s = crate::constants::core_shells_by_l_znet(
+            self.data.atomic_number(),
+            self.data.z_net.max(1),
+            0,
+        );
+        let (ev_s, v_s) = &self.low_spec[&(0, -1)];
+        let e_v = ev_s[n_core_s];
+        let psi_v: Vec<f64> = v_s.column(n_core_s).iter().copied().collect();
+        let zero_dv = vec![0.0; n_grid];
+
+        let (_, _, dv_rpa, rpa_u) = if omega_au.abs() < 1.0e-12 {
+            (
+                self.core.alpha_d_rpa_0,
+                self.core.beta_rpa_0,
+                self.core.dv_rpa_0.clone(),
+                self.core.rpa_u_0.clone(),
+            )
+        } else {
+            solve_rel_rpa_core_full(
+                self.data.atomic_number(),
+                &self.grid,
+                &self.g_k,
+                &self.core.v_dir,
+                &self.core.orbitals,
+                omega_au,
+            )
+        };
+
+        let mut dvc_bare = 0.0;
+        let mut dvc_rpa = 0.0;
+        for (jp, kap) in [(0.5f64, 1i32), (1.5f64, -2i32)] {
+            let d_bare_vec = apply_rpa_dipole_to_vec(
+                1,
+                jp,
+                0,
+                0.5,
+                &psi_v,
+                &self.grid,
+                &self.g_k,
+                &self.core.orbitals,
+                &zero_dv,
+                &[],
+            );
+            let d_rpa_vec = apply_rpa_dipole_to_vec(
+                1,
+                jp,
+                0,
+                0.5,
+                &psi_v,
+                &self.grid,
+                &self.g_k,
+                &self.core.orbitals,
+                &dv_rpa,
+                &rpa_u,
+            );
+            for oc in self.core.orbitals.iter().filter(|o| o.l == 1 && o.kappa == kap) {
+                let de = e_v - oc.energy_au;
+                let denom = de * de - omega_au * omega_au;
+                if denom.abs() < 1.0e-12 {
+                    continue;
+                }
+                let oc_v = DVector::from_column_slice(&oc.psi);
+                let db = oc_v.dot(&d_bare_vec);
+                let dr = oc_v.dot(&d_rpa_vec);
+                // 2 / (3 * (2*j_v + 1)) = 1/3 for j_v = 1/2
+                dvc_bare -= (1.0 / 3.0) * de * db * db / denom;
+                dvc_rpa -= (1.0 / 3.0) * de * db * dr / denom;
+            }
+        }
+        (dvc_bare, dvc_rpa)
     }
 
     /// Ground-state hyperfine shift `Delta E_F` in atomic units for `F` if specified.

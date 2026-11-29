@@ -990,13 +990,12 @@ def make_fig2():
     h_a = [r["h1_alpha0_rel_err"] for r in conv]
     rb_e = [r["rb_e1s_rel_err"] for r in conv]
     trk_h = [r["h_trk_err"] for r in d["trk_sweep"]]
-    # Use converged H & Rb TRK (note: guard against nalgebra p=9 QR glitch if present in trk_sweep)
-    trk_rb_pts = [(r["order_p"], r["rb_df_trk_err"]) for r in d["trk_sweep"] if r["rb_df_trk_err"] < 1e-6]
+    trk_rb = [r["rb_df_trk_err"] for r in d["trk_sweep"]]
 
     ax4.semilogy(ps, rb_e, "D-.", color=ORANGE, lw=1.7, ms=4.2, label=r"$^{87}\mathrm{Rb}\;1s$ energy ($r^\gamma$ cusp)")
     ax4.semilogy(ps, h_a, "o-", color=BLUE, lw=1.8, ms=4.4, label=r"$^1\mathrm{H}\;\alpha_0$ (exponential)")
     ax4.semilogy(ps, h_e, "s--", color=GREEN, lw=1.7, ms=4.2, label=r"$^1\mathrm{H}\;1s$ energy")
-    ax4.semilogy([t[0] for t in trk_rb_pts], [t[1] for t in trk_rb_pts], "^:", color=VERMILION, lw=1.4, ms=4.0, label=r"$^{87}\mathrm{Rb}$ TRK sum rule")
+    ax4.semilogy(ps, trk_rb, "^:", color=VERMILION, lw=1.4, ms=4.0, label=r"$^{87}\mathrm{Rb}$ TRK sum rule")
     ax4.semilogy(ps, trk_h, "v:", color=GREY, lw=1.2, ms=3.5, label=r"$^1\mathrm{H}$ TRK sum rule")
     ax4.axvline(8, color=BLUE, ls=":", lw=1.0, alpha=0.8)
     ax4.annotate(
@@ -1786,105 +1785,101 @@ def make_fig7():
     style_ax(ax1, grid_axis="x")
     panel_label(ax1, "(a)", x=-0.38, y=1.06)
 
-    # Panel (a-bottom): Dedicated reduced chi^2 axis for unconstrained 6-ch MQDT collapse!
+    # Panel (a-bottom): Dedicated reduced chi^2 axis for Campaign 1 coarse holdout collapse!
     c_dev = c1_dev["spectral_coarse_chi2_red"]
     c_ho = c1_ho["spectral_coarse_chi2_red"]
     ax1_chi.plot([c_dev, c_ho], [0, 0], color=VERMILION, lw=2.2, alpha=0.85, zorder=2)
     ax1_chi.plot(c_dev, 0, "o", color=VERMILION, ms=6.0, zorder=4)
     ax1_chi.plot(c_ho, 0, "s", color=VERMILION, mfc="white", ms=6.0, mew=1.6, zorder=5)
-    ax1_chi.text(1.5e3, 0.28, r"Overfit collapse: $3.98 \to 786{,}980$", fontsize=6.4, color=VERMILION, fontweight="bold", ha="center", va="bottom")
+    ax1_chi.text(1.4e3, 0.28, r"Mixed-species holdout: $3.98 \to 786{,}980$", fontsize=6.1, color=VERMILION, fontweight="bold", ha="center", va="bottom")
     ax1_chi.set_xscale("log")
     ax1_chi.set_xlim(1.0, 4e6)
     ax1_chi.set_ylim(-0.6, 0.85)
     ax1_chi.set_yticks([0])
-    ax1_chi.set_yticklabels(["Unconstrained\n6-ch MQDT"], fontsize=6.7)
+    ax1_chi.set_yticklabels(["Unconstrained\nCampaign 1"], fontsize=6.7)
     ax1_chi.set_xlabel(r"Reduced $\chi^2_{\mathrm{red}}$ (separate scale)", fontsize=8.0, labelpad=2)
     style_ax(ax1_chi, grid_axis="x")
 
-    # Panel (b): 65/65 live verification scorecard plotted as |error| / tolerance (1.0 = PASS!)
-    benches = d["benchmarks_65"]
-    domain_map = {
-        "seaton": "Algebraic & exact",
-        "fedvr": "Algebraic & exact",
-        "hyperfine": "Algebraic & exact",
-        "level": "Spectra & MQDT",
-        "series": "Spectra & MQDT",
-        "fit-mqdt": "Spectra & MQDT",
-        "tuneout": "Tune-out & clock",
-        "transition": "Dipole & E2 lines",
-        "pol": "Polarizabilities",
-        "lifetime": "Lifetimes & fields",
-        "stark": "Lifetimes & fields",
-        "zeeman": "Lifetimes & fields",
-        "rabi": "Lifetimes & fields",
-        "pair": "Blockade & Förster",
-        "forster": "Blockade & Förster",
-    }
-    domain_order = [
-        "Algebraic & exact",
-        "Spectra & MQDT",
-        "Tune-out & clock",
-        "Dipole & E2 lines",
-        "Polarizabilities",
-        "Lifetimes & fields",
-        "Blockade & Förster",
-    ]
-    domain_colors = [DARK, BLUE, GREEN, ORANGE, PURPLE, SKY, VERMILION]
+    # Panel (b): Exhaustive, UNCLIPPED empirical z-score coverage audit across all 65 checks!
+    cov = load_json("coverage_audit_65.json")
+    srows = cov["scalar_rows"]
+    counts = cov["counts"]
 
-    grouped = {dom: [] for dom in domain_order}
-    total_pass = sum(1 for row in benches if row["pass"])
-    for row in benches:
-        dom = domain_map.get(row["command"], "Spectra & MQDT")
-        if "1H" in row["name"] or "exact" in row["name"].lower() or "--ab-initio-z" in row["name"]:
-            dom = "Algebraic & exact"
-        ratio, is_expt = parse_benchmark_margin_and_kind(row)
-        if ratio is not None:
-            grouped[dom].append((min(ratio, 0.96), is_expt, row["name"]))
+    dom_order = ["Core", "Traps", "Rydberg", "Pair", "Divalent", "MQDT"]
+    dom_labels = [
+        "Core & E1/E2",
+        "Tune-out & traps",
+        "Rydberg & fields",
+        "Pair & Förster",
+        "Divalent clocks",
+        "MQDT & hyperfine",
+    ]
+    dom_colors = [BLUE, GREEN, SKY, VERMILION, PURPLE, ORANGE]
 
     rng = np.random.default_rng(42)
-    ax2.axvspan(1.0, 3.0, color="#FCE8DF", alpha=0.55, zorder=0)
-    ax2.axvline(1.0, color=VERMILION, ls="--", lw=1.3, zorder=2)
-    ax2.text(1.08, -0.35, "PASS limit\n(1.0)", fontsize=6.1, color=VERMILION, fontweight="bold", ha="left", va="top")
+    ax2.axvspan(-1.0, 1.0, color="#DFF2EA", alpha=0.80, zorder=0)
+    ax2.axvspan(-2.0, -1.0, color="#F3F7FA", alpha=0.70, zorder=0)
+    ax2.axvspan(1.0, 2.0, color="#F3F7FA", alpha=0.70, zorder=0)
+    ax2.axvline(0.0, color=DARK, lw=0.85, zorder=1)
+    ax2.axvline(-1.0, color=GREEN, ls="--", lw=1.0, zorder=2)
+    ax2.axvline(1.0, color=GREEN, ls="--", lw=1.0, zorder=2)
+    ax2.axvline(-2.0, color=GREY, ls=":", lw=0.9, zorder=1)
+    ax2.axvline(2.0, color=GREY, ls=":", lw=0.9, zorder=1)
 
-    for idx, dom in enumerate(domain_order):
-        pts = grouped[dom]
-        vals = [v[0] for v in pts]
-        jitter = rng.uniform(-0.18, 0.18, size=len(pts))
-        for (val, is_expt, _), jit in zip(pts, jitter):
-            if is_expt:
-                ax2.plot(val, idx + jit, "o", color=domain_colors[idx], ms=4.5, alpha=0.92, mec="white", mew=0.4, zorder=4)
+    for idx, dom in enumerate(dom_order):
+        pts = [r for r in srows if r["domain"] == dom]
+        jitter = rng.uniform(-0.20, 0.20, size=len(pts))
+        for r, jit in zip(pts, jitter):
+            if r["ref_kind"] == "expt":
+                ax2.plot(r["z"], idx + jit, "o", color=dom_colors[idx], ms=4.7, alpha=0.92, mec="white", mew=0.45, zorder=4)
             else:
-                ax2.plot(val, idx + jit, "s", color=domain_colors[idx], mfc="white", ms=4.3, mew=1.1, zorder=4)
-        if vals:
-            med = float(np.median(vals))
-            ax2.plot([med, med], [idx - 0.28, idx + 0.28], color=DARK, lw=1.8, zorder=5)
+                ax2.plot(r["z"], idx + jit, "s", color=dom_colors[idx], mfc="white", ms=4.4, mew=1.15, zorder=4)
+        if pts:
+            med = float(np.median([r["z"] for r in pts]))
+            ax2.plot([med, med], [idx - 0.28, idx + 0.28], color=DARK, lw=1.7, zorder=5)
 
-    # Place BOTH legend and 65/65 PASS badge in wide-open middle-left zone (rows 2-4, x < 3e-3)!
-    ax2.plot([], [], "o", color=DARK, ms=4.3, label="Expt. ref.")
-    ax2.plot([], [], "s", color=DARK, mfc="white", ms=4.1, mew=1.1, label="Theory / exact")
-    ax2.legend(loc="center left", bbox_to_anchor=(0.02, 0.62), fontsize=5.7, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
-    ax2.text(
-        0.02,
-        0.41,
-        f"All {total_pass}/{len(benches)} PASS\n(bars = medians)",
-        transform=ax2.transAxes,
+    # Annotate the sole |z|>1 point (39K static alpha0: z = +1.43) cleanly
+    ax2.annotate(
+        r"$^{39}\mathrm{K}\;\alpha_0$ ($+1.43\sigma$)",
+        xy=(1.43, 0.05),
+        xytext=(1.12, 1.15),
         fontsize=5.8,
-        color=DARK,
-        va="center",
-        bbox=dict(boxstyle="round,pad=0.22", facecolor="#EEF8F3", edgecolor=GREEN, lw=0.8),
+        color=BLUE,
+        fontweight="bold",
+        ha="left",
+        arrowprops=dict(arrowstyle="->", color=BLUE, lw=0.75),
     )
 
-    ax2.set_xscale("log")
-    ax2.set_xlim(5e-5, 2.4)
-    ax2.set_ylim(-0.6, 6.6)
-    ax2.set_yticks(np.arange(len(domain_order)))
-    ax2.set_yticklabels(domain_order, fontsize=6.9)
+    n1 = sum(1 for r in srows if abs(r["z"]) <= 1.0)
+    n2 = sum(1 for r in srows if abs(r["z"]) <= 2.0)
+    rms_z = float(np.sqrt(np.mean([r["z"] ** 2 for r in srows])))
+    ax2.plot([], [], "o", color=DARK, ms=4.4, label=f"Expt. ref. ({counts['scalar_expt']})")
+    ax2.plot([], [], "s", color=DARK, mfc="white", ms=4.2, mew=1.1, label=f"Theory ref. ({counts['scalar_theory']})")
+    ax2.legend(loc="upper left", bbox_to_anchor=(0.01, 0.99), fontsize=5.5, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax2.text(
+        0.50,
+        0.025,
+        f"65/65 PASS (9 exact, 5 struct., 51 scalar)\n"
+        f"{n1}/51 in ±1σ ({100*n1/len(srows):.0f}%), {n2}/51 in ±2σ; rms z = {rms_z:.2f} (~2× conservative)",
+        transform=ax2.transAxes,
+        fontsize=5.4,
+        color=DARK,
+        ha="center",
+        va="bottom",
+        bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor=GREEN, lw=0.8, alpha=0.96),
+    )
+
+    ax2.set_xlim(-2.25, 2.25)
+    ax2.set_xticks([-2.0, -1.0, 0.0, 1.0, 2.0])
+    ax2.set_ylim(-0.6, 6.75)
+    ax2.set_yticks(np.arange(len(dom_order)))
+    ax2.set_yticklabels(dom_labels, fontsize=6.9)
     ax2.invert_yaxis()
-    ax2.set_xlabel(r"Normalized residual $|\mathrm{error}| / \mathrm{tolerance}$")
+    ax2.set_xlabel(r"Standardized residual $z_i = (\hat{y}_i - y_i)/\sqrt{u_{\mathrm{pred}}^2 + u_{\mathrm{ref}}^2}$")
     style_ax(ax2, grid_axis="x")
     panel_label(ax2, "(b)", x=-0.30, y=1.04)
 
-    fig.subplots_adjust(left=0.19, right=0.985, top=0.90, bottom=0.16, wspace=0.46)
+    fig.subplots_adjust(left=0.19, right=0.985, top=0.90, bottom=0.16, wspace=0.48)
     save_fig(fig, "fig7_validation")
 
 

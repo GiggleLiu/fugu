@@ -62,7 +62,17 @@ Spontaneous Einstein $A$ decay rates ($E_k < E_0$) and finite-temperature blackb
 \begin{equation}
 A_{0 \to k} = \frac{4 |\omega_{0k}|^3}{3 c^3 (2j_0 + 1)} \bigl|\langle 0 \| d_{\mathrm{eff}} \| k \rangle\bigr|^2, \qquad \Gamma_{\mathrm{BBR}} = \sum_k \frac{A_{0 \to k}}{\exp\bigl(\hbar|\omega_{0k}| / (k_B T)\bigr) - 1},
 \end{equation}
-giving $\tau_{\mathrm{tot}}^{-1} = \sum_{E_k < E_0} A_{0 \to k} + \Gamma_{\mathrm{BBR}}$. Just as in \texttt{ARC 3.0}, direct BBR photoionization to the continuum (typically $1\%$ to $3\%$ of $\Gamma_{\mathrm{BBR}}$ for $n = 50\text{ to }70$ \cite{beterov_2008_quasiclassical}) is omitted.
+giving bound-bound lifetime $\tau_{\mathrm{bb}}^{-1} = \sum_{E_k < E_0} A_{0 \to k} + \Gamma_{\mathrm{BBR}}$ for direct comparison with \texttt{ARC 3.0}. To include direct blackbody-radiation photoionization into the continuum at temperature $T$, we evaluate the energy-normalized continuum radial wavefunction $u_{\varepsilon l'}(r)$ ($\langle \varepsilon' l' | \varepsilon l' \rangle = \delta(\varepsilon' - \varepsilon)$) on the exact same $x = \sqrt{r}$ Numerov grid. At an asymptotic matching radius $r_{\mathrm{ref}} \ge \max(r_{\max}, 250 / Z_{\mathrm{net}})$, the Milne amplitude $w(r)$ satisfies $w'' + k^2(r) w = w^{-3}$ with $k^2(r) = 2\varepsilon + 2Z_{\mathrm{net}}/r - l'(l'+1)/r^2$, solved iteratively from the WKB leading term $w_0 = k^{-1/2}$ to fourth order. Adding the short-range quantum defect phase $\pi\delta_{l'j'}$ to the pure-Coulomb regular phase $\phi_{\mathrm{Coul}}(r_{\mathrm{ref}})$ sets the exact asymptotic boundary condition
+\begin{equation}
+u_{\varepsilon l'}(r_{\mathrm{ref}}) = \sqrt{\frac{2}{\pi}}\, w(r_{\mathrm{ref}})\sin\bigl(\phi_{\mathrm{Coul}}(r_{\mathrm{ref}}) + \pi\delta_{l'j'}\bigr),
+\label{eq:milne_cont}
+\end{equation}
+which integrates inward to evaluate the squared radial bound-free dipole $R_{\mathrm{bf}}^2(\varepsilon) = |\langle \varepsilon l' | r | \nu_0 l_0 \rangle|^2$. Integrating over continuum photoelectron energy $\varepsilon = u\, k_B T$ across two $16$-point Gauss-Legendre panels $u \in [0, 3]$ and $[3, 20]$ yields the direct BBR photoionization rate
+\begin{equation}
+\Gamma_{\mathrm{PI}}(T) = \sum_{l' = l_0 \pm 1,\, j'} \frac{4\,\langle l_0 j_0 \| C^{(1)} \| l' j' \rangle^2}{3 c^3 (2j_0 + 1)} \int_0^\infty \frac{(\omega_{\mathrm{ion}} + \varepsilon)^3\, R_{\mathrm{bf}}^2(\varepsilon)}{\exp\bigl[(\omega_{\mathrm{ion}} + \varepsilon)/(k_B T)\bigr] - 1}\, d\varepsilon,
+\label{eq:bbr_pi}
+\end{equation}
+where $\omega_{\mathrm{ion}} = -E_0$ is the binding energy, giving total lifetime $\tau_{\mathrm{tot,PI}}^{-1} = \tau_{\mathrm{bb}}^{-1} + \Gamma_{\mathrm{PI}}(T)$. On bare hydrogen $1s \to \varepsilon p$ at threshold $\varepsilon \to 0^+$, Eq.~\eqref{eq:milne_cont} matches the exact analytical Stobbe value $256/e^4 \approx 4.6888\,a_0^2/E_h$ to $< 0.15\%$; on $^{87}\text{Rb}$ $50S$ to $80S$ at $300\,\mathrm{K}$, Eq.~\eqref{eq:bbr_pi} agrees with Beterov \textit{et al.}'s quasiclassical formula \cite{beterov_2009_ionization} to $0.1\%$ to $3.9\%$ and reduces total lifetimes by $0.81\%$ to $1.23\%$ ($0.59\%$ at $40S$).
 
 For two Rydberg atoms separated by $R$ at angle $\theta$ relative to the quantization axis in external electric field $\mathcal{E}$ and magnetic field $B$, we first diagonalize single-atom Stark-Zeeman-diamagnetic Hamiltonians including the exact $r^2 \sin^2\theta$ diamagnetic term. We then build the pair basis $\{|a, b\rangle\}$ within energy cutoff and $\Delta n$ window and assemble the non-perturbative multipole interaction up to order $q_{\max} = 5$ \cite{weber_2016_calculation,mgerle_2026_pairinteraction}:
 \begin{equation}

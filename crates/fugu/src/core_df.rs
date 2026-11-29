@@ -195,48 +195,11 @@ pub fn solve_frozen_core_rel_hf_znet(
                 let k_ex = build_fock_exchange(lc, jc, &orbitals, g_k);
                 h += k_ex;
             }
-            let eig = h.clone().symmetric_eigen();
-            let mut order: Vec<usize> = (0..n).collect();
-            order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
+            let (evals, evecs) = FeDvr::checked_symmetric_eigen(&h);
 
             for (idx_shell, &(nc, jv)) in list.iter().enumerate() {
-                let col = order[idx_shell];
-                let mut e_val = eig.eigenvalues[col];
-                let mut psi_vec = eig.eigenvectors.column(col).into_owned();
-                // Guard against rare nalgebra tridiagonal-QR eigenvector loss on stiff high-p grids
-                // (max_eig ~ 10^8 Ha): if ||H psi - E psi|| is large, recover via shifted inverse iteration.
-                let res_norm = (&h * &psi_vec - &psi_vec * e_val).norm();
-                if res_norm > 1.0e-3 {
-                    let mut w = orbitals
-                        .iter()
-                        .find(|o| o.n == nc && o.l == lc && o.kappa == kap)
-                        .map(|o| DVector::from_vec(o.psi.clone()))
-                        .unwrap_or_else(|| {
-                            let z_eff = (zf / (nc as f64)).max(1.0);
-                            DVector::from_fn(n, |i, _| {
-                                let ri = grid.r[i];
-                                grid.w[i].sqrt() * ri.powi((lc + 1) as i32) * (-z_eff * ri).exp()
-                            })
-                        });
-                    let mut h_sh = h.clone();
-                    for i in 0..n {
-                        h_sh[(i, i)] -= e_val;
-                    }
-                    let lu = h_sh.lu();
-                    for _ in 0..4 {
-                        if let Some(sol) = lu.solve(&w) {
-                            let nm = sol.norm();
-                            if nm > 0.0 && nm.is_finite() {
-                                w = sol / nm;
-                            }
-                        }
-                    }
-                    let e_new = w.dot(&(&h * &w));
-                    if (&h * &w - &w * e_new).norm() < res_norm {
-                        e_val = e_new;
-                        psi_vec = w;
-                    }
-                }
+                let e_val = evals[idx_shell];
+                let psi_vec = evecs.column(idx_shell).into_owned();
                 let mut psi: Vec<f64> = psi_vec.iter().copied().collect();
                 // Fix sign so inner lobe is positive
                 if let Some(&first_sig) = psi.iter().find(|&&v| v.abs() > 1.0e-4) {
@@ -1069,16 +1032,8 @@ pub fn build_brueckner_sigma1(
                 h[(i, i)] += v_loc[i];
             }
             h += build_fock_exchange(l, jv, orbitals, g_k);
-            let eig = h.clone().symmetric_eigen();
-            let mut order: Vec<usize> = (0..n).collect();
-            order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
+            let (evals_all, evecs_all) = FeDvr::checked_symmetric_eigen(&h);
             let n_occ = orbitals.iter().filter(|o| o.l == l && o.kappa == kap).count();
-            let mut evals_all = Vec::with_capacity(n);
-            let mut evecs_all = DMatrix::<f64>::zeros(n, n);
-            for (c_new, &c_old) in order.iter().enumerate() {
-                evals_all.push(eig.eigenvalues[c_old]);
-                evecs_all.set_column(c_new, &eig.eigenvectors.column(c_old));
-            }
             let n_virt = n.saturating_sub(n_occ);
             let evals_virt = evals_all[n_occ..].to_vec();
             let evecs_virt = evecs_all.columns(n_occ, n_virt).into_owned();
