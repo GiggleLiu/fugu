@@ -64,6 +64,25 @@ fn cli_every_subcommand_emits_valid_json() {
     assert!(lf["tau_total_us"].as_f64().unwrap() > 140.0);
     assert!(lf["uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0);
 
+    let coh = run_json(&[
+        "coherence",
+        "87Rb",
+        "--wavelength",
+        "1064",
+        "--trap-depth-mk",
+        "1.0",
+        "--temp-uk",
+        "20",
+        "--b-field-g",
+        "3.0",
+        "--delta-b-mg",
+        "1.0",
+    ]);
+    assert!((coh["beta_zeeman_hz_per_g2"].as_f64().unwrap() - 575.15).abs() < 1.0);
+    assert!(coh["t1_raman_hyperfine_s"].as_f64().unwrap() > 100.0);
+    assert!(coh["t2_star_thermal_ms"].as_f64().unwrap() > 1.0);
+    assert!(coh["t2_star_zeeman_ms"].as_f64().unwrap() > 10.0);
+
     let pol = run_json(&["pol", "87Rb", "5S1/2", "--wavelength", "0", "--density", "1e18"]);
     assert!(pol["alpha_scalar_au"].as_f64().unwrap() > 315.0);
     assert!(pol["dielectric"]["epsilon_r"].as_f64().unwrap() > 1.0);

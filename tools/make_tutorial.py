@@ -53,6 +53,18 @@ COMMANDS = [
     ("tuneout_mg24_ci", ["tuneout", "24Mg", "--ab-initio-ci"]),
     ("tuneout_sr88_ci", ["tuneout", "88Sr", "--ab-initio-ci"]),
     ("pol_mg24_static", ["pol", "24Mg", "3_1S0", "--wavelength", "0"]),
+    ("coherence_rb87_852", [
+        "coherence", "87Rb", "--wavelength", "852", "--trap-depth-mk", "1.0",
+        "--temp-uk", "20", "--b-field-g", "3.0", "--delta-b-mg", "1.0",
+    ]),
+    ("coherence_rb87_1064", [
+        "coherence", "87Rb", "--wavelength", "1064", "--trap-depth-mk", "1.0",
+        "--temp-uk", "20", "--b-field-g", "3.0", "--delta-b-mg", "1.0",
+    ]),
+    ("coherence_cs133_1064", [
+        "coherence", "133Cs", "--wavelength", "1064", "--trap-depth-mk", "1.0",
+        "--temp-uk", "20", "--b-field-g", "3.0", "--delta-b-mg", "1.0",
+    ]),
 ]
 
 numbers = {}

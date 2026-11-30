@@ -40,9 +40,10 @@ pub use dcb::qed::{QedConfig, QedModel};
 pub use dcb::rpa4c::Rpa4cSolution;
 pub use divalent::{DivalentAtom, DivalentLevel};
 pub use fields::{
-    clausius_mossotti, compute_lifetime, compute_single_photon_drive, compute_stark_map,
-    compute_two_photon_rabi, compute_zeeman_map, single_atom_dressed_energy_au, DielectricEstimate,
-    LifetimeResult, SinglePhotonDriveResult, StarkResult, TwoPhotonResult, ZeemanResult,
+    clausius_mossotti, compute_hyperfine_tweezer_coherence, compute_lifetime,
+    compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi, compute_zeeman_map,
+    single_atom_dressed_energy_au, DielectricEstimate, LifetimeResult, SinglePhotonDriveResult,
+    StarkResult, TweezerCoherenceResult, TwoPhotonResult, ZeemanResult,
 };
 pub use hyperfine_mqdt::{HyperfineMqdtAtom, HyperfineMqdtLevel};
 pub use mqdt_fit::{

@@ -20,14 +20,14 @@ use fugu::uncertainty::{
     tweezer_pol_unc, zeeman_unc,
 };
 use fugu::{
-    build_builtin_mqdt_fit_input, clausius_mossotti, compute_lifetime, compute_pair_interaction,
-    compute_pair_interaction_ext, compute_resonant_c3, compute_single_photon_drive,
-    compute_stark_map, compute_two_photon_rabi, compute_zeeman_map, exact_hydrogen_e2_fedvr,
-    fit_mqdt_pole_safe, list_atoms, load_atom, load_atom_file, run_tier1_monovalent_with_rpa,
-    scan_forster_resonances, solve_divalent_ci_rpa_cached, validate_closed_core, AlkaliAtom,
-    BreitMode, DcbConfig, DiracFockAtom, DivalentAtom, HyperfineMqdtAtom, LccsdConfig,
-    MqdtFitInput, NuclearModel, PairConfig, QedConfig, QedModel, Rpa4cSolution, StateSpec,
-    TweezerBeam,
+    build_builtin_mqdt_fit_input, clausius_mossotti, compute_hyperfine_tweezer_coherence,
+    compute_lifetime, compute_pair_interaction, compute_pair_interaction_ext, compute_resonant_c3,
+    compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi, compute_zeeman_map,
+    exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom, load_atom_file,
+    run_tier1_monovalent_with_rpa, scan_forster_resonances, solve_divalent_ci_rpa_cached,
+    validate_closed_core, AlkaliAtom, BreitMode, DcbConfig, DiracFockAtom, DivalentAtom,
+    HyperfineMqdtAtom, LccsdConfig, MqdtFitInput, NuclearModel, PairConfig, QedConfig, QedModel,
+    Rpa4cSolution, StateSpec, TweezerBeam,
 };
 
 const CONTRACT_VERSION: &str = "0.6.0";
@@ -131,6 +131,26 @@ enum Commands {
         /// Blackbody radiation temperature in Kelvin (0 for radiative only)
         #[arg(long, default_value_t = 300.0)]
         temp: f64,
+    },
+    /// Compute alkali hyperfine clock-qubit tweezer coherence primitives (Rayleigh/Raman T1, differential light shift, Breit-Rabi Zeeman, thermal/magnetic T2*)
+    Coherence {
+        /// Alkali isotope name with hyperfine clock states (e.g. 87Rb, 133Cs, 39K, 23Na, 7Li)
+        species: String,
+        /// Optical tweezer vacuum wavelength in nm (e.g. 852 or 1064)
+        #[arg(long, default_value_t = 1064.0)]
+        wavelength: f64,
+        /// Optical tweezer trap depth U_0 / k_B in mK
+        #[arg(long, default_value_t = 1.0)]
+        trap_depth_mk: f64,
+        /// Optional atom temperature in uK for Kuhr thermal differential-light-shift T2*
+        #[arg(long)]
+        temp_uk: Option<f64>,
+        /// Optional bias magnetic field in Gauss for quadratic Zeeman dephasing
+        #[arg(long)]
+        b_field_g: Option<f64>,
+        /// Optional RMS magnetic-field noise in mG (requires --b-field-g)
+        #[arg(long)]
+        delta_b_mg: Option<f64>,
     },
     /// Compute dynamic polarizability, finite-waist ponderomotive tweezer shift, and vapor dielectric constant
     Pol {
@@ -1200,6 +1220,75 @@ fn main() -> Result<()> {
                     println!(
                         "  {:<10} {:>12.3}  {:>12.1}  {:<14}",
                         ch.final_state, ch.frequency_ghz, ch.rate_s_inv, ch.kind
+                    );
+                }
+            }
+        }
+        Commands::Coherence {
+            species,
+            wavelength,
+            trap_depth_mk,
+            temp_uk,
+            b_field_g,
+            delta_b_mg,
+        } => {
+            let data = load_species(&cli, Some(species.as_str()))?;
+            if !data.is_one_valence() {
+                bail!(
+                    "`fugu coherence` currently supports alkali hyperfine clock qubits (got {})",
+                    data.species
+                );
+            }
+            let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+            let res = compute_hyperfine_tweezer_coherence(
+                &atom,
+                *wavelength,
+                *trap_depth_mk,
+                *temp_uk,
+                *b_field_g,
+                *delta_b_mg,
+            )?;
+            if cli.json {
+                println!("{}", serde_json::to_string_pretty(&res)?);
+            } else {
+                println!(
+                    "Tweezer Coherence {} {}  (λ = {:.1} nm, U₀ = {:.2} mK)",
+                    res.species, res.ground_state, res.wavelength_nm, res.trap_depth_mk
+                );
+                println!("──────────────────────────────────────────────────────────────────────");
+                println!(
+                    "  nuclear spin I     {:.1}  (Δν_HFS = {:.6} GHz)",
+                    res.nuclear_spin_i, res.hfs_ghz
+                );
+                println!("  scalar α₀(ω)       {:.2} a₀³", res.alpha_scalar_au);
+                println!(
+                    "  diff shift η       {:+.3e}  (δν_diff = {:+.1} Hz at trap center)",
+                    res.eta_diff_light_shift, res.diff_light_shift_hz
+                );
+                println!("  Rayleigh Γ_Ray     {:.4} s⁻¹", res.gamma_rayleigh_s_inv);
+                println!(
+                    "  Raman Γ_Ram (tot)  {:.4e} s⁻¹  (T1_spin = {:.2} s)",
+                    res.gamma_raman_total_s_inv, res.t1_raman_total_s
+                );
+                println!(
+                    "  Raman Γ_Ram (ΔF≠0) {:.4e} s⁻¹  (T1_hfs  = {:.2} s, branch = {:.3})",
+                    res.gamma_raman_hyperfine_s_inv,
+                    res.t1_raman_hyperfine_s,
+                    res.raman_hyperfine_branching
+                );
+                println!("  quad Zeeman β_Z    {:.2} Hz / G²", res.beta_zeeman_hz_per_g2);
+                if let (Some(t_uk), Some(t2_ms)) = (res.atom_temp_uk, res.t2_star_thermal_ms) {
+                    println!(
+                        "  thermal T2*        {:.2} ms  (at T_atom = {:.1} μK, Kuhr formula)",
+                        t2_ms, t_uk
+                    );
+                }
+                if let (Some(b_g), Some(db_mg), Some(t2_b)) =
+                    (res.b_field_gauss, res.delta_b_mg, res.t2_star_zeeman_ms)
+                {
+                    println!(
+                        "  Zeeman T2*         {:.2} ms  (at B = {:.2} G, δB = {:.2} mG)",
+                        t2_b, b_g, db_mg
                     );
                 }
             }
