@@ -3,7 +3,7 @@
 use std::f64::consts::PI;
 use std::path::PathBuf;
 
-use anyhow::{bail, Result};
+use anyhow::{bail, ensure, Result};
 use clap::{CommandFactory, Parser, Subcommand};
 use serde::Serialize;
 
@@ -23,9 +23,11 @@ use fugu::{
     build_builtin_mqdt_fit_input, clausius_mossotti, compute_lifetime, compute_pair_interaction,
     compute_pair_interaction_ext, compute_resonant_c3, compute_single_photon_drive,
     compute_stark_map, compute_two_photon_rabi, compute_zeeman_map, exact_hydrogen_e2_fedvr,
-    fit_mqdt_pole_safe, list_atoms, load_atom, load_atom_file, scan_forster_resonances,
-    solve_divalent_ci_rpa_cached, AlkaliAtom, DivalentAtom, HyperfineMqdtAtom, MqdtFitInput,
-    PairConfig, StateSpec, TweezerBeam,
+    fit_mqdt_pole_safe, list_atoms, load_atom, load_atom_file, run_tier1_monovalent_with_rpa,
+    scan_forster_resonances, solve_divalent_ci_rpa_cached, validate_closed_core, AlkaliAtom,
+    BreitMode, DcbConfig, DiracFockAtom, DivalentAtom, HyperfineMqdtAtom, LccsdConfig,
+    MqdtFitInput, NuclearModel, PairConfig, QedConfig, QedModel, Rpa4cSolution, StateSpec,
+    TweezerBeam,
 };
 
 const CONTRACT_VERSION: &str = "0.5.1";
@@ -345,6 +347,48 @@ enum Commands {
         /// Run the full 63-case user-workflow benchmark suite across all commands and species
         #[arg(long)]
         all: bool,
+    },
+    /// Run pure ab initio 4-component Dirac-Coulomb-Breit + QED + 4c RPA + LCCSD (zero lambda_l scaling)
+    Dcb {
+        /// Nuclear charge Z (e.g. 3=Li, 37=Rb, 55=Cs, 87=Fr; use --ion-charge 1 for 20=Ca+, 38=Sr+, 56=Ba+, 88=Ra+)
+        #[arg(long)]
+        z: u32,
+        /// Optional isotope mass number A for Angeli & Marinova (2013) Fermi nuclear radius
+        #[arg(long)]
+        mass_number: Option<u32>,
+        /// Ionic charge (0 for neutral alkali Z_net=1; 1 for singly charged ion Z_net=2; overrides global --charge)
+        #[arg(long, default_value_t = 0)]
+        ion_charge: u32,
+        /// Disable static Breit interaction (Dirac-Coulomb only)
+        #[arg(long, conflicts_with = "gaunt_only")]
+        no_breit: bool,
+        /// Use Gaunt magnetic interaction only (omit retardation)
+        #[arg(long)]
+        gaunt_only: bool,
+        /// Disable Flambaum-Ginges QED radiative potential
+        #[arg(long)]
+        no_qed: bool,
+        /// QED radiative potential model: fg2005 (default) or gb2016
+        #[arg(long, default_value = "fg2005")]
+        qed_model: String,
+        /// Run 4c DKB Dirac-Fock + 4c RPA only (skip all-order LCCSD)
+        #[arg(long)]
+        df_only: bool,
+        /// Maximum orbital angular momentum l_max for DKB basis and LCCSD
+        #[arg(long, default_value_t = 4)]
+        l_max: usize,
+        /// Number of sinh B-spline knot spans
+        #[arg(long, default_value_t = 32)]
+        n_spans: usize,
+        /// Number of virtual orbitals per kappa kept in LCCSD active space
+        #[arg(long, default_value_t = 20)]
+        n_virt: usize,
+        /// Cavity radius R in Bohr radii
+        #[arg(long, default_value_t = 45.0)]
+        r_max: f64,
+        /// Minimum core orbital energy (Ha) correlated in LCCSD (0.0 correlates all core shells)
+        #[arg(long, default_value_t = -50.0, allow_hyphen_values = true)]
+        core_min_ha: f64,
     },
     /// Emit machine-readable CLI contract metadata for manual generation
     Reference,
@@ -3227,6 +3271,291 @@ fn main() -> Result<()> {
             }
             if items.iter().any(|it| !it.pass) {
                 std::process::exit(1);
+            }
+        }
+        Commands::Dcb {
+            z,
+            mass_number,
+            ion_charge,
+            no_breit,
+            gaunt_only,
+            no_qed,
+            qed_model,
+            df_only,
+            l_max,
+            n_spans,
+            n_virt,
+            r_max,
+            core_min_ha,
+        } => {
+            ensure!(*z >= 1, "--z must be >= 1, got {z}");
+            let z_net = ion_charge
+                .checked_add(1)
+                .ok_or_else(|| anyhow::anyhow!("--ion-charge value overflowed"))?;
+            validate_closed_core(*z, z_net).map_err(|e| anyhow::anyhow!(e))?;
+            ensure!(*n_spans >= 4, "--n-spans must be >= 4 for DKB B-spline cavity, got {n_spans}");
+            ensure!(
+                r_max.is_finite() && *r_max > 0.0,
+                "--r-max must be finite and positive, got {r_max}"
+            );
+            ensure!(
+                *l_max >= 1,
+                "--l-max must be >= 1 to compute ns and np1/2,3/2 states, got {l_max}"
+            );
+            ensure!(
+                *df_only || *n_virt >= 1,
+                "--n-virt must be >= 1 when running LCCSD (or pass --df-only), got {n_virt}"
+            );
+            ensure!(core_min_ha.is_finite(), "--core-min-ha must be finite, got {core_min_ha}");
+            let qed_norm = qed_model.to_lowercase();
+            let parsed_qed_model = match qed_norm.as_str() {
+                "fg2005" => QedModel::FlambaumGinges2005,
+                "gb2016" => QedModel::GingesBerengut2016,
+                other => bail!("unknown --qed-model '{other}' (expected fg2005 or gb2016)"),
+            };
+
+            let mut df_cfg = DcbConfig::standard(*z, *mass_number, z_net);
+            df_cfg.r_max = *r_max;
+            df_cfg.n_spans = *n_spans;
+            df_cfg.order_k = (*l_max + 3).max(7);
+            df_cfg.n_gauss = df_cfg.order_k + 2;
+            df_cfg.l_max = *l_max;
+            if *no_breit {
+                df_cfg.breit_mode = BreitMode::None;
+                df_cfg.breit_in_scf = false;
+            } else if *gaunt_only {
+                df_cfg.breit_mode = BreitMode::GauntOnly;
+                df_cfg.breit_in_scf = true;
+            }
+            if *no_qed {
+                df_cfg.qed = QedConfig::none();
+                df_cfg.qed_in_scf = false;
+            } else {
+                df_cfg.qed.model = parsed_qed_model;
+            }
+
+            let t0 = std::time::Instant::now();
+            let df = DiracFockAtom::solve(df_cfg.clone());
+            let df_s = t0.elapsed().as_secs_f64();
+
+            let (r_rms_fm, nuc_desc) = match df_cfg.nuclear {
+                NuclearModel::Point => (0.0, "Point".to_string()),
+                NuclearModel::Fermi { r_rms_fm, .. } => {
+                    (r_rms_fm, format!("Fermi(r_rms={r_rms_fm:.4} fm)"))
+                }
+            };
+            let breit_str = match df_cfg.breit_mode {
+                BreitMode::None => "none",
+                BreitMode::GauntOnly => "gaunt-scf",
+                BreitMode::FullStaticBreit => "full-static-scf",
+            };
+            let qed_str = if *no_qed { "none" } else { qed_norm.as_str() };
+            let ham_tag = match df_cfg.breit_mode {
+                BreitMode::None => "DC",
+                BreitMode::GauntOnly => "DC+Gaunt",
+                BreitMode::FullStaticBreit => "DCB",
+            };
+            let qed_tag = if *no_qed { String::new() } else { format!("+QED({qed_norm})") };
+            let method_str = if *df_only {
+                format!("4c-DKB-{ham_tag}{qed_tag}+RPA")
+            } else {
+                format!("4c-DKB-{ham_tag}{qed_tag}+RPA+LCCSD (zero lambda_l scaling)")
+            };
+
+            #[derive(Serialize)]
+            struct DcbDipoleJson {
+                z_df: f64,
+                z_core_pol: f64,
+                z_brueckner: f64,
+                z_higher_and_sr: f64,
+                norm_factor: f64,
+                d_sd_au: f64,
+            }
+            #[derive(Serialize)]
+            struct DcbOutputJson {
+                z: u32,
+                mass_number: Option<u32>,
+                z_net: u32,
+                nucleus: String,
+                r_rms_fm: f64,
+                breit: String,
+                qed: String,
+                method: String,
+                l_max: usize,
+                n_spans: usize,
+                n_virt: usize,
+                r_max: f64,
+                core_min_ha: f64,
+                scf_converged: bool,
+                scf_iterations: usize,
+                rpa_converged: bool,
+                rpa_iterations: usize,
+                lccsd_converged: Option<bool>,
+                i_s_df_cm: f64,
+                i_p1_df_cm: f64,
+                i_p3_df_cm: f64,
+                fs_df_cm: f64,
+                i_s_sd_cm: Option<f64>,
+                i_p1_sd_cm: Option<f64>,
+                i_p3_sd_cm: Option<f64>,
+                fs_sd_cm: Option<f64>,
+                d1: Option<DcbDipoleJson>,
+                d2: Option<DcbDipoleJson>,
+                d1_rpa_au: f64,
+                d2_rpa_au: f64,
+                alpha_core_rpa_au: f64,
+                delta_alpha_vc_au: f64,
+                alpha0_sd_au: Option<f64>,
+                df_time_s: f64,
+                lccsd_time_s: f64,
+            }
+
+            let vs_df =
+                df.lowest_valence(0, 0.5).ok_or_else(|| anyhow::anyhow!("missing valence s1/2"))?;
+            let vp1_df =
+                df.lowest_valence(1, 0.5).ok_or_else(|| anyhow::anyhow!("missing valence p1/2"))?;
+            let vp3_df =
+                df.lowest_valence(1, 1.5).ok_or_else(|| anyhow::anyhow!("missing valence p3/2"))?;
+            let rpa0 = Rpa4cSolution::solve(&df, 1, 0.0);
+            let d1_rpa = rpa0.reduced_matrix_element(&df, vp1_df, vs_df).abs();
+            let d2_rpa = rpa0.reduced_matrix_element(&df, vp3_df, vs_df).abs();
+            let dvc_rpa = rpa0.delta_alpha_vc_au(&df, vs_df);
+
+            let (lccsd_s, sum_opt) = if *df_only {
+                (0.0, None)
+            } else {
+                let lcc_cfg = LccsdConfig {
+                    l_max: *l_max,
+                    n_virt_per_kappa: *n_virt,
+                    k_max: 2 * (*l_max),
+                    kernel_rank_tol: 1.0e-10,
+                    max_iters: 30,
+                    tol: 1.0e-6,
+                    mixing: 0.65,
+                    core_min_energy_au: if *core_min_ha < 0.0 { Some(*core_min_ha) } else { None },
+                };
+                let t1 = std::time::Instant::now();
+                let s = run_tier1_monovalent_with_rpa(&df, &rpa0, &lcc_cfg);
+                (t1.elapsed().as_secs_f64(), Some(s))
+            };
+
+            let i_s_df = -vs_df.energy_au * HA_TO_CM;
+            let i_p1_df = -vp1_df.energy_au * HA_TO_CM;
+            let i_p3_df = -vp3_df.energy_au * HA_TO_CM;
+            let fs_df = i_p1_df - i_p3_df;
+
+            let out = DcbOutputJson {
+                z: *z,
+                mass_number: *mass_number,
+                z_net,
+                nucleus: nuc_desc.clone(),
+                r_rms_fm,
+                breit: breit_str.to_string(),
+                qed: qed_str.to_string(),
+                method: method_str,
+                l_max: *l_max,
+                n_spans: *n_spans,
+                n_virt: *n_virt,
+                r_max: *r_max,
+                core_min_ha: *core_min_ha,
+                scf_converged: df.scf_converged,
+                scf_iterations: df.scf_iterations,
+                rpa_converged: rpa0.converged,
+                rpa_iterations: rpa0.iterations,
+                lccsd_converged: sum_opt.as_ref().map(|s| s.lccsd_converged),
+                i_s_df_cm: i_s_df,
+                i_p1_df_cm: i_p1_df,
+                i_p3_df_cm: i_p3_df,
+                fs_df_cm: fs_df,
+                i_s_sd_cm: sum_opt.as_ref().map(|s| -s.e_s_sd_au * HA_TO_CM),
+                i_p1_sd_cm: sum_opt.as_ref().map(|s| -s.e_p1_sd_au * HA_TO_CM),
+                i_p3_sd_cm: sum_opt.as_ref().map(|s| -s.e_p3_sd_au * HA_TO_CM),
+                fs_sd_cm: sum_opt.as_ref().map(|s| (s.e_p3_sd_au - s.e_p1_sd_au) * HA_TO_CM),
+                d1: sum_opt.as_ref().map(|s| DcbDipoleJson {
+                    z_df: s.d1.z_df,
+                    z_core_pol: s.d1.z_core_pol,
+                    z_brueckner: s.d1.z_brueckner,
+                    z_higher_and_sr: s.d1.z_higher_and_sr,
+                    norm_factor: s.d1.norm_factor,
+                    d_sd_au: s.d1.d_sd_au.abs(),
+                }),
+                d2: sum_opt.as_ref().map(|s| DcbDipoleJson {
+                    z_df: s.d2.z_df,
+                    z_core_pol: s.d2.z_core_pol,
+                    z_brueckner: s.d2.z_brueckner,
+                    z_higher_and_sr: s.d2.z_higher_and_sr,
+                    norm_factor: s.d2.norm_factor,
+                    d_sd_au: s.d2.d_sd_au.abs(),
+                }),
+                d1_rpa_au: d1_rpa,
+                d2_rpa_au: d2_rpa,
+                alpha_core_rpa_au: rpa0.alpha_core_au,
+                delta_alpha_vc_au: dvc_rpa,
+                alpha0_sd_au: sum_opt.as_ref().map(|s| s.alpha0_sd_au),
+                df_time_s: df_s,
+                lccsd_time_s: lccsd_s,
+            };
+
+            if cli.json {
+                println!("{}", serde_json::to_string_pretty(&out)?);
+            } else {
+                println!(
+                    "4c DKB Ab Initio Atomic Structure: Z={} (Z_net={}, {}, Breit={}, QED={})",
+                    out.z, out.z_net, out.nucleus, out.breit, out.qed
+                );
+                println!("──────────────────────────────────────────────────────────────────────────────");
+                println!("  {:18} {:>12} {:>12}", "Quantity", "DF [cm^-1]", "LCCSD [cm^-1]");
+                println!(
+                    "  {:18} {:>12.2} {:>12}",
+                    "I(ns1/2)",
+                    out.i_s_df_cm,
+                    out.i_s_sd_cm.map(|v| format!("{v:.2}")).unwrap_or_else(|| "-".into())
+                );
+                println!(
+                    "  {:18} {:>12.2} {:>12}",
+                    "I(np1/2)",
+                    out.i_p1_df_cm,
+                    out.i_p1_sd_cm.map(|v| format!("{v:.2}")).unwrap_or_else(|| "-".into())
+                );
+                println!(
+                    "  {:18} {:>12.2} {:>12}",
+                    "I(np3/2)",
+                    out.i_p3_df_cm,
+                    out.i_p3_sd_cm.map(|v| format!("{v:.2}")).unwrap_or_else(|| "-".into())
+                );
+                println!(
+                    "  {:18} {:>12.2} {:>12}",
+                    "FS(np3/2 - np1/2)",
+                    out.fs_df_cm,
+                    out.fs_sd_cm.map(|v| format!("{v:.2}")).unwrap_or_else(|| "-".into())
+                );
+                println!("──────────────────────────────────────────────────────────────────────────────");
+                if let (Some(d1), Some(d2)) = (&out.d1, &out.d2) {
+                    println!(
+                        "  |D1(ns-np1/2)|     {:.4} e a0  [DF={:+.4}, CP={:+.4}, BO={:+.4}, SR={:+.4}, N={:.5}]",
+                        d1.d_sd_au, d1.z_df, d1.z_core_pol, d1.z_brueckner, d1.z_higher_and_sr, d1.norm_factor
+                    );
+                    println!(
+                        "  |D2(ns-np3/2)|     {:.4} e a0  [DF={:+.4}, CP={:+.4}, BO={:+.4}, SR={:+.4}, N={:.5}]",
+                        d2.d_sd_au, d2.z_df, d2.z_core_pol, d2.z_brueckner, d2.z_higher_and_sr, d2.norm_factor
+                    );
+                } else {
+                    println!("  |D1| (4c RPA)      {:.4} e a0", out.d1_rpa_au);
+                    println!("  |D2| (4c RPA)      {:.4} e a0", out.d2_rpa_au);
+                }
+                println!(
+                    "  alpha_core (4c)    {:.3} a0^3  (Delta_alpha_vc = {:+.3} a0^3)",
+                    out.alpha_core_rpa_au, out.delta_alpha_vc_au
+                );
+                if let Some(a0) = out.alpha0_sd_au {
+                    println!("  alpha_0 (ab init)  {:.2} a0^3", a0);
+                }
+                println!(
+                    "  wall time          DF={:.2}s, LCCSD={:.2}s, total={:.2}s",
+                    out.df_time_s,
+                    out.lccsd_time_s,
+                    out.df_time_s + out.lccsd_time_s
+                );
             }
         }
     }

@@ -78,6 +78,10 @@
     purpose: [Run built-in numerical and literature physics verification checks. Default mode runs 6 fast core checks in under one second; `--all` runs the complete 65-case user-workflow benchmark suite spanning every simulation command across `1H`, `He`, `7Li`, `9Be`, `23Na`, `24Mg`, `39K`, `40Ca`, `87Rb`, `88Sr`, `87Sr`, `133Cs`, `138Ba`, `174Yb`, `171Yb`, `40Ca+`, `88Sr+`, `138Ba+`, arbitrary-$Z$ `--ab-initio-z`, pole-safe `fit-mqdt`, and two-electron `CI+MBPT(GW)+TDHF-RPA`.],
     outputs: [Pass/fail scorecard table or JSON array; exits with status 1 if any check fails.],
   ),
+  "dcb": (
+    purpose: [Run the pure ab initio four-component relativistic monovalent solver (Shabaev dual-kinetic-balance B-splines, two-parameter Fermi nucleus, static Breit interaction, Flambaum-Ginges or Ginges-Berengut QED radiative potentials, four-component TDHF-RPA, and relativistic all-order LCCSD with zero empirical $lambda_l$ scaling). Supports neutral alkalis (`--ion-charge 0`) and singly charged ions (`--ion-charge 1`) with closed-shell cores, plus ablation switches `--no-breit`, `--gaunt-only`, `--no-qed`, and `--df-only`.],
+    outputs: [Dirac-Fock and LCCSD binding energies ($I(n s_(1/2))$, $I(n p_(1/2))$, $I(n p_(3/2))$), fine-structure splitting, decomposed $D_1$ and $D_2$ reduced E1 amplitudes, core and Pauli-blocked polarizabilities, total ab initio static $alpha_0$, basis/convergence metadata, and wall-clock runtimes.],
+  ),
   "reference": (
     purpose: [Emit the live Clap CLI metadata as JSON so this manual stays synchronized with the compiled binary.],
     outputs: [JSON object listing `contract_version`, every subcommand, flags, defaults, and help strings.],
@@ -198,6 +202,7 @@ The `crates/fugu` crate exposes every solver directly for Rust applications and 
   [`fugu::atoms`], [`list_atoms()`, `load_atom(species)`, `load_atom_file(path)`, `AtomData::ab_initio(z, mass_amu, charge)` returning `AtomData`.],
   [`fugu::fedvr::FeDvr`], [`graded_edges(...)`, `new(...)`, `build_zora_t(kappa, m_r)`, `build_poisson_kernels(k_max)`, `check_commutator_gauge(h1, h2)`.],
   [`fugu::core_df`], [`solve_frozen_core_rel_hf_znet`, `solve_rel_rpa_core_full`, `solve_rel_rpa_quadrupole_full`, `build_brueckner_sigma1`, `apply_rpa_dipole_to_vec`, `apply_rpa_quadrupole_to_vec`, `load_or_solve_core_znet` with JSON disk cache.],
+  [`fugu::dcb`], [`NuclearModel`, `BSplineGrid`, `DkbChannelBasis`, `QedConfig`, `QedModel`, `BreitMode`, `DcbConfig`, `DiracFockAtom`, `validate_closed_core`, `Rpa4cSolution`, `LccsdConfig`, `solve_lccsd_core`, `solve_lccsd_valence`, `lccsd_reduced_e1`, `run_tier1_monovalent`, `run_tier1_monovalent_with_rpa`.],
   [`fugu::seaton::SeatonInterpolator`], [`new(r0, l_max)`, `new_znet(r0, l_max, z_net)`, `eval_fg(e_au, l)`, `mu_from_rmat_znet(e_au, l, r_mat)`, `verify_exact_hydrogenic_ion(n, l, eval_rmat)`.],
   [`fugu::numerov`], [`integrate_rydberg_wf_sqrt_znet`, `radial_e1_rydberg_znet`, `radial_e2_rydberg_znet`, `outer_logderiv_numerov`.],
   [`fugu::alkali::AlkaliAtom`], [`new(data)`, `level(n, l, j)`, `level_ab_initio_dfcp(...)`, `reduced_e1(...)`, `reduced_e2(...)`, `einstein_a_e2(...)`, `exact_hydrogen_e2_fedvr(...)`, `ground_dynamic_pol_au(...)`, `find_tune_out_nm(...)`, `polarizability(...)`, `ponderomotive_polarizability(...)`.],
