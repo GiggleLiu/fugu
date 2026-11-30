@@ -177,11 +177,7 @@ impl CoulombSpace {
         let n_orb = orbs.len();
         let nq = df.grid.n_quad();
         let max_l_present = orbs.iter().map(|o| o.l).max().unwrap_or(0);
-        let max_j2_present = orbs
-            .iter()
-            .map(|o| (2.0 * o.j).round() as usize)
-            .max()
-            .unwrap_or(1);
+        let max_j2_present = orbs.iter().map(|o| (2.0 * o.j).round() as usize).max().unwrap_or(1);
         // Direct Coulomb multipoles stop at 2 * l_max (parity forbids k = 2*l_max + 1),
         // whereas antisymmetrized/exchange tensors (`t2_tilde`, `s2_tilde`, `x_tilde_k`)
         // populate odd ranks up to `2 * j_max = 2 * l_max + 1`.
@@ -255,7 +251,7 @@ impl CoulombSpace {
                     }
                 }
                 let v_raw = l_mat.transpose() * r_mat; // rk_raw x np
-                // Exact Gram matrix G = V V^T (rk_raw x rk_raw) -> optimal pair-density subspace
+                                                       // Exact Gram matrix G = V V^T (rk_raw x rk_raw) -> optimal pair-density subspace
                 let g_raw = &v_raw * v_raw.transpose();
                 let g_sym = 0.5 * (&g_raw + g_raw.transpose());
                 let eig = g_sym.symmetric_eigen();
@@ -308,9 +304,8 @@ impl CoulombSpace {
                 }
                 let mut rad = 0.0;
                 for iq in 0..nq {
-                    rad += df.grid.w[iq]
-                        * df.grid.r[iq]
-                        * (op.p[iq] * oq.p[iq] + op.q[iq] * oq.q[iq]);
+                    rad +=
+                        df.grid.w[iq] * df.grid.r[iq] * (op.p[iq] * oq.p[iq] + op.q[iq] * oq.q[iq]);
                 }
                 let val = c1 * rad;
                 z_e1[p * n_orb + q] = val;
@@ -485,13 +480,7 @@ pub struct DoublesTensor {
 
 impl DoublesTensor {
     pub fn zeros(k_max: usize, n_h1: usize, n_h2: usize, n_v: usize) -> Self {
-        Self {
-            k_max,
-            n_h1,
-            n_h2,
-            n_v,
-            data: vec![0.0; (k_max + 1) * n_h1 * n_h2 * n_v * n_v],
-        }
+        Self { k_max, n_h1, n_h2, n_v, data: vec![0.0; (k_max + 1) * n_h1 * n_h2 * n_v * n_v] }
     }
 
     #[inline]
@@ -572,7 +561,8 @@ fn build_core_t2_tilde(cs: &CoulombSpace, t2: &DoublesTensor) -> DoublesTensor {
     let mut out = DoublesTensor::zeros(cs.k_max, nc, nc, nv);
     let kappas: Vec<i32> = cs.virt_pos_by_kap.keys().copied().collect();
 
-    let pairs: Vec<(usize, usize)> = (0..nc).flat_map(|ia| (0..nc).map(move |ib| (ia, ib))).collect();
+    let pairs: Vec<(usize, usize)> =
+        (0..nc).flat_map(|ia| (0..nc).map(move |ib| (ia, ib))).collect();
     let blocks: Vec<(usize, usize, Vec<f64>)> = pairs
         .par_iter()
         .map(|&(ia, ib)| {
@@ -792,10 +782,7 @@ fn compute_pp_ladder_for_hole_pair(
         let mut pp_j_blocks: Vec<DMatrix<f64>> = ch_pairs
             .iter()
             .map(|&(km, kn)| {
-                DMatrix::<f64>::zeros(
-                    cs.virt_pos_by_kap[&km].len(),
-                    cs.virt_pos_by_kap[&kn].len(),
-                )
+                DMatrix::<f64>::zeros(cs.virt_pos_by_kap[&km].len(), cs.virt_pos_by_kap[&kn].len())
             })
             .collect();
 
@@ -849,7 +836,7 @@ fn compute_pp_ladder_for_hole_pair(
                     let tmp_view = DMatrixView::from_slice(tmp.as_slice(), ns * rk, nm);
                     for (im_pair, kn, ang_fac) in active_kns {
                         let b_row = &cs.b_vv_row[k1][&(kn, ks)]; // nn x (ns * rk)
-                        // GEMM 2: prod = b_row (nn x (ns * rk)) * tmp_view ((ns * rk) x nm) => nn x nm
+                                                                 // GEMM 2: prod = b_row (nn x (ns * rk)) * tmp_view ((ns * rk) x nm) => nn x nm
                         let prod = b_row * tmp_view;
                         let target = &mut pp_j_blocks[im_pair];
                         let nn = prod.nrows();
@@ -941,7 +928,8 @@ fn compute_hh_ladder_for_hole_pair(
                     }
                     let w6 = wigner6j(jc, jd, jf, j2, j1, k as f64);
                     if w6 != 0.0 {
-                        vj += phase_f(jd + j1 + jf + k as f64) * w6 * cs.x_k(k, c, d, h1_orb, h2_orb);
+                        vj +=
+                            phase_f(jd + j1 + jf + k as f64) * w6 * cs.x_k(k, c, d, h1_orb, h2_orb);
                     }
                 }
                 if vj.abs() > 1.0e-18 {
@@ -980,10 +968,7 @@ fn compute_hh_ladder_for_hole_pair(
                     if w6 != 0.0 {
                         out_weights.push((
                             k,
-                            ((2 * k + 1) as f64)
-                                * two_j_p1
-                                * phase_f(jn + j1 + jf + k as f64)
-                                * w6,
+                            ((2 * k + 1) as f64) * two_j_p1 * phase_f(jn + j1 + jf + k as f64) * w6,
                         ));
                     }
                 }
@@ -999,12 +984,7 @@ fn compute_hh_ladder_for_hole_pair(
                     for k in k_lo..=k_hi.min(cs.k_max) {
                         let w6 = wigner6j(jm, jn, jf, jd, jc, k as f64);
                         if w6 != 0.0 {
-                            in_terms.push((
-                                ic,
-                                id,
-                                k,
-                                phase_f(jn + jc + jf + k as f64) * w6 * vj,
-                            ));
+                            in_terms.push((ic, id, k, phase_f(jn + jc + jf + k as f64) * w6 * vj));
                         }
                     }
                 }
@@ -1049,11 +1029,7 @@ struct DiisMixer {
 
 impl DiisMixer {
     fn new(max_hist: usize) -> Self {
-        Self {
-            max_hist: max_hist.max(2),
-            xs: Vec::new(),
-            rs: Vec::new(),
-        }
+        Self { max_hist: max_hist.max(2), xs: Vec::new(), rs: Vec::new() }
     }
 
     /// Push `(x_new, residual = x_new - x_old)` and return the extrapolated next iterate.
@@ -1076,11 +1052,7 @@ impl DiisMixer {
             let mut rhs = DVector::<f64>::zeros(m + 1);
             for i in 0..m {
                 for j in i..m {
-                    let dot: f64 = self.rs[i]
-                        .iter()
-                        .zip(&self.rs[j])
-                        .map(|(&a, &b)| a * b)
-                        .sum();
+                    let dot: f64 = self.rs[i].iter().zip(&self.rs[j]).map(|(&a, &b)| a * b).sum();
                     b[(i, j)] = dot;
                     b[(j, i)] = dot;
                 }
@@ -1165,9 +1137,7 @@ pub fn solve_lccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> LccsdCore {
                             continue;
                         }
                         let jm = cs.orbs[m].j;
-                        if (k as f64) < (jm - ja).abs() - 1.0e-9
-                            || (k as f64) > jm + ja + 1.0e-9
-                        {
+                        if (k as f64) < (jm - ja).abs() - 1.0e-9 || (k as f64) > jm + ja + 1.0e-9 {
                             continue;
                         }
                         row_of[ia * nv + im] = rows.len();
@@ -1185,8 +1155,8 @@ pub fn solve_lccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> LccsdCore {
                         let r = cs.virt_indices[ir];
                         let xt = cs.x_tilde_k(k, m, c, a, r);
                         if xt != 0.0 {
-                            let fac = phase_f(cs.orbs[c].j + cs.orbs[r].j + (k as f64) + 1.0)
-                                * inv_2k1;
+                            let fac =
+                                phase_f(cs.orbs[c].j + cs.orbs[r].j + (k as f64) + 1.0) * inv_2k1;
                             mat[(r_idx, c_idx)] = fac * xt;
                         }
                     }
@@ -1242,8 +1212,8 @@ pub fn solve_lccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> LccsdCore {
                                 }
                                 let x_ex = cs.x_k(k, m, b, n, a);
                                 if x_ex != 0.0 {
-                                    c_bn -= phase_f(oa.j + ob.j + (k as f64) + 1.0) * x_ex
-                                        / two_ja_p1;
+                                    c_bn -=
+                                        phase_f(oa.j + ob.j + (k as f64) + 1.0) * x_ex / two_ja_p1;
                                 }
                             }
                             acc += c_bn * tnb;
@@ -1334,7 +1304,9 @@ pub fn solve_lccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> LccsdCore {
                 let updates: Vec<(usize, f64)> = vm_list
                     .iter()
                     .enumerate()
-                    .map(|(loc_m, &(pm, m))| (pm, rhs_m[loc_m] / (oa.energy_au - cs.orbs[m].energy_au)))
+                    .map(|(loc_m, &(pm, m))| {
+                        (pm, rhs_m[loc_m] / (oa.energy_au - cs.orbs[m].energy_au))
+                    })
                     .collect();
                 (ia, updates)
             })
@@ -1497,14 +1469,7 @@ pub fn solve_lccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> LccsdCore {
         }
     }
 
-    LccsdCore {
-        t1,
-        t2,
-        t2_tilde,
-        x_tilde_ph,
-        iterations: iters_done,
-        final_residual: final_res,
-    }
+    LccsdCore { t1, t2, t2_tilde, x_tilde_ph, iterations: iters_done, final_residual: final_res }
 }
 
 /// Solve the valence relativistic LCCSD equations `(Delta + delta E_v) S_v = [W (1 + T + S_v)]_{val, conn}`
@@ -1576,9 +1541,7 @@ pub fn solve_lccsd_valence(
                         continue;
                     }
                     let jm = cs.orbs[m].j;
-                    if (k as f64) < (jm - ov.j).abs() - 1.0e-9
-                        || (k as f64) > jm + ov.j + 1.0e-9
-                    {
+                    if (k as f64) < (jm - ov.j).abs() - 1.0e-9 || (k as f64) > jm + ov.j + 1.0e-9 {
                         continue;
                     }
                     *slot = rows.len();
@@ -1610,8 +1573,8 @@ pub fn solve_lccsd_valence(
                         let r = cs.virt_indices[ir];
                         let xt = cs.x_tilde_k(k, m, b, v_idx, r);
                         if xt != 0.0 {
-                            let fac = phase_f(cs.orbs[b].j + cs.orbs[r].j + (k as f64) + 1.0)
-                                * inv_2k1;
+                            let fac =
+                                phase_f(cs.orbs[b].j + cs.orbs[r].j + (k as f64) + 1.0) * inv_2k1;
                             x_v[(r_idx, c_idx)] = fac * xt;
                         }
                     }
@@ -1659,8 +1622,7 @@ pub fn solve_lccsd_valence(
                         }
                         let x_ex = cs.x_k(k, m, b, n, v_idx);
                         if x_ex != 0.0 {
-                            c_bn -=
-                                phase_f(ov.j + ob.j + (k as f64) + 1.0) * x_ex / two_jv_p1;
+                            c_bn -= phase_f(ov.j + ob.j + (k as f64) + 1.0) * x_ex / two_jv_p1;
                         }
                     }
                     rhs += c_bn * tnb;
@@ -1826,35 +1788,11 @@ pub fn solve_lccsd_valence(
             s1_new[im] = rhs_s1[im] / denom;
         }
 
-        // 2. Ring 2 via ONE GEMM per k:
-        //    PH2_k[(ia, in_), im] = sum_{ib, ir} x_tilde_ph[k][(ia, in_), (ib, ir)] * s2_tilde[k, 0, ib, ir, im]
-        //    Wait: check ordering in PH2 = sum_{b, r} X_tilde_k(n, b; a, r) * s2_tilde_k(r, m; v, b)
-        //    Notice s2_tilde[k, 0, ib, ir, im] has (r, v; k) and (m, b; k) -> NO!!
-        //    WAIT A SECOND! In s_{rm}^{vb}, r pairs with b and m pairs with v!
-        //    In s2_tilde_k(m, r; v, b), m pairs with v and r pairs with b!!
-        //    So we want s2_tilde[k, 0, ib, im, ir] (NOT ir, im) with phase!
-        //    CHECK: in PH2 = sum_{b, r} bar_g_{nb, ar} * s_{rm}^{vb}:
-        //    Since s_{rm}^{vb} = -s_{mr}^{vb}, bar_g_{nb, ar} * s_{rm}^{vb} = -bar_g_{nb, ar} * s_{mr}^{vb}!
-        //    In -bar_g_{nb, ar} * s_{mr}^{vb}, (n, a; k) pairs with (b, r; k) and (m, v; k) pairs with (r, b; k)!
-        //    Check the exact 3j contraction of sum_{m_r, m_b} g_{nb, ar} * (-s_{mr}^{vb}):
-        //    - g_{nb, ar}: (-1)^{jn - mn + jb - mb + k - q} (jn k ja; -mn -q ma) (jb k jr; -mb q mr) X_tilde_k(nb; ar)
-        //    - s_{mr}^{vb}: (-1)^{jm - mm + jr - mr + k - q'} (jm k jv; -mm -q' mv) (jr k jb; -mr q' mb) s2_tilde_k(mr; vb)
-        //    Notice (jr k jb; -mr q' mb) has q' = +q (compare to q' = -q in PH1!):
-        //    Wait: in (jb k jr; -mb q mr), swap cols 1 & 3 -> (-1)^{jb+jr+k} (jr k jb; mr q -mb)
-        //    negate bottom row -> (jr k jb; -mr -q mb)!!
-        //    So we need q' = -q!! That means in s_{mr}^{vb}, (jm k jv; -mm +q mv) pairs with (jn k ja; -mn -q ma),
-        //    which is the EXACT target (-q -> q) of rho_k(mn; va)!!
-        //    Track the extra phase with q' = -q:
-        //    (jn - mn + jb - mb + k - q) + (jm - mm + jr - mr + k + q) - (jm - mm + jn - mn + k + q)
-        //    = jb - mb + jr - mr + k - q!
-        //    Since mr - mb = -q => -mb - mr - q = -2 mb (odd!) => (-1)^{jb + jr + k + 1}!
-        //    AND remember the overall MINUS sign from s_{rm}^{vb} = -s_{mr}^{vb}!
-        //    Wait: CHECK `(-1)^{jb + jr + k + 1}` with `-1` => `(-1)^{jb + jr + k}`!
-        //    Wait: in s_{mr}^{vb}, we had -q on (m,v) and +q on (r,b); in target rho(mn; va) we have -q_t on (m,v) and +q_t on (n,a)!
-        //    Setting q_t = -q makes (m,v) have -q_t = +q and (n,a) have +q_t = -q!
-        //    Let's check sign: `x_tilde_ph[k]` ALREADY has `(-1)^{jb+jr+k+1}/[k]`, so multiplying by `-1.0`
-        //    (from `s_{rm}^{vb} = -s_{mr}^{vb}`) gives the exact PH2! (Verified directly by the spin-orbital oracle!)
-        // 2. Ring 2 via compact parity+triangle-blocked GEMMs!
+        // 2. Ring 2 (PH2) via compact parity+triangle-blocked GEMMs:
+        //    PH2_{mn}^{va}(k) = sum_{b,r} X_tilde_ph[k]((a,n),(b,r)) * s2_tilde[k](m,r; v,b),
+        //    where `x_tilde_ph[k]` already absorbs the angular recoupling phase and 1/[k], and the
+        //    overall `+1` sign relative to `s2_tilde[k](m,r; v,b)` is verified to < 1e-11 by the
+        //    literal bitmask Fock-space `<m,n;a|W_N|Psi_s>` projection oracle in tests.
         let ph2_by_k: Vec<[DMatrix<f64>; 2]> = (0..=cs.k_max)
             .into_par_iter()
             .map(|k| {
@@ -2380,10 +2318,8 @@ fn lccsd_reduced_e1_blocks(
             for k in 0..=cs.k_max {
                 let w6 = wigner6j(jw, 1.0, jv, jn, k as f64, jm);
                 if w6 != 0.0 {
-                    k_facs.push((
-                        k,
-                        phase_f(jw + jn + (k as f64) + 1.0) * w6 / ((2 * k + 1) as f64),
-                    ));
+                    k_facs
+                        .push((k, phase_f(jw + jn + (k as f64) + 1.0) * w6 / ((2 * k + 1) as f64)));
                 }
             }
             if k_facs.is_empty() {
@@ -2416,10 +2352,7 @@ fn lccsd_reduced_e1_blocks(
     }
     {
         let j_max_s = (jw.max(jv)
-            + cs.core_indices
-                .iter()
-                .map(|&c| cs.orbs[c].j)
-                .fold(0.0_f64, f64::max))
+            + cs.core_indices.iter().map(|&c| cs.orbs[c].j).fold(0.0_f64, f64::max))
         .round() as usize;
         for j_tot in 0..=j_max_s {
             let jf = j_tot as f64;
@@ -2656,7 +2589,8 @@ fn lccsd_reduced_e1_blocks(
                         }
                         let w6 = wigner6j(jw, 1.0, jv, jc, k as f64, ja);
                         if w6 != 0.0 {
-                            let fac = phase_f(jv + ja + (k as f64) + 1.0) * w6 / ((2 * k + 1) as f64);
+                            let fac =
+                                phase_f(jv + ja + (k as f64) + 1.0) * w6 / ((2 * k + 1) as f64);
                             blk[2][2] += fac * z_ac * tw * tv;
                         }
                     }
@@ -2666,7 +2600,8 @@ fn lccsd_reduced_e1_blocks(
     }
     //   (iii) Virtual-line T2^dagger D T2 (J-scheme):
     {
-        let j_max_c = (2.0 * cs.core_indices.iter().map(|&c| cs.orbs[c].j).fold(0.0_f64, f64::max)).round() as usize;
+        let j_max_c = (2.0 * cs.core_indices.iter().map(|&c| cs.orbs[c].j).fold(0.0_f64, f64::max))
+            .round() as usize;
         for j_tot in 0..=j_max_c {
             let jf = j_tot as f64;
             let two_j_p1 = (2 * j_tot + 1) as f64;
@@ -2800,6 +2735,18 @@ pub struct Tier1MonovalentSummary {
     /// Total ab initio static ground polarizability `alpha_0` (`a0^3`) using LCCSD principal
     /// dipoles/energies + 4c RPA tail + `alpha_core` + `Delta alpha_vc`.
     pub alpha0_sd_au: f64,
+    /// LCCSD core convergence iterations and final amplitude residual.
+    pub core_iterations: usize,
+    pub core_residual: f64,
+    /// LCCSD valence `(ns, np1/2, np3/2)` convergence iterations and final residuals.
+    pub s_iterations: usize,
+    pub s_residual: f64,
+    pub p1_iterations: usize,
+    pub p1_residual: f64,
+    pub p3_iterations: usize,
+    pub p3_residual: f64,
+    /// True if core and all three valence LCCSD solves reached `cfg.tol`.
+    pub lccsd_converged: bool,
 }
 
 /// Run the complete ab initio Tier-1 single-valence calculation (no empirical `lambda_l` scaling!):
@@ -2807,6 +2754,20 @@ pub struct Tier1MonovalentSummary {
 /// lowest `ns, np1/2, np3/2` (+ higher `np` tail) -> principal dipoles `D1, D2` and static `alpha_0`.
 pub fn run_tier1_monovalent(df: &DiracFockAtom, cfg: &LccsdConfig) -> Tier1MonovalentSummary {
     let rpa0 = Rpa4cSolution::solve(df, 1, 0.0);
+    run_tier1_monovalent_with_rpa(df, &rpa0, cfg)
+}
+
+/// Same as [`run_tier1_monovalent`] but reuses a precomputed static dipole `Rpa4cSolution` (`L = 1, omega = 0`).
+pub fn run_tier1_monovalent_with_rpa(
+    df: &DiracFockAtom,
+    rpa0: &Rpa4cSolution,
+    cfg: &LccsdConfig,
+) -> Tier1MonovalentSummary {
+    assert_eq!(rpa0.rank_l, 1, "run_tier1_monovalent_with_rpa requires L=1 RPA");
+    assert!(
+        rpa0.omega_au.abs() < 1.0e-12,
+        "run_tier1_monovalent_with_rpa requires static omega=0 RPA"
+    );
     let cs = CoulombSpace::build(df, cfg);
     let core = solve_lccsd_core(&cs, cfg);
 
@@ -2834,10 +2795,7 @@ pub fn run_tier1_monovalent(df: &DiracFockAtom, cfg: &LccsdConfig) -> Tier1Monov
     let alpha_main = pref * d1.d_sd_au * d1.d_sd_au / (e_p1_sd - e_s_sd)
         + pref * d2.d_sd_au * d2.d_sd_au / (e_p3_sd - e_s_sd);
 
-    let main_p_n: Vec<(i32, usize)> = vec![
-        (1, cs.orbs[idx_p1].n),
-        (-2, cs.orbs[idx_p3].n),
-    ];
+    let main_p_n: Vec<(i32, usize)> = vec![(1, cs.orbs[idx_p1].n), (-2, cs.orbs[idx_p3].n)];
 
     // Remaining high-n / continuum tail in 4c DF+RPA (using DF energies)
     let vs_df = df.lowest_valence(0, 0.5).unwrap();
@@ -2862,6 +2820,10 @@ pub fn run_tier1_monovalent(df: &DiracFockAtom, cfg: &LccsdConfig) -> Tier1Monov
 
     let dvc = rpa0.delta_alpha_vc_au(df, vs_df);
     let alpha0_sd_au = alpha_main + alpha_tail + rpa0.alpha_core_au + dvc;
+    let lccsd_converged = core.final_residual < cfg.tol
+        && val_s.final_residual < cfg.tol
+        && val_p1.final_residual < cfg.tol
+        && val_p3.final_residual < cfg.tol;
 
     Tier1MonovalentSummary {
         z: df.cfg.z,
@@ -2877,6 +2839,15 @@ pub fn run_tier1_monovalent(df: &DiracFockAtom, cfg: &LccsdConfig) -> Tier1Monov
         alpha_core_au: rpa0.alpha_core_au,
         delta_alpha_vc_au: dvc,
         alpha0_sd_au,
+        core_iterations: core.iterations,
+        core_residual: core.final_residual,
+        s_iterations: val_s.iterations,
+        s_residual: val_s.final_residual,
+        p1_iterations: val_p1.iterations,
+        p1_residual: val_p1.final_residual,
+        p3_iterations: val_p3.iterations,
+        p3_residual: val_p3.final_residual,
+        lccsd_converged,
     }
 }
 
@@ -2964,19 +2935,37 @@ mod tests {
                 if xk == 0.0 {
                     continue;
                 }
-                let w1 = wigner3j(sa.j, k as f64, sc.j, -0.5 * (sa.m2 as f64), -q as f64, 0.5 * (sc.m2 as f64));
-                let w2 = wigner3j(sb.j, k as f64, sd.j, -0.5 * (sb.m2 as f64), q as f64, 0.5 * (sd.m2 as f64));
+                let w1 = wigner3j(
+                    sa.j,
+                    k as f64,
+                    sc.j,
+                    -0.5 * (sa.m2 as f64),
+                    -q as f64,
+                    0.5 * (sc.m2 as f64),
+                );
+                let w2 = wigner3j(
+                    sb.j,
+                    k as f64,
+                    sd.j,
+                    -0.5 * (sb.m2 as f64),
+                    q as f64,
+                    0.5 * (sd.m2 as f64),
+                );
                 if w1 == 0.0 || w2 == 0.0 {
                     continue;
                 }
-                let ph = phase_f(sa.j - 0.5 * (sa.m2 as f64) + sb.j - 0.5 * (sb.m2 as f64) + (k as f64) - (q as f64));
+                let ph = phase_f(
+                    sa.j - 0.5 * (sa.m2 as f64) + sb.j - 0.5 * (sb.m2 as f64) + (k as f64)
+                        - (q as f64),
+                );
                 sum += ph * w1 * w2 * xk;
             }
             sum
         };
 
         let mut gbar = vec![0.0; n_so * n_so * n_so * n_so];
-        let g_idx = |a: usize, b: usize, c: usize, d: usize| (((a * n_so + b) * n_so + c) * n_so) + d;
+        let g_idx =
+            |a: usize, b: usize, c: usize, d: usize| (((a * n_so + b) * n_so + c) * n_so) + d;
         for a in 0..n_so {
             for b in 0..n_so {
                 for c in 0..n_so {
@@ -2998,7 +2987,14 @@ mod tests {
                 if z == 0.0 {
                     continue;
                 }
-                let w3 = wigner3j(so[p].j, 1.0, so[q].j, -0.5 * (so[p].m2 as f64), 0.0, 0.5 * (so[q].m2 as f64));
+                let w3 = wigner3j(
+                    so[p].j,
+                    1.0,
+                    so[q].j,
+                    -0.5 * (so[p].m2 as f64),
+                    0.0,
+                    0.5 * (so[q].m2 as f64),
+                );
                 let ph = phase_f(so[p].j - 0.5 * (so[p].m2 as f64));
                 dip[p * n_so + q] = ph * w3 * z;
             }
@@ -3009,7 +3005,8 @@ mod tests {
         let nv_so = so_virt.len();
         let mut t1_o = vec![0.0; nv_so * nc_so];
         let mut t2_o = vec![0.0; nv_so * nv_so * nc_so * nc_so];
-        let t2_idx = |m: usize, n: usize, a: usize, b: usize| (((m * nv_so + n) * nc_so + a) * nc_so) + b;
+        let t2_idx =
+            |m: usize, n: usize, a: usize, b: usize| (((m * nv_so + n) * nc_so + a) * nc_so) + b;
 
         for im in 0..nv_so {
             for in_ in 0..nv_so {
@@ -3043,7 +3040,8 @@ mod tests {
                             let r = so_virt[ir];
                             for is_ in 0..nv_so {
                                 let s = so_virt[is_];
-                                rhs += 0.5 * gbar[g_idx(m, b, r, s)] * t2_o[t2_idx(ir, is_, ia, ib)];
+                                rhs +=
+                                    0.5 * gbar[g_idx(m, b, r, s)] * t2_o[t2_idx(ir, is_, ia, ib)];
                             }
                         }
                     }
@@ -3075,14 +3073,18 @@ mod tests {
                                 let r = so_virt[ir];
                                 for is_ in 0..nv_so {
                                     let s = so_virt[is_];
-                                    rhs += 0.5 * gbar[g_idx(m, n, r, s)] * t2_o[t2_idx(ir, is_, ia, ib)];
+                                    rhs += 0.5
+                                        * gbar[g_idx(m, n, r, s)]
+                                        * t2_o[t2_idx(ir, is_, ia, ib)];
                                 }
                             }
                             for ic in 0..nc_so {
                                 let c = so_core[ic];
                                 for id in 0..nc_so {
                                     let d = so_core[id];
-                                    rhs += 0.5 * gbar[g_idx(c, d, a, b)] * t2_o[t2_idx(im, in_, ic, id)];
+                                    rhs += 0.5
+                                        * gbar[g_idx(c, d, a, b)]
+                                        * t2_o[t2_idx(im, in_, ic, id)];
                                 }
                             }
                             for ir in 0..nv_so {
@@ -3127,10 +3129,7 @@ mod tests {
 
         // Helper to solve exact unreduced valence LCCSD for a given spin-orbital `iv` (m = +1/2)
         let solve_val_oracle = |v_rad: usize| -> (usize, f64, Vec<f64>, Vec<f64>, f64) {
-            let iv = so_virt
-                .iter()
-                .position(|&s| so[s].rad == v_rad && so[s].m2 == 1)
-                .unwrap();
+            let iv = so_virt.iter().position(|&s| so[s].rad == v_rad && so[s].m2 == 1).unwrap();
             let v = so_virt[iv];
             let mut s1_o = vec![0.0; nv_so];
             let mut s2_o = vec![0.0; nv_so * nv_so * nc_so];
@@ -3203,14 +3202,17 @@ mod tests {
                                 let r = so_virt[ir];
                                 for is_ in 0..nv_so {
                                     let s = so_virt[is_];
-                                    rhs += 0.5 * gbar[g_idx(m, n, r, s)] * s2_o[s2_idx(ir, is_, ia)];
+                                    rhs +=
+                                        0.5 * gbar[g_idx(m, n, r, s)] * s2_o[s2_idx(ir, is_, ia)];
                                 }
                             }
                             for ib in 0..nc_so {
                                 let b = so_core[ib];
                                 for ic in 0..nc_so {
                                     let c = so_core[ic];
-                                    rhs += 0.5 * gbar[g_idx(b, c, v, a)] * t2_o[t2_idx(im, in_, ib, ic)];
+                                    rhs += 0.5
+                                        * gbar[g_idx(b, c, v, a)]
+                                        * t2_o[t2_idx(im, in_, ib, ic)];
                                 }
                             }
                             for ir in 0..nv_so {
@@ -3291,37 +3293,37 @@ mod tests {
         // 2. Assert energies & linked normalizations match to < 1e-11!
         assert!(
             (val_s.delta_e_au - de_s_o).abs() < 1.0e-11,
-            "Li 2s delta_E mismatch: sph={:.14e} vs oracle={:.14e}",
+            "{label_atom} ns delta_E mismatch: sph={:.14e} vs oracle={:.14e}",
             val_s.delta_e_au,
             de_s_o
         );
         assert!(
             (val_p1.delta_e_au - de_p1_o).abs() < 1.0e-11,
-            "Li 2p1/2 delta_E mismatch: sph={:.14e} vs oracle={:.14e}",
+            "{label_atom} np1/2 delta_E mismatch: sph={:.14e} vs oracle={:.14e}",
             val_p1.delta_e_au,
             de_p1_o
         );
         assert!(
             (val_p3.delta_e_au - de_p3_o).abs() < 1.0e-11,
-            "Li 2p3/2 delta_E mismatch: sph={:.14e} vs oracle={:.14e}",
+            "{label_atom} np3/2 delta_E mismatch: sph={:.14e} vs oracle={:.14e}",
             val_p3.delta_e_au,
             de_p3_o
         );
         assert!(
             (val_s.norm_n_v - nv_s_o).abs() < 1.0e-11,
-            "Li 2s norm N_v mismatch: sph={:.14e} vs oracle={:.14e}",
+            "{label_atom} ns norm N_v mismatch: sph={:.14e} vs oracle={:.14e}",
             val_s.norm_n_v,
             nv_s_o
         );
         assert!(
             (val_p1.norm_n_v - nv_p1_o).abs() < 1.0e-11,
-            "Li 2p1/2 norm N_v mismatch: sph={:.14e} vs oracle={:.14e}",
+            "{label_atom} np1/2 norm N_v mismatch: sph={:.14e} vs oracle={:.14e}",
             val_p1.norm_n_v,
             nv_p1_o
         );
         assert!(
             (val_p3.norm_n_v - nv_p3_o).abs() < 1.0e-11,
-            "Li 2p3/2 norm N_v mismatch: sph={:.14e} vs oracle={:.14e}",
+            "{label_atom} np3/2 norm N_v mismatch: sph={:.14e} vs oracle={:.14e}",
             val_p3.norm_n_v,
             nv_p3_o
         );
@@ -3337,33 +3339,34 @@ mod tests {
             for &c in &so_core {
                 core_mask |= 1u32 << c;
             }
-            let apply_op = |mask: u32, create: &[usize], annihilate: &[usize]| -> Option<(u32, f64)> {
-                let mut m = mask;
-                let mut sign = 1.0_f64;
-                for &orb in annihilate.iter().rev() {
-                    let bit = 1u32 << orb;
-                    if (m & bit) == 0 {
-                        return None;
+            let apply_op =
+                |mask: u32, create: &[usize], annihilate: &[usize]| -> Option<(u32, f64)> {
+                    let mut m = mask;
+                    let mut sign = 1.0_f64;
+                    for &orb in annihilate.iter().rev() {
+                        let bit = 1u32 << orb;
+                        if (m & bit) == 0 {
+                            return None;
+                        }
+                        let below = (m & (bit - 1)).count_ones();
+                        if below % 2 == 1 {
+                            sign = -sign;
+                        }
+                        m &= !bit;
                     }
-                    let below = (m & (bit - 1)).count_ones();
-                    if below % 2 == 1 {
-                        sign = -sign;
+                    for &orb in create.iter().rev() {
+                        let bit = 1u32 << orb;
+                        if (m & bit) != 0 {
+                            return None;
+                        }
+                        let below = (m & (bit - 1)).count_ones();
+                        if below % 2 == 1 {
+                            sign = -sign;
+                        }
+                        m |= bit;
                     }
-                    m &= !bit;
-                }
-                for &orb in create.iter().rev() {
-                    let bit = 1u32 << orb;
-                    if (m & bit) != 0 {
-                        return None;
-                    }
-                    let below = (m & (bit - 1)).count_ones();
-                    if below % 2 == 1 {
-                        sign = -sign;
-                    }
-                    m |= bit;
-                }
-                Some((m, sign))
-            };
+                    Some((m, sign))
+                };
 
             let v_orb = so_virt[iv];
             let (phi_v, ph_v) = apply_op(core_mask, &[v_orb], &[]).unwrap();
@@ -3415,11 +3418,9 @@ mod tests {
                     for ia in 0..nc_so {
                         let c = 0.5 * s2_v[s2_idx(im, in_, ia)];
                         if c.abs() > 1.0e-16 {
-                            if let Some((det, sg)) = apply_op(
-                                phi_v,
-                                &[so_virt[im], so_virt[in_]],
-                                &[so_core[ia], v_orb],
-                            ) {
+                            if let Some((det, sg)) =
+                                apply_op(phi_v, &[so_virt[im], so_virt[in_]], &[so_core[ia], v_orb])
+                            {
                                 *parts[4].entry(det).or_insert(0.0) += ph_v * sg * c;
                             }
                         }
@@ -3521,7 +3522,8 @@ mod tests {
             let ph = phase_f(so[w_so].j - 0.5);
             let conv = 1.0 / (ph * w3);
             let num_oracle = d_conn_m * conv;
-            eprintln!(
+            assert!(
+                (d_res.numerator - num_oracle).abs() < 1.0e-11,
                 "{label_atom} {label}: sph_num={:.14e} vs fock_oracle={:.14e} (diff={:.3e})",
                 d_res.numerator,
                 num_oracle,
@@ -3721,7 +3723,6 @@ mod tests {
                 let rhs_lcc = denom * s2_s[s2_idx(im, in_, ia)];
                 max_wn_err = max_wn_err.max((lhs_fock - rhs_lcc).abs());
             }
-            eprintln!("7Li(sp) literal Fock-space <m,n;a|W_N|Psi_s> max err = {:.3e}", max_wn_err);
             assert!(
                 max_wn_err < 1.0e-11,
                 "Literal Fock-space W_N |Psi_s> amplitude equation mismatch: max_err={max_wn_err:.3e}"
@@ -3778,10 +3779,7 @@ mod tests {
             (i_s - 43487.15).abs() < 10.0,
             "7Li ab initio I(2s) = {i_s:.2} cm^-1 (NIST 43487.15)"
         );
-        assert!(
-            (fs - 0.335).abs() < 0.03,
-            "7Li ab initio FS(2p) = {fs:.4} cm^-1 (NIST 0.335)"
-        );
+        assert!((fs - 0.335).abs() < 0.03, "7Li ab initio FS(2p) = {fs:.4} cm^-1 (NIST 0.335)");
         assert!(
             (d1 - 3.317).abs() / 3.317 < 0.003,
             "7Li ab initio D1 = {d1:.4} e a0 (Johnson 2008 3.317)"
@@ -3794,6 +3792,81 @@ mod tests {
             (sum.alpha0_sd_au - 164.11).abs() / 164.11 < 0.005,
             "7Li ab initio alpha_0 = {:.2} a0^3 (Johnson 2008 164.11)",
             sum.alpha0_sd_au
+        );
+        assert!(sum.lccsd_converged, "7Li LCCSD did not converge");
+    }
+
+    /// Verify singly charged `z_net = 2` ion (`9Be+`, `[He]` core) and `core_min_energy_au` cutoff
+    /// (`23Na` with frozen deep `1s` shell at `core_min_energy_au = Some(-10.0)`).
+    #[test]
+    fn tier1_ion_be_plus_and_frozen_deep_core_cutoff() {
+        use crate::constants::HA_TO_CM;
+
+        // 1. 9Be+ (Z=4, Z_net=2): NIST I(2s) = 146882.86 cm^-1, FS(2p) = 6.576 cm^-1, alpha_0 ~ 24.49 a0^3
+        let mut be_cfg = DcbConfig::standard(4, Some(9), 2);
+        be_cfg.r_max = 35.0;
+        be_cfg.n_spans = 24;
+        be_cfg.order_k = 7;
+        be_cfg.n_gauss = 9;
+        be_cfg.l_max = 3;
+        let df_be = DiracFockAtom::solve(be_cfg);
+        assert!(df_be.scf_converged);
+        let lcc_be = LccsdConfig {
+            l_max: 3,
+            n_virt_per_kappa: 16,
+            k_max: 6,
+            kernel_rank_tol: 1.0e-10,
+            max_iters: 30,
+            tol: 1.0e-6,
+            mixing: 0.65,
+            core_min_energy_au: None,
+        };
+        let sum_be = run_tier1_monovalent(&df_be, &lcc_be);
+        assert!(sum_be.lccsd_converged);
+        let i_s_be = -sum_be.e_s_sd_au * HA_TO_CM;
+        let fs_be = (sum_be.e_p3_sd_au - sum_be.e_p1_sd_au) * HA_TO_CM;
+        assert!(
+            (i_s_be - 146882.86).abs() / 146882.86 < 0.002,
+            "9Be+ I(2s) = {i_s_be:.2} cm^-1 (NIST 146882.86)"
+        );
+        assert!((fs_be - 6.576).abs() < 0.15, "9Be+ FS(2p) = {fs_be:.4} cm^-1 (NIST 6.576)");
+        assert!(
+            (sum_be.alpha0_sd_au - 24.49).abs() / 24.49 < 0.015,
+            "9Be+ alpha_0 = {:.3} a0^3 (ref 24.49)",
+            sum_be.alpha0_sd_au
+        );
+
+        // 2. 23Na with core_min_energy_au = Some(-10.0) freezes 1s (~ -40.5 Ha) and correlates 2s, 2p1/2, 2p3/2
+        let mut na_cfg = DcbConfig::coulomb_only(11, Some(23), 1);
+        na_cfg.r_max = 40.0;
+        na_cfg.n_spans = 22;
+        na_cfg.order_k = 7;
+        na_cfg.n_gauss = 9;
+        na_cfg.l_max = 2;
+        let df_na = DiracFockAtom::solve(na_cfg);
+        let lcc_na = LccsdConfig {
+            l_max: 2,
+            n_virt_per_kappa: 12,
+            k_max: 4,
+            kernel_rank_tol: 1.0e-10,
+            max_iters: 30,
+            tol: 1.0e-6,
+            mixing: 0.65,
+            core_min_energy_au: Some(-10.0),
+        };
+        let cs_na = CoulombSpace::build(&df_na, &lcc_na);
+        assert_eq!(
+            cs_na.core_indices.len(),
+            3,
+            "core_min_energy_au=-10 Ha on 23Na should exclude 1s and keep (2s, 2p1/2, 2p3/2)"
+        );
+        let sum_na = run_tier1_monovalent(&df_na, &lcc_na);
+        assert!(sum_na.lccsd_converged);
+        let i_s_na = -sum_na.e_s_sd_au * HA_TO_CM;
+        // NIST 23Na I(3s) = 41449.45 cm^-1 (l_max=2 small test within ~1.5%)
+        assert!(
+            (i_s_na - 41449.45).abs() / 41449.45 < 0.02,
+            "23Na (frozen 1s) I(3s) = {i_s_na:.2} cm^-1 (NIST 41449.45)"
         );
     }
 }

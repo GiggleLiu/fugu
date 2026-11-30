@@ -10,7 +10,7 @@ use nalgebra::DMatrix;
 
 use crate::angular::{clebsch_gordan, wigner3j};
 use crate::dcb::bspline::{
-    l_bar_from_kappa, l_from_kappa, j_from_kappa, BSplineGrid, DiracSpinor, DkbChannelBasis,
+    j_from_kappa, l_bar_from_kappa, l_from_kappa, BSplineGrid, DiracSpinor, DkbChannelBasis,
 };
 
 /// Minimal complex number for exact Pauli `sigma_y` and `i Q` spinor algebra.
@@ -64,15 +64,7 @@ enum SpinOp {
 
 /// Exact spherical-spinor angular matrix element `A^{LM}_{a b}(op)` for
 /// `a = (kappa_a, m_a_2)` and `b = (kappa_b, m_b_2)` where `m_2 = 2 * m` is an odd integer.
-fn spinor_ang_clm(
-    kap_a: i32,
-    ma2: i32,
-    l: usize,
-    m: i32,
-    kap_b: i32,
-    mb2: i32,
-    op: SpinOp,
-) -> C64 {
+fn spinor_ang_clm(kap_a: i32, ma2: i32, l: usize, m: i32, kap_b: i32, mb2: i32, op: SpinOp) -> C64 {
     let la = l_from_kappa(kap_a);
     let ja = j_from_kappa(kap_a);
     let lb = l_from_kappa(kap_b);
@@ -151,10 +143,14 @@ pub fn breit_substate_integral(
     // t(x) = (-D_k^- Q_x, D_k^+ P_x)
     // U_{a, tc} - U_{ta, c}: upper piece = -P_a (D^- Q_c) + (D^- Q_a) P_c
     //                       lower piece = +Q_a (D^+ P_c) - (D^+ P_a) Q_c
-    let k_ac_up: Vec<f64> = (0..nq).map(|i| -a.p[i] * c.dq_minus[i] + a.dq_minus[i] * c.p[i]).collect();
-    let k_ac_lo: Vec<f64> = (0..nq).map(|i| a.q[i] * c.dp_plus[i] - a.dp_plus[i] * c.q[i]).collect();
-    let k_bd_up: Vec<f64> = (0..nq).map(|i| -b.p[i] * d.dq_minus[i] + b.dq_minus[i] * d.p[i]).collect();
-    let k_bd_lo: Vec<f64> = (0..nq).map(|i| b.q[i] * d.dp_plus[i] - b.dp_plus[i] * d.q[i]).collect();
+    let k_ac_up: Vec<f64> =
+        (0..nq).map(|i| -a.p[i] * c.dq_minus[i] + a.dq_minus[i] * c.p[i]).collect();
+    let k_ac_lo: Vec<f64> =
+        (0..nq).map(|i| a.q[i] * c.dp_plus[i] - a.dp_plus[i] * c.q[i]).collect();
+    let k_bd_up: Vec<f64> =
+        (0..nq).map(|i| -b.p[i] * d.dq_minus[i] + b.dq_minus[i] * d.p[i]).collect();
+    let k_bd_lo: Vec<f64> =
+        (0..nq).map(|i| b.q[i] * d.dp_plus[i] - b.dp_plus[i] * d.q[i]).collect();
 
     let mut gaunt_tot = C64::default();
     let mut ret_tot = C64::default();
@@ -199,12 +195,26 @@ pub fn breit_substate_integral(
         if (m_ret.unsigned_abs() as usize) <= l {
             let t1_0 =
                 imag_i.mul(spinor_ang_clm(a.kappa, ma2, l, -m_ret, c.kappa, mc2, SpinOp::Identity));
-            let t1_1 = imag_i
-                .mul(spinor_ang_clm(-a.kappa, ma2, l, -m_ret, -c.kappa, mc2, SpinOp::Identity));
+            let t1_1 = imag_i.mul(spinor_ang_clm(
+                -a.kappa,
+                ma2,
+                l,
+                -m_ret,
+                -c.kappa,
+                mc2,
+                SpinOp::Identity,
+            ));
             let t2_0 =
                 imag_i.mul(spinor_ang_clm(b.kappa, mb2, l, m_ret, d.kappa, md2, SpinOp::Identity));
-            let t2_1 = imag_i
-                .mul(spinor_ang_clm(-b.kappa, mb2, l, m_ret, -d.kappa, md2, SpinOp::Identity));
+            let t2_1 = imag_i.mul(spinor_ang_clm(
+                -b.kappa,
+                mb2,
+                l,
+                m_ret,
+                -d.kappa,
+                md2,
+                SpinOp::Identity,
+            ));
             let t_ang = [t1_0.mul(t2_0), t1_0.mul(t2_1), t1_1.mul(t2_0), t1_1.mul(t2_1)];
             let has_t = t_ang.iter().any(|z| z.re.abs() + z.im.abs() > 1.0e-15);
             if has_t {
@@ -274,14 +284,28 @@ fn closed_shell_breit_angular(kap_v: i32, kap_c: i32) -> Vec<ClosedShellBreitAng
             let m_ret = (mc2 - mv2) / 2;
             if (m_ret.unsigned_abs() as usize) <= l {
                 let m_phase = if m_ret.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-                let t1_0 = imag_i
-                    .mul(spinor_ang_clm(kap_v, mv2, l, -m_ret, kap_c, mc2, SpinOp::Identity));
-                let t1_1 = imag_i
-                    .mul(spinor_ang_clm(-kap_v, mv2, l, -m_ret, -kap_c, mc2, SpinOp::Identity));
-                let t2_0 = imag_i
-                    .mul(spinor_ang_clm(kap_c, mc2, l, m_ret, kap_v, mv2, SpinOp::Identity));
-                let t2_1 = imag_i
-                    .mul(spinor_ang_clm(-kap_c, mc2, l, m_ret, -kap_v, mv2, SpinOp::Identity));
+                let t1_0 =
+                    imag_i.mul(spinor_ang_clm(kap_v, mv2, l, -m_ret, kap_c, mc2, SpinOp::Identity));
+                let t1_1 = imag_i.mul(spinor_ang_clm(
+                    -kap_v,
+                    mv2,
+                    l,
+                    -m_ret,
+                    -kap_c,
+                    mc2,
+                    SpinOp::Identity,
+                ));
+                let t2_0 =
+                    imag_i.mul(spinor_ang_clm(kap_c, mc2, l, m_ret, kap_v, mv2, SpinOp::Identity));
+                let t2_1 = imag_i.mul(spinor_ang_clm(
+                    -kap_c,
+                    mc2,
+                    l,
+                    m_ret,
+                    -kap_v,
+                    mv2,
+                    SpinOp::Identity,
+                ));
                 t_sum[0] += 0.5 * m_phase * t1_0.mul(t2_0).re;
                 t_sum[1] += 0.5 * m_phase * t1_0.mul(t2_1).re;
                 t_sum[2] += 0.5 * m_phase * t1_1.mul(t2_0).re;
@@ -421,11 +445,7 @@ pub fn build_closed_shell_breit_exchange(
     if mode == BreitMode::None || core_orbitals.is_empty() {
         return DMatrix::<f64>::zeros(basis.n_dim, basis.n_dim);
     }
-    let max_l = core_orbitals
-        .iter()
-        .map(|o| o.l.max(l_bar_from_kappa(o.kappa)))
-        .max()
-        .unwrap_or(0)
+    let max_l = core_orbitals.iter().map(|o| o.l.max(l_bar_from_kappa(o.kappa))).max().unwrap_or(0)
         + basis.l.max(l_bar_from_kappa(basis.kappa));
     let g_w: Vec<DMatrix<f64>> = (0..=max_l).map(|l| grid.weighted_coulomb_kernel(l)).collect();
     let b_w: Vec<DMatrix<f64>> = if mode == BreitMode::FullStaticBreit {
@@ -487,7 +507,8 @@ mod tests {
             }
 
             // 2. Compare fast operator <v | F_B | v> against brute-force magnetic-substate sum
-            let fb_full = build_closed_shell_breit_exchange(&grid, basis, &core, BreitMode::FullStaticBreit);
+            let fb_full =
+                build_closed_shell_breit_exchange(&grid, basis, &core, BreitMode::FullStaticBreit);
             // Check exact Hermiticity of F_B
             let asym = (&fb_full - fb_full.transpose()).norm() / fb_full.norm().max(1.0e-30);
             assert!(asym < 1.0e-11, "F_B asymmetry = {asym:.3e} for kappa={}", basis.kappa);
@@ -496,12 +517,14 @@ mod tests {
             let fast_val = c.dot(&(&fb_full * &c));
 
             let mut oracle_val = 0.0;
+            let mut oracle_gaunt = 0.0;
             for orb in &core {
                 let jc2 = (2.0 * orb.j).round() as i32;
                 let mut mc2 = -jc2;
                 while mc2 <= jc2 {
                     let (g, t) = breit_substate_integral(&grid, val, 1, orb, mc2, orb, mc2, val, 1);
                     oracle_val -= g + t;
+                    oracle_gaunt -= g;
                     mc2 += 2;
                 }
             }
@@ -512,6 +535,17 @@ mod tests {
                 basis.kappa
             );
 
+            // 2b. Verify GauntOnly mode matches pure Gaunt magnetic-substate oracle to < 1e-12
+            let fb_gaunt =
+                build_closed_shell_breit_exchange(&grid, basis, &core, BreitMode::GauntOnly);
+            let fast_gaunt = c.dot(&(&fb_gaunt * &c));
+            let rel_g = (fast_gaunt - oracle_gaunt).abs() / oracle_gaunt.abs().max(1.0e-12);
+            assert!(
+                rel_g < 1.0e-12,
+                "Fast vs oracle GauntOnly mismatch for kappa={}: fast={fast_gaunt:.12e} oracle={oracle_gaunt:.12e} rel={rel_g:.3e}",
+                basis.kappa
+            );
+
             // 3. Verify m_v independence for j = 3/2 (m_v = +1/2 vs +3/2)
             if basis.kappa == -2 {
                 let mut oracle_m3 = 0.0;
@@ -519,7 +553,8 @@ mod tests {
                     let jc2 = (2.0 * orb.j).round() as i32;
                     let mut mc2 = -jc2;
                     while mc2 <= jc2 {
-                        let (g, t) = breit_substate_integral(&grid, val, 3, orb, mc2, orb, mc2, val, 3);
+                        let (g, t) =
+                            breit_substate_integral(&grid, val, 3, orb, mc2, orb, mc2, val, 3);
                         oracle_m3 -= g + t;
                         mc2 += 2;
                     }

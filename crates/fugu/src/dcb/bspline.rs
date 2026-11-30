@@ -219,11 +219,6 @@ impl BSplineGrid {
         self.r.len()
     }
 
-    /// Exact right-hand `m`-th derivative `B_{j, k}^{(m)}(0^+)` at the clamped origin `r = 0^+`.
-    pub fn origin_derivative(&self, j: usize, m: usize) -> f64 {
-        bspline_deriv_at_origin(&self.knots, self.order_k, self.order_k, j, m)
-    }
-
     /// Exact overflow-free inner cumulative radial integral:
     /// `I_in[q] = r_q^{-beta} * int_0^{r_q} r'^alpha * f(r') dr'`.
     pub fn cumulative_inner(&self, alpha: i32, beta: i32, f: &[f64]) -> Vec<f64> {
@@ -247,11 +242,7 @@ impl BSplineGrid {
 
             for q in 0..ng {
                 let rq = self.r[base + q];
-                let loc_int: f64 = self.w_lo[q]
-                    .iter()
-                    .zip(&g_loc)
-                    .map(|(&w, &g)| w * g)
-                    .sum();
+                let loc_int: f64 = self.w_lo[q].iter().zip(&g_loc).map(|(&w, &g)| w * g).sum();
                 let prev_term = if e == 0 { 0.0 } else { (t0 / rq).powi(beta) * s_prev };
                 out[base + q] = prev_term + scale_pow * (t1 / rq).powi(beta) * half * loc_int;
             }
@@ -287,11 +278,7 @@ impl BSplineGrid {
 
             for q in 0..ng {
                 let rq = self.r[base + q];
-                let loc_int: f64 = self.w_hi[q]
-                    .iter()
-                    .zip(&g_loc)
-                    .map(|(&w, &g)| w * g)
-                    .sum();
+                let loc_int: f64 = self.w_hi[q].iter().zip(&g_loc).map(|(&w, &g)| w * g).sum();
                 let next_term = (rq / t1).powi(alpha) * t_next;
                 out[base + q] = next_term + scale_pow * (rq / t_ref).powi(alpha) * half * loc_int;
             }
@@ -459,7 +446,10 @@ impl BSplineGrid {
 }
 
 /// Precompute exact Lagrange interpolation weights for integrating over `[-1, xi_q]` and `[xi_q, 1]`.
-fn build_lagrange_cumulative_weights(ref_x: &[f64], ref_w: &[f64]) -> (Vec<Vec<f64>>, Vec<Vec<f64>>) {
+fn build_lagrange_cumulative_weights(
+    ref_x: &[f64],
+    ref_w: &[f64],
+) -> (Vec<Vec<f64>>, Vec<Vec<f64>>) {
     let n = ref_x.len();
     // Sub-interval Gauss quadrature of order n integrates degree (2n-1) polynomials exactly,
     // hence integrates degree (n-1) Lagrange basis functions to machine precision.
@@ -567,7 +557,8 @@ fn eval_bsplines_d012(
             let j1 = if rk >= -1 { 1 } else { (-rk) as usize };
             let j2 = if (r as isize - 1) <= pk { k - 1 } else { p - r };
             for j in j1..=j2 {
-                a[s2][j] = (a[s1][j] - a[s1][j - 1]) / ndu[(pk + 1) as usize][(rk + j as isize) as usize];
+                a[s2][j] =
+                    (a[s1][j] - a[s1][j - 1]) / ndu[(pk + 1) as usize][(rk + j as isize) as usize];
                 d += a[s2][j] * ndu[(rk + j as isize) as usize][pk as usize];
             }
             if (r as isize) <= pk {
@@ -590,43 +581,11 @@ fn eval_bsplines_d012(
     (ders[0].clone(), ders[1].clone(), ders[2].clone())
 }
 
-/// Exact right-hand `m`-th derivative `B_{j, order_k}^{(m)}(0^+)` on an open clamped knot vector
-/// (`knots[0..orig_k] == 0.0`, `knots[orig_k] > 0.0`).
-fn bspline_deriv_at_origin(
-    knots: &[f64],
-    orig_k: usize,
-    order_k: usize,
-    j: usize,
-    m: usize,
-) -> f64 {
-    if m == 0 {
-        return if j + order_k == orig_k { 1.0 } else { 0.0 };
-    }
-    if order_k <= 1 || m >= order_k {
-        return 0.0;
-    }
-    let km1 = order_k - 1;
-    let d1 = knots[j + km1] - knots[j];
-    let d2 = knots[j + order_k] - knots[j + 1];
-    let t1 = if d1 > 0.0 {
-        bspline_deriv_at_origin(knots, orig_k, km1, j, m - 1) / d1
-    } else {
-        0.0
-    };
-    let t2 = if d2 > 0.0 {
-        bspline_deriv_at_origin(knots, orig_k, km1, j + 1, m - 1) / d2
-    } else {
-        0.0
-    };
-    (km1 as f64) * (t1 - t2)
-}
-
 /// Dual-Kinetic-Balance (Shabaev 2004) radial basis for a single Dirac partial wave `kappa`.
 ///
 /// Columns `0..n_f` have the positive-energy kinetic-balance form `(f_i, D_kappa^+ f_i / (2c))`,
-/// and columns `n_f..n_dim` have the negative-energy form `(D_kappa^- g_i / (2c), g_i)`,
-/// with exact regular finite-nucleus origin behavior and reflecting cavity wall `P(R) = 0`
-/// (`f(R) = 0`, `g'(R) - kappa * g(R) / R = 0`, `Q(R)` free).
+/// and columns `n_f..n_dim` have the negative-energy form `(D_kappa^- f_i / (2c), f_i)`,
+/// using an identical clamped scalar generator set `{f_i}` that vanishes at `r = 0` and `r = R`.
 #[derive(Debug, Clone)]
 pub struct DkbChannelBasis {
     pub kappa: i32,
@@ -657,10 +616,7 @@ impl DkbChannelBasis {
     /// Requires `grid.order_k >= l + 3` for exact finite-nucleus origin regularity.
     pub fn build(grid: &BSplineGrid, kappa: i32) -> Self {
         let l = l_from_kappa(kappa);
-        let l_bar = l_bar_from_kappa(kappa);
         let j = j_from_kappa(kappa);
-        let k = grid.order_k;
-        let _ = (k, l_bar);
         let n_raw = grid.n_raw;
         let kf = kappa as f64;
         let inv_2c = 0.5 / C_AU;
@@ -681,7 +637,8 @@ impl DkbChannelBasis {
         let start_idx = if kappa.unsigned_abs() == 1 { 1usize } else { 2usize };
         let end_idx = n_raw - 2;
         assert!(start_idx + 2 < end_idx, "Not enough B-splines for DKB basis");
-        let shared_gens: Vec<Vec<(usize, f64)>> = (start_idx..end_idx).map(|i| vec![(i, 1.0)]).collect();
+        let shared_gens: Vec<Vec<(usize, f64)>> =
+            (start_idx..end_idx).map(|i| vec![(i, 1.0)]).collect();
         let f_gens = shared_gens.clone();
         let g_gens = shared_gens;
 
@@ -794,8 +751,7 @@ impl DkbChannelBasis {
                     let wq = grid.w[iq];
                     s_acc += wq * (pi[iq] * pj[iq] + qi[iq] * qj[iq]);
                     h_acc += wq
-                        * (minus_2c2 * qi[iq] * qj[iq]
-                            - C_AU * pi[iq] * dqj[iq]
+                        * (minus_2c2 * qi[iq] * qj[iq] - C_AU * pi[iq] * dqj[iq]
                             + C_AU * qi[iq] * dpj[iq]);
                 }
                 overlap[(i, j_col)] = s_acc;
@@ -811,11 +767,9 @@ impl DkbChannelBasis {
             .expect("DKB overlap matrix S must be strictly positive definite");
         let l_mat = chol.l();
         let eye = DMatrix::<f64>::identity(n_dim, n_dim);
-        let chol_l_inv = l_mat
-            .solve_lower_triangular(&eye)
-            .expect("Cholesky lower-triangular solve failed");
+        let chol_l_inv =
+            l_mat.solve_lower_triangular(&eye).expect("Cholesky lower-triangular solve failed");
 
-        let _ = n_raw;
         Self {
             kappa,
             l,
@@ -1177,9 +1131,12 @@ mod tests {
         let (_, s_states) = solve_one_electron_dirac(92, nuc, -1, &grid);
         let (_, p1_states) = solve_one_electron_dirac(92, nuc, 1, &grid);
 
-        let d1s_ev = (s_states[0].energy_au - exact_dirac_hydrogen_energy_au(92.0, 1, -1)) * HA_TO_EV;
-        let d2s_ev = (s_states[1].energy_au - exact_dirac_hydrogen_energy_au(92.0, 2, -1)) * HA_TO_EV;
-        let d2p1_ev = (p1_states[0].energy_au - exact_dirac_hydrogen_energy_au(92.0, 2, 1)) * HA_TO_EV;
+        let d1s_ev =
+            (s_states[0].energy_au - exact_dirac_hydrogen_energy_au(92.0, 1, -1)) * HA_TO_EV;
+        let d2s_ev =
+            (s_states[1].energy_au - exact_dirac_hydrogen_energy_au(92.0, 2, -1)) * HA_TO_EV;
+        let d2p1_ev =
+            (p1_states[0].energy_au - exact_dirac_hydrogen_energy_au(92.0, 2, 1)) * HA_TO_EV;
 
         assert!(
             (d1s_ev - 198.68).abs() < 0.08,

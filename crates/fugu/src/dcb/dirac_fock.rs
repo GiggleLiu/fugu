@@ -8,9 +8,7 @@ use rayon::prelude::*;
 
 use crate::angular::c_rel_exchange;
 use crate::constants::core_config_for_z_net;
-use crate::dcb::breit::{
-    build_closed_shell_breit_exchange_kernels, BreitMode,
-};
+use crate::dcb::breit::{build_closed_shell_breit_exchange_kernels, BreitMode};
 use crate::dcb::bspline::{
     kappa_from_lj, l_bar_from_kappa, BSplineGrid, DiracSpinor, DkbChannelBasis,
 };
@@ -108,6 +106,55 @@ pub struct DiracFockAtom {
     pub b_w: Vec<DMatrix<f64>>,
     /// Number of occupied core shells in each `kappa` channel.
     pub n_core_by_kappa: BTreeMap<i32, usize>,
+    /// Whether the closed-shell core SCF converged within tolerance.
+    pub scf_converged: bool,
+    /// Number of SCF iterations performed (`0` for bare-nucleus `n_core == 0`).
+    pub scf_iterations: usize,
+    /// Final relative direct-potential residual `max_q |V_dir_new - V_dir| / (1 + |V_dir_new|)`.
+    pub scf_final_dv: f64,
+}
+
+/// Valid closed-shell core electron counts supported by the frozen-core `V^{N-z_net}` DCB solver.
+pub const VALID_CLOSED_CORE_ELECTRONS: &[u32] = &[0, 2, 10, 18, 28, 36, 46, 54, 78, 86];
+
+/// Validate that `(z, z_net)` defines a closed-shell ionic core (`n_core = z - z_net`) and return
+/// its occupied Dirac subshells `(n, l, j, kappa)`.
+pub fn validate_closed_core(z: u32, z_net: u32) -> Result<Vec<(usize, usize, f64, i32)>, String> {
+    if z == 0 {
+        return Err("nuclear charge Z must be >= 1".to_string());
+    }
+    if z_net == 0 {
+        return Err("net asymptotic charge Z_net must be >= 1".to_string());
+    }
+    if z < z_net {
+        return Err(format!(
+            "nuclear charge Z={z} is smaller than Z_net={z_net} (ion_charge={})",
+            z_net - 1
+        ));
+    }
+    let n_core = z - z_net;
+    if !VALID_CLOSED_CORE_ELECTRONS.contains(&n_core) {
+        let mut msg = format!(
+            "Z={z} with Z_net={z_net} (ion_charge={}) leaves {n_core} core electrons, which is not a supported closed-shell core (supported core electron counts: {VALID_CLOSED_CORE_ELECTRONS:?})",
+            z_net - 1
+        );
+        if n_core > 0 && VALID_CLOSED_CORE_ELECTRONS.contains(&(n_core - 1)) {
+            msg.push_str(&format!(
+                "; try --ion-charge {} for a closed {}-electron core",
+                z_net,
+                n_core - 1
+            ));
+        }
+        return Err(msg);
+    }
+    let subshells = closed_core_subshells(z, z_net);
+    let cap: u32 = subshells.iter().map(|&(_, _, j, _)| (2.0 * j + 1.0).round() as u32).sum();
+    if cap != n_core {
+        return Err(format!(
+            "internal core-shell count mismatch for Z={z}, Z_net={z_net}: expected {n_core} core electrons, built {cap}"
+        ));
+    }
+    Ok(subshells)
 }
 
 /// Enumerate all occupied closed-shell Dirac subshells `(n, l, j, kappa)` for `(z, z_net)`.
@@ -184,22 +231,18 @@ impl DiracFockAtom {
     /// and construct complete positive-energy no-pair spectra for all `l <= cfg.l_max`.
     pub fn solve(cfg: DcbConfig) -> Self {
         let first_knot = (0.3 * cfg.nuclear.radius_scale_bohr()).clamp(1.0e-6, 1.0e-3);
-        let grid = BSplineGrid::new_sinh(
-            cfg.r_max,
-            cfg.n_spans,
-            cfg.order_k,
-            cfg.n_gauss,
-            first_knot,
-        );
+        let grid =
+            BSplineGrid::new_sinh(cfg.r_max, cfg.n_spans, cfg.order_k, cfg.n_gauss, first_knot);
         Self::solve_on_grid(cfg, grid)
     }
 
     /// Solve on a caller-supplied `BSplineGrid` (useful for grid-convergence studies).
     pub fn solve_on_grid(cfg: DcbConfig, grid: BSplineGrid) -> Self {
+        let subshells = validate_closed_core(cfg.z, cfg.z_net)
+            .unwrap_or_else(|e| panic!("invalid DiracFockAtom configuration: {e}"));
         let v_nuc = cfg.nuclear.potential_on_grid(cfg.z, &grid.r);
         let qed_grid = QedPotentialsOnGrid::build(cfg.z, cfg.nuclear, cfg.qed, &grid);
 
-        let subshells = closed_core_subshells(cfg.z, cfg.z_net);
         let max_core_l = subshells.iter().map(|&(_, l, _, _)| l).max().unwrap_or(0);
         let l_max_eff = cfg.l_max.max(max_core_l);
         let all_kappas = all_kappas_up_to_l(l_max_eff);
@@ -220,10 +263,8 @@ impl DiracFockAtom {
         };
 
         // Build all DKB channel bases in parallel
-        let bases_vec: Vec<(i32, DkbChannelBasis)> = all_kappas
-            .par_iter()
-            .map(|&kap| (kap, DkbChannelBasis::build(&grid, kap)))
-            .collect();
+        let bases_vec: Vec<(i32, DkbChannelBasis)> =
+            all_kappas.par_iter().map(|&kap| (kap, DkbChannelBasis::build(&grid, kap))).collect();
         let bases: BTreeMap<i32, DkbChannelBasis> = bases_vec.into_iter().collect();
 
         // Precompute static per-channel one-body matrices: H_free + V_nuc (+ V_QED if qed_in_scf)
@@ -258,24 +299,25 @@ impl DiracFockAtom {
         // Smooth Thomas-Fermi screened initial guess for V_dir(r)
         let mut v_dir: Vec<f64> = if n_core_e > 0.0 {
             let eta_tf = 1.15 * n_core_e.powf(1.0 / 3.0);
-            grid.r
-                .iter()
-                .map(|&r| (n_core_e / r) * (1.0 - (-eta_tf * r).exp()))
-                .collect()
+            grid.r.iter().map(|&r| (n_core_e / r) * (1.0 - (-eta_tf * r).exp())).collect()
         } else {
             vec![0.0; nq]
         };
 
         let mut core_orbitals: Vec<DiracSpinor> = Vec::new();
         let core_kappas: Vec<i32> = core_by_kap.keys().copied().collect();
+        let mut scf_converged = core_kappas.is_empty();
+        let mut scf_iterations = 0usize;
+        let mut scf_final_dv = 0.0_f64;
 
         if !core_kappas.is_empty() {
             // Stage 1: converge Coulomb (plus QED if enabled) core SCF tightly;
             // Stage 2: if breit_in_scf, add exact Breit exchange and iterate to full convergence.
-            let max_iters = 60usize;
-            let mix = 0.45_f64;
+            let max_iters = 120usize;
+            let mix = 0.50_f64;
 
             for iter in 0..max_iters {
+                scf_iterations = iter + 1;
                 let use_breit_now = cfg.breit_in_scf
                     && cfg.breit_mode != BreitMode::None
                     && !core_orbitals.is_empty()
@@ -314,11 +356,12 @@ impl DiracFockAtom {
                         for (iq, slot) in rho.iter_mut().enumerate() {
                             *slot += occ * (orb.p[iq] * orb.p[iq] + orb.q[iq] * orb.q[iq]);
                         }
-                        if let Some(prev) = core_orbitals
-                            .iter()
-                            .find(|o| o.n == orb.n && o.kappa == orb.kappa)
+                        if let Some(prev) =
+                            core_orbitals.iter().find(|o| o.n == orb.n && o.kappa == orb.kappa)
                         {
-                            max_de = max_de.max((orb.energy_au - prev.energy_au).abs());
+                            let rel_de = (orb.energy_au - prev.energy_au).abs()
+                                / (1.0 + orb.energy_au.abs());
+                            max_de = max_de.max(rel_de);
                         } else {
                             max_de = 1.0;
                         }
@@ -329,14 +372,17 @@ impl DiracFockAtom {
                 let v_dir_new = grid.coulomb_potential_l(0, &rho);
                 let mut max_dv = 0.0_f64;
                 for iq in 0..nq {
-                    let diff = (v_dir_new[iq] - v_dir[iq]).abs();
-                    max_dv = max_dv.max(diff);
+                    let rel_diff = (v_dir_new[iq] - v_dir[iq]).abs() / (1.0 + v_dir_new[iq].abs());
+                    max_dv = max_dv.max(rel_diff);
                     v_dir[iq] = (1.0 - mix) * v_dir[iq] + mix * v_dir_new[iq];
                 }
+                scf_final_dv = max_dv;
                 core_orbitals = next_core;
 
-                let breit_ready = !cfg.breit_in_scf || cfg.breit_mode == BreitMode::None || iter >= 8;
-                if iter >= 6 && breit_ready && max_dv < 1.0e-10 && max_de < 1.0e-11 {
+                let breit_ready =
+                    !cfg.breit_in_scf || cfg.breit_mode == BreitMode::None || iter >= 8;
+                if iter >= 6 && breit_ready && max_dv < 1.0e-10 && max_de < 1.0e-10 {
+                    scf_converged = true;
                     break;
                 }
             }
@@ -386,6 +432,9 @@ impl DiracFockAtom {
             g_w,
             b_w,
             n_core_by_kappa,
+            scf_converged,
+            scf_iterations,
+            scf_final_dv,
         }
     }
 
@@ -413,18 +462,18 @@ impl DiracFockAtom {
             .unwrap_or(0)
             + bas.l.max(l_bar_from_kappa(bas.kappa));
         let b_w_local: Vec<DMatrix<f64>>;
-        let b_w_ref: &[DMatrix<f64>] = if mode == BreitMode::FullStaticBreit && self.b_w.len() > max_l
-        {
-            &self.b_w
-        } else if mode == BreitMode::FullStaticBreit {
-            b_w_local = (0..=max_l)
-                .into_par_iter()
-                .map(|l| self.grid.weighted_breit_retardation_kernel(l))
-                .collect();
-            &b_w_local
-        } else {
-            &[]
-        };
+        let b_w_ref: &[DMatrix<f64>] =
+            if mode == BreitMode::FullStaticBreit && self.b_w.len() > max_l {
+                &self.b_w
+            } else if mode == BreitMode::FullStaticBreit {
+                b_w_local = (0..=max_l)
+                    .into_par_iter()
+                    .map(|l| self.grid.weighted_breit_retardation_kernel(l))
+                    .collect();
+                &b_w_local
+            } else {
+                &[]
+            };
         let fb = build_closed_shell_breit_exchange_kernels(
             bas,
             &self.core_orbitals,
@@ -452,9 +501,7 @@ impl DiracFockAtom {
         let nq = self.grid.n_quad();
         let mut acc = 0.0;
         for iq in 0..nq {
-            acc += self.grid.w[iq]
-                * self.grid.r[iq]
-                * (a.p[iq] * b.p[iq] + a.q[iq] * b.q[iq]);
+            acc += self.grid.w[iq] * self.grid.r[iq] * (a.p[iq] * b.p[iq] + a.q[iq] * b.q[iq]);
         }
         acc
     }

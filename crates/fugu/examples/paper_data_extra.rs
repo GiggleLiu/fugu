@@ -35,11 +35,7 @@ fn main() -> Result<()> {
     let grid_ref = FeDvr::new(edges.clone(), 12, true);
     let gk_ref = grid_ref.build_poisson_kernels(4);
     let (_, orbs_ref) = solve_frozen_core_rel_hf_znet(37, 1, &grid_ref, &gk_ref);
-    let rb_e1s_ref = orbs_ref
-        .iter()
-        .find(|o| o.n == 1 && o.l == 0)
-        .expect("1s ref")
-        .energy_au;
+    let rb_e1s_ref = orbs_ref.iter().find(|o| o.n == 1 && o.l == 0).expect("1s ref").energy_au;
 
     let mut conv_rows = Vec::new();
     for p in 3usize..=10 {
@@ -83,10 +79,7 @@ fn main() -> Result<()> {
             rb_e1s_rel_err: rb_e_err,
         });
     }
-    fs::write(
-        out_dir.join("fig2_spectral_conv.json"),
-        serde_json::to_string_pretty(&conv_rows)?,
-    )?;
+    fs::write(out_dir.join("fig2_spectral_conv.json"), serde_json::to_string_pretty(&conv_rows)?)?;
 
     // 2. Fig 3a: Tune-out ablation omitting core polarizability (alpha_core = 0)
     #[derive(Serialize)]
@@ -229,10 +222,7 @@ fn main() -> Result<()> {
             z_alpha_sq_pct: za2,
         });
     }
-    fs::write(
-        out_dir.join("fig8_zora_fs_wall.json"),
-        serde_json::to_string_pretty(&fs_rows)?,
-    )?;
+    fs::write(out_dir.join("fig8_zora_fs_wall.json"), serde_json::to_string_pretty(&fs_rows)?)?;
 
     // 4. Fig 2 inset: 87Rb 5S1/2 - 6P3/2 Cooper-minimum radial dipole integrand
     //    (bare Brueckner radial operator vs full exchange TDHF-RPA dressed dipole)
@@ -266,9 +256,8 @@ fn main() -> Result<()> {
         &rb87.core.rpa_u_0,
     );
     // Align overall sign so total Brueckner integral is positive (standard convention)
-    let raw_bare: f64 = (0..rb87.grid.n())
-        .map(|i| psi_6p[i] * ang_c1 * rb87.grid.r[i] * psi_5s[i])
-        .sum();
+    let raw_bare: f64 =
+        (0..rb87.grid.n()).map(|i| psi_6p[i] * ang_c1 * rb87.grid.r[i] * psi_5s[i]).sum();
     let sign = if raw_bare >= 0.0 { 1.0 } else { -1.0 };
     let mut r_au = Vec::new();
     let mut u_5s = Vec::new();

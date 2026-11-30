@@ -35,36 +35,34 @@ pub enum NuclearModel {
 /// falling back to the standard empirical formula `0.836 A^{1/3} + 0.57 fm` when unlisted.
 pub fn default_r_rms_fm(z: u32, mass_number_a: Option<u32>) -> f64 {
     match (z, mass_number_a) {
-        (1, _) => 0.8783,
-        (2, _) => 1.6755,
+        (1, None | Some(1)) => 0.8783,
+        (2, None | Some(4)) => 1.6755,
         (3, Some(6)) => 2.5890,
-        (3, _) => 2.4440,
-        (4, _) => 2.5190,
-        (11, _) => 2.9936,
-        (12, _) => 3.0570,
+        (3, None | Some(7)) => 2.4440,
+        (4, None | Some(9)) => 2.5190,
+        (11, None | Some(23)) => 2.9936,
+        (12, None | Some(24)) => 3.0570,
         (19, Some(40)) => 3.4381,
         (19, Some(41)) => 3.4518,
-        (19, _) => 3.4349,
-        (20, _) => 3.4776,
-        (30, _) => 3.9283,
+        (19, None | Some(39)) => 3.4349,
+        (20, None | Some(40)) => 3.4776,
+        (30, None | Some(64)) => 3.9283,
         (37, Some(85)) => 4.2036,
-        (37, _) => 4.1989,
-        (38, Some(87)) => 4.2240,
-        (38, _) => 4.2240,
-        (48, _) => 4.6087,
-        (55, _) => 4.8041,
+        (37, None | Some(87)) => 4.1989,
+        (38, None | Some(87) | Some(88)) => 4.2240,
+        (48, None | Some(114)) => 4.6087,
+        (55, None | Some(133)) => 4.8041,
         (56, Some(137)) => 4.8278,
-        (56, _) => 4.8378,
+        (56, None | Some(138)) => 4.8378,
         (70, Some(171)) => 5.2906,
-        (70, _) => 5.3108,
-        (79, _) => 5.4371,
-        (80, _) => 5.4474,
+        (70, None | Some(174)) => 5.3108,
+        (79, None | Some(197)) => 5.4371,
+        (80, None | Some(200)) => 5.4474,
         (87, Some(210)) => 5.561,
         (87, Some(221)) => 5.659,
-        (87, _) => 5.5915,
-        (88, _) => 5.6708,
-        (92, Some(238)) => 5.8569,
-        (92, _) => 5.8571,
+        (87, None | Some(223)) => 5.5915,
+        (88, None | Some(226)) => 5.6708,
+        (92, None | Some(238)) => 5.8571,
         _ => {
             let a = mass_number_a.unwrap_or_else(|| default_mass_number(z)) as f64;
             0.836 * a.cbrt() + 0.57
@@ -99,7 +97,7 @@ pub fn default_mass_number(z: u32) -> u32 {
     }
 }
 
-/// 64-point Gauss-Legendre nodes and weights on `[-1, 1]` computed dynamically to full `f64` precision.
+/// General `n`-point Gauss-Legendre nodes and weights on `[-1, 1]` computed dynamically to full `f64` precision.
 pub fn gauss_legendre_nodes_weights(n: usize) -> (Vec<f64>, Vec<f64>) {
     let mut x = vec![0.0; n];
     let mut w = vec![0.0; n];
@@ -194,6 +192,10 @@ impl NuclearModel {
         };
 
         let mut lo = 0.0_f64;
+        assert!(
+            r_rms_fm.is_finite() && r_rms_fm > 0.0,
+            "nuclear r_rms_fm must be positive and finite, got {r_rms_fm}"
+        );
         let mut hi = 2.0 * r_rms_bohr;
         while eval_r2_eff(hi) < target_r2 {
             hi *= 1.5;
@@ -450,5 +452,33 @@ mod tests {
                 "convolution mismatch at r={r_test:.3e}: direct={v_direct:.12e} conv={v_conv:.12e} rel={rel:.2e}"
             );
         }
+    }
+
+    #[test]
+    fn nucleus_point_light_fallback_explicit_and_unlisted_isotopes() {
+        // Point nucleus exact -Z/r
+        assert!((NuclearModel::Point.potential_au(19, 0.25) + 76.0).abs() < 1.0e-14);
+
+        // Light nucleus (1H, r_rms = 0.8783 fm < default t = 2.3 fm) triggers small-a fallback cleanly
+        let h1 = NuclearModel::standard_fermi(1, Some(1));
+        let NuclearModel::Fermi { r_rms_fm, a_bohr, .. } = h1 else {
+            panic!("expected Fermi");
+        };
+        assert!((r_rms_fm - 0.8783).abs() < 1.0e-4, "1H r_rms={r_rms_fm}");
+        assert!(a_bohr > 0.0 && h1.potential_au(1, 0.0) < 0.0);
+
+        // Explicit (b_fm, a_fm) constructor recovers Kozhedub U-238 r_rms
+        let u_exp = NuclearModel::fermi_explicit(92, 7.1704, 0.50);
+        let NuclearModel::Fermi { r_rms_fm: r_u, .. } = u_exp else {
+            panic!("expected Fermi");
+        };
+        assert!((r_u - 5.8569).abs() < 2.0e-3, "explicit U-238 r_rms={r_u}");
+
+        // Tabulated dominant isotope vs explicit unlisted isotope fallback (48Ca, 135Cs)
+        assert!((default_r_rms_fm(20, Some(40)) - 3.4776).abs() < 1.0e-12);
+        let ca48 = default_r_rms_fm(20, Some(48));
+        let ca48_expected = 0.836 * 48.0_f64.cbrt() + 0.57;
+        assert!((ca48 - ca48_expected).abs() < 1.0e-12);
+        assert!((ca48 - 3.4776).abs() > 0.1);
     }
 }

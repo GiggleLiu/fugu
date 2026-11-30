@@ -585,7 +585,8 @@ pub fn compute_lifetime(
     let tau_rad_us = if rate_rad > 0.0 { 1.0e6 / rate_rad } else { f64::INFINITY };
     let tau_bbr_us = if rate_bbr > 0.0 { 1.0e6 / rate_bbr } else { f64::INFINITY };
     let tau_tot_us = if rate_tot > 0.0 { 1.0e6 / rate_tot } else { f64::INFINITY };
-    let tau_tot_pi_us = if rate_tot_with_pi > 0.0 { 1.0e6 / rate_tot_with_pi } else { f64::INFINITY };
+    let tau_tot_pi_us =
+        if rate_tot_with_pi > 0.0 { 1.0e6 / rate_tot_with_pi } else { f64::INFINITY };
 
     let j2 = (2.0 * j0).round() as i32;
     LifetimeResult {

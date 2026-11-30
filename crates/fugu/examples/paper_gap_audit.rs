@@ -61,9 +61,8 @@ fn build_fermi_nuclear_potential(
     };
 
     let r_cut = 40.0_f64.max(r_rms_fm * 6.0);
-    let moment = |c: f64, pow: i32| -> f64 {
-        simpson(0.0, r_cut, 800, &|x| x.powi(pow) * fermi(x, c))
-    };
+    let moment =
+        |c: f64, pow: i32| -> f64 { simpson(0.0, r_cut, 800, &|x| x.powi(pow) * fermi(x, c)) };
 
     // Solve <r^2> = M4(c)/M2(c) = r_rms^2 by bisection
     let target = r_rms_fm * r_rms_fm;
@@ -116,11 +115,8 @@ fn solve_zora_df_with_potential(
     let zf = z as f64;
     let n_core = (z - 1) as f64;
     let alpha_scr = 1.15 * n_core.cbrt().max(1.0);
-    let mut v_dir: Vec<f64> = grid
-        .r
-        .iter()
-        .map(|&r| n_core * (1.0 - (-alpha_scr * r).exp()) / r)
-        .collect();
+    let mut v_dir: Vec<f64> =
+        grid.r.iter().map(|&r| n_core * (1.0 - (-alpha_scr * r).exp()) / r).collect();
 
     let mut subshells = Vec::new();
     for (nc, lc) in core_config_for_z_net(z, 1) {
@@ -306,18 +302,56 @@ fn main() -> Result<()> {
     let fr_u = AlkaliAtom::new_unscaled(load_atom("223Fr")?)?;
     let fr_c = AlkaliAtom::new(load_atom("223Fr")?)?;
     let trans_specs: Vec<(&str, &str, f64, f64, f64)> = vec![
-        ("87Rb 5S-5P3/2", "E1", 5.978, rb_u.reduced_e1(5, 0, 0.5, 5, 1, 1.5).abs(), rb_c.reduced_e1(5, 0, 0.5, 5, 1, 1.5).abs()),
-        ("133Cs 6S-6P3/2", "E1", 6.335, cs_u.reduced_e1(6, 0, 0.5, 6, 1, 1.5).abs(), cs_c.reduced_e1(6, 0, 0.5, 6, 1, 1.5).abs()),
-        ("223Fr 7S-7P3/2", "E1", 5.898, fr_u.reduced_e1(7, 0, 0.5, 7, 1, 1.5).abs(), fr_c.reduced_e1(7, 0, 0.5, 7, 1, 1.5).abs()),
-        ("87Rb 5S-6P3/2 (Cooper)", "E1", 0.5230, rb_u.reduced_e1(5, 0, 0.5, 6, 1, 1.5).abs(), rb_c.reduced_e1(5, 0, 0.5, 6, 1, 1.5).abs()),
-        ("133Cs 6S-7P3/2 (Cooper)", "E1", 0.5742, cs_u.reduced_e1(6, 0, 0.5, 7, 1, 1.5).abs(), cs_c.reduced_e1(6, 0, 0.5, 7, 1, 1.5).abs()),
-        ("87Rb 5S-4D5/2 (E2)", "E2", 40.37, rb_u.reduced_e2(5, 0, 0.5, 4, 2, 2.5).abs(), rb_c.reduced_e2(5, 0, 0.5, 4, 2, 2.5).abs()),
+        (
+            "87Rb 5S-5P3/2",
+            "E1",
+            5.978,
+            rb_u.reduced_e1(5, 0, 0.5, 5, 1, 1.5).abs(),
+            rb_c.reduced_e1(5, 0, 0.5, 5, 1, 1.5).abs(),
+        ),
+        (
+            "133Cs 6S-6P3/2",
+            "E1",
+            6.335,
+            cs_u.reduced_e1(6, 0, 0.5, 6, 1, 1.5).abs(),
+            cs_c.reduced_e1(6, 0, 0.5, 6, 1, 1.5).abs(),
+        ),
+        (
+            "223Fr 7S-7P3/2",
+            "E1",
+            5.898,
+            fr_u.reduced_e1(7, 0, 0.5, 7, 1, 1.5).abs(),
+            fr_c.reduced_e1(7, 0, 0.5, 7, 1, 1.5).abs(),
+        ),
+        (
+            "87Rb 5S-6P3/2 (Cooper)",
+            "E1",
+            0.5230,
+            rb_u.reduced_e1(5, 0, 0.5, 6, 1, 1.5).abs(),
+            rb_c.reduced_e1(5, 0, 0.5, 6, 1, 1.5).abs(),
+        ),
+        (
+            "133Cs 6S-7P3/2 (Cooper)",
+            "E1",
+            0.5742,
+            cs_u.reduced_e1(6, 0, 0.5, 7, 1, 1.5).abs(),
+            cs_c.reduced_e1(6, 0, 0.5, 7, 1, 1.5).abs(),
+        ),
+        (
+            "87Rb 5S-4D5/2 (E2)",
+            "E2",
+            40.37,
+            rb_u.reduced_e2(5, 0, 0.5, 4, 2, 2.5).abs(),
+            rb_c.reduced_e2(5, 0, 0.5, 4, 2, 2.5).abs(),
+        ),
     ];
     let mut trans_rows = Vec::new();
     for (lbl, kind, rval, vu, vc) in trans_specs {
         let eu = 100.0 * (vu - rval) / rval;
         let ec = 100.0 * (vc - rval) / rval;
-        println!("  {lbl:24}: unscaled={vu:7.4} ({eu:+6.2}%) | cal={vc:7.4} ({ec:+5.2}%) [ref {rval}]");
+        println!(
+            "  {lbl:24}: unscaled={vu:7.4} ({eu:+6.2}%) | cal={vc:7.4} ({ec:+5.2}%) [ref {rval}]"
+        );
         trans_rows.push(UnscaledTransRow {
             label: lbl.to_string(),
             kind: kind.to_string(),
@@ -355,44 +389,67 @@ fn main() -> Result<()> {
         gamma_lf: f64,
     }
     // Helper: find crossing in explicit physical wavelength window [lam_lo, lam_hi] (nm)
-    let find_crossing_in_window = |res: &fugu::ci_rpa::CiRpaResult, lam_lo: f64, lam_hi: f64| -> Option<f64> {
-        let steps = 400;
-        let mut prev_l = lam_lo;
-        let mut prev_d = res.dynamic_pol_au(true, lam_lo) - res.dynamic_pol_au(false, lam_lo);
-        for s in 1..=steps {
-            let l = lam_lo + (lam_hi - lam_lo) * (s as f64) / (steps as f64);
-            let a1 = res.dynamic_pol_au(false, l);
-            let a3 = res.dynamic_pol_au(true, l);
-            let d = a3 - a1;
-            if prev_d.is_finite() && d.is_finite() && prev_d * d <= 0.0 && (prev_d - d).abs() < 500.0 && a1 > 5.0 && a3 > 5.0 {
-                // Bisect
-                let mut a = prev_l;
-                let mut b = l;
-                let mut fa = prev_d;
-                for _ in 0..40 {
-                    let m = 0.5 * (a + b);
-                    let fm = res.dynamic_pol_au(true, m) - res.dynamic_pol_au(false, m);
-                    if fa * fm <= 0.0 {
-                        b = m;
-                    } else {
-                        a = m;
-                        fa = fm;
+    let find_crossing_in_window =
+        |res: &fugu::ci_rpa::CiRpaResult, lam_lo: f64, lam_hi: f64| -> Option<f64> {
+            let steps = 400;
+            let mut prev_l = lam_lo;
+            let mut prev_d = res.dynamic_pol_au(true, lam_lo) - res.dynamic_pol_au(false, lam_lo);
+            for s in 1..=steps {
+                let l = lam_lo + (lam_hi - lam_lo) * (s as f64) / (steps as f64);
+                let a1 = res.dynamic_pol_au(false, l);
+                let a3 = res.dynamic_pol_au(true, l);
+                let d = a3 - a1;
+                if prev_d.is_finite()
+                    && d.is_finite()
+                    && prev_d * d <= 0.0
+                    && (prev_d - d).abs() < 500.0
+                    && a1 > 5.0
+                    && a3 > 5.0
+                {
+                    // Bisect
+                    let mut a = prev_l;
+                    let mut b = l;
+                    let mut fa = prev_d;
+                    for _ in 0..40 {
+                        let m = 0.5 * (a + b);
+                        let fm = res.dynamic_pol_au(true, m) - res.dynamic_pol_au(false, m);
+                        if fa * fm <= 0.0 {
+                            b = m;
+                        } else {
+                            a = m;
+                            fa = fm;
+                        }
                     }
+                    return Some(0.5 * (a + b));
                 }
-                return Some(0.5 * (a + b));
+                prev_l = l;
+                prev_d = d;
             }
-            prev_l = l;
-            prev_d = d;
-        }
-        None
-    };
+            None
+        };
 
     type HeavyDivalentSpec<'a> =
         (&'a str, u32, f64, &'a str, Option<f64>, Option<&'a str>, Option<(f64, f64)>);
     let unseen_specs: [HeavyDivalentSpec<'_>; 4] = [
         ("64Zn", 30, 38.67, "Mitroy 2010 / Schwerdtfeger 2018", None, None, Some((380.0, 460.0))),
-        ("114Cd", 48, 46.0, "Yamaguchi 2019 / Schwerdtfeger 2018", Some(419.88), Some("Yamaguchi 2019"), Some((390.0, 460.0))),
-        ("200Hg", 80, 33.91, "Hachisu 2008 / Schwerdtfeger 2018", Some(362.57), Some("Yamanaka 2015"), Some((330.0, 410.0))),
+        (
+            "114Cd",
+            48,
+            46.0,
+            "Yamaguchi 2019 / Schwerdtfeger 2018",
+            Some(419.88),
+            Some("Yamaguchi 2019"),
+            Some((390.0, 460.0)),
+        ),
+        (
+            "200Hg",
+            80,
+            33.91,
+            "Hachisu 2008 / Schwerdtfeger 2018",
+            Some(362.57),
+            Some("Yamanaka 2015"),
+            Some((330.0, 410.0)),
+        ),
         ("226Ra", 88, 246.0, "Dzuba 2006 / Schwerdtfeger 2018", None, None, Some((600.0, 1000.0))),
     ];
     let mut unseen_rows = Vec::new();
@@ -468,11 +525,8 @@ fn main() -> Result<()> {
     let nuc_gk = nuc_grid.build_poisson_kernels(4);
 
     // Angeli & Marinova (2013) ADNDT 99, 69 RMS charge radii (fm)
-    let fns_specs: [(&str, u32, f64); 3] = [
-        ("87Rb", 37, 4.1989),
-        ("133Cs", 55, 4.8041),
-        ("223Fr", 87, 5.5915),
-    ];
+    let fns_specs: [(&str, u32, f64); 3] =
+        [("87Rb", 37, 4.1989), ("133Cs", 55, 4.8041), ("223Fr", 87, 5.5915)];
     let mut fns_rows = Vec::new();
     for (sp, z, r_rms) in fns_specs {
         let v_pt: Vec<f64> = nuc_grid.r.iter().map(|&r| -(z as f64) / r).collect();
@@ -520,7 +574,8 @@ fn main() -> Result<()> {
     let v_pt_ref: Vec<f64> = g_ref.r.iter().map(|&r| -37.0 / r).collect();
     let (v_fm_ref, v0_fm_ref, _) = build_fermi_nuclear_potential(37, 4.1989, 2.3, &g_ref.r);
     let (_, o_pt_ref, _, _, _) = solve_zora_df_with_potential(37, &g_ref, &gk_ref, &v_pt_ref, None);
-    let (_, o_fm_ref, _, _, _) = solve_zora_df_with_potential(37, &g_ref, &gk_ref, &v_fm_ref, Some(v0_fm_ref));
+    let (_, o_fm_ref, _, _, _) =
+        solve_zora_df_with_potential(37, &g_ref, &gk_ref, &v_fm_ref, Some(v0_fm_ref));
     let e1s_pt_ref = o_pt_ref.iter().find(|o| o.n == 1 && o.l == 0).unwrap().energy_au;
     let e1s_fm_ref = o_fm_ref.iter().find(|o| o.n == 1 && o.l == 0).unwrap().energy_au;
     let mut fconv_rows = Vec::new();
@@ -669,10 +724,7 @@ fn main() -> Result<()> {
         bbr_photoionization: pi_rows,
         verified_trk_sweep: trk_rows,
     };
-    fs::write(
-        out_dir.join("gap_audit.json"),
-        serde_json::to_string_pretty(&bundle)?,
-    )?;
+    fs::write(out_dir.join("gap_audit.json"), serde_json::to_string_pretty(&bundle)?)?;
     println!("\nWrote paper/data/gap_audit.json");
     Ok(())
 }

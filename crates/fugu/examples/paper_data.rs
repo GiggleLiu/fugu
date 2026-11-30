@@ -20,7 +20,9 @@ use serde::Serialize;
 
 use fugu::angular::ck_j;
 use fugu::atoms::load_atom;
-use fugu::constants::{wavelength_nm_to_omega_au, C_AU, HA_TO_CM, HA_TO_GHZ, KB_AU_PER_K, TIME_AU_S};
+use fugu::constants::{
+    wavelength_nm_to_omega_au, C_AU, HA_TO_CM, HA_TO_GHZ, KB_AU_PER_K, TIME_AU_S,
+};
 use fugu::core_df::{build_fock_exchange, solve_frozen_core_rel_hf_znet};
 use fugu::fedvr::FeDvr;
 use fugu::fields::compute_lifetime;
@@ -28,9 +30,7 @@ use fugu::hyperfine_mqdt::HyperfineMqdtAtom;
 use fugu::mqdt_fit::{build_builtin_mqdt_fit_input, fit_mqdt_pole_safe, MqdtFitInput};
 use fugu::numerov::integrate_rydberg_wf_sqrt_znet;
 use fugu::pair::{compute_pair_interaction_ext, PairConfig};
-use fugu::{
-    solve_divalent_ci_rpa_ablation, AlkaliAtom, DivalentAtom, TweezerBeam,
-};
+use fugu::{solve_divalent_ci_rpa_ablation, AlkaliAtom, DivalentAtom, TweezerBeam};
 
 fn write_json<T: Serialize>(path: &Path, value: &T) -> Result<()> {
     if let Some(parent) = path.parent() {
@@ -102,12 +102,7 @@ fn generate_fig1(out_dir: &Path, rb: &AlkaliAtom, cs: &AlkaliAtom) -> Result<()>
     let w = &rb.grid.w;
 
     // Extract 1s1/2 and 4p3/2 from core, 5s1/2 from low_spec
-    let orb_1s = rb
-        .core
-        .orbitals
-        .iter()
-        .find(|o| o.n == 1 && o.l == 0)
-        .expect("1s core orbital");
+    let orb_1s = rb.core.orbitals.iter().find(|o| o.n == 1 && o.l == 0).expect("1s core orbital");
     let orb_4p = rb
         .core
         .orbitals
@@ -118,10 +113,7 @@ fn generate_fig1(out_dir: &Path, rb: &AlkaliAtom, cs: &AlkaliAtom) -> Result<()>
     let psi_5s = rb.low_orbital_dvr(0, 0.5, 4).expect("5s valence orbital");
 
     let density_ln_r = |psi: &[f64]| -> Vec<f64> {
-        psi.iter()
-            .enumerate()
-            .map(|(i, &p)| r[i] * (p * p / w[i]))
-            .collect()
+        psi.iter().enumerate().map(|(i, &p)| r[i] * (p * p / w[i])).collect()
     };
     let d_1s = density_ln_r(&orb_1s.psi);
     let d_4p = density_ln_r(&orb_4p.psi);
@@ -138,17 +130,9 @@ fn generate_fig1(out_dir: &Path, rb: &AlkaliAtom, cs: &AlkaliAtom) -> Result<()>
     // ZORA mass defect 1 - M(r) for 87Rb (Z=37) and 133Cs (Z=55)
     let zora_defect = |atom: &AlkaliAtom| -> Vec<f64> {
         let zf = atom.data.atomic_number() as f64;
-        let v_loc: Vec<f64> = atom
-            .grid
-            .r
-            .iter()
-            .enumerate()
-            .map(|(i, &ri)| -zf / ri + atom.core.v_dir[i])
-            .collect();
-        FeDvr::zora_mass_factor(&v_loc)
-            .into_iter()
-            .map(|m| 1.0 - m)
-            .collect()
+        let v_loc: Vec<f64> =
+            atom.grid.r.iter().enumerate().map(|(i, &ri)| -zf / ri + atom.core.v_dir[i]).collect();
+        FeDvr::zora_mass_factor(&v_loc).into_iter().map(|m| 1.0 - m).collect()
     };
     let zora_rb = zora_defect(rb);
     let zora_cs = zora_defect(cs);
@@ -217,10 +201,7 @@ fn generate_fig1(out_dir: &Path, rb: &AlkaliAtom, cs: &AlkaliAtom) -> Result<()>
     )
 }
 
-fn generate_fig2(
-    out_dir: &Path,
-    atoms: &BTreeMap<&'static str, AlkaliAtom>,
-) -> Result<()> {
+fn generate_fig2(out_dir: &Path, atoms: &BTreeMap<&'static str, AlkaliAtom>) -> Result<()> {
     println!("[Fig 2] Core-correlation ablation ladder + FE-DVR TRK convergence...");
 
     #[derive(Serialize)]
@@ -295,9 +276,8 @@ fn generate_fig2(
         ("133Cs", "Cs 6S-6P3/2", 6, 0, 0.5, 6, 1, 1.5, 6.335, 0.005, "Steck/Safronova"),
     ];
     for (sp, lbl, n1, l1, j1, n2, l2, j2, rv, ru, cite) in e1_specs {
-        let (df, _cp, b_bare, b_dir, full) = atoms[sp]
-            .ablation_reduced_e1(n1, l1, j1, n2, l2, j2)
-            .expect("e1 ablation");
+        let (df, _cp, b_bare, b_dir, full) =
+            atoms[sp].ablation_reduced_e1(n1, l1, j1, n2, l2, j2).expect("e1 ablation");
         println!(
             "    {:18} E1: DF={df:.4} Brueck={b_bare:.4} DirRPA={b_dir:.4} FullRPA={full:.4} (ref {rv:.4})",
             lbl.replace('\n', " ")
@@ -314,9 +294,8 @@ fn generate_fig2(
             full_rpa: full,
         });
     }
-    let (q_df, q_bb, q_bd, q_full) = atoms["87Rb"]
-        .ablation_reduced_e2(5, 0, 0.5, 4, 2, 2.5)
-        .expect("e2 ablation");
+    let (q_df, q_bb, q_bd, q_full) =
+        atoms["87Rb"].ablation_reduced_e2(5, 0, 0.5, 4, 2, 2.5).expect("e2 ablation");
     println!(
         "    Rb 5S-4D5/2        E2: DF={q_df:.3} Brueck={q_bb:.3} DirRPA={q_bd:.3} FullRPA={q_full:.3} (ref 40.370)"
     );
@@ -360,7 +339,8 @@ fn generate_fig2(
         // 87Rb nonlocal relativistic ZORA Dirac-Fock
         let gk = grid.build_poisson_kernels(6);
         let (v_dir, orbs) = solve_frozen_core_rel_hf_znet(37, 1, &grid, &gk);
-        let v_loc: Vec<f64> = grid.r.iter().enumerate().map(|(i, &ri)| -37.0 / ri + v_dir[i]).collect();
+        let v_loc: Vec<f64> =
+            grid.r.iter().enumerate().map(|(i, &ri)| -37.0 / ri + v_dir[i]).collect();
         let m_r = FeDvr::zora_mass_factor(&v_loc);
         let mut h_s_rb = grid.build_zora_t(-1, &m_r);
         let mut h_p_rb = grid.build_zora_t(-2, &m_r);
@@ -384,10 +364,9 @@ fn generate_fig2(
 
     // Production 87Rb calibrated Brueckner commutator TRK check
     let rb = &atoms["87Rb"];
-    let (rb_prod_gauge, rb_prod_trk) = rb.grid.check_commutator_gauge(
-        rb.h_channel(0, 0.5).unwrap(),
-        rb.h_channel(1, 1.5).unwrap(),
-    );
+    let (rb_prod_gauge, rb_prod_trk) = rb
+        .grid
+        .check_commutator_gauge(rb.h_channel(0, 0.5).unwrap(), rb.h_channel(1, 1.5).unwrap());
     let h_atom = &atoms["1H"];
     let (h_alpha0, _) = h_atom.ground_dynamic_pol_au(0.0, 0.0);
 
@@ -509,10 +488,28 @@ fn generate_fig3(out_dir: &Path, k39: &AlkaliAtom, rb: &AlkaliAtom) -> Result<()
 
     // Panel (c): 87Rb 70S1/2 finite-waist ponderomotive radial potential U(rho) at 1064 nm, w0=0.8 um, P=10 mW
     let rhos: Vec<f64> = (0..=45).map(|k| 1.8 * (k as f64) / 45.0).collect();
-    let prof_gauss =
-        rb.ponderomotive_radial_profile(70, 0, 0.5, 0.5, 1064.0, 0.8, TweezerBeam::Gaussian, 10.0, &rhos);
-    let prof_bottle =
-        rb.ponderomotive_radial_profile(70, 0, 0.5, 0.5, 1064.0, 0.8, TweezerBeam::Bottle, 10.0, &rhos);
+    let prof_gauss = rb.ponderomotive_radial_profile(
+        70,
+        0,
+        0.5,
+        0.5,
+        1064.0,
+        0.8,
+        TweezerBeam::Gaussian,
+        10.0,
+        &rhos,
+    );
+    let prof_bottle = rb.ponderomotive_radial_profile(
+        70,
+        0,
+        0.5,
+        0.5,
+        1064.0,
+        0.8,
+        TweezerBeam::Bottle,
+        10.0,
+        &rhos,
+    );
 
     #[derive(Serialize)]
     struct TweezerProfilePoint {
@@ -757,10 +754,7 @@ fn generate_fig4(
             omega_mhz: 1.0,
             dn_cut: 3,
         });
-        println!(
-            "    Pair {label:22}: C5={:+.3} C6={:+.2}",
-            res.c5_ghz_um5, res.c6_ghz_um6
-        );
+        println!("    Pair {label:22}: C5={:+.3} C6={:+.2}", res.c5_ghz_um5, res.c6_ghz_um6);
         pair_curves.push(PairCurveSummary {
             label: label.to_string(),
             c5_ghz_um5: res.c5_ghz_um5,
@@ -847,7 +841,9 @@ struct DivalentAblationRow {
 }
 
 fn generate_fig5(out_dir: &Path) -> Result<Vec<DivalentAblationRow>> {
-    println!("[Fig 5] Divalent CI + MBPT(GW) Pauli self-screening ablation (gamma0 = 1.0 vs 0.5)...");
+    println!(
+        "[Fig 5] Divalent CI + MBPT(GW) Pauli self-screening ablation (gamma0 = 1.0 vs 0.5)..."
+    );
 
     type MagicSpec = (&'static str, f64, &'static str, f64, f64, &'static str, &'static str);
     let specs: [(&str, u32, &str, f64, &str, &str, Option<MagicSpec>); 7] = [
@@ -878,7 +874,15 @@ fn generate_fig5(out_dir: &Path) -> Result<Vec<DivalentAblationRow>> {
             197.2,
             "Safronova 2013",
             "theory",
-            Some(("expt", 813.428, "Ye 2008 / Nicholson 2015", 247.379, 0.007, "Middelmann 2012", "expt")),
+            Some((
+                "expt",
+                813.428,
+                "Ye 2008 / Nicholson 2015",
+                247.379,
+                0.007,
+                "Middelmann 2012",
+                "expt",
+            )),
         ),
         ("138Ba", 56, "holdout", 273.5, "Mitroy 2010", "theory", None),
         (
@@ -908,13 +912,8 @@ fn generate_fig5(out_dir: &Path) -> Result<Vec<DivalentAblationRow>> {
 
         let r_bare = solve_divalent_ci_rpa_ablation(z as f64, compute_magic, None, 0.5, false);
         let r_g10 = solve_divalent_ci_rpa_ablation(z as f64, compute_magic, None, 1.0, true);
-        let r_g05 = solve_divalent_ci_rpa_ablation(
-            z as f64,
-            compute_magic,
-            low_levels.as_ref(),
-            0.5,
-            true,
-        );
+        let r_g05 =
+            solve_divalent_ci_rpa_ablation(z as f64, compute_magic, low_levels.as_ref(), 0.5, true);
         let da_clock = r_g05.alpha0_3p0_au.map(|a3| a3 - r_g05.alpha0_1s0_au);
 
         println!(
@@ -1095,15 +1094,14 @@ fn generate_fig6(out_dir: &Path) -> Result<()> {
     // 171Yb (I = 1/2) anisotropic pair interaction for 54.28_S F=1/2 at theta=0 and theta=90
     let yb171 = HyperfineMqdtAtom::new(load_atom("171Yb")?)?;
     let lv_yb54 = yb171.find_level(0, 0.5, Some(54.28), 54)?;
-    let pair_yb_90 = yb171.compute_pair_interaction(&lv_yb54, 0.5, 90.0, 0.0, 2.5, 7.5, 36, 1.0, 3)?;
-    let pair_yb_0 = yb171.compute_pair_interaction(&lv_yb54, 0.5, 0.0, 0.0, 2.5, 7.5, 36, 1.0, 3)?;
+    let pair_yb_90 =
+        yb171.compute_pair_interaction(&lv_yb54, 0.5, 90.0, 0.0, 2.5, 7.5, 36, 1.0, 3)?;
+    let pair_yb_0 =
+        yb171.compute_pair_interaction(&lv_yb54, 0.5, 0.0, 0.0, 2.5, 7.5, 36, 1.0, 3)?;
     let lv_yb54_32 = yb171.find_level(0, 1.5, Some(54.56), 54)?;
     let forster_yb = yb171.scan_forster_resonances(&lv_yb54_32, 1.5, 90.0, 50.0, 3, 10)?;
-    let top_forster_mhz = forster_yb
-        .candidates
-        .first()
-        .map(|c| c.defect_zero_field_mhz.abs())
-        .unwrap_or(0.0);
+    let top_forster_mhz =
+        forster_yb.candidates.first().map(|c| c.defect_zero_field_mhz.abs()).unwrap_or(0.0);
     println!(
         "    171Yb 54.28 F=1/2: C6(90deg)={:+.2} C6(0deg)={:+.2} GHz um^6 | 54.56 F=3/2 Forster={:.2} MHz",
         pair_yb_90.c6_ghz_um6, pair_yb_0.c6_ghz_um6, top_forster_mhz
@@ -1125,10 +1123,9 @@ fn generate_fig6(out_dir: &Path) -> Result<()> {
     let mut sr87_rows = Vec::new();
     for lv9 in &f92 {
         // Pair each F=9/2 state with its nearest F=11/2 partner (same n, within 0.35 in nu)
-        if let Some(lv11) = f112
-            .iter()
-            .min_by(|a, b| (a.energy_cm - lv9.energy_cm).abs().total_cmp(&(b.energy_cm - lv9.energy_cm).abs()))
-        {
+        if let Some(lv11) = f112.iter().min_by(|a, b| {
+            (a.energy_cm - lv9.energy_cm).abs().total_cmp(&(b.energy_cm - lv9.energy_cm).abs())
+        }) {
             if (lv9.nu - lv11.nu).abs() < 0.45 {
                 let split_ghz = (lv9.energy_cm - lv11.energy_cm) * (HA_TO_GHZ / HA_TO_CM);
                 sr87_rows.push(Sr87HfsRow {
@@ -1213,7 +1210,8 @@ fn generate_fig7_and_fig8(
     };
 
     let c1_dev_path = Path::new("../rydberg-autoresearch/.worktrees/attempt-027/report.json");
-    let c1_ho_path = Path::new("../rydberg-autoresearch/.worktrees/attempt-027/holdout_report.json");
+    let c1_ho_path =
+        Path::new("../rydberg-autoresearch/.worktrees/attempt-027/holdout_report.json");
     let c2_ho_path =
         Path::new("../rydberg-autoresearch/campaigns/m4-two-electron/attempts/attempt-007/holdout_report.json");
 

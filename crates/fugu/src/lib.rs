@@ -29,11 +29,12 @@ pub use ci_rpa::{
 };
 pub use constants::StateSpec;
 pub use dcb::all_order::{
-    lccsd_reduced_e1, run_tier1_monovalent, solve_lccsd_core, solve_lccsd_valence, CoulombSpace,
-    LccsdConfig, LccsdCore, LccsdDipoleResult, LccsdValence, Tier1MonovalentSummary,
+    lccsd_reduced_e1, run_tier1_monovalent, run_tier1_monovalent_with_rpa, solve_lccsd_core,
+    solve_lccsd_valence, CoulombSpace, LccsdConfig, LccsdCore, LccsdDipoleResult, LccsdValence,
+    Tier1MonovalentSummary,
 };
 pub use dcb::breit::BreitMode;
-pub use dcb::dirac_fock::{DcbConfig, DiracFockAtom};
+pub use dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
 pub use dcb::nucleus::NuclearModel;
 pub use dcb::qed::{QedConfig, QedModel};
 pub use dcb::rpa4c::Rpa4cSolution;

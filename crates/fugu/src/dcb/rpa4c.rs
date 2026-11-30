@@ -4,8 +4,6 @@
 
 use std::collections::BTreeMap;
 
-use nalgebra::DVector;
-
 use crate::angular::{ck_j, wigner6j};
 use crate::dcb::bspline::{kappa_from_lj, DiracSpinor};
 use crate::dcb::dirac_fock::DiracFockAtom;
@@ -37,6 +35,12 @@ pub struct Rpa4cSolution {
     pub dv_dir: Vec<f64>,
     /// Converged coupled core-to-virtual response spinors `u_{a -> gamma}`.
     pub channels: Vec<Rpa4cChannel>,
+    /// Whether the coupled RPA fixed-point iteration converged within tolerance.
+    pub converged: bool,
+    /// Number of RPA iterations performed (`0` for empty core).
+    pub iterations: usize,
+    /// Final channel-update residual `max ||du||_2`.
+    pub final_residual: f64,
 }
 
 impl Rpa4cSolution {
@@ -54,6 +58,9 @@ impl Rpa4cSolution {
                 beta_core_au: 0.0,
                 dv_dir: vec![0.0; nq],
                 channels: Vec::new(),
+                converged: true,
+                iterations: 0,
+                final_residual: 0.0,
             };
         }
 
@@ -73,7 +80,8 @@ impl Rpa4cSolution {
             c_l: f64,
         }
         let mut pairs: Vec<PairMeta> = Vec::new();
-        let l_max_avail = df.spectrum.keys().map(|&k| crate::dcb::bspline::l_from_kappa(k)).max().unwrap_or(0);
+        let l_max_avail =
+            df.spectrum.keys().map(|&k| crate::dcb::bspline::l_from_kappa(k)).max().unwrap_or(0);
 
         for (oi, oa) in df.core_orbitals.iter().enumerate() {
             let l_lo = oa.l.saturating_sub(rank_l);
@@ -82,11 +90,8 @@ impl Rpa4cSolution {
                 if !(oa.l + lp + rank_l).is_multiple_of(2) {
                     continue;
                 }
-                let jps: Vec<f64> = if lp == 0 {
-                    vec![0.5]
-                } else {
-                    vec![lp as f64 - 0.5, lp as f64 + 0.5]
-                };
+                let jps: Vec<f64> =
+                    if lp == 0 { vec![0.5] } else { vec![lp as f64 - 0.5, lp as f64 + 0.5] };
                 for jp in jps {
                     let kap = kappa_from_lj(lp, jp);
                     if !virt_by_kap.contains_key(&kap) {
@@ -113,31 +118,36 @@ impl Rpa4cSolution {
         // (already WITHOUT quadrature weights `w`, i.e., `V * psi_a`) onto virtual states `|m>`
         // via `<m | rhs> = sum_iq w[iq] (P_m rhs_p + Q_m rhs_q)`, scale by `de / (de^2 - w^2)`,
         // and reconstruct `(sol_p, sol_q)`.
-        let solve_channel = |kap: i32, e_core: f64, rhs_p: &[f64], rhs_q: &[f64]| -> (Vec<f64>, Vec<f64>) {
-            let virts = &virt_by_kap[&kap];
-            let mut sol_p = vec![0.0; nq];
-            let mut sol_q = vec![0.0; nq];
-            for vm in virts {
-                let mut ov = 0.0;
-                for iq in 0..nq {
-                    ov += df.grid.w[iq] * (vm.p[iq] * rhs_p[iq] + vm.q[iq] * rhs_q[iq]);
+        let solve_channel =
+            |kap: i32, e_core: f64, rhs_p: &[f64], rhs_q: &[f64]| -> (Vec<f64>, Vec<f64>) {
+                let virts = &virt_by_kap[&kap];
+                let mut sol_p = vec![0.0; nq];
+                let mut sol_q = vec![0.0; nq];
+                for vm in virts {
+                    let mut ov = 0.0;
+                    for iq in 0..nq {
+                        ov += df.grid.w[iq] * (vm.p[iq] * rhs_p[iq] + vm.q[iq] * rhs_q[iq]);
+                    }
+                    let de = vm.energy_au - e_core;
+                    let denom = de * de - w2;
+                    if denom.abs() < 1.0e-12 {
+                        continue;
+                    }
+                    let fac = ov * de / denom;
+                    for iq in 0..nq {
+                        sol_p[iq] += fac * vm.p[iq];
+                        sol_q[iq] += fac * vm.q[iq];
+                    }
                 }
-                let de = vm.energy_au - e_core;
-                let denom = de * de - w2;
-                if denom.abs() < 1.0e-12 {
-                    continue;
-                }
-                let fac = ov * de / denom;
-                for iq in 0..nq {
-                    sol_p[iq] += fac * vm.p[iq];
-                    sol_q[iq] += fac * vm.q[iq];
-                }
-            }
-            (sol_p, sol_q)
-        };
+                (sol_p, sol_q)
+            };
 
         // Self-consistent direct + exchange 4c TDHF-RPA iterations
+        let mut converged = false;
+        let mut iterations = 0usize;
+        let mut final_residual = 0.0_f64;
         for iter in 0..70 {
+            iterations = iter + 1;
             // Induced multipole radial density drho_L(r) = sum_{a, gamma} c_L (P_a u_P + Q_a u_Q)
             let mut drho = vec![0.0; nq];
             for (idx, pc) in pairs.iter().enumerate() {
@@ -262,19 +272,19 @@ impl Rpa4cSolution {
                 max_du = max_du.max(diff2.sqrt());
 
                 let mix = if iter == 0 { 1.0 } else { 0.6 };
-                let mp: Vec<f64> = (0..nq)
-                    .map(|i| (1.0 - mix) * u_p[idx][i] + mix * sol_p[i])
-                    .collect();
-                let mq: Vec<f64> = (0..nq)
-                    .map(|i| (1.0 - mix) * u_q[idx][i] + mix * sol_q[i])
-                    .collect();
+                let mp: Vec<f64> =
+                    (0..nq).map(|i| (1.0 - mix) * u_p[idx][i] + mix * sol_p[i]).collect();
+                let mq: Vec<f64> =
+                    (0..nq).map(|i| (1.0 - mix) * u_q[idx][i] + mix * sol_q[i]).collect();
                 new_up.push(mp);
                 new_uq.push(mq);
             }
 
             u_p = new_up;
             u_q = new_uq;
+            final_residual = max_du;
             if iter >= 2 && max_du < 1.0e-10 {
+                converged = true;
                 break;
             }
         }
@@ -318,6 +328,9 @@ impl Rpa4cSolution {
             beta_core_au: beta_core,
             dv_dir,
             channels,
+            converged,
+            iterations,
+            final_residual,
         }
     }
 
@@ -364,10 +377,8 @@ impl Rpa4cSolution {
                 }
                 let p_int = (ch.jp + ob.j + (k + self.rank_l) as f64).round() as i32;
                 let ph = if p_int.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-                let coef = ph
-                    * w6
-                    * ck_j(v1.l, v1.j, ch.lp, ch.jp, k)
-                    * ck_j(ob.l, ob.j, v2.l, v2.j, k);
+                let coef =
+                    ph * w6 * ck_j(v1.l, v1.j, ch.lp, ch.jp, k) * ck_j(ob.l, ob.j, v2.l, v2.j, k);
                 if coef.abs() < 1.0e-15 {
                     continue;
                 }
@@ -403,10 +414,8 @@ impl Rpa4cSolution {
                     continue;
                 }
                 let ph = if (k + self.rank_l + 1).is_multiple_of(2) { 1.0 } else { -1.0 };
-                let coef = ph
-                    * w6
-                    * ck_j(v1.l, v1.j, ob.l, ob.j, k)
-                    * ck_j(ch.lp, ch.jp, v2.l, v2.j, k);
+                let coef =
+                    ph * w6 * ck_j(v1.l, v1.j, ob.l, ob.j, k) * ck_j(ch.lp, ch.jp, v2.l, v2.j, k);
                 if coef.abs() < 1.0e-15 {
                     continue;
                 }
@@ -458,6 +467,12 @@ impl Rpa4cSolution {
 /// Evaluate the 4c DF+RPA static valence polarizability of valence orbital `v` by summing
 /// over all positive-energy virtual states in dipole-allowed channels, plus `alpha_core + delta_alpha_vc`.
 pub fn static_pol_df_rpa_4c(df: &DiracFockAtom, rpa: &Rpa4cSolution, v: &DiracSpinor) -> f64 {
+    assert_eq!(rpa.rank_l, 1, "static_pol_df_rpa_4c requires L=1 dipole RPA solution");
+    assert!(
+        rpa.omega_au.abs() < 1.0e-12,
+        "static_pol_df_rpa_4c requires static omega_au == 0, got {}",
+        rpa.omega_au
+    );
     let pref = 2.0 / (3.0 * (2.0 * v.j + 1.0));
     let mut alpha_v = 0.0;
     for (&kap, spec) in &df.spectrum {
@@ -477,7 +492,6 @@ pub fn static_pol_df_rpa_4c(df: &DiracFockAtom, rpa: &Rpa4cSolution, v: &DiracSp
             alpha_v += pref * d_bare * d_rpa / de;
         }
     }
-    let _ = DVector::<f64>::zeros(0);
     alpha_v + rpa.alpha_core_au + rpa.delta_alpha_vc_au(df, v)
 }
 
@@ -540,5 +554,50 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn rpa4c_quadrupole_e2_static_pol_and_hydrogen_empty_core() {
+        // 1. Empty-core 1H: zero core response, converged immediately, exact ~4.50 a0^3 polarizability
+        let mut h_cfg = DcbConfig::coulomb_only(1, Some(1), 1);
+        h_cfg.l_max = 2;
+        h_cfg.n_spans = 24;
+        h_cfg.r_max = 35.0;
+        let df_h = DiracFockAtom::solve(h_cfg);
+        assert!(df_h.scf_converged && df_h.scf_iterations == 0);
+        let rpa_h = Rpa4cSolution::solve(&df_h, 1, 0.0);
+        assert!(rpa_h.converged && rpa_h.channels.is_empty() && rpa_h.alpha_core_au == 0.0);
+        let h_1s = df_h.lowest_valence(0, 0.5).unwrap();
+        let alpha_h = static_pol_df_rpa_4c(&df_h, &rpa_h, h_1s);
+        assert!((alpha_h - 4.5).abs() < 0.01, "1H 4c alpha_0 = {alpha_h:.5} (expected ~4.5)");
+
+        // 2. Quadrupole L=2 RPA on 23Na (10-electron [Ne] core): alpha_2^core > 0 and Hermitian E2
+        let mut na_cfg = DcbConfig::coulomb_only(11, Some(23), 1);
+        na_cfg.l_max = 3;
+        na_cfg.n_spans = 24;
+        na_cfg.r_max = 40.0;
+        let df_na = DiracFockAtom::solve(na_cfg);
+        assert!(
+            df_na.scf_converged,
+            "Na SCF did not converge in {} iters (final_dv={:.3e})",
+            df_na.scf_iterations, df_na.scf_final_dv
+        );
+        let rpa_e2 = Rpa4cSolution::solve(&df_na, 2, 0.0);
+        assert!(rpa_e2.converged, "Na E2 RPA did not converge");
+        // Na+ static quadrupole polarizability is ~1.52 a0^5
+        assert!(
+            rpa_e2.alpha_core_au > 1.2 && rpa_e2.alpha_core_au < 1.9,
+            "Na+ alpha_2^core = {:.4} a0^5 (expected ~1.52)",
+            rpa_e2.alpha_core_au
+        );
+        let vs = df_na.lowest_valence(0, 0.5).unwrap();
+        let vd5 = df_na.lowest_valence(2, 2.5).unwrap();
+        let q_sd = rpa_e2.reduced_matrix_element(&df_na, vs, vd5);
+        let q_ds = rpa_e2.reduced_matrix_element(&df_na, vd5, vs);
+        assert!(q_sd.abs() > 10.0, "Na 3s-3d5/2 E2 should be nonzero: {q_sd}");
+        assert!(
+            (q_sd - q_ds).abs() < 1.0e-10,
+            "E2 Hermitian symmetry violation (j_s=1/2, j_d=5/2 => (-1)^2 = +1): {q_sd} vs {q_ds}"
+        );
     }
 }

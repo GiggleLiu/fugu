@@ -1072,7 +1072,8 @@ fn build_sigma1_and_dsigma1(
         return (sigma_by_chan, dsigma_by_chan);
     }
 
-    let k0_dyn = compute_k0_dyn_gw_sigma1(core, active_basis, grid, g_k, l_max_ci, 24, pauli_gamma0);
+    let k0_dyn =
+        compute_k0_dyn_gw_sigma1(core, active_basis, grid, g_k, l_max_ci, 24, pauli_gamma0);
     let k_max = g_k.len() - 1;
     let n = grid.n();
     let chan_entries_ref: Vec<((usize, usize), &ChannelSpec)> =
@@ -1551,7 +1552,13 @@ pub fn solve_divalent_ci_rpa_ablation(
     };
 
     let v2_k: Vec<DMatrix<f64>> = (0..=k_max)
-        .map(|k| if use_mbpt && core.n_core > 0 && k <= 4 { &g_k[k] + &dw_k[k] } else { g_k[k].clone() })
+        .map(|k| {
+            if use_mbpt && core.n_core > 0 && k <= 4 {
+                &g_k[k] + &dw_k[k]
+            } else {
+                g_k[k].clone()
+            }
+        })
         .collect();
 
     let mut orbs: Vec<ActiveOrb> = Vec::new();

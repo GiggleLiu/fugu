@@ -296,85 +296,85 @@ impl AlkaliAtom {
         let mut lam_by_l: BTreeMap<usize, f64> = BTreeMap::new();
         if self.calibrate_brueckner {
             for l_grp in [1usize, 2usize] {
-            let j_lo = l_grp as f64 - 0.5;
-            let j_hi = l_grp as f64 + 0.5;
-            let k_lo = kappa_for(l_grp, j_lo);
-            let k_hi = kappa_for(l_grp, j_hi);
-            let n0 = self.data.n_base(l_grp);
-            let lbl_lo = format!("{}{}{}/2", n0, l_letter(l_grp), (2.0 * j_lo).round() as i32);
-            let lbl_hi = format!("{}{}{}/2", n0, l_letter(l_grp), (2.0 * j_hi).round() as i32);
-            let et_lo = self
-                .data
-                .quantum_defects
-                .as_ref()
-                .and_then(|qd| qd.low_n_anchors.get(&lbl_lo))
-                .map(|(eb_cm, _)| -eb_cm / h_cm);
-            let et_hi = self
-                .data
-                .quantum_defects
-                .as_ref()
-                .and_then(|qd| qd.low_n_anchors.get(&lbl_hi))
-                .map(|(eb_cm, _)| -eb_cm / h_cm);
-            if let (Some(elo), Some(ehi), Some(b_lo), Some(b_hi)) = (
-                et_lo,
-                et_hi,
-                self.core.brueckner.iter().find(|b| b.l == l_grp && b.kappa == k_lo),
-                self.core.brueckner.iter().find(|b| b.l == l_grp && b.kappa == k_hi),
-            ) {
-                let w_lo = 2.0 * j_lo + 1.0;
-                let w_hi = 2.0 * j_hi + 1.0;
-                let e_cog_t = (w_lo * elo + w_hi * ehi) / (w_lo + w_hi);
-                let h_df_lo = self.build_df_channel_hamiltonian(l_grp, j_lo);
-                let h_df_hi = self.build_df_channel_hamiltonian(l_grp, j_hi);
-                let v_lo = DMatrix::from_column_slice(n_grid, b_lo.m_act, &b_lo.v_act);
-                let s_lo = DMatrix::from_column_slice(b_lo.m_act, b_lo.m_act, &b_lo.sigma_act);
-                let hd_lo = v_lo.transpose() * (&h_df_lo * &v_lo);
-                let v_hi = DMatrix::from_column_slice(n_grid, b_hi.m_act, &b_hi.v_act);
-                let s_hi = DMatrix::from_column_slice(b_hi.m_act, b_hi.m_act, &b_hi.sigma_act);
-                let hd_hi = v_hi.transpose() * (&h_df_hi * &v_hi);
-                let cog_of = |lam: f64| -> f64 {
-                    let mut m1 = hd_lo.clone();
-                    m1 += &s_lo * lam;
-                    let e1 = m1
-                        .symmetric_eigen()
-                        .eigenvalues
-                        .iter()
-                        .copied()
-                        .fold(f64::INFINITY, f64::min);
-                    let mut m2 = hd_hi.clone();
-                    m2 += &s_hi * lam;
-                    let e2 = m2
-                        .symmetric_eigen()
-                        .eigenvalues
-                        .iter()
-                        .copied()
-                        .fold(f64::INFINITY, f64::min);
-                    (w_lo * e1 + w_hi * e2) / (w_lo + w_hi)
-                };
-                let mut a = 0.25_f64;
-                let mut b = 1.85_f64;
-                let mut fa = cog_of(a) - e_cog_t;
-                let fb = cog_of(b) - e_cog_t;
-                if fa * fb <= 0.0 {
-                    for _ in 0..42 {
-                        let m = 0.5 * (a + b);
-                        let fm = cog_of(m) - e_cog_t;
-                        if fm.abs() < 1.0e-11 || (b - a).abs() < 1.0e-8 {
-                            a = m;
-                            b = m;
-                            break;
+                let j_lo = l_grp as f64 - 0.5;
+                let j_hi = l_grp as f64 + 0.5;
+                let k_lo = kappa_for(l_grp, j_lo);
+                let k_hi = kappa_for(l_grp, j_hi);
+                let n0 = self.data.n_base(l_grp);
+                let lbl_lo = format!("{}{}{}/2", n0, l_letter(l_grp), (2.0 * j_lo).round() as i32);
+                let lbl_hi = format!("{}{}{}/2", n0, l_letter(l_grp), (2.0 * j_hi).round() as i32);
+                let et_lo = self
+                    .data
+                    .quantum_defects
+                    .as_ref()
+                    .and_then(|qd| qd.low_n_anchors.get(&lbl_lo))
+                    .map(|(eb_cm, _)| -eb_cm / h_cm);
+                let et_hi = self
+                    .data
+                    .quantum_defects
+                    .as_ref()
+                    .and_then(|qd| qd.low_n_anchors.get(&lbl_hi))
+                    .map(|(eb_cm, _)| -eb_cm / h_cm);
+                if let (Some(elo), Some(ehi), Some(b_lo), Some(b_hi)) = (
+                    et_lo,
+                    et_hi,
+                    self.core.brueckner.iter().find(|b| b.l == l_grp && b.kappa == k_lo),
+                    self.core.brueckner.iter().find(|b| b.l == l_grp && b.kappa == k_hi),
+                ) {
+                    let w_lo = 2.0 * j_lo + 1.0;
+                    let w_hi = 2.0 * j_hi + 1.0;
+                    let e_cog_t = (w_lo * elo + w_hi * ehi) / (w_lo + w_hi);
+                    let h_df_lo = self.build_df_channel_hamiltonian(l_grp, j_lo);
+                    let h_df_hi = self.build_df_channel_hamiltonian(l_grp, j_hi);
+                    let v_lo = DMatrix::from_column_slice(n_grid, b_lo.m_act, &b_lo.v_act);
+                    let s_lo = DMatrix::from_column_slice(b_lo.m_act, b_lo.m_act, &b_lo.sigma_act);
+                    let hd_lo = v_lo.transpose() * (&h_df_lo * &v_lo);
+                    let v_hi = DMatrix::from_column_slice(n_grid, b_hi.m_act, &b_hi.v_act);
+                    let s_hi = DMatrix::from_column_slice(b_hi.m_act, b_hi.m_act, &b_hi.sigma_act);
+                    let hd_hi = v_hi.transpose() * (&h_df_hi * &v_hi);
+                    let cog_of = |lam: f64| -> f64 {
+                        let mut m1 = hd_lo.clone();
+                        m1 += &s_lo * lam;
+                        let e1 = m1
+                            .symmetric_eigen()
+                            .eigenvalues
+                            .iter()
+                            .copied()
+                            .fold(f64::INFINITY, f64::min);
+                        let mut m2 = hd_hi.clone();
+                        m2 += &s_hi * lam;
+                        let e2 = m2
+                            .symmetric_eigen()
+                            .eigenvalues
+                            .iter()
+                            .copied()
+                            .fold(f64::INFINITY, f64::min);
+                        (w_lo * e1 + w_hi * e2) / (w_lo + w_hi)
+                    };
+                    let mut a = 0.25_f64;
+                    let mut b = 1.85_f64;
+                    let mut fa = cog_of(a) - e_cog_t;
+                    let fb = cog_of(b) - e_cog_t;
+                    if fa * fb <= 0.0 {
+                        for _ in 0..42 {
+                            let m = 0.5 * (a + b);
+                            let fm = cog_of(m) - e_cog_t;
+                            if fm.abs() < 1.0e-11 || (b - a).abs() < 1.0e-8 {
+                                a = m;
+                                b = m;
+                                break;
+                            }
+                            if fa * fm <= 0.0 {
+                                b = m;
+                            } else {
+                                a = m;
+                                fa = fm;
+                            }
                         }
-                        if fa * fm <= 0.0 {
-                            b = m;
-                        } else {
-                            a = m;
-                            fa = fm;
-                        }
+                        lam_by_l.insert(l_grp, 0.5 * (a + b));
                     }
-                    lam_by_l.insert(l_grp, 0.5 * (a + b));
                 }
             }
-        }
         }
 
         for (l, j) in targets {
@@ -553,7 +553,9 @@ impl AlkaliAtom {
         // 0. Pure ab initio (unscaled lambda_l = 1) eigensystem energies when calibration is disabled
         if !self.calibrate_brueckner && l <= 2 {
             let kap = kappa_for(l, j);
-            if let (Some((evals, _)), Some(idx)) = (self.low_spec.get(&(l, kap)), n.checked_sub(l + 1)) {
+            if let (Some((evals, _)), Some(idx)) =
+                (self.low_spec.get(&(l, kap)), n.checked_sub(l + 1))
+            {
                 if idx < evals.len() && evals[idx] < 0.0 {
                     let eb_cm = -evals[idx] * h_cm;
                     let nu = z_net * (rmu / eb_cm).sqrt();
@@ -2001,8 +2003,7 @@ impl AlkaliAtom {
             self.data.z_net.max(1),
             1,
         );
-        let mass_scale =
-            if use_reduced_mass { HA_TO_CM / self.data.hartree_mu_cm() } else { 1.0 };
+        let mass_scale = if use_reduced_mass { HA_TO_CM / self.data.hartree_mu_cm() } else { 1.0 };
         let omega_mu = omega_au * mass_scale;
         let de_hfs_mu = de_hfs_au * mass_scale;
 
@@ -2059,8 +2060,7 @@ impl AlkaliAtom {
                     m_minus[(i, i)] -= e0 - omega_mu;
                 }
                 for oc in self.core.orbitals.iter().filter(|o| o.l == 1 && o.kappa == kap) {
-                    let dot: f64 =
-                        oc.psi.iter().zip(rhs_proj.iter()).map(|(&a, &b)| a * b).sum();
+                    let dot: f64 = oc.psi.iter().zip(rhs_proj.iter()).map(|(&a, &b)| a * b).sum();
                     for i in 0..n_grid {
                         rhs_proj[i] -= dot * oc.psi[i];
                     }
@@ -2253,17 +2253,17 @@ impl AlkaliAtom {
                     let r_um = x * x * A0_UM;
                     norm += wt_r * p_rad;
                     let mut ang = 0.0;
-                    for ((&mu, &w_mu), &dens) in gl_mu.iter().zip(gl_w.iter()).zip(theta_dens.iter())
+                    for ((&mu, &w_mu), &dens) in
+                        gl_mu.iter().zip(gl_w.iter()).zip(theta_dens.iter())
                     {
                         let sin_th = (1.0 - mu * mu).max(0.0).sqrt();
                         let rho_e = r_um * sin_th;
                         let z_e = r_um * mu;
                         let mut phi_avg = 0.0;
                         for &cphi in &cos_phis {
-                            let rho_tot =
-                                (rho0 * rho0 + rho_e * rho_e + 2.0 * rho0 * rho_e * cphi)
-                                    .max(0.0)
-                                    .sqrt();
+                            let rho_tot = (rho0 * rho0 + rho_e * rho_e + 2.0 * rho0 * rho_e * cphi)
+                                .max(0.0)
+                                .sqrt();
                             phi_avg += beam_intensity_ratio(rho_tot, z_e, waist_um, z_r_um, beam);
                         }
                         ang += w_mu * dens * (phi_avg / (n_phi as f64));
@@ -2281,7 +2281,12 @@ impl AlkaliAtom {
 
     /// Diagnostic C^0-only (derivative-kinked) FE-DVR inner Rydberg matching onto `h_by_lj`
     /// without derivative continuity, for comparison against exact `C^1` bridge-node matching.
-    fn matched_rydberg_fedvr_wf_c0_kinked(&self, nu: f64, l: usize, j: f64) -> Option<DVector<f64>> {
+    fn matched_rydberg_fedvr_wf_c0_kinked(
+        &self,
+        nu: f64,
+        l: usize,
+        j: f64,
+    ) -> Option<DVector<f64>> {
         let kap = kappa_for(l, j);
         let h_ch = self.h_by_lj.get(&(l, kap))?;
         let n_grid = self.grid.n();

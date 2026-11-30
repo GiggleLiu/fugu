@@ -97,7 +97,11 @@ impl QedConfig {
 
     /// True if any radiative component is enabled.
     pub fn any_enabled(&self) -> bool {
-        self.uehling || self.wichmann_kroll || self.magnetic || self.electric_high || self.electric_low
+        self.uehling
+            || self.wichmann_kroll
+            || self.magnetic
+            || self.electric_high
+            || self.electric_low
     }
 }
 
@@ -110,7 +114,7 @@ pub fn fg_a_coeff(z: u32, l: usize, model: QedModel) -> f64 {
         QedModel::GingesBerengut2016 => match l {
             0 | 1 => a_sp,
             // Ginges & Berengut (2016) PRA 93, 052509 Eq. (11) d-wave fit
-            2 => 1.071 - 1.976 * x * x - 2.128 * x.powi(3) + 0.169 * x.powi(4) - 0.5,
+            2 => a_sp - 0.5,
             _ => 0.0,
         },
     }
@@ -338,12 +342,8 @@ fn build_convolved_on_grid<F>(
 where
     F: Fn(f64) -> f64 + Sync,
 {
-    let use_conv = matches!(nuclear, NuclearModel::Fermi { .. });
-    if !use_conv {
-        return r_grid.par_iter().map(|&r| v_point(r)).collect();
-    }
     let NuclearModel::Fermi { b_bohr, a_bohr, rho0, .. } = nuclear else {
-        unreachable!();
+        return r_grid.par_iter().map(|&r| v_point(r)).collect();
     };
     let r_cut = b_bohr + 22.0 * a_bohr;
     // Tabulate u * v_point(u) on a fine log-spaced grid spanning [1e-10, r_conv_limit + r_cut]
@@ -361,11 +361,10 @@ where
             u * v_point(u)
         })
         .collect();
-    let uv_zero = uv_tab[0];
 
     let eval_uv = |u: f64| -> f64 {
         if u <= u_min {
-            return uv_zero * (u / u_min);
+            return if u <= 0.0 { 0.0 } else { u * v_point(u) };
         }
         let pos = (u.ln() - ln_lo) / d_ln;
         let idx = (pos as usize).min(n_tab - 2);
@@ -405,6 +404,9 @@ where
         .map(|&r| {
             if r >= r_conv_limit {
                 return v_point(r);
+            }
+            if r <= 0.0 {
+                return nuclear.convolve_scalar(z, 0.0, &v_point);
             }
             let mut s_breaks = vec![0.0, r_cut];
             if b_bohr > 0.0 && b_bohr < r_cut {
@@ -463,10 +465,7 @@ fn build_magnetic_on_grid(
 ) -> Vec<f64> {
     let pref = ALPHA_FS * ALPHA_FS / (4.0 * PI);
     if !use_conv || !matches!(nuclear, NuclearModel::Fermi { .. }) {
-        return r_grid
-            .par_iter()
-            .map(|&r| pref * magnetic_m_and_dm_point(z, r).1)
-            .collect();
+        return r_grid.par_iter().map(|&r| pref * magnetic_m_and_dm_point(z, r).1).collect();
     }
     let scale_r = nuclear.radius_scale_bohr();
     // Build shifted evaluation points (r-2h, r-h, r+h, r+2h) for points inside r_conv_limit
@@ -527,7 +526,8 @@ impl QedPotentialsOnGrid {
             return Self { z, cfg, v_vp_scalar, v_mag_offdiag, v_high_unit, v_low_unit };
         }
 
-        let use_conv = cfg.finite_nucleus_convolution && matches!(nuclear, NuclearModel::Fermi { .. });
+        let use_conv =
+            cfg.finite_nucleus_convolution && matches!(nuclear, NuclearModel::Fermi { .. });
         let nuc_eff = if use_conv { nuclear } else { NuclearModel::Point };
         let r_cut = nuclear.support_cutoff_bohr();
         let r_conv_limit = (12.0 * r_cut).max(r_cut + 8.0 * ALPHA_FS);
@@ -566,7 +566,11 @@ impl QedPotentialsOnGrid {
     }
 
     /// Assemble the complete QED radiative potential matrix in the DKB basis of channel `basis`.
-    pub fn build_channel_matrix(&self, grid: &BSplineGrid, basis: &DkbChannelBasis) -> DMatrix<f64> {
+    pub fn build_channel_matrix(
+        &self,
+        grid: &BSplineGrid,
+        basis: &DkbChannelBasis,
+    ) -> DMatrix<f64> {
         let n = basis.n_dim;
         if !self.cfg.any_enabled() {
             return DMatrix::<f64>::zeros(n, n);
@@ -577,9 +581,7 @@ impl QedPotentialsOnGrid {
 
         let mut v_scal = vec![0.0; nq];
         for (iq, slot) in v_scal.iter_mut().enumerate() {
-            *slot = self.v_vp_scalar[iq]
-                + a_c * self.v_high_unit[iq]
-                + b_c * self.v_low_unit[iq];
+            *slot = self.v_vp_scalar[iq] + a_c * self.v_high_unit[iq] + b_c * self.v_low_unit[iq];
         }
         let mut mat = basis.build_local_potential(grid, &v_scal);
         if self.cfg.magnetic {
@@ -620,10 +622,7 @@ mod tests {
         let f_2p1 = eval_f(1, 0);
         let f_2p3 = eval_f(-2, 0);
 
-        assert!(
-            (f_2s - 4.7878).abs() < 5.0e-3,
-            "Z=11 2s F = {f_2s:.6} (published FG: 4.7878)"
-        );
+        assert!((f_2s - 4.7878).abs() < 5.0e-3, "Z=11 2s F = {f_2s:.6} (published FG: 4.7878)");
         assert!(
             (f_2p1 - (-0.0796)).abs() < 2.0e-3,
             "Z=11 2p1/2 F = {f_2p1:.6} (published FG: -0.0796)"
@@ -632,5 +631,34 @@ mod tests {
             (f_2p3 - 0.1656).abs() < 2.0e-3,
             "Z=11 2p3/2 F = {f_2p3:.6} (published FG: +0.1656)"
         );
+    }
+
+    #[test]
+    fn qed_wichmann_kroll_gb2016_and_magnetic_form_factor_behave_physically() {
+        // 1. Wichmann-Kroll potential is positive (repulsive) and scales as (Z alpha)^3 relative to -Z/r
+        let wk_cs = wichmann_kroll_point_au(55, 1.0e-3);
+        let wk_u = wichmann_kroll_point_au(92, 1.0e-3);
+        assert!(wk_cs > 0.0 && wk_u > wk_cs, "WK potential: Cs={wk_cs:.3e} U={wk_u:.3e}");
+
+        // 2. Ginges-Berengut (2016): A(d) = A(s,p) - 0.5 and V_elec = 0 for l >= 3
+        let a_s = fg_a_coeff(55, 0, QedModel::GingesBerengut2016);
+        let a_d = fg_a_coeff(55, 2, QedModel::GingesBerengut2016);
+        let a_f = fg_a_coeff(55, 3, QedModel::GingesBerengut2016);
+        assert!((a_d - (a_s - 0.5)).abs() < 1.0e-14);
+        assert_eq!(a_f, 0.0);
+        assert!(fg_b_coeff(55, 2, QedModel::GingesBerengut2016) > 0.0);
+        assert_eq!(fg_b_coeff(55, 3, QedModel::GingesBerengut2016), 0.0);
+
+        // 3. Magnetic form factor has correct sign and finite-nucleus GB2016 grid build works
+        let nuc = NuclearModel::standard_fermi(55, Some(133));
+        let vm = magnetic_v_offdiag_au(55, nuc, true, 1.0e-2);
+        assert!(vm.is_finite() && vm < 0.0, "V_mag(Z=55, r=1e-2) = {vm:.3e}");
+        let grid = BSplineGrid::new_sinh(10.0, 12, 7, 9, 0.4 * nuc.radius_scale_bohr());
+        let qed_cfg_gb = QedConfig { model: QedModel::GingesBerengut2016, ..QedConfig::default() };
+        let qed_gb = QedPotentialsOnGrid::build(55, nuc, qed_cfg_gb, &grid);
+        assert!(qed_gb.v_vp_scalar.iter().any(|&x| x != 0.0));
+        assert!(qed_gb.v_mag_offdiag.iter().any(|&x| x < 0.0));
+        assert!(qed_gb.v_high_unit.iter().any(|&x| x != 0.0));
+        assert!(qed_gb.v_low_unit.iter().any(|&x| x != 0.0));
     }
 }

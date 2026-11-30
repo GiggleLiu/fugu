@@ -295,8 +295,7 @@ fn milne_coulomb_w_wp(e_au: f64, l: usize, z_net: f64, r: f64) -> (f64, f64) {
     let ll = (l * (l + 1)) as f64;
     let q_of = |rv: f64| -> f64 { 2.0 * e_au + 2.0 * z_net / rv - ll / (rv * rv) };
     let qp_of = |rv: f64| -> f64 { -2.0 * z_net / (rv * rv) + 2.0 * ll / (rv * rv * rv) };
-    let qpp_of =
-        |rv: f64| -> f64 { 4.0 * z_net / (rv * rv * rv) - 6.0 * ll / (rv * rv * rv * rv) };
+    let qpp_of = |rv: f64| -> f64 { 4.0 * z_net / (rv * rv * rv) - 6.0 * ll / (rv * rv * rv * rv) };
     let w_of = |rv: f64| -> f64 {
         let q = q_of(rv).max(1.0e-30);
         let qp = qp_of(rv);
@@ -408,7 +407,8 @@ pub fn bound_free_radial_dipole_sq(
     let r_bound_max = ((2.0 * nu * (nu + 15.0)) / z_net).max(80.0 / z_net);
     let x_bound_max = r_bound_max.sqrt();
     // Phase step at x_bound_max: d(kr) = 2 k x dx <= 0.12 rad => dx <= 0.06 / (k x)
-    let hx_cont = if k_cont > 1.0e-6 { (0.06 / (k_cont * x_bound_max)).clamp(0.002, 0.015) } else { 0.015 };
+    let hx_cont =
+        if k_cont > 1.0e-6 { (0.06 / (k_cont * x_bound_max)).clamp(0.002, 0.015) } else { 0.015 };
     let hx = hx_cont.min(if nu > 60.0 { 0.015 } else { 0.012 });
 
     let (xs_b, yb) = integrate_rydberg_wf_sqrt_znet(nu, l0, alpha_d, r_in, hx, z_net);
@@ -470,8 +470,8 @@ pub fn bound_free_radial_dipole_sq(
     for i in (1..n_ext).rev() {
         let xm = x_min + hx * ((i - 1) as f64);
         let g_m = eval_g(xm);
-        let yn =
-            ((2.0 + 10.0 * h2_12 * g_c) * yc[i] - (1.0 - h2_12 * g_p) * yc[i + 1]) / (1.0 - h2_12 * g_m);
+        let yn = ((2.0 + 10.0 * h2_12 * g_c) * yc[i] - (1.0 - h2_12 * g_p) * yc[i + 1])
+            / (1.0 - h2_12 * g_m);
         yc[i - 1] = yn;
         g_p = g_c;
         g_c = g_m;
