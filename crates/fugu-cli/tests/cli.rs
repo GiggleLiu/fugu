@@ -244,7 +244,7 @@ fn cli_every_subcommand_emits_valid_json() {
 
     let rdoc = run_json(&["reference"]);
     assert_eq!(rdoc["binary"], "fugu");
-    assert_eq!(rdoc["contract_version"], "0.5.1");
+    assert_eq!(rdoc["contract_version"], "0.6.0");
     assert!(rdoc["commands"].as_array().unwrap().len() >= 14);
 
     let ver = run_json(&["verify"]);
@@ -268,4 +268,76 @@ fn cli_atom_file_override_and_error_exit_codes() {
 
     let bad_state = fugu_bin().args(["level", "87Rb", "not_a_state"]).output().unwrap();
     assert!(!bad_state.status.success());
+}
+
+#[test]
+fn cli_dcb_json_contract_and_error_paths() {
+    // 1. Happy-path DF-only JSON on 7Li with ablation flags (--no-breit --no-qed)
+    let df_li = run_json(&[
+        "dcb",
+        "--z",
+        "3",
+        "--mass-number",
+        "7",
+        "--no-breit",
+        "--no-qed",
+        "--df-only",
+        "--l-max",
+        "2",
+        "--n-spans",
+        "18",
+    ]);
+    assert_eq!(df_li["z"].as_u64(), Some(3));
+    assert_eq!(df_li["z_net"].as_u64(), Some(1));
+    assert_eq!(df_li["breit"].as_str(), Some("none"));
+    assert_eq!(df_li["qed"].as_str(), Some("none"));
+    assert_eq!(df_li["method"].as_str(), Some("4c-DKB-DC+RPA"));
+    assert_eq!(df_li["scf_converged"].as_bool(), Some(true));
+    assert_eq!(df_li["rpa_converged"].as_bool(), Some(true));
+    assert!(df_li["i_s_sd_cm"].is_null());
+    assert!((df_li["i_s_df_cm"].as_f64().unwrap() - 43087.0).abs() < 30.0);
+
+    // 2. Happy-path full LCCSD JSON on 7Li (small fast cavity)
+    let sd_li = run_json(&[
+        "dcb",
+        "--z",
+        "3",
+        "--mass-number",
+        "7",
+        "--l-max",
+        "3",
+        "--n-spans",
+        "20",
+        "--n-virt",
+        "14",
+    ]);
+    assert_eq!(sd_li["lccsd_converged"].as_bool(), Some(true));
+    assert_eq!(
+        sd_li["method"].as_str(),
+        Some("4c-DKB-DCB+QED(fg2005)+RPA+LCCSD (zero lambda_l scaling)")
+    );
+    assert!((sd_li["i_s_sd_cm"].as_f64().unwrap() - 43487.15).abs() < 80.0);
+    assert!((sd_li["alpha0_sd_au"].as_f64().unwrap() - 164.11).abs() < 2.0);
+
+    // 3. Actionable error paths (no panics)
+    let bad_cases: &[&[&str]] = &[
+        &["dcb", "--z", "0"],
+        &["dcb", "--z", "20"], // 19 core electrons (needs --ion-charge 1)
+        &["dcb", "--z", "10"], // 9 core electrons (not closed shell)
+        &["dcb", "--z", "3", "--no-breit", "--gaunt-only"],
+        &["dcb", "--z", "3", "--no-qed", "--qed-model", "bogus"],
+        &["dcb", "--z", "3", "--n-spans", "2"],
+        &["dcb", "--z", "3", "--r-max", "-5"],
+        &["dcb", "--z", "3", "--l-max", "0"],
+        &["dcb", "--z", "3", "--n-virt", "0"],
+    ];
+    for args in bad_cases {
+        let out = fugu_bin().args(*args).output().unwrap();
+        assert!(!out.status.success(), "expected failure for args {args:?}, got success");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(
+            !stderr.contains("panicked at"),
+            "CLI panicked instead of returning an error for {args:?}: {stderr}"
+        );
+    }
 }

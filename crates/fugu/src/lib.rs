@@ -7,6 +7,7 @@ pub mod atoms;
 pub mod ci_rpa;
 pub mod constants;
 pub mod core_df;
+pub mod dcb;
 pub mod divalent;
 pub mod fedvr;
 pub mod fields;
@@ -23,9 +24,20 @@ pub use alkali::{
 };
 pub use atoms::{list_atoms, load_atom, load_atom_file, AtomData};
 pub use ci_rpa::{
-    solve_divalent_ci_rpa, solve_divalent_ci_rpa_cached, CiOscillator, CiRpaResult, CiRpaTransition,
+    solve_divalent_ci_rpa, solve_divalent_ci_rpa_ablation, solve_divalent_ci_rpa_cached,
+    CiOscillator, CiRpaResult, CiRpaTransition,
 };
 pub use constants::StateSpec;
+pub use dcb::all_order::{
+    lccsd_reduced_e1, run_tier1_monovalent, run_tier1_monovalent_with_rpa, solve_lccsd_core,
+    solve_lccsd_valence, CoulombSpace, LccsdConfig, LccsdCore, LccsdDipoleResult, LccsdValence,
+    Tier1MonovalentSummary,
+};
+pub use dcb::breit::BreitMode;
+pub use dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
+pub use dcb::nucleus::NuclearModel;
+pub use dcb::qed::{QedConfig, QedModel};
+pub use dcb::rpa4c::Rpa4cSolution;
 pub use divalent::{DivalentAtom, DivalentLevel};
 pub use fields::{
     clausius_mossotti, compute_lifetime, compute_single_photon_drive, compute_stark_map,

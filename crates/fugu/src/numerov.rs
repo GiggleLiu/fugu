@@ -21,7 +21,8 @@ pub fn integrate_rydberg_wf_sqrt_znet(
     let e_au = -0.5 * z_net * z_net / (nu * nu);
     let r_max = ((2.0 * nu * (nu + 15.0)) / z_net).max(80.0 / z_net);
     let x_max_raw = r_max.sqrt();
-    let x_min = (r_in / z_net).max(0.15).sqrt();
+    let r_floor = if alpha_d == 0.0 { 1.0e-5 } else { 0.15 };
+    let x_min = (r_in / z_net).max(r_floor).sqrt();
     // Snap x_max to an integer multiple of `h` above `x_min` so two states share identical nodes!
     let n_steps = ((x_max_raw - x_min) / h).ceil().max(40.0) as usize;
     let hx = h;
@@ -283,4 +284,230 @@ pub fn outer_logderiv_numerov(e_au: f64, l: usize, r0: f64, alpha_d: f64, alpha_
         - 3.0 * y_hist[4])
         / (12.0 * hx);
     (0.5 / x0) * (0.5 / x0 + dy_dx0 / y_hist[0])
+}
+
+/// Evaluate the Milne-WKB local amplitude `w(r)` and derivative `w'(r)` for
+/// `u''(r) + Q(r) u(r) = 0` in the pure attractive Coulomb potential `Q(r) = 2 E + 2 Z/r - l(l+1)/r^2`.
+///
+/// Exact to `O((2 Z r)^-2)` all the way down to threshold `E -> 0+`, yielding the exact
+/// energy-normalized asymptotic envelope `u_en(r) = sqrt(2 / pi) * w(r) * sin(phi(r))`.
+fn milne_coulomb_w_wp(e_au: f64, l: usize, z_net: f64, r: f64) -> (f64, f64) {
+    let ll = (l * (l + 1)) as f64;
+    let q_of = |rv: f64| -> f64 { 2.0 * e_au + 2.0 * z_net / rv - ll / (rv * rv) };
+    let qp_of = |rv: f64| -> f64 { -2.0 * z_net / (rv * rv) + 2.0 * ll / (rv * rv * rv) };
+    let qpp_of = |rv: f64| -> f64 { 4.0 * z_net / (rv * rv * rv) - 6.0 * ll / (rv * rv * rv * rv) };
+    let w_of = |rv: f64| -> f64 {
+        let q = q_of(rv).max(1.0e-30);
+        let qp = qp_of(rv);
+        let qpp = qpp_of(rv);
+        // Second-order Milne-WKB correction: w^-2 = sqrt(Q) * [1 - (1/8) Q''/Q^2 + (5/32) Q'^2/Q^3]
+        let corr = 1.0 - 0.125 * qpp / (q * q) + (5.0 / 32.0) * (qp * qp) / (q * q * q);
+        let w_inv2 = q.sqrt() * corr.max(0.5);
+        1.0 / w_inv2.sqrt()
+    };
+    let w0 = w_of(r);
+    let dr = (1.0e-4 * r).max(1.0e-5);
+    let wp0 = (w_of(r + dr) - w_of(r - dr)) / (2.0 * dr);
+    (w0, wp0)
+}
+
+/// Outward Numerov integration of the pure-Coulomb regular continuum function `F_l(E, r)` on
+/// `x = sqrt(r)` from `x = 0` to `x_ref = sqrt(r_ref)` to obtain the exact Milne-WKB Coulomb
+/// phase `phi_f(r_ref)` (uniform in `E >= 0` with zero low-`k` breakdown).
+fn regular_coulomb_phase_at_x(e_au: f64, l: usize, z_net: f64, x_ref: f64, hx: f64) -> f64 {
+    let n_steps = (x_ref / hx).round().max(80.0) as usize;
+    let h = x_ref / (n_steps as f64);
+    let h2_12 = (h * h) / 12.0;
+    let ll_term = 4.0 * (l * (l + 1)) as f64 + 0.75;
+
+    let eval_g = |x: f64| -> f64 { ll_term / (x * x) - 8.0 * z_net - 8.0 * x * x * e_au };
+
+    // Exact Frobenius series near r = x^2 -> 0:
+    // u(r) = r^(l+1) * [1 - Z r/(l+1) + (Z^2 / ((l+1)(2l+3)) - E / (2l+3)) r^2 + ...]
+    // y(x) = u(x^2) / sqrt(x) = x^(2l + 3/2) * [...]
+    let series_y = |x: f64| -> f64 {
+        let r = x * x;
+        let lf = l as f64;
+        let c1 = -z_net / (lf + 1.0);
+        let c2 = (z_net * z_net / (lf + 1.0) - e_au) / (2.0 * lf + 3.0);
+        let c3 = (-2.0 * z_net * c2 - 2.0 * e_au * c1) / (6.0 * lf + 12.0);
+        x.powf(2.0 * lf + 1.5) * (1.0 + r * (c1 + r * (c2 + r * c3)))
+    };
+
+    let mut y_prev = series_y(h);
+    let mut y_curr = series_y(2.0 * h);
+    let mut g_prev = eval_g(h);
+    let mut g_curr = eval_g(2.0 * h);
+
+    // Keep last 5 points to compute accurate 4th-order backward derivative at x_ref
+    let mut tail = [0.0; 5];
+    for i in 2..n_steps {
+        let xn = h * ((i + 1) as f64);
+        let g_next = eval_g(xn);
+        let mut y_next = ((2.0 + 10.0 * h2_12 * g_curr) * y_curr - (1.0 - h2_12 * g_prev) * y_prev)
+            / (1.0 - h2_12 * g_next);
+        let ay = y_next.abs();
+        if ay > 1.0e80 {
+            let sc = 1.0e-80;
+            y_next *= sc;
+            y_curr *= sc;
+            for v in &mut tail {
+                *v *= sc;
+            }
+        } else if ay > 0.0 && ay < 1.0e-80 {
+            let sc = 1.0e80;
+            y_next *= sc;
+            y_curr *= sc;
+            for v in &mut tail {
+                *v *= sc;
+            }
+        }
+        y_prev = y_curr;
+        y_curr = y_next;
+        g_prev = g_curr;
+        g_curr = g_next;
+        if i + 1 >= n_steps - 4 {
+            tail[(i + 1) - (n_steps - 4)] = y_curr;
+        }
+    }
+
+    let r_ref = x_ref * x_ref;
+    let y0 = tail[4];
+    let dy_dx = (3.0 * tail[0] - 16.0 * tail[1] + 36.0 * tail[2] - 48.0 * tail[3] + 25.0 * tail[4])
+        / (12.0 * h);
+    // u(r) = sqrt(x) y(x),  du/dr = (1 / (2 x)) * (y / (2 sqrt(x)) + sqrt(x) dy/dx)
+    let sx = x_ref.sqrt();
+    let u0 = sx * y0;
+    let du_dr = (0.5 / x_ref) * (0.5 * y0 / sx + sx * dy_dx);
+    let (w, wp) = milne_coulomb_w_wp(e_au, l, z_net, r_ref);
+    // Since u = A w sin(phi) and du/dr = A (w' sin(phi) + (1/w) cos(phi)):
+    // sin_part = u / w,  cos_part = w * du/dr - w' * u
+    (u0 / w).atan2(w * du_dr - wp * u0)
+}
+
+/// Squared energy-normalized bound-free radial dipole matrix element `|<E, l' | r | nu, l0>|^2`
+/// (in `a0^2 / E_h`, where `<E' | E> = delta(E' - E)`).
+///
+/// Computes the exact Milne-WKB normalized, quantum-defect-shifted (`pi * delta_p`) continuum
+/// radial wavefunction on the identical `x = sqrt(r)` Numerov grid as the bound Rydberg state,
+/// capturing alkali Cooper minima and core polarization `alpha_d` without hydrogenic approximations.
+#[allow(clippy::too_many_arguments)]
+pub fn bound_free_radial_dipole_sq(
+    nu: f64,
+    l0: usize,
+    alpha_d: f64,
+    r_in: f64,
+    z_net: f64,
+    e_cont_au: f64,
+    lp: usize,
+    delta_p: f64,
+) -> f64 {
+    // Choose x-step resolving both the bound oscillations and continuum wavenumber k = sqrt(2 E)
+    let k_cont = (2.0 * e_cont_au.max(0.0)).sqrt();
+    let r_bound_max = ((2.0 * nu * (nu + 15.0)) / z_net).max(80.0 / z_net);
+    let x_bound_max = r_bound_max.sqrt();
+    // Phase step at x_bound_max: d(kr) = 2 k x dx <= 0.12 rad => dx <= 0.06 / (k x)
+    let hx_cont =
+        if k_cont > 1.0e-6 { (0.06 / (k_cont * x_bound_max)).clamp(0.002, 0.015) } else { 0.015 };
+    let hx = hx_cont.min(if nu > 60.0 { 0.015 } else { 0.012 });
+
+    let (xs_b, yb) = integrate_rydberg_wf_sqrt_znet(nu, l0, alpha_d, r_in, hx, z_net);
+    let n_b = xs_b.len();
+    let x_min = xs_b[0];
+    let x_b_end = xs_b[n_b - 1];
+
+    // Extend grid out to asymptotic Milne matching point r_ref >= max(r_bound_max, 250 / z_net)
+    let x_ref_min = (250.0 / z_net).sqrt().max(x_b_end);
+    let n_ext = ((x_ref_min - x_min) / hx).ceil() as usize;
+    let x_ref = x_min + hx * (n_ext as f64);
+
+    // Exact pure-Coulomb regular phase at x_ref, shifted by short-range quantum defect pi * delta_p
+    let phi_coul = regular_coulomb_phase_at_x(e_cont_au, lp, z_net, x_ref, hx);
+    let phi_0 = phi_coul + std::f64::consts::PI * delta_p;
+
+    let ll_term = 4.0 * (lp * (lp + 1)) as f64 + 0.75;
+    let rc = if alpha_d > 0.0 { alpha_d.cbrt().max(1.0) } else { 1.0 };
+    let eval_g = |x: f64| -> f64 {
+        let r = x * x;
+        let v_pol = if alpha_d > 0.0 {
+            let cut = 1.0 - (-(r / rc).powi(6)).exp();
+            -0.5 * alpha_d * cut / (r * r * r * r)
+        } else {
+            0.0
+        };
+        ll_term / (x * x) - 8.0 * z_net + 8.0 * r * (v_pol - e_cont_au)
+    };
+
+    // Initialize two asymptotic points y(x_ref) and y(x_ref - hx) from exact Milne-WKB envelope
+    let pref = (2.0 / std::f64::consts::PI).sqrt();
+    let r_ref = x_ref * x_ref;
+    let (w_ref, wp_ref) = milne_coulomb_w_wp(e_cont_au, lp, z_net, r_ref);
+    let u_ref = pref * w_ref * phi_0.sin();
+
+    // Advance phase backward by dr = r(x_ref - hx) - r(x_ref) using 2nd-order Taylor in phi'(r) = 1/w^2
+    let x_prev = x_ref - hx;
+    let r_prev = x_prev * x_prev;
+    let dr = r_prev - r_ref; // negative
+    let (w_prev, _) = milne_coulomb_w_wp(e_cont_au, lp, z_net, r_prev);
+    let dphi = 0.5 * dr * (1.0 / (w_ref * w_ref) + 1.0 / (w_prev * w_prev));
+    let _ = wp_ref;
+    let u_prev = pref * w_prev * (phi_0 + dphi).sin();
+
+    let mut yc = vec![0.0; n_ext + 1];
+    yc[n_ext] = u_ref / x_ref.sqrt();
+    yc[n_ext - 1] = u_prev / x_prev.sqrt();
+
+    let h2_12 = (hx * hx) / 12.0;
+    let mut g_p = eval_g(x_ref);
+    let mut g_c = eval_g(x_prev);
+
+    let r_turn_in = (lp * (lp + 1)) as f64
+        / (z_net + (z_net * z_net + 2.0 * e_cont_au * (lp * (lp + 1)) as f64).max(0.0).sqrt());
+    let x_turn_in = r_turn_in.max(r_in / z_net).sqrt();
+    let mut peak_abs = yc[n_ext].abs().max(yc[n_ext - 1].abs());
+    let mut stop_idx = 0usize;
+
+    for i in (1..n_ext).rev() {
+        let xm = x_min + hx * ((i - 1) as f64);
+        let g_m = eval_g(xm);
+        let yn = ((2.0 + 10.0 * h2_12 * g_c) * yc[i] - (1.0 - h2_12 * g_p) * yc[i + 1])
+            / (1.0 - h2_12 * g_m);
+        yc[i - 1] = yn;
+        g_p = g_c;
+        g_c = g_m;
+        if xm > x_turn_in {
+            peak_abs = peak_abs.max(yn.abs());
+        } else if peak_abs > 0.0 && yn.abs() > 1.25 * peak_abs && g_m > 0.0 {
+            stop_idx = i;
+            for v in yc.iter_mut().take(stop_idx) {
+                *v = 0.0;
+            }
+            break;
+        }
+    }
+
+    // Radial dipole integral: int u_c(r) r u_b(r) dr = int 2 x^4 y_c(x) y_b(x) dx
+    let rad_me = simpson_integral(stop_idx, n_b - 1, hx, |i| {
+        let x = xs_b[i];
+        let x2 = x * x;
+        2.0 * x2 * x2 * yc[i] * yb[i]
+    });
+    rad_me * rad_me
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hydrogen_1s_threshold_bound_free_dipole_matches_exact_stobbe() {
+        // Exact analytical hydrogen 1s -> E=0, p radial dipole squared: 2^8 / e^4 = 4.68879969...
+        let exact = 256.0 / std::f64::consts::E.powi(4);
+        let got = bound_free_radial_dipole_sq(1.0, 0, 0.0, 1.0e-5, 1.0, 1.0e-5, 1, 0.0);
+        let rel = (got - exact).abs() / exact;
+        assert!(
+            rel < 1.5e-3,
+            "H 1s->ep threshold dipole^2 mismatch: got={got:.6}, exact={exact:.6}, rel={rel:.4e}"
+        );
+    }
 }

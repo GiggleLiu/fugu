@@ -614,6 +614,8 @@ impl DivalentAtom {
             tau_total_us: tau_tot_us,
             rate_radiative_s_inv: rate_rad,
             rate_bbr_s_inv: rate_bbr,
+            rate_bbr_pi_s_inv: 0.0,
+            tau_total_with_pi_us: tau_tot_us,
             top_channels: channels,
         })
     }
