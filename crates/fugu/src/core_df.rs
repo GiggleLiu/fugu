@@ -195,14 +195,12 @@ pub fn solve_frozen_core_rel_hf_znet(
                 let k_ex = build_fock_exchange(lc, jc, &orbitals, g_k);
                 h += k_ex;
             }
-            let eig = h.symmetric_eigen();
-            let mut order: Vec<usize> = (0..n).collect();
-            order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
+            let (evals, evecs) = FeDvr::checked_symmetric_eigen(&h);
 
             for (idx_shell, &(nc, jv)) in list.iter().enumerate() {
-                let col = order[idx_shell];
-                let e_val = eig.eigenvalues[col];
-                let mut psi: Vec<f64> = eig.eigenvectors.column(col).iter().copied().collect();
+                let e_val = evals[idx_shell];
+                let psi_vec = evecs.column(idx_shell).into_owned();
+                let mut psi: Vec<f64> = psi_vec.iter().copied().collect();
                 // Fix sign so inner lobe is positive
                 if let Some(&first_sig) = psi.iter().find(|&&v| v.abs() > 1.0e-4) {
                     if first_sig < 0.0 {
@@ -1034,16 +1032,8 @@ pub fn build_brueckner_sigma1(
                 h[(i, i)] += v_loc[i];
             }
             h += build_fock_exchange(l, jv, orbitals, g_k);
-            let eig = h.symmetric_eigen();
-            let mut order: Vec<usize> = (0..n).collect();
-            order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
+            let (evals_all, evecs_all) = FeDvr::checked_symmetric_eigen(&h);
             let n_occ = orbitals.iter().filter(|o| o.l == l && o.kappa == kap).count();
-            let mut evals_all = Vec::with_capacity(n);
-            let mut evecs_all = DMatrix::<f64>::zeros(n, n);
-            for (c_new, &c_old) in order.iter().enumerate() {
-                evals_all.push(eig.eigenvalues[c_old]);
-                evecs_all.set_column(c_new, &eig.eigenvectors.column(c_old));
-            }
             let n_virt = n.saturating_sub(n_occ);
             let evals_virt = evals_all[n_occ..].to_vec();
             let evecs_virt = evecs_all.columns(n_occ, n_virt).into_owned();
@@ -1702,7 +1692,7 @@ mod tests {
                 h[(i, i)] += v_loc[i];
             }
             h += build_fock_exchange(ch.lp, ch.jp, &orbitals, &g_k);
-            let eig = h.symmetric_eigen();
+            let eig = h.clone().symmetric_eigen();
             let mut order: Vec<usize> = (0..n).collect();
             order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
             let n_occ = orbitals.iter().filter(|o| o.l == ch.lp && o.kappa == kap).count();
@@ -1731,7 +1721,7 @@ mod tests {
                 h[(i, i)] += v_loc[i];
             }
             h += build_fock_exchange(ch.lp, ch.jp, &orbitals, &g_k);
-            let eig = h.symmetric_eigen();
+            let eig = h.clone().symmetric_eigen();
             let mut order: Vec<usize> = (0..n).collect();
             order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
             let n_occ = orbitals.iter().filter(|o| o.l == ch.lp && o.kappa == kap).count();

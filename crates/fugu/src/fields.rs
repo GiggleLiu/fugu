@@ -12,7 +12,7 @@ use crate::constants::{
     E_CHARGE_SI, HA_TO_GHZ, HA_TO_HZ, HA_TO_MHZ, H_SI, KB_AU_PER_K, MU_B_MHZ_PER_G,
     POL_AU_TO_MHZ_PER_VCM2, POL_AU_TO_SI, TIME_AU_S,
 };
-use crate::numerov::{radial_e1_rydberg_znet, radial_e2_rydberg_znet};
+use crate::numerov::{bound_free_radial_dipole_sq, radial_e1_rydberg_znet, radial_e2_rydberg_znet};
 
 /// Single point on a non-perturbative DC Stark map.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -77,6 +77,14 @@ pub struct LifetimeResult {
     pub tau_total_us: f64,
     pub rate_radiative_s_inv: f64,
     pub rate_bbr_s_inv: f64,
+    /// Direct blackbody-radiation bound-free photoionization rate `Gamma_PI` (`s^-1`)
+    /// integrated over the energy-normalized quantum-defect-shifted continuum.
+    #[serde(default)]
+    pub rate_bbr_pi_s_inv: f64,
+    /// Total lifetime (`us`) including spontaneous decay, BBR bound-bound transitions,
+    /// and direct BBR bound-free photoionization: `1e6 / (rate_radiative + rate_bbr + rate_bbr_pi)`.
+    #[serde(default)]
+    pub tau_total_with_pi_us: f64,
     pub top_channels: Vec<DecayChannel>,
 }
 
@@ -376,6 +384,121 @@ pub fn compute_zeeman_map(
     }
 }
 
+/// Direct blackbody-radiation bound-free photoionization rate `Gamma_PI` (`s^-1`) at temperature `temperature_k`,
+/// evaluated by 32-point Gauss-Legendre continuum quadrature over exact Milne-WKB energy-normalized,
+/// quantum-defect-shifted (`pi * delta_{l'j'}`) continuum wavefunctions:
+///
+/// `Gamma_PI = 4 alpha^3 / (3 (2 j0 + 1) t_au) * sum_{l'j'} int_0^inf ((I + E)^3 |<E l' j' || D || i>|^2 / expm1((I + E)/(k_B T))) dE`.
+pub fn compute_bbr_photoionization_rate(
+    atom: &AlkaliAtom,
+    n0: usize,
+    l0: usize,
+    j0: f64,
+    temperature_k: f64,
+) -> f64 {
+    if temperature_k <= 0.0 {
+        return 0.0;
+    }
+    let lv0 = atom.level(n0, l0, j0);
+    let ion_au = -lv0.energy_au;
+    let kbt = KB_AU_PER_K * temperature_k;
+    if ion_au <= 0.0 || ion_au / kbt > 45.0 {
+        return 0.0;
+    }
+
+    const GL16_X: [f64; 16] = [
+        -0.989_400_934_991_649_9,
+        -0.944_575_023_073_232_6,
+        -0.865_631_202_387_831_8,
+        -0.755_404_408_355_003,
+        -0.617_876_244_402_643_8,
+        -0.458_016_777_657_227_4,
+        -0.281_603_550_779_258_9,
+        -0.095_012_509_837_637_44,
+        0.095_012_509_837_637_44,
+        0.281_603_550_779_258_9,
+        0.458_016_777_657_227_4,
+        0.617_876_244_402_643_8,
+        0.755_404_408_355_003,
+        0.865_631_202_387_831_8,
+        0.944_575_023_073_232_6,
+        0.989_400_934_991_649_9,
+    ];
+    const GL16_W: [f64; 16] = [
+        0.027_152_459_411_754_095,
+        0.062_253_523_938_647_89,
+        0.095_158_511_682_492_78,
+        0.124_628_971_255_533_87,
+        0.149_595_988_816_576_73,
+        0.169_156_519_395_002_54,
+        0.182_603_415_044_923_59,
+        0.189_450_610_455_068_5,
+        0.189_450_610_455_068_5,
+        0.182_603_415_044_923_59,
+        0.169_156_519_395_002_54,
+        0.149_595_988_816_576_73,
+        0.124_628_971_255_533_87,
+        0.095_158_511_682_492_78,
+        0.062_253_523_938_647_89,
+        0.027_152_459_411_754_095,
+    ];
+
+    let alpha_d = atom.core.alpha_d_rpa_0;
+    let z_net = atom.data.z_net_f();
+    let r_in = if atom.core.orbitals.is_empty() { 1.0e-4 } else { 0.5 };
+    let pref = 4.0 / (3.0 * C_AU.powi(3) * (2.0 * j0 + 1.0) * TIME_AU_S);
+
+    let panels = [(0.0f64, 3.0f64), (3.0f64, 20.0f64)];
+    let mut gamma_pi = 0.0;
+
+    for dl in [-1i32, 1i32] {
+        let lp_i = l0 as i32 + dl;
+        if lp_i < 0 {
+            continue;
+        }
+        let lp = lp_i as usize;
+        let js: Vec<f64> = if lp == 0 { vec![0.5] } else { vec![lp as f64 - 0.5, lp as f64 + 0.5] };
+        for jp in js {
+            if (jp - j0).abs() > 1.0 + 1.0e-9 {
+                continue;
+            }
+            let c1 = ck_j(l0, j0, lp, jp, 1);
+            let c1_sq = c1 * c1;
+            if c1_sq < 1.0e-14 {
+                continue;
+            }
+            let ser_key = format!("{}{}/2", l_letter(lp), (2.0 * jp).round() as i32);
+            let delta_p = atom
+                .data
+                .quantum_defects
+                .as_ref()
+                .and_then(|qd| qd.series.get(&ser_key))
+                .and_then(|c| c.first().copied())
+                .unwrap_or(0.0);
+
+            for &(u_lo, u_hi) in &panels {
+                let half = 0.5 * (u_hi - u_lo);
+                let mid = 0.5 * (u_hi + u_lo);
+                for (&xi, &wi) in GL16_X.iter().zip(GL16_W.iter()) {
+                    let u = mid + half * xi;
+                    let e_cont = u * kbt;
+                    let omega = ion_au + e_cont;
+                    let x = omega / kbt;
+                    if x > 50.0 {
+                        continue;
+                    }
+                    let n_bar = 1.0 / x.exp_m1();
+                    let rad_sq = bound_free_radial_dipole_sq(
+                        lv0.nu, l0, alpha_d, r_in, z_net, e_cont, lp, delta_p,
+                    );
+                    gamma_pi += pref * c1_sq * omega.powi(3) * n_bar * rad_sq * (half * wi * kbt);
+                }
+            }
+        }
+    }
+    gamma_pi
+}
+
 /// Compute radiative (`T = 0`) and finite-temperature blackbody-radiation (`T > 0`) lifetime
 /// for an alkali Rydberg state `(n0, l0, j0)`.
 pub fn compute_lifetime(
@@ -456,10 +579,14 @@ pub fn compute_lifetime(
     channels.sort_by(|a, b| b.rate_s_inv.total_cmp(&a.rate_s_inv));
     channels.truncate(10);
 
+    let rate_bbr_pi = compute_bbr_photoionization_rate(atom, n0, l0, j0, temperature_k);
     let rate_tot = rate_rad + rate_bbr;
+    let rate_tot_with_pi = rate_tot + rate_bbr_pi;
     let tau_rad_us = if rate_rad > 0.0 { 1.0e6 / rate_rad } else { f64::INFINITY };
     let tau_bbr_us = if rate_bbr > 0.0 { 1.0e6 / rate_bbr } else { f64::INFINITY };
     let tau_tot_us = if rate_tot > 0.0 { 1.0e6 / rate_tot } else { f64::INFINITY };
+    let tau_tot_pi_us =
+        if rate_tot_with_pi > 0.0 { 1.0e6 / rate_tot_with_pi } else { f64::INFINITY };
 
     let j2 = (2.0 * j0).round() as i32;
     LifetimeResult {
@@ -471,6 +598,8 @@ pub fn compute_lifetime(
         tau_total_us: tau_tot_us,
         rate_radiative_s_inv: rate_rad,
         rate_bbr_s_inv: rate_bbr,
+        rate_bbr_pi_s_inv: rate_bbr_pi,
+        tau_total_with_pi_us: tau_tot_pi_us,
         top_channels: channels,
     }
 }

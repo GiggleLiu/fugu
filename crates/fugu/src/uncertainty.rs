@@ -547,8 +547,18 @@ pub fn ci_rpa_magic_unc(res: &CiRpaResult, calibrated: bool) -> TuneOutUncertain
     } else {
         res.magic_wavelength_zero_shot_nm.unwrap_or(500.0)
     };
-    let has_4f_core = res.n_core >= 68;
-    if has_4f_core {
+    let has_4f_core = res.n_core == 68;
+    let has_d10_core = matches!(res.n_core, 28 | 46 | 78);
+    if has_d10_core {
+        TuneOutUncertainty {
+            wavelength_nm_unc: (0.10 * wl).max(20.0),
+            basis: "ab initio frozen-d¹⁰ two-electron CI+MBPT(GW)+TDHF-RPA (~8-13% zero-shot)"
+                .to_string(),
+            caveat: Some(
+                "frozen-d¹⁰ two-valence space omits shallow d-shell core-valence excitations (~8-13% magic-wavelength shift in Zn, Cd, Hg)".to_string(),
+            ),
+        }
+    } else if has_4f_core {
         TuneOutUncertainty {
             wavelength_nm_unc: (0.01 * wl).max(5.0),
             basis: "ab initio frozen-4f¹⁴ two-electron CI+MBPT(GW)+TDHF-RPA (~1% zero-shot)"
@@ -576,9 +586,12 @@ pub fn ci_rpa_magic_unc(res: &CiRpaResult, calibrated: bool) -> TuneOutUncertain
 
 /// Uncertainty estimate for ab initio two-electron `CI+MBPT(GW)+TDHF-RPA` static or dynamic polarizability.
 pub fn ci_rpa_pol_unc(res: &CiRpaResult, alpha_au: f64, is_3p0: bool) -> PolarizabilityUncertainty {
-    let has_4f_core = res.n_core >= 68;
+    let has_4f_core = res.n_core == 68;
+    let has_d10_core = matches!(res.n_core, 28 | 46 | 78);
     let rel = if res.n_core == 0 {
         0.001
+    } else if has_d10_core {
+        0.10
     } else if has_4f_core {
         0.05
     } else if is_3p0 {
@@ -588,9 +601,14 @@ pub fn ci_rpa_pol_unc(res: &CiRpaResult, alpha_au: f64, is_3p0: bool) -> Polariz
     };
     let core_unc = (0.015 * res.alpha_core_0_au.abs()).max(0.005);
     let scalar_unc = (rel * alpha_au.abs()).hypot(core_unc);
-    let caveat = if has_4f_core {
+    let caveat = if has_d10_core {
         Some(
-            "frozen-4f¹⁴ two-valence model omits 4f¹³5d6s² core-excited mixing (~5% static α₀ offset in Yb)"
+            "frozen-d¹⁰ two-valence model omits shallow d-shell core-valence excitations (~7.5-9.5% static α₀ offset in Zn, Cd, Hg)"
+                .to_string(),
+        )
+    } else if has_4f_core {
+        Some(
+            "frozen-4f¹⁴ two-valence model omits 4f¹³5d6s² core-excited mixing (~3.5-5% static α₀ offset in Yb)"
                 .to_string(),
         )
     } else {

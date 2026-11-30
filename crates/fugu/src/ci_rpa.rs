@@ -910,6 +910,7 @@ fn compute_k0_dyn_gw_sigma1(
     g_k: &[DMatrix<f64>],
     l_max_ci: usize,
     n_quad: usize,
+    pauli_gamma0: f64,
 ) -> BTreeMap<ChanKey, DMatrix<f64>> {
     let n = grid.n();
     let mut out = BTreeMap::new();
@@ -964,8 +965,8 @@ fn compute_k0_dyn_gw_sigma1(
             }
             pi0 += (&pw * term.prod.transpose()) * term.fac;
         }
-        // Pauli spin-1/2 closed-shell monopole exchange factor 1 - 1/(2s+1) = 0.5
-        let lhs = &eye - (g0 * &pi0) * 0.5;
+        // Pauli spin-1/2 closed-shell monopole exchange factor 1 - 1/(2s+1) = 0.5 (default)
+        let lhs = &eye - (g0 * &pi0) * pauli_gamma0;
         let w0 = lhs.lu().solve(g0).unwrap_or_else(|| g0.clone());
         sym_mat(&(g0 * &pi0 * &w0))
     };
@@ -1058,6 +1059,7 @@ fn build_sigma1_and_dsigma1(
     g_k: &[DMatrix<f64>],
     w_k: &[DMatrix<f64>],
     l_max_ci: usize,
+    pauli_gamma0: f64,
 ) -> (BTreeMap<(usize, usize), DMatrix<f64>>, BTreeMap<(usize, usize), DMatrix<f64>>) {
     let mut sigma_by_chan = BTreeMap::new();
     let mut dsigma_by_chan = BTreeMap::new();
@@ -1070,7 +1072,8 @@ fn build_sigma1_and_dsigma1(
         return (sigma_by_chan, dsigma_by_chan);
     }
 
-    let k0_dyn = compute_k0_dyn_gw_sigma1(core, active_basis, grid, g_k, l_max_ci, 24);
+    let k0_dyn =
+        compute_k0_dyn_gw_sigma1(core, active_basis, grid, g_k, l_max_ci, 24, pauli_gamma0);
     let k_max = g_k.len() - 1;
     let n = grid.n();
     let chan_entries_ref: Vec<((usize, usize), &ChannelSpec)> =
@@ -1487,6 +1490,19 @@ pub fn solve_divalent_ci_rpa(
     compute_magic: bool,
     low_n_levels_cm: Option<&BTreeMap<String, f64>>,
 ) -> CiRpaResult {
+    solve_divalent_ci_rpa_ablation(z, compute_magic, low_n_levels_cm, 0.5, true)
+}
+
+/// Diagnostic ablation variant of `solve_divalent_ci_rpa` allowing explicit control of the
+/// monopole `GW` Pauli self-screening factor `pauli_gamma0` (`0.5` physical vs `1.0` bare dRPA)
+/// and core-valence `MBPT` (`use_mbpt = false` yields bare `V^(N-2)` valence CI).
+pub fn solve_divalent_ci_rpa_ablation(
+    z: f64,
+    compute_magic: bool,
+    low_n_levels_cm: Option<&BTreeMap<String, f64>>,
+    pauli_gamma0: f64,
+    use_mbpt: bool,
+) -> CiRpaResult {
     let is_coreless = (z.round() as i32) <= 2;
     let nonrel = is_coreless;
     let h_min = if is_coreless { 0.002 } else { 0.004 / (z / 10.0).max(1.0).powf(0.25) };
@@ -1522,11 +1538,27 @@ pub fn solve_divalent_ci_rpa(
     let (alpha_core_0, dv_dir_0, rpa_u_0) = solve_rpa_dipole(&core, &grid, &g_k, 0.0);
     let (w_k, dw_k, gamma_lf) =
         build_tdhf_screened_kernels(&core, &grid, &g_k, alpha_core_0, k_max.min(4));
-    let (sigma1, dsigma1) =
-        build_sigma1_and_dsigma1(&core, &active_basis, &grid, &g_k, &w_k, l_max_ci);
+    let (sigma1, dsigma1) = if use_mbpt {
+        build_sigma1_and_dsigma1(&core, &active_basis, &grid, &g_k, &w_k, l_max_ci, pauli_gamma0)
+    } else {
+        let mut s1 = BTreeMap::new();
+        let mut ds1 = BTreeMap::new();
+        for (&key, (ev_s, _)) in &active_basis {
+            let m = ev_s.len();
+            s1.insert(key, DMatrix::zeros(m, m));
+            ds1.insert(key, DMatrix::zeros(m, m));
+        }
+        (s1, ds1)
+    };
 
     let v2_k: Vec<DMatrix<f64>> = (0..=k_max)
-        .map(|k| if core.n_core > 0 && k <= 4 { &g_k[k] + &dw_k[k] } else { g_k[k].clone() })
+        .map(|k| {
+            if use_mbpt && core.n_core > 0 && k <= 4 {
+                &g_k[k] + &dw_k[k]
+            } else {
+                g_k[k].clone()
+            }
+        })
         .collect();
 
     let mut orbs: Vec<ActiveOrb> = Vec::new();
