@@ -1,0 +1,71 @@
+\section{Four-component dual-kinetic-balance Dirac-Coulomb-Breit-QED and relativistic LCCSD}
+\label{app:dcb}
+
+This appendix documents the zero-empirical-parameter four-component relativistic engine invoked by \texttt{fugu dcb} (\texttt{crates/fugu/src/dcb/}) and analyzed in Sec.~\ref{sec:dcb}. Unlike the semi-empirical ZORA cavity of Appendices~\ref{app:fedvr} and \ref{app:rpa}, the four-component solver takes only nuclear charge $Z$, mass number $A$, and ionic charge as inputs and performs zero $\lambda_l$ energy fitting.
+
+\subsection{Two-parameter Fermi nucleus and Shabaev DKB B-splines}
+
+The nuclear charge density follows the spherical two-parameter Fermi distribution
+\begin{equation}
+\rho(r) = \frac{\rho_0}{1 + \exp\!\bigl((r - b)/a\bigr)}, \qquad 4\pi\int_0^\infty r^2 \rho(r)\,dr = Z,
+\label{eq:fermi_density}
+\end{equation}
+with standard $90\%$ to $10\%$ skin thickness $t = 4 a \ln 3 = 2.3\,\mathrm{fm}$ ($a \approx 0.5234\,\mathrm{fm}$) and root-mean-square charge radius $r_{\mathrm{rms}}$ taken from the Angeli and Marinova nuclear compilation \cite{angeli_2013_table} or the generic fallback $r_{\mathrm{rms}} = 0.836 A^{1/3} + 0.57\,\mathrm{fm}$ when an isotope is unlisted. Solving $\langle r^2 \rangle = r_{\mathrm{rms}}^2$ by bisection fixes $b$ and $\rho_0$ to $10^{-15}$ relative accuracy (reducing $a = 0.22\,r_{\mathrm{rms}}$ smoothly for light nuclei such as $^1\text{H}$ where $t$ exceeds $r_{\mathrm{rms}}$). The exact electrostatic nuclear potential is
+\begin{equation}
+V_N(r) = -\frac{4\pi}{r}\int_0^r s^2\rho(s)\,ds - 4\pi\int_r^\infty s\rho(s)\,ds.
+\end{equation}
+
+On $[0, R]$ with $R = 45\,a_0$, we construct $N_{\mathrm{sp}} = 32$ sinh-graded knot spans starting at $r_1 = \mathrm{clamp}(0.3\,r_{\mathrm{nuc}}, 10^{-6}, 10^{-3})\,a_0$, order-$k = 7$ clamped B-splines $\{B_j(r)\}$, and $n_g = 9$ Gauss-Legendre quadrature nodes per span. Dropping the first and last splines gives scalar generators $\{f_i(r)\}_{i=1}^{N_f}$ vanishing at both endpoints $r = 0$ and $r = R$. Following Shabaev \textit{et al.} \cite{shabaev_2003_dual}, we assemble the identical-generator dual-kinetic-balance (DKB) spinor basis for each Dirac partial wave $\kappa = (l - j)(2j + 1)$:
+\begin{equation}
+\phi_i^{(+)}(r) = \begin{pmatrix} f_i(r) \\ \frac{1}{2c} D_\kappa^+ f_i(r) \end{pmatrix}, \qquad
+\phi_i^{(-)}(r) = \begin{pmatrix} \frac{1}{2c} D_\kappa^- f_i(r) \\ f_i(r) \end{pmatrix},
+\label{eq:dkb_basis}
+\end{equation}
+with $D_\kappa^{\pm} = \frac{d}{dr} \pm \frac{\kappa}{r}$. In this basis, the free Dirac matrix $H_0$ and overlap matrix $S_{ij} = \langle P_i P_j + Q_i Q_j \rangle$ are symmetric to $< 3\times 10^{-15}$, strictly positive definite for $S$, and free of spurious states across every $\kappa$. Generalized eigenproblems $H C = S C E$ are reduced via Cholesky factorization $S = L L^\top$, retaining the positive-energy no-pair electron spectrum ($E > -c^2$) for occupied core and virtual orbitals.
+
+Two-electron radial integrals use overflow-free piecewise-Gauss cumulative sweeps on the B-spline spans to form exact symmetric weighted Coulomb kernels $G_w^{(k)}$ from $A_k(r_1, r_2) = r_<^k / r_>^{k+1}$ and Breit retardation kernels $B_w^{(k)}$ from
+\begin{equation}
+B_k(r_1, r_2) = \frac{r_<^k}{r_>^{k+1}} - \frac{r_<^{k+2}}{r_>^{k+3}},
+\end{equation}
+enabling GEMM-collapsed direct and exchange Fock matrices.
+
+\subsection{Static Breit interaction and QED radiative potentials}
+
+Magnetic electron-electron coupling and lowest-order retardation enter through the zero-frequency static Breit operator $B_{12} = G_{12} + T_{12}$,
+\begin{equation}
+B_{12} = -\frac{\boldsymbol{\alpha}_1 \cdot \boldsymbol{\alpha}_2}{r_{12}} - \frac{1}{2}\!\left[\frac{\boldsymbol{\alpha}_1 \cdot \boldsymbol{\alpha}_2}{r_{12}} - \frac{(\boldsymbol{\alpha}_1 \cdot \mathbf{r}_{12})(\boldsymbol{\alpha}_2 \cdot \mathbf{r}_{12})}{r_{12}^3}\right],
+\label{eq:breit_op}
+\end{equation}
+whose direct matrix element against any closed shell vanishes identically while its exchange contribution $F_B$ enters the Dirac-Fock SCF equations self-consistently (\texttt{-{}-gaunt-only} retains $G_{12}$ alone; \texttt{-{}-no-breit} omits $B_{12}$). The GEMM-collapsed closed-shell Breit exchange matrix matches a brute-force magnetic-substate sum over all $(m_v, m_c)$ to $< 10^{-12}$ on every channel.
+
+QED vacuum polarization and electron self-energy enter via the Flambaum-Ginges radiative potential \cite{flambaum_2005_radiative} (and the updated $l$-dependent Ginges-Berengut parametrization \cite{ginges_2016_qed} via \texttt{-{}-qed-model gb2016}):
+\begin{equation}
+V_{\mathrm{rad}}(r) = V_{\mathrm{Ueh}}(r) + V_{\mathrm{WK}}(r) + V_{\mathrm{high}}^{(l)}(r) + V_{\mathrm{low}}^{(l)}(r) + V_{\mathrm{mag}}(r)\,\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}.
+\label{eq:qed_pot}
+\end{equation}
+Here $V_{\mathrm{Ueh}}$ and $V_{\mathrm{WK}}$ are the Uehling and Wichmann-Kroll vacuum-polarization potentials, $V_{\mathrm{high}}^{(l)}$ and $V_{\mathrm{low}}^{(l)}$ are the high- and low-frequency electric self-energy potentials calibrated once across $Z$ against hydrogenic QED calculations, and $V_{\mathrm{mag}}$ enters off-diagonally coupling upper and lower spinor components. For a finite Fermi nucleus, each short-range kernel is convolved spherically with $\rho(r)$ via a log-cubic radial table. Self-consistent core relaxation stops when relative orbital-energy and direct-potential changes both fall below $10^{-10}$, avoiding the $\sim 2 c^2 \epsilon_{\mathrm{mach}} \approx 10^{-11}\,E_h$ floating-point noise floor of the four-component Dirac matrix.
+
+\subsection{Relativistic LCCSD equations and 25-block linked dipoles}
+
+Starting from the converged four-component Dirac-Coulomb-Breit-QED frozen-core spectrum, all-order electron correlations enter through the relativistic linearized coupled-cluster singles and doubles (LCCSD, or SD) wavefunction for a closed-shell core $|C\rangle$ plus one valence electron $|v\rangle$ \cite{blundell_1991_relativistic,safronova_1999_relativistic}:
+\begin{align}
+|\Psi_v\rangle &= \Bigl(1 + \sum_{ma}\rho_{ma} a_m^\dagger a_a + \frac{1}{2}\sum_{mnab}\rho_{mnab} a_m^\dagger a_n^\dagger a_b a_a \nonumber\\
+&\quad + \sum_{m \neq v}\rho_{mv} a_m^\dagger a_v + \sum_{mna}\rho_{mnva} a_m^\dagger a_n^\dagger a_a a_v\Bigr) a_v^\dagger |C\rangle,
+\label{eq:lccsd_ansatz}
+\end{align}
+where $a, b$ run over active core shells ($E_a \ge -50\,E_h$ by default) and $m, n$ run over the lowest $n_{\mathrm{virt}} = 20$ positive-energy virtual orbitals per $\kappa$ up to $l_{\max} = 4$ (covering $E \in [-0.2, +2\times 10^4]\,E_h$ while excluding $> 10^5\,E_h$ nuclear-surface modes).
+
+In spherical-tensor form, the coupled core ($t_m^a$, $\tilde{\rho}_{mnab}^{(k)}$) and valence ($s_m^v$, $\tilde{s}_{mnva}^{(k)}$) amplitude equations factorize into three dense contraction families: particle-particle and hole-hole ladders evaluated in the Pandya $J$-scheme, particle-hole rings evaluated via parity- and triangle-blocked $k$-scheme matrix multiplications, and Gram-SVD compression of orbital-pair Coulomb tensors ($\mathrm{tol} = 10^{-10}$), accelerated by Pulay DIIS mixing to residual $< 10^{-6}$. Because correlation is solved on top of Breit- and QED-relaxed orbitals, core-relaxation interplay between Breit/QED and Coulomb correlations enters automatically; residual differences against experiment stem primarily from omitted triple excitations (SDpT / CCSD(T)).
+
+For any electric-dipole transition $v \to w$, substituting Eq.~\eqref{eq:lccsd_ansatz} into $\langle \Psi_w \| D \| \Psi_v \rangle / \sqrt{\langle \Psi_w | \Psi_w \rangle \langle \Psi_v | \Psi_v \rangle}$ and cancelling disconnected core-vacuum diagrams yields 25 connected $(\text{bra}, \text{ket})$ blocks over $\{1, T_1, T_2, S_{1v}, S_{2v}\}$:
+\begin{equation}
+\langle w \| D \| v \rangle_{\mathrm{SD}} = \frac{Z_{\mathrm{DF}} + Z_{\mathrm{CP}} + Z_{\mathrm{BO}} + Z_{\mathrm{SR+quad}}}{\sqrt{(1 + N_w)(1 + N_v)}},
+\label{eq:lccsd_dipole}
+\end{equation}
+grouping bare Dirac-Fock ($Z_{\mathrm{DF}}$), linear core polarization ($Z_{\mathrm{CP}}$, terms $Z^{(a)}$ and $Z^{(b)}$), linear Brueckner orbital contraction ($Z_{\mathrm{BO}}$, term $Z^{(c)}$), and all quadratic blocks including Pauli-blocked core spectators and structure radiation ($Z_{\mathrm{SR+quad}}$), divided by the linked valence normalization including the $T_1^\dagger S_{2v} + S_{2v}^\dagger T_1$ spectator cross-term. Every amplitude equation, correlation energy, linked normalization, and all 25 individual dipole blocks are verified in \texttt{crates/fugu/src/dcb/all\_order.rs} against an independent zero-angular-reduction \texttt{u32}-bitmask Fock-space Slater-determinant oracle to $3.5\times 10^{-15}\text{ to }1.9\times 10^{-13}$ on $^7\text{Li}$ ($s/p$ and $s/p/d$) and multi-shell $^{23}\text{Na}$ ($1s2s2p$ core), together with literal Fock-space projection $\langle m, n; a | W_N | \Psi_s \rangle = (\Delta + \delta E_s) s_{mn}^{sa}$ to $2.7\times 10^{-14}$.
+
+Finally, the ab initio static ground polarizability combines the converged LCCSD principal $D_1$ and $D_2$ amplitudes and energies with the four-component TDHF-RPA sum over all higher virtual $p_{1/2,3/2}$ states, the closed-core polarizability $\alpha_1^{\mathrm{core}}$, and the four-component Pauli-blocking counterterm $\Delta\alpha_{\mathrm{vc}}$:
+\begin{equation}
+\alpha_0^{\mathrm{SD}} = \frac{1}{3}\sum_{j = \frac{1}{2}, \frac{3}{2}} \frac{|\langle n_p p_j \| D \| n_s s_{1/2} \rangle_{\mathrm{SD}}|^2}{E_{n_p p_j}^{\mathrm{SD}} - E_{n_s s_{1/2}}^{\mathrm{SD}}} + \alpha_{\mathrm{tail}}^{\mathrm{4c\text{-}RPA}} + \alpha_1^{\mathrm{core, 4c}} + \Delta\alpha_{\mathrm{vc}}^{\mathrm{4c}}.
+\label{eq:lccsd_alpha0}
+\end{equation}

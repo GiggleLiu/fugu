@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Generate all 8 publication-grade figures from live `fugu` datasets in `paper/data/`.
+Generate all 9 publication-grade figures from live `fugu` datasets in `paper/data/`.
 
 Usage:
     python3 paper/scripts/make_paper_figures.py
 
 Outputs:
-    paper/figures/fig1_scales.pdf        ... paper/figures/fig8_walls.pdf
-    paper/figures/preview/fig1_scales.png ... paper/figures/preview/fig8_walls.png
+    paper/figures/fig1_scales.pdf        ... paper/figures/fig9_tier1_dcb.pdf
+    paper/figures/preview/fig1_scales.png ... paper/figures/preview/fig9_tier1_dcb.png
 """
 
 import json
@@ -2052,9 +2052,212 @@ def make_fig8():
     save_fig(fig, "fig8_walls")
 
 
+# =============================================================================
+# FIG 9: Tier-1 4c DKB DCB+QED+RPA+LCCSD ab initio benchmark & ablations
+# =============================================================================
+def make_fig9():
+    d = load_json("fig9_tier1_dcb.json")
+    rows = d["species"]
+    li_ctrl = d.get("li_coulomb_control")
+
+    fig, (ax1, ax2, ax3) = plt.subplots(
+        1, 3, figsize=(7.15, 3.45), gridspec_kw={"width_ratios": [1.18, 1.12, 1.05], "wspace": 0.37}
+    )
+
+    x = np.arange(len(rows))
+    short_labels = [
+        r"$^{7}\mathrm{Li}$",
+        r"$^{40}\mathrm{Ca}^+$",
+        r"$^{87}\mathrm{Rb}$",
+        r"$^{88}\mathrm{Sr}^+$",
+        r"$^{133}\mathrm{Cs}$",
+        r"$^{138}\mathrm{Ba}^+$",
+        r"$^{223}\mathrm{Fr}$",
+        r"$^{226}\mathrm{Ra}^+$",
+    ]
+    z_labels = [str(r["z"]) for r in rows]
+
+    # --- Panel (a): Zero-parameter 4c DCB+QED+LCCSD accuracy across Li..Ra+ ---
+    is_err = [100.0 * (r["i_s_sd_cm"] - r["expt_i_s_cm"]) / r["expt_i_s_cm"] for r in rows]
+    fs_err = [100.0 * (r["fs_sd_cm"] - r["expt_fs_cm"]) / r["expt_fs_cm"] for r in rows]
+    d1_err = [100.0 * (r["d1"]["d_sd_au"] - r["ref_d1_au"]) / r["ref_d1_au"] for r in rows]
+    d2_err = [100.0 * (r["d2"]["d_sd_au"] - r["ref_d2_au"]) / r["ref_d2_au"] for r in rows]
+    a0_err = [100.0 * (r["alpha0_sd_au"] - r["ref_alpha0_au"]) / r["ref_alpha0_au"] for r in rows]
+    df_is_errs = [100.0 * (r["i_s_df_cm"] - r["expt_i_s_cm"]) / r["expt_i_s_cm"] for r in rows]
+
+    ax1.axhspan(-1.5, 1.5, color="#DFF2EA", alpha=0.58, zorder=0)
+    ax1.axhline(0.0, color=DARK, lw=0.8, zorder=1)
+    ax1.plot(x, is_err, "o-", color=BLUE, lw=1.45, ms=4.2, label=r"$I(ns)$ vs. NIST")
+    ax1.plot(x, fs_err, "v:", color=PURPLE, lw=1.35, ms=4.2, label=r"$\mathrm{FS}(np)$ vs. NIST")
+    ax1.plot(x, d1_err, "s--", color=GREEN, lw=1.35, ms=3.9, label=r"$|D_1|$ vs. ref.")
+    ax1.plot(x, d2_err, "^-.", color=SKY, lw=1.25, ms=3.8, label=r"$|D_2|$ vs. ref.")
+    ax1.plot(x, a0_err, "D-", color=VERMILION, lw=1.30, ms=3.9, label=r"$\alpha_0$ vs. ref.")
+
+    ax1.text(
+        0.50,
+        0.04,
+        f"Bare 4c DF $I_s$: {min(df_is_errs):.1f}% to {max(df_is_errs):.1f}% (zero $\\lambda_l$ fit)",
+        transform=ax1.transAxes,
+        fontsize=5.3,
+        color=DARK,
+        ha="center",
+        va="bottom",
+        bbox=dict(boxstyle="round,pad=0.18", facecolor="#FFF8F0", edgecolor=ORANGE, lw=0.6),
+    )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(short_labels, fontsize=5.8, rotation=32, ha="right")
+    ax1.set_ylim(-3.8, 5.05)
+    ax1.set_ylabel("Ab initio LCCSD error (%)")
+    ax1.legend(
+        loc="upper left",
+        ncol=2,
+        fontsize=5.0,
+        columnspacing=0.55,
+        handlelength=1.4,
+        frameon=True,
+        facecolor="white",
+        edgecolor="#CCCCCC",
+        framealpha=0.95,
+    )
+    style_ax(ax1)
+    ax1_top = ax1.twiny()
+    ax1_top.set_xlim(ax1.get_xlim())
+    ax1_top.set_xticks(x)
+    ax1_top.set_xticklabels(z_labels, fontsize=5.8, color=GREY)
+    ax1_top.tick_params(axis="x", length=2.0, pad=1.2)
+    ax1_top.spines["right"].set_visible(False)
+    ax1_top.spines["bottom"].set_visible(False)
+    ax1_top.set_xlabel(r"Nuclear charge $Z$", fontsize=6.6, color=GREY, labelpad=2.5)
+    panel_label(ax1, "(a)", x=-0.22, y=1.08)
+
+    # --- Panel (b): Independent nuclear, Breit, and QED shift budgets (cm^-1) ---
+    fns_is = [max(abs(r["ablation"]["delta_fns_i_s_cm"]), 1e-4) for r in rows]
+    breit_is = [max(abs(r["ablation"]["delta_breit_i_s_cm"]), 1e-4) for r in rows]
+    qed_fg_is = [max(abs(r["ablation"]["delta_qed_fg2005_i_s_cm"]), 1e-4) for r in rows]
+    qed_gb_is = [max(abs(r["ablation"]["delta_qed_gb2016_i_s_cm"]), 1e-4) for r in rows]
+    breit_fs = [max(abs(r["ablation"]["delta_breit_fs_cm"]), 1e-4) for r in rows]
+
+    ax2.semilogy(x, fns_is, "o--", color=SKY, lw=1.35, ms=4.0, label=r"$|\Delta I_s|$ Fermi nuc.")
+    ax2.semilogy(x, breit_is, "s-", color=ORANGE, lw=1.45, ms=4.0, label=r"$|\Delta I_s|$ Static Breit")
+    ax2.semilogy(x, qed_fg_is, "^-", color=VERMILION, lw=1.45, ms=4.3, label=r"$|\Delta I_s|$ QED (FG05)")
+    ax2.semilogy(x, qed_gb_is, "o", mfc="white", mec=DARK, mew=0.8, ms=3.5, zorder=5, label=r"$|\Delta I_s|$ QED (GB16)")
+    ax2.semilogy(x, breit_fs, "D:", color=PURPLE, lw=1.35, ms=3.9, label=r"$|\Delta\mathrm{FS}|$ Static Breit")
+
+    if li_ctrl is not None:
+        ax2.annotate(
+            f"Li Breit halves $2p$ FS\n({li_ctrl['fs_coul_sd_cm']:.2f} $\\to$ {li_ctrl['fs_dcb_qed_sd_cm']:.2f} cm$^{{-1}}$)",
+            xy=(0.06, breit_fs[0]),
+            xytext=(1.75, 0.0045),
+            fontsize=5.2,
+            color=PURPLE,
+            fontweight="bold",
+            ha="left",
+            va="center",
+            arrowprops=dict(arrowstyle="->", color=PURPLE, lw=0.85, connectionstyle="arc3,rad=-0.20"),
+        )
+
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(short_labels, fontsize=5.8, rotation=32, ha="right")
+    ax2.set_ylim(1.8e-4, 3.5e3)
+    ax2.set_ylabel(r"Relaxed 4c shift magnitude ($\mathrm{cm}^{-1}$)")
+    ax2.legend(
+        loc="upper left",
+        ncol=1,
+        fontsize=4.9,
+        handlelength=1.35,
+        frameon=True,
+        facecolor="white",
+        edgecolor="#CCCCCC",
+        framealpha=0.95,
+    )
+    style_ax(ax2)
+    panel_label(ax2, "(b)", x=-0.22, y=1.08)
+
+    # --- Panel (c): Many-body anatomy of principal D1 dipole (25 connected blocks) ---
+    pick_names = ["87Rb", "133Cs", "223Fr", "226Ra+"]
+    pick_rows = [r for r in rows if r["name"] in pick_names]
+    xc = np.arange(len(pick_rows))
+    c_labels = [
+        r"$^{87}\mathrm{Rb}$",
+        r"$^{133}\mathrm{Cs}$",
+        r"$^{223}\mathrm{Fr}$",
+        r"$^{226}\mathrm{Ra}^+$",
+    ]
+    df_exc = []
+    cp_pct = []
+    bo_pct = []
+    sr_pct = []
+    norm_pct = []
+    tot_err = []
+    for r in pick_rows:
+        d1 = r["d1"]
+        ref = r["ref_d1_au"]
+        # Align sign so Z_DF is positive (overall phase convention of reduced matrix element)
+        sgn = 1.0 if d1["z_df"] >= 0.0 else -1.0
+        z_df = sgn * d1["z_df"]
+        z_cp = sgn * d1["z_core_pol"]
+        z_bo = sgn * d1["z_brueckner"]
+        z_sr = sgn * d1["z_higher_and_sr"]
+        num_pos = sgn * d1["numerator"]
+        d_fin = d1["d_sd_au"]
+        # Exact identity: (d_fin - ref) = (z_df - ref) + z_cp + z_bo + z_sr + (d_fin - num_pos)
+        df_exc.append(100.0 * (z_df - ref) / ref)
+        cp_pct.append(100.0 * z_cp / ref)
+        bo_pct.append(100.0 * z_bo / ref)
+        sr_pct.append(100.0 * z_sr / ref)
+        norm_pct.append(100.0 * (d_fin - num_pos) / ref)
+        tot_err.append(100.0 * (d_fin - ref) / ref)
+
+    w = 0.56
+    ax3.axhline(0.0, color=DARK, lw=0.85, zorder=2)
+    ax3.bar(xc, df_exc, width=w, color="#D9D9D9", edgecolor=DARK, lw=0.45, hatch="///", label="Bare 4c DF excess")
+    ax3.bar(xc, sr_pct, bottom=df_exc, width=w, color=PURPLE, alpha=0.88, edgecolor=DARK, lw=0.45, hatch="...", label=r"SR + quad ($Z_{\mathrm{SR}}$)")
+    ax3.bar(xc, cp_pct, width=w, color=BLUE, alpha=0.88, edgecolor=DARK, lw=0.45, label=r"Core pol. ($Z_{\mathrm{CP}}$)")
+    ax3.bar(xc, bo_pct, bottom=cp_pct, width=w, color=GREEN, alpha=0.88, edgecolor=DARK, lw=0.45, label=r"Brueckner ($Z_{\mathrm{BO}}$)")
+    bot_norm = [cp_pct[i] + bo_pct[i] for i in range(len(xc))]
+    ax3.bar(xc, norm_pct, bottom=bot_norm, width=w, color=ORANGE, alpha=0.90, edgecolor=DARK, lw=0.45, label=r"Linked norm ($N_v$)")
+    ax3.plot(xc, tot_err, "D", color=VERMILION, mec=DARK, mew=0.75, ms=5.0, zorder=6, label="Net LCCSD error")
+    for i, err in enumerate(tot_err):
+        dy = 3.2 if err >= 0 else -3.6
+        ax3.text(
+            i,
+            err + dy,
+            f"{err:+.2f}%",
+            ha="center",
+            va="center",
+            fontsize=5.4,
+            fontweight="bold",
+            color=DARK,
+            zorder=7,
+            bbox=dict(boxstyle="round,pad=0.10", facecolor="white", edgecolor="none", alpha=0.86),
+        )
+
+    ax3.set_xticks(xc)
+    ax3.set_xticklabels(c_labels, fontsize=6.4)
+    ax3.set_ylim(-25.5, 37.5)
+    ax3.set_ylabel(r"Principal $D_1$ shift vs. ref. (%)")
+    ax3.legend(
+        loc="upper center",
+        ncol=2,
+        fontsize=4.65,
+        columnspacing=0.45,
+        handlelength=1.15,
+        frameon=True,
+        facecolor="white",
+        edgecolor="#CCCCCC",
+        framealpha=0.95,
+    )
+    style_ax(ax3)
+    panel_label(ax3, "(c)", x=-0.22, y=1.08)
+
+    fig.subplots_adjust(left=0.075, right=0.99, top=0.85, bottom=0.18, wspace=0.37)
+    save_fig(fig, "fig9_tier1_dcb")
+
+
 def main():
     configure_style()
-    print("Generating all 8 overhauled publication figures from live fugu data...")
+    print("Generating all 9 publication figures from live fugu data...")
     make_fig1()
     make_fig2()
     make_fig3()
@@ -2063,7 +2266,9 @@ def main():
     make_fig6()
     make_fig7()
     make_fig8()
-    print("Done! All 8 PDFs and 300-DPI PNG previews generated.")
+    if (DATA_DIR / "fig9_tier1_dcb.json").exists():
+        make_fig9()
+    print("Done! All PDFs and 300-DPI PNG previews generated.")
 
 
 if __name__ == "__main__":
