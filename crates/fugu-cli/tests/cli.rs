@@ -244,7 +244,7 @@ fn cli_every_subcommand_emits_valid_json() {
 
     let rdoc = run_json(&["reference"]);
     assert_eq!(rdoc["binary"], "fugu");
-    assert_eq!(rdoc["contract_version"], "0.5.1");
+    assert_eq!(rdoc["contract_version"], "0.6.0");
     assert!(rdoc["commands"].as_array().unwrap().len() >= 14);
 
     let ver = run_json(&["verify"]);

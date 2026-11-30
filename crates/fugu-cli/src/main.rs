@@ -30,7 +30,7 @@ use fugu::{
     TweezerBeam,
 };
 
-const CONTRACT_VERSION: &str = "0.5.1";
+const CONTRACT_VERSION: &str = "0.6.0";
 
 #[derive(Parser, Debug)]
 #[command(

@@ -29,7 +29,7 @@
   #v(2pt)
   #text(size: 10.5pt)[Algorithms, key approximations, benchmark validation, and two-electron progress] \
   #v(2pt)
-  #text(size: 9pt, fill: luma(90))[fugu technical note · v0.5.1 · 2026-11-28]
+  #text(size: 9pt, fill: luma(90))[fugu technical note · v0.6.0 · 2026-11-30]
 ]
 #v(6pt)
 
@@ -221,12 +221,11 @@ Four compounding physical barriers explain why closing `100 MHz -> 30 MHz` on tw
 
 = Remaining physical boundaries
 
-All four planned roadmap milestones plus the `v0.5.1` one-valence Brueckner/RPA and $C^1$ Rydberg accuracy upgrade are now shipped and verified in the 65-case `fugu verify --all` suite: `M1` alkali lab completeness in `v0.2.0`, `M2` divalent workflow parity plus `171Yb` and `87Sr` `FJ` hyperfine MQDT in `v0.3.0`, `M3` the 27-species neutral and `Z_net = 2` trapped-ion catalog plus ab initio quadrupole RPA and `--ab-initio-z` in `v0.4.0`, `M4` pole-safe cross-validated Lu-Fano MQDT fitting (`#8`) plus first-principles two-electron `CI+MBPT(GW)+TDHF-RPA` (`#7`) in `v0.5.0`, and nonlocal Brueckner $Sigma_1$, full nonlocal dipole and quadrupole TDHF-RPA exchange, $C^1$ FE-DVR bridge-matched Rydberg dipoles, recalibrated uncertainties, and UTF-8 CLI notation in `v0.5.1`.
+All four planned roadmap milestones plus the `v0.5.1` Brueckner/RPA and $C^1$ Rydberg upgrade and the `v0.6.0` pure first-principles four-component relativistic engine (`fugu dcb`) are now shipped and verified across 65 live CLI checks and 21 unit tests: `M1` alkali lab completeness in `v0.2.0`, `M2` divalent workflow parity plus `171Yb` and `87Sr` `FJ` hyperfine MQDT in `v0.3.0`, `M3` the 27-species neutral and `Z_net = 2` trapped-ion catalog plus ab initio quadrupole RPA and `--ab-initio-z` in `v0.4.0`, `M4` pole-safe cross-validated Lu-Fano MQDT fitting (`#8`) plus first-principles two-electron `CI+MBPT(GW)+TDHF-RPA` (`#7`) in `v0.5.0`, nonlocal Brueckner $Sigma_1$, full nonlocal dipole and quadrupole TDHF-RPA exchange, $C^1$ FE-DVR bridge-matched Rydberg dipoles, recalibrated uncertainties, and UTF-8 CLI notation in `v0.5.1`, and Shabaev dual-kinetic-balance four-component Dirac-Coulomb-Breit-QED plus relativistic all-order LCCSD (`fugu dcb`, zero $lambda_l$ fitting from #super[7]Li through uncataloged #super[226]Ra#super[+]), direct BBR photoionization, and finite-nucleus diagnostics in `v0.6.0`.
 
-Three genuine physics boundaries remain open for future research rather than incremental tuning:
+Two genuine physics boundaries remain open for future research (tracked in GitHub issue `#9`):
 
-1. *Open-shell `4f^13 5d 6s^2` core excitations in #super[174]Yb.* Closing the frozen-`4f^14` static and calibrated gap on `174Yb` requires a 16-valence or core-excited CI space that explicitly couples `4f` hole states into `6s6p 1P1` @dzuba2010 @safronova2012.
-2. *Sub-30 MHz #super[88]Sr `1D2`/`3D2` multi-perturber MQDT.* As proved by our Cauchy-Schwarz bound above, moving below the `60` to `210 MHz` wall requires uniform modern spectroscopy without mixed-era wavemeter offsets plus higher-rank closed-channel physics beyond 6-channel linear-$K$ models.
-3. *Structure radiation, normalization, and QED in heavy alkalis.* Pushing heavy-alkali `Cs` and `Fr` ab initio matrix elements and tune-out wavelengths past the `0.1%` level requires second-order structure radiation, Brueckner normalization, and radiative QED corrections @roberts2023.
+1. *Open-shell `4f^13 5d 6s^2` and shallow-`d^10` multireference correlation.* Closing the frozen-`4f^14` static dipole gap on `174Yb`, tightening Group-12 clocks (`Zn`, `Cd`, `Hg`), adding triple excitations (SDpT/CCSD(T)) beyond `fugu dcb`'s 0.3% to 1.1% heavy-atom LCCSD residual, and opening lanthanide shells (`Er`, `Dy`) requires general multireference CI or relativistic tensor-network solvers @dzuba2010 @safronova2012.
+2. *Parameter-free multi-perturber MQDT.* As proved by our Cauchy-Schwarz bound above, moving below the `60` to `210 MHz` wall on #super[88]Sr `1D2`/`3D2` requires uniform modern spectroscopy without mixed-era wavemeter offsets or full ab initio multi-electron R-matrix matching for $K(E)$.
 
 #bibliography("refs.yml", style: "ieee")
