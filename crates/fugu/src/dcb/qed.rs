@@ -11,8 +11,8 @@
 
 use std::f64::consts::PI;
 
+use crate::par::*;
 use nalgebra::DMatrix;
-use rayon::prelude::*;
 
 use crate::constants::{ALPHA_FS, C_AU};
 use crate::dcb::bspline::{BSplineGrid, DkbChannelBasis};

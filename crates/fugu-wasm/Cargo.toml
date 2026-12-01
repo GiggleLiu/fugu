@@ -1,0 +1,18 @@
+[package]
+name = "fugu-wasm"
+description = "Zero-dependency WebAssembly bindings for live in-browser fugu AMO atomic structure calculations"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fugu.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true

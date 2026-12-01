@@ -1,6 +1,6 @@
 # fugu: build, test, and documentation. Run from the repository root.
 .PHONY: help build install uninstall test fmt fmt-check clippy check \
-        manual tutorial note docs pages clean
+        manual tutorial note docs pages wasm catalog clean
 
 DOCS_OUT := docs/build
 PYTHON ?= python3
@@ -52,10 +52,11 @@ docs: manual tutorial note  ## Build all three Typst documentation PDFs
 pages: docs  ## Assemble the single-page release site and PDFs into _site/
 	$(PYTHON) pages/build.py --docs-dir $(DOCS_OUT) --out _site
 
-catalog: build  ## Export static AMO Atomic Properties Catalog into _site/catalog/
-	@mkdir -p _site/catalog
-	cp pages/catalog.html _site/catalog/index.html
-	./target/release/fugu catalog-export --out-dir _site/catalog
+wasm:  ## Build zero-dependency browser WebAssembly calculator module
+	cargo build --release --target wasm32-unknown-unknown -p fugu-wasm
+
+catalog: build wasm  ## Assemble unified site and 27-species AMO Catalog + WASM into _site/
+	$(PYTHON) pages/build.py --docs-dir $(DOCS_OUT) --out _site
 
 clean:
 	cargo clean

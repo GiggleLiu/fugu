@@ -86,6 +86,29 @@ fn cli_every_subcommand_emits_valid_json() {
     let cool = run_json(&["cooling", "87Rb"]);
     assert!((cool["transitions"][0]["gamma_mhz"].as_f64().unwrap() - 6.065).abs() < 0.2);
 
+    let cool_sr = run_json(&["cooling", "88Sr"]);
+    assert_eq!(cool_sr["transitions"].as_array().unwrap().len(), 2);
+    assert!(
+        (cool_sr["transitions"][0]["wavelength_vac_nm"].as_f64().unwrap() - 460.862).abs() < 0.05
+    );
+    assert!(
+        (cool_sr["transitions"][1]["wavelength_vac_nm"].as_f64().unwrap() - 689.449).abs() < 0.05
+    );
+
+    let coh_sr = run_json(&[
+        "coherence",
+        "87Sr",
+        "--wavelength",
+        "813.423",
+        "--trap-depth-mk",
+        "1.0",
+        "--b-field-g",
+        "1.0",
+    ]);
+    assert!(coh_sr["magic_slope_hz_per_mk_pm"].as_f64().unwrap().abs() > 40.0);
+    assert!(coh_sr["t1_clock_3p0_raman_s"].as_f64().unwrap() > 0.001);
+    assert!((coh_sr["nuclear_zeeman_hz_per_g"].as_f64().unwrap() - (-184.4)).abs() < 1.0);
+
     let br = run_json(&["breit-rabi", "87Rb", "--b-min", "0", "--b-max", "10", "--steps", "3"]);
     assert_eq!(br["points"].as_array().unwrap().len(), 3);
     assert!((br["points"][2]["clock_shift_khz"].as_f64().unwrap() - 57.5).abs() < 0.5);
@@ -323,10 +346,19 @@ fn cli_catalog_export_emits_pulse_forster_and_uncertainties() {
         .unwrap()
         .is_finite());
     assert!(ryd["forster_uncertainty"]["defect_mhz_unc"].as_f64().unwrap() > 0.0);
+    assert_eq!(ryd["rydberg_series"].as_array().unwrap().len(), 7);
+    assert!(rb["core_file"].as_str().unwrap().starts_with("cores/core_v2_z37"));
+    assert!(out_dir.join(rb["core_file"].as_str().unwrap()).is_file());
 
     let sr = &species[1];
     assert_eq!(sr["species"], "88Sr");
+    assert_eq!(sr["cooling"]["transitions"].as_array().unwrap().len(), 2);
+    assert!(sr["cooling_uncertainty"]["gamma_rel_unc"].as_f64().unwrap() > 0.0);
     assert!(sr["clock_magic"]["uncertainty"]["wavelength_nm_unc"].as_f64().unwrap() > 0.0);
+    assert!(sr["clock_coherence_magic"]["t1_clock_3p0_raman_s"].as_f64().unwrap() > 0.001);
+    assert!(sr["rydberg_60_pair"]["pair_uncertainty"]["c6_ghz_um6_unc"].as_f64().unwrap() > 0.0);
+    assert!(sr["rydberg_two_photon_uncertainty"]["omega_eff_mhz_unc"].as_f64().unwrap() > 0.0);
+    assert_eq!(sr["rydberg_series"].as_array().unwrap().len(), 6);
     assert!(
         sr["rydberg_60_3s1_lifetime_300k_uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0
     );

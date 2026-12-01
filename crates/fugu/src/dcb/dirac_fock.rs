@@ -3,8 +3,8 @@
 
 use std::collections::BTreeMap;
 
+use crate::par::*;
 use nalgebra::DMatrix;
-use rayon::prelude::*;
 
 use crate::angular::c_rel_exchange;
 use crate::constants::core_config_for_z_net;

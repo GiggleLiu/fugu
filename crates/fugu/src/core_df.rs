@@ -5,9 +5,9 @@ use std::collections::BTreeMap;
 use std::f64::consts::PI;
 use std::path::{Path, PathBuf};
 
+use crate::par::*;
 use anyhow::Result;
 use nalgebra::{DMatrix, DVector};
-use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::angular::{c_rel_exchange, ck_j, wigner6j};

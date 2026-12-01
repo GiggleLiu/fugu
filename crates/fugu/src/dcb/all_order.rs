@@ -15,8 +15,8 @@
 
 use std::collections::BTreeMap;
 
+use crate::par::*;
 use nalgebra::{DMatrix, DMatrixView, DVector};
-use rayon::prelude::*;
 
 use crate::angular::{ck_j, wigner6j};
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa};

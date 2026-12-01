@@ -144,9 +144,54 @@ jobs:
           path: dist/fugu-v*.${{ matrix.ext }}
           if-no-files-found: error
 
+  wasm:
+    name: Build browser WASM module
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: wasm32-unknown-unknown
+      - name: Build fugu-wasm
+        run: cargo build --release --target wasm32-unknown-unknown -p fugu-wasm
+      - name: Smoke test WASM module in Node.js
+        run: |
+          node -e '
+            const fs = require("fs");
+            const bytes = fs.readFileSync("target/wasm32-unknown-unknown/release/fugu_wasm.wasm");
+            WebAssembly.instantiate(bytes).then(({ instance }) => {
+              const w = instance.exports;
+              const call = (req) => {
+                const enc = new TextEncoder().encode(JSON.stringify(req));
+                const ptr = w.fugu_alloc(enc.length);
+                new Uint8Array(w.memory.buffer, ptr, enc.length).set(enc);
+                const outLen = w.fugu_eval(ptr, enc.length);
+                w.fugu_dealloc(ptr, enc.length);
+                const outPtr = w.fugu_result_ptr();
+                return JSON.parse(new TextDecoder().decode(new Uint8Array(w.memory.buffer, outPtr, outLen)));
+              };
+              const a = call({ op: "list_atoms" });
+              const c = call({ op: "coherence", species: "87Sr", wavelength_nm: 813.423, trap_depth_mk: 1.0, b_field_g: 1.0 });
+              if (!a.ok || a.species.length !== 27 || !c.ok || !(c.result.t1_clock_3p0_raman_s > 0.001)) {
+                console.error("WASM smoke failed:", a, c);
+                process.exit(1);
+              }
+              console.log("WASM smoke OK: 27 isotopes, 87Sr T1_3P0 =", c.result.t1_clock_3p0_raman_s.toFixed(4), "s");
+            });
+          '
+      - name: Upload WASM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasm-bundle
+          path: target/wasm32-unknown-unknown/release/fugu_wasm.wasm
+          if-no-files-found: error
+
   site:
     name: Assemble release page
-    needs: [check, docs, binaries]
+    needs: [check, docs, binaries, wasm]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -161,6 +206,11 @@ jobs:
           pattern: release-*
           merge-multiple: true
           path: artifacts/releases
+      - name: Download WASM bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: wasm-bundle
+          path: artifacts/wasm
       - name: Configure Pages
         if: github.event_name != 'pull_request'
         id: pages
@@ -175,6 +225,7 @@ jobs:
           python3 pages/build.py \
             --docs-dir artifacts/docs \
             --releases-dir artifacts/releases \
+            --wasm-file artifacts/wasm/fugu_wasm.wasm \
             --require-releases \
             --base-url "$base_url" \
             --out _site
