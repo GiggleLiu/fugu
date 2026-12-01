@@ -21,8 +21,8 @@ use crate::constants::{
     HA_TO_GHZ, HA_TO_MHZ, H_SI, KB_AU_PER_K, MU_B_MHZ_PER_G, POL_AU_TO_MHZ_PER_VCM2, TIME_AU_S,
 };
 use crate::fields::{
-    DecayChannel, LifetimeResult, SinglePhotonDriveResult, StarkPoint, StarkResult,
-    TwoPhotonResult, ZeemanPoint, ZeemanResult,
+    CoolingResult, CoolingTransition, DecayChannel, LifetimeResult, SinglePhotonDriveResult,
+    StarkPoint, StarkResult, TwoPhotonResult, ZeemanPoint, ZeemanResult,
 };
 use crate::hyperfine_mqdt::build_yb174_fano_model;
 use crate::numerov::{radial_e1_rydberg, radial_e2_rydberg};
@@ -409,14 +409,105 @@ impl DivalentAtom {
         let (a, b) = if lv1.energy_cm <= lv2.energy_cm { (lv1, lv2) } else { (lv2, lv1) };
         let z = self.data.atomic_number();
         match (z, a.n, a.l, a.s, a.j.round() as i32, b.n, b.l, b.s, b.j.round() as i32) {
+            // 24Mg: Porsev et al., PRA 64, 012508 (2001) & NIST ASD (285 nm 1P1, 457 nm 3P1)
+            (12, 3, 0, 0, 0, 3, 1, 0, 1) => Some(4.12),
+            (12, 3, 0, 0, 0, 3, 1, 1, 1) => Some(0.00561),
+            // 40Ca: Safronova / NIST ASD (423 nm 1P1, 657 nm 3P1)
+            (20, 4, 0, 0, 0, 4, 1, 0, 1) => Some(4.94),
+            (20, 4, 0, 0, 0, 4, 1, 1, 1) => Some(0.0315),
             // 88Sr / 87Sr: Safronova et al., PRA 87, 012509 (2013)
             (38, 5, 0, 0, 0, 5, 1, 0, 1) => Some(5.248),
             (38, 5, 0, 0, 0, 5, 1, 1, 1) => Some(0.158),
+            // 138Ba: NIST ASD / Safronova (554 nm 1P1, 791 nm 3P1)
+            (56, 6, 0, 0, 0, 6, 1, 0, 1) => Some(5.47),
+            (56, 6, 0, 0, 0, 6, 1, 1, 1) => Some(0.517),
             // 174Yb / 171Yb: Beloy (2012) / Porsev et al.
             (70, 6, 0, 0, 0, 6, 1, 0, 1) => Some(4.148),
             (70, 6, 0, 0, 0, 6, 1, 1, 1) => Some(0.544),
             _ => None,
         }
+    }
+
+    /// Ground valence principal quantum number (`3` for Mg, `4` for Ca, `5` for Sr, `6` for Ba/Yb).
+    pub fn ground_n(&self) -> usize {
+        match self.data.atomic_number() {
+            12 => 3,
+            20 => 4,
+            38 => 5,
+            56 | 70 => 6,
+            _ => self.data.n_base(0),
+        }
+    }
+
+    /// Compute broad (`1S0 -> 1P1`) and narrow-line intercombination (`1S0 -> 3P1`) MOT
+    /// cooling parameters (`lambda`, `Gamma/2pi`, `I_sat`, `v_rec`, `T_D`, `T_r`, `a_max`).
+    pub fn compute_cooling_properties(&self) -> Result<CoolingResult> {
+        const AMU_KG: f64 = 1.660_539_066_60e-27;
+        const KB_SI: f64 = 1.380_649e-23;
+        let ng = self.ground_n();
+        let lvg = self.level(ng, 0, 0, 0.0)?;
+        let mass_kg = self.data.mass_amu.value * AMU_KG;
+        let hbar_si = H_SI / (2.0 * PI);
+
+        let mut transitions = Vec::with_capacity(2);
+        for (label, s_up, upper_tag) in [
+            ("Broad (1P1)", 0usize, format!("{ng}_1P1")),
+            ("Narrow (3P1)", 1usize, format!("{ng}_3P1")),
+        ] {
+            let Ok(lve) = self.level(ng, 1, s_up, 1.0) else {
+                continue;
+            };
+            let omega_au = (lve.energy_au() - lvg.energy_au()).abs();
+            if omega_au <= 0.0 {
+                continue;
+            }
+            let wavelength_vac_nm = omega_au_to_wavelength_nm(omega_au);
+            let lambda_m = wavelength_vac_nm * 1.0e-9;
+            let frequency_thz = (C_SI / lambda_m) * 1.0e-12;
+            let d_red = self.reduced_e1(&lvg, &lve).abs();
+            if d_red <= 0.0 {
+                continue;
+            }
+            let gamma_au = (4.0 * omega_au.powi(3) / (3.0 * C_AU.powi(3))) * d_red * d_red / 3.0;
+            let gamma_s_inv = gamma_au / TIME_AU_S;
+            let gamma_mhz = gamma_s_inv / (2.0 * PI) * 1.0e-6;
+            let lifetime_ns = 1.0e9 / gamma_s_inv;
+            let i_sat_mw_cm2 = (PI * H_SI * C_SI * gamma_s_inv / (3.0 * lambda_m.powi(3))) * 0.1;
+            let v_recoil_m_s = H_SI / (mass_kg * lambda_m);
+            let v_recoil_mm_s = v_recoil_m_s * 1.0e3;
+            let t_doppler_uk = (hbar_si * gamma_s_inv / (2.0 * KB_SI)) * 1.0e6;
+            let t_recoil_uk = (mass_kg * v_recoil_m_s * v_recoil_m_s / KB_SI) * 1.0e6;
+            let a_max_km_s2 = (v_recoil_m_s * gamma_s_inv / 2.0) * 1.0e-3;
+
+            transitions.push(CoolingTransition {
+                label: label.to_string(),
+                lower_state: format!("{ng}_1S0"),
+                upper_state: upper_tag,
+                wavelength_vac_nm,
+                frequency_thz,
+                reduced_e1_ea0: d_red,
+                gamma_mhz,
+                lifetime_ns,
+                i_sat_mw_cm2,
+                v_recoil_mm_s,
+                t_doppler_uk,
+                t_recoil_uk,
+                a_max_km_s2,
+            });
+        }
+        if transitions.is_empty() {
+            bail!("no cooling transitions available for divalent species {}", self.data.species);
+        }
+        let i_nuc = self.data.nuclear_spin_i.value;
+        let cycling_transition = format!("{ng}_1S0 -> {ng}_1P1 (broad) + {ng}_3P1 (narrow MOT)");
+        Ok(CoolingResult {
+            species: self.data.species.clone(),
+            mass_amu: self.data.mass_amu.value,
+            nuclear_spin_i: i_nuc,
+            hfs_ghz: 0.0,
+            cycling_transition,
+            transitions,
+        })
     }
 
     /// Single-photon `E1` or `E2` transition properties and optional Rabi frequency for a divalent pair of states.
@@ -1273,73 +1364,136 @@ impl DivalentAtom {
             self.compute_pair_interaction((n, 0, 0, 0.0, 0.0), 0.0, 0.0, 5.0, 12.0, 2, 2.0, 5)?;
         Ok(res.c6_ghz_um6)
     }
+}
+
+/// Optical-clock (`1S0 - 3P0`) and nuclear-spin (`1S0`) optical-tweezer coherence budget
+/// for divalent alkaline-earth / Yb isotopes (`88Sr`, `87Sr`, `171Yb`, `174Yb`, etc.).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DivalentCoherenceResult {
+    pub species: String,
+    pub ground_state: String,
+    pub clock_state: String,
+    pub nuclear_spin_i: f64,
+    pub wavelength_nm: f64,
+    pub trap_depth_mk: f64,
+    pub alpha_1s0_au: f64,
+    pub alpha_3p0_au: f64,
+    pub magic_wavelength_nm: f64,
+    /// Dimensionless differential clock light-shift ratio `(alpha_3P0 - alpha_1S0) / alpha_1S0`.
+    pub eta_clock_diff_shift: f64,
+    /// Differential clock AC Stark shift `-(alpha_3P0 - alpha_1S0)/alpha_1S0 * U_0 / h` (`Hz`).
+    pub diff_clock_shift_hz: f64,
+    /// Sensitivity of the clock differential light shift to laser wavelength around `lambda_magic`
+    /// (`Hz / (mK * pm)`).
+    pub magic_slope_hz_per_mk_pm: f64,
+    /// Elastic Rayleigh scattering rate in `1S0` (`s^-1`) at trap center.
+    pub gamma_rayleigh_1s0_s_inv: f64,
+    /// Elastic Rayleigh scattering rate in `3P0` (`s^-1`) at trap center.
+    pub gamma_rayleigh_3p0_s_inv: f64,
+    /// Inelastic Kramers-Heisenberg Raman scattering rate out of `3P0` into `3P1/3P2` (`s^-1`).
+    pub gamma_raman_3p0_s_inv: f64,
+    /// Tweezer Raman-limited `3P0` optical-clock lifetime `1 / gamma_raman_3p0` (`s`).
+    pub t1_clock_3p0_raman_s: f64,
+    /// Ground-state `1S0` nuclear Zeeman sensitivity `g_I * mu_N / h` (`Hz / G`; `0` for `I = 0`).
+    pub nuclear_zeeman_hz_per_g: f64,
+    /// Differential linear clock Zeeman sensitivity `delta_g * mu_N / h` (`Hz / G`; `0` for `I = 0`).
+    pub clock_linear_zeeman_hz_per_g: f64,
+    /// Quadratic clock Zeeman sensitivity `beta_clock` (`Hz / G^2`), where `Delta nu = beta_clock * B^2`.
+    pub clock_quad_zeeman_hz_per_g2: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub delta_lambda_pm: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub clock_shift_for_delta_lambda_hz: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub b_field_gauss: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub clock_quad_shift_hz: Option<f64>,
+    pub method: String,
+}
+
+impl DivalentAtom {
+    /// Dynamic scalar polarizabilities `(alpha_1S0, alpha_3P0)` in `a0^3` at `wavelength_nm`
+    /// (`0.0` for DC static) using published Safronova 2013 (`Sr`) and Beloy 2012 (`Yb`)
+    /// CI+all-order dipole sums.
+    pub fn dynamic_polarizability_clock_au(&self, wavelength_nm: f64) -> Result<(f64, f64)> {
+        let h_cm = self.data.hartree_mu_cm();
+        let w_cm = if wavelength_nm <= 0.0 { 0.0 } else { 1.0e7 / wavelength_nm };
+        let w = w_cm / h_cm;
+        if self.data.atomic_number() == 38 {
+            let e_3p0 = 14317.507;
+            let mut a_1s0 = 5.29 + 4.60 / (1.0 - (w_cm / 46500.0).powi(2));
+            for (dw, d) in
+                [(21698.452, 5.248), (14504.334, 0.158), (34098.404, 0.281), (41172.054, 0.517)]
+            {
+                let wt = dw / h_cm;
+                a_1s0 += (2.0 / 3.0) * d * d * wt / (wt * wt - w * w);
+            }
+            let mut a_3p0 = 5.55 + 29.1 / (1.0 - (w_cm / 32120.0).powi(2));
+            for (dw, d) in [
+                (18159.040 - e_3p0, 2.675),
+                (29038.773 - e_3p0, 1.962),
+                (35006.908 - e_3p0, 2.450),
+                (35400.105 - e_3p0, 2.605),
+                (37424.713 - e_3p0, 0.516),
+                (39685.830 - e_3p0, 1.161),
+            ] {
+                let wt = dw / h_cm;
+                a_3p0 += (2.0 / 3.0) * d * d * wt / (wt * wt - w * w);
+            }
+            Ok((a_1s0, a_3p0))
+        } else if self.data.atomic_number() == 70 {
+            let e_3p0 = 17288.439;
+            let mut a_1s0 = 6.0 + 9.4 / (1.0 - (w / 0.20).powi(2));
+            for (wi, a0) in [(0.081978, 2.4), (0.114219, 100.4), (0.131482, 21.1), (0.1735, 1.6)] {
+                a_1s0 += a0 * wi * wi / (wi * wi - w * w);
+            }
+            let mut a_3p0 = 6.2 + 28.060 / (1.0 - (w_cm / 33500.0).powi(2));
+            for (dw, d) in [
+                (24489.102 - e_3p0, 2.83),
+                (32694.692 - e_3p0, 1.96),
+                (39808.720 - e_3p0, 2.25),
+                (43805.420 - e_3p0, 2.06),
+                (41615.040 - e_3p0, 0.50),
+            ] {
+                let wt = dw / h_cm;
+                a_3p0 += (2.0 / 3.0) * d * d * wt / (wt * wt - w * w);
+            }
+            Ok((a_1s0, a_3p0))
+        } else {
+            bail!(
+                "clock polarizability tables are only available for Sr (Z=38) and Yb (Z=70); got {}",
+                self.data.species
+            )
+        }
+    }
 
     /// Compute clock magic wavelength in nm for `1S0 - 3P0` (`Sr` / `Yb`) using published
     /// Safronova 2013 / Beloy 2012 CI+all-order dipole sums (transparently noted as tabulated CI).
     pub fn clock_magic_wavelength_nm(&self) -> Result<(f64, &'static str)> {
-        let h_cm = self.data.hartree_mu_cm();
         if self.data.atomic_number() == 38 {
-            let e_3p0 = 14317.507;
-            let a_1s0 = |w_cm: f64| -> f64 {
-                let w = w_cm / h_cm;
-                let mut a = 5.29 + 4.60 / (1.0 - (w_cm / 46500.0).powi(2));
-                for (dw, d) in
-                    [(21698.452, 5.248), (14504.334, 0.158), (34098.404, 0.281), (41172.054, 0.517)]
-                {
-                    let wt = dw / h_cm;
-                    a += (2.0 / 3.0) * d * d * wt / (wt * wt - w * w);
-                }
-                a
-            };
-            let a_3p0 = |w_cm: f64| -> f64 {
-                let w = w_cm / h_cm;
-                let mut a = 5.55 + 29.1 / (1.0 - (w_cm / 32120.0).powi(2));
-                for (dw, d) in [
-                    (18159.040 - e_3p0, 2.675),
-                    (29038.773 - e_3p0, 1.962),
-                    (35006.908 - e_3p0, 2.450),
-                    (35400.105 - e_3p0, 2.605),
-                    (37424.713 - e_3p0, 0.516),
-                    (39685.830 - e_3p0, 1.161),
-                ] {
-                    let wt = dw / h_cm;
-                    a += (2.0 / 3.0) * d * d * wt / (wt * wt - w * w);
-                }
-                a
-            };
-            let w_magic = brentq(|w| a_1s0(w) - a_3p0(w), 10000.0, 14500.0, 1.0e-10);
+            let w_magic = brentq(
+                |w_cm| {
+                    let (a1, a3) = self.dynamic_polarizability_clock_au(1.0e7 / w_cm).unwrap();
+                    a1 - a3
+                },
+                10000.0,
+                14500.0,
+                1.0e-10,
+            );
             Ok((
                 1.0e7 / w_magic,
                 "Safronova et al., PRA 87, 012509 (2013) tabulated CI+all-order dipole sums",
             ))
         } else if self.data.atomic_number() == 70 {
-            let e_3p0 = 17288.439;
-            let a_1s0 = |w_cm: f64| -> f64 {
-                let w = w_cm / h_cm;
-                let mut a = 6.0 + 9.4 / (1.0 - (w / 0.20).powi(2));
-                for (wi, a0) in
-                    [(0.081978, 2.4), (0.114219, 100.4), (0.131482, 21.1), (0.1735, 1.6)]
-                {
-                    a += a0 * wi * wi / (wi * wi - w * w);
-                }
-                a
-            };
-            let a_3p0 = |w_cm: f64| -> f64 {
-                let w = w_cm / h_cm;
-                let mut a = 6.2 + 28.060 / (1.0 - (w_cm / 33500.0).powi(2));
-                for (dw, d) in [
-                    (24489.102 - e_3p0, 2.83),
-                    (32694.692 - e_3p0, 1.96),
-                    (39808.720 - e_3p0, 2.25),
-                    (43805.420 - e_3p0, 2.06),
-                    (41615.040 - e_3p0, 0.50),
-                ] {
-                    let wt = dw / h_cm;
-                    a += (2.0 / 3.0) * d * d * wt / (wt * wt - w * w);
-                }
-                a
-            };
-            let w_magic = brentq(|w| a_1s0(w) - a_3p0(w), 10500.0, 15000.0, 1.0e-10);
+            let w_magic = brentq(
+                |w_cm| {
+                    let (a1, a3) = self.dynamic_polarizability_clock_au(1.0e7 / w_cm).unwrap();
+                    a1 - a3
+                },
+                10500.0,
+                15000.0,
+                1.0e-10,
+            );
             Ok((
                 1.0e7 / w_magic,
                 "Beloy (2012) & Safronova et al. (2012) tabulated CI+all-order dipole sums",
@@ -1349,6 +1503,162 @@ impl DivalentAtom {
                 "clock magic polarizability tables are only available for Sr (Z=38) and Yb (Z=70); pass --ab-initio-ci for first-principles two-electron CI+RPA across Mg, Ca, Sr, Ba, Yb, or any Z"
             )
         }
+    }
+
+    /// Compute optical-clock (`1S0-3P0`) and nuclear-spin (`1S0`) tweezer coherence budget
+    /// for `Sr` and `Yb`: differential clock light shift, magic-wavelength sensitivity
+    /// `d(Delta nu)/d(lambda)`, Rayleigh and inelastic `3P0` Kramers-Heisenberg Raman scattering
+    /// (`T1`), and nuclear / quadratic clock Zeeman shifts.
+    pub fn compute_clock_tweezer_coherence(
+        &self,
+        wavelength_nm: f64,
+        trap_depth_mk: f64,
+        delta_lambda_pm: Option<f64>,
+        b_field_gauss: Option<f64>,
+    ) -> Result<DivalentCoherenceResult> {
+        if wavelength_nm <= 0.0 || !wavelength_nm.is_finite() {
+            bail!("wavelength_nm must be positive (got {wavelength_nm})");
+        }
+        if trap_depth_mk < 0.0 || !trap_depth_mk.is_finite() {
+            bail!("trap_depth_mk must be non-negative (got {trap_depth_mk})");
+        }
+        let z = self.data.atomic_number();
+        let (magic_wl, method) = self.clock_magic_wavelength_nm()?;
+        let (a_1s0, a_3p0) = self.dynamic_polarizability_clock_au(wavelength_nm)?;
+        if a_1s0 <= 0.0 {
+            bail!(
+                "{} 1S0 polarizability at {:.2} nm is non-attractive ({:.2} a0^3); red-detuned optical trap required",
+                self.data.species,
+                wavelength_nm,
+                a_1s0
+            );
+        }
+
+        // U_0 [mK] -> atomic units and Hz (1 mK * k_B / h = 20.836619 MHz)
+        let u0_au = (trap_depth_mk * 1.0e-3) * KB_AU_PER_K;
+        let u0_hz = u0_au * HA_TO_GHZ * 1.0e9;
+        let eta_clock = (a_3p0 - a_1s0) / a_1s0;
+        let diff_clock_shift_hz = -eta_clock * u0_hz;
+
+        // Magic-wavelength sensitivity d(Delta nu)/d(lambda) in Hz / (mK * pm) via central difference
+        let h_nm = 5.0e-4; // 0.5 pm
+        let (a1_p, a3_p) = self.dynamic_polarizability_clock_au(magic_wl + h_nm)?;
+        let (a1_m, a3_m) = self.dynamic_polarizability_clock_au(magic_wl - h_nm)?;
+        let eta_p = (a3_p - a1_p) / a1_p;
+        let eta_m = (a3_m - a1_m) / a1_m;
+        let u_1mk_hz = 1.0e-3 * KB_AU_PER_K * HA_TO_GHZ * 1.0e9;
+        let magic_slope_hz_per_mk_pm = (-(eta_p - eta_m) * u_1mk_hz) / (2.0 * h_nm * 1.0e3);
+
+        // Peak electric field squared in a.u. for linear polarization: U_0 = (1/4) alpha_1S0 E_0^2
+        let e0_sq_au = 4.0 * u0_au / a_1s0;
+        let h_cm = self.data.hartree_mu_cm();
+        let w_au = (1.0e7 / wavelength_nm) / h_cm;
+
+        // Kramers-Heisenberg elastic Rayleigh scattering: Gamma = (4 w^3 / 3 c^3) * (E_0^2 / 4) * alpha^2
+        let ray_pref = (4.0 * w_au.powi(3) / (3.0 * C_AU.powi(3))) * (0.25 * e0_sq_au) / TIME_AU_S;
+        let gamma_rayleigh_1s0_s_inv = ray_pref * a_1s0 * a_1s0;
+        let gamma_rayleigh_3p0_s_inv = ray_pref * a_3p0 * a_3p0;
+
+        // Inelastic Kramers-Heisenberg Raman scattering out of 3P0 into 3P1 (J_f=1) and 3P2 (J_f=2)
+        // via dominant 3S1 and 3D1 intermediate states (Dorscher et al., PRResearch 2018):
+        // LS Wigner-Eckart dipole ratios relative to <3P0||d||k>:
+        //   k = 3S1: <3P1||d||3S1>/<3P0||d||3S1> = sqrt(3), <3P2||d||3S1>/<3P0||d||3S1> = sqrt(5)
+        //   k = 3D1: <3P1||d||3D1>/<3P0||d||3D1> = sqrt(3)/2, <3P2||d||3D1>/<3P0||d||3D1> = 1/(2*sqrt(5))
+        type TermSlice = &'static [(f64, f64)];
+        let (e_3p0, e_3p1, e_3p2, s1_terms, d1_terms): (f64, f64, f64, TermSlice, TermSlice) =
+            if z == 38 {
+                (
+                    14317.507,
+                    14504.334,
+                    14898.545,
+                    &[(29038.773, 1.962), (37424.713, 0.516)],
+                    &[(18159.040, 2.675), (35006.908, 2.450), (39685.830, 1.161)],
+                )
+            } else {
+                (
+                    17288.439,
+                    17992.007,
+                    19710.388,
+                    &[(32694.692, 1.96), (41615.040, 0.50)],
+                    &[(24489.102, 2.83), (39808.720, 2.25)],
+                )
+            };
+
+        let mut gamma_raman_3p0_s_inv = 0.0;
+        for (jf, ef_cm, r_s1, r_d1) in [
+            (1usize, e_3p1, 3.0_f64.sqrt(), 3.0_f64.sqrt() / 2.0),
+            (2usize, e_3p2, 5.0_f64.sqrt(), 1.0 / (2.0 * 5.0_f64.sqrt())),
+        ] {
+            let w_f0 = (ef_cm - e_3p0) / h_cm;
+            let w_sc = w_au - w_f0;
+            if w_sc <= 0.0 {
+                continue;
+            }
+            let sgn = if jf == 1 { -1.0 } else { 1.0 };
+            let mut amp = 0.0;
+            for &(ek_cm, d_k0) in s1_terms {
+                let w_k0 = (ek_cm - e_3p0) / h_cm;
+                let w_kf = (ek_cm - ef_cm) / h_cm;
+                let d_kf = r_s1 * d_k0;
+                amp += d_kf * d_k0 * (1.0 / (w_k0 - w_au) + sgn / (w_kf + w_au));
+            }
+            for &(ek_cm, d_k0) in d1_terms {
+                let w_k0 = (ek_cm - e_3p0) / h_cm;
+                let w_kf = (ek_cm - ef_cm) / h_cm;
+                let d_kf = r_d1 * d_k0;
+                amp += d_kf * d_k0 * (1.0 / (w_k0 - w_au) + sgn / (w_kf + w_au));
+            }
+            // Sum over final m_f and scattered polarizations for linearly polarized trap:
+            // Factor (1/9) for J_i=0 -> J'=1 -> J_f (two-photon tensor reduction) * (2/3) polarization average -> 2/27 for J_f=1, 4/45 for J_f=2
+            let ang_weight = if jf == 1 { 2.0 / 27.0 } else { 4.0 / 45.0 };
+            let pref = (4.0 * w_sc.powi(3) / (3.0 * C_AU.powi(3))) * (0.25 * e0_sq_au) / TIME_AU_S;
+            gamma_raman_3p0_s_inv += pref * ang_weight * amp * amp;
+        }
+        let t1_clock_3p0_raman_s =
+            if gamma_raman_3p0_s_inv > 0.0 { 1.0 / gamma_raman_3p0_s_inv } else { f64::INFINITY };
+
+        // Published nuclear / clock Zeeman sensitivities (Boyd 2007, Lemke 2009, Ludlow 2015)
+        let i_nuc = self.data.nuclear_spin_i.value;
+        let (nuclear_zeeman_hz_per_g, clock_linear_zeeman_hz_per_g, clock_quad_zeeman_hz_per_g2) =
+            match (z, i_nuc > 0.0) {
+                (38, true) => (-184.4, -108.4, -0.233),
+                (38, false) => (0.0, 0.0, -0.233),
+                (70, true) => (751.5, -210.0, -0.062),
+                (70, false) => (0.0, 0.0, -0.062),
+                _ => (0.0, 0.0, 0.0),
+            };
+
+        let clock_shift_for_delta_lambda_hz =
+            delta_lambda_pm.map(|dl| magic_slope_hz_per_mk_pm * trap_depth_mk * dl);
+        let clock_quad_shift_hz = b_field_gauss.map(|b| clock_quad_zeeman_hz_per_g2 * b * b);
+
+        let ng = self.ground_n();
+        Ok(DivalentCoherenceResult {
+            species: self.data.species.clone(),
+            ground_state: format!("{ng}_1S0"),
+            clock_state: format!("{ng}_3P0"),
+            nuclear_spin_i: i_nuc,
+            wavelength_nm,
+            trap_depth_mk,
+            alpha_1s0_au: a_1s0,
+            alpha_3p0_au: a_3p0,
+            magic_wavelength_nm: magic_wl,
+            eta_clock_diff_shift: eta_clock,
+            diff_clock_shift_hz,
+            magic_slope_hz_per_mk_pm,
+            gamma_rayleigh_1s0_s_inv,
+            gamma_rayleigh_3p0_s_inv,
+            gamma_raman_3p0_s_inv,
+            t1_clock_3p0_raman_s,
+            nuclear_zeeman_hz_per_g,
+            clock_linear_zeeman_hz_per_g,
+            clock_quad_zeeman_hz_per_g2,
+            delta_lambda_pm,
+            clock_shift_for_delta_lambda_hz,
+            b_field_gauss,
+            clock_quad_shift_hz,
+            method: method.to_string(),
+        })
     }
 
     /// Run the first-principles two-electron valence `CI + MBPT(GW) + TDHF-RPA` solver (#7)
@@ -1924,4 +2234,73 @@ fn solve_coupled_d2(
         }
     }
     (m1, m3)
+}
+
+#[cfg(test)]
+mod divalent_cooling_coherence_tests {
+    use super::*;
+    use crate::atoms::load_atom;
+
+    #[test]
+    fn divalent_cooling_matches_broad_and_narrow_mot_benchmarks() {
+        let sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+        let cool_sr = sr.compute_cooling_properties().unwrap();
+        assert_eq!(cool_sr.transitions.len(), 2);
+        // 88Sr 461 nm broad MOT (Gamma ~ 30.2 MHz) and 689 nm narrow MOT (Gamma ~ 7.4-8.2 kHz)
+        assert!((cool_sr.transitions[0].wavelength_vac_nm - 460.862).abs() < 0.05);
+        assert!((cool_sr.transitions[0].gamma_mhz - 30.24).abs() < 0.5);
+        assert!((cool_sr.transitions[1].wavelength_vac_nm - 689.449).abs() < 0.05);
+        assert!(
+            cool_sr.transitions[1].gamma_mhz > 0.006 && cool_sr.transitions[1].gamma_mhz < 0.010
+        );
+
+        let yb = DivalentAtom::new(load_atom("171Yb").unwrap()).unwrap();
+        let cool_yb = yb.compute_cooling_properties().unwrap();
+        assert!((cool_yb.transitions[0].wavelength_vac_nm - 398.911).abs() < 0.05);
+        assert!((cool_yb.transitions[0].gamma_mhz - 29.13).abs() < 0.5);
+        assert!((cool_yb.transitions[1].wavelength_vac_nm - 555.802).abs() < 0.05);
+        assert!((cool_yb.transitions[1].gamma_mhz - 0.185).abs() < 0.015);
+
+        for sp in ["24Mg", "40Ca", "138Ba"] {
+            let atom = DivalentAtom::new(load_atom(sp).unwrap()).unwrap();
+            let c = atom.compute_cooling_properties().unwrap();
+            assert_eq!(c.transitions.len(), 2, "missing cooling lines for {sp}");
+            assert!(c.transitions[0].gamma_mhz > 10.0, "{sp} broad MOT Gamma too small");
+            assert!(c.transitions[1].gamma_mhz < 0.2, "{sp} narrow MOT Gamma too large");
+        }
+    }
+
+    #[test]
+    fn divalent_clock_tweezer_coherence_matches_sr_and_yb_benchmarks() {
+        let sr87 = DivalentAtom::new(load_atom("87Sr").unwrap()).unwrap();
+        let (magic_sr, _) = sr87.clock_magic_wavelength_nm().unwrap();
+        let coh_magic =
+            sr87.compute_clock_tweezer_coherence(magic_sr, 1.0, Some(1.0), Some(1.0)).unwrap();
+        // At magic wavelength differential shift vanishes
+        assert!(coh_magic.eta_clock_diff_shift.abs() < 1.0e-6);
+        assert!(coh_magic.diff_clock_shift_hz.abs() < 1.0);
+        // Magic slope for Sr around 813.4 nm: ~100 Hz / (mK * pm)
+        assert!(
+            coh_magic.magic_slope_hz_per_mk_pm.abs() > 40.0
+                && coh_magic.magic_slope_hz_per_mk_pm.abs() < 200.0,
+            "Sr magic slope = {}",
+            coh_magic.magic_slope_hz_per_mk_pm
+        );
+        // Raman-limited 3P0 lifetime at 1 mK (~6000 E_r) is O(1-50 ms)
+        assert!(
+            coh_magic.t1_clock_3p0_raman_s > 0.001 && coh_magic.t1_clock_3p0_raman_s < 0.5,
+            "Sr T1_3P0(1 mK) = {} s",
+            coh_magic.t1_clock_3p0_raman_s
+        );
+        assert!((coh_magic.nuclear_zeeman_hz_per_g - (-184.4)).abs() < 1.0);
+        assert!((coh_magic.clock_quad_zeeman_hz_per_g2 - (-0.233)).abs() < 0.01);
+
+        let yb171 = DivalentAtom::new(load_atom("171Yb").unwrap()).unwrap();
+        let (magic_yb, _) = yb171.clock_magic_wavelength_nm().unwrap();
+        let coh_yb =
+            yb171.compute_clock_tweezer_coherence(magic_yb, 1.0, Some(1.0), Some(1.0)).unwrap();
+        assert!(coh_yb.eta_clock_diff_shift.abs() < 1.0e-6);
+        assert!((coh_yb.nuclear_zeeman_hz_per_g - 751.5).abs() < 1.0);
+        assert!(coh_yb.t1_clock_3p0_raman_s > 0.001 && coh_yb.t1_clock_3p0_raman_s < 1.0);
+    }
 }

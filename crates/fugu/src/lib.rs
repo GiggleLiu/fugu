@@ -1,6 +1,29 @@
 //! `fugu`: relativistic FE-DVR, `j`-subshell RPA, Seaton R-matrix, Lu-Fano MQDT,
 //! and Rydberg-array physics library for alkali and alkaline-earth atoms.
 
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) mod par {
+    pub(crate) use rayon::prelude::*;
+}
+
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod par {
+    pub(crate) trait ParSliceExt<T> {
+        fn par_iter(&self) -> std::slice::Iter<'_, T>;
+    }
+    impl<T> ParSliceExt<T> for [T] {
+        fn par_iter(&self) -> std::slice::Iter<'_, T> {
+            self.iter()
+        }
+    }
+    pub(crate) trait IntoParIterExt: IntoIterator + Sized {
+        fn into_par_iter(self) -> Self::IntoIter {
+            self.into_iter()
+        }
+    }
+    impl<I: IntoIterator> IntoParIterExt for I {}
+}
+
 pub mod alkali;
 pub mod angular;
 pub mod atoms;
@@ -38,11 +61,14 @@ pub use dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
 pub use dcb::nucleus::NuclearModel;
 pub use dcb::qed::{QedConfig, QedModel};
 pub use dcb::rpa4c::Rpa4cSolution;
-pub use divalent::{DivalentAtom, DivalentLevel};
+pub use divalent::{DivalentAtom, DivalentCoherenceResult, DivalentLevel};
 pub use fields::{
-    clausius_mossotti, compute_lifetime, compute_single_photon_drive, compute_stark_map,
-    compute_two_photon_rabi, compute_zeeman_map, single_atom_dressed_energy_au, DielectricEstimate,
-    LifetimeResult, SinglePhotonDriveResult, StarkResult, TwoPhotonResult, ZeemanResult,
+    clausius_mossotti, compute_breit_rabi, compute_cooling_properties,
+    compute_hyperfine_tweezer_coherence, compute_lifetime, compute_raman_gate,
+    compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi, compute_zeeman_map,
+    single_atom_dressed_energy_au, BreitRabiLevel, BreitRabiPoint, BreitRabiResult, CoolingResult,
+    CoolingTransition, DielectricEstimate, LifetimeResult, RamanGateResult,
+    SinglePhotonDriveResult, StarkResult, TweezerCoherenceResult, TwoPhotonResult, ZeemanResult,
 };
 pub use hyperfine_mqdt::{HyperfineMqdtAtom, HyperfineMqdtLevel};
 pub use mqdt_fit::{

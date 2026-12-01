@@ -19,9 +19,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::PI;
 
+use crate::par::*;
 use anyhow::{bail, Result};
 use nalgebra::{DMatrix, DVector};
-use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::atoms::AtomData;

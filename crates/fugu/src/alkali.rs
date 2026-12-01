@@ -195,6 +195,52 @@ impl AlkaliAtom {
         Ok(atom)
     }
 
+    /// Construct a calibrated one-valence solver directly from a precomputed serialized
+    /// [`RelativisticCoreData`] JSON string (used by browser WebAssembly to skip the
+    /// multi-second first-time ZORA Dirac-Fock + GW Brueckner core solve).
+    pub fn from_core_json(data: AtomData, core_json: &str) -> Result<Self> {
+        if !data.is_one_valence() {
+            bail!("species {} is not a one-valence alkali or alkali-like ion", data.species);
+        }
+        let edges = FeDvr::graded_edges(55.0, 12, 10, 0.003, 6.0, 1.35);
+        let grid = FeDvr::new(edges, 8, true);
+        let g_k = grid.build_poisson_kernels(6);
+        let core: RelativisticCoreData = serde_json::from_str(core_json)?;
+        let z_net = data.z_net.max(1);
+        if core.z != data.atomic_number()
+            || core.z_net != z_net
+            || core.n_grid != grid.n()
+            || (core.r_max - grid.r_max).abs() >= 1.0e-6
+        {
+            bail!(
+                "precomputed core mismatch for {} (expected Z={} z_net={} n={} r_max={:.0}, got Z={} z_net={} n={} r_max={:.0})",
+                data.species,
+                data.atomic_number(),
+                z_net,
+                grid.n(),
+                grid.r_max,
+                core.z,
+                core.z_net,
+                core.n_grid,
+                core.r_max
+            );
+        }
+        let mut atom = Self {
+            data,
+            grid,
+            g_k,
+            core,
+            rho_by_lj: BTreeMap::new(),
+            low_spec: BTreeMap::new(),
+            h_by_lj: BTreeMap::new(),
+            h_df_by_lj: BTreeMap::new(),
+            rho_dfcp_by_lj: BTreeMap::new(),
+            calibrate_brueckner: true,
+        };
+        atom.calibrate_low_channels();
+        Ok(atom)
+    }
+
     fn v_pol(&self, r: &[f64], rho: f64, l: usize) -> Vec<f64> {
         if self.core.orbitals.is_empty() {
             return vec![0.0; r.len()];
@@ -1370,33 +1416,71 @@ impl AlkaliAtom {
         let w2 = (e_p3 - e_s).abs();
         let (w_lo, w_hi) = if w1 < w2 { (w1, w2) } else { (w2, w1) };
 
-        let mut a = w_lo + 0.03 * (w_hi - w_lo);
-        let mut b = w_hi - 0.03 * (w_hi - w_lo);
-        let mut fa = self.ground_dynamic_pol_au(a, de_hfs).0;
-        let fb = self.ground_dynamic_pol_au(b, de_hfs).0;
-        if fa * fb > 0.0 {
+        let span = (w_hi - w_lo).max(1.0e-15);
+        let span2 = span * span;
+        let mut a = w_lo + 0.03 * span;
+        let mut b = w_hi - 0.03 * span;
+        // Multiply by (w - w_lo)*(w_hi - w)/span^2 > 0 to cancel the D1 and D2 poles:
+        // the normalized pole-cleared function g(w) is smooth and nearly linear across the
+        // bracket, so Illinois regula falsi converges in ~6 evaluations instead of 45.
+        let eval_g = |w: f64| -> (f64, f64, f64) {
+            let (alpha, a_core) = self.ground_dynamic_pol_au(w, de_hfs);
+            let g = alpha * ((w - w_lo) * (w_hi - w) / span2);
+            (alpha, g, a_core)
+        };
+        let (_, mut ga, _) = eval_g(a);
+        let (_, mut gb, _) = eval_g(b);
+        if ga * gb > 0.0 {
             bail!(
                 "failed to bracket tune-out wavelength for {} between D1 and D2",
                 self.data.species
             );
         }
-        for _ in 0..45 {
-            let m = 0.5 * (a + b);
-            let fm = self.ground_dynamic_pol_au(m, de_hfs).0;
-            if fm.abs() < 1.0e-10 || (b - a).abs() < 1.0e-12 {
+        let mut last_core = 0.0;
+        let mut side = 0i32;
+        let tol_w = (1.0e-9 * span).min(1.0e-12);
+        for _ in 0..35 {
+            if (b - a).abs() <= tol_w {
+                break;
+            }
+            let denom = gb - ga;
+            let m = if denom.abs() > 1.0e-30 {
+                let s = a - ga * (b - a) / denom;
+                let margin = 0.05 * (b - a);
+                if s > a + margin && s < b - margin {
+                    s
+                } else {
+                    0.5 * (a + b)
+                }
+            } else {
+                0.5 * (a + b)
+            };
+            let (alpha_m, gm, ac) = eval_g(m);
+            last_core = ac;
+            if alpha_m.abs() < 1.0e-8 || (b - a).abs() <= tol_w {
                 a = m;
                 b = m;
                 break;
             }
-            if fa * fm <= 0.0 {
+            if ga * gm <= 0.0 {
                 b = m;
+                gb = gm;
+                if side == -1 {
+                    ga *= 0.5;
+                }
+                side = -1;
             } else {
                 a = m;
-                fa = fm;
+                ga = gm;
+                if side == 1 {
+                    gb *= 0.5;
+                }
+                side = 1;
             }
         }
         let w_to = 0.5 * (a + b);
-        let (_, a_core) = self.ground_dynamic_pol_au(w_to, de_hfs);
+        let a_core =
+            if last_core != 0.0 { last_core } else { self.ground_dynamic_pol_au(w_to, de_hfs).1 };
         let f_tag = f_opt.map(|fv| format!("_F{}", fv)).unwrap_or_default();
         Ok(TuneOutResult {
             species: self.data.species.clone(),

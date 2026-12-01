@@ -15,8 +15,8 @@
 
 use std::collections::BTreeMap;
 
+use crate::par::*;
 use nalgebra::{DMatrix, DMatrixView, DVector};
-use rayon::prelude::*;
 
 use crate::angular::{ck_j, wigner6j};
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
@@ -2149,8 +2149,7 @@ fn lccsd_reduced_e1_blocks(
             let z_ma = cs.z_e1(m, a);
             if z_am != 0.0 {
                 let ph = phase_f(ja + jm) / 3.0;
-                for in_ in 0..nv {
-                    let snw = val_w.s1[in_];
+                for (in_, &snw) in val_w.s1.iter().enumerate().take(nv) {
                     if snw != 0.0 {
                         let sv = val_v.s2_tilde.get(1, 0, ia, in_, im);
                         if sv != 0.0 {
@@ -2161,8 +2160,7 @@ fn lccsd_reduced_e1_blocks(
             }
             if z_ma != 0.0 {
                 let ph = phase_f(jv - jw + 1.0) / 3.0;
-                for in_ in 0..nv {
-                    let snv = val_v.s1[in_];
+                for (in_, &snv) in val_v.s1.iter().enumerate().take(nv) {
                     if snv != 0.0 {
                         let sw = val_w.s2_tilde.get(1, 0, ia, in_, im);
                         if sw != 0.0 {

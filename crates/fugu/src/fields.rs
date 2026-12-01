@@ -6,11 +6,11 @@ use nalgebra::DMatrix;
 use serde::{Deserialize, Serialize};
 
 use crate::alkali::AlkaliAtom;
-use crate::angular::{angular_e1_me, angular_sin2_theta_me, ck_j, lande_gj, wigner3j};
+use crate::angular::{angular_e1_me, angular_sin2_theta_me, ck_j, lande_gj, wigner3j, wigner6j};
 use crate::constants::{
-    l_letter, omega_au_to_wavelength_nm, A0_M, B_AU_GAUSS, C_AU, C_SI, EPS0_SI, E_AU_V_PER_CM,
-    E_CHARGE_SI, HA_TO_GHZ, HA_TO_HZ, HA_TO_MHZ, H_SI, KB_AU_PER_K, MU_B_MHZ_PER_G,
-    POL_AU_TO_MHZ_PER_VCM2, POL_AU_TO_SI, TIME_AU_S,
+    l_letter, omega_au_to_wavelength_nm, wavelength_nm_to_omega_au, A0_M, B_AU_GAUSS, C_AU, C_SI,
+    EPS0_SI, E_AU_V_PER_CM, E_CHARGE_SI, G_S, HA_TO_GHZ, HA_TO_HZ, HA_TO_MHZ, H_SI, KB_AU_PER_K,
+    MU_B_MHZ_PER_G, POL_AU_TO_MHZ_PER_VCM2, POL_AU_TO_SI, TIME_AU_S,
 };
 use crate::numerov::{bound_free_radial_dipole_sq, radial_e1_rydberg_znet, radial_e2_rydberg_znet};
 
@@ -116,6 +116,128 @@ pub struct DielectricEstimate {
     pub number_density_m3: f64,
     pub epsilon_r: f64,
     pub n_minus_1: f64,
+}
+
+/// Atomic-physics coherence budget for an alkali hyperfine clock qubit
+/// `|F_lo = I - 1/2, m_F = 0> <-> |F_up = I + 1/2, m_F = 0>` held in a linearly polarized
+/// optical tweezer: Kramers-Heisenberg Rayleigh and Raman photon scattering rates,
+/// continuum-complete differential hyperfine light shift `eta`, Breit-Rabi quadratic
+/// Zeeman clock sensitivity `beta_Z`, and derived `T1`, thermal `T2*`, and magnetic `T2*`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TweezerCoherenceResult {
+    pub species: String,
+    pub ground_state: String,
+    pub nuclear_spin_i: f64,
+    pub hfs_ghz: f64,
+    pub wavelength_nm: f64,
+    pub trap_depth_mk: f64,
+    pub alpha_scalar_au: f64,
+    /// Dimensionless differential hyperfine light-shift ratio
+    /// `eta = (alpha_{F_up}(omega) - alpha_{F_lo}(omega)) / alpha_0(omega)`.
+    pub eta_diff_light_shift: f64,
+    /// Differential AC Stark shift `eta * U_0 / h` (`Hz`) at trap center.
+    pub diff_light_shift_hz: f64,
+    /// Elastic Rayleigh photon scattering rate (`s^-1`) at trap center.
+    pub gamma_rayleigh_s_inv: f64,
+    /// Total inelastic Raman (spin-flip) photon scattering rate (`s^-1`) at trap center.
+    pub gamma_raman_total_s_inv: f64,
+    /// Hyperfine-changing (`Delta F != 0`) Raman scattering rate (`s^-1`) out of `|F_up, 0>`.
+    pub gamma_raman_hyperfine_s_inv: f64,
+    /// Exact Wigner-Eckart branching fraction `P(Delta F != 0)` for a `Delta m_J = +-1` Raman flip out of `|F_up, 0>`.
+    pub raman_hyperfine_branching: f64,
+    /// Tweezer Raman-limited spin-flip time `1 / gamma_raman_total` (`s`).
+    pub t1_raman_total_s: f64,
+    /// Tweezer hyperfine-changing `T1 = 1 / gamma_raman_hyperfine` (`s`).
+    pub t1_raman_hyperfine_s: f64,
+    /// Exact Breit-Rabi quadratic Zeeman clock sensitivity `beta_Z` (`Hz / G^2`),
+    /// where `Delta nu_clock(B) = beta_Z * B^2`.
+    pub beta_zeeman_hz_per_g2: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub atom_temp_uk: Option<f64>,
+    /// Thermal differential-light-shift dephasing time `T2* = 0.97 * hbar / (|eta| * k_B * T_atom)` (`ms`)
+    /// (Kuhr et al., PRA 72, 023406 (2005), Eq. 12).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub t2_star_thermal_ms: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub b_field_gauss: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub delta_b_mg: Option<f64>,
+    /// Magnetic-field-noise dephasing time `T2* = 1 / (2 pi * 2 * beta_Z * B * delta_B)` (`ms`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub t2_star_zeeman_ms: Option<f64>,
+}
+
+/// Laser-cooling parameters for one optical transition (e.g. alkali D2 or D1).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoolingTransition {
+    pub label: String,
+    pub lower_state: String,
+    pub upper_state: String,
+    pub wavelength_vac_nm: f64,
+    pub frequency_thz: f64,
+    pub reduced_e1_ea0: f64,
+    pub gamma_mhz: f64,
+    pub lifetime_ns: f64,
+    pub i_sat_mw_cm2: f64,
+    pub v_recoil_mm_s: f64,
+    pub t_doppler_uk: f64,
+    pub t_recoil_uk: f64,
+    pub a_max_km_s2: f64,
+}
+
+/// Complete laser-cooling and MOT summary for an alkali isotope.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoolingResult {
+    pub species: String,
+    pub mass_amu: f64,
+    pub nuclear_spin_i: f64,
+    pub hfs_ghz: f64,
+    pub cycling_transition: String,
+    pub transitions: Vec<CoolingTransition>,
+}
+
+/// Single magnetic-field point on an exact Breit-Rabi hyperfine Zeeman diagram.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BreitRabiLevel {
+    pub f: f64,
+    pub mf: f64,
+    pub energy_ghz: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BreitRabiPoint {
+    pub b_field_gauss: f64,
+    pub clock_shift_khz: f64,
+    pub clock_df_db_hz_per_g: f64,
+    pub levels: Vec<BreitRabiLevel>,
+}
+
+/// Exact Breit-Rabi hyperfine Zeeman scan for an alkali `nS1/2` ground manifold.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BreitRabiResult {
+    pub species: String,
+    pub ground_state: String,
+    pub nuclear_spin_i: f64,
+    pub hfs_ghz: f64,
+    pub points: Vec<BreitRabiPoint>,
+}
+
+/// Two-photon ground-state Raman single-qubit gate budget (Ozeri et al., PRA 75, 042329 (2007)).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RamanGateResult {
+    pub species: String,
+    pub ground_state: String,
+    pub wavelength_nm: f64,
+    pub detuning_from_d1_ghz: f64,
+    pub power_per_beam_mw: f64,
+    pub waist_um: f64,
+    pub omega_rabi_khz: f64,
+    pub pi_pulse_us: f64,
+    pub gamma_raman_s_inv: f64,
+    pub gamma_rayleigh_s_inv: f64,
+    pub scatter_error_per_pi: f64,
+    pub raman_error_per_pi: f64,
+    pub diff_light_shift_khz: f64,
 }
 
 /// Single-photon E1 (optical or microwave) or E2 transition and drive calculation.
@@ -891,4 +1013,492 @@ pub fn single_atom_dressed_energy_au(
         }
     }
     e0 + eig.eigenvalues[best_col]
+}
+
+/// Exact Wigner-Eckart branching fraction for a `Delta m_J = +-1` Raman spin-flip
+/// out of `|F_init, m_F = 0>` into the opposite hyperfine manifold `F_final != F_init`.
+fn raman_hyperfine_branching_clock(i_nuc: f64, f_init: f64) -> f64 {
+    let j = 0.5_f64;
+    let f_lo = (i_nuc - 0.5).max(0.0);
+    let f_up = i_nuc + 0.5;
+    let mut sum_all = 0.0;
+    let mut sum_df = 0.0;
+    for &f_fin in &[f_lo, f_up] {
+        let phase_and_6j = wigner6j(j, f_fin, i_nuc, f_init, j, 1.0);
+        let red_sq = (2.0 * f_fin + 1.0) * (2.0 * f_init + 1.0) * phase_and_6j * phase_and_6j;
+        for &q in &[-1.0_f64, 1.0_f64] {
+            let mf_fin = q;
+            if mf_fin.abs() <= f_fin + 1.0e-9 {
+                let tj = wigner3j(f_fin, 1.0, f_init, -mf_fin, q, 0.0);
+                let w = red_sq * tj * tj;
+                sum_all += w;
+                if (f_fin - f_init).abs() > 0.5 {
+                    sum_df += w;
+                }
+            }
+        }
+    }
+    if sum_all > 0.0 {
+        sum_df / sum_all
+    } else {
+        0.0
+    }
+}
+
+/// Compute optical-tweezer coherence primitives for an alkali hyperfine clock qubit:
+/// Kramers-Heisenberg Rayleigh and Raman photon scattering rates, continuum-complete
+/// differential hyperfine light shift `eta`, Breit-Rabi quadratic Zeeman sensitivity
+/// `beta_Z`, and derived `T1`, thermal `T2*`, and magnetic `T2*`.
+pub fn compute_hyperfine_tweezer_coherence(
+    atom: &AlkaliAtom,
+    wavelength_nm: f64,
+    trap_depth_mk: f64,
+    atom_temp_uk: Option<f64>,
+    b_field_gauss: Option<f64>,
+    delta_b_mg: Option<f64>,
+) -> anyhow::Result<TweezerCoherenceResult> {
+    if wavelength_nm <= 0.0 || !wavelength_nm.is_finite() {
+        anyhow::bail!("wavelength_nm must be positive and finite (got {wavelength_nm})");
+    }
+    if trap_depth_mk < 0.0 || !trap_depth_mk.is_finite() {
+        anyhow::bail!("trap_depth_mk must be non-negative and finite (got {trap_depth_mk})");
+    }
+    let i_nuc = atom.data.nuclear_spin_i.value;
+    let hfs_ghz = atom.data.ground_hfs_ghz.as_ref().map(|v| v.value).unwrap_or(0.0);
+    if i_nuc <= 0.0 || hfs_ghz <= 0.0 {
+        anyhow::bail!(
+            "species {} has no ground-state hyperfine clock transition (I={}, hfs={} GHz)",
+            atom.data.species,
+            i_nuc,
+            hfs_ghz
+        );
+    }
+
+    let n_s = atom.data.n_base(0);
+    let n_p = atom.data.n_base(1);
+    let omega_au = wavelength_nm_to_omega_au(wavelength_nm);
+
+    // Continuum-complete dynamic scalar polarizability for F_lo and F_up clock states
+    let f_lo = i_nuc - 0.5;
+    let f_up = i_nuc + 0.5;
+    let (alpha_0, _) = atom.ground_dynamic_pol_au(omega_au, 0.0);
+    if alpha_0.abs() < 1.0e-12 {
+        anyhow::bail!(
+            "ground-state polarizability vanishes near tune-out wavelength {wavelength_nm} nm"
+        );
+    }
+    let de_lo = atom.ground_hfs_shift_au(Some(f_lo));
+    let de_up = atom.ground_hfs_shift_au(Some(f_up));
+    let (alpha_lo, _) = atom.ground_dynamic_pol_au(omega_au, de_lo);
+    let (alpha_up, _) = atom.ground_dynamic_pol_au(omega_au, de_up);
+    let eta = (alpha_up - alpha_lo) / alpha_0;
+
+    // Trap depth U_0 in Hartree and Hz
+    let u0_au = (trap_depth_mk * 1.0e-3) * KB_AU_PER_K;
+    let u0_hz = u0_au * HA_TO_HZ;
+    let diff_light_shift_hz = eta * u0_hz;
+
+    // Exact Kramers-Heisenberg Rayleigh and Raman scattering rates at trap center
+    let e_s = atom.energy_au(n_s, 0, 0.5);
+    let w_d1 = atom.energy_au(n_p, 1, 0.5) - e_s;
+    let w_d2 = atom.energy_au(n_p, 1, 1.5) - e_s;
+    let d1 = atom.reduced_e1(n_s, 0, 0.5, n_p, 1, 0.5);
+    let d2 = atom.reduced_e1(n_s, 0, 0.5, n_p, 1, 1.5);
+
+    // Antisymmetric vector Raman amplitude (includes exact counter-rotating term with '-' sign)
+    let a_ram = (2.0_f64.sqrt() / 12.0)
+        * d2
+        * d2
+        * (1.0 / (w_d2 - omega_au) - 1.0 / (w_d2 + omega_au))
+        - (2.0_f64.sqrt() / 6.0) * d1 * d1 * (1.0 / (w_d1 - omega_au) - 1.0 / (w_d1 + omega_au));
+
+    let prefactor_s_inv =
+        (4.0 * omega_au.powi(3) / (3.0 * C_AU.powi(3))) * (u0_au / alpha_0.abs()) / TIME_AU_S;
+    let gamma_rayleigh_s_inv = prefactor_s_inv * alpha_0 * alpha_0;
+    let gamma_raman_total_s_inv = prefactor_s_inv * a_ram * a_ram;
+    let branching = raman_hyperfine_branching_clock(i_nuc, f_up);
+    let gamma_raman_hyperfine_s_inv = gamma_raman_total_s_inv * branching;
+
+    let t1_raman_total_s =
+        if gamma_raman_total_s_inv > 0.0 { 1.0 / gamma_raman_total_s_inv } else { f64::INFINITY };
+    let t1_raman_hyperfine_s = if gamma_raman_hyperfine_s_inv > 0.0 {
+        1.0 / gamma_raman_hyperfine_s_inv
+    } else {
+        f64::INFINITY
+    };
+
+    // Exact Breit-Rabi quadratic Zeeman sensitivity beta_Z (Hz / G^2)
+    // Delta nu(B) = [(g_J * mu_B / h)^2 / (2 * hfs)] * B^2
+    let hfs_hz = hfs_ghz * 1.0e9;
+    let mu_b_hz_per_g = MU_B_MHZ_PER_G * 1.0e6;
+    let beta_zeeman_hz_per_g2 = (G_S * mu_b_hz_per_g).powi(2) / (2.0 * hfs_hz);
+
+    // Optional thermal differential-light-shift dephasing T2* (Kuhr et al., PRA 72, 023406 (2005), Eq. 12)
+    let t2_star_thermal_ms = atom_temp_uk.and_then(|t_uk| {
+        if t_uk > 0.0 && eta.abs() > 0.0 {
+            let kt_hz = (t_uk * 1.0e-6) * KB_AU_PER_K * HA_TO_HZ;
+            let t2_s = 0.97 / (2.0 * std::f64::consts::PI * eta.abs() * kt_hz);
+            Some(t2_s * 1.0e3)
+        } else {
+            None
+        }
+    });
+
+    // Optional quadratic Zeeman magnetic-noise dephasing T2* = 1 / (2 pi * 2 * beta_Z * B * dB)
+    let t2_star_zeeman_ms = match (b_field_gauss, delta_b_mg) {
+        (Some(b_g), Some(db_mg)) if b_g > 0.0 && db_mg > 0.0 => {
+            let dnu_hz = 2.0 * beta_zeeman_hz_per_g2 * b_g * (db_mg * 1.0e-3);
+            Some(1.0e3 / (2.0 * std::f64::consts::PI * dnu_hz))
+        }
+        _ => None,
+    };
+
+    Ok(TweezerCoherenceResult {
+        species: atom.data.species.clone(),
+        ground_state: format!("{}S1/2", n_s),
+        nuclear_spin_i: i_nuc,
+        hfs_ghz,
+        wavelength_nm,
+        trap_depth_mk,
+        alpha_scalar_au: alpha_0,
+        eta_diff_light_shift: eta,
+        diff_light_shift_hz,
+        gamma_rayleigh_s_inv,
+        gamma_raman_total_s_inv,
+        gamma_raman_hyperfine_s_inv,
+        raman_hyperfine_branching: branching,
+        t1_raman_total_s,
+        t1_raman_hyperfine_s,
+        beta_zeeman_hz_per_g2,
+        atom_temp_uk,
+        t2_star_thermal_ms,
+        b_field_gauss,
+        delta_b_mg,
+        t2_star_zeeman_ms,
+    })
+}
+
+/// Compute laser-cooling and MOT parameters (`lambda`, `Gamma/2pi`, `I_sat`, `v_rec`,
+/// `T_D`, `T_r`, `a_max`) for an alkali atom's `D2` (`nS1/2 -> nP3/2`) and `D1` (`nS1/2 -> nP1/2`) lines.
+pub fn compute_cooling_properties(atom: &AlkaliAtom) -> CoolingResult {
+    const AMU_KG: f64 = 1.660_539_066_60e-27;
+    const KB_SI: f64 = 1.380_649e-23;
+    let n_s = atom.data.n_base(0);
+    let n_p = atom.data.n_base(1);
+    let e_s = atom.energy_au(n_s, 0, 0.5);
+    let mass_kg = atom.data.mass_amu.value * AMU_KG;
+    let hbar_si = H_SI / (2.0 * std::f64::consts::PI);
+
+    let mut transitions = Vec::with_capacity(2);
+    for (label, jp, upper_tag) in
+        [("D2", 1.5_f64, format!("{}P3/2", n_p)), ("D1", 0.5_f64, format!("{}P1/2", n_p))]
+    {
+        let e_p = atom.energy_au(n_p, 1, jp);
+        let omega_au = (e_p - e_s).abs();
+        let wavelength_vac_nm = omega_au_to_wavelength_nm(omega_au);
+        let lambda_m = wavelength_vac_nm * 1.0e-9;
+        let frequency_thz = (C_SI / lambda_m) * 1.0e-12;
+        let d_red = atom.reduced_e1(n_s, 0, 0.5, n_p, 1, jp).abs();
+
+        // Exact Einstein A = (4 omega^3 / (3 c^3)) * |<J'||d||J>|^2 / (2 J' + 1)
+        let gamma_au =
+            (4.0 * omega_au.powi(3) / (3.0 * C_AU.powi(3))) * d_red * d_red / (2.0 * jp + 1.0);
+        let gamma_s_inv = gamma_au / TIME_AU_S;
+        let gamma_mhz = gamma_s_inv / (2.0 * std::f64::consts::PI) * 1.0e-6;
+        let lifetime_ns = 1.0e9 / gamma_s_inv;
+
+        // I_sat = pi * h * c * Gamma / (3 * lambda^3) in W/m^2 -> mW/cm^2 (* 0.1)
+        let i_sat_w_m2 =
+            std::f64::consts::PI * H_SI * C_SI * gamma_s_inv / (3.0 * lambda_m.powi(3));
+        let i_sat_mw_cm2 = i_sat_w_m2 * 0.1;
+
+        let v_recoil_m_s = H_SI / (mass_kg * lambda_m);
+        let v_recoil_mm_s = v_recoil_m_s * 1.0e3;
+        let t_doppler_uk = (hbar_si * gamma_s_inv / (2.0 * KB_SI)) * 1.0e6;
+        let t_recoil_uk = (mass_kg * v_recoil_m_s * v_recoil_m_s / KB_SI) * 1.0e6;
+        let a_max_km_s2 = (v_recoil_m_s * gamma_s_inv / 2.0) * 1.0e-3;
+
+        transitions.push(CoolingTransition {
+            label: label.to_string(),
+            lower_state: format!("{}S1/2", n_s),
+            upper_state: upper_tag,
+            wavelength_vac_nm,
+            frequency_thz,
+            reduced_e1_ea0: d_red,
+            gamma_mhz,
+            lifetime_ns,
+            i_sat_mw_cm2,
+            v_recoil_mm_s,
+            t_doppler_uk,
+            t_recoil_uk,
+            a_max_km_s2,
+        });
+    }
+
+    let i_nuc = atom.data.nuclear_spin_i.value;
+    let hfs_ghz = atom.data.ground_hfs_ghz.as_ref().map(|v| v.value).unwrap_or(0.0);
+    let cycling_transition = if i_nuc > 0.0 {
+        format!("{}S1/2 (F={:.0}) -> {}P3/2 (F'={:.0})", n_s, i_nuc + 0.5, n_p, i_nuc + 1.5)
+    } else {
+        format!("{}S1/2 -> {}P3/2", n_s, n_p)
+    };
+
+    CoolingResult {
+        species: atom.data.species.clone(),
+        mass_amu: atom.data.mass_amu.value,
+        nuclear_spin_i: i_nuc,
+        hfs_ghz,
+        cycling_transition,
+        transitions,
+    }
+}
+
+/// Exact Breit-Rabi hyperfine Zeeman spectrum for an alkali `nS1/2` ground manifold
+/// from `b_min_g` to `b_max_g` (Gauss).
+pub fn compute_breit_rabi(
+    atom: &AlkaliAtom,
+    b_min_g: f64,
+    b_max_g: f64,
+    steps: usize,
+) -> anyhow::Result<BreitRabiResult> {
+    if steps == 0 {
+        anyhow::bail!("steps must be >= 1");
+    }
+    let i_nuc = atom.data.nuclear_spin_i.value;
+    let hfs_ghz = atom.data.ground_hfs_ghz.as_ref().map(|v| v.value).unwrap_or(0.0);
+    if i_nuc <= 0.0 || hfs_ghz <= 0.0 {
+        anyhow::bail!("species {} has no ground-state hyperfine manifold", atom.data.species);
+    }
+
+    let n_s = atom.data.n_base(0);
+    let two_i_p1 = 2.0 * i_nuc + 1.0;
+    let mu_b_ghz_per_g = MU_B_MHZ_PER_G * 1.0e-3;
+    let f_lo = i_nuc - 0.5;
+    let f_up = i_nuc + 0.5;
+    let m_max = (f_up.round()) as i32;
+
+    let mut points = Vec::with_capacity(steps);
+    for k in 0..steps {
+        let b = if steps == 1 {
+            b_min_g
+        } else {
+            b_min_g + (b_max_g - b_min_g) * (k as f64) / ((steps - 1) as f64)
+        };
+        let x = G_S * mu_b_ghz_per_g * b / hfs_ghz;
+        let dx_db = G_S * mu_b_ghz_per_g / hfs_ghz;
+
+        let mut levels = Vec::new();
+        for &f in &[f_lo, f_up] {
+            let sign = if (f - f_up).abs() < 1.0e-6 { 1.0 } else { -1.0 };
+            let m_lim = f.round() as i32;
+            for m_int in -m_lim..=m_lim {
+                let mf = m_int as f64;
+                let e_ghz = if m_int.abs() == m_max && sign > 0.0 {
+                    -hfs_ghz / (2.0 * two_i_p1) + 0.5 * hfs_ghz * (1.0 + (2.0 * mf / two_i_p1) * x)
+                } else {
+                    let rad = (1.0 + (4.0 * mf / two_i_p1) * x + x * x).sqrt();
+                    -hfs_ghz / (2.0 * two_i_p1) + 0.5 * sign * hfs_ghz * rad
+                };
+                levels.push(BreitRabiLevel { f, mf, energy_ghz: e_ghz });
+            }
+        }
+
+        // Exact clock transition (m_F = 0): nu_clock(B) = hfs * sqrt(1 + x^2)
+        let clock_ghz = hfs_ghz * (1.0 + x * x).sqrt();
+        let clock_shift_khz = (clock_ghz - hfs_ghz) * 1.0e6;
+        let clock_df_db_hz_per_g = hfs_ghz * 1.0e9 * x * dx_db / (1.0 + x * x).sqrt();
+
+        points.push(BreitRabiPoint {
+            b_field_gauss: b,
+            clock_shift_khz,
+            clock_df_db_hz_per_g,
+            levels,
+        });
+    }
+
+    Ok(BreitRabiResult {
+        species: atom.data.species.clone(),
+        ground_state: format!("{}S1/2", n_s),
+        nuclear_spin_i: i_nuc,
+        hfs_ghz,
+        points,
+    })
+}
+
+/// Compute a two-photon ground-state Raman single-qubit gate budget on the alkali clock transition
+/// `|F_lo, 0> <-> |F_up, 0>` with two equal beams of power `power_per_beam_mw` and `1/e^2` waist `waist_um`,
+/// detuned by `detuning_from_d1_ghz` (negative = red of D1, positive = blue of D1).
+pub fn compute_raman_gate(
+    atom: &AlkaliAtom,
+    detuning_from_d1_ghz: f64,
+    power_per_beam_mw: f64,
+    waist_um: f64,
+) -> anyhow::Result<RamanGateResult> {
+    if power_per_beam_mw <= 0.0 || waist_um <= 0.0 {
+        anyhow::bail!("power_per_beam_mw and waist_um must be positive");
+    }
+    let i_nuc = atom.data.nuclear_spin_i.value;
+    let hfs_ghz = atom.data.ground_hfs_ghz.as_ref().map(|v| v.value).unwrap_or(0.0);
+    if i_nuc <= 0.0 || hfs_ghz <= 0.0 {
+        anyhow::bail!(
+            "species {} has no ground-state hyperfine clock transition",
+            atom.data.species
+        );
+    }
+
+    let n_s = atom.data.n_base(0);
+    let n_p = atom.data.n_base(1);
+    let e_s = atom.energy_au(n_s, 0, 0.5);
+    let w_d1 = atom.energy_au(n_p, 1, 0.5) - e_s;
+    let w_d2 = atom.energy_au(n_p, 1, 1.5) - e_s;
+    let omega_au = w_d1 + detuning_from_d1_ghz / HA_TO_GHZ;
+    if omega_au <= 0.0 {
+        anyhow::bail!("detuning {detuning_from_d1_ghz} GHz yields non-positive optical frequency");
+    }
+    let wavelength_nm = omega_au_to_wavelength_nm(omega_au);
+
+    // Peak intensity per beam: I = 2 P / (pi w0^2) in W/m^2, total intensity 2*I for two beams
+    let p_w = power_per_beam_mw * 1.0e-3;
+    let w0_m = waist_um * 1.0e-6;
+    let intensity_one_w_m2 = 2.0 * p_w / (std::f64::consts::PI * w0_m * w0_m);
+    let e0_one_v_m = (2.0 * intensity_one_w_m2 / (EPS0_SI * C_SI)).sqrt();
+    let e0_one_au = e0_one_v_m / (E_AU_V_PER_CM * 100.0);
+
+    let d1 = atom.reduced_e1(n_s, 0, 0.5, n_p, 1, 0.5);
+    let d2 = atom.reduced_e1(n_s, 0, 0.5, n_p, 1, 1.5);
+
+    // Two-photon Raman Rabi frequency (pi + sigma orthogonal beams, Ozeri PRA 75, 042329):
+    // Omega_R = (E_1 E_2 / 4) * |A_Ram(omega)| * sqrt(P_clock_branch)
+    // where A_Ram = (sqrt(2)/12) d2^2 (1/(w_D2-w) - 1/(w_D2+w)) - (sqrt(2)/6) d1^2 (1/(w_D1-w) - 1/(w_D1+w))
+    let a_ram = (2.0_f64.sqrt() / 12.0)
+        * d2
+        * d2
+        * (1.0 / (w_d2 - omega_au) - 1.0 / (w_d2 + omega_au))
+        - (2.0_f64.sqrt() / 6.0) * d1 * d1 * (1.0 / (w_d1 - omega_au) - 1.0 / (w_d1 + omega_au));
+
+    // Exact clock-state transition matrix element factor: for |F_lo,0> <-> |F_up,0> via J_z (sigma+ / sigma- pair):
+    // <F_up, 0 | J_z | F_lo, 0> = 1/2 for every nuclear spin I!
+    // Hence Omega_R (in a.u., angular) = (E_0^2 / 4) * |a_ram| / sqrt(2)
+    let omega_r_au = (0.25 * e0_one_au * e0_one_au) * a_ram.abs() / 2.0_f64.sqrt();
+    let omega_r_rad_s = omega_r_au / TIME_AU_S;
+    let omega_rabi_khz = omega_r_rad_s / (2.0 * std::f64::consts::PI) * 1.0e-3;
+    let pi_pulse_s = std::f64::consts::PI / omega_r_rad_s;
+    let pi_pulse_us = pi_pulse_s * 1.0e6;
+
+    // Total scattering from both beams (total E^2 = 2 * E_0^2)
+    let (alpha_0, _) = atom.ground_dynamic_pol_au(omega_au, 0.0);
+    let pref_s_inv =
+        (4.0 * omega_au.powi(3) / (3.0 * C_AU.powi(3))) * (0.5 * e0_one_au * e0_one_au) / TIME_AU_S;
+    let gamma_rayleigh_s_inv = pref_s_inv * alpha_0 * alpha_0;
+    let gamma_raman_s_inv = pref_s_inv * a_ram * a_ram;
+    let scatter_error_per_pi = (gamma_rayleigh_s_inv + gamma_raman_s_inv) * pi_pulse_s;
+    let raman_error_per_pi = gamma_raman_s_inv * pi_pulse_s;
+
+    // Differential AC Stark shift across the two clock states from both beams
+    let de_lo = atom.ground_hfs_shift_au(Some(i_nuc - 0.5));
+    let de_up = atom.ground_hfs_shift_au(Some(i_nuc + 0.5));
+    let (alpha_lo, _) = atom.ground_dynamic_pol_au(omega_au, de_lo);
+    let (alpha_up, _) = atom.ground_dynamic_pol_au(omega_au, de_up);
+    let diff_light_shift_hz = -0.5 * (alpha_up - alpha_lo) * e0_one_au * e0_one_au * HA_TO_HZ;
+    let diff_light_shift_khz = diff_light_shift_hz * 1.0e-3;
+
+    Ok(RamanGateResult {
+        species: atom.data.species.clone(),
+        ground_state: format!("{}S1/2", n_s),
+        wavelength_nm,
+        detuning_from_d1_ghz,
+        power_per_beam_mw,
+        waist_um,
+        omega_rabi_khz,
+        pi_pulse_us,
+        gamma_raman_s_inv,
+        gamma_rayleigh_s_inv,
+        scatter_error_per_pi,
+        raman_error_per_pi,
+        diff_light_shift_khz,
+    })
+}
+
+#[cfg(test)]
+mod coherence_tests {
+    use super::*;
+    use crate::atoms::load_atom;
+
+    #[test]
+    fn rb87_cooling_breit_rabi_and_raman_gate_match_steck() {
+        let rb = AlkaliAtom::new(load_atom("87Rb").unwrap()).unwrap();
+
+        // 1. Cooling parameters vs Steck 87Rb D2 benchmarks
+        let cool = compute_cooling_properties(&rb);
+        let d2 = &cool.transitions[0];
+        assert_eq!(d2.label, "D2");
+        assert!((d2.wavelength_vac_nm - 780.241).abs() < 0.05);
+        assert!((d2.gamma_mhz - 6.065).abs() < 0.15, "Gamma = {} MHz", d2.gamma_mhz);
+        assert!((d2.lifetime_ns - 26.24).abs() < 0.7, "tau = {} ns", d2.lifetime_ns);
+        assert!((d2.i_sat_mw_cm2 - 1.669).abs() < 0.05, "I_sat = {}", d2.i_sat_mw_cm2);
+        assert!((d2.t_doppler_uk - 145.5).abs() < 4.0, "T_D = {} uK", d2.t_doppler_uk);
+        assert!((d2.v_recoil_mm_s - 5.885).abs() < 0.02, "v_rec = {}", d2.v_recoil_mm_s);
+
+        // 2. Breit-Rabi at B = 0 and B = 10 G matches exact quadratic Zeeman 575.15 Hz/G^2
+        let br = compute_breit_rabi(&rb, 0.0, 10.0, 3).unwrap();
+        assert_eq!(br.points[0].levels.len(), 8); // (2*1.5 + 1)*2 = 8 states
+        assert!(br.points[0].clock_shift_khz.abs() < 1e-12);
+        // At 10 G, Delta nu ~ 57.5 kHz
+        assert!((br.points[2].clock_shift_khz - 57.5).abs() < 0.5);
+
+        // 3. Two-photon Raman gate at -50 GHz from D1 gives MHz-scale Rabi and <1e-3 Raman error
+        let rg = compute_raman_gate(&rb, -50.0, 5.0, 20.0).unwrap();
+        assert!(rg.omega_rabi_khz > 100.0);
+        assert!(rg.raman_error_per_pi > 0.0 && rg.raman_error_per_pi < 1.0e-3);
+    }
+
+    #[test]
+    fn rb87_and_cs133_tweezer_coherence_matches_benchmarks() {
+        let rb = AlkaliAtom::new(load_atom("87Rb").unwrap()).unwrap();
+        let res_852 =
+            compute_hyperfine_tweezer_coherence(&rb, 852.0, 1.0, Some(20.0), Some(3.0), Some(1.0))
+                .unwrap();
+        let res_1064 =
+            compute_hyperfine_tweezer_coherence(&rb, 1064.0, 1.0, Some(20.0), Some(3.0), Some(1.0))
+                .unwrap();
+
+        // Exact NIST Breit-Rabi quadratic Zeeman for 87Rb clock: 575.15 Hz/G^2
+        assert!(
+            (res_1064.beta_zeeman_hz_per_g2 - 575.15).abs() < 1.0,
+            "87Rb beta_Z = {} Hz/G^2",
+            res_1064.beta_zeeman_hz_per_g2
+        );
+        // Far detuning (1064 vs 852 nm) strongly suppresses Raman scattering relative to Rayleigh
+        let r852 = res_852.gamma_raman_total_s_inv / res_852.gamma_rayleigh_s_inv;
+        let r1064 = res_1064.gamma_raman_total_s_inv / res_1064.gamma_rayleigh_s_inv;
+        assert!(
+            r1064 < 0.15 * r852,
+            "expected strong Raman suppression at 1064 nm: {r1064} vs {r852}"
+        );
+        // Differential light shift ratio eta is smaller at 1064 nm than 852 nm -> longer thermal T2*
+        assert!(res_1064.eta_diff_light_shift.abs() < res_852.eta_diff_light_shift.abs());
+        assert!(res_1064.t2_star_thermal_ms.unwrap() > res_852.t2_star_thermal_ms.unwrap());
+        // Physical ranges: 87Rb at 1 mK, 1064 nm has T1_raman > 100 s and T2*_thermal ~ few ms at 20 uK
+        assert!(res_1064.t1_raman_hyperfine_s > 100.0);
+        assert!(
+            res_1064.t2_star_thermal_ms.unwrap() > 1.0
+                && res_1064.t2_star_thermal_ms.unwrap() < 20.0
+        );
+
+        // Negative control: zero trap depth gives identically zero scattering and infinite T1
+        let zero = compute_hyperfine_tweezer_coherence(&rb, 1064.0, 0.0, None, None, None).unwrap();
+        assert_eq!(zero.gamma_rayleigh_s_inv, 0.0);
+        assert_eq!(zero.gamma_raman_total_s_inv, 0.0);
+        assert!(zero.t1_raman_total_s.is_infinite());
+
+        // 133Cs Breit-Rabi benchmark: 427.45 Hz/G^2
+        let cs = AlkaliAtom::new(load_atom("133Cs").unwrap()).unwrap();
+        let res_cs =
+            compute_hyperfine_tweezer_coherence(&cs, 1064.0, 1.0, Some(20.0), None, None).unwrap();
+        assert!(
+            (res_cs.beta_zeeman_hz_per_g2 - 427.45).abs() < 1.0,
+            "133Cs beta_Z = {} Hz/G^2",
+            res_cs.beta_zeeman_hz_per_g2
+        );
+    }
 }

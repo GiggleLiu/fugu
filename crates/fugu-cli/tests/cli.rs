@@ -64,6 +64,59 @@ fn cli_every_subcommand_emits_valid_json() {
     assert!(lf["tau_total_us"].as_f64().unwrap() > 140.0);
     assert!(lf["uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0);
 
+    let coh = run_json(&[
+        "coherence",
+        "87Rb",
+        "--wavelength",
+        "1064",
+        "--trap-depth-mk",
+        "1.0",
+        "--temp-uk",
+        "20",
+        "--b-field-g",
+        "3.0",
+        "--delta-b-mg",
+        "1.0",
+    ]);
+    assert!((coh["beta_zeeman_hz_per_g2"].as_f64().unwrap() - 575.15).abs() < 1.0);
+    assert!(coh["t1_raman_hyperfine_s"].as_f64().unwrap() > 100.0);
+    assert!(coh["t2_star_thermal_ms"].as_f64().unwrap() > 1.0);
+    assert!(coh["t2_star_zeeman_ms"].as_f64().unwrap() > 10.0);
+
+    let cool = run_json(&["cooling", "87Rb"]);
+    assert!((cool["transitions"][0]["gamma_mhz"].as_f64().unwrap() - 6.065).abs() < 0.2);
+
+    let cool_sr = run_json(&["cooling", "88Sr"]);
+    assert_eq!(cool_sr["transitions"].as_array().unwrap().len(), 2);
+    assert!(
+        (cool_sr["transitions"][0]["wavelength_vac_nm"].as_f64().unwrap() - 460.862).abs() < 0.05
+    );
+    assert!(
+        (cool_sr["transitions"][1]["wavelength_vac_nm"].as_f64().unwrap() - 689.449).abs() < 0.05
+    );
+
+    let coh_sr = run_json(&[
+        "coherence",
+        "87Sr",
+        "--wavelength",
+        "813.423",
+        "--trap-depth-mk",
+        "1.0",
+        "--b-field-g",
+        "1.0",
+    ]);
+    assert!(coh_sr["magic_slope_hz_per_mk_pm"].as_f64().unwrap().abs() > 40.0);
+    assert!(coh_sr["t1_clock_3p0_raman_s"].as_f64().unwrap() > 0.001);
+    assert!((coh_sr["nuclear_zeeman_hz_per_g"].as_f64().unwrap() - (-184.4)).abs() < 1.0);
+
+    let br = run_json(&["breit-rabi", "87Rb", "--b-min", "0", "--b-max", "10", "--steps", "3"]);
+    assert_eq!(br["points"].as_array().unwrap().len(), 3);
+    assert!((br["points"][2]["clock_shift_khz"].as_f64().unwrap() - 57.5).abs() < 0.5);
+
+    let rg = run_json(&["raman-gate", "87Rb", "--detuning-ghz", "-50"]);
+    assert!(rg["omega_rabi_khz"].as_f64().unwrap() > 100.0);
+    assert!(rg["raman_error_per_pi"].as_f64().unwrap() < 1.0e-3);
+
     let pol = run_json(&["pol", "87Rb", "5S1/2", "--wavelength", "0", "--density", "1e18"]);
     assert!(pol["alpha_scalar_au"].as_f64().unwrap() > 315.0);
     assert!(pol["dielectric"]["epsilon_r"].as_f64().unwrap() > 1.0);
@@ -249,6 +302,71 @@ fn cli_every_subcommand_emits_valid_json() {
 
     let ver = run_json(&["verify"]);
     assert!(ver.as_array().unwrap().iter().all(|c| c["pass"].as_bool() == Some(true)));
+}
+
+#[test]
+fn cli_catalog_export_emits_pulse_forster_and_uncertainties() {
+    let out_dir = std::env::temp_dir().join(format!("fugu-catalog-test-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&out_dir);
+    let summary = run_json(&[
+        "catalog-export",
+        "--species",
+        "87Rb,88Sr",
+        "--out-dir",
+        out_dir.to_str().unwrap(),
+    ]);
+    assert_eq!(summary["species_count"].as_u64(), Some(2));
+
+    let bundle_raw =
+        std::fs::read_to_string(out_dir.join("catalog.json")).expect("read catalog.json");
+    let bundle: Value = serde_json::from_str(&bundle_raw).expect("parse catalog.json");
+    let species = bundle["species"].as_array().expect("species array");
+    assert_eq!(species.len(), 2);
+
+    let rb = &species[0];
+    assert_eq!(rb["species"], "87Rb");
+    assert!(rb["cooling_uncertainty"]["gamma_rel_unc"].as_f64().unwrap() > 0.0);
+    assert!(rb["cooling_uncertainty"]["wavelength_nm_unc"].as_f64().unwrap() > 0.0);
+    assert!(rb["static_polarizability_uncertainty"]["alpha_scalar_au_unc"].as_f64().unwrap() > 0.0);
+    assert!(rb["tune_out_uncertainty"]["wavelength_nm_unc"].as_f64().unwrap() > 0.0);
+    assert!(rb["coherence_uncertainty"]["t1_raman_rel_unc"].as_f64().unwrap() > 0.0);
+    assert!(rb["breit_rabi_uncertainty"]["clock_shift_rel_unc"].as_f64().unwrap() > 0.0);
+    assert!(rb["raman_gate_uncertainty"]["omega_rabi_rel_unc"].as_f64().unwrap() > 0.0);
+
+    let ryd = &rb["rydberg_70s"];
+    assert!(ryd["level_uncertainty"]["binding_energy_cm_unc"].as_f64().unwrap() > 0.0);
+    assert!(ryd["lifetime_300k_uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0);
+    assert!(ryd["lifetime_4k_uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0);
+    assert!(ryd["pair_uncertainty"]["c6_ghz_um6_unc"].as_f64().unwrap() > 0.0);
+    assert_eq!(ryd["pair_curve"].as_array().unwrap().len(), 13);
+    assert!(ryd["top_forster_channels"][0]["c6_contrib_ghz_um6"].as_f64().unwrap().is_finite());
+    assert!(ryd["two_photon_rabi_uncertainty"]["omega_eff_mhz_unc"].as_f64().unwrap() > 0.0);
+    assert!(ryd["forster_resonances_59d"]["candidates"][0]["defect_zero_field_mhz"]
+        .as_f64()
+        .unwrap()
+        .is_finite());
+    assert!(ryd["forster_uncertainty"]["defect_mhz_unc"].as_f64().unwrap() > 0.0);
+    assert_eq!(ryd["rydberg_series"].as_array().unwrap().len(), 7);
+    assert!(rb["core_file"].as_str().unwrap().starts_with("cores/core_v2_z37"));
+    assert!(out_dir.join(rb["core_file"].as_str().unwrap()).is_file());
+
+    let sr = &species[1];
+    assert_eq!(sr["species"], "88Sr");
+    assert_eq!(sr["cooling"]["transitions"].as_array().unwrap().len(), 2);
+    assert!(sr["cooling_uncertainty"]["gamma_rel_unc"].as_f64().unwrap() > 0.0);
+    assert!(sr["clock_magic"]["uncertainty"]["wavelength_nm_unc"].as_f64().unwrap() > 0.0);
+    assert!(sr["clock_coherence_magic"]["t1_clock_3p0_raman_s"].as_f64().unwrap() > 0.001);
+    assert!(sr["rydberg_60_pair"]["pair_uncertainty"]["c6_ghz_um6_unc"].as_f64().unwrap() > 0.0);
+    assert!(sr["rydberg_two_photon_uncertainty"]["omega_eff_mhz_unc"].as_f64().unwrap() > 0.0);
+    assert_eq!(sr["rydberg_series"].as_array().unwrap().len(), 6);
+    assert!(
+        sr["rydberg_60_3s1_lifetime_300k_uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0
+    );
+    assert!(
+        sr["rydberg_60_1s0_level_uncertainty"]["binding_energy_cm_unc"].as_f64().unwrap() > 0.0
+    );
+
+    let _ = std::fs::remove_dir_all(&out_dir);
 }
 
 #[test]

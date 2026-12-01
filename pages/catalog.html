@@ -1,0 +1,1005 @@
+<!--__STYLES__-->
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13.5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      width: 210px;
+      transition: border-color 140ms ease;
+    }
+
+    .search-box:hover,
+    .search-box:focus { border-color: var(--accent-border); }
+
+    .species-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .sp-btn {
+      appearance: none;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink-2);
+      font: inherit;
+      font-family: var(--mono);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+
+    .sp-btn:hover { border-color: var(--accent-border); color: var(--ink); }
+
+    .sp-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+      box-shadow: var(--shadow-pill);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 18px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--accent);
+      padding: 10px 15px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    .meta-strip strong { color: var(--ink); }
+
+    .workflow-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 20px;
+    }
+
+    .wtab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      font: inherit;
+      padding: 8px 14px;
+      font-size: 13.5px;
+      font-weight: 550;
+      color: var(--ink-2);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+
+    .wtab-btn:hover { color: var(--ink); }
+    .wtab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 11px;
+      box-shadow: var(--shadow-card);
+      padding: 18px 20px;
+      overflow-x: auto;
+    }
+
+    .card h3 {
+      margin: 0 0 11px;
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--rule-soft); }
+    th {
+      color: var(--ink-3);
+      font-weight: 600;
+      font-size: 11.5px;
+      letter-spacing: 0.02em;
+    }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: var(--accent); }
+    tr.clickable:hover { background: var(--accent-soft); cursor: pointer; }
+    .num { font-family: var(--mono); font-size: 12.5px; }
+
+    .btn-sm {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--rule);
+      background: var(--surface-subtle);
+      color: var(--accent);
+      font: inherit;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      margin: 0 6px 6px 0;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font: inherit;
+      padding: 7px 15px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 140ms ease;
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+
+    .empty { color: var(--ink-2); font-size: 13.5px; margin: 0; }
+
+    .prec {
+      margin: 12px 0 0;
+      font-size: 12px;
+      color: var(--ink-3);
+      border-top: 1px dashed var(--rule);
+      padding-top: 8px;
+      line-height: 1.5;
+    }
+
+    .prec strong { color: var(--ink-2); }
+    .pm { color: var(--ink-3); font-size: 0.85em; }
+    svg.plot { width: 100%; height: 210px; display: block; }
+
+    .form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 14px; }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-3); font-weight: 550; }
+    .field input, .field select {
+      border: 1px solid var(--rule);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      min-width: 112px;
+    }
+
+    .status-line { font-size: 13px; color: var(--ink-2); margin: 6px 0 12px; }
+    .cmd-stack { display: flex; flex-direction: column; gap: 8px; }
+    .raw-json {
+      margin: 8px 0 0;
+      padding: 12px 14px;
+      background: var(--term-bg);
+      color: var(--term-fg);
+      border: 1px solid var(--term-border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+<!--__CONTENT__-->
+    <section aria-label="AMO Atomic Properties Catalog">
+      <div class="toolbar">
+        <div class="segmented" id="class-filters" role="group" aria-label="Filter by species class">
+          <button class="tab is-active" type="button" data-cls="all">All (27)</button>
+          <button class="tab" type="button" data-cls="alkali">Alkali (11)</button>
+          <button class="tab" type="button" data-cls="divalent">Alkaline-Earth (10)</button>
+          <button class="tab" type="button" data-cls="ion">Trapped Ion (6)</button>
+          <button class="tab" type="button" id="compare-toggle" data-cls="compare">Compare All 27</button>
+        </div>
+        <input id="species-search" class="search-box" type="search" placeholder="Filter species (e.g. Sr, 87Rb)...">
+      </div>
+
+      <div id="species-bar" class="species-bar"></div>
+      <div id="meta-strip" class="meta-strip">Loading catalog.json...</div>
+
+      <div class="workflow-tabs" id="main-tabs">
+        <button class="wtab-btn active" type="button" data-tab="cooling">1. Cooling &amp; Trapping</button>
+        <button class="wtab-btn" type="button" data-tab="qubit">2. Qubit &amp; Pulse Design</button>
+        <button class="wtab-btn" type="button" data-tab="rydberg">3. Rydberg &amp; Gates</button>
+        <button class="wtab-btn" type="button" data-tab="export">4. JSON, CSV &amp; CLI</button>
+        <button class="wtab-btn" type="button" data-tab="wasm">5. Live WASM Calculator</button>
+      </div>
+
+      <div id="content"></div>
+    </section>
+<!--__SCRIPTS__-->
+  <script>
+const fmt = (v, d = 3) => (v === null || v === undefined || !Number.isFinite(v)) ? "—" : Number(v).toFixed(d);
+const fmtExp = (v) => (v === null || v === undefined || !Number.isFinite(v)) ? "—" : Number(v).toExponential(2);
+const fmtPm = (v, u, d = 3) => {
+  if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+  if (u === null || u === undefined || !Number.isFinite(u)) return Number(v).toFixed(d);
+  const uNum = Math.abs(Number(u));
+  const uStr = (uNum > 0 && Number(uNum.toFixed(d)) === 0) ? uNum.toExponential(1) : uNum.toFixed(d);
+  return `${Number(v).toFixed(d)} <span class="pm">&plusmn; ${uStr}</span>`;
+};
+const fmtPct = (v, rel, d = 2) => {
+  if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+  if (rel === null || rel === undefined || !Number.isFinite(rel)) return Number(v).toFixed(d);
+  const absU = Math.abs(v) * Math.abs(rel);
+  const uStr = (absU > 0 && Number(absU.toFixed(d)) === 0) ? absU.toExponential(1) : absU.toFixed(d);
+  return `${Number(v).toFixed(d)} <span class="pm">&plusmn; ${uStr}</span>`;
+};
+const fmtRelTag = (rel) => (rel !== null && rel !== undefined && Number.isFinite(rel))
+  ? ` <span class="pm">(&plusmn;${(100 * Math.abs(rel)).toFixed(1)}%)</span>`
+  : "";
+const precNote = (u) => (u && u.basis)
+  ? `<p class="prec"><strong>1&sigma; precision:</strong> ${u.basis}${u.caveat ? ` <em>(${u.caveat})</em>` : ""}</p>`
+  : "";
+
+const COPY_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5"/></svg>';
+
+let catalog = null;
+let activeSpecies = "87Rb";
+let activeTab = "cooling";
+let activeClass = "all";
+let searchQuery = "";
+let compareMode = false;
+let compareSort = { key: "atomic_number", asc: true };
+
+function renderLinePlot(points, xKey, yKey, xLabel, yLabel, yKey2 = null, legend = null) {
+  if (!points || points.length < 2) return '<p class="empty">No curve data available.</p>';
+  const W = 480, H = 210, pad = { l: 56, r: 16, t: 18, b: 32 };
+  const xs = points.map(p => p[xKey]).filter(Number.isFinite);
+  const ys = points.map(p => p[yKey]).filter(Number.isFinite);
+  const ys2 = yKey2 ? points.map(p => p[yKey2]).filter(Number.isFinite) : [];
+  if (xs.length < 2 || ys.length < 2) return '<p class="empty">No finite curve points.</p>';
+  const xmin = Math.min(...xs), xmax = Math.max(...xs);
+  const allY = [...ys, ...ys2, 0];
+  const ymin = Math.min(...allY), ymax = Math.max(...allY);
+  const sx = x => pad.l + (x - xmin) / (xmax - xmin || 1) * (W - pad.l - pad.r);
+  const sy = y => H - pad.b - (y - ymin) / (ymax - ymin || 1) * (H - pad.t - pad.b);
+  const path1 = points.filter(p => Number.isFinite(p[xKey]) && Number.isFinite(p[yKey]))
+    .map((p, i) => `${i ? "L" : "M"}${sx(p[xKey]).toFixed(1)},${sy(p[yKey]).toFixed(1)}`).join(" ");
+  let path2 = "";
+  if (yKey2 && ys2.length >= 2) {
+    path2 = points.filter(p => Number.isFinite(p[xKey]) && Number.isFinite(p[yKey2]))
+      .map((p, i) => `${i ? "L" : "M"}${sx(p[xKey]).toFixed(1)},${sy(p[yKey2]).toFixed(1)}`).join(" ");
+  }
+  const y0 = sy(0);
+  return `<svg class="plot" viewBox="0 0 ${W} ${H}">
+    <line x1="${pad.l}" y1="${y0}" x2="${W - pad.r}" y2="${y0}" stroke="var(--rule)" stroke-dasharray="3,3"/>
+    <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="var(--ink-3)"/>
+    <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="var(--ink-3)"/>
+    <path d="${path1}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    ${path2 ? `<path d="${path2}" fill="none" stroke="var(--amber)" stroke-width="1.8" stroke-dasharray="5,3"/>` : ""}
+    <text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--ink-3)">${xLabel}</text>
+    <text x="14" y="${H / 2}" text-anchor="middle" font-size="11" fill="var(--ink-3)" transform="rotate(-90 14 ${H / 2})">${yLabel}</text>
+    <text x="${pad.l + 4}" y="${pad.t + 10}" font-size="10" fill="var(--ink-3)">${ymax.toFixed(0)}</text>
+    <text x="${pad.l + 4}" y="${H - pad.b - 4}" font-size="10" fill="var(--ink-3)">${ymin.toFixed(0)}</text>
+    ${legend ? `<text x="${W - pad.r - 4}" y="${pad.t + 10}" text-anchor="end" font-size="10" fill="var(--ink-3)">${legend}</text>` : ""}
+  </svg>`;
+}
+
+function downloadCsv(filename, headers, rows) {
+  const esc = v => (v === null || v === undefined) ? "" : String(v).includes(",") ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+  const lines = [headers.join(","), ...rows.map(r => r.map(esc).join(","))];
+  const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function copyText(btn, text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      const label = btn.querySelector("span") || btn;
+      const prev = label.textContent;
+      label.textContent = "Copied";
+      btn.classList.add("is-copied");
+      setTimeout(() => {
+        label.textContent = prev;
+        btn.classList.remove("is-copied");
+      }, 1400);
+    });
+  }
+}
+
+function getCompareRow(s) {
+  const t0 = s.cooling && s.cooling.transitions && s.cooling.transitions[0];
+  const ryd = s.rydberg_70s || s.rydberg_60_pair;
+  const tau = (s.rydberg_70s && s.rydberg_70s.lifetime_300k && s.rydberg_70s.lifetime_300k.tau_total_us)
+    || (s.rydberg_60_3s1_lifetime_300k && s.rydberg_60_3s1_lifetime_300k.tau_total_us) || null;
+  const magicOrTo = (s.clock_magic && s.clock_magic.wavelength_nm) || (s.tune_out && s.tune_out.wavelength_nm) || null;
+  const t1 = (s.coherence_1064nm && s.coherence_1064nm.t1_raman_hyperfine_s)
+    || (s.clock_coherence_magic && s.clock_coherence_magic.t1_clock_3p0_raman_s) || null;
+  return {
+    species: s.species,
+    class: s.class,
+    atomic_number: s.atomic_number,
+    cool_wl: t0 ? t0.wavelength_vac_nm : null,
+    gamma_mhz: t0 ? t0.gamma_mhz : null,
+    t_doppler_uk: t0 ? t0.t_doppler_uk : null,
+    alpha0: s.static_polarizability ? s.static_polarizability.alpha_scalar_au : null,
+    magic_to: magicOrTo,
+    t1_s: t1,
+    c6: ryd ? ryd.c6_ghz_um6 : null,
+    rb: ryd ? ryd.blockade_radius_um_at_2mhz : null,
+    tau_300k: tau,
+  };
+}
+
+function renderCompareView() {
+  const el = document.getElementById("content");
+  const rows = catalog.species
+    .filter(s => (!searchQuery || s.species.toLowerCase().includes(searchQuery) || s.class.toLowerCase().includes(searchQuery)))
+    .map(getCompareRow);
+  const { key, asc } = compareSort;
+  rows.sort((a, b) => {
+    const va = a[key], vb = b[key];
+    if (va === null && vb === null) return 0;
+    if (va === null) return 1;
+    if (vb === null) return -1;
+    if (typeof va === "string") return asc ? va.localeCompare(vb) : vb.localeCompare(va);
+    return asc ? (va - vb) : (vb - va);
+  });
+  const cols = [
+    ["species", "Species"],
+    ["class", "Class"],
+    ["atomic_number", "Z"],
+    ["cool_wl", "Cool λ [nm]"],
+    ["gamma_mhz", "Γ/2π [MHz]"],
+    ["t_doppler_uk", "T_D [μK]"],
+    ["alpha0", "α₀(0) [a₀³]"],
+    ["magic_to", "Magic / Tune-out [nm]"],
+    ["t1_s", "T₁ (1 mK) [s]"],
+    ["c6", "C₆ [GHz·μm⁶]"],
+    ["rb", "R_b [μm]"],
+    ["tau_300k", "τ₃₀₀K [μs]"],
+  ];
+  const thead = cols.map(([k, lbl]) => {
+    const arrow = compareSort.key === k ? (compareSort.asc ? " ▲" : " ▼") : "";
+    return `<th class="sortable" data-sort="${k}">${lbl}${arrow}</th>`;
+  }).join("");
+  const tbody = rows.map(r => `
+    <tr class="clickable" data-sp="${r.species}">
+      <td><strong>${r.species}</strong></td>
+      <td>${r.class}</td>
+      <td class="num">${r.atomic_number}</td>
+      <td class="num">${fmt(r.cool_wl, 2)}</td>
+      <td class="num">${fmt(r.gamma_mhz, 2)}</td>
+      <td class="num">${fmt(r.t_doppler_uk, 1)}</td>
+      <td class="num">${fmt(r.alpha0, 1)}</td>
+      <td class="num">${fmt(r.magic_to, 2)}</td>
+      <td class="num">${r.t1_s === null ? "—" : (r.t1_s >= 10 ? fmt(r.t1_s, 1) : fmt(r.t1_s, 3))}</td>
+      <td class="num">${fmt(r.c6, 1)}</td>
+      <td class="num">${fmt(r.rb, 2)}</td>
+      <td class="num">${fmt(r.tau_300k, 1)}</td>
+    </tr>`).join("");
+  el.innerHTML = `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.65rem;">
+      <h3 style="margin:0;">Cross-Species Comparison (${rows.length} isotopes · click header to sort, row to inspect)</h3>
+      <button class="btn-sm" id="export-compare-csv" type="button">Download Comparison CSV</button>
+    </div>
+    <table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>
+    <p class="prec"><strong>Notes:</strong> Rydberg C₆, R_b (2 MHz), and τ₃₀₀K show 70S₁/₂ for neutral alkalis and 60 ¹S₀ / 60 ³S₁ for divalents. T₁ at 1 mK shows hyperfine Raman T₁ at 1064 nm (alkalis/hyperfine ions) or ³P₀ Raman T₁ at λ_magic (Sr/Yb).</p>
+  </div>`;
+  el.querySelectorAll("th.sortable").forEach(th => {
+    th.onclick = () => {
+      const k = th.dataset.sort;
+      if (compareSort.key === k) compareSort.asc = !compareSort.asc;
+      else compareSort = { key: k, asc: true };
+      renderCompareView();
+    };
+  });
+  el.querySelectorAll("tr.clickable").forEach(tr => {
+    tr.onclick = () => {
+      activeSpecies = tr.dataset.sp;
+      compareMode = false;
+      activeClass = "all";
+      renderAll();
+    };
+  });
+  document.getElementById("export-compare-csv").onclick = () => {
+    downloadCsv(
+      "fugu-species-comparison.csv",
+      cols.map(c => c[0]),
+      rows.map(r => cols.map(([k]) => r[k]))
+    );
+  };
+}
+
+let wasmExports = null;
+let wasmLoading = null;
+const loadedCores = new Set();
+
+async function ensureWasm() {
+  if (wasmExports) return wasmExports;
+  if (!wasmLoading) {
+    wasmLoading = (async () => {
+      let mod;
+      try {
+        const resp = await fetch("fugu_wasm.wasm");
+        if (!resp.ok) throw new Error(`HTTP ${resp.status} fetching fugu_wasm.wasm`);
+        if (WebAssembly.instantiateStreaming) {
+          try {
+            mod = await WebAssembly.instantiateStreaming(resp.clone());
+          } catch (_) {
+            const buf = await resp.arrayBuffer();
+            mod = await WebAssembly.instantiate(buf);
+          }
+        } else {
+          const buf = await resp.arrayBuffer();
+          mod = await WebAssembly.instantiate(buf);
+        }
+      } catch (err) {
+        wasmLoading = null;
+        throw err;
+      }
+      wasmExports = mod.instance.exports;
+      return wasmExports;
+    })();
+  }
+  return wasmLoading;
+}
+
+function callWasmRaw(reqObj) {
+  const w = wasmExports;
+  const enc = new TextEncoder().encode(JSON.stringify(reqObj));
+  const ptr = w.fugu_alloc(enc.length);
+  new Uint8Array(w.memory.buffer, ptr, enc.length).set(enc);
+  const outLen = w.fugu_eval(ptr, enc.length);
+  w.fugu_dealloc(ptr, enc.length);
+  const outPtr = w.fugu_result_ptr();
+  const outStr = new TextDecoder().decode(new Uint8Array(w.memory.buffer, outPtr, outLen));
+  return JSON.parse(outStr);
+}
+
+async function ensureSpeciesCoreInWasm(sp, statusEl) {
+  await ensureWasm();
+  if (!sp.core_file || loadedCores.has(sp.species)) return;
+  if (statusEl) statusEl.textContent = `Fetching precomputed relativistic core (${sp.core_file}) for ${sp.species}...`;
+  const resp = await fetch(sp.core_file);
+  if (resp.ok) {
+    const coreJson = await resp.text();
+    const res = callWasmRaw({ op: "load_core", species: sp.species, core_json: coreJson });
+    if (res.ok) loadedCores.add(sp.species);
+  }
+}
+
+function renderWasmTab(sp) {
+  const el = document.getElementById("content");
+  const isAlk = sp.class === "alkali" || sp.class === "ion";
+  const isClk = !!sp.clock_magic;
+  const defaultWl = sp.clock_magic ? sp.clock_magic.wavelength_nm.toFixed(3) : "1064";
+  const defaultN = isAlk ? "70" : "60";
+
+  el.innerHTML = `<div class="card">
+    <h3>Live Browser WebAssembly Calculator for <strong>${sp.species}</strong> (runs locally via <code>fugu_wasm.wasm</code>)</h3>
+    <div class="form-row">
+      <div class="field">
+        <label for="wasm-op">Calculation</label>
+        <select id="wasm-op">
+          ${(sp.coherence_1064nm || isClk) ? '<option value="coherence">Custom Tweezer Coherence</option>' : ""}
+          ${(isAlk || isClk) ? '<option value="pol">Dynamic Polarizability α₀(λ)</option>' : ""}
+          ${sp.raman_gate ? '<option value="raman_gate">Two-Photon Raman Gate</option>' : ""}
+          ${sp.breit_rabi ? '<option value="breit_rabi">Breit-Rabi Zeeman Scan</option>' : ""}
+          ${(sp.z_net <= 1) ? '<option value="rydberg_state">Rydberg State &amp; Lifetime</option>' : ""}
+          ${(sp.z_net <= 1) ? '<option value="pair">Pair Potential V(R) &amp; Blockade</option>' : ""}
+          ${(sp.z_net <= 1) ? '<option value="two_photon">Two-Photon Rydberg Pulse</option>' : ""}
+        </select>
+      </div>
+      <div id="wasm-inputs" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;"></div>
+      <button id="wasm-run" class="btn-primary" type="button">Run in WASM</button>
+    </div>
+    <div id="wasm-status" class="status-line">Ready. Precomputed relativistic cores load lazily (~100 ms) on first calculation.</div>
+    <div id="wasm-output"></div>
+  </div>`;
+
+  const opSel = document.getElementById("wasm-op");
+  const inputsDiv = document.getElementById("wasm-inputs");
+  const statusEl = document.getElementById("wasm-status");
+  const outEl = document.getElementById("wasm-output");
+  const runBtn = document.getElementById("wasm-run");
+
+  function renderInputs() {
+    const op = opSel.value;
+    if (op === "coherence") {
+      inputsDiv.innerHTML = `
+        <div class="field"><label>λ [nm]</label><input id="in-wl" type="number" step="0.01" value="${defaultWl}"></div>
+        <div class="field"><label>Trap U₀ [mK]</label><input id="in-u0" type="number" step="0.1" value="1.0"></div>
+        ${isAlk ? `<div class="field"><label>T_atom [μK]</label><input id="in-temp" type="number" step="1" value="20"></div>
+        <div class="field"><label>B [G]</label><input id="in-b" type="number" step="0.5" value="3.0"></div>
+        <div class="field"><label>δB [mG]</label><input id="in-db" type="number" step="0.5" value="1.0"></div>`
+        : `<div class="field"><label>δλ [pm]</label><input id="in-dl" type="number" step="0.1" value="1.0"></div>
+        <div class="field"><label>B [G]</label><input id="in-b" type="number" step="0.5" value="1.0"></div>`}`;
+    } else if (op === "pol") {
+      inputsDiv.innerHTML = `<div class="field"><label>Wavelength λ [nm] (0 = DC)</label><input id="in-wl" type="number" step="1" value="${defaultWl}"></div>`;
+    } else if (op === "raman_gate") {
+      inputsDiv.innerHTML = `
+        <div class="field"><label>Δ_D1 [GHz]</label><input id="in-det" type="number" step="5" value="-50"></div>
+        <div class="field"><label>Power/beam [mW]</label><input id="in-p" type="number" step="0.5" value="5"></div>
+        <div class="field"><label>Waist w₀ [μm]</label><input id="in-w" type="number" step="1" value="20"></div>`;
+    } else if (op === "breit_rabi") {
+      inputsDiv.innerHTML = `
+        <div class="field"><label>B_min [G]</label><input id="in-bmin" type="number" value="0"></div>
+        <div class="field"><label>B_max [G]</label><input id="in-bmax" type="number" value="200"></div>
+        <div class="field"><label>Steps</label><input id="in-steps" type="number" value="21"></div>`;
+    } else if (op === "rydberg_state") {
+      inputsDiv.innerHTML = `
+        <div class="field"><label>n</label><input id="in-n" type="number" min="15" max="120" value="${defaultN}"></div>
+        ${isAlk ? `<div class="field"><label>l (0=S,1=P,2=D)</label><input id="in-l" type="number" min="0" max="3" value="0"></div>` : ""}
+        <div class="field"><label>T_BBR [K]</label><input id="in-tk" type="number" value="300"></div>`;
+    } else if (op === "pair") {
+      inputsDiv.innerHTML = `
+        <div class="field"><label>n</label><input id="in-n" type="number" min="30" max="100" value="${defaultN}"></div>
+        <div class="field"><label>R_min [μm]</label><input id="in-rmin" type="number" step="0.5" value="3.5"></div>
+        <div class="field"><label>R_max [μm]</label><input id="in-rmax" type="number" step="0.5" value="11.5"></div>
+        <div class="field"><label>Ω/2π [MHz]</label><input id="in-om" type="number" step="0.5" value="2.0"></div>`;
+    } else if (op === "two_photon") {
+      inputsDiv.innerHTML = `
+        <div class="field"><label>n</label><input id="in-n" type="number" min="30" max="100" value="${defaultN}"></div>
+        <div class="field"><label>Δ [MHz]</label><input id="in-det" type="number" step="10" value="${isAlk ? 500 : 50}"></div>
+        <div class="field"><label>P₁ [mW]</label><input id="in-p1" type="number" value="5"></div>
+        <div class="field"><label>P₂ [mW]</label><input id="in-p2" type="number" value="50"></div>`;
+    }
+  }
+  opSel.onchange = renderInputs;
+  renderInputs();
+
+  runBtn.onclick = async () => {
+    runBtn.disabled = true;
+    const tStart = performance.now();
+    try {
+      statusEl.textContent = "Initializing WebAssembly module...";
+      await ensureSpeciesCoreInWasm(sp, statusEl);
+      const op = opSel.value;
+      const num = id => Number(document.getElementById(id).value);
+      let req = { op, species: sp.species };
+      if (op === "coherence") {
+        req.wavelength_nm = num("in-wl");
+        req.trap_depth_mk = num("in-u0");
+        req.b_field_g = num("in-b");
+        if (isAlk) { req.temp_uk = num("in-temp"); req.delta_b_mg = num("in-db"); }
+        else { req.delta_lambda_pm = num("in-dl"); }
+      } else if (op === "pol") {
+        req.wavelength_nm = num("in-wl");
+      } else if (op === "raman_gate") {
+        req.detuning_ghz = num("in-det"); req.power_mw = num("in-p"); req.waist_um = num("in-w");
+      } else if (op === "breit_rabi") {
+        req.b_min = num("in-bmin"); req.b_max = num("in-bmax"); req.steps = Math.round(num("in-steps"));
+      } else if (op === "rydberg_state") {
+        req.n = Math.round(num("in-n"));
+        req.l = isAlk ? Math.round(num("in-l")) : 0;
+        req.j = req.l + 0.5;
+        req.temp_k = num("in-tk");
+      } else if (op === "pair") {
+        req.n = Math.round(num("in-n")); req.l = 0; req.j = 0.5;
+        req.r_min = num("in-rmin"); req.r_max = num("in-rmax"); req.steps = 11; req.omega_mhz = num("in-om");
+      } else if (op === "two_photon") {
+        req.n = Math.round(num("in-n")); req.detuning_mhz = num("in-det");
+        req.p1_mw = num("in-p1"); req.w1_um = 20; req.p2_mw = num("in-p2"); req.w2_um = 20;
+      }
+      statusEl.textContent = `Running ${op} in browser WASM...`;
+      await new Promise(r => setTimeout(r, 15));
+      const res = callWasmRaw(req);
+      const dt = Math.round(performance.now() - tStart);
+      if (!res.ok) {
+        statusEl.textContent = `Error (${dt} ms): ${res.error}`;
+        outEl.innerHTML = "";
+      } else {
+        statusEl.textContent = `Completed ${op} locally in ${dt} ms (zero backend).`;
+        let extra = "";
+        if (op === "pair" && res.result && res.result.curve) {
+          const r = res.result, u = res.uncertainty || {};
+          extra = `<div class="grid" style="margin-bottom:14px;">
+            <div class="card"><h3>Live Pair Summary</h3><table><tbody>
+              <tr><td>State</td><td class="num">${r.state}</td></tr>
+              <tr><td>Asymptotic C₆</td><td class="num">${fmtPm(r.c6_ghz_um6, u.c6_ghz_um6_unc, 2)} GHz&middot;&mu;m⁶</td></tr>
+              <tr><td>Blockade R_b (${fmt(r.omega_mhz, 1)} MHz)</td><td class="num">${fmtPm(r.blockade_radius_um, u.blockade_radius_um_unc, 2)} &mu;m</td></tr>
+            </tbody></table>${precNote(u)}</div>
+            <div class="card"><h3>Live V(R) [MHz]</h3>${renderLinePlot(r.curve, "r_um", "energy_shift_mhz", "R (μm)", "V(R)/h (MHz)")}</div>
+          </div>`;
+        } else if (op === "breit_rabi" && res.result && res.result.points) {
+          extra = `<div class="card" style="margin-bottom:14px;"><h3>Live Breit-Rabi Clock Shift</h3>${renderLinePlot(res.result.points, "b_field_gauss", "clock_shift_khz", "B (G)", "Δν (kHz)")}</div>`;
+        }
+        outEl.innerHTML = `${extra}<details open><summary style="cursor:pointer;font-size:13px;color:var(--accent);font-weight:600;">Raw JSON Output</summary><pre class="raw-json">${JSON.stringify(res, null, 2)}</pre></details>`;
+      }
+    } catch (err) {
+      statusEl.textContent = `WASM failed: ${err.message}`;
+    } finally {
+      runBtn.disabled = false;
+    }
+  };
+}
+
+function renderTab(sp) {
+  if (compareMode) { renderCompareView(); return; }
+  if (activeTab === "wasm") { renderWasmTab(sp); return; }
+  const el = document.getElementById("content");
+  if (activeTab === "cooling") {
+    let html = '<div class="grid">';
+    if (sp.cooling) {
+      const cu = sp.cooling_uncertainty || {};
+      const rows = sp.cooling.transitions.map(t => `
+        <tr>
+          <td><strong>${t.label}</strong> (${t.lower_state}&rarr;${t.upper_state})</td>
+          <td class="num">${fmtPm(t.wavelength_vac_nm, cu.wavelength_nm_unc, 3)}</td>
+          <td class="num">${t.gamma_mhz < 0.05 ? fmtPct(t.gamma_mhz * 1000, cu.gamma_rel_unc, 2) + " kHz" : fmtPct(t.gamma_mhz, cu.gamma_rel_unc, 3) + " MHz"}</td>
+          <td class="num">${t.i_sat_mw_cm2 < 0.05 ? fmtExp(t.i_sat_mw_cm2) : fmtPct(t.i_sat_mw_cm2, cu.i_sat_rel_unc, 3)}</td>
+          <td class="num">${fmt(t.v_recoil_mm_s, 3)}</td>
+          <td class="num">${t.t_doppler_uk < 1.0 ? fmtPct(t.t_doppler_uk, cu.t_doppler_rel_unc, 3) : fmtPct(t.t_doppler_uk, cu.t_doppler_rel_unc, 1)}</td>
+          <td class="num">${t.a_max_km_s2 < 1.0 ? fmtPct(t.a_max_km_s2, cu.gamma_rel_unc, 3) : fmtPct(t.a_max_km_s2, cu.gamma_rel_unc, 1)}</td>
+        </tr>`).join("");
+      html += `<div class="card" style="grid-column: 1 / -1;">
+        <h3>Laser Cooling &amp; MOT Parameters</h3>
+        <p style="margin:0 0 8px;font-size:13px;color:var(--ink-2);">Cycling transition: <strong>${sp.cooling.cycling_transition}</strong></p>
+        <table><thead><tr><th>Line</th><th>&lambda; [nm]</th><th>&Gamma;/2&pi;</th><th>I<sub>sat</sub> [mW/cm&sup2;]</th><th>v<sub>rec</sub> [mm/s]</th><th>T<sub>D</sub> [&mu;K]</th><th>a<sub>max</sub> [10&sup3; m/s&sup2;]</th></tr></thead>
+        <tbody>${rows}</tbody></table>${precNote(cu)}</div>`;
+    }
+    const pu = sp.static_polarizability_uncertainty || {};
+    const tou = sp.tune_out_uncertainty || {};
+    const mgu = (sp.clock_magic && sp.clock_magic.uncertainty) || {};
+    html += `<div class="card"><h3>Optical Trapping &amp; Magic / Tune-Out</h3><table><tbody>
+      <tr><td>Static &alpha;<sub>0</sub>(0)</td><td class="num">${sp.static_polarizability ? fmtPm(sp.static_polarizability.alpha_scalar_au, pu.alpha_scalar_au_unc, 2) + " a₀³" : "—"}</td></tr>
+      ${sp.static_polarizability && Number.isFinite(sp.static_polarizability.alpha_3p0_au) ? `<tr><td>Static &alpha;(³P₀)</td><td class="num">${fmt(sp.static_polarizability.alpha_3p0_au, 2)} a₀³</td></tr>` : ""}
+      <tr><td>Tune-out &lambda;</td><td class="num">${sp.tune_out ? fmtPm(sp.tune_out.wavelength_nm, tou.wavelength_nm_unc, 4) + " nm" : "—"}</td></tr>
+      <tr><td>Clock magic &lambda;</td><td class="num">${sp.clock_magic ? fmtPm(sp.clock_magic.wavelength_nm, mgu.wavelength_nm_unc, 3) + " nm" : "—"}</td></tr>
+    </tbody></table>${precNote(pu.basis ? pu : mgu)}${tou.basis ? precNote(tou) : ""}</div>`;
+    const has3p0 = sp.pol_curve && sp.pol_curve.some(p => Number.isFinite(p.alpha_3p0_au));
+    html += `<div class="card"><h3>Dynamic Polarizability &alpha;<sub>0</sub>(&lambda;)</h3>${renderLinePlot(sp.pol_curve, "wavelength_nm", "alpha_scalar_au", "Wavelength (nm)", "α₀ (a₀³)", has3p0 ? "alpha_3p0_au" : null, has3p0 ? "solid: ¹S₀ · dashed: ³P₀" : null)}${precNote(pu)}</div>`;
+    html += "</div>";
+    el.innerHTML = html;
+  } else if (activeTab === "qubit") {
+    let html = '<div class="grid">';
+    if (sp.coherence_852nm || sp.coherence_1064nm) {
+      const cu = sp.coherence_uncertainty || {};
+      const rows = [sp.coherence_852nm, sp.coherence_1064nm].filter(Boolean).map(c => `
+        <tr>
+          <td class="num">${fmt(c.wavelength_nm, 0)} nm</td>
+          <td class="num">${fmtExp(c.eta_diff_light_shift)}${fmtRelTag(cu.eta_rel_unc)}</td>
+          <td class="num">${fmt(c.gamma_rayleigh_s_inv, 2)} s⁻¹</td>
+          <td class="num">${fmtPct(c.t1_raman_total_s, cu.t1_raman_rel_unc, 1)} s / ${fmtPct(c.t1_raman_hyperfine_s, cu.t1_raman_rel_unc, 1)} s</td>
+          <td class="num">${fmtPct(c.t2_star_thermal_ms, cu.eta_rel_unc, 2)} ms</td>
+          <td class="num">${fmtPct(c.beta_zeeman_hz_per_g2, cu.beta_zeeman_rel_unc, 2)} Hz/G²</td>
+        </tr>`).join("");
+      html += `<div class="card" style="grid-column: 1 / -1;">
+        <h3>Hyperfine Tweezer Coherence Ceiling (U<sub>0</sub> = 1 mK, T<sub>atom</sub> = 20 &mu;K)</h3>
+        <table><thead><tr><th>Trap &lambda;</th><th>Diff. shift &eta;</th><th>&Gamma;<sub>Ray</sub></th><th>T<sub>1</sub> (spin / HFS)</th><th>Thermal T<sub>2</sub>*</th><th>Quad Zeeman &beta;<sub>Z</sub></th></tr></thead>
+        <tbody>${rows}</tbody></table>${precNote(cu)}</div>`;
+    }
+    if (sp.clock_coherence_magic || sp.clock_coherence_1064nm) {
+      const cu = sp.clock_coherence_uncertainty || {};
+      const rows = [sp.clock_coherence_magic, sp.clock_coherence_1064nm].filter(Boolean).map(c => `
+        <tr>
+          <td class="num">${fmt(c.wavelength_nm, 2)} nm</td>
+          <td class="num">${fmt(c.alpha_1s0_au, 1)} / ${fmt(c.alpha_3p0_au, 1)} a₀³</td>
+          <td class="num">${fmtPct(c.magic_slope_hz_per_mk_pm, cu.magic_slope_rel_unc, 1)} Hz/(mK&middot;pm)</td>
+          <td class="num">${fmt(c.gamma_rayleigh_1s0_s_inv, 2)} / ${fmt(c.gamma_rayleigh_3p0_s_inv, 2)} s⁻¹</td>
+          <td class="num">${fmtPct(c.t1_clock_3p0_raman_s, cu.t1_raman_rel_unc, 3)} s</td>
+          <td class="num">${fmt(c.nuclear_zeeman_hz_per_g, 1)} Hz/G &middot; ${fmt(c.clock_quad_zeeman_hz_per_g2, 3)} Hz/G²</td>
+        </tr>`).join("");
+      html += `<div class="card" style="grid-column: 1 / -1;">
+        <h3>Optical-Clock (¹S₀&ndash;³P₀) &amp; Nuclear-Spin Tweezer Coherence (U<sub>0</sub> = 1 mK)</h3>
+        <table><thead><tr><th>Trap &lambda;</th><th>&alpha;(¹S₀ / ³P₀)</th><th>Magic slope &part;&Delta;&nu;/&part;&lambda;</th><th>&Gamma;<sub>Ray</sub> (¹S₀/³P₀)</th><th>³P₀ Raman T<sub>1</sub></th><th>Zeeman (nuc &middot; quad)</th></tr></thead>
+        <tbody>${rows}</tbody></table>${precNote(cu)}</div>`;
+    }
+    if (sp.raman_gate) {
+      const r = sp.raman_gate;
+      const ru = sp.raman_gate_uncertainty || {};
+      html += `<div class="card"><h3>Two-Photon Raman Gate (&Delta;<sub>D1</sub> = ${fmt(r.detuning_from_d1_ghz, 0)} GHz, 5 mW, 20 &mu;m)</h3><table><tbody>
+        <tr><td>Wavelength</td><td class="num">${fmt(r.wavelength_nm, 3)} nm</td></tr>
+        <tr><td>Rabi &Omega;<sub>R</sub>/2&pi;</td><td class="num">${fmtPct(r.omega_rabi_khz, ru.omega_rabi_rel_unc, 2)} kHz (t<sub>&pi;</sub> = ${fmt(r.pi_pulse_us, 2)} &mu;s)</td></tr>
+        <tr><td>Total scatter / &pi;-pulse</td><td class="num">${fmtExp(r.scatter_error_per_pi)}${fmtRelTag(ru.scatter_rel_unc)}</td></tr>
+        <tr><td>Raman error / &pi;-pulse</td><td class="num">${fmtExp(r.raman_error_per_pi)}${fmtRelTag(ru.scatter_rel_unc)}</td></tr>
+        <tr><td>Diff. AC Stark shift</td><td class="num">${fmt(r.diff_light_shift_khz, 3)} kHz</td></tr>
+      </tbody></table>${precNote(ru)}</div>`;
+    }
+    if (sp.breit_rabi) {
+      html += `<div class="card"><h3>Breit-Rabi Clock Shift &Delta;&nu;(B)</h3>${renderLinePlot(sp.breit_rabi.points, "b_field_gauss", "clock_shift_khz", "Magnetic field B (G)", "Clock shift (kHz)")}${precNote(sp.breit_rabi_uncertainty)}</div>`;
+    }
+    if (!sp.coherence_852nm && !sp.coherence_1064nm && !sp.clock_coherence_magic && !sp.raman_gate) {
+      html += `<div class="card"><p class="empty">Zero nuclear spin (I = 0) and no tabulated optical-clock polarizability sum for ${sp.species}. Run <code>fugu tuneout ${sp.species} --ab-initio-ci</code> for first-principles two-electron CI+RPA magic wavelengths, or open Tab 5 for live WASM queries.</p></div>`;
+    }
+    html += "</div>";
+    el.innerHTML = html;
+  } else if (activeTab === "rydberg") {
+    let html = '<div class="grid">';
+    if (sp.rydberg_70s) {
+      const r = sp.rydberg_70s;
+      const lu = r.level_uncertainty || {};
+      const lf300u = r.lifetime_300k_uncertainty || {};
+      const lf4u = r.lifetime_4k_uncertainty || {};
+      const pu = r.pair_uncertainty || {};
+      html += `<div class="card"><h3>Representative Rydberg State: 70S1/2</h3><table><tbody>
+        <tr><td>Binding energy</td><td class="num">${fmtPm(r.level.binding_energy_cm, lu.binding_energy_cm_unc, 4)} cm⁻¹ (&nu; = ${fmt(r.level.nu, 4)})</td></tr>
+        <tr><td>Lifetime (300 K)</td><td class="num">${fmtPm(r.lifetime_300k.tau_total_us, lf300u.tau_total_us_unc, 1)} &mu;s</td></tr>
+        <tr><td>Lifetime (4 K)</td><td class="num">${fmtPm(r.lifetime_4k.tau_total_us, lf4u.tau_total_us_unc, 1)} &mu;s</td></tr>
+        <tr><td>Radiative &tau;<sub>0</sub></td><td class="num">${fmtPm(r.lifetime_300k.tau_radiative_us, lf300u.tau_radiative_us_unc, 1)} &mu;s</td></tr>
+        <tr><td>Asymptotic C<sub>6</sub></td><td class="num">${fmtPm(r.c6_ghz_um6, pu.c6_ghz_um6_unc, 2)} GHz&middot;&mu;m⁶</td></tr>
+        <tr><td>Blockade R<sub>b</sub> (2 MHz)</td><td class="num">${fmtPm(r.blockade_radius_um_at_2mhz, pu.blockade_radius_um_unc, 2)} &mu;m</td></tr>
+      </tbody></table>${precNote(pu)}</div>`;
+      if (r.two_photon_rabi) {
+        const rb = r.two_photon_rabi;
+        const rbu = r.two_photon_rabi_uncertainty || {};
+        html += `<div class="card"><h3>Two-Photon Rydberg Pulse (${rb.ground_state} &rarr; ${rb.intermediate_state} &rarr; ${rb.rydberg_state})</h3><table><tbody>
+          <tr><td>Legs &lambda;<sub>1</sub> / &lambda;<sub>2</sub></td><td class="num">${fmt(rb.wavelength1_nm, 2)} nm / ${fmt(rb.wavelength2_nm, 2)} nm</td></tr>
+          <tr><td>Dipoles d<sub>1</sub> / d<sub>2</sub></td><td class="num">${fmt(rb.d1_reduced_ea0, 3)} / ${fmt(rb.d2_reduced_ea0, 4)} ea₀</td></tr>
+          <tr><td>&Omega;<sub>eff</sub> / 2&pi; (&Delta;=500 MHz)</td><td class="num">${fmtPm(rb.omega_eff_mhz, rbu.omega_eff_mhz_unc, 3)} MHz (t<sub>&pi;</sub> = ${fmtPm(rb.pi_pulse_us, rbu.pi_pulse_us_unc, 3)} &mu;s)</td></tr>
+          <tr><td>Inter. scatter / &pi;-pulse</td><td class="num">${fmtExp(rb.scatter_prob_per_pi)}${Number.isFinite(rbu.scatter_prob_unc) ? ` <span class="pm">&plusmn; ${fmtExp(rbu.scatter_prob_unc)}</span>` : ""}</td></tr>
+          <tr><td>Light shifts (g / r)</td><td class="num">${fmt(rb.light_shift_ground_mhz, 3)} / ${fmt(rb.light_shift_rydberg_mhz, 3)} MHz</td></tr>
+        </tbody></table>${precNote(rbu)}</div>`;
+      }
+      if (r.pair_curve && r.pair_curve.length > 1) {
+        html += `<div class="card"><h3>Non-Perturbative Pair Potential V(R) [MHz]</h3>${renderLinePlot(r.pair_curve, "r_um", "energy_shift_mhz", "Interatomic separation R (μm)", "V(R)/h (MHz)")}${precNote(pu)}</div>`;
+        html += `<div class="card"><h3>Bare-State Overlap |&langle;70S,70S|&Psi;(R)&rangle;|&sup2;</h3>${renderLinePlot(r.pair_curve, "r_um", "target_overlap_sq", "Interatomic separation R (μm)", "Overlap²")}</div>`;
+      }
+      if (r.top_forster_channels && r.top_forster_channels.length > 0) {
+        const fu = r.forster_uncertainty || {};
+        const frows = r.top_forster_channels.slice(0, 5).map(ch => `
+          <tr>
+            <td class="num">${ch.state_a} + ${ch.state_b}</td>
+            <td class="num">${fmtPm(ch.defect_mhz, fu.defect_mhz_unc, 1)}</td>
+            <td class="num">${fmtPct(ch.c3_ghz_um3, fu.c3_rel_unc, 3)}</td>
+            <td class="num">${fmtPct(ch.c6_contrib_ghz_um6, pu.c6_rel_unc, 2)}</td>
+          </tr>`).join("");
+        html += `<div class="card" style="grid-column: 1 / -1;">
+          <h3>F&ouml;rster Energy Landscape: Dominant Channels for |70S1/2, 70S1/2&rangle;</h3>
+          <table><thead><tr><th>Pair channel</th><th>Defect &Delta; [MHz]</th><th>C<sub>3</sub> [GHz&middot;&mu;m&sup3;]</th><th>C<sub>6</sub><sup>(k)</sup> [GHz&middot;&mu;m⁶]</th></tr></thead>
+          <tbody>${frows}</tbody></table>${precNote(fu)}</div>`;
+      }
+      if (r.forster_resonances_59d && r.forster_resonances_59d.candidates && r.forster_resonances_59d.candidates.length > 0) {
+        const fu = r.forster_uncertainty || {};
+        const rrows = r.forster_resonances_59d.candidates.slice(0, 5).map(c => `
+          <tr>
+            <td class="num">${c.state_a} + ${c.state_b}</td>
+            <td class="num">${fmtPm(c.defect_zero_field_mhz, fu.defect_mhz_unc, 2)}</td>
+            <td class="num">${fmtPct(c.c3_ghz_um3, fu.c3_rel_unc, 3)}</td>
+            <td class="num">${c.e_res_mv_cm !== null && c.e_res_mv_cm !== undefined ? fmtPct(c.e_res_mv_cm, fu.e_res_rel_unc, 2) + " mV/cm" : "—"}</td>
+          </tr>`).join("");
+        html += `<div class="card" style="grid-column: 1 / -1;">
+          <h3>Electric-Field-Tunable F&ouml;rster Resonances (|59D3/2, 59D3/2&rangle;)</h3>
+          <table><thead><tr><th>Resonant pair channel</th><th>Zero-field &Delta; [MHz]</th><th>C<sub>3</sub> [GHz&middot;&mu;m&sup3;]</th><th>Tuning field E<sub>res</sub></th></tr></thead>
+          <tbody>${rrows}</tbody></table>${precNote(fu)}</div>`;
+      }
+      if (r.rydberg_series && r.rydberg_series.length > 0) {
+        const srows = r.rydberg_series.map(s => `
+          <tr>
+            <td class="num"><strong>${s.state}</strong></td>
+            <td class="num">${fmt(s.binding_energy_cm, 4)}</td>
+            <td class="num">${fmt(s.nu, 4)}</td>
+            <td class="num">${fmt(s.tau_300k_us, 1)}</td>
+            <td class="num">${fmt(s.c6_ghz_um6, 2)}</td>
+            <td class="num">${fmt(s.rb_um_2mhz, 2)}</td>
+          </tr>`).join("");
+        html += `<div class="card" style="grid-column: 1 / -1;">
+          <h3>Rydberg n-Series Scaling (nS1/2, n = 30&ndash;90)</h3>
+          <table><thead><tr><th>State</th><th>E<sub>bind</sub> [cm⁻¹]</th><th>&nu;</th><th>&tau;<sub>300K</sub> [&mu;s]</th><th>C<sub>6</sub> [GHz&middot;&mu;m⁶]</th><th>R<sub>b</sub> (2 MHz) [&mu;m]</th></tr></thead>
+          <tbody>${srows}</tbody></table></div>`;
+      }
+    } else if (sp.rydberg_60_3s1_lifetime_300k || sp.rydberg_60_1s0_level) {
+      const lvu = sp.rydberg_60_1s0_level_uncertainty || {};
+      const lfu = sp.rydberg_60_3s1_lifetime_300k_uncertainty || {};
+      const dp = sp.rydberg_60_pair;
+      const dpu = (dp && dp.pair_uncertainty) || {};
+      html += `<div class="card"><h3>Divalent Rydberg Reference (n = 60)</h3><table><tbody>
+        ${sp.rydberg_60_1s0_level ? `<tr><td>60 ¹S₀ binding energy</td><td class="num">${fmtPm(sp.rydberg_60_1s0_level.binding_energy_cm, lvu.binding_energy_cm_unc, 4)} cm⁻¹ (&nu; = ${fmt(sp.rydberg_60_1s0_level.nu, 4)})</td></tr>` : ""}
+        ${sp.rydberg_60_3s1_lifetime_300k ? `<tr><td>60 ³S₁ lifetime (300 K)</td><td class="num">${fmtPm(sp.rydberg_60_3s1_lifetime_300k.tau_total_us, lfu.tau_total_us_unc, 1)} &mu;s</td></tr>` : ""}
+        ${sp.rydberg_60_3s1_lifetime_4k ? `<tr><td>60 ³S₁ lifetime (4 K)</td><td class="num">${fmt(sp.rydberg_60_3s1_lifetime_4k.tau_total_us, 1)} &mu;s</td></tr>` : ""}
+        ${dp ? `<tr><td>60 ¹S₀ asymptotic C₆</td><td class="num">${fmtPm(dp.c6_ghz_um6, dpu.c6_ghz_um6_unc, 2)} GHz&middot;&mu;m⁶</td></tr>` : ""}
+        ${dp ? `<tr><td>Blockade R_b (2 MHz)</td><td class="num">${fmtPm(dp.blockade_radius_um_at_2mhz, dpu.blockade_radius_um_unc, 2)} &mu;m</td></tr>` : ""}
+      </tbody></table>${precNote(lvu.basis ? lvu : lfu)}</div>`;
+      if (sp.rydberg_two_photon) {
+        const rb = sp.rydberg_two_photon;
+        const rbu = sp.rydberg_two_photon_uncertainty || {};
+        html += `<div class="card"><h3>Two-Photon Rydberg Pulse (${rb.ground_state} &rarr; ${rb.intermediate_state} &rarr; ${rb.rydberg_state})</h3><table><tbody>
+          <tr><td>Legs &lambda;<sub>1</sub> / &lambda;<sub>2</sub></td><td class="num">${fmt(rb.wavelength1_nm, 2)} nm / ${fmt(rb.wavelength2_nm, 2)} nm</td></tr>
+          <tr><td>Dipoles d<sub>1</sub> / d<sub>2</sub></td><td class="num">${fmt(rb.d1_reduced_ea0, 3)} / ${fmt(rb.d2_reduced_ea0, 4)} ea₀</td></tr>
+          <tr><td>&Omega;<sub>eff</sub> / 2&pi; (&Delta;=50 MHz)</td><td class="num">${fmtPm(rb.omega_eff_mhz, rbu.omega_eff_mhz_unc, 3)} MHz (t<sub>&pi;</sub> = ${fmtPm(rb.pi_pulse_us, rbu.pi_pulse_us_unc, 3)} &mu;s)</td></tr>
+          <tr><td>Inter. scatter / &pi;-pulse</td><td class="num">${fmtExp(rb.scatter_prob_per_pi)}${Number.isFinite(rbu.scatter_prob_unc) ? ` <span class="pm">&plusmn; ${fmtExp(rbu.scatter_prob_unc)}</span>` : ""}</td></tr>
+        </tbody></table>${precNote(rbu)}</div>`;
+      }
+      if (dp && dp.pair_curve && dp.pair_curve.length > 1) {
+        html += `<div class="card"><h3>Divalent Pair Potential V(R) [MHz] (60 ¹S₀)</h3>${renderLinePlot(dp.pair_curve, "r_um", "energy_shift_mhz", "Interatomic separation R (μm)", "V(R)/h (MHz)")}${precNote(dpu)}</div>`;
+        html += `<div class="card"><h3>Bare-State Overlap |&langle;60¹S₀,60¹S₀|&Psi;(R)&rangle;|&sup2;</h3>${renderLinePlot(dp.pair_curve, "r_um", "target_overlap_sq", "Interatomic separation R (μm)", "Overlap²")}</div>`;
+      }
+      if (sp.rydberg_series && sp.rydberg_series.length > 0) {
+        const srows = sp.rydberg_series.map(s => `
+          <tr>
+            <td class="num"><strong>${s.state}</strong></td>
+            <td class="num">${fmt(s.binding_energy_cm, 4)}</td>
+            <td class="num">${fmt(s.nu, 4)}</td>
+            <td class="num">${fmt(s.open_channel_fraction, 4)}</td>
+            <td class="num">${s.d2_perturber_admixture !== null && s.d2_perturber_admixture !== undefined ? (100 * s.d2_perturber_admixture).toFixed(2) + "%" : "—"}</td>
+            <td class="num">${fmt(s.tau_300k_us, 1)}</td>
+          </tr>`).join("");
+        html += `<div class="card" style="grid-column: 1 / -1;">
+          <h3>Divalent MQDT n-Series Scaling (n = 30&ndash;80)</h3>
+          <table><thead><tr><th>State</th><th>E<sub>bind</sub> [cm⁻¹]</th><th>&nu;</th><th>¹S₀ |Z<sub>o</sub>|²</th><th>¹D₂ perturber 1&minus;|Z<sub>o</sub>|²</th><th>³S₁ &tau;<sub>300K</sub> [&mu;s]</th></tr></thead>
+          <tbody>${srows}</tbody></table></div>`;
+      }
+    } else {
+      html += `<div class="card"><p class="empty">Singly charged ion (Z<sub>net</sub> = 2). Run <code>fugu level ${sp.species} &lt;state&gt;</code> or <code>fugu transition ${sp.species} ...</code> for optical/quadrupole clock transitions.</p></div>`;
+    }
+    html += "</div>";
+    el.innerHTML = html;
+  } else {
+    const file = `${sp.species.replace("+", "p")}.json`;
+    const rb = (sp.rydberg_70s && sp.rydberg_70s.two_photon_rabi) || sp.rydberg_two_photon;
+    const cmds = [
+      `fugu atom show ${sp.species}`,
+      sp.cooling ? `fugu cooling ${sp.species}` : null,
+      sp.coherence_1064nm ? `fugu coherence ${sp.species} --wavelength 1064 --trap-depth-mk 1.0 --temp-uk 20 --b-field-g 3.0 --delta-b-mg 1.0` : null,
+      sp.clock_coherence_magic ? `fugu coherence ${sp.species} --wavelength ${sp.clock_magic.wavelength_nm.toFixed(3)} --trap-depth-mk 1.0 --b-field-g 1.0` : null,
+      sp.breit_rabi ? `fugu breit-rabi ${sp.species} --b-min 0 --b-max 100 --steps 11` : null,
+      sp.raman_gate ? `fugu raman-gate ${sp.species} --detuning-ghz -50 --power-mw 5 --waist-um 20` : null,
+      sp.rydberg_70s ? `fugu lifetime ${sp.species} 70S1/2 --temp 300` : null,
+      rb ? `fugu rabi ${sp.species} --ground ${rb.ground_state} --inter ${rb.intermediate_state} --rydberg ${rb.rydberg_state} --detuning-mhz ${rb.detuning_mhz}` : null,
+      sp.rydberg_70s ? `fugu pair ${sp.species} 70S1/2 --r-min 3.5 --r-max 11.5 --steps 13` : null,
+      sp.rydberg_70s ? `fugu forster ${sp.species} 59D3/2 --max-defect-mhz 200` : null,
+      sp.rydberg_60_pair ? `fugu pair ${sp.species} 60_1S0 --r-min 3.5 --r-max 11.5 --steps 11` : null,
+      sp.clock_magic ? `fugu tuneout ${sp.species}` : null,
+    ].filter(Boolean);
+    const hasPol = sp.pol_curve && sp.pol_curve.length > 0;
+    const pairCurve = (sp.rydberg_70s && sp.rydberg_70s.pair_curve) || (sp.rydberg_60_pair && sp.rydberg_60_pair.pair_curve);
+    const series = (sp.rydberg_70s && sp.rydberg_70s.rydberg_series) || sp.rydberg_series;
+    const forsterCh = (sp.rydberg_70s && sp.rydberg_70s.top_forster_channels) || (sp.rydberg_60_pair && sp.rydberg_60_pair.top_forster_channels);
+
+    el.innerHTML = `<div class="card">
+      <h3>Download Machine-Readable JSON &amp; CSV</h3>
+      <div>
+        <a class="btn-sm" href="${file}" download="${file}">Download ${file}</a>
+        <a class="btn-sm" href="catalog.json" download="catalog.json">Download full catalog.json (27 species)</a>
+        ${hasPol ? '<button class="btn-sm" type="button" id="csv-pol">pol_curve.csv</button>' : ""}
+        ${sp.breit_rabi ? '<button class="btn-sm" type="button" id="csv-br">breit_rabi.csv</button>' : ""}
+        ${pairCurve ? '<button class="btn-sm" type="button" id="csv-pair">pair_curve.csv</button>' : ""}
+        ${forsterCh && forsterCh.length ? '<button class="btn-sm" type="button" id="csv-forster">forster_channels.csv</button>' : ""}
+        ${series && series.length ? '<button class="btn-sm" type="button" id="csv-series">rydberg_series.csv</button>' : ""}
+      </div>
+      <h3 style="margin-top:16px;">Reproduce Every Number with <code>fugu</code> CLI</h3>
+      <div class="cmd-stack">
+        ${cmds.map((c, idx) => `<div class="terminal"><span class="prompt" aria-hidden="true">$</span><pre>${c}</pre><button class="copy-btn" type="button" data-copy="${idx}">${COPY_SVG}<span>Copy</span></button></div>`).join("")}
+      </div>
+    </div>`;
+
+    el.querySelectorAll("[data-copy]").forEach(btn => {
+      btn.onclick = () => copyText(btn, cmds[Number(btn.dataset.copy)]);
+    });
+    const base = sp.species.replace("+", "p");
+    if (hasPol) {
+      document.getElementById("csv-pol").onclick = () => downloadCsv(
+        `${base}-pol_curve.csv`,
+        ["wavelength_nm", "alpha_scalar_au", "alpha_3p0_au"],
+        sp.pol_curve.map(p => [p.wavelength_nm, p.alpha_scalar_au, p.alpha_3p0_au ?? ""])
+      );
+    }
+    if (sp.breit_rabi) {
+      document.getElementById("csv-br").onclick = () => downloadCsv(
+        `${base}-breit_rabi.csv`,
+        ["b_field_gauss", "clock_shift_khz", "clock_df_db_hz_per_g"],
+        sp.breit_rabi.points.map(p => [p.b_field_gauss, p.clock_shift_khz, p.clock_df_db_hz_per_g])
+      );
+    }
+    if (pairCurve) {
+      document.getElementById("csv-pair").onclick = () => downloadCsv(
+        `${base}-pair_curve.csv`,
+        ["r_um", "energy_shift_mhz", "perturbative_c6_mhz", "target_overlap_sq", "dominant_admixture"],
+        pairCurve.map(p => [p.r_um, p.energy_shift_mhz, p.perturbative_c6_mhz, p.target_overlap_sq, p.dominant_admixture])
+      );
+    }
+    if (forsterCh && forsterCh.length) {
+      document.getElementById("csv-forster").onclick = () => downloadCsv(
+        `${base}-forster_channels.csv`,
+        ["state_a", "state_b", "defect_mhz", "c3_ghz_um3", "c6_contrib_ghz_um6"],
+        forsterCh.map(c => [c.state_a, c.state_b, c.defect_mhz, c.c3_ghz_um3, c.c6_contrib_ghz_um6])
+      );
+    }
+    if (series && series.length) {
+      document.getElementById("csv-series").onclick = () => downloadCsv(
+        `${base}-rydberg_series.csv`,
+        Object.keys(series[0]),
+        series.map(r => Object.keys(series[0]).map(k => r[k]))
+      );
+    }
+  }
+}
+
+function renderAll() {
+  document.querySelectorAll("#class-filters .tab").forEach(btn => {
+    const isComp = btn.dataset.cls === "compare";
+    btn.classList.toggle("is-active", compareMode ? isComp : (!isComp && btn.dataset.cls === activeClass));
+  });
+  document.getElementById("main-tabs").style.display = compareMode ? "none" : "flex";
+  document.getElementById("species-bar").style.display = compareMode ? "none" : "flex";
+
+  const filtered = catalog.species.filter(s => {
+    if (activeClass !== "all" && s.class !== activeClass) return false;
+    if (searchQuery && !s.species.toLowerCase().includes(searchQuery) && !s.class.toLowerCase().includes(searchQuery)) return false;
+    return true;
+  });
+  if (!compareMode && filtered.length > 0 && !filtered.some(s => s.species === activeSpecies)) {
+    activeSpecies = filtered[0].species;
+  }
+
+  const bar = document.getElementById("species-bar");
+  bar.innerHTML = filtered.map(s =>
+    `<button class="sp-btn ${s.species === activeSpecies ? "active" : ""}" type="button" data-sp="${s.species}">${s.species}</button>`
+  ).join("");
+  bar.querySelectorAll(".sp-btn").forEach(btn => {
+    btn.onclick = () => { activeSpecies = btn.dataset.sp; renderAll(); };
+  });
+
+  const sp = catalog.species.find(s => s.species === activeSpecies) || catalog.species[0];
+  document.getElementById("meta-strip").innerHTML = compareMode
+    ? `<span><strong>All ${catalog.species.length} built-in isotopes</strong></span><span>1&sigma; calibrated precision</span>`
+    : `
+      <span><strong>${sp.species}</strong> (${sp.class})</span>
+      <span>Z = ${sp.atomic_number}</span>
+      <span>mass = ${fmt(sp.mass_amu, 4)} u</span>
+      <span>I = ${fmt(sp.nuclear_spin_i, 1)}</span>
+      <span>ground = ${sp.ground_state || "—"}</span>
+      ${sp.ground_hfs_ghz ? `<span>&Delta;&nu;<sub>HFS</sub> = ${fmt(sp.ground_hfs_ghz, 6)} GHz</span>` : ""}
+    `;
+  renderTab(sp);
+}
+
+document.querySelectorAll("#class-filters .tab").forEach(btn => {
+  btn.onclick = () => {
+    if (btn.dataset.cls === "compare") {
+      compareMode = !compareMode;
+    } else {
+      compareMode = false;
+      activeClass = btn.dataset.cls;
+    }
+    if (catalog) renderAll();
+  };
+});
+
+document.getElementById("species-search").oninput = (e) => {
+  searchQuery = e.target.value.trim().toLowerCase();
+  if (catalog) renderAll();
+};
+
+document.querySelectorAll(".wtab-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".wtab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeTab = btn.dataset.tab;
+    if (catalog) renderTab(catalog.species.find(s => s.species === activeSpecies) || catalog.species[0]);
+  };
+});
+
+fetch("catalog.json")
+  .then(r => r.json())
+  .then(data => { catalog = data; renderAll(); })
+  .catch(err => { document.getElementById("meta-strip").textContent = "Failed to load catalog.json: " + err; });
+  </script>

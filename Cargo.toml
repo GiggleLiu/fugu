@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/fugu", "crates/fugu-cli"]
+members = ["crates/fugu", "crates/fugu-cli", "crates/fugu-wasm"]
 resolver = "2"
 
 [workspace.package]

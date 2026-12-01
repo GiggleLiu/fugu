@@ -8,10 +8,13 @@ import datetime as dt
 import hashlib
 import html
 import json
+import platform
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -170,10 +173,108 @@ def render_doc_cards(docs_info: list[dict]) -> str:
     return "\n        ".join(cards)
 
 
+def parse_fragment(path: Path) -> tuple[str, str, str]:
+    """Split a page fragment marked with <!--__STYLES__-->, <!--__CONTENT__-->, <!--__SCRIPTS__-->."""
+    raw = path.read_text(encoding="utf-8")
+    styles = ""
+    content = raw
+    scripts = ""
+    if "<!--__STYLES__-->" in raw:
+        _, rest = raw.split("<!--__STYLES__-->", 1)
+        styles, rest = rest.split("<!--__CONTENT__-->", 1)
+        if "<!--__SCRIPTS__-->" in rest:
+            content, scripts = rest.split("<!--__SCRIPTS__-->", 1)
+        else:
+            content = rest
+    elif "<!--__CONTENT__-->" in raw:
+        _, rest = raw.split("<!--__CONTENT__-->", 1)
+        if "<!--__SCRIPTS__-->" in rest:
+            content, scripts = rest.split("<!--__SCRIPTS__-->", 1)
+        else:
+            content = rest
+    return styles.rstrip(), content.strip("\n"), scripts.rstrip()
+
+
+def render_page(
+    base_tpl: str,
+    *,
+    title: str,
+    description: str,
+    lead_html: str,
+    asset_prefix: str,
+    home_href: str,
+    catalog_href: str,
+    active_nav: str,
+    main_class: str,
+    styles: str,
+    content: str,
+    scripts: str,
+    version: str,
+    commit: str,
+    built_date: str,
+) -> str:
+    return (
+        base_tpl.replace("__PAGE_TITLE__", html.escape(title))
+        .replace("__PAGE_DESC__", html.escape(description))
+        .replace("__ASSET_PREFIX__", asset_prefix)
+        .replace("__HOME_HREF__", home_href)
+        .replace("__CATALOG_HREF__", catalog_href)
+        .replace("__NAV_HOME_CLASS__", "is-active" if active_nav == "home" else "")
+        .replace("__NAV_CATALOG_CLASS__", "is-active" if active_nav == "catalog" else "")
+        .replace("__MAIN_CLASS__", main_class)
+        .replace("__PAGE_LEAD__", lead_html)
+        .replace("__PAGE_STYLES__", styles)
+        .replace("__PAGE_CONTENT__", content)
+        .replace("__PAGE_SCRIPTS__", scripts)
+        .replace("__VERSION__", html.escape(version))
+        .replace("__COMMIT__", html.escape(commit))
+        .replace("__BUILT_DATE__", html.escape(built_date))
+    )
+
+
+def resolve_fugu_bin(
+    explicit_bin: Path | None, releases_dir: Path | None
+) -> tuple[Path | None, tempfile.TemporaryDirectory[str] | None]:
+    """Locate a runnable `fugu` binary locally or inside a host-matching release tarball."""
+    if explicit_bin is not None and explicit_bin.is_file():
+        return explicit_bin, None
+    local_bin = ROOT / "target" / "release" / "fugu"
+    if local_bin.is_file():
+        return local_bin, None
+    if releases_dir is None or not releases_dir.is_dir():
+        return None, None
+
+    machine = platform.machine().lower()
+    if sys.platform.startswith("linux") and machine in ("x86_64", "amd64"):
+        pattern = "fugu-v*-x86_64-unknown-linux-musl.tar.gz"
+    elif sys.platform == "darwin" and machine in ("arm64", "aarch64"):
+        pattern = "fugu-v*-aarch64-apple-darwin.tar.gz"
+    elif sys.platform == "darwin" and machine in ("x86_64", "amd64"):
+        pattern = "fugu-v*-x86_64-apple-darwin.tar.gz"
+    else:
+        return None, None
+
+    matches = sorted(releases_dir.glob(pattern))
+    if not matches:
+        return None, None
+
+    tmp = tempfile.TemporaryDirectory(prefix="fugu-catalog-bin-")
+    with tarfile.open(matches[0], "r:gz") as tf:
+        tf.extractall(tmp.name)
+    for candidate in Path(tmp.name).rglob("fugu"):
+        if candidate.is_file():
+            candidate.chmod(0o755)
+            return candidate, tmp
+    tmp.cleanup()
+    return None, None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--docs-dir", type=Path, required=True, help="Directory with compiled PDFs")
     parser.add_argument("--releases-dir", type=Path, default=None, help="Directory with built release archives")
+    parser.add_argument("--fugu-bin", type=Path, default=None, help="Path to fugu binary for catalog-export")
+    parser.add_argument("--wasm-file", type=Path, default=None, help="Path to compiled fugu_wasm.wasm for browser calculator")
     parser.add_argument("--require-releases", action="store_true", help="Fail if any target archive is missing")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="Public base URL of the GitHub Pages site")
     parser.add_argument("--out", type=Path, default=ROOT / "_site", help="Output directory")
@@ -299,19 +400,101 @@ def main() -> int:
         if src_asset.is_file():
             shutil.copy2(src_asset, out_dir / asset_name)
 
-    tpl = (PAGES_DIR / "template.html").read_text(encoding="utf-8")
-    page = (
-        tpl.replace("__VERSION__", html.escape(version))
-        .replace("__COMMIT__", html.escape(commit))
-        .replace("__BUILT_DATE__", html.escape(built_date))
-        .replace("__BASE_URL__", html.escape(base_url))
+    base_tpl = (PAGES_DIR / "template.html").read_text(encoding="utf-8")
+
+    home_styles, home_content, home_scripts = parse_fragment(PAGES_DIR / "home.html")
+    home_content = (
+        home_content.replace("__BASE_URL__", html.escape(base_url))
         .replace("__MACOS_DOWNLOADS__", render_download_items(by_os["macos"]))
         .replace("__LINUX_DOWNLOADS__", render_download_items(by_os["linux"]))
         .replace("__WINDOWS_DOWNLOADS__", render_download_items(by_os["windows"]))
         .replace("__DOC_CARDS__", render_doc_cards(docs_info))
     )
+    home_lead = (
+        "Pure-Rust atomic structure library and CLI for Rydberg atom array scientists. Computes "
+        "alkali, trapped-ion, and alkaline-earth spectra, pole-safe MQDT fits, first-principles "
+        "two-electron CI+MBPT(GW)+TDHF-RPA polarizabilities and clock magic wavelengths, dipole "
+        "matrix elements, lifetimes, DC Stark and Zeeman maps, two-photon Rabi budgets, and "
+        "non-perturbative pair blockade potentials from a single self-contained <code>fugu</code> binary."
+    )
+    page = render_page(
+        base_tpl,
+        title=f"fugu v{version}",
+        description="Install fugu on macOS, Linux, or Windows and read the manual, tutorial, and technical note PDFs for Rydberg atom array calculations.",
+        lead_html=home_lead,
+        asset_prefix="",
+        home_href="./",
+        catalog_href="catalog/",
+        active_nav="home",
+        main_class="",
+        styles=home_styles,
+        content=home_content,
+        scripts=home_scripts,
+        version=version,
+        commit=commit,
+        built_date=built_date,
+    )
     (out_dir / "index.html").write_text(page, encoding="utf-8")
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
+
+    # Assemble static AMO Atomic Properties Catalog at _site/catalog/ using the same template
+    cat_frag = PAGES_DIR / "catalog.html"
+    if cat_frag.is_file():
+        cat_out = out_dir / "catalog"
+        cat_out.mkdir(parents=True, exist_ok=True)
+        cat_styles, cat_content, cat_scripts = parse_fragment(cat_frag)
+        cat_lead = (
+            "Reproducible, 1&sigma; uncertainty-annotated AMO atomic properties catalog across all "
+            "27 built-in isotopes and trapped ions: laser cooling, dynamic polarizabilities, "
+            "optical-tweezer coherence, Raman and Rydberg pulse budgets, F&ouml;rster landscapes, "
+            "JSON/CSV exports, and live in-browser <code>fugu</code> WebAssembly calculators."
+        )
+        cat_page = render_page(
+            base_tpl,
+            title=f"fugu v{version} · AMO Atomic Properties Catalog",
+            description="Interactive AMO atomic properties catalog across 27 isotopes with 1-sigma uncertainties, CSV/JSON exports, and live browser WebAssembly calculators.",
+            lead_html=cat_lead,
+            asset_prefix="../",
+            home_href="../",
+            catalog_href="./",
+            active_nav="catalog",
+            main_class="is-wide",
+            styles=cat_styles,
+            content=cat_content,
+            scripts=cat_scripts,
+            version=version,
+            commit=commit,
+            built_date=built_date,
+        )
+        (cat_out / "index.html").write_text(cat_page, encoding="utf-8")
+        wasm_src = args.wasm_file or (
+            ROOT / "target" / "wasm32-unknown-unknown" / "release" / "fugu_wasm.wasm"
+        )
+        if wasm_src.is_file():
+            shutil.copy2(wasm_src, cat_out / "fugu_wasm.wasm")
+        elif args.require_releases:
+            print(
+                f"error: missing compiled fugu_wasm.wasm at {wasm_src}",
+                file=sys.stderr,
+            )
+            return 1
+        fugu_bin, tmp_dir = resolve_fugu_bin(args.fugu_bin, args.releases_dir)
+        try:
+            if fugu_bin is not None:
+                subprocess.run(
+                    [str(fugu_bin), "catalog-export", "--out-dir", str(cat_out)],
+                    cwd=ROOT,
+                    check=True,
+                )
+            elif args.require_releases:
+                print(
+                    "error: could not locate runnable fugu binary to export _site/catalog/catalog.json",
+                    file=sys.stderr,
+                )
+                return 1
+        finally:
+            if tmp_dir is not None:
+                tmp_dir.cleanup()
 
     print(
         f"Built {out_dir}: v{version} ({commit}), "
