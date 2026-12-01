@@ -83,6 +83,17 @@ fn cli_every_subcommand_emits_valid_json() {
     assert!(coh["t2_star_thermal_ms"].as_f64().unwrap() > 1.0);
     assert!(coh["t2_star_zeeman_ms"].as_f64().unwrap() > 10.0);
 
+    let cool = run_json(&["cooling", "87Rb"]);
+    assert!((cool["transitions"][0]["gamma_mhz"].as_f64().unwrap() - 6.065).abs() < 0.2);
+
+    let br = run_json(&["breit-rabi", "87Rb", "--b-min", "0", "--b-max", "10", "--steps", "3"]);
+    assert_eq!(br["points"].as_array().unwrap().len(), 3);
+    assert!((br["points"][2]["clock_shift_khz"].as_f64().unwrap() - 57.5).abs() < 0.5);
+
+    let rg = run_json(&["raman-gate", "87Rb", "--detuning-ghz", "-50"]);
+    assert!(rg["omega_rabi_khz"].as_f64().unwrap() > 100.0);
+    assert!(rg["raman_error_per_pi"].as_f64().unwrap() < 1.0e-3);
+
     let pol = run_json(&["pol", "87Rb", "5S1/2", "--wavelength", "0", "--density", "1e18"]);
     assert!(pol["alpha_scalar_au"].as_f64().unwrap() > 315.0);
     assert!(pol["dielectric"]["epsilon_r"].as_f64().unwrap() > 1.0);

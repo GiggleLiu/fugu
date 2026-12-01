@@ -52,6 +52,11 @@ docs: manual tutorial note  ## Build all three Typst documentation PDFs
 pages: docs  ## Assemble the single-page release site and PDFs into _site/
 	$(PYTHON) pages/build.py --docs-dir $(DOCS_OUT) --out _site
 
+catalog: build  ## Export static AMO Atomic Properties Catalog into _site/catalog/
+	@mkdir -p _site/catalog
+	cp pages/catalog.html _site/catalog/index.html
+	./target/release/fugu catalog-export --out-dir _site/catalog
+
 clean:
 	cargo clean
 	rm -rf $(DOCS_OUT) target/manual _site

@@ -20,14 +20,15 @@ use fugu::uncertainty::{
     tweezer_pol_unc, zeeman_unc,
 };
 use fugu::{
-    build_builtin_mqdt_fit_input, clausius_mossotti, compute_hyperfine_tweezer_coherence,
-    compute_lifetime, compute_pair_interaction, compute_pair_interaction_ext, compute_resonant_c3,
-    compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi, compute_zeeman_map,
-    exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom, load_atom_file,
-    run_tier1_monovalent_with_rpa, scan_forster_resonances, solve_divalent_ci_rpa_cached,
-    validate_closed_core, AlkaliAtom, BreitMode, DcbConfig, DiracFockAtom, DivalentAtom,
-    HyperfineMqdtAtom, LccsdConfig, MqdtFitInput, NuclearModel, PairConfig, QedConfig, QedModel,
-    Rpa4cSolution, StateSpec, TweezerBeam,
+    build_builtin_mqdt_fit_input, clausius_mossotti, compute_breit_rabi,
+    compute_cooling_properties, compute_hyperfine_tweezer_coherence, compute_lifetime,
+    compute_pair_interaction, compute_pair_interaction_ext, compute_raman_gate,
+    compute_resonant_c3, compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi,
+    compute_zeeman_map, exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom,
+    load_atom_file, run_tier1_monovalent_with_rpa, scan_forster_resonances,
+    solve_divalent_ci_rpa_cached, validate_closed_core, AlkaliAtom, BreitMode, DcbConfig,
+    DiracFockAtom, DivalentAtom, HyperfineMqdtAtom, LccsdConfig, MqdtFitInput, NuclearModel,
+    PairConfig, QedConfig, QedModel, Rpa4cSolution, StateSpec, TweezerBeam,
 };
 
 const CONTRACT_VERSION: &str = "0.6.0";
@@ -151,6 +152,48 @@ enum Commands {
         /// Optional RMS magnetic-field noise in mG (requires --b-field-g)
         #[arg(long)]
         delta_b_mg: Option<f64>,
+    },
+    /// Compute laser-cooling and MOT parameters (wavelength, linewidth, I_sat, v_rec, T_D, T_r, a_max)
+    Cooling {
+        /// One-valence isotope or ion name (e.g. 87Rb, 133Cs, 40Ca+, 88Sr+)
+        species: String,
+    },
+    /// Compute exact Breit-Rabi hyperfine Zeeman curves and clock sensitivity from B_min to B_max
+    BreitRabi {
+        /// Alkali isotope name with ground hyperfine structure (e.g. 87Rb, 133Cs)
+        species: String,
+        /// Minimum magnetic field in Gauss
+        #[arg(long, default_value_t = 0.0)]
+        b_min: f64,
+        /// Maximum magnetic field in Gauss
+        #[arg(long, default_value_t = 100.0)]
+        b_max: f64,
+        /// Number of magnetic-field grid points
+        #[arg(long, default_value_t = 11)]
+        steps: usize,
+    },
+    /// Compute two-photon ground-state Raman single-qubit gate budget (Rabi rate, Ozeri scattering per pi-pulse, light shift)
+    RamanGate {
+        /// Alkali isotope name (e.g. 87Rb, 133Cs)
+        species: String,
+        /// Detuning from the D1 line in GHz (negative = red detuned)
+        #[arg(long, default_value_t = -50.0, allow_hyphen_values = true)]
+        detuning_ghz: f64,
+        /// Optical power per Raman beam in mW
+        #[arg(long, default_value_t = 5.0)]
+        power_mw: f64,
+        /// 1/e^2 beam waist in um
+        #[arg(long, default_value_t = 20.0)]
+        waist_um: f64,
+    },
+    /// Export a versioned static JSON bundle for the AMO Atomic Properties web catalog
+    CatalogExport {
+        /// Output directory where catalog.json and per-species JSON files are written
+        #[arg(long, default_value = "target/catalog")]
+        out_dir: PathBuf,
+        /// Comma-separated list of species to export (defaults to 6 flagship QPU/clock species)
+        #[arg(long, default_value = "87Rb,133Cs,88Sr,87Sr,171Yb,40Ca+")]
+        species: String,
     },
     /// Compute dynamic polarizability, finite-waist ponderomotive tweezer shift, and vapor dielectric constant
     Pol {
@@ -1291,6 +1334,246 @@ fn main() -> Result<()> {
                         t2_b, b_g, db_mg
                     );
                 }
+            }
+        }
+        Commands::Cooling { species } => {
+            let data = load_species(&cli, Some(species.as_str()))?;
+            if !data.is_one_valence() {
+                bail!(
+                    "`fugu cooling` currently supports one-valence alkalis/ions (got {})",
+                    data.species
+                );
+            }
+            let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+            let res = compute_cooling_properties(&atom);
+            if cli.json {
+                println!("{}", serde_json::to_string_pretty(&res)?);
+            } else {
+                println!(
+                    "Laser Cooling {}  (mass = {:.4} u, I = {:.1})",
+                    res.species, res.mass_amu, res.nuclear_spin_i
+                );
+                println!("  cycling: {}", res.cycling_transition);
+                println!("──────────────────────────────────────────────────────────────────────");
+                println!(
+                    "  {:<4} {:>9} {:>8} {:>7} {:>8} {:>7} {:>7} {:>8}",
+                    "line", "λ [nm]", "Γ/2π", "τ [ns]", "Isat", "v_rec", "T_D", "a_max"
+                );
+                for t in &res.transitions {
+                    println!(
+                        "  {:<4} {:>9.3} {:>7.3}M {:>7.2} {:>7.3}  {:>6.3}  {:>6.1}μ {:>6.1}k",
+                        t.label,
+                        t.wavelength_vac_nm,
+                        t.gamma_mhz,
+                        t.lifetime_ns,
+                        t.i_sat_mw_cm2,
+                        t.v_recoil_mm_s,
+                        t.t_doppler_uk,
+                        t.a_max_km_s2
+                    );
+                }
+            }
+        }
+        Commands::BreitRabi { species, b_min, b_max, steps } => {
+            let data = load_species(&cli, Some(species.as_str()))?;
+            if !data.is_one_valence() {
+                bail!(
+                    "`fugu breit-rabi` currently supports alkali hyperfine ground states (got {})",
+                    data.species
+                );
+            }
+            let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+            let res = compute_breit_rabi(&atom, *b_min, *b_max, *steps)?;
+            if cli.json {
+                println!("{}", serde_json::to_string_pretty(&res)?);
+            } else {
+                println!(
+                    "Breit-Rabi {} {}  (I = {:.1}, Δν_HFS = {:.6} GHz)",
+                    res.species, res.ground_state, res.nuclear_spin_i, res.hfs_ghz
+                );
+                println!("──────────────────────────────────────────────────────────────────────");
+                println!("  {:>10} {:>16} {:>16}", "B [G]", "clock shift [kHz]", "dν/dB [Hz/G]");
+                for p in &res.points {
+                    println!(
+                        "  {:>10.2} {:>+16.3} {:>+16.2}",
+                        p.b_field_gauss, p.clock_shift_khz, p.clock_df_db_hz_per_g
+                    );
+                }
+            }
+        }
+        Commands::RamanGate { species, detuning_ghz, power_mw, waist_um } => {
+            let data = load_species(&cli, Some(species.as_str()))?;
+            if !data.is_one_valence() {
+                bail!(
+                    "`fugu raman-gate` currently supports alkali hyperfine clock qubits (got {})",
+                    data.species
+                );
+            }
+            let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+            let res = compute_raman_gate(&atom, *detuning_ghz, *power_mw, *waist_um)?;
+            if cli.json {
+                println!("{}", serde_json::to_string_pretty(&res)?);
+            } else {
+                println!(
+                    "Raman Gate {} {}  (Δ_D1 = {:+.1} GHz, λ = {:.3} nm, P = {:.2} mW/beam, w₀ = {:.1} μm)",
+                    res.species, res.ground_state, res.detuning_from_d1_ghz, res.wavelength_nm, res.power_per_beam_mw, res.waist_um
+                );
+                println!("──────────────────────────────────────────────────────────────────────");
+                println!(
+                    "  Rabi Ω_R / 2π      {:.2} kHz  (t_π = {:.2} μs)",
+                    res.omega_rabi_khz, res.pi_pulse_us
+                );
+                println!(
+                    "  scatter / π-pulse  {:.3e}  (Raman-only = {:.3e})",
+                    res.scatter_error_per_pi, res.raman_error_per_pi
+                );
+                println!("  diff light shift   {:+.3} kHz", res.diff_light_shift_khz);
+            }
+        }
+        Commands::CatalogExport { out_dir, species } => {
+            std::fs::create_dir_all(out_dir)?;
+            let mut entries = Vec::new();
+            for sp_name in species.split(',').map(|s| s.trim()).filter(|s| !s.is_empty()) {
+                let data = load_atom(sp_name)?;
+                let mut record = serde_json::Map::new();
+                record.insert("species".into(), serde_json::json!(data.species));
+                record.insert("class".into(), serde_json::json!(data.atom_class));
+                record.insert("atomic_number".into(), serde_json::json!(data.atomic_number()));
+                record.insert("mass_amu".into(), serde_json::json!(data.mass_amu.value));
+                record
+                    .insert("nuclear_spin_i".into(), serde_json::json!(data.nuclear_spin_i.value));
+                record.insert("z_net".into(), serde_json::json!(data.z_net));
+                record.insert(
+                    "ground_hfs_ghz".into(),
+                    serde_json::json!(data.ground_hfs_ghz.as_ref().map(|v| v.value)),
+                );
+
+                if data.is_one_valence() {
+                    let atom = AlkaliAtom::new_with_cache(data.clone(), cache.as_deref())?;
+                    let n_s = atom.data.n_base(0);
+                    let ground_label = format!("{n_s}S1/2");
+                    record.insert("ground_state".into(), serde_json::json!(ground_label));
+                    record.insert(
+                        "cooling".into(),
+                        serde_json::to_value(compute_cooling_properties(&atom))?,
+                    );
+                    let pol_static = atom.polarizability(n_s, 0, 0.5, None, 0.0);
+                    record
+                        .insert("static_polarizability".into(), serde_json::to_value(&pol_static)?);
+                    if let Ok(to) = atom.find_tune_out_nm(None) {
+                        record.insert("tune_out".into(), serde_json::to_value(&to)?);
+                    }
+                    let mut pol_curve = Vec::new();
+                    for wl in (500..=1600).step_by(50) {
+                        let p = atom.polarizability(n_s, 0, 0.5, None, wl as f64);
+                        if p.alpha_scalar_au.is_finite() && p.alpha_scalar_au.abs() < 2.0e4 {
+                            pol_curve.push(serde_json::json!({
+                                "wavelength_nm": wl,
+                                "alpha_scalar_au": p.alpha_scalar_au,
+                            }));
+                        }
+                    }
+                    record.insert("pol_curve".into(), serde_json::Value::Array(pol_curve));
+
+                    if atom.data.nuclear_spin_i.value > 0.0
+                        && atom.data.ground_hfs_ghz.as_ref().map(|v| v.value).unwrap_or(0.0) > 0.0
+                    {
+                        if let Ok(c852) = compute_hyperfine_tweezer_coherence(
+                            &atom,
+                            852.0,
+                            1.0,
+                            Some(20.0),
+                            Some(3.0),
+                            Some(1.0),
+                        ) {
+                            record.insert("coherence_852nm".into(), serde_json::to_value(&c852)?);
+                        }
+                        if let Ok(c1064) = compute_hyperfine_tweezer_coherence(
+                            &atom,
+                            1064.0,
+                            1.0,
+                            Some(20.0),
+                            Some(3.0),
+                            Some(1.0),
+                        ) {
+                            record.insert("coherence_1064nm".into(), serde_json::to_value(&c1064)?);
+                        }
+                        if let Ok(br) = compute_breit_rabi(&atom, 0.0, 100.0, 11) {
+                            record.insert("breit_rabi".into(), serde_json::to_value(&br)?);
+                        }
+                        if let Ok(rg) = compute_raman_gate(&atom, -50.0, 5.0, 20.0) {
+                            record.insert("raman_gate".into(), serde_json::to_value(&rg)?);
+                        }
+                    }
+                    if atom.data.z_net <= 1 {
+                        let lv70 = atom.level(70, 0, 0.5);
+                        let lf300 = compute_lifetime(&atom, 70, 0, 0.5, 300.0);
+                        let lf4 = compute_lifetime(&atom, 70, 0, 0.5, 4.0);
+                        let pair = compute_pair_interaction(
+                            &atom, 70, 0, 0.5, 0.5, 0.0, 4.0, 12.0, 5, 2.0, 5,
+                        );
+                        record.insert(
+                            "rydberg_70s".into(),
+                            serde_json::json!({
+                                "level": lv70,
+                                "lifetime_300k": lf300,
+                                "lifetime_4k": lf4,
+                                "c6_ghz_um6": pair.c6_ghz_um6,
+                                "blockade_radius_um_at_2mhz": pair.blockade_radius_um,
+                            }),
+                        );
+                    }
+                } else {
+                    let atom = DivalentAtom::new(data.clone())?;
+                    record.insert("ground_state".into(), serde_json::json!("1S0"));
+                    if let Ok((wl, note)) = atom.clock_magic_wavelength_nm() {
+                        record.insert(
+                            "clock_magic".into(),
+                            serde_json::json!({
+                                "wavelength_nm": wl,
+                                "method": note,
+                            }),
+                        );
+                    }
+                    if let Ok(lf300) = atom.compute_lifetime(60, 0, 1, 1.0, 300.0) {
+                        record.insert(
+                            "rydberg_60_3s1_lifetime_300k".into(),
+                            serde_json::to_value(&lf300)?,
+                        );
+                    }
+                    if let Ok(lv60) = atom.level(60, 0, 0, 0.0) {
+                        record.insert("rydberg_60_1s0_level".into(), serde_json::to_value(&lv60)?);
+                    }
+                }
+
+                let file_name = format!("{}.json", sp_name.replace('+', "p"));
+                let sp_path = out_dir.join(&file_name);
+                let val = serde_json::Value::Object(record);
+                std::fs::write(&sp_path, serde_json::to_string_pretty(&val)?)?;
+                entries.push(val);
+            }
+            let bundle = serde_json::json!({
+                "fugu_version": CONTRACT_VERSION,
+                "species_count": entries.len(),
+                "species": entries,
+            });
+            let index_path = out_dir.join("catalog.json");
+            std::fs::write(&index_path, serde_json::to_string_pretty(&bundle)?)?;
+            if cli.json {
+                println!(
+                    "{}",
+                    serde_json::json!({
+                        "out_dir": out_dir,
+                        "catalog_json": index_path,
+                        "species_count": bundle["species_count"],
+                    })
+                );
+            } else {
+                println!(
+                    "Exported {} species to {}",
+                    bundle["species_count"],
+                    index_path.display()
+                );
             }
         }
         Commands::Pol { species, state, wavelength, density, waist_um, beam, mj, power_mw } => {

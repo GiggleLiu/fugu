@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fugu · AMO Atomic Properties Catalog</title>
+<style>
+  :root {
+    --ink: #1f332d;
+    --muted: #526860;
+    --teal: #216e5c;
+    --teal-soft: #eaf3f0;
+    --bg: #f8faf9;
+    --card: #ffffff;
+    --border: #d7e2de;
+    --code-bg: #15201c;
+    --code-fg: #dbe6e1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--ink);
+    color: #fff;
+    padding: 1.1rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.01em; }
+  header .sub { font-size: 0.85rem; color: #b7ccc4; }
+  header a { color: #7cd9b8; text-decoration: none; font-size: 0.88rem; }
+  main { max-width: 1120px; margin: 1.25rem auto 3rem; padding: 0 1.25rem; }
+  .species-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .sp-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--ink);
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .sp-btn:hover { border-color: var(--teal); }
+  .sp-btn.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    background: var(--teal-soft);
+    border-left: 3px solid var(--teal);
+    padding: 0.7rem 1rem;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.1rem;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    padding: 0.6rem 1rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+  }
+  .tab-btn.active { color: var(--teal); border-bottom-color: var(--teal); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+  }
+  .card h3 { margin: 0 0 0.6rem; font-size: 1rem; color: var(--teal); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid #edf2f0; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+  .num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 0.75rem 0.9rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 0.82rem;
+    margin: 0.5rem 0;
+  }
+  .btn-sm {
+    border: 1px solid var(--teal);
+    background: var(--teal-soft);
+    color: var(--teal);
+    padding: 0.3rem 0.7rem;
+    border-radius: 5px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-right: 0.5rem;
+  }
+  .empty { color: var(--muted); font-size: 0.9rem; }
+  svg.plot { width: 100%; height: 200px; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>fugu · AMO Atomic Properties Catalog</h1>
+    <div class="sub">Reproducible cooling, trapping, qubit coherence, and Rydberg data exported directly from <code>fugu</code></div>
+  </div>
+  <div><a href="../">&larr; Back to fugu releases &amp; docs</a></div>
+</header>
+
+<main>
+  <div id="species-bar" class="species-bar"></div>
+  <div id="meta-strip" class="meta-strip">Loading catalog.json...</div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="cooling">1. Cooling &amp; Trapping</button>
+    <button class="tab-btn" data-tab="qubit">2. Qubit &amp; Pulse Design</button>
+    <button class="tab-btn" data-tab="rydberg">3. Rydberg &amp; Gates</button>
+    <button class="tab-btn" data-tab="export">4. JSON &amp; CLI Export</button>
+  </div>
+  <div id="content"></div>
+</main>
+
+<script>
+const fmt = (v, d = 3) => (v === null || v === undefined || !Number.isFinite(v)) ? "—" : Number(v).toFixed(d);
+const fmtExp = (v) => (v === null || v === undefined || !Number.isFinite(v)) ? "—" : Number(v).toExponential(2);
+
+let catalog = null;
+let activeIdx = 0;
+let activeTab = "cooling";
+
+function renderLinePlot(points, xKey, yKey, xLabel, yLabel) {
+  if (!points || points.length < 2) return '<p class="empty">No curve data available.</p>';
+  const W = 480, H = 200, pad = { l: 54, r: 16, t: 14, b: 32 };
+  const xs = points.map(p => p[xKey]), ys = points.map(p => p[yKey]);
+  const xmin = Math.min(...xs), xmax = Math.max(...xs);
+  const ymin = Math.min(...ys, 0), ymax = Math.max(...ys, 0);
+  const sx = x => pad.l + (x - xmin) / (xmax - xmin || 1) * (W - pad.l - pad.r);
+  const sy = y => H - pad.b - (y - ymin) / (ymax - ymin || 1) * (H - pad.t - pad.b);
+  const path = points.map((p, i) => `${i ? "L" : "M"}${sx(p[xKey]).toFixed(1)},${sy(p[yKey]).toFixed(1)}`).join(" ");
+  const y0 = sy(0);
+  return `<svg class="plot" viewBox="0 0 ${W} ${H}">
+    <line x1="${pad.l}" y1="${y0}" x2="${W - pad.r}" y2="${y0}" stroke="#cfd9d5" stroke-dasharray="3,3"/>
+    <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="#526860"/>
+    <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="#526860"/>
+    <path d="${path}" fill="none" stroke="#216e5c" stroke-width="2"/>
+    <text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#526860">${xLabel}</text>
+    <text x="14" y="${H / 2}" text-anchor="middle" font-size="11" fill="#526860" transform="rotate(-90 14 ${H / 2})">${yLabel}</text>
+    <text x="${pad.l + 2}" y="${pad.t + 10}" font-size="10" fill="#526860">${ymax.toFixed(0)}</text>
+    <text x="${pad.l + 2}" y="${H - pad.b - 4}" font-size="10" fill="#526860">${ymin.toFixed(0)}</text>
+  </svg>`;
+}
+
+function renderTab(sp) {
+  const el = document.getElementById("content");
+  if (activeTab === "cooling") {
+    let html = '<div class="grid">';
+    if (sp.cooling) {
+      const rows = sp.cooling.transitions.map(t => `
+        <tr>
+          <td><strong>${t.label}</strong> (${t.lower_state}&rarr;${t.upper_state})</td>
+          <td class="num">${fmt(t.wavelength_vac_nm, 3)}</td>
+          <td class="num">${fmt(t.gamma_mhz, 3)}</td>
+          <td class="num">${fmt(t.i_sat_mw_cm2, 3)}</td>
+          <td class="num">${fmt(t.v_recoil_mm_s, 3)}</td>
+          <td class="num">${fmt(t.t_doppler_uk, 1)}</td>
+          <td class="num">${fmt(t.a_max_km_s2, 1)}</td>
+        </tr>`).join("");
+      html += `<div class="card" style="grid-column: 1 / -1;">
+        <h3>Laser Cooling &amp; MOT Parameters</h3>
+        <p style="margin:0 0 0.5rem;font-size:0.88rem;color:var(--muted);">Cycling transition: <strong>${sp.cooling.cycling_transition}</strong></p>
+        <table><thead><tr><th>Line</th><th>&lambda; [nm]</th><th>&Gamma;/2&pi; [MHz]</th><th>I<sub>sat</sub> [mW/cm&sup2;]</th><th>v<sub>rec</sub> [mm/s]</th><th>T<sub>D</sub> [&mu;K]</th><th>a<sub>max</sub> [10&sup3; m/s&sup2;]</th></tr></thead>
+        <tbody>${rows}</tbody></table></div>`;
+    }
+    html += `<div class="card"><h3>Optical Trapping &amp; Magic / Tune-Out</h3><table><tbody>
+      <tr><td>Static &alpha;<sub>0</sub>(0)</td><td class="num">${sp.static_polarizability ? fmt(sp.static_polarizability.alpha_scalar_au, 2) + " a₀³" : "—"}</td></tr>
+      <tr><td>Tune-out &lambda;</td><td class="num">${sp.tune_out ? fmt(sp.tune_out.wavelength_nm, 4) + " nm" : "—"}</td></tr>
+      <tr><td>Clock magic &lambda;</td><td class="num">${sp.clock_magic ? fmt(sp.clock_magic.wavelength_nm, 3) + " nm (" + sp.clock_magic.method + ")" : "—"}</td></tr>
+    </tbody></table></div>`;
+    html += `<div class="card"><h3>Dynamic Polarizability &alpha;<sub>0</sub>(&lambda;)</h3>${renderLinePlot(sp.pol_curve, "wavelength_nm", "alpha_scalar_au", "Wavelength (nm)", "α₀ (a₀³)")}</div>`;
+    html += "</div>";
+    el.innerHTML = html;
+  } else if (activeTab === "qubit") {
+    let html = '<div class="grid">';
+    if (sp.coherence_852nm || sp.coherence_1064nm) {
+      const rows = [sp.coherence_852nm, sp.coherence_1064nm].filter(Boolean).map(c => `
+        <tr>
+          <td class="num">${fmt(c.wavelength_nm, 0)} nm</td>
+          <td class="num">${fmtExp(c.eta_diff_light_shift)}</td>
+          <td class="num">${fmt(c.gamma_rayleigh_s_inv, 2)} s⁻¹</td>
+          <td class="num">${fmt(c.t1_raman_total_s, 1)} s / ${fmt(c.t1_raman_hyperfine_s, 1)} s</td>
+          <td class="num">${fmt(c.t2_star_thermal_ms, 2)} ms</td>
+          <td class="num">${fmt(c.beta_zeeman_hz_per_g2, 2)} Hz/G²</td>
+        </tr>`).join("");
+      html += `<div class="card" style="grid-column: 1 / -1;">
+        <h3>Hyperfine Tweezer Coherence Ceiling (U<sub>0</sub> = 1 mK, T<sub>atom</sub> = 20 &mu;K)</h3>
+        <table><thead><tr><th>Trap &lambda;</th><th>Diff. shift &eta;</th><th>&Gamma;<sub>Ray</sub></th><th>T<sub>1</sub> (spin / HFS)</th><th>Thermal T<sub>2</sub>*</th><th>Quad Zeeman &beta;<sub>Z</sub></th></tr></thead>
+        <tbody>${rows}</tbody></table></div>`;
+    }
+    if (sp.raman_gate) {
+      const r = sp.raman_gate;
+      html += `<div class="card"><h3>Two-Photon Raman Gate (&Delta;<sub>D1</sub> = ${fmt(r.detuning_from_d1_ghz, 0)} GHz, 5 mW, 20 &mu;m)</h3><table><tbody>
+        <tr><td>Wavelength</td><td class="num">${fmt(r.wavelength_nm, 3)} nm</td></tr>
+        <tr><td>Rabi &Omega;<sub>R</sub>/2&pi;</td><td class="num">${fmt(r.omega_rabi_khz, 2)} kHz (t<sub>&pi;</sub> = ${fmt(r.pi_pulse_us, 2)} &mu;s)</td></tr>
+        <tr><td>Total scatter / &pi;-pulse</td><td class="num">${fmtExp(r.scatter_error_per_pi)}</td></tr>
+        <tr><td>Raman error / &pi;-pulse</td><td class="num">${fmtExp(r.raman_error_per_pi)}</td></tr>
+        <tr><td>Diff. AC Stark shift</td><td class="num">${fmt(r.diff_light_shift_khz, 3)} kHz</td></tr>
+      </tbody></table></div>`;
+    }
+    if (sp.breit_rabi) {
+      html += `<div class="card"><h3>Breit-Rabi Clock Shift &Delta;&nu;(B)</h3>${renderLinePlot(sp.breit_rabi.points, "b_field_gauss", "clock_shift_khz", "Magnetic field B (G)", "Clock shift (kHz)")}</div>`;
+    }
+    if (!sp.coherence_852nm && !sp.raman_gate) {
+      html += `<div class="card"><p class="empty">Alkaline-earth / ion clock &amp; nuclear-spin coherence primitives are tracked in Issue #13 (Phase 1.1). Use <code>fugu tuneout ${sp.species}</code> for magic wavelengths.</p></div>`;
+    }
+    html += "</div>";
+    el.innerHTML = html;
+  } else if (activeTab === "rydberg") {
+    let html = '<div class="grid">';
+    if (sp.rydberg_70s) {
+      const r = sp.rydberg_70s;
+      html += `<div class="card"><h3>Representative Rydberg State: 70S1/2</h3><table><tbody>
+        <tr><td>Binding energy</td><td class="num">${fmt(r.level.binding_energy_cm, 4)} cm⁻¹ (&nu; = ${fmt(r.level.nu, 4)})</td></tr>
+        <tr><td>Lifetime (300 K / 4 K)</td><td class="num">${fmt(r.lifetime_300k.tau_total_us, 1)} &mu;s / ${fmt(r.lifetime_4k.tau_total_us, 1)} &mu;s</td></tr>
+        <tr><td>Radiative &tau;<sub>0</sub></td><td class="num">${fmt(r.lifetime_300k.tau_radiative_us, 1)} &mu;s</td></tr>
+        <tr><td>Asymptotic C<sub>6</sub></td><td class="num">${fmt(r.c6_ghz_um6, 2)} GHz&middot;&mu;m⁶</td></tr>
+        <tr><td>Blockade R<sub>b</sub> (2 MHz)</td><td class="num">${fmt(r.blockade_radius_um_at_2mhz, 2)} &mu;m</td></tr>
+      </tbody></table></div>`;
+    } else if (sp.rydberg_60_3s1_lifetime_300k || sp.rydberg_60_1s0_level) {
+      html += `<div class="card"><h3>Divalent Rydberg Reference (n = 60)</h3><table><tbody>
+        ${sp.rydberg_60_1s0_level ? `<tr><td>60 ¹S₀ binding energy</td><td class="num">${fmt(sp.rydberg_60_1s0_level.binding_energy_cm, 4)} cm⁻¹</td></tr>` : ""}
+        ${sp.rydberg_60_3s1_lifetime_300k ? `<tr><td>60 ³S₁ lifetime (300 K)</td><td class="num">${fmt(sp.rydberg_60_3s1_lifetime_300k.tau_total_us, 1)} &mu;s</td></tr>` : ""}
+      </tbody></table></div>`;
+    } else {
+      html += `<div class="card"><p class="empty">Run <code>fugu level ${sp.species} &lt;state&gt;</code> or <code>fugu pair ${sp.species} &lt;state&gt;</code> for Rydberg data.</p></div>`;
+    }
+    html += "</div>";
+    el.innerHTML = html;
+  } else {
+    const file = `${sp.species.replace("+", "p")}.json`;
+    const cmds = [
+      `fugu atom show ${sp.species}`,
+      sp.cooling ? `fugu cooling ${sp.species}` : null,
+      sp.coherence_1064nm ? `fugu coherence ${sp.species} --wavelength 1064 --trap-depth-mk 1.0 --temp-uk 20 --b-field-g 3.0 --delta-b-mg 1.0` : null,
+      sp.breit_rabi ? `fugu breit-rabi ${sp.species} --b-min 0 --b-max 100 --steps 11` : null,
+      sp.raman_gate ? `fugu raman-gate ${sp.species} --detuning-ghz -50 --power-mw 5 --waist-um 20` : null,
+      sp.rydberg_70s ? `fugu lifetime ${sp.species} 70S1/2 --temp 300` : null,
+      sp.clock_magic ? `fugu tuneout ${sp.species}` : null,
+    ].filter(Boolean).join("\n");
+    el.innerHTML = `<div class="card">
+      <h3>Reproduce with <code>fugu</code> CLI &amp; Download JSON</h3>
+      <p><a class="btn-sm" href="${file}" download="${file}">Download ${file}</a>
+         <a class="btn-sm" href="catalog.json" download="catalog.json">Download full catalog.json</a></p>
+      <pre>${cmds}</pre>
+    </div>`;
+  }
+}
+
+function renderAll() {
+  const bar = document.getElementById("species-bar");
+  bar.innerHTML = catalog.species.map((s, i) =>
+    `<button class="sp-btn ${i === activeIdx ? "active" : ""}" data-idx="${i}">${s.species}</button>`
+  ).join("");
+  bar.querySelectorAll(".sp-btn").forEach(btn => {
+    btn.onclick = () => { activeIdx = Number(btn.dataset.idx); renderAll(); };
+  });
+
+  const sp = catalog.species[activeIdx];
+  document.getElementById("meta-strip").innerHTML = `
+    <span><strong>${sp.species}</strong> (${sp.class})</span>
+    <span>Z = ${sp.atomic_number}</span>
+    <span>mass = ${fmt(sp.mass_amu, 4)} u</span>
+    <span>I = ${fmt(sp.nuclear_spin_i, 1)}</span>
+    <span>ground = ${sp.ground_state || "—"}</span>
+    ${sp.ground_hfs_ghz ? `<span>&Delta;&nu;<sub>HFS</sub> = ${fmt(sp.ground_hfs_ghz, 6)} GHz</span>` : ""}
+    <span>fugu v${catalog.fugu_version}</span>
+  `;
+  renderTab(sp);
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeTab = btn.dataset.tab;
+    if (catalog) renderTab(catalog.species[activeIdx]);
+  };
+});
+
+fetch("catalog.json")
+  .then(r => r.json())
+  .then(data => { catalog = data; renderAll(); })
+  .catch(err => { document.getElementById("meta-strip").textContent = "Failed to load catalog.json: " + err; });
+</script>
+</body>
+</html>

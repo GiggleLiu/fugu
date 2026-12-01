@@ -313,6 +313,20 @@ def main() -> int:
     (out_dir / "index.html").write_text(page, encoding="utf-8")
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
 
+    # Assemble static AMO Atomic Properties Catalog at _site/catalog/
+    cat_tpl = PAGES_DIR / "catalog.html"
+    if cat_tpl.is_file():
+        cat_out = out_dir / "catalog"
+        cat_out.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(cat_tpl, cat_out / "index.html")
+        fugu_bin = ROOT / "target" / "release" / "fugu"
+        if fugu_bin.is_file():
+            subprocess.run(
+                [str(fugu_bin), "catalog-export", "--out-dir", str(cat_out)],
+                cwd=ROOT,
+                check=True,
+            )
+
     print(
         f"Built {out_dir}: v{version} ({commit}), "
         f"{len(manifest_targets)} release archives, {len(docs_info)} PDFs"
