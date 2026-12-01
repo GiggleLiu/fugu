@@ -13,11 +13,11 @@ use fugu::core_df::default_cache_dir;
 use fugu::fedvr::FeDvr;
 use fugu::seaton::SeatonInterpolator;
 use fugu::uncertainty::{
-    alkali_level_unc, alkali_pair_unc, alkali_tuneout_unc, ci_rpa_magic_unc, ci_rpa_pol_unc,
-    divalent_level_unc, divalent_lifetime_unc, divalent_magic_unc, divalent_pair_ext_unc,
-    divalent_rabi_unc, divalent_single_photon_drive_unc, forster_scan_unc, hyperfine_level_unc,
-    lifetime_unc, mqdt_fit_unc, polarizability_unc, rabi_unc, single_photon_drive_unc, stark_unc,
-    tweezer_pol_unc, zeeman_unc,
+    alkali_e1_rel_unc, alkali_level_unc, alkali_pair_unc, alkali_tuneout_unc, ci_rpa_magic_unc,
+    ci_rpa_pol_unc, divalent_level_unc, divalent_lifetime_unc, divalent_magic_unc,
+    divalent_pair_ext_unc, divalent_rabi_unc, divalent_single_photon_drive_unc, forster_scan_unc,
+    hyperfine_level_unc, lifetime_unc, mqdt_fit_unc, polarizability_unc, rabi_unc,
+    single_photon_drive_unc, stark_unc, tweezer_pol_unc, zeeman_unc,
 };
 use fugu::{
     build_builtin_mqdt_fit_input, clausius_mossotti, compute_breit_rabi,
@@ -1453,15 +1453,42 @@ fn main() -> Result<()> {
                     let n_s = atom.data.n_base(0);
                     let ground_label = format!("{n_s}S1/2");
                     record.insert("ground_state".into(), serde_json::json!(ground_label));
+                    let cooling = compute_cooling_properties(&atom);
+                    let (d_rel_unc, d_basis) = alkali_e1_rel_unc(&atom, n_s, 0, n_s, 1);
+                    let lv_g = atom.level(n_s, 0, 0.5);
+                    let lv_p = atom.level(n_s, 1, 1.5);
+                    let ug = alkali_level_unc(&atom.data, &lv_g);
+                    let up = alkali_level_unc(&atom.data, &lv_p);
+                    let d2_freq_unc_ghz =
+                        ug.binding_energy_ghz_unc.hypot(up.binding_energy_ghz_unc);
+                    let d2_wl_nm =
+                        cooling.transitions.first().map(|t| t.wavelength_vac_nm).unwrap_or(780.0);
+                    let d2_freq_ghz = 299_792_458.0 / d2_wl_nm;
+                    let d2_wl_unc_nm = d2_wl_nm * (d2_freq_unc_ghz / d2_freq_ghz);
+                    record.insert("cooling".into(), serde_json::to_value(&cooling)?);
                     record.insert(
-                        "cooling".into(),
-                        serde_json::to_value(compute_cooling_properties(&atom))?,
+                        "cooling_uncertainty".into(),
+                        serde_json::json!({
+                            "wavelength_nm_unc": d2_wl_unc_nm,
+                            "gamma_rel_unc": 2.0 * d_rel_unc,
+                            "i_sat_rel_unc": 2.0 * d_rel_unc,
+                            "t_doppler_rel_unc": 2.0 * d_rel_unc,
+                            "basis": format!("NIST/Steck calibrated line wavelengths + 2x E1 propagation from {d_basis}"),
+                        }),
                     );
                     let pol_static = atom.polarizability(n_s, 0, 0.5, None, 0.0);
                     record
                         .insert("static_polarizability".into(), serde_json::to_value(&pol_static)?);
+                    record.insert(
+                        "static_polarizability_uncertainty".into(),
+                        serde_json::to_value(polarizability_unc(n_s, &pol_static))?,
+                    );
                     if let Ok(to) = atom.find_tune_out_nm(None) {
                         record.insert("tune_out".into(), serde_json::to_value(&to)?);
+                        record.insert(
+                            "tune_out_uncertainty".into(),
+                            serde_json::to_value(alkali_tuneout_unc(&atom.data, &to))?,
+                        );
                     }
                     let mut pol_curve = Vec::new();
                     for wl in (500..=1600).step_by(50) {
@@ -1498,11 +1525,35 @@ fn main() -> Result<()> {
                         ) {
                             record.insert("coherence_1064nm".into(), serde_json::to_value(&c1064)?);
                         }
+                        record.insert(
+                            "coherence_uncertainty".into(),
+                            serde_json::json!({
+                                "t1_raman_rel_unc": 4.0 * d_rel_unc,
+                                "eta_rel_unc": 0.015,
+                                "beta_zeeman_rel_unc": 0.001,
+                                "basis": format!("Kramers-Heisenberg 4x E1 propagation from {d_basis}, 1.5% D1/D2 differential shift balance, exact Breit-Rabi beta_Z (0.1%)"),
+                            }),
+                        );
                         if let Ok(br) = compute_breit_rabi(&atom, 0.0, 100.0, 11) {
                             record.insert("breit_rabi".into(), serde_json::to_value(&br)?);
+                            record.insert(
+                                "breit_rabi_uncertainty".into(),
+                                serde_json::json!({
+                                    "clock_shift_rel_unc": 0.001,
+                                    "basis": "exact analytic Breit-Rabi eigenvalue formula with NIST/Steck g_J, g_I, and ground HFS (< 0.1%)",
+                                }),
+                            );
                         }
                         if let Ok(rg) = compute_raman_gate(&atom, -50.0, 5.0, 20.0) {
                             record.insert("raman_gate".into(), serde_json::to_value(&rg)?);
+                            record.insert(
+                                "raman_gate_uncertainty".into(),
+                                serde_json::json!({
+                                    "omega_rabi_rel_unc": 2.0 * d_rel_unc,
+                                    "scatter_rel_unc": 4.0 * d_rel_unc,
+                                    "basis": format!("2x E1 propagation on Omega_R and 4x E1 propagation on Kramers-Heisenberg Raman scatter from {d_basis}"),
+                                }),
+                            );
                         }
                     }
                     if atom.data.z_net <= 1 {
@@ -1510,16 +1561,54 @@ fn main() -> Result<()> {
                         let lf300 = compute_lifetime(&atom, 70, 0, 0.5, 300.0);
                         let lf4 = compute_lifetime(&atom, 70, 0, 0.5, 4.0);
                         let pair = compute_pair_interaction(
-                            &atom, 70, 0, 0.5, 0.5, 0.0, 4.0, 12.0, 5, 2.0, 5,
+                            &atom, 70, 0, 0.5, 0.5, 0.0, 3.5, 11.5, 13, 2.0, 5,
                         );
+                        let rabi = compute_two_photon_rabi(
+                            &atom,
+                            (n_s, 0, 0.5),
+                            (n_s + 1, 1, 1.5),
+                            (70, 0, 0.5),
+                            500.0,
+                            5.0,
+                            20.0,
+                            50.0,
+                            20.0,
+                        );
+                        let forster = scan_forster_resonances(
+                            &atom,
+                            (59, 2, 1.5, 1.5),
+                            &atom,
+                            (59, 2, 1.5, 1.5),
+                            0.0,
+                            200.0,
+                            3,
+                            2.0,
+                            5,
+                        );
+                        let lv70_unc = alkali_level_unc(&atom.data, &lv70);
+                        let lf300_unc = lifetime_unc(&atom, 70, 0, &lf300);
+                        let lf4_unc = lifetime_unc(&atom, 70, 0, &lf4);
+                        let pair_unc = alkali_pair_unc(0, &pair);
+                        let rabi_u = rabi_unc(&atom, (n_s, 0), (n_s + 1, 1), (70, 0), &rabi);
+                        let forster_u = forster_scan_unc(&forster);
                         record.insert(
                             "rydberg_70s".into(),
                             serde_json::json!({
                                 "level": lv70,
+                                "level_uncertainty": lv70_unc,
                                 "lifetime_300k": lf300,
+                                "lifetime_300k_uncertainty": lf300_unc,
                                 "lifetime_4k": lf4,
+                                "lifetime_4k_uncertainty": lf4_unc,
                                 "c6_ghz_um6": pair.c6_ghz_um6,
                                 "blockade_radius_um_at_2mhz": pair.blockade_radius_um,
+                                "pair_uncertainty": pair_unc,
+                                "top_forster_channels": pair.top_forster_channels,
+                                "pair_curve": pair.curve,
+                                "two_photon_rabi": rabi,
+                                "two_photon_rabi_uncertainty": rabi_u,
+                                "forster_resonances_59d": forster,
+                                "forster_uncertainty": forster_u,
                             }),
                         );
                     }
@@ -1532,6 +1621,7 @@ fn main() -> Result<()> {
                             serde_json::json!({
                                 "wavelength_nm": wl,
                                 "method": note,
+                                "uncertainty": divalent_magic_unc(),
                             }),
                         );
                     }
@@ -1540,9 +1630,17 @@ fn main() -> Result<()> {
                             "rydberg_60_3s1_lifetime_300k".into(),
                             serde_json::to_value(&lf300)?,
                         );
+                        record.insert(
+                            "rydberg_60_3s1_lifetime_300k_uncertainty".into(),
+                            serde_json::to_value(divalent_lifetime_unc(&lf300))?,
+                        );
                     }
                     if let Ok(lv60) = atom.level(60, 0, 0, 0.0) {
                         record.insert("rydberg_60_1s0_level".into(), serde_json::to_value(&lv60)?);
+                        record.insert(
+                            "rydberg_60_1s0_level_uncertainty".into(),
+                            serde_json::to_value(divalent_level_unc(&atom.data, &lv60))?,
+                        );
                     }
                 }
 

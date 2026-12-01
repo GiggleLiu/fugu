@@ -8,10 +8,13 @@ import datetime as dt
 import hashlib
 import html
 import json
+import platform
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -170,10 +173,48 @@ def render_doc_cards(docs_info: list[dict]) -> str:
     return "\n        ".join(cards)
 
 
+def resolve_fugu_bin(
+    explicit_bin: Path | None, releases_dir: Path | None
+) -> tuple[Path | None, tempfile.TemporaryDirectory[str] | None]:
+    """Locate a runnable `fugu` binary locally or inside a host-matching release tarball."""
+    if explicit_bin is not None and explicit_bin.is_file():
+        return explicit_bin, None
+    local_bin = ROOT / "target" / "release" / "fugu"
+    if local_bin.is_file():
+        return local_bin, None
+    if releases_dir is None or not releases_dir.is_dir():
+        return None, None
+
+    machine = platform.machine().lower()
+    if sys.platform.startswith("linux") and machine in ("x86_64", "amd64"):
+        pattern = "fugu-v*-x86_64-unknown-linux-musl.tar.gz"
+    elif sys.platform == "darwin" and machine in ("arm64", "aarch64"):
+        pattern = "fugu-v*-aarch64-apple-darwin.tar.gz"
+    elif sys.platform == "darwin" and machine in ("x86_64", "amd64"):
+        pattern = "fugu-v*-x86_64-apple-darwin.tar.gz"
+    else:
+        return None, None
+
+    matches = sorted(releases_dir.glob(pattern))
+    if not matches:
+        return None, None
+
+    tmp = tempfile.TemporaryDirectory(prefix="fugu-catalog-bin-")
+    with tarfile.open(matches[0], "r:gz") as tf:
+        tf.extractall(tmp.name)
+    for candidate in Path(tmp.name).rglob("fugu"):
+        if candidate.is_file():
+            candidate.chmod(0o755)
+            return candidate, tmp
+    tmp.cleanup()
+    return None, None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--docs-dir", type=Path, required=True, help="Directory with compiled PDFs")
     parser.add_argument("--releases-dir", type=Path, default=None, help="Directory with built release archives")
+    parser.add_argument("--fugu-bin", type=Path, default=None, help="Path to fugu binary for catalog-export")
     parser.add_argument("--require-releases", action="store_true", help="Fail if any target archive is missing")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="Public base URL of the GitHub Pages site")
     parser.add_argument("--out", type=Path, default=ROOT / "_site", help="Output directory")
@@ -319,13 +360,23 @@ def main() -> int:
         cat_out = out_dir / "catalog"
         cat_out.mkdir(parents=True, exist_ok=True)
         shutil.copy2(cat_tpl, cat_out / "index.html")
-        fugu_bin = ROOT / "target" / "release" / "fugu"
-        if fugu_bin.is_file():
-            subprocess.run(
-                [str(fugu_bin), "catalog-export", "--out-dir", str(cat_out)],
-                cwd=ROOT,
-                check=True,
-            )
+        fugu_bin, tmp_dir = resolve_fugu_bin(args.fugu_bin, args.releases_dir)
+        try:
+            if fugu_bin is not None:
+                subprocess.run(
+                    [str(fugu_bin), "catalog-export", "--out-dir", str(cat_out)],
+                    cwd=ROOT,
+                    check=True,
+                )
+            elif args.require_releases:
+                print(
+                    "error: could not locate runnable fugu binary to export _site/catalog/catalog.json",
+                    file=sys.stderr,
+                )
+                return 1
+        finally:
+            if tmp_dir is not None:
+                tmp_dir.cleanup()
 
     print(
         f"Built {out_dir}: v{version} ({commit}), "

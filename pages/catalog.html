@@ -119,6 +119,8 @@
     margin-right: 0.5rem;
   }
   .empty { color: var(--muted); font-size: 0.9rem; }
+  .prec { margin: 0.55rem 0 0; font-size: 0.78rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 0.4rem; }
+  .pm { color: var(--muted); font-size: 0.8em; }
   svg.plot { width: 100%; height: 200px; display: block; }
 </style>
 </head>
@@ -126,9 +128,12 @@
 <header>
   <div>
     <h1>fugu · AMO Atomic Properties Catalog</h1>
-    <div class="sub">Reproducible cooling, trapping, qubit coherence, and Rydberg data exported directly from <code>fugu</code></div>
+    <div class="sub">Reproducible cooling, trapping, pulse design, coherence, and Förster landscape data exported directly from <code>fugu</code></div>
   </div>
-  <div><a href="../">&larr; Back to fugu releases &amp; docs</a></div>
+  <nav aria-label="Site navigation" style="display:flex;align-items:center;gap:0.5rem;">
+    <a href="../" style="padding:0.34rem 0.78rem;border-radius:999px;border:1px solid #3c5950;color:#dcebe5;">Releases &amp; Docs</a>
+    <a href="./" style="padding:0.34rem 0.78rem;border-radius:999px;background:#216e5c;color:#fff;font-weight:600;">AMO Atom Catalog</a>
+  </nav>
 </header>
 
 <main>
@@ -146,6 +151,24 @@
 <script>
 const fmt = (v, d = 3) => (v === null || v === undefined || !Number.isFinite(v)) ? "—" : Number(v).toFixed(d);
 const fmtExp = (v) => (v === null || v === undefined || !Number.isFinite(v)) ? "—" : Number(v).toExponential(2);
+const fmtPm = (v, u, d = 3) => {
+  if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+  if (u === null || u === undefined || !Number.isFinite(u)) return Number(v).toFixed(d);
+  const uNum = Math.abs(Number(u));
+  const uStr = (uNum > 0 && Number(uNum.toFixed(d)) === 0) ? uNum.toExponential(1) : uNum.toFixed(d);
+  return `${Number(v).toFixed(d)} <span class="pm">&plusmn; ${uStr}</span>`;
+};
+const fmtPct = (v, rel, d = 2) => {
+  if (v === null || v === undefined || !Number.isFinite(v)) return "—";
+  if (rel === null || rel === undefined || !Number.isFinite(rel)) return Number(v).toFixed(d);
+  const absU = Math.abs(v) * Math.abs(rel);
+  const uStr = (absU > 0 && Number(absU.toFixed(d)) === 0) ? absU.toExponential(1) : absU.toFixed(d);
+  return `${Number(v).toFixed(d)} <span class="pm">&plusmn; ${uStr}</span>`;
+};
+const fmtRelTag = (rel) => (rel !== null && rel !== undefined && Number.isFinite(rel))
+  ? ` <span class="pm">(&plusmn;${(100 * Math.abs(rel)).toFixed(1)}%)</span>`
+  : "";
+const precNote = (u) => (u && u.basis) ? `<p class="prec"><strong>1&sigma; precision:</strong> ${u.basis}${u.caveat ? ` <em>(${u.caveat})</em>` : ""}</p>` : "";
 
 let catalog = null;
 let activeIdx = 0;
@@ -178,59 +201,65 @@ function renderTab(sp) {
   if (activeTab === "cooling") {
     let html = '<div class="grid">';
     if (sp.cooling) {
+      const cu = sp.cooling_uncertainty || {};
       const rows = sp.cooling.transitions.map(t => `
         <tr>
           <td><strong>${t.label}</strong> (${t.lower_state}&rarr;${t.upper_state})</td>
-          <td class="num">${fmt(t.wavelength_vac_nm, 3)}</td>
-          <td class="num">${fmt(t.gamma_mhz, 3)}</td>
-          <td class="num">${fmt(t.i_sat_mw_cm2, 3)}</td>
+          <td class="num">${fmtPm(t.wavelength_vac_nm, cu.wavelength_nm_unc, 3)}</td>
+          <td class="num">${fmtPct(t.gamma_mhz, cu.gamma_rel_unc, 3)}</td>
+          <td class="num">${fmtPct(t.i_sat_mw_cm2, cu.i_sat_rel_unc, 3)}</td>
           <td class="num">${fmt(t.v_recoil_mm_s, 3)}</td>
-          <td class="num">${fmt(t.t_doppler_uk, 1)}</td>
-          <td class="num">${fmt(t.a_max_km_s2, 1)}</td>
+          <td class="num">${fmtPct(t.t_doppler_uk, cu.t_doppler_rel_unc, 1)}</td>
+          <td class="num">${fmtPct(t.a_max_km_s2, cu.gamma_rel_unc, 1)}</td>
         </tr>`).join("");
       html += `<div class="card" style="grid-column: 1 / -1;">
         <h3>Laser Cooling &amp; MOT Parameters</h3>
         <p style="margin:0 0 0.5rem;font-size:0.88rem;color:var(--muted);">Cycling transition: <strong>${sp.cooling.cycling_transition}</strong></p>
         <table><thead><tr><th>Line</th><th>&lambda; [nm]</th><th>&Gamma;/2&pi; [MHz]</th><th>I<sub>sat</sub> [mW/cm&sup2;]</th><th>v<sub>rec</sub> [mm/s]</th><th>T<sub>D</sub> [&mu;K]</th><th>a<sub>max</sub> [10&sup3; m/s&sup2;]</th></tr></thead>
-        <tbody>${rows}</tbody></table></div>`;
+        <tbody>${rows}</tbody></table>${precNote(cu)}</div>`;
     }
+    const pu = sp.static_polarizability_uncertainty || {};
+    const tou = sp.tune_out_uncertainty || {};
+    const mgu = (sp.clock_magic && sp.clock_magic.uncertainty) || {};
     html += `<div class="card"><h3>Optical Trapping &amp; Magic / Tune-Out</h3><table><tbody>
-      <tr><td>Static &alpha;<sub>0</sub>(0)</td><td class="num">${sp.static_polarizability ? fmt(sp.static_polarizability.alpha_scalar_au, 2) + " a₀³" : "—"}</td></tr>
-      <tr><td>Tune-out &lambda;</td><td class="num">${sp.tune_out ? fmt(sp.tune_out.wavelength_nm, 4) + " nm" : "—"}</td></tr>
-      <tr><td>Clock magic &lambda;</td><td class="num">${sp.clock_magic ? fmt(sp.clock_magic.wavelength_nm, 3) + " nm (" + sp.clock_magic.method + ")" : "—"}</td></tr>
-    </tbody></table></div>`;
-    html += `<div class="card"><h3>Dynamic Polarizability &alpha;<sub>0</sub>(&lambda;)</h3>${renderLinePlot(sp.pol_curve, "wavelength_nm", "alpha_scalar_au", "Wavelength (nm)", "α₀ (a₀³)")}</div>`;
+      <tr><td>Static &alpha;<sub>0</sub>(0)</td><td class="num">${sp.static_polarizability ? fmtPm(sp.static_polarizability.alpha_scalar_au, pu.alpha_scalar_au_unc, 2) + " a₀³" : "—"}</td></tr>
+      <tr><td>Tune-out &lambda;</td><td class="num">${sp.tune_out ? fmtPm(sp.tune_out.wavelength_nm, tou.wavelength_nm_unc, 4) + " nm" : "—"}</td></tr>
+      <tr><td>Clock magic &lambda;</td><td class="num">${sp.clock_magic ? fmtPm(sp.clock_magic.wavelength_nm, mgu.wavelength_nm_unc, 3) + " nm" : "—"}</td></tr>
+    </tbody></table>${precNote(pu.basis ? pu : mgu)}</div>`;
+    html += `<div class="card"><h3>Dynamic Polarizability &alpha;<sub>0</sub>(&lambda;)</h3>${renderLinePlot(sp.pol_curve, "wavelength_nm", "alpha_scalar_au", "Wavelength (nm)", "α₀ (a₀³)")}${precNote(pu)}</div>`;
     html += "</div>";
     el.innerHTML = html;
   } else if (activeTab === "qubit") {
     let html = '<div class="grid">';
     if (sp.coherence_852nm || sp.coherence_1064nm) {
+      const cu = sp.coherence_uncertainty || {};
       const rows = [sp.coherence_852nm, sp.coherence_1064nm].filter(Boolean).map(c => `
         <tr>
           <td class="num">${fmt(c.wavelength_nm, 0)} nm</td>
-          <td class="num">${fmtExp(c.eta_diff_light_shift)}</td>
+          <td class="num">${fmtExp(c.eta_diff_light_shift)}${fmtRelTag(cu.eta_rel_unc)}</td>
           <td class="num">${fmt(c.gamma_rayleigh_s_inv, 2)} s⁻¹</td>
-          <td class="num">${fmt(c.t1_raman_total_s, 1)} s / ${fmt(c.t1_raman_hyperfine_s, 1)} s</td>
-          <td class="num">${fmt(c.t2_star_thermal_ms, 2)} ms</td>
-          <td class="num">${fmt(c.beta_zeeman_hz_per_g2, 2)} Hz/G²</td>
+          <td class="num">${fmtPct(c.t1_raman_total_s, cu.t1_raman_rel_unc, 1)} s / ${fmtPct(c.t1_raman_hyperfine_s, cu.t1_raman_rel_unc, 1)} s</td>
+          <td class="num">${fmtPct(c.t2_star_thermal_ms, cu.eta_rel_unc, 2)} ms</td>
+          <td class="num">${fmtPct(c.beta_zeeman_hz_per_g2, cu.beta_zeeman_rel_unc, 2)} Hz/G²</td>
         </tr>`).join("");
       html += `<div class="card" style="grid-column: 1 / -1;">
         <h3>Hyperfine Tweezer Coherence Ceiling (U<sub>0</sub> = 1 mK, T<sub>atom</sub> = 20 &mu;K)</h3>
         <table><thead><tr><th>Trap &lambda;</th><th>Diff. shift &eta;</th><th>&Gamma;<sub>Ray</sub></th><th>T<sub>1</sub> (spin / HFS)</th><th>Thermal T<sub>2</sub>*</th><th>Quad Zeeman &beta;<sub>Z</sub></th></tr></thead>
-        <tbody>${rows}</tbody></table></div>`;
+        <tbody>${rows}</tbody></table>${precNote(cu)}</div>`;
     }
     if (sp.raman_gate) {
       const r = sp.raman_gate;
+      const ru = sp.raman_gate_uncertainty || {};
       html += `<div class="card"><h3>Two-Photon Raman Gate (&Delta;<sub>D1</sub> = ${fmt(r.detuning_from_d1_ghz, 0)} GHz, 5 mW, 20 &mu;m)</h3><table><tbody>
         <tr><td>Wavelength</td><td class="num">${fmt(r.wavelength_nm, 3)} nm</td></tr>
-        <tr><td>Rabi &Omega;<sub>R</sub>/2&pi;</td><td class="num">${fmt(r.omega_rabi_khz, 2)} kHz (t<sub>&pi;</sub> = ${fmt(r.pi_pulse_us, 2)} &mu;s)</td></tr>
-        <tr><td>Total scatter / &pi;-pulse</td><td class="num">${fmtExp(r.scatter_error_per_pi)}</td></tr>
-        <tr><td>Raman error / &pi;-pulse</td><td class="num">${fmtExp(r.raman_error_per_pi)}</td></tr>
+        <tr><td>Rabi &Omega;<sub>R</sub>/2&pi;</td><td class="num">${fmtPct(r.omega_rabi_khz, ru.omega_rabi_rel_unc, 2)} kHz (t<sub>&pi;</sub> = ${fmt(r.pi_pulse_us, 2)} &mu;s)</td></tr>
+        <tr><td>Total scatter / &pi;-pulse</td><td class="num">${fmtExp(r.scatter_error_per_pi)}${fmtRelTag(ru.scatter_rel_unc)}</td></tr>
+        <tr><td>Raman error / &pi;-pulse</td><td class="num">${fmtExp(r.raman_error_per_pi)}${fmtRelTag(ru.scatter_rel_unc)}</td></tr>
         <tr><td>Diff. AC Stark shift</td><td class="num">${fmt(r.diff_light_shift_khz, 3)} kHz</td></tr>
-      </tbody></table></div>`;
+      </tbody></table>${precNote(ru)}</div>`;
     }
     if (sp.breit_rabi) {
-      html += `<div class="card"><h3>Breit-Rabi Clock Shift &Delta;&nu;(B)</h3>${renderLinePlot(sp.breit_rabi.points, "b_field_gauss", "clock_shift_khz", "Magnetic field B (G)", "Clock shift (kHz)")}</div>`;
+      html += `<div class="card"><h3>Breit-Rabi Clock Shift &Delta;&nu;(B)</h3>${renderLinePlot(sp.breit_rabi.points, "b_field_gauss", "clock_shift_khz", "Magnetic field B (G)", "Clock shift (kHz)")}${precNote(sp.breit_rabi_uncertainty)}</div>`;
     }
     if (!sp.coherence_852nm && !sp.raman_gate) {
       html += `<div class="card"><p class="empty">Alkaline-earth / ion clock &amp; nuclear-spin coherence primitives are tracked in Issue #13 (Phase 1.1). Use <code>fugu tuneout ${sp.species}</code> for magic wavelengths.</p></div>`;
@@ -241,18 +270,68 @@ function renderTab(sp) {
     let html = '<div class="grid">';
     if (sp.rydberg_70s) {
       const r = sp.rydberg_70s;
+      const lu = r.level_uncertainty || {};
+      const lf300u = r.lifetime_300k_uncertainty || {};
+      const lf4u = r.lifetime_4k_uncertainty || {};
+      const pu = r.pair_uncertainty || {};
       html += `<div class="card"><h3>Representative Rydberg State: 70S1/2</h3><table><tbody>
-        <tr><td>Binding energy</td><td class="num">${fmt(r.level.binding_energy_cm, 4)} cm⁻¹ (&nu; = ${fmt(r.level.nu, 4)})</td></tr>
-        <tr><td>Lifetime (300 K / 4 K)</td><td class="num">${fmt(r.lifetime_300k.tau_total_us, 1)} &mu;s / ${fmt(r.lifetime_4k.tau_total_us, 1)} &mu;s</td></tr>
-        <tr><td>Radiative &tau;<sub>0</sub></td><td class="num">${fmt(r.lifetime_300k.tau_radiative_us, 1)} &mu;s</td></tr>
-        <tr><td>Asymptotic C<sub>6</sub></td><td class="num">${fmt(r.c6_ghz_um6, 2)} GHz&middot;&mu;m⁶</td></tr>
-        <tr><td>Blockade R<sub>b</sub> (2 MHz)</td><td class="num">${fmt(r.blockade_radius_um_at_2mhz, 2)} &mu;m</td></tr>
-      </tbody></table></div>`;
+        <tr><td>Binding energy</td><td class="num">${fmtPm(r.level.binding_energy_cm, lu.binding_energy_cm_unc, 4)} cm⁻¹ (&nu; = ${fmt(r.level.nu, 4)})</td></tr>
+        <tr><td>Lifetime (300 K)</td><td class="num">${fmtPm(r.lifetime_300k.tau_total_us, lf300u.tau_total_us_unc, 1)} &mu;s</td></tr>
+        <tr><td>Lifetime (4 K)</td><td class="num">${fmtPm(r.lifetime_4k.tau_total_us, lf4u.tau_total_us_unc, 1)} &mu;s</td></tr>
+        <tr><td>Radiative &tau;<sub>0</sub></td><td class="num">${fmtPm(r.lifetime_300k.tau_radiative_us, lf300u.tau_radiative_us_unc, 1)} &mu;s</td></tr>
+        <tr><td>Asymptotic C<sub>6</sub></td><td class="num">${fmtPm(r.c6_ghz_um6, pu.c6_ghz_um6_unc, 2)} GHz&middot;&mu;m⁶</td></tr>
+        <tr><td>Blockade R<sub>b</sub> (2 MHz)</td><td class="num">${fmtPm(r.blockade_radius_um_at_2mhz, pu.blockade_radius_um_unc, 2)} &mu;m</td></tr>
+      </tbody></table>${precNote(pu)}</div>`;
+      if (r.two_photon_rabi) {
+        const rb = r.two_photon_rabi;
+        const rbu = r.two_photon_rabi_uncertainty || {};
+        html += `<div class="card"><h3>Two-Photon Rydberg Pulse (${rb.ground_state} &rarr; ${rb.intermediate_state} &rarr; ${rb.rydberg_state})</h3><table><tbody>
+          <tr><td>Legs &lambda;<sub>1</sub> / &lambda;<sub>2</sub></td><td class="num">${fmt(rb.wavelength1_nm, 2)} nm / ${fmt(rb.wavelength2_nm, 2)} nm</td></tr>
+          <tr><td>Dipoles d<sub>1</sub> / d<sub>2</sub></td><td class="num">${fmt(rb.d1_reduced_ea0, 3)} / ${fmt(rb.d2_reduced_ea0, 4)} ea₀</td></tr>
+          <tr><td>&Omega;<sub>eff</sub> / 2&pi; (&Delta;=500 MHz)</td><td class="num">${fmtPm(rb.omega_eff_mhz, rbu.omega_eff_mhz_unc, 3)} MHz (t<sub>&pi;</sub> = ${fmtPm(rb.pi_pulse_us, rbu.pi_pulse_us_unc, 3)} &mu;s)</td></tr>
+          <tr><td>Inter. scatter / &pi;-pulse</td><td class="num">${fmtExp(rb.scatter_prob_per_pi)}${Number.isFinite(rbu.scatter_prob_unc) ? ` <span class="pm">&plusmn; ${fmtExp(rbu.scatter_prob_unc)}</span>` : ""}</td></tr>
+          <tr><td>Light shifts (g / r)</td><td class="num">${fmt(rb.light_shift_ground_mhz, 3)} / ${fmt(rb.light_shift_rydberg_mhz, 3)} MHz</td></tr>
+        </tbody></table>${precNote(rbu)}</div>`;
+      }
+      if (r.pair_curve && r.pair_curve.length > 1) {
+        html += `<div class="card"><h3>Non-Perturbative Pair Potential V(R) [MHz]</h3>${renderLinePlot(r.pair_curve, "r_um", "energy_shift_mhz", "Interatomic separation R (μm)", "V(R)/h (MHz)")}${precNote(pu)}</div>`;
+        html += `<div class="card"><h3>Bare-State Overlap |&langle;70S,70S|&Psi;(R)&rangle;|&sup2;</h3>${renderLinePlot(r.pair_curve, "r_um", "target_overlap_sq", "Interatomic separation R (μm)", "Overlap²")}</div>`;
+      }
+      if (r.top_forster_channels && r.top_forster_channels.length > 0) {
+        const fu = r.forster_uncertainty || {};
+        const frows = r.top_forster_channels.slice(0, 5).map(ch => `
+          <tr>
+            <td class="num">${ch.state_a} + ${ch.state_b}</td>
+            <td class="num">${fmtPm(ch.defect_mhz, fu.defect_mhz_unc, 1)}</td>
+            <td class="num">${fmtPct(ch.c3_ghz_um3, fu.c3_rel_unc, 3)}</td>
+            <td class="num">${fmtPct(ch.c6_contrib_ghz_um6, pu.c6_rel_unc, 2)}</td>
+          </tr>`).join("");
+        html += `<div class="card" style="grid-column: 1 / -1;">
+          <h3>F&ouml;rster Energy Landscape: Dominant Channels for |70S1/2, 70S1/2&rangle;</h3>
+          <table><thead><tr><th>Pair channel</th><th>Defect &Delta; [MHz]</th><th>C<sub>3</sub> [GHz&middot;&mu;m&sup3;]</th><th>C<sub>6</sub><sup>(k)</sup> [GHz&middot;&mu;m⁶]</th></tr></thead>
+          <tbody>${frows}</tbody></table>${precNote(fu)}</div>`;
+      }
+      if (r.forster_resonances_59d && r.forster_resonances_59d.candidates && r.forster_resonances_59d.candidates.length > 0) {
+        const fu = r.forster_uncertainty || {};
+        const rrows = r.forster_resonances_59d.candidates.slice(0, 5).map(c => `
+          <tr>
+            <td class="num">${c.state_a} + ${c.state_b}</td>
+            <td class="num">${fmtPm(c.defect_zero_field_mhz, fu.defect_mhz_unc, 2)}</td>
+            <td class="num">${fmtPct(c.c3_ghz_um3, fu.c3_rel_unc, 3)}</td>
+            <td class="num">${c.e_res_mv_cm !== null && c.e_res_mv_cm !== undefined ? fmtPct(c.e_res_mv_cm, fu.e_res_rel_unc, 2) + " mV/cm" : "—"}</td>
+          </tr>`).join("");
+        html += `<div class="card" style="grid-column: 1 / -1;">
+          <h3>Electric-Field-Tunable F&ouml;rster Resonances (|59D3/2, 59D3/2&rangle;)</h3>
+          <table><thead><tr><th>Resonant pair channel</th><th>Zero-field &Delta; [MHz]</th><th>C<sub>3</sub> [GHz&middot;&mu;m&sup3;]</th><th>Tuning field E<sub>res</sub></th></tr></thead>
+          <tbody>${rrows}</tbody></table>${precNote(fu)}</div>`;
+      }
     } else if (sp.rydberg_60_3s1_lifetime_300k || sp.rydberg_60_1s0_level) {
+      const lvu = sp.rydberg_60_1s0_level_uncertainty || {};
+      const lfu = sp.rydberg_60_3s1_lifetime_300k_uncertainty || {};
       html += `<div class="card"><h3>Divalent Rydberg Reference (n = 60)</h3><table><tbody>
-        ${sp.rydberg_60_1s0_level ? `<tr><td>60 ¹S₀ binding energy</td><td class="num">${fmt(sp.rydberg_60_1s0_level.binding_energy_cm, 4)} cm⁻¹</td></tr>` : ""}
-        ${sp.rydberg_60_3s1_lifetime_300k ? `<tr><td>60 ³S₁ lifetime (300 K)</td><td class="num">${fmt(sp.rydberg_60_3s1_lifetime_300k.tau_total_us, 1)} &mu;s</td></tr>` : ""}
-      </tbody></table></div>`;
+        ${sp.rydberg_60_1s0_level ? `<tr><td>60 ¹S₀ binding energy</td><td class="num">${fmtPm(sp.rydberg_60_1s0_level.binding_energy_cm, lvu.binding_energy_cm_unc, 4)} cm⁻¹</td></tr>` : ""}
+        ${sp.rydberg_60_3s1_lifetime_300k ? `<tr><td>60 ³S₁ lifetime (300 K)</td><td class="num">${fmtPm(sp.rydberg_60_3s1_lifetime_300k.tau_total_us, lfu.tau_total_us_unc, 1)} &mu;s</td></tr>` : ""}
+      </tbody></table>${precNote(lfu.basis ? lfu : lvu)}</div>`;
     } else {
       html += `<div class="card"><p class="empty">Run <code>fugu level ${sp.species} &lt;state&gt;</code> or <code>fugu pair ${sp.species} &lt;state&gt;</code> for Rydberg data.</p></div>`;
     }
@@ -260,6 +339,7 @@ function renderTab(sp) {
     el.innerHTML = html;
   } else {
     const file = `${sp.species.replace("+", "p")}.json`;
+    const rb = sp.rydberg_70s && sp.rydberg_70s.two_photon_rabi;
     const cmds = [
       `fugu atom show ${sp.species}`,
       sp.cooling ? `fugu cooling ${sp.species}` : null,
@@ -267,6 +347,9 @@ function renderTab(sp) {
       sp.breit_rabi ? `fugu breit-rabi ${sp.species} --b-min 0 --b-max 100 --steps 11` : null,
       sp.raman_gate ? `fugu raman-gate ${sp.species} --detuning-ghz -50 --power-mw 5 --waist-um 20` : null,
       sp.rydberg_70s ? `fugu lifetime ${sp.species} 70S1/2 --temp 300` : null,
+      rb ? `fugu rabi ${sp.species} --ground ${rb.ground_state} --inter ${rb.intermediate_state} --rydberg ${rb.rydberg_state} --detuning-mhz 500` : null,
+      sp.rydberg_70s ? `fugu pair ${sp.species} 70S1/2 --r-min 3.5 --r-max 11.5 --steps 13` : null,
+      sp.rydberg_70s ? `fugu forster ${sp.species} 59D3/2 --max-defect-mhz 200` : null,
       sp.clock_magic ? `fugu tuneout ${sp.species}` : null,
     ].filter(Boolean).join("\n");
     el.innerHTML = `<div class="card">

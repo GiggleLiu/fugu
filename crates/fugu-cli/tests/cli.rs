@@ -282,6 +282,62 @@ fn cli_every_subcommand_emits_valid_json() {
 }
 
 #[test]
+fn cli_catalog_export_emits_pulse_forster_and_uncertainties() {
+    let out_dir = std::env::temp_dir().join(format!("fugu-catalog-test-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&out_dir);
+    let summary = run_json(&[
+        "catalog-export",
+        "--species",
+        "87Rb,88Sr",
+        "--out-dir",
+        out_dir.to_str().unwrap(),
+    ]);
+    assert_eq!(summary["species_count"].as_u64(), Some(2));
+
+    let bundle_raw =
+        std::fs::read_to_string(out_dir.join("catalog.json")).expect("read catalog.json");
+    let bundle: Value = serde_json::from_str(&bundle_raw).expect("parse catalog.json");
+    let species = bundle["species"].as_array().expect("species array");
+    assert_eq!(species.len(), 2);
+
+    let rb = &species[0];
+    assert_eq!(rb["species"], "87Rb");
+    assert!(rb["cooling_uncertainty"]["gamma_rel_unc"].as_f64().unwrap() > 0.0);
+    assert!(rb["cooling_uncertainty"]["wavelength_nm_unc"].as_f64().unwrap() > 0.0);
+    assert!(rb["static_polarizability_uncertainty"]["alpha_scalar_au_unc"].as_f64().unwrap() > 0.0);
+    assert!(rb["tune_out_uncertainty"]["wavelength_nm_unc"].as_f64().unwrap() > 0.0);
+    assert!(rb["coherence_uncertainty"]["t1_raman_rel_unc"].as_f64().unwrap() > 0.0);
+    assert!(rb["breit_rabi_uncertainty"]["clock_shift_rel_unc"].as_f64().unwrap() > 0.0);
+    assert!(rb["raman_gate_uncertainty"]["omega_rabi_rel_unc"].as_f64().unwrap() > 0.0);
+
+    let ryd = &rb["rydberg_70s"];
+    assert!(ryd["level_uncertainty"]["binding_energy_cm_unc"].as_f64().unwrap() > 0.0);
+    assert!(ryd["lifetime_300k_uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0);
+    assert!(ryd["lifetime_4k_uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0);
+    assert!(ryd["pair_uncertainty"]["c6_ghz_um6_unc"].as_f64().unwrap() > 0.0);
+    assert_eq!(ryd["pair_curve"].as_array().unwrap().len(), 13);
+    assert!(ryd["top_forster_channels"][0]["c6_contrib_ghz_um6"].as_f64().unwrap().is_finite());
+    assert!(ryd["two_photon_rabi_uncertainty"]["omega_eff_mhz_unc"].as_f64().unwrap() > 0.0);
+    assert!(ryd["forster_resonances_59d"]["candidates"][0]["defect_zero_field_mhz"]
+        .as_f64()
+        .unwrap()
+        .is_finite());
+    assert!(ryd["forster_uncertainty"]["defect_mhz_unc"].as_f64().unwrap() > 0.0);
+
+    let sr = &species[1];
+    assert_eq!(sr["species"], "88Sr");
+    assert!(sr["clock_magic"]["uncertainty"]["wavelength_nm_unc"].as_f64().unwrap() > 0.0);
+    assert!(
+        sr["rydberg_60_3s1_lifetime_300k_uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0
+    );
+    assert!(
+        sr["rydberg_60_1s0_level_uncertainty"]["binding_energy_cm_unc"].as_f64().unwrap() > 0.0
+    );
+
+    let _ = std::fs::remove_dir_all(&out_dir);
+}
+
+#[test]
 fn cli_atom_file_override_and_error_exit_codes() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let rb_json = manifest_dir.join("../../atoms/87Rb.json");

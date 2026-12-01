@@ -178,7 +178,7 @@ jobs:
             --require-releases \
             --base-url "$base_url" \
             --out _site
-          ls -lh _site _site/docs _site/releases
+          ls -lh _site _site/docs _site/releases _site/catalog
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
