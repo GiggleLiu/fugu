@@ -4,6 +4,8 @@
 
 use std::collections::BTreeMap;
 
+use colmat::{Col, Mat};
+
 use crate::angular::{ck_j, wigner6j};
 use crate::dcb::bspline::{kappa_from_lj, DiracSpinor};
 use crate::dcb::dirac_fock::DiracFockAtom;
@@ -122,12 +124,18 @@ impl Rpa4cSolution {
         let solve_channel =
             |kap: i32, e_core: f64, rhs_p: &[f64], rhs_q: &[f64]| -> (Vec<f64>, Vec<f64>) {
                 let virts = &virt_by_kap[&kap];
+                let w_rhs_p: Vec<f64> =
+                    df.grid.w.iter().zip(rhs_p.iter()).map(|(&w, &r)| w * r).collect();
+                let w_rhs_q: Vec<f64> =
+                    df.grid.w.iter().zip(rhs_q.iter()).map(|(&w, &r)| w * r).collect();
                 let mut sol_p = vec![0.0; nq];
                 let mut sol_q = vec![0.0; nq];
                 for vm in virts {
                     let mut ov = 0.0;
-                    for iq in 0..nq {
-                        ov += df.grid.w[iq] * (vm.p[iq] * rhs_p[iq] + vm.q[iq] * rhs_q[iq]);
+                    for ((&vp, &wp), (&vq, &wq)) in
+                        vm.p.iter().zip(w_rhs_p.iter()).zip(vm.q.iter().zip(w_rhs_q.iter()))
+                    {
+                        ov += vp * wp + vq * wq;
                     }
                     let de = vm.energy_au - e_core;
                     let denom = de * de - w2;
@@ -135,9 +143,11 @@ impl Rpa4cSolution {
                         continue;
                     }
                     let fac = ov * de / denom;
-                    for iq in 0..nq {
-                        sol_p[iq] += fac * vm.p[iq];
-                        sol_q[iq] += fac * vm.q[iq];
+                    for (dst, &vp) in sol_p.iter_mut().zip(vm.p.iter()) {
+                        *dst += fac * vp;
+                    }
+                    for (dst, &vq) in sol_q.iter_mut().zip(vm.q.iter()) {
+                        *dst += fac * vq;
                     }
                 }
                 (sol_p, sol_q)
@@ -258,10 +268,23 @@ impl Rpa4cSolution {
             })
             .collect();
 
-        // Self-consistent direct + exchange 4c TDHF-RPA iterations (parallel across channel pairs)
+        // Self-consistent direct + exchange 4c TDHF-RPA iterations with Pulay DIIS acceleration
+        // (equivalent to GMRES on the linear RPA map `u -> T(u)`, converging in ~8-12 iters).
+        type RpaState = (Vec<Vec<f64>>, Vec<Vec<f64>>);
+        struct PairUpdate {
+            sol_p: Vec<f64>,
+            sol_q: Vec<f64>,
+            res_p: Vec<f64>,
+            res_q: Vec<f64>,
+            du: f64,
+        }
         let mut converged = false;
         let mut iterations = 0usize;
         let mut final_residual = 0.0_f64;
+        let diis_max = 6usize;
+        let mut diis_u: Vec<RpaState> = Vec::with_capacity(diis_max);
+        let mut diis_r: Vec<RpaState> = Vec::with_capacity(diis_max);
+
         for iter in 0..70 {
             iterations = iter + 1;
             // Induced multipole radial density drho_L(r) = sum_{a, gamma} c_L (P_a u_P + Q_a u_Q)
@@ -275,8 +298,7 @@ impl Rpa4cSolution {
             let phi_dir = df.grid.coulomb_potential_l(rank_l, &drho);
             let dv_dir: Vec<f64> = phi_dir.iter().map(|&v| two_over_2l1 * v).collect();
 
-            let mix = if iter == 0 { 1.0 } else { 0.6 };
-            let updated: Vec<(Vec<f64>, Vec<f64>, f64)> = (0..n_pairs)
+            let updated: Vec<PairUpdate> = (0..n_pairs)
                 .into_par_iter()
                 .map(|idx| {
                     let pc = &pairs[idx];
@@ -319,35 +341,121 @@ impl Rpa4cSolution {
                     }
 
                     let (sol_p, sol_q) = solve_channel(pc.kap, oa.energy_au, &rhs_p, &rhs_q);
+                    let mut res_p = vec![0.0; nq];
+                    let mut res_q = vec![0.0; nq];
                     let mut diff2 = 0.0;
                     for iq in 0..nq {
                         let dp = sol_p[iq] - u_p[idx][iq];
                         let dq = sol_q[iq] - u_q[idx][iq];
+                        res_p[iq] = dp;
+                        res_q[iq] = dq;
                         diff2 += df.grid.w[iq] * (dp * dp + dq * dq);
                     }
-                    let mp: Vec<f64> =
-                        (0..nq).map(|i| (1.0 - mix) * u_p[idx][i] + mix * sol_p[i]).collect();
-                    let mq: Vec<f64> =
-                        (0..nq).map(|i| (1.0 - mix) * u_q[idx][i] + mix * sol_q[i]).collect();
-                    (mp, mq, diff2.sqrt())
+                    PairUpdate { sol_p, sol_q, res_p, res_q, du: diff2.sqrt() }
                 })
                 .collect();
 
-            let mut new_up = Vec::with_capacity(n_pairs);
-            let mut new_uq = Vec::with_capacity(n_pairs);
+            let mut raw_up = Vec::with_capacity(n_pairs);
+            let mut raw_uq = Vec::with_capacity(n_pairs);
+            let mut res_up = Vec::with_capacity(n_pairs);
+            let mut res_uq = Vec::with_capacity(n_pairs);
             let mut max_du = 0.0_f64;
-            for (mp, mq, du) in updated {
-                max_du = max_du.max(du);
-                new_up.push(mp);
-                new_uq.push(mq);
+            for upd in updated {
+                max_du = max_du.max(upd.du);
+                raw_up.push(upd.sol_p);
+                raw_uq.push(upd.sol_q);
+                res_up.push(upd.res_p);
+                res_uq.push(upd.res_q);
             }
 
-            u_p = new_up;
-            u_q = new_uq;
             final_residual = max_du;
             if iter >= 2 && max_du < 1.0e-10 {
+                u_p = raw_up;
+                u_q = raw_uq;
                 converged = true;
                 break;
+            }
+
+            if iter == 0 {
+                u_p = raw_up;
+                u_q = raw_uq;
+            } else {
+                if diis_u.len() >= diis_max {
+                    diis_u.remove(0);
+                    diis_r.remove(0);
+                }
+                diis_u.push((raw_up.clone(), raw_uq.clone()));
+                diis_r.push((res_up, res_uq));
+
+                let m = diis_u.len();
+                let mut extrapolated: Option<RpaState> = None;
+                if m >= 2 {
+                    let mut b_mat = Mat::<f64>::zeros(m + 1, m + 1);
+                    let mut rhs = Col::<f64>::zeros(m + 1);
+                    for (i, ri) in diis_r.iter().enumerate() {
+                        for (j, rj) in diis_r.iter().enumerate().skip(i) {
+                            let mut dot = 0.0;
+                            for p_idx in 0..n_pairs {
+                                let rpi = &ri.0[p_idx];
+                                let rqi = &ri.1[p_idx];
+                                let rpj = &rj.0[p_idx];
+                                let rqj = &rj.1[p_idx];
+                                for iq in 0..nq {
+                                    dot += df.grid.w[iq] * (rpi[iq] * rpj[iq] + rqi[iq] * rqj[iq]);
+                                }
+                            }
+                            b_mat[(i, j)] = dot;
+                            b_mat[(j, i)] = dot;
+                        }
+                        b_mat[(i, m)] = -1.0;
+                        b_mat[(m, i)] = -1.0;
+                    }
+                    rhs[m] = -1.0;
+                    if let Some(sol) = crate::linalg::lu_solve_vec(&b_mat, &rhs) {
+                        let sol_slice = crate::linalg::col_as_slice(&sol);
+                        let max_c =
+                            sol_slice[..m].iter().copied().map(f64::abs).fold(0.0_f64, f64::max);
+                        if max_c.is_finite() && max_c < 25.0 {
+                            let mut next_p = vec![vec![0.0; nq]; n_pairs];
+                            let mut next_q = vec![vec![0.0; nq]; n_pairs];
+                            for (ui, &ci) in diis_u.iter().zip(sol_slice.iter()) {
+                                for ((np_ch, nq_ch), (sp, sq)) in next_p
+                                    .iter_mut()
+                                    .zip(next_q.iter_mut())
+                                    .zip(ui.0.iter().zip(ui.1.iter()))
+                                {
+                                    for ((dp, dq), (&s_p, &s_q)) in np_ch
+                                        .iter_mut()
+                                        .zip(nq_ch.iter_mut())
+                                        .zip(sp.iter().zip(sq.iter()))
+                                    {
+                                        *dp += ci * s_p;
+                                        *dq += ci * s_q;
+                                    }
+                                }
+                            }
+                            extrapolated = Some((next_p, next_q));
+                        }
+                    }
+                }
+                if let Some((np, nq_v)) = extrapolated {
+                    u_p = np;
+                    u_q = nq_v;
+                } else {
+                    let mix = 0.6;
+                    for ((up_ch, uq_ch), (rp_ch, rq_ch)) in
+                        u_p.iter_mut().zip(u_q.iter_mut()).zip(raw_up.iter().zip(raw_uq.iter()))
+                    {
+                        for ((up_v, uq_v), (&rp_v, &rq_v)) in up_ch
+                            .iter_mut()
+                            .zip(uq_ch.iter_mut())
+                            .zip(rp_ch.iter().zip(rq_ch.iter()))
+                        {
+                            *up_v = (1.0 - mix) * *up_v + mix * rp_v;
+                            *uq_v = (1.0 - mix) * *uq_v + mix * rq_v;
+                        }
+                    }
+                }
             }
         }
 

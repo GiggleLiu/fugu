@@ -2,13 +2,13 @@
 //! relativistic ZORA kinetic operator, exact multipole Poisson kernels,
 //! and generalized commutator TRK gauge-consistency checks.
 
-use nalgebra::{DMatrix, DVector};
+use colmat::{Col, Mat, Scale};
 
 use crate::constants::C_AU;
 
 /// Compute Legendre-Gauss-Lobatto nodes `xi in [-1, 1]`, weights `w`, and
 /// spectral derivative matrix `D_{ij} = l'_j(xi_i)` for polynomial order `p`.
-pub fn gauss_lobatto(p: usize) -> (Vec<f64>, Vec<f64>, DMatrix<f64>) {
+pub fn gauss_lobatto(p: usize) -> (Vec<f64>, Vec<f64>, Mat<f64>) {
     let n = p + 1;
     let mut xi = vec![0.0; n];
     xi[0] = -1.0;
@@ -37,7 +37,7 @@ pub fn gauss_lobatto(p: usize) -> (Vec<f64>, Vec<f64>, DMatrix<f64>) {
         w[i] = 2.0 / ((p * (p + 1)) as f64 * pn * pn);
     }
 
-    let mut d = DMatrix::<f64>::zeros(n, n);
+    let mut d = Mat::<f64>::zeros(n, n);
     for i in 0..n {
         for j in 0..n {
             if i != j {
@@ -87,16 +87,16 @@ pub struct FeDvr {
     /// Quadrature weights `w_i` at interior nodes.
     pub w: Vec<f64>,
     /// Non-relativistic kinetic energy matrix `T = -1/2 d^2/dr^2` in orthonormal DVR basis.
-    pub t_kin: DMatrix<f64>,
+    pub t_kin: Mat<f64>,
     /// First-derivative matrix `D_r` (anti-Hermitian up to boundary term at `r_max`).
-    pub d_r: DMatrix<f64>,
+    pub d_r: Mat<f64>,
     /// Boundary surface amplitude `phi_i(r_max)` (`nonzero` only on last node when `!right_dirichlet`).
     pub boundary_amp: f64,
     // Element-local geometry retained for exact ZORA assembly
     elem_maps: Vec<Vec<Option<usize>>>,
     elem_h: Vec<f64>,
     ref_w: Vec<f64>,
-    ref_d: DMatrix<f64>,
+    ref_d: Mat<f64>,
 }
 
 impl FeDvr {
@@ -159,8 +159,8 @@ impl FeDvr {
             elem_maps.push(map);
         }
 
-        let mut t_kin = DMatrix::<f64>::zeros(n_int, n_int);
-        let mut d_r = DMatrix::<f64>::zeros(n_int, n_int);
+        let mut t_kin = Mat::<f64>::zeros(n_int, n_int);
+        let mut d_r = Mat::<f64>::zeros(n_int, n_int);
         for (e, map) in elem_maps.iter().enumerate() {
             let jac = 2.0 / elem_h[e];
             let scale_t = 0.5 * jac; // 0.5 * (2/h) * w_k * D_{ka} * D_{kb}
@@ -209,9 +209,9 @@ impl FeDvr {
     /// factor `m_r[i] = 1 / (1 - V_loc(r_i) / (2 c^2))`:
     ///
     /// `T_ZORA(kappa) = 1/2 * (d/dr + kappa/r)^dagger * M(r) * (d/dr + kappa/r)`.
-    pub fn build_zora_t(&self, kappa: i32, m_r: &[f64]) -> DMatrix<f64> {
+    pub fn build_zora_t(&self, kappa: i32, m_r: &[f64]) -> Mat<f64> {
         let n = self.n();
-        let mut t = DMatrix::<f64>::zeros(n, n);
+        let mut t = Mat::<f64>::zeros(n, n);
         let kf = kappa as f64;
         for (e, map) in self.elem_maps.iter().enumerate() {
             let jac = 2.0 / self.elem_h[e];
@@ -250,12 +250,7 @@ impl FeDvr {
 
     /// Build `T_ZORA(kappa)` including the finite-nucleus origin Gauss-Lobatto endpoint term
     /// `0.25 * h_0 * w_0^ref * M(0) * [(1 + kappa) u'(0)]^2` when `V_N(0)` is finite (`m0_origin > 0`).
-    pub fn build_zora_t_with_origin(
-        &self,
-        kappa: i32,
-        m_r: &[f64],
-        m0_origin: f64,
-    ) -> DMatrix<f64> {
+    pub fn build_zora_t_with_origin(&self, kappa: i32, m_r: &[f64], m0_origin: f64) -> Mat<f64> {
         let mut t = self.build_zora_t(kappa, m_r);
         if m0_origin > 0.0 {
             let pref = 0.25 * self.elem_h[0] * self.ref_w[0] * m0_origin;
@@ -305,7 +300,7 @@ impl FeDvr {
     /// is the normalized DVR coefficient so `u(r_i) = psi_i / sqrt(w_i)`), the radial Slater
     /// multipole potential `y_k(r_i) / r_i = int r_<^k / r_>^(k+1) u_a(r') u_b(r') dr'` equals
     /// `(G^(k) * (psi_a .* psi_b))_i` directly!
-    pub fn build_poisson_kernels(&self, k_max: usize) -> Vec<DMatrix<f64>> {
+    pub fn build_poisson_kernels(&self, k_max: usize) -> Vec<Mat<f64>> {
         let n = self.n();
         let mut kernels = Vec::with_capacity(k_max + 1);
         for k in 0..=k_max {
@@ -316,7 +311,7 @@ impl FeDvr {
             // If !right_dirichlet, enforce Dirichlet on last node by working on interior 0..n-1
             // and setting boundary value analytically.
             let m_dim = if self.right_dirichlet { n } else { n - 1 };
-            let mut a_mat = DMatrix::<f64>::zeros(m_dim, m_dim);
+            let mut a_mat = Mat::<f64>::zeros(m_dim, m_dim);
             for i in 0..m_dim {
                 for j in 0..m_dim {
                     a_mat[(i, j)] = 2.0 * self.t_kin[(i, j)];
@@ -324,9 +319,10 @@ impl FeDvr {
                 let ri = self.r[i];
                 a_mat[(i, i)] += kf * (kf + 1.0) / (ri * ri);
             }
-            let a_inv = a_mat.try_inverse().expect("FE-DVR Poisson operator must be invertible");
+            let a_inv = crate::linalg::lu_try_inverse(&a_mat)
+                .expect("FE-DVR Poisson operator must be invertible");
 
-            let mut gk = DMatrix::<f64>::zeros(n, n);
+            let mut gk = Mat::<f64>::zeros(n, n);
             let scale = 2.0 * kf + 1.0;
             for i in 0..n {
                 let ri = self.r[i];
@@ -353,44 +349,34 @@ impl FeDvr {
 
     /// Verified symmetric eigensolver returning ascending `(eigenvalues, eigenvectors)`.
     ///
-    /// Guards against rare `nalgebra::SymmetricEigen` implicit tridiagonal-QR eigenvector
-    /// orthogonality loss on stiff high-order FE-DVR matrices (where `max_eig ~ 10^8 Ha`)
+    /// Guards against rare symmetric eigensolver eigenvector orthogonality loss
+    /// on stiff high-order FE-DVR matrices (where `max_eig ~ 10^8 Ha`)
     /// by checking per-vector residuals `||H u_k - E_k u_k||_2` and orthogonality `U^T U - I`,
     /// repairing any degraded eigenpair via safeguarded shifted inverse iteration, two-pass
     /// modified Gram-Schmidt reorthogonalization, and subspace Rayleigh-Ritz projection.
-    pub fn checked_symmetric_eigen(h: &DMatrix<f64>) -> (Vec<f64>, DMatrix<f64>) {
+    pub fn checked_symmetric_eigen(h: &Mat<f64>) -> (Vec<f64>, Mat<f64>) {
         let n = h.nrows();
-        let mut hs = DMatrix::<f64>::zeros(n, n);
-        for i in 0..n {
-            for j in 0..=i {
-                let v = 0.5 * (h[(i, j)] + h[(j, i)]);
-                hs[(i, j)] = v;
-                hs[(j, i)] = v;
-            }
-        }
-        let eig = hs.clone().symmetric_eigen();
-        let mut order: Vec<usize> = (0..n).collect();
-        order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
-        let mut vals: Vec<f64> = Vec::with_capacity(n);
-        let mut vecs = DMatrix::<f64>::zeros(n, n);
-        for (new_c, &old_c) in order.iter().enumerate() {
-            vals.push(eig.eigenvalues[old_c]);
-            vecs.set_column(new_c, &eig.eigenvectors.column(old_c));
-        }
+        let hs = crate::linalg::symmetrize(h);
+        let (mut vals, mut vecs) = crate::linalg::symmetric_eigen_presym(&hs);
 
-        // Check per-pair residuals and column orthogonality
+        // Check per-pair residuals via a single blocked GEMM `H * U` and column orthogonality `U^T U`
+        let hv = crate::linalg::matmul(&hs, &vecs);
         let mut bad: Vec<usize> = Vec::new();
         for (k, &ek) in vals.iter().enumerate() {
-            let uk = vecs.column(k).into_owned();
-            let res = (&hs * &uk - &uk * ek).norm();
+            let mut res2 = 0.0_f64;
+            for i in 0..n {
+                let d = hv[(i, k)] - ek * vecs[(i, k)];
+                res2 += d * d;
+            }
+            let res = res2.sqrt();
             let tol = 1.0e-7 * (ek.abs() + 1.0);
             if !res.is_finite() || res > tol {
                 bad.push(k);
             }
         }
         if bad.is_empty() {
-            // Quick check for orthogonality drift on low-lying vectors against all columns
-            let gram = vecs.transpose() * &vecs;
+            // Check orthogonality drift across all eigenvectors
+            let gram = crate::linalg::matmul_tr_a(&vecs, &vecs);
             for k in 0..n {
                 let mut max_off = (gram[(k, k)] - 1.0).abs();
                 for j in 0..n {
@@ -411,32 +397,32 @@ impl FeDvr {
             }
             let good_cols: Vec<usize> = (0..n).filter(|&i| !is_bad[i]).collect();
 
-            let mut refined_cols: Vec<DVector<f64>> = Vec::with_capacity(bad.len());
+            let mut refined_cols: Vec<Col<f64>> = Vec::with_capacity(bad.len());
             for (bi, &k) in bad.iter().enumerate() {
                 let ek = vals[k];
-                let mut w = vecs.column(k).into_owned();
-                let init_res = (&hs * &w - &w * ek).norm();
+                let mut w = vecs.col(k).to_owned();
+                let init_res = (crate::linalg::matvec(&hs, &w) - Scale(ek) * &w).norm_l2();
                 // Build a clean starting vector orthogonal to all good & previously refined columns
                 if !init_res.is_finite() || init_res > 1.0e-2 * (ek.abs() + 1.0) {
-                    w = DVector::from_fn(n, |i, _| {
+                    w = Col::from_fn(n, |i| {
                         let phase = ((i + 1) * (k + 3) + bi * 17) as f64;
                         (phase * 0.713_19).sin() + 0.37 * (phase * 1.319_7).cos()
                     });
                 }
                 for _pass in 0..2 {
                     for &g in &good_cols {
-                        let ug = vecs.column(g);
-                        let dot = ug.dot(&w);
-                        w -= ug * dot;
+                        let ug = vecs.col(g);
+                        let dot = crate::linalg::dot(ug, w.as_ref());
+                        w -= Scale(dot) * ug;
                     }
                     for prev in &refined_cols {
-                        let dot = prev.dot(&w);
-                        w -= prev * dot;
+                        let dot = crate::linalg::dot(prev.as_ref(), w.as_ref());
+                        w -= Scale(dot) * prev;
                     }
                 }
-                let wn = w.norm();
+                let wn = w.norm_l2();
                 if wn > 1.0e-14 {
-                    w /= wn;
+                    w /= Scale(wn);
                 }
 
                 // Safeguarded shifted inverse iteration around nominal eigenvalue ek
@@ -445,29 +431,31 @@ impl FeDvr {
                 for i in 0..n {
                     h_sh[(i, i)] -= shift;
                 }
-                let mut lu = h_sh.lu();
+                let mut lu = crate::linalg::LuFactor::new(&h_sh);
                 let mut best_w = w.clone();
-                let mut best_mu = best_w.dot(&(&hs * &best_w));
-                let mut best_res = (&hs * &best_w - &best_w * best_mu).norm();
+                let hs_best_w = crate::linalg::matvec(&hs, &best_w);
+                let mut best_mu = crate::linalg::dot(best_w.as_ref(), hs_best_w.as_ref());
+                let mut best_res = (&hs_best_w - Scale(best_mu) * &best_w).norm_l2();
 
                 for step in 0..10 {
-                    if let Some(mut sol) = lu.solve(&w) {
+                    if let Some(mut sol) = lu.solve_vec(&w) {
                         for _pass in 0..2 {
                             for &g in &good_cols {
-                                let ug = vecs.column(g);
-                                let dot = ug.dot(&sol);
-                                sol -= ug * dot;
+                                let ug = vecs.col(g);
+                                let dot = crate::linalg::dot(ug, sol.as_ref());
+                                sol -= Scale(dot) * ug;
                             }
                             for prev in &refined_cols {
-                                let dot = prev.dot(&sol);
-                                sol -= prev * dot;
+                                let dot = crate::linalg::dot(prev.as_ref(), sol.as_ref());
+                                sol -= Scale(dot) * prev;
                             }
                         }
-                        let nm = sol.norm();
+                        let nm = sol.norm_l2();
                         if nm > 1.0e-14 && nm.is_finite() {
-                            w = sol / nm;
-                            let mu = w.dot(&(&hs * &w));
-                            let res = (&hs * &w - &w * mu).norm();
+                            w = crate::linalg::scale_col(&sol, 1.0 / nm);
+                            let hs_w = crate::linalg::matvec(&hs, &w);
+                            let mu = crate::linalg::dot(w.as_ref(), hs_w.as_ref());
+                            let res = (&hs_w - Scale(mu) * &w).norm_l2();
                             if res < best_res {
                                 best_res = res;
                                 best_mu = mu;
@@ -482,7 +470,7 @@ impl FeDvr {
                                 for i in 0..n {
                                     h_sh[(i, i)] -= shift;
                                 }
-                                lu = h_sh.lu();
+                                lu = crate::linalg::LuFactor::new(&h_sh);
                             }
                         } else {
                             break;
@@ -496,22 +484,24 @@ impl FeDvr {
 
             // Rayleigh-Ritz diagonalization inside the refined subspace for exact mutual orthogonality
             let m_bad = bad.len();
-            let mut q_mat = DMatrix::<f64>::zeros(n, m_bad);
+            let mut q_mat = Mat::<f64>::zeros(n, m_bad);
             for (c, col_v) in refined_cols.into_iter().enumerate() {
-                q_mat.set_column(c, &col_v);
+                q_mat.col_mut(c).copy_from(&col_v);
             }
             if m_bad == 1 {
                 let k = bad[0];
-                let u = q_mat.column(0).into_owned();
-                vals[k] = u.dot(&(&hs * &u));
-                vecs.set_column(k, &u);
+                let u = q_mat.col(0).to_owned();
+                let hs_u = crate::linalg::matvec(&hs, &u);
+                vals[k] = crate::linalg::dot(u.as_ref(), hs_u.as_ref());
+                vecs.col_mut(k).copy_from(&u);
             } else {
-                let h_sub = q_mat.transpose() * (&hs * &q_mat);
-                let sub_eig = h_sub.symmetric_eigen();
-                let q_rot = &q_mat * sub_eig.eigenvectors;
+                let h_q = crate::linalg::matmul(&hs, &q_mat);
+                let h_sub = crate::linalg::matmul_tr_a(&q_mat, &h_q);
+                let (sub_vals, sub_vecs) = crate::linalg::symmetric_eigen(&h_sub);
+                let q_rot = crate::linalg::matmul(&q_mat, &sub_vecs);
                 for (c, &k) in bad.iter().enumerate() {
-                    vals[k] = sub_eig.eigenvalues[c];
-                    vecs.set_column(k, &q_rot.column(c));
+                    vals[k] = sub_vals[c];
+                    vecs.col_mut(k).copy_from(q_rot.col(c));
                 }
             }
 
@@ -519,10 +509,10 @@ impl FeDvr {
             let mut order2: Vec<usize> = (0..n).collect();
             order2.sort_by(|&a, &b| vals[a].total_cmp(&vals[b]));
             let mut vals_sorted = Vec::with_capacity(n);
-            let mut vecs_sorted = DMatrix::<f64>::zeros(n, n);
+            let mut vecs_sorted = Mat::<f64>::zeros(n, n);
             for (new_c, &old_c) in order2.iter().enumerate() {
                 vals_sorted.push(vals[old_c]);
-                vecs_sorted.set_column(new_c, &vecs.column(old_c));
+                vecs_sorted.col_mut(new_c).copy_from(vecs.col(old_c));
             }
             return (vals_sorted, vecs_sorted);
         }
@@ -535,12 +525,12 @@ impl FeDvr {
     ///
     /// `sum_m (E_m - E_0) |<m | r | 0>|^2 == <0 | r (H2 r - r H1) | 0>`
     /// and `<m | H2 r - r H1 | 0> == (E_m - E_0) <m | r | 0>`.
-    pub fn check_commutator_gauge(&self, h1: &DMatrix<f64>, h2: &DMatrix<f64>) -> (f64, f64) {
+    pub fn check_commutator_gauge(&self, h1: &Mat<f64>, h2: &Mat<f64>) -> (f64, f64) {
         let n = self.n();
         let (evals1, evecs1) = Self::checked_symmetric_eigen(h1);
         let (evals2, evecs2) = Self::checked_symmetric_eigen(h2);
         let e0 = evals1[0];
-        let psi0 = evecs1.column(0).into_owned();
+        let psi0 = evecs1.col(0).to_owned();
 
         // Vector r * psi0
         let mut r_psi0 = psi0.clone();
@@ -548,8 +538,8 @@ impl FeDvr {
             r_psi0[i] *= self.r[i];
         }
         // Generalized velocity-length check: <m | H2 r - r H1 | 0> == (E_m - E_0) <m | r | 0>
-        let h2_r_psi0 = h2 * &r_psi0;
-        let mut r_h1_psi0 = h1 * &psi0;
+        let h2_r_psi0 = crate::linalg::matvec(h2, &r_psi0);
+        let mut r_h1_psi0 = crate::linalg::matvec(h1, &psi0);
         for i in 0..n {
             r_h1_psi0[i] *= self.r[i];
         }
@@ -558,9 +548,9 @@ impl FeDvr {
         let mut max_gauge_err = 0.0f64;
         let mut sum_osc = 0.0;
         for (m, &em) in evals2.iter().enumerate() {
-            let psim = evecs2.column(m);
-            let d_len = psim.dot(&r_psi0);
-            let d_vel = psim.dot(&comm_psi0);
+            let psim = evecs2.col(m);
+            let d_len = crate::linalg::dot(psim, r_psi0.as_ref());
+            let d_vel = crate::linalg::dot(psim, comm_psi0.as_ref());
             sum_osc += (em - e0) * d_len * d_len;
             if d_len.abs() > 1.0e-3 && (em - e0).abs() > 1.0e-5 {
                 let err = (d_vel - (em - e0) * d_len).abs() / ((em - e0) * d_len).abs();
@@ -568,7 +558,7 @@ impl FeDvr {
             }
         }
         // Exact generalized TRK right-hand side: <0 | r (H2 r - r H1) | 0>
-        let rhs_trk = r_psi0.dot(&comm_psi0);
+        let rhs_trk = crate::linalg::dot(r_psi0.as_ref(), comm_psi0.as_ref());
         let trk_err = (sum_osc - rhs_trk).abs() / rhs_trk.abs().max(1.0);
         (max_gauge_err, trk_err)
     }
@@ -587,7 +577,7 @@ mod tests {
 
     #[test]
     fn stiff_p9_rb_zora_df_trk_and_gauge_identities_hold() {
-        // Regression test for nalgebra symmetric_eigen orthogonality loss at p = 9 (max_eig ~ 5e7 Ha)
+        // Regression test for stiff symmetric_eigen orthogonality loss at p = 9 (max_eig ~ 5e7 Ha)
         let edges = FeDvr::graded_edges(55.0, 12, 10, 0.003, 6.0, 1.35);
         let grid = FeDvr::new(edges, 9, true);
         let g_k = grid.build_poisson_kernels(4);

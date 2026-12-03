@@ -41,13 +41,13 @@ fn exact_hydrogen_seaton_n150_and_trk_gauge() {
     for i in 0..n {
         h0[(i, i)] += -1.0 / grid.r[i];
     }
-    let eig = h0.symmetric_eigen();
+    let (eig_vals, eig_vecs) = FeDvr::checked_symmetric_eigen(&h0);
     let b_amp = grid.boundary_amp;
     let eval_rmat = |e_au: f64| -> f64 {
         let mut r_mat = 0.0;
-        for k in 0..n {
-            let phi_r0 = eig.eigenvectors[(n - 1, k)] * b_amp;
-            r_mat += (phi_r0 * phi_r0) / (eig.eigenvalues[k] - e_au);
+        for (k, &ev) in eig_vals.iter().enumerate() {
+            let phi_r0 = eig_vecs[(n - 1, k)] * b_amp;
+            r_mat += (phi_r0 * phi_r0) / (ev - e_au);
         }
         0.5 * r_mat
     };

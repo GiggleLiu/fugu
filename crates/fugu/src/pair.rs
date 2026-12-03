@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::f64::consts::PI;
 
-use nalgebra::DMatrix;
+use colmat::{Mat, Scale};
 use serde::{Deserialize, Serialize};
 
 use crate::alkali::AlkaliAtom;
@@ -681,9 +681,9 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
     }
 
     let dim = basis.len();
-    let mut m_dd = DMatrix::<f64>::zeros(dim, dim);
-    let mut m_dq = DMatrix::<f64>::zeros(dim, dim);
-    let mut m_qq = DMatrix::<f64>::zeros(dim, dim);
+    let mut m_dd = Mat::<f64>::zeros(dim, dim);
+    let mut m_dq = Mat::<f64>::zeros(dim, dim);
+    let mut m_qq = Mat::<f64>::zeros(dim, dim);
 
     let mut rad_cache1: HashMap<(usize, usize, usize, usize, usize), f64> = HashMap::new();
     let mut rad_cache2: HashMap<(usize, usize, usize, usize, usize), f64> = HashMap::new();
@@ -788,30 +788,30 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
         let r_au = r_um / A0_UM;
         let inv_r3 = 1.0 / (r_au * r_au * r_au);
 
-        let mut h = &m_dd * inv_r3;
+        let mut h = Scale(inv_r3) * &m_dd;
         if order >= 4 {
             let inv_r4 = inv_r3 / r_au;
-            h += &m_dq * inv_r4;
+            h += Scale(inv_r4) * &m_dq;
         }
         if order >= 5 {
             let inv_r5 = inv_r3 / (r_au * r_au);
-            h += &m_qq * inv_r5;
+            h += Scale(inv_r5) * &m_qq;
         }
         for (idx, ps) in basis.iter().enumerate().skip(1) {
             h[(idx, idx)] += ps.defect_au;
         }
 
-        let eig = h.symmetric_eigen();
+        let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
         let mut best_col = 0usize;
         let mut best_ov = -1.0f64;
         for c in 0..dim {
-            let ov = eig.eigenvectors[(0, c)].powi(2);
+            let ov = eig_vecs[(0, c)].powi(2);
             if ov > best_ov {
                 best_ov = ov;
                 best_col = c;
             }
         }
-        let e_shift_mhz = eig.eigenvalues[best_col] * HA_TO_MHZ;
+        let e_shift_mhz = eig_vals[best_col] * HA_TO_MHZ;
         let pert_c6_mhz = (c6_ghz_um6 * 1.0e3) / r_um.powi(6);
         let pert_tot_mhz = pert_c6_mhz
             + if order >= 5 { (c5_ghz_um5 * 1.0e3) / r_um.powi(5) } else { 0.0 }
@@ -820,7 +820,7 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
         let mut max_adm = 0.0f64;
         let mut adm_lbl = "none".to_string();
         for (idx, ps) in basis.iter().enumerate().skip(1) {
-            let w = eig.eigenvectors[(idx, best_col)].powi(2);
+            let w = eig_vecs[(idx, best_col)].powi(2);
             if w > max_adm {
                 max_adm = w;
                 adm_lbl = format!("{} ({:.1}%)", ps.label(), 100.0 * w);

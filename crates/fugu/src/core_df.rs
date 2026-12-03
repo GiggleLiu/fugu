@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use crate::par::*;
 use anyhow::Result;
-use nalgebra::{DMatrix, DVector};
+use colmat::{Col, Mat, Scale};
 use serde::{Deserialize, Serialize};
 
 use crate::angular::{c_rel_exchange, ck_j, wigner6j};
@@ -107,10 +107,10 @@ pub fn build_fock_exchange(
     lv: usize,
     jv: f64,
     orbitals: &[CoreOrbital],
-    g_k: &[DMatrix<f64>],
-) -> DMatrix<f64> {
+    g_k: &[Mat<f64>],
+) -> Mat<f64> {
     let n = g_k[0].nrows();
-    let mut k_mat = DMatrix::<f64>::zeros(n, n);
+    let mut k_mat = Mat::<f64>::zeros(n, n);
     let k_max = g_k.len() - 1;
 
     for orb in orbitals {
@@ -146,7 +146,7 @@ pub fn solve_frozen_core_rel_hf_znet(
     z: u32,
     z_net: u32,
     grid: &FeDvr,
-    g_k: &[DMatrix<f64>],
+    g_k: &[Mat<f64>],
 ) -> (Vec<f64>, Vec<CoreOrbital>) {
     let n = grid.n();
     let zf = z as f64;
@@ -183,7 +183,7 @@ pub fn solve_frozen_core_rel_hf_znet(
         let m_r = FeDvr::zora_mass_factor(&v_loc);
 
         let mut next_orbs = Vec::with_capacity(subshells.len());
-        let mut rho = DVector::<f64>::zeros(n);
+        let mut rho = Col::<f64>::zeros(n);
 
         for (&(lc, kap), list) in &by_lj {
             let jc = list[0].1;
@@ -199,8 +199,7 @@ pub fn solve_frozen_core_rel_hf_znet(
 
             for (idx_shell, &(nc, jv)) in list.iter().enumerate() {
                 let e_val = evals[idx_shell];
-                let psi_vec = evecs.column(idx_shell).into_owned();
-                let mut psi: Vec<f64> = psi_vec.iter().copied().collect();
+                let mut psi: Vec<f64> = crate::linalg::mat_col_as_slice(&evecs, idx_shell).to_vec();
                 // Fix sign so inner lobe is positive
                 if let Some(&first_sig) = psi.iter().find(|&&v| v.abs() > 1.0e-4) {
                     if first_sig < 0.0 {
@@ -224,7 +223,7 @@ pub fn solve_frozen_core_rel_hf_znet(
             }
         }
 
-        let v_dir_new = &g_k[0] * &rho;
+        let v_dir_new = crate::linalg::matvec(&g_k[0], &rho);
         let mut max_diff = 0.0f64;
         for i in 0..n {
             let vn = v_dir_new[i];
@@ -245,7 +244,7 @@ pub fn solve_frozen_core_rel_hf_znet(
 pub fn solve_frozen_core_rel_hf(
     z: u32,
     grid: &FeDvr,
-    g_k: &[DMatrix<f64>],
+    g_k: &[Mat<f64>],
 ) -> (Vec<f64>, Vec<CoreOrbital>) {
     solve_frozen_core_rel_hf_znet(z, 1, grid, g_k)
 }
@@ -264,7 +263,7 @@ pub fn solve_frozen_core_rel_hf(
 pub fn solve_rel_rpa_core_full(
     z: u32,
     grid: &FeDvr,
-    g_k: &[DMatrix<f64>],
+    g_k: &[Mat<f64>],
     v_dir: &[f64],
     orbitals: &[CoreOrbital],
     omega_au: f64,
@@ -278,7 +277,7 @@ pub fn solve_rel_rpa_core_full(
     let m_r = FeDvr::zora_mass_factor(&v_loc);
 
     // Virtual eigenspectra for every dipole-accessible (l', j', kappa') channel
-    type VirtSpec = (f64, Vec<f64>, DMatrix<f64>);
+    type VirtSpec = (f64, Vec<f64>, Mat<f64>);
     let mut spec: BTreeMap<(usize, i32), VirtSpec> = BTreeMap::new();
     let mut chan_keys: Vec<(usize, i32, f64)> = Vec::new();
     for orb in orbitals {
@@ -307,17 +306,11 @@ pub fn solve_rel_rpa_core_full(
             h[(i, i)] += v_loc[i];
         }
         h += build_fock_exchange(lp, jp, orbitals, g_k);
-        let eig = h.symmetric_eigen();
-        let mut order: Vec<usize> = (0..n).collect();
-        order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
+        let (evals, evecs) = crate::linalg::symmetric_eigen(&h);
         let n_occ = orbitals.iter().filter(|o| o.l == lp && o.kappa == kap).count();
         let n_virt = n.saturating_sub(n_occ);
-        let mut ev_v = Vec::with_capacity(n_virt);
-        let mut vc_v = DMatrix::<f64>::zeros(n, n_virt);
-        for (col_new, &col_old) in order.iter().skip(n_occ).enumerate() {
-            ev_v.push(eig.eigenvalues[col_old]);
-            vc_v.set_column(col_new, &eig.eigenvectors.column(col_old));
-        }
+        let ev_v = evals[n_occ..].to_vec();
+        let vc_v = evecs.subcols(n_occ, n_virt).to_owned();
         spec.insert((lp, kap), (jp, ev_v, vc_v));
     }
 
@@ -343,7 +336,7 @@ pub fn solve_rel_rpa_core_full(
 
     // Precompute core-pair potentials y_k(a, b) = G^(k) * (psi_a .* psi_b)
     let k_max = g_k.len() - 1;
-    let mut pair_yk: BTreeMap<(usize, usize, usize), DVector<f64>> = BTreeMap::new();
+    let mut pair_yk: BTreeMap<(usize, usize, usize), Col<f64>> = BTreeMap::new();
     for (ia, oa) in orbitals.iter().enumerate() {
         for (ib, ob) in orbitals.iter().enumerate() {
             if ib < ia {
@@ -352,11 +345,11 @@ pub fn solve_rel_rpa_core_full(
             let mut k = oa.l.abs_diff(ob.l);
             let k_hi = (oa.l + ob.l).min(k_max);
             while k <= k_hi {
-                let mut prod = DVector::<f64>::zeros(n);
+                let mut prod = Col::<f64>::zeros(n);
                 for i in 0..n {
                     prod[i] = oa.psi[i] * ob.psi[i];
                 }
-                let yk = &g_k[k] * &prod;
+                let yk = crate::linalg::matvec(&g_k[k], &prod);
                 pair_yk.insert((ia, ib, k), yk.clone());
                 pair_yk.insert((ib, ia, k), yk);
                 k += 2;
@@ -364,25 +357,25 @@ pub fn solve_rel_rpa_core_full(
         }
     }
 
-    let mut u_vecs: Vec<DVector<f64>> = vec![DVector::zeros(n); pairs.len()];
+    let mut u_vecs: Vec<Col<f64>> = vec![Col::zeros(n); pairs.len()];
     let w2 = omega_au * omega_au;
 
     for _iter in 0..60 {
-        let mut drho1 = DVector::<f64>::zeros(n);
+        let mut drho1 = Col::<f64>::zeros(n);
         for (idx, pc) in pairs.iter().enumerate() {
             let ca = &orbitals[pc.orb_idx].psi;
             for i in 0..n {
                 drho1[i] += pc.c1 * ca[i] * u_vecs[idx][i];
             }
         }
-        let dv_dir_vec = (&g_k[1] * &drho1) * (2.0 / 3.0);
+        let dv_dir_vec = Scale(2.0 / 3.0) * crate::linalg::matvec(&g_k[1], &drho1);
 
         let mut new_u = Vec::with_capacity(pairs.len());
         let mut max_du = 0.0f64;
 
         for (idx, pc) in pairs.iter().enumerate() {
             let oa = &orbitals[pc.orb_idx];
-            let mut rhs = DVector::<f64>::zeros(n);
+            let mut rhs = Col::<f64>::zeros(n);
             for i in 0..n {
                 rhs[i] = -pc.c1 * (grid.r[i] + dv_dir_vec[i]) * oa.psi[i];
             }
@@ -390,7 +383,7 @@ pub fn solve_rel_rpa_core_full(
             for (jdx, pc2) in pairs.iter().enumerate() {
                 let ob = &orbitals[pc2.orb_idx];
                 let u_b = &u_vecs[jdx];
-                if u_b.norm() == 0.0 {
+                if u_b.norm_l2() == 0.0 {
                     continue;
                 }
 
@@ -444,11 +437,11 @@ pub fn solve_rel_rpa_core_full(
                         * w6
                         * ck_j(pc.lp, pc.jp, ob.l, ob.j, k)
                         * ck_j(pc2.lp, pc2.jp, oa.l, oa.j, k);
-                    let mut prod = DVector::<f64>::zeros(n);
+                    let mut prod = Col::<f64>::zeros(n);
                     for i in 0..n {
                         prod[i] = u_b[i] * oa.psi[i];
                     }
-                    let gk_p = gk_mat * &prod;
+                    let gk_p = crate::linalg::matvec(gk_mat, &prod);
                     for i in 0..n {
                         rhs[i] += coef_y * gk_p[i] * ob.psi[i];
                     }
@@ -456,17 +449,17 @@ pub fn solve_rel_rpa_core_full(
             }
 
             let (_, ev_v, vc_v) = &spec[&(pc.lp, pc.kap)];
-            let mut coeff = vc_v.transpose() * &rhs;
+            let mut coeff = crate::linalg::matvec_tr(vc_v, &rhs);
             for (m, &ev) in ev_v.iter().enumerate() {
                 let de = ev - oa.energy_au;
                 coeff[m] *= de / (de * de - w2);
             }
-            let u_sol = vc_v * &coeff;
-            let diff = (&u_sol - &u_vecs[idx]).norm();
+            let u_sol = crate::linalg::matvec(vc_v, &coeff);
+            let diff = (&u_sol - &u_vecs[idx]).norm_l2();
             if diff > max_du {
                 max_du = diff;
             }
-            new_u.push(&u_vecs[idx] * 0.4 + &u_sol * 0.6);
+            new_u.push(Scale(0.4) * &u_vecs[idx] + Scale(0.6) * &u_sol);
         }
 
         u_vecs = new_u;
@@ -475,21 +468,21 @@ pub fn solve_rel_rpa_core_full(
         }
     }
 
-    let mut drho1 = DVector::<f64>::zeros(n);
+    let mut drho1 = Col::<f64>::zeros(n);
     for (idx, pc) in pairs.iter().enumerate() {
         let ca = &orbitals[pc.orb_idx].psi;
         for i in 0..n {
             drho1[i] += pc.c1 * ca[i] * u_vecs[idx][i];
         }
     }
-    let dv_dir_vec = (&g_k[1] * &drho1) * (2.0 / 3.0);
+    let dv_dir_vec = Scale(2.0 / 3.0) * crate::linalg::matvec(&g_k[1], &drho1);
     let mut alpha_d = 0.0;
     for i in 0..n {
         alpha_d -= (2.0 / 3.0) * grid.r[i] * drho1[i];
     }
     let mut beta_core = 0.0;
     for uv in &u_vecs {
-        beta_core += (1.0 / 3.0) * uv.dot(uv);
+        beta_core += (1.0 / 3.0) * crate::linalg::dot(uv.as_ref(), uv.as_ref());
     }
 
     let rpa_channels: Vec<RpaResponseChannel> = pairs
@@ -499,18 +492,18 @@ pub fn solve_rel_rpa_core_full(
             oi: pc.orb_idx,
             lp: pc.lp,
             jp: pc.jp,
-            u: u.iter().copied().collect(),
+            u: crate::linalg::col_as_slice(&u).to_vec(),
         })
         .collect();
 
-    (alpha_d, beta_core, dv_dir_vec.iter().copied().collect(), rpa_channels)
+    (alpha_d, beta_core, crate::linalg::col_as_slice(&dv_dir_vec).to_vec(), rpa_channels)
 }
 
 /// Backward-compatible wrapper returning `(alpha_d(omega), beta_core, dV_dir_rpa)`.
 pub fn solve_rel_rpa_core(
     z: u32,
     grid: &FeDvr,
-    g_k: &[DMatrix<f64>],
+    g_k: &[Mat<f64>],
     v_dir: &[f64],
     orbitals: &[CoreOrbital],
     omega_au: f64,
@@ -523,7 +516,7 @@ pub fn solve_rel_rpa_core(
 /// `(d_RPA_red | psi2>)` mapping `(l2, j2)` into `(l1, j1)` on the FE-DVR grid.
 ///
 /// Includes bare `r`, direct Hartree screening `dV_dir(r)`, and exact Wigner-6j `X`/`Y` exchange
-/// screening `dV_ex[u]`. Taking `psi1.dot(&result)` equals `<1 || d_RPA || 2>` in `e a0`.
+/// screening `dV_ex[u]`. Taking `psi1^T result` equals `<1 || d_RPA || 2>` in `e a0`.
 #[allow(clippy::too_many_arguments)]
 pub fn apply_rpa_dipole_to_vec(
     lv1: usize,
@@ -532,17 +525,17 @@ pub fn apply_rpa_dipole_to_vec(
     jv2: f64,
     psi2: &[f64],
     grid: &FeDvr,
-    g_k: &[DMatrix<f64>],
+    g_k: &[Mat<f64>],
     orbitals: &[CoreOrbital],
     dv_dir: &[f64],
     rpa_u: &[RpaResponseChannel],
-) -> DVector<f64> {
+) -> Col<f64> {
     let n = grid.n();
     let c1 = ck_j(lv1, jv1, lv2, jv2, 1);
     if c1.abs() < 1.0e-14 {
-        return DVector::zeros(n);
+        return Col::zeros(n);
     }
-    let mut out = DVector::<f64>::zeros(n);
+    let mut out = Col::<f64>::zeros(n);
     for i in 0..n {
         out[i] = c1 * (grid.r[i] + dv_dir[i]) * psi2[i];
     }
@@ -569,8 +562,8 @@ pub fn apply_rpa_dipole_to_vec(
             let coef =
                 ph * w6 * ck_j(lv1, jv1, item.lp, item.jp, k) * ck_j(ob.l, ob.j, lv2, jv2, k);
             if coef.abs() > 1.0e-14 {
-                let prod = DVector::from_fn(n, |i, _| ob.psi[i] * psi2[i]);
-                let yk = gk * &prod;
+                let prod = Col::from_fn(n, |i| ob.psi[i] * psi2[i]);
+                let yk = crate::linalg::matvec(gk, &prod);
                 for i in 0..n {
                     out[i] -= coef * item.u[i] * yk[i];
                 }
@@ -591,8 +584,8 @@ pub fn apply_rpa_dipole_to_vec(
             let coef =
                 ph * w6 * ck_j(lv1, jv1, ob.l, ob.j, k) * ck_j(item.lp, item.jp, lv2, jv2, k);
             if coef.abs() > 1.0e-14 {
-                let prod = DVector::from_fn(n, |i, _| item.u[i] * psi2[i]);
-                let yk = gk * &prod;
+                let prod = Col::from_fn(n, |i| item.u[i] * psi2[i]);
+                let yk = crate::linalg::matvec(gk, &prod);
                 for i in 0..n {
                     out[i] -= coef * ob.psi[i] * yk[i];
                 }
@@ -612,17 +605,17 @@ pub fn apply_rpa_quadrupole_to_vec(
     jv2: f64,
     psi2: &[f64],
     grid: &FeDvr,
-    g_k: &[DMatrix<f64>],
+    g_k: &[Mat<f64>],
     orbitals: &[CoreOrbital],
     dv2_dir: &[f64],
     rpa_q_u: &[RpaResponseChannel],
-) -> DVector<f64> {
+) -> Col<f64> {
     let n = grid.n();
     let c2 = ck_j(lv1, jv1, lv2, jv2, 2);
     if c2.abs() < 1.0e-14 {
-        return DVector::zeros(n);
+        return Col::zeros(n);
     }
-    let mut out = DVector::<f64>::zeros(n);
+    let mut out = Col::<f64>::zeros(n);
     for i in 0..n {
         let r = grid.r[i];
         let dv = dv2_dir.get(i).copied().unwrap_or(0.0);
@@ -651,8 +644,8 @@ pub fn apply_rpa_quadrupole_to_vec(
             let coef =
                 ph * w6 * ck_j(lv1, jv1, item.lp, item.jp, k) * ck_j(ob.l, ob.j, lv2, jv2, k);
             if coef.abs() > 1.0e-14 {
-                let prod = DVector::from_fn(n, |i, _| ob.psi[i] * psi2[i]);
-                let yk = gk * &prod;
+                let prod = Col::from_fn(n, |i| ob.psi[i] * psi2[i]);
+                let yk = crate::linalg::matvec(gk, &prod);
                 for i in 0..n {
                     out[i] -= coef * item.u[i] * yk[i];
                 }
@@ -673,8 +666,8 @@ pub fn apply_rpa_quadrupole_to_vec(
             let coef =
                 ph * w6 * ck_j(lv1, jv1, ob.l, ob.j, k) * ck_j(item.lp, item.jp, lv2, jv2, k);
             if coef.abs() > 1.0e-14 {
-                let prod = DVector::from_fn(n, |i, _| item.u[i] * psi2[i]);
-                let yk = gk * &prod;
+                let prod = Col::from_fn(n, |i| item.u[i] * psi2[i]);
+                let yk = crate::linalg::matvec(gk, &prod);
                 for i in 0..n {
                     out[i] -= coef * ob.psi[i] * yk[i];
                 }
@@ -694,7 +687,7 @@ pub fn apply_rpa_quadrupole_to_vec(
 pub fn solve_rel_rpa_quadrupole_full(
     z: u32,
     grid: &FeDvr,
-    g_k: &[DMatrix<f64>],
+    g_k: &[Mat<f64>],
     v_dir: &[f64],
     orbitals: &[CoreOrbital],
 ) -> (f64, Vec<f64>, Vec<RpaResponseChannel>) {
@@ -706,7 +699,7 @@ pub fn solve_rel_rpa_quadrupole_full(
     let v_loc: Vec<f64> = grid.r.iter().enumerate().map(|(i, &r)| -zf / r + v_dir[i]).collect();
     let m_r = FeDvr::zora_mass_factor(&v_loc);
 
-    type VirtSpec = (f64, Vec<f64>, DMatrix<f64>);
+    type VirtSpec = (f64, Vec<f64>, Mat<f64>);
     let mut spec: BTreeMap<(usize, i32), VirtSpec> = BTreeMap::new();
     let mut chan_keys: Vec<(usize, i32, f64)> = Vec::new();
     for orb in orbitals {
@@ -738,17 +731,11 @@ pub fn solve_rel_rpa_quadrupole_full(
             h[(i, i)] += v_loc[i];
         }
         h += build_fock_exchange(lp, jp, orbitals, g_k);
-        let eig = h.symmetric_eigen();
-        let mut order: Vec<usize> = (0..n).collect();
-        order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
+        let (evals, evecs) = crate::linalg::symmetric_eigen(&h);
         let n_occ = orbitals.iter().filter(|o| o.l == lp && o.kappa == kap).count();
         let n_virt = n.saturating_sub(n_occ);
-        let mut ev_v = Vec::with_capacity(n_virt);
-        let mut vc_v = DMatrix::<f64>::zeros(n, n_virt);
-        for (col_new, &col_old) in order.iter().skip(n_occ).enumerate() {
-            ev_v.push(eig.eigenvalues[col_old]);
-            vc_v.set_column(col_new, &eig.eigenvectors.column(col_old));
-        }
+        let ev_v = evals[n_occ..].to_vec();
+        let vc_v = evecs.subcols(n_occ, n_virt).to_owned();
         spec.insert((lp, kap), (jp, ev_v, vc_v));
     }
 
@@ -777,7 +764,7 @@ pub fn solve_rel_rpa_quadrupole_full(
     }
 
     let k_max = g_k.len() - 1;
-    let mut pair_yk: BTreeMap<(usize, usize, usize), DVector<f64>> = BTreeMap::new();
+    let mut pair_yk: BTreeMap<(usize, usize, usize), Col<f64>> = BTreeMap::new();
     for (ia, oa) in orbitals.iter().enumerate() {
         for (ib, ob) in orbitals.iter().enumerate() {
             if ib < ia {
@@ -786,11 +773,11 @@ pub fn solve_rel_rpa_quadrupole_full(
             let mut k = oa.l.abs_diff(ob.l);
             let k_hi = (oa.l + ob.l).min(k_max);
             while k <= k_hi {
-                let mut prod = DVector::<f64>::zeros(n);
+                let mut prod = Col::<f64>::zeros(n);
                 for i in 0..n {
                     prod[i] = oa.psi[i] * ob.psi[i];
                 }
-                let yk = &g_k[k] * &prod;
+                let yk = crate::linalg::matvec(&g_k[k], &prod);
                 pair_yk.insert((ia, ib, k), yk.clone());
                 pair_yk.insert((ib, ia, k), yk);
                 k += 2;
@@ -799,24 +786,24 @@ pub fn solve_rel_rpa_quadrupole_full(
     }
 
     let r2: Vec<f64> = grid.r.iter().map(|&r| r * r).collect();
-    let mut u_vecs: Vec<DVector<f64>> = vec![DVector::zeros(n); pairs.len()];
+    let mut u_vecs: Vec<Col<f64>> = vec![Col::zeros(n); pairs.len()];
 
     for _iter in 0..45 {
-        let mut drho2 = DVector::<f64>::zeros(n);
+        let mut drho2 = Col::<f64>::zeros(n);
         for (idx, pc) in pairs.iter().enumerate() {
             let ca = &orbitals[pc.orb_idx].psi;
             for i in 0..n {
                 drho2[i] += pc.c2 * ca[i] * u_vecs[idx][i];
             }
         }
-        let dv2_dir = (&g_k[2] * &drho2) * (2.0 / 5.0);
+        let dv2_dir = Scale(2.0 / 5.0) * crate::linalg::matvec(&g_k[2], &drho2);
 
         let mut new_u = Vec::with_capacity(pairs.len());
         let mut max_du = 0.0f64;
 
         for (idx, pc) in pairs.iter().enumerate() {
             let oa = &orbitals[pc.orb_idx];
-            let mut rhs = DVector::<f64>::zeros(n);
+            let mut rhs = Col::<f64>::zeros(n);
             for i in 0..n {
                 rhs[i] = -pc.c2 * (r2[i] + dv2_dir[i]) * oa.psi[i];
             }
@@ -824,7 +811,7 @@ pub fn solve_rel_rpa_quadrupole_full(
             for (jdx, pc2) in pairs.iter().enumerate() {
                 let ob = &orbitals[pc2.orb_idx];
                 let u_b = &u_vecs[jdx];
-                if u_b.norm() == 0.0 {
+                if u_b.norm_l2() == 0.0 {
                     continue;
                 }
                 // Direct-order exchange X (L = 2)
@@ -876,11 +863,11 @@ pub fn solve_rel_rpa_quadrupole_full(
                         * w6
                         * ck_j(pc.lp, pc.jp, ob.l, ob.j, k)
                         * ck_j(pc2.lp, pc2.jp, oa.l, oa.j, k);
-                    let mut prod = DVector::<f64>::zeros(n);
+                    let mut prod = Col::<f64>::zeros(n);
                     for i in 0..n {
                         prod[i] = u_b[i] * oa.psi[i];
                     }
-                    let gk_p = gk_mat * &prod;
+                    let gk_p = crate::linalg::matvec(gk_mat, &prod);
                     for i in 0..n {
                         rhs[i] += coef_y * gk_p[i] * ob.psi[i];
                     }
@@ -888,16 +875,16 @@ pub fn solve_rel_rpa_quadrupole_full(
             }
 
             let (_, ev_v, vc_v) = &spec[&(pc.lp, pc.kap)];
-            let mut coeff = vc_v.transpose() * &rhs;
+            let mut coeff = crate::linalg::matvec_tr(vc_v, &rhs);
             for (m, &ev) in ev_v.iter().enumerate() {
                 coeff[m] /= ev - oa.energy_au;
             }
-            let u_sol = vc_v * &coeff;
-            let diff = (&u_sol - &u_vecs[idx]).norm();
+            let u_sol = crate::linalg::matvec(vc_v, &coeff);
+            let diff = (&u_sol - &u_vecs[idx]).norm_l2();
             if diff > max_du {
                 max_du = diff;
             }
-            new_u.push(&u_vecs[idx] * 0.4 + &u_sol * 0.6);
+            new_u.push(Scale(0.4) * &u_vecs[idx] + Scale(0.6) * &u_sol);
         }
         u_vecs = new_u;
         if max_du < 1.0e-8 {
@@ -905,7 +892,7 @@ pub fn solve_rel_rpa_quadrupole_full(
         }
     }
 
-    let mut drho2 = DVector::<f64>::zeros(n);
+    let mut drho2 = Col::<f64>::zeros(n);
     let mut alpha_q = 0.0;
     for (idx, pc) in pairs.iter().enumerate() {
         let ca = &orbitals[pc.orb_idx].psi;
@@ -915,7 +902,7 @@ pub fn solve_rel_rpa_quadrupole_full(
             alpha_q -= (2.0 / 5.0) * r2[i] * term;
         }
     }
-    let dv2_dir = (&g_k[2] * &drho2) * (2.0 / 5.0);
+    let dv2_dir = Scale(2.0 / 5.0) * crate::linalg::matvec(&g_k[2], &drho2);
     let rpa_q: Vec<RpaResponseChannel> = pairs
         .into_iter()
         .zip(u_vecs)
@@ -923,40 +910,38 @@ pub fn solve_rel_rpa_quadrupole_full(
             oi: pc.orb_idx,
             lp: pc.lp,
             jp: pc.jp,
-            u: u.iter().copied().collect(),
+            u: crate::linalg::col_as_slice(&u).to_vec(),
         })
         .collect();
-    (alpha_q.max(0.0), dv2_dir.iter().copied().collect(), rpa_q)
+    (alpha_q.max(0.0), crate::linalg::col_as_slice(&dv2_dir).to_vec(), rpa_q)
 }
 
 /// Backward-compatible wrapper returning static quadrupole polarizability `alpha_q(0)`.
 pub fn solve_rel_rpa_quadrupole(
     z: u32,
     grid: &FeDvr,
-    g_k: &[DMatrix<f64>],
+    g_k: &[Mat<f64>],
     v_dir: &[f64],
     orbitals: &[CoreOrbital],
 ) -> f64 {
     solve_rel_rpa_quadrupole_full(z, grid, g_k, v_dir, orbitals).0
 }
 
-fn sym_mat(m: &DMatrix<f64>) -> DMatrix<f64> {
-    (m + m.transpose()) * 0.5
+fn sym_mat(m: &Mat<f64>) -> Mat<f64> {
+    crate::linalg::symmetrize(m)
 }
 
 fn gauss_legendre(n: usize) -> (Vec<f64>, Vec<f64>) {
-    let mut jmat = DMatrix::<f64>::zeros(n, n);
+    let mut jmat = Mat::<f64>::zeros(n, n);
     for i in 0..(n - 1) {
         let k = (i + 1) as f64;
         let b = k / (4.0 * k * k - 1.0).sqrt();
         jmat[(i, i + 1)] = b;
         jmat[(i + 1, i)] = b;
     }
-    let eig = jmat.symmetric_eigen();
-    let mut pairs: Vec<(f64, f64)> =
-        (0..n).map(|i| (eig.eigenvalues[i], 2.0 * eig.eigenvectors[(0, i)].powi(2))).collect();
-    pairs.sort_by(|a, b| a.0.total_cmp(&b.0));
-    (pairs.iter().map(|p| p.0).collect(), pairs.iter().map(|p| p.1).collect())
+    let (evals, evecs) = crate::linalg::symmetric_eigen(&jmat);
+    let weights: Vec<f64> = (0..n).map(|i| 2.0 * evecs[(0, i)].powi(2)).collect();
+    (evals, weights)
 }
 
 fn brentq_simple(mut f: impl FnMut(f64) -> f64, mut a: f64, mut b: f64) -> f64 {
@@ -988,7 +973,7 @@ fn brentq_simple(mut f: impl FnMut(f64) -> f64, mut a: f64, mut b: f64) -> f64 {
 pub fn build_brueckner_sigma1(
     z: u32,
     grid: &FeDvr,
-    g_k: &[DMatrix<f64>],
+    g_k: &[Mat<f64>],
     v_dir: &[f64],
     orbitals: &[CoreOrbital],
     alpha_d_rpa_0: f64,
@@ -1006,12 +991,12 @@ pub fn build_brueckner_sigma1(
     struct DfChannel {
         n_occ: usize,
         evals_all: Vec<f64>,
-        evecs_all: DMatrix<f64>,
+        evecs_all: Mat<f64>,
         evals_virt: Vec<f64>,
-        evecs_virt: DMatrix<f64>,
+        evecs_virt: Mat<f64>,
         /// Virtual orbitals below `E_virt <= 80 Ha` used in 2p-1h / 2h-1p MBPT sums.
         evals_mbpt: Vec<f64>,
-        evecs_mbpt: DMatrix<f64>,
+        evecs_mbpt: Mat<f64>,
     }
 
     let mut all_keys: Vec<(usize, f64, i32)> = Vec::new();
@@ -1036,10 +1021,10 @@ pub fn build_brueckner_sigma1(
             let n_occ = orbitals.iter().filter(|o| o.l == l && o.kappa == kap).count();
             let n_virt = n.saturating_sub(n_occ);
             let evals_virt = evals_all[n_occ..].to_vec();
-            let evecs_virt = evecs_all.columns(n_occ, n_virt).into_owned();
+            let evecs_virt = evecs_all.subcols(n_occ, n_virt).to_owned();
             let n_mbpt = evals_virt.iter().take_while(|&&e| e <= 80.0).count().max(24).min(n_virt);
             let evals_mbpt = evals_virt[..n_mbpt].to_vec();
-            let evecs_mbpt = evecs_virt.columns(0, n_mbpt).into_owned();
+            let evecs_mbpt = evecs_virt.subcols(0, n_mbpt).to_owned();
             (
                 (l, kap),
                 jv,
@@ -1063,10 +1048,10 @@ pub fn build_brueckner_sigma1(
 
     // 1. Build static TDHF-RPA screened multipole kernels W_k (k = 0..=4) using exact gamma_lf
     let k_lim = 4usize.min(k_max);
-    let pis: Vec<DMatrix<f64>> = (0..=k_lim)
+    let pis: Vec<Mat<f64>> = (0..=k_lim)
         .into_par_iter()
         .map(|k| {
-            let mut pi_k = DMatrix::<f64>::zeros(n, n);
+            let mut pi_k = Mat::<f64>::zeros(n, n);
             let pref = -2.0 / ((2 * k + 1) as f64);
             for oa in orbitals {
                 for (&(ln, _), &(jn, ref ch)) in &chan_map {
@@ -1075,8 +1060,8 @@ pub fn build_brueckner_sigma1(
                         continue;
                     }
                     let nv = ch.evecs_virt.ncols();
-                    let mut prod = DMatrix::<f64>::zeros(n, nv);
-                    let mut prod_w = DMatrix::<f64>::zeros(n, nv);
+                    let mut prod = Mat::<f64>::zeros(n, nv);
+                    let mut prod_w = Mat::<f64>::zeros(n, nv);
                     for col in 0..nv {
                         let inv_de = 1.0 / (ch.evals_virt[col] - oa.energy_au);
                         for row in 0..n {
@@ -1085,21 +1070,21 @@ pub fn build_brueckner_sigma1(
                             prod_w[(row, col)] = p * inv_de;
                         }
                     }
-                    pi_k += (&prod_w * prod.transpose()) * (pref * ck * ck);
+                    crate::linalg::matmul_tr_b_add(&mut pi_k, pref * ck * ck, &prod_w, &prod);
                 }
             }
             pi_k
         })
         .collect();
 
-    let r_vec = DVector::from_column_slice(&grid.r);
-    let eye = DMatrix::<f64>::identity(n, n);
-    let pi1_g1 = &pis[1] * &g_k[1];
-    let pi1_r = &pis[1] * &r_vec;
+    let r_vec = crate::linalg::col_from_slice(&grid.r);
+    let eye = Mat::<f64>::identity(n, n);
+    let pi1_g1 = crate::linalg::matmul(&pis[1], &g_k[1]);
+    let pi1_r = crate::linalg::matvec(&pis[1], &r_vec);
     let alpha_of_gam = |gam: f64| -> f64 {
-        let a = &eye - &pi1_g1 * gam;
-        let sol = a.lu().solve(&pi1_r).unwrap_or_else(|| DVector::zeros(n));
-        -r_vec.dot(&sol)
+        let a = &eye - Scale(gam) * &pi1_g1;
+        let sol = crate::linalg::lu_solve_vec(&a, &pi1_r).unwrap_or_else(|| Col::zeros(n));
+        -crate::linalg::dot(r_vec.as_ref(), sol.as_ref())
     };
     let a_hf = alpha_of_gam(0.0);
     let a_drpa = alpha_of_gam(1.0);
@@ -1111,12 +1096,12 @@ pub fn build_brueckner_sigma1(
         brentq_simple(|g| alpha_of_gam(g) - alpha_d_rpa_0, 0.0, 1.0)
     };
 
-    let mut w_k: Vec<DMatrix<f64>> = g_k.to_vec();
+    let mut w_k: Vec<Mat<f64>> = g_k.to_vec();
     for (k, pi_k) in pis.iter().enumerate() {
         let gk = &g_k[k];
         let gam_use = if k == 0 { 1.0 } else { gamma_lf };
-        let a = &eye - (gk * pi_k) * gam_use;
-        let wk_raw = a.lu().solve(gk).unwrap_or_else(|| gk.clone());
+        let a = &eye - Scale(gam_use) * crate::linalg::matmul(gk, pi_k);
+        let wk_raw = crate::linalg::lu_solve_mat(&a, gk).unwrap_or_else(|| gk.clone());
         w_k[k] = sym_mat(&wk_raw);
     }
 
@@ -1134,7 +1119,7 @@ pub fn build_brueckner_sigma1(
     struct Pi0Term {
         fac: f64,
         de: Vec<f64>,
-        prod: DMatrix<f64>,
+        prod: Mat<f64>,
     }
     let pi0_terms: Vec<Pi0Term> = orbitals
         .iter()
@@ -1143,7 +1128,7 @@ pub fn build_brueckner_sigma1(
             let ck = ck_j(oa.l, oa.j, oa.l, oa.j, 0);
             let de: Vec<f64> = ch.evals_virt.iter().map(|&e| e - oa.energy_au).collect();
             let nv = ch.evecs_virt.ncols();
-            let mut prod = DMatrix::<f64>::zeros(n, nv);
+            let mut prod = Mat::<f64>::zeros(n, nv);
             for col in 0..nv {
                 for row in 0..n {
                     prod[(row, col)] = oa.psi[row] * ch.evecs_virt[(row, col)];
@@ -1154,12 +1139,12 @@ pub fn build_brueckner_sigma1(
         .collect();
 
     let g0 = &g_k[0];
-    let eval_dw0 = |om: f64, is_real: bool| -> DMatrix<f64> {
-        let mut pi0 = DMatrix::<f64>::zeros(n, n);
+    let eval_dw0 = |om: f64, is_real: bool| -> Mat<f64> {
+        let mut pi0 = Mat::<f64>::zeros(n, n);
         let om2 = om * om;
         for term in &pi0_terms {
             let nv = term.de.len();
-            let mut pw = DMatrix::<f64>::zeros(n, nv);
+            let mut pw = Mat::<f64>::zeros(n, nv);
             for col in 0..nv {
                 let d = term.de[col];
                 let wt = if is_real { d / (d * d - om2) } else { d / (d * d + om2) };
@@ -1167,14 +1152,15 @@ pub fn build_brueckner_sigma1(
                     pw[(row, col)] = term.prod[(row, col)] * wt;
                 }
             }
-            pi0 += (&pw * term.prod.transpose()) * term.fac;
+            crate::linalg::matmul_tr_b_add(&mut pi0, term.fac, &pw, &term.prod);
         }
-        let lhs = &eye - (g0 * &pi0) * 0.5;
-        let w0 = lhs.lu().solve(g0).unwrap_or_else(|| g0.clone());
-        sym_mat(&(g0 * &pi0 * &w0))
+        let g0_pi0 = crate::linalg::matmul(g0, &pi0);
+        let lhs = &eye - Scale(0.5) * &g0_pi0;
+        let w0 = crate::linalg::lu_solve_mat(&lhs, g0).unwrap_or_else(|| g0.clone());
+        sym_mat(&crate::linalg::matmul(&g0_pi0, &w0))
     };
 
-    let dw0_dyn: Vec<DMatrix<f64>> = omegas.par_iter().map(|&om| eval_dw0(om, false)).collect();
+    let dw0_dyn: Vec<Mat<f64>> = omegas.par_iter().map(|&om| eval_dw0(om, false)).collect();
     let dw0_0 = eval_dw0(0.0, false);
 
     // 3. Assemble Sigma_1 and dSigma_1/dE in parallel for the 5 low valence channels.
@@ -1199,7 +1185,7 @@ pub fn build_brueckner_sigma1(
         .map(|&(l, jv, kap)| {
             let (_, ch_v) = &chan_map[&(l, kap)];
             let m_act = 20usize.min(ch_v.evecs_virt.ncols());
-            let psi_v = ch_v.evecs_virt.columns(0, m_act).into_owned();
+            let psi_v = ch_v.evecs_virt.subcols(0, m_act).to_owned();
             let e_ref = ch_v.evals_virt[0];
             let inv_2j1 = 1.0 / (2.0 * jv + 1.0);
 
@@ -1215,21 +1201,21 @@ pub fn build_brueckner_sigma1(
                 }
             }
             let nq = mask_cols.len();
-            let mut vc_q = DMatrix::<f64>::zeros(n, nq);
+            let mut vc_q = Mat::<f64>::zeros(n, nq);
             for (c_new, &c_old) in mask_cols.iter().enumerate() {
-                vc_q.set_column(c_new, &ch_v.evecs_all.column(c_old));
+                vc_q.col_mut(c_new).copy_from(ch_v.evecs_all.col(c_old));
             }
-            let mut ker0 = DMatrix::<f64>::zeros(n, n);
+            let mut ker0 = Mat::<f64>::zeros(n, n);
             for (iw, (&om, &wi)) in omegas.iter().zip(w_om.iter()).enumerate() {
                 let om2 = om * om;
-                let mut vc_w = DMatrix::<f64>::zeros(n, nq);
+                let mut vc_w = Mat::<f64>::zeros(n, nq);
                 for col in 0..nq {
                     let wt = de_q[col] / (de_q[col] * de_q[col] + om2);
                     for row in 0..n {
                         vc_w[(row, col)] = vc_q[(row, col)] * wt;
                     }
                 }
-                let g_om = &vc_w * vc_q.transpose();
+                let g_om = crate::linalg::matmul_tr_b(&vc_w, &vc_q);
                 let dw = &dw0_dyn[iw];
                 let fac = -wi / PI;
                 for col in 0..n {
@@ -1241,7 +1227,7 @@ pub fn build_brueckner_sigma1(
             for m_idx in ch_v.n_occ..n_all {
                 let dm = e_ref - ch_v.evals_all[m_idx];
                 if dm.abs() < 1.0e-5 {
-                    let pm = ch_v.evecs_all.column(m_idx);
+                    let pm = ch_v.evecs_all.col(m_idx);
                     for col in 0..n {
                         for row in 0..n {
                             ker0[(row, col)] += 0.5 * pm[row] * pm[col] * dw0_0[(row, col)];
@@ -1249,7 +1235,7 @@ pub fn build_brueckner_sigma1(
                     }
                 } else if dm > 1.0e-5 {
                     let dw_r = eval_dw0(dm, true);
-                    let pm = ch_v.evecs_all.column(m_idx);
+                    let pm = ch_v.evecs_all.col(m_idx);
                     for col in 0..n {
                         for row in 0..n {
                             ker0[(row, col)] += pm[row] * pm[col] * dw_r[(row, col)];
@@ -1257,8 +1243,9 @@ pub fn build_brueckner_sigma1(
                     }
                 }
             }
-            let mut sig = sym_mat(&(psi_v.transpose() * (&ker0 * &psi_v)));
-            let mut dsig = DMatrix::<f64>::zeros(m_act, m_act);
+            let mut sig =
+                sym_mat(&crate::linalg::matmul_tr_a(&psi_v, &crate::linalg::matmul(&ker0, &psi_v)));
+            let mut dsig = Mat::<f64>::zeros(m_act, m_act);
 
             // 2p-1h diagrams (direct k >= 1 + exchange all k)
             for &oa in &active_core {
@@ -1279,9 +1266,9 @@ pub fn build_brueckner_sigma1(
                         continue;
                     }
                     let nm = ch_m.evecs_mbpt.ncols();
-                    let mut vm_prods: Vec<DMatrix<f64>> = Vec::with_capacity(m_act);
+                    let mut vm_prods: Vec<Mat<f64>> = Vec::with_capacity(m_act);
                     for iv in 0..m_act {
-                        let mut p = DMatrix::<f64>::zeros(nm, n);
+                        let mut p = Mat::<f64>::zeros(nm, n);
                         for col in 0..nm {
                             for row in 0..n {
                                 p[(col, row)] = ch_m.evecs_mbpt[(row, col)] * psi_v[(row, iv)];
@@ -1314,28 +1301,27 @@ pub fn build_brueckner_sigma1(
                                 d_inv_den[idx] = -(d * d);
                             }
                         }
-                        let mut an_prod = DMatrix::<f64>::zeros(n, nn);
+                        let mut an_prod = Mat::<f64>::zeros(n, nn);
                         for col in 0..nn {
                             for row in 0..n {
                                 an_prod[(row, col)] = oa.psi[row] * ch_n.evecs_mbpt[(row, col)];
                             }
                         }
 
-                        let mut x_scr: Vec<(usize, DMatrix<f64>)> =
-                            Vec::with_capacity(ks_dir.len());
+                        let mut x_scr: Vec<(usize, Mat<f64>)> = Vec::with_capacity(ks_dir.len());
                         for &k in &ks_dir {
                             let ang = (if k.is_multiple_of(2) { 1.0 } else { -1.0 })
                                 * ck_j(l, jv, lm, jm, k)
                                 * ck_j(la, ja, ln, jn, k);
-                            let yk_b = &g_k[k] * &an_prod;
-                            let yk_s = &w_k[k] * &an_prod;
-                            let mut xb_f = DMatrix::<f64>::zeros(m_act, mn);
-                            let mut xs_f = DMatrix::<f64>::zeros(m_act, mn);
-                            let mut xs_d = DMatrix::<f64>::zeros(m_act, mn);
-                            let mut dxs_d = DMatrix::<f64>::zeros(m_act, mn);
+                            let yk_b = crate::linalg::matmul(&g_k[k], &an_prod);
+                            let yk_s = crate::linalg::matmul(&w_k[k], &an_prod);
+                            let mut xb_f = Mat::<f64>::zeros(m_act, mn);
+                            let mut xs_f = Mat::<f64>::zeros(m_act, mn);
+                            let mut xs_d = Mat::<f64>::zeros(m_act, mn);
+                            let mut dxs_d = Mat::<f64>::zeros(m_act, mn);
                             for iv in 0..m_act {
-                                let mb = &vm_prods[iv] * &yk_b;
-                                let ms = &vm_prods[iv] * &yk_s;
+                                let mb = crate::linalg::matmul(&vm_prods[iv], &yk_b);
+                                let ms = crate::linalg::matmul(&vm_prods[iv], &yk_s);
                                 for im in 0..nm {
                                     for in_ in 0..nn {
                                         let idx = im * nn + in_;
@@ -1350,9 +1336,9 @@ pub fn build_brueckner_sigma1(
                             }
                             let scale = inv_2j1 / ((2 * k + 1) as f64);
                             if k > 0 {
-                                sig += (&xb_f * xs_d.transpose()) * scale;
+                                crate::linalg::matmul_tr_b_add(&mut sig, scale, &xb_f, &xs_d);
                             }
-                            dsig += (&xb_f * dxs_d.transpose()) * scale;
+                            crate::linalg::matmul_tr_b_add(&mut dsig, scale, &xb_f, &dxs_d);
                             x_scr.push((k, xs_f));
                         }
 
@@ -1370,15 +1356,15 @@ pub fn build_brueckner_sigma1(
                             kp += 2;
                         }
                         if !ks_ex.is_empty() {
-                            let mut am_prod = DMatrix::<f64>::zeros(n, nm);
+                            let mut am_prod = Mat::<f64>::zeros(n, nm);
                             for col in 0..nm {
                                 for row in 0..n {
                                     am_prod[(row, col)] = oa.psi[row] * ch_m.evecs_mbpt[(row, col)];
                                 }
                             }
-                            let mut vn_prods: Vec<DMatrix<f64>> = Vec::with_capacity(m_act);
+                            let mut vn_prods: Vec<Mat<f64>> = Vec::with_capacity(m_act);
                             for iv in 0..m_act {
-                                let mut p = DMatrix::<f64>::zeros(n, nn);
+                                let mut p = Mat::<f64>::zeros(n, nn);
                                 for col in 0..nn {
                                     for row in 0..n {
                                         p[(row, col)] =
@@ -1387,16 +1373,16 @@ pub fn build_brueckner_sigma1(
                                 }
                                 vn_prods.push(p);
                             }
-                            let mut xex_list: Vec<(usize, DMatrix<f64>)> =
+                            let mut xex_list: Vec<(usize, Mat<f64>)> =
                                 Vec::with_capacity(ks_ex.len());
                             for &kp in &ks_ex {
                                 let ang_ex = (if kp.is_multiple_of(2) { 1.0 } else { -1.0 })
                                     * ck_j(l, jv, ln, jn, kp)
                                     * ck_j(la, ja, lm, jm, kp);
-                                let ykp_t = (&g_k[kp] * &am_prod).transpose();
-                                let mut xe_f = DMatrix::<f64>::zeros(m_act, mn);
+                                let ykp = crate::linalg::matmul(&g_k[kp], &am_prod);
+                                let mut xe_f = Mat::<f64>::zeros(m_act, mn);
                                 for iv in 0..m_act {
-                                    let me = &ykp_t * &vn_prods[iv];
+                                    let me = crate::linalg::matmul_tr_a(&ykp, &vn_prods[iv]);
                                     for im in 0..nm {
                                         for in_ in 0..nn {
                                             xe_f[(iv, im * nn + in_)] = ang_ex * me[(im, in_)];
@@ -1406,8 +1392,8 @@ pub fn build_brueckner_sigma1(
                                 xex_list.push((kp, xe_f));
                             }
                             for (k, xs_f) in &x_scr {
-                                let mut xs_d = DMatrix::<f64>::zeros(m_act, mn);
-                                let mut dxs_d = DMatrix::<f64>::zeros(m_act, mn);
+                                let mut xs_d = Mat::<f64>::zeros(m_act, mn);
+                                let mut dxs_d = Mat::<f64>::zeros(m_act, mn);
                                 for col in 0..mn {
                                     let d = inv_den[col];
                                     let dd = d_inv_den[col];
@@ -1419,10 +1405,10 @@ pub fn build_brueckner_sigma1(
                                 for (kp, xe_f) in &xex_list {
                                     let w6 = wigner6j(jv, jm, *k as f64, ja, jn, *kp as f64);
                                     if w6.abs() > 1.0e-14 {
-                                        let prod1 = &xs_d * xe_f.transpose();
-                                        let prod2 = &dxs_d * xe_f.transpose();
-                                        sig += sym_mat(&prod1) * (inv_2j1 * w6);
-                                        dsig += sym_mat(&prod2) * (inv_2j1 * w6);
+                                        let prod1 = crate::linalg::matmul_tr_b(&xs_d, xe_f);
+                                        let prod2 = crate::linalg::matmul_tr_b(&dxs_d, xe_f);
+                                        sig += Scale(inv_2j1 * w6) * sym_mat(&prod1);
+                                        dsig += Scale(inv_2j1 * w6) * sym_mat(&prod2);
                                     }
                                 }
                             }
@@ -1436,7 +1422,7 @@ pub fn build_brueckner_sigma1(
                 let la = oa.l;
                 let ja = oa.j;
                 let ea = oa.energy_au;
-                let mut va_prod_t = DMatrix::<f64>::zeros(m_act, n);
+                let mut va_prod_t = Mat::<f64>::zeros(m_act, n);
                 for iv in 0..m_act {
                     for row in 0..n {
                         va_prod_t[(iv, row)] = oa.psi[row] * psi_v[(row, iv)];
@@ -1446,7 +1432,7 @@ pub fn build_brueckner_sigma1(
                     let lb = ob.l;
                     let jb = ob.j;
                     let eb = ob.energy_au;
-                    let mut vb_prod_t = DMatrix::<f64>::zeros(m_act, n);
+                    let mut vb_prod_t = Mat::<f64>::zeros(m_act, n);
                     for iv in 0..m_act {
                         for row in 0..n {
                             vb_prod_t[(iv, row)] = ob.psi[row] * psi_v[(row, iv)];
@@ -1475,23 +1461,25 @@ pub fn build_brueckner_sigma1(
                             .map(|&em| 1.0 / (ea + eb - em - e_ref))
                             .collect();
                         let d_inv_den: Vec<f64> = inv_den.iter().map(|&d| d * d).collect();
-                        let mut bm_prod = DMatrix::<f64>::zeros(n, nm);
+                        let mut bm_prod = Mat::<f64>::zeros(n, nm);
                         for col in 0..nm {
                             for row in 0..n {
                                 bm_prod[(row, col)] = ob.psi[row] * ch_m.evecs_mbpt[(row, col)];
                             }
                         }
 
-                        let mut x_dir_list: Vec<(usize, DMatrix<f64>)> =
+                        let mut x_dir_list: Vec<(usize, Mat<f64>)> =
                             Vec::with_capacity(ks_va.len());
                         for &k in &ks_va {
                             let ang = (if k.is_multiple_of(2) { 1.0 } else { -1.0 })
                                 * ck_j(l, jv, la, ja, k)
                                 * ck_j(lm, jm, lb, jb, k);
-                            let xb = (&va_prod_t * (&g_k[k] * &bm_prod)) * ang;
-                            let xs = (&va_prod_t * (&w_k[k] * &bm_prod)) * ang;
-                            let mut xs_d = DMatrix::<f64>::zeros(m_act, nm);
-                            let mut dxs_d = DMatrix::<f64>::zeros(m_act, nm);
+                            let gk_bm = crate::linalg::matmul(&g_k[k], &bm_prod);
+                            let wk_bm = crate::linalg::matmul(&w_k[k], &bm_prod);
+                            let xb = Scale(ang) * crate::linalg::matmul(&va_prod_t, &gk_bm);
+                            let xs = Scale(ang) * crate::linalg::matmul(&va_prod_t, &wk_bm);
+                            let mut xs_d = Mat::<f64>::zeros(m_act, nm);
+                            let mut dxs_d = Mat::<f64>::zeros(m_act, nm);
                             for col in 0..nm {
                                 let d = inv_den[col];
                                 let dd = d_inv_den[col];
@@ -1502,9 +1490,9 @@ pub fn build_brueckner_sigma1(
                             }
                             let scale = inv_2j1 / ((2 * k + 1) as f64);
                             if k > 0 {
-                                sig -= (&xb * xs_d.transpose()) * scale;
+                                crate::linalg::matmul_tr_b_add(&mut sig, -scale, &xb, &xs_d);
                             }
-                            dsig -= (&xb * dxs_d.transpose()) * scale;
+                            crate::linalg::matmul_tr_b_add(&mut dsig, -scale, &xb, &dxs_d);
                             x_dir_list.push((k, xs));
                         }
 
@@ -1522,24 +1510,25 @@ pub fn build_brueckner_sigma1(
                             kp += 2;
                         }
                         if !ks_ex.is_empty() {
-                            let mut am_prod = DMatrix::<f64>::zeros(n, nm);
+                            let mut am_prod = Mat::<f64>::zeros(n, nm);
                             for col in 0..nm {
                                 for row in 0..n {
                                     am_prod[(row, col)] = oa.psi[row] * ch_m.evecs_mbpt[(row, col)];
                                 }
                             }
-                            let mut xex_list: Vec<(usize, DMatrix<f64>)> =
+                            let mut xex_list: Vec<(usize, Mat<f64>)> =
                                 Vec::with_capacity(ks_ex.len());
                             for &kp in &ks_ex {
                                 let ang_ex = (if kp.is_multiple_of(2) { 1.0 } else { -1.0 })
                                     * ck_j(l, jv, lb, jb, kp)
                                     * ck_j(lm, jm, la, ja, kp);
-                                let xe = (&vb_prod_t * (&g_k[kp] * &am_prod)) * ang_ex;
+                                let gkp_am = crate::linalg::matmul(&g_k[kp], &am_prod);
+                                let xe = Scale(ang_ex) * crate::linalg::matmul(&vb_prod_t, &gkp_am);
                                 xex_list.push((kp, xe));
                             }
                             for (k, xs) in &x_dir_list {
-                                let mut xs_d = DMatrix::<f64>::zeros(m_act, nm);
-                                let mut dxs_d = DMatrix::<f64>::zeros(m_act, nm);
+                                let mut xs_d = Mat::<f64>::zeros(m_act, nm);
+                                let mut dxs_d = Mat::<f64>::zeros(m_act, nm);
                                 for col in 0..nm {
                                     let d = inv_den[col];
                                     let dd = d_inv_den[col];
@@ -1551,10 +1540,10 @@ pub fn build_brueckner_sigma1(
                                 for (kp, xe) in &xex_list {
                                     let w6 = wigner6j(jv, ja, *k as f64, jm, jb, *kp as f64);
                                     if w6.abs() > 1.0e-14 {
-                                        let prod1 = &xs_d * xe.transpose();
-                                        let prod2 = &dxs_d * xe.transpose();
-                                        sig -= sym_mat(&prod1) * (inv_2j1 * w6);
-                                        dsig -= sym_mat(&prod2) * (inv_2j1 * w6);
+                                        let prod1 = crate::linalg::matmul_tr_b(&xs_d, xe);
+                                        let prod2 = crate::linalg::matmul_tr_b(&dxs_d, xe);
+                                        sig -= Scale(inv_2j1 * w6) * sym_mat(&prod1);
+                                        dsig -= Scale(inv_2j1 * w6) * sym_mat(&prod2);
                                     }
                                 }
                             }
@@ -1569,9 +1558,9 @@ pub fn build_brueckner_sigma1(
                 l,
                 kappa: kap,
                 m_act,
-                v_act: psi_v.as_slice().to_vec(),
-                sigma_act: sig_sym.as_slice().to_vec(),
-                dsigma_act: dsig_sym.as_slice().to_vec(),
+                v_act: crate::linalg::mat_to_col_vec(&psi_v),
+                sigma_act: crate::linalg::mat_to_col_vec(&sig_sym),
+                dsigma_act: crate::linalg::mat_to_col_vec(&dsig_sym),
             }
         })
         .collect()
@@ -1589,7 +1578,7 @@ pub fn default_cache_dir() -> Option<PathBuf> {
 pub fn load_or_solve_core(
     z: u32,
     grid: &FeDvr,
-    g_k: &[DMatrix<f64>],
+    g_k: &[Mat<f64>],
     cache_dir: Option<&Path>,
 ) -> Result<RelativisticCoreData> {
     load_or_solve_core_znet(z, 1, grid, g_k, cache_dir)
@@ -1600,7 +1589,7 @@ pub fn load_or_solve_core_znet(
     z: u32,
     z_net: u32,
     grid: &FeDvr,
-    g_k: &[DMatrix<f64>],
+    g_k: &[Mat<f64>],
     cache_dir: Option<&Path>,
 ) -> Result<RelativisticCoreData> {
     let z_net = z_net.max(1);
@@ -1692,19 +1681,16 @@ mod tests {
                 h[(i, i)] += v_loc[i];
             }
             h += build_fock_exchange(ch.lp, ch.jp, &orbitals, &g_k);
-            let eig = h.clone().symmetric_eigen();
-            let mut order: Vec<usize> = (0..n).collect();
-            order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
+            let (evals, evecs) = crate::linalg::symmetric_eigen(&h);
             let n_occ = orbitals.iter().filter(|o| o.l == ch.lp && o.kappa == kap).count();
             let d_vec = apply_rpa_dipole_to_vec(
                 ch.lp, ch.jp, oa.l, oa.j, &oa.psi, &grid, &g_k, &orbitals, &dv1, &rpa1,
             );
-            let u_vec = DVector::from_column_slice(&ch.u);
-            for &col in order.iter().skip(n_occ).take(4) {
-                let pm = eig.eigenvectors.column(col);
-                let em = eig.eigenvalues[col];
-                let lhs = pm.dot(&d_vec);
-                let rhs = -(em - oa.energy_au) * pm.dot(&u_vec);
+            let u_vec = crate::linalg::col_from_slice(&ch.u);
+            for (col, &em) in evals.iter().enumerate().skip(n_occ).take(4) {
+                let pm = evecs.col(col);
+                let lhs = crate::linalg::dot(pm, d_vec.as_ref());
+                let rhs = -(em - oa.energy_au) * crate::linalg::dot(pm, u_vec.as_ref());
                 assert!(
                     (lhs - rhs).abs() < 1.0e-6 * (1.0 + lhs.abs()),
                     "L=1 RPA identity mismatch: lhs={lhs:.9} vs rhs={rhs:.9}"
@@ -1721,19 +1707,16 @@ mod tests {
                 h[(i, i)] += v_loc[i];
             }
             h += build_fock_exchange(ch.lp, ch.jp, &orbitals, &g_k);
-            let eig = h.clone().symmetric_eigen();
-            let mut order: Vec<usize> = (0..n).collect();
-            order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
+            let (evals, evecs) = crate::linalg::symmetric_eigen(&h);
             let n_occ = orbitals.iter().filter(|o| o.l == ch.lp && o.kappa == kap).count();
             let q_vec = apply_rpa_quadrupole_to_vec(
                 ch.lp, ch.jp, oa.l, oa.j, &oa.psi, &grid, &g_k, &orbitals, &dv2, &rpa2,
             );
-            let u_vec = DVector::from_column_slice(&ch.u);
-            for &col in order.iter().skip(n_occ).take(4) {
-                let pm = eig.eigenvectors.column(col);
-                let em = eig.eigenvalues[col];
-                let lhs = pm.dot(&q_vec);
-                let rhs = -(em - oa.energy_au) * pm.dot(&u_vec);
+            let u_vec = crate::linalg::col_from_slice(&ch.u);
+            for (col, &em) in evals.iter().enumerate().skip(n_occ).take(4) {
+                let pm = evecs.col(col);
+                let lhs = crate::linalg::dot(pm, q_vec.as_ref());
+                let rhs = -(em - oa.energy_au) * crate::linalg::dot(pm, u_vec.as_ref());
                 assert!(
                     (lhs - rhs).abs() < 1.0e-5 * (1.0 + lhs.abs()),
                     "L=2 RPA identity mismatch: lhs={lhs:.9} vs rhs={rhs:.9}"

@@ -31,13 +31,13 @@ fn benchmark_exact_numerical_foundations() {
     for i in 0..nh {
         h0[(i, i)] += -1.0 / g_rm.r[i];
     }
-    let eig = h0.symmetric_eigen();
+    let (eig_vals, eig_vecs) = FeDvr::checked_symmetric_eigen(&h0);
     let b_amp = g_rm.boundary_amp;
     let e150 = seaton.verify_exact_hydrogen(150, 0, |e_au| {
         let mut rm = 0.0;
-        for k in 0..nh {
-            let p = eig.eigenvectors[(nh - 1, k)] * b_amp;
-            rm += p * p / (eig.eigenvalues[k] - e_au);
+        for (k, &ev) in eig_vals.iter().enumerate() {
+            let p = eig_vecs[(nh - 1, k)] * b_amp;
+            rm += p * p / (ev - e_au);
         }
         0.5 * rm
     });

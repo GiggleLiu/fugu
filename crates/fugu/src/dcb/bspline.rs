@@ -3,7 +3,7 @@
 //! `P(R) = 0`, and overflow-free piecewise-Gauss cumulative Coulomb (`A_L`) and Breit
 //! retardation (`B_L`) radial integral kernels.
 
-use nalgebra::{DMatrix, DVector};
+use colmat::{Col, Mat};
 
 use crate::constants::C_AU;
 use crate::dcb::nucleus::{gauss_legendre_nodes_weights, NuclearModel};
@@ -305,11 +305,11 @@ impl BSplineGrid {
     /// Exact weighted Coulomb kernel matrix `G_w[k]` (`n_quad x n_quad`) such that for any two
     /// radial densities `f`, `g` on the quadrature grid,
     /// `f^T * G_w[k] * g == int dr dr' f(r) (r_<^k / r_>^{k+1}) g(r')` to full piecewise-Gauss precision.
-    pub fn weighted_coulomb_kernel(&self, k: usize) -> DMatrix<f64> {
+    pub fn weighted_coulomb_kernel(&self, k: usize) -> Mat<f64> {
         let nq = self.n_quad();
         let ng = self.n_gauss;
         let ki = k as i32;
-        let mut mat = DMatrix::<f64>::zeros(nq, nq);
+        let mut mat = Mat::<f64>::zeros(nq, nq);
 
         for ep in 0..self.n_spans {
             let bp = ep * ng;
@@ -359,13 +359,13 @@ impl BSplineGrid {
 
     /// Exact weighted Breit retardation kernel matrix `B_w[l]` (`n_quad x n_quad`) such that
     /// `f^T * B_w[l] * g == int dr dr' f(r) B_l(r, r') g(r')` to full piecewise-Gauss precision.
-    pub fn weighted_breit_retardation_kernel(&self, l: usize) -> DMatrix<f64> {
+    pub fn weighted_breit_retardation_kernel(&self, l: usize) -> Mat<f64> {
         let nq = self.n_quad();
         let ng = self.n_gauss;
         let li = l as i32;
         let c1 = 1.0 / ((2 * li + 3) as f64);
         let c2 = 1.0 / ((2 * li - 1) as f64);
-        let mut mat = DMatrix::<f64>::zeros(nq, nq);
+        let mut mat = Mat::<f64>::zeros(nq, nq);
 
         for ep in 0..self.n_spans {
             let bp = ep * ng;
@@ -442,6 +442,294 @@ impl BSplineGrid {
             res[i] = c1 * (in1[i] + out1[i]) - c2 * (in2[i] + out2[i]);
         }
         res
+    }
+}
+
+/// Exact overflow-free `O(N_q)` semi-separable piecewise-Gauss radial integral operator for
+/// `K_w(r, r') = w(r) * [ r^{-beta} r'^alpha (r' < r) + r^alpha r'^{-beta} (r < r') ] * w(r')`.
+///
+/// Contracts `F^T K_w G` over compactly supported B-spline span blocks (`span_active_cols`) in
+/// `O(n_spans * order_k^2 * n_gauss^2 + n_spans * order_k * n_dim)` time instead of dense
+/// `O(n_quad^2 * n_dim)` GEMMs, matching `weighted_coulomb_kernel` / `weighted_breit_retardation_kernel`
+/// to full IEEE-754 precision.
+#[derive(Debug, Clone)]
+pub struct SemiSepKernel {
+    n_spans: usize,
+    ng: usize,
+    u_in: Vec<Vec<f64>>,
+    v_in: Vec<Vec<f64>>,
+    step_in: Vec<f64>,
+    u_out: Vec<Vec<f64>>,
+    v_out: Vec<Vec<f64>>,
+    step_out: Vec<f64>,
+    diag: Vec<Vec<f64>>,
+}
+
+impl SemiSepKernel {
+    /// Build the exact semi-separable operator for exponents `(alpha, beta)`.
+    pub fn from_alpha_beta(grid: &BSplineGrid, alpha: i32, beta: i32) -> Self {
+        let n_spans = grid.n_spans;
+        let ng = grid.n_gauss;
+        let mut u_in = Vec::with_capacity(n_spans);
+        let mut v_in = Vec::with_capacity(n_spans);
+        let mut step_in = Vec::with_capacity(n_spans);
+        let mut u_out = Vec::with_capacity(n_spans);
+        let mut v_out = Vec::with_capacity(n_spans);
+        let mut step_out = Vec::with_capacity(n_spans);
+        let mut diag = Vec::with_capacity(n_spans);
+
+        for e in 0..n_spans {
+            let t0 = grid.edges[e];
+            let t1 = grid.edges[e + 1];
+            let half = 0.5 * (t1 - t0);
+            let base = e * ng;
+            let scale_in = t1.powi(alpha - beta);
+            let t_ref = if e == 0 { t1 } else { t0 };
+            let scale_out = t_ref.powi(alpha - beta);
+
+            let mut uin = vec![0.0; ng];
+            let mut vin = vec![0.0; ng];
+            let mut uout = vec![0.0; ng];
+            let mut vout = vec![0.0; ng];
+            let mut dmat = vec![0.0; ng * ng];
+
+            let st_in = if e == 0 { 0.0 } else { (t0 / t1).powi(beta) };
+            let st_out = if e == 0 { 0.0 } else { (t0 / t1).powi(alpha) };
+
+            let mut rp_in = vec![0.0; ng];
+            let mut rp_out = vec![0.0; ng];
+            for p in 0..ng {
+                let rp = grid.r[base + p];
+                rp_in[p] = (rp / t1).powi(alpha);
+                rp_out[p] = (t_ref / rp).powi(beta);
+                vin[p] = scale_in * half * grid.ref_w[p] * rp_in[p];
+                if e > 0 {
+                    vout[p] = scale_out * half * grid.ref_w[p] * rp_out[p];
+                }
+            }
+
+            for q in 0..ng {
+                let rq = grid.r[base + q];
+                let wq = grid.w[base + q];
+                if e > 0 {
+                    uin[q] = wq * (t0 / rq).powi(beta);
+                }
+                uout[q] = wq * (rq / t1).powi(alpha);
+                let in_pref = wq * scale_in * (t1 / rq).powi(beta) * half;
+                let out_pref = wq * scale_out * (rq / t_ref).powi(alpha) * half;
+                let row = q * ng;
+                let wlo_q = &grid.w_lo[q];
+                let whi_q = &grid.w_hi[q];
+                for p in 0..ng {
+                    dmat[row + p] = in_pref * wlo_q[p] * rp_in[p] + out_pref * whi_q[p] * rp_out[p];
+                }
+            }
+
+            u_in.push(uin);
+            v_in.push(vin);
+            step_in.push(st_in);
+            u_out.push(uout);
+            v_out.push(vout);
+            step_out.push(st_out);
+            diag.push(dmat);
+        }
+
+        Self { n_spans, ng, u_in, v_in, step_in, u_out, v_out, step_out, diag }
+    }
+
+    /// Build the exact semi-separable Coulomb multipole kernel `k` (`r_<^k / r_>^{k+1}`).
+    pub fn coulomb(grid: &BSplineGrid, k: usize) -> Self {
+        let ki = k as i32;
+        Self::from_alpha_beta(grid, ki, ki + 1)
+    }
+
+    /// Accumulate `out_rm += scale * F^T * K_w * G` into row-major `out_rm` (`n * n`), where
+    /// `f_blocks[e]` and `g_blocks[e]` store `span_active_cols[e].len() * ng` contiguous entries
+    /// `(loc * ng + q)` for each span `e = 0..n_spans`.
+    pub fn contract_blocks_add(
+        &self,
+        n: usize,
+        span_active_cols: &[Vec<usize>],
+        f_blocks: &[Vec<f64>],
+        g_blocks: &[Vec<f64>],
+        scale: f64,
+        out_rm: &mut [f64],
+    ) {
+        if scale == 0.0 || n == 0 {
+            return;
+        }
+        let n_spans = self.n_spans;
+        let ng = self.ng;
+        let mut a_in: Vec<Vec<f64>> = Vec::with_capacity(n_spans);
+        let mut b_out: Vec<Vec<f64>> = Vec::with_capacity(n_spans);
+        let mut m_in: Vec<Vec<f64>> = Vec::with_capacity(n_spans);
+        let mut m_out: Vec<Vec<f64>> = Vec::with_capacity(n_spans);
+        let mut tmp = vec![0.0; ng];
+
+        for e in 0..n_spans {
+            let act = &span_active_cols[e];
+            let n_act = act.len();
+            let fb = &f_blocks[e];
+            let gb = &g_blocks[e];
+            let uin = &self.u_in[e];
+            let uout = &self.u_out[e];
+            let vin = &self.v_in[e];
+            let vout = &self.v_out[e];
+            let dmat = &self.diag[e];
+
+            let mut ai = vec![0.0; n_act];
+            let mut bo = vec![0.0; n_act];
+            let mut mi = vec![0.0; n_act];
+            let mut mo = vec![0.0; n_act];
+
+            for loc in 0..n_act {
+                let f_sl = &fb[loc * ng..(loc + 1) * ng];
+                let g_sl = &gb[loc * ng..(loc + 1) * ng];
+                let mut sai = 0.0;
+                let mut sbo = 0.0;
+                let mut smi = 0.0;
+                let mut smo = 0.0;
+                for q in 0..ng {
+                    let fv = f_sl[q];
+                    let gv = g_sl[q];
+                    sai += fv * uin[q];
+                    sbo += fv * uout[q];
+                    smi += gv * vin[q];
+                    smo += gv * vout[q];
+                }
+                ai[loc] = sai;
+                bo[loc] = sbo;
+                mi[loc] = smi;
+                mo[loc] = smo;
+            }
+
+            // Local diagonal-span contraction `out[col_f, col_g] += scale * f_loc^T * diag[e] * g_loc`
+            for (loc_g, &col_g) in act.iter().enumerate() {
+                let g_sl = &gb[loc_g * ng..(loc_g + 1) * ng];
+                for (q, dst) in tmp.iter_mut().enumerate() {
+                    let drow = &dmat[q * ng..(q + 1) * ng];
+                    let mut acc = 0.0;
+                    for (&d, &g) in drow.iter().zip(g_sl.iter()) {
+                        acc += d * g;
+                    }
+                    *dst = acc;
+                }
+                for (loc_f, &col_f) in act.iter().enumerate() {
+                    let f_sl = &fb[loc_f * ng..(loc_f + 1) * ng];
+                    let mut dot = 0.0;
+                    for (&f, &t) in f_sl.iter().zip(tmp.iter()) {
+                        dot += f * t;
+                    }
+                    out_rm[col_f * n + col_g] += scale * dot;
+                }
+            }
+
+            a_in.push(ai);
+            b_out.push(bo);
+            m_in.push(mi);
+            m_out.push(mo);
+        }
+
+        // Exact overflow-free forward & backward span sweeps (`n_spans x n` row-major)
+        let mut s_at = vec![0.0; n_spans * n];
+        for e in 0..n_spans.saturating_sub(1) {
+            let step = self.step_in[e];
+            let (prev_all, next_all) = s_at.split_at_mut((e + 1) * n);
+            let prev_row = &prev_all[e * n..];
+            let next_row = &mut next_all[..n];
+            if step != 0.0 {
+                for (dst, &src) in next_row.iter_mut().zip(prev_row.iter()) {
+                    *dst = step * src;
+                }
+            }
+            for (&col, &mv) in span_active_cols[e].iter().zip(m_in[e].iter()) {
+                next_row[col] += mv;
+            }
+        }
+
+        let mut t_at = vec![0.0; n_spans * n];
+        for e in (1..n_spans).rev() {
+            let step = self.step_out[e];
+            let (prev_all, cur_all) = t_at.split_at_mut(e * n);
+            let prev_row = &mut prev_all[(e - 1) * n..];
+            let cur_row = &cur_all[..n];
+            if step != 0.0 {
+                for (dst, &src) in prev_row.iter_mut().zip(cur_row.iter()) {
+                    *dst = step * src;
+                }
+            }
+            for (&col, &mv) in span_active_cols[e].iter().zip(m_out[e].iter()) {
+                prev_row[col] += mv;
+            }
+        }
+
+        // Contiguous SIMD row-major rank-1 accumulation over active spans only
+        for e in 0..n_spans {
+            let s_row = &s_at[e * n..(e + 1) * n];
+            let t_row = &t_at[e * n..(e + 1) * n];
+            let ai = &a_in[e];
+            let bo = &b_out[e];
+            for (loc, &col_f) in span_active_cols[e].iter().enumerate() {
+                let sc_in = scale * ai[loc];
+                let sc_out = scale * bo[loc];
+                let out_row = &mut out_rm[col_f * n..(col_f + 1) * n];
+                for ((dst, &sv), &tv) in out_row.iter_mut().zip(s_row.iter()).zip(t_row.iter()) {
+                    *dst += sc_in * sv + sc_out * tv;
+                }
+            }
+        }
+    }
+}
+
+/// Exact `O(N_q)` semi-separable Breit retardation kernel `B_w[l] = c1 K(l+2, l+1) - c2 K(l, l-1)`.
+#[derive(Debug, Clone)]
+pub struct BreitRetardationKernel {
+    k1: SemiSepKernel,
+    k2: SemiSepKernel,
+    c1: f64,
+    c2: f64,
+}
+
+impl BreitRetardationKernel {
+    pub fn new(grid: &BSplineGrid, l: usize) -> Self {
+        let li = l as i32;
+        Self {
+            k1: SemiSepKernel::from_alpha_beta(grid, li + 2, li + 1),
+            k2: SemiSepKernel::from_alpha_beta(grid, li, li - 1),
+            c1: 1.0 / ((2 * li + 3) as f64),
+            c2: 1.0 / ((2 * li - 1) as f64),
+        }
+    }
+
+    /// Accumulate `out_rm += scale * F^T * B_w[l] * G` into row-major `out_rm` (`n * n`).
+    pub fn contract_blocks_add(
+        &self,
+        n: usize,
+        span_active_cols: &[Vec<usize>],
+        f_blocks: &[Vec<f64>],
+        g_blocks: &[Vec<f64>],
+        scale: f64,
+        out_rm: &mut [f64],
+    ) {
+        if scale == 0.0 || n == 0 {
+            return;
+        }
+        self.k1.contract_blocks_add(
+            n,
+            span_active_cols,
+            f_blocks,
+            g_blocks,
+            scale * self.c1,
+            out_rm,
+        );
+        self.k2.contract_blocks_add(
+            n,
+            span_active_cols,
+            f_blocks,
+            g_blocks,
+            -scale * self.c2,
+            out_rm,
+        );
     }
 }
 
@@ -602,12 +890,14 @@ pub struct DkbChannelBasis {
     pub dp_plus_col: Vec<Vec<f64>>,
     /// `D_kappa^- q_i(r_q)` for basis column `i = 0..n_dim`.
     pub dq_minus_col: Vec<Vec<f64>>,
+    /// Per-span list of basis column indices (`0..n_dim`) with nonzero support on span `e`.
+    pub span_active_cols: Vec<Vec<usize>>,
     /// Exact symmetric positive-definite overlap matrix `S_{ij} = <p_i p_j + q_i q_j>_G`.
-    pub overlap: DMatrix<f64>,
+    pub overlap: Mat<f64>,
     /// Free Dirac kinetic + rest-mass matrix `H_0` (with `-2c^2` on lower-lower block).
-    pub h_free: DMatrix<f64>,
+    pub h_free: Mat<f64>,
     /// Precomputed inverse Cholesky factor `L^{-1}` where `S = L L^T`, for fast `H C = S C E`.
-    chol_l_inv: DMatrix<f64>,
+    chol_l_inv: Mat<f64>,
 }
 
 impl DkbChannelBasis {
@@ -755,54 +1045,75 @@ impl DkbChannelBasis {
             }
         }
 
+        // Record exact compact B-spline span support per span (80-85% of spans are zero per column)
+        let ng = grid.n_gauss;
+        let mut span_active_cols: Vec<Vec<usize>> = (0..grid.n_spans).map(|_| Vec::new()).collect();
+        for col in 0..n_dim {
+            let pc = &p_col[col];
+            let qc = &q_col[col];
+            let dpc = &dp_plus_col[col];
+            let dqc = &dq_minus_col[col];
+            for (e, act) in span_active_cols.iter_mut().enumerate() {
+                let base = e * ng;
+                let nonzero = (0..ng).any(|q| {
+                    let iq = base + q;
+                    pc[iq] != 0.0 || qc[iq] != 0.0 || dpc[iq] != 0.0 || dqc[iq] != 0.0
+                });
+                if nonzero {
+                    act.push(col);
+                }
+            }
+        }
+
         // Assemble exact overlap S and free Dirac Hamiltonian H_0 (or symmetric H_0 + L_D(0) for Bloch)
-        let mut overlap = DMatrix::<f64>::zeros(n_dim, n_dim);
-        let mut h_free = DMatrix::<f64>::zeros(n_dim, n_dim);
+        // summing strictly over spans where both basis columns have nonzero support.
+        let mut overlap = Mat::<f64>::zeros(n_dim, n_dim);
+        let mut h_free = Mat::<f64>::zeros(n_dim, n_dim);
         let minus_2c2 = -2.0 * C_AU * C_AU;
 
-        for i in 0..n_dim {
-            let pi = &p_col[i];
-            let qi = &q_col[i];
-            let dpi = &dp_plus_col[i];
-            for j_col in 0..n_dim {
-                let pj = &p_col[j_col];
-                let qj = &q_col[j_col];
-                let dpj = &dp_plus_col[j_col];
-                let dqj = &dq_minus_col[j_col];
-                let mut s_acc = 0.0;
-                let mut h_acc = 0.0;
-                if bloch {
-                    for iq in 0..nq {
-                        let wq = grid.w[iq];
-                        s_acc += wq * (pi[iq] * pj[iq] + qi[iq] * qj[iq]);
-                        h_acc += wq
-                            * (minus_2c2 * qi[iq] * qj[iq]
-                                + C_AU * (dpi[iq] * qj[iq] + qi[iq] * dpj[iq]));
+        for (e, act) in span_active_cols.iter().enumerate() {
+            let base = e * ng;
+            for &i in act {
+                let pi = &p_col[i][base..base + ng];
+                let qi = &q_col[i][base..base + ng];
+                let dpi = &dp_plus_col[i][base..base + ng];
+                for &j_col in act {
+                    let pj = &p_col[j_col][base..base + ng];
+                    let qj = &q_col[j_col][base..base + ng];
+                    let dpj = &dp_plus_col[j_col][base..base + ng];
+                    let dqj = &dq_minus_col[j_col][base..base + ng];
+                    let mut s_acc = 0.0;
+                    let mut h_acc = 0.0;
+                    if bloch {
+                        for q in 0..ng {
+                            let wq = grid.w[base + q];
+                            s_acc += wq * (pi[q] * pj[q] + qi[q] * qj[q]);
+                            h_acc += wq
+                                * (minus_2c2 * qi[q] * qj[q]
+                                    + C_AU * (dpi[q] * qj[q] + qi[q] * dpj[q]));
+                        }
+                    } else {
+                        for q in 0..ng {
+                            let wq = grid.w[base + q];
+                            s_acc += wq * (pi[q] * pj[q] + qi[q] * qj[q]);
+                            h_acc += wq
+                                * (minus_2c2 * qi[q] * qj[q] - C_AU * pi[q] * dqj[q]
+                                    + C_AU * qi[q] * dpj[q]);
+                        }
                     }
-                } else {
-                    for iq in 0..nq {
-                        let wq = grid.w[iq];
-                        s_acc += wq * (pi[iq] * pj[iq] + qi[iq] * qj[iq]);
-                        h_acc += wq
-                            * (minus_2c2 * qi[iq] * qj[iq] - C_AU * pi[iq] * dqj[iq]
-                                + C_AU * qi[iq] * dpj[iq]);
-                    }
+                    overlap[(i, j_col)] += s_acc;
+                    h_free[(i, j_col)] += h_acc;
                 }
-                overlap[(i, j_col)] = s_acc;
-                h_free[(i, j_col)] = h_acc;
             }
         }
 
         // Symmetrize floating-point rounding only after building raw matrix (tests check raw asymmetry!)
-        let s_sym = 0.5 * (&overlap + overlap.transpose());
-        let chol = s_sym
-            .clone()
-            .cholesky()
+        let s_sym = crate::linalg::symmetrize(&overlap);
+        let l_mat = crate::linalg::cholesky_lower(&s_sym)
             .expect("DKB overlap matrix S must be strictly positive definite");
-        let l_mat = chol.l();
-        let eye = DMatrix::<f64>::identity(n_dim, n_dim);
-        let chol_l_inv =
-            l_mat.solve_lower_triangular(&eye).expect("Cholesky lower-triangular solve failed");
+        let eye = Mat::<f64>::identity(n_dim, n_dim);
+        let chol_l_inv = crate::linalg::solve_lower_triangular_mat(&l_mat, &eye)
+            .expect("Cholesky lower-triangular solve failed");
 
         (
             Self {
@@ -816,6 +1127,7 @@ impl DkbChannelBasis {
                 q_col,
                 dp_plus_col,
                 dq_minus_col,
+                span_active_cols,
                 overlap: s_sym,
                 h_free,
                 chol_l_inv,
@@ -824,23 +1136,32 @@ impl DkbChannelBasis {
         )
     }
 
-    /// Assemble a local scalar potential matrix `<p_i V p_j + q_i V q_j>_G`.
-    pub fn build_local_potential(&self, grid: &BSplineGrid, v_loc: &[f64]) -> DMatrix<f64> {
+    /// Assemble a local scalar potential matrix `<p_i V p_j + q_i V q_j>_G` using compact B-spline support.
+    pub fn build_local_potential(&self, grid: &BSplineGrid, v_loc: &[f64]) -> Mat<f64> {
         let n = self.n_dim;
-        let nq = grid.n_quad();
-        let mut mat = DMatrix::<f64>::zeros(n, n);
-        for i in 0..n {
-            let pi = &self.p_col[i];
-            let qi = &self.q_col[i];
-            for j_col in i..n {
-                let pj = &self.p_col[j_col];
-                let qj = &self.q_col[j_col];
-                let mut acc = 0.0;
-                for iq in 0..nq {
-                    acc += grid.w[iq] * v_loc[iq] * (pi[iq] * pj[iq] + qi[iq] * qj[iq]);
+        let ng = grid.n_gauss;
+        let mut mat = Mat::<f64>::zeros(n, n);
+        let wv: Vec<f64> = grid.w.iter().zip(v_loc.iter()).map(|(&w, &v)| w * v).collect();
+        for (e, act) in self.span_active_cols.iter().enumerate() {
+            let base = e * ng;
+            let wv_e = &wv[base..base + ng];
+            for (ia, &i) in act.iter().enumerate() {
+                let pi = &self.p_col[i][base..base + ng];
+                let qi = &self.q_col[i][base..base + ng];
+                for &j_col in &act[ia..] {
+                    let pj = &self.p_col[j_col][base..base + ng];
+                    let qj = &self.q_col[j_col][base..base + ng];
+                    let mut acc = 0.0;
+                    for q in 0..ng {
+                        acc += wv_e[q] * (pi[q] * pj[q] + qi[q] * qj[q]);
+                    }
+                    mat[(i, j_col)] += acc;
                 }
-                mat[(i, j_col)] = acc;
-                mat[(j_col, i)] = acc;
+            }
+        }
+        for i in 0..n {
+            for j_col in (i + 1)..n {
+                mat[(j_col, i)] = mat[(i, j_col)];
             }
         }
         mat
@@ -848,22 +1169,31 @@ impl DkbChannelBasis {
 
     /// Assemble an off-diagonal radial matrix `<(p_i q_j + q_i p_j) v_off>_G`
     /// (used directly by the Flambaum-Ginges magnetic self-energy potential `V_mag`).
-    pub fn build_offdiag_potential(&self, grid: &BSplineGrid, v_off: &[f64]) -> DMatrix<f64> {
+    pub fn build_offdiag_potential(&self, grid: &BSplineGrid, v_off: &[f64]) -> Mat<f64> {
         let n = self.n_dim;
-        let nq = grid.n_quad();
-        let mut mat = DMatrix::<f64>::zeros(n, n);
-        for i in 0..n {
-            let pi = &self.p_col[i];
-            let qi = &self.q_col[i];
-            for j_col in i..n {
-                let pj = &self.p_col[j_col];
-                let qj = &self.q_col[j_col];
-                let mut acc = 0.0;
-                for iq in 0..nq {
-                    acc += grid.w[iq] * v_off[iq] * (pi[iq] * qj[iq] + qi[iq] * pj[iq]);
+        let ng = grid.n_gauss;
+        let mut mat = Mat::<f64>::zeros(n, n);
+        let wv: Vec<f64> = grid.w.iter().zip(v_off.iter()).map(|(&w, &v)| w * v).collect();
+        for (e, act) in self.span_active_cols.iter().enumerate() {
+            let base = e * ng;
+            let wv_e = &wv[base..base + ng];
+            for (ia, &i) in act.iter().enumerate() {
+                let pi = &self.p_col[i][base..base + ng];
+                let qi = &self.q_col[i][base..base + ng];
+                for &j_col in &act[ia..] {
+                    let pj = &self.p_col[j_col][base..base + ng];
+                    let qj = &self.q_col[j_col][base..base + ng];
+                    let mut acc = 0.0;
+                    for q in 0..ng {
+                        acc += wv_e[q] * (pi[q] * qj[q] + qi[q] * pj[q]);
+                    }
+                    mat[(i, j_col)] += acc;
                 }
-                mat[(i, j_col)] = acc;
-                mat[(j_col, i)] = acc;
+            }
+        }
+        for i in 0..n {
+            for j_col in (i + 1)..n {
+                mat[(j_col, i)] = mat[(i, j_col)];
             }
         }
         mat
@@ -876,27 +1206,14 @@ impl DkbChannelBasis {
     /// Positive-energy electron states sit above `-c^2` (`E > -c^2`, with bound electrons
     /// at `-c^2 < E < 0` and discretized continuum electrons at `E > 0`); positron states sit
     /// below `-2c^2`.
-    pub fn solve_eigen(&self, h_mat: &DMatrix<f64>) -> (Vec<f64>, DMatrix<f64>) {
-        let h_sym = 0.5 * (h_mat + h_mat.transpose());
+    pub fn solve_eigen(&self, h_mat: &Mat<f64>) -> (Vec<f64>, Mat<f64>) {
+        let h_sym = crate::linalg::symmetrize(h_mat);
         // Transform to standard symmetric eigenproblem: A = L^{-1} H L^{-T}
-        let a_mat = &self.chol_l_inv * &h_sym * self.chol_l_inv.transpose();
+        let a_mat = crate::linalg::sym_congruence_lower(&self.chol_l_inv, &h_sym);
         let (evals, y_vecs) = FeDvr::checked_symmetric_eigen(&a_mat);
-        // Back-transform C = L^{-T} Y so C^T S C = I
-        let c_vecs = self.chol_l_inv.transpose() * y_vecs;
-
-        // Sort ascending in eigenvalue
-        let mut order: Vec<usize> = (0..self.n_dim).collect();
-        order.sort_by(|&i, &j| evals[i].total_cmp(&evals[j]));
-
-        let mut sorted_e = Vec::with_capacity(self.n_dim);
-        let mut sorted_c = DMatrix::<f64>::zeros(self.n_dim, self.n_dim);
-        for (new_col, &old_col) in order.iter().enumerate() {
-            sorted_e.push(evals[old_col]);
-            for row in 0..self.n_dim {
-                sorted_c[(row, new_col)] = c_vecs[(row, old_col)];
-            }
-        }
-        (sorted_e, sorted_c)
+        // Back-transform C = L^{-T} Y so C^T S C = I (evals already sorted ascending)
+        let c_vecs = crate::linalg::matmul_lower_tr_left(&self.chol_l_inv, &y_vecs);
+        (evals, c_vecs)
     }
 
     /// Reconstruct a `DiracSpinor` on the quadrature grid from its DKB coefficient vector `c`,
@@ -962,18 +1279,14 @@ impl DkbChannelBasis {
 
     /// Return all positive-energy electron eigenpairs (`E > -c^2`) from `(evals, evecs)`,
     /// indexing principal quantum number `n = l + 1 + idx`.
-    pub fn extract_electron_spectrum(
-        &self,
-        evals: &[f64],
-        evecs: &DMatrix<f64>,
-    ) -> Vec<DiracSpinor> {
+    pub fn extract_electron_spectrum(&self, evals: &[f64], evecs: &Mat<f64>) -> Vec<DiracSpinor> {
         let thresh = -C_AU * C_AU;
         let mut out = Vec::new();
         let mut idx = 0usize;
         for (col, &e) in evals.iter().enumerate() {
             if e > thresh {
-                let c: Vec<f64> = evecs.column(col).iter().copied().collect();
-                out.push(self.reconstruct_spinor(self.l + 1 + idx, e, &c));
+                let c = crate::linalg::mat_col_as_slice(evecs, col);
+                out.push(self.reconstruct_spinor(self.l + 1 + idx, e, c));
                 idx += 1;
             }
         }
@@ -982,9 +1295,9 @@ impl DkbChannelBasis {
 
     /// Project an arbitrary local radial spinor action `(vp_q, vq_q)` onto the DKB basis vector:
     /// `vec[i] = <p_i * vp + q_i * vq>_G`.
-    pub fn project_spinor_rhs(&self, grid: &BSplineGrid, vp: &[f64], vq: &[f64]) -> DVector<f64> {
+    pub fn project_spinor_rhs(&self, grid: &BSplineGrid, vp: &[f64], vq: &[f64]) -> Col<f64> {
         let nq = grid.n_quad();
-        let mut out = DVector::<f64>::zeros(self.n_dim);
+        let mut out = Col::<f64>::zeros(self.n_dim);
         for i in 0..self.n_dim {
             let pi = &self.p_col[i];
             let qi = &self.q_col[i];
@@ -1109,8 +1422,8 @@ mod tests {
         // Verify raw unsymmetrized Hermiticity for both kappa < 0 and kappa > 0
         for &kap in &[-1, 1, -2, 2, -3] {
             let basis = DkbChannelBasis::build(&grid, kap);
-            let diff = (&basis.h_free - basis.h_free.transpose()).norm();
-            let norm = basis.h_free.norm();
+            let diff = (&basis.h_free - basis.h_free.transpose()).norm_l2();
+            let norm = basis.h_free.norm_l2();
             assert!(
                 diff / norm < 1.0e-11,
                 "DKB H_free non-Hermitian for kappa={kap}: rel diff = {:.3e}",

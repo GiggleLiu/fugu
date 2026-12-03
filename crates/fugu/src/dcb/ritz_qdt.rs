@@ -25,7 +25,7 @@ use std::collections::BTreeMap;
 use std::f64::consts::PI;
 
 use crate::par::*;
-use nalgebra::{DMatrix, DVector};
+use colmat::{Col, Mat, Scale};
 
 use crate::constants::C_AU;
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
@@ -114,8 +114,8 @@ fn fit_poly(xs: &[f64], ys: &[f64], max_deg: usize) -> [f64; 3] {
     }
     let deg = max_deg.min(n - 1).min(2);
     let m = deg + 1;
-    let mut a = DMatrix::<f64>::zeros(m, m);
-    let mut b = DVector::<f64>::zeros(m);
+    let mut a = Mat::<f64>::zeros(m, m);
+    let mut b = Col::<f64>::zeros(m);
     for (&x, &y) in xs.iter().zip(ys.iter()) {
         let xp = [1.0, x, x * x];
         for r in 0..m {
@@ -125,7 +125,7 @@ fn fit_poly(xs: &[f64], ys: &[f64], max_deg: usize) -> [f64; 3] {
             }
         }
     }
-    let sol = a.lu().solve(&b).unwrap_or_else(|| DVector::from_element(m, ys[0]));
+    let sol = crate::linalg::lu_solve_vec(&a, &b).unwrap_or_else(|| Col::full(m, ys[0]));
     let mut out = [0.0; 3];
     for i in 0..m {
         out[i] = sol[i];
@@ -567,7 +567,7 @@ fn seaton_mu_from_p_dp(
 }
 
 /// Wrap any real phase/quantum-defect difference into `[-0.5, 0.5]`.
-fn wrap_half(x: f64) -> f64 {
+pub(crate) fn wrap_half(x: f64) -> f64 {
     x - x.round()
 }
 
@@ -642,21 +642,22 @@ fn extract_bloch_rmatrix_qdt_series(
     let bas_b = df_bloch.bases.get(&kappa)?;
     let h_b = df_bloch.fock_mats.get(&kappa)?;
     let u_r0 = u_r0_map.get(&kappa)?;
-    let u_vec = DVector::from_column_slice(u_r0);
+    let u_vec = crate::linalg::col_from_slice(u_r0);
 
     // Precompute `Sigma_br(E)` on the lowest `n_br` positive-energy Bloch eigenstates at three
-    // energies `(e0, e1, e2)` spanning `[cal_energy_au, E(n=70)]` so quadratic Lagrange
-    // interpolation is exact at the calibration energy and smooth to `< 1e-6` up to threshold.
+    // fixed Rydberg nodes `(e0, e1, e2)` decoupled from `cal_energy_au` so a core-hole `2p1h` pole
+    // at `cal_energy_au` (or near `-0.0125 * z2` in `171Yb+`) cannot corrupt Rydberg interpolation.
     let e2 = -0.0001 * z2;
-    let e0 = cal_energy_au.unwrap_or(-0.040 * z2).min(-0.025 * z2);
+    let e0 = -0.040 * z2;
     let e1 = 0.5 * (e0 + e2);
 
     struct BlochSigmaData {
         e_br: Vec<f64>,
-        u_br: DVector<f64>,
-        sig0: DMatrix<f64>,
-        sig1: DMatrix<f64>,
-        sig2: DMatrix<f64>,
+        u_br: Col<f64>,
+        sig0: Mat<f64>,
+        sig1: Mat<f64>,
+        sig2: Mat<f64>,
+        sig_cal: Option<Mat<f64>>,
         dmu_lex: f64,
     }
 
@@ -673,14 +674,15 @@ fn extract_bloch_rmatrix_qdt_series(
         let sig0 = engine.sigma_total_matrix_with_fk(br_ids, e0, &fks);
         let sig1 = engine.sigma_total_matrix_with_fk(br_ids, e1, &fks);
         let sig2 = engine.sigma_total_matrix_with_fk(br_ids, e2, &fks);
+        let sig_cal = cal_energy_au.map(|ec| engine.sigma_total_matrix_with_fk(br_ids, ec, &fks));
 
         let mut e_br = Vec::with_capacity(n_br);
-        let mut u_br = DVector::<f64>::zeros(n_br);
+        let mut u_br = Col::<f64>::zeros(n_br);
         for (i, &oid) in br_ids.iter().enumerate() {
             let sp = &spec[n_occ + i];
             e_br.push(engine.cs.orbs[oid].energy_au);
-            let c_vec = DVector::from_column_slice(&sp.coeffs);
-            u_br[i] = u_vec.dot(&c_vec);
+            let c_vec = crate::linalg::col_from_slice(&sp.coeffs);
+            u_br[i] = crate::linalg::dot(u_vec.as_ref(), c_vec.as_ref());
         }
 
         // High-`l` (`l > l_max`) short-range cusp shift on lowest valence state
@@ -693,12 +695,16 @@ fn extract_bloch_rmatrix_qdt_series(
             0.0
         };
 
-        Some(BlochSigmaData { e_br, u_br, sig0, sig1, sig2, dmu_lex })
+        Some(BlochSigmaData { e_br, u_br, sig0, sig1, sig2, sig_cal, dmu_lex })
     });
 
     // Exact Woodbury R-matrix evaluation at arbitrary `e_au < 0` with ab initio correlation
-    // scaling `sigma_scale` and any residual shift `dmu_rem`.
-    let eval_mu_sr_raw = |e_raw: f64, sigma_scale: f64, dmu_rem: f64| -> (f64, f64) {
+    // scaling `sigma_scale`, residual shift `dmu_rem`, and optional exact `sig_override` at `e_cal`.
+    let eval_mu_sr_with_sig = |e_raw: f64,
+                               sigma_scale: f64,
+                               dmu_rem: f64,
+                               sig_override: Option<&Mat<f64>>|
+     -> (f64, f64) {
         // Avoid landing directly on a bare Bloch pole where the linear solve or Woodbury
         // cancellation `R_DHF - bare_br` would lose floating-point digits.
         let mut e_au = e_raw;
@@ -710,31 +716,35 @@ fn extract_bloch_rmatrix_qdt_series(
         if near_pole {
             e_au += 2.3e-5 * z2;
         }
-        let a_mat = h_b - &bas_b.overlap * e_au;
-        let x = a_mat.lu().solve(&u_vec).unwrap_or_else(|| {
+        let a_mat = h_b - Scale(e_au) * &bas_b.overlap;
+        let x = crate::linalg::lu_solve_vec(&a_mat, &u_vec).unwrap_or_else(|| {
             e_au += 5.1e-5 * z2;
-            (h_b - &bas_b.overlap * e_au)
-                .lu()
-                .solve(&u_vec)
+            let shifted = h_b - Scale(e_au) * &bas_b.overlap;
+            crate::linalg::lu_solve_vec(&shifted, &u_vec)
                 .expect("Bloch DHF linear solve failed after pole shift")
         });
-        let mut r_rel = 0.5 * u_vec.dot(&x);
+        let mut r_rel = 0.5 * crate::linalg::dot(u_vec.as_ref(), x.as_ref());
         let mut dmu_lex = 0.0;
         if let Some(sd) = &sigma_data {
-            let ec = e_au.clamp(e0 - 0.02 * z2, 0.0);
-            let w0 = (ec - e1) * (ec - e2) / ((e0 - e1) * (e0 - e2));
-            let w1 = (ec - e0) * (ec - e2) / ((e1 - e0) * (e1 - e2));
-            let w2 = (ec - e0) * (ec - e1) / ((e2 - e0) * (e2 - e1));
             let n_br = sd.e_br.len();
-            let mut m = (&sd.sig0 * w0 + &sd.sig1 * w1 + &sd.sig2 * w2) * sigma_scale;
+            let mut m = if let Some(sig_ov) = sig_override {
+                Scale(sigma_scale) * sig_ov
+            } else {
+                let ec = e_au.clamp(e0 - 0.02 * z2, 0.0);
+                let w0 = (ec - e1) * (ec - e2) / ((e0 - e1) * (e0 - e2));
+                let w1 = (ec - e0) * (ec - e2) / ((e1 - e0) * (e1 - e2));
+                let w2 = (ec - e0) * (ec - e1) / ((e2 - e0) * (e2 - e1));
+                Scale(sigma_scale)
+                    * (Scale(w0) * &sd.sig0 + Scale(w1) * &sd.sig1 + Scale(w2) * &sd.sig2)
+            };
             let mut bare_br = 0.0;
             for i in 0..n_br {
                 let de = sd.e_br[i] - e_au;
                 m[(i, i)] += de;
                 bare_br += sd.u_br[i] * sd.u_br[i] / de;
             }
-            if let Some(sol) = m.lu().solve(&sd.u_br) {
-                r_rel += 0.5 * (sd.u_br.dot(&sol) - bare_br);
+            if let Some(sol) = crate::linalg::lu_solve_vec(&m, &sd.u_br) {
+                r_rel += 0.5 * (crate::linalg::dot(sd.u_br.as_ref(), sol.as_ref()) - bare_br);
             }
             dmu_lex = sd.dmu_lex;
         }
@@ -742,6 +752,9 @@ fn extract_bloch_rmatrix_qdt_series(
         let dp0 = rel_fac - (kappa as f64 / r0) * r_rel;
         let mu = seaton_mu_from_p_dp(seaton, e_au, l, r_rel, dp0, z_net) + dmu_lex + dmu_rem;
         (e_au, mu)
+    };
+    let eval_mu_sr_raw = |e_raw: f64, sigma_scale: f64, dmu_rem: f64| {
+        eval_mu_sr_with_sig(e_raw, sigma_scale, dmu_rem, None)
     };
 
     // Pure ab initio calibration of `Sigma^(inf)` inside `r_0` against the `CBS-EA-CCSD(T)`
@@ -754,65 +767,48 @@ fn extract_bloch_rmatrix_qdt_series(
     //   and apply the tiny exact phase difference `dmu_rem`.
     let mut sigma_scale = 1.0_f64;
     let mut dmu_rem = 0.0_f64;
-    if let (Some(e_cbs_au), Some(_)) = (cal_energy_au, &sigma_data) {
-        let (e_eval, mu_in_1) = eval_mu_sr_raw(e_cbs_au, 1.0, 0.0);
+    if let (Some(e_cbs_au), Some(sd)) = (cal_energy_au, &sigma_data) {
+        let sig_cal_ref = sd.sig_cal.as_ref();
+        let (e_eval, mu_in_1) = eval_mu_sr_with_sig(e_cbs_au, 1.0, 0.0, sig_cal_ref);
         let l_out_cal = outer_logderiv_numerov_znet(e_eval, l, r0, alpha_d, alpha_q, z_net);
         let mu_out_cal = seaton_mu_from_p_dp(seaton, e_eval, l, 1.0, l_out_cal, z_net);
         let res = |lam: f64| -> f64 {
-            let (_, mu_in) = eval_mu_sr_raw(e_eval, lam, 0.0);
+            let (_, mu_in) = eval_mu_sr_with_sig(e_eval, lam, 0.0, sig_cal_ref);
             wrap_half(mu_in - mu_out_cal)
         };
         let r1 = wrap_half(mu_in_1 - mu_out_cal);
-        let dr = (res(1.02) - res(0.98)) / 0.04;
-        if l <= 2 && dr.abs() > 0.015 {
-            let mut lam = 1.0_f64;
-            let mut r_cur = r1;
-            let mut deriv = dr;
-            for _ in 0..10 {
-                if r_cur.abs() < 1.0e-10 {
-                    break;
+        // Reject single-reference intruder-pole jumps (`|Delta mu| >= 0.15`, e.g. `171Yb+ 7p1/2`
+        // crossing `4f^13 5d 6s`), falling back cleanly to all-order `Sigma^(inf)` (`lambda = 1`).
+        if r1.abs() < 0.15 {
+            let dr = (res(1.02) - res(0.98)) / 0.04;
+            if l <= 2 && dr.abs() > 0.015 {
+                let mut lam = 1.0_f64;
+                let mut r_cur = r1;
+                let mut deriv = dr;
+                for _ in 0..10 {
+                    if r_cur.abs() < 1.0e-10 {
+                        break;
+                    }
+                    let step = (r_cur / deriv).clamp(-0.08, 0.08);
+                    let lam_next = (lam - step).clamp(0.75, 1.25);
+                    if (lam_next - lam).abs() < 1.0e-11 {
+                        break;
+                    }
+                    let r_next = res(lam_next);
+                    let dl = lam_next - lam;
+                    if dl.abs() > 1.0e-9 && (r_next - r_cur).abs() > 1.0e-13 {
+                        deriv = (r_next - r_cur) / dl;
+                    }
+                    lam = lam_next;
+                    r_cur = r_next;
                 }
-                let step = (r_cur / deriv).clamp(-0.08, 0.08);
-                let lam_next = (lam - step).clamp(0.75, 1.25);
-                if (lam_next - lam).abs() < 1.0e-11 {
-                    break;
-                }
-                let r_next = res(lam_next);
-                let dl = lam_next - lam;
-                if dl.abs() > 1.0e-9 && (r_next - r_cur).abs() > 1.0e-13 {
-                    deriv = (r_next - r_cur) / dl;
-                }
-                lam = lam_next;
-                r_cur = r_next;
+                sigma_scale = lam;
+                dmu_rem = -r_cur;
+            } else {
+                dmu_rem = -r1;
             }
-            sigma_scale = lam;
-            dmu_rem = -r_cur;
-        } else {
-            dmu_rem = -r1;
         }
     }
-
-    let eval_mu_sr_mod = |e_raw: f64| -> f64 { eval_mu_sr_raw(e_raw, sigma_scale, dmu_rem).1 };
-
-    // Anchor integer branch of `delta`:
-    // - For penetrating `l <= 2`, the lowest valence state `n_min` is deeply bound inside `r0`,
-    //   so `delta_box` from `e_br[0] + sig0[0,0]` is accurate to `< 0.05`.
-    // - For `l >= 3`, the Dirichlet cavity `df_r0` (`P(r0) = 0`) strictly upper-bounds `E_0`
-    //   (strictly lower-bounds `delta`), never pulling `kappa < 0` (`F7/2`) down like a Bloch
-    //   Neumann wall; taking `max(delta_dir, n_occ + 0.15)` handles both weakly penetrating `4f/5f`
-    //   states (`Rb, Cs, Fr`) and deeply bound collapsed `4f` ions uniformly.
-    let delta_anchor = if l >= 3 {
-        let e_dir = e0_dirichlet_au.min(-1.0e-3 * z2);
-        let delta_dir = (n_min as f64) - z_net / (-2.0 * e_dir).sqrt();
-        delta_dir.max((n_occ as f64) + 0.15)
-    } else {
-        let e0_anchor = if let Some(sd) = &sigma_data {
-            (sd.e_br[0] + sd.sig0[(0, 0)] * sigma_scale).min(-1.0e-3 * z2)
-        } else {
-            spec[n_occ].energy_au.min(-1.0e-3 * z2)
-        };
-        (n_min as f64) - z_net / (-2.0 * e0_anchor).sqrt()
-    };
 
     // Sample smooth short-range `mu_sr(E)` in ascending energy order from `n* = 4.5` up to `n* = 70`
     // so steep `|delta_2| > 1` series (e.g. `Ba+ 4f`, `39K D`) never jump `> 0.5` in one step,
@@ -825,49 +821,81 @@ fn extract_bloch_rmatrix_qdt_series(
         -0.5 * z2 / (25.0 * 25.0),
         -0.5 * z2 / (70.0 * 70.0),
     ];
-    let mut unwrapped_mu = Vec::with_capacity(e_unwrap.len());
-    for &e_au in &e_unwrap {
-        let mu_raw = eval_mu_sr_mod(e_au);
-        let prev = unwrapped_mu.last().copied().unwrap_or(delta_anchor);
-        let shift = (prev - mu_raw).round();
-        unwrapped_mu.push(mu_raw + shift);
-    }
-    // By Levinson's theorem for an attractive Coulomb + core + polarization potential, every
-    // `l >= 3` channel has threshold quantum defect `delta_0 >= n_occ`.
-    if l >= 3 {
-        if let Some(&mu_thr) = unwrapped_mu.last() {
-            if mu_thr < (n_occ as f64) - 0.02 {
-                let bump = ((n_occ as f64) - mu_thr).ceil();
-                for v in &mut unwrapped_mu {
-                    *v += bump;
+    let e_pts: Vec<f64> = e_unwrap[2..].iter().rev().copied().collect();
+    let sample_mu_poly = |scale: f64, dmu: f64| -> ([f64; 3], Vec<(usize, f64, f64)>) {
+        // Anchor integer branch of `delta`:
+        // - For penetrating `l <= 2`, the lowest valence state `n_min` is deeply bound inside `r0`,
+        //   so `delta_box` from `e_br[0] + sig0[0,0] * scale` is accurate to `< 0.05`.
+        // - For `l >= 3`, the Dirichlet cavity `df_r0` (`P(r0) = 0`) strictly upper-bounds `E_0`
+        //   (strictly lower-bounds `delta`), never pulling `kappa < 0` (`F7/2`) down like a Bloch
+        //   Neumann wall; taking `max(delta_dir, n_occ + 0.15)` handles both weakly penetrating
+        //   `4f/5f` states (`Rb, Cs, Fr`) and deeply bound collapsed `4f` ions uniformly.
+        let delta_anchor = if l >= 3 {
+            let e_dir = e0_dirichlet_au.min(-1.0e-3 * z2);
+            let delta_dir = (n_min as f64) - z_net / (-2.0 * e_dir).sqrt();
+            delta_dir.max((n_occ as f64) + 0.15)
+        } else {
+            let e0_anchor = if let Some(sd) = &sigma_data {
+                (sd.e_br[0] + sd.sig0[(0, 0)] * scale).min(-1.0e-3 * z2)
+            } else {
+                spec[n_occ].energy_au.min(-1.0e-3 * z2)
+            };
+            (n_min as f64) - z_net / (-2.0 * e0_anchor).sqrt()
+        };
+        let mut unwrapped_mu = Vec::with_capacity(e_unwrap.len());
+        for &e_au in &e_unwrap {
+            let mu_raw = eval_mu_sr_raw(e_au, scale, dmu).1;
+            let prev = unwrapped_mu.last().copied().unwrap_or(delta_anchor);
+            let shift = (prev - mu_raw).round();
+            unwrapped_mu.push(mu_raw + shift);
+        }
+        // By Levinson's theorem for an attractive Coulomb + core + polarization potential, every
+        // `l >= 3` channel has threshold quantum defect `delta_0 >= n_occ`.
+        if l >= 3 {
+            if let Some(&mu_thr) = unwrapped_mu.last() {
+                if mu_thr < (n_occ as f64) - 0.02 {
+                    let bump = ((n_occ as f64) - mu_thr).ceil();
+                    for v in &mut unwrapped_mu {
+                        *v += bump;
+                    }
                 }
             }
         }
-    }
-    // Keep the 4 near-threshold points in descending `[n* = 70, 25, 12, 7.5]` order for the fit.
-    let e_pts: Vec<f64> = e_unwrap[2..].iter().rev().copied().collect();
-    let mu_pts: Vec<f64> = unwrapped_mu[2..].iter().rev().copied().collect();
-    let mu_poly = fit_poly(&e_pts, &mu_pts, 2);
-    let eval_mu_sr =
-        |e_au: f64| -> f64 { mu_poly[0] + mu_poly[1] * e_au + mu_poly[2] * e_au * e_au };
+        let mu_pts: Vec<f64> = unwrapped_mu[2..].iter().rev().copied().collect();
+        let poly = fit_poly(&e_pts, &mu_pts, 2);
+        let eval_mu_sr = |e_au: f64| -> f64 { poly[0] + poly[1] * e_au + poly[2] * e_au * e_au };
 
-    // Solve exact free-atom Rydberg states directly at `n = n_min + 4 .. 70` via exact Möbius
-    // outer Numerov matching through `-Z_net/r - alpha_d/(2 r^4) - alpha_q/(2 r^6)`!
-    let sample_ns = [n_min + 4, n_min + 8, n_min + 15, n_min + 30, 70usize.max(n_min + 45)];
-    let mut bound_levels = Vec::with_capacity(sample_ns.len());
-    let mut xs = Vec::with_capacity(sample_ns.len());
-    let mut ys = Vec::with_capacity(sample_ns.len());
-    let mut guess = mu_poly[0];
-    for &n_p in &sample_ns {
-        let (e_n, d_n) =
-            solve_outer_qdt_state(seaton, eval_mu_sr, n_p, l, r0, alpha_d, alpha_q, z_net, guess);
-        guess = d_n;
-        let nstar = (n_p as f64) - d_n;
-        bound_levels.push((n_p, e_n, d_n));
-        xs.push(1.0 / (nstar * nstar));
-        ys.push(d_n);
+        // Solve exact free-atom Rydberg states directly at `n = n_min + 4 .. 70` via exact Möbius
+        // outer Numerov matching through `-Z_net/r - alpha_d/(2 r^4) - alpha_q/(2 r^6)`!
+        let sample_ns = [n_min + 4, n_min + 8, n_min + 15, n_min + 30, 70usize.max(n_min + 45)];
+        let mut bound_levels = Vec::with_capacity(sample_ns.len());
+        let mut xs = Vec::with_capacity(sample_ns.len());
+        let mut ys = Vec::with_capacity(sample_ns.len());
+        let mut guess = poly[0];
+        for &n_p in &sample_ns {
+            let (e_n, d_n) = solve_outer_qdt_state(
+                seaton, eval_mu_sr, n_p, l, r0, alpha_d, alpha_q, z_net, guess,
+            );
+            guess = d_n;
+            let nstar = (n_p as f64) - d_n;
+            bound_levels.push((n_p, e_n, d_n));
+            xs.push(1.0 / (nstar * nstar));
+            ys.push(d_n);
+        }
+        let ritz = fit_poly(&xs, &ys, 2);
+        (ritz, bound_levels)
+    };
+
+    let (mut ritz, mut bound_levels) = sample_mu_poly(sigma_scale, dmu_rem);
+    // Reject calibrated Ritz curves where scaling `Sigma_bloch` dragged a core-hole intruder pole
+    // (e.g. `171Yb+ 4f^13 5d 6s` in `P1/2`) across `[n* = 4.5, 70]`, falling back cleanly to `Sigma^(inf)`.
+    if cal_energy_au.is_some() && ((sigma_scale - 1.0).abs() > 1.0e-9 || dmu_rem.abs() > 1.0e-9) {
+        let (ritz_raw, levels_raw) = sample_mu_poly(1.0, 0.0);
+        if (ritz[0] - ritz_raw[0]).abs() > 0.15 || (ritz[1] - ritz_raw[1]).abs() > 2.0 {
+            ritz = ritz_raw;
+            bound_levels = levels_raw;
+        }
     }
-    let ritz = fit_poly(&xs, &ys, 2);
 
     Some(AbInitioRitzSeries { label: channel_label(kappa), kappa, l, j, n_min, ritz, bound_levels })
 }
@@ -977,6 +1005,7 @@ pub fn compute_ab_initio_ritz_table_bloch_qdt(
             5,
         )
         .into_iter()
+        .filter(|&((kap, ord), ref st)| eng_c.is_cbs_state_intruder_free(&df_c, kap, ord, st))
         .map(|((kap, _ord), st)| (kap, st.e_final_au))
         .collect()
     } else {
@@ -1144,11 +1173,11 @@ mod tests {
             for &kap in &[-1, 1, -2, 2, -3, 3, -4] {
                 let l = l_from_kappa(kap);
                 let (bas_b, h_b, u_r0) = df_h.build_bloch_fock_channel(kap);
-                let u_vec = DVector::from_column_slice(&u_r0);
+                let u_vec = crate::linalg::col_from_slice(&u_r0);
                 let e_au = -0.5 / (70.0 * 70.0);
-                let a_mat = &h_b - &bas_b.overlap * e_au;
-                let x = a_mat.lu().solve(&u_vec).unwrap();
-                let r_rel = 0.5 * u_vec.dot(&x);
+                let a_mat = &h_b - Scale(e_au) * &bas_b.overlap;
+                let x = crate::linalg::lu_solve_vec(&a_mat, &u_vec).unwrap();
+                let r_rel = 0.5 * crate::linalg::dot(u_vec.as_ref(), x.as_ref());
                 let rel_fac = 1.0 + (e_au + 1.0 / r0) / (2.0 * C_AU * C_AU);
                 let dp0 = rel_fac - (kap as f64 / r0) * r_rel;
                 let mu_got = seaton_mu_from_p_dp(&seaton, e_au, l, r_rel, dp0, 1.0);
@@ -1180,21 +1209,23 @@ mod tests {
         for &kap in &[-1, 1, -2, 2, -3, 3, -4] {
             let l = l_from_kappa(kap);
             let (bas_b, h_b, u_r0) = df_b.build_bloch_fock_channel(kap);
-            let u_vec = DVector::from_column_slice(&u_r0);
+            let u_vec = crate::linalg::col_from_slice(&u_r0);
             let eval_mu_bloch = |e_au: f64| -> f64 {
-                let a_mat = &h_b - &bas_b.overlap * e_au;
-                let x = a_mat.lu().solve(&u_vec).expect("Bloch linear solve failed");
-                let r_rel = 0.5 * u_vec.dot(&x);
+                let a_mat = &h_b - Scale(e_au) * &bas_b.overlap;
+                let x =
+                    crate::linalg::lu_solve_vec(&a_mat, &u_vec).expect("Bloch linear solve failed");
+                let r_rel = 0.5 * crate::linalg::dot(u_vec.as_ref(), x.as_ref());
                 let rel_fac = 1.0 + (e_au + 1.0 / r0) / (2.0 * C_AU * C_AU);
                 let dp0 = rel_fac - (kap as f64 / r0) * r_rel;
                 seaton_mu_from_p_dp(&seaton, e_au, l, r_rel, dp0, 1.0)
             };
             let (bas_b2, h_b2, u_r0_2) = df_b2.build_bloch_fock_channel(kap);
-            let u_vec2 = DVector::from_column_slice(&u_r0_2);
+            let u_vec2 = crate::linalg::col_from_slice(&u_r0_2);
             let eval_mu_bloch2 = |e_au: f64| -> f64 {
-                let a_mat = &h_b2 - &bas_b2.overlap * e_au;
-                let x = a_mat.lu().solve(&u_vec2).expect("Bloch linear solve failed");
-                let r_rel = 0.5 * u_vec2.dot(&x);
+                let a_mat = &h_b2 - Scale(e_au) * &bas_b2.overlap;
+                let x = crate::linalg::lu_solve_vec(&a_mat, &u_vec2)
+                    .expect("Bloch linear solve failed");
+                let r_rel = 0.5 * crate::linalg::dot(u_vec2.as_ref(), x.as_ref());
                 let rel_fac = 1.0 + (e_au + 1.0 / r0_2) / (2.0 * C_AU * C_AU);
                 let dp0 = rel_fac - (kap as f64 / r0_2) * r_rel;
                 seaton_mu_from_p_dp(&seaton2, e_au, l, r_rel, dp0, 1.0)
@@ -1324,6 +1355,84 @@ mod tests {
         assert!((rb_fast.series["P3/2"].ritz[0] - 2.6416737).abs() < 0.0015);
         assert!((rb_fast.series["D5/2"].ritz[0] - 1.3464657).abs() < 0.005);
         assert!((rb_fast.series["F7/2"].ritz[0] - 0.0165437).abs() < 0.0015);
+    }
+
+    #[test]
+    #[ignore = "heavy benchmark for 68-electron [Xe]4f14 core; run with cargo test --release -- --ignored"]
+    fn yb_plus_closed_4f14_bloch_qdt_benchmark() {
+        use crate::constants::HA_TO_CM;
+
+        let kappas = [-1, 1, -2, 2, -3, 3, -4];
+        let t0 = std::time::Instant::now();
+        let fast = compute_ab_initio_ritz_table_bloch_qdt(70, Some(171), 2, &kappas, None);
+        let dt_fast = t0.elapsed().as_secs_f64();
+
+        let t1 = std::time::Instant::now();
+        let cc = compute_ab_initio_ritz_table_bloch_qdt(
+            70,
+            Some(171),
+            2,
+            &kappas,
+            Some(BlochQdtCbsConfig::default()),
+        );
+        let dt_cc = t1.elapsed().as_secs_f64();
+
+        eprintln!(
+            "\n=== 171Yb+ (Z=70, [Xe]4f14 core, Z_net=2, alpha_d={:.4} vs 6.39, alpha_q={:.3}) | fast={dt_fast:.1}s, CCSD(T,l=4)={dt_cc:.1}s ===",
+            fast.alpha_d_core_au, fast.alpha_q_core_au
+        );
+        for &kap in &kappas {
+            let lbl = channel_label(kap);
+            let sf = &fast.series[&lbl];
+            let sc = &cc.series[&lbl];
+            eprintln!(
+                "  {lbl:6}  fast_d0={:9.5} (d2={:7.4}) | CCSD(T)_d0={:9.5} (d2={:7.4})",
+                sf.ritz[0], sf.ritz[1], sc.ritz[0], sc.ritz[1]
+            );
+            assert!(sc.ritz[0].is_finite() && sc.ritz[0] >= 0.0);
+        }
+        // Verify clean pole-guard fallback (`P1/2` and `P3/2` stay smooth, `|d2| < 1.5`):
+        assert!(
+            cc.series["P1/2"].ritz[1].abs() < 1.5
+                && cc.series["P3/2"].ritz[1].abs() < 1.5
+                && (cc.series["P1/2"].ritz[0] - fast.series["P1/2"].ritz[0]).abs() < 0.15,
+            "171Yb+ P intruder guard failed: P1/2=({:.4}, {:.4}), P3/2=({:.4}, {:.4})",
+            cc.series["P1/2"].ritz[0],
+            cc.series["P1/2"].ritz[1],
+            cc.series["P3/2"].ritz[0],
+            cc.series["P3/2"].ritz[1]
+        );
+        // NIST ASD Yb II low-`n` binding energies (cm^-1):
+        // Note: high-`n` (`n = 10..70`) Ritz extrapolation down to `6P1/2, 6P3/2` (`n* ~ 2.5`)
+        // crosses the real `4f^13 5d 6s` perturber (~12-13% shift), while `6S, 5D` match to ~1%.
+        for &(label, n_p, e_exp_cm, lim_pct) in &[
+            ("S1/2", 6usize, 98231.75_f64, 2.0_f64),
+            ("P1/2", 6, 71169.93, 15.0),
+            ("P3/2", 6, 67839.52, 15.0),
+            ("D3/2", 5, 75270.95, 2.0),
+            ("D5/2", 5, 73899.06, 2.0),
+        ] {
+            let e_ab_cm = -cc.series[label].energy_au(n_p, 2.0) * HA_TO_CM;
+            let rel_pct = 100.0 * (e_ab_cm - e_exp_cm) / e_exp_cm;
+            eprintln!(
+                "  [NIST anchor {n_p}{label}] ab={e_ab_cm:10.2} vs NIST={e_exp_cm:10.2} cm^-1 ({rel_pct:+.3}%)"
+            );
+            assert!(
+                rel_pct.abs() < lim_pct,
+                "171Yb+ {n_p}{label} binding error {rel_pct:+.3}% exceeded {lim_pct}%"
+            );
+        }
+        // Yb2+ 4c RPA core dipole polarizability vs Safronova & Safronova PRA 79, 022512 (2009) (6.39 a0^3)
+        assert!(
+            (fast.alpha_d_core_au - 6.39).abs() / 6.39 < 0.08,
+            "Yb2+ core alpha_d={:.4} deviated >8% from 6.39",
+            fast.alpha_d_core_au
+        );
+        assert!(
+            (fast.alpha_q_core_au - 13.923).abs() / 13.923 < 0.05,
+            "Yb2+ core alpha_q={:.3} deviated >5% from 13.923",
+            fast.alpha_q_core_au
+        );
     }
 
     #[test]

@@ -1,7 +1,7 @@
 //! Exact Racah-Wigner angular momentum algebra (3j, 6j, 9j, spherical tensors,
 //! E1/E2 couplings, Lande g, and LS -> jj -> FJ frame transformations).
 
-use nalgebra::DMatrix;
+use colmat::Mat;
 
 use crate::constants::G_S;
 
@@ -492,7 +492,7 @@ pub fn u_jj_to_fj(i_nuc: f64, jc: f64, fc: f64, jr: f64, f_tot: f64, j_tot: f64)
 }
 
 /// Channel listing and frame-transformation matrix `(fj_channels, ls_channels, u_mat)`.
-pub type FjFrameTransform = (Vec<(f64, f64)>, Vec<(usize, f64)>, DMatrix<f64>);
+pub type FjFrameTransform = (Vec<(f64, f64)>, Vec<(usize, f64)>, Mat<f64>);
 
 /// Build the exact orthogonal `LS -> jj -> FJ` frame transformation matrix `U_{iF, alpha}` for
 /// an `s_{1/2}` ionic core (`l_c = 0, s_c = 1/2, j_c = 1/2`) with nuclear spin `i_nuc`,
@@ -526,7 +526,7 @@ pub fn u_ls_to_fj_matrix(lr: usize, i_nuc: f64, f_tot: f64) -> FjFrameTransform 
         }
     }
 
-    let mut u = DMatrix::<f64>::zeros(fj_chans.len(), ls_chans.len());
+    let mut u = Mat::<f64>::zeros(fj_chans.len(), ls_chans.len());
     for (r, &(fc, jr)) in fj_chans.iter().enumerate() {
         for (c, &(s, j)) in ls_chans.iter().enumerate() {
             u[(r, c)] = u_jj_to_fj(i_nuc, 0.5, fc, jr, f_tot, j)

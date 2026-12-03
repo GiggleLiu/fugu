@@ -21,7 +21,7 @@ use std::f64::consts::PI;
 
 use crate::par::*;
 use anyhow::{bail, Result};
-use nalgebra::{DMatrix, DVector};
+use colmat::{Col, Mat};
 use serde::{Deserialize, Serialize};
 
 use crate::atoms::AtomData;
@@ -868,7 +868,7 @@ fn lm_bounded(
 
     for _iter in 0..max_iter {
         // Column-scaled central/forward finite-difference Jacobian
-        let mut jac = DMatrix::<f64>::zeros(m, p);
+        let mut jac = Mat::<f64>::zeros(m, p);
         let mut x_pert = x.clone();
         let mut col_norms = vec![1.0; p];
         for j in 0..p {
@@ -915,28 +915,25 @@ fn lm_bounded(
                 j_eq[(i, j)] *= inv_cn;
             }
         }
-        let r_vec = DVector::from_column_slice(&r);
-        let grad_eq = j_eq.transpose() * &r_vec;
-        if grad_eq.amax() < 1.0e-11 {
+        let r_vec = crate::linalg::col_from_slice(&r);
+        let grad_eq = crate::linalg::matvec_tr(&j_eq, &r_vec);
+        if grad_eq.norm_max() < 1.0e-11 {
             break;
         }
-        let svd = j_eq.svd(true, true);
-        let u = svd.u.as_ref().unwrap();
-        let v_t = svd.v_t.as_ref().unwrap();
-        let sv = &svd.singular_values;
-        let ut_r = u.transpose() * &r_vec;
+        let Some((sv, u, v)) = crate::linalg::thin_svd(&j_eq) else {
+            break;
+        };
+        let ut_r = crate::linalg::matvec_tr(&u, &r_vec);
 
         let mut accepted = false;
         for _ in 0..18 {
             // Exact damped least-squares step in equilibrated coordinates:
             //   dz = -V * diag(s_k / (s_k^2 + lambda)) * (U^T r)
-            let k_len = sv.len();
-            let mut coeff = DVector::<f64>::zeros(k_len);
-            for k in 0..k_len {
+            let coeff = Col::from_fn(sv.len(), |k| {
                 let s = sv[k];
-                coeff[k] = -(s / (s * s + lambda)) * ut_r[k];
-            }
-            let dz = v_t.transpose() * &coeff;
+                -(s / (s * s + lambda)) * ut_r[k]
+            });
+            let dz = crate::linalg::matvec(&v, &coeff);
 
             let mut x_new = vec![0.0; p];
             let mut max_rel = 0.0_f64;
@@ -1232,7 +1229,7 @@ fn compute_svd_diagnostics(
         fast_residuals_batch(&m, batch, sigma_mu_floor, 2)
     };
 
-    let mut jac = DMatrix::<f64>::zeros(batch.levels.len(), n_p);
+    let mut jac = Mat::<f64>::zeros(batch.levels.len(), n_p);
     let mut tp = theta.to_vec();
     let mut tm = theta.to_vec();
     for j in 0..n_p {
@@ -1248,8 +1245,7 @@ fn compute_svd_diagnostics(
         tm[j] = theta[j];
     }
 
-    let svd = jac.svd(false, false);
-    let sv = svd.singular_values;
+    let sv = crate::linalg::singular_values(&jac);
     if sv.is_empty() || sv[0] <= 0.0 {
         return (1.0e12, 0.0);
     }
