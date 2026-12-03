@@ -4,13 +4,14 @@
 use std::collections::BTreeMap;
 
 use crate::par::*;
-use nalgebra::DMatrix;
+use colmat::{Col, Mat, Scale};
 
 use crate::angular::c_rel_exchange;
 use crate::constants::core_config_for_z_net;
-use crate::dcb::breit::{build_closed_shell_breit_exchange_kernels, BreitMode};
+use crate::dcb::breit::{build_closed_shell_breit_exchange_fast, BreitMode};
 use crate::dcb::bspline::{
-    kappa_from_lj, l_bar_from_kappa, BSplineGrid, DiracSpinor, DkbChannelBasis,
+    kappa_from_lj, l_bar_from_kappa, BSplineGrid, BreitRetardationKernel, DiracSpinor,
+    DkbChannelBasis, SemiSepKernel,
 };
 use crate::dcb::nucleus::NuclearModel;
 use crate::dcb::qed::{QedConfig, QedPotentialsOnGrid};
@@ -96,14 +97,18 @@ pub struct DiracFockAtom {
     /// DKB radial basis per Dirac `kappa`.
     pub bases: BTreeMap<i32, DkbChannelBasis>,
     /// Converged channel Fock matrices `F_kappa` in DKB basis per `kappa`.
-    pub fock_mats: BTreeMap<i32, DMatrix<f64>>,
+    pub fock_mats: BTreeMap<i32, Mat<f64>>,
     /// Complete positive-energy electron spectrum (`E > -c^2`) per `kappa`
     /// (first `n_core(kappa)` entries are the occupied core orbitals, followed by virtual/valence states).
     pub spectrum: BTreeMap<i32, Vec<DiracSpinor>>,
     /// Precomputed exact weighted Coulomb kernels `G_w[k]` (`n_quad x n_quad`) for `k = 0..=k_max`.
-    pub g_w: Vec<DMatrix<f64>>,
+    pub g_w: Vec<Mat<f64>>,
     /// Precomputed exact weighted Breit retardation kernels `B_w[k]` (populated when Breit enabled).
-    pub b_w: Vec<DMatrix<f64>>,
+    pub b_w: Vec<Mat<f64>>,
+    /// Precomputed `O(N_q)` semi-separable Coulomb kernels for fast banded exchange assembly.
+    coul_ss: Vec<SemiSepKernel>,
+    /// Precomputed `O(N_q)` semi-separable Breit retardation kernels (when Breit enabled).
+    breit_ss: Vec<BreitRetardationKernel>,
     /// Number of occupied core shells in each `kappa` channel.
     pub n_core_by_kappa: BTreeMap<i32, usize>,
     /// Whether the closed-shell core SCF converged within tolerance.
@@ -183,15 +188,67 @@ pub fn all_kappas_up_to_l(l_max: usize) -> Vec<i32> {
 }
 
 /// Assemble the exact four-component Coulomb Fock exchange matrix `K_ex` in the DKB basis
+/// of channel `basis` using exact `O(N_q)` semi-separable Coulomb operators (`coul_ss`)
+/// over compact B-spline span support (`span_active_cols`).
+pub fn build_coulomb_exchange_4c_fast(
+    grid: &BSplineGrid,
+    basis: &DkbChannelBasis,
+    core_orbitals: &[DiracSpinor],
+    coul_ss: &[SemiSepKernel],
+) -> Mat<f64> {
+    let n = basis.n_dim;
+    if core_orbitals.is_empty() {
+        return Mat::<f64>::zeros(n, n);
+    }
+    let ng = grid.n_gauss;
+    let n_spans = grid.n_spans;
+    let act_cols = &basis.span_active_cols;
+    let mut out_rm = vec![0.0_f64; n * n];
+
+    for orb in core_orbitals {
+        let lc = orb.l;
+        let jc = orb.j;
+        let k_lo = basis.l.abs_diff(lc);
+        let k_hi = (basis.l + lc).min(coul_ss.len() - 1);
+
+        let mut r_blocks: Vec<Vec<f64>> = Vec::with_capacity(n_spans);
+        for (e, act) in act_cols.iter().enumerate() {
+            let base = e * ng;
+            let mut blk = vec![0.0; act.len() * ng];
+            for (loc, &col) in act.iter().enumerate() {
+                let pc = &basis.p_col[col][base..base + ng];
+                let qc = &basis.q_col[col][base..base + ng];
+                let off = loc * ng;
+                for q in 0..ng {
+                    let iq = base + q;
+                    blk[off + q] = pc[q] * orb.p[iq] + qc[q] * orb.q[iq];
+                }
+            }
+            r_blocks.push(blk);
+        }
+
+        let mut k = k_lo;
+        while k <= k_hi {
+            let ck = c_rel_exchange(basis.l, basis.j, lc, jc, k);
+            if ck > 1.0e-15 {
+                coul_ss[k].contract_blocks_add(n, act_cols, &r_blocks, &r_blocks, -ck, &mut out_rm);
+            }
+            k += 2;
+        }
+    }
+    Mat::from_fn(n, n, |i, j| out_rm[i * n + j])
+}
+
+/// Assemble the exact four-component Coulomb Fock exchange matrix `K_ex` in the DKB basis
 /// of channel `basis` using precomputed weighted Coulomb kernels `g_w[k]` via GEMM:
 /// `(K_ex)_{i j} = -sum_{c, k} c_ex(kappa_v, kappa_c, k) * (R_c^T G_w[k] R_c)_{i j}`.
 pub fn build_coulomb_exchange_4c_kernels(
     basis: &DkbChannelBasis,
     core_orbitals: &[DiracSpinor],
-    g_w: &[DMatrix<f64>],
-) -> DMatrix<f64> {
+    g_w: &[Mat<f64>],
+) -> Mat<f64> {
     let n = basis.n_dim;
-    let mut k_mat = DMatrix::<f64>::zeros(n, n);
+    let mut k_mat = Mat::<f64>::zeros(n, n);
     if core_orbitals.is_empty() {
         return k_mat;
     }
@@ -203,7 +260,7 @@ pub fn build_coulomb_exchange_4c_kernels(
         let k_lo = basis.l.abs_diff(lc);
         let k_hi = (basis.l + lc).min(g_w.len() - 1);
 
-        let mut r_mat = DMatrix::<f64>::zeros(nq, n);
+        let mut r_mat = Mat::<f64>::zeros(nq, n);
         for col in 0..n {
             let pc = &basis.p_col[col];
             let qc = &basis.q_col[col];
@@ -211,14 +268,13 @@ pub fn build_coulomb_exchange_4c_kernels(
                 r_mat[(iq, col)] = pc[iq] * orb.p[iq] + qc[iq] * orb.q[iq];
             }
         }
-        let r_t = r_mat.transpose();
 
         let mut k = k_lo;
         while k <= k_hi {
             let ck = c_rel_exchange(basis.l, basis.j, lc, jc, k);
             if ck > 1.0e-15 {
-                let phi = &g_w[k] * &r_mat;
-                k_mat += (&r_t * phi) * (-ck);
+                let phi = crate::linalg::matmul(&g_w[k], &r_mat);
+                crate::linalg::matmul_tr_a_add(&mut k_mat, -ck, &r_mat, &phi);
             }
             k += 2;
         }
@@ -247,16 +303,28 @@ impl DiracFockAtom {
         let l_max_eff = cfg.l_max.max(max_core_l);
         let all_kappas = all_kappas_up_to_l(l_max_eff);
 
-        // Precompute exact weighted Coulomb kernels G_w[k] (and Breit retardation B_w[k]) in parallel
+        // Precompute exact weighted Coulomb kernels G_w[k], Breit retardation B_w[k],
+        // and O(N_q) semi-separable operators in parallel.
         let k_max_coul = 2 * l_max_eff;
         let k_max_breit = (l_max_eff + 1) + (max_core_l + 1);
         let k_max_g = k_max_coul.max(k_max_breit);
-        let g_w: Vec<DMatrix<f64>> =
+        let g_w: Vec<Mat<f64>> =
             (0..=k_max_g).into_par_iter().map(|k| grid.weighted_coulomb_kernel(k)).collect();
-        let b_w: Vec<DMatrix<f64>> = if cfg.breit_mode == BreitMode::FullStaticBreit {
+        let b_w: Vec<Mat<f64>> = if cfg.breit_mode == BreitMode::FullStaticBreit {
             (0..=k_max_breit)
                 .into_par_iter()
                 .map(|k| grid.weighted_breit_retardation_kernel(k))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let coul_ss: Vec<SemiSepKernel> =
+            (0..=k_max_g).into_par_iter().map(|k| SemiSepKernel::coulomb(&grid, k)).collect();
+        let breit_ss: Vec<BreitRetardationKernel> = if cfg.breit_mode == BreitMode::FullStaticBreit
+        {
+            (0..=k_max_breit)
+                .into_par_iter()
+                .map(|k| BreitRetardationKernel::new(&grid, k))
                 .collect()
         } else {
             Vec::new()
@@ -268,7 +336,7 @@ impl DiracFockAtom {
         let bases: BTreeMap<i32, DkbChannelBasis> = bases_vec.into_iter().collect();
 
         // Precompute static per-channel one-body matrices: H_free + V_nuc (+ V_QED if qed_in_scf)
-        let h1_by_kap: BTreeMap<i32, DMatrix<f64>> = all_kappas
+        let h1_by_kap: BTreeMap<i32, Mat<f64>> = all_kappas
             .par_iter()
             .map(|&kap| {
                 let bas = &bases[&kap];
@@ -321,9 +389,9 @@ impl DiracFockAtom {
             let mut breit_iters = 0usize;
             let max_iters = 100usize;
             let diis_max = 6usize;
-            let mut h_prev: Vec<DMatrix<f64>> = Vec::new();
-            let mut diis_h: Vec<Vec<DMatrix<f64>>> = Vec::with_capacity(diis_max);
-            let mut diis_r: Vec<Vec<DMatrix<f64>>> = Vec::with_capacity(diis_max);
+            let mut h_prev: Vec<Mat<f64>> = Vec::new();
+            let mut diis_h: Vec<Vec<Mat<f64>>> = Vec::with_capacity(diis_max);
+            let mut diis_r: Vec<Vec<Mat<f64>>> = Vec::with_capacity(diis_max);
 
             for iter in 0..max_iters {
                 scf_iterations = iter + 1;
@@ -332,19 +400,25 @@ impl DiracFockAtom {
                 }
 
                 // Assemble `T(H_{k-1})` for every occupied core channel in parallel
-                let h_raw: Vec<DMatrix<f64>> = core_kappas
+                let h_raw: Vec<Mat<f64>> = core_kappas
                     .par_iter()
                     .map(|&kap| {
                         let bas = &bases[&kap];
                         let mut h = &h1_by_kap[&kap] + bas.build_local_potential(&grid, &v_dir);
                         if !core_orbitals.is_empty() {
-                            h += build_coulomb_exchange_4c_kernels(bas, &core_orbitals, &g_w);
+                            h += build_coulomb_exchange_4c_fast(
+                                &grid,
+                                bas,
+                                &core_orbitals,
+                                &coul_ss,
+                            );
                             if breit_active {
-                                h += build_closed_shell_breit_exchange_kernels(
+                                h += build_closed_shell_breit_exchange_fast(
+                                    &grid,
                                     bas,
                                     &core_orbitals,
-                                    &g_w,
-                                    &b_w,
+                                    &coul_ss,
+                                    &breit_ss,
                                     cfg.breit_mode,
                                 );
                             }
@@ -354,11 +428,11 @@ impl DiracFockAtom {
                     .collect();
 
                 // Choose next Fock matrices `h_next` to diagonalize via Fock-matrix Pulay DIIS
-                let h_next: Vec<DMatrix<f64>> = if h_prev.is_empty() {
+                let h_next: Vec<Mat<f64>> = if h_prev.is_empty() {
                     // First iteration (Thomas-Fermi initial guess) or first step of Stage 2 Breit
                     h_raw.clone()
                 } else {
-                    let r_curr: Vec<DMatrix<f64>> =
+                    let r_curr: Vec<Mat<f64>> =
                         h_raw.iter().zip(&h_prev).map(|(hn, hp)| hn - hp).collect();
                     if diis_h.len() >= diis_max {
                         diis_h.remove(0);
@@ -368,18 +442,22 @@ impl DiracFockAtom {
                     diis_r.push(r_curr);
 
                     let m = diis_h.len();
-                    let mut extrapolated: Option<Vec<DMatrix<f64>>> = None;
+                    let mut extrapolated: Option<Vec<Mat<f64>>> = None;
                     if m >= 2 {
-                        let mut b_mat = DMatrix::<f64>::zeros(m + 1, m + 1);
-                        let mut rhs = nalgebra::DVector::<f64>::zeros(m + 1);
+                        let mut b_mat = Mat::<f64>::zeros(m + 1, m + 1);
+                        let mut rhs = Col::<f64>::zeros(m + 1);
                         for i in 0..m {
                             for j in i..m {
                                 let mut dot = 0.0;
                                 for (ri_mat, rj_mat) in diis_r[i].iter().zip(&diis_r[j]) {
-                                    for (&a, &b) in
-                                        ri_mat.as_slice().iter().zip(rj_mat.as_slice().iter())
-                                    {
-                                        dot += a * b;
+                                    for col in 0..ri_mat.ncols() {
+                                        for (&a, &b) in
+                                            crate::linalg::mat_col_as_slice(ri_mat, col).iter().zip(
+                                                crate::linalg::mat_col_as_slice(rj_mat, col).iter(),
+                                            )
+                                        {
+                                            dot += a * b;
+                                        }
                                     }
                                 }
                                 b_mat[(i, j)] = dot;
@@ -389,27 +467,32 @@ impl DiracFockAtom {
                             b_mat[(m, i)] = -1.0;
                         }
                         rhs[m] = -1.0;
-                        if let Some(sol) = b_mat.lu().solve(&rhs) {
-                            let max_c = sol.as_slice()[..m]
+                        if let Some(sol) = crate::linalg::lu_solve_vec(&b_mat, &rhs) {
+                            let max_c = crate::linalg::col_as_slice(&sol)[..m]
                                 .iter()
                                 .copied()
                                 .map(f64::abs)
                                 .fold(0.0_f64, f64::max);
                             if max_c.is_finite() && max_c < 25.0 {
-                                let mut out: Vec<DMatrix<f64>> = core_kappas
+                                let mut out: Vec<Mat<f64>> = core_kappas
                                     .iter()
                                     .enumerate()
                                     .map(|(c, _)| {
-                                        let mut acc = DMatrix::<f64>::zeros(
-                                            h_raw[c].nrows(),
-                                            h_raw[c].ncols(),
-                                        );
+                                        let ncols = h_raw[c].ncols();
+                                        let mut acc = Mat::<f64>::zeros(h_raw[c].nrows(), ncols);
                                         for i in 0..m {
                                             let ci = sol[i];
-                                            let src = diis_h[i][c].as_slice();
-                                            let dst = acc.as_mut_slice();
-                                            for idx in 0..dst.len() {
-                                                dst[idx] += ci * src[idx];
+                                            for col in 0..ncols {
+                                                let src = crate::linalg::mat_col_as_slice(
+                                                    &diis_h[i][c],
+                                                    col,
+                                                );
+                                                let dst = crate::linalg::mat_col_as_slice_mut(
+                                                    &mut acc, col,
+                                                );
+                                                for (d, &s) in dst.iter_mut().zip(src.iter()) {
+                                                    *d += ci * s;
+                                                }
                                             }
                                         }
                                         acc
@@ -417,7 +500,7 @@ impl DiracFockAtom {
                                     .collect();
                                 // Symmetrize floating-point rounding
                                 for mat in &mut out {
-                                    *mat = 0.5 * (&*mat + mat.transpose());
+                                    *mat = crate::linalg::symmetrize(mat);
                                 }
                                 extrapolated = Some(out);
                             }
@@ -425,7 +508,11 @@ impl DiracFockAtom {
                     }
                     extrapolated.unwrap_or_else(|| {
                         // Safe 50/50 damped fallback on warmup step (`m == 1`) or singular B
-                        h_raw.iter().zip(&h_prev).map(|(hn, hp)| hp * 0.5 + hn * 0.5).collect()
+                        h_raw
+                            .iter()
+                            .zip(&h_prev)
+                            .map(|(hn, hp)| Scale(0.5) * hp + Scale(0.5) * hn)
+                            .collect()
                     })
                 };
 
@@ -493,19 +580,20 @@ impl DiracFockAtom {
         }
 
         // Final frozen-core diagonalization across all channels `kappa` (`l <= l_max_eff`)
-        let final_channels: Vec<(i32, DMatrix<f64>, Vec<DiracSpinor>)> = all_kappas
+        let final_channels: Vec<(i32, Mat<f64>, Vec<DiracSpinor>)> = all_kappas
             .par_iter()
             .map(|&kap| {
                 let bas = &bases[&kap];
                 let mut h = &h1_by_kap[&kap] + bas.build_local_potential(&grid, &v_dir);
                 if !core_orbitals.is_empty() {
-                    h += build_coulomb_exchange_4c_kernels(bas, &core_orbitals, &g_w);
+                    h += build_coulomb_exchange_4c_fast(&grid, bas, &core_orbitals, &coul_ss);
                     if cfg.breit_in_scf && cfg.breit_mode != BreitMode::None {
-                        h += build_closed_shell_breit_exchange_kernels(
+                        h += build_closed_shell_breit_exchange_fast(
+                            &grid,
                             bas,
                             &core_orbitals,
-                            &g_w,
-                            &b_w,
+                            &coul_ss,
+                            &breit_ss,
                             cfg.breit_mode,
                         );
                     }
@@ -535,6 +623,8 @@ impl DiracFockAtom {
             spectrum,
             g_w,
             b_w,
+            coul_ss,
+            breit_ss,
             n_core_by_kappa,
             scf_converged,
             scf_iterations,
@@ -549,28 +639,31 @@ impl DiracFockAtom {
     /// Solving `(H_Bloch - E S) x = u_r0` directly yields the exact relativistic R-matrix
     /// `R_rel(E) = P(r_0) / (2 c Q(r_0)) = 0.5 * u_r0^T x` at arbitrary energy `E` (including
     /// directly at threshold `E -> 0`) with zero Buttle correction and zero wall squeezing.
-    pub fn build_bloch_fock_channel(
-        &self,
-        kappa: i32,
-    ) -> (DkbChannelBasis, DMatrix<f64>, Vec<f64>) {
+    pub fn build_bloch_fock_channel(&self, kappa: i32) -> (DkbChannelBasis, Mat<f64>, Vec<f64>) {
         let (bas, u_r0) = DkbChannelBasis::build_bloch(&self.grid, kappa);
         let mut h = &bas.h_free
             + bas.build_local_potential(&self.grid, &self.v_nuc)
             + bas.build_local_potential(&self.grid, &self.v_dir);
         h += self.qed_grid.build_channel_matrix(&self.grid, &bas);
         if !self.core_orbitals.is_empty() {
-            h += build_coulomb_exchange_4c_kernels(&bas, &self.core_orbitals, &self.g_w);
+            h += build_coulomb_exchange_4c_fast(
+                &self.grid,
+                &bas,
+                &self.core_orbitals,
+                &self.coul_ss,
+            );
             if self.cfg.breit_in_scf && self.cfg.breit_mode != BreitMode::None {
-                h += build_closed_shell_breit_exchange_kernels(
+                h += build_closed_shell_breit_exchange_fast(
+                    &self.grid,
                     &bas,
                     &self.core_orbitals,
-                    &self.g_w,
-                    &self.b_w,
+                    &self.coul_ss,
+                    &self.breit_ss,
                     self.cfg.breit_mode,
                 );
             }
         }
-        let h_sym = 0.5 * (&h + h.transpose());
+        let h_sym = crate::linalg::symmetrize(&h);
         (bas, h_sym, u_r0)
     }
 
@@ -583,7 +676,7 @@ impl DiracFockAtom {
     /// orbital in `spectrum` becomes an exact positive-energy eigenstate of `H_Bloch`, allowing
     /// `SigmaInfEngine` to evaluate `<phi_i^{Bloch} | Sigma^(inf)(E) | phi_j^{Bloch}>` directly.
     pub fn to_bloch_basis(&self) -> (Self, BTreeMap<i32, Vec<f64>>) {
-        type BlochChannelEntry = (i32, DkbChannelBasis, DMatrix<f64>, Vec<DiracSpinor>, Vec<f64>);
+        type BlochChannelEntry = (i32, DkbChannelBasis, Mat<f64>, Vec<DiracSpinor>, Vec<f64>);
         let kappas: Vec<i32> = self.bases.keys().copied().collect();
         let built: Vec<BlochChannelEntry> = kappas
             .par_iter()
@@ -632,28 +725,39 @@ impl DiracFockAtom {
             .max()
             .unwrap_or(0)
             + bas.l.max(l_bar_from_kappa(bas.kappa));
-        let b_w_local: Vec<DMatrix<f64>>;
-        let b_w_ref: &[DMatrix<f64>] =
-            if mode == BreitMode::FullStaticBreit && self.b_w.len() > max_l {
-                &self.b_w
+        let breit_local: Vec<BreitRetardationKernel>;
+        let breit_ref: &[BreitRetardationKernel] =
+            if mode == BreitMode::FullStaticBreit && self.breit_ss.len() > max_l {
+                &self.breit_ss
             } else if mode == BreitMode::FullStaticBreit {
-                b_w_local = (0..=max_l)
+                breit_local = (0..=max_l)
                     .into_par_iter()
-                    .map(|l| self.grid.weighted_breit_retardation_kernel(l))
+                    .map(|l| BreitRetardationKernel::new(&self.grid, l))
                     .collect();
-                &b_w_local
+                &breit_local
             } else {
                 &[]
             };
-        let fb = build_closed_shell_breit_exchange_kernels(
+        let coul_local: Vec<SemiSepKernel>;
+        let coul_ref: &[SemiSepKernel] = if self.coul_ss.len() > max_l {
+            &self.coul_ss
+        } else {
+            coul_local = (0..=max_l)
+                .into_par_iter()
+                .map(|l| SemiSepKernel::coulomb(&self.grid, l))
+                .collect();
+            &coul_local
+        };
+        let fb = build_closed_shell_breit_exchange_fast(
+            &self.grid,
             bas,
             &self.core_orbitals,
-            &self.g_w,
-            b_w_ref,
+            coul_ref,
+            breit_ref,
             mode,
         );
-        let c = nalgebra::DVector::from_column_slice(&v.coeffs);
-        c.dot(&(&fb * &c))
+        let c = crate::linalg::col_from_slice(&v.coeffs);
+        crate::linalg::dot(c.as_ref(), crate::linalg::matvec(&fb, &c).as_ref())
     }
 
     /// First-order (frozen-orbital) QED shift `<v | V_QED | v>` in Hartrees for `v`
@@ -662,8 +766,8 @@ impl DiracFockAtom {
         let bas = &self.bases[&v.kappa];
         let qg = QedPotentialsOnGrid::build(self.cfg.z, self.cfg.nuclear, qed_cfg, &self.grid);
         let hq = qg.build_channel_matrix(&self.grid, bas);
-        let c = nalgebra::DVector::from_column_slice(&v.coeffs);
-        c.dot(&(&hq * &c))
+        let c = crate::linalg::col_from_slice(&v.coeffs);
+        crate::linalg::dot(c.as_ref(), crate::linalg::matvec(&hq, &c).as_ref())
     }
 
     /// Exact four-component length-form radial dipole integral:
@@ -888,5 +992,55 @@ mod tests {
         assert!(shells.iter().any(|&(n, l, _, kap)| n == 4 && l == 3 && kap == 3));
         assert!(shells.iter().any(|&(n, l, _, kap)| n == 4 && l == 3 && kap == -4));
         assert!(validate_closed_core(70, 1).is_err(), "69-electron open core must be rejected");
+    }
+
+    #[test]
+    fn semi_separable_coulomb_and_breit_match_dense_kernels_to_1e_12() {
+        use crate::dcb::breit::build_closed_shell_breit_exchange_kernels;
+
+        let mut cfg = DcbConfig::standard(11, Some(23), 1);
+        cfg.l_max = 2;
+        cfg.n_spans = 24;
+        cfg.order_k = 8;
+        cfg.n_gauss = 9;
+        cfg.r_max = 30.0;
+        let df = DiracFockAtom::solve(cfg);
+
+        for &kap in &[-1, 1, -2, 2] {
+            let bas = &df.bases[&kap];
+            let k_fast =
+                build_coulomb_exchange_4c_fast(&df.grid, bas, &df.core_orbitals, &df.coul_ss);
+            let k_dense = build_coulomb_exchange_4c_kernels(bas, &df.core_orbitals, &df.g_w);
+            let diff_c = (&k_fast - &k_dense).norm_max();
+            let scale_c = k_dense.norm_max().max(1.0);
+            assert!(
+                diff_c / scale_c < 1.0e-12,
+                "Coulomb exchange fast vs dense mismatch for kap={kap}: diff={diff_c:.3e}, rel={:.3e}",
+                diff_c / scale_c
+            );
+
+            let b_fast = build_closed_shell_breit_exchange_fast(
+                &df.grid,
+                bas,
+                &df.core_orbitals,
+                &df.coul_ss,
+                &df.breit_ss,
+                BreitMode::FullStaticBreit,
+            );
+            let b_dense = build_closed_shell_breit_exchange_kernels(
+                bas,
+                &df.core_orbitals,
+                &df.g_w,
+                &df.b_w,
+                BreitMode::FullStaticBreit,
+            );
+            let diff_b = (&b_fast - &b_dense).norm_max();
+            let scale_b = b_dense.norm_max().max(1.0);
+            assert!(
+                diff_b / scale_b < 1.0e-12,
+                "Breit exchange fast vs dense mismatch for kap={kap}: diff={diff_b:.3e}, rel={:.3e}",
+                diff_b / scale_b
+            );
+        }
     }
 }

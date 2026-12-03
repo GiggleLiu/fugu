@@ -25,7 +25,7 @@ use std::collections::BTreeMap;
 use std::f64::consts::PI;
 
 use crate::par::*;
-use nalgebra::{DMatrix, DVector};
+use colmat::{Col, Mat, Scale};
 
 use crate::constants::C_AU;
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
@@ -114,8 +114,8 @@ fn fit_poly(xs: &[f64], ys: &[f64], max_deg: usize) -> [f64; 3] {
     }
     let deg = max_deg.min(n - 1).min(2);
     let m = deg + 1;
-    let mut a = DMatrix::<f64>::zeros(m, m);
-    let mut b = DVector::<f64>::zeros(m);
+    let mut a = Mat::<f64>::zeros(m, m);
+    let mut b = Col::<f64>::zeros(m);
     for (&x, &y) in xs.iter().zip(ys.iter()) {
         let xp = [1.0, x, x * x];
         for r in 0..m {
@@ -125,7 +125,7 @@ fn fit_poly(xs: &[f64], ys: &[f64], max_deg: usize) -> [f64; 3] {
             }
         }
     }
-    let sol = a.lu().solve(&b).unwrap_or_else(|| DVector::from_element(m, ys[0]));
+    let sol = crate::linalg::lu_solve_vec(&a, &b).unwrap_or_else(|| Col::full(m, ys[0]));
     let mut out = [0.0; 3];
     for i in 0..m {
         out[i] = sol[i];
@@ -642,7 +642,7 @@ fn extract_bloch_rmatrix_qdt_series(
     let bas_b = df_bloch.bases.get(&kappa)?;
     let h_b = df_bloch.fock_mats.get(&kappa)?;
     let u_r0 = u_r0_map.get(&kappa)?;
-    let u_vec = DVector::from_column_slice(u_r0);
+    let u_vec = crate::linalg::col_from_slice(u_r0);
 
     // Precompute `Sigma_br(E)` on the lowest `n_br` positive-energy Bloch eigenstates at three
     // fixed Rydberg nodes `(e0, e1, e2)` decoupled from `cal_energy_au` so a core-hole `2p1h` pole
@@ -653,11 +653,11 @@ fn extract_bloch_rmatrix_qdt_series(
 
     struct BlochSigmaData {
         e_br: Vec<f64>,
-        u_br: DVector<f64>,
-        sig0: DMatrix<f64>,
-        sig1: DMatrix<f64>,
-        sig2: DMatrix<f64>,
-        sig_cal: Option<DMatrix<f64>>,
+        u_br: Col<f64>,
+        sig0: Mat<f64>,
+        sig1: Mat<f64>,
+        sig2: Mat<f64>,
+        sig_cal: Option<Mat<f64>>,
         dmu_lex: f64,
     }
 
@@ -677,12 +677,12 @@ fn extract_bloch_rmatrix_qdt_series(
         let sig_cal = cal_energy_au.map(|ec| engine.sigma_total_matrix_with_fk(br_ids, ec, &fks));
 
         let mut e_br = Vec::with_capacity(n_br);
-        let mut u_br = DVector::<f64>::zeros(n_br);
+        let mut u_br = Col::<f64>::zeros(n_br);
         for (i, &oid) in br_ids.iter().enumerate() {
             let sp = &spec[n_occ + i];
             e_br.push(engine.cs.orbs[oid].energy_au);
-            let c_vec = DVector::from_column_slice(&sp.coeffs);
-            u_br[i] = u_vec.dot(&c_vec);
+            let c_vec = crate::linalg::col_from_slice(&sp.coeffs);
+            u_br[i] = crate::linalg::dot(u_vec.as_ref(), c_vec.as_ref());
         }
 
         // High-`l` (`l > l_max`) short-range cusp shift on lowest valence state
@@ -703,7 +703,7 @@ fn extract_bloch_rmatrix_qdt_series(
     let eval_mu_sr_with_sig = |e_raw: f64,
                                sigma_scale: f64,
                                dmu_rem: f64,
-                               sig_override: Option<&DMatrix<f64>>|
+                               sig_override: Option<&Mat<f64>>|
      -> (f64, f64) {
         // Avoid landing directly on a bare Bloch pole where the linear solve or Woodbury
         // cancellation `R_DHF - bare_br` would lose floating-point digits.
@@ -716,26 +716,26 @@ fn extract_bloch_rmatrix_qdt_series(
         if near_pole {
             e_au += 2.3e-5 * z2;
         }
-        let a_mat = h_b - &bas_b.overlap * e_au;
-        let x = a_mat.lu().solve(&u_vec).unwrap_or_else(|| {
+        let a_mat = h_b - Scale(e_au) * &bas_b.overlap;
+        let x = crate::linalg::lu_solve_vec(&a_mat, &u_vec).unwrap_or_else(|| {
             e_au += 5.1e-5 * z2;
-            (h_b - &bas_b.overlap * e_au)
-                .lu()
-                .solve(&u_vec)
+            let shifted = h_b - Scale(e_au) * &bas_b.overlap;
+            crate::linalg::lu_solve_vec(&shifted, &u_vec)
                 .expect("Bloch DHF linear solve failed after pole shift")
         });
-        let mut r_rel = 0.5 * u_vec.dot(&x);
+        let mut r_rel = 0.5 * crate::linalg::dot(u_vec.as_ref(), x.as_ref());
         let mut dmu_lex = 0.0;
         if let Some(sd) = &sigma_data {
             let n_br = sd.e_br.len();
             let mut m = if let Some(sig_ov) = sig_override {
-                sig_ov * sigma_scale
+                Scale(sigma_scale) * sig_ov
             } else {
                 let ec = e_au.clamp(e0 - 0.02 * z2, 0.0);
                 let w0 = (ec - e1) * (ec - e2) / ((e0 - e1) * (e0 - e2));
                 let w1 = (ec - e0) * (ec - e2) / ((e1 - e0) * (e1 - e2));
                 let w2 = (ec - e0) * (ec - e1) / ((e2 - e0) * (e2 - e1));
-                (&sd.sig0 * w0 + &sd.sig1 * w1 + &sd.sig2 * w2) * sigma_scale
+                Scale(sigma_scale)
+                    * (Scale(w0) * &sd.sig0 + Scale(w1) * &sd.sig1 + Scale(w2) * &sd.sig2)
             };
             let mut bare_br = 0.0;
             for i in 0..n_br {
@@ -743,8 +743,8 @@ fn extract_bloch_rmatrix_qdt_series(
                 m[(i, i)] += de;
                 bare_br += sd.u_br[i] * sd.u_br[i] / de;
             }
-            if let Some(sol) = m.lu().solve(&sd.u_br) {
-                r_rel += 0.5 * (sd.u_br.dot(&sol) - bare_br);
+            if let Some(sol) = crate::linalg::lu_solve_vec(&m, &sd.u_br) {
+                r_rel += 0.5 * (crate::linalg::dot(sd.u_br.as_ref(), sol.as_ref()) - bare_br);
             }
             dmu_lex = sd.dmu_lex;
         }
@@ -1173,11 +1173,11 @@ mod tests {
             for &kap in &[-1, 1, -2, 2, -3, 3, -4] {
                 let l = l_from_kappa(kap);
                 let (bas_b, h_b, u_r0) = df_h.build_bloch_fock_channel(kap);
-                let u_vec = DVector::from_column_slice(&u_r0);
+                let u_vec = crate::linalg::col_from_slice(&u_r0);
                 let e_au = -0.5 / (70.0 * 70.0);
-                let a_mat = &h_b - &bas_b.overlap * e_au;
-                let x = a_mat.lu().solve(&u_vec).unwrap();
-                let r_rel = 0.5 * u_vec.dot(&x);
+                let a_mat = &h_b - Scale(e_au) * &bas_b.overlap;
+                let x = crate::linalg::lu_solve_vec(&a_mat, &u_vec).unwrap();
+                let r_rel = 0.5 * crate::linalg::dot(u_vec.as_ref(), x.as_ref());
                 let rel_fac = 1.0 + (e_au + 1.0 / r0) / (2.0 * C_AU * C_AU);
                 let dp0 = rel_fac - (kap as f64 / r0) * r_rel;
                 let mu_got = seaton_mu_from_p_dp(&seaton, e_au, l, r_rel, dp0, 1.0);
@@ -1209,21 +1209,23 @@ mod tests {
         for &kap in &[-1, 1, -2, 2, -3, 3, -4] {
             let l = l_from_kappa(kap);
             let (bas_b, h_b, u_r0) = df_b.build_bloch_fock_channel(kap);
-            let u_vec = DVector::from_column_slice(&u_r0);
+            let u_vec = crate::linalg::col_from_slice(&u_r0);
             let eval_mu_bloch = |e_au: f64| -> f64 {
-                let a_mat = &h_b - &bas_b.overlap * e_au;
-                let x = a_mat.lu().solve(&u_vec).expect("Bloch linear solve failed");
-                let r_rel = 0.5 * u_vec.dot(&x);
+                let a_mat = &h_b - Scale(e_au) * &bas_b.overlap;
+                let x =
+                    crate::linalg::lu_solve_vec(&a_mat, &u_vec).expect("Bloch linear solve failed");
+                let r_rel = 0.5 * crate::linalg::dot(u_vec.as_ref(), x.as_ref());
                 let rel_fac = 1.0 + (e_au + 1.0 / r0) / (2.0 * C_AU * C_AU);
                 let dp0 = rel_fac - (kap as f64 / r0) * r_rel;
                 seaton_mu_from_p_dp(&seaton, e_au, l, r_rel, dp0, 1.0)
             };
             let (bas_b2, h_b2, u_r0_2) = df_b2.build_bloch_fock_channel(kap);
-            let u_vec2 = DVector::from_column_slice(&u_r0_2);
+            let u_vec2 = crate::linalg::col_from_slice(&u_r0_2);
             let eval_mu_bloch2 = |e_au: f64| -> f64 {
-                let a_mat = &h_b2 - &bas_b2.overlap * e_au;
-                let x = a_mat.lu().solve(&u_vec2).expect("Bloch linear solve failed");
-                let r_rel = 0.5 * u_vec2.dot(&x);
+                let a_mat = &h_b2 - Scale(e_au) * &bas_b2.overlap;
+                let x = crate::linalg::lu_solve_vec(&a_mat, &u_vec2)
+                    .expect("Bloch linear solve failed");
+                let r_rel = 0.5 * crate::linalg::dot(u_vec2.as_ref(), x.as_ref());
                 let rel_fac = 1.0 + (e_au + 1.0 / r0_2) / (2.0 * C_AU * C_AU);
                 let dp0 = rel_fac - (kap as f64 / r0_2) * r_rel;
                 seaton_mu_from_p_dp(&seaton2, e_au, l, r_rel, dp0, 1.0)

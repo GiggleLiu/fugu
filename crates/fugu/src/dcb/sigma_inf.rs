@@ -18,7 +18,7 @@ use std::collections::BTreeMap;
 use std::f64::consts::PI;
 
 use crate::par::*;
-use nalgebra::DMatrix;
+use colmat::{Mat, Scale};
 
 use crate::angular::{c_rel_exchange, wigner6j};
 use crate::dcb::all_order::{
@@ -91,7 +91,7 @@ struct HoleDressedChannel {
     b_dressed: Vec<Vec<Option<Vec<f64>>>>,
     /// Transformation matrix `U_kap` (`n_virt_kap x n_virt_kap`) from bare virtuals to dressed
     /// virtuals for each `kappa` (used for optional hole-particle-dressed exchange diagnostics).
-    u_by_kap: BTreeMap<i32, DMatrix<f64>>,
+    u_by_kap: BTreeMap<i32, Mat<f64>>,
 }
 
 /// Precomputed all-order Feynman screening engine for a closed-shell `DiracFockAtom`.
@@ -106,13 +106,13 @@ pub struct SigmaInfEngine {
     hole_channels: Vec<HoleDressedChannel>,
     /// Precomputed screened response matrices `W_k(Omega_q)` (`r_k x r_k`) for each `(k, q)`:
     /// `W_k = M_k (I + M_k)^{-1}` when `include_screening`, else bare `M_k`.
-    w_imag: Vec<Vec<DMatrix<f64>>>,
+    w_imag: Vec<Vec<Mat<f64>>>,
     /// Bare (unscreened) polarization matrices `M_k(Omega_q)` for pure ab initio `f_k` extraction.
-    m_imag_bare: Vec<Vec<DMatrix<f64>>>,
+    m_imag_bare: Vec<Vec<Mat<f64>>>,
     /// Static (`Omega = 0`) screened `W_k(0)` and bare `M_k(0)` matrices for exact singularity
     /// subtraction of the Lorentzian peak `de / (de^2 + Omega^2)` at small `|de|` or `de == 0`.
-    w0_imag: Vec<DMatrix<f64>>,
-    m0_bare: Vec<DMatrix<f64>>,
+    w0_imag: Vec<Mat<f64>>,
+    m0_bare: Vec<Mat<f64>>,
     /// Pure ab initio multipole screening factors `f_k` (`0 < f_k <= 1`) derived from the ratio
     /// of screened to bare direct polarization trace at `Omega = 0` / frequency-averaged.
     pub screening_factors: Vec<f64>,
@@ -150,7 +150,7 @@ impl SigmaInfEngine {
     /// response matrix `W_k(0) = M_k(0) (I + M_k(0))^{-1}` (`r_k x r_k`) for multipole `k`.
     /// Returns `None` when `self.cfg.include_screening` is `false` (use [`Self::static_bare_m0`]
     /// to obtain bare `M_k(0)` directly regardless of `include_screening`).
-    pub fn static_screened_w0(&self, k: usize) -> Option<&DMatrix<f64>> {
+    pub fn static_screened_w0(&self, k: usize) -> Option<&Mat<f64>> {
         if !self.cfg.include_screening {
             return None;
         }
@@ -158,7 +158,7 @@ impl SigmaInfEngine {
     }
 
     /// Access the precomputed static (`Omega = 0`) bare core-polarization matrix `M_k(0)` (`r_k x r_k`).
-    pub fn static_bare_m0(&self, k: usize) -> Option<&DMatrix<f64>> {
+    pub fn static_bare_m0(&self, k: usize) -> Option<&Mat<f64>> {
         self.m0_bare.get(k)
     }
 
@@ -236,7 +236,7 @@ impl SigmaInfEngine {
 
         // 3. Assemble SPD polarization matrices M_k(Omega_q) and screened W_k(Omega_q) = M_k (I + M_k)^{-1}
         //    for every multipole k = 0..=k_coul_max and frequency q = 0..n_omega.
-        type MatGrid = Vec<Vec<DMatrix<f64>>>;
+        type MatGrid = Vec<Vec<Mat<f64>>>;
         let (w_imag, m_imag_bare): (MatGrid, MatGrid) = (0..=k_coul_max)
             .into_par_iter()
             .map(|k| {
@@ -261,7 +261,7 @@ impl SigmaInfEngine {
 
         // 4. Compute static (`Omega = 0`) matrices `M_k(0)` and `W_k(0)` for exact Lorentzian
         //    singularity subtraction AND pure ab initio multipole screening factors `f_k`.
-        let (w0_imag, m0_bare): (Vec<DMatrix<f64>>, Vec<DMatrix<f64>>) = (0..=k_coul_max)
+        let (w0_imag, m0_bare): (Vec<Mat<f64>>, Vec<Mat<f64>>) = (0..=k_coul_max)
             .into_par_iter()
             .map(|k| {
                 let rk = cs.rank(k);
@@ -300,18 +300,23 @@ impl SigmaInfEngine {
                         let on = &cs.orbs[n];
                         let de = ev - on.energy_au;
                         let s0 = if on.is_core || on.energy_au < ev { 0.5 } else { -0.5 };
-                        let mut ks = w0_s * s0;
-                        let mut kb = m0_b * s0;
+                        let mut ks = Scale(s0) * w0_s;
+                        let mut kb = Scale(s0) * m0_b;
                         if de.abs() > 1.0e-15 {
                             for (q, &omega) in omega_nodes.iter().enumerate() {
                                 let c = omega_weights_over_pi[q] * de / (de * de + omega * omega);
-                                let ws_q = w_imag[k][q].as_slice();
-                                let mb_q = m_imag_bare[k][q].as_slice();
-                                let w0_sl = w0_s.as_slice();
-                                let m0_sl = m0_b.as_slice();
-                                for idx in 0..(rk * rk) {
-                                    ks.as_mut_slice()[idx] += c * (ws_q[idx] - w0_sl[idx]);
-                                    kb.as_mut_slice()[idx] += c * (mb_q[idx] - m0_sl[idx]);
+                                for col in 0..rk {
+                                    let ws_q = crate::linalg::mat_col_as_slice(&w_imag[k][q], col);
+                                    let mb_q =
+                                        crate::linalg::mat_col_as_slice(&m_imag_bare[k][q], col);
+                                    let w0_sl = crate::linalg::mat_col_as_slice(w0_s, col);
+                                    let m0_sl = crate::linalg::mat_col_as_slice(m0_b, col);
+                                    let ks_sl = crate::linalg::mat_col_as_slice_mut(&mut ks, col);
+                                    let kb_sl = crate::linalg::mat_col_as_slice_mut(&mut kb, col);
+                                    for row in 0..rk {
+                                        ks_sl[row] += c * (ws_q[row] - w0_sl[row]);
+                                        kb_sl[row] += c * (mb_q[row] - m0_sl[row]);
+                                    }
                                 }
                             }
                         }
@@ -345,8 +350,16 @@ impl SigmaInfEngine {
                         let wq = omega_weights_over_pi[q];
                         let mq = &m_imag_bare[k][q];
                         let sq = &w_imag[k][q];
-                        let tr_wm: f64 = sq.iter().zip(mq.iter()).map(|(a, b)| a * b).sum();
-                        let tr_mm: f64 = mq.iter().map(|a| a * a).sum();
+                        let mut tr_wm = 0.0;
+                        let mut tr_mm = 0.0;
+                        for col in 0..mq.ncols() {
+                            let sq_c = crate::linalg::mat_col_as_slice(sq, col);
+                            let mq_c = crate::linalg::mat_col_as_slice(mq, col);
+                            for (&a, &b) in sq_c.iter().zip(mq_c.iter()) {
+                                tr_wm += a * b;
+                                tr_mm += b * b;
+                            }
+                        }
                         num += wq * tr_wm;
                         den += wq * tr_mm;
                     }
@@ -374,10 +387,10 @@ impl SigmaInfEngine {
 
     /// Evaluate the exact real-frequency screened polarization matrix `W_k^{real}(omega)`
     /// for Cauchy Q-III pole crossing (`|omega| < min core gap`, guaranteed real and SPD).
-    fn screened_response_real(&self, k: usize, omega_real: f64, screened: bool) -> DMatrix<f64> {
+    fn screened_response_real(&self, k: usize, omega_real: f64, screened: bool) -> Mat<f64> {
         let rk = self.cs.rank(k);
         if rk == 0 {
-            return DMatrix::<f64>::zeros(0, 0);
+            return Mat::<f64>::zeros(0, 0);
         }
         let inv_2kp1 = 1.0 / ((2 * k + 1) as f64);
         let m_mat = build_polarization_matrix_real(
@@ -407,10 +420,10 @@ impl SigmaInfEngine {
         energy_au: f64,
         screened: bool,
         l_cap: Option<usize>,
-    ) -> DMatrix<f64> {
+    ) -> Mat<f64> {
         let n_b = orb_ids.len();
         if n_b == 0 {
-            return DMatrix::<f64>::zeros(0, 0);
+            return Mat::<f64>::zeros(0, 0);
         }
         let jv = self.cs.orbs[orb_ids[0]].j;
         let inv_2jv1 = 1.0 / (2.0 * jv + 1.0);
@@ -427,11 +440,11 @@ impl SigmaInfEngine {
             .collect();
 
         // Accumulate across multipoles `k` in parallel!
-        let partial_mats: Vec<DMatrix<f64>> = (0..=self.k_coul_max)
+        let partial_mats: Vec<Mat<f64>> = (0..=self.k_coul_max)
             .into_par_iter()
             .map(|k| {
                 let rk = self.cs.rank(k);
-                let mut acc = DMatrix::<f64>::zeros(n_b, n_b);
+                let mut acc = Mat::<f64>::zeros(n_b, n_b);
                 if rk == 0 {
                     return acc;
                 }
@@ -458,14 +471,17 @@ impl SigmaInfEngine {
                     // where s_0 = +1 for core (de > 0) or pole-crossed virtual (eps_n < E),
                     // and s_0 = -1 for uncrossed virtual (eps_n >= E, exact even at de == 0!).
                     let s0 = if on.is_core || on.energy_au < energy_au { 0.5 } else { -0.5 };
-                    let mut k_eff = w0 * s0;
+                    let mut k_eff = Scale(s0) * w0;
                     if de.abs() > 1.0e-15 {
                         for (q, &omega) in self.omega_nodes.iter().enumerate() {
                             let c = self.omega_weights_over_pi[q] * de / (de * de + omega * omega);
-                            let wq_sl = w_series[q].as_slice();
-                            let w0_sl = w0.as_slice();
-                            for (idx, dst) in k_eff.as_mut_slice().iter_mut().enumerate() {
-                                *dst += c * (wq_sl[idx] - w0_sl[idx]);
+                            for col in 0..rk {
+                                let wq_sl = crate::linalg::mat_col_as_slice(&w_series[q], col);
+                                let w0_sl = crate::linalg::mat_col_as_slice(w0, col);
+                                let dst_sl = crate::linalg::mat_col_as_slice_mut(&mut k_eff, col);
+                                for row in 0..rk {
+                                    dst_sl[row] += c * (wq_sl[row] - w0_sl[row]);
+                                }
                             }
                         }
                     }
@@ -476,27 +492,26 @@ impl SigmaInfEngine {
                     }
 
                     // Project B_{w, n}^T * K_eff * B_{v, n} for all pairs `(i, j)` in `orb_ids`
-                    let mut b_mat = DMatrix::<f64>::zeros(rk, n_b);
+                    let mut b_mat = Mat::<f64>::zeros(rk, n_b);
                     for (col, &w_idx) in orb_ids.iter().enumerate() {
                         let bw = self.cs.b_factor(k, w_idx, n).unwrap();
                         for r in 0..rk {
                             b_mat[(r, col)] = bw[r];
                         }
                     }
-                    let kb = &k_eff * &b_mat;
-                    let contrib = b_mat.transpose() * kb;
-                    acc += contrib;
+                    let kb = crate::linalg::matmul(&k_eff, &b_mat);
+                    crate::linalg::matmul_tr_a_add(&mut acc, 1.0, &b_mat, &kb);
                 }
-                acc * inv_2jv1
+                Scale(inv_2jv1) * &acc
             })
             .collect();
 
-        let mut total = DMatrix::<f64>::zeros(n_b, n_b);
+        let mut total = Mat::<f64>::zeros(n_b, n_b);
         for m in partial_mats {
             total += m;
         }
         // Symmetrize numerically
-        0.5 * (&total + total.transpose())
+        crate::linalg::symmetrize(&total)
     }
 
     /// Compute the exchange self-energy matrix `Sigma_ex(E)[i, j]` on `orb_ids` in channel `kappa`,
@@ -509,7 +524,7 @@ impl SigmaInfEngine {
         use_hp: bool,
         use_screening_factors: bool,
         l_cap: Option<usize>,
-    ) -> DMatrix<f64> {
+    ) -> Mat<f64> {
         let ones;
         let fk_slice: &[f64] = if use_screening_factors {
             &self.screening_factors
@@ -530,10 +545,10 @@ impl SigmaInfEngine {
         fk_table: &[f64],
         ex_power: f64,
         l_cap: Option<usize>,
-    ) -> DMatrix<f64> {
+    ) -> Mat<f64> {
         let n_b = orb_ids.len();
         if n_b == 0 {
-            return DMatrix::<f64>::zeros(0, 0);
+            return Mat::<f64>::zeros(0, 0);
         }
         let ov0 = &self.cs.orbs[orb_ids[0]];
         let jv = ov0.j;
@@ -542,13 +557,13 @@ impl SigmaInfEngine {
         let l_limit = l_cap.unwrap_or(self.cfg.l_max);
 
         // Parallelize over correlated core orbitals `a`
-        let per_core: Vec<DMatrix<f64>> = self
+        let per_core: Vec<Mat<f64>> = self
             .hole_channels
             .par_iter()
             .map(|hc| {
                 let a = hc.core_idx;
                 let oa = &self.cs.orbs[a];
-                let mut acc = DMatrix::<f64>::zeros(n_b, n_b);
+                let mut acc = Mat::<f64>::zeros(n_b, n_b);
 
                 // For exact hole-particle-dressed exchange in 2p1h, we transform bare virtuals
                 // in channel `kap_m` via `hc.u_by_kap` (identity when `!use_hp`).
@@ -670,8 +685,8 @@ impl SigmaInfEngine {
 
                         // For each `(k, kp)` form weighted `X_w` (`(n_n*n_m) x n_b`) and `Y` (`(n_n*n_m) x n_b`)
                         // and contract via a single BLAS GEMM: `acc += pref * X_w^T * Y`.
-                        let mut x_w = DMatrix::<f64>::zeros(nm_len, n_b);
-                        let mut y_mat = DMatrix::<f64>::zeros(nm_len, n_b);
+                        let mut x_w = Mat::<f64>::zeros(nm_len, n_b);
+                        let mut y_mat = Mat::<f64>::zeros(nm_len, n_b);
                         for &(k, kp, w6_eff) in &kk_pairs {
                             let rk = self.cs.rank(k);
                             let rkp = self.cs.rank(kp);
@@ -683,66 +698,83 @@ impl SigmaInfEngine {
                             let pref = w6_eff * ph_k * ph_kp * inv_2jv1;
 
                             // Build `B_am` (`rk x n_m`), rotated by `U_m` if `use_hp`
-                            let mut b_am_bare = DMatrix::<f64>::zeros(rk, n_m);
+                            let mut b_am_bare = Mat::<f64>::zeros(rk, n_m);
                             for (im, &m_idx) in vm_list.iter().enumerate() {
                                 let bf = self.cs.b_factor(k, a, m_idx).unwrap();
-                                b_am_bare.column_mut(im).copy_from_slice(&bf[..rk]);
+                                crate::linalg::mat_col_as_slice_mut(&mut b_am_bare, im)
+                                    .copy_from_slice(&bf[..rk]);
                             }
-                            let b_am =
-                                if let Some(u_m) = u_m_opt { &b_am_bare * u_m } else { b_am_bare };
+                            let b_am = if let Some(u_m) = u_m_opt {
+                                crate::linalg::matmul(&b_am_bare, u_m)
+                            } else {
+                                b_am_bare
+                            };
 
                             let self_transpose = sym_mn && in_kap == im_kap && k == kp;
                             let b_an = if self_transpose {
                                 None
                             } else {
-                                let mut m_an = DMatrix::<f64>::zeros(rkp, n_n);
+                                let mut m_an = Mat::<f64>::zeros(rkp, n_n);
                                 for (in_, &n_idx) in vn_list.iter().enumerate() {
                                     let bf = self.cs.b_factor(kp, a, n_idx).unwrap();
-                                    m_an.column_mut(in_).copy_from_slice(&bf[..rkp]);
+                                    crate::linalg::mat_col_as_slice_mut(&mut m_an, in_)
+                                        .copy_from_slice(&bf[..rkp]);
                                 }
                                 Some(m_an)
                             };
 
                             for (col_i, &w_idx) in orb_ids.iter().enumerate() {
-                                let mut b_wn = DMatrix::<f64>::zeros(rk, n_n);
+                                let mut b_wn = Mat::<f64>::zeros(rk, n_n);
                                 for (in_, &n_idx) in vn_list.iter().enumerate() {
                                     let bf = self.cs.b_factor(k, w_idx, n_idx).unwrap();
-                                    b_wn.column_mut(in_).copy_from_slice(&bf[..rk]);
+                                    crate::linalg::mat_col_as_slice_mut(&mut b_wn, in_)
+                                        .copy_from_slice(&bf[..rk]);
                                 }
-                                let xi = b_wn.tr_mul(&b_am);
-                                let xi_sl = xi.as_slice();
-                                let col_off = col_i * nm_len;
-                                let xw_sl = &mut x_w.as_mut_slice()[col_off..col_off + nm_len];
-                                for idx in 0..nm_len {
-                                    xw_sl[idx] = xi_sl[idx] * inv_den[idx];
+                                let xi = crate::linalg::matmul_tr_a(&b_wn, &b_am);
+                                let xw_sl = crate::linalg::mat_col_as_slice_mut(&mut x_w, col_i);
+                                for im in 0..n_m {
+                                    let xi_col = crate::linalg::mat_col_as_slice(&xi, im);
+                                    let base = im * n_n;
+                                    for in_ in 0..n_n {
+                                        xw_sl[base + in_] = xi_col[in_] * inv_den[base + in_];
+                                    }
                                 }
 
                                 if self_transpose {
                                     // `Y_k[i](in_, im) = X_k[i](im, in_)` since `kap_n == kap_m`, `k == kp`, `!use_hp`
-                                    let y_sl = &mut y_mat.as_mut_slice()[col_off..col_off + nm_len];
+                                    let y_sl =
+                                        crate::linalg::mat_col_as_slice_mut(&mut y_mat, col_i);
                                     for im in 0..n_m {
                                         let base = im * n_n;
                                         for in_ in 0..n_n {
-                                            y_sl[base + in_] = xi_sl[in_ * n_m + im];
+                                            y_sl[base + in_] = xi[(im, in_)];
                                         }
                                     }
                                 } else {
-                                    let mut b_wm_bare = DMatrix::<f64>::zeros(rkp, n_m);
+                                    let mut b_wm_bare = Mat::<f64>::zeros(rkp, n_m);
                                     for (im, &m_idx) in vm_list.iter().enumerate() {
                                         let bf = self.cs.b_factor(kp, w_idx, m_idx).unwrap();
-                                        b_wm_bare.column_mut(im).copy_from_slice(&bf[..rkp]);
+                                        crate::linalg::mat_col_as_slice_mut(&mut b_wm_bare, im)
+                                            .copy_from_slice(&bf[..rkp]);
                                     }
                                     let b_wm = if let Some(u_m) = u_m_opt {
-                                        &b_wm_bare * u_m
+                                        crate::linalg::matmul(&b_wm_bare, u_m)
                                     } else {
                                         b_wm_bare
                                     };
-                                    let yi = b_an.as_ref().unwrap().tr_mul(&b_wm);
-                                    y_mat.column_mut(col_i).copy_from_slice(yi.as_slice());
+                                    let yi =
+                                        crate::linalg::matmul_tr_a(b_an.as_ref().unwrap(), &b_wm);
+                                    let y_sl =
+                                        crate::linalg::mat_col_as_slice_mut(&mut y_mat, col_i);
+                                    for im in 0..n_m {
+                                        let yi_col = crate::linalg::mat_col_as_slice(&yi, im);
+                                        let base = im * n_n;
+                                        y_sl[base..base + n_n].copy_from_slice(yi_col);
+                                    }
                                 }
                             }
 
-                            acc.gemm_tr(pref, &x_w, &y_mat, 1.0);
+                            crate::linalg::matmul_tr_a_add(&mut acc, pref, &x_w, &y_mat);
                         }
                     }
                 }
@@ -798,15 +830,18 @@ impl SigmaInfEngine {
                             let fk = fk_table[k];
                             let ph_k = if k.is_multiple_of(2) { 1.0 } else { -1.0 };
 
-                            let mut b_ma_bare = DMatrix::<f64>::zeros(rk, n_m);
+                            let mut b_ma_bare = Mat::<f64>::zeros(rk, n_m);
                             for (im, &m_idx) in vm_list.iter().enumerate() {
                                 let bf = self.cs.b_factor(k, m_idx, a).unwrap();
                                 for r in 0..rk {
                                     b_ma_bare[(r, im)] = bf[r];
                                 }
                             }
-                            let b_ma =
-                                if let Some(u_m) = u_m_opt { &b_ma_bare * u_m } else { b_ma_bare };
+                            let b_ma = if let Some(u_m) = u_m_opt {
+                                crate::linalg::matmul(&b_ma_bare, u_m)
+                            } else {
+                                b_ma_bare
+                            };
 
                             for kp in kp_lo..=kp_hi {
                                 if !(lv + oa.l + kp).is_multiple_of(2)
@@ -836,7 +871,7 @@ impl SigmaInfEngine {
                                 let ph_kp = if kp.is_multiple_of(2) { 1.0 } else { -1.0 };
                                 let pref = w6 * f_eff * ph_k * ph_kp * inv_2jv1;
 
-                                let mut b_mb_bare = DMatrix::<f64>::zeros(rkp, n_m);
+                                let mut b_mb_bare = Mat::<f64>::zeros(rkp, n_m);
                                 for (im, &m_idx) in vm_list.iter().enumerate() {
                                     let bf = self.cs.b_factor(kp, m_idx, b).unwrap();
                                     for r in 0..rkp {
@@ -844,14 +879,14 @@ impl SigmaInfEngine {
                                     }
                                 }
                                 let b_mb = if let Some(u_m) = u_m_opt {
-                                    &b_mb_bare * u_m
+                                    crate::linalg::matmul(&b_mb_bare, u_m)
                                 } else {
                                     b_mb_bare
                                 };
 
                                 // x_i[im] = B_{w_i, b} . B_{m, a}[im], y_j[im] = B_{w_j, a} . B_{m, b}[im]
-                                let mut x_mat = DMatrix::<f64>::zeros(n_b, n_m);
-                                let mut y_mat = DMatrix::<f64>::zeros(n_b, n_m);
+                                let mut x_mat = Mat::<f64>::zeros(n_b, n_m);
+                                let mut y_mat = Mat::<f64>::zeros(n_b, n_m);
                                 for (i, &w_idx) in orb_ids.iter().enumerate() {
                                     let bwb = self.cs.b_factor(k, w_idx, b).unwrap();
                                     let bwa = self.cs.b_factor(kp, w_idx, a).unwrap();
@@ -888,19 +923,19 @@ impl SigmaInfEngine {
             })
             .collect();
 
-        let mut total = DMatrix::<f64>::zeros(n_b, n_b);
+        let mut total = Mat::<f64>::zeros(n_b, n_b);
         for m in per_core {
             total += m;
         }
-        0.5 * (&total + total.transpose())
+        crate::linalg::symmetrize(&total)
     }
 
     /// Assemble total correlation self-energy matrix `Sigma^(inf)(E)` on `orb_ids` in channel `kappa`,
     /// using exact all-order direct screening + hole-particle interaction and symmetric bare-`V^{N-1}`
     /// exchange with state-specific single-line screening `sqrt(f_k^{(v)} * f_{k'}^{(v)})` (`ampsci` Appendix B).
-    pub fn sigma_total_matrix(&self, orb_ids: &[usize], energy_au: f64) -> DMatrix<f64> {
+    pub fn sigma_total_matrix(&self, orb_ids: &[usize], energy_au: f64) -> Mat<f64> {
         if orb_ids.is_empty() {
-            return DMatrix::<f64>::zeros(0, 0);
+            return Mat::<f64>::zeros(0, 0);
         }
         let v_ref = orb_ids[0];
         let e_ref = self.cs.orbs[v_ref].energy_au;
@@ -915,7 +950,7 @@ impl SigmaInfEngine {
         orb_ids: &[usize],
         energy_au: f64,
         fk_table: &[f64],
-    ) -> DMatrix<f64> {
+    ) -> Mat<f64> {
         let s_dir = self.sigma_direct_matrix(orb_ids, energy_au, self.cfg.include_screening, None);
         let s_ex =
             self.sigma_exchange_matrix_with_fk(orb_ids, energy_au, false, fk_table, 0.5, None);
@@ -943,18 +978,23 @@ impl SigmaInfEngine {
                 let on = &self.cs.orbs[n];
                 let de = energy_au - on.energy_au;
                 let s0 = if on.is_core || on.energy_au < energy_au { 0.5 } else { -0.5 };
-                let mut ks = w0_s * s0;
-                let mut kb = m0_b * s0;
+                let mut ks = Scale(s0) * w0_s;
+                let mut kb = Scale(s0) * m0_b;
                 if de.abs() > 1.0e-15 {
                     for (q, &omega) in self.omega_nodes.iter().enumerate() {
                         let c = self.omega_weights_over_pi[q] * de / (de * de + omega * omega);
-                        let ws_q = self.w_imag[k][q].as_slice();
-                        let mb_q = self.m_imag_bare[k][q].as_slice();
-                        let w0_sl = w0_s.as_slice();
-                        let m0_sl = m0_b.as_slice();
-                        for idx in 0..(rk * rk) {
-                            ks.as_mut_slice()[idx] += c * (ws_q[idx] - w0_sl[idx]);
-                            kb.as_mut_slice()[idx] += c * (mb_q[idx] - m0_sl[idx]);
+                        for col in 0..rk {
+                            let ws_q = crate::linalg::mat_col_as_slice(&self.w_imag[k][q], col);
+                            let mb_q =
+                                crate::linalg::mat_col_as_slice(&self.m_imag_bare[k][q], col);
+                            let w0_sl = crate::linalg::mat_col_as_slice(w0_s, col);
+                            let m0_sl = crate::linalg::mat_col_as_slice(m0_b, col);
+                            let ks_sl = crate::linalg::mat_col_as_slice_mut(&mut ks, col);
+                            let kb_sl = crate::linalg::mat_col_as_slice_mut(&mut kb, col);
+                            for row in 0..rk {
+                                ks_sl[row] += c * (ws_q[row] - w0_sl[row]);
+                                kb_sl[row] += c * (mb_q[row] - m0_sl[row]);
+                            }
                         }
                     }
                 }
@@ -1044,17 +1084,13 @@ impl SigmaInfEngine {
             for i in 0..n_b {
                 h_br[(i, i)] += self.cs.orbs[orb_ids[i]].energy_au;
             }
-            let eig = h_br.symmetric_eigen();
-            // Sort eigenvalues ascending
-            let mut order: Vec<usize> = (0..n_b).collect();
-            order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
-            let ev_idx = order[val_order];
-            let e_new = eig.eigenvalues[ev_idx];
+            let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h_br);
+            let e_new = eig_vals[val_order];
 
             // Extract eigenvector with consistent sign (positive overlap with bare DHF orbital `val_order`)
-            let sign = if eig.eigenvectors[(val_order, ev_idx)] >= 0.0 { 1.0 } else { -1.0 };
-            for i in 0..n_b {
-                coeffs[i] = sign * eig.eigenvectors[(i, ev_idx)];
+            let sign = if eig_vecs[(val_order, val_order)] >= 0.0 { 1.0 } else { -1.0 };
+            for (i, c) in coeffs.iter_mut().enumerate().take(n_b) {
+                *c = sign * eig_vecs[(i, val_order)];
             }
             let diff = (e_new - e_curr).abs();
             e_curr = e_new;
@@ -1135,10 +1171,7 @@ impl SigmaInfEngine {
         for i in 0..n_b {
             h_br[(i, i)] += self.cs.orbs[orb_ids[i]].energy_au;
         }
-        let eig = h_br.symmetric_eigen();
-        let mut evals: Vec<f64> = eig.eigenvalues.iter().copied().collect();
-        evals.sort_by(|a, b| a.total_cmp(b));
-        Some(evals)
+        Some(crate::linalg::symmetric_eigenvalues(&h_br))
     }
 
     /// Solve the full Brueckner spectrum `(E_n, psi_n)` in channel `kappa` at a fixed reference
@@ -1156,9 +1189,7 @@ impl SigmaInfEngine {
         for i in 0..n_b {
             h_br[(i, i)] += self.cs.orbs[orb_ids[i]].energy_au;
         }
-        let eig = h_br.symmetric_eigen();
-        let mut order: Vec<usize> = (0..n_b).collect();
-        order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
+        let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h_br);
 
         let nq = df.grid.n_quad();
         let n_occ = *df.n_core_by_kappa.get(&kappa).unwrap_or(&0);
@@ -1167,8 +1198,7 @@ impl SigmaInfEngine {
 
         let mut evals = Vec::with_capacity(n_b);
         let mut spinors = Vec::with_capacity(n_b);
-        for (rank_i, &ev_idx) in order.iter().enumerate() {
-            let ev = eig.eigenvalues[ev_idx];
+        for (rank_i, &ev) in eig_vals.iter().enumerate() {
             evals.push(ev);
             let mut p = vec![0.0; nq];
             let mut q = vec![0.0; nq];
@@ -1176,7 +1206,7 @@ impl SigmaInfEngine {
             let mut dq_minus = vec![0.0; nq];
             let mut dkb_coeffs = vec![0.0; dkb_dim];
             for i in 0..n_b {
-                let c = eig.eigenvectors[(i, ev_idx)];
+                let c = eig_vecs[(i, rank_i)];
                 let sp = &spec[n_occ + i];
                 for iq in 0..nq {
                     p[iq] += c * sp.p[iq];
@@ -1226,7 +1256,7 @@ fn build_hole_dressed_channel(
 
     let mut energies = Vec::new();
     let mut kappas = Vec::new();
-    let mut u_by_kap: BTreeMap<i32, DMatrix<f64>> = BTreeMap::new();
+    let mut u_by_kap: BTreeMap<i32, Mat<f64>> = BTreeMap::new();
     let mut b_dressed: Vec<Vec<Option<Vec<f64>>>> = (0..=k_coul_max).map(|_| Vec::new()).collect();
 
     for (&kap_m, vm_list) in &cs.virt_by_kap {
@@ -1235,7 +1265,7 @@ fn build_hole_dressed_channel(
         let jm = j_from_kappa(kap_m);
 
         let (evals_m, u_mat) = if cfg.include_hole_particle {
-            let mut v_hp = DMatrix::<f64>::zeros(nm, nm);
+            let mut v_hp = Mat::<f64>::zeros(nm, nm);
             // Add monopole hole attraction -<m_i | y^0(a, a) | m_j>
             for i in 0..nm {
                 let oi = &cs.orbs[vm_list[i]];
@@ -1290,21 +1320,10 @@ fn build_hole_dressed_channel(
             for i in 0..nm {
                 h_m[(i, i)] += cs.orbs[vm_list[i]].energy_au;
             }
-            let eig = h_m.symmetric_eigen();
-            let mut order: Vec<usize> = (0..nm).collect();
-            order.sort_by(|&i, &j| eig.eigenvalues[i].total_cmp(&eig.eigenvalues[j]));
-            let mut ev_sorted = Vec::with_capacity(nm);
-            let mut u_sorted = DMatrix::<f64>::zeros(nm, nm);
-            for (col, &idx) in order.iter().enumerate() {
-                ev_sorted.push(eig.eigenvalues[idx]);
-                for row in 0..nm {
-                    u_sorted[(row, col)] = eig.eigenvectors[(row, idx)];
-                }
-            }
-            (ev_sorted, u_sorted)
+            crate::linalg::symmetric_eigen(&h_m)
         } else {
             let ev: Vec<f64> = vm_list.iter().map(|&idx| cs.orbs[idx].energy_au).collect();
-            (ev, DMatrix::<f64>::identity(nm, nm))
+            (ev, Mat::<f64>::identity(nm, nm))
         };
 
         // Transform `b_factor(k, a, m)` into the dressed basis for every `k`
@@ -1316,14 +1335,14 @@ fn build_hole_dressed_channel(
                 }
                 continue;
             }
-            let mut b_bare = DMatrix::<f64>::zeros(rk, nm);
+            let mut b_bare = Mat::<f64>::zeros(rk, nm);
             for (im, &m_idx) in vm_list.iter().enumerate() {
                 let bf = cs.b_factor(k, core_idx, m_idx).unwrap();
                 for r in 0..rk {
                     b_bare[(r, im)] = bf[r];
                 }
             }
-            let b_rot = b_bare * &u_mat;
+            let b_rot = crate::linalg::matmul(&b_bare, &u_mat);
             for col in 0..nm {
                 let mut v = vec![0.0; rk];
                 for r in 0..rk {
@@ -1380,7 +1399,7 @@ pub fn bare_sigma2_diag_cs(cs: &CoulombSpace, v_idx: usize, energy_au: f64, l_ca
                     if k_lo > k_hi {
                         continue;
                     }
-                    let mut inv_den = DMatrix::<f64>::zeros(nn, nm);
+                    let mut inv_den = Mat::<f64>::zeros(nn, nm);
                     for (in_, &n_id) in vn.iter().enumerate() {
                         let en = cs.orbs[n_id].energy_au;
                         for (im, &m_id) in vm.iter().enumerate() {
@@ -1388,7 +1407,7 @@ pub fn bare_sigma2_diag_cs(cs: &CoulombSpace, v_idx: usize, energy_au: f64, l_ca
                                 1.0 / (energy_au + oa.energy_au - en - cs.orbs[m_id].energy_au);
                         }
                     }
-                    let mut x_by_k: Vec<(usize, DMatrix<f64>)> = Vec::new();
+                    let mut x_by_k: Vec<(usize, Mat<f64>)> = Vec::new();
                     for k in k_lo..=k_hi {
                         if !(lv + ln + k).is_multiple_of(2) || !(oa.l + lm + k).is_multiple_of(2) {
                             continue;
@@ -1400,26 +1419,30 @@ pub fn bare_sigma2_diag_cs(cs: &CoulombSpace, v_idx: usize, energy_au: f64, l_ca
                         {
                             continue;
                         }
-                        let mut b_vn = DMatrix::<f64>::zeros(rk, nn);
+                        let mut b_vn = Mat::<f64>::zeros(rk, nn);
                         for (in_, &n_id) in vn.iter().enumerate() {
                             let bf = cs.b_factor(k, v_idx, n_id).unwrap();
                             for r in 0..rk {
                                 b_vn[(r, in_)] = bf[r];
                             }
                         }
-                        let mut b_am = DMatrix::<f64>::zeros(rk, nm);
+                        let mut b_am = Mat::<f64>::zeros(rk, nm);
                         for (im, &m_id) in vm.iter().enumerate() {
                             let bf = cs.b_factor(k, a, m_id).unwrap();
                             for r in 0..rk {
                                 b_am[(r, im)] = bf[r];
                             }
                         }
-                        let xk = b_vn.transpose() * b_am;
+                        let xk = crate::linalg::matmul_tr_a(&b_vn, &b_am);
                         let pref_d = inv_2jv1 / ((2 * k + 1) as f64);
                         let mut sd = 0.0;
-                        for idx in 0..(nn * nm) {
-                            let v = xk.as_slice()[idx];
-                            sd += v * v * inv_den.as_slice()[idx];
+                        for im in 0..nm {
+                            let xk_c = crate::linalg::mat_col_as_slice(&xk, im);
+                            let id_c = crate::linalg::mat_col_as_slice(&inv_den, im);
+                            for in_ in 0..nn {
+                                let v = xk_c[in_];
+                                sd += v * v * id_c[in_];
+                            }
                         }
                         acc += pref_d * sd;
                         x_by_k.push((k, xk));
@@ -1440,21 +1463,21 @@ pub fn bare_sigma2_diag_cs(cs: &CoulombSpace, v_idx: usize, energy_au: f64, l_ca
                             {
                                 continue;
                             }
-                            let mut b_an = DMatrix::<f64>::zeros(rkp, nn);
+                            let mut b_an = Mat::<f64>::zeros(rkp, nn);
                             for (in_, &n_id) in vn.iter().enumerate() {
                                 let bf = cs.b_factor(kp, a, n_id).unwrap();
                                 for r in 0..rkp {
                                     b_an[(r, in_)] = bf[r];
                                 }
                             }
-                            let mut b_vm = DMatrix::<f64>::zeros(rkp, nm);
+                            let mut b_vm = Mat::<f64>::zeros(rkp, nm);
                             for (im, &m_id) in vm.iter().enumerate() {
                                 let bf = cs.b_factor(kp, v_idx, m_id).unwrap();
                                 for r in 0..rkp {
                                     b_vm[(r, im)] = bf[r];
                                 }
                             }
-                            let ykp = b_an.transpose() * b_vm;
+                            let ykp = crate::linalg::matmul_tr_a(&b_an, &b_vm);
                             let ph_kp = if kp.is_multiple_of(2) { 1.0 } else { -1.0 };
                             for (k, xk) in &x_by_k {
                                 let w6 = wigner6j(jv, jn, *k as f64, oa.j, jm, kp as f64);
@@ -1463,10 +1486,13 @@ pub fn bare_sigma2_diag_cs(cs: &CoulombSpace, v_idx: usize, energy_au: f64, l_ca
                                 }
                                 let ph_k = if k.is_multiple_of(2) { 1.0 } else { -1.0 };
                                 let mut se = 0.0;
-                                for idx in 0..(nn * nm) {
-                                    se += xk.as_slice()[idx]
-                                        * ykp.as_slice()[idx]
-                                        * inv_den.as_slice()[idx];
+                                for im in 0..nm {
+                                    let xk_c = crate::linalg::mat_col_as_slice(xk, im);
+                                    let ykp_c = crate::linalg::mat_col_as_slice(&ykp, im);
+                                    let id_c = crate::linalg::mat_col_as_slice(&inv_den, im);
+                                    for in_ in 0..nn {
+                                        se += xk_c[in_] * ykp_c[in_] * id_c[in_];
+                                    }
                                 }
                                 acc += inv_2jv1 * w6 * ph_k * ph_kp * se;
                             }
@@ -1831,8 +1857,8 @@ fn build_polarization_matrix_imag(
     omega: f64,
     hole_channels: &[HoleDressedChannel],
     cs: &CoulombSpace,
-) -> DMatrix<f64> {
-    let mut m_mat = DMatrix::<f64>::zeros(rk, rk);
+) -> Mat<f64> {
+    let mut m_mat = Mat::<f64>::zeros(rk, rk);
     if rk == 0 {
         return m_mat;
     }
@@ -1872,8 +1898,8 @@ fn build_polarization_matrix_real(
     omega_real: f64,
     hole_channels: &[HoleDressedChannel],
     cs: &CoulombSpace,
-) -> DMatrix<f64> {
-    let mut m_mat = DMatrix::<f64>::zeros(rk, rk);
+) -> Mat<f64> {
+    let mut m_mat = Mat::<f64>::zeros(rk, rk);
     if rk == 0 {
         return m_mat;
     }
@@ -1906,35 +1932,38 @@ fn build_polarization_matrix_real(
 }
 
 /// Compute `W = M (I + M)^{-1} = I - (I + M)^{-1}` stably via Cholesky (with symmetric-eigen fallback).
-fn screen_response_matrix(m_mat: &DMatrix<f64>) -> DMatrix<f64> {
+fn screen_response_matrix(m_mat: &Mat<f64>) -> Mat<f64> {
     let n = m_mat.nrows();
     let mut ipm = m_mat.clone();
     for i in 0..n {
         ipm[(i, i)] += 1.0;
     }
-    if let Some(chol) = ipm.clone().cholesky() {
-        let inv = chol.inverse();
-        let mut w = -inv;
-        for i in 0..n {
-            w[(i, i)] += 1.0;
+    if let Some(l_mat) = crate::linalg::cholesky_lower(&ipm) {
+        let eye = Mat::<f64>::identity(n, n);
+        if let Some(l_inv) = crate::linalg::solve_lower_triangular_mat(&l_mat, &eye) {
+            let inv = crate::linalg::matmul_tr_a(&l_inv, &l_inv);
+            let mut w = -inv;
+            for i in 0..n {
+                w[(i, i)] += 1.0;
+            }
+            return crate::linalg::symmetrize(&w);
         }
-        return 0.5 * (&w + w.transpose());
     }
     // Symmetric eigen fallback for rare near-indefinite real-frequency poles
-    let eig = m_mat.clone().symmetric_eigen();
-    let mut w = DMatrix::<f64>::zeros(n, n);
+    let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(m_mat);
+    let mut w = Mat::<f64>::zeros(n, n);
     for col in 0..n {
-        let lam = eig.eigenvalues[col];
+        let lam = eig_vals[col];
         let denom = 1.0 + lam;
         let f = if denom.abs() > 1.0e-12 { lam / denom } else { 0.0 };
         for i in 0..n {
-            let fi = f * eig.eigenvectors[(i, col)];
+            let fi = f * eig_vecs[(i, col)];
             for j in 0..n {
-                w[(i, j)] += fi * eig.eigenvectors[(j, col)];
+                w[(i, j)] += fi * eig_vecs[(j, col)];
             }
         }
     }
-    0.5 * (&w + w.transpose())
+    crate::linalg::symmetrize(&w)
 }
 
 #[cfg(test)]

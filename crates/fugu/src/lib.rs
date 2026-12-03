@@ -45,6 +45,7 @@ pub mod divalent;
 pub mod fedvr;
 pub mod fields;
 pub mod hyperfine_mqdt;
+pub(crate) mod linalg;
 pub mod mqdt_fit;
 pub mod numerov;
 pub mod pair;
@@ -60,6 +61,7 @@ pub use ci_rpa::{
     solve_divalent_ci_rpa, solve_divalent_ci_rpa_ablation, solve_divalent_ci_rpa_cached,
     CiOscillator, CiRpaResult, CiRpaTransition,
 };
+pub use colmat::{Col, Mat};
 pub use constants::StateSpec;
 pub use dcb::all_order::{
     lccsd_reduced_e1, run_tier1_monovalent, run_tier1_monovalent_with_rpa, solve_lccsd_core,

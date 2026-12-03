@@ -22,7 +22,7 @@
 use std::collections::BTreeMap;
 
 use crate::par::*;
-use nalgebra::DMatrix;
+use colmat::{Col, Mat, Scale};
 
 use crate::angular::{c_rel_exchange, ck_j, wigner6j};
 use crate::constants::C_AU;
@@ -44,11 +44,11 @@ pub struct X2cChannel {
     /// Exact radial derivatives `u'_p(r_q)` on `grid.r`.
     pub du: Vec<Vec<f64>>,
     /// Exact `X2C` Hamiltonian matrix in the `S_LL` B-spline metric.
-    pub h_x2c: DMatrix<f64>,
+    pub h_x2c: Mat<f64>,
     /// Exact `S_LL` overlap matrix.
-    pub s_ll: DMatrix<f64>,
+    pub s_ll: Mat<f64>,
     /// Inverse Cholesky factor `L_LL^{-1}` for fast `H C = S_LL C E` diagonalizations in SCF.
-    pub inv_l_ll: DMatrix<f64>,
+    pub inv_l_ll: Mat<f64>,
     /// Normalized B-spline basis functions `f_col[i][iq]` on `grid.r`.
     pub f_col: Vec<Vec<f64>>,
     /// First derivatives `df_col[i][iq]` of the normalized B-spline basis on `grid.r`.
@@ -56,7 +56,7 @@ pub struct X2cChannel {
     /// Relativistic kinetic correction matrix `dT_rel = H_X2C - (T_NR + V_loc)` in the
     /// eigenorbital basis (`n_f x n_f`, zero in the `c -> inf` limit), used for the exact
     /// picture-change-free relativistic TC commutator `[dT_rel, f(r_12)]`!
-    pub dt_rel_orb: DMatrix<f64>,
+    pub dt_rel_orb: Mat<f64>,
     /// Action of `dT_rel` on each eigenorbital `u_p`: `dt_u[p](r_q) = sum_m dT_rel[m, p] * u_m(r_q)`.
     pub dt_u: Vec<Vec<f64>>,
 }
@@ -122,11 +122,11 @@ impl X2cChannel {
         }
 
         // Assemble `S_LL`, `S_SS`, `H_LL`, `H_SS`, and `H_LS = c <D_k^+ f_i | g_j>`
-        let mut s_ll = DMatrix::<f64>::zeros(n_f, n_f);
-        let mut s_ss = DMatrix::<f64>::zeros(n_f, n_f);
-        let mut h_ll = DMatrix::<f64>::zeros(n_f, n_f);
-        let mut h_ss = DMatrix::<f64>::zeros(n_f, n_f);
-        let mut h_ls = DMatrix::<f64>::zeros(n_f, n_f);
+        let mut s_ll = Mat::<f64>::zeros(n_f, n_f);
+        let mut s_ss = Mat::<f64>::zeros(n_f, n_f);
+        let mut h_ll = Mat::<f64>::zeros(n_f, n_f);
+        let mut h_ss = Mat::<f64>::zeros(n_f, n_f);
+        let mut h_ls = Mat::<f64>::zeros(n_f, n_f);
         let two_c2 = 2.0 * C_AU * C_AU;
 
         for i in 0..n_f {
@@ -164,85 +164,84 @@ impl X2cChannel {
         }
 
         // Solve full 4c generalized eigenproblem `H_D C = S_D C E` via Cholesky of `S_LL` and `S_SS`
-        let l_ll = s_ll.clone().cholesky().expect("S_LL SPD").l();
-        let l_ss = s_ss.clone().cholesky().expect("S_SS SPD").l();
-        let inv_l_ll = l_ll.clone().try_inverse().expect("inv L_LL");
-        let inv_l_ss = l_ss.try_inverse().expect("inv L_SS");
+        let l_ll = crate::linalg::cholesky_lower(&s_ll).expect("S_LL SPD");
+        let l_ss = crate::linalg::cholesky_lower(&s_ss).expect("S_SS SPD");
+        let eye_nf = Mat::<f64>::identity(n_f, n_f);
+        let inv_l_ll = crate::linalg::solve_lower_triangular_mat(&l_ll, &eye_nf).expect("inv L_LL");
+        let inv_l_ss = crate::linalg::solve_lower_triangular_mat(&l_ss, &eye_nf).expect("inv L_SS");
 
-        let mut h_std = DMatrix::<f64>::zeros(2 * n_f, 2 * n_f);
-        let a_ll = &inv_l_ll * &h_ll * inv_l_ll.transpose();
-        let a_ss = &inv_l_ss * &h_ss * inv_l_ss.transpose();
-        let a_ls = &inv_l_ll * &h_ls * inv_l_ss.transpose();
-        h_std.view_mut((0, 0), (n_f, n_f)).copy_from(&a_ll);
-        h_std.view_mut((n_f, n_f), (n_f, n_f)).copy_from(&a_ss);
-        h_std.view_mut((0, n_f), (n_f, n_f)).copy_from(&a_ls);
-        h_std.view_mut((n_f, 0), (n_f, n_f)).copy_from(&a_ls.transpose());
-        let h_std_sym = 0.5 * (&h_std + h_std.transpose());
-        let eig4 = h_std_sym.symmetric_eigen();
+        let mut h_std = Mat::<f64>::zeros(2 * n_f, 2 * n_f);
+        let a_ll = crate::linalg::matmul_tr_b(&crate::linalg::matmul(&inv_l_ll, &h_ll), &inv_l_ll);
+        let a_ss = crate::linalg::matmul_tr_b(&crate::linalg::matmul(&inv_l_ss, &h_ss), &inv_l_ss);
+        let a_ls = crate::linalg::matmul_tr_b(&crate::linalg::matmul(&inv_l_ll, &h_ls), &inv_l_ss);
+        h_std.submatrix_mut(0, 0, n_f, n_f).copy_from(&a_ll);
+        h_std.submatrix_mut(n_f, n_f, n_f, n_f).copy_from(&a_ss);
+        h_std.submatrix_mut(0, n_f, n_f, n_f).copy_from(&a_ls);
+        h_std.submatrix_mut(n_f, 0, n_f, n_f).copy_from(a_ls.transpose());
+        let (eig4_vals, eig4_vecs) = crate::linalg::symmetric_eigen(&h_std);
 
         // Collect all `n_f` positive-energy eigenstates (`E > -c^2`) sorted ascending
-        let mut pos_idx: Vec<usize> =
-            (0..(2 * n_f)).filter(|&i| eig4.eigenvalues[i] > -C_AU * C_AU).collect();
-        pos_idx.sort_by(|&a, &b| eig4.eigenvalues[a].total_cmp(&eig4.eigenvalues[b]));
+        let pos_idx: Vec<usize> = (0..(2 * n_f)).filter(|&i| eig4_vals[i] > -C_AU * C_AU).collect();
         assert_eq!(pos_idx.len(), n_f, "X2C expected exact n_f positive-energy states");
 
         // Recover un-orthogonalized 4c blocks `C_L^+` and `C_S^+`
-        let inv_lt_ll = inv_l_ll.transpose();
-        let inv_lt_ss = inv_l_ss.transpose();
-        let mut c_l_orth = DMatrix::<f64>::zeros(n_f, n_f);
-        let mut c_s_orth = DMatrix::<f64>::zeros(n_f, n_f);
+        let mut c_l_orth = Mat::<f64>::zeros(n_f, n_f);
+        let mut c_s_orth = Mat::<f64>::zeros(n_f, n_f);
         for (col, &ev_i) in pos_idx.iter().enumerate() {
             for row in 0..n_f {
-                c_l_orth[(row, col)] = eig4.eigenvectors[(row, ev_i)];
-                c_s_orth[(row, col)] = eig4.eigenvectors[(n_f + row, ev_i)];
+                c_l_orth[(row, col)] = eig4_vecs[(row, ev_i)];
+                c_s_orth[(row, col)] = eig4_vecs[(n_f + row, ev_i)];
             }
         }
-        let c_l = &inv_lt_ll * c_l_orth;
-        let c_s = &inv_lt_ss * c_s_orth;
+        let c_l = crate::linalg::matmul_tr_a(&inv_l_ll, &c_l_orth);
+        let c_s = crate::linalg::matmul_tr_a(&inv_l_ss, &c_s_orth);
 
         // Exact X2C decoupling `X = C_S^+ (C_L^+)^{-1}`
-        let x_mat = &c_s * c_l.clone().try_inverse().expect("C_L^+ invertible");
+        let c_l_inv = crate::linalg::lu_try_inverse(&c_l).expect("C_L^+ invertible");
+        let x_mat = crate::linalg::matmul(&c_s, &c_l_inv);
         // Metric renormalization `S_tilde = S_LL + X^T S_SS X`
-        let s_tilde = &s_ll + x_mat.transpose() * &s_ss * &x_mat;
+        let s_tilde =
+            &s_ll + crate::linalg::matmul(&crate::linalg::matmul_tr_a(&x_mat, &s_ss), &x_mat);
         // `M = L_LL^{-1} S_tilde L_LL^{-T}`, `M^{-1/2}` via symmetric eigen,
         // `R = L_LL^{-T} M^{-1/2} L_LL^T` satisfies `R^T S_tilde R == S_LL` identically!
-        let m_mat = &inv_l_ll * &s_tilde * &inv_lt_ll;
-        let m_sym = 0.5 * (&m_mat + m_mat.transpose());
-        let eig_m = m_sym.symmetric_eigen();
-        let mut m_inv_sqrt = DMatrix::<f64>::zeros(n_f, n_f);
+        let m_mat =
+            crate::linalg::matmul_tr_b(&crate::linalg::matmul(&inv_l_ll, &s_tilde), &inv_l_ll);
+        let (eig_m_vals, eig_m_vecs) = crate::linalg::symmetric_eigen(&m_mat);
+        let mut m_inv_sqrt = Mat::<f64>::zeros(n_f, n_f);
         for k in 0..n_f {
-            let s = 1.0 / eig_m.eigenvalues[k].sqrt();
+            let s = 1.0 / eig_m_vals[k].sqrt();
             for i in 0..n_f {
-                let si = s * eig_m.eigenvectors[(i, k)];
+                let si = s * eig_m_vecs[(i, k)];
                 for j_c in 0..n_f {
-                    m_inv_sqrt[(i, j_c)] += si * eig_m.eigenvectors[(j_c, k)];
+                    m_inv_sqrt[(i, j_c)] += si * eig_m_vecs[(j_c, k)];
                 }
             }
         }
-        let r_mat = &inv_lt_ll * &m_inv_sqrt * l_ll.transpose();
+        let r_mat =
+            crate::linalg::matmul_tr_b(&crate::linalg::matmul_tr_a(&inv_l_ll, &m_inv_sqrt), &l_ll);
 
         // Exact X2C Hamiltonian `H_X2C = R^T (H_LL + H_LS X + X^T H_SL + X^T H_SS X) R`
+        let h_ls_x = crate::linalg::matmul(&h_ls, &x_mat);
         let h_dec = &h_ll
-            + &h_ls * &x_mat
-            + x_mat.transpose() * h_ls.transpose()
-            + x_mat.transpose() * &h_ss * &x_mat;
-        let h_x2c_raw = r_mat.transpose() * h_dec * &r_mat;
-        let h_x2c = 0.5 * (&h_x2c_raw + h_x2c_raw.transpose());
+            + &h_ls_x
+            + h_ls_x.transpose()
+            + crate::linalg::matmul(&crate::linalg::matmul_tr_a(&x_mat, &h_ss), &x_mat);
+        let h_x2c_raw = crate::linalg::matmul(&crate::linalg::matmul_tr_a(&r_mat, &h_dec), &r_mat);
+        let h_x2c = crate::linalg::symmetrize(&h_x2c_raw);
 
         // Solve `H_X2C C_tilde = S_LL C_tilde E`
-        let h_x2c_std = &inv_l_ll * &h_x2c * &inv_lt_ll;
-        let eig2 = (0.5 * (&h_x2c_std + h_x2c_std.transpose())).symmetric_eigen();
-        let mut ord2: Vec<usize> = (0..n_f).collect();
-        ord2.sort_by(|&a, &b| eig2.eigenvalues[a].total_cmp(&eig2.eigenvalues[b]));
+        let h_x2c_std =
+            crate::linalg::matmul_tr_b(&crate::linalg::matmul(&inv_l_ll, &h_x2c), &inv_l_ll);
+        let (eig2_vals, eig2_vecs) = crate::linalg::symmetric_eigen(&h_x2c_std);
 
         let mut energies = Vec::with_capacity(n_f);
         let mut u_list = Vec::with_capacity(n_f);
         let mut du_list = Vec::with_capacity(n_f);
-        let mut c_orbs = DMatrix::<f64>::zeros(n_f, n_f);
-        for (col_idx, &ev_i) in ord2.iter().enumerate() {
-            energies.push(eig2.eigenvalues[ev_i]);
-            let v_orth = eig2.eigenvectors.column(ev_i);
-            let mut c_vec = &inv_lt_ll * v_orth;
+        let mut c_orbs = Mat::<f64>::zeros(n_f, n_f);
+        for (col_idx, &ev) in eig2_vals.iter().enumerate() {
+            energies.push(ev);
+            let v_orth = eig2_vecs.col(col_idx).to_owned();
+            let mut c_vec = crate::linalg::matvec_tr(&inv_l_ll, &v_orth);
             let mut u = vec![0.0; nq];
             let mut du = vec![0.0; nq];
             for i in 0..n_f {
@@ -262,7 +261,7 @@ impl X2cChannel {
                     }
                 }
             }
-            c_orbs.set_column(col_idx, &c_vec);
+            c_orbs.col_mut(col_idx).copy_from(&c_vec);
             u_list.push(u);
             du_list.push(du);
         }
@@ -270,7 +269,7 @@ impl X2cChannel {
         // Compute exact non-relativistic kinetic matrix `T_NR[i, j] = 0.5 <f'_i f'_j + l(l+1) f_i f_j / r^2>`
         // and relativistic kinetic difference `dT_rel = H_X2C - (T_NR + H_LL)` in the eigenorbital basis!
         let ll_f = (l * (l + 1)) as f64;
-        let mut t_nr = DMatrix::<f64>::zeros(n_f, n_f);
+        let mut t_nr = Mat::<f64>::zeros(n_f, n_f);
         for i in 0..n_f {
             for col in i..n_f {
                 let mut acc = 0.0;
@@ -286,8 +285,9 @@ impl X2cChannel {
             }
         }
         let dt_rel_spl = &h_x2c - (&t_nr + &h_ll);
-        let dt_rel_raw = c_orbs.transpose() * dt_rel_spl * &c_orbs;
-        let dt_rel_orb = 0.5 * (&dt_rel_raw + dt_rel_raw.transpose());
+        let dt_rel_raw =
+            crate::linalg::matmul(&crate::linalg::matmul_tr_a(&c_orbs, &dt_rel_spl), &c_orbs);
+        let dt_rel_orb = crate::linalg::symmetrize(&dt_rel_raw);
 
         // Precompute `dt_u[p](r_q) = (dT_rel u_p)(r_q)` projected onto physical (non-ultrarelativistic)
         // eigenorbitals (`E_m < 0.05 * c^2`), excluding the unphysical `p >> c` B-spline discretization
@@ -328,10 +328,10 @@ impl X2cChannel {
     }
 
     /// Build local potential matrix `V_mat[i, j] = <f_i | v_loc | f_j>` in this channel's B-spline basis.
-    pub fn build_local_matrix(&self, grid: &BSplineGrid, v_loc: &[f64]) -> DMatrix<f64> {
+    pub fn build_local_matrix(&self, grid: &BSplineGrid, v_loc: &[f64]) -> Mat<f64> {
         let n = self.n_f;
         let nq = grid.n_quad();
-        let mut mat = DMatrix::<f64>::zeros(n, n);
+        let mut mat = Mat::<f64>::zeros(n, n);
         for i in 0..n {
             for col in i..n {
                 let mut acc = 0.0;
@@ -349,23 +349,24 @@ impl X2cChannel {
     /// `(energies, u, du)` on `grid.r`.
     pub fn solve_with_added_matrix(
         &self,
-        v_add: &DMatrix<f64>,
+        v_add: &Mat<f64>,
     ) -> (Vec<f64>, Vec<Vec<f64>>, Vec<Vec<f64>>) {
         let n = self.n_f;
         let nq = self.f_col[0].len();
         let h_tot = &self.h_x2c + v_add;
-        let inv_lt = self.inv_l_ll.transpose();
-        let h_std = &self.inv_l_ll * &h_tot * &inv_lt;
-        let eig = (0.5 * (&h_std + h_std.transpose())).symmetric_eigen();
-        let mut ord: Vec<usize> = (0..n).collect();
-        ord.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
+        let h_std = crate::linalg::matmul_tr_b(
+            &crate::linalg::matmul(&self.inv_l_ll, &h_tot),
+            &self.inv_l_ll,
+        );
+        let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h_std);
 
         let mut energies = Vec::with_capacity(n);
         let mut u_list = Vec::with_capacity(n);
         let mut du_list = Vec::with_capacity(n);
-        for &ev_i in &ord {
-            energies.push(eig.eigenvalues[ev_i]);
-            let c_vec = &inv_lt * eig.eigenvectors.column(ev_i);
+        for (col_idx, &ev) in eig_vals.iter().enumerate() {
+            energies.push(ev);
+            let v_orth = eig_vecs.col(col_idx).to_owned();
+            let c_vec = crate::linalg::matvec_tr(&self.inv_l_ll, &v_orth);
             let mut u = vec![0.0; nq];
             let mut du = vec![0.0; nq];
             for i in 0..n {
@@ -496,7 +497,7 @@ fn weighted_yukawa_and_exp_kernels(
     grid: &BSplineGrid,
     gamma: f64,
     k_max: usize,
-) -> (Vec<DMatrix<f64>>, Vec<DMatrix<f64>>) {
+) -> (Vec<Mat<f64>>, Vec<Mat<f64>>) {
     let nq = grid.n_quad();
     let ng = grid.n_gauss;
     let kp1 = k_max + 1;
@@ -512,8 +513,8 @@ fn weighted_yukawa_and_exp_kernels(
         }
     }
 
-    let mut yuk = vec![DMatrix::<f64>::zeros(nq, nq); k_max + 1];
-    let mut exp = vec![DMatrix::<f64>::zeros(nq, nq); k_max + 1];
+    let mut yuk = vec![Mat::<f64>::zeros(nq, nq); k_max + 1];
+    let mut exp = vec![Mat::<f64>::zeros(nq, nq); k_max + 1];
 
     // Reference Gauss nodes on [-1, 1] matching `BSplineGrid`, plus finer sub-interval nodes
     let (xi_ref, _) = gauss_legendre_nodes_weights(ng);
@@ -642,14 +643,14 @@ fn weighted_yukawa_and_exp_kernels(
 /// Exact 1D radial multipole kernel `K_k^Yuk(gamma; r_1, r_2)` in
 /// `exp(-gamma * r_12) / r_12 = sum_k K_k^Yuk(gamma; r_1, r_2) P_k(cos theta_12)`,
 /// pre-weighted by exact piecewise-Gauss kink-split quadrature weights!
-pub fn weighted_yukawa_kernel(grid: &BSplineGrid, gamma: f64, k_max: usize) -> Vec<DMatrix<f64>> {
+pub fn weighted_yukawa_kernel(grid: &BSplineGrid, gamma: f64, k_max: usize) -> Vec<Mat<f64>> {
     weighted_yukawa_and_exp_kernels(grid, gamma, k_max).0
 }
 
 /// Exact 1D radial multipole kernel `K_k^Exp(gamma; r_1, r_2)` in
 /// `exp(-gamma * r_12) = sum_k K_k^Exp(gamma; r_1, r_2) P_k(cos theta_12)`,
 /// pre-weighted by exact piecewise-Gauss kink-split quadrature weights!
-pub fn weighted_exp_kernel(grid: &BSplineGrid, gamma: f64, k_max: usize) -> Vec<DMatrix<f64>> {
+pub fn weighted_exp_kernel(grid: &BSplineGrid, gamma: f64, k_max: usize) -> Vec<Mat<f64>> {
     weighted_yukawa_and_exp_kernels(grid, gamma, k_max).1
 }
 
@@ -659,36 +660,36 @@ pub struct TcRadialKernels {
     pub gamma: f64,
     pub k_max: usize,
     /// Bare weighted Coulomb kernels `G_w[k]` (`1 / r_12`).
-    pub coul: Vec<DMatrix<f64>>,
+    pub coul: Vec<Mat<f64>>,
     /// Weighted Yukawa kernels `Y_w[k]` (`exp(-gamma r_12) / r_12`).
-    pub yuk: Vec<DMatrix<f64>>,
+    pub yuk: Vec<Mat<f64>>,
     /// Weighted Exponential kernels `E1_w[k]` (`exp(-gamma r_12)`).
-    pub exp1: Vec<DMatrix<f64>>,
+    pub exp1: Vec<Mat<f64>>,
     /// Weighted Double-Exponential kernels `E2_w[k]` (`exp(-2 gamma r_12)`).
-    pub exp2: Vec<DMatrix<f64>>,
+    pub exp2: Vec<Mat<f64>>,
     /// Weighted Slater geminal kernels `F_w[k]` (`f(r_12) = -1/(2 gamma) exp(-gamma r_12)`),
     /// used for the exact picture-change-free relativistic commutator `[dT_rel, f(r_12)]`!
-    pub geminal: Vec<DMatrix<f64>>,
+    pub geminal: Vec<Mat<f64>>,
     /// Weighted Laplacian kernels `Lap_w[k]` (`nabla_1^2 f = exp(-gamma r_12)/r_12 - (gamma/2) exp(-gamma r_12)`).
-    pub lap_f: Vec<DMatrix<f64>>,
+    pub lap_f: Vec<Mat<f64>>,
     /// Weighted Hermitian part of 2-body TC (`1/r_12 - (1/4) exp(-2 gamma r_12)`).
-    pub loc_sym: Vec<DMatrix<f64>>,
+    pub loc_sym: Vec<Mat<f64>>,
     /// Weighted cusp-canceled local TC kernels `W_loc[k]`:
     /// `1/r_12 - exp(-gamma r_12)/r_12 + (gamma/2) exp(-gamma r_12) - (1/4) exp(-2 gamma r_12)`.
-    pub loc_tc: Vec<DMatrix<f64>>,
+    pub loc_tc: Vec<Mat<f64>>,
 }
 
 impl TcRadialKernels {
     pub fn build(grid: &BSplineGrid, gamma: f64, k_max: usize) -> Self {
-        let coul: Vec<DMatrix<f64>> =
-            (0..=k_max).map(|k| grid.weighted_coulomb_kernel(k)).collect();
+        let coul: Vec<Mat<f64>> = (0..=k_max).map(|k| grid.weighted_coulomb_kernel(k)).collect();
         let (yuk, exp1) = weighted_yukawa_and_exp_kernels(grid, gamma, k_max);
         let (_, exp2) = weighted_yukawa_and_exp_kernels(grid, 2.0 * gamma, k_max);
-        let geminal: Vec<DMatrix<f64>> = exp1.iter().map(|m| m * (-0.5 / gamma)).collect();
-        let lap_f: Vec<DMatrix<f64>> =
-            (0..=k_max).map(|k| &yuk[k] - &exp1[k] * (0.5 * gamma)).collect();
-        let loc_sym: Vec<DMatrix<f64>> = (0..=k_max).map(|k| &coul[k] - &exp2[k] * 0.25).collect();
-        let loc_tc: Vec<DMatrix<f64>> = (0..=k_max).map(|k| &loc_sym[k] - &lap_f[k]).collect();
+        let geminal: Vec<Mat<f64>> = exp1.iter().map(|m| Scale(-0.5 / gamma) * m).collect();
+        let lap_f: Vec<Mat<f64>> =
+            (0..=k_max).map(|k| &yuk[k] - Scale(0.5 * gamma) * &exp1[k]).collect();
+        let loc_sym: Vec<Mat<f64>> =
+            (0..=k_max).map(|k| &coul[k] - Scale(0.25) * &exp2[k]).collect();
+        let loc_tc: Vec<Mat<f64>> = (0..=k_max).map(|k| &loc_sym[k] - &lap_f[k]).collect();
         Self { gamma, k_max, coul, yuk, exp1, exp2, geminal, lap_f, loc_sym, loc_tc }
     }
 }
@@ -696,16 +697,15 @@ impl TcRadialKernels {
 /// Exact bilinear radial contraction `sum_{p, q} f_1[p] * K[p, q] * f_2[q]` (zero allocations,
 /// column-major SIMD-friendly inner loop).
 #[inline]
-fn contract_kernel(k_mat: &DMatrix<f64>, f1: &[f64], f2: &[f64]) -> f64 {
+fn contract_kernel(k_mat: &Mat<f64>, f1: &[f64], f2: &[f64]) -> f64 {
     let n = f1.len();
-    let data = k_mat.as_slice();
     let mut acc = 0.0;
     for j in 0..n {
         let v2j = f2[j];
         if v2j == 0.0 {
             continue;
         }
-        let col = &data[j * n..(j + 1) * n];
+        let col = crate::linalg::mat_col_as_slice(k_mat, j);
         let mut dot = 0.0;
         for i in 0..n {
             dot += f1[i] * col[i];
@@ -781,7 +781,7 @@ fn coupled_j_scalar_direct(
     jd: f64,
     ud: &[f64],
     j_tot: f64,
-    kernels: &[DMatrix<f64>],
+    kernels: &[Mat<f64>],
 ) -> f64 {
     let nq = ua.len();
     let mut f1 = vec![0.0; nq];
@@ -857,7 +857,7 @@ fn coupled_j_grad1_direct(
     jd: f64,
     ud: &[f64],
     j_tot: f64,
-    yuk: &[DMatrix<f64>],
+    yuk: &[Mat<f64>],
 ) -> f64 {
     let nq = grid.n_quad();
 
@@ -953,20 +953,12 @@ pub fn coupled_j_tc_direct(
 /// Find the lowest real eigenvalue of a (possibly non-Hermitian) matrix `H` via shifted inverse
 /// iteration starting from `e_shift` (fast, exact to `< 1e-12`, works cleanly on TC matrices
 /// whose lowest eigenvalue is real and well-separated!).
-pub fn lowest_real_eigenvalue_nonhermitian(h: &DMatrix<f64>, e_guess: f64) -> f64 {
+pub fn lowest_real_eigenvalue_nonhermitian(h: &Mat<f64>, e_guess: f64) -> f64 {
     let n = h.nrows();
     // Start with the lowest eigenvector of the symmetrized matrix `0.5*(H + H^T)` as warm start
-    let h_sym = 0.5 * (h + h.transpose());
-    let eig_s = h_sym.symmetric_eigen();
-    let mut best_i = 0usize;
-    let mut best_e = f64::INFINITY;
-    for i in 0..n {
-        if eig_s.eigenvalues[i] < best_e {
-            best_e = eig_s.eigenvalues[i];
-            best_i = i;
-        }
-    }
-    let mut v = eig_s.eigenvectors.column(best_i).into_owned();
+    let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(h);
+    let best_e = eig_vals[0];
+    let mut v = eig_vecs.col(0).to_owned();
     let mut lam = if e_guess.is_finite() { e_guess } else { best_e };
 
     // Rayleigh-quotient inverse iteration `(H - sigma I) w = v`
@@ -976,18 +968,18 @@ pub fn lowest_real_eigenvalue_nonhermitian(h: &DMatrix<f64>, e_guess: f64) -> f6
         for i in 0..n {
             shifted[(i, i)] -= sigma;
         }
-        let Some(w) = shifted.lu().solve(&v) else {
+        let Some(w) = crate::linalg::lu_solve_vec(&shifted, &v) else {
             sigma -= 1.0e-4;
             continue;
         };
-        let norm = w.norm();
+        let norm = w.norm_l2();
         if norm < 1.0e-30 {
             break;
         }
-        v = w / norm;
-        let hv = h * &v;
-        let lam_new = v.dot(&hv);
-        let res = (&hv - &v * lam_new).norm();
+        v = Scale(1.0 / norm) * &w;
+        let hv = crate::linalg::matvec(h, &v);
+        let lam_new = crate::linalg::dot(v.as_ref(), hv.as_ref());
+        let res = (&hv - Scale(lam_new) * &v).norm_l2();
         lam = lam_new;
         if res < 1.0e-12 {
             break;
@@ -1013,9 +1005,9 @@ pub struct TwoElectronSweepRow {
 }
 
 /// Build `nq x (m_a * m_b)` pair-density matrix `Phi[iq, a * m_b + b] = fa[a][iq] * fb[b][iq]`.
-fn build_pair_matrix(fa: &[Vec<f64>], m_a: usize, fb: &[Vec<f64>], m_b: usize) -> DMatrix<f64> {
+fn build_pair_matrix(fa: &[Vec<f64>], m_a: usize, fb: &[Vec<f64>], m_b: usize) -> Mat<f64> {
     let nq = fa[0].len();
-    let mut mat = DMatrix::<f64>::zeros(nq, m_a * m_b);
+    let mut mat = Mat::<f64>::zeros(nq, m_a * m_b);
     for a in 0..m_a {
         let ua = &fa[a];
         for b in 0..m_b {
@@ -1042,10 +1034,10 @@ fn effective_scalar_kernel(
     ld: usize,
     jd: f64,
     j_tot: f64,
-    kernels: &[DMatrix<f64>],
-) -> DMatrix<f64> {
+    kernels: &[Mat<f64>],
+) -> Mat<f64> {
     let nq = kernels[0].nrows();
-    let mut k_eff = DMatrix::<f64>::zeros(nq, nq);
+    let mut k_eff = Mat::<f64>::zeros(nq, nq);
     let k_lo = la.abs_diff(lc).max(lb.abs_diff(ld));
     let k_hi = (la + lc).min(lb + ld).min(kernels.len() - 1);
     let ph_exp = (jb + jc + j_tot).round() as i32;
@@ -1064,7 +1056,7 @@ fn effective_scalar_kernel(
             continue;
         }
         let w = ph * w6 * c1 * c2;
-        k_eff += &kernels[k] * w;
+        k_eff += Scale(w) * &kernels[k];
     }
     k_eff
 }
@@ -1073,9 +1065,9 @@ fn effective_scalar_kernel(
 /// `(chi, chj)` at fixed `j_tot = 0` (row `p * m_j + r`, col `q * m_j + s`), assembled via BLAS-level
 /// GEMMs `Phi_1^T * (K_eff * Phi_2)` (~200x faster than elementwise contractions!).
 struct ChannelPairTcBlocks {
-    coul: DMatrix<f64>,
-    tc_bare: DMatrix<f64>,
-    gem: DMatrix<f64>,
+    coul: Mat<f64>,
+    tc_bare: Mat<f64>,
+    gem: Mat<f64>,
 }
 
 fn assemble_channel_pair_j0_blocks(
@@ -1096,12 +1088,12 @@ fn assemble_channel_pair_j0_blocks(
     let k_coul = effective_scalar_kernel(
         chi.l, chi.j, chi.l, chi.j, chj.l, chj.j, chj.l, chj.j, j_tot, &tc.coul,
     );
-    let coul = phi_uu.transpose() * (&k_coul * &phi_uu);
+    let coul = crate::linalg::matmul_tr_a(&phi_uu, &crate::linalg::matmul(&k_coul, &phi_uu));
 
     let k_loc = effective_scalar_kernel(
         chi.l, chi.j, chi.l, chi.j, chj.l, chj.j, chj.l, chj.j, j_tot, &tc.loc_tc,
     );
-    let loc = phi_uu.transpose() * (&k_loc * &phi_uu);
+    let loc = crate::linalg::matmul_tr_a(&phi_uu, &crate::linalg::matmul(&k_loc, &phi_uu));
 
     // 2. Particle-1 gradient `g1`: Term 2a (`-0.5 * Y * (r u'_j - u_j)`) + Term 2b
     let mut rc_duj = vec![vec![0.0; nq]; m_j];
@@ -1117,7 +1109,8 @@ fn assemble_channel_pair_j0_blocks(
     let k_yuk_dir = effective_scalar_kernel(
         chi.l, chi.j, chi.l, chi.j, chj.l, chj.j, chj.l, chj.j, j_tot, &tc.yuk,
     );
-    let mut g1 = (-0.5) * (phi_u_rcdu.transpose() * (&k_yuk_dir * &phi_uu));
+    let mut g1 = Scale(-0.5)
+        * crate::linalg::matmul_tr_a(&phi_u_rcdu, &crate::linalg::matmul(&k_yuk_dir, &phi_uu));
 
     // Term 2b: sum over `(le, je), (lf, jf)` grouped by `le in {lj - 1, lj + 1}`!
     let phi_u_ru = build_pair_matrix(&chi.u, m_i, &r_uj, m_j);
@@ -1128,7 +1121,7 @@ fn assemble_channel_pair_j0_blocks(
         le_vals.push(chj.l - 1);
     }
     for le in le_vals {
-        let mut k_2b = DMatrix::<f64>::zeros(nq, nq);
+        let mut k_2b = Mat::<f64>::zeros(nq, nq);
         let mut nonzero = false;
         for &(le_c, je) in &e_list {
             if le_c != le {
@@ -1156,7 +1149,7 @@ fn assemble_channel_pair_j0_blocks(
                 let k_sub = effective_scalar_kernel(
                     chi.l, chi.j, chi.l, chi.j, le, je, lf, jf, j_tot, &tc.yuk,
                 );
-                k_2b += &k_sub * weight;
+                k_2b += Scale(weight) * &k_sub;
                 nonzero = true;
             }
         }
@@ -1165,7 +1158,12 @@ fn assemble_channel_pair_j0_blocks(
                 .map(|r| grad_radial_action(grid, chj.l, le, &chj.u[r], &chj.du[r]))
                 .collect();
             let phi_u_grad = build_pair_matrix(&chi.u, m_i, &g_rad_j, m_j);
-            g1 += phi_u_grad.transpose() * (&k_2b * &phi_u_ru);
+            crate::linalg::matmul_tr_a_add(
+                &mut g1,
+                1.0,
+                &phi_u_grad,
+                &crate::linalg::matmul(&k_2b, &phi_u_ru),
+            );
         }
     }
 
@@ -1185,7 +1183,7 @@ fn assemble_channel_pair_j0_blocks(
         j_tot,
         &tc.geminal,
     );
-    let gem = phi_uu.transpose() * (&k_gem * &phi_uu);
+    let gem = crate::linalg::matmul_tr_a(&phi_uu, &crate::linalg::matmul(&k_gem, &phi_uu));
 
     ChannelPairTcBlocks { coul, tc_bare, gem }
 }
@@ -1193,13 +1191,14 @@ fn assemble_channel_pair_j0_blocks(
 /// Exact all-order BCH similarity shift `e^{-F} D e^{+F} - D = sum_{k=1}^{10} (1/k!) ad_(-F)^k(D)`
 /// where `ad_{-F}(X) = X * F - F * X = [X, F]`.
 /// Includes `[dT_rel, f]`, `1/2 [[dT_rel, f], f]`, and all higher commutators cleanly to `1e-14`!
-fn exact_bch_similarity_shift(d_mat: &DMatrix<f64>, f_mat: &DMatrix<f64>) -> DMatrix<f64> {
+fn exact_bch_similarity_shift(d_mat: &Mat<f64>, f_mat: &Mat<f64>) -> Mat<f64> {
     let n = d_mat.nrows();
-    let mut out = DMatrix::<f64>::zeros(n, n);
+    let mut out = Mat::<f64>::zeros(n, n);
     let mut term = d_mat.clone();
     for k in 1..=10 {
-        term = (&term * f_mat - f_mat * &term) / (k as f64);
-        let norm = term.abs().max();
+        let comm = crate::linalg::matmul(&term, f_mat) - crate::linalg::matmul(f_mat, &term);
+        term = Scale(1.0 / (k as f64)) * &comm;
+        let norm = term.norm_max();
         out += &term;
         if norm < 1.0e-14 {
             break;
@@ -1281,10 +1280,10 @@ pub fn run_two_electron_x2c_tc_sweep(
     }
 
     let n_tot = all_csfs.len();
-    let mut h_coul = DMatrix::<f64>::zeros(n_tot, n_tot);
-    let mut h_tc_bare = DMatrix::<f64>::zeros(n_tot, n_tot);
-    let mut f_gem = DMatrix::<f64>::zeros(n_tot, n_tot);
-    let mut d_rel = DMatrix::<f64>::zeros(n_tot, n_tot);
+    let mut h_coul = Mat::<f64>::zeros(n_tot, n_tot);
+    let mut h_tc_bare = Mat::<f64>::zeros(n_tot, n_tot);
+    let mut f_gem = Mat::<f64>::zeros(n_tot, n_tot);
+    let mut d_rel = Mat::<f64>::zeros(n_tot, n_tot);
 
     for i in 0..n_tot {
         let ci = &all_csfs[i];
@@ -1341,18 +1340,18 @@ pub fn run_two_electron_x2c_tc_sweep(
             }
         }
     }
-    h_coul = 0.5 * (&h_coul + h_coul.transpose());
-    f_gem = 0.5 * (&f_gem + f_gem.transpose());
-    d_rel = 0.5 * (&d_rel + d_rel.transpose());
+    h_coul = crate::linalg::symmetrize(&h_coul);
+    f_gem = crate::linalg::symmetrize(&f_gem);
+    d_rel = crate::linalg::symmetrize(&d_rel);
 
     let mut rows = Vec::new();
     for l_cap in 0..=l_max_top {
         let keep: Vec<usize> = (0..n_tot).filter(|&i| all_csfs[i].l <= l_cap).collect();
         let m = keep.len();
-        let mut sub_c = DMatrix::<f64>::zeros(m, m);
-        let mut sub_tb = DMatrix::<f64>::zeros(m, m);
-        let mut sub_f = DMatrix::<f64>::zeros(m, m);
-        let mut sub_d = DMatrix::<f64>::zeros(m, m);
+        let mut sub_c = Mat::<f64>::zeros(m, m);
+        let mut sub_tb = Mat::<f64>::zeros(m, m);
+        let mut sub_f = Mat::<f64>::zeros(m, m);
+        let mut sub_d = Mat::<f64>::zeros(m, m);
         for (ri, &gi) in keep.iter().enumerate() {
             for (ci, &gj) in keep.iter().enumerate() {
                 sub_c[(ri, ci)] = h_coul[(gi, gj)];
@@ -1363,8 +1362,8 @@ pub fn run_two_electron_x2c_tc_sweep(
         }
         // Exact all-order BCH relativistic picture-change correction `e^{-F} D_rel e^{+F} - D_rel`!
         let sub_tp = &sub_tb + exact_bch_similarity_shift(&sub_d, &sub_f);
-        let eig_c = sub_c.symmetric_eigen();
-        let e_c = eig_c.eigenvalues.iter().copied().fold(f64::INFINITY, f64::min);
+        let e_c =
+            crate::linalg::symmetric_eigenvalues(&sub_c).into_iter().fold(f64::INFINITY, f64::min);
         let e_tb = lowest_real_eigenvalue_nonhermitian(&sub_tb, e_c);
         let e_tp = lowest_real_eigenvalue_nonhermitian(&sub_tp, e_c);
         rows.push(TwoElectronSweepRow {
@@ -1410,36 +1409,35 @@ struct X2cCoreOrb {
 fn build_x2c_coulomb_exchange(
     ch: &X2cChannel,
     core_orbs: &[X2cCoreOrb],
-    g_w: &[DMatrix<f64>],
-) -> DMatrix<f64> {
+    g_w: &[Mat<f64>],
+) -> Mat<f64> {
     let n = ch.n_f;
     let nq = ch.f_col[0].len();
-    let mut k_mat = DMatrix::<f64>::zeros(n, n);
+    let mut k_mat = Mat::<f64>::zeros(n, n);
     if core_orbs.is_empty() {
         return k_mat;
     }
     for orb in core_orbs {
         let k_lo = ch.l.abs_diff(orb.l);
         let k_hi = (ch.l + orb.l).min(g_w.len() - 1);
-        let mut r_mat = DMatrix::<f64>::zeros(nq, n);
+        let mut r_mat = Mat::<f64>::zeros(nq, n);
         for col in 0..n {
             let fc = &ch.f_col[col];
             for iq in 0..nq {
                 r_mat[(iq, col)] = fc[iq] * orb.u[iq];
             }
         }
-        let r_t = r_mat.transpose();
         let mut k = k_lo;
         while k <= k_hi {
             let ck = c_rel_exchange(ch.l, ch.j, orb.l, orb.j, k);
             if ck > 1.0e-15 {
-                let phi = &g_w[k] * &r_mat;
-                k_mat += (&r_t * phi) * (-ck);
+                let phi = crate::linalg::matmul(&g_w[k], &r_mat);
+                crate::linalg::matmul_tr_a_add(&mut k_mat, -ck, &r_mat, &phi);
             }
             k += 2;
         }
     }
-    0.5 * (&k_mat + k_mat.transpose())
+    crate::linalg::symmetrize(&k_mat)
 }
 
 impl X2cHfAtom {
@@ -1469,7 +1467,7 @@ impl X2cHfAtom {
         let nq = grid.n_quad();
 
         let all_kappas = all_kappas_up_to_l(l_max_eff);
-        let g_w: Vec<DMatrix<f64>> =
+        let g_w: Vec<Mat<f64>> =
             (0..=(l_max_eff + l_max_core)).map(|k| grid.weighted_coulomb_kernel(k)).collect();
 
         // Build bare 1-electron X2C Hamiltonians `H_X2C(V_nuc)` for all channels in parallel
@@ -1676,20 +1674,20 @@ pub fn build_xtc_3body_no_kernels(
     tc: &TcRadialKernels,
     n_spec: &[f64],
     k_max: usize,
-) -> Vec<DMatrix<f64>> {
+) -> Vec<Mat<f64>> {
     let nq = grid.n_quad();
     let gamma = tc.gamma;
     let e_spec = geminal_radial_field(grid, gamma, n_spec);
 
     // Precompute `K_k^{YukCos} = (k/(2k-1)) K_{k-1}^Yuk + ((k+1)/(2k+3)) K_{k+1}^Yuk`
-    let mut out = vec![DMatrix::<f64>::zeros(nq, nq); k_max + 1];
+    let mut out = vec![Mat::<f64>::zeros(nq, nq); k_max + 1];
     for k in 0..=k_max {
-        let mut yuk_cos = DMatrix::<f64>::zeros(nq, nq);
+        let mut yuk_cos = Mat::<f64>::zeros(nq, nq);
         if k > 0 {
-            yuk_cos += &tc.yuk[k - 1] * ((k as f64) / ((2 * k - 1) as f64));
+            yuk_cos += Scale((k as f64) / ((2 * k - 1) as f64)) * &tc.yuk[k - 1];
         }
         if k < tc.k_max {
-            yuk_cos += &tc.yuk[k + 1] * (((k + 1) as f64) / ((2 * k + 3) as f64));
+            yuk_cos += Scale(((k + 1) as f64) / ((2 * k + 3) as f64)) * &tc.yuk[k + 1];
         }
         let yuk_k = &tc.yuk[k];
         // Terms (A) + (B): -0.5 * [(E1*r1 + E2*r2)*Yuk - (E1*r2 + E2*r1)*YukCos]
@@ -1722,8 +1720,8 @@ pub fn build_xtc_3body_no_kernels(
         let two_kp1 = (2 * k + 1) as f64;
         let kf = k as f64;
         let kk1 = (k * (k + 1)) as f64;
-        let mut f_mat = DMatrix::<f64>::zeros(nq, nq); // (r3, r1) scaled by sqrt(w3 * n_spec3) and w1
-        let mut df_mat = DMatrix::<f64>::zeros(nq, nq);
+        let mut f_mat = Mat::<f64>::zeros(nq, nq); // (r3, r1) scaled by sqrt(w3 * n_spec3) and w1
+        let mut df_mat = Mat::<f64>::zeros(nq, nq);
         for i3 in 0..nq {
             let ns3 = n_spec[i3];
             if ns3 <= 1.0e-30 {
@@ -1776,18 +1774,18 @@ pub fn build_xtc_3body_no_kernels(
                 }
             }
         }
-        out[k] -= df_mat.transpose() * &df_mat;
+        crate::linalg::matmul_tr_a_add(&mut out[k], -1.0, &df_mat, &df_mat);
         if k > 0 {
-            out[k] -= f_mat.transpose() * &f_mat;
+            crate::linalg::matmul_tr_a_add(&mut out[k], -1.0, &f_mat, &f_mat);
         }
     }
     out
 }
 
 /// Build `nq x m` single-orbital-times-channel pair matrix `Phi[iq, idx] = ua[iq] * fb[idx][iq]`.
-fn build_single_pair_matrix(ua: &[f64], fb: &[Vec<f64>], idxs: &[usize]) -> DMatrix<f64> {
+fn build_single_pair_matrix(ua: &[f64], fb: &[Vec<f64>], idxs: &[usize]) -> Mat<f64> {
     let nq = ua.len();
-    let mut mat = DMatrix::<f64>::zeros(nq, idxs.len());
+    let mut mat = Mat::<f64>::zeros(nq, idxs.len());
     for (col, &idx) in idxs.iter().enumerate() {
         let ub = &fb[idx];
         for iq in 0..nq {
@@ -1813,13 +1811,13 @@ fn grad1_block_ab_rs(
     ch_s: &X2cChannel,
     s_idxs: &[usize],
     j_tot: f64,
-    yuk: &[DMatrix<f64>],
-) -> DMatrix<f64> {
+    yuk: &[Mat<f64>],
+) -> Mat<f64> {
     let nq = grid.n_quad();
     let mr = r_idxs.len();
     let ms = s_idxs.len();
     if mr == 0 || ms == 0 {
-        return DMatrix::<f64>::zeros(mr, ms);
+        return Mat::<f64>::zeros(mr, ms);
     }
 
     // Term 2a: -0.5 * <(a b) J | Yuk | (r_1 u'_r - u_r, u_s) J>
@@ -1829,7 +1827,7 @@ fn grad1_block_ab_rs(
             rc_dur[col][iq] = grid.r[iq] * ch_r.du[ir][iq] - ch_r.u[ir][iq];
         }
     }
-    let mut phi_a_rcdu = DMatrix::<f64>::zeros(nq, mr);
+    let mut phi_a_rcdu = Mat::<f64>::zeros(nq, mr);
     for col in 0..mr {
         for iq in 0..nq {
             phi_a_rcdu[(iq, col)] = ua[iq] * rc_dur[col][iq];
@@ -1837,10 +1835,11 @@ fn grad1_block_ab_rs(
     }
     let phi_b_s = build_single_pair_matrix(ub, &ch_s.u, s_idxs);
     let k_dir = effective_scalar_kernel(la, ja, lb, jb, ch_r.l, ch_r.j, ch_s.l, ch_s.j, j_tot, yuk);
-    let mut out = (-0.5) * (phi_a_rcdu.transpose() * (&k_dir * &phi_b_s));
+    let mut out = Scale(-0.5)
+        * crate::linalg::matmul_tr_a(&phi_a_rcdu, &crate::linalg::matmul(&k_dir, &phi_b_s));
 
     // Term 2b: grouped by `le in {lr - 1, lr + 1}`
-    let mut phi_b_rs = DMatrix::<f64>::zeros(nq, ms);
+    let mut phi_b_rs = Mat::<f64>::zeros(nq, ms);
     for (col, &is) in s_idxs.iter().enumerate() {
         for iq in 0..nq {
             phi_b_rs[(iq, col)] = ub[iq] * grid.r[iq] * ch_s.u[is][iq];
@@ -1853,7 +1852,7 @@ fn grad1_block_ab_rs(
         le_vals.push(ch_r.l - 1);
     }
     for le in le_vals {
-        let mut k_2b = DMatrix::<f64>::zeros(nq, nq);
+        let mut k_2b = Mat::<f64>::zeros(nq, nq);
         let mut nonzero = false;
         for &(le_c, je) in &e_list {
             if le_c != le {
@@ -1879,19 +1878,24 @@ fn grad1_block_ab_rs(
                 let ph_r = if ph_r_exp.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
                 let weight = 0.5 * ph_r * w6_r * g_ang * c1_fd;
                 let k_sub = effective_scalar_kernel(la, ja, lb, jb, le, je, lf, jf, j_tot, yuk);
-                k_2b += &k_sub * weight;
+                k_2b += Scale(weight) * &k_sub;
                 nonzero = true;
             }
         }
         if nonzero {
-            let mut phi_a_grad = DMatrix::<f64>::zeros(nq, mr);
+            let mut phi_a_grad = Mat::<f64>::zeros(nq, mr);
             for (col, &ir) in r_idxs.iter().enumerate() {
                 let g_rad = grad_radial_action(grid, ch_r.l, le, &ch_r.u[ir], &ch_r.du[ir]);
                 for iq in 0..nq {
                     phi_a_grad[(iq, col)] = ua[iq] * g_rad[iq];
                 }
             }
-            out += phi_a_grad.transpose() * (&k_2b * &phi_b_rs);
+            crate::linalg::matmul_tr_a_add(
+                &mut out,
+                1.0,
+                &phi_a_grad,
+                &crate::linalg::matmul(&k_2b, &phi_b_rs),
+            );
         }
     }
     out
@@ -1916,31 +1920,30 @@ fn direct_blocks_ab_rs(
     s_idxs: &[usize],
     j_tot: f64,
     tc: &TcRadialKernels,
-    loc_sym_xtc: &[DMatrix<f64>],
-) -> (DMatrix<f64>, DMatrix<f64>, DMatrix<f64>) {
+    loc_sym_xtc: &[Mat<f64>],
+) -> (Mat<f64>, Mat<f64>, Mat<f64>) {
     let phi_a_r = build_single_pair_matrix(ua, &ch_r.u, r_idxs);
     let phi_b_s = build_single_pair_matrix(ub, &ch_s.u, s_idxs);
 
     let k_coul =
         effective_scalar_kernel(la, ja, lb, jb, ch_r.l, ch_r.j, ch_s.l, ch_s.j, j_tot, &tc.coul);
-    let m_coul = phi_a_r.transpose() * (&k_coul * &phi_b_s);
+    let m_coul = crate::linalg::matmul_tr_a(&phi_a_r, &crate::linalg::matmul(&k_coul, &phi_b_s));
 
     let k_sym =
         effective_scalar_kernel(la, ja, lb, jb, ch_r.l, ch_r.j, ch_s.l, ch_s.j, j_tot, loc_sym_xtc);
-    let m_sym = phi_a_r.transpose() * (&k_sym * &phi_b_s);
+    let m_sym = crate::linalg::matmul_tr_a(&phi_a_r, &crate::linalg::matmul(&k_sym, &phi_b_s));
 
     let k_lap =
         effective_scalar_kernel(la, ja, lb, jb, ch_r.l, ch_r.j, ch_s.l, ch_s.j, j_tot, &tc.lap_f);
-    let m_lap = phi_a_r.transpose() * (&k_lap * &phi_b_s);
+    let m_lap = crate::linalg::matmul_tr_a(&phi_a_r, &crate::linalg::matmul(&k_lap, &phi_b_s));
 
     let g1 =
         grad1_block_ab_rs(grid, la, ja, ua, lb, jb, ub, ch_r, r_idxs, ch_s, s_idxs, j_tot, &tc.yuk);
     let swap_exp = (ja + jb + ch_r.j + ch_s.j).round() as i32;
     let swap_ph = if swap_exp.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-    let g2 =
-        grad1_block_ab_rs(grid, lb, jb, ub, la, ja, ua, ch_s, s_idxs, ch_r, r_idxs, j_tot, &tc.yuk)
-            .transpose()
-            * swap_ph;
+    let g2_raw =
+        grad1_block_ab_rs(grid, lb, jb, ub, la, ja, ua, ch_s, s_idxs, ch_r, r_idxs, j_tot, &tc.yuk);
+    let g2 = Scale(swap_ph) * g2_raw.transpose();
 
     // Anti-Hermitian `[T_NR, f] = -nabla_1^2 f - nabla_1 f . nabla_1 - nabla_2 f . nabla_2`
     let m_anti = g1 + g2 - m_lap;
@@ -1978,9 +1981,9 @@ pub struct ValenceXtcSweepResult {
 /// Find the real eigenvalue of a (possibly non-Hermitian) matrix `H` connected continuously to
 /// basis state `target_idx` (whose unperturbed diagonal energy is `H[(target_idx, target_idx)]`),
 /// using shifted inverse iteration starting from the canonical unit vector `e_{target_idx}`.
-fn target_real_eigenvalue_nonhermitian(h: &DMatrix<f64>, target_idx: usize, e_ref: f64) -> f64 {
+fn target_real_eigenvalue_nonhermitian(h: &Mat<f64>, target_idx: usize, e_ref: f64) -> f64 {
     let n = h.nrows();
-    let mut v = nalgebra::DVector::<f64>::zeros(n);
+    let mut v = Col::<f64>::zeros(n);
     v[target_idx] = 1.0;
     let mut sigma = e_ref - 1.0e-5;
     let mut lam = e_ref;
@@ -1989,18 +1992,18 @@ fn target_real_eigenvalue_nonhermitian(h: &DMatrix<f64>, target_idx: usize, e_re
         for i in 0..n {
             shifted[(i, i)] -= sigma;
         }
-        let Some(w) = shifted.lu().solve(&v) else {
+        let Some(w) = crate::linalg::lu_solve_vec(&shifted, &v) else {
             sigma -= 1.0e-4;
             continue;
         };
-        let norm = w.norm();
+        let norm = w.norm_l2();
         if norm < 1.0e-30 {
             break;
         }
-        v = w / norm;
-        let hv = h * &v;
-        let lam_new = v.dot(&hv);
-        let res = (&hv - &v * lam_new).norm();
+        v = Scale(1.0 / norm) * &w;
+        let hv = crate::linalg::matvec(h, &v);
+        let lam_new = crate::linalg::dot(v.as_ref(), hv.as_ref());
+        let res = (&hv - Scale(lam_new) * &v).norm_l2();
         lam = lam_new;
         if res < 1.0e-12 {
             break;
@@ -2023,11 +2026,11 @@ fn one_body_tc_2b_shift_matrix(
     idx_b: usize,
     denom_deg: f64,
     tc: &TcRadialKernels,
-    w1_2b: &[DMatrix<f64>],
-) -> (DMatrix<f64>, DMatrix<f64>) {
+    w1_2b: &[Mat<f64>],
+) -> (Mat<f64>, Mat<f64>) {
     let m = orbs.len();
-    let mut mat_sym = DMatrix::<f64>::zeros(m, m);
-    let mut mat_anti = DMatrix::<f64>::zeros(m, m);
+    let mut mat_sym = Mat::<f64>::zeros(m, m);
+    let mut mat_anti = Mat::<f64>::zeros(m, m);
     for (row, &ip) in orbs.iter().enumerate() {
         let (fs, fa) =
             one_body_tc_2b_shift_vector(grid, ch_p, ip, orbs, ch_b, idx_b, denom_deg, tc, w1_2b);
@@ -2037,8 +2040,8 @@ fn one_body_tc_2b_shift_matrix(
         }
     }
     // Enforce exact symmetry / anti-symmetry
-    let s = 0.5 * (&mat_sym + mat_sym.transpose());
-    let a = 0.5 * (&mat_anti - mat_anti.transpose());
+    let s = crate::linalg::symmetrize(&mat_sym);
+    let a = Scale(0.5) * (&mat_anti - mat_anti.transpose());
     (s, a)
 }
 
@@ -2057,7 +2060,7 @@ fn one_body_tc_2b_shift_vector(
     idx_b: usize,
     denom_deg: f64,
     tc: &TcRadialKernels,
-    w1_2b: &[DMatrix<f64>],
+    w1_2b: &[Mat<f64>],
 ) -> (Vec<f64>, Vec<f64>) {
     let mr = r_idxs.len();
     let mut f_sym = vec![0.0; mr];
@@ -2134,7 +2137,7 @@ pub fn run_valence_xtc_mbpt2_sweep(
     // Build TC kernels up to `k_max = 2 * l_max_top + 2`
     let k_max_tc = 2 * l_max_top + 2;
     let tc = TcRadialKernels::build(grid, gamma, k_max_tc);
-    let w1_2b: Vec<DMatrix<f64>> = (0..=k_max_tc).map(|k| &tc.exp2[k] * (-0.25)).collect();
+    let w1_2b: Vec<Mat<f64>> = (0..=k_max_tc).map(|k| Scale(-0.25) * &tc.exp2[k]).collect();
 
     // Active-core radial density `n_act`, total active-core field `e_act`, and per-shell fields `e_a`
     let mut n_act = vec![0.0; nq];
@@ -2225,7 +2228,7 @@ pub fn run_valence_xtc_mbpt2_sweep(
     let (de_val_resum_2b, de_val_resum_xtc) = {
         let n_all = ch_v.n_f;
         let all_v: Vec<usize> = (0..n_all).collect();
-        let mut h_2b = DMatrix::<f64>::zeros(n_all, n_all);
+        let mut h_2b = Mat::<f64>::zeros(n_all, n_all);
         for p in 0..n_all {
             h_2b[(p, p)] = ch_v.energies[p];
         }
@@ -2270,7 +2273,7 @@ pub fn run_valence_xtc_mbpt2_sweep(
         let all_a: Vec<usize> = (0..n_all).collect();
         let occ_a = 2.0 * ja + 1.0;
 
-        let mut hn_2b = DMatrix::<f64>::zeros(n_all, n_all);
+        let mut hn_2b = Mat::<f64>::zeros(n_all, n_all);
         for p in 0..n_all {
             hn_2b[(p, p)] = ch_a.energies[p];
         }
@@ -2357,10 +2360,9 @@ pub fn run_valence_xtc_mbpt2_sweep(
     let w_3b_no = if n_act_e > 1.0 {
         build_xtc_3body_no_kernels(grid, &tc, &n_spec_avg, k_max_tc)
     } else {
-        vec![DMatrix::<f64>::zeros(nq, nq); k_max_tc + 1]
+        vec![Mat::<f64>::zeros(nq, nq); k_max_tc + 1]
     };
-    let loc_sym_xtc: Vec<DMatrix<f64>> =
-        (0..=k_max_tc).map(|k| &tc.loc_sym[k] + &w_3b_no[k]).collect();
+    let loc_sym_xtc: Vec<Mat<f64>> = (0..=k_max_tc).map(|k| &tc.loc_sym[k] + &w_3b_no[k]).collect();
 
     // Virtual orbital index lists for every channel `0..=l_max_top`
     let all_kaps = all_kappas_up_to_l(l_max_top);
@@ -2457,16 +2459,16 @@ pub fn run_valence_xtc_mbpt2_sweep(
                         jf,
                         &tc.loc_sym,
                     );
-                    phi_ar.transpose() * (&ks * &phi_vs)
+                    crate::linalg::matmul_tr_a(&phi_ar, &crate::linalg::matmul(&ks, &phi_vs))
                 };
 
                 // Exchange `(a v -> s r)` transposed to `(r, s)`
                 let (e_coul, e_xtc_sym, e_anti, e_tc2b_sym) = if kap_r == kap_s {
                     (
-                        d_coul.transpose(),
-                        d_xtc_sym.transpose(),
-                        d_anti.transpose(),
-                        d_tc2b_sym.transpose(),
+                        d_coul.transpose().to_owned(),
+                        d_xtc_sym.transpose().to_owned(),
+                        d_anti.transpose().to_owned(),
+                        d_tc2b_sym.transpose().to_owned(),
                     )
                 } else {
                     let (ec, ex, ea_m) = direct_blocks_ab_rs(
@@ -2500,9 +2502,14 @@ pub fn run_valence_xtc_mbpt2_sweep(
                             jf,
                             &tc.loc_sym,
                         );
-                        phi_as.transpose() * (&ks * &phi_vr)
+                        crate::linalg::matmul_tr_a(&phi_as, &crate::linalg::matmul(&ks, &phi_vr))
                     };
-                    (ec.transpose(), ex.transpose(), ea_m.transpose(), et2.transpose())
+                    (
+                        ec.transpose().to_owned(),
+                        ex.transpose().to_owned(),
+                        ea_m.transpose().to_owned(),
+                        et2.transpose().to_owned(),
+                    )
                 };
 
                 for (ri, &ir) in r_idxs.iter().enumerate() {
@@ -2612,7 +2619,7 @@ pub fn run_valence_xtc_mbpt2_sweep(
                             jf,
                             &tc.loc_sym,
                         );
-                        phi_av.transpose() * (&ks * &phi_br)
+                        crate::linalg::matmul_tr_a(&phi_av, &crate::linalg::matmul(&ks, &phi_br))
                     };
                     let (e_coul_t, e_xtc_sym_t, e_anti_t) = direct_blocks_ab_rs(
                         grid,
@@ -2645,7 +2652,7 @@ pub fn run_valence_xtc_mbpt2_sweep(
                             jf,
                             &tc.loc_sym,
                         );
-                        phi_ar.transpose() * (&ks * &phi_bv)
+                        crate::linalg::matmul_tr_a(&phi_ar, &crate::linalg::matmul(&ks, &phi_bv))
                     };
 
                     for (ri, &ir) in r_idxs.iter().enumerate() {
@@ -2908,8 +2915,8 @@ mod tests {
         let gamma = 2.0;
         let tc = TcRadialKernels::build(&grid, gamma, 8);
         let exp1 = weighted_exp_kernel(&grid, gamma, 8);
-        let lap_f: Vec<DMatrix<f64>> =
-            (0..=8).map(|k| &tc.yuk[k] - &exp1[k] * (0.5 * gamma)).collect();
+        let lap_f: Vec<Mat<f64>> =
+            (0..=8).map(|k| &tc.yuk[k] - Scale(0.5 * gamma) * &exp1[k]).collect();
 
         let mut max_adj_err = 0.0_f64;
         for chi in &chs {
@@ -2948,7 +2955,7 @@ mod tests {
         for ch in &chs[..3] {
             let d00 = ch.dt_rel_orb[(0, 0)];
             let max_col0 = (0..ch.n_f).map(|m| ch.dt_rel_orb[(m, 0)].abs()).fold(0.0_f64, f64::max);
-            let max_all = ch.dt_rel_orb.abs().max();
+            let max_all = ch.dt_rel_orb.norm_max();
             eprintln!(
                 "Be2+ kap={:2} (n_f={}): E0={:.6} dt_rel[0,0]={:+.4e} max|dt_rel[:,0]|={:.4e} max|dt_rel|={:.4e}",
                 ch.kappa, ch.n_f, ch.energies[0], d00, max_col0, max_all

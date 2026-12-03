@@ -10,7 +10,7 @@ The physics core combines a Gauss-Lobatto FE-DVR radial basis, self-consistent r
 
 ## Install
 
-Building from source requires Rust 1.88 or newer:
+Building from source requires Rust 1.89 or newer:
 
 ```bash
 make install    # builds fugu in release mode and installs into ~/.cargo/bin

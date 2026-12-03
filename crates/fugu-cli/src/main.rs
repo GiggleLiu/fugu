@@ -3028,13 +3028,13 @@ fn main() -> Result<()> {
             for i in 0..nh {
                 h0[(i, i)] += -1.0 / g_rm.r[i];
             }
-            let eig = h0.symmetric_eigen();
+            let (eig_vals, eig_vecs) = FeDvr::checked_symmetric_eigen(&h0);
             let b_amp = g_rm.boundary_amp;
             let e150 = seaton.verify_exact_hydrogen(150, 0, |e_au| {
                 let mut rm = 0.0;
-                for k in 0..nh {
-                    let p = eig.eigenvectors[(nh - 1, k)] * b_amp;
-                    rm += p * p / (eig.eigenvalues[k] - e_au);
+                for (k, &ev) in eig_vals.iter().enumerate() {
+                    let p = eig_vecs[(nh - 1, k)] * b_amp;
+                    rm += p * p / (ev - e_au);
                 }
                 0.5 * rm
             });
@@ -3749,15 +3749,15 @@ fn main() -> Result<()> {
                 for i in 0..ng_he {
                     h_he[(i, i)] += -2.0 / grid_he.r[i];
                 }
-                let eig_he = h_he.symmetric_eigen();
+                let (eig_vals_he, eig_vecs_he) = FeDvr::checked_symmetric_eigen(&h_he);
                 let w_end_he = grid_he.w[ng_he - 1].sqrt();
                 let surf_he: Vec<f64> =
-                    (0..ng_he).map(|k| eig_he.eigenvectors[(ng_he - 1, k)] / w_end_he).collect();
+                    (0..ng_he).map(|k| eig_vecs_he[(ng_he - 1, k)] / w_end_he).collect();
                 let seaton_he = SeatonInterpolator::new_znet(r0_he, 1, 2.0);
                 let e100_he = seaton_he.verify_exact_hydrogenic_ion(100, 0, 2.0, |e| {
                     let mut rm = 0.0;
                     for (k, &sk) in surf_he.iter().enumerate() {
-                        rm += 0.5 * sk * sk / (eig_he.eigenvalues[k] - e);
+                        rm += 0.5 * sk * sk / (eig_vals_he[k] - e);
                     }
                     rm
                 });

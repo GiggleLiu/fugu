@@ -13,7 +13,7 @@
 use std::f64::consts::PI;
 
 use anyhow::{bail, Result};
-use nalgebra::DMatrix;
+use colmat::{Mat, Par, Scale};
 use serde::{Deserialize, Serialize};
 
 use crate::angular::{
@@ -95,7 +95,7 @@ pub struct FanoMqdtSpec {
     pub e_ref_cm: f64,
     pub thresholds_cm: Vec<f64>,
     /// Frame transformation matrix `U_{i, alpha_bar}`.
-    pub u_base: DMatrix<f64>,
+    pub u_base: Mat<f64>,
     /// Open collision channels `(idx, F_c, l_r, j_r)`.
     pub open_channels: Vec<FjOpenChannel>,
     /// Polynomial eigenchannel defects `mu_alpha(eps) = sum_k c_k eps^k` (with `eps = (E_ref - E) / R_mu`).
@@ -116,7 +116,7 @@ fn eval_poly(coeffs: &[f64], x: f64) -> f64 {
     acc
 }
 
-fn apply_rotation(v: &mut DMatrix<f64>, i: usize, j: usize, theta: f64) {
+fn apply_rotation(v: &mut Mat<f64>, i: usize, j: usize, theta: f64) {
     let (s, c) = theta.sin_cos();
     let nrows = v.nrows();
     for r in 0..nrows {
@@ -150,7 +150,7 @@ fn brentq(mut f: impl FnMut(f64) -> f64, mut a: f64, mut b: f64, tol: f64) -> f6
 }
 
 impl FanoMqdtSpec {
-    fn eval_f_u_nus_mus(&self, e_cm: f64) -> (DMatrix<f64>, DMatrix<f64>, Vec<f64>, Vec<f64>) {
+    fn eval_f_u_nus_mus(&self, e_cm: f64) -> (Mat<f64>, Mat<f64>, Vec<f64>, Vec<f64>) {
         let nch = self.thresholds_cm.len();
         let eps = (self.e_ref_cm - e_cm) / self.r_mu_cm;
         let mus: Vec<f64> = self.mu_polys.iter().map(|p| eval_poly(p, eps)).collect();
@@ -168,7 +168,7 @@ impl FanoMqdtSpec {
             nus.push((self.r_mu_cm / (th - e_cm).max(1.0e-9)).sqrt());
         }
 
-        let mut f_mat = DMatrix::<f64>::zeros(nch, nch);
+        let mut f_mat = Mat::<f64>::zeros(nch, nch);
         for i in 0..nch {
             for a in 0..nch {
                 f_mat[(i, a)] = u[(i, a)] * (PI * (nus[i] + mus[a])).sin();
@@ -180,7 +180,7 @@ impl FanoMqdtSpec {
     fn det_f(&self, nu_ref: f64) -> f64 {
         let e_cm = self.e_ref_cm - self.r_mu_cm / (nu_ref * nu_ref);
         let (f_mat, _, _, _) = self.eval_f_u_nus_mus(e_cm);
-        f_mat.determinant()
+        f_mat.determinant(Par::Seq)
     }
 
     /// Solve all bound states with `nu_ref in [nu_min, nu_max]` (`E = E_ref - R_mu / nu_ref^2`).
@@ -219,17 +219,15 @@ impl FanoMqdtSpec {
                     continue;
                 }
                 let (f_mat, u_mat, nus, mus) = self.eval_f_u_nus_mus(e_cm);
-                let svd = f_mat.svd(false, true);
-                let Some(vt) = svd.v_t else { continue };
-                // Find index of smallest singular value (nalgebra sorts descending, check explicitly)
-                let min_idx = svd
-                    .singular_values
+                let Some((sv, _, v_svd)) = crate::linalg::thin_svd(&f_mat) else { continue };
+                // Find index of smallest singular value (sorted descending, check explicitly)
+                let min_idx = sv
                     .iter()
                     .enumerate()
                     .min_by(|(_, a), (_, b)| a.total_cmp(b))
                     .map(|(idx, _)| idx)
                     .unwrap_or(nch - 1);
-                let at = vt.row(min_idx);
+                let at = v_svd.col(min_idx);
 
                 let mut raw_a = vec![0.0; nch];
                 let mut norm2 = 0.0;
@@ -390,7 +388,7 @@ impl HyperfineMqdtAtom {
             // Table S6: 171Yb |nu, L=0, F=1/2> (7 channels)
             (0, 1) => {
                 let (_, _, u2) = u_ls_to_fj_matrix(0, 0.5, 0.5);
-                let mut u = DMatrix::<f64>::identity(7, 7);
+                let mut u = Mat::<f64>::identity(7, 7);
                 // Open channels 0 (Fc=0, s1/2) and 6 (Fc=1, s1/2) coupled to alpha_bar 0 (1S0) & 6 (3S1)
                 u[(0, 0)] = u2[(0, 0)];
                 u[(0, 6)] = u2[(0, 1)];
@@ -443,7 +441,7 @@ impl HyperfineMqdtAtom {
                 r_mu_cm: rmu,
                 e_ref_cm: e_ref,
                 thresholds_cm: vec![i1],
-                u_base: DMatrix::<f64>::identity(1, 1),
+                u_base: Mat::<f64>::identity(1, 1),
                 open_channels: vec![FjOpenChannel { idx: 0, fc: 1.0, lr: 0, jr: 0.5 }],
                 mu_polys: vec![vec![
                     0.438426851,
@@ -459,7 +457,7 @@ impl HyperfineMqdtAtom {
             // Table S7: 171Yb |nu, L=1, F=1/2> (8 channels)
             (1, 1) => {
                 let (fj_c, ls_c, u3) = u_ls_to_fj_matrix(1, 0.5, 0.5);
-                let mut u = DMatrix::<f64>::identity(8, 8);
+                let mut u = Mat::<f64>::identity(8, 8);
                 // Map open rows [0:(Fc=1,3/2), 1:(Fc=1,1/2), 6:(Fc=0,1/2)] and cols [0:(1P1), 1:(3P1), 6:(3P0)]
                 let row_map = [(0usize, 1.0, 1.5), (1usize, 1.0, 0.5), (6usize, 0.0, 0.5)];
                 let col_map = [(0usize, 0usize, 1.0), (1usize, 1usize, 1.0), (6usize, 1usize, 0.0)];
@@ -519,7 +517,7 @@ impl HyperfineMqdtAtom {
             // Table S8: 171Yb |nu, L=1, F=3/2> (10 channels)
             (1, 3) => {
                 let (fj_c, ls_c, u3) = u_ls_to_fj_matrix(1, 0.5, 1.5);
-                let mut u = DMatrix::<f64>::identity(10, 10);
+                let mut u = Mat::<f64>::identity(10, 10);
                 let row_map = [(0usize, 1.0, 1.5), (1usize, 1.0, 0.5), (6usize, 0.0, 1.5)];
                 let col_map = [(0usize, 0usize, 1.0), (1usize, 1usize, 1.0), (6usize, 1usize, 2.0)];
                 for &(r_idx, fc, jr) in &row_map {
@@ -588,7 +586,7 @@ impl HyperfineMqdtAtom {
                 r_mu_cm: rmu,
                 e_ref_cm: e_ref,
                 thresholds_cm: vec![i1, 83967.7, 83967.7, 83967.7],
-                u_base: DMatrix::<f64>::identity(4, 4),
+                u_base: Mat::<f64>::identity(4, 4),
                 open_channels: vec![FjOpenChannel { idx: 0, fc: 1.0, lr: 1, jr: 1.5 }],
                 mu_polys: vec![
                     vec![0.924825736, -3.542481644, 81.5334687],
@@ -612,7 +610,7 @@ impl HyperfineMqdtAtom {
                 r_mu_cm: rmu,
                 e_ref_cm: e_ref,
                 thresholds_cm: vec![i1],
-                u_base: DMatrix::<f64>::identity(1, 1),
+                u_base: Mat::<f64>::identity(1, 1),
                 open_channels: vec![FjOpenChannel { idx: 0, fc: 1.0, lr: 2, jr: 1.5 }],
                 mu_polys: vec![vec![0.75258093, 0.382628525, -483.120633]],
                 rotations: vec![],
@@ -622,7 +620,7 @@ impl HyperfineMqdtAtom {
             // Table S9: 171Yb |nu, L=2, F=3/2> (6 channels)
             (2, 3) => {
                 let (fj_c, ls_c, u3) = u_ls_to_fj_matrix(2, 0.5, 1.5);
-                let mut u = DMatrix::<f64>::identity(6, 6);
+                let mut u = Mat::<f64>::identity(6, 6);
                 let row_map = [(0usize, 1.0, 2.5), (1usize, 1.0, 1.5), (5usize, 0.0, 1.5)];
                 let col_map = [(0usize, 0usize, 2.0), (1usize, 1usize, 2.0), (5usize, 1usize, 1.0)];
                 for &(r_idx, fc, jr) in &row_map {
@@ -674,7 +672,7 @@ impl HyperfineMqdtAtom {
             // Table S10: 171Yb |nu, L=2, F=5/2> (6 channels)
             (2, 5) => {
                 let (fj_c, ls_c, u3) = u_ls_to_fj_matrix(2, 0.5, 2.5);
-                let mut u = DMatrix::<f64>::identity(6, 6);
+                let mut u = Mat::<f64>::identity(6, 6);
                 let row_map = [(0usize, 1.0, 2.5), (1usize, 1.0, 1.5), (5usize, 0.0, 2.5)];
                 let col_map = [(0usize, 0usize, 2.0), (1usize, 1usize, 2.0), (5usize, 1usize, 3.0)];
                 for &(r_idx, fc, jr) in &row_map {
@@ -731,7 +729,7 @@ impl HyperfineMqdtAtom {
                 r_mu_cm: rmu,
                 e_ref_cm: e_ref,
                 thresholds_cm: vec![i1],
-                u_base: DMatrix::<f64>::identity(1, 1),
+                u_base: Mat::<f64>::identity(1, 1),
                 open_channels: vec![FjOpenChannel { idx: 0, fc: 1.0, lr: 2, jr: 2.5 }],
                 mu_polys: vec![vec![0.72895315, -0.20653489, 220.484722]],
                 rotations: vec![],
@@ -970,7 +968,7 @@ impl HyperfineMqdtAtom {
 
         let dim = basis.len();
         let e0 = target.energy_au();
-        let mut z_mat = DMatrix::<f64>::zeros(dim, dim);
+        let mut z_mat = Mat::<f64>::zeros(dim, dim);
         for i in 0..dim {
             for k in (i + 1)..dim {
                 if basis[i].l.abs_diff(basis[k].l) == 1
@@ -1004,25 +1002,26 @@ impl HyperfineMqdtAtom {
             let t = (s as f64) / ((n_pts - 1) as f64);
             let ef_v_cm = e_min_v_cm + t * (e_max_v_cm - e_min_v_cm);
             let ef_au = ef_v_cm / E_AU_V_PER_CM;
-            let mut h = &z_mat * ef_au;
+            let mut h = Scale(ef_au) * &z_mat;
             for (i, lv) in basis.iter().enumerate() {
                 h[(i, i)] += lv.energy_au() - e0;
             }
-            let eig = h.symmetric_eigen();
+            let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
             let mut best_col = 0usize;
             let mut best_ov = -1.0_f64;
             for c in 0..dim {
-                let ov = eig.eigenvectors[(target_idx, c)].powi(2);
+                let ov = eig_vecs[(target_idx, c)].powi(2);
                 if ov > best_ov {
                     best_ov = ov;
                     best_col = c;
                 }
             }
-            let v = eig.eigenvectors.column(best_col);
-            let dip_ea0 = -v.dot(&(&z_mat * v));
+            let v = eig_vecs.col(best_col);
+            let zv = &z_mat * v;
+            let dip_ea0 = -crate::linalg::dot(v, zv.as_ref());
             points.push(StarkPoint {
                 e_field_v_cm: ef_v_cm,
-                energy_shift_mhz: eig.eigenvalues[best_col] * HA_TO_MHZ,
+                energy_shift_mhz: eig_vals[best_col] * HA_TO_MHZ,
                 overlap_sq: best_ov,
                 induced_dipole_ea0: dip_ea0,
             });
@@ -1365,7 +1364,7 @@ impl HyperfineMqdtAtom {
             let r_au = r_um / crate::constants::A0_UM;
             let inv_r3 = 1.0 / (r_au * r_au * r_au);
 
-            let mut h = DMatrix::<f64>::zeros(dim, dim);
+            let mut h = Mat::<f64>::zeros(dim, dim);
             for (idx, &(_, de, v, _)) in pair_chans.iter().enumerate() {
                 let k = idx + 1;
                 h[(k, k)] = de;
@@ -1373,11 +1372,11 @@ impl HyperfineMqdtAtom {
                 h[(0, k)] = off;
                 h[(k, 0)] = off;
             }
-            let eig = h.symmetric_eigen();
+            let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
             let mut best_col = 0usize;
             let mut best_ov = -1.0_f64;
             for c in 0..dim {
-                let ov = eig.eigenvectors[(0, c)].powi(2);
+                let ov = eig_vecs[(0, c)].powi(2);
                 if ov > best_ov {
                     best_ov = ov;
                     best_col = c;
@@ -1386,13 +1385,13 @@ impl HyperfineMqdtAtom {
             let mut top_adm = String::from("none");
             let mut top_adm_w = 0.0_f64;
             for (idx, (_, _, _, lbl_p)) in pair_chans.iter().enumerate() {
-                let w = eig.eigenvectors[(idx + 1, best_col)].powi(2);
+                let w = eig_vecs[(idx + 1, best_col)].powi(2);
                 if w > top_adm_w {
                     top_adm_w = w;
                     top_adm = lbl_p.clone();
                 }
             }
-            let shift_mhz = eig.eigenvalues[best_col] * HA_TO_MHZ;
+            let shift_mhz = eig_vals[best_col] * HA_TO_MHZ;
             let pert_mhz = (c6_ghz_um6 * 1.0e3) / r_um.powi(6);
             curve.push(PairCurvePoint {
                 r_um,
@@ -1440,7 +1439,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
     match (l, s, ji) {
         // Table S1: 6sns 1S0 (6 channels)
         (0, 0, 0) => {
-            let mut u = DMatrix::<f64>::identity(6, 6);
+            let mut u = Mat::<f64>::identity(6, 6);
             u[(2, 2)] = -(2.0_f64 / 3.0).sqrt();
             u[(2, 4)] = (1.0_f64 / 3.0).sqrt();
             u[(4, 2)] = (1.0_f64 / 3.0).sqrt();
@@ -1476,7 +1475,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
         }
         // Table S3: coupled 6snp 1P1 / 3P1 (6 channels)
         (1, 0 | 1, 1) => {
-            let mut u = DMatrix::<f64>::identity(6, 6);
+            let mut u = Mat::<f64>::identity(6, 6);
             u[(0, 0)] = (2.0_f64 / 3.0).sqrt();
             u[(0, 1)] = (1.0_f64 / 3.0).sqrt();
             u[(1, 0)] = -(1.0_f64 / 3.0).sqrt();
@@ -1518,7 +1517,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
         }
         // Table S2: coupled 6snd 1D2 / 3D2 (5 channels)
         (2, 0 | 1, 2) => {
-            let mut u = DMatrix::<f64>::identity(5, 5);
+            let mut u = Mat::<f64>::identity(5, 5);
             u[(0, 0)] = (3.0_f64 / 5.0).sqrt();
             u[(0, 1)] = (2.0_f64 / 5.0).sqrt();
             u[(1, 0)] = -(2.0_f64 / 5.0).sqrt();

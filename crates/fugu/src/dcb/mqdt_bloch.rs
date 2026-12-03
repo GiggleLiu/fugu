@@ -23,7 +23,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::PI;
 
-use nalgebra::{DMatrix, DVector};
+use colmat::{Col, Mat};
 
 use crate::angular::{lande_gj, lande_gj_ls, wigner6j, wigner9j};
 use crate::constants::{C_AU, G_S};
@@ -72,9 +72,9 @@ pub struct BlochMqdtSector {
     /// CI eigenstate total energies `E_k` (Ha relative to `V^{N-2}` core).
     pub ci_energies_au: Vec<f64>,
     /// Surface amplitude matrix `W[(alpha, k)]` (`n_ch x n_ci`).
-    pub w_surf: DMatrix<f64>,
+    pub w_surf: Mat<f64>,
     /// CI eigenvector matrix (`n_csf x n_ci`) for exact inner-sphere open/closed decomposition.
-    ci_eigvecs: DMatrix<f64>,
+    ci_eigvecs: Mat<f64>,
     /// True for each CI CSF `(a, b)` that includes the open (`ns1/2`) ionic target orbital.
     ci_csf_is_open: Vec<bool>,
     /// Sparse symmetric upper-triangle entries `(i, j, s_ij)` (`i <= j`) of the normalized
@@ -100,8 +100,8 @@ struct ButtleChannelData {
 impl ButtleChannelData {
     fn build(
         bas: &crate::dcb::bspline::DkbChannelBasis,
-        h_bloch: &DMatrix<f64>,
-        u_vec: &DVector<f64>,
+        h_bloch: &Mat<f64>,
+        u_vec: &Col<f64>,
         n_occ: usize,
         n_k: usize,
     ) -> Self {
@@ -126,7 +126,7 @@ impl ButtleChannelData {
             if is_included_ci {
                 continue;
             }
-            let u_m = u_vec.dot(&evecs.column(m));
+            let u_m = crate::linalg::dot(u_vec.as_ref(), evecs.col(m));
             let half_u2 = 0.5 * u_m * u_m;
             if half_u2 > 1.0e-30 {
                 omitted_poles.push((em, half_u2));
@@ -159,13 +159,13 @@ pub struct BlochMqdtEval {
     pub nu: f64,
     /// Effective `N_open x N_open` open-channel reaction matrix `K_eff(E)` after eliminating all
     /// closed channels and matching to the outer `r > r_0` polarization potential.
-    pub k_eff: DMatrix<f64>,
+    pub k_eff: Mat<f64>,
     /// Pre-symmetrization asymmetry `max_{i,j} |K_raw[i,j] - K_raw[j,i]|` (diagnostic of exact Wronskian/Bloch reciprocity).
     pub k_asymmetry: f64,
     /// Eigen-quantum-defects `mu_rho(E) = atan(lambda_rho) / pi` in `(-0.5, 0.5]`, sorted descending.
     pub eigen_mus: Vec<f64>,
     /// Columns are the normalized open-channel eigenvectors of `K_eff(E)` (mixing amplitudes!).
-    pub eigen_vecs: DMatrix<f64>,
+    pub eigen_vecs: Mat<f64>,
 }
 
 /// One resolved bound Rydberg level from multi-channel Dirac-Bloch MQDT.
@@ -426,7 +426,7 @@ impl DivalentBlochMqdtWorkspace {
         let n_ci = sector.energies_au.len();
 
         // Assemble multi-channel surface amplitude matrix `W[(alpha, k)]`
-        let mut w_surf = DMatrix::<f64>::zeros(n_ch, n_ci);
+        let mut w_surf = Mat::<f64>::zeros(n_ch, n_ci);
         for (alpha, ch) in channels.iter().enumerate() {
             let jt = self.ci.orbs[ch.target_orb_id].j;
             let outer_ids = &self.ci.orbs_by_kap[&ch.outer_kappa];
@@ -451,7 +451,7 @@ impl DivalentBlochMqdtWorkspace {
             let kap = ch.outer_kappa;
             let bas = &self.df_bloch.bases[&kap];
             let h_b = &self.df_bloch.fock_mats[&kap];
-            let u_vec = DVector::from_column_slice(&self.u_r0_map[&kap]);
+            let u_vec = crate::linalg::col_from_slice(&self.u_r0_map[&kap]);
             let n_occ = *self.df_bloch.n_core_by_kappa.get(&kap).unwrap_or(&0);
             let n_k = self.ci.orbs_by_kap[&kap].len();
             buttle_data.push(ButtleChannelData::build(bas, h_b, &u_vec, n_occ, n_k));
@@ -726,24 +726,26 @@ fn jj_pair_lande_gj(l1: usize, j1: f64, l2: usize, j2: f64, j_tot: usize) -> f64
 struct BoundarySystem {
     e_eval: f64,
     eps0: f64,
-    p_mat: DMatrix<f64>,
-    x_co: Option<DMatrix<f64>>,
-    m1: DMatrix<f64>,
-    m2: DMatrix<f64>,
+    p_mat: Mat<f64>,
+    x_co: Option<Mat<f64>>,
+    m1: Mat<f64>,
+    m2: Mat<f64>,
     wronsk: Vec<f64>,
 }
 
 /// Match eigenchannels between two adjacent `nu` steps (`v0` -> `v1`) by maximizing eigenvector
 /// overlap `|v0[:, a] . v1[:, b]|`, preventing mis-tracking across eigenvalue crossings or
 /// `mu = +0.5 <-> -0.5` branch wraps.
-fn match_eigenchannels(v0: &DMatrix<f64>, v1: &DMatrix<f64>) -> Vec<usize> {
+fn match_eigenchannels(v0: &Mat<f64>, v1: &Mat<f64>) -> Vec<usize> {
     let n = v0.ncols();
     if n <= 1 {
         return (0..n).collect();
     }
     if n == 2 {
-        let diag = v0.column(0).dot(&v1.column(0)).abs() + v0.column(1).dot(&v1.column(1)).abs();
-        let anti = v0.column(0).dot(&v1.column(1)).abs() + v0.column(1).dot(&v1.column(0)).abs();
+        let diag = crate::linalg::dot(v0.col(0), v1.col(0)).abs()
+            + crate::linalg::dot(v0.col(1), v1.col(1)).abs();
+        let anti = crate::linalg::dot(v0.col(0), v1.col(1)).abs()
+            + crate::linalg::dot(v0.col(1), v1.col(0)).abs();
         return if diag >= anti { vec![0, 1] } else { vec![1, 0] };
     }
     let mut perm = vec![0usize; n];
@@ -759,7 +761,7 @@ fn match_eigenchannels(v0: &DMatrix<f64>, v1: &DMatrix<f64>) -> Vec<usize> {
                 if u1 {
                     continue;
                 }
-                let ov = v0.column(a).dot(&v1.column(b)).abs();
+                let ov = crate::linalg::dot(v0.col(a), v1.col(b)).abs();
                 if ov > best.0 {
                     best = (ov, a, b);
                 }
@@ -893,7 +895,7 @@ impl BlochMqdtSector {
         // Build Dirac boundary matrices `(P, P')`:
         //   `P = R_rel`, `P' = diag(rel_fac_a) - diag(kappa_a / r0) * R_rel`
         let p_mat = r_rel.clone();
-        let mut dp_mat = DMatrix::<f64>::zeros(n_ch, n_ch);
+        let mut dp_mat = Mat::<f64>::zeros(n_ch, n_ch);
         for a in 0..n_ch {
             let ch = &self.channels[a];
             let eps_a = e_eval - ch.threshold_au;
@@ -907,8 +909,8 @@ impl BlochMqdtSector {
         // Exact Schur elimination of closed channels (`c = no..n_ch`) via inward Numerov log-derivatives
         let (p_eff, dp_eff, x_co) = if n_ch > no {
             let nc = n_ch - no;
-            let mut m_co = DMatrix::<f64>::zeros(nc, no);
-            let mut m_cc = DMatrix::<f64>::zeros(nc, nc);
+            let mut m_co = Mat::<f64>::zeros(nc, no);
+            let mut m_cc = Mat::<f64>::zeros(nc, nc);
             for ic in 0..nc {
                 let a = no + ic;
                 let ch = &self.channels[a];
@@ -922,18 +924,22 @@ impl BlochMqdtSector {
                     m_cc[(ic, jc)] = dp_mat[(a, no + jc)] - l_out_c * p_mat[(a, no + jc)];
                 }
             }
-            let x_co = m_cc.lu().solve(&m_co)?;
-            let p_oo = p_mat.view((0, 0), (no, no));
-            let p_oc = p_mat.view((0, no), (no, nc));
-            let dp_oo = dp_mat.view((0, 0), (no, no));
-            let dp_oc = dp_mat.view((0, no), (no, nc));
-            (p_oo - p_oc * &x_co, dp_oo - dp_oc * &x_co, Some(x_co))
+            let x_co = crate::linalg::lu_solve_mat(&m_cc, &m_co)?;
+            let p_oo = p_mat.submatrix(0, 0, no, no).to_owned();
+            let p_oc = p_mat.submatrix(0, no, no, nc).to_owned();
+            let dp_oo = dp_mat.submatrix(0, 0, no, no).to_owned();
+            let dp_oc = dp_mat.submatrix(0, no, no, nc).to_owned();
+            (
+                p_oo - crate::linalg::matmul(&p_oc, &x_co),
+                dp_oo - crate::linalg::matmul(&dp_oc, &x_co),
+                Some(x_co),
+            )
         } else {
             (p_mat.clone(), dp_mat, None)
         };
 
-        let mut m1 = DMatrix::<f64>::zeros(no, no);
-        let mut m2 = DMatrix::<f64>::zeros(no, no);
+        let mut m1 = Mat::<f64>::zeros(no, no);
+        let mut m2 = Mat::<f64>::zeros(no, no);
         let mut wronsk = vec![1.0_f64; no];
         for o in 0..no {
             let l_o = self.channels[o].outer_l;
@@ -950,7 +956,7 @@ impl BlochMqdtSector {
 
     /// Evaluate the exact inner-sphere two-electron Landé `g_J` expectation
     /// `1 + (G_S - 1) * (v^T S_op v) / (v^T v)` for a CI eigenvector `v_csf` (returns `0.0` for `J = 0`).
-    fn inner_spin_expectation(&self, v_csf: &DVector<f64>) -> f64 {
+    fn inner_spin_expectation(&self, v_csf: &Col<f64>) -> f64 {
         let mut spin_exp = 0.0_f64;
         for &(i, j, s_ij) in &self.ci_spin_triples {
             if i == j {
@@ -982,27 +988,27 @@ impl BlochMqdtSector {
         let nu_eval = 1.0 / (-2.0 * bs.eps0).sqrt();
         let (sin_p, cos_p) = (PI * nu_eval).sin_cos();
         let x_o = if cos_p.abs() >= sin_p.abs() {
-            let rhs = DVector::from_fn(no, |o, _| -bs.wronsk[o] * cos_p * z_open[o]);
-            match bs.m1.lu().solve(&rhs) {
+            let rhs = Col::from_fn(no, |o| -bs.wronsk[o] * cos_p * z_open[o]);
+            match crate::linalg::lu_solve_vec(&bs.m1, &rhs) {
                 Some(v) => v,
                 None => return (1.0, 0.0, ls_s, ls_t, gj_open),
             }
         } else {
-            let rhs = DVector::from_fn(no, |o, _| bs.wronsk[o] * sin_p * z_open[o]);
-            match bs.m2.lu().solve(&rhs) {
+            let rhs = Col::from_fn(no, |o| bs.wronsk[o] * sin_p * z_open[o]);
+            match crate::linalg::lu_solve_vec(&bs.m2, &rhs) {
                 Some(v) => v,
                 None => return (1.0, 0.0, ls_s, ls_t, gj_open),
             }
         };
 
-        let mut x_full = DVector::<f64>::zeros(n_ch);
+        let mut x_full = Col::<f64>::zeros(n_ch);
         for o in 0..no {
             x_full[o] = x_o[o];
         }
         if let Some(x_co) = &bs.x_co {
-            let x_c = -(x_co * &x_o);
+            let x_c = crate::linalg::matvec(x_co, &x_o);
             for ic in 0..(n_ch - no) {
-                x_full[no + ic] = x_c[ic];
+                x_full[no + ic] = -x_c[ic];
             }
         }
 
@@ -1037,7 +1043,7 @@ impl BlochMqdtSector {
         }
 
         // Exact outer `[r_0, inf)` closed-channel norm via Green's identity `N_{out, c} = (1/2) P_c(r0)^2 dL/dE`
-        let p_vec = &bs.p_mat * &x_full;
+        let p_vec = crate::linalg::matvec(&bs.p_mat, &x_full);
         let mut n_out_closed = 0.0_f64;
         let mut gj_closed_out_num = 0.0_f64;
         for c in no..n_ch {
@@ -1073,7 +1079,7 @@ impl BlochMqdtSector {
 
         // Exact coherent inner-sphere `[0, r_0]` CI norm split into open vs closed CSFs
         let n_ci = self.ci_energies_au.len();
-        let mut c_vec = DVector::<f64>::zeros(n_ci);
+        let mut c_vec = Col::<f64>::zeros(n_ci);
         for k in 0..n_ci {
             let de = self.ci_energies_au[k] - bs.e_eval;
             let inv_2de = if de.abs() > 1.0e-12 {
@@ -1088,10 +1094,10 @@ impl BlochMqdtSector {
             }
             c_vec[k] = inv_2de * dot;
         }
-        let v_csf = &self.ci_eigvecs * &c_vec;
+        let v_csf = crate::linalg::matvec(&self.ci_eigvecs, &c_vec);
         let mut n_in_open = 0.0_f64;
         let mut n_in_closed = 0.0_f64;
-        for (i, &amp) in v_csf.iter().enumerate() {
+        for (i, &amp) in crate::linalg::col_as_slice(&v_csf).iter().enumerate() {
             let w = amp * amp;
             if self.ci_csf_is_open[i] {
                 n_in_open += w;
@@ -1125,10 +1131,10 @@ impl BlochMqdtSector {
     }
 
     /// Evaluate the exact `N_ch x N_ch` relativistic Dirac-Bloch $R$-matrix `R_rel(E)` at total energy `e_tot_au`.
-    pub fn eval_r_rel_matrix(&self, e_tot_au: f64, include_buttle: bool) -> DMatrix<f64> {
+    pub fn eval_r_rel_matrix(&self, e_tot_au: f64, include_buttle: bool) -> Mat<f64> {
         let n_ch = self.channels.len();
         let n_ci = self.ci_energies_au.len();
-        let mut r_rel = DMatrix::<f64>::zeros(n_ch, n_ch);
+        let mut r_rel = Mat::<f64>::zeros(n_ch, n_ch);
         for k in 0..n_ci {
             let de = self.ci_energies_au[k] - e_tot_au;
             let inv_2de = if de.abs() > 1.0e-12 {
@@ -1169,8 +1175,8 @@ impl BlochMqdtSector {
         let nu = 1.0 / (-2.0 * eps0).sqrt();
 
         // `K_raw = W^{-1} * M2 * M1^{-1} * W`
-        let m1_inv = bs.m1.lu().try_inverse()?;
-        let mut k_raw = &bs.m2 * m1_inv;
+        let m1_inv = crate::linalg::lu_try_inverse(&bs.m1)?;
+        let mut k_raw = crate::linalg::matmul(&bs.m2, &m1_inv);
         for i in 0..no {
             for j in 0..no {
                 k_raw[(i, j)] *= bs.wronsk[j] / bs.wronsk[i];
@@ -1182,18 +1188,18 @@ impl BlochMqdtSector {
                 k_asymmetry = k_asymmetry.max((k_raw[(i, j)] - k_raw[(j, i)]).abs());
             }
         }
-        let k_eff = 0.5 * (&k_raw + k_raw.transpose());
+        let k_eff = crate::linalg::symmetrize(&k_raw);
 
-        let eig = k_eff.clone().symmetric_eigen();
+        let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&k_eff);
         let mut pairs: Vec<(f64, usize)> =
-            eig.eigenvalues.iter().enumerate().map(|(idx, &lam)| (lam.atan() / PI, idx)).collect();
+            eig_vals.iter().enumerate().map(|(idx, &lam)| (lam.atan() / PI, idx)).collect();
         pairs.sort_by(|a, b| b.0.total_cmp(&a.0));
 
         let eigen_mus: Vec<f64> = pairs.iter().map(|&(mu, _)| mu).collect();
-        let mut eigen_vecs = DMatrix::<f64>::zeros(no, no);
+        let mut eigen_vecs = Mat::<f64>::zeros(no, no);
         for (col, &(_, idx)) in pairs.iter().enumerate() {
             for row in 0..no {
-                eigen_vecs[(row, col)] = eig.eigenvectors[(row, idx)];
+                eigen_vecs[(row, col)] = eig_vecs[(row, idx)];
             }
         }
 
@@ -1254,9 +1260,9 @@ impl BlochMqdtSector {
                     }
 
                     // Bisect while tracking the active eigenchannel eigenvector continuously
-                    let mut v_a = ev0.eigen_vecs.column(rho0).into_owned();
-                    let mut v_b = ev1.eigen_vecs.column(rho1).into_owned();
-                    if v_a.dot(&v_b) < 0.0 {
+                    let mut v_a = ev0.eigen_vecs.col(rho0).to_owned();
+                    let mut v_b = ev1.eigen_vecs.col(rho1).to_owned();
+                    if crate::linalg::dot(v_a.as_ref(), v_b.as_ref()) < 0.0 {
                         v_b = -v_b;
                     }
                     let mut a = prev_nu;
@@ -1272,15 +1278,17 @@ impl BlochMqdtSector {
                         let v_ref = &v_a + &v_b;
                         let j_mid = (0..self.n_open)
                             .max_by(|&j1, &j2| {
-                                v_ref
-                                    .dot(&evm.eigen_vecs.column(j1))
+                                crate::linalg::dot(v_ref.as_ref(), evm.eigen_vecs.col(j1))
                                     .abs()
-                                    .total_cmp(&v_ref.dot(&evm.eigen_vecs.column(j2)).abs())
+                                    .total_cmp(
+                                        &crate::linalg::dot(v_ref.as_ref(), evm.eigen_vecs.col(j2))
+                                            .abs(),
+                                    )
                             })
                             .unwrap_or(0);
                         let fm = wrap_half(mid + evm.eigen_mus[j_mid]);
-                        let mut v_m = evm.eigen_vecs.column(j_mid).into_owned();
-                        if v_ref.dot(&v_m) < 0.0 {
+                        let mut v_m = evm.eigen_vecs.col(j_mid).to_owned();
+                        if crate::linalg::dot(v_ref.as_ref(), v_m.as_ref()) < 0.0 {
                             v_m = -v_m;
                         }
                         if fm.abs() < 1.0e-12 || (b - a).abs() < 1.0e-10 {
@@ -1309,10 +1317,12 @@ impl BlochMqdtSector {
                     let v_ref = &v_a + &v_b;
                     let j_root = (0..self.n_open)
                         .max_by(|&j1, &j2| {
-                            v_ref
-                                .dot(&ev_root.eigen_vecs.column(j1))
+                            crate::linalg::dot(v_ref.as_ref(), ev_root.eigen_vecs.col(j1))
                                 .abs()
-                                .total_cmp(&v_ref.dot(&ev_root.eigen_vecs.column(j2)).abs())
+                                .total_cmp(
+                                    &crate::linalg::dot(v_ref.as_ref(), ev_root.eigen_vecs.col(j2))
+                                        .abs(),
+                                )
                         })
                         .unwrap_or(0);
                     if wrap_half(nu_root + ev_root.eigen_mus[j_root]).abs() >= 1.0e-6 {
@@ -1392,24 +1402,26 @@ mod tests {
         let eval_1e_lu = |kap: i32, eps: f64| -> f64 {
             let bas = &ws.df_bloch.bases[&kap];
             let h_b = &ws.df_bloch.fock_mats[&kap];
-            let u_vec = DVector::from_column_slice(&ws.u_r0_map[&kap]);
-            let l_inv = bas.overlap.clone().cholesky().unwrap().l().try_inverse().unwrap();
-            let mut m = &l_inv * h_b * l_inv.transpose();
+            let u_vec = crate::linalg::col_from_slice(&ws.u_r0_map[&kap]);
+            let l_mat = crate::linalg::cholesky_lower(&bas.overlap).unwrap();
+            let eye = Mat::<f64>::identity(bas.n_dim, bas.n_dim);
+            let l_inv = crate::linalg::solve_lower_triangular_mat(&l_mat, &eye).unwrap();
+            let mut m = crate::linalg::matmul_tr_b(&crate::linalg::matmul(&l_inv, h_b), &l_inv);
             for i in 0..m.nrows() {
                 m[(i, i)] -= eps;
             }
-            let u_o = &l_inv * &u_vec;
-            let x = m.lu().solve(&u_o).unwrap();
-            0.5 * u_o.dot(&x)
+            let u_o = crate::linalg::matvec(&l_inv, &u_vec);
+            let x = crate::linalg::lu_solve_vec(&m, &u_o).unwrap();
+            0.5 * crate::linalg::dot(u_o.as_ref(), x.as_ref())
         };
         let eval_1e_spec = |kap: i32, eps: f64| -> f64 {
             let bas = &ws.df_bloch.bases[&kap];
             let h_b = &ws.df_bloch.fock_mats[&kap];
-            let u_vec = DVector::from_column_slice(&ws.u_r0_map[&kap]);
+            let u_vec = crate::linalg::col_from_slice(&ws.u_r0_map[&kap]);
             let (evals, evecs) = bas.solve_eigen(h_b);
             let mut acc = 0.0;
             for (m, &em) in evals.iter().enumerate() {
-                let um = u_vec.dot(&evecs.column(m));
+                let um = crate::linalg::dot(u_vec.as_ref(), evecs.col(m));
                 acc += 0.5 * um * um / (em - eps);
             }
             acc
@@ -1533,12 +1545,10 @@ mod tests {
         // Verify exact inner-sphere `ci_spin_triples` Landé `g_J` on compact He `1-` (1s2p 3P1/1P1)
         // AND on inner-sphere-dominated bound He `2+` (`1s 3d / 1s 4d 3D2 & 1D2`) where Bloch boundary
         // matching cancels the `kappa/r0` box splitting and restores pure `LS` `g_J = 1.16705 / 1.00000`!
-        let gj_ci_3p1 = 1.0
-            + (G_S - 1.0)
-                * sec_p1.inner_spin_expectation(&sec_p1.ci_eigvecs.column(0).into_owned());
-        let gj_ci_1p1 = 1.0
-            + (G_S - 1.0)
-                * sec_p1.inner_spin_expectation(&sec_p1.ci_eigvecs.column(1).into_owned());
+        let gj_ci_3p1 =
+            1.0 + (G_S - 1.0) * sec_p1.inner_spin_expectation(&sec_p1.ci_eigvecs.col(0).to_owned());
+        let gj_ci_1p1 =
+            1.0 + (G_S - 1.0) * sec_p1.inner_spin_expectation(&sec_p1.ci_eigvecs.col(1).to_owned());
         assert!(
             (gj_ci_3p1 - 1.50116).abs() < 1.0e-3 && (gj_ci_1p1 - 1.0).abs() < 1.0e-3,
             "He inner-sphere 1- CI Lande g_J mismatch: 3P1={gj_ci_3p1:.6}, 1P1={gj_ci_1p1:.6}"

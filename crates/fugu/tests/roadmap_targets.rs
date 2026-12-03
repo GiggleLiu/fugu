@@ -541,8 +541,8 @@ fn target_m2_divalent_parity_and_fj_hyperfine_gate() {
         (4.5, 2, 4.5),
     ] {
         let (_, _, u) = u_ls_to_fj_matrix(l, i_nuc, f);
-        let id = nalgebra::DMatrix::<f64>::identity(u.ncols(), u.ncols());
-        let err = (&u.transpose() * &u - id).abs().max();
+        let id = fugu::Mat::<f64>::identity(u.ncols(), u.ncols());
+        let err = (u.transpose() * &u - id).norm_max();
         assert!(err < 1.0e-13, "U^T U != I for I={i_nuc}, L={l}, F={f}: err={err:.2e}");
     }
 
@@ -722,14 +722,14 @@ fn target_m3_issue_1_expanded_catalog_and_trapped_ions_gate() {
     for i in 0..ng {
         h_he[(i, i)] += -2.0 / grid.r[i];
     }
-    let eig = h_he.symmetric_eigen();
+    let (eig_vals, eig_vecs) = FeDvr::checked_symmetric_eigen(&h_he);
     let w_end = grid.w[ng - 1].sqrt();
-    let surf: Vec<f64> = (0..ng).map(|k| eig.eigenvectors[(ng - 1, k)] / w_end).collect();
+    let surf: Vec<f64> = (0..ng).map(|k| eig_vecs[(ng - 1, k)] / w_end).collect();
     let seaton_z2 = SeatonInterpolator::new_znet(r0, 1, 2.0);
     let e100_he = seaton_z2.verify_exact_hydrogenic_ion(100, 0, 2.0, |e| {
         let mut rm = 0.0;
         for (k, &sk) in surf.iter().enumerate() {
-            rm += 0.5 * sk * sk / (eig.eigenvalues[k] - e);
+            rm += 0.5 * sk * sk / (eig_vals[k] - e);
         }
         rm
     });

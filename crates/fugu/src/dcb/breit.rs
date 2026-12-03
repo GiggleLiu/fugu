@@ -6,11 +6,12 @@
 //!    collapsing magnetic-substate sums into exact angular weights per `(kappa_v, kappa_c, L)`
 //!    and verified to machine precision (`< 1e-12`) against the magnetic-substate oracle.
 
-use nalgebra::DMatrix;
+use colmat::{Mat, Scale};
 
 use crate::angular::{clebsch_gordan, wigner3j};
 use crate::dcb::bspline::{
-    j_from_kappa, l_bar_from_kappa, l_from_kappa, BSplineGrid, DiracSpinor, DkbChannelBasis,
+    j_from_kappa, l_bar_from_kappa, l_from_kappa, BSplineGrid, BreitRetardationKernel, DiracSpinor,
+    DkbChannelBasis, SemiSepKernel,
 };
 
 /// Minimal complex number for exact Pauli `sigma_y` and `i Q` spinor algebra.
@@ -341,12 +342,12 @@ pub enum BreitMode {
 pub fn build_closed_shell_breit_exchange_kernels(
     basis: &DkbChannelBasis,
     core_orbitals: &[DiracSpinor],
-    g_w: &[DMatrix<f64>],
-    b_w: &[DMatrix<f64>],
+    g_w: &[Mat<f64>],
+    b_w: &[Mat<f64>],
     mode: BreitMode,
-) -> DMatrix<f64> {
+) -> Mat<f64> {
     let n = basis.n_dim;
-    let mut f_b = DMatrix::<f64>::zeros(n, n);
+    let mut f_b = Mat::<f64>::zeros(n, n);
     if mode == BreitMode::None || core_orbitals.is_empty() {
         return f_b;
     }
@@ -369,8 +370,8 @@ pub fn build_closed_shell_breit_exchange_kernels(
 
             // m_pq[(iq, col)] = p_col[iq] * qc[iq]  (also equals qc * p_v)
             // m_qp[(iq, col)] = q_col[iq] * pc[iq]  (also equals pc * q_v)
-            let mut m_pq = DMatrix::<f64>::zeros(nq, n);
-            let mut m_qp = DMatrix::<f64>::zeros(nq, n);
+            let mut m_pq = Mat::<f64>::zeros(nq, n);
+            let mut m_qp = Mat::<f64>::zeros(nq, n);
             for col in 0..n {
                 let px = &basis.p_col[col];
                 let qx = &basis.q_col[col];
@@ -381,10 +382,10 @@ pub fn build_closed_shell_breit_exchange_kernels(
             }
 
             let (m_xc_up, m_xc_lo, m_cv_up, m_cv_lo) = if include_ret {
-                let mut x_up = DMatrix::<f64>::zeros(nq, n);
-                let mut x_lo = DMatrix::<f64>::zeros(nq, n);
-                let mut c_up = DMatrix::<f64>::zeros(nq, n);
-                let mut c_lo = DMatrix::<f64>::zeros(nq, n);
+                let mut x_up = Mat::<f64>::zeros(nq, n);
+                let mut x_lo = Mat::<f64>::zeros(nq, n);
+                let mut c_up = Mat::<f64>::zeros(nq, n);
+                let mut c_lo = Mat::<f64>::zeros(nq, n);
                 for col in 0..n {
                     let px = &basis.p_col[col];
                     let qx = &basis.q_col[col];
@@ -399,34 +400,26 @@ pub fn build_closed_shell_breit_exchange_kernels(
                 }
                 (x_up, x_lo, c_up, c_lo)
             } else {
-                (
-                    DMatrix::zeros(0, 0),
-                    DMatrix::zeros(0, 0),
-                    DMatrix::zeros(0, 0),
-                    DMatrix::zeros(0, 0),
-                )
+                (Mat::zeros(0, 0), Mat::zeros(0, 0), Mat::zeros(0, 0), Mat::zeros(0, 0))
             };
-
-            let m_pq_t = m_pq.transpose();
-            let m_qp_t = m_qp.transpose();
-            let m_xc_up_t = if include_ret { m_xc_up.transpose() } else { DMatrix::zeros(0, 0) };
-            let m_xc_lo_t = if include_ret { m_xc_lo.transpose() } else { DMatrix::zeros(0, 0) };
 
             for ang in &angs {
                 let l = ang.l;
                 if ang.g.iter().any(|&v| v.abs() > 1.0e-14) {
-                    let phi_qp = &g_w[l] * &m_qp; // G_w[l] * (pc * qv)
-                    let phi_pq = &g_w[l] * &m_pq; // G_w[l] * (qc * pv)
-                    let eff_p = &phi_qp * ang.g[0] + &phi_pq * ang.g[1];
-                    let eff_q = &phi_qp * ang.g[2] + &phi_pq * ang.g[3];
-                    f_b += &m_pq_t * eff_p + &m_qp_t * eff_q;
+                    let phi_qp = crate::linalg::matmul(&g_w[l], &m_qp); // G_w[l] * (pc * qv)
+                    let phi_pq = crate::linalg::matmul(&g_w[l], &m_pq); // G_w[l] * (qc * pv)
+                    let eff_p = Scale(ang.g[0]) * &phi_qp + Scale(ang.g[1]) * &phi_pq;
+                    let eff_q = Scale(ang.g[2]) * &phi_qp + Scale(ang.g[3]) * &phi_pq;
+                    crate::linalg::matmul_tr_a_add(&mut f_b, 1.0, &m_pq, &eff_p);
+                    crate::linalg::matmul_tr_a_add(&mut f_b, 1.0, &m_qp, &eff_q);
                 }
                 if include_ret && ang.t.iter().any(|&v| v.abs() > 1.0e-14) {
-                    let psi_up = &b_w[l] * &m_cv_up;
-                    let psi_lo = &b_w[l] * &m_cv_lo;
-                    let eff_up = &psi_up * ang.t[0] + &psi_lo * ang.t[1];
-                    let eff_lo = &psi_up * ang.t[2] + &psi_lo * ang.t[3];
-                    f_b += &m_xc_up_t * eff_up + &m_xc_lo_t * eff_lo;
+                    let psi_up = crate::linalg::matmul(&b_w[l], &m_cv_up);
+                    let psi_lo = crate::linalg::matmul(&b_w[l], &m_cv_lo);
+                    let eff_up = Scale(ang.t[0]) * &psi_up + Scale(ang.t[1]) * &psi_lo;
+                    let eff_lo = Scale(ang.t[2]) * &psi_up + Scale(ang.t[3]) * &psi_lo;
+                    crate::linalg::matmul_tr_a_add(&mut f_b, 1.0, &m_xc_up, &eff_up);
+                    crate::linalg::matmul_tr_a_add(&mut f_b, 1.0, &m_xc_lo, &eff_lo);
                 }
             }
         }
@@ -435,25 +428,209 @@ pub fn build_closed_shell_breit_exchange_kernels(
     f_b
 }
 
+/// Assemble the exact closed-shell Breit exchange matrix `F_B` in the DKB basis of channel `basis`
+/// using exact `O(N_q)` semi-separable Coulomb (`coul_ss`) and Breit retardation (`breit_ss`)
+/// operators over compact B-spline span support (`span_active_cols`).
+pub fn build_closed_shell_breit_exchange_fast(
+    grid: &BSplineGrid,
+    basis: &DkbChannelBasis,
+    core_orbitals: &[DiracSpinor],
+    coul_ss: &[SemiSepKernel],
+    breit_ss: &[BreitRetardationKernel],
+    mode: BreitMode,
+) -> Mat<f64> {
+    let n = basis.n_dim;
+    if mode == BreitMode::None || core_orbitals.is_empty() {
+        return Mat::<f64>::zeros(n, n);
+    }
+    let include_ret = mode == BreitMode::FullStaticBreit;
+    let ng = grid.n_gauss;
+    let n_spans = grid.n_spans;
+    let act_cols = &basis.span_active_cols;
+
+    let mut by_kap: std::collections::BTreeMap<i32, Vec<&DiracSpinor>> =
+        std::collections::BTreeMap::new();
+    for orb in core_orbitals {
+        by_kap.entry(orb.kappa).or_default().push(orb);
+    }
+
+    let mut out_rm = vec![0.0_f64; n * n];
+    for (&kap_c, orbs) in &by_kap {
+        let angs = closed_shell_breit_angular(basis.kappa, kap_c);
+        for orb in orbs {
+            let pc = &orb.p;
+            let qc = &orb.q;
+            let dpc = &orb.dp_plus;
+            let dqc = &orb.dq_minus;
+
+            let mut m_pq: Vec<Vec<f64>> = Vec::with_capacity(n_spans);
+            let mut m_qp: Vec<Vec<f64>> = Vec::with_capacity(n_spans);
+            let mut m_xc_up: Vec<Vec<f64>> =
+                Vec::with_capacity(if include_ret { n_spans } else { 0 });
+            let mut m_xc_lo: Vec<Vec<f64>> =
+                Vec::with_capacity(if include_ret { n_spans } else { 0 });
+            let mut m_cv_up: Vec<Vec<f64>> =
+                Vec::with_capacity(if include_ret { n_spans } else { 0 });
+            let mut m_cv_lo: Vec<Vec<f64>> =
+                Vec::with_capacity(if include_ret { n_spans } else { 0 });
+
+            for (e, act) in act_cols.iter().enumerate() {
+                let base = e * ng;
+                let n_act = act.len();
+                let mut pq_e = vec![0.0; n_act * ng];
+                let mut qp_e = vec![0.0; n_act * ng];
+                if include_ret {
+                    let mut xup_e = vec![0.0; n_act * ng];
+                    let mut xlo_e = vec![0.0; n_act * ng];
+                    let mut cup_e = vec![0.0; n_act * ng];
+                    let mut clo_e = vec![0.0; n_act * ng];
+                    for (loc, &col) in act.iter().enumerate() {
+                        let px = &basis.p_col[col][base..base + ng];
+                        let qx = &basis.q_col[col][base..base + ng];
+                        let dpx = &basis.dp_plus_col[col][base..base + ng];
+                        let dqx = &basis.dq_minus_col[col][base..base + ng];
+                        let off = loc * ng;
+                        for q in 0..ng {
+                            let iq = base + q;
+                            pq_e[off + q] = px[q] * qc[iq];
+                            qp_e[off + q] = qx[q] * pc[iq];
+                            xup_e[off + q] = -px[q] * dqc[iq] + dqx[q] * pc[iq];
+                            xlo_e[off + q] = qx[q] * dpc[iq] - dpx[q] * qc[iq];
+                            cup_e[off + q] = -pc[iq] * dqx[q] + dqc[iq] * px[q];
+                            clo_e[off + q] = qc[iq] * dpx[q] - dpc[iq] * qx[q];
+                        }
+                    }
+                    m_xc_up.push(xup_e);
+                    m_xc_lo.push(xlo_e);
+                    m_cv_up.push(cup_e);
+                    m_cv_lo.push(clo_e);
+                } else {
+                    for (loc, &col) in act.iter().enumerate() {
+                        let px = &basis.p_col[col][base..base + ng];
+                        let qx = &basis.q_col[col][base..base + ng];
+                        let off = loc * ng;
+                        for q in 0..ng {
+                            let iq = base + q;
+                            pq_e[off + q] = px[q] * qc[iq];
+                            qp_e[off + q] = qx[q] * pc[iq];
+                        }
+                    }
+                }
+                m_pq.push(pq_e);
+                m_qp.push(qp_e);
+            }
+
+            for ang in &angs {
+                let l = ang.l;
+                if ang.g[0].abs() > 1.0e-14 {
+                    coul_ss[l].contract_blocks_add(
+                        n,
+                        act_cols,
+                        &m_pq,
+                        &m_qp,
+                        ang.g[0],
+                        &mut out_rm,
+                    );
+                }
+                if ang.g[1].abs() > 1.0e-14 {
+                    coul_ss[l].contract_blocks_add(
+                        n,
+                        act_cols,
+                        &m_pq,
+                        &m_pq,
+                        ang.g[1],
+                        &mut out_rm,
+                    );
+                }
+                if ang.g[2].abs() > 1.0e-14 {
+                    coul_ss[l].contract_blocks_add(
+                        n,
+                        act_cols,
+                        &m_qp,
+                        &m_qp,
+                        ang.g[2],
+                        &mut out_rm,
+                    );
+                }
+                if ang.g[3].abs() > 1.0e-14 {
+                    coul_ss[l].contract_blocks_add(
+                        n,
+                        act_cols,
+                        &m_qp,
+                        &m_pq,
+                        ang.g[3],
+                        &mut out_rm,
+                    );
+                }
+                if include_ret {
+                    if ang.t[0].abs() > 1.0e-14 {
+                        breit_ss[l].contract_blocks_add(
+                            n,
+                            act_cols,
+                            &m_xc_up,
+                            &m_cv_up,
+                            ang.t[0],
+                            &mut out_rm,
+                        );
+                    }
+                    if ang.t[1].abs() > 1.0e-14 {
+                        breit_ss[l].contract_blocks_add(
+                            n,
+                            act_cols,
+                            &m_xc_up,
+                            &m_cv_lo,
+                            ang.t[1],
+                            &mut out_rm,
+                        );
+                    }
+                    if ang.t[2].abs() > 1.0e-14 {
+                        breit_ss[l].contract_blocks_add(
+                            n,
+                            act_cols,
+                            &m_xc_lo,
+                            &m_cv_up,
+                            ang.t[2],
+                            &mut out_rm,
+                        );
+                    }
+                    if ang.t[3].abs() > 1.0e-14 {
+                        breit_ss[l].contract_blocks_add(
+                            n,
+                            act_cols,
+                            &m_xc_lo,
+                            &m_cv_lo,
+                            ang.t[3],
+                            &mut out_rm,
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    Mat::from_fn(n, n, |i, j| out_rm[i * n + j])
+}
+
 /// Convenience wrapper assembling `F_B` directly from a `BSplineGrid`.
 pub fn build_closed_shell_breit_exchange(
     grid: &BSplineGrid,
     basis: &DkbChannelBasis,
     core_orbitals: &[DiracSpinor],
     mode: BreitMode,
-) -> DMatrix<f64> {
+) -> Mat<f64> {
     if mode == BreitMode::None || core_orbitals.is_empty() {
-        return DMatrix::<f64>::zeros(basis.n_dim, basis.n_dim);
+        return Mat::<f64>::zeros(basis.n_dim, basis.n_dim);
     }
     let max_l = core_orbitals.iter().map(|o| o.l.max(l_bar_from_kappa(o.kappa))).max().unwrap_or(0)
         + basis.l.max(l_bar_from_kappa(basis.kappa));
-    let g_w: Vec<DMatrix<f64>> = (0..=max_l).map(|l| grid.weighted_coulomb_kernel(l)).collect();
-    let b_w: Vec<DMatrix<f64>> = if mode == BreitMode::FullStaticBreit {
-        (0..=max_l).map(|l| grid.weighted_breit_retardation_kernel(l)).collect()
+    let coul_ss: Vec<SemiSepKernel> =
+        (0..=max_l).map(|l| SemiSepKernel::coulomb(grid, l)).collect();
+    let breit_ss: Vec<BreitRetardationKernel> = if mode == BreitMode::FullStaticBreit {
+        (0..=max_l).map(|l| BreitRetardationKernel::new(grid, l)).collect()
     } else {
         Vec::new()
     };
-    build_closed_shell_breit_exchange_kernels(basis, core_orbitals, &g_w, &b_w, mode)
+    build_closed_shell_breit_exchange_fast(grid, basis, core_orbitals, &coul_ss, &breit_ss, mode)
 }
 
 /// First-order Breit expectation value `<v | F_B | v>` for a single valence spinor `v`
@@ -466,8 +643,8 @@ pub fn first_order_breit_shift_au(
     mode: BreitMode,
 ) -> f64 {
     let fb = build_closed_shell_breit_exchange(grid, basis, core_orbitals, mode);
-    let c = nalgebra::DVector::from_column_slice(&valence.coeffs);
-    c.dot(&(&fb * &c))
+    let c = crate::linalg::col_from_slice(&valence.coeffs);
+    crate::linalg::dot(c.as_ref(), crate::linalg::matvec(&fb, &c).as_ref())
 }
 
 #[cfg(test)]
@@ -510,11 +687,12 @@ mod tests {
             let fb_full =
                 build_closed_shell_breit_exchange(&grid, basis, &core, BreitMode::FullStaticBreit);
             // Check exact Hermiticity of F_B
-            let asym = (&fb_full - fb_full.transpose()).norm() / fb_full.norm().max(1.0e-30);
+            let asym = (&fb_full - fb_full.transpose()).norm_l2() / fb_full.norm_l2().max(1.0e-30);
             assert!(asym < 1.0e-11, "F_B asymmetry = {asym:.3e} for kappa={}", basis.kappa);
 
-            let c = nalgebra::DVector::from_column_slice(&val.coeffs);
-            let fast_val = c.dot(&(&fb_full * &c));
+            let c = crate::linalg::col_from_slice(&val.coeffs);
+            let fast_val =
+                crate::linalg::dot(c.as_ref(), crate::linalg::matvec(&fb_full, &c).as_ref());
 
             let mut oracle_val = 0.0;
             let mut oracle_gaunt = 0.0;
@@ -538,7 +716,8 @@ mod tests {
             // 2b. Verify GauntOnly mode matches pure Gaunt magnetic-substate oracle to < 1e-12
             let fb_gaunt =
                 build_closed_shell_breit_exchange(&grid, basis, &core, BreitMode::GauntOnly);
-            let fast_gaunt = c.dot(&(&fb_gaunt * &c));
+            let fast_gaunt =
+                crate::linalg::dot(c.as_ref(), crate::linalg::matvec(&fb_gaunt, &c).as_ref());
             let rel_g = (fast_gaunt - oracle_gaunt).abs() / oracle_gaunt.abs().max(1.0e-12);
             assert!(
                 rel_g < 1.0e-12,

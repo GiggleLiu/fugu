@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::f64::consts::PI;
 
 use anyhow::{bail, Result};
-use nalgebra::{DMatrix, DVector};
+use colmat::{Col, Mat, Scale};
 use serde::{Deserialize, Serialize};
 
 use crate::angular::{
@@ -759,7 +759,7 @@ impl DivalentAtom {
 
         let dim = basis.len();
         let e0 = basis[target_idx].energy_au();
-        let mut z_mat = DMatrix::<f64>::zeros(dim, dim);
+        let mut z_mat = Mat::<f64>::zeros(dim, dim);
         for i in 0..dim {
             for k in (i + 1)..dim {
                 if basis[i].l.abs_diff(basis[k].l) == 1
@@ -796,25 +796,26 @@ impl DivalentAtom {
             let t = (s_idx as f64) / ((n_pts - 1) as f64);
             let ef_v_cm = e_min_v_cm + t * (e_max_v_cm - e_min_v_cm);
             let ef_au = ef_v_cm / E_AU_V_PER_CM;
-            let mut h = &z_mat * ef_au;
+            let mut h = Scale(ef_au) * &z_mat;
             for (i, lv) in basis.iter().enumerate() {
                 h[(i, i)] += lv.energy_au() - e0;
             }
-            let eig = h.symmetric_eigen();
+            let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
             let mut best_col = 0usize;
             let mut best_ov = -1.0_f64;
             for c in 0..dim {
-                let ov = eig.eigenvectors[(target_idx, c)].powi(2);
+                let ov = eig_vecs[(target_idx, c)].powi(2);
                 if ov > best_ov {
                     best_ov = ov;
                     best_col = c;
                 }
             }
-            let v = eig.eigenvectors.column(best_col);
-            let dip_ea0 = -v.dot(&(&z_mat * v));
+            let v = eig_vecs.col(best_col);
+            let zv = &z_mat * v;
+            let dip_ea0 = -crate::linalg::dot(v, zv.as_ref());
             points.push(StarkPoint {
                 e_field_v_cm: ef_v_cm,
-                energy_shift_mhz: eig.eigenvalues[best_col] * HA_TO_MHZ,
+                energy_shift_mhz: eig_vals[best_col] * HA_TO_MHZ,
                 overlap_sq: best_ov,
                 induced_dipole_ea0: dip_ea0,
             });
@@ -879,7 +880,7 @@ impl DivalentAtom {
 
         let dim = basis.len();
         let e0 = basis[target_idx].energy_au();
-        let mut dia_mat = DMatrix::<f64>::zeros(dim, dim);
+        let mut dia_mat = Mat::<f64>::zeros(dim, dim);
         let mut r2_exp = 0.0;
 
         for i in 0..dim {
@@ -915,22 +916,22 @@ impl DivalentAtom {
             let t = (s_idx as f64) / ((n_pts - 1) as f64);
             let b_g = b_min_g + t * (b_max_g - b_min_g);
             let b_au = b_g / B_AU_GAUSS;
-            let mut h = &dia_mat * (b_au * b_au);
+            let mut h = Scale(b_au * b_au) * &dia_mat;
             for (i, lv) in basis.iter().enumerate() {
                 let lin_au = 0.5 * lv.lande_gj * mj * b_au;
                 h[(i, i)] += (lv.energy_au() - e0) + lin_au;
             }
-            let eig = h.symmetric_eigen();
+            let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
             let mut best_col = 0usize;
             let mut best_ov = -1.0_f64;
             for c in 0..dim {
-                let ov = eig.eigenvectors[(target_idx, c)].powi(2);
+                let ov = eig_vecs[(target_idx, c)].powi(2);
                 if ov > best_ov {
                     best_ov = ov;
                     best_col = c;
                 }
             }
-            let tot_mhz = eig.eigenvalues[best_col] * HA_TO_MHZ;
+            let tot_mhz = eig_vals[best_col] * HA_TO_MHZ;
             let lin_mhz = MU_B_MHZ_PER_G * gj0 * mj * b_g;
             points.push(ZeemanPoint {
                 b_field_gauss: b_g,
@@ -1166,7 +1167,7 @@ impl DivalentAtom {
             let r_au = r_um / A0_UM;
             let inv_r3 = 1.0 / (r_au * r_au * r_au);
 
-            let mut h = DMatrix::<f64>::zeros(dim, dim);
+            let mut h = Mat::<f64>::zeros(dim, dim);
             for (idx, &(_, de, v, _)) in pair_chans.iter().enumerate() {
                 let k = idx + 1;
                 h[(k, k)] = de;
@@ -1174,11 +1175,11 @@ impl DivalentAtom {
                 h[(0, k)] = off;
                 h[(k, 0)] = off;
             }
-            let eig = h.symmetric_eigen();
+            let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
             let mut best_col = 0usize;
             let mut best_ov = -1.0_f64;
             for c in 0..dim {
-                let ov = eig.eigenvectors[(0, c)].powi(2);
+                let ov = eig_vecs[(0, c)].powi(2);
                 if ov > best_ov {
                     best_ov = ov;
                     best_col = c;
@@ -1187,13 +1188,13 @@ impl DivalentAtom {
             let mut top_adm = String::from("none");
             let mut top_adm_w = 0.0_f64;
             for (idx, (_, _, _, lbl_p)) in pair_chans.iter().enumerate() {
-                let w = eig.eigenvectors[(idx + 1, best_col)].powi(2);
+                let w = eig_vecs[(idx + 1, best_col)].powi(2);
                 if w > top_adm_w {
                     top_adm_w = w;
                     top_adm = lbl_p.clone();
                 }
             }
-            let shift_mhz = eig.eigenvalues[best_col] * HA_TO_MHZ;
+            let shift_mhz = eig_vals[best_col] * HA_TO_MHZ;
             let pert_mhz = (c6_ghz_um6 * 1.0e3) / r_um.powi(6);
             curve.push(PairCurvePoint {
                 r_um,
@@ -1715,7 +1716,7 @@ fn eval_single_keff(
     if m_c == 0 {
         return (k00, 1.0, vec![]);
     }
-    let mut a_cc = DMatrix::<f64>::zeros(m_c, m_c);
+    let mut a_cc = Mat::<f64>::zeros(m_c, m_c);
     let mut ncs = vec![0.0; m_c];
     let mut ts = vec![0.0; m_c];
     for c in 0..m_c {
@@ -1729,9 +1730,9 @@ fn eval_single_keff(
         a_cc[(0, 1)] = ser.k_cc_off;
         a_cc[(1, 0)] = ser.k_cc_off;
     }
-    let koc = DVector::from_vec(ser.k_oc.clone());
-    let b = a_cc.lu().solve(&koc).unwrap_or_else(|| DVector::zeros(m_c));
-    let keff = k00 - koc.dot(&b);
+    let koc = crate::linalg::col_from_slice(&ser.k_oc);
+    let b = crate::linalg::lu_solve_vec(&a_cc, &koc).unwrap_or_else(|| Col::zeros(m_c));
+    let keff = k00 - crate::linalg::dot(koc.as_ref(), b.as_ref());
     let mut c_weights = vec![0.0; m_c];
     let mut sum_c = 0.0;
     for c in 0..m_c {
@@ -1915,7 +1916,7 @@ fn eval_k_coupled_d2(ip: f64, rmu: f64, cd: &MqdtCoupledD2Data, e_cm: f64) -> Co
             ncs[c] = (rmu / (cd.closed_thresholds_cm[c] - e_cm).max(1.0)).sqrt();
             ts[c] = (PI * ncs[c]).tan();
         }
-        let mut a_cc = DMatrix::<f64>::zeros(4, 4);
+        let mut a_cc = Mat::<f64>::zeros(4, 4);
         a_cc[(0, 0)] = x[11] + x[12] * e + ts[0];
         a_cc[(1, 1)] = x[13] + x[14] * e + ts[1];
         a_cc[(0, 1)] = x[15];
@@ -1923,12 +1924,12 @@ fn eval_k_coupled_d2(ip: f64, rmu: f64, cd: &MqdtCoupledD2Data, e_cm: f64) -> Co
         a_cc[(2, 2)] = x[16] + x[17] * e + ts[2];
         a_cc[(3, 3)] = x[19] + x[20] * e + ts[3];
 
-        let mut rhs = DMatrix::<f64>::zeros(4, 2);
+        let mut rhs = Mat::<f64>::zeros(4, 2);
         for c in 0..4 {
             rhs[(c, 0)] = k_oc[0][c];
             rhs[(c, 1)] = k_oc[1][c];
         }
-        let b = a_cc.lu().solve(&rhs).unwrap_or_else(|| DMatrix::zeros(4, 2));
+        let b = crate::linalg::lu_solve_mat(&a_cc, &rhs).unwrap_or_else(|| Mat::zeros(4, 2));
         let mut keff = k_oo;
         let mut b_rows = Vec::with_capacity(4);
         for c in 0..4 {

@@ -23,7 +23,7 @@
 use std::collections::BTreeMap;
 
 use crate::par::*;
-use nalgebra::{DMatrix, DVector};
+use colmat::{Mat, Scale};
 
 use crate::angular::wigner6j;
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
@@ -125,7 +125,7 @@ pub struct CiSectorSolution {
     /// Total two-electron energies `E_k` in Hartrees (relative to the `V^{N-2}` closed-shell core).
     pub energies_au: Vec<f64>,
     /// Eigenvector columns `eigvecs[(i_csf, k)]` normalized to `sum_i |C_{i,k}|^2 = 1`.
-    pub eigvecs: DMatrix<f64>,
+    pub eigvecs: Mat<f64>,
 }
 
 impl CiSectorSolution {
@@ -179,24 +179,25 @@ pub(crate) fn phase_f(x: f64) -> f64 {
 ///
 /// Computing from `I + M_k(0)` directly guarantees strict positive-definiteness even if the caller's
 /// `SigmaInfEngine` was built with `include_screening: false`, and avoids double-subtraction loss.
-fn screened_metric_sqrt_from_m0(m0: &DMatrix<f64>) -> DMatrix<f64> {
+fn screened_metric_sqrt_from_m0(m0: &Mat<f64>) -> Mat<f64> {
     let n = m0.nrows();
-    let mut a = 0.5 * (m0 + m0.transpose());
+    let mut a = crate::linalg::symmetrize(m0);
     for i in 0..n {
         a[(i, i)] += 1.0;
     }
-    if let Some(chol) = a.clone().cholesky() {
-        if let Some(l_inv) = chol.l().try_inverse() {
+    if let Some(l_mat) = crate::linalg::cholesky_lower(&a) {
+        let eye = Mat::<f64>::identity(n, n);
+        if let Some(l_inv) = crate::linalg::solve_lower_triangular_mat(&l_mat, &eye) {
             // `A = L L^T  =>  A^{-1} = (L^{-1})^T (L^{-1})`
             return l_inv;
         }
     }
-    let eig = a.symmetric_eigen();
-    let mut out = DMatrix::<f64>::zeros(n, n);
+    let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&a);
+    let mut out = Mat::<f64>::zeros(n, n);
     for col in 0..n {
-        let s = eig.eigenvalues[col].max(1.0e-12).recip().sqrt();
+        let s = eig_vals[col].max(1.0e-12).recip().sqrt();
         for row in 0..n {
-            out[(col, row)] = s * eig.eigenvectors[(row, col)];
+            out[(col, row)] = s * eig_vecs[(row, col)];
         }
     }
     out
@@ -222,7 +223,7 @@ impl DivalentCiSpace {
         struct KapBrueckner {
             kappa: i32,
             cs_orb_ids: Vec<usize>,
-            u_mat: DMatrix<f64>,
+            u_mat: Mat<f64>,
             orbs: Vec<CiValenceOrbital>,
         }
 
@@ -245,11 +246,14 @@ impl DivalentCiSpace {
                 // Bare DHF surface amplitudes `u_dhf[i]` at `r_0` if Bloch basis was supplied
                 let u_dhf: Vec<f64> = if let Some(umap) = u_r0_map {
                     if let Some(u_raw) = umap.get(&kap) {
-                        let u_vec = DVector::from_column_slice(u_raw);
+                        let u_vec = crate::linalg::col_from_slice(u_raw);
                         (0..n_k)
                             .map(|i| {
                                 spec.get(n_occ + i)
-                                    .map(|sp| u_vec.dot(&DVector::from_column_slice(&sp.coeffs)))
+                                    .map(|sp| {
+                                        let c = crate::linalg::col_from_slice(&sp.coeffs);
+                                        crate::linalg::dot(u_vec.as_ref(), c.as_ref())
+                                    })
                                     .unwrap_or(0.0)
                             })
                             .collect()
@@ -269,26 +273,19 @@ impl DivalentCiSpace {
                     let fks0 = eng.compute_state_screening_factors(v0, e_dhf0);
                     let lam = cfg.sigma1_scale_by_kappa.get(&kap).copied().unwrap_or(1.0);
 
-                    let diag_sigma = |e_ev: f64,
-                                      fks: &[f64],
-                                      scale: f64|
-                     -> (Vec<f64>, DMatrix<f64>) {
+                    let diag_sigma = |e_ev: f64, fks: &[f64], scale: f64| -> (Vec<f64>, Mat<f64>) {
                         let sig = eng.sigma_total_matrix_with_fk(orb_ids, e_ev, fks);
-                        let mut h = (&sig + sig.transpose()) * (0.5 * scale);
+                        let mut h = Scale(scale) * crate::linalg::symmetrize(&sig);
                         for i in 0..n_k {
                             h[(i, i)] += e_dhf_vec[i];
                         }
-                        let eig = h.symmetric_eigen();
-                        let mut order: Vec<usize> = (0..n_k).collect();
-                        order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
-                        let evs: Vec<f64> = order.iter().map(|&idx| eig.eigenvalues[idx]).collect();
-                        let mut u = DMatrix::<f64>::zeros(n_k, n_k);
-                        for (new_c, &old_c) in order.iter().enumerate() {
+                        let (evs, mut u) = crate::linalg::symmetric_eigen(&h);
+                        for new_c in 0..n_k {
                             // Fix sign so diagonal overlap with the corresponding DHF orbital is positive
-                            let sign =
-                                if eig.eigenvectors[(new_c, old_c)] < 0.0 { -1.0 } else { 1.0 };
-                            for r in 0..n_k {
-                                u[(r, new_c)] = sign * eig.eigenvectors[(r, old_c)];
+                            if u[(new_c, new_c)] < 0.0 {
+                                for r in 0..n_k {
+                                    u[(r, new_c)] = -u[(r, new_c)];
+                                }
                             }
                         }
                         (evs, u)
@@ -297,7 +294,7 @@ impl DivalentCiSpace {
                     // Self-consistent `ord = 0` ionic target energy (only needed if not overridden)
                     let mut e_eval = e_dhf0;
                     let mut evals = Vec::new();
-                    let mut evecs = DMatrix::<f64>::identity(n_k, n_k);
+                    let mut evecs = Mat::<f64>::identity(n_k, n_k);
                     if !cfg.sigma1_eval_at_threshold
                         || !cfg.target_energies_override.contains_key(&kap)
                     {
@@ -347,7 +344,7 @@ impl DivalentCiSpace {
                     if let Some(&e0_ov) = cfg.target_energies_override.get(&kap) {
                         evs[0] = e0_ov;
                     }
-                    (evs, DMatrix::<f64>::identity(n_k, n_k))
+                    (evs, Mat::<f64>::identity(n_k, n_k))
                 };
 
                 let mut orbs = Vec::with_capacity(n_k);
@@ -406,7 +403,7 @@ impl DivalentCiSpace {
                 if rk == 0 {
                     return table;
                 }
-                let l_scr: Option<DMatrix<f64>> = if cfg.include_sigma2 && has_core {
+                let l_scr: Option<Mat<f64>> = if cfg.include_sigma2 && has_core {
                     eng.static_bare_m0(k).map(screened_metric_sqrt_from_m0)
                 } else {
                     None
@@ -429,8 +426,8 @@ impl DivalentCiSpace {
                         // Transform `(mu, nu) -> (p, q)` for every low-rank component `alpha in 0..rk`:
                         // `B_br(p, q; alpha) = sum_{mu, nu} U1(mu, p) * B_bare(mu, nu; alpha) * U2(nu, q)`
                         // Stored as `mat_br` of shape `rk x (n1 * n2)` so screening is a single GEMM `L_scr * mat_br`!
-                        let mut mat_br = DMatrix::<f64>::zeros(rk, n1 * n2);
-                        let mut slice_buf = DMatrix::<f64>::zeros(n1, n2);
+                        let mut mat_br = Mat::<f64>::zeros(rk, n1 * n2);
+                        let mut slice_buf = Mat::<f64>::zeros(n1, n2);
                         for alpha in 0..rk {
                             for mu in 0..n1 {
                                 let id1 = kb1.cs_orb_ids[mu];
@@ -440,7 +437,10 @@ impl DivalentCiSpace {
                                         eng.cs.b_factor(k, id1, id2).unwrap()[alpha];
                                 }
                             }
-                            let tmp = kb1.u_mat.transpose() * &slice_buf * &kb2.u_mat;
+                            let tmp = crate::linalg::matmul(
+                                &crate::linalg::matmul_tr_a(&kb1.u_mat, &slice_buf),
+                                &kb2.u_mat,
+                            );
                             for p in 0..n1 {
                                 for q in 0..n2 {
                                     mat_br[(alpha, p * n2 + q)] = tmp[(p, q)];
@@ -448,7 +448,11 @@ impl DivalentCiSpace {
                             }
                         }
 
-                        let mat_fin = if let Some(ls) = &l_scr { ls * mat_br } else { mat_br };
+                        let mat_fin = if let Some(ls) = &l_scr {
+                            crate::linalg::matmul(ls, &mat_br)
+                        } else {
+                            mat_br
+                        };
 
                         let ph = phase_f(j1 - j2);
                         for p in 0..n1 {
@@ -563,7 +567,7 @@ impl DivalentCiSpace {
                 parity,
                 csfs,
                 energies_au: Vec::new(),
-                eigvecs: DMatrix::zeros(0, 0),
+                eigvecs: Mat::zeros(0, 0),
             };
         }
 
@@ -586,7 +590,7 @@ impl DivalentCiSpace {
             })
             .collect();
 
-        let mut h_mat = DMatrix::<f64>::zeros(n, n);
+        let mut h_mat = Mat::<f64>::zeros(n, n);
         for (i, row) in rows.into_iter().enumerate() {
             h_mat[(i, i)] = row[0];
             for (k, val) in row.into_iter().enumerate().skip(1) {
@@ -596,17 +600,7 @@ impl DivalentCiSpace {
             }
         }
 
-        let eig = h_mat.symmetric_eigen();
-        let mut order: Vec<usize> = (0..n).collect();
-        order.sort_by(|&a, &b| eig.eigenvalues[a].total_cmp(&eig.eigenvalues[b]));
-
-        let energies_au: Vec<f64> = order.iter().map(|&idx| eig.eigenvalues[idx]).collect();
-        let mut eigvecs = DMatrix::<f64>::zeros(n, n);
-        for (new_c, &old_c) in order.iter().enumerate() {
-            for r in 0..n {
-                eigvecs[(r, new_c)] = eig.eigenvectors[(r, old_c)];
-            }
-        }
+        let (energies_au, eigvecs) = crate::linalg::symmetric_eigen(&h_mat);
 
         CiSectorSolution { j_tot, parity, csfs, energies_au, eigvecs }
     }
@@ -878,7 +872,7 @@ mod tests {
         let m0 = eng_scr.static_bare_m0(1).expect("bare M_1(0) must exist");
         let w0 = eng_scr.static_screened_w0(1).expect("screened W_1(0) must exist");
         let l_scr = screened_metric_sqrt_from_m0(m0);
-        let lhs = l_scr.transpose() * &l_scr;
+        let lhs = crate::linalg::matmul_tr_a(&l_scr, &l_scr);
         let n = w0.nrows();
         for i in 0..n {
             for j in 0..n {

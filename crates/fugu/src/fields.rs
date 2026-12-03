@@ -2,7 +2,7 @@
 //! DC Stark maps, Zeeman + diamagnetic maps, radiative + BBR lifetimes,
 //! two-photon excitation Rabi frequencies, and vapor dielectric constants.
 
-use nalgebra::DMatrix;
+use colmat::{Mat, Scale};
 use serde::{Deserialize, Serialize};
 
 use crate::alkali::AlkaliAtom;
@@ -314,7 +314,7 @@ pub fn compute_stark_map(
     let dim = basis.len();
     let e0 = basis[target_idx].3;
     let ad = atom.data.alpha_d_core_au.value;
-    let mut z_mat = DMatrix::<f64>::zeros(dim, dim);
+    let mut z_mat = Mat::<f64>::zeros(dim, dim);
 
     for i in 0..dim {
         let (_, l1, j1, _, nu1) = basis[i];
@@ -355,24 +355,25 @@ pub fn compute_stark_map(
         let ef_v_cm = e_min_v_cm + t * (e_max_v_cm - e_min_v_cm);
         let ef_au = ef_v_cm / E_AU_V_PER_CM;
 
-        let mut h = &z_mat * ef_au;
+        let mut h = Scale(ef_au) * &z_mat;
         for (i, &(_, _, _, e_au, _)) in basis.iter().enumerate() {
             h[(i, i)] += e_au - e0;
         }
-        let eig = h.symmetric_eigen();
+        let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
         // Follow state with maximum overlap with the bare target state
         let mut best_col = 0usize;
         let mut best_ov = -1.0f64;
         for c in 0..dim {
-            let ov = eig.eigenvectors[(target_idx, c)].powi(2);
+            let ov = eig_vecs[(target_idx, c)].powi(2);
             if ov > best_ov {
                 best_ov = ov;
                 best_col = c;
             }
         }
-        let shift_au = eig.eigenvalues[best_col];
-        let v = eig.eigenvectors.column(best_col);
-        let dip_ea0 = -v.dot(&(&z_mat * v));
+        let shift_au = eig_vals[best_col];
+        let v = eig_vecs.col(best_col);
+        let zv = &z_mat * v;
+        let dip_ea0 = -crate::linalg::dot(v, zv.as_ref());
         points.push(StarkPoint {
             e_field_v_cm: ef_v_cm,
             energy_shift_mhz: shift_au * HA_TO_MHZ,
@@ -437,7 +438,7 @@ pub fn compute_zeeman_map(
     let dim = basis.len();
     let e0 = basis[target_idx].3;
     let ad = atom.data.alpha_d_core_au.value;
-    let mut dia_mat = DMatrix::<f64>::zeros(dim, dim);
+    let mut dia_mat = Mat::<f64>::zeros(dim, dim);
     let mut r2_exp = 0.0;
 
     for i in 0..dim {
@@ -468,22 +469,22 @@ pub fn compute_zeeman_map(
         let b_g = b_min_g + t * (b_max_g - b_min_g);
         let b_au = b_g / B_AU_GAUSS;
 
-        let mut h = &dia_mat * (b_au * b_au);
+        let mut h = Scale(b_au * b_au) * &dia_mat;
         for (i, &(_, l, j, e_au, _)) in basis.iter().enumerate() {
             let lin_au = 0.5 * lande_gj(l, j) * mj * b_au;
             h[(i, i)] += (e_au - e0) + lin_au;
         }
-        let eig = h.symmetric_eigen();
+        let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
         let mut best_col = 0usize;
         let mut best_ov = -1.0f64;
         for c in 0..dim {
-            let ov = eig.eigenvectors[(target_idx, c)].powi(2);
+            let ov = eig_vecs[(target_idx, c)].powi(2);
             if ov > best_ov {
                 best_ov = ov;
                 best_col = c;
             }
         }
-        let tot_mhz = eig.eigenvalues[best_col] * HA_TO_MHZ;
+        let tot_mhz = eig_vals[best_col] * HA_TO_MHZ;
         let lin_mhz = MU_B_MHZ_PER_G * gj0 * mj * b_g;
         points.push(ZeemanPoint {
             b_field_gauss: b_g,
@@ -966,7 +967,7 @@ pub fn single_atom_dressed_energy_au(
     }
 
     let dim = basis.len();
-    let mut h = DMatrix::<f64>::zeros(dim, dim);
+    let mut h = Mat::<f64>::zeros(dim, dim);
     for (i, &(_, l1, j1, e_au, nu1)) in basis.iter().enumerate() {
         let lin_au = 0.5 * lande_gj(l1, j1) * mj * bf_au;
         h[(i, i)] = (e_au - e0) + lin_au;
@@ -1002,17 +1003,17 @@ pub fn single_atom_dressed_energy_au(
         }
     }
 
-    let eig = h.symmetric_eigen();
+    let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
     let mut best_col = 0usize;
     let mut best_ov = -1.0f64;
     for c in 0..dim {
-        let ov = eig.eigenvectors[(target_idx, c)].powi(2);
+        let ov = eig_vecs[(target_idx, c)].powi(2);
         if ov > best_ov {
             best_ov = ov;
             best_col = c;
         }
     }
-    e0 + eig.eigenvalues[best_col]
+    e0 + eig_vals[best_col]
 }
 
 /// Exact Wigner-Eckart branching fraction for a `Delta m_J = +-1` Raman spin-flip

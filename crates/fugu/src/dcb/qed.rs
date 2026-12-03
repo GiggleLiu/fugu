@@ -12,7 +12,7 @@
 use std::f64::consts::PI;
 
 use crate::par::*;
-use nalgebra::DMatrix;
+use colmat::Mat;
 
 use crate::constants::{ALPHA_FS, C_AU};
 use crate::dcb::bspline::{BSplineGrid, DkbChannelBasis};
@@ -566,14 +566,10 @@ impl QedPotentialsOnGrid {
     }
 
     /// Assemble the complete QED radiative potential matrix in the DKB basis of channel `basis`.
-    pub fn build_channel_matrix(
-        &self,
-        grid: &BSplineGrid,
-        basis: &DkbChannelBasis,
-    ) -> DMatrix<f64> {
+    pub fn build_channel_matrix(&self, grid: &BSplineGrid, basis: &DkbChannelBasis) -> Mat<f64> {
         let n = basis.n_dim;
         if !self.cfg.any_enabled() {
-            return DMatrix::<f64>::zeros(n, n);
+            return Mat::<f64>::zeros(n, n);
         }
         let nq = grid.n_quad();
         let a_c = fg_a_coeff(self.z, basis.l, self.cfg.model);
@@ -613,8 +609,8 @@ mod tests {
         let eval_f = |kappa: i32, idx: usize| -> f64 {
             let (basis, states) = solve_one_electron_dirac(z, tiny_nuc, kappa, &grid);
             let h_qed = qed.build_channel_matrix(&grid, &basis);
-            let c = nalgebra::DVector::from_column_slice(&states[idx].coeffs);
-            let de = c.dot(&(&h_qed * &c));
+            let c = crate::linalg::col_from_slice(&states[idx].coeffs);
+            let de = crate::linalg::dot(c.as_ref(), crate::linalg::matvec(&h_qed, &c).as_ref());
             de / scale
         };
 
