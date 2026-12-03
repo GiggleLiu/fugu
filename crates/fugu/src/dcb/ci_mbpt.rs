@@ -492,13 +492,11 @@ impl DivalentCiSpace {
         let jf = j_tot as f64;
         let ph = phase_f(ob.j + oc.j + jf);
         let mut sum = 0.0;
-        for k in k_lo..=k_hi {
+        for (k, b_k) in self.b_scr.iter().enumerate().take(k_hi + 1).skip(k_lo) {
             if !(oa.l + oc.l + k).is_multiple_of(2) || !(ob.l + od.l + k).is_multiple_of(2) {
                 continue;
             }
-            let (Some(bac), Some(bbd)) =
-                (&self.b_scr[k][a * n_orb + c], &self.b_scr[k][b * n_orb + d])
-            else {
+            let (Some(bac), Some(bbd)) = (&b_k[a * n_orb + c], &b_k[b * n_orb + d]) else {
                 continue;
             };
             let w6 = wigner6j(oa.j, ob.j, jf, od.j, oc.j, k as f64);
@@ -528,12 +526,9 @@ impl DivalentCiSpace {
     /// Enumerate all normalized antisymmetrized `jj`-coupled pair CSFs `(a <= b)` for `(j_tot, parity)`.
     pub fn enumerate_csfs(&self, j_tot: usize, parity: usize) -> Vec<(usize, usize)> {
         let jf = j_tot as f64;
-        let n_orb = self.orbs.len();
         let mut csfs = Vec::new();
-        for a in 0..n_orb {
-            let oa = &self.orbs[a];
-            for b in a..n_orb {
-                let ob = &self.orbs[b];
+        for (a, oa) in self.orbs.iter().enumerate() {
+            for (b, ob) in self.orbs.iter().enumerate().skip(a) {
                 if (oa.l + ob.l) % 2 != parity % 2 {
                     continue;
                 }

@@ -576,11 +576,9 @@ fn build_ci_spin_triples(
     };
 
     let mut triples = Vec::new();
-    for i in 0..n_csf {
-        let (a, b) = sector.csfs[i];
+    for (i, &(a, b)) in sector.csfs.iter().enumerate() {
         let norm_ab = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
-        for j in i..n_csf {
-            let (c, d) = sector.csfs[j];
+        for (j, &(c, d)) in sector.csfs.iter().enumerate().skip(i) {
             // Quick filter: one spectator orbital must match across direct or exchange pairings
             if b != d && a != c && b != c && a != d {
                 continue;
