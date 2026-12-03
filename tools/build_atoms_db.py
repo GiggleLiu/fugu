@@ -143,13 +143,15 @@ PUBLISHED_QD = {
         },
     },
     "223Fr": {
-        "source": "Simsarian et al., PRA 59, 195 (1999) / pure ab initio ZORA DFCP for high-n",
+        "source": "Pure ab initio 4c DCB + CBS-EA-CCSD(T) Bloch QDT (fugu); low_n_anchors from Arnold et al. (1990) & Simsarian et al. (1999)",
         "series": {
-            "S1/2": [5.071, 0.25, 0.0],
-            "P1/2": [4.624, 0.38, 0.0],
-            "P3/2": [4.544, 0.40, 0.0],
-            "D3/2": [3.500, 0.05, 0.0],
-            "D5/2": [3.470, 0.05, 0.0],
+            "S1/2": [5.07242, 0.2782, 0.0],
+            "P1/2": [4.60557, 0.3884, 0.0],
+            "P3/2": [4.50697, 0.4175, 0.0],
+            "D3/2": [3.429, 0.1007, 0.0],
+            "D5/2": [3.40731, 0.1242, 0.0],
+            "F5/2": [1.04622, -0.2958, 0.0],
+            "F7/2": [1.04717, -0.3044, 0.0],
         },
         "low_n_anchors": {
             "7S1/2": [32848.872, "Arnold et al., JPB 23, 3511 (1990)"],
@@ -391,8 +393,8 @@ for sp in all_species:
             "Z": 87, "class": "alkali", "core": "[Rn]", "mass_u": 223.0197359,
             "nuclear_spin_I": 1.5, "Ip_cm": 32848.872, "Ip_unc_cm": 0.002,
             "Ip_source": "Arnold et al., JPB 23, 3511 (1990)",
-            "alpha_d_core_au": 20.38, "alpha_q_core_au": 0.0,
-            "core_pol_source": "Safronova et al., PRA 76, 042504 (2007)",
+            "alpha_d_core_au": 20.38, "alpha_q_core_au": 125.95,
+            "core_pol_source": "Safronova et al., PRA 76, 042504 (2007); alpha_q pure ab initio 4c RPA (fugu)",
             "R_mu_cm": 109737.0460,
         }
     else:

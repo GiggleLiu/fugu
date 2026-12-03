@@ -611,31 +611,35 @@ pub struct DkbChannelBasis {
 }
 
 impl DkbChannelBasis {
-    /// Build the Shabaev DKB basis for Dirac partial wave `kappa` on `grid`.
+    /// Build the Shabaev DKB basis for Dirac partial wave `kappa` on `grid` with vanishing cavity
+    /// boundary `P(R) = Q(R) = 0`.
     ///
     /// Requires `grid.order_k >= l + 3` for exact finite-nucleus origin regularity.
     pub fn build(grid: &BSplineGrid, kappa: i32) -> Self {
+        Self::build_inner(grid, kappa, false).0
+    }
+
+    /// Build the unconstrained Shabaev DKB basis for relativistic Bloch R-matrix matching at
+    /// `r_0 = grid.r_max` (`end_idx = n_raw`, zero dropped outer B-splines!), with exact symmetric
+    /// Dirac-Bloch free Hamiltonian `H_0 + L_D(b=0)` (`L_D(0) = c delta(r - r_0) [0 1; 0 0]`):
+    ///   `H_{0,Bloch}[i, j] = <-2c^2 q_i q_j + c ((D_k^+ p_i) q_j + q_i (D_k^+ p_j))>_G`.
+    ///
+    /// Returns `(basis, u_r0)` where `u_r0[col] = P_col(r_0)` is the exact upper-component
+    /// boundary amplitude at `r_0` for solving `(H_Bloch + V - E S) x = u_r0` ->
+    /// `R_rel(E) = P(r_0) / (2 c Q(r_0)) = 0.5 * u_r0^T x`.
+    pub fn build_bloch(grid: &BSplineGrid, kappa: i32) -> (Self, Vec<f64>) {
+        Self::build_inner(grid, kappa, true)
+    }
+
+    fn build_inner(grid: &BSplineGrid, kappa: i32, bloch: bool) -> (Self, Vec<f64>) {
         let l = l_from_kappa(kappa);
         let j = j_from_kappa(kappa);
         let n_raw = grid.n_raw;
         let kf = kappa as f64;
         let inv_2c = 0.5 / C_AU;
 
-        // Pure Shabaev (PRL 93, 130405, 2004) identical-generator Dual Kinetic Balance:
-        // Use the EXACT SAME scalar generator set `{f_i}` (`n_f == n_g`) for both positive-energy
-        // `(f_i, D_k^+ f_i / (2c))` and negative-energy `(D_k^- f_i / (2c), f_i)` branches!
-        //
-        // Origin:
-        // - For |kappa| = 1 (s_{1/2}, p_{1/2}), start at B_1 (O(r^1)):
-        //   kappa = -1 gives D_{-1}^+ B_1(0) = 0 so every q_i(0) = 0;
-        //   kappa = +1 gives D_{+1}^- B_1(0) = 0 so every p_i(0) = 0.
-        //   In both cases the Dirac boundary form [q_i p_j - p_i q_j]_0 vanishes identically!
-        // - For |kappa| >= 2, start at B_2 (O(r^2)), so f_i(0) = f_i'(0) = 0 => p_i(0) = q_i(0) = 0.
-        // Cavity wall r = R:
-        // - Drop B_{n_raw - 2} and B_{n_raw - 1} so f_i(R) = f_i'(R) = 0 => p_i(R) = q_i(R) = 0,
-        //   making both the Dirac boundary form and Breit retardation surface term vanish identically.
         let start_idx = if kappa.unsigned_abs() == 1 { 1usize } else { 2usize };
-        let end_idx = n_raw - 2;
+        let end_idx = if bloch { n_raw } else { n_raw - 2 };
         assert!(start_idx + 2 < end_idx, "Not enough B-splines for DKB basis");
         let shared_gens: Vec<Vec<(usize, f64)>> =
             (start_idx..end_idx).map(|i| vec![(i, 1.0)]).collect();
@@ -651,12 +655,20 @@ impl DkbChannelBasis {
         let mut q_col = Vec::with_capacity(n_dim);
         let mut dp_plus_col = Vec::with_capacity(n_dim);
         let mut dq_minus_col = Vec::with_capacity(n_dim);
+        let mut u_r0 = vec![0.0; n_dim];
+
+        // Exact boundary values & derivatives of open B-splines at `r_0 = grid.r_max`:
+        // Only `B_{n_raw - 1}(r_0) = 1`, `B'_{n_raw - 1}(r_0) = +(k - 1) / h_last`,
+        // `B'_{n_raw - 2}(r_0) = -(k - 1) / h_last` are nonzero!
+        let r0 = grid.r_max;
+        let h_last = grid.edges[grid.n_spans] - grid.edges[grid.n_spans - 1];
+        let d_edge = ((grid.order_k - 1) as f64) / h_last;
 
         let kp1 = kf * (kf + 1.0);
         let km1 = kf * (kf - 1.0);
 
         // Positive-energy branch u_i = (f_i, D_k^+ f_i / (2c))
-        for gen in &f_gens {
+        for (col_idx, gen) in f_gens.iter().enumerate() {
             let mut p = vec![0.0; nq];
             let mut q = vec![0.0; nq];
             let mut dp = vec![0.0; nq];
@@ -678,6 +690,9 @@ impl DkbChannelBasis {
                     q[iq] += coef * inv_2c * d_plus_f;
                     dq[iq] += coef * inv_2c * d_minus_d_plus_f;
                 }
+                if bloch && raw_idx == n_raw - 1 {
+                    u_r0[col_idx] += coef;
+                }
             }
             p_col.push(p);
             q_col.push(q);
@@ -686,7 +701,8 @@ impl DkbChannelBasis {
         }
 
         // Negative-energy branch u_{n_f + i} = (D_k^- g_i / (2c), g_i)
-        for gen in &g_gens {
+        for (loc_idx, gen) in g_gens.iter().enumerate() {
+            let col_idx = n_f + loc_idx;
             let mut p = vec![0.0; nq];
             let mut q = vec![0.0; nq];
             let mut dp = vec![0.0; nq];
@@ -708,6 +724,13 @@ impl DkbChannelBasis {
                     q[iq] += coef * g0;
                     dq[iq] += coef * d_minus_g;
                 }
+                if bloch {
+                    if raw_idx == n_raw - 1 {
+                        u_r0[col_idx] += coef * inv_2c * (d_edge - kf / r0);
+                    } else if raw_idx == n_raw - 2 {
+                        u_r0[col_idx] += coef * inv_2c * (-d_edge);
+                    }
+                }
             }
             p_col.push(p);
             q_col.push(q);
@@ -723,6 +746,7 @@ impl DkbChannelBasis {
                     * (p_col[col][iq] * p_col[col][iq] + q_col[col][iq] * q_col[col][iq]);
             }
             let inv_norm = 1.0 / norm2.sqrt();
+            u_r0[col] *= inv_norm;
             for iq in 0..nq {
                 p_col[col][iq] *= inv_norm;
                 q_col[col][iq] *= inv_norm;
@@ -731,8 +755,7 @@ impl DkbChannelBasis {
             }
         }
 
-        // Assemble exact overlap S and free Dirac Hamiltonian H_0:
-        // H_0[i, j] = <-2c^2 q_i q_j - c p_i (D_k^- q_j) + c q_i (D_k^+ p_j)>_G
+        // Assemble exact overlap S and free Dirac Hamiltonian H_0 (or symmetric H_0 + L_D(0) for Bloch)
         let mut overlap = DMatrix::<f64>::zeros(n_dim, n_dim);
         let mut h_free = DMatrix::<f64>::zeros(n_dim, n_dim);
         let minus_2c2 = -2.0 * C_AU * C_AU;
@@ -740,6 +763,7 @@ impl DkbChannelBasis {
         for i in 0..n_dim {
             let pi = &p_col[i];
             let qi = &q_col[i];
+            let dpi = &dp_plus_col[i];
             for j_col in 0..n_dim {
                 let pj = &p_col[j_col];
                 let qj = &q_col[j_col];
@@ -747,12 +771,22 @@ impl DkbChannelBasis {
                 let dqj = &dq_minus_col[j_col];
                 let mut s_acc = 0.0;
                 let mut h_acc = 0.0;
-                for iq in 0..nq {
-                    let wq = grid.w[iq];
-                    s_acc += wq * (pi[iq] * pj[iq] + qi[iq] * qj[iq]);
-                    h_acc += wq
-                        * (minus_2c2 * qi[iq] * qj[iq] - C_AU * pi[iq] * dqj[iq]
-                            + C_AU * qi[iq] * dpj[iq]);
+                if bloch {
+                    for iq in 0..nq {
+                        let wq = grid.w[iq];
+                        s_acc += wq * (pi[iq] * pj[iq] + qi[iq] * qj[iq]);
+                        h_acc += wq
+                            * (minus_2c2 * qi[iq] * qj[iq]
+                                + C_AU * (dpi[iq] * qj[iq] + qi[iq] * dpj[iq]));
+                    }
+                } else {
+                    for iq in 0..nq {
+                        let wq = grid.w[iq];
+                        s_acc += wq * (pi[iq] * pj[iq] + qi[iq] * qj[iq]);
+                        h_acc += wq
+                            * (minus_2c2 * qi[iq] * qj[iq] - C_AU * pi[iq] * dqj[iq]
+                                + C_AU * qi[iq] * dpj[iq]);
+                    }
                 }
                 overlap[(i, j_col)] = s_acc;
                 h_free[(i, j_col)] = h_acc;
@@ -770,21 +804,24 @@ impl DkbChannelBasis {
         let chol_l_inv =
             l_mat.solve_lower_triangular(&eye).expect("Cholesky lower-triangular solve failed");
 
-        Self {
-            kappa,
-            l,
-            j,
-            n_f,
-            n_g,
-            n_dim,
-            p_col,
-            q_col,
-            dp_plus_col,
-            dq_minus_col,
-            overlap: s_sym,
-            h_free,
-            chol_l_inv,
-        }
+        (
+            Self {
+                kappa,
+                l,
+                j,
+                n_f,
+                n_g,
+                n_dim,
+                p_col,
+                q_col,
+                dp_plus_col,
+                dq_minus_col,
+                overlap: s_sym,
+                h_free,
+                chol_l_inv,
+            },
+            u_r0,
+        )
     }
 
     /// Assemble a local scalar potential matrix `<p_i V p_j + q_i V q_j>_G`.

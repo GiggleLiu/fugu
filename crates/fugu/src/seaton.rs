@@ -110,9 +110,15 @@ pub struct SeatonInterpolator {
 impl SeatonInterpolator {
     pub fn new(r0: f64, l_max: usize) -> Self {
         let mut panels = Vec::with_capacity(l_max + 1);
+        let n_hi = if r0 > 14.0 { 18 } else { 14 };
+        let n_lo = if r0 > 14.0 { 22 } else { 16 };
         for l in 0..=l_max {
-            let p_hi = Self::build_panel(l, r0, -0.008, 0.0, 14);
-            let p_lo = Self::build_panel(l, r0, -0.080, -0.008, 16);
+            // Keep `a_l = prod_{j=1}^l (1 + 2 E j^2)` strictly positive on `p_lo` (`E > -0.5 / l^2`)
+            // and keep `e_min_lo < e_split < 0.0` strictly ordered for all `l` (including `l >= 8`).
+            let e_min_lo = if l >= 3 { (-0.42 / ((l * l) as f64)).max(-0.080) } else { -0.080 };
+            let e_split = (-0.008_f64).max(0.5 * e_min_lo);
+            let p_hi = Self::build_panel(l, r0, e_split, 0.0, n_hi);
+            let p_lo = Self::build_panel(l, r0, e_min_lo, e_split, n_lo);
             panels.push((p_lo, p_hi));
         }
         Self { r0, l_max, panels }
@@ -121,17 +127,28 @@ impl SeatonInterpolator {
     fn build_panel(l: usize, r0: f64, e_min: f64, e_max: f64, n_cheb: usize) -> PanelPoly {
         // Compute exact (g, g') at Chebyshev nodes via exact pure-Coulomb log-derivative L_C(E):
         // Decaying Coulomb solution psi ~ f cos(pi*nu) + g sin(pi*nu) with W(f, g) = s_w.
-        // Determine exact s_w sign once at nu = 6.25.
-        let ea_chk = -0.5 / (6.25 * 6.25);
+        // Determine exact s_w sign once at nu = max(6.25, l + 2.25).
+        let nu_chk = 6.25_f64.max((l as f64) + 2.25);
+        let ea_chk = -0.5 / (nu_chk * nu_chk);
         let lc_chk = outer_logderiv_numerov(ea_chk, l, r0, 0.0, 0.0);
         let (fc, fpc) = seaton_f_exact(ea_chk, l, r0);
-        let lc_hi = outer_logderiv_numerov(-0.5 / (6.5 * 6.5), l, r0, 0.0, 0.0);
-        let (fh, fph) = seaton_f_exact(-0.5 / (6.5 * 6.5), l, r0);
+        let nu_hi = nu_chk + 0.25;
+        let lc_hi = outer_logderiv_numerov(-0.5 / (nu_hi * nu_hi), l, r0, 0.0, 0.0);
+        let (fh, fph) = seaton_f_exact(-0.5 / (nu_hi * nu_hi), l, r0);
         let g_try = 1.0 / (fh * lc_hi - fph);
         let gp_try = lc_hi * g_try;
         let tb_try = (fpc - lc_chk * fc) / (lc_chk * g_try - gp_try);
-        let t_true = (PI * 6.25).tan();
+        let t_true = (PI * nu_chk).tan();
         let sw = if (tb_try - t_true).abs() < (-tb_try - t_true).abs() { 1.0 } else { -1.0 };
+
+        let eval_g_direct = |e_val: f64| -> (f64, f64) {
+            let nu_e = 1.0 / (-2.0 * e_val).sqrt();
+            let lc = outer_logderiv_numerov(e_val, l, r0, 0.0, 0.0);
+            let (f, fp) = seaton_f_exact(e_val, l, r0);
+            let t = (PI * nu_e).tan();
+            let d = fp - lc * f;
+            (-f / t - sw / d, -fp / t - lc * sw / d)
+        };
 
         let mut g_nodes = vec![0.0; n_cheb];
         let mut gp_nodes = vec![0.0; n_cheb];
@@ -146,22 +163,21 @@ impl SeatonInterpolator {
             }
             let nu = 1.0 / (-2.0 * ea).sqrt();
             let frac = (nu - nu.round()).abs();
-            let ea_eval = if frac < 0.02 {
-                let nu_s = nu + 0.04;
-                -0.5 / (nu_s * nu_s)
+            let (gv, gpv) = if frac < 0.025 {
+                // Symmetric interpolation across the removable `tan(pi*nu) = 0` pole in `E`
+                let nu_m = nu - 0.04;
+                let nu_p = nu + 0.04;
+                let e_m = -0.5 / (nu_m * nu_m);
+                let e_p = -0.5 / (nu_p * nu_p);
+                let (gm, gpm) = eval_g_direct(e_m);
+                let (gp, gpp) = eval_g_direct(e_p);
+                let w = (ea - e_m) / (e_p - e_m);
+                ((1.0 - w) * gm + w * gp, (1.0 - w) * gpm + w * gpp)
             } else {
-                ea
+                eval_g_direct(ea)
             };
-            let nu_e = 1.0 / (-2.0 * ea_eval).sqrt();
-            let lc = outer_logderiv_numerov(ea_eval, l, r0, 0.0, 0.0);
-            let (f, fp) = seaton_f_exact(ea_eval, l, r0);
-            let t = (PI * nu_e).tan();
-            let d = fp - lc * f;
-            // Solve (-lc) g + gp = (lc f - fp) / t and (-fp) g + f gp = sw:
-            // g = -f / t - sw / d,  gp = -fp / t - lc * sw / d
-            // Note: check sign of W(f, g) = f*gp - fp*g = -sw*(f*lc - fp)/d = +sw!
-            g_nodes[j] = -f / t - sw / d;
-            gp_nodes[j] = -fp / t - lc * sw / d;
+            g_nodes[j] = gv;
+            gp_nodes[j] = gpv;
         }
         PanelPoly { e_min, e_max, cg: cheb_fit(&g_nodes), cgp: cheb_fit(&gp_nodes) }
     }
@@ -190,8 +206,9 @@ impl SeatonInterpolator {
         let (f, fp, g, gp) = self.eval_fg(e_au, l);
         let num = f - r_mat * fp;
         let den = g - r_mat * gp;
-        // Decaying outer solution: f + tan(pi*nu) g; matching to f - tan(pi*mu) g gives tan(pi*mu) = -(f - R f') / (g - R g')
-        let tan_mu = -num / den;
+        // Decaying outer solution: f + tan(pi*nu) g = f - tan(pi*mu) g (since nu = n - mu).
+        // Matching u / u' = R gives (f - R f') = tan(pi*mu) * (g - R g') => tan(pi*mu) = +(f - R f') / (g - R g').
+        let tan_mu = num / den;
         tan_mu.atan() / PI
     }
 

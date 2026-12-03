@@ -532,6 +532,43 @@ pub struct LccsdCore {
     pub final_residual: f64,
 }
 
+/// $T_1$-transformed low-rank Coulomb factors $\tilde{B}^{(k)}(\tilde{p}_{\text{bra}}, \tilde{q}_{\text{ket}})$
+/// implementing the similarity-transformed two-electron operator $\tilde{H} = e^{-T_1} H_N e^{T_1}$:
+/// bra virtuals are dressed as $\tilde{m} = m - \sum_c t_m^c c$ and ket core holes as
+/// $\tilde{a} = a + \sum_r t_r^a r$ (preserving Dirac $\kappa$ exactly).
+#[derive(Debug, Clone)]
+pub(crate) struct T1CoulombFactors {
+    n_orb: usize,
+    b_t1: Vec<Vec<Option<Vec<f64>>>>,
+    b_vv_col: Vec<BTreeMap<(i32, i32), DMatrix<f64>>>,
+    b_vv_row: Vec<BTreeMap<(i32, i32), DMatrix<f64>>>,
+}
+
+/// Converged core similarity-transformed Hamiltonian $\bar{H} = e^{-T} H_N e^T$ intermediates
+/// shared across all valence EA-CCSD / `CCSDvT` channels.
+#[derive(Debug, Clone)]
+pub struct CcsdHBar {
+    /// Core-virt 1-body intermediate $\bar{F}_{ar}$ (`nc * nv`, nonzero only for $\kappa_a = \kappa_r$).
+    pub f_ar: Vec<f64>,
+    /// Virt-virt 1-body correlation intermediate $\bar{F}_{mr}$ (`nv * nv`, excluding $\varepsilon_m \delta_{mr}$).
+    pub f_mr_bar: Vec<f64>,
+    /// Core-core 1-body correlation intermediate $\bar{F}_{ca}$ (`nc * nc`, excluding $\varepsilon_a \delta_{ca}$).
+    pub f_ca_bar: Vec<f64>,
+    /// Full dressed PH vertex $\bar{W}_{mcar}$ in compact `PhBlock` representation (`1 * T_2` coefficient).
+    pub(crate) w_ph_bar: Vec<[PhBlock; 2]>,
+    /// Converged $T_1$-transformed low-rank Coulomb factors for valence EA-CCSD.
+    pub(crate) t1_coul: T1CoulombFactors,
+}
+
+/// Converged nonlinear closed-core relativistic CCSD solution (`T = T_1 + T_2`) plus $\bar{H}$ intermediates.
+#[derive(Debug, Clone)]
+pub struct CcsdCore {
+    pub core: LccsdCore,
+    pub hbar: CcsdHBar,
+    /// Exact closed-core CCSD correlation energy `E_corr = <0 | H_N e^T | 0>` (Ha).
+    pub e_corr_core_au: f64,
+}
+
 /// Converged valence LCCSD amplitudes `S_v = S_{1v} + S_{2v}` and correlation energy `delta_e_v`.
 #[derive(Debug, Clone)]
 pub struct LccsdValence {
@@ -541,6 +578,10 @@ pub struct LccsdValence {
     pub v_pos: usize,
     /// Converged valence correlation energy `delta E_v` in Hartrees (`E_tot = eps_v + delta E_v`).
     pub delta_e_au: f64,
+    /// All-order perturbative valence triple (`SDpT`) correction `Delta E_v^{(S_3)}` (Ha):
+    /// exact Hermitian partner `<S_{2v} | W_N | T_2>` of the `T_2 -> S_{2v}` coupling (`HH + PH1`),
+    /// restoring complete 3rd-order MBPT (`E^{(3)}`) on top of linearized `SD`.
+    pub delta_e_pt_au: f64,
     /// Valence singles `rho_{m v}` indexed by `i_m in 0..n_v` (`s1[v_pos] == 0.0`).
     pub s1: Vec<f64>,
     /// Valence doubles `rho_k(m, n, v, a)` (`n_h1 = 1, n_h2 = n_core`).
@@ -1084,6 +1125,23 @@ impl DiisMixer {
     }
 }
 
+/// Select a general, element-agnostic core energy cutoff retaining the `max_outer_shells`
+/// least-bound closed core subshells (e.g. `4s, 4p, 3d` on Rb/Sr+; `5s, 5p, 4d` on Cs/Ba+;
+/// `6s, 6p, 5d` on Fr/Ra+). Returns `None` when the atom has `<= max_outer_shells` core subshells.
+pub fn outer_core_energy_cutoff(df: &DiracFockAtom, max_outer_shells: usize) -> Option<f64> {
+    if df.core_orbitals.len() <= max_outer_shells || max_outer_shells == 0 {
+        return None;
+    }
+    let mut energies: Vec<f64> = df.core_orbitals.iter().map(|o| o.energy_au).collect();
+    // Sort descending (least bound first)
+    energies.sort_by(|a, b| b.total_cmp(a));
+    // Place cutoff strictly between the last retained outer shell and the first frozen deep shell,
+    // keeping spin-orbit doublets together when their splitting is tiny.
+    let e_keep = energies[max_outer_shells - 1];
+    let e_drop = energies[max_outer_shells];
+    Some(0.5 * (e_keep + e_drop))
+}
+
 /// Solve the closed-core relativistic LCCSD equations `Delta * T = [W (1 + T)]_{core, conn}`
 /// in spherical-tensor Pandya dual-scheme.
 pub fn solve_lccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> LccsdCore {
@@ -1480,6 +1538,31 @@ pub fn solve_lccsd_valence(
     v_idx: usize,
     cfg: &LccsdConfig,
 ) -> LccsdValence {
+    solve_valence_impl(cs, core, v_idx, cfg, false)
+}
+
+/// Solve the self-consistent relativistic `SDpT` valence equations (Safronova, Johnson &
+/// Derevianko, PRA 60, 4476, 1999), feeding the exact all-order perturbative valence-triple
+/// operator `<m | W_N | S_3(v)>` into BOTH `delta E_v` and the valence singles `S_1` (`m != v`)
+/// on every iteration so strongly correlated `d` orbitals relax consistently without over-collapse.
+///
+/// The converged total `SDpT` correlation energy is `res.delta_e_au + res.delta_e_pt_au`.
+pub fn solve_sdpt_valence(
+    cs: &CoulombSpace,
+    core: &LccsdCore,
+    v_idx: usize,
+    cfg: &LccsdConfig,
+) -> LccsdValence {
+    solve_valence_impl(cs, core, v_idx, cfg, true)
+}
+
+fn solve_valence_impl(
+    cs: &CoulombSpace,
+    core: &LccsdCore,
+    v_idx: usize,
+    cfg: &LccsdConfig,
+    include_pt_in_s1: bool,
+) -> LccsdValence {
     let nc = cs.core_indices.len();
     let nv = cs.virt_indices.len();
     let v_pos = cs
@@ -1696,8 +1779,178 @@ pub fn solve_lccsd_valence(
         })
         .collect();
 
+    // Precompute `S_3 -> S_1` triple-to-singles operator blocks (only when `include_pt_in_s1` is true).
+    // Note: `t_mat_ph1` is already tiny (`nc_act x nc_act`), and `x_m_ph1` packs `X_tilde_k(r, b; m, t)`
+    // for every `m` in `vm_list` (`kappa_m == kappa_v`), making each iteration's `rhs_pt` evaluation
+    // take `< 5 ms` via a single small GEMM per `(k, par)`.
+    let vm_list_opt = cs.virt_pos_by_kap.get(&ov.kappa);
+    let n_vm = vm_list_opt.map_or(0, Vec::len);
+    type Ph1PtPack = (DMatrix<f64>, Vec<DMatrix<f64>>); // (t_mat^T, x_m_list[loc_m])
+    let ph1_pt_data: Vec<[Option<Ph1PtPack>; 2]> = if include_pt_in_s1 && n_vm > 0 {
+        let vm_list = vm_list_opt.unwrap();
+        (0..=cs.k_max)
+            .into_par_iter()
+            .map(|k| {
+                let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+                let build_par = |par: usize| -> Option<Ph1PtPack> {
+                    let blk = &x_tilde_ph[k][par];
+                    let (v_rows, _) = &v_rows_by_k[k][par];
+                    let nv_act = v_rows.len();
+                    let nc_act = blk.rows.len();
+                    if nv_act == 0 || nc_act == 0 {
+                        return None;
+                    }
+                    let mut t_mat = DMatrix::<f64>::zeros(nc_act, nc_act);
+                    for (r_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                        for (c_idx, &(ia, in_)) in blk.rows.iter().enumerate() {
+                            let val = core.t2_tilde.get(k, ib, ia, ir, in_);
+                            if val != 0.0 {
+                                t_mat[(r_idx, c_idx)] = val;
+                            }
+                        }
+                    }
+                    let mut x_m_list = Vec::with_capacity(n_vm);
+                    for &(_, m_orb) in vm_list {
+                        let mut xm = DMatrix::<f64>::zeros(nv_act, nc_act);
+                        for (r_idx, &im_r) in v_rows.iter().enumerate() {
+                            let r_orb = cs.virt_indices[im_r];
+                            for (c_idx, &(ib, it)) in blk.rows.iter().enumerate() {
+                                let b = cs.core_indices[ib];
+                                let t_orb = cs.virt_indices[it];
+                                let xt = cs.x_tilde_k(k, r_orb, b, m_orb, t_orb);
+                                if xt != 0.0 {
+                                    let fac =
+                                        phase_f(cs.orbs[b].j + cs.orbs[t_orb].j + (k as f64) + 1.0)
+                                            * inv_2k1;
+                                    xm[(r_idx, c_idx)] = fac * xt;
+                                }
+                            }
+                        }
+                        x_m_list.push(xm);
+                    }
+                    Some((t_mat.transpose(), x_m_list))
+                };
+                [build_par(0), build_par(1)]
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+
+    // Precompute `HH` triples helper for all `m` in `vm_list`: for each `ia`, `hh_by_m_a[loc_m][ia]`
+    // is `compute_hh_ladder_for_hole_pair(cs, m_orb, a, &core.t2)` (parallelized across `(loc_m, ia)`).
+    let hh_all_m: Vec<Vec<Vec<f64>>> = if include_pt_in_s1 && n_vm > 0 {
+        let vm_list = vm_list_opt.unwrap();
+        vm_list
+            .par_iter()
+            .map(|&(_, m_orb)| {
+                (0..nc)
+                    .map(|ia| {
+                        let a = cs.core_indices[ia];
+                        compute_hh_ladder_for_hole_pair(cs, m_orb, a, &core.t2)
+                    })
+                    .collect()
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+
+    let eval_rhs_pt_all_m = |s2t: &DoublesTensor| -> Vec<f64> {
+        let Some(vm_list) = vm_list_opt else {
+            return Vec::new();
+        };
+        let mut rhs_pt = vec![0.0; vm_list.len()];
+        // 1. T_1 spectator partner
+        for ia in 0..nc {
+            let a = cs.core_indices[ia];
+            let ea = cs.orbs[a].energy_au;
+            let fac = ((2.0 * cs.orbs[a].j + 1.0) / two_jv_p1).sqrt();
+            for ir in 0..nv {
+                let tra = core.t1[ia * nv + ir];
+                if tra == 0.0 {
+                    continue;
+                }
+                let er = cs.orbs[cs.virt_indices[ir]].energy_au;
+                let w = fac * (ea - er) * tra;
+                for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+                    rhs_pt[loc_m] += w * s2t.get(0, 0, ia, pm, ir);
+                }
+            }
+        }
+        // 2. PH1 partner via compact GEMM `s_mat * t_mat^T`
+        let ph1_add: Vec<Vec<f64>> = (0..=cs.k_max)
+            .into_par_iter()
+            .map(|k| {
+                let mut acc = vec![0.0; vm_list.len()];
+                let inv_den = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
+                for par in 0..2 {
+                    let Some((t_mat_t, x_m_list)) = &ph1_pt_data[k][par] else {
+                        continue;
+                    };
+                    let blk = &x_tilde_ph[k][par];
+                    let (v_rows, _) = &v_rows_by_k[k][par];
+                    let nv_act = v_rows.len();
+                    let nc_act = blk.rows.len();
+                    let mut s_mat = DMatrix::<f64>::zeros(nv_act, nc_act);
+                    for (r_idx, &im_r) in v_rows.iter().enumerate() {
+                        for (c_idx, &(ia, in_s)) in blk.rows.iter().enumerate() {
+                            let val = s2t.get(k, 0, ia, im_r, in_s);
+                            if val != 0.0 {
+                                s_mat[(r_idx, c_idx)] = val;
+                            }
+                        }
+                    }
+                    let st_mat = s_mat * t_mat_t;
+                    let st_sl = st_mat.as_slice();
+                    for (loc_m, xm) in x_m_list.iter().enumerate() {
+                        let dot: f64 =
+                            xm.as_slice().iter().zip(st_sl.iter()).map(|(&a, &b)| a * b).sum();
+                        acc[loc_m] += inv_den * dot;
+                    }
+                }
+                acc
+            })
+            .collect();
+        for v_k in ph1_add {
+            for loc_m in 0..vm_list.len() {
+                rhs_pt[loc_m] += v_k[loc_m];
+            }
+        }
+        // 3. HH partner
+        let hh_add: Vec<f64> = (0..vm_list.len())
+            .into_par_iter()
+            .map(|loc_m| {
+                let mut sum = 0.0;
+                for (ia, hh_k) in hh_all_m[loc_m].iter().enumerate().take(nc) {
+                    for k in 0..=cs.k_max {
+                        let inv_den = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
+                        let k_off = k * nv * nv;
+                        let mut s = 0.0;
+                        for im in 0..nv {
+                            let row = k_off + im * nv;
+                            for in_ in 0..nv {
+                                let st = s2t.get(k, 0, ia, im, in_);
+                                if st != 0.0 {
+                                    s += st * hh_k[row + in_];
+                                }
+                            }
+                        }
+                        sum += inv_den * s;
+                    }
+                }
+                sum
+            })
+            .collect();
+        for loc_m in 0..vm_list.len() {
+            rhs_pt[loc_m] += hh_add[loc_m];
+        }
+        rhs_pt
+    };
+
     let mut s2_tilde = build_val_s2_tilde(cs, v_idx, &s2);
     let mut delta_e = 0.0_f64;
+    let mut delta_e_sd_out = 0.0_f64;
     let mut final_res = 1.0_f64;
     let mut iters_done = 0usize;
     let mut diis = DiisMixer::new(6);
@@ -1770,7 +2023,17 @@ pub fn solve_lccsd_valence(
                 }
             }
         }
-        let delta_e_new = rhs_s1[v_pos];
+        delta_e_sd_out = rhs_s1[v_pos];
+        let mut rhs_s1_eff = rhs_s1;
+        if include_pt_in_s1 {
+            if let Some(vm_list) = vm_list_opt {
+                let rhs_pt = eval_rhs_pt_all_m(&s2_tilde);
+                for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+                    rhs_s1_eff[pm] += rhs_pt[loc_m];
+                }
+            }
+        }
+        let delta_e_new = rhs_s1_eff[v_pos];
         // Update delta_e smoothly to keep denominators well-behaved
         let de_diff = (delta_e_new - delta_e).abs();
         delta_e = if iter == 0 {
@@ -1785,7 +2048,7 @@ pub fn solve_lccsd_valence(
                 continue;
             }
             let denom = ev - cs.orbs[cs.virt_indices[im]].energy_au + delta_e;
-            s1_new[im] = rhs_s1[im] / denom;
+            s1_new[im] = rhs_s1_eff[im] / denom;
         }
 
         // 2. Ring 2 (PH2) via compact parity+triangle-blocked GEMMs:
@@ -1964,10 +2227,69 @@ pub fn solve_lccsd_valence(
         }
     }
 
+    // Exact all-order perturbative valence triples (`SDpT`) energy shift:
+    //   Delta E_v^(pT) = <S_{2v} | W_N | T_2> = sum_{k, a, m, n} s2_tilde(k; a, m, n) * (HH_k + PH1_k) / ([jv][k])
+    // This is the exact Hermitian conjugate of the `T_2 -> S_{2v} -> v` (`HH + PH1`) path,
+    // restoring the missing 3p-2h valence-triple (`S_3`) diagrams (complete 3rd-order MBPT!).
+    let mut delta_e_pt = 0.0_f64;
+    for (ia, hh_k) in hh_by_a.iter().enumerate().take(nc) {
+        let a = cs.core_indices[ia];
+        let la = cs.orbs[a].l;
+        let par_va = (ov.l + la) % 2;
+        for im in 0..nv {
+            let m = cs.virt_indices[im];
+            let lm = cs.orbs[m].l;
+            let par_vm = (ov.l + lm) % 2;
+            for in_ in 0..nv {
+                let n = cs.virt_indices[in_];
+                if (lm + cs.orbs[n].l) % 2 != par_va {
+                    continue;
+                }
+                let col_an = ia * nv + in_;
+                for k in 0..=cs.k_max {
+                    let r_v = v_rows_by_k[k][par_vm].1[im];
+                    let c_a = x_tilde_ph[k][par_vm].row_of[col_an];
+                    if r_v == usize::MAX || c_a == usize::MAX {
+                        continue;
+                    }
+                    let st = s2_tilde.get(k, 0, ia, im, in_);
+                    if st == 0.0 {
+                        continue;
+                    }
+                    let idx = (k * nv + im) * nv + in_;
+                    let coup = hh_k[idx] + ph1_static[k][par_vm][(r_v, c_a)];
+                    delta_e_pt += st * coup / (two_jv_p1 * ((2 * k + 1) as f64));
+                }
+            }
+        }
+    }
+
+    // Add exact spectator `|v m; a> <-> T_2` (`T_1` Hermitian partner) triple contribution:
+    //   sum_{a, m: kap_m == kap_a} sqrt([ja]/[jv]) * (eps_a - eps_m) * t_m^a * s2_tilde_0(v, m; v, a)
+    // At 3rd order, `(eps_a - eps_m)` cancels the denominator of `s2_tilde_0`, matching `s1_static_t1[v_pos]`!
+    for ia in 0..nc {
+        let a = cs.core_indices[ia];
+        let ea = cs.orbs[a].energy_au;
+        let ja = cs.orbs[a].j;
+        let fac = ((2.0 * ja + 1.0) / two_jv_p1).sqrt();
+        for im in 0..nv {
+            let tma = core.t1[ia * nv + im];
+            if tma == 0.0 {
+                continue;
+            }
+            let s0 = s2_tilde.get(0, 0, ia, v_pos, im);
+            if s0 != 0.0 {
+                let em = cs.orbs[cs.virt_indices[im]].energy_au;
+                delta_e_pt += fac * (ea - em) * tma * s0;
+            }
+        }
+    }
+
     LccsdValence {
         v_idx,
         v_pos,
-        delta_e_au: delta_e,
+        delta_e_au: if include_pt_in_s1 { delta_e_sd_out } else { delta_e },
+        delta_e_pt_au: delta_e_pt,
         s1,
         s2,
         s2_tilde,
@@ -1975,6 +2297,4004 @@ pub fn solve_lccsd_valence(
         iterations: iters_done,
         final_residual: final_res,
     }
+}
+
+impl T1CoulombFactors {
+    /// Build $T_1$-transformed low-rank Coulomb factors $\tilde{B}^{(k)}(\tilde{p}_{\text{bra}}, \tilde{q}_{\text{ket}})$
+    /// and pre-packed `b_vv_col`/`b_vv_row` blocks for $e^{-T_1} H_N e^{T_1}$.
+    fn build(cs: &CoulombSpace, t1: &[f64]) -> Self {
+        let n_orb = cs.orbs.len();
+        let nc = cs.core_indices.len();
+        let nv = cs.virt_indices.len();
+        let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+
+        // Precompute sparse per-virtual core list `(ic, c_orb, t_m^c)` and per-core virt list `(im, m_orb, t_m^a)`
+        let mut t1_by_virt: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n_orb];
+        let mut t1_by_core: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n_orb];
+        for ia in 0..nc {
+            let a = cs.core_indices[ia];
+            for im in 0..nv {
+                let val = t1[ia * nv + im];
+                if val.abs() > 1.0e-18 {
+                    let m = cs.virt_indices[im];
+                    t1_by_virt[m].push((a, val));
+                    t1_by_core[a].push((m, val));
+                }
+            }
+        }
+
+        let b_t1: Vec<Vec<Option<Vec<f64>>>> = (0..=k_coul_max)
+            .into_par_iter()
+            .map(|k| {
+                let rk = cs.rank(k);
+                let raw = &cs.b_tensors[k];
+                // Step 1: bra-virtual transform `B1(m, q) = B(m, q) - sum_c t_m^c B(c, q)`
+                let mut step1 = raw.clone();
+                for &m in &cs.virt_indices {
+                    let pairs = &t1_by_virt[m];
+                    if pairs.is_empty() {
+                        continue;
+                    }
+                    for q in 0..n_orb {
+                        let Some(dst) = step1[m * n_orb + q].as_mut() else {
+                            continue;
+                        };
+                        for &(c, tmc) in pairs {
+                            if let Some(src) = raw[c * n_orb + q].as_deref() {
+                                for alpha in 0..rk {
+                                    dst[alpha] -= tmc * src[alpha];
+                                }
+                            }
+                        }
+                    }
+                }
+                // Step 2: ket-core transform `B2(p, a) = B1(p, a) + sum_r t_r^a B1(p, r)`
+                let mut step2 = step1.clone();
+                for p in 0..n_orb {
+                    for &a in &cs.core_indices {
+                        let pairs = &t1_by_core[a];
+                        if pairs.is_empty() {
+                            continue;
+                        }
+                        let Some(dst) = step2[p * n_orb + a].as_mut() else {
+                            continue;
+                        };
+                        for &(r, tra) in pairs {
+                            if let Some(src) = step1[p * n_orb + r].as_deref() {
+                                for alpha in 0..rk {
+                                    dst[alpha] += tra * src[alpha];
+                                }
+                            }
+                        }
+                    }
+                }
+                step2
+            })
+            .collect();
+
+        // Pack `b_vv_col` and `b_vv_row` from `b_t1` for zero-copy T1-dressed PP-ladder GEMMs
+        type KappaBlockMap = BTreeMap<(i32, i32), DMatrix<f64>>;
+        let kappas: Vec<i32> = cs.virt_pos_by_kap.keys().copied().collect();
+        let (b_vv_col, b_vv_row): (Vec<KappaBlockMap>, Vec<KappaBlockMap>) = (0..=k_coul_max)
+            .into_par_iter()
+            .map(|k| {
+                let rk = cs.rank(k);
+                let mut col_map = BTreeMap::new();
+                let mut row_map = BTreeMap::new();
+                for &km in &kappas {
+                    let vm = &cs.virt_pos_by_kap[&km];
+                    let nm = vm.len();
+                    for &kr in &kappas {
+                        if !cs.b_vv_col[k].contains_key(&(km, kr)) {
+                            continue;
+                        }
+                        let vr = &cs.virt_pos_by_kap[&kr];
+                        let nr = vr.len();
+                        let mut mc = DMatrix::<f64>::zeros(nr, rk * nm);
+                        let mut mr = DMatrix::<f64>::zeros(nm, nr * rk);
+                        for (im, &(_, om)) in vm.iter().enumerate() {
+                            for (ir, &(_, or_)) in vr.iter().enumerate() {
+                                let bf = b_t1[k][om * n_orb + or_].as_ref().unwrap();
+                                for (alpha, &val) in bf.iter().enumerate() {
+                                    mc[(ir, im * rk + alpha)] = val;
+                                    mr[(im, ir + nr * alpha)] = val;
+                                }
+                            }
+                        }
+                        col_map.insert((km, kr), mc);
+                        row_map.insert((km, kr), mr);
+                    }
+                }
+                (col_map, row_map)
+            })
+            .unzip();
+
+        Self { n_orb, b_t1, b_vv_col, b_vv_row }
+    }
+
+    #[inline]
+    fn b_factor(&self, k: usize, bra: usize, ket: usize) -> Option<&[f64]> {
+        self.b_t1.get(k)?[bra * self.n_orb + ket].as_deref()
+    }
+
+    #[inline]
+    fn x_k(&self, k: usize, p: usize, q: usize, r: usize, s: usize) -> f64 {
+        let (Some(bpr), Some(bqs)) = (self.b_factor(k, p, r), self.b_factor(k, q, s)) else {
+            return 0.0;
+        };
+        let mut dot = 0.0;
+        for (x, y) in bpr.iter().zip(bqs.iter()) {
+            dot += x * y;
+        }
+        phase_int(k as i32) * dot
+    }
+
+    fn x_tilde_k(
+        &self,
+        cs: &CoulombSpace,
+        k: usize,
+        p: usize,
+        q: usize,
+        r: usize,
+        s: usize,
+    ) -> f64 {
+        let mut val = self.x_k(k, p, q, r, s);
+        let op = &cs.orbs[p];
+        let oq = &cs.orbs[q];
+        let or_ = &cs.orbs[r];
+        let os = &cs.orbs[s];
+        let k_lo = op.l.abs_diff(os.l).max(oq.l.abs_diff(or_.l));
+        let k_hi = (op.l + os.l).min(oq.l + or_.l).min(self.b_t1.len().saturating_sub(1));
+        let two_k_p1 = (2 * k + 1) as f64;
+        for kp in k_lo..=k_hi {
+            if !(op.l + os.l + kp).is_multiple_of(2) || !(oq.l + or_.l + kp).is_multiple_of(2) {
+                continue;
+            }
+            let w6 = wigner6j(op.j, or_.j, k as f64, oq.j, os.j, kp as f64);
+            if w6 == 0.0 {
+                continue;
+            }
+            val += two_k_p1 * w6 * self.x_k(kp, p, q, s, r);
+        }
+        val
+    }
+}
+
+/// Simultaneous $T_1$-dressed particle-particle ladder `PP_k(m, n; h1, h2)` AND core-core
+/// `J`-scheme contraction `Z_J(c, d; h1, h2) = sum_{r, s} V_J(c, d; r, s) rho_J(r, s)`
+/// (used for nonlinear $T_2^2$ `W_cdab` in core CCSD and the 3-body `E2` term in valence EA-CCSD).
+fn compute_pp_ladder_and_z_cd(
+    cs: &CoulombSpace,
+    t1_coul: &T1CoulombFactors,
+    h1_orb: usize,
+    h2_orb: usize,
+    rho_slice: impl Fn(usize, usize, usize) -> f64,
+) -> (Vec<f64>, BTreeMap<usize, Vec<f64>>) {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let j1 = cs.orbs[h1_orb].j;
+    let j2 = cs.orbs[h2_orb].j;
+    let par_h = (cs.orbs[h1_orb].l + cs.orbs[h2_orb].l) % 2;
+
+    let j_lo = (j1 - j2).abs().round() as usize;
+    let j_hi = (j1 + j2).round() as usize;
+    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let kappas: Vec<i32> = cs.virt_pos_by_kap.keys().copied().collect();
+
+    let mut pp_k = vec![0.0; (cs.k_max + 1) * nv * nv];
+    let mut z_cd_by_j: BTreeMap<usize, Vec<f64>> = BTreeMap::new();
+
+    for j_tot in j_lo..=j_hi {
+        let jf = j_tot as f64;
+        let mut ch_pairs: Vec<(i32, i32)> = Vec::new();
+        for &ka in &kappas {
+            let la = l_from_kappa(ka);
+            let ja = j_from_kappa(ka);
+            for &kb in &kappas {
+                let lb = l_from_kappa(kb);
+                let jb = j_from_kappa(kb);
+                if (la + lb) % 2 != par_h {
+                    continue;
+                }
+                if jf < (ja - jb).abs() - 1.0e-9 || jf > ja + jb + 1.0e-9 {
+                    continue;
+                }
+                ch_pairs.push((ka, kb));
+            }
+        }
+        if ch_pairs.is_empty() {
+            continue;
+        }
+
+        let mut by_km: BTreeMap<i32, Vec<(usize, i32)>> = BTreeMap::new();
+        for (im_pair, &(km, kn)) in ch_pairs.iter().enumerate() {
+            by_km.entry(km).or_default().push((im_pair, kn));
+        }
+
+        // Step 1: transform rho_k(r, s) -> rho_J^T(s, r)
+        let mut rho_jt_blocks: Vec<Option<DMatrix<f64>>> = Vec::with_capacity(ch_pairs.len());
+        for &(kr, ks) in &ch_pairs {
+            let vr = &cs.virt_pos_by_kap[&kr];
+            let vs = &cs.virt_pos_by_kap[&ks];
+            let jr = j_from_kappa(kr);
+            let js = j_from_kappa(ks);
+            let k_lo = ((jr - j1).abs().max((js - j2).abs())).round() as usize;
+            let k_hi = ((jr + j1).min(js + j2)).round() as usize;
+            let mut k_weights: Vec<(usize, f64)> = Vec::new();
+            for k in k_lo..=k_hi.min(cs.k_max) {
+                let w6 = wigner6j(jr, js, jf, j2, j1, k as f64);
+                if w6 != 0.0 {
+                    k_weights.push((k, phase_f(js + j1 + jf + k as f64) * w6));
+                }
+            }
+            let mut mat_t = DMatrix::<f64>::zeros(vs.len(), vr.len());
+            let mut max_abs = 0.0_f64;
+            for (ir, &(pr, _)) in vr.iter().enumerate() {
+                for (is_, &(ps, _)) in vs.iter().enumerate() {
+                    let mut acc = 0.0;
+                    for &(k, wt) in &k_weights {
+                        acc += wt * rho_slice(k, pr, ps);
+                    }
+                    mat_t[(is_, ir)] = acc;
+                    max_abs = max_abs.max(acc.abs());
+                }
+            }
+            if max_abs > 1.0e-18 {
+                rho_jt_blocks.push(Some(mat_t));
+            } else {
+                rho_jt_blocks.push(None);
+            }
+        }
+
+        // Step 2a: contract T1-dressed PP_J(m, n) = sum_{r, s} V^{T1}_J(mn; rs) rho_J(r, s)
+        let mut pp_j_blocks: Vec<DMatrix<f64>> = ch_pairs
+            .iter()
+            .map(|&(km, kn)| {
+                DMatrix::<f64>::zeros(cs.virt_pos_by_kap[&km].len(), cs.virt_pos_by_kap[&kn].len())
+            })
+            .collect();
+
+        // Step 2b: simultaneously contract bare core-core Z_J(c, d) = sum_{r, s} V_J(cd; rs) rho_J(r, s)
+        let mut z_cd = vec![0.0; nc * nc];
+        let mut core_pairs_j: Vec<(usize, usize)> = Vec::new();
+        for ic in 0..nc {
+            let oc = &cs.orbs[cs.core_indices[ic]];
+            for id in 0..nc {
+                let od = &cs.orbs[cs.core_indices[id]];
+                if (oc.l + od.l) % 2 != par_h {
+                    continue;
+                }
+                if jf < (oc.j - od.j).abs() - 1.0e-9 || jf > oc.j + od.j + 1.0e-9 {
+                    continue;
+                }
+                core_pairs_j.push((ic, id));
+            }
+        }
+
+        for (ir_pair, &(kr, ks)) in ch_pairs.iter().enumerate() {
+            let Some(rho_jt) = &rho_jt_blocks[ir_pair] else {
+                continue;
+            };
+            let vr = &cs.virt_pos_by_kap[&kr];
+            let vs = &cs.virt_pos_by_kap[&ks];
+            let lr = l_from_kappa(kr);
+            let ls = l_from_kappa(ks);
+            let jr = j_from_kappa(kr);
+            let js = j_from_kappa(ks);
+            let nr = vr.len();
+            let ns = vs.len();
+
+            for (&km, kn_list) in &by_km {
+                let lm = l_from_kappa(km);
+                let jm = j_from_kappa(km);
+                let nm = cs.virt_pos_by_kap[&km].len();
+                let k1_lo = lm.abs_diff(lr);
+                let k1_hi = (lm + lr).min(k_coul_max);
+                for k1 in k1_lo..=k1_hi {
+                    if !(lm + lr + k1).is_multiple_of(2) {
+                        continue;
+                    }
+                    let Some(b_col) = t1_coul.b_vv_col[k1].get(&(km, kr)) else {
+                        continue;
+                    };
+                    let mut active_kns: Vec<(usize, i32, f64)> = Vec::new();
+                    for &(im_pair, kn) in kn_list {
+                        let ln = l_from_kappa(kn);
+                        if !(ln + ls + k1).is_multiple_of(2) || k1 < ln.abs_diff(ls) || k1 > ln + ls
+                        {
+                            continue;
+                        }
+                        if !t1_coul.b_vv_row[k1].contains_key(&(kn, ks)) {
+                            continue;
+                        }
+                        let jn = j_from_kappa(kn);
+                        let w6 = wigner6j(jm, jn, jf, js, jr, k1 as f64);
+                        if w6 != 0.0 {
+                            active_kns.push((im_pair, kn, phase_f(jn + jr + jf) * w6));
+                        }
+                    }
+                    if active_kns.is_empty() {
+                        continue;
+                    }
+                    let rk = cs.rank(k1);
+                    let tmp = rho_jt * b_col;
+                    let tmp_view = DMatrixView::from_slice(tmp.as_slice(), ns * rk, nm);
+                    for (im_pair, kn, ang_fac) in active_kns {
+                        let b_row = &t1_coul.b_vv_row[k1][&(kn, ks)];
+                        let prod = b_row * tmp_view;
+                        let target = &mut pp_j_blocks[im_pair];
+                        let nn = prod.nrows();
+                        for in_ in 0..nn {
+                            for im in 0..nm {
+                                target[(im, in_)] += ang_fac * prod[(in_, im)];
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Core-core Z_J(c, d) contraction using bare `cs.b_factor(k1, c, r)` and `cs.b_factor(k1, d, s)`
+            for &(ic, id) in &core_pairs_j {
+                let c = cs.core_indices[ic];
+                let d = cs.core_indices[id];
+                let oc = &cs.orbs[c];
+                let od = &cs.orbs[d];
+                let k1_lo = oc.l.abs_diff(lr).max(od.l.abs_diff(ls));
+                let k1_hi = (oc.l + lr).min(od.l + ls).min(k_coul_max);
+                for k1 in k1_lo..=k1_hi {
+                    if !(oc.l + lr + k1).is_multiple_of(2) || !(od.l + ls + k1).is_multiple_of(2) {
+                        continue;
+                    }
+                    let w6 = wigner6j(oc.j, od.j, jf, js, jr, k1 as f64);
+                    if w6 == 0.0 {
+                        continue;
+                    }
+                    let rk = cs.rank(k1);
+                    if rk == 0
+                        || cs.b_factor(k1, c, vr[0].1).is_none()
+                        || cs.b_factor(k1, d, vs[0].1).is_none()
+                    {
+                        continue;
+                    }
+                    let mut b_cr = DMatrix::<f64>::zeros(nr, rk);
+                    for (ir, &(_, r_orb)) in vr.iter().enumerate() {
+                        let bf = cs.b_factor(k1, c, r_orb).unwrap();
+                        for alpha in 0..rk {
+                            b_cr[(ir, alpha)] = bf[alpha];
+                        }
+                    }
+                    let tmp_c = rho_jt * b_cr; // ns x rk
+                    let mut dot = 0.0;
+                    for (is_, &(_, s_orb)) in vs.iter().enumerate() {
+                        let bf = cs.b_factor(k1, d, s_orb).unwrap();
+                        for alpha in 0..rk {
+                            dot += tmp_c[(is_, alpha)] * bf[alpha];
+                        }
+                    }
+                    z_cd[ic * nc + id] += phase_f(od.j + jr + jf) * w6 * dot;
+                }
+            }
+        }
+
+        if z_cd.iter().any(|&v| v.abs() > 1.0e-18) {
+            z_cd_by_j.insert(j_tot, z_cd);
+        }
+
+        // Step 3: inverse-transform PP_J(m, n) -> PP_k(m, n)
+        let two_j_p1 = (2 * j_tot + 1) as f64;
+        for (im_pair, &(km, kn)) in ch_pairs.iter().enumerate() {
+            let pp_j = &pp_j_blocks[im_pair];
+            let vm = &cs.virt_pos_by_kap[&km];
+            let vn = &cs.virt_pos_by_kap[&kn];
+            let jm = j_from_kappa(km);
+            let jn = j_from_kappa(kn);
+            let k_lo = ((jm - j1).abs().max((jn - j2).abs())).round() as usize;
+            let k_hi = ((jm + j1).min(jn + j2)).round() as usize;
+            for k in k_lo..=k_hi.min(cs.k_max) {
+                let w6 = wigner6j(jm, jn, jf, j2, j1, k as f64);
+                if w6 == 0.0 {
+                    continue;
+                }
+                let wt = ((2 * k + 1) as f64) * two_j_p1 * phase_f(jn + j1 + jf + k as f64) * w6;
+                let k_off = k * nv;
+                for (im, &(pm, _)) in vm.iter().enumerate() {
+                    let row_off = (k_off + pm) * nv;
+                    for (in_, &(pn, _)) in vn.iter().enumerate() {
+                        pp_k[row_off + pn] += wt * pp_j[(im, in_)];
+                    }
+                }
+            }
+        }
+    }
+
+    (pp_k, z_cd_by_j)
+}
+
+/// Generalized hole-hole ladder `HH_k(m, n; h1, h2)` using an arbitrary `x_cd(k, c, d)` vertex
+/// (e.g. $T_1$-dressed `X_k^{T1}(c, d; h1, h2)`) plus an optional extra `J`-scheme `z_cd_by_j`
+/// contribution (for nonlinear $T_2^2$ `W_cdab` and valence 3-body `E2`).
+#[allow(clippy::too_many_arguments)]
+fn compute_hh_ladder_general(
+    cs: &CoulombSpace,
+    j1: f64,
+    l1: usize,
+    j2: f64,
+    l2: usize,
+    core_t2: &DoublesTensor,
+    x_cd: impl Fn(usize, usize, usize) -> f64,
+    extra_v_j: Option<&BTreeMap<usize, Vec<f64>>>,
+) -> Vec<f64> {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let par_h = (l1 + l2) % 2;
+    let j_lo = (j1 - j2).abs().round() as usize;
+    let j_hi = (j1 + j2).round() as usize;
+    let kappas: Vec<i32> = cs.virt_pos_by_kap.keys().copied().collect();
+
+    let mut hh_k = vec![0.0; (cs.k_max + 1) * nv * nv];
+
+    for j_tot in j_lo..=j_hi {
+        let jf = j_tot as f64;
+        let two_j_p1 = (2 * j_tot + 1) as f64;
+        let z_j_opt = extra_v_j.and_then(|m| m.get(&j_tot));
+
+        let mut v_cd_j = Vec::new();
+        for ic in 0..nc {
+            let c = cs.core_indices[ic];
+            let jc = cs.orbs[c].j;
+            let lc = cs.orbs[c].l;
+            for id in 0..nc {
+                let d = cs.core_indices[id];
+                let jd = cs.orbs[d].j;
+                let ld = cs.orbs[d].l;
+                if (lc + ld) % 2 != par_h {
+                    continue;
+                }
+                if jf < (jc - jd).abs() - 1.0e-9 || jf > jc + jd + 1.0e-9 {
+                    continue;
+                }
+                let k_lo = lc.abs_diff(l1).max(ld.abs_diff(l2));
+                let k_hi = (lc + l1).min(ld + l2).min(cs.k_max);
+                let mut vj = z_j_opt.map_or(0.0, |z| z[ic * nc + id]);
+                for k in k_lo..=k_hi {
+                    if !(lc + l1 + k).is_multiple_of(2) || !(ld + l2 + k).is_multiple_of(2) {
+                        continue;
+                    }
+                    let w6 = wigner6j(jc, jd, jf, j2, j1, k as f64);
+                    if w6 != 0.0 {
+                        vj += phase_f(jd + j1 + jf + k as f64) * w6 * x_cd(k, c, d);
+                    }
+                }
+                if vj.abs() > 1.0e-18 {
+                    v_cd_j.push((ic, id, jc, jd, vj));
+                }
+            }
+        }
+        if v_cd_j.is_empty() {
+            continue;
+        }
+
+        for &km in &kappas {
+            let vm = &cs.virt_pos_by_kap[&km];
+            let lm = l_from_kappa(km);
+            let jm = j_from_kappa(km);
+            let nm = vm.len();
+            for &kn in &kappas {
+                let ln = l_from_kappa(kn);
+                if (lm + ln) % 2 != par_h {
+                    continue;
+                }
+                let jn = j_from_kappa(kn);
+                if jf < (jm - jn).abs() - 1.0e-9 || jf > jm + jn + 1.0e-9 {
+                    continue;
+                }
+                let vn = &cs.virt_pos_by_kap[&kn];
+                let nn = vn.len();
+
+                let k_out_lo = ((jm - j1).abs().max((jn - j2).abs())).round() as usize;
+                let k_out_hi = ((jm + j1).min(jn + j2)).round() as usize;
+                let mut out_weights: Vec<(usize, f64)> = Vec::new();
+                for k in k_out_lo..=k_out_hi.min(cs.k_max) {
+                    let w6 = wigner6j(jm, jn, jf, j2, j1, k as f64);
+                    if w6 != 0.0 {
+                        out_weights.push((
+                            k,
+                            ((2 * k + 1) as f64) * two_j_p1 * phase_f(jn + j1 + jf + k as f64) * w6,
+                        ));
+                    }
+                }
+                if out_weights.is_empty() {
+                    continue;
+                }
+
+                let mut in_terms: Vec<(usize, usize, usize, f64)> = Vec::new();
+                for &(ic, id, jc, jd, vj) in &v_cd_j {
+                    let k_lo = ((jm - jc).abs().max((jn - jd).abs())).round() as usize;
+                    let k_hi = ((jm + jc).min(jn + jd)).round() as usize;
+                    for k in k_lo..=k_hi.min(cs.k_max) {
+                        let w6 = wigner6j(jm, jn, jf, jd, jc, k as f64);
+                        if w6 != 0.0 {
+                            in_terms.push((ic, id, k, phase_f(jn + jc + jf + k as f64) * w6 * vj));
+                        }
+                    }
+                }
+                if in_terms.is_empty() {
+                    continue;
+                }
+
+                let mut hh_j = vec![0.0; nm * nn];
+                for &(ic, id, k, w_in) in &in_terms {
+                    for (im, &(pm, _)) in vm.iter().enumerate() {
+                        let row = im * nn;
+                        for (in_, &(pn, _)) in vn.iter().enumerate() {
+                            hh_j[row + in_] += w_in * core_t2.get(k, ic, id, pm, pn);
+                        }
+                    }
+                }
+                for &(k, w_out) in &out_weights {
+                    let k_off = k * nv;
+                    for (im, &(pm, _)) in vm.iter().enumerate() {
+                        let row = im * nn;
+                        let dst_off = (k_off + pm) * nv;
+                        for (in_, &(pn, _)) in vn.iter().enumerate() {
+                            hh_k[dst_off + pn] += w_out * hh_j[row + in_];
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    hh_k
+}
+
+/// Evaluate exact spherical-scalar $T_1$-Fock contraction $\sum_{b, s} t_s^b \langle \tilde{p}_{\text{bra}} b || \tilde{q}_{\text{ket}} s \rangle$
+/// for a pair of orbitals `(p, q)` with the same Dirac `kappa`.
+fn eval_f_t1_pair(
+    cs: &CoulombSpace,
+    t1_coul: &T1CoulombFactors,
+    t1: &[f64],
+    p: usize,
+    q: usize,
+) -> f64 {
+    let op = &cs.orbs[p];
+    let two_jp_p1 = 2.0 * op.j + 1.0;
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+
+    let mut acc = 0.0;
+    for ib in 0..nc {
+        let b = cs.core_indices[ib];
+        let ob = &cs.orbs[b];
+        let Some(vs_list) = cs.virt_pos_by_kap.get(&ob.kappa) else {
+            continue;
+        };
+        let two_jb_p1 = 2.0 * ob.j + 1.0;
+        let k_lo = op.l.abs_diff(ob.l);
+        let k_hi = (op.l + ob.l).min(k_coul_max);
+        for &(is_, s) in vs_list {
+            let tsb = t1[ib * nv + is_];
+            if tsb == 0.0 {
+                continue;
+            }
+            let mut c_bs = (two_jb_p1 / two_jp_p1).sqrt() * t1_coul.x_k(0, p, b, q, s);
+            for k in k_lo..=k_hi {
+                if !(op.l + ob.l + k).is_multiple_of(2) {
+                    continue;
+                }
+                let x_ex = t1_coul.x_k(k, p, b, s, q);
+                if x_ex != 0.0 {
+                    c_bs -= phase_f(op.j + ob.j + (k as f64) + 1.0) * x_ex / two_jp_p1;
+                }
+            }
+            acc += c_bs * tsb;
+        }
+    }
+    acc
+}
+
+/// Build the 1-body similarity-transformed Fock intermediates `f_ar`, `f_mr_bar`, `f_ca_bar`
+/// from `(t1, t2_tilde, t1_coul)`.
+fn build_one_body_hbar(
+    cs: &CoulombSpace,
+    t1_coul: &T1CoulombFactors,
+    t1: &[f64],
+    t2_tilde: &DoublesTensor,
+) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+
+    // 1. `f_ar[ia * nv + ir]` (only kappa_a == kappa_r)
+    let mut f_ar = vec![0.0; nc * nv];
+    for ia in 0..nc {
+        let a = cs.core_indices[ia];
+        if let Some(vr_list) = cs.virt_pos_by_kap.get(&cs.orbs[a].kappa) {
+            for &(ir, r) in vr_list {
+                f_ar[ia * nv + ir] = eval_f_t1_pair(cs, t1_coul, t1, a, r);
+            }
+        }
+    }
+
+    // 2. `f_mr_bar[im * nv + ir]` (only kappa_m == kappa_r):
+    //    eval_f_t1_pair(m, r) - 1/2 sum_{a, b, s} t2_tilde_{ms}^{ab} <ab||rs>
+    let mut f_mr_bar = vec![0.0; nv * nv];
+    let kappas: Vec<i32> = cs.virt_pos_by_kap.keys().copied().collect();
+    let mr_blocks: Vec<Vec<(usize, usize, f64)>> = kappas
+        .par_iter()
+        .map(|&kap| {
+            let vm_list = &cs.virt_pos_by_kap[&kap];
+            let jm = j_from_kappa(kap);
+            let two_jm_p1 = 2.0 * jm + 1.0;
+            let n_loc = vm_list.len();
+            let mut blk = vec![0.0; n_loc * n_loc];
+            for (loc_m, &(_, m)) in vm_list.iter().enumerate() {
+                for (loc_r, &(_, r)) in vm_list.iter().enumerate() {
+                    blk[loc_m * n_loc + loc_r] = eval_f_t1_pair(cs, t1_coul, t1, m, r);
+                }
+            }
+            for ia in 0..nc {
+                let a = cs.core_indices[ia];
+                let ja = cs.orbs[a].j;
+                for ib in 0..nc {
+                    let b = cs.core_indices[ib];
+                    let jb = cs.orbs[b].j;
+                    for is_ in 0..nv {
+                        let s = cs.virt_indices[is_];
+                        let js = cs.orbs[s].j;
+                        let ph = phase_f(jm + ja + jb + js);
+                        for k in 0..=k_coul_max {
+                            let inv_den = ph / (two_jm_p1 * ((2 * k + 1) as f64));
+                            for (loc_r, &(_, r)) in vm_list.iter().enumerate() {
+                                let xk = cs.x_k(k, a, b, r, s);
+                                if xk == 0.0 {
+                                    continue;
+                                }
+                                let fac = inv_den * xk;
+                                for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+                                    blk[loc_m * n_loc + loc_r] -=
+                                        fac * t2_tilde.get(k, ia, ib, pm, is_);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            let mut out = Vec::with_capacity(n_loc * n_loc);
+            for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+                for (loc_r, &(pr, _)) in vm_list.iter().enumerate() {
+                    out.push((pm, pr, blk[loc_m * n_loc + loc_r]));
+                }
+            }
+            out
+        })
+        .collect();
+    for entries in mr_blocks {
+        for (pm, pr, v) in entries {
+            f_mr_bar[pm * nv + pr] = v;
+        }
+    }
+
+    // 3. `f_ca_bar[ic * nc + ia]` (only kappa_c == kappa_a):
+    //    eval_f_t1_pair(c, a) + 1/2 sum_{b, r, s} t2_tilde_{rs}^{ab} <cb||rs>
+    let mut f_ca_bar = vec![0.0; nc * nc];
+    for ic in 0..nc {
+        let c = cs.core_indices[ic];
+        let oc = &cs.orbs[c];
+        let two_jc_p1 = 2.0 * oc.j + 1.0;
+        for ia in 0..nc {
+            let a = cs.core_indices[ia];
+            if cs.orbs[a].kappa != oc.kappa {
+                continue;
+            }
+            let mut acc = eval_f_t1_pair(cs, t1_coul, t1, c, a);
+            for k in 0..=k_coul_max {
+                let rk = cs.rank(k);
+                if rk == 0 {
+                    continue;
+                }
+                let inv_dk = 1.0 / (two_jc_p1 * ((2 * k + 1) as f64));
+                let mut w_vec = vec![0.0; rk];
+                for ib in 0..nc {
+                    let b = cs.core_indices[ib];
+                    let jb = cs.orbs[b].j;
+                    let s_active: Vec<(usize, f64, &[f64])> = (0..nv)
+                        .filter_map(|is_| {
+                            let s = cs.virt_indices[is_];
+                            let bs = cs.b_factor(k, b, s)?;
+                            Some((is_, phase_f(cs.orbs[s].j - 0.5), bs))
+                        })
+                        .collect();
+                    if s_active.is_empty() {
+                        continue;
+                    }
+                    for ir in 0..nv {
+                        let r = cs.virt_indices[ir];
+                        let Some(bcr) = cs.b_factor(k, c, r) else {
+                            continue;
+                        };
+                        let jr = cs.orbs[r].j;
+                        w_vec.fill(0.0);
+                        let mut any_nz = false;
+                        for &(is_, ph_s, bs) in &s_active {
+                            let tt = t2_tilde.get(k, ia, ib, ir, is_);
+                            if tt != 0.0 {
+                                any_nz = true;
+                                let coef = ph_s * tt;
+                                for alpha in 0..rk {
+                                    w_vec[alpha] += coef * bs[alpha];
+                                }
+                            }
+                        }
+                        if !any_nz {
+                            continue;
+                        }
+                        let pref = phase_f(oc.j + jb + jr + 0.5 + k as f64) * inv_dk;
+                        let mut dot = 0.0;
+                        for alpha in 0..rk {
+                            dot += bcr[alpha] * w_vec[alpha];
+                        }
+                        acc += pref * dot;
+                    }
+                }
+            }
+            f_ca_bar[ic * nc + ia] = acc;
+        }
+    }
+
+    (f_ar, f_mr_bar, f_ca_bar)
+}
+
+/// Build the compact `PhBlock` matrix `W_ph[k][par]` = `M_PH(t1_coul) + t2_scale * (T_mat * C_PH)`.
+fn build_dressed_ph_blocks(
+    cs: &CoulombSpace,
+    t1_coul: &T1CoulombFactors,
+    x_tilde_ph: &[[PhBlock; 2]],
+    c_ph_ccvv: &[[DMatrix<f64>; 2]],
+    t2_tilde: &DoublesTensor,
+    t2_scale: f64,
+) -> (Vec<[PhBlock; 2]>, Vec<[DMatrix<f64>; 2]>) {
+    let pairs: Vec<([PhBlock; 2], [DMatrix<f64>; 2])> = (0..=cs.k_max)
+        .into_par_iter()
+        .map(|k| {
+            let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+            let build_par = |par: usize| -> (PhBlock, DMatrix<f64>) {
+                let blk_ref = &x_tilde_ph[k][par];
+                let na = blk_ref.rows.len();
+                if na == 0 {
+                    return (blk_ref.clone(), DMatrix::<f64>::zeros(0, 0));
+                }
+                let mut m_t1 = DMatrix::<f64>::zeros(na, na);
+                let mut t_mat = DMatrix::<f64>::zeros(na, na);
+                for (r_idx, &(ia, im)) in blk_ref.rows.iter().enumerate() {
+                    let a = cs.core_indices[ia];
+                    let m = cs.virt_indices[im];
+                    for (c_idx, &(ic, ir)) in blk_ref.rows.iter().enumerate() {
+                        let c = cs.core_indices[ic];
+                        let r = cs.virt_indices[ir];
+                        let xt = t1_coul.x_tilde_k(cs, k, m, c, a, r);
+                        if xt != 0.0 {
+                            let fac =
+                                phase_f(cs.orbs[c].j + cs.orbs[r].j + (k as f64) + 1.0) * inv_2k1;
+                            m_t1[(r_idx, c_idx)] = fac * xt;
+                        }
+                        let tv = t2_tilde.get(k, ia, ic, im, ir);
+                        if tv != 0.0 {
+                            t_mat[(r_idx, c_idx)] = tv;
+                        }
+                    }
+                }
+                if t2_scale != 0.0 {
+                    let nl = &t_mat * &c_ph_ccvv[k][par];
+                    m_t1 += nl * t2_scale;
+                }
+                let blk = PhBlock {
+                    rows: blk_ref.rows.clone(),
+                    row_of: blk_ref.row_of.clone(),
+                    mat: m_t1,
+                };
+                (blk, t_mat)
+            };
+            let (b0, t0) = build_par(0);
+            let (b1, t1_m) = build_par(1);
+            ([b0, b1], [t0, t1_m])
+        })
+        .collect();
+    pairs.into_iter().unzip()
+}
+
+/// Solve the full nonlinear closed-core relativistic CCSD equations
+/// `<Phi | e^{-T} H_N e^T | 0> = 0` (`T = T_1 + T_2`) in spherical-tensor Pandya dual-scheme
+/// using the $T_1$-transformed low-rank Coulomb representation $\tilde{H} = e^{-T_1} H_N e^{T_1}$,
+/// returning both the converged amplitudes and the $\bar{H} = e^{-T} H_N e^T$ intermediates for EA-CCSD / `CCSDvT`.
+pub fn solve_ccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> CcsdCore {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let mut t1 = vec![0.0; nc * nv];
+    let mut t2 = DoublesTensor::zeros(cs.k_max, nc, nc, nv);
+
+    // Initialize t2^{(1)} = X_k(mn; ab) / (ea + eb - em - en)
+    for ia in 0..nc {
+        let a = cs.core_indices[ia];
+        let ea = cs.orbs[a].energy_au;
+        for ib in 0..nc {
+            let b = cs.core_indices[ib];
+            let eb = cs.orbs[b].energy_au;
+            for im in 0..nv {
+                let m = cs.virt_indices[im];
+                let em = cs.orbs[m].energy_au;
+                for in_ in 0..nv {
+                    let n = cs.virt_indices[in_];
+                    let en = cs.orbs[n].energy_au;
+                    let denom = ea + eb - em - en;
+                    for k in 0..=cs.k_max {
+                        let x = cs.x_k(k, m, n, a, b);
+                        if x != 0.0 {
+                            t2.set(k, ia, ib, im, in_, x / denom);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Precompute compact parity+triangle-blocked PH operators `x_tilde_ph` and `c_ph_ccvv`
+    let ph_size = nc * nv;
+    let (x_tilde_ph, c_ph_ccvv): (Vec<[PhBlock; 2]>, Vec<[DMatrix<f64>; 2]>) = (0..=cs.k_max)
+        .into_par_iter()
+        .map(|k| {
+            let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+            let build_par = |par: usize| -> (PhBlock, DMatrix<f64>) {
+                let mut rows = Vec::new();
+                let mut row_of = vec![usize::MAX; ph_size];
+                for ia in 0..nc {
+                    let a = cs.core_indices[ia];
+                    let ja = cs.orbs[a].j;
+                    let la = cs.orbs[a].l;
+                    for im in 0..nv {
+                        let m = cs.virt_indices[im];
+                        if (la + cs.orbs[m].l) % 2 != par {
+                            continue;
+                        }
+                        let jm = cs.orbs[m].j;
+                        if (k as f64) < (jm - ja).abs() - 1.0e-9 || (k as f64) > jm + ja + 1.0e-9 {
+                            continue;
+                        }
+                        row_of[ia * nv + im] = rows.len();
+                        rows.push((ia, im));
+                    }
+                }
+                let na = rows.len();
+                let mut mat = DMatrix::<f64>::zeros(na, na);
+                let mut c_mat = DMatrix::<f64>::zeros(na, na);
+                for (r_idx, &(ia, im)) in rows.iter().enumerate() {
+                    let a = cs.core_indices[ia];
+                    let m = cs.virt_indices[im];
+                    let ph_r = phase_f(cs.orbs[a].j + cs.orbs[m].j + (k as f64) + 1.0) * inv_2k1;
+                    for (c_idx, &(ic, ir)) in rows.iter().enumerate() {
+                        let c = cs.core_indices[ic];
+                        let r = cs.virt_indices[ir];
+                        let ph_c =
+                            phase_f(cs.orbs[c].j + cs.orbs[r].j + (k as f64) + 1.0) * inv_2k1;
+                        let xt = cs.x_tilde_k(k, m, c, a, r);
+                        if xt != 0.0 {
+                            mat[(r_idx, c_idx)] = ph_c * xt;
+                        }
+                        // `C_PH[(d, s), (c, r)] = ph_d * ph_c * X_tilde_k(c, d; r, s)`
+                        let x_ccvv = cs.x_tilde_k(k, c, a, r, m);
+                        if x_ccvv != 0.0 {
+                            c_mat[(r_idx, c_idx)] = ph_r * ph_c * x_ccvv;
+                        }
+                    }
+                }
+                (PhBlock { rows, row_of, mat }, c_mat)
+            };
+            let (b0, c0) = build_par(0);
+            let (b1, c1) = build_par(1);
+            ([b0, b1], [c0, c1])
+        })
+        .unzip();
+
+    let mut t2_tilde = build_core_t2_tilde(cs, &t2);
+    let mut final_res = 1.0_f64;
+    let mut iters_done = 0usize;
+    let mut diis = DiisMixer::new(6);
+    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let unique_pairs: Vec<(usize, usize)> =
+        (0..nc).flat_map(|ia| (ia..nc).map(move |ib| (ia, ib))).collect();
+
+    for iter in 0..cfg.max_iters {
+        iters_done = iter + 1;
+
+        let t1_coul = T1CoulombFactors::build(cs, &t1);
+        let (f_ar, f_mr_bar, f_ca_bar) = build_one_body_hbar(cs, &t1_coul, &t1, &t2_tilde);
+
+        // 1. Update core singles `t1_new[ia, im]` using T1-transformed `S_1 + S_2 + S_3 + T2*F_ar`
+        let t1_new_by_a: Vec<(usize, Vec<(usize, f64)>)> = (0..nc)
+            .into_par_iter()
+            .map(|ia| {
+                let a = cs.core_indices[ia];
+                let oa = &cs.orbs[a];
+                let two_ja_p1 = 2.0 * oa.j + 1.0;
+                let Some(vm_list) = cs.virt_pos_by_kap.get(&oa.kappa) else {
+                    return (ia, Vec::new());
+                };
+                let mut rhs_m = vec![0.0; vm_list.len()];
+
+                // 1a. All T1, T1^2, T1^3 terms collapsed into `eval_f_t1_pair(m, a)` + `sum_{c,r} t2_tilde(0; ac, mr) F_cr`
+                for (loc_m, &(pm, m)) in vm_list.iter().enumerate() {
+                    let mut acc = eval_f_t1_pair(cs, &t1_coul, &t1, m, a);
+                    for ic in 0..nc {
+                        let c = cs.core_indices[ic];
+                        let oc = &cs.orbs[c];
+                        let Some(vr_list) = cs.virt_pos_by_kap.get(&oc.kappa) else {
+                            continue;
+                        };
+                        let fac = ((2.0 * oc.j + 1.0) / two_ja_p1).sqrt();
+                        for &(ir, _) in vr_list {
+                            let fcr = f_ar[ic * nv + ir];
+                            if fcr != 0.0 {
+                                acc += fac * t2_tilde.get(0, ia, ic, pm, ir) * fcr;
+                            }
+                        }
+                    }
+                    rhs_m[loc_m] += acc;
+                }
+
+                // 1b. T1-dressed S_2 (`+1/2 sum_{b, r, s} <m_tilde b || r s> t2_tilde_{rs}^{ab}`):
+                //     automatically includes `-sum_c t_m^c F_{ca}^{(T_2)}`!
+                for k in 0..=k_coul_max {
+                    let rk = cs.rank(k);
+                    if rk == 0 {
+                        continue;
+                    }
+                    let inv_dk = 1.0 / (two_ja_p1 * ((2 * k + 1) as f64));
+                    let mut w_vec = vec![0.0; rk];
+                    for ib in 0..nc {
+                        let b = cs.core_indices[ib];
+                        let jb = cs.orbs[b].j;
+                        let s_active: Vec<(usize, f64, &[f64])> = (0..nv)
+                            .filter_map(|is_| {
+                                let s = cs.virt_indices[is_];
+                                let bs = t1_coul.b_factor(k, b, s)?;
+                                Some((is_, phase_f(cs.orbs[s].j - 0.5), bs))
+                            })
+                            .collect();
+                        if s_active.is_empty() {
+                            continue;
+                        }
+                        for ir in 0..nv {
+                            let r = cs.virt_indices[ir];
+                            let jr = cs.orbs[r].j;
+                            if t1_coul.b_factor(k, vm_list[0].1, r).is_none() {
+                                continue;
+                            }
+                            w_vec.fill(0.0);
+                            let mut any_nz = false;
+                            for &(is_, ph_s, bs) in &s_active {
+                                let tt = t2_tilde.get(k, ia, ib, ir, is_);
+                                if tt != 0.0 {
+                                    any_nz = true;
+                                    let coef = ph_s * tt;
+                                    for alpha in 0..rk {
+                                        w_vec[alpha] += coef * bs[alpha];
+                                    }
+                                }
+                            }
+                            if !any_nz {
+                                continue;
+                            }
+                            let pref = phase_f(oa.j + jb + jr + 0.5 + k as f64) * inv_dk;
+                            for (loc_m, &(_, m)) in vm_list.iter().enumerate() {
+                                let bmr = t1_coul.b_factor(k, m, r).unwrap();
+                                let mut dot = 0.0;
+                                for alpha in 0..rk {
+                                    dot += bmr[alpha] * w_vec[alpha];
+                                }
+                                rhs_m[loc_m] += pref * dot;
+                            }
+                        }
+                    }
+                }
+
+                // 1c. T1-dressed S_3 (`-1/2 sum_{b, c, r} <b c || a_tilde r> t2_tilde_{mr}^{bc}`):
+                //     automatically includes `+sum_s t_s^a F_{ms}^{(T_2)}`!
+                for ib in 0..nc {
+                    let b = cs.core_indices[ib];
+                    let jb = cs.orbs[b].j;
+                    for ic in 0..nc {
+                        let c = cs.core_indices[ic];
+                        let jc = cs.orbs[c].j;
+                        for ir in 0..nv {
+                            let r = cs.virt_indices[ir];
+                            let jr = cs.orbs[r].j;
+                            let ph = phase_f(oa.j + jb + jc + jr);
+                            for k in 0..=k_coul_max {
+                                let xk = t1_coul.x_k(k, b, c, a, r);
+                                if xk == 0.0 {
+                                    continue;
+                                }
+                                let fac = ph * xk / (two_ja_p1 * ((2 * k + 1) as f64));
+                                for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+                                    rhs_m[loc_m] -= fac * t2_tilde.get(k, ib, ic, pm, ir);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                let updates: Vec<(usize, f64)> = vm_list
+                    .iter()
+                    .enumerate()
+                    .map(|(loc_m, &(pm, m))| {
+                        (pm, rhs_m[loc_m] / (oa.energy_au - cs.orbs[m].energy_au))
+                    })
+                    .collect();
+                (ia, updates)
+            })
+            .collect();
+        let mut t1_new = vec![0.0; nc * nv];
+        for (ia, updates) in t1_new_by_a {
+            for (pm, val) in updates {
+                t1_new[ia * nv + pm] = val;
+            }
+        }
+
+        // 2. Nonlinear PH ring via dressed `W_ph_core = M_PH(t1) + 0.5 * T_mat * C_PH`
+        let (w_ph_core, t_mats) =
+            build_dressed_ph_blocks(cs, &t1_coul, &x_tilde_ph, &c_ph_ccvv, &t2_tilde, 0.5);
+        let ph1_by_k: Vec<[DMatrix<f64>; 2]> = (0..=cs.k_max)
+            .into_par_iter()
+            .map(|k| [&w_ph_core[k][0].mat * &t_mats[k][0], &w_ph_core[k][1].mat * &t_mats[k][1]])
+            .collect();
+
+        // 3. Update core doubles `t2_new[k, ia, ib, im, in_]` in parallel over `ia <= ib`
+        let pair_updates: Vec<(usize, usize, Vec<f64>)> = unique_pairs
+            .par_iter()
+            .map(|&(ia, ib)| {
+                let a = cs.core_indices[ia];
+                let b = cs.core_indices[ib];
+                let oa = &cs.orbs[a];
+                let ob = &cs.orbs[b];
+                let par_ab = (oa.l + ob.l) % 2;
+
+                // T1-dressed PP ladder + Z_cd_J(c, d; a, b) = sum_{r,s} V_J(cd; rs) t2_J(rs; ab)
+                let (pp_k, z_cd_by_j) =
+                    compute_pp_ladder_and_z_cd(cs, &t1_coul, a, b, |k, ir, is_| {
+                        t2.get(k, ia, ib, ir, is_)
+                    });
+                // T1-dressed HH ladder + nonlinear Z_cd_J
+                let hh_k = compute_hh_ladder_general(
+                    cs,
+                    oa.j,
+                    oa.l,
+                    ob.j,
+                    ob.l,
+                    &t2,
+                    |k, c, d| t1_coul.x_k(k, c, d, a, b),
+                    Some(&z_cd_by_j),
+                );
+
+                let mut blk = vec![0.0; (cs.k_max + 1) * nv * nv];
+                for im in 0..nv {
+                    let m = cs.virt_indices[im];
+                    let om = &cs.orbs[m];
+                    let par_am = (oa.l + om.l) % 2;
+                    let vr_m = cs.virt_pos_by_kap.get(&om.kappa);
+                    for in_ in 0..nv {
+                        let n = cs.virt_indices[in_];
+                        let on = &cs.orbs[n];
+                        if (om.l + on.l) % 2 != par_ab {
+                            continue;
+                        }
+                        let vr_n = cs.virt_pos_by_kap.get(&on.kappa);
+                        let denom = oa.energy_au + ob.energy_au - om.energy_au - on.energy_au;
+                        let row_am = ia * nv + im;
+                        let col_bn = ib * nv + in_;
+                        for k in 0..=cs.k_max {
+                            let r_c = x_tilde_ph[k][par_am].row_of[row_am];
+                            let c_c = x_tilde_ph[k][par_am].row_of[col_bn];
+                            if r_c == usize::MAX || c_c == usize::MAX {
+                                continue;
+                            }
+                            let idx = (k * nv + im) * nv + in_;
+                            // T1-dressed driving X_k^{T1}(m, n; a, b) includes ALL T1, T1^2, T1^3, T1^4!
+                            let mut rhs = t1_coul.x_k(k, m, n, a, b)
+                                + pp_k[idx]
+                                + hh_k[idx]
+                                + ph1_by_k[k][par_am][(r_c, c_c)]
+                                + ph1_by_k[k][par_am][(c_c, r_c)];
+
+                            // External-leg 1-body F_bar insertions (preserve k identically!)
+                            if let Some(list_m) = vr_m {
+                                for &(ir, _) in list_m {
+                                    let fmr = f_mr_bar[im * nv + ir];
+                                    if fmr != 0.0 {
+                                        rhs += fmr * t2.get(k, ia, ib, ir, in_);
+                                    }
+                                }
+                            }
+                            if let Some(list_n) = vr_n {
+                                for &(ir, _) in list_n {
+                                    let fnr = f_mr_bar[in_ * nv + ir];
+                                    if fnr != 0.0 {
+                                        rhs += fnr * t2.get(k, ia, ib, im, ir);
+                                    }
+                                }
+                            }
+                            for ic in 0..nc {
+                                let fca = f_ca_bar[ic * nc + ia];
+                                if fca != 0.0 {
+                                    rhs -= fca * t2.get(k, ic, ib, im, in_);
+                                }
+                                let fcb = f_ca_bar[ic * nc + ib];
+                                if fcb != 0.0 {
+                                    rhs -= fcb * t2.get(k, ia, ic, im, in_);
+                                }
+                            }
+                            blk[idx] = rhs / denom;
+                        }
+                    }
+                }
+                (ia, ib, blk)
+            })
+            .collect();
+
+        let mut t2_new = DoublesTensor::zeros(cs.k_max, nc, nc, nv);
+        for (ia, ib, blk) in pair_updates {
+            for k in 0..=cs.k_max {
+                for im in 0..nv {
+                    for in_ in 0..nv {
+                        let new_val = blk[(k * nv + im) * nv + in_];
+                        t2_new.set(k, ia, ib, im, in_, new_val);
+                        if ia != ib {
+                            t2_new.set(k, ib, ia, in_, im, new_val);
+                        }
+                    }
+                }
+            }
+        }
+
+        let mut max_diff = 0.0_f64;
+        for i in 0..t1.len() {
+            max_diff = max_diff.max((t1_new[i] - t1[i]).abs());
+        }
+        for i in 0..t2.data.len() {
+            max_diff = max_diff.max((t2_new.data[i] - t2.data[i]).abs());
+        }
+        let mut x_old = Vec::with_capacity(t1.len() + t2.data.len());
+        x_old.extend_from_slice(&t1);
+        x_old.extend_from_slice(&t2.data);
+        let mut x_new = Vec::with_capacity(t1.len() + t2.data.len());
+        x_new.extend_from_slice(&t1_new);
+        x_new.extend_from_slice(&t2_new.data);
+        let x_next = diis.extrapolate(&x_old, &x_new, cfg.mixing);
+        let nt1 = t1.len();
+        t1.copy_from_slice(&x_next[..nt1]);
+        t2.data.copy_from_slice(&x_next[nt1..]);
+
+        t2_tilde = build_core_t2_tilde(cs, &t2);
+        final_res = max_diff;
+        if max_diff < cfg.tol {
+            break;
+        }
+    }
+
+    // Build final converged H_bar intermediates (with full `1.0 * T_2` in `w_ph_bar` for EA-CCSD!)
+    let t1_coul = T1CoulombFactors::build(cs, &t1);
+    let (f_ar, f_mr_bar, f_ca_bar) = build_one_body_hbar(cs, &t1_coul, &t1, &t2_tilde);
+    let (w_ph_bar, _) =
+        build_dressed_ph_blocks(cs, &t1_coul, &x_tilde_ph, &c_ph_ccvv, &t2_tilde, 1.0);
+
+    // Exact closed-core CCSD correlation energy:
+    //   E_corr = 1/2 sum_{k, a, b, m, n} X_k(m, n; a, b) t2_tilde(k, a, b, m, n) / (2k + 1)
+    //          + 1/2 sum_{a, m} (2 j_a + 1) f_ar[a, m] t1[a, m]
+    let mut e_corr = 0.0_f64;
+    for ia in 0..nc {
+        let a = cs.core_indices[ia];
+        let two_ja_p1 = 2.0 * cs.orbs[a].j + 1.0;
+        for im in 0..nv {
+            let tma = t1[ia * nv + im];
+            if tma != 0.0 {
+                e_corr += 0.5 * two_ja_p1 * f_ar[ia * nv + im] * tma;
+            }
+        }
+        for ib in 0..nc {
+            let b = cs.core_indices[ib];
+            for im in 0..nv {
+                let m = cs.virt_indices[im];
+                for in_ in 0..nv {
+                    let n = cs.virt_indices[in_];
+                    for k in 0..=cs.k_max {
+                        let tt = t2_tilde.get(k, ia, ib, im, in_);
+                        if tt != 0.0 {
+                            e_corr += 0.5 * cs.x_k(k, m, n, a, b) * tt / ((2 * k + 1) as f64);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    CcsdCore {
+        core: LccsdCore {
+            t1,
+            t2,
+            t2_tilde,
+            x_tilde_ph,
+            iterations: iters_done,
+            final_residual: final_res,
+        },
+        hbar: CcsdHBar { f_ar, f_mr_bar, f_ca_bar, w_ph_bar, t1_coul },
+        e_corr_core_au: e_corr,
+    }
+}
+
+/// Solve the exact nonlinear valence $(0, 1)$ EA-CCSD / FS-CCSD equations
+/// `(e^{-T} H_N e^T - E_corr) (1 + S_{1v} + S_{2v}) |v> = (eps_v + delta E_v) (1 + S_{1v} + S_{2v}) |v>`
+/// for valence orbital `v_idx` given converged core CCSD `core`.
+pub fn solve_ccsd_valence(
+    cs: &CoulombSpace,
+    core: &CcsdCore,
+    v_idx: usize,
+    cfg: &LccsdConfig,
+) -> LccsdValence {
+    solve_ccsd_valence_impl(cs, core, v_idx, cfg, false)
+}
+
+/// Solve the self-consistent nonlinear relativistic `CCSDvT` (`CCSDpT`) valence equations:
+/// exact nonlinear $(0, 1)$ EA-CCSD (`e^{-T} H_N e^T`) plus self-consistent perturbative valence
+/// triples `<m | W_N | S_3(v)>` fed into both `delta E_v` and valence singles `S_{1v}`.
+///
+/// The converged total `CCSDvT` correlation energy is `res.delta_e_au + res.delta_e_pt_au`.
+pub fn solve_ccsdpt_valence(
+    cs: &CoulombSpace,
+    core: &CcsdCore,
+    v_idx: usize,
+    cfg: &LccsdConfig,
+) -> LccsdValence {
+    solve_ccsd_valence_impl(cs, core, v_idx, cfg, true)
+}
+
+fn solve_ccsd_valence_impl(
+    cs: &CoulombSpace,
+    cc_core: &CcsdCore,
+    v_idx: usize,
+    cfg: &LccsdConfig,
+    include_pt_in_s1: bool,
+) -> LccsdValence {
+    let core = &cc_core.core;
+    let hbar = &cc_core.hbar;
+    let t1_coul = &hbar.t1_coul;
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let v_pos = cs
+        .virt_indices
+        .iter()
+        .position(|&id| id == v_idx)
+        .expect("valence orbital must belong to active virtual space");
+    let ov = &cs.orbs[v_idx];
+    let ev = ov.energy_au;
+    let two_jv_p1 = 2.0 * ov.j + 1.0;
+
+    let mut s1 = vec![0.0; nv];
+    let mut s2 = DoublesTensor::zeros(cs.k_max, 1, nc, nv);
+    for ia in 0..nc {
+        let a = cs.core_indices[ia];
+        let ea = cs.orbs[a].energy_au;
+        for im in 0..nv {
+            let m = cs.virt_indices[im];
+            let em = cs.orbs[m].energy_au;
+            for in_ in 0..nv {
+                let n = cs.virt_indices[in_];
+                let en = cs.orbs[n].energy_au;
+                let denom = ev + ea - em - en;
+                for k in 0..=cs.k_max {
+                    let x = cs.x_k(k, m, n, v_idx, a);
+                    if x != 0.0 {
+                        s2.set(k, 0, ia, im, in_, x / denom);
+                    }
+                }
+            }
+        }
+    }
+
+    let x_tilde_ph = &core.x_tilde_ph;
+    let v_rows_by_k: Vec<[(Vec<usize>, Vec<usize>); 2]> = (0..=cs.k_max)
+        .map(|k| {
+            let build_v = |par: usize| -> (Vec<usize>, Vec<usize>) {
+                let mut rows = Vec::new();
+                let mut row_of = vec![usize::MAX; nv];
+                for (im, slot) in row_of.iter_mut().enumerate().take(nv) {
+                    let m = cs.virt_indices[im];
+                    if (ov.l + cs.orbs[m].l) % 2 != par {
+                        continue;
+                    }
+                    let jm = cs.orbs[m].j;
+                    if (k as f64) < (jm - ov.j).abs() - 1.0e-9 || (k as f64) > jm + ov.j + 1.0e-9 {
+                        continue;
+                    }
+                    *slot = rows.len();
+                    rows.push(im);
+                }
+                (rows, row_of)
+            };
+            [build_v(0), build_v(1)]
+        })
+        .collect();
+
+    // Precompute core T_2 matrices in compact `PhBlock` layout for fast `PH1` GEMM
+    let t_ph_mats: Vec<[DMatrix<f64>; 2]> = (0..=cs.k_max)
+        .into_par_iter()
+        .map(|k| {
+            let build_par = |par: usize| -> DMatrix<f64> {
+                let blk = &x_tilde_ph[k][par];
+                let nc_act = blk.rows.len();
+                let mut t_mat = DMatrix::<f64>::zeros(nc_act, nc_act);
+                for (r_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                    for (c_idx, &(ia, in_)) in blk.rows.iter().enumerate() {
+                        let val = core.t2_tilde.get(k, ib, ia, ir, in_);
+                        if val != 0.0 {
+                            t_mat[(r_idx, c_idx)] = val;
+                        }
+                    }
+                }
+                t_mat
+            };
+            [build_par(0), build_par(1)]
+        })
+        .collect();
+
+    let vm_list_opt = cs.virt_pos_by_kap.get(&ov.kappa);
+    let core_kap_v: Vec<(usize, usize)> = (0..nc)
+        .filter_map(|ib| {
+            let b = cs.core_indices[ib];
+            (cs.orbs[b].kappa == ov.kappa).then_some((ib, b))
+        })
+        .collect();
+
+    // Optional perturbative valence triples (`pT`) precomputation (identical to `solve_sdpt_valence`,
+    // evaluated with converged nonlinear core `t1, t2` and valence `s2_tilde`).
+    let hh_bare_by_a: Vec<Vec<f64>> = (0..nc)
+        .into_par_iter()
+        .map(|ia| compute_hh_ladder_for_hole_pair(cs, v_idx, cs.core_indices[ia], &core.t2))
+        .collect();
+    let ph1_bare_v: Vec<[DMatrix<f64>; 2]> = (0..=cs.k_max)
+        .into_par_iter()
+        .map(|k| {
+            let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+            let build_par = |par: usize| -> DMatrix<f64> {
+                let blk = &x_tilde_ph[k][par];
+                let (v_rows, _) = &v_rows_by_k[k][par];
+                let nv_act = v_rows.len();
+                let nc_act = blk.rows.len();
+                if nv_act == 0 || nc_act == 0 {
+                    return DMatrix::<f64>::zeros(nv_act, nc_act);
+                }
+                let mut x_v = DMatrix::<f64>::zeros(nv_act, nc_act);
+                for (r_idx, &im) in v_rows.iter().enumerate() {
+                    let m = cs.virt_indices[im];
+                    for (c_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                        let b = cs.core_indices[ib];
+                        let r = cs.virt_indices[ir];
+                        let xt = cs.x_tilde_k(k, m, b, v_idx, r);
+                        if xt != 0.0 {
+                            let fac =
+                                phase_f(cs.orbs[b].j + cs.orbs[r].j + (k as f64) + 1.0) * inv_2k1;
+                            x_v[(r_idx, c_idx)] = fac * xt;
+                        }
+                    }
+                }
+                x_v * &t_ph_mats[k][par]
+            };
+            [build_par(0), build_par(1)]
+        })
+        .collect();
+
+    let hh_all_m: Vec<Vec<Vec<f64>>> = if include_pt_in_s1 {
+        if let Some(vm_list) = vm_list_opt {
+            vm_list
+                .iter()
+                .map(|&(pm, m_orb)| {
+                    if pm == v_pos {
+                        hh_bare_by_a.clone()
+                    } else {
+                        (0..nc)
+                            .into_par_iter()
+                            .map(|ia| {
+                                compute_hh_ladder_for_hole_pair(
+                                    cs,
+                                    m_orb,
+                                    cs.core_indices[ia],
+                                    &core.t2,
+                                )
+                            })
+                            .collect()
+                    }
+                })
+                .collect()
+        } else {
+            Vec::new()
+        }
+    } else {
+        Vec::new()
+    };
+
+    type Ph1PtEntry = Option<(DMatrix<f64>, Vec<DMatrix<f64>>)>;
+    let ph1_pt_data: Vec<[Ph1PtEntry; 2]> = if include_pt_in_s1 {
+        if let Some(vm_list) = vm_list_opt {
+            (0..=cs.k_max)
+                .into_par_iter()
+                .map(|k| {
+                    let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+                    let build_par = |par: usize| -> Ph1PtEntry {
+                        let blk = &x_tilde_ph[k][par];
+                        let (v_rows, _) = &v_rows_by_k[k][par];
+                        let nv_act = v_rows.len();
+                        let nc_act = blk.rows.len();
+                        if nv_act == 0 || nc_act == 0 {
+                            return None;
+                        }
+                        let t_mat_t = t_ph_mats[k][par].transpose();
+                        let x_m_list: Vec<DMatrix<f64>> = vm_list
+                            .iter()
+                            .map(|&(_, m_orb)| {
+                                let mut xm = DMatrix::<f64>::zeros(nv_act, nc_act);
+                                for (r_idx, &im_r) in v_rows.iter().enumerate() {
+                                    let r_orb = cs.virt_indices[im_r];
+                                    for (c_idx, &(ib, is_)) in blk.rows.iter().enumerate() {
+                                        let b = cs.core_indices[ib];
+                                        let s = cs.virt_indices[is_];
+                                        let xt = cs.x_tilde_k(k, r_orb, b, m_orb, s);
+                                        if xt != 0.0 {
+                                            let fac = phase_f(
+                                                cs.orbs[b].j + cs.orbs[s].j + (k as f64) + 1.0,
+                                            ) * inv_2k1;
+                                            xm[(r_idx, c_idx)] = fac * xt;
+                                        }
+                                    }
+                                }
+                                xm
+                            })
+                            .collect();
+                        Some((t_mat_t, x_m_list))
+                    };
+                    [build_par(0), build_par(1)]
+                })
+                .collect()
+        } else {
+            Vec::new()
+        }
+    } else {
+        Vec::new()
+    };
+
+    let eval_rhs_pt_all_m = |s2t: &DoublesTensor| -> Vec<f64> {
+        let Some(vm_list) = vm_list_opt else {
+            return Vec::new();
+        };
+        let mut rhs_pt = vec![0.0; vm_list.len()];
+        for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+            for ia in 0..nc {
+                let a = cs.core_indices[ia];
+                let ea = cs.orbs[a].energy_au;
+                let ja = cs.orbs[a].j;
+                let fac = ((2.0 * ja + 1.0) / two_jv_p1).sqrt();
+                for in_ in 0..nv {
+                    let tna = core.t1[ia * nv + in_];
+                    if tna == 0.0 {
+                        continue;
+                    }
+                    let s0 = s2t.get(0, 0, ia, pm, in_);
+                    if s0 != 0.0 {
+                        let en = cs.orbs[cs.virt_indices[in_]].energy_au;
+                        rhs_pt[loc_m] += fac * (ea - en) * tna * s0;
+                    }
+                }
+            }
+        }
+        let ph1_add: Vec<Vec<f64>> = (0..=cs.k_max)
+            .into_par_iter()
+            .map(|k| {
+                let inv_den = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
+                let mut acc = vec![0.0; vm_list.len()];
+                for par in 0..2 {
+                    let Some((t_mat_t, x_m_list)) = &ph1_pt_data[k][par] else {
+                        continue;
+                    };
+                    let blk = &x_tilde_ph[k][par];
+                    let (v_rows, _) = &v_rows_by_k[k][par];
+                    let nv_act = v_rows.len();
+                    let nc_act = blk.rows.len();
+                    let mut s_mat = DMatrix::<f64>::zeros(nv_act, nc_act);
+                    for (r_idx, &im_r) in v_rows.iter().enumerate() {
+                        for (c_idx, &(ia, in_s)) in blk.rows.iter().enumerate() {
+                            let val = s2t.get(k, 0, ia, im_r, in_s);
+                            if val != 0.0 {
+                                s_mat[(r_idx, c_idx)] = val;
+                            }
+                        }
+                    }
+                    let st_mat = s_mat * t_mat_t;
+                    let st_sl = st_mat.as_slice();
+                    for (loc_m, xm) in x_m_list.iter().enumerate() {
+                        let dot: f64 =
+                            xm.as_slice().iter().zip(st_sl.iter()).map(|(&a, &b)| a * b).sum();
+                        acc[loc_m] += inv_den * dot;
+                    }
+                }
+                acc
+            })
+            .collect();
+        for v_k in ph1_add {
+            for loc_m in 0..vm_list.len() {
+                rhs_pt[loc_m] += v_k[loc_m];
+            }
+        }
+        let hh_add: Vec<f64> = (0..vm_list.len())
+            .into_par_iter()
+            .map(|loc_m| {
+                let mut sum = 0.0;
+                for (ia, hh_k) in hh_all_m[loc_m].iter().enumerate().take(nc) {
+                    for k in 0..=cs.k_max {
+                        let inv_den = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
+                        let k_off = k * nv * nv;
+                        let mut s = 0.0;
+                        for im in 0..nv {
+                            let row = k_off + im * nv;
+                            for in_ in 0..nv {
+                                let st = s2t.get(k, 0, ia, im, in_);
+                                if st != 0.0 {
+                                    s += st * hh_k[row + in_];
+                                }
+                            }
+                        }
+                        sum += inv_den * s;
+                    }
+                }
+                sum
+            })
+            .collect();
+        for loc_m in 0..vm_list.len() {
+            rhs_pt[loc_m] += hh_add[loc_m];
+        }
+        rhs_pt
+    };
+
+    let mut s2_tilde = build_val_s2_tilde(cs, v_idx, &s2);
+    let mut delta_e = 0.0_f64;
+    let mut delta_e_sd_out = 0.0_f64;
+    let mut final_res = 1.0_f64;
+    let mut iters_done = 0usize;
+    let mut diis = DiisMixer::new(6);
+
+    for iter in 0..cfg.max_iters {
+        iters_done = iter + 1;
+
+        // 1. Valence energy & singles RHS(m) + 3-body G_bv = 1/2 sum_{c,r,s} <bc||rs> s2_tilde_{rs}^{vc}
+        let mut rhs_s1 = vec![0.0; nv];
+        let mut g_bv = vec![0.0; nc];
+        if let Some(vm_list) = vm_list_opt {
+            // 1a. `sum_r F_mr_bar * r_r` (with `r_v = 1.0`, `r_r = s1[r]`) + `sum_{a,r} sqrt([ja]/[jv]) s2_tilde(0; va, mr) F_ar`
+            for &(pm, _) in vm_list {
+                let mut acc = 0.0;
+                for &(pr, _) in vm_list {
+                    let rr = if pr == v_pos { 1.0 } else { s1[pr] };
+                    if rr != 0.0 {
+                        acc += hbar.f_mr_bar[pm * nv + pr] * rr;
+                    }
+                }
+                for ia in 0..nc {
+                    let a = cs.core_indices[ia];
+                    let oa = &cs.orbs[a];
+                    let Some(vr_list) = cs.virt_pos_by_kap.get(&oa.kappa) else {
+                        continue;
+                    };
+                    let fac = ((2.0 * oa.j + 1.0) / two_jv_p1).sqrt();
+                    for &(ir, _) in vr_list {
+                        let far = hbar.f_ar[ia * nv + ir];
+                        if far != 0.0 {
+                            acc += fac * s2_tilde.get(0, 0, ia, pm, ir) * far;
+                        }
+                    }
+                }
+                rhs_s1[pm] = acc;
+            }
+
+            // 1b. Factorized `1/2 sum_{a,r,s} <m_tilde a || r s> s2_tilde_{rs}^{va}` AND `G_bv` in one pass!
+            let add_by_k: Vec<(Vec<f64>, Vec<f64>)> = (0..=k_coul_max)
+                .into_par_iter()
+                .map(|k| {
+                    let rk = cs.rank(k);
+                    let mut loc_rhs = vec![0.0; vm_list.len()];
+                    let mut loc_g = vec![0.0; core_kap_v.len()];
+                    if rk == 0 {
+                        return (loc_rhs, loc_g);
+                    }
+                    let inv_dk = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
+                    let mut w_vec = vec![0.0; rk];
+                    for ib in 0..nc {
+                        let b = cs.core_indices[ib];
+                        let jb = cs.orbs[b].j;
+                        let s_active: Vec<(usize, f64, &[f64])> = (0..nv)
+                            .filter_map(|is_| {
+                                let s = cs.virt_indices[is_];
+                                let bs = t1_coul.b_factor(k, b, s)?;
+                                Some((is_, phase_f(cs.orbs[s].j - 0.5), bs))
+                            })
+                            .collect();
+                        if s_active.is_empty() {
+                            continue;
+                        }
+                        for ir in 0..nv {
+                            let r = cs.virt_indices[ir];
+                            if t1_coul.b_factor(k, vm_list[0].1, r).is_none() {
+                                continue;
+                            }
+                            let jr = cs.orbs[r].j;
+                            w_vec.fill(0.0);
+                            let mut any_nz = false;
+                            for &(is_, ph_s, bs) in &s_active {
+                                let st = s2_tilde.get(k, 0, ib, ir, is_);
+                                if st != 0.0 {
+                                    any_nz = true;
+                                    let coef = ph_s * st;
+                                    for alpha in 0..rk {
+                                        w_vec[alpha] += coef * bs[alpha];
+                                    }
+                                }
+                            }
+                            if !any_nz {
+                                continue;
+                            }
+                            let pref = phase_f(ov.j + jb + jr + 0.5 + k as f64) * inv_dk;
+                            for (loc_m, &(_, m)) in vm_list.iter().enumerate() {
+                                let bmr = t1_coul.b_factor(k, m, r).unwrap();
+                                let mut dot = 0.0;
+                                for alpha in 0..rk {
+                                    dot += bmr[alpha] * w_vec[alpha];
+                                }
+                                loc_rhs[loc_m] += pref * dot;
+                            }
+                            for (loc_b, &(_, c_orb)) in core_kap_v.iter().enumerate() {
+                                let bcr = cs.b_factor(k, c_orb, r).unwrap();
+                                let mut dot = 0.0;
+                                for alpha in 0..rk {
+                                    dot += bcr[alpha] * w_vec[alpha];
+                                }
+                                loc_g[loc_b] += pref * dot;
+                            }
+                        }
+                    }
+                    (loc_rhs, loc_g)
+                })
+                .collect();
+            for (v_k, g_k) in add_by_k {
+                for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+                    rhs_s1[pm] += v_k[loc_m];
+                }
+                for (loc_b, &(ib, _)) in core_kap_v.iter().enumerate() {
+                    g_bv[ib] += g_k[loc_b];
+                }
+            }
+        }
+
+        delta_e_sd_out = rhs_s1[v_pos];
+        let mut rhs_s1_eff = rhs_s1;
+        if include_pt_in_s1 {
+            if let Some(vm_list) = vm_list_opt {
+                let rhs_pt = eval_rhs_pt_all_m(&s2_tilde);
+                for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+                    rhs_s1_eff[pm] += rhs_pt[loc_m];
+                }
+            }
+        }
+        let delta_e_new = rhs_s1_eff[v_pos];
+        let de_diff = (delta_e_new - delta_e).abs();
+        delta_e = if iter == 0 {
+            delta_e_new
+        } else {
+            (1.0 - cfg.mixing) * delta_e + cfg.mixing * delta_e_new
+        };
+
+        let mut s1_new = vec![0.0; nv];
+        for im in 0..nv {
+            if im == v_pos || cs.orbs[cs.virt_indices[im]].kappa != ov.kappa {
+                continue;
+            }
+            let denom = ev - cs.orbs[cs.virt_indices[im]].energy_au + delta_e;
+            s1_new[im] = rhs_s1_eff[im] / denom;
+        }
+
+        // 2. Build effective valence ket vector `r_eff = v + sum_{r != v} s1[r] * r` factors `b_r_eff[k][p]`
+        let n_orb = cs.orbs.len();
+        let active_r: Vec<(usize, f64)> = if let Some(vm_list) = vm_list_opt {
+            vm_list
+                .iter()
+                .filter_map(|&(pr, r_orb)| {
+                    let rr = if pr == v_pos { 1.0 } else { s1[pr] };
+                    (rr.abs() > 1.0e-18).then_some((r_orb, rr))
+                })
+                .collect()
+        } else {
+            vec![(v_idx, 1.0)]
+        };
+        let b_r_eff: Vec<Vec<Option<Vec<f64>>>> = (0..=k_coul_max)
+            .into_par_iter()
+            .map(|k| {
+                let rk = cs.rank(k);
+                let mut vec_p: Vec<Option<Vec<f64>>> = vec![None; n_orb];
+                if rk == 0 {
+                    return vec_p;
+                }
+                for (p, slot) in vec_p.iter_mut().enumerate().take(n_orb) {
+                    if t1_coul.b_factor(k, p, v_idx).is_none() {
+                        continue;
+                    }
+                    let mut acc = vec![0.0; rk];
+                    for &(r_orb, rr) in &active_r {
+                        let bf = t1_coul.b_factor(k, p, r_orb).unwrap();
+                        for alpha in 0..rk {
+                            acc[alpha] += rr * bf[alpha];
+                        }
+                    }
+                    *slot = Some(acc);
+                }
+                vec_p
+            })
+            .collect();
+
+        // Helper closure: X_k^{T1}(p, q; r_eff, s_ket)
+        let x_k_reff = |k: usize, p: usize, q: usize, s_ket: usize| -> f64 {
+            let (Some(bpr), Some(bqs)) =
+                (b_r_eff.get(k).and_then(|v| v[p].as_deref()), t1_coul.b_factor(k, q, s_ket))
+            else {
+                return 0.0;
+            };
+            let mut dot = 0.0;
+            for (x, y) in bpr.iter().zip(bqs.iter()) {
+                dot += x * y;
+            }
+            phase_int(k as i32) * dot
+        };
+        let x_tilde_k_reff = |k: usize, p: usize, q: usize, s_ket: usize| -> f64 {
+            let mut val = x_k_reff(k, p, q, s_ket);
+            let op = &cs.orbs[p];
+            let oq = &cs.orbs[q];
+            let os = &cs.orbs[s_ket];
+            let k_lo = op.l.abs_diff(os.l).max(oq.l.abs_diff(ov.l));
+            let k_hi = (op.l + os.l).min(oq.l + ov.l).min(k_coul_max);
+            let two_k_p1 = (2 * k + 1) as f64;
+            for (kp, b_r_kp) in b_r_eff.iter().enumerate().take(k_hi + 1).skip(k_lo) {
+                if !(op.l + os.l + kp).is_multiple_of(2) || !(oq.l + ov.l + kp).is_multiple_of(2) {
+                    continue;
+                }
+                let w6 = wigner6j(op.j, ov.j, k as f64, oq.j, os.j, kp as f64);
+                if w6 == 0.0 {
+                    continue;
+                }
+                // Exchange term: `X_{kp}^{T1}(p, q; s_ket, r_eff) = (-1)^{kp} b_t1(p, s_ket) . b_r_eff(q)`
+                if let (Some(bps), Some(bqr)) =
+                    (t1_coul.b_factor(kp, p, s_ket), b_r_kp[q].as_deref())
+                {
+                    let mut dot = 0.0;
+                    for (x, y) in bps.iter().zip(bqr.iter()) {
+                        dot += x * y;
+                    }
+                    val += two_k_p1 * w6 * phase_int(kp as i32) * dot;
+                }
+            }
+            val
+        };
+
+        // 3. PH1 (`W_bar_{mn, r_eff, a}` PH part) AND PH2 (full `hbar.w_ph_bar`!) via compact GEMMs
+        type PhByK = Vec<[DMatrix<f64>; 2]>;
+        let (ph1_by_k, ph2_by_k): (PhByK, PhByK) = (0..=cs.k_max)
+            .into_par_iter()
+            .map(|k| {
+                let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+                let build_par = |par: usize| -> (DMatrix<f64>, DMatrix<f64>) {
+                    let blk = &hbar.w_ph_bar[k][par];
+                    let (v_rows, _) = &v_rows_by_k[k][par];
+                    let nv_act = v_rows.len();
+                    let nc_act = blk.rows.len();
+                    if nv_act == 0 || nc_act == 0 {
+                        return (
+                            DMatrix::<f64>::zeros(nv_act, nc_act),
+                            DMatrix::<f64>::zeros(nc_act, nv_act),
+                        );
+                    }
+                    let mut x_v = DMatrix::<f64>::zeros(nv_act, nc_act);
+                    for (r_idx, &im) in v_rows.iter().enumerate() {
+                        let m = cs.virt_indices[im];
+                        for (c_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                            let b = cs.core_indices[ib];
+                            let r = cs.virt_indices[ir];
+                            let xt = x_tilde_k_reff(k, m, b, r);
+                            if xt != 0.0 {
+                                let fac = phase_f(cs.orbs[b].j + cs.orbs[r].j + (k as f64) + 1.0)
+                                    * inv_2k1;
+                                x_v[(r_idx, c_idx)] = fac * xt;
+                            }
+                        }
+                    }
+                    let mut s_mat = DMatrix::<f64>::zeros(nc_act, nv_act);
+                    for (r_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                        for (c_idx, &im) in v_rows.iter().enumerate() {
+                            let val = s2_tilde.get(k, 0, ib, im, ir);
+                            if val != 0.0 {
+                                s_mat[(r_idx, c_idx)] = val;
+                            }
+                        }
+                    }
+                    (x_v * &t_ph_mats[k][par], &blk.mat * s_mat)
+                };
+                let (p1_0, p2_0) = build_par(0);
+                let (p1_1, p2_1) = build_par(1);
+                ([p1_0, p1_1], [p2_0, p2_1])
+            })
+            .unzip();
+
+        // Precompute scalar `c_b = F_{b, r_eff} + G_{bv}` for core orbitals `b` with `kappa_b == kappa_v`
+        let c_b_vec: Vec<(usize, f64)> = core_kap_v
+            .iter()
+            .map(|&(ib, _)| {
+                let mut f_br = 0.0;
+                if let Some(vm_list) = vm_list_opt {
+                    for &(pr, _) in vm_list {
+                        let rr = if pr == v_pos { 1.0 } else { s1[pr] };
+                        if rr != 0.0 {
+                            f_br += hbar.f_ar[ib * nv + pr] * rr;
+                        }
+                    }
+                }
+                (ib, f_br + g_bv[ib])
+            })
+            .collect();
+
+        // 4. Update valence doubles `s2_new[k, 0, ia, im, in_]` in parallel over `ia in 0..nc`
+        let val_updates: Vec<(usize, Vec<f64>)> = (0..nc)
+            .into_par_iter()
+            .map(|ia| {
+                let a = cs.core_indices[ia];
+                let oa = &cs.orbs[a];
+                let par_va = (ov.l + oa.l) % 2;
+
+                // T1-dressed PP ladder on `s2` + 3-body `Z_bc_J(b, c; v, a)`
+                let (pp_k, z_bc_by_j) =
+                    compute_pp_ladder_and_z_cd(cs, t1_coul, v_idx, a, |k, ir, is_| {
+                        s2.get(k, 0, ia, ir, is_)
+                    });
+                // Combined HH (`X_k^{T1}(b, c; r_eff, a)`) + 3-body `E2` (`z_bc_by_j`) on `core.t2`!
+                let hh_k = compute_hh_ladder_general(
+                    cs,
+                    ov.j,
+                    ov.l,
+                    oa.j,
+                    oa.l,
+                    &core.t2,
+                    |k, b, c| x_k_reff(k, b, c, a),
+                    Some(&z_bc_by_j),
+                );
+
+                let mut blk = vec![0.0; (cs.k_max + 1) * nv * nv];
+                for im in 0..nv {
+                    let m = cs.virt_indices[im];
+                    let om = &cs.orbs[m];
+                    let par_vm = (ov.l + om.l) % 2;
+                    let vr_m = cs.virt_pos_by_kap.get(&om.kappa);
+                    for in_ in 0..nv {
+                        let n = cs.virt_indices[in_];
+                        let on = &cs.orbs[n];
+                        if (om.l + on.l) % 2 != par_va {
+                            continue;
+                        }
+                        let vr_n = cs.virt_pos_by_kap.get(&on.kappa);
+                        let denom = ev + oa.energy_au - om.energy_au - on.energy_au + delta_e;
+                        let col_an = ia * nv + in_;
+                        for k in 0..=cs.k_max {
+                            let r_v = v_rows_by_k[k][par_vm].1[im];
+                            let c_a = x_tilde_ph[k][par_vm].row_of[col_an];
+                            if r_v == usize::MAX || c_a == usize::MAX {
+                                continue;
+                            }
+                            let idx = (k * nv + im) * nv + in_;
+                            let mut rhs = x_k_reff(k, m, n, a)
+                                + pp_k[idx]
+                                + hh_k[idx]
+                                + ph1_by_k[k][par_vm][(r_v, c_a)]
+                                + ph2_by_k[k][par_vm][(c_a, r_v)];
+
+                            // External-leg 1-body F_bar insertions on `s2`
+                            if let Some(list_m) = vr_m {
+                                for &(ir, _) in list_m {
+                                    let fmr = hbar.f_mr_bar[im * nv + ir];
+                                    if fmr != 0.0 {
+                                        rhs += fmr * s2.get(k, 0, ia, ir, in_);
+                                    }
+                                }
+                            }
+                            if let Some(list_n) = vr_n {
+                                for &(ir, _) in list_n {
+                                    let fnr = hbar.f_mr_bar[in_ * nv + ir];
+                                    if fnr != 0.0 {
+                                        rhs += fnr * s2.get(k, 0, ia, im, ir);
+                                    }
+                                }
+                            }
+                            for ib in 0..nc {
+                                let fba = hbar.f_ca_bar[ib * nc + ia];
+                                if fba != 0.0 {
+                                    rhs -= fba * s2.get(k, 0, ib, im, in_);
+                                }
+                            }
+                            // Combined `-sum_b (F_{b, r_eff} + G_{bv}) * core.t2(k, ib, ia, im, in_)`
+                            for &(ib, cb) in &c_b_vec {
+                                if cb != 0.0 {
+                                    rhs -= cb * core.t2.get(k, ib, ia, im, in_);
+                                }
+                            }
+                            blk[idx] = rhs / denom;
+                        }
+                    }
+                }
+                (ia, blk)
+            })
+            .collect();
+
+        let mut s2_new = DoublesTensor::zeros(cs.k_max, 1, nc, nv);
+        for (ia, blk) in val_updates {
+            for k in 0..=cs.k_max {
+                let src = k * nv * nv;
+                let dst = (k * nc + ia) * nv * nv;
+                s2_new.data[dst..dst + nv * nv].copy_from_slice(&blk[src..src + nv * nv]);
+            }
+        }
+        let mut max_diff = de_diff;
+        for im in 0..nv {
+            max_diff = max_diff.max((s1_new[im] - s1[im]).abs());
+        }
+        for i in 0..s2.data.len() {
+            max_diff = max_diff.max((s2_new.data[i] - s2.data[i]).abs());
+        }
+        let mut x_old = Vec::with_capacity(s1.len() + s2.data.len());
+        x_old.extend_from_slice(&s1);
+        x_old.extend_from_slice(&s2.data);
+        let mut x_new = Vec::with_capacity(s1.len() + s2.data.len());
+        x_new.extend_from_slice(&s1_new);
+        x_new.extend_from_slice(&s2_new.data);
+        let x_next = diis.extrapolate(&x_old, &x_new, cfg.mixing);
+        let ns1 = s1.len();
+        s1.copy_from_slice(&x_next[..ns1]);
+        s2.data.copy_from_slice(&x_next[ns1..]);
+
+        s2_tilde = build_val_s2_tilde(cs, v_idx, &s2);
+        final_res = max_diff;
+        if max_diff < cfg.tol {
+            break;
+        }
+    }
+
+    // Perturbative valence-triple (`pT`) energy shift evaluated at converged nonlinear amplitudes
+    let mut delta_e_pt = 0.0_f64;
+    for (ia, hh_k) in hh_bare_by_a.iter().enumerate().take(nc) {
+        let a = cs.core_indices[ia];
+        let la = cs.orbs[a].l;
+        let par_va = (ov.l + la) % 2;
+        for im in 0..nv {
+            let m = cs.virt_indices[im];
+            let lm = cs.orbs[m].l;
+            let par_vm = (ov.l + lm) % 2;
+            for in_ in 0..nv {
+                let n = cs.virt_indices[in_];
+                if (lm + cs.orbs[n].l) % 2 != par_va {
+                    continue;
+                }
+                let col_an = ia * nv + in_;
+                for k in 0..=cs.k_max {
+                    let r_v = v_rows_by_k[k][par_vm].1[im];
+                    let c_a = x_tilde_ph[k][par_vm].row_of[col_an];
+                    if r_v == usize::MAX || c_a == usize::MAX {
+                        continue;
+                    }
+                    let st = s2_tilde.get(k, 0, ia, im, in_);
+                    if st == 0.0 {
+                        continue;
+                    }
+                    let idx = (k * nv + im) * nv + in_;
+                    let coup = hh_k[idx] + ph1_bare_v[k][par_vm][(r_v, c_a)];
+                    delta_e_pt += st * coup / (two_jv_p1 * ((2 * k + 1) as f64));
+                }
+            }
+        }
+    }
+    for ia in 0..nc {
+        let a = cs.core_indices[ia];
+        let ea = cs.orbs[a].energy_au;
+        let ja = cs.orbs[a].j;
+        let fac = ((2.0 * ja + 1.0) / two_jv_p1).sqrt();
+        for im in 0..nv {
+            let tma = core.t1[ia * nv + im];
+            if tma == 0.0 {
+                continue;
+            }
+            let s0 = s2_tilde.get(0, 0, ia, v_pos, im);
+            if s0 != 0.0 {
+                let em = cs.orbs[cs.virt_indices[im]].energy_au;
+                delta_e_pt += fac * (ea - em) * tma * s0;
+            }
+        }
+    }
+
+    // Exact linked valence normalization `N_v = <Phi_v | S^\dagger S | Phi_v>_conn - <T_v^\dagger T_v>`
+    // so callers passing `solve_ccsd_valence` / `solve_ccsdpt_valence` into `lccsd_reduced_e1` get
+    // the proper `1 / sqrt((1 + N_w)(1 + N_v))` normalization factor.
+    let mut norm_n_v = 0.0;
+    for &sv in &s1 {
+        norm_n_v += sv * sv;
+    }
+    for ia in 0..nc {
+        let tva = core.t1[ia * nv + v_pos];
+        norm_n_v -= tva * tva;
+        let ja = cs.orbs[cs.core_indices[ia]].j;
+        let fac = 2.0 * ((2.0 * ja + 1.0) / two_jv_p1).sqrt();
+        for im in 0..nv {
+            let tma = core.t1[ia * nv + im];
+            if tma != 0.0 {
+                let s0 = s2_tilde.get(0, 0, ia, v_pos, im);
+                if s0 != 0.0 {
+                    norm_n_v += fac * tma * s0;
+                }
+            }
+        }
+    }
+    for ia in 0..nc {
+        for im in 0..nv {
+            for in_ in 0..nv {
+                for k in 0..=cs.k_max {
+                    let r = s2.get(k, 0, ia, im, in_);
+                    if r != 0.0 {
+                        let rt = s2_tilde.get(k, 0, ia, im, in_);
+                        norm_n_v += r * rt / (two_jv_p1 * ((2 * k + 1) as f64));
+                    }
+                }
+            }
+        }
+    }
+    for ia in 0..nc {
+        for ib in 0..nc {
+            for im in 0..nv {
+                for k in 0..=cs.k_max {
+                    let r = core.t2.get(k, ia, ib, v_pos, im);
+                    if r != 0.0 {
+                        let rt = core.t2_tilde.get(k, ia, ib, v_pos, im);
+                        norm_n_v -= r * rt / (two_jv_p1 * ((2 * k + 1) as f64));
+                    }
+                }
+            }
+        }
+    }
+
+    LccsdValence {
+        v_idx,
+        v_pos,
+        delta_e_au: if include_pt_in_s1 { delta_e_sd_out } else { delta_e },
+        delta_e_pt_au: delta_e_pt,
+        s1,
+        s2,
+        s2_tilde,
+        norm_n_v,
+        iterations: iters_done,
+        final_residual: final_res,
+    }
+}
+
+/// Evaluate the exact 3rd-order / all-order spectator core-correlation potential
+/// `B33_spec(v) = <T_2 v | W_v | T_2 v>_{conn, Pauli-exact}` (both the unblocked 1-body
+/// core-correlation density shift `V_core^{(T_2)}(v, v)` and the exact Pauli-exclusion
+/// subtraction for `m = v` / `n = v` inside `T_2`).
+///
+/// Together with `solve_ccsd_valence` and `delta_e_pt` (`B32`), this restores 100% of exact
+/// 3rd-order MBPT (`B22 + B33 + B23 + B32`) on top of full nonlinear `EA-CCSD`.
+pub fn eval_b33_core_relaxation(cs: &CoulombSpace, core: &LccsdCore, v_idx: usize) -> (f64, f64) {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let v_pos = cs
+        .virt_indices
+        .iter()
+        .position(|&id| id == v_idx)
+        .expect("valence orbital must belong to active virtual space");
+    let ov = &cs.orbs[v_idx];
+    let jv = ov.j;
+    let two_jv_p1 = 2.0 * jv + 1.0;
+    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+
+    // Helper: <v p || v q> summed over mu_p = mu_q for kappa_p == kappa_q (normalized per mu_v)
+    let v_mat_el = |p: usize, q: usize| -> f64 {
+        let op = &cs.orbs[p];
+        let two_jp_p1 = 2.0 * op.j + 1.0;
+        let mut c = (two_jp_p1 / two_jv_p1).sqrt() * cs.x_k(0, v_idx, p, v_idx, q);
+        let k_lo = ov.l.abs_diff(op.l);
+        let k_hi = (ov.l + op.l).min(k_coul_max);
+        for k in k_lo..=k_hi {
+            if !(ov.l + op.l + k).is_multiple_of(2) {
+                continue;
+            }
+            let x_ex = cs.x_k(k, v_idx, p, q, v_idx);
+            if x_ex != 0.0 {
+                c -= phase_f(jv + op.j + (k as f64) + 1.0) * x_ex / two_jv_p1;
+            }
+        }
+        c
+    };
+
+    // Part 1: Unblocked 1-body core correlation density contraction (gamma_vv + gamma_cc)
+    let mut b33_unb = 0.0_f64;
+    // 1a. Virtual-virtual density: gamma_vv[m, r] = (1/[jm]) sum_{a,b,n,k} t2(k,ab,mn) t2_tilde(k,ab,rn) / [k]
+    for (&kap, vm_list) in &cs.virt_pos_by_kap {
+        let two_jm_p1 = 2.0 * j_from_kappa(kap) + 1.0;
+        for &(pm, m) in vm_list {
+            for &(pr, r) in vm_list {
+                let mut gam = 0.0;
+                for ia in 0..nc {
+                    for ib in 0..nc {
+                        for in_ in 0..nv {
+                            for k in 0..=cs.k_max {
+                                let t = core.t2.get(k, ia, ib, pm, in_);
+                                if t != 0.0 {
+                                    let tt = core.t2_tilde.get(k, ia, ib, pr, in_);
+                                    if tt != 0.0 {
+                                        gam += t * tt / ((2 * k + 1) as f64);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if gam != 0.0 {
+                    b33_unb += (gam / two_jm_p1) * v_mat_el(m, r);
+                }
+            }
+        }
+    }
+    // 1b. Core-core density: gamma_cc[c, a] = -(1/[ja]) sum_{b,m,n,k} t2(k,cb,mn) t2_tilde(k,ab,mn) / [k]
+    for ic in 0..nc {
+        let c = cs.core_indices[ic];
+        let oc = &cs.orbs[c];
+        let two_jc_p1 = 2.0 * oc.j + 1.0;
+        for ia in 0..nc {
+            let a = cs.core_indices[ia];
+            if cs.orbs[a].kappa != oc.kappa {
+                continue;
+            }
+            let mut gam = 0.0;
+            for ib in 0..nc {
+                for im in 0..nv {
+                    for in_ in 0..nv {
+                        for k in 0..=cs.k_max {
+                            let t = core.t2.get(k, ic, ib, im, in_);
+                            if t != 0.0 {
+                                let tt = core.t2_tilde.get(k, ia, ib, im, in_);
+                                if tt != 0.0 {
+                                    gam -= t * tt / ((2 * k + 1) as f64);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if gam != 0.0 {
+                b33_unb += (gam / two_jc_p1) * v_mat_el(c, a);
+            }
+        }
+    }
+
+    // Part 2: Exact Pauli-exclusion subtraction (`n = (v, mv)` in gamma_vv; `m = (v, mv)` or `n = (v, mv)` in gamma_cc)
+    // evaluated directly at fixed `mv = +1/2` (exact by rotational invariance, `< 1 ms`, zero 6j phase ambiguity!).
+    //   Term 2a: -1/2 sum_{a,ma,b,mb} sum_{m,r} t2_tilde_{v,+1/2; m,mm}^{a,ma; b,mb} <v,+1/2; m,mm || v,+1/2; r,mm> t2_tilde_{v,+1/2; r,mm}^{a,ma; b,mb}
+    //   Term 2b: +1   sum_{b,mb,n,mn} sum_{c,a} t2_tilde_{v,+1/2; n,mn}^{c,ma; b,mb} <v,+1/2; c,ma || v,+1/2; a,ma> t2_tilde_{v,+1/2; n,mn}^{a,ma; b,mb}
+    let l_v_max = ((2.0 * jv).round() as usize).min(cs.k_max);
+    let mut wv_l = vec![0.0; l_v_max + 1];
+    for (l_rank, slot) in wv_l.iter_mut().enumerate() {
+        *slot = phase_f(jv - 0.5 + l_rank as f64)
+            * crate::angular::wigner3j(jv, l_rank as f64, jv, -0.5, 0.0, 0.5);
+    }
+
+    // Exact spin-orbital `<v,+1/2; p, m2/2 || v,+1/2; q, m2/2>`
+    let v_so_el = |p: usize, q: usize, m2: i32| -> f64 {
+        let op = &cs.orbs[p];
+        let oq = &cs.orbs[q];
+        if !(op.l + oq.l).is_multiple_of(2) {
+            return 0.0;
+        }
+        let mp = 0.5 * (m2 as f64);
+        if mp.abs() > op.j + 1.0e-9 || mp.abs() > oq.j + 1.0e-9 {
+            return 0.0;
+        }
+        let mut s = 0.0;
+        for (l_rank, &wv) in wv_l.iter().enumerate() {
+            if wv == 0.0 {
+                continue;
+            }
+            let lf = l_rank as f64;
+            if lf < (op.j - oq.j).abs() - 1.0e-9 || lf > op.j + oq.j + 1.0e-9 {
+                continue;
+            }
+            let xl = cs.x_tilde_k(l_rank, v_idx, p, v_idx, q);
+            if xl == 0.0 {
+                continue;
+            }
+            let wpq = crate::angular::wigner3j(op.j, lf, oq.j, -mp, 0.0, mp);
+            if wpq != 0.0 {
+                s += wv * phase_f(op.j - mp) * wpq * xl;
+            }
+        }
+        s
+    };
+
+    // Exact spin-orbital `t2_tilde(v,+1/2; n, m2_n/2; a, m2_a/2; b, m2_b/2)` (requires 1 + m2_n == m2_a + m2_b)
+    let t2_v_so = |ia: usize, m2_a: i32, ib: usize, m2_b: i32, in_: usize, m2_n: i32| -> f64 {
+        let oa = &cs.orbs[cs.core_indices[ia]];
+        let ob = &cs.orbs[cs.core_indices[ib]];
+        let on = &cs.orbs[cs.virt_indices[in_]];
+        let ma = 0.5 * (m2_a as f64);
+        let mb = 0.5 * (m2_b as f64);
+        let mn = 0.5 * (m2_n as f64);
+        if ma.abs() > oa.j + 1.0e-9 || mb.abs() > ob.j + 1.0e-9 || mn.abs() > on.j + 1.0e-9 {
+            return 0.0;
+        }
+        let q = (m2_n - m2_b) / 2;
+        let q_abs = q.unsigned_abs() as usize;
+        let qf = q as f64;
+        let k_lo =
+            q_abs.max((jv - oa.j).abs().round() as usize).max((on.j - ob.j).abs().round() as usize);
+        let k_hi = ((jv + oa.j).min(on.j + ob.j).round() as usize).min(cs.k_max);
+        let mut s = 0.0;
+        for k in k_lo..=k_hi {
+            let tt = core.t2_tilde.get(k, ia, ib, v_pos, in_);
+            if tt == 0.0 {
+                continue;
+            }
+            let kf = k as f64;
+            let w1 = crate::angular::wigner3j(jv, kf, oa.j, -0.5, -qf, ma);
+            if w1 == 0.0 {
+                continue;
+            }
+            let w2 = crate::angular::wigner3j(on.j, kf, ob.j, -mn, qf, mb);
+            if w2 == 0.0 {
+                continue;
+            }
+            s += phase_f(jv - 0.5 + on.j - mn + kf - qf) * w1 * w2 * tt;
+        }
+        s
+    };
+
+    // Precompute `V_virt[m2_m]` and `V_core[m2_a]` matrices across all possible m2 values
+    let max_j2_v =
+        cs.virt_indices.iter().map(|&id| (2.0 * cs.orbs[id].j).round() as i32).max().unwrap_or(1);
+    let max_j2_c =
+        cs.core_indices.iter().map(|&id| (2.0 * cs.orbs[id].j).round() as i32).max().unwrap_or(1);
+
+    let mut v_virt_by_m2: BTreeMap<i32, Vec<f64>> = BTreeMap::new();
+    let mut m2 = -max_j2_v;
+    while m2 <= max_j2_v {
+        let mut mat = vec![0.0; nv * nv];
+        for im in 0..nv {
+            let m = cs.virt_indices[im];
+            for ir in 0..nv {
+                let r = cs.virt_indices[ir];
+                mat[im * nv + ir] = v_so_el(m, r, m2);
+            }
+        }
+        v_virt_by_m2.insert(m2, mat);
+        m2 += 2;
+    }
+
+    let mut v_core_by_m2: BTreeMap<i32, Vec<f64>> = BTreeMap::new();
+    let mut m2c = -max_j2_c;
+    while m2c <= max_j2_c {
+        let mut mat = vec![0.0; nc * nc];
+        for ic in 0..nc {
+            let c = cs.core_indices[ic];
+            for ia in 0..nc {
+                let a = cs.core_indices[ia];
+                mat[ic * nc + ia] = v_so_el(c, a, m2c);
+            }
+        }
+        v_core_by_m2.insert(m2c, mat);
+        m2c += 2;
+    }
+
+    // Core spin-orbital list `(ia, m2_a)`
+    let mut core_so: Vec<(usize, i32)> = Vec::new();
+    for ia in 0..nc {
+        let j2 = (2.0 * cs.orbs[cs.core_indices[ia]].j).round() as i32;
+        let mut m2a = -j2;
+        while m2a <= j2 {
+            core_so.push((ia, m2a));
+            m2a += 2;
+        }
+    }
+
+    // 2a: -1/2 sum_{(a,ma), (b,mb)} t_vm^T * V_virt[ma+mb-1] * t_vm
+    let mut pauli_2a = 0.0_f64;
+    let mut t_vm = vec![0.0; nv];
+    for &(ia, m2_a) in &core_so {
+        for &(ib, m2_b) in &core_so {
+            let m2_m = m2_a + m2_b - 1;
+            let Some(v_mat) = v_virt_by_m2.get(&m2_m) else {
+                continue;
+            };
+            let mut any_nz = false;
+            for (im, slot) in t_vm.iter_mut().enumerate().take(nv) {
+                let val = t2_v_so(ia, m2_a, ib, m2_b, im, m2_m);
+                *slot = val;
+                if val != 0.0 {
+                    any_nz = true;
+                }
+            }
+            if !any_nz {
+                continue;
+            }
+            let mut qform = 0.0;
+            for im in 0..nv {
+                let tm = t_vm[im];
+                if tm == 0.0 {
+                    continue;
+                }
+                let row = im * nv;
+                let mut s = 0.0;
+                for ir in 0..nv {
+                    let tr = t_vm[ir];
+                    if tr != 0.0 {
+                        s += v_mat[row + ir] * tr;
+                    }
+                }
+                qform += tm * s;
+            }
+            pauli_2a -= 0.5 * qform;
+        }
+    }
+
+    // 2b: +sum_{(b,mb), (n,mn)} t_va^T * V_core[1+mn-mb] * t_va
+    let mut pauli_2b = 0.0_f64;
+    let mut t_va = vec![0.0; nc];
+    for &(ib, m2_b) in &core_so {
+        for in_ in 0..nv {
+            let j2n = (2.0 * cs.orbs[cs.virt_indices[in_]].j).round() as i32;
+            let mut m2_n = -j2n;
+            while m2_n <= j2n {
+                let m2_a = 1 + m2_n - m2_b;
+                if let Some(v_mat) = v_core_by_m2.get(&m2_a) {
+                    let mut any_nz = false;
+                    for (ia, slot) in t_va.iter_mut().enumerate().take(nc) {
+                        let val = t2_v_so(ia, m2_a, ib, m2_b, in_, m2_n);
+                        *slot = val;
+                        if val != 0.0 {
+                            any_nz = true;
+                        }
+                    }
+                    if any_nz {
+                        let mut qform = 0.0;
+                        for ic in 0..nc {
+                            let tc = t_va[ic];
+                            if tc == 0.0 {
+                                continue;
+                            }
+                            let row = ic * nc;
+                            let mut s = 0.0;
+                            for ia in 0..nc {
+                                let ta = t_va[ia];
+                                if ta != 0.0 {
+                                    s += v_mat[row + ia] * ta;
+                                }
+                            }
+                            qform += tc * s;
+                        }
+                        pauli_2b += qform;
+                    }
+                }
+                m2_n += 2;
+            }
+        }
+    }
+
+    let pauli_sub = pauli_2a + pauli_2b;
+
+    (b33_unb, b33_unb + pauli_sub)
+}
+
+type VppBlockMap = BTreeMap<(usize, usize, usize, usize), DMatrix<f64>>;
+
+/// Core-only `J`-coupled 2-body amplitude and antisymmetrized Coulomb integral cache shared across
+/// all valence channels for both 4th-order valence triples (`eval_ea_ccsd_t4_cached`) and
+/// Pauli-blocked core 3p3h triples (`eval_ea_ccsd_t_block`).
+///
+/// Built once per atom using prepacked low-rank `b_factor` BLAS GEMMs.
+pub struct T4CoreCache {
+    kappas: Vec<i32>,
+    j_pair_max: usize,
+    /// Prepacked `(n_ik1 * n_ik2) x rk` matrices of `b_k(orb1, orb2)` keyed by `[k][ik1 * n_kap + ik2]`.
+    b_vv: Vec<Vec<Option<DMatrix<f64>>>>,
+    t2_j_map: BTreeMap<(usize, usize, usize, usize, usize), DMatrix<f64>>,
+    v_pp_a: Vec<VppBlockMap>,
+    v_hc_ab: BTreeMap<(usize, usize, usize, usize, usize), Vec<f64>>,
+}
+
+/// Exact cyclic recoupling `<((j1 j2) J12, j3) J | ((j2 j3) J23, j1) J>`.
+#[inline]
+fn c_cyc1(j1: f64, j2: f64, j3: f64, j12: f64, j23: f64, j_tot: f64) -> f64 {
+    let w6 = wigner6j(j1, j2, j12, j3, j_tot, j23);
+    if w6 == 0.0 {
+        return 0.0;
+    }
+    let pref = ((2.0 * j12 + 1.0) * (2.0 * j23 + 1.0)).sqrt();
+    phase_f(2.0 * j1 + j2 + j3 + j23) * pref * w6
+}
+
+/// Prepack all virtual-virtual `b_k(orb1, orb2)` factors once per atom as `(n1 * n2) x rk` matrices.
+fn prepack_b_vv(cs: &CoulombSpace, kappas: &[i32]) -> Vec<Vec<Option<DMatrix<f64>>>> {
+    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let n_kap = kappas.len();
+    (0..=k_coul_max)
+        .into_par_iter()
+        .map(|k| {
+            let rk = cs.rank(k);
+            let mut out: Vec<Option<DMatrix<f64>>> = vec![None; n_kap * n_kap];
+            if rk == 0 {
+                return out;
+            }
+            for ik1 in 0..n_kap {
+                let k1 = kappas[ik1];
+                let l1 = l_from_kappa(k1);
+                let v1 = &cs.virt_pos_by_kap[&k1];
+                let n1 = v1.len();
+                for ik2 in 0..n_kap {
+                    let k2 = kappas[ik2];
+                    let l2 = l_from_kappa(k2);
+                    if !(l1 + l2 + k).is_multiple_of(2) || k < l1.abs_diff(l2) || k > l1 + l2 {
+                        continue;
+                    }
+                    let v2 = &cs.virt_pos_by_kap[&k2];
+                    let n2 = v2.len();
+                    let mut mat = DMatrix::<f64>::zeros(n1 * n2, rk);
+                    let mut nz = false;
+                    for (i1, &(_, o1)) in v1.iter().enumerate() {
+                        for (i2, &(_, o2)) in v2.iter().enumerate() {
+                            if let Some(bf) = cs.b_factor(k, o1, o2) {
+                                let row = i1 * n2 + i2;
+                                for alpha in 0..rk {
+                                    mat[(row, alpha)] = bf[alpha];
+                                }
+                                nz = true;
+                            }
+                        }
+                    }
+                    if nz {
+                        out[ik1 * n_kap + ik2] = Some(mat);
+                    }
+                }
+            }
+            out
+        })
+        .collect()
+}
+
+/// Fast low-rank `b_factor` GEMM builder for antisymmetrized `J`-coupled Coulomb blocks
+/// reusing prepacked `b_vv[k][ik1 * n_kap + ik2]`!
+fn build_v_pp_fixed_orb_gemm(
+    cs: &CoulombSpace,
+    kappas: &[i32],
+    b_vv: &[Vec<Option<DMatrix<f64>>>],
+    j_pair_max: usize,
+    orb_fix: usize,
+    fixed_is_first: bool,
+) -> BTreeMap<(usize, usize, usize, usize), DMatrix<f64>> {
+    let ofix = &cs.orbs[orb_fix];
+    let j_fix = ofix.j;
+    let l_fix = ofix.l;
+    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let n_kap = kappas.len();
+
+    // Prepack `b_fix_t[k][ik]`: `(rk x n_ik)` matrix of `b_k(orb_in_ik, orb_fix)^T`
+    let b_fix_t: Vec<Vec<Option<DMatrix<f64>>>> = (0..=k_coul_max)
+        .map(|k| {
+            let rk = cs.rank(k);
+            (0..n_kap)
+                .map(|ik| {
+                    if rk == 0 {
+                        return None;
+                    }
+                    let km = kappas[ik];
+                    let lm = l_from_kappa(km);
+                    if !(lm + l_fix + k).is_multiple_of(2)
+                        || k < lm.abs_diff(l_fix)
+                        || k > lm + l_fix
+                    {
+                        return None;
+                    }
+                    let vm = &cs.virt_pos_by_kap[&km];
+                    let mut mat = DMatrix::<f64>::zeros(rk, vm.len());
+                    let mut nz = false;
+                    for (im, &(_, oid)) in vm.iter().enumerate() {
+                        if let Some(bf) = cs.b_factor(k, oid, orb_fix) {
+                            for alpha in 0..rk {
+                                mat[(alpha, im)] = bf[alpha];
+                            }
+                            nz = true;
+                        }
+                    }
+                    nz.then_some(mat)
+                })
+                .collect()
+        })
+        .collect();
+
+    // Precompute `raw_k[(k, ikm, ikn, iks)]` = `[b_k(m, q1) . b_k(n, q2)]` as `(nm * nn) x ns` ONCE
+    // across all `j_p`!
+    let raw_by_k: BTreeMap<(usize, usize, usize, usize), DMatrix<f64>> = (0..=k_coul_max)
+        .into_par_iter()
+        .flat_map_iter(|k| {
+            let mut local = Vec::new();
+            if cs.rank(k) == 0 {
+                return local;
+            }
+            for ikm in 0..n_kap {
+                let nm = cs.virt_pos_by_kap[&kappas[ikm]].len();
+                for ikn in 0..n_kap {
+                    let nn = cs.virt_pos_by_kap[&kappas[ikn]].len();
+                    for iks in 0..n_kap {
+                        let ns = cs.virt_pos_by_kap[&kappas[iks]].len();
+                        if fixed_is_first {
+                            let Some(bm_t) = &b_fix_t[k][ikm] else { continue };
+                            let Some(b_ns) = &b_vv[k][ikn * n_kap + iks] else { continue };
+                            // `b_ns` [(nn * ns) x rk] * `bm_t` [rk x nm] -> `(nn * ns) x nm`
+                            let prod = b_ns * bm_t;
+                            let mut mat = DMatrix::<f64>::zeros(nm * nn, ns);
+                            for im in 0..nm {
+                                for in_ in 0..nn {
+                                    let row = im * nn + in_;
+                                    let p_base = in_ * ns;
+                                    for is_ in 0..ns {
+                                        mat[(row, is_)] = prod[(p_base + is_, im)];
+                                    }
+                                }
+                            }
+                            local.push(((k, ikm, ikn, iks), mat));
+                        } else {
+                            let Some(bn_t) = &b_fix_t[k][ikn] else { continue };
+                            let Some(b_ms) = &b_vv[k][ikm * n_kap + iks] else { continue };
+                            // `b_ms` [(nm * ns) x rk] * `bn_t` [rk x nn] -> `(nm * ns) x nn`
+                            let prod = b_ms * bn_t;
+                            let mut mat = DMatrix::<f64>::zeros(nm * nn, ns);
+                            for im in 0..nm {
+                                let p_base = im * ns;
+                                for in_ in 0..nn {
+                                    let row = im * nn + in_;
+                                    for is_ in 0..ns {
+                                        mat[(row, is_)] = prod[(p_base + is_, in_)];
+                                    }
+                                }
+                            }
+                            local.push(((k, ikm, ikn, iks), mat));
+                        }
+                    }
+                }
+            }
+            local
+        })
+        .collect();
+
+    let build_direct = |j_p: usize, ikm: usize, ikn: usize, iks: usize| -> Option<DMatrix<f64>> {
+        let km = kappas[ikm];
+        let kn = kappas[ikn];
+        let ks = kappas[iks];
+        let (lm, jm) = (l_from_kappa(km), j_from_kappa(km));
+        let (ln, jn) = (l_from_kappa(kn), j_from_kappa(kn));
+        let (ls, js) = (l_from_kappa(ks), j_from_kappa(ks));
+        let jf = j_p as f64;
+        if (lm + ln) % 2 != (ls + l_fix) % 2 {
+            return None;
+        }
+        if jf < (jm - jn).abs() - 1.0e-9
+            || jf > jm + jn + 1.0e-9
+            || jf < (js - j_fix).abs() - 1.0e-9
+            || jf > js + j_fix + 1.0e-9
+        {
+            return None;
+        }
+        let nm = cs.virt_pos_by_kap[&km].len();
+        let nn = cs.virt_pos_by_kap[&kn].len();
+        let ns = cs.virt_pos_by_kap[&ks].len();
+        let (jq1, jq2, lq1, lq2) =
+            if fixed_is_first { (j_fix, js, l_fix, ls) } else { (js, j_fix, ls, l_fix) };
+        let k_lo = lm.abs_diff(lq1).max(ln.abs_diff(lq2));
+        let k_hi = (lm + lq1).min(ln + lq2).min(k_coul_max);
+        let ph_base = phase_f(jn + jq1 + jf);
+        let mut mat = DMatrix::<f64>::zeros(nm * nn, ns);
+        let mut nz = false;
+        for k in k_lo..=k_hi {
+            if !(lm + lq1 + k).is_multiple_of(2) || !(ln + lq2 + k).is_multiple_of(2) {
+                continue;
+            }
+            let w6 = wigner6j(jm, jn, jf, jq2, jq1, k as f64);
+            if w6 == 0.0 {
+                continue;
+            }
+            let Some(rk_mat) = raw_by_k.get(&(k, ikm, ikn, iks)) else {
+                continue;
+            };
+            let wt = ph_base * w6;
+            for (d, &s) in mat.as_mut_slice().iter_mut().zip(rk_mat.as_slice().iter()) {
+                *d += wt * s;
+            }
+            nz = true;
+        }
+        nz.then_some(mat)
+    };
+
+    // Build all `(j_p, ikm, ikn, iks)` antisymmetrized blocks in parallel over `j_p`
+    (0..=j_pair_max)
+        .into_par_iter()
+        .flat_map_iter(|j_p| {
+            let jf = j_p as f64;
+            let mut local = Vec::new();
+            for iks in 0..n_kap {
+                let js = j_from_kappa(kappas[iks]);
+                if jf < (js - j_fix).abs() - 1.0e-9 || jf > js + j_fix + 1.0e-9 {
+                    continue;
+                }
+                let ns = cs.virt_pos_by_kap[&kappas[iks]].len();
+                for ikm in 0..n_kap {
+                    let jm = j_from_kappa(kappas[ikm]);
+                    let nm = cs.virt_pos_by_kap[&kappas[ikm]].len();
+                    for (ikn, &kn) in kappas.iter().enumerate().skip(ikm) {
+                        let jn = j_from_kappa(kn);
+                        let nn = cs.virt_pos_by_kap[&kn].len();
+                        let d_mn = build_direct(j_p, ikm, ikn, iks);
+                        let d_nm = if ikm == ikn { None } else { build_direct(j_p, ikn, ikm, iks) };
+                        if d_mn.is_none() && d_nm.is_none() {
+                            continue;
+                        }
+                        let ex_sign = -phase_f(jm + jn - jf);
+                        if ikm == ikn {
+                            let d = d_mn.unwrap();
+                            let mut anti = DMatrix::<f64>::zeros(nm * nm, ns);
+                            let mut any_nz = false;
+                            for im in 0..nm {
+                                for in_ in 0..nm {
+                                    let r_mn = im * nm + in_;
+                                    let r_nm = in_ * nm + im;
+                                    for is_ in 0..ns {
+                                        let v = d[(r_mn, is_)] + ex_sign * d[(r_nm, is_)];
+                                        if v.abs() > 1.0e-18 {
+                                            anti[(r_mn, is_)] = v;
+                                            any_nz = true;
+                                        }
+                                    }
+                                }
+                            }
+                            if any_nz {
+                                local.push(((j_p, ikm, ikm, iks), anti));
+                            }
+                        } else {
+                            let mut anti_mn = DMatrix::<f64>::zeros(nm * nn, ns);
+                            let mut anti_nm = DMatrix::<f64>::zeros(nn * nm, ns);
+                            let mut nz_mn = false;
+                            for im in 0..nm {
+                                for in_ in 0..nn {
+                                    let r_mn = im * nn + in_;
+                                    let r_nm = in_ * nm + im;
+                                    for is_ in 0..ns {
+                                        let vm = d_mn.as_ref().map_or(0.0, |m| m[(r_mn, is_)]);
+                                        let vn = d_nm.as_ref().map_or(0.0, |m| m[(r_nm, is_)]);
+                                        let v = vm + ex_sign * vn;
+                                        if v.abs() > 1.0e-18 {
+                                            anti_mn[(r_mn, is_)] = v;
+                                            anti_nm[(r_nm, is_)] = ex_sign * v;
+                                            nz_mn = true;
+                                        }
+                                    }
+                                }
+                            }
+                            if nz_mn {
+                                local.push(((j_p, ikm, ikn, iks), anti_mn));
+                                local.push(((j_p, ikn, ikm, iks), anti_nm));
+                            }
+                        }
+                    }
+                }
+            }
+            local
+        })
+        .collect()
+}
+
+impl T4CoreCache {
+    /// Precompute all core-only `J`-coupled triples intermediates (`b_vv`, `T2_J`, `V_pp_a`, `V_hc_ab`)
+    /// once per atom for reuse across all valence channels.
+    pub fn build(cs: &CoulombSpace, core: &LccsdCore) -> Self {
+        let nc = cs.core_indices.len();
+        let kappas: Vec<i32> = cs.virt_pos_by_kap.keys().copied().collect();
+        let max_j_virt = kappas.iter().map(|&k| j_from_kappa(k)).fold(0.0_f64, f64::max);
+        let max_j_core = cs.core_indices.iter().map(|&id| cs.orbs[id].j).fold(0.0_f64, f64::max);
+        let j_pair_max = ((max_j_virt + max_j_virt).max(max_j_virt + max_j_core)).round() as usize;
+
+        let b_vv = prepack_b_vv(cs, &kappas);
+        let core_pairs: Vec<(usize, usize)> =
+            (0..nc).flat_map(|ia| (0..nc).map(move |ib| (ia, ib))).collect();
+
+        // 1. `T2_J[(ia, ib, j_pair, ik_s, ik_r)]`: `DMatrix(ns, nr)` = `T2_tilde_J(s, r; a, b)`
+        let t2_j_map: BTreeMap<(usize, usize, usize, usize, usize), DMatrix<f64>> = core_pairs
+            .par_iter()
+            .flat_map_iter(|&(ia, ib)| {
+                let a = cs.core_indices[ia];
+                let b = cs.core_indices[ib];
+                let oa = &cs.orbs[a];
+                let ob = &cs.orbs[b];
+                let par_ab = (oa.l + ob.l) % 2;
+                let j_lo = (oa.j - ob.j).abs().round() as usize;
+                let j_hi = (oa.j + ob.j).round() as usize;
+                let mut local = Vec::new();
+                for j_pair in j_lo..=j_hi {
+                    let jf = j_pair as f64;
+                    for (iks, &ks) in kappas.iter().enumerate() {
+                        let ls = l_from_kappa(ks);
+                        let js = j_from_kappa(ks);
+                        let vs = &cs.virt_pos_by_kap[&ks];
+                        for (ikr, &kr) in kappas.iter().enumerate() {
+                            let lr = l_from_kappa(kr);
+                            let jr = j_from_kappa(kr);
+                            if (ls + lr) % 2 != par_ab {
+                                continue;
+                            }
+                            if jf < (js - jr).abs() - 1.0e-9 || jf > js + jr + 1.0e-9 {
+                                continue;
+                            }
+                            let vr = &cs.virt_pos_by_kap[&kr];
+                            let k_lo = ((js - oa.j).abs().max((jr - ob.j).abs())).round() as usize;
+                            let k_hi = ((js + oa.j).min(jr + ob.j)).round() as usize;
+                            let mut k_wts = Vec::new();
+                            for k in k_lo..=k_hi.min(cs.k_max) {
+                                let w6 = wigner6j(js, jr, jf, ob.j, oa.j, k as f64);
+                                if w6 != 0.0 {
+                                    k_wts.push((k, phase_f(jr + oa.j + jf + k as f64) * w6));
+                                }
+                            }
+                            if k_wts.is_empty() {
+                                continue;
+                            }
+                            let mut mat = DMatrix::<f64>::zeros(vs.len(), vr.len());
+                            let mut nz = false;
+                            for (is_, &(ps, _)) in vs.iter().enumerate() {
+                                for (ir, &(pr, _)) in vr.iter().enumerate() {
+                                    let mut acc = 0.0;
+                                    for &(k, wt) in &k_wts {
+                                        acc += wt * core.t2_tilde.get(k, ia, ib, ps, pr);
+                                    }
+                                    if acc.abs() > 1.0e-18 {
+                                        mat[(is_, ir)] = acc;
+                                        nz = true;
+                                    }
+                                }
+                            }
+                            if nz {
+                                local.push(((ia, ib, j_pair, iks, ikr), mat));
+                            }
+                        }
+                    }
+                }
+                local
+            })
+            .collect();
+
+        // 2. `V_pp_a[ia][(j_p, ikm, ikn, iks)]`: fast GEMM-built `X_tilde_J(m, n; s, a)`
+        let v_pp_a: Vec<VppBlockMap> = (0..nc)
+            .map(|ia| {
+                build_v_pp_fixed_orb_gemm(
+                    cs,
+                    &kappas,
+                    &b_vv,
+                    j_pair_max,
+                    cs.core_indices[ia],
+                    false,
+                )
+            })
+            .collect();
+
+        // 3. `V_hc_ab[(ia, ib, j_h, ikm, ic)]`: `Vec<f64>(nm)` = `X_tilde_J(m, c; a, b)`
+        let v_hc_ab: BTreeMap<(usize, usize, usize, usize, usize), Vec<f64>> = core_pairs
+            .par_iter()
+            .flat_map_iter(|&(ia, ib)| {
+                let a = cs.core_indices[ia];
+                let b = cs.core_indices[ib];
+                let oa = &cs.orbs[a];
+                let ob = &cs.orbs[b];
+                let par_ab = (oa.l + ob.l) % 2;
+                let j_lo = (oa.j - ob.j).abs().round() as usize;
+                let j_hi = (oa.j + ob.j).round() as usize;
+                let mut local = Vec::new();
+                for j_h in j_lo..=j_hi {
+                    let jf = j_h as f64;
+                    for ic in 0..nc {
+                        let c = cs.core_indices[ic];
+                        let oc = &cs.orbs[c];
+                        for (ikm, &km) in kappas.iter().enumerate() {
+                            let lm = l_from_kappa(km);
+                            let jm = j_from_kappa(km);
+                            if (lm + oc.l) % 2 != par_ab {
+                                continue;
+                            }
+                            if jf < (jm - oc.j).abs() - 1.0e-9 || jf > jm + oc.j + 1.0e-9 {
+                                continue;
+                            }
+                            let k_lo =
+                                ((jm - oa.j).abs().max((oc.j - ob.j).abs())).round() as usize;
+                            let k_hi = ((jm + oa.j).min(oc.j + ob.j)).round() as usize;
+                            let mut k_wts = Vec::new();
+                            for k in k_lo..=k_hi.min(cs.k_max) {
+                                let w6 = wigner6j(jm, oc.j, jf, ob.j, oa.j, k as f64);
+                                if w6 != 0.0 {
+                                    k_wts.push((k, phase_f(oc.j + oa.j + jf + k as f64) * w6));
+                                }
+                            }
+                            if k_wts.is_empty() {
+                                continue;
+                            }
+                            let vm = &cs.virt_pos_by_kap[&km];
+                            let mut vec = vec![0.0; vm.len()];
+                            let mut nz = false;
+                            for (im, &(_, om_id)) in vm.iter().enumerate() {
+                                let mut acc = 0.0;
+                                for &(k, wt) in &k_wts {
+                                    acc += wt * cs.x_tilde_k(k, om_id, c, a, b);
+                                }
+                                if acc.abs() > 1.0e-18 {
+                                    vec[im] = acc;
+                                    nz = true;
+                                }
+                            }
+                            if nz {
+                                local.push(((ia, ib, j_h, ikm, ic), vec));
+                            }
+                        }
+                    }
+                }
+                local
+            })
+            .collect();
+
+        Self { kappas, j_pair_max, b_vv, t2_j_map, v_pp_a, v_hc_ab }
+    }
+}
+
+/// Evaluate exact non-iterative 4th-order perturbative valence triples (`EA-CCSD(T)` / `CCSDvT`
+/// `S_3 -> S_2` energy) reusing a prebuilt `T4CoreCache` across valence channels.
+///
+/// Returns `(e_t4_proj, e_t4_var)`:
+/// - `e_t4_proj = (1/12) sum_{a,b,m,n,r} W_s2 * (W_s2 + W_t2) / D_3` (`<S_2 | W_N | S_3>`)
+/// - `e_t4_var  = (1/12) sum_{a,b,m,n,r} (W_s2 + W_t2)^2 / D_3` (`<S_2 + T_2 | W_N | S_3>`)
+///
+/// Verified to `< 1e-13` against the zero-algebra bitmask 3p2h triples oracle.
+pub fn eval_ea_ccsd_t4_cached(
+    cs: &CoulombSpace,
+    cache: &T4CoreCache,
+    val: &LccsdValence,
+) -> (f64, f64) {
+    let nc = cs.core_indices.len();
+    let v_idx = val.v_idx;
+    let ov = &cs.orbs[v_idx];
+    let jv = ov.j;
+    let lv = ov.l;
+    let ev = ov.energy_au;
+    let two_jv_p1 = 2.0 * jv + 1.0;
+
+    let kappas = &cache.kappas;
+    let n_kap = kappas.len();
+    let t2_j_map = &cache.t2_j_map;
+    let v_pp_a = &cache.v_pp_a;
+    let v_hc_ab = &cache.v_hc_ab;
+
+    // Precompute valence-only `S2_J`: keyed by `(ib, j_pair, ik_s, ik_r)`
+    let s2_j_map: BTreeMap<(usize, usize, usize, usize), DMatrix<f64>> = (0..nc)
+        .into_par_iter()
+        .flat_map_iter(|ib| {
+            let b = cs.core_indices[ib];
+            let ob = &cs.orbs[b];
+            let par_vb = (lv + ob.l) % 2;
+            let j_lo = (jv - ob.j).abs().round() as usize;
+            let j_hi = (jv + ob.j).round() as usize;
+            let mut local = Vec::new();
+            for j_pair in j_lo..=j_hi {
+                let jf = j_pair as f64;
+                for (iks, &ks) in kappas.iter().enumerate() {
+                    let ls = l_from_kappa(ks);
+                    let js = j_from_kappa(ks);
+                    let vs = &cs.virt_pos_by_kap[&ks];
+                    for (ikr, &kr) in kappas.iter().enumerate() {
+                        let lr = l_from_kappa(kr);
+                        let jr = j_from_kappa(kr);
+                        if (ls + lr) % 2 != par_vb {
+                            continue;
+                        }
+                        if jf < (js - jr).abs() - 1.0e-9 || jf > js + jr + 1.0e-9 {
+                            continue;
+                        }
+                        let vr = &cs.virt_pos_by_kap[&kr];
+                        let k_lo = ((js - jv).abs().max((jr - ob.j).abs())).round() as usize;
+                        let k_hi = ((js + jv).min(jr + ob.j)).round() as usize;
+                        let mut k_wts = Vec::new();
+                        for k in k_lo..=k_hi.min(cs.k_max) {
+                            let w6 = wigner6j(js, jr, jf, ob.j, jv, k as f64);
+                            if w6 != 0.0 {
+                                k_wts.push((k, phase_f(jr + jv + jf + k as f64) * w6));
+                            }
+                        }
+                        if k_wts.is_empty() {
+                            continue;
+                        }
+                        let mut mat = DMatrix::<f64>::zeros(vs.len(), vr.len());
+                        let mut nz = false;
+                        for (is_, &(ps, _)) in vs.iter().enumerate() {
+                            for (ir, &(pr, _)) in vr.iter().enumerate() {
+                                let mut acc = 0.0;
+                                for &(k, wt) in &k_wts {
+                                    acc += wt * val.s2_tilde.get(k, 0, ib, ps, pr);
+                                }
+                                if acc.abs() > 1.0e-18 {
+                                    mat[(is_, ir)] = acc;
+                                    nz = true;
+                                }
+                            }
+                        }
+                        if nz {
+                            local.push(((ib, j_pair, iks, ikr), mat));
+                        }
+                    }
+                }
+            }
+            local
+        })
+        .collect();
+
+    // Fast GEMM-built `V_pp_v[(j_p, ikm, ikn, iks)]` = `X_tilde_J(m, n; v, s)`
+    let v_pp_v = build_v_pp_fixed_orb_gemm(cs, kappas, &cache.b_vv, cache.j_pair_max, v_idx, true);
+
+    // Hole-type valence integrals `V_hc_va[(ia, j2, ikm, ic)]` = `X_tilde_J(m, c; v, a)`
+    let v_hc_va: BTreeMap<(usize, usize, usize, usize), Vec<f64>> = (0..nc)
+        .into_par_iter()
+        .flat_map_iter(|ia| {
+            let a = cs.core_indices[ia];
+            let oa = &cs.orbs[a];
+            let par_va = (lv + oa.l) % 2;
+            let j_lo = (jv - oa.j).abs().round() as usize;
+            let j_hi = (jv + oa.j).round() as usize;
+            let mut local = Vec::new();
+            for j2 in j_lo..=j_hi {
+                let jf = j2 as f64;
+                for ic in 0..nc {
+                    let c = cs.core_indices[ic];
+                    let oc = &cs.orbs[c];
+                    for (ikm, &km) in kappas.iter().enumerate() {
+                        let lm = l_from_kappa(km);
+                        let jm = j_from_kappa(km);
+                        if (lm + oc.l) % 2 != par_va {
+                            continue;
+                        }
+                        if jf < (jm - oc.j).abs() - 1.0e-9 || jf > jm + oc.j + 1.0e-9 {
+                            continue;
+                        }
+                        let k_lo = ((jm - jv).abs().max((oc.j - oa.j).abs())).round() as usize;
+                        let k_hi = ((jm + jv).min(oc.j + oa.j)).round() as usize;
+                        let mut k_wts = Vec::new();
+                        for k in k_lo..=k_hi.min(cs.k_max) {
+                            let w6 = wigner6j(jm, oc.j, jf, oa.j, jv, k as f64);
+                            if w6 != 0.0 {
+                                k_wts.push((k, phase_f(oc.j + jv + jf + k as f64) * w6));
+                            }
+                        }
+                        if k_wts.is_empty() {
+                            continue;
+                        }
+                        let vm = &cs.virt_pos_by_kap[&km];
+                        let mut vec = vec![0.0; vm.len()];
+                        let mut nz = false;
+                        for (im, &(_, om_id)) in vm.iter().enumerate() {
+                            let mut acc = 0.0;
+                            for &(k, wt) in &k_wts {
+                                acc += wt * cs.x_tilde_k(k, om_id, c, v_idx, a);
+                            }
+                            if acc.abs() > 1.0e-18 {
+                                vec[im] = acc;
+                                nz = true;
+                            }
+                        }
+                        if nz {
+                            local.push(((ia, j2, ikm, ic), vec));
+                        }
+                    }
+                }
+            }
+            local
+        })
+        .collect();
+
+    // 2. Parallelize over all unique hole groups `(ia <= ib, j_h)` so expensive `(nm*nn) x ns * ns x nr`
+    //    particle-particle GEMMs (`D1` and `D3`) are shared across all coupled `J_tot` values!
+    let mut hole_groups: Vec<(usize, usize, usize)> = Vec::new();
+    for ia in 0..nc {
+        let oa = &cs.orbs[cs.core_indices[ia]];
+        for ib in ia..nc {
+            let ob = &cs.orbs[cs.core_indices[ib]];
+            let jh_lo = (oa.j - ob.j).abs().round() as usize;
+            let jh_hi = (oa.j + ob.j).round() as usize;
+            for j_h in jh_lo..=jh_hi {
+                // For ia == ib, odd J_h is Pauli-forbidden (`|(a a) J_h> = 0` for odd J_h!)
+                if ia == ib && j_h % 2 == 1 {
+                    continue;
+                }
+                hole_groups.push((ia, ib, j_h));
+            }
+        }
+    }
+
+    let kap_energies: Vec<Vec<f64>> = kappas
+        .iter()
+        .map(|&k| cs.virt_pos_by_kap[&k].iter().map(|&(_, oid)| cs.orbs[oid].energy_au).collect())
+        .collect();
+
+    let totals: Vec<(f64, f64)> = hole_groups
+        .par_iter()
+        .map(|&(ia, ib, j_h)| {
+            let a = cs.core_indices[ia];
+            let b = cs.core_indices[ib];
+            let oa = &cs.orbs[a];
+            let ob = &cs.orbs[b];
+            let jhf = j_h as f64;
+            let par_tot = (oa.l + ob.l + lv) % 2;
+            let e_hole = ev + oa.energy_au + ob.energy_au;
+            let sym_ab_fac = if ia == ib { 1.0 } else { 2.0 };
+
+            let jt2_lo = ((jhf - jv).abs() * 2.0).round() as usize;
+            let jt2_hi = ((jhf + jv) * 2.0).round() as usize;
+            let mut jt2_list: Vec<usize> = Vec::new();
+            let mut jt2 = jt2_lo;
+            while jt2 <= jt2_hi {
+                jt2_list.push(jt2);
+                jt2 += 2;
+            }
+            let n_jt = jt2_list.len();
+            let jtot_list: Vec<f64> = jt2_list.iter().map(|&x| 0.5 * (x as f64)).collect();
+
+            // Per-`j_tot` un-antisymmetrized `U_s2[(ikm, ikn, j_p, ikr)]` and `U_t2[(ikm, ikn, j_p, ikr)]`
+            type BlockMap = BTreeMap<(usize, usize, usize, usize), Vec<f64>>;
+            let mut u_s2_all: Vec<BlockMap> = (0..n_jt).map(|_| BTreeMap::new()).collect();
+            let mut u_t2_all: Vec<BlockMap> = (0..n_jt).map(|_| BTreeMap::new()).collect();
+
+            fn add_block(
+                map: &mut BlockMap,
+                key: (usize, usize, usize, usize),
+                len: usize,
+            ) -> &mut Vec<f64> {
+                map.entry(key).or_insert_with(|| vec![0.0; len])
+            }
+
+            // When `ia == ib`, `j_h` is even and `2 * j_a` is odd so `-phase_f(2 j_a - j_h) == +1.0`:
+            // both `(a, b)` permutations are identical -> evaluate once with factor `2.0`!
+            let ab_perms_diff: [(usize, usize, f64); 2] =
+                [(ia, ib, 1.0), (ib, ia, -phase_f(oa.j + ob.j - jhf))];
+            let ab_perms_same: [(usize, usize, f64); 1] = [(ia, ia, 2.0)];
+            let ab_perms: &[(usize, usize, f64)] =
+                if ia == ib { &ab_perms_same } else { &ab_perms_diff };
+
+            let mut active_jts: Vec<usize> = Vec::with_capacity(n_jt);
+
+            // Enumerate unique `(ikm <= ikn, ikr, j_p)` particle blocks across all `j_tot` at once!
+            for ikm in 0..n_kap {
+                let km = kappas[ikm];
+                let lm = l_from_kappa(km);
+                let jm = j_from_kappa(km);
+                let nm = kap_energies[ikm].len();
+                for ikn in ikm..n_kap {
+                    let kn = kappas[ikn];
+                    let ln = l_from_kappa(kn);
+                    let jn = j_from_kappa(kn);
+                    let nn = kap_energies[ikn].len();
+                    let jp_lo = (jm - jn).abs().round() as usize;
+                    let jp_hi = (jm + jn).round() as usize;
+                    for ikr in 0..n_kap {
+                        let kr = kappas[ikr];
+                        let lr = l_from_kappa(kr);
+                        if (lm + ln + lr) % 2 != par_tot {
+                            continue;
+                        }
+                        let jr = j_from_kappa(kr);
+                        let nr = kap_energies[ikr].len();
+                        for j_p in jp_lo..=jp_hi {
+                            let jpf = j_p as f64;
+                            active_jts.clear();
+                            for (i_jt, &j_tot) in jtot_list.iter().enumerate() {
+                                if j_tot >= (jpf - jr).abs() - 1.0e-9 && j_tot <= jpf + jr + 1.0e-9
+                                {
+                                    active_jts.push(i_jt);
+                                }
+                            }
+                            if active_jts.is_empty() {
+                                continue;
+                            }
+                            let key = (ikm, ikn, j_p, ikr);
+                            let blk_len = nm * nn * nr;
+                            let n_rows = nm * nn;
+
+                            // --- D1 (into U_s2): share ONE stacked BLAS GEMM across all `j_tot` / `j2` ---
+                            for &(ih1, ih2, pab_sign) in ab_perms {
+                                let jh1 = cs.orbs[cs.core_indices[ih1]].j;
+                                let jh2 = cs.orbs[cs.core_indices[ih2]].j;
+                                let j2_lo = (jv - jh2).abs().round() as usize;
+                                let j2_hi = (jv + jh2).round() as usize;
+                                for (iks, &ks) in kappas.iter().enumerate() {
+                                    let Some(v_mat) = v_pp_a[ih1].get(&(j_p, ikm, ikn, iks)) else {
+                                        continue;
+                                    };
+                                    let js = j_from_kappa(ks);
+                                    let ns = v_mat.ncols();
+
+                                    // Collect present `(j2, s_mat)` blocks for this `(ih2, iks, ikr)`
+                                    let mut j2_mats: Vec<(usize, &DMatrix<f64>)> = Vec::new();
+                                    for j2 in j2_lo..=j2_hi {
+                                        if let Some(s_mat) = s2_j_map.get(&(ih2, j2, iks, ikr)) {
+                                            j2_mats.push((j2, s_mat));
+                                        }
+                                    }
+                                    if j2_mats.is_empty() {
+                                        continue;
+                                    }
+
+                                    // Precompute recoupling matrix `coef[i_act][k_j2]`
+                                    let n_j2 = j2_mats.len();
+                                    let n_act = active_jts.len();
+                                    let mut coefs = vec![0.0_f64; n_act * n_j2];
+                                    let mut nz_jts: Vec<usize> = Vec::new();
+                                    for (ia_loc, &i_jt) in active_jts.iter().enumerate() {
+                                        let j_tot = jtot_list[i_jt];
+                                        let mut row_nz = false;
+                                        for (kj, &(j2, _)) in j2_mats.iter().enumerate() {
+                                            let j2f = j2 as f64;
+                                            let c_hole = pab_sign
+                                                * phase_f(jh2 + jv - j2f)
+                                                * c_cyc1(jh1, jh2, jv, jhf, j2f, j_tot);
+                                            if c_hole == 0.0 {
+                                                continue;
+                                            }
+                                            let c_part = phase_f(jh1 + js - jpf)
+                                                * c_cyc1(jh1, js, jr, jpf, j2f, j_tot);
+                                            let coef = c_hole * c_part;
+                                            if coef.abs() > 1.0e-18 {
+                                                coefs[ia_loc * n_j2 + kj] = coef;
+                                                row_nz = true;
+                                            }
+                                        }
+                                        if row_nz {
+                                            nz_jts.push(ia_loc);
+                                        }
+                                    }
+                                    if nz_jts.is_empty() {
+                                        continue;
+                                    }
+
+                                    if n_j2 < nz_jts.len() {
+                                        // Fewer `j2` blocks than active `j_tot`s: run 1 stacked GEMM on `j2_mats`!
+                                        let mut s_stack = DMatrix::<f64>::zeros(ns, n_j2 * nr);
+                                        for (kj, &(_, s_mat)) in j2_mats.iter().enumerate() {
+                                            s_stack.columns_mut(kj * nr, nr).copy_from(s_mat);
+                                        }
+                                        let prod = v_mat * s_stack; // n_rows x (n_j2 * nr)
+                                        for &ia_loc in &nz_jts {
+                                            let i_jt = active_jts[ia_loc];
+                                            let dst = add_block(&mut u_s2_all[i_jt], key, blk_len);
+                                            for kj in 0..n_j2 {
+                                                let c = coefs[ia_loc * n_j2 + kj];
+                                                if c == 0.0 {
+                                                    continue;
+                                                }
+                                                let col_off = kj * nr;
+                                                for row in 0..n_rows {
+                                                    let base = row * nr;
+                                                    for ir_loc in 0..nr {
+                                                        dst[base + ir_loc] +=
+                                                            c * prod[(row, col_off + ir_loc)];
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        // Fewer active `j_tot`s than `j2` blocks: form `S_sum` per `j_tot`, 1 stacked GEMM!
+                                        let n_nz = nz_jts.len();
+                                        let mut s_stack = DMatrix::<f64>::zeros(ns, n_nz * nr);
+                                        for (iz, &ia_loc) in nz_jts.iter().enumerate() {
+                                            let mut blk = s_stack.columns_mut(iz * nr, nr);
+                                            for (kj, &(_, s_mat)) in j2_mats.iter().enumerate() {
+                                                let c = coefs[ia_loc * n_j2 + kj];
+                                                if c != 0.0 {
+                                                    for (d, &s) in blk.iter_mut().zip(s_mat.iter())
+                                                    {
+                                                        *d += c * s;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        let prod = v_mat * s_stack; // n_rows x (n_nz * nr)
+                                        for (iz, &ia_loc) in nz_jts.iter().enumerate() {
+                                            let i_jt = active_jts[ia_loc];
+                                            let dst = add_block(&mut u_s2_all[i_jt], key, blk_len);
+                                            let col_off = iz * nr;
+                                            for row in 0..n_rows {
+                                                let base = row * nr;
+                                                for ir_loc in 0..nr {
+                                                    dst[base + ir_loc] +=
+                                                        prod[(row, col_off + ir_loc)];
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // --- D2 (into U_s2): +sum_c [6j] * V_{J_h}(r, c; a, b) * S_{2, J_p}(m, n; v, c) ---
+                            for ic in 0..nc {
+                                let Some(v_vec) = v_hc_ab.get(&(ia, ib, j_h, ikr, ic)) else {
+                                    continue;
+                                };
+                                let Some(s_mat) = s2_j_map.get(&(ic, j_p, ikm, ikn)) else {
+                                    continue;
+                                };
+                                let jc = cs.orbs[cs.core_indices[ic]].j;
+                                let ph = phase_f(jv + jc - jpf);
+                                for &i_jt in &active_jts {
+                                    let j_tot = jtot_list[i_jt];
+                                    let coef = ph * c_cyc1(jr, jc, jv, jhf, jpf, j_tot);
+                                    if coef.abs() < 1.0e-18 {
+                                        continue;
+                                    }
+                                    let dst = add_block(&mut u_s2_all[i_jt], key, blk_len);
+                                    for im_loc in 0..nm {
+                                        for in_loc in 0..nn {
+                                            let sv = coef * s_mat[(im_loc, in_loc)];
+                                            if sv == 0.0 {
+                                                continue;
+                                            }
+                                            let base = (im_loc * nn + in_loc) * nr;
+                                            for ir_loc in 0..nr {
+                                                dst[base + ir_loc] += sv * v_vec[ir_loc];
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // --- D3 (into U_t2): `v_mat * t_mat` is INDEPENDENT of `j_tot`! Compute ONCE! ---
+                            for (iks, &ks) in kappas.iter().enumerate() {
+                                let Some(v_mat) = v_pp_v.get(&(j_p, ikm, ikn, iks)) else {
+                                    continue;
+                                };
+                                let Some(t_mat) = t2_j_map.get(&(ia, ib, j_h, iks, ikr)) else {
+                                    continue;
+                                };
+                                let js = j_from_kappa(ks);
+                                let mut jt_coefs: Vec<(usize, f64)> = Vec::new();
+                                for &i_jt in &active_jts {
+                                    let j_tot = jtot_list[i_jt];
+                                    let coef = c_cyc1(jv, js, jr, jpf, jhf, j_tot);
+                                    if coef.abs() > 1.0e-18 {
+                                        jt_coefs.push((i_jt, coef));
+                                    }
+                                }
+                                if jt_coefs.is_empty() {
+                                    continue;
+                                }
+                                let prod = v_mat * t_mat;
+                                for &(i_jt, coef) in &jt_coefs {
+                                    let dst = add_block(&mut u_t2_all[i_jt], key, blk_len);
+                                    for row in 0..n_rows {
+                                        let base = row * nr;
+                                        for ir_loc in 0..nr {
+                                            dst[base + ir_loc] += coef * prod[(row, ir_loc)];
+                                        }
+                                    }
+                                }
+                            }
+
+                            // --- D4 (into U_t2): hoist `j2` sum into `v_sum` (`nr`) per `j_tot` ---
+                            for &(ih1, ih2, pab_sign) in ab_perms {
+                                let jh1 = cs.orbs[cs.core_indices[ih1]].j;
+                                let jh2 = cs.orbs[cs.core_indices[ih2]].j;
+                                let j2_lo = (jv - jh1).abs().round() as usize;
+                                let j2_hi = (jv + jh1).round() as usize;
+                                for ic in 0..nc {
+                                    let Some(t_mat) = t2_j_map.get(&(ic, ih2, j_p, ikm, ikn))
+                                    else {
+                                        continue;
+                                    };
+                                    let jc = cs.orbs[cs.core_indices[ic]].j;
+                                    let mut j2_vecs: Vec<(usize, &Vec<f64>)> = Vec::new();
+                                    for j2 in j2_lo..=j2_hi {
+                                        if let Some(v_vec) = v_hc_va.get(&(ih1, j2, ikr, ic)) {
+                                            j2_vecs.push((j2, v_vec));
+                                        }
+                                    }
+                                    if j2_vecs.is_empty() {
+                                        continue;
+                                    }
+                                    for &i_jt in &active_jts {
+                                        let j_tot = jtot_list[i_jt];
+                                        let mut v_sum = vec![0.0; nr];
+                                        let mut v_nz = false;
+                                        for &(j2, v_vec) in &j2_vecs {
+                                            let j2f = j2 as f64;
+                                            let c_hole =
+                                                -pab_sign * c_cyc1(jv, jh1, jh2, j2f, jhf, j_tot);
+                                            if c_hole == 0.0 {
+                                                continue;
+                                            }
+                                            let c_part = c_cyc1(jr, jc, jh2, j2f, jpf, j_tot);
+                                            let coef = c_hole * c_part;
+                                            if coef.abs() < 1.0e-18 {
+                                                continue;
+                                            }
+                                            for ir_loc in 0..nr {
+                                                v_sum[ir_loc] += coef * v_vec[ir_loc];
+                                            }
+                                            v_nz = true;
+                                        }
+                                        if !v_nz {
+                                            continue;
+                                        }
+                                        let dst = add_block(&mut u_t2_all[i_jt], key, blk_len);
+                                        for im_loc in 0..nm {
+                                            for in_loc in 0..nn {
+                                                let tv = t_mat[(im_loc, in_loc)];
+                                                if tv == 0.0 {
+                                                    continue;
+                                                }
+                                                let base = (im_loc * nn + in_loc) * nr;
+                                                for ir_loc in 0..nr {
+                                                    dst[base + ir_loc] += tv * v_sum[ir_loc];
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Mirror `(ikm, ikn)` -> `(ikn, ikm)` by exact antisymmetry `-(-1)^{jm + jn - J_p}`
+                            if ikm != ikn {
+                                let anti_sg = -phase_f(jm + jn - jpf);
+                                let key_tr = (ikn, ikm, j_p, ikr);
+                                for &i_jt in &active_jts {
+                                    if let Some(src) = u_s2_all[i_jt].get(&key).cloned() {
+                                        let mut dst = vec![0.0; blk_len];
+                                        for im_loc in 0..nm {
+                                            for in_loc in 0..nn {
+                                                let s_off = (im_loc * nn + in_loc) * nr;
+                                                let d_off = (in_loc * nm + im_loc) * nr;
+                                                for ir_loc in 0..nr {
+                                                    dst[d_off + ir_loc] =
+                                                        anti_sg * src[s_off + ir_loc];
+                                                }
+                                            }
+                                        }
+                                        u_s2_all[i_jt].insert(key_tr, dst);
+                                    }
+                                    if let Some(src) = u_t2_all[i_jt].get(&key).cloned() {
+                                        let mut dst = vec![0.0; blk_len];
+                                        for im_loc in 0..nm {
+                                            for in_loc in 0..nn {
+                                                let s_off = (im_loc * nn + in_loc) * nr;
+                                                let d_off = (in_loc * nm + im_loc) * nr;
+                                                for ir_loc in 0..nr {
+                                                    dst[d_off + ir_loc] =
+                                                        anti_sg * src[s_off + ir_loc];
+                                                }
+                                            }
+                                        }
+                                        u_t2_all[i_jt].insert(key_tr, dst);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Antisymmetrize and sum `(W_s2 * W_tot) / D_3` and `W_tot^2 / D_3` using exact
+            // 3-particle permutation symmetry `ikm <= ikn <= ikr` (5.5x fewer triples!).
+            let mut grp_proj = 0.0_f64;
+            let mut grp_var = 0.0_f64;
+            for (i_jt, &jt2) in jt2_list.iter().enumerate() {
+                let j_tot = jtot_list[i_jt];
+                let sector_wt = sym_ab_fac * (jt2 as f64 + 1.0) / (12.0 * two_jv_p1);
+                let u_s2 = &u_s2_all[i_jt];
+                let u_t2 = &u_t2_all[i_jt];
+                let mut sec_proj = 0.0_f64;
+                let mut sec_var = 0.0_f64;
+                for ikm in 0..n_kap {
+                    let km = kappas[ikm];
+                    let lm = l_from_kappa(km);
+                    let jm = j_from_kappa(km);
+                    let em_v = &kap_energies[ikm];
+                    let nm = em_v.len();
+                    for ikn in ikm..n_kap {
+                        let kn = kappas[ikn];
+                        let ln = l_from_kappa(kn);
+                        let jn = j_from_kappa(kn);
+                        let en_v = &kap_energies[ikn];
+                        let nn = en_v.len();
+                        let jp_lo = (jm - jn).abs().round() as usize;
+                        let jp_hi = (jm + jn).round() as usize;
+                        for ikr in ikn..n_kap {
+                            let kr = kappas[ikr];
+                            let lr = l_from_kappa(kr);
+                            if (lm + ln + lr) % 2 != par_tot {
+                                continue;
+                            }
+                            let perm_mult = if ikm == ikn && ikn == ikr {
+                                1.0
+                            } else if ikm == ikn || ikn == ikr {
+                                3.0
+                            } else {
+                                6.0
+                            };
+                            let jr = j_from_kappa(kr);
+                            let er_v = &kap_energies[ikr];
+                            let nr = er_v.len();
+                            let jp1_lo = (jn - jr).abs().round() as usize;
+                            let jp1_hi = (jn + jr).round() as usize;
+                            let jp2_lo = (jr - jm).abs().round() as usize;
+                            let jp2_hi = (jr + jm).round() as usize;
+
+                            let mut blk_proj = 0.0_f64;
+                            let mut blk_var = 0.0_f64;
+                            for j_p in jp_lo..=jp_hi {
+                                let jpf = j_p as f64;
+                                if j_tot < (jpf - jr).abs() - 1.0e-9 || j_tot > jpf + jr + 1.0e-9 {
+                                    continue;
+                                }
+                                let key0 = (ikm, ikn, j_p, ikr);
+                                let s0 = u_s2.get(&key0);
+                                let t0 = u_t2.get(&key0);
+
+                                // Gather cyclic shift 1: `(n, r, J1; m)` -> `c_cyc1(jm, jn, jr, jpf, j1f, j_tot)`
+                                let mut cyc1_s: Vec<(f64, &Vec<f64>)> = Vec::new();
+                                let mut cyc1_t: Vec<(f64, &Vec<f64>)> = Vec::new();
+                                for j1 in jp1_lo..=jp1_hi {
+                                    let c = c_cyc1(jm, jn, jr, jpf, j1 as f64, j_tot);
+                                    if c == 0.0 {
+                                        continue;
+                                    }
+                                    let k1 = (ikn, ikr, j1, ikm);
+                                    if let Some(v) = u_s2.get(&k1) {
+                                        cyc1_s.push((c, v));
+                                    }
+                                    if let Some(v) = u_t2.get(&k1) {
+                                        cyc1_t.push((c, v));
+                                    }
+                                }
+                                // Gather cyclic shift 2: `(r, m, J2; n)` -> `c_cyc1(jr, jm, jn, j2f, jpf, j_tot)`
+                                let mut cyc2_s: Vec<(f64, &Vec<f64>)> = Vec::new();
+                                let mut cyc2_t: Vec<(f64, &Vec<f64>)> = Vec::new();
+                                for j2 in jp2_lo..=jp2_hi {
+                                    let c = c_cyc1(jr, jm, jn, j2 as f64, jpf, j_tot);
+                                    if c == 0.0 {
+                                        continue;
+                                    }
+                                    let k2 = (ikr, ikm, j2, ikn);
+                                    if let Some(v) = u_s2.get(&k2) {
+                                        cyc2_s.push((c, v));
+                                    }
+                                    if let Some(v) = u_t2.get(&k2) {
+                                        cyc2_t.push((c, v));
+                                    }
+                                }
+                                if s0.is_none()
+                                    && t0.is_none()
+                                    && cyc1_s.is_empty()
+                                    && cyc1_t.is_empty()
+                                    && cyc2_s.is_empty()
+                                    && cyc2_t.is_empty()
+                                {
+                                    continue;
+                                }
+                                for (im_loc, &em) in em_v.iter().enumerate() {
+                                    for (in_loc, &en) in en_v.iter().enumerate() {
+                                        let emn = e_hole - em - en;
+                                        let idx0_base = (im_loc * nn + in_loc) * nr;
+                                        for (ir_loc, &er) in er_v.iter().enumerate() {
+                                            let idx0 = idx0_base + ir_loc;
+                                            let idx1 = (in_loc * nr + ir_loc) * nm + im_loc;
+                                            let idx2 = (ir_loc * nm + im_loc) * nn + in_loc;
+                                            let mut ws = s0.map_or(0.0, |v| v[idx0]);
+                                            for &(c, v) in &cyc1_s {
+                                                ws += c * v[idx1];
+                                            }
+                                            for &(c, v) in &cyc2_s {
+                                                ws += c * v[idx2];
+                                            }
+                                            let mut wt = t0.map_or(0.0, |v| v[idx0]);
+                                            for &(c, v) in &cyc1_t {
+                                                wt += c * v[idx1];
+                                            }
+                                            for &(c, v) in &cyc2_t {
+                                                wt += c * v[idx2];
+                                            }
+                                            let w_tot = ws + wt;
+                                            if w_tot != 0.0 {
+                                                let inv_d = 1.0 / (emn - er);
+                                                blk_proj += ws * w_tot * inv_d;
+                                                blk_var += w_tot * w_tot * inv_d;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            sec_proj += perm_mult * blk_proj;
+                            sec_var += perm_mult * blk_var;
+                        }
+                    }
+                }
+                grp_proj += sector_wt * sec_proj;
+                grp_var += sector_wt * sec_var;
+            }
+            (grp_proj, grp_var)
+        })
+        .collect();
+
+    let mut tot_proj = 0.0;
+    let mut tot_var = 0.0;
+    for (p, v) in totals {
+        tot_proj += p;
+        tot_var += v;
+    }
+    (tot_proj, tot_var)
+}
+
+/// Evaluate exact non-iterative 4th-order perturbative valence triples (`EA-CCSD(T)` / `CCSDvT`
+/// `S_3 -> S_2` energy) for a single valence state (builds `T4CoreCache` internally; use
+/// `T4CoreCache::build` + `eval_ea_ccsd_t4_cached` when evaluating multiple valence channels).
+pub fn eval_ea_ccsd_t4(cs: &CoulombSpace, core: &LccsdCore, val: &LccsdValence) -> (f64, f64) {
+    let cache = T4CoreCache::build(cs, core);
+    eval_ea_ccsd_t4_cached(cs, &cache, val)
+}
+
+/// Evaluate exact 4th-order Pauli-blocked core 3p3h triples
+/// `E_{T,block}(v) = -(1/12) sum_{a,b,c,n,r} |W_{vnr}^{abc}|^2 / (e_a + e_b + e_c - e_v - e_n - e_r)`
+/// in exact coupled `|((n r) J_p, v) J_tot>` / `|((a b) J_h, c) J_tot>` spherical-tensor form
+/// (`O(N_c^3 N_v^3)`, `< 0.2s` per heavy-atom valence state, reusing `T4CoreCache`).
+///
+/// Always repulsive (`> 0` in energy, reducing binding energy). Verified to `< 1e-13` against the
+/// exact zero-algebra bitmask 3p3h triples oracle.
+pub fn eval_ea_ccsd_t_block(cs: &CoulombSpace, cache: &T4CoreCache, v_idx: usize) -> f64 {
+    let nc = cs.core_indices.len();
+    let ov = &cs.orbs[v_idx];
+    let jv = ov.j;
+    let lv = ov.l;
+    let ev = ov.energy_au;
+    let two_jv_p1 = 2.0 * jv + 1.0;
+
+    let kappas = &cache.kappas;
+    let n_kap = kappas.len();
+    let ik_v = kappas
+        .iter()
+        .position(|&k| k == ov.kappa)
+        .expect("valence kappa must exist in virtual space");
+    let iv_loc = cs.virt_pos_by_kap[&ov.kappa]
+        .iter()
+        .position(|&(_, oid)| oid == v_idx)
+        .expect("valence orbital must exist in its kappa block");
+
+    let t2_j_map = &cache.t2_j_map;
+    let v_pp_a = &cache.v_pp_a;
+    let v_hc_ab = &cache.v_hc_ab;
+
+    let kap_energies: Vec<Vec<f64>> = kappas
+        .iter()
+        .map(|&k| cs.virt_pos_by_kap[&k].iter().map(|&(_, oid)| cs.orbs[oid].energy_au).collect())
+        .collect();
+
+    // Unique `(ia <= ib, ic, j_h, jt2)` sectors (exact symmetry factor `sym_ab = 1` if `ia == ib` else `2`)
+    let mut sectors: Vec<(usize, usize, usize, usize, usize)> = Vec::new();
+    for ia in 0..nc {
+        let oa = &cs.orbs[cs.core_indices[ia]];
+        for ib in ia..nc {
+            let ob = &cs.orbs[cs.core_indices[ib]];
+            let jh_lo = (oa.j - ob.j).abs().round() as usize;
+            let jh_hi = (oa.j + ob.j).round() as usize;
+            for j_h in jh_lo..=jh_hi {
+                if ia == ib && j_h % 2 == 1 {
+                    continue;
+                }
+                let jhf = j_h as f64;
+                for ic in 0..nc {
+                    let oc = &cs.orbs[cs.core_indices[ic]];
+                    let jt2_lo = ((jhf - oc.j).abs() * 2.0).round() as usize;
+                    let jt2_hi = ((jhf + oc.j) * 2.0).round() as usize;
+                    let mut jt2 = jt2_lo;
+                    while jt2 <= jt2_hi {
+                        sectors.push((ia, ib, ic, j_h, jt2));
+                        jt2 += 2;
+                    }
+                }
+            }
+        }
+    }
+
+    let nv_of_v = kap_energies[ik_v].len();
+
+    sectors
+        .par_iter()
+        .map(|&(ia, ib, ic, j_h, jt2)| {
+            let oa = &cs.orbs[cs.core_indices[ia]];
+            let ob = &cs.orbs[cs.core_indices[ib]];
+            let oc = &cs.orbs[cs.core_indices[ic]];
+            let jhf = j_h as f64;
+            let j_tot = 0.5 * (jt2 as f64);
+            let par_tot = (oa.l + ob.l + oc.l) % 2;
+            let e_hole = oa.energy_au + ob.energy_au + oc.energy_au - ev;
+            let sym_ab = if ia == ib { 1.0 } else { 2.0 };
+            let sector_wt = -sym_ab * (jt2 as f64 + 1.0) / (12.0 * two_jv_p1);
+
+            // Precompute hole cyclic recoupling weights `(h1, h2, h3, j2, weight)`:
+            //   - `b1_holes`: `<((a b) J_h, c) J | ((h2 h3) J_2, h1) J>`
+            //   - `b2_holes`: `<((a b) J_h, c) J | ((h1 h2) J_2, h3) J>`
+            let mut b1_holes: Vec<(usize, usize, usize, usize, f64)> = Vec::new();
+            let mut b2_holes: Vec<(usize, usize, usize, usize, f64)> = Vec::new();
+            // Perm 1: (a, b, c)
+            {
+                let j2_lo = (ob.j - oc.j).abs().round() as usize;
+                let j2_hi = (ob.j + oc.j).round() as usize;
+                for j2 in j2_lo..=j2_hi {
+                    let w = c_cyc1(oa.j, ob.j, oc.j, jhf, j2 as f64, j_tot);
+                    if w.abs() > 1.0e-18 {
+                        b1_holes.push((ia, ib, ic, j2, w));
+                        b2_holes.push((ib, ic, ia, j2, w));
+                    }
+                }
+            }
+            // Perm 2: (b, c, a) -> ((c a) J_2, b)
+            {
+                let j2_lo = (oc.j - oa.j).abs().round() as usize;
+                let j2_hi = (oc.j + oa.j).round() as usize;
+                for j2 in j2_lo..=j2_hi {
+                    let w = c_cyc1(oc.j, oa.j, ob.j, j2 as f64, jhf, j_tot);
+                    if w.abs() > 1.0e-18 {
+                        b1_holes.push((ib, ic, ia, j2, w));
+                        b2_holes.push((ic, ia, ib, j2, w));
+                    }
+                }
+            }
+            // Perm 3: (c, a, b) -> ((a b) J_h, c)
+            b1_holes.push((ic, ia, ib, j_h, 1.0));
+            b2_holes.push((ia, ib, ic, j_h, 1.0));
+
+            // Group `b1_holes` by `ih1` and `b2_holes` by `ih3` so every `v_mat` / `t_mat`
+            // contraction runs ONCE per unique core orbital instead of ~25 times!
+            type HoleGroupList = Vec<(usize, Vec<(usize, usize, usize, f64)>)>;
+            let mut b1_by_h1: HoleGroupList = Vec::new();
+            for &(ih1, ih2, ih3, j2, w_h) in &b1_holes {
+                if let Some((_, list)) = b1_by_h1.iter_mut().find(|(k, _)| *k == ih1) {
+                    list.push((ih2, ih3, j2, w_h));
+                } else {
+                    b1_by_h1.push((ih1, vec![(ih2, ih3, j2, w_h)]));
+                }
+            }
+            let mut b2_by_h3: HoleGroupList = Vec::new();
+            for &(ih1, ih2, ih3, j2, w_h) in &b2_holes {
+                if let Some((_, list)) = b2_by_h3.iter_mut().find(|(k, _)| *k == ih3) {
+                    list.push((ih1, ih2, j2, w_h));
+                } else {
+                    b2_by_h3.push((ih3, vec![(ih1, ih2, j2, w_h)]));
+                }
+            }
+
+            // 1. Build `a_v_out[(ik_n, ik_r, j_p)]`: `A(n, r, v) = B1(n, r; v) + B2(v; n, r)` (`nn * nr`)
+            //    using `(ik_n <= ik_r)` antisymmetry (`2x`) + grouped `t_vec` / scalar `b2` (`25x`!)
+            let mut a_v_out: BTreeMap<(usize, usize, usize), Vec<f64>> = BTreeMap::new();
+            // 2. Build `a_v_in[(ik_n, j_1, ik_r)]`: `A(v, n, r) = B1(v, n; r) + B2(r; v, n)` (`nn * nr`)
+            let mut a_v_in: BTreeMap<(usize, usize, usize), Vec<f64>> = BTreeMap::new();
+
+            for ikn in 0..n_kap {
+                let kn = kappas[ikn];
+                let (ln, jn) = (l_from_kappa(kn), j_from_kappa(kn));
+                let nn = kap_energies[ikn].len();
+                for ikr in 0..n_kap {
+                    let kr = kappas[ikr];
+                    let (lr, jr) = (l_from_kappa(kr), j_from_kappa(kr));
+                    if (ln + lr + lv) % 2 != par_tot {
+                        continue;
+                    }
+                    let nr = kap_energies[ikr].len();
+
+                    // --- `a_v_out`: compute only `ikn <= ikr` and mirror by `-(-1)^{jn + jr - J_p}` ---
+                    if ikn <= ikr {
+                        let jp_lo = (jn - jr).abs().round() as usize;
+                        let jp_hi = (jn + jr).round() as usize;
+                        for j_p in jp_lo..=jp_hi {
+                            let jpf = j_p as f64;
+                            if j_tot < (jpf - jv).abs() - 1.0e-9 || j_tot > jpf + jv + 1.0e-9 {
+                                continue;
+                            }
+                            let mut blk = vec![0.0; nn * nr];
+                            let mut nz = false;
+                            // B1(n, r; v): collapse `(ih2, ih3, j2)` into `t_vec[ns]` FIRST, then 1 matvec!
+                            for (ih1, h23_list) in &b1_by_h1 {
+                                let ih1 = *ih1;
+                                let jh1 = cs.orbs[cs.core_indices[ih1]].j;
+                                for (iks, &ks) in kappas.iter().enumerate() {
+                                    let Some(v_mat) = v_pp_a[ih1].get(&(j_p, ikn, ikr, iks)) else {
+                                        continue;
+                                    };
+                                    let js = j_from_kappa(ks);
+                                    let ns = v_mat.ncols();
+                                    let mut t_vec = nalgebra::DVector::<f64>::zeros(ns);
+                                    let mut t_nz = false;
+                                    for &(ih2, ih3, j2, w_h) in h23_list {
+                                        let Some(t_mat) = t2_j_map.get(&(ih2, ih3, j2, iks, ik_v))
+                                        else {
+                                            continue;
+                                        };
+                                        let coef = w_h
+                                            * phase_f(jh1 + js - jpf)
+                                            * c_cyc1(jh1, js, jv, jpf, j2 as f64, j_tot);
+                                        if coef.abs() < 1.0e-18 {
+                                            continue;
+                                        }
+                                        for is_ in 0..ns {
+                                            t_vec[is_] += coef * t_mat[(is_, iv_loc)];
+                                        }
+                                        t_nz = true;
+                                    }
+                                    if !t_nz {
+                                        continue;
+                                    }
+                                    let prod = v_mat * t_vec;
+                                    for row in 0..(nn * nr) {
+                                        blk[row] += prod[row];
+                                    }
+                                    nz = true;
+                                }
+                            }
+                            // B2(v; n, r): collapse `(ih1, ih2, j2)` into a SINGLE scalar `c_tot`!
+                            for (ih3, h12_list) in &b2_by_h3 {
+                                let ih3 = *ih3;
+                                let jh3 = cs.orbs[cs.core_indices[ih3]].j;
+                                for id in 0..nc {
+                                    let Some(t_mat) = t2_j_map.get(&(id, ih3, j_p, ikn, ikr))
+                                    else {
+                                        continue;
+                                    };
+                                    let jd = cs.orbs[cs.core_indices[id]].j;
+                                    let mut c_tot = 0.0;
+                                    for &(ih1, ih2, j2, w_h) in h12_list {
+                                        let Some(v_vec) = v_hc_ab.get(&(ih1, ih2, j2, ik_v, id))
+                                        else {
+                                            continue;
+                                        };
+                                        let v_scal = v_vec[iv_loc];
+                                        if v_scal == 0.0 {
+                                            continue;
+                                        }
+                                        c_tot += w_h
+                                            * v_scal
+                                            * c_cyc1(jv, jd, jh3, j2 as f64, jpf, j_tot);
+                                    }
+                                    if c_tot.abs() < 1.0e-18 {
+                                        continue;
+                                    }
+                                    for in_loc in 0..nn {
+                                        let base = in_loc * nr;
+                                        for ir_loc in 0..nr {
+                                            blk[base + ir_loc] += c_tot * t_mat[(in_loc, ir_loc)];
+                                        }
+                                    }
+                                    nz = true;
+                                }
+                            }
+                            if nz {
+                                if ikn != ikr {
+                                    let anti_sg = -phase_f(jn + jr - jpf);
+                                    let mut blk_tr = vec![0.0; nn * nr];
+                                    for in_loc in 0..nn {
+                                        for ir_loc in 0..nr {
+                                            blk_tr[ir_loc * nn + in_loc] =
+                                                anti_sg * blk[in_loc * nr + ir_loc];
+                                        }
+                                    }
+                                    a_v_out.insert((ikr, ikn, j_p), blk_tr);
+                                }
+                                a_v_out.insert((ikn, ikr, j_p), blk);
+                            }
+                        }
+                    }
+
+                    // --- `a_v_in`: `(v, n)` coupled to `j_1`, `r` is 3rd particle ---
+                    let j1_lo = (jv - jn).abs().round() as usize;
+                    let j1_hi = (jv + jn).round() as usize;
+                    for j_1 in j1_lo..=j1_hi {
+                        let j1f = j_1 as f64;
+                        if j_tot < (j1f - jr).abs() - 1.0e-9 || j_tot > j1f + jr + 1.0e-9 {
+                            continue;
+                        }
+                        let mut blk = vec![0.0; nn * nr];
+                        let mut nz = false;
+                        // B1(v, n; r): collapse `(ih2, ih3, j2)` into `t_sum` (`ns x nr`) FIRST, then 1 GEMM!
+                        for (ih1, h23_list) in &b1_by_h1 {
+                            let ih1 = *ih1;
+                            let jh1 = cs.orbs[cs.core_indices[ih1]].j;
+                            for (iks, &ks) in kappas.iter().enumerate() {
+                                let Some(v_mat) = v_pp_a[ih1].get(&(j_1, ik_v, ikn, iks)) else {
+                                    continue;
+                                };
+                                let js = j_from_kappa(ks);
+                                let ns = v_mat.ncols();
+                                let mut t_sum = DMatrix::<f64>::zeros(ns, nr);
+                                let mut t_nz = false;
+                                for &(ih2, ih3, j2, w_h) in h23_list {
+                                    let Some(t_mat) = t2_j_map.get(&(ih2, ih3, j2, iks, ikr))
+                                    else {
+                                        continue;
+                                    };
+                                    let coef = w_h
+                                        * phase_f(jh1 + js - j1f)
+                                        * c_cyc1(jh1, js, jr, j1f, j2 as f64, j_tot);
+                                    if coef.abs() < 1.0e-18 {
+                                        continue;
+                                    }
+                                    for (d, &s) in
+                                        t_sum.as_mut_slice().iter_mut().zip(t_mat.as_slice().iter())
+                                    {
+                                        *d += coef * s;
+                                    }
+                                    t_nz = true;
+                                }
+                                if !t_nz {
+                                    continue;
+                                }
+                                let v_slice = v_mat.rows(iv_loc * nn, nn);
+                                let prod = v_slice * t_sum;
+                                for in_loc in 0..nn {
+                                    let base = in_loc * nr;
+                                    for ir_loc in 0..nr {
+                                        blk[base + ir_loc] += prod[(in_loc, ir_loc)];
+                                    }
+                                }
+                                nz = true;
+                            }
+                        }
+                        // B2(r; v, n): collapse `(ih1, ih2, j2)` into `v_tot[nr]` FIRST, then 1 outer product!
+                        for (ih3, h12_list) in &b2_by_h3 {
+                            let ih3 = *ih3;
+                            let jh3 = cs.orbs[cs.core_indices[ih3]].j;
+                            for id in 0..nc {
+                                let Some(t_mat) = t2_j_map.get(&(id, ih3, j_1, ik_v, ikn)) else {
+                                    continue;
+                                };
+                                let jd = cs.orbs[cs.core_indices[id]].j;
+                                let mut v_tot = vec![0.0; nr];
+                                let mut v_nz = false;
+                                for &(ih1, ih2, j2, w_h) in h12_list {
+                                    let Some(v_vec) = v_hc_ab.get(&(ih1, ih2, j2, ikr, id)) else {
+                                        continue;
+                                    };
+                                    let coef = w_h * c_cyc1(jr, jd, jh3, j2 as f64, j1f, j_tot);
+                                    if coef.abs() < 1.0e-18 {
+                                        continue;
+                                    }
+                                    for ir_loc in 0..nr {
+                                        v_tot[ir_loc] += coef * v_vec[ir_loc];
+                                    }
+                                    v_nz = true;
+                                }
+                                if !v_nz {
+                                    continue;
+                                }
+                                for in_loc in 0..nn {
+                                    let tv = t_mat[(iv_loc, in_loc)];
+                                    if tv == 0.0 {
+                                        continue;
+                                    }
+                                    let base = in_loc * nr;
+                                    for ir_loc in 0..nr {
+                                        blk[base + ir_loc] += tv * v_tot[ir_loc];
+                                    }
+                                }
+                                nz = true;
+                            }
+                        }
+                        if nz {
+                            a_v_in.insert((ikn, j_1, ikr), blk);
+                        }
+                    }
+                }
+            }
+
+            // 3. Combine the 3 cyclic particle shifts in `|((n r) J_p, v) J_tot>` and sum `|W|^2 / D_3`
+            let mut sec_e = 0.0_f64;
+            for ikn in 0..n_kap {
+                let kn = kappas[ikn];
+                let (ln, jn) = (l_from_kappa(kn), j_from_kappa(kn));
+                let en_v = &kap_energies[ikn];
+                let nn = en_v.len();
+                let j1_lo = (jv - jn).abs().round() as usize;
+                let j1_hi = (jv + jn).round() as usize;
+                for ikr in 0..n_kap {
+                    let kr = kappas[ikr];
+                    let (lr, jr) = (l_from_kappa(kr), j_from_kappa(kr));
+                    if (ln + lr + lv) % 2 != par_tot {
+                        continue;
+                    }
+                    let er_v = &kap_energies[ikr];
+                    let nr = er_v.len();
+                    let jp_lo = (jn - jr).abs().round() as usize;
+                    let jp_hi = (jn + jr).round() as usize;
+                    let j2_lo = (jv - jr).abs().round() as usize;
+                    let j2_hi = (jv + jr).round() as usize;
+
+                    for j_p in jp_lo..=jp_hi {
+                        let jpf = j_p as f64;
+                        if j_tot < (jpf - jv).abs() - 1.0e-9 || j_tot > jpf + jv + 1.0e-9 {
+                            continue;
+                        }
+                        let b0 = a_v_out.get(&(ikn, ikr, j_p));
+                        // Shift 1: A(v, n, r) in `|((v n) J_1, r)>` -> `<((v n) J_1, r) | ((n r) J_p, v)> = c_cyc1(jv, jn, jr, J_1, J_p, J)`
+                        let mut c1_list: Vec<(f64, &Vec<f64>)> = Vec::new();
+                        for j_1 in j1_lo..=j1_hi {
+                            if let Some(v) = a_v_in.get(&(ikn, j_1, ikr)) {
+                                let c = c_cyc1(jv, jn, jr, j_1 as f64, jpf, j_tot);
+                                if c.abs() > 1.0e-18 {
+                                    c1_list.push((c, v));
+                                }
+                            }
+                        }
+                        // Shift 2: A(r, v, n) = -(-1)^{jr+jv-J_2} A(v, r, n) in `|((r v) J_2, n)>`
+                        //   -> `<((n r) J_p, v) | ((r v) J_2, n)> = c_cyc1(jn, jr, jv, J_p, J_2, J)`
+                        let mut c2_list: Vec<(f64, &Vec<f64>)> = Vec::new();
+                        for j_2 in j2_lo..=j2_hi {
+                            if let Some(v) = a_v_in.get(&(ikr, j_2, ikn)) {
+                                let c = -phase_f(jr + jv - j_2 as f64)
+                                    * c_cyc1(jn, jr, jv, jpf, j_2 as f64, j_tot);
+                                if c.abs() > 1.0e-18 {
+                                    c2_list.push((c, v));
+                                }
+                            }
+                        }
+                        if b0.is_none() && c1_list.is_empty() && c2_list.is_empty() {
+                            continue;
+                        }
+                        for (in_loc, &en) in en_v.iter().enumerate() {
+                            let base_nr = in_loc * nr;
+                            for (ir_loc, &er) in er_v.iter().enumerate() {
+                                let idx_nr = base_nr + ir_loc;
+                                let idx_rn = ir_loc * nn + in_loc;
+                                let mut w = b0.map_or(0.0, |v| v[idx_nr]);
+                                for &(c, v) in &c1_list {
+                                    w += c * v[idx_nr];
+                                }
+                                for &(c, v) in &c2_list {
+                                    w += c * v[idx_rn];
+                                }
+                                if w != 0.0 {
+                                    sec_e += w * w / (e_hole - en - er);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            let _ = nv_of_v;
+            sector_wt * sec_e
+        })
+        .sum()
 }
 
 /// Breakdown of the exact linked LCCSD reduced electric-dipole matrix element `<w || D^{SD} || v>`.
@@ -3725,6 +8045,195 @@ mod tests {
                 max_wn_err < 1.0e-11,
                 "Literal Fock-space W_N |Psi_s> amplitude equation mismatch: max_err={max_wn_err:.3e}"
             );
+
+            // 5. Exact bitmask Fock-space 3rd-order Rayleigh-Schrodinger MBPT oracle:
+            //    Compare E_exact^(3)(v) = [<Phi_v|W_N R0 W_N R0 W_N|Phi_v> - <C|W_N R0 W_N R0 W_N|C>]
+            //    against 1-step (3rd-order) LCCSD + our `delta_e_pt` formula!
+            let det_energy = |mask: u32| -> f64 {
+                let mut e = 0.0;
+                for (i, orb) in so.iter().enumerate().take(n_so) {
+                    if (mask & (1u32 << i)) != 0 {
+                        e += orb.e;
+                    }
+                }
+                e
+            };
+            let apply_wn_sparse = |st: &BTreeMap<u32, f64>| -> BTreeMap<u32, f64> {
+                let mut out: BTreeMap<u32, f64> = BTreeMap::new();
+                for (&det, &cv) in st {
+                    if cv.abs() < 1.0e-16 {
+                        continue;
+                    }
+                    *out.entry(det).or_insert(0.0) += e0_w * cv;
+                    for &(p, q, val) in &nz_1b {
+                        let bq = 1u32 << q;
+                        if (det & bq) == 0 {
+                            continue;
+                        }
+                        let mut m = det;
+                        let mut sg = if (m & (bq - 1)).count_ones() % 2 == 1 { -1.0 } else { 1.0 };
+                        m &= !bq;
+                        let bp = 1u32 << p;
+                        if (m & bp) != 0 {
+                            continue;
+                        }
+                        if (m & (bp - 1)).count_ones() % 2 == 1 {
+                            sg = -sg;
+                        }
+                        m |= bp;
+                        *out.entry(m).or_insert(0.0) += sg * val * cv;
+                    }
+                    for &(i, j, k, l, val) in &nz_2b {
+                        let bk = 1u32 << k;
+                        let bl = 1u32 << l;
+                        if (det & bk) == 0 || (det & bl) == 0 {
+                            continue;
+                        }
+                        let mut m = det;
+                        let mut sg = if (m & (bk - 1)).count_ones() % 2 == 1 { -1.0 } else { 1.0 };
+                        m &= !bk;
+                        if (m & (bl - 1)).count_ones() % 2 == 1 {
+                            sg = -sg;
+                        }
+                        m &= !bl;
+                        let bi = 1u32 << i;
+                        let bj = 1u32 << j;
+                        if (m & bi) != 0 || (m & bj) != 0 {
+                            continue;
+                        }
+                        if (m & (bj - 1)).count_ones() % 2 == 1 {
+                            sg = -sg;
+                        }
+                        m |= bj;
+                        if (m & (bi - 1)).count_ones() % 2 == 1 {
+                            sg = -sg;
+                        }
+                        m |= bi;
+                        *out.entry(m).or_insert(0.0) += sg * val * cv;
+                    }
+                }
+                out
+            };
+            let rspt23 = |ref_mask: u32| {
+                let e0 = det_energy(ref_mask);
+                let mut ref_st = BTreeMap::new();
+                ref_st.insert(ref_mask, 1.0);
+                let w0 = apply_wn_sparse(&ref_st);
+                let e1 = *w0.get(&ref_mask).unwrap_or(&0.0);
+                let mut psi1 = BTreeMap::new();
+                let mut e2 = 0.0;
+                for (&det, &amp) in &w0 {
+                    if det == ref_mask || amp.abs() < 1.0e-16 {
+                        continue;
+                    }
+                    let c1 = amp / (e0 - det_energy(det));
+                    e2 += amp * c1;
+                    psi1.insert(det, c1);
+                }
+                let w_psi1 = apply_wn_sparse(&psi1);
+                let mut e3 = 0.0;
+                for (&det, &c1) in &psi1 {
+                    let wp = *w_psi1.get(&det).unwrap_or(&0.0);
+                    e3 += c1 * (wp - e1 * c1);
+                }
+                (e2, e3, psi1, w_psi1, e1)
+            };
+            let (e2_c, e3_c, _psi1_c, _wpsi1_c, _e1_c) = rspt23(core_mask);
+            let val_mask = core_mask | (1u32 << v_orb);
+            let (e2_v, e3_v, psi1_v, wpsi1_v, e1_v) = rspt23(val_mask);
+            let e2_exact = e2_v - e2_c;
+            let e3_exact = e3_v - e3_c;
+            // Decompose E3_exact by excitation rank relative to |C>:
+            //   2p1h = 1 core hole (popcount(det & !core_mask) == 2),
+            //   3p2h = 2 core holes (popcount(det & !core_mask) == 3, spectator v + T_2).
+            let mut psi1_2p1h = BTreeMap::new();
+            let mut psi1_3p2h = BTreeMap::new();
+            for (&det, &c1) in &psi1_v {
+                let n_p = (det & !core_mask).count_ones();
+                if n_p == 2 {
+                    psi1_2p1h.insert(det, c1);
+                } else if n_p == 3 {
+                    psi1_3p2h.insert(det, c1);
+                }
+            }
+            let w_2p1h = apply_wn_sparse(&psi1_2p1h);
+            let w_3p2h = apply_wn_sparse(&psi1_3p2h);
+            let dot_m = |a: &BTreeMap<u32, f64>, b: &BTreeMap<u32, f64>| -> f64 {
+                a.iter().map(|(k, &v)| v * b.get(k).copied().unwrap_or(0.0)).sum()
+            };
+            let b_22 = dot_m(&psi1_2p1h, &w_2p1h) - e1_v * dot_m(&psi1_2p1h, &psi1_2p1h);
+            let b_33_minus_c =
+                (dot_m(&psi1_3p2h, &w_3p2h) - e1_v * dot_m(&psi1_3p2h, &psi1_3p2h)) - e3_c;
+            let b_23 = dot_m(&psi1_2p1h, &w_3p2h);
+            let b_32 = dot_m(&psi1_3p2h, &w_2p1h);
+            let _ = &wpsi1_v;
+            eprintln!(
+                "  [{label_atom}] E3_exact={e3_exact:+.12e} = B22({b_22:+.10e}) + B33_conn({b_33_minus_c:+.10e}) + B23({b_23:+.10e}) + B32({b_32:+.10e})"
+            );
+
+            // Check bare 1st-order `s2^(1)` and `t2^(1)` contracted with `HH + PH1`:
+            // Wait: `val_s.delta_e_pt_au` uses converged `s2_tilde` and `core.t2`; compare directly to `b_32`!
+            eprintln!(
+                "  [{label_atom}] Exact RSPT: E2={e2_exact:+.12e}, E2+E3={:+.12e} | LCCSD={:+.12e}, dE_pT={:+.12e}, SDpT={:+.12e}",
+                e2_exact + e3_exact,
+                val_s.delta_e_au,
+                val_s.delta_e_pt_au,
+                val_s.delta_e_au + val_s.delta_e_pt_au,
+            );
+            // Exact 3rd-order oracle: `core_1st` (`max_iters=0`) has exact `t2^(1)` (and `t1=0`),
+            // while `core_t1` (`max_iters=1`) has exact `t1^(2)` (from `t2^(1)`). Combining them
+            // gives the exact 3rd-order `dE_pT^(3)` with zero 4th-order contamination!
+            let mut cfg0 = lcc_cfg.clone();
+            cfg0.max_iters = 0;
+            let mut core_1st = solve_lccsd_core(&cs, &cfg0);
+            let mut cfg1 = lcc_cfg.clone();
+            cfg1.max_iters = 1;
+            cfg1.mixing = 1.0;
+            let core_for_t1 = solve_lccsd_core(&cs, &cfg1);
+            core_1st.t1 = core_for_t1.t1;
+            let val_1st = solve_lccsd_valence(&cs, &core_1st, idx_s, &cfg0);
+            eprintln!(
+                "  [{label_atom}] Pure 3rd-order check: dE_pT^(3)={:+.12e} vs B32={b_32:+.12e} (diff={:+.3e})",
+                val_1st.delta_e_pt_au,
+                val_1st.delta_e_pt_au - b_32,
+            );
+            assert!(
+                (val_1st.delta_e_pt_au - b_32).abs() < 1.0e-12,
+                "3rd-order SDpT oracle mismatch: dE_pT^(3)={:+.12e} vs B32={b_32:+.12e}",
+                val_1st.delta_e_pt_au
+            );
+
+            // Also verify `S_3 -> S_1` off-diagonal (`m != v`) triple coupling `rhs_pt[m]` against
+            // exact bitmask Fock-space `<psi1_3p2h(m) | W_N | psi1_2p1h(v)>` to `< 1e-12`!
+            let val_sdpt_1 = solve_sdpt_valence(&cs, &core_1st, idx_s, &cfg1);
+            let val_sd_1 = solve_lccsd_valence(&cs, &core_1st, idx_s, &cfg1);
+            let de_sdpt_1 = val_sdpt_1.delta_e_au + val_1st.delta_e_pt_au;
+            let de_sd_1 = val_sd_1.delta_e_au;
+            for (loc_m, &(pm, m_orb_rad)) in cs.virt_pos_by_kap[&-1].iter().enumerate() {
+                if pm == val_sdpt_1.v_pos {
+                    continue;
+                }
+                let em = cs.orbs[m_orb_rad].energy_au;
+                let rhs_pt_m = val_sdpt_1.s1[pm] * (so[v_orb].e - em + de_sdpt_1)
+                    - val_sd_1.s1[pm] * (so[v_orb].e - em + de_sd_1);
+                // Find spin-orbital `m_so` matching `m_orb_rad` with `m_2 = +1` (same m as `v_orb`)
+                let m_so =
+                    so.iter().position(|s| s.rad == m_orb_rad && s.m2 == so[v_orb].m2).unwrap();
+                let m_mask = core_mask | (1u32 << m_so);
+                let (_, _, psi1_m, _, _) = rspt23(m_mask);
+                let mut psi1_m_3p2h = BTreeMap::new();
+                for (&det, &c1) in &psi1_m {
+                    if (det & !core_mask).count_ones() == 3 {
+                        psi1_m_3p2h.insert(det, c1);
+                    }
+                }
+                let fock_pt_m = dot_m(&psi1_m_3p2h, &w_2p1h);
+                assert!(
+                    (rhs_pt_m - fock_pt_m).abs() < 1.0e-12,
+                    "Off-diagonal S_3 -> S_1 oracle mismatch for loc_m={loc_m}: rhs_pt={rhs_pt_m:+.12e} vs fock={fock_pt_m:+.12e} (diff={:+.3e})",
+                    rhs_pt_m - fock_pt_m
+                );
+            }
         }
     }
 
@@ -3866,5 +8375,3055 @@ mod tests {
             (i_s_na - 41449.45).abs() / 41449.45 < 0.02,
             "23Na (frozen 1s) I(3s) = {i_s_na:.2} cm^-1 (NIST 41449.45)"
         );
+    }
+
+    /// Zero-algebra bitmask Fock-space oracle verifying the exact spin-orbital closed-shell
+    /// nonlinear CCSD (`<Phi|e^{-T} H_N e^T|C>`) and open-shell valence EA-CCSD
+    /// (`<Phi|e^{-T} H_N e^T (1 + S_1 + S_2)|v>`) equations (including every T1^2, T1*T2, T2^2,
+    /// T1^3, T1*S1, T2*S1, T1*S2, T2*S2, and 3-body H_bar term) to `< 1e-12` on 23Na (`2p1/2, 2p3/2`
+    /// 6-electron active core, `s/p` virtuals).
+    #[test]
+    fn bitmask_fock_space_verifies_spin_orbital_ccsd_and_ea_ccsd() {
+        let mut df_cfg = DcbConfig::coulomb_only(11, Some(23), 1);
+        df_cfg.l_max = 1;
+        df_cfg.n_spans = 20;
+        df_cfg.r_max = 30.0;
+        let df = DiracFockAtom::solve(df_cfg);
+
+        // Correlate `2p1/2` (2e) + `2p3/2` (4e) = 6 active core spin-orbitals (supports full T_2^2!)
+        let lcc_cfg = LccsdConfig {
+            l_max: 1,
+            n_virt_per_kappa: 2,
+            k_max: 2,
+            kernel_rank_tol: 1.0e-13,
+            max_iters: 40,
+            tol: 1.0e-12,
+            mixing: 0.55,
+            core_min_energy_au: Some(-2.5),
+        };
+        let cs = CoulombSpace::build(&df, &lcc_cfg);
+
+        struct SpinOrb {
+            rad: usize,
+            j: f64,
+            m2: i32,
+            e: f64,
+        }
+        let mut so: Vec<SpinOrb> = Vec::new();
+        let mut so_core: Vec<usize> = Vec::new();
+        let mut so_virt: Vec<usize> = Vec::new();
+        for o in &cs.orbs {
+            let j2 = (2.0 * o.j).round() as i32;
+            let mut m2 = -j2;
+            while m2 <= j2 {
+                let id = so.len();
+                if o.is_core {
+                    so_core.push(id);
+                } else {
+                    so_virt.push(id);
+                }
+                so.push(SpinOrb { rad: o.idx, j: o.j, m2, e: o.energy_au });
+                m2 += 2;
+            }
+        }
+        let n_so = so.len();
+        let nc_so = so_core.len();
+        let nv_so = so_virt.len();
+        assert_eq!(nc_so, 6);
+        assert!(n_so <= 32);
+
+        let g_unred = |a: usize, b: usize, c: usize, d: usize| -> f64 {
+            let (sa, sb, sc, sd) = (&so[a], &so[b], &so[c], &so[d]);
+            if sa.m2 + sb.m2 != sc.m2 + sd.m2 {
+                return 0.0;
+            }
+            let q = (sb.m2 - sd.m2) / 2;
+            let mut sum = 0.0;
+            for k in 0..=cs.k_max {
+                if (q.unsigned_abs() as usize) > k {
+                    continue;
+                }
+                let xk = cs.x_k(k, sa.rad, sb.rad, sc.rad, sd.rad);
+                if xk == 0.0 {
+                    continue;
+                }
+                let w1 = wigner3j(
+                    sa.j,
+                    k as f64,
+                    sc.j,
+                    -0.5 * (sa.m2 as f64),
+                    -q as f64,
+                    0.5 * (sc.m2 as f64),
+                );
+                let w2 = wigner3j(
+                    sb.j,
+                    k as f64,
+                    sd.j,
+                    -0.5 * (sb.m2 as f64),
+                    q as f64,
+                    0.5 * (sd.m2 as f64),
+                );
+                if w1 == 0.0 || w2 == 0.0 {
+                    continue;
+                }
+                let ph = phase_f(
+                    sa.j - 0.5 * (sa.m2 as f64) + sb.j - 0.5 * (sb.m2 as f64) + (k as f64)
+                        - (q as f64),
+                );
+                sum += ph * w1 * w2 * xk;
+            }
+            sum
+        };
+        let g_idx =
+            |a: usize, b: usize, c: usize, d: usize| (((a * n_so + b) * n_so + c) * n_so) + d;
+        let mut gbar = vec![0.0; n_so * n_so * n_so * n_so];
+        for a in 0..n_so {
+            for b in 0..n_so {
+                for c in 0..n_so {
+                    for d in 0..n_so {
+                        gbar[g_idx(a, b, c, d)] = g_unred(a, b, c, d) - g_unred(a, b, d, c);
+                    }
+                }
+            }
+        }
+
+        // Build canonical normal-ordered H_N = sum_p eps_p {a_p^dag a_p} + 1/4 sum gbar {a_p^dag a_q^dag a_s a_r}
+        // relative to the active core `core_mask`:
+        //   H_N = (sum_p eps_p a_p^dag a_p - sum_{c in core} eps_c)
+        //       + (1/4 sum gbar a_p^dag a_q^dag a_s a_r - sum_{p,q} v_act(p,q) a_p^dag a_q + 1/2 sum_{b,c} gbar(bc,bc))
+        let mut core_mask: u32 = 0;
+        let mut e_core_0 = 0.0;
+        for &c in &so_core {
+            core_mask |= 1u32 << c;
+            e_core_0 += so[c].e;
+        }
+        let mut h1_eff = vec![0.0; n_so * n_so];
+        for p in 0..n_so {
+            h1_eff[p * n_so + p] += so[p].e;
+            for q in 0..n_so {
+                let mut v_act = 0.0;
+                for &c in &so_core {
+                    v_act += gbar[g_idx(p, c, q, c)];
+                }
+                h1_eff[p * n_so + q] -= v_act;
+            }
+        }
+        let mut e0_hn = -e_core_0;
+        for &b in &so_core {
+            for &c in &so_core {
+                e0_hn += 0.5 * gbar[g_idx(b, c, b, c)];
+            }
+        }
+        let mut nz_1b = Vec::new();
+        for p in 0..n_so {
+            for q in 0..n_so {
+                let v = h1_eff[p * n_so + q];
+                if v.abs() > 1.0e-15 {
+                    nz_1b.push((p, q, v));
+                }
+            }
+        }
+        let mut nz_2b = Vec::new();
+        for i in 0..n_so {
+            for j in (i + 1)..n_so {
+                for k in 0..n_so {
+                    for l in (k + 1)..n_so {
+                        let v = gbar[g_idx(i, j, k, l)];
+                        if v.abs() > 1.0e-15 {
+                            nz_2b.push((i, j, k, l, v));
+                        }
+                    }
+                }
+            }
+        }
+
+        // Helper: apply a_p^dag a_q (if create_ann) with exact Jordan-Wigner sign
+        let apply_1 = |det: u32, p: usize, q: usize| -> Option<(u32, f64)> {
+            let bq = 1u32 << q;
+            if (det & bq) == 0 {
+                return None;
+            }
+            let mut m = det;
+            let mut sg = if (m & (bq - 1)).count_ones() % 2 == 1 { -1.0 } else { 1.0 };
+            m &= !bq;
+            let bp = 1u32 << p;
+            if (m & bp) != 0 {
+                return None;
+            }
+            if (m & (bp - 1)).count_ones() % 2 == 1 {
+                sg = -sg;
+            }
+            m |= bp;
+            Some((m, sg))
+        };
+        let apply_2 = |det: u32, i: usize, j: usize, k: usize, l: usize| -> Option<(u32, f64)> {
+            // Applies a_i^dag a_j^dag a_l a_k right-to-left (k, then l, then j, then i)
+            let bk = 1u32 << k;
+            let bl = 1u32 << l;
+            if (det & bk) == 0 || (det & bl) == 0 {
+                return None;
+            }
+            let mut m = det;
+            let mut sg = if (m & (bk - 1)).count_ones() % 2 == 1 { -1.0 } else { 1.0 };
+            m &= !bk;
+            if (m & (bl - 1)).count_ones() % 2 == 1 {
+                sg = -sg;
+            }
+            m &= !bl;
+            let bi = 1u32 << i;
+            let bj = 1u32 << j;
+            if (m & bi) != 0 || (m & bj) != 0 {
+                return None;
+            }
+            if (m & (bj - 1)).count_ones() % 2 == 1 {
+                sg = -sg;
+            }
+            m |= bj;
+            if (m & (bi - 1)).count_ones() % 2 == 1 {
+                sg = -sg;
+            }
+            m |= bi;
+            Some((m, sg))
+        };
+        let apply_hn = |st: &BTreeMap<u32, f64>| -> BTreeMap<u32, f64> {
+            let mut out = BTreeMap::new();
+            for (&det, &cv) in st {
+                if cv.abs() < 1.0e-16 {
+                    continue;
+                }
+                *out.entry(det).or_insert(0.0) += e0_hn * cv;
+                for &(p, q, val) in &nz_1b {
+                    if let Some((m, sg)) = apply_1(det, p, q) {
+                        *out.entry(m).or_insert(0.0) += sg * val * cv;
+                    }
+                }
+                for &(i, j, k, l, val) in &nz_2b {
+                    if let Some((m, sg)) = apply_2(det, i, j, k, l) {
+                        *out.entry(m).or_insert(0.0) += sg * val * cv;
+                    }
+                }
+            }
+            out
+        };
+
+        // Construct non-trivial synthetic spherical-symmetry-preserving (T1, T2, S1, S2) so EVERY
+        // nonlinear term (T1, T1^2, T1^3, T1*T2, T2^2, T1*S1, T2*S1, T1*S2, T2*S2) is large and nonzero!
+        let t2_idx =
+            |m: usize, n: usize, a: usize, b: usize| (((m * nv_so + n) * nc_so + a) * nc_so) + b;
+        let s2_idx = |m: usize, n: usize, a: usize| (m * nv_so + n) * nc_so + a;
+        let mut t1_o = vec![0.0; nv_so * nc_so];
+        for (im, &m) in so_virt.iter().enumerate() {
+            for (ia, &a) in so_core.iter().enumerate() {
+                if so[m].j == so[a].j
+                    && so[m].m2 == so[a].m2
+                    && cs.orbs[so[m].rad].kappa == cs.orbs[so[a].rad].kappa
+                {
+                    t1_o[im * nc_so + ia] = 0.07 / (1.0 + (im + ia) as f64 * 0.23);
+                }
+            }
+        }
+        let mut t2_o = vec![0.0; nv_so * nv_so * nc_so * nc_so];
+        for im in 0..nv_so {
+            for in_ in 0..nv_so {
+                for ia in 0..nc_so {
+                    for ib in 0..nc_so {
+                        let (m, n, a, b) = (so_virt[im], so_virt[in_], so_core[ia], so_core[ib]);
+                        t2_o[t2_idx(im, in_, ia, ib)] =
+                            0.5 * gbar[g_idx(m, n, a, b)] / (so[a].e + so[b].e - so[m].e - so[n].e);
+                    }
+                }
+            }
+        }
+        // Pick valence state `3s_{1/2}, m = +1/2`
+        let idx_v_rad = cs.lowest_valence_idx(-1).unwrap();
+        let iv = so_virt.iter().position(|&s| so[s].rad == idx_v_rad && so[s].m2 == 1).unwrap();
+        let v_orb = so_virt[iv];
+        let mut s1_o = vec![0.0; nv_so];
+        for (im, &m) in so_virt.iter().enumerate() {
+            if im != iv
+                && so[m].m2 == so[v_orb].m2
+                && cs.orbs[so[m].rad].kappa == cs.orbs[so[v_orb].rad].kappa
+            {
+                s1_o[im] = 0.09 / (1.0 + im as f64 * 0.17);
+            }
+        }
+        let mut s2_o = vec![0.0; nv_so * nv_so * nc_so];
+        for im in 0..nv_so {
+            for in_ in 0..nv_so {
+                for ia in 0..nc_so {
+                    let (m, n, a) = (so_virt[im], so_virt[in_], so_core[ia]);
+                    s2_o[s2_idx(im, in_, ia)] = 0.5 * gbar[g_idx(m, n, v_orb, a)]
+                        / (so[v_orb].e + so[a].e - so[m].e - so[n].e);
+                }
+            }
+        }
+
+        // Sparse operator T = T1 + T2 (and T^\dagger) on bitmasks
+        let mut nz_t1 = Vec::new();
+        for im in 0..nv_so {
+            for ia in 0..nc_so {
+                let c = t1_o[im * nc_so + ia];
+                if c.abs() > 1.0e-15 {
+                    nz_t1.push((so_virt[im], so_core[ia], c));
+                }
+            }
+        }
+        let mut nz_t2 = Vec::new();
+        for im in 0..nv_so {
+            for in_ in (im + 1)..nv_so {
+                for ia in 0..nc_so {
+                    for ib in (ia + 1)..nc_so {
+                        let c = t2_o[t2_idx(im, in_, ia, ib)];
+                        if c.abs() > 1.0e-15 {
+                            // 1/4 * 4 ordered pairs = +1 * t2_{mn}^{ab} a_m^dag a_n^dag a_b a_a
+                            nz_t2.push((so_virt[im], so_virt[in_], so_core[ia], so_core[ib], c));
+                        }
+                    }
+                }
+            }
+        }
+        let apply_t = |st: &BTreeMap<u32, f64>, max_holes: u32| -> BTreeMap<u32, f64> {
+            let mut out = BTreeMap::new();
+            for (&det, &cv) in st {
+                if cv.abs() < 1.0e-16 {
+                    continue;
+                }
+                let holes = (core_mask & !det).count_ones();
+                if holes < max_holes {
+                    for &(m, a, c) in &nz_t1 {
+                        if let Some((d2, sg)) = apply_1(det, m, a) {
+                            *out.entry(d2).or_insert(0.0) += sg * c * cv;
+                        }
+                    }
+                }
+                if holes + 2 <= max_holes {
+                    for &(m, n, a, b, c) in &nz_t2 {
+                        if let Some((d2, sg)) = apply_2(det, m, n, a, b) {
+                            *out.entry(d2).or_insert(0.0) += sg * c * cv;
+                        }
+                    }
+                }
+            }
+            out
+        };
+        let apply_t_dag = |st: &BTreeMap<u32, f64>| -> BTreeMap<u32, f64> {
+            let mut out = BTreeMap::new();
+            for (&det, &cv) in st {
+                if cv.abs() < 1.0e-16 {
+                    continue;
+                }
+                for &(m, a, c) in &nz_t1 {
+                    if let Some((d2, sg)) = apply_1(det, a, m) {
+                        *out.entry(d2).or_insert(0.0) += sg * c * cv;
+                    }
+                }
+                for &(m, n, a, b, c) in &nz_t2 {
+                    // (a_m^dag a_n^dag a_b a_a)^dag = a_a^dag a_b^dag a_n a_m
+                    if let Some((d2, sg)) = apply_2(det, a, b, m, n) {
+                        *out.entry(d2).or_insert(0.0) += sg * c * cv;
+                    }
+                }
+            }
+            out
+        };
+        let add_scaled = |dst: &mut BTreeMap<u32, f64>, src: &BTreeMap<u32, f64>, fac: f64| {
+            for (&k, &v) in src {
+                if (v * fac).abs() > 1.0e-16 {
+                    *dst.entry(k).or_insert(0.0) += v * fac;
+                }
+            }
+        };
+        let dot_st = |a: &BTreeMap<u32, f64>, b: &BTreeMap<u32, f64>| -> f64 {
+            a.iter().map(|(k, &v)| v * b.get(k).copied().unwrap_or(0.0)).sum()
+        };
+
+        // Exact e^T |C> up to 4 core holes (exact for all bras with <= 2 core holes!)
+        let mut ref_c = BTreeMap::new();
+        ref_c.insert(core_mask, 1.0);
+        let mut exp_t_c = ref_c.clone();
+        let mut tk = ref_c.clone();
+        for k in 1..=4 {
+            tk = apply_t(&tk, 4);
+            add_scaled(&mut exp_t_c, &tk, 1.0 / (1..=k).product::<usize>() as f64);
+        }
+        let h_c0 = apply_hn(&ref_c);
+        let e_corr_bitmask = dot_st(&h_c0, &exp_t_c);
+
+        // --- Spin-orbital Stanton CCSD intermediates ---
+        let mut tau = vec![0.0; t2_o.len()];
+        let mut tau_half = vec![0.0; t2_o.len()];
+        for im in 0..nv_so {
+            for in_ in 0..nv_so {
+                for ia in 0..nc_so {
+                    for ib in 0..nc_so {
+                        let t11 = t1_o[im * nc_so + ia] * t1_o[in_ * nc_so + ib]
+                            - t1_o[im * nc_so + ib] * t1_o[in_ * nc_so + ia];
+                        let idx = t2_idx(im, in_, ia, ib);
+                        tau[idx] = t2_o[idx] + t11;
+                        tau_half[idx] = t2_o[idx] + 0.5 * t11;
+                    }
+                }
+            }
+        }
+        // Core correlation energy: 1/4 sum_{m,n,a,b} gbar(a,b,m,n) tau_{mn}^{ab}
+        let mut e_corr_stanton = 0.0;
+        for im in 0..nv_so {
+            for in_ in 0..nv_so {
+                for ia in 0..nc_so {
+                    for ib in 0..nc_so {
+                        e_corr_stanton += 0.25
+                            * gbar[g_idx(so_core[ia], so_core[ib], so_virt[im], so_virt[in_])]
+                            * tau[t2_idx(im, in_, ia, ib)];
+                    }
+                }
+            }
+        }
+        assert!(
+            (e_corr_bitmask - e_corr_stanton).abs() < 1.0e-13,
+            "Core CCSD energy mismatch: bitmask={e_corr_bitmask:.14e} vs stanton={e_corr_stanton:.14e}"
+        );
+
+        // 1-body intermediates: F_ar (core-virt), F_mr (virt-virt), F_ca (core-core)
+        let mut f_ar = vec![0.0; nc_so * nv_so];
+        for ia in 0..nc_so {
+            for ir in 0..nv_so {
+                let mut s = 0.0;
+                for ib in 0..nc_so {
+                    for is_ in 0..nv_so {
+                        s += gbar[g_idx(so_core[ia], so_core[ib], so_virt[ir], so_virt[is_])]
+                            * t1_o[is_ * nc_so + ib];
+                    }
+                }
+                f_ar[ia * nv_so + ir] = s;
+            }
+        }
+        let mut f_mr_t1 = vec![0.0; nv_so * nv_so];
+        let mut f_mr_bar = vec![0.0; nv_so * nv_so];
+        for im in 0..nv_so {
+            for ir in 0..nv_so {
+                let mut s1 = 0.0;
+                for ia in 0..nc_so {
+                    for is_ in 0..nv_so {
+                        s1 += gbar[g_idx(so_virt[im], so_core[ia], so_virt[ir], so_virt[is_])]
+                            * t1_o[is_ * nc_so + ia];
+                    }
+                }
+                let mut s2_h = 0.0;
+                let mut s2_f = 0.0;
+                for ia in 0..nc_so {
+                    for ib in 0..nc_so {
+                        for is_ in 0..nv_so {
+                            let g =
+                                gbar[g_idx(so_core[ia], so_core[ib], so_virt[ir], so_virt[is_])];
+                            s2_h -= 0.5 * tau_half[t2_idx(im, is_, ia, ib)] * g;
+                            s2_f -= 0.5 * tau[t2_idx(im, is_, ia, ib)] * g;
+                        }
+                    }
+                }
+                f_mr_t1[im * nv_so + ir] = s1 + s2_h;
+                f_mr_bar[im * nv_so + ir] = s1 + s2_f;
+            }
+        }
+        let mut f_ca_t1 = vec![0.0; nc_so * nc_so];
+        let mut f_ca_bar = vec![0.0; nc_so * nc_so];
+        for ic in 0..nc_so {
+            for ia in 0..nc_so {
+                let mut s1 = 0.0;
+                for ib in 0..nc_so {
+                    for ir in 0..nv_so {
+                        s1 += gbar[g_idx(so_core[ic], so_core[ib], so_core[ia], so_virt[ir])]
+                            * t1_o[ir * nc_so + ib];
+                    }
+                }
+                let mut s2_h = 0.0;
+                let mut s2_f = 0.0;
+                for ib in 0..nc_so {
+                    for ir in 0..nv_so {
+                        for is_ in 0..nv_so {
+                            let g =
+                                gbar[g_idx(so_core[ic], so_core[ib], so_virt[ir], so_virt[is_])];
+                            s2_h += 0.5 * tau_half[t2_idx(ir, is_, ia, ib)] * g;
+                            s2_f += 0.5 * tau[t2_idx(ir, is_, ia, ib)] * g;
+                        }
+                    }
+                }
+                f_ca_t1[ic * nc_so + ia] = s1 + s2_h;
+                f_ca_bar[ic * nc_so + ia] = s1 + s2_f;
+            }
+        }
+
+        // Verify ALL core singles `<Phi_a^m | e^{-T} H_N e^T | C>` against Stanton Eq. (1)!
+        let mut max_t1_err = 0.0_f64;
+        for im in 0..nv_so {
+            for ia in 0..nc_so {
+                let (m, a) = (so_virt[im], so_core[ia]);
+                let (d_ma, sg_ma) = apply_1(core_mask, m, a).unwrap();
+                let mut bra = BTreeMap::new();
+                bra.insert(d_ma, sg_ma);
+                // bra * e^{-T} = bra * (1 - T1) -> (1 - T1^\dagger) |bra>
+                let t_dag_bra = apply_t_dag(&bra);
+                add_scaled(&mut bra, &t_dag_bra, -1.0);
+                let h_bra = apply_hn(&bra);
+                let res_bitmask = dot_st(&h_bra, &exp_t_c);
+
+                // Stanton Eq. (1): res_t1 = (eps_m - eps_a) t_m^a + sum_r t_r^a F_mr_t1 - sum_c t_m^c F_ca_t1
+                //   + sum_{c,r} t2_{mr}^{ac} F_cr + sum_{b,n} <mb||an> t_n^b
+                //   + 1/2 sum_{b,r,s} <mb||rs> t2_{rs}^{ab} - 1/2 sum_{b,c,r} <bc||ar> t2_{mr}^{bc}
+                let mut res_st = (so[m].e - so[a].e) * t1_o[im * nc_so + ia];
+                for ir in 0..nv_so {
+                    res_st += t1_o[ir * nc_so + ia] * f_mr_t1[im * nv_so + ir];
+                }
+                for ic in 0..nc_so {
+                    res_st -= t1_o[im * nc_so + ic] * f_ca_t1[ic * nc_so + ia];
+                }
+                for ic in 0..nc_so {
+                    for ir in 0..nv_so {
+                        res_st += t2_o[t2_idx(im, ir, ia, ic)] * f_ar[ic * nv_so + ir];
+                    }
+                }
+                for ib in 0..nc_so {
+                    for in_ in 0..nv_so {
+                        res_st -=
+                            gbar[g_idx(m, so_core[ib], a, so_virt[in_])] * t1_o[in_ * nc_so + ib];
+                    }
+                }
+                for ib in 0..nc_so {
+                    for ir in 0..nv_so {
+                        for is_ in 0..nv_so {
+                            res_st -= 0.5
+                                * gbar[g_idx(m, so_core[ib], so_virt[ir], so_virt[is_])]
+                                * t2_o[t2_idx(ir, is_, ia, ib)];
+                        }
+                    }
+                }
+                for ib in 0..nc_so {
+                    for ic in 0..nc_so {
+                        for ir in 0..nv_so {
+                            res_st += 0.5
+                                * gbar[g_idx(so_core[ib], so_core[ic], a, so_virt[ir])]
+                                * t2_o[t2_idx(im, ir, ib, ic)];
+                        }
+                    }
+                }
+                // Wait: note in `all_order.rs` convention `Delta_ma * t = -res` where `Delta_ma = eps_a - eps_m`,
+                // so `<Phi_a^m | H_N | Psi> = (eps_m - eps_a) t_m^a + <Phi_a^m | W_N | Psi>`!
+                // Wait: check sign of `<Phi_a^m | W_N | Psi>` (`+` not `-`!):
+                let mut res_pos = (so[m].e - so[a].e) * t1_o[im * nc_so + ia];
+                for ir in 0..nv_so {
+                    res_pos += t1_o[ir * nc_so + ia] * f_mr_t1[im * nv_so + ir];
+                }
+                for ic in 0..nc_so {
+                    res_pos -= t1_o[im * nc_so + ic] * f_ca_t1[ic * nc_so + ia];
+                }
+                for ic in 0..nc_so {
+                    for ir in 0..nv_so {
+                        res_pos += t2_o[t2_idx(im, ir, ia, ic)] * f_ar[ic * nv_so + ir];
+                    }
+                }
+                for ib in 0..nc_so {
+                    for in_ in 0..nv_so {
+                        res_pos +=
+                            gbar[g_idx(m, so_core[ib], a, so_virt[in_])] * t1_o[in_ * nc_so + ib];
+                    }
+                }
+                for ib in 0..nc_so {
+                    for ir in 0..nv_so {
+                        for is_ in 0..nv_so {
+                            res_pos += 0.5
+                                * gbar[g_idx(m, so_core[ib], so_virt[ir], so_virt[is_])]
+                                * t2_o[t2_idx(ir, is_, ia, ib)];
+                        }
+                    }
+                }
+                for ib in 0..nc_so {
+                    for ic in 0..nc_so {
+                        for ir in 0..nv_so {
+                            res_pos -= 0.5
+                                * gbar[g_idx(so_core[ib], so_core[ic], a, so_virt[ir])]
+                                * t2_o[t2_idx(im, ir, ib, ic)];
+                        }
+                    }
+                }
+                let _ = res_st;
+                max_t1_err = max_t1_err.max((res_bitmask - res_pos).abs());
+            }
+        }
+        assert!(
+            max_t1_err < 1.0e-12,
+            "Core CCSD T1 residual mismatch vs bitmask e^{{-T}} H_N e^T: max_err={max_t1_err:.3e}"
+        );
+
+        // Verify ALL core doubles `<Phi_{ab}^{mn} | e^{-T} H_N e^T | C>` against Stanton Eq. (2)!
+        // Precompute W_cdab_full (`nc^4`) and W_mcar (`nv * nc * nc * nv`)
+        let w4_c = |ic: usize, id: usize, ia: usize, ib: usize| {
+            (((ic * nc_so + id) * nc_so + ia) * nc_so) + ib
+        };
+        let mut w_cdab = vec![0.0; nc_so * nc_so * nc_so * nc_so];
+        for ic in 0..nc_so {
+            for id in 0..nc_so {
+                for ia in 0..nc_so {
+                    for ib in 0..nc_so {
+                        let (c, d, a, b) = (so_core[ic], so_core[id], so_core[ia], so_core[ib]);
+                        let mut v = gbar[g_idx(c, d, a, b)];
+                        for ir in 0..nv_so {
+                            let r = so_virt[ir];
+                            v += t1_o[ir * nc_so + ia] * gbar[g_idx(c, d, r, b)]
+                                - t1_o[ir * nc_so + ib] * gbar[g_idx(c, d, r, a)];
+                        }
+                        for ir in 0..nv_so {
+                            for is_ in 0..nv_so {
+                                v += 0.5
+                                    * gbar[g_idx(c, d, so_virt[ir], so_virt[is_])]
+                                    * tau[t2_idx(ir, is_, ia, ib)];
+                            }
+                        }
+                        w_cdab[w4_c(ic, id, ia, ib)] = v;
+                    }
+                }
+            }
+        }
+        let w_ph_idx = |im: usize, ic: usize, ia: usize, ir: usize| {
+            (((im * nc_so + ic) * nc_so + ia) * nv_so) + ir
+        };
+        let mut w_mcar_core = vec![0.0; nv_so * nc_so * nc_so * nv_so];
+        let mut w_mcar_bar = vec![0.0; nv_so * nc_so * nc_so * nv_so];
+        for im in 0..nv_so {
+            for ic in 0..nc_so {
+                for ia in 0..nc_so {
+                    for ir in 0..nv_so {
+                        let (m, c, a, r) = (so_virt[im], so_core[ic], so_core[ia], so_virt[ir]);
+                        let mut base = gbar[g_idx(m, c, a, r)];
+                        for is_ in 0..nv_so {
+                            base += t1_o[is_ * nc_so + ia] * gbar[g_idx(m, c, so_virt[is_], r)];
+                        }
+                        for id in 0..nc_so {
+                            base -= t1_o[im * nc_so + id] * gbar[g_idx(so_core[id], c, a, r)];
+                        }
+                        let mut t2_part = 0.0;
+                        let mut t11_part = 0.0;
+                        for id in 0..nc_so {
+                            for is_ in 0..nv_so {
+                                let g = gbar[g_idx(so_core[ic], so_core[id], r, so_virt[is_])];
+                                t2_part += t2_o[t2_idx(im, is_, ia, id)] * g;
+                                t11_part += t1_o[im * nc_so + id] * t1_o[is_ * nc_so + ia] * g;
+                            }
+                        }
+                        let idx = w_ph_idx(im, ic, ia, ir);
+                        w_mcar_core[idx] = base + 0.5 * t2_part - t11_part;
+                        w_mcar_bar[idx] = base + t2_part - t11_part;
+                    }
+                }
+            }
+        }
+
+        let mut max_t2_err = 0.0_f64;
+        for im in 0..nv_so {
+            for in_ in (im + 1)..nv_so {
+                for ia in 0..nc_so {
+                    for ib in (ia + 1)..nc_so {
+                        let (m, n, a, b) = (so_virt[im], so_virt[in_], so_core[ia], so_core[ib]);
+                        let (d_mnab, sg_mnab) = apply_2(core_mask, m, n, a, b).unwrap();
+                        let mut bra = BTreeMap::new();
+                        bra.insert(d_mnab, sg_mnab);
+                        // (1 - T + T^2 / 2)^dag |bra>
+                        let tb = apply_t_dag(&bra);
+                        let t2b = apply_t_dag(&tb);
+                        add_scaled(&mut bra, &tb, -1.0);
+                        add_scaled(&mut bra, &t2b, 0.5);
+                        let h_bra = apply_hn(&bra);
+                        let res_bitmask = dot_st(&h_bra, &exp_t_c);
+
+                        // Exact Stanton Eq. (2) residual `<Phi_{ab}^{mn} | e^{-T} H_N e^T | C>`:
+                        let mut res_st = (so[m].e + so[n].e - so[a].e - so[b].e)
+                            * t2_o[t2_idx(im, in_, ia, ib)]
+                            + gbar[g_idx(m, n, a, b)];
+                        // P(mn) sum_r t2_{rn}^{ab} F_mr_bar
+                        for ir in 0..nv_so {
+                            res_st += t2_o[t2_idx(ir, in_, ia, ib)] * f_mr_bar[im * nv_so + ir]
+                                - t2_o[t2_idx(ir, im, ia, ib)] * f_mr_bar[in_ * nv_so + ir];
+                        }
+                        // -P(ab) sum_c t2_{mn}^{cb} F_ca_bar
+                        for ic in 0..nc_so {
+                            res_st -= t2_o[t2_idx(im, in_, ic, ib)] * f_ca_bar[ic * nc_so + ia]
+                                - t2_o[t2_idx(im, in_, ic, ia)] * f_ca_bar[ic * nc_so + ib];
+                        }
+                        // +1/2 sum_{r,s} (<mn||rs> - P(mn) sum_c t_m^c <cn||rs>) tau_{rs}^{ab}
+                        for ir in 0..nv_so {
+                            for is_ in 0..nv_so {
+                                let (r, s) = (so_virt[ir], so_virt[is_]);
+                                let mut w_pp = gbar[g_idx(m, n, r, s)];
+                                for ic in 0..nc_so {
+                                    let c = so_core[ic];
+                                    w_pp -= t1_o[im * nc_so + ic] * gbar[g_idx(c, n, r, s)]
+                                        - t1_o[in_ * nc_so + ic] * gbar[g_idx(c, m, r, s)];
+                                }
+                                res_st += 0.5 * w_pp * tau[t2_idx(ir, is_, ia, ib)];
+                            }
+                        }
+                        // +1/2 sum_{c,d} W_cdab_full * tau_{mn}^{cd}
+                        for ic in 0..nc_so {
+                            for id in 0..nc_so {
+                                res_st += 0.5
+                                    * w_cdab[w4_c(ic, id, ia, ib)]
+                                    * tau[t2_idx(im, in_, ic, id)];
+                            }
+                        }
+                        // +P(mn) P(ab) sum_{c,r} [W_mcar_core * t2_{rn}^{cb} - t_m^c t_r^a <nc||rb>]
+                        for ic in 0..nc_so {
+                            for ir in 0..nv_so {
+                                let (c, r) = (so_core[ic], so_virt[ir]);
+                                res_st += w_mcar_core[w_ph_idx(im, ic, ia, ir)]
+                                    * t2_o[t2_idx(ir, in_, ic, ib)]
+                                    - w_mcar_core[w_ph_idx(in_, ic, ia, ir)]
+                                        * t2_o[t2_idx(ir, im, ic, ib)]
+                                    - w_mcar_core[w_ph_idx(im, ic, ib, ir)]
+                                        * t2_o[t2_idx(ir, in_, ic, ia)]
+                                    + w_mcar_core[w_ph_idx(in_, ic, ib, ir)]
+                                        * t2_o[t2_idx(ir, im, ic, ia)];
+                                // -P(mn)P(ab) t_m^c t_r^a <cn||rb>  (check exact sign: +t_m^c t_r^a <nc||rb>)
+                                res_st -= t1_o[im * nc_so + ic]
+                                    * t1_o[ir * nc_so + ia]
+                                    * gbar[g_idx(n, c, b, r)]
+                                    - t1_o[in_ * nc_so + ic]
+                                        * t1_o[ir * nc_so + ia]
+                                        * gbar[g_idx(m, c, b, r)]
+                                    - t1_o[im * nc_so + ic]
+                                        * t1_o[ir * nc_so + ib]
+                                        * gbar[g_idx(n, c, a, r)]
+                                    + t1_o[in_ * nc_so + ic]
+                                        * t1_o[ir * nc_so + ib]
+                                        * gbar[g_idx(m, c, a, r)];
+                            }
+                        }
+                        // Linear T1 -> T2
+                        for ir in 0..nv_so {
+                            let r = so_virt[ir];
+                            res_st += gbar[g_idx(m, n, r, b)] * t1_o[ir * nc_so + ia]
+                                - gbar[g_idx(m, n, r, a)] * t1_o[ir * nc_so + ib];
+                        }
+                        for ic in 0..nc_so {
+                            let c = so_core[ic];
+                            res_st -= gbar[g_idx(m, c, a, b)] * t1_o[in_ * nc_so + ic]
+                                - gbar[g_idx(n, c, a, b)] * t1_o[im * nc_so + ic];
+                        }
+                        max_t2_err = max_t2_err.max((res_bitmask - res_st).abs());
+                    }
+                }
+            }
+        }
+        eprintln!(
+            "  [23Na 6e-core bitmask CCSD oracle] max_t1_err={max_t1_err:.3e}, max_t2_err={max_t2_err:.3e}"
+        );
+        assert!(
+            max_t2_err < 1.0e-12,
+            "Core CCSD T2 residual mismatch vs bitmask e^{{-T}} H_N e^T: max_err={max_t2_err:.3e}"
+        );
+
+        // --- Now verify EXACT Valence (0,1) EA-CCSD `<Phi | (e^{-T} H_N e^T - E_corr_core) (1 + S1 + S2) | v>` ---
+        // Build ket `(1 + S1 + S2) |v>` and apply `e^T` up to 3 core holes (exact for bras with <= 1 core hole!)
+        let mut val_ket = BTreeMap::new();
+        let (v_mask, sg_v) = {
+            let bv = 1u32 << v_orb;
+            let sg = if (core_mask & (bv - 1)).count_ones() % 2 == 1 { -1.0 } else { 1.0 };
+            (core_mask | bv, sg)
+        };
+        val_ket.insert(v_mask, sg_v);
+        for (im, &m) in so_virt.iter().enumerate() {
+            let c = s1_o[im];
+            if c.abs() > 1.0e-15 {
+                let bm = 1u32 << m;
+                let sg = if (core_mask & (bm - 1)).count_ones() % 2 == 1 { -1.0 } else { 1.0 };
+                *val_ket.entry(core_mask | bm).or_insert(0.0) += sg * c;
+            }
+        }
+        for im in 0..nv_so {
+            for in_ in (im + 1)..nv_so {
+                for ia in 0..nc_so {
+                    let c = s2_o[s2_idx(im, in_, ia)];
+                    if c.abs() > 1.0e-15 {
+                        // a_m^dag a_n^dag a_a |C>
+                        let (m, n, a) = (so_virt[im], so_virt[in_], so_core[ia]);
+                        let mut mask = core_mask;
+                        let ba = 1u32 << a;
+                        let mut sg =
+                            if (mask & (ba - 1)).count_ones() % 2 == 1 { -1.0 } else { 1.0 };
+                        mask &= !ba;
+                        let bn = 1u32 << n;
+                        if (mask & (bn - 1)).count_ones() % 2 == 1 {
+                            sg = -sg;
+                        }
+                        mask |= bn;
+                        let bm = 1u32 << m;
+                        if (mask & (bm - 1)).count_ones() % 2 == 1 {
+                            sg = -sg;
+                        }
+                        mask |= bm;
+                        *val_ket.entry(mask).or_insert(0.0) += sg * c;
+                    }
+                }
+            }
+        }
+        let mut exp_t_val = val_ket.clone();
+        let mut tk_v = val_ket.clone();
+        for k in 1..=3 {
+            tk_v = apply_t(&tk_v, 3);
+            add_scaled(&mut exp_t_val, &tk_v, 1.0 / (1..=k).product::<usize>() as f64);
+        }
+
+        // 1. Check valence 1p projection `<m | (H_bar - E_corr) (1 + S1 + S2) | v>` for ALL `m`!
+        let mut max_s1_err = 0.0_f64;
+        for im in 0..nv_so {
+            let m = so_virt[im];
+            let bm = 1u32 << m;
+            let sg_m = if (core_mask & (bm - 1)).count_ones() % 2 == 1 { -1.0 } else { 1.0 };
+            let mut bra = BTreeMap::new();
+            bra.insert(core_mask | bm, sg_m);
+            let h_bra = apply_hn(&bra);
+            let r_m = if im == iv { 1.0 } else { s1_o[im] };
+            // Subtract disconnected core correlation energy `E_corr * r_m` and bare `eps_m * r_m`
+            let res_bitmask = dot_st(&h_bra, &exp_t_val) - (e_corr_stanton + so[m].e) * r_m;
+
+            // Exact Nooijen-Bartlett Eq. (19):
+            //   <m | H_bar_N (1 + S1 + S2) | v> - eps_m r_m
+            // = sum_r F_mr_bar * r_r + sum_{a,r} F_ar * s2_{mr}^{va}
+            //   + 1/2 sum_{a,r,s} (<ma||rs> - sum_b t_m^b <ba||rs>) s2_{rs}^{va}
+            let mut res_ea = 0.0;
+            for ir in 0..nv_so {
+                let rr = if ir == iv { 1.0 } else { s1_o[ir] };
+                res_ea += f_mr_bar[im * nv_so + ir] * rr;
+            }
+            for ia in 0..nc_so {
+                for ir in 0..nv_so {
+                    res_ea += f_ar[ia * nv_so + ir] * s2_o[s2_idx(im, ir, ia)];
+                }
+            }
+            for ia in 0..nc_so {
+                for ir in 0..nv_so {
+                    for is_ in 0..nv_so {
+                        let (a, r, s) = (so_core[ia], so_virt[ir], so_virt[is_]);
+                        let mut w_mars = gbar[g_idx(m, a, r, s)];
+                        for ib in 0..nc_so {
+                            w_mars -= t1_o[im * nc_so + ib] * gbar[g_idx(so_core[ib], a, r, s)];
+                        }
+                        res_ea += 0.5 * w_mars * s2_o[s2_idx(ir, is_, ia)];
+                    }
+                }
+            }
+            max_s1_err = max_s1_err.max((res_bitmask - res_ea).abs());
+        }
+
+        // 2. Check valence 2p1h projection `<m, n; a | (H_bar - E_corr) (1 + S1 + S2) | v>` for ALL `m < n, a`!
+        //    Note: here `T` is synthetic (not converged), so the core residual `R_T1(m, a) = <Phi_a^m | H_bar | C>`
+        //    appears multiplied by `r_n` as a disconnected `P(mn) r_n R_T1(m, a)` piece!
+        //    We include that exact `P(mn) r_n R_T1(m, a)` check (which vanishes identically when core CCSD is converged!).
+        let mut r_t1_core = vec![0.0; nv_so * nc_so];
+        for im in 0..nv_so {
+            for ia in 0..nc_so {
+                let (d_ma, sg_ma) = apply_1(core_mask, so_virt[im], so_core[ia]).unwrap();
+                let mut bra = BTreeMap::new();
+                bra.insert(d_ma, sg_ma);
+                let tb = apply_t_dag(&bra);
+                add_scaled(&mut bra, &tb, -1.0);
+                let h_bra = apply_hn(&bra);
+                r_t1_core[im * nc_so + ia] = dot_st(&h_bra, &exp_t_c);
+            }
+        }
+        // Precompute G_bv = 1/2 sum_{c, r, s} <bc||rs> s2_{rs}^{vc} (`nc_so` vector!)
+        let mut g_bv = vec![0.0; nc_so];
+        for ib in 0..nc_so {
+            let mut s = 0.0;
+            for ic in 0..nc_so {
+                for ir in 0..nv_so {
+                    for is_ in 0..nv_so {
+                        s += 0.5
+                            * gbar[g_idx(so_core[ib], so_core[ic], so_virt[ir], so_virt[is_])]
+                            * s2_o[s2_idx(ir, is_, ic)];
+                    }
+                }
+            }
+            g_bv[ib] = s;
+        }
+        // Precompute 2p1h driving vertex W_bar_{mnra} (acting on `r_r = delta_{rv} + s1_r`):
+        //   W_bar_{mnra} = <mn||ra> - P(mn) sum_b t_m^b <bn||ra> + sum_s t_s^a <mn||rs>
+        //     + 1/2 sum_{b,c} tau_{mn}^{bc} (<bc||ra> + sum_s t_s^a <bc||rs>)
+        //     + P(mn) sum_{b,s} t2_{ms}^{ab} (<nb||rs> - sum_c t_n^c <cb||rs>)   [verify signs!]
+        //     - P(mn) sum_{b,s} t_m^b t_s^a <bn||rs>
+        //     - sum_b t2_{mn}^{ba} F_br (wait: check sign!)
+        let mut max_s2_err = 0.0_f64;
+        for im in 0..nv_so {
+            for in_ in (im + 1)..nv_so {
+                for ia in 0..nc_so {
+                    let (m, n, a) = (so_virt[im], so_virt[in_], so_core[ia]);
+                    let mut mask = core_mask;
+                    let ba = 1u32 << a;
+                    let mut sg = if (mask & (ba - 1)).count_ones() % 2 == 1 { -1.0 } else { 1.0 };
+                    mask &= !ba;
+                    let bn = 1u32 << n;
+                    if (mask & (bn - 1)).count_ones() % 2 == 1 {
+                        sg = -sg;
+                    }
+                    mask |= bn;
+                    let bm = 1u32 << m;
+                    if (mask & (bm - 1)).count_ones() % 2 == 1 {
+                        sg = -sg;
+                    }
+                    mask |= bm;
+                    let mut bra = BTreeMap::new();
+                    bra.insert(mask, sg);
+                    // bra * e^{-T} = bra * (1 - T1) (exact since bra has 1 core hole!)
+                    let tb = apply_t_dag(&bra);
+                    add_scaled(&mut bra, &tb, -1.0);
+                    let h_bra = apply_hn(&bra);
+                    let rm = if im == iv { 1.0 } else { s1_o[im] };
+                    let rn = if in_ == iv { 1.0 } else { s1_o[in_] };
+                    // Subtract disconnected core E_corr * s2 AND disconnected P(mn) r_n * R_T1(m, a)
+                    // (both vanish for converged core; for synthetic T, <m,n;a|H_bar (1+S1)|v> includes
+                    //  <m,n;a| (H_bar|C>) a_n^dag |v> = r_n R_T1(m,a) - r_m R_T1(n,a)!)
+                    let res_bitmask = dot_st(&h_bra, &exp_t_val)
+                        - (e_corr_stanton + so[m].e + so[n].e - so[a].e)
+                            * s2_o[s2_idx(im, in_, ia)]
+                        + (rn * r_t1_core[im * nc_so + ia] - rm * r_t1_core[in_ * nc_so + ia]);
+
+                    // Exact Nooijen-Bartlett Eq. (20) connected EA-CCSD doubles action:
+                    let mut res_ea = 0.0;
+                    // A. Driving W_bar_{mnra} * r_r (for r_r = delta_{rv} + s1_r)
+                    for ir in 0..nv_so {
+                        let rr = if ir == iv { 1.0 } else { s1_o[ir] };
+                        if rr.abs() < 1.0e-16 {
+                            continue;
+                        }
+                        let r = so_virt[ir];
+                        let mut w_drv = gbar[g_idx(m, n, r, a)];
+                        for ib in 0..nc_so {
+                            let b = so_core[ib];
+                            w_drv -= t1_o[im * nc_so + ib] * gbar[g_idx(b, n, r, a)]
+                                - t1_o[in_ * nc_so + ib] * gbar[g_idx(b, m, r, a)];
+                        }
+                        for is_ in 0..nv_so {
+                            w_drv += t1_o[is_ * nc_so + ia] * gbar[g_idx(m, n, r, so_virt[is_])];
+                        }
+                        // HH-like: +1/2 sum_{b,c} tau_{mn}^{bc} (<bc||ra> + sum_s t_s^a <bc||rs>)
+                        for ib in 0..nc_so {
+                            for ic in 0..nc_so {
+                                let (b, c) = (so_core[ib], so_core[ic]);
+                                let mut g_bc = gbar[g_idx(b, c, r, a)];
+                                for is_ in 0..nv_so {
+                                    g_bc +=
+                                        t1_o[is_ * nc_so + ia] * gbar[g_idx(b, c, r, so_virt[is_])];
+                                }
+                                w_drv += 0.5 * tau[t2_idx(im, in_, ib, ic)] * g_bc;
+                            }
+                        }
+                        // PH1-like: P(mn) sum_{b,s} t2_{ms}^{ab} (<bn||rs> - sum_c t_n^c <bc||rs>) [note <bn||rs> = -<nb||rs>]
+                        for ib in 0..nc_so {
+                            for is_ in 0..nv_so {
+                                let (b, s) = (so_core[ib], so_virt[is_]);
+                                let mut g_mb = gbar[g_idx(m, b, r, s)];
+                                let mut g_nb = gbar[g_idx(n, b, r, s)];
+                                for ic in 0..nc_so {
+                                    let c = so_core[ic];
+                                    g_mb -= t1_o[im * nc_so + ic] * gbar[g_idx(c, b, r, s)];
+                                    g_nb -= t1_o[in_ * nc_so + ic] * gbar[g_idx(c, b, r, s)];
+                                }
+                                w_drv += g_mb * t2_o[t2_idx(is_, in_, ib, ia)]
+                                    - g_nb * t2_o[t2_idx(is_, im, ib, ia)];
+                            }
+                        }
+                        // T1*T1 -> W_bar_{mnra}: -P(mn) sum_{b,s} t_m^b t_s^a <bn||rs>
+                        for ib in 0..nc_so {
+                            for is_ in 0..nv_so {
+                                let (b, s) = (so_core[ib], so_virt[is_]);
+                                w_drv -= t1_o[im * nc_so + ib]
+                                    * t1_o[is_ * nc_so + ia]
+                                    * gbar[g_idx(b, n, r, s)]
+                                    - t1_o[in_ * nc_so + ib]
+                                        * t1_o[is_ * nc_so + ia]
+                                        * gbar[g_idx(b, m, r, s)];
+                            }
+                        }
+                        // -sum_b t2_{mn}^{ba} F_br (wait: check sign!)
+                        for ib in 0..nc_so {
+                            w_drv -= t2_o[t2_idx(im, in_, ib, ia)] * f_ar[ib * nv_so + ir];
+                        }
+                        res_ea += w_drv * rr;
+                    }
+                    // B. 1-body F_bar on S2: +P(mn) sum_r F_mr_bar s2_{rn}^{va} - sum_b F_ba_bar s2_{mn}^{vb}
+                    for ir in 0..nv_so {
+                        res_ea += f_mr_bar[im * nv_so + ir] * s2_o[s2_idx(ir, in_, ia)]
+                            - f_mr_bar[in_ * nv_so + ir] * s2_o[s2_idx(ir, im, ia)];
+                    }
+                    for ib in 0..nc_so {
+                        res_ea -= f_ca_bar[ib * nc_so + ia] * s2_o[s2_idx(im, in_, ib)];
+                    }
+                    // C. PP ladder (with T1 dressing): +1/2 sum_{r,s} (<mn||rs> - P(mn) t_m^b <bn||rs>) s2_{rs}^{va}
+                    for ir in 0..nv_so {
+                        for is_ in 0..nv_so {
+                            let (r, s) = (so_virt[ir], so_virt[is_]);
+                            let mut w_pp = gbar[g_idx(m, n, r, s)];
+                            for ib in 0..nc_so {
+                                let b = so_core[ib];
+                                w_pp -= t1_o[im * nc_so + ib] * gbar[g_idx(b, n, r, s)]
+                                    - t1_o[in_ * nc_so + ib] * gbar[g_idx(b, m, r, s)];
+                            }
+                            res_ea += 0.5 * w_pp * s2_o[s2_idx(ir, is_, ia)];
+                        }
+                    }
+                    // D. PH2 ring (with full W_mcar_bar!): +P(mn) sum_{b,r} W_bar_{mbar} s2_{rn}^{vb}
+                    for ib in 0..nc_so {
+                        for ir in 0..nv_so {
+                            res_ea += w_mcar_bar[w_ph_idx(im, ib, ia, ir)]
+                                * s2_o[s2_idx(ir, in_, ib)]
+                                - w_mcar_bar[w_ph_idx(in_, ib, ia, ir)] * s2_o[s2_idx(ir, im, ib)];
+                        }
+                    }
+                    // E. 3-body H_bar -> 2p1h contractions:
+                    //    E1: -sum_b G_bv * t2_{mn}^{ba}  (where G_bv = 1/2 sum_{c,r,s} <bc||rs> s2_{rs}^{vc})
+                    for ib in 0..nc_so {
+                        res_ea -= g_bv[ib] * t2_o[t2_idx(im, in_, ib, ia)];
+                    }
+                    //    E2: +1/4 sum_{b,c,r,s} tau_{mn}^{bc} <bc||rs> s2_{rs}^{va}
+                    for ib in 0..nc_so {
+                        for ic in 0..nc_so {
+                            let (b, c) = (so_core[ib], so_core[ic]);
+                            let mut z_bc = 0.0;
+                            for ir in 0..nv_so {
+                                for is_ in 0..nv_so {
+                                    z_bc += 0.5
+                                        * gbar[g_idx(b, c, so_virt[ir], so_virt[is_])]
+                                        * s2_o[s2_idx(ir, is_, ia)];
+                                }
+                            }
+                            res_ea += 0.5 * tau[t2_idx(im, in_, ib, ic)] * z_bc;
+                        }
+                    }
+                    max_s2_err = max_s2_err.max((res_bitmask - res_ea).abs());
+                }
+            }
+        }
+        eprintln!(
+            "  [23Na 6e-core bitmask EA-CCSD oracle] max_s1_err={max_s1_err:.3e}, max_s2_err={max_s2_err:.3e}"
+        );
+        assert!(
+            max_s1_err < 1.0e-12 && max_s2_err < 1.0e-12,
+            "Valence EA-CCSD mismatch vs bitmask e^{{-T}} H_N e^T: max_s1_err={max_s1_err:.3e}, max_s2_err={max_s2_err:.3e}"
+        );
+
+        // --- Now verify CONVERGED spherical-tensor `solve_ccsd_core` + `solve_ccsd_valence`
+        //     against converged exact spin-orbital nonlinear CCSD + EA-CCSD to `< 1e-11`! ---
+        let mut lcc_tight = lcc_cfg.clone();
+        lcc_tight.max_iters = 80;
+        lcc_tight.tol = 1.0e-12;
+        let cc_sph = solve_ccsd_core(&cs, &lcc_tight);
+        let val_s_sph = solve_ccsd_valence(&cs, &cc_sph, idx_v_rad, &lcc_tight);
+        let idx_p3_rad = cs.lowest_valence_idx(-2).unwrap();
+        let val_p3_sph = solve_ccsd_valence(&cs, &cc_sph, idx_p3_rad, &lcc_tight);
+
+        // Converge exact spin-orbital core CCSD
+        let mut t1_c = vec![0.0; nv_so * nc_so];
+        let mut t2_c = vec![0.0; nv_so * nv_so * nc_so * nc_so];
+        for im in 0..nv_so {
+            for in_ in 0..nv_so {
+                for ia in 0..nc_so {
+                    for ib in 0..nc_so {
+                        let (m, n, a, b) = (so_virt[im], so_virt[in_], so_core[ia], so_core[ib]);
+                        t2_c[t2_idx(im, in_, ia, ib)] =
+                            gbar[g_idx(m, n, a, b)] / (so[a].e + so[b].e - so[m].e - so[n].e);
+                    }
+                }
+            }
+        }
+        for _ in 0..120 {
+            let mut tau_c = vec![0.0; t2_c.len()];
+            let mut tau_hc = vec![0.0; t2_c.len()];
+            for im in 0..nv_so {
+                for in_ in 0..nv_so {
+                    for ia in 0..nc_so {
+                        for ib in 0..nc_so {
+                            let t11 = t1_c[im * nc_so + ia] * t1_c[in_ * nc_so + ib]
+                                - t1_c[im * nc_so + ib] * t1_c[in_ * nc_so + ia];
+                            let idx = t2_idx(im, in_, ia, ib);
+                            tau_c[idx] = t2_c[idx] + t11;
+                            tau_hc[idx] = t2_c[idx] + 0.5 * t11;
+                        }
+                    }
+                }
+            }
+            let mut f_ar_c = vec![0.0; nc_so * nv_so];
+            for ia in 0..nc_so {
+                for ir in 0..nv_so {
+                    let mut s = 0.0;
+                    for ib in 0..nc_so {
+                        for is_ in 0..nv_so {
+                            s += gbar[g_idx(so_core[ia], so_core[ib], so_virt[ir], so_virt[is_])]
+                                * t1_c[is_ * nc_so + ib];
+                        }
+                    }
+                    f_ar_c[ia * nv_so + ir] = s;
+                }
+            }
+            let mut f_mr_1 = vec![0.0; nv_so * nv_so];
+            let mut f_mr_b = vec![0.0; nv_so * nv_so];
+            for im in 0..nv_so {
+                for ir in 0..nv_so {
+                    let mut s1 = 0.0;
+                    for ia in 0..nc_so {
+                        for is_ in 0..nv_so {
+                            s1 += gbar[g_idx(so_virt[im], so_core[ia], so_virt[ir], so_virt[is_])]
+                                * t1_c[is_ * nc_so + ia];
+                        }
+                    }
+                    let mut s2h = 0.0;
+                    let mut s2f = 0.0;
+                    for ia in 0..nc_so {
+                        for ib in 0..nc_so {
+                            for is_ in 0..nv_so {
+                                let g = gbar
+                                    [g_idx(so_core[ia], so_core[ib], so_virt[ir], so_virt[is_])];
+                                s2h -= 0.5 * tau_hc[t2_idx(im, is_, ia, ib)] * g;
+                                s2f -= 0.5 * tau_c[t2_idx(im, is_, ia, ib)] * g;
+                            }
+                        }
+                    }
+                    f_mr_1[im * nv_so + ir] = s1 + s2h;
+                    f_mr_b[im * nv_so + ir] = s1 + s2f;
+                }
+            }
+            let mut f_ca_1 = vec![0.0; nc_so * nc_so];
+            let mut f_ca_b = vec![0.0; nc_so * nc_so];
+            for ic in 0..nc_so {
+                for ia in 0..nc_so {
+                    let mut s1 = 0.0;
+                    for ib in 0..nc_so {
+                        for ir in 0..nv_so {
+                            s1 += gbar[g_idx(so_core[ic], so_core[ib], so_core[ia], so_virt[ir])]
+                                * t1_c[ir * nc_so + ib];
+                        }
+                    }
+                    let mut s2h = 0.0;
+                    let mut s2f = 0.0;
+                    for ib in 0..nc_so {
+                        for ir in 0..nv_so {
+                            for is_ in 0..nv_so {
+                                let g = gbar
+                                    [g_idx(so_core[ic], so_core[ib], so_virt[ir], so_virt[is_])];
+                                s2h += 0.5 * tau_hc[t2_idx(ir, is_, ia, ib)] * g;
+                                s2f += 0.5 * tau_c[t2_idx(ir, is_, ia, ib)] * g;
+                            }
+                        }
+                    }
+                    f_ca_1[ic * nc_so + ia] = s1 + s2h;
+                    f_ca_b[ic * nc_so + ia] = s1 + s2f;
+                }
+            }
+            let mut t1_next = vec![0.0; nv_so * nc_so];
+            for im in 0..nv_so {
+                for ia in 0..nc_so {
+                    let (m, a) = (so_virt[im], so_core[ia]);
+                    let mut rhs = 0.0;
+                    for ir in 0..nv_so {
+                        rhs += t1_c[ir * nc_so + ia] * f_mr_1[im * nv_so + ir];
+                    }
+                    for ic in 0..nc_so {
+                        rhs -= t1_c[im * nc_so + ic] * f_ca_1[ic * nc_so + ia];
+                    }
+                    for ic in 0..nc_so {
+                        for ir in 0..nv_so {
+                            rhs += t2_c[t2_idx(im, ir, ia, ic)] * f_ar_c[ic * nv_so + ir];
+                        }
+                    }
+                    for ib in 0..nc_so {
+                        for in_ in 0..nv_so {
+                            rhs += gbar[g_idx(m, so_core[ib], a, so_virt[in_])]
+                                * t1_c[in_ * nc_so + ib];
+                        }
+                    }
+                    for ib in 0..nc_so {
+                        for ir in 0..nv_so {
+                            for is_ in 0..nv_so {
+                                rhs += 0.5
+                                    * gbar[g_idx(m, so_core[ib], so_virt[ir], so_virt[is_])]
+                                    * t2_c[t2_idx(ir, is_, ia, ib)];
+                            }
+                        }
+                    }
+                    for ib in 0..nc_so {
+                        for ic in 0..nc_so {
+                            for ir in 0..nv_so {
+                                rhs -= 0.5
+                                    * gbar[g_idx(so_core[ib], so_core[ic], a, so_virt[ir])]
+                                    * t2_c[t2_idx(im, ir, ib, ic)];
+                            }
+                        }
+                    }
+                    t1_next[im * nc_so + ia] = rhs / (so[a].e - so[m].e);
+                }
+            }
+            let mut w_cd = vec![0.0; nc_so * nc_so * nc_so * nc_so];
+            for ic in 0..nc_so {
+                for id in 0..nc_so {
+                    for ia in 0..nc_so {
+                        for ib in 0..nc_so {
+                            let (c, d, a, b) = (so_core[ic], so_core[id], so_core[ia], so_core[ib]);
+                            let mut v = gbar[g_idx(c, d, a, b)];
+                            for ir in 0..nv_so {
+                                let r = so_virt[ir];
+                                v += t1_c[ir * nc_so + ia] * gbar[g_idx(c, d, r, b)]
+                                    - t1_c[ir * nc_so + ib] * gbar[g_idx(c, d, r, a)];
+                            }
+                            for ir in 0..nv_so {
+                                for is_ in 0..nv_so {
+                                    v += 0.5
+                                        * gbar[g_idx(c, d, so_virt[ir], so_virt[is_])]
+                                        * tau_c[t2_idx(ir, is_, ia, ib)];
+                                }
+                            }
+                            w_cd[w4_c(ic, id, ia, ib)] = v;
+                        }
+                    }
+                }
+            }
+            let mut w_ph_c = vec![0.0; nv_so * nc_so * nc_so * nv_so];
+            for im in 0..nv_so {
+                for ic in 0..nc_so {
+                    for ia in 0..nc_so {
+                        for ir in 0..nv_so {
+                            let (m, c, a, r) = (so_virt[im], so_core[ic], so_core[ia], so_virt[ir]);
+                            let mut v = gbar[g_idx(m, c, a, r)];
+                            for is_ in 0..nv_so {
+                                v += t1_c[is_ * nc_so + ia] * gbar[g_idx(m, c, so_virt[is_], r)];
+                            }
+                            for id in 0..nc_so {
+                                v -= t1_c[im * nc_so + id] * gbar[g_idx(so_core[id], c, a, r)];
+                            }
+                            for id in 0..nc_so {
+                                for is_ in 0..nv_so {
+                                    let g = gbar[g_idx(so_core[ic], so_core[id], r, so_virt[is_])];
+                                    v += (0.5 * t2_c[t2_idx(im, is_, ia, id)]
+                                        - t1_c[im * nc_so + id] * t1_c[is_ * nc_so + ia])
+                                        * g;
+                                }
+                            }
+                            w_ph_c[w_ph_idx(im, ic, ia, ir)] = v;
+                        }
+                    }
+                }
+            }
+            let mut t2_next = vec![0.0; t2_c.len()];
+            for im in 0..nv_so {
+                for in_ in 0..nv_so {
+                    for ia in 0..nc_so {
+                        for ib in 0..nc_so {
+                            let (m, n, a, b) =
+                                (so_virt[im], so_virt[in_], so_core[ia], so_core[ib]);
+                            let mut rhs = gbar[g_idx(m, n, a, b)];
+                            for ir in 0..nv_so {
+                                rhs += t2_c[t2_idx(ir, in_, ia, ib)] * f_mr_b[im * nv_so + ir]
+                                    - t2_c[t2_idx(ir, im, ia, ib)] * f_mr_b[in_ * nv_so + ir];
+                            }
+                            for ic in 0..nc_so {
+                                rhs -= t2_c[t2_idx(im, in_, ic, ib)] * f_ca_b[ic * nc_so + ia]
+                                    - t2_c[t2_idx(im, in_, ic, ia)] * f_ca_b[ic * nc_so + ib];
+                            }
+                            for ir in 0..nv_so {
+                                for is_ in 0..nv_so {
+                                    let (r, s) = (so_virt[ir], so_virt[is_]);
+                                    let mut w_pp = gbar[g_idx(m, n, r, s)];
+                                    for ic in 0..nc_so {
+                                        let c = so_core[ic];
+                                        w_pp -= t1_c[im * nc_so + ic] * gbar[g_idx(c, n, r, s)]
+                                            - t1_c[in_ * nc_so + ic] * gbar[g_idx(c, m, r, s)];
+                                    }
+                                    rhs += 0.5 * w_pp * tau_c[t2_idx(ir, is_, ia, ib)];
+                                }
+                            }
+                            for ic in 0..nc_so {
+                                for id in 0..nc_so {
+                                    rhs += 0.5
+                                        * w_cd[w4_c(ic, id, ia, ib)]
+                                        * tau_c[t2_idx(im, in_, ic, id)];
+                                }
+                            }
+                            for ic in 0..nc_so {
+                                for ir in 0..nv_so {
+                                    let (c, r) = (so_core[ic], so_virt[ir]);
+                                    rhs += w_ph_c[w_ph_idx(im, ic, ia, ir)]
+                                        * t2_c[t2_idx(ir, in_, ic, ib)]
+                                        - w_ph_c[w_ph_idx(in_, ic, ia, ir)]
+                                            * t2_c[t2_idx(ir, im, ic, ib)]
+                                        - w_ph_c[w_ph_idx(im, ic, ib, ir)]
+                                            * t2_c[t2_idx(ir, in_, ic, ia)]
+                                        + w_ph_c[w_ph_idx(in_, ic, ib, ir)]
+                                            * t2_c[t2_idx(ir, im, ic, ia)];
+                                    rhs -= t1_c[im * nc_so + ic]
+                                        * t1_c[ir * nc_so + ia]
+                                        * gbar[g_idx(n, c, b, r)]
+                                        - t1_c[in_ * nc_so + ic]
+                                            * t1_c[ir * nc_so + ia]
+                                            * gbar[g_idx(m, c, b, r)]
+                                        - t1_c[im * nc_so + ic]
+                                            * t1_c[ir * nc_so + ib]
+                                            * gbar[g_idx(n, c, a, r)]
+                                        + t1_c[in_ * nc_so + ic]
+                                            * t1_c[ir * nc_so + ib]
+                                            * gbar[g_idx(m, c, a, r)];
+                                }
+                            }
+                            for ir in 0..nv_so {
+                                let r = so_virt[ir];
+                                rhs += gbar[g_idx(m, n, r, b)] * t1_c[ir * nc_so + ia]
+                                    - gbar[g_idx(m, n, r, a)] * t1_c[ir * nc_so + ib];
+                            }
+                            for ic in 0..nc_so {
+                                let c = so_core[ic];
+                                rhs -= gbar[g_idx(m, c, a, b)] * t1_c[in_ * nc_so + ic]
+                                    - gbar[g_idx(n, c, a, b)] * t1_c[im * nc_so + ic];
+                            }
+                            t2_next[t2_idx(im, in_, ia, ib)] =
+                                rhs / (so[a].e + so[b].e - so[m].e - so[n].e);
+                        }
+                    }
+                }
+            }
+            let mut md = 0.0_f64;
+            for i in 0..t1_c.len() {
+                md = md.max((t1_next[i] - t1_c[i]).abs());
+                t1_c[i] = 0.45 * t1_c[i] + 0.55 * t1_next[i];
+            }
+            for i in 0..t2_c.len() {
+                md = md.max((t2_next[i] - t2_c[i]).abs());
+                t2_c[i] = 0.45 * t2_c[i] + 0.55 * t2_next[i];
+            }
+            if md < 1.0e-13 {
+                break;
+            }
+        }
+
+        // Compare converged core CCSD energy, T1, and T2_tilde!
+        let mut e_corr_so = 0.0;
+        for im in 0..nv_so {
+            for in_ in 0..nv_so {
+                for ia in 0..nc_so {
+                    for ib in 0..nc_so {
+                        let t11 = t1_c[im * nc_so + ia] * t1_c[in_ * nc_so + ib]
+                            - t1_c[im * nc_so + ib] * t1_c[in_ * nc_so + ia];
+                        e_corr_so += 0.25
+                            * gbar[g_idx(so_core[ia], so_core[ib], so_virt[im], so_virt[in_])]
+                            * (t2_c[t2_idx(im, in_, ia, ib)] + t11);
+                    }
+                }
+            }
+        }
+        assert!(
+            (cc_sph.e_corr_core_au - e_corr_so).abs() < 1.0e-11,
+            "Spherical core CCSD energy mismatch: sph={:.14e} vs so={:.14e} (diff={:.3e})",
+            cc_sph.e_corr_core_au,
+            e_corr_so,
+            cc_sph.e_corr_core_au - e_corr_so
+        );
+
+        let mut max_sph_t1_err = 0.0_f64;
+        for (im, &m_so) in so_virt.iter().enumerate() {
+            let pm = cs.virt_indices.iter().position(|&id| id == so[m_so].rad).unwrap();
+            for (ia, &a_so) in so_core.iter().enumerate() {
+                let pa = cs.core_indices.iter().position(|&id| id == so[a_so].rad).unwrap();
+                let sph = if so[m_so].m2 == so[a_so].m2
+                    && cs.orbs[so[m_so].rad].kappa == cs.orbs[so[a_so].rad].kappa
+                {
+                    cc_sph.core.t1[pa * cs.virt_indices.len() + pm]
+                } else {
+                    0.0
+                };
+                max_sph_t1_err = max_sph_t1_err.max((sph - t1_c[im * nc_so + ia]).abs());
+            }
+        }
+        assert!(
+            max_sph_t1_err < 1.0e-11,
+            "Spherical core CCSD T1 mismatch vs spin-orbital oracle: max_err={max_sph_t1_err:.3e}"
+        );
+
+        // Converge exact spin-orbital EA-CCSD for BOTH 3s1/2 and 3p3/2 and compare to `solve_ccsd_valence`!
+        let solve_ea_so = |v_rad: usize| -> f64 {
+            let iv_l = so_virt.iter().position(|&s| so[s].rad == v_rad && so[s].m2 == 1).unwrap();
+            let v_o = so_virt[iv_l];
+            // Build converged core H_bar intermediates in spin-orbitals
+            let mut tau_f = vec![0.0; t2_c.len()];
+            for im in 0..nv_so {
+                for in_ in 0..nv_so {
+                    for ia in 0..nc_so {
+                        for ib in 0..nc_so {
+                            let t11 = t1_c[im * nc_so + ia] * t1_c[in_ * nc_so + ib]
+                                - t1_c[im * nc_so + ib] * t1_c[in_ * nc_so + ia];
+                            let idx = t2_idx(im, in_, ia, ib);
+                            tau_f[idx] = t2_c[idx] + t11;
+                        }
+                    }
+                }
+            }
+            let mut f_ar_f = vec![0.0; nc_so * nv_so];
+            for ia in 0..nc_so {
+                for ir in 0..nv_so {
+                    let mut s = 0.0;
+                    for ib in 0..nc_so {
+                        for is_ in 0..nv_so {
+                            s += gbar[g_idx(so_core[ia], so_core[ib], so_virt[ir], so_virt[is_])]
+                                * t1_c[is_ * nc_so + ib];
+                        }
+                    }
+                    f_ar_f[ia * nv_so + ir] = s;
+                }
+            }
+            let mut f_mr_f = vec![0.0; nv_so * nv_so];
+            for im in 0..nv_so {
+                for ir in 0..nv_so {
+                    let mut s = 0.0;
+                    for ia in 0..nc_so {
+                        for is_ in 0..nv_so {
+                            s += gbar[g_idx(so_virt[im], so_core[ia], so_virt[ir], so_virt[is_])]
+                                * t1_c[is_ * nc_so + ia];
+                        }
+                    }
+                    for ia in 0..nc_so {
+                        for ib in 0..nc_so {
+                            for is_ in 0..nv_so {
+                                s -= 0.5
+                                    * tau_f[t2_idx(im, is_, ia, ib)]
+                                    * gbar[g_idx(
+                                        so_core[ia],
+                                        so_core[ib],
+                                        so_virt[ir],
+                                        so_virt[is_],
+                                    )];
+                            }
+                        }
+                    }
+                    f_mr_f[im * nv_so + ir] = s;
+                }
+            }
+            let mut f_ca_f = vec![0.0; nc_so * nc_so];
+            for ic in 0..nc_so {
+                for ia in 0..nc_so {
+                    let mut s = 0.0;
+                    for ib in 0..nc_so {
+                        for ir in 0..nv_so {
+                            s += gbar[g_idx(so_core[ic], so_core[ib], so_core[ia], so_virt[ir])]
+                                * t1_c[ir * nc_so + ib];
+                        }
+                    }
+                    for ib in 0..nc_so {
+                        for ir in 0..nv_so {
+                            for is_ in 0..nv_so {
+                                s += 0.5
+                                    * tau_f[t2_idx(ir, is_, ia, ib)]
+                                    * gbar[g_idx(
+                                        so_core[ic],
+                                        so_core[ib],
+                                        so_virt[ir],
+                                        so_virt[is_],
+                                    )];
+                            }
+                        }
+                    }
+                    f_ca_f[ic * nc_so + ia] = s;
+                }
+            }
+            let mut w_ph_f = vec![0.0; nv_so * nc_so * nc_so * nv_so];
+            for im in 0..nv_so {
+                for ic in 0..nc_so {
+                    for ia in 0..nc_so {
+                        for ir in 0..nv_so {
+                            let (m, c, a, r) = (so_virt[im], so_core[ic], so_core[ia], so_virt[ir]);
+                            let mut v = gbar[g_idx(m, c, a, r)];
+                            for is_ in 0..nv_so {
+                                v += t1_c[is_ * nc_so + ia] * gbar[g_idx(m, c, so_virt[is_], r)];
+                            }
+                            for id in 0..nc_so {
+                                v -= t1_c[im * nc_so + id] * gbar[g_idx(so_core[id], c, a, r)];
+                            }
+                            for id in 0..nc_so {
+                                for is_ in 0..nv_so {
+                                    let g = gbar[g_idx(so_core[ic], so_core[id], r, so_virt[is_])];
+                                    v += (t2_c[t2_idx(im, is_, ia, id)]
+                                        - t1_c[im * nc_so + id] * t1_c[is_ * nc_so + ia])
+                                        * g;
+                                }
+                            }
+                            w_ph_f[w_ph_idx(im, ic, ia, ir)] = v;
+                        }
+                    }
+                }
+            }
+
+            let mut s1_c = vec![0.0; nv_so];
+            let mut s2_c = vec![0.0; nv_so * nv_so * nc_so];
+            for im in 0..nv_so {
+                for in_ in 0..nv_so {
+                    for ia in 0..nc_so {
+                        let (m, n, a) = (so_virt[im], so_virt[in_], so_core[ia]);
+                        s2_c[s2_idx(im, in_, ia)] =
+                            gbar[g_idx(m, n, v_o, a)] / (so[v_o].e + so[a].e - so[m].e - so[n].e);
+                    }
+                }
+            }
+            let mut de = 0.0_f64;
+            for _ in 0..120 {
+                let mut rhs_s1 = vec![0.0; nv_so];
+                for im in 0..nv_so {
+                    let m = so_virt[im];
+                    let mut rhs = 0.0;
+                    for ir in 0..nv_so {
+                        let rr = if ir == iv_l { 1.0 } else { s1_c[ir] };
+                        rhs += f_mr_f[im * nv_so + ir] * rr;
+                    }
+                    for ia in 0..nc_so {
+                        for ir in 0..nv_so {
+                            rhs += f_ar_f[ia * nv_so + ir] * s2_c[s2_idx(im, ir, ia)];
+                        }
+                    }
+                    for ia in 0..nc_so {
+                        for ir in 0..nv_so {
+                            for is_ in 0..nv_so {
+                                let (a, r, s) = (so_core[ia], so_virt[ir], so_virt[is_]);
+                                let mut w_mars = gbar[g_idx(m, a, r, s)];
+                                for ib in 0..nc_so {
+                                    w_mars -=
+                                        t1_c[im * nc_so + ib] * gbar[g_idx(so_core[ib], a, r, s)];
+                                }
+                                rhs += 0.5 * w_mars * s2_c[s2_idx(ir, is_, ia)];
+                            }
+                        }
+                    }
+                    rhs_s1[im] = rhs;
+                }
+                let de_new = rhs_s1[iv_l];
+                let mut md = (de_new - de).abs();
+                de = 0.45 * de + 0.55 * de_new;
+                let mut s1_next = vec![0.0; nv_so];
+                for im in 0..nv_so {
+                    if im == iv_l {
+                        continue;
+                    }
+                    s1_next[im] = rhs_s1[im] / (so[v_o].e - so[so_virt[im]].e + de);
+                }
+                let mut g_bv_c = vec![0.0; nc_so];
+                for ib in 0..nc_so {
+                    let mut s = 0.0;
+                    for ic in 0..nc_so {
+                        for ir in 0..nv_so {
+                            for is_ in 0..nv_so {
+                                s +=
+                                    0.5 * gbar[g_idx(
+                                        so_core[ib],
+                                        so_core[ic],
+                                        so_virt[ir],
+                                        so_virt[is_],
+                                    )] * s2_c[s2_idx(ir, is_, ic)];
+                            }
+                        }
+                    }
+                    g_bv_c[ib] = s;
+                }
+                let mut s2_next = vec![0.0; s2_c.len()];
+                for im in 0..nv_so {
+                    for in_ in 0..nv_so {
+                        for ia in 0..nc_so {
+                            let (m, n, a) = (so_virt[im], so_virt[in_], so_core[ia]);
+                            let mut rhs = 0.0;
+                            for ir in 0..nv_so {
+                                let rr = if ir == iv_l { 1.0 } else { s1_c[ir] };
+                                if rr.abs() < 1.0e-16 {
+                                    continue;
+                                }
+                                let r = so_virt[ir];
+                                let mut w_drv = gbar[g_idx(m, n, r, a)];
+                                for ib in 0..nc_so {
+                                    let b = so_core[ib];
+                                    w_drv -= t1_c[im * nc_so + ib] * gbar[g_idx(b, n, r, a)]
+                                        - t1_c[in_ * nc_so + ib] * gbar[g_idx(b, m, r, a)];
+                                }
+                                for is_ in 0..nv_so {
+                                    w_drv +=
+                                        t1_c[is_ * nc_so + ia] * gbar[g_idx(m, n, r, so_virt[is_])];
+                                }
+                                for ib in 0..nc_so {
+                                    for ic in 0..nc_so {
+                                        let (b, c) = (so_core[ib], so_core[ic]);
+                                        let mut g_bc = gbar[g_idx(b, c, r, a)];
+                                        for is_ in 0..nv_so {
+                                            g_bc += t1_c[is_ * nc_so + ia]
+                                                * gbar[g_idx(b, c, r, so_virt[is_])];
+                                        }
+                                        w_drv += 0.5 * tau_f[t2_idx(im, in_, ib, ic)] * g_bc;
+                                    }
+                                }
+                                for ib in 0..nc_so {
+                                    for is_ in 0..nv_so {
+                                        let (b, s) = (so_core[ib], so_virt[is_]);
+                                        let mut g_mb = gbar[g_idx(m, b, r, s)];
+                                        let mut g_nb = gbar[g_idx(n, b, r, s)];
+                                        for ic in 0..nc_so {
+                                            let c = so_core[ic];
+                                            g_mb -= t1_c[im * nc_so + ic] * gbar[g_idx(c, b, r, s)];
+                                            g_nb -=
+                                                t1_c[in_ * nc_so + ic] * gbar[g_idx(c, b, r, s)];
+                                        }
+                                        w_drv += g_mb * t2_c[t2_idx(is_, in_, ib, ia)]
+                                            - g_nb * t2_c[t2_idx(is_, im, ib, ia)];
+                                    }
+                                }
+                                for ib in 0..nc_so {
+                                    for is_ in 0..nv_so {
+                                        let (b, s) = (so_core[ib], so_virt[is_]);
+                                        w_drv -= t1_c[im * nc_so + ib]
+                                            * t1_c[is_ * nc_so + ia]
+                                            * gbar[g_idx(b, n, r, s)]
+                                            - t1_c[in_ * nc_so + ib]
+                                                * t1_c[is_ * nc_so + ia]
+                                                * gbar[g_idx(b, m, r, s)];
+                                    }
+                                }
+                                for ib in 0..nc_so {
+                                    w_drv -=
+                                        t2_c[t2_idx(im, in_, ib, ia)] * f_ar_f[ib * nv_so + ir];
+                                }
+                                rhs += w_drv * rr;
+                            }
+                            for ir in 0..nv_so {
+                                rhs += f_mr_f[im * nv_so + ir] * s2_c[s2_idx(ir, in_, ia)]
+                                    - f_mr_f[in_ * nv_so + ir] * s2_c[s2_idx(ir, im, ia)];
+                            }
+                            for ib in 0..nc_so {
+                                rhs -= f_ca_f[ib * nc_so + ia] * s2_c[s2_idx(im, in_, ib)];
+                            }
+                            for ir in 0..nv_so {
+                                for is_ in 0..nv_so {
+                                    let (r, s) = (so_virt[ir], so_virt[is_]);
+                                    let mut w_pp = gbar[g_idx(m, n, r, s)];
+                                    for ib in 0..nc_so {
+                                        let b = so_core[ib];
+                                        w_pp -= t1_c[im * nc_so + ib] * gbar[g_idx(b, n, r, s)]
+                                            - t1_c[in_ * nc_so + ib] * gbar[g_idx(b, m, r, s)];
+                                    }
+                                    rhs += 0.5 * w_pp * s2_c[s2_idx(ir, is_, ia)];
+                                }
+                            }
+                            for ib in 0..nc_so {
+                                for ir in 0..nv_so {
+                                    rhs += w_ph_f[w_ph_idx(im, ib, ia, ir)]
+                                        * s2_c[s2_idx(ir, in_, ib)]
+                                        - w_ph_f[w_ph_idx(in_, ib, ia, ir)]
+                                            * s2_c[s2_idx(ir, im, ib)];
+                                }
+                            }
+                            for ib in 0..nc_so {
+                                rhs -= g_bv_c[ib] * t2_c[t2_idx(im, in_, ib, ia)];
+                            }
+                            for ib in 0..nc_so {
+                                for ic in 0..nc_so {
+                                    let (b, c) = (so_core[ib], so_core[ic]);
+                                    let mut z_bc = 0.0;
+                                    for ir in 0..nv_so {
+                                        for is_ in 0..nv_so {
+                                            z_bc += 0.5
+                                                * gbar[g_idx(b, c, so_virt[ir], so_virt[is_])]
+                                                * s2_c[s2_idx(ir, is_, ia)];
+                                        }
+                                    }
+                                    rhs += 0.5 * tau_f[t2_idx(im, in_, ib, ic)] * z_bc;
+                                }
+                            }
+                            s2_next[s2_idx(im, in_, ia)] =
+                                rhs / (so[v_o].e + so[a].e - so[m].e - so[n].e + de);
+                        }
+                    }
+                }
+                for i in 0..s1_c.len() {
+                    md = md.max((s1_next[i] - s1_c[i]).abs());
+                    s1_c[i] = 0.45 * s1_c[i] + 0.55 * s1_next[i];
+                }
+                for i in 0..s2_c.len() {
+                    md = md.max((s2_next[i] - s2_c[i]).abs());
+                    s2_c[i] = 0.45 * s2_c[i] + 0.55 * s2_next[i];
+                }
+                if md < 1.0e-13 {
+                    break;
+                }
+            }
+            de
+        };
+
+        let de_s_so = solve_ea_so(idx_v_rad);
+        let de_p3_so = solve_ea_so(idx_p3_rad);
+        eprintln!(
+            "  [23Na spherical vs spin-orbital CCSD] E_corr_core: sph={:.12e} so={:.12e} (diff={:+.3e})",
+            cc_sph.e_corr_core_au, e_corr_so, cc_sph.e_corr_core_au - e_corr_so
+        );
+        eprintln!(
+            "  [23Na spherical vs spin-orbital EA-CCSD] 3s1/2: sph={:.12e} so={:.12e} (diff={:+.3e}) | 3p3/2: sph={:.12e} so={:.12e} (diff={:+.3e})",
+            val_s_sph.delta_e_au, de_s_so, val_s_sph.delta_e_au - de_s_so,
+            val_p3_sph.delta_e_au, de_p3_so, val_p3_sph.delta_e_au - de_p3_so,
+        );
+        assert!(
+            (val_s_sph.delta_e_au - de_s_so).abs() < 1.0e-11,
+            "Spherical EA-CCSD 3s1/2 mismatch: diff={:.3e}",
+            val_s_sph.delta_e_au - de_s_so
+        );
+        assert!(
+            (val_p3_sph.delta_e_au - de_p3_so).abs() < 1.0e-11,
+            "Spherical EA-CCSD 3p3/2 mismatch: diff={:.3e}",
+            val_p3_sph.delta_e_au - de_p3_so
+        );
+
+        // --- Diagnostic: exact FCI / RSPT3 / EA-CCSD / EA-CCSD(T) comparison on 23Na(2p, nv=2) ---
+        // Check 3rd-order accuracy of EA-CCSD vs exact RSPT(2+3) AND exact 4th-order triples E_T!
+        let mut lcc_0 = lcc_tight.clone();
+        lcc_0.max_iters = 80;
+        let lcc_core = solve_lccsd_core(&cs, &lcc_0);
+        let lcc_val_s = solve_lccsd_valence(&cs, &lcc_core, idx_v_rad, &lcc_0);
+        let sdpt_val_s = solve_sdpt_valence(&cs, &lcc_core, idx_v_rad, &lcc_0);
+        let ccpt_val_s = solve_ccsdpt_valence(&cs, &cc_sph, idx_v_rad, &lcc_0);
+
+        // Exact RSPT(2+3) on the active space (6e core vs 7e core+3s)
+        let det_e = |mask: u32| -> f64 {
+            let mut e = 0.0;
+            for (i, o) in so.iter().enumerate() {
+                if (mask & (1u32 << i)) != 0 {
+                    e += o.e;
+                }
+            }
+            e
+        };
+        let rspt23 = |rmask: u32| -> (f64, f64) {
+            let e0 = det_e(rmask);
+            let mut r = BTreeMap::new();
+            r.insert(rmask, 1.0);
+            let w0 = apply_hn(&r);
+            let e1 = *w0.get(&rmask).unwrap_or(&0.0);
+            let mut psi1 = BTreeMap::new();
+            let mut e2 = 0.0;
+            for (&d, &a) in &w0 {
+                if d == rmask || a.abs() < 1.0e-16 {
+                    continue;
+                }
+                let c1 = a / (e0 - det_e(d));
+                e2 += a * c1;
+                psi1.insert(d, c1);
+            }
+            let wp1 = apply_hn(&psi1);
+            let mut e3 = 0.0;
+            for (&d, &c1) in &psi1 {
+                let wp = *wp1.get(&d).unwrap_or(&0.0);
+                e3 += c1 * (wp - e1 * c1);
+            }
+            (e2, e3)
+        };
+        let (e2_c, e3_c) = rspt23(core_mask);
+        let (e2_v, e3_v) = rspt23(v_mask);
+
+        // Exact spin-orbital perturbative triples on top of converged CCSD (t2_c, s2_c for 3s1/2):
+        // 1. Valence 3p2h triples W_{mnr}^{vab} = <mnr; ab | [W_N (S2 + T2)]_conn | v> (4 diagrams)
+        // 2. Pauli-blocked core 3p3h triples W_{vnr}^{abc} = <vnr; abc | [W_N T2]_conn | C> (2 diagrams)
+        // Re-extract converged spin-orbital `s2_c` for `3s1/2` from `val_s_sph.s2_tilde`!
+        let mut s2_so_conv = vec![0.0; nv_so * nv_so * nc_so];
+        for im in 0..nv_so {
+            for in_ in 0..nv_so {
+                for ia in 0..nc_so {
+                    let (sm, sn, sv, sa) =
+                        (&so[so_virt[im]], &so[so_virt[in_]], &so[v_orb], &so[so_core[ia]]);
+                    if sm.m2 + sn.m2 != sv.m2 + sa.m2 {
+                        continue;
+                    }
+                    let pm = cs.virt_indices.iter().position(|&id| id == sm.rad).unwrap();
+                    let pn = cs.virt_indices.iter().position(|&id| id == sn.rad).unwrap();
+                    let pa = cs.core_indices.iter().position(|&id| id == sa.rad).unwrap();
+                    let q = (sn.m2 - sa.m2) / 2;
+                    let mut sum = 0.0;
+                    for k in 0..=cs.k_max {
+                        if (q.unsigned_abs() as usize) > k {
+                            continue;
+                        }
+                        let st = val_s_sph.s2_tilde.get(k, 0, pa, pm, pn);
+                        if st == 0.0 {
+                            continue;
+                        }
+                        let w1 = wigner3j(
+                            sm.j,
+                            k as f64,
+                            sv.j,
+                            -0.5 * sm.m2 as f64,
+                            -q as f64,
+                            0.5 * sv.m2 as f64,
+                        );
+                        let w2 = wigner3j(
+                            sn.j,
+                            k as f64,
+                            sa.j,
+                            -0.5 * sn.m2 as f64,
+                            q as f64,
+                            0.5 * sa.m2 as f64,
+                        );
+                        if w1 == 0.0 || w2 == 0.0 {
+                            continue;
+                        }
+                        let ph = phase_f(
+                            sm.j - 0.5 * sm.m2 as f64 + sn.j - 0.5 * sn.m2 as f64 + k as f64
+                                - q as f64,
+                        );
+                        sum += ph * w1 * w2 * st;
+                    }
+                    s2_so_conv[s2_idx(im, in_, ia)] = sum;
+                }
+            }
+        }
+        // Compute exact 3p2h valence triples E_T_val = 1/12 sum |W_{mnr}^{vab}|^2 / D_3
+        // AND Pauli-blocked core 3p3h triples E_T_core_v = -1/12 sum |W_{vnr}^{abc}|^2 / D_3
+        let mut e_t_val_4 = 0.0_f64;
+        let mut e_t_val_s2_only = 0.0_f64;
+        let mut e_t_val_cross = 0.0_f64;
+        let mut e_t_val_t2_only = 0.0_f64;
+        for ia in 0..nc_so {
+            for ib in (ia + 1)..nc_so {
+                let (a, b) = (so_core[ia], so_core[ib]);
+                for im in 0..nv_so {
+                    for in_ in (im + 1)..nv_so {
+                        for ir in (in_ + 1)..nv_so {
+                            let (m, n, r) = (so_virt[im], so_virt[in_], so_virt[ir]);
+                            let denom =
+                                so[v_orb].e + so[a].e + so[b].e - so[m].e - so[n].e - so[r].e;
+                            // D1 + D2 (from S2):
+                            let mut w_s2 = 0.0;
+                            let triples = [(im, in_, ir), (in_, ir, im), (ir, im, in_)];
+                            for &(p1, p2, p3) in &triples {
+                                let (op1, op2) = (so_virt[p1], so_virt[p2]);
+                                for is_ in 0..nv_so {
+                                    let s = so_virt[is_];
+                                    w_s2 += gbar[g_idx(op1, op2, s, a)]
+                                        * s2_so_conv[s2_idx(is_, p3, ib)]
+                                        - gbar[g_idx(op1, op2, s, b)]
+                                            * s2_so_conv[s2_idx(is_, p3, ia)];
+                                }
+                                for ic in 0..nc_so {
+                                    let c = so_core[ic];
+                                    w_s2 -=
+                                        gbar[g_idx(op1, c, a, b)] * s2_so_conv[s2_idx(p2, p3, ic)];
+                                }
+                            }
+                            // D3 + D4 (from T2):
+                            let mut w_t2 = 0.0;
+                            for &(p1, p2, p3) in &triples {
+                                let (op1, op2) = (so_virt[p1], so_virt[p2]);
+                                for is_ in 0..nv_so {
+                                    let s = so_virt[is_];
+                                    w_t2 += gbar[g_idx(op1, op2, v_orb, s)]
+                                        * t2_c[t2_idx(is_, p3, ia, ib)];
+                                }
+                                for ic in 0..nc_so {
+                                    let c = so_core[ic];
+                                    w_t2 -= gbar[g_idx(op1, c, v_orb, a)]
+                                        * t2_c[t2_idx(p2, p3, ic, ib)]
+                                        - gbar[g_idx(op1, c, v_orb, b)]
+                                            * t2_c[t2_idx(p2, p3, ic, ia)];
+                                }
+                            }
+                            // Note: ordered sums (ia < ib, im < in_ < ir) already carry the 1/(2!*3!) = 1/12!
+                            let w_tot = w_s2 + w_t2;
+                            e_t_val_4 += w_tot * w_tot / denom;
+                            e_t_val_s2_only += w_s2 * w_s2 / denom;
+                            e_t_val_cross += 2.0 * w_s2 * w_t2 / denom;
+                            e_t_val_t2_only += w_t2 * w_t2 / denom;
+                        }
+                    }
+                }
+            }
+        }
+        // Pauli-blocked core 3p3h triples (one virtual particle == v_orb):
+        let mut e_t_core_block = 0.0_f64;
+        for ia in 0..nc_so {
+            for ib in (ia + 1)..nc_so {
+                for ic in (ib + 1)..nc_so {
+                    let (a, b, c) = (so_core[ia], so_core[ib], so_core[ic]);
+                    let h_triples = [(ia, ib, ic), (ib, ic, ia), (ic, ia, ib)];
+                    for in_ in 0..nv_so {
+                        if in_ == iv {
+                            continue;
+                        }
+                        for ir in (in_ + 1)..nv_so {
+                            if ir == iv {
+                                continue;
+                            }
+                            let (n, r) = (so_virt[in_], so_virt[ir]);
+                            let denom =
+                                so[a].e + so[b].e + so[c].e - so[v_orb].e - so[n].e - so[r].e;
+                            let p_triples = [(iv, in_, ir), (in_, ir, iv), (ir, iv, in_)];
+                            let mut w_c3 = 0.0;
+                            for &(p1, p2, p3) in &p_triples {
+                                let (op1, op2) = (so_virt[p1], so_virt[p2]);
+                                for &(h1, h2, h3) in &h_triples {
+                                    let (oh1, oh2) = (so_core[h1], so_core[h2]);
+                                    for is_ in 0..nv_so {
+                                        w_c3 += gbar[g_idx(op1, op2, so_virt[is_], oh1)]
+                                            * t2_c[t2_idx(is_, p3, h2, h3)];
+                                    }
+                                    for id in 0..nc_so {
+                                        w_c3 -= gbar[g_idx(op1, so_core[id], oh1, oh2)]
+                                            * t2_c[t2_idx(p2, p3, id, h3)];
+                                    }
+                                }
+                            }
+                            // Minus sign because subtracting core E_T(N) from E_T(N+1) removes triples using `v`!
+                            e_t_core_block -= w_c3 * w_c3 / denom;
+                        }
+                    }
+                }
+            }
+        }
+        eprintln!(
+            "  [23Na 3s1/2 diagnostic] E2={:+.8e} E2+E3={:+.8e} | LCCSD={:+.8e} SDpT={:+.8e} | EA-CCSD={:+.8e} CCSD+pT={:+.8e}",
+            e2_v - e2_c,
+            (e2_v - e2_c) + (e3_v - e3_c),
+            lcc_val_s.delta_e_au,
+            sdpt_val_s.delta_e_au + sdpt_val_s.delta_e_pt_au,
+            val_s_sph.delta_e_au,
+            ccpt_val_s.delta_e_au + ccpt_val_s.delta_e_pt_au,
+        );
+        eprintln!(
+            "  [23Na 3s1/2 triples] dE_pT(3rd)={:+.8e} | E_T_val4={:+.8e} (s2={:+.4e}, x={:+.4e}, t2={:+.4e}) | E_T_block={:+.8e} | CCSD+T_full={:+.8e}",
+            ccpt_val_s.delta_e_pt_au,
+            e_t_val_4,
+            e_t_val_s2_only,
+            e_t_val_cross,
+            e_t_val_t2_only,
+            e_t_core_block,
+            val_s_sph.delta_e_au + ccpt_val_s.delta_e_pt_au + e_t_val_4 + e_t_core_block,
+        );
+
+        // --- Exact FCI benchmark on 23Na(2p1/2, 2p3/2; nv=1 -> 14 spin-orbitals, 6e vs 7e) ---
+        {
+            let lcc_fci = LccsdConfig {
+                l_max: 1,
+                n_virt_per_kappa: 1,
+                k_max: 2,
+                kernel_rank_tol: 1.0e-13,
+                max_iters: 80,
+                tol: 1.0e-12,
+                mixing: 0.55,
+                core_min_energy_au: Some(-2.5),
+            };
+            let cs_f = CoulombSpace::build(&df, &lcc_fci);
+            let cc_f = solve_ccsd_core(&cs_f, &lcc_fci);
+            let lcc_f = solve_lccsd_core(&cs_f, &lcc_fci);
+            let iv_s_f = cs_f.lowest_valence_idx(-1).unwrap();
+            let iv_p3_f = cs_f.lowest_valence_idx(-2).unwrap();
+            let ea_s = solve_ccsd_valence(&cs_f, &cc_f, iv_s_f, &lcc_fci);
+            let eapt_s = solve_ccsdpt_valence(&cs_f, &cc_f, iv_s_f, &lcc_fci);
+            let lcc_s = solve_lccsd_valence(&cs_f, &lcc_f, iv_s_f, &lcc_fci);
+            let sdpt_s = solve_sdpt_valence(&cs_f, &lcc_f, iv_s_f, &lcc_fci);
+            let ea_p3 = solve_ccsd_valence(&cs_f, &cc_f, iv_p3_f, &lcc_fci);
+            let eapt_p3 = solve_ccsdpt_valence(&cs_f, &cc_f, iv_p3_f, &lcc_fci);
+            let sdpt_p3 = solve_sdpt_valence(&cs_f, &lcc_f, iv_p3_f, &lcc_fci);
+
+            // Build 14 spin-orbitals and exact FCI matrices for (6e, M2=0, par=0), (7e, M2=1, par=0 [3s]), (7e, M2=1, par=1 [3p])
+            let mut sof: Vec<(usize, usize, f64, i32, f64, bool)> = Vec::new();
+            for o in &cs_f.orbs {
+                let j2 = (2.0 * o.j).round() as i32;
+                let mut m2 = -j2;
+                while m2 <= j2 {
+                    sof.push((o.idx, o.l, o.j, m2, o.energy_au, o.is_core));
+                    m2 += 2;
+                }
+            }
+            let nf = sof.len();
+            assert_eq!(nf, 14);
+            let gf = |a: usize, b: usize, c: usize, d: usize| -> f64 {
+                let (ra, _, ja, ma, _, _) = sof[a];
+                let (rb, _, jb, mb, _, _) = sof[b];
+                let (rc, _, jc, mc, _, _) = sof[c];
+                let (rd, _, jd, md, _, _) = sof[d];
+                if ma + mb != mc + md {
+                    return 0.0;
+                }
+                let q = (mb - md) / 2;
+                let mut s = 0.0;
+                for k in 0..=cs_f.k_max {
+                    if (q.unsigned_abs() as usize) > k {
+                        continue;
+                    }
+                    let xk = cs_f.x_k(k, ra, rb, rc, rd);
+                    if xk == 0.0 {
+                        continue;
+                    }
+                    let w1 =
+                        wigner3j(ja, k as f64, jc, -0.5 * ma as f64, -q as f64, 0.5 * mc as f64);
+                    let w2 =
+                        wigner3j(jb, k as f64, jd, -0.5 * mb as f64, q as f64, 0.5 * md as f64);
+                    if w1 == 0.0 || w2 == 0.0 {
+                        continue;
+                    }
+                    let ph =
+                        phase_f(ja - 0.5 * ma as f64 + jb - 0.5 * mb as f64 + k as f64 - q as f64);
+                    s += ph * w1 * w2 * xk;
+                }
+                s
+            };
+            let gbf = |a: usize, b: usize, c: usize, d: usize| gf(a, b, c, d) - gf(a, b, d, c);
+            let mut cmask: u32 = 0;
+            let mut ec0 = 0.0;
+            for (i, o) in sof.iter().enumerate() {
+                if o.5 {
+                    cmask |= 1u32 << i;
+                    ec0 += o.4;
+                }
+            }
+            let mut h1f = vec![0.0; nf * nf];
+            for p in 0..nf {
+                h1f[p * nf + p] += sof[p].4;
+                for q in 0..nf {
+                    let mut vh = 0.0;
+                    for (c, oc) in sof.iter().enumerate() {
+                        if oc.5 {
+                            vh += gbf(p, c, q, c);
+                        }
+                    }
+                    h1f[p * nf + q] -= vh;
+                }
+            }
+            let mut e0f = -ec0;
+            for (b, ob) in sof.iter().enumerate() {
+                if !ob.5 {
+                    continue;
+                }
+                for (c, oc) in sof.iter().enumerate() {
+                    if !oc.5 {
+                        continue;
+                    }
+                    e0f += 0.5 * gbf(b, c, b, c);
+                }
+            }
+            let mut nz1f = Vec::new();
+            for p in 0..nf {
+                for q in 0..nf {
+                    let v = h1f[p * nf + q];
+                    if v.abs() > 1.0e-15 {
+                        nz1f.push((p, q, v));
+                    }
+                }
+            }
+            let mut nz2f = Vec::new();
+            for i in 0..nf {
+                for j in (i + 1)..nf {
+                    for k in 0..nf {
+                        for l in (k + 1)..nf {
+                            let v = gbf(i, j, k, l);
+                            if v.abs() > 1.0e-15 {
+                                nz2f.push((i, j, k, l, v));
+                            }
+                        }
+                    }
+                }
+            }
+            let solve_fci_sector = |n_el: u32, m2_tgt: i32, par_tgt: usize| -> (f64, Vec<f64>) {
+                let mut dets = Vec::new();
+                for mask in 0u32..(1u32 << nf) {
+                    if mask.count_ones() != n_el {
+                        continue;
+                    }
+                    let mut m2 = 0;
+                    let mut lsum = 0;
+                    for (i, o) in sof.iter().enumerate() {
+                        if (mask & (1u32 << i)) != 0 {
+                            m2 += o.3;
+                            lsum += o.1;
+                        }
+                    }
+                    if m2 == m2_tgt && (lsum % 2) == par_tgt {
+                        dets.push(mask);
+                    }
+                }
+                let nd = dets.len();
+                let mut idx_map = BTreeMap::new();
+                for (i, &d) in dets.iter().enumerate() {
+                    idx_map.insert(d, i);
+                }
+                let mut hmat = DMatrix::<f64>::zeros(nd, nd);
+                for (col, &det) in dets.iter().enumerate() {
+                    hmat[(col, col)] += e0f;
+                    for &(p, q, val) in &nz1f {
+                        if let Some((m, sg)) = apply_1(det, p, q) {
+                            if let Some(&row) = idx_map.get(&m) {
+                                hmat[(row, col)] += sg * val;
+                            }
+                        }
+                    }
+                    for &(i, j, k, l, val) in &nz2f {
+                        if let Some((m, sg)) = apply_2(det, i, j, k, l) {
+                            if let Some(&row) = idx_map.get(&m) {
+                                hmat[(row, col)] += sg * val;
+                            }
+                        }
+                    }
+                }
+                let eig = hmat.symmetric_eigen();
+                let mut evs: Vec<f64> = eig.eigenvalues.iter().copied().collect();
+                evs.sort_by(|a, b| a.total_cmp(b));
+                (evs[0], evs)
+            };
+            let (e_fci_core, _) = solve_fci_sector(6, 0, 0);
+            let (e_fci_s, _) = solve_fci_sector(7, 1, 0);
+            let (_, evs_p) = solve_fci_sector(7, 1, 1);
+            // Parity 1, M2 = 1 has 3p1/2 (lowest) and 3p3/2 (second lowest)
+            let de_fci_s = (e_fci_s - e_fci_core) - cs_f.orbs[iv_s_f].energy_au;
+            let de_fci_p3 = (evs_p[1] - e_fci_core) - cs_f.orbs[iv_p3_f].energy_au;
+
+            // Exact RSPT(2) & RSPT(3) decomposition on the 14-SO FCI space using pure W_N = H_N - H_0!
+            let det_ef = |mask: u32| -> f64 {
+                let mut e = 0.0;
+                for (i, o) in sof.iter().enumerate() {
+                    if (mask & (1u32 << i)) != 0 {
+                        e += o.4;
+                    }
+                }
+                e
+            };
+            let mut nz1w = Vec::new();
+            for p in 0..nf {
+                for q in 0..nf {
+                    let v = h1f[p * nf + q] - if p == q { sof[p].4 } else { 0.0 };
+                    if v.abs() > 1.0e-15 {
+                        nz1w.push((p, q, v));
+                    }
+                }
+            }
+            let e0w = e0f + ec0;
+            let apply_wnf = |st: &BTreeMap<u32, f64>| -> BTreeMap<u32, f64> {
+                let mut out = BTreeMap::new();
+                for (&det, &cv) in st {
+                    if cv.abs() < 1.0e-16 {
+                        continue;
+                    }
+                    *out.entry(det).or_insert(0.0) += e0w * cv;
+                    for &(p, q, val) in &nz1w {
+                        if let Some((m, sg)) = apply_1(det, p, q) {
+                            *out.entry(m).or_insert(0.0) += sg * val * cv;
+                        }
+                    }
+                    for &(i, j, k, l, val) in &nz2f {
+                        if let Some((m, sg)) = apply_2(det, i, j, k, l) {
+                            *out.entry(m).or_insert(0.0) += sg * val * cv;
+                        }
+                    }
+                }
+                out
+            };
+            let rspt_f = |rmask: u32| {
+                let e0 = det_ef(rmask);
+                let mut r = BTreeMap::new();
+                r.insert(rmask, 1.0);
+                let w0 = apply_wnf(&r);
+                let e1 = *w0.get(&rmask).unwrap_or(&0.0);
+                let mut psi1 = BTreeMap::new();
+                let mut e2 = 0.0;
+                for (&d, &a) in &w0 {
+                    if d == rmask || a.abs() < 1.0e-16 {
+                        continue;
+                    }
+                    let c1 = a / (e0 - det_ef(d));
+                    e2 += a * c1;
+                    psi1.insert(d, c1);
+                }
+                let wp1 = apply_wnf(&psi1);
+                let mut e3 = 0.0;
+                for (&d, &c1) in &psi1 {
+                    let wp = *wp1.get(&d).unwrap_or(&0.0);
+                    e3 += c1 * (wp - e1 * c1);
+                }
+                (e2, e3, psi1, e1)
+            };
+            let (e2c_f, e3c_f, _, _) = rspt_f(cmask);
+            let ivs_so = sof.iter().position(|o| o.0 == iv_s_f && o.3 == 1).unwrap();
+            let vmask_f = cmask | (1u32 << ivs_so);
+            let (e2v_f, e3v_f, psi1_vf, e1v_f) = rspt_f(vmask_f);
+            let mut p21 = BTreeMap::new();
+            let mut p32 = BTreeMap::new();
+            for (&d, &c1) in &psi1_vf {
+                let np = (d & !cmask).count_ones();
+                if np == 2 {
+                    p21.insert(d, c1);
+                } else if np == 3 {
+                    p32.insert(d, c1);
+                }
+            }
+            let w21 = apply_wnf(&p21);
+            let w32 = apply_wnf(&p32);
+            let b22 = dot_st(&p21, &w21) - e1v_f * dot_st(&p21, &p21);
+            let b33 = (dot_st(&p32, &w32) - e1v_f * dot_st(&p32, &p32)) - e3c_f;
+            let b23 = dot_st(&p21, &w32);
+            let b32 = dot_st(&p32, &w21);
+
+            // Compute exact 3rd-order spectator core-relaxation `B33_spec = <T2 v | W_v | T2 v>_conn`
+            // using converged core CCSD `t2_tilde` on 14-SO space!
+            let mut t2f_so = vec![0.0; nf * nf * nf * nf];
+            for m in 0..nf {
+                if sof[m].5 {
+                    continue;
+                }
+                let pm = cs_f.virt_indices.iter().position(|&id| id == sof[m].0).unwrap();
+                for n in 0..nf {
+                    if sof[n].5 {
+                        continue;
+                    }
+                    let pn = cs_f.virt_indices.iter().position(|&id| id == sof[n].0).unwrap();
+                    for a in 0..nf {
+                        if !sof[a].5 {
+                            continue;
+                        }
+                        let pa = cs_f.core_indices.iter().position(|&id| id == sof[a].0).unwrap();
+                        for b in 0..nf {
+                            if !sof[b].5 {
+                                continue;
+                            }
+                            let pb =
+                                cs_f.core_indices.iter().position(|&id| id == sof[b].0).unwrap();
+                            if sof[m].3 + sof[n].3 != sof[a].3 + sof[b].3 {
+                                continue;
+                            }
+                            let q = (sof[n].3 - sof[b].3) / 2;
+                            let mut s = 0.0;
+                            for k in 0..=cs_f.k_max {
+                                if (q.unsigned_abs() as usize) > k {
+                                    continue;
+                                }
+                                let tt = cc_f.core.t2_tilde.get(k, pa, pb, pm, pn);
+                                if tt == 0.0 {
+                                    continue;
+                                }
+                                let w1 = wigner3j(
+                                    sof[m].2,
+                                    k as f64,
+                                    sof[a].2,
+                                    -0.5 * sof[m].3 as f64,
+                                    -q as f64,
+                                    0.5 * sof[a].3 as f64,
+                                );
+                                let w2 = wigner3j(
+                                    sof[n].2,
+                                    k as f64,
+                                    sof[b].2,
+                                    -0.5 * sof[n].3 as f64,
+                                    q as f64,
+                                    0.5 * sof[b].3 as f64,
+                                );
+                                if w1 == 0.0 || w2 == 0.0 {
+                                    continue;
+                                }
+                                let ph = phase_f(
+                                    sof[m].2 - 0.5 * sof[m].3 as f64 + sof[n].2
+                                        - 0.5 * sof[n].3 as f64
+                                        + k as f64
+                                        - q as f64,
+                                );
+                                s += ph * w1 * w2 * tt;
+                            }
+                            t2f_so[(((m * nf + n) * nf + a) * nf) + b] = s;
+                        }
+                    }
+                }
+            }
+            let eval_b33_spec = |v_so_id: usize| -> (f64, f64) {
+                let mut unblocked = 0.0;
+                let mut pauli_exact = 0.0;
+                // +1/2 sum_{a,b,m,n,r} t_{mn}^{ab} <vm||vr> t_{rn}^{ab} - 1/2 sum_{a,b,c,m,n} t_{mn}^{ab} <vc||va> t_{mn}^{cb}
+                for a in 0..nf {
+                    if !sof[a].5 {
+                        continue;
+                    }
+                    for b in 0..nf {
+                        if !sof[b].5 {
+                            continue;
+                        }
+                        for m in 0..nf {
+                            if sof[m].5 {
+                                continue;
+                            }
+                            for n in 0..nf {
+                                if sof[n].5 {
+                                    continue;
+                                }
+                                let t_mnab = t2f_so[(((m * nf + n) * nf + a) * nf) + b];
+                                if t_mnab == 0.0 {
+                                    continue;
+                                }
+                                for r in 0..nf {
+                                    if sof[r].5 {
+                                        continue;
+                                    }
+                                    let t_rnab = t2f_so[(((r * nf + n) * nf + a) * nf) + b];
+                                    if t_rnab == 0.0 {
+                                        continue;
+                                    }
+                                    let term = 0.5 * t_mnab * gbf(v_so_id, m, v_so_id, r) * t_rnab;
+                                    unblocked += term;
+                                    if n != v_so_id && m != v_so_id && r != v_so_id {
+                                        pauli_exact += term;
+                                    }
+                                }
+                                for c in 0..nf {
+                                    if !sof[c].5 {
+                                        continue;
+                                    }
+                                    let t_mncb = t2f_so[(((m * nf + n) * nf + c) * nf) + b];
+                                    if t_mncb == 0.0 {
+                                        continue;
+                                    }
+                                    let term = -0.5 * t_mnab * gbf(v_so_id, c, v_so_id, a) * t_mncb;
+                                    unblocked += term;
+                                    if m != v_so_id && n != v_so_id {
+                                        pauli_exact += term;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                (unblocked, pauli_exact)
+            };
+            let (b33_s_unb, b33_s_ex) = eval_b33_spec(ivs_so);
+            let ivp3_so = sof.iter().position(|o| o.0 == iv_p3_f && o.3 == 1).unwrap();
+            let (b33_p3_unb, b33_p3_ex) = eval_b33_spec(ivp3_so);
+            let (sph_s_unb, sph_s_ex) = eval_b33_core_relaxation(&cs_f, &cc_f.core, iv_s_f);
+            let (sph_p3_unb, sph_p3_ex) = eval_b33_core_relaxation(&cs_f, &cc_f.core, iv_p3_f);
+            eprintln!(
+                "  [B33 spherical vs spin-orbital] 3s1/2: unb_diff={:+.3e} ex_diff={:+.3e} | 3p3/2: unb_diff={:+.3e} ex_diff={:+.3e}",
+                sph_s_unb - b33_s_unb,
+                sph_s_ex - b33_s_ex,
+                sph_p3_unb - b33_p3_unb,
+                sph_p3_ex - b33_p3_ex,
+            );
+            assert!(
+                (sph_s_unb - b33_s_unb).abs() < 1.0e-13
+                    && (sph_s_ex - b33_s_ex).abs() < 1.0e-13
+                    && (sph_p3_unb - b33_p3_unb).abs() < 1.0e-13
+                    && (sph_p3_ex - b33_p3_ex).abs() < 1.0e-13,
+                "B33_spec spherical mismatch vs spin-orbital oracle!"
+            );
+
+            // Exact bitmask 3p2h & 3p3h matrix-element verification of W_s2, W_t2, W_c3!
+            {
+                let mut s2f_s = vec![0.0; nf * nf * nf];
+                for m in 0..nf {
+                    if sof[m].5 {
+                        continue;
+                    }
+                    let pm = cs_f.virt_indices.iter().position(|&id| id == sof[m].0).unwrap();
+                    for n in 0..nf {
+                        if sof[n].5 {
+                            continue;
+                        }
+                        let pn = cs_f.virt_indices.iter().position(|&id| id == sof[n].0).unwrap();
+                        for a in 0..nf {
+                            if !sof[a].5 {
+                                continue;
+                            }
+                            let pa =
+                                cs_f.core_indices.iter().position(|&id| id == sof[a].0).unwrap();
+                            if sof[m].3 + sof[n].3 != sof[ivs_so].3 + sof[a].3 {
+                                continue;
+                            }
+                            let q = (sof[n].3 - sof[a].3) / 2;
+                            let mut s = 0.0;
+                            for k in 0..=cs_f.k_max {
+                                if (q.unsigned_abs() as usize) > k {
+                                    continue;
+                                }
+                                let st = ea_s.s2_tilde.get(k, 0, pa, pm, pn);
+                                if st == 0.0 {
+                                    continue;
+                                }
+                                let w1 = wigner3j(
+                                    sof[m].2,
+                                    k as f64,
+                                    sof[ivs_so].2,
+                                    -0.5 * sof[m].3 as f64,
+                                    -q as f64,
+                                    0.5 * sof[ivs_so].3 as f64,
+                                );
+                                let w2 = wigner3j(
+                                    sof[n].2,
+                                    k as f64,
+                                    sof[a].2,
+                                    -0.5 * sof[n].3 as f64,
+                                    q as f64,
+                                    0.5 * sof[a].3 as f64,
+                                );
+                                if w1 == 0.0 || w2 == 0.0 {
+                                    continue;
+                                }
+                                let ph = phase_f(
+                                    sof[m].2 - 0.5 * sof[m].3 as f64 + sof[n].2
+                                        - 0.5 * sof[n].3 as f64
+                                        + k as f64
+                                        - q as f64,
+                                );
+                                s += ph * w1 * w2 * st;
+                            }
+                            s2f_s[(m * nf + n) * nf + a] = s;
+                        }
+                    }
+                }
+                // Build exact bitmask states `|S_2 v>` and `|T_2 v>` and `|T_2 0>`!
+                let cores: Vec<usize> = (0..nf).filter(|&i| sof[i].5).collect();
+                let virts: Vec<usize> = (0..nf).filter(|&i| !sof[i].5).collect();
+                let mut st_s2v = BTreeMap::new();
+                for &m in &virts {
+                    for &n in &virts {
+                        for &a in &cores {
+                            let val = 0.5 * s2f_s[(m * nf + n) * nf + a];
+                            if val.abs() < 1.0e-16 {
+                                continue;
+                            }
+                            if let Some((d, sg)) = apply_2(vmask_f, m, n, ivs_so, a) {
+                                *st_s2v.entry(d).or_insert(0.0) += sg * val;
+                            }
+                        }
+                    }
+                }
+                let mut st_t2v = BTreeMap::new();
+                let mut st_t2c = BTreeMap::new();
+                for &m in &virts {
+                    for &n in &virts {
+                        for &a in &cores {
+                            for &b in &cores {
+                                let val = 0.25 * t2f_so[(((m * nf + n) * nf + a) * nf) + b];
+                                if val.abs() < 1.0e-16 {
+                                    continue;
+                                }
+                                if let Some((d, sg)) = apply_2(vmask_f, m, n, a, b) {
+                                    *st_t2v.entry(d).or_insert(0.0) += sg * val;
+                                }
+                                if let Some((d, sg)) = apply_2(cmask, m, n, a, b) {
+                                    *st_t2c.entry(d).or_insert(0.0) += sg * val;
+                                }
+                            }
+                        }
+                    }
+                }
+                let ws2_bm = apply_wnf(&st_s2v);
+                let wt2_bm = apply_wnf(&st_t2v);
+                let wt2c_bm = apply_wnf(&st_t2c);
+                // Compare against closed-form `w_s2`, `w_t2`, `w_c3` on every 3p2h and 3p3h determinant!
+                let mut max_ws2_err = 0.0_f64;
+                let mut max_wt2_err = 0.0_f64;
+                let max_ws2_flipd2 = 0.0_f64;
+                let max_wt2_flipd4 = 0.0_f64;
+                let mut max_wc3_err = 0.0_f64;
+                let mut e_3p2h_bm_var = 0.0_f64;
+                let mut e_3p2h_bm_proj = 0.0_f64;
+                let mut e_3p2h_bm_nov = 0.0_f64;
+                let mut max_ws2_hasv = 0.0_f64;
+                let mut max_wt2_hasv = 0.0_f64;
+                let mut e_t4_nov_proj = 0.0_f64;
+                let mut e_t4_nov_var = 0.0_f64;
+                let mut e_t4_hasv_proj = 0.0_f64;
+                let mut e_t4_hasv_var = 0.0_f64;
+                let mut e_t4_hasv_s2only = 0.0_f64;
+                for (ia, &a) in cores.iter().enumerate() {
+                    for &b in cores.iter().skip(ia + 1) {
+                        for (im, &m) in virts.iter().enumerate() {
+                            for (in_, &n) in virts.iter().enumerate().skip(im + 1) {
+                                for &r in virts.iter().skip(in_ + 1) {
+                                    let Some((d1, sg1)) = apply_2(cmask, n, r, a, b) else {
+                                        continue;
+                                    };
+                                    if (d1 & (1u32 << m)) != 0 {
+                                        continue;
+                                    }
+                                    let sgm = if (d1 & ((1u32 << m) - 1))
+                                        .count_ones()
+                                        .is_multiple_of(2)
+                                    {
+                                        1.0
+                                    } else {
+                                        -1.0
+                                    };
+                                    let d = d1 | (1u32 << m);
+                                    let sg = sg1 * sgm;
+                                    let bm_s2 = sg * *ws2_bm.get(&d).unwrap_or(&0.0);
+                                    let bm_t2 = sg * *wt2_bm.get(&d).unwrap_or(&0.0);
+                                    let mut w_d1 = 0.0;
+                                    let mut w_d2 = 0.0;
+                                    let mut w_d3 = 0.0;
+                                    let mut w_d4 = 0.0;
+                                    for &(p1, p2, p3) in &[(m, n, r), (n, r, m), (r, m, n)] {
+                                        for &s in &virts {
+                                            w_d1 += gbf(p1, p2, s, a)
+                                                * s2f_s[(s * nf + p3) * nf + b]
+                                                - gbf(p1, p2, s, b) * s2f_s[(s * nf + p3) * nf + a];
+                                            w_d3 += gbf(p1, p2, ivs_so, s)
+                                                * t2f_so[(((s * nf + p3) * nf + a) * nf) + b];
+                                        }
+                                        for &c in &cores {
+                                            w_d2 +=
+                                                gbf(p1, c, a, b) * s2f_s[(p2 * nf + p3) * nf + c];
+                                            w_d4 -= gbf(p1, c, ivs_so, a)
+                                                * t2f_so[(((p2 * nf + p3) * nf + c) * nf) + b]
+                                                - gbf(p1, c, ivs_so, b)
+                                                    * t2f_so[(((p2 * nf + p3) * nf + c) * nf) + a];
+                                        }
+                                    }
+                                    let ws2_c = w_d1 + w_d2;
+                                    let wt2_c = w_d3 + w_d4;
+                                    let has_v = m == ivs_so || n == ivs_so || r == ivs_so;
+                                    let denom = sof[ivs_so].4 + sof[a].4 + sof[b].4
+                                        - sof[m].4
+                                        - sof[n].4
+                                        - sof[r].4;
+                                    if !has_v {
+                                        max_ws2_err = max_ws2_err.max((ws2_c - bm_s2).abs());
+                                        max_wt2_err = max_wt2_err.max((wt2_c - bm_t2).abs());
+                                        e_t4_nov_proj += ws2_c * (ws2_c + wt2_c) / denom;
+                                        e_t4_nov_var += (ws2_c + wt2_c).powi(2) / denom;
+                                    } else {
+                                        max_ws2_hasv = max_ws2_hasv.max((ws2_c - bm_s2).abs());
+                                        max_wt2_hasv = max_wt2_hasv.max((wt2_c - bm_t2).abs());
+                                        e_t4_hasv_proj += ws2_c * (ws2_c + wt2_c) / denom;
+                                        e_t4_hasv_var += (ws2_c + wt2_c).powi(2) / denom;
+                                        e_t4_hasv_s2only += ws2_c * ws2_c / denom;
+                                    }
+                                    let bt = bm_s2 + bm_t2;
+                                    e_3p2h_bm_var += bt * bt / denom;
+                                    e_3p2h_bm_proj += bm_s2 * bt / denom;
+                                    if !has_v {
+                                        e_3p2h_bm_nov += bt * bt / denom;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                for (ia, &a) in cores.iter().enumerate() {
+                    for (ib, &b) in cores.iter().enumerate().skip(ia + 1) {
+                        for &c in cores.iter().skip(ib + 1) {
+                            for (in_, &n) in virts.iter().enumerate() {
+                                if n == ivs_so {
+                                    continue;
+                                }
+                                for &r in virts.iter().skip(in_ + 1) {
+                                    if r == ivs_so {
+                                        continue;
+                                    }
+                                    let Some((d1, sg1)) = apply_2(cmask, n, r, b, c) else {
+                                        continue;
+                                    };
+                                    let Some((d, sg2)) = apply_1(d1, ivs_so, a) else { continue };
+                                    let sg = sg1 * sg2;
+                                    let bm_c3 = sg * *wt2c_bm.get(&d).unwrap_or(&0.0);
+                                    let mut wc_p = 0.0;
+                                    let mut wc_h = 0.0;
+                                    for &(p1, p2, p3) in
+                                        &[(ivs_so, n, r), (n, r, ivs_so), (r, ivs_so, n)]
+                                    {
+                                        for &(h1, h2, h3) in &[(a, b, c), (b, c, a), (c, a, b)] {
+                                            for &s in &virts {
+                                                wc_p += gbf(p1, p2, s, h1)
+                                                    * t2f_so[(((s * nf + p3) * nf + h2) * nf) + h3];
+                                            }
+                                            for &id in &cores {
+                                                wc_h += gbf(p1, id, h1, h2)
+                                                    * t2f_so
+                                                        [(((p2 * nf + p3) * nf + id) * nf) + h3];
+                                            }
+                                        }
+                                    }
+                                    let wc_plus = wc_p + wc_h;
+                                    max_wc3_err = max_wc3_err
+                                        .max((wc_plus - bm_c3).abs().min((wc_plus + bm_c3).abs()));
+                                }
+                            }
+                        }
+                    }
+                }
+                // Solve exact bitmask EA-CCSDT (`e^{-T1-T2} H_N e^{T1+T2}` eigenvalue on {1p0h, 2p1h, 3p2h}!)
+                // Note: T1 = 0 on 14-SO (no same-kappa virtuals as 2p? Wait: 3p has same kappa as 2p, so include T1!)
+                let mut t1f_so = vec![0.0; nf * nf];
+                for m in 0..nf {
+                    if sof[m].5 {
+                        continue;
+                    }
+                    let pm = cs_f.virt_indices.iter().position(|&id| id == sof[m].0).unwrap();
+                    for a in 0..nf {
+                        if !sof[a].5 {
+                            continue;
+                        }
+                        let pa = cs_f.core_indices.iter().position(|&id| id == sof[a].0).unwrap();
+                        if sof[m].3 == sof[a].3
+                            && cs_f.orbs[sof[m].0].kappa == cs_f.orbs[sof[a].0].kappa
+                        {
+                            t1f_so[m * nf + a] = cc_f.core.t1[pa * cs_f.virt_indices.len() + pm];
+                        }
+                    }
+                }
+                let apply_t_f = |st: &BTreeMap<u32, f64>| -> BTreeMap<u32, f64> {
+                    let mut out = BTreeMap::new();
+                    for (&det, &cv) in st {
+                        if cv.abs() < 1.0e-18 {
+                            continue;
+                        }
+                        for &m in &virts {
+                            for &a in &cores {
+                                let t = t1f_so[m * nf + a];
+                                if t.abs() < 1.0e-18 {
+                                    continue;
+                                }
+                                if let Some((d, sg)) = apply_1(det, m, a) {
+                                    *out.entry(d).or_insert(0.0) += sg * t * cv;
+                                }
+                            }
+                        }
+                        for &m in &virts {
+                            for &n in &virts {
+                                for &a in &cores {
+                                    for &b in &cores {
+                                        let t = 0.25 * t2f_so[(((m * nf + n) * nf + a) * nf) + b];
+                                        if t.abs() < 1.0e-18 {
+                                            continue;
+                                        }
+                                        if let Some((d, sg)) = apply_2(det, m, n, a, b) {
+                                            *out.entry(d).or_insert(0.0) += sg * t * cv;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    out
+                };
+                let exp_t_f = |st: &BTreeMap<u32, f64>, sign: f64| -> BTreeMap<u32, f64> {
+                    let mut total = st.clone();
+                    let mut term = st.clone();
+                    for k in 1..=6 {
+                        term = apply_t_f(&term);
+                        if term.is_empty() {
+                            break;
+                        }
+                        let fac = sign / (k as f64);
+                        for v in term.values_mut() {
+                            *v *= fac;
+                        }
+                        for (&d, &v) in &term {
+                            *total.entry(d).or_insert(0.0) += v;
+                        }
+                    }
+                    total
+                };
+                // Build exact H_bar = e^{-T} H e^T matrix on 7e (M2=1, par=0) truncated to <= 2p1h (EA-CCSD) and <= 3p2h (EA-CCSDT)!
+                let mut dets_7s = Vec::new();
+                for mask in 0u32..(1u32 << nf) {
+                    if mask.count_ones() != 7 {
+                        continue;
+                    }
+                    let mut m2 = 0;
+                    let mut lsum = 0;
+                    for (i, o) in sof.iter().enumerate() {
+                        if (mask & (1u32 << i)) != 0 {
+                            m2 += o.3;
+                            lsum += o.1;
+                        }
+                    }
+                    if m2 == 1 && (lsum % 2) == 0 {
+                        dets_7s.push(mask);
+                    }
+                }
+                let solve_hbar_trunc = |max_holes: u32| -> (f64, Vec<u32>, DMatrix<f64>) {
+                    let sub: Vec<u32> = dets_7s
+                        .iter()
+                        .copied()
+                        .filter(|&d| (cmask & !d).count_ones() <= max_holes)
+                        .collect();
+                    let nd = sub.len();
+                    let mut idx_map = BTreeMap::new();
+                    for (i, &d) in sub.iter().enumerate() {
+                        idx_map.insert(d, i);
+                    }
+                    let mut hbar_m = DMatrix::<f64>::zeros(nd, nd);
+                    for (col, &d) in sub.iter().enumerate() {
+                        let mut e = BTreeMap::new();
+                        e.insert(d, 1.0);
+                        let et = exp_t_f(&e, 1.0);
+                        let mut het = BTreeMap::new();
+                        for (&det, &cv) in &et {
+                            if cv.abs() < 1.0e-18 {
+                                continue;
+                            }
+                            *het.entry(det).or_insert(0.0) += e0f * cv;
+                            for &(p, q, val) in &nz1f {
+                                if let Some((m, sg)) = apply_1(det, p, q) {
+                                    *het.entry(m).or_insert(0.0) += sg * val * cv;
+                                }
+                            }
+                            for &(i, j, k, l, val) in &nz2f {
+                                if let Some((m, sg)) = apply_2(det, i, j, k, l) {
+                                    *het.entry(m).or_insert(0.0) += sg * val * cv;
+                                }
+                            }
+                        }
+                        let res = exp_t_f(&het, -1.0);
+                        for (&m, &val) in &res {
+                            if let Some(&row) = idx_map.get(&m) {
+                                hbar_m[(row, col)] = val;
+                            }
+                        }
+                    }
+                    let schur = hbar_m.clone().schur();
+                    let t_mat = schur.unpack().1;
+                    let mut min_ev = f64::INFINITY;
+                    let mut i = 0;
+                    while i < nd {
+                        if i + 1 < nd && t_mat[(i + 1, i)].abs() > 1.0e-12 {
+                            let tr = 0.5 * (t_mat[(i, i)] + t_mat[(i + 1, i + 1)]);
+                            min_ev = min_ev.min(tr);
+                            i += 2;
+                        } else {
+                            min_ev = min_ev.min(t_mat[(i, i)]);
+                            i += 1;
+                        }
+                    }
+                    (min_ev - cc_f.e_corr_core_au - cs_f.orbs[iv_s_f].energy_au, sub, hbar_m)
+                };
+                let (ea_ccsd_bm, sub_1h, hbar_1h) = solve_hbar_trunc(1);
+                let (ea_ccsdt_bm, sub_2h, hbar_2h) = solve_hbar_trunc(2);
+                let (ea_ccsdtq_bm, _, _) = solve_hbar_trunc(3);
+                // Extract EXACT left and right eigenvectors of `hbar_1h` (EA-CCSD) and compute exact
+                // 2nd-order Löwdin perturbative triples `dE_T = L_P * H_PQ * D_Q^{-1} * H_QP * R_P`!
+                let n1 = sub_1h.len();
+                let n2 = sub_2h.len();
+                let ev_1h = ea_ccsd_bm + cc_f.e_corr_core_au + cs_f.orbs[iv_s_f].energy_au;
+                // Inverse iteration for right & left eigenvectors of `hbar_1h` at `ev_1h`:
+                let mut a_shift = hbar_1h.clone();
+                for i in 0..n1 {
+                    a_shift[(i, i)] -= ev_1h + 1.0e-12;
+                }
+                let lu_r = a_shift.clone().lu();
+                let mut r_vec = nalgebra::DVector::<f64>::zeros(n1);
+                let v_row_1h = sub_1h.iter().position(|&d| d == vmask_f).unwrap();
+                r_vec[v_row_1h] = 1.0;
+                for _ in 0..6 {
+                    r_vec = lu_r.solve(&r_vec).unwrap();
+                    r_vec /= r_vec[v_row_1h];
+                }
+                let lu_l = a_shift.transpose().lu();
+                let mut l_vec = nalgebra::DVector::<f64>::zeros(n1);
+                l_vec[v_row_1h] = 1.0;
+                for _ in 0..6 {
+                    l_vec = lu_l.solve(&l_vec).unwrap();
+                    l_vec /= l_vec[v_row_1h];
+                }
+                let lr_norm = l_vec.dot(&r_vec);
+                // Map sub_1h indices into sub_2h and decompose `dE_T` over Q = 3p2h (`nov` vs `hasv`)!
+                let mut idx_2h_of_1h = vec![0usize; n1];
+                for (i, &d) in sub_1h.iter().enumerate() {
+                    idx_2h_of_1h[i] = sub_2h.iter().position(|&x| x == d).unwrap();
+                }
+                let mut de_t_0p_hasv = 0.0; // L_0 * H_{0,Q} * D^{-1} * H_{Q,P} * R_P  (3rd order: pT + B33!)
+                let mut de_t_0p_from_v = 0.0; // from R_0 (B33!)
+                let mut de_t_0p_from_s2 = 0.0; // from R_2 (pT!)
+                let mut de_t_2p_nov = 0.0; // L_2 * H_{2,Q} * D^{-1} * H_{Q,P} * R_P  (4th order nov!)
+                let mut de_t_2p_hasv = 0.0; // L_2 * H_{2,Q} * D^{-1} * H_{Q,P} * R_P  (4th order hasv!)
+                let mut de_t_2p_nov_exact_q = 0.0;
+                // Also exact `(ev_1h - H_QQ)^{-1}` full Q inversion!
+                let q_indices: Vec<usize> =
+                    (0..n2).filter(|&i| (cmask & !sub_2h[i]).count_ones() == 2).collect();
+                let nq = q_indices.len();
+                let mut h_qp_r = nalgebra::DVector::<f64>::zeros(nq);
+                let mut h_qp_r0 = nalgebra::DVector::<f64>::zeros(nq);
+                let mut h_qp_r2 = nalgebra::DVector::<f64>::zeros(nq);
+                let mut l_h_pq = nalgebra::DVector::<f64>::zeros(nq);
+                let mut l0_h_pq = nalgebra::DVector::<f64>::zeros(nq);
+                let mut l2_h_pq = nalgebra::DVector::<f64>::zeros(nq);
+                let mut diag_q = nalgebra::DVector::<f64>::zeros(nq);
+                let mut h_qq = DMatrix::<f64>::zeros(nq, nq);
+                for (iq, &row_q) in q_indices.iter().enumerate() {
+                    let dq = sub_2h[row_q];
+                    diag_q[iq] = det_ef(vmask_f) - det_ef(dq);
+                    for (jq, &col_q) in q_indices.iter().enumerate() {
+                        h_qq[(iq, jq)] =
+                            (if iq == jq { ev_1h } else { 0.0 }) - hbar_2h[(row_q, col_q)];
+                    }
+                    for (ip, &col_p) in idx_2h_of_1h.iter().enumerate() {
+                        let hr = hbar_2h[(row_q, col_p)] * r_vec[ip];
+                        h_qp_r[iq] += hr;
+                        if ip == v_row_1h {
+                            h_qp_r0[iq] += hr;
+                        } else {
+                            h_qp_r2[iq] += hr;
+                        }
+                        let lh = l_vec[ip] * hbar_2h[(col_p, row_q)];
+                        l_h_pq[iq] += lh;
+                        if ip == v_row_1h {
+                            l0_h_pq[iq] += lh;
+                        } else {
+                            l2_h_pq[iq] += lh;
+                        }
+                    }
+                    let has_v = (dq & (1u32 << ivs_so)) != 0;
+                    let inv_d = 1.0 / (diag_q[iq] * lr_norm);
+                    if has_v {
+                        de_t_0p_hasv += l0_h_pq[iq] * h_qp_r[iq] * inv_d;
+                        de_t_0p_from_v += l0_h_pq[iq] * h_qp_r0[iq] * inv_d;
+                        de_t_0p_from_s2 += l0_h_pq[iq] * h_qp_r2[iq] * inv_d;
+                        de_t_2p_hasv += l2_h_pq[iq] * h_qp_r[iq] * inv_d;
+                    } else {
+                        de_t_2p_nov += l2_h_pq[iq] * h_qp_r[iq] * inv_d;
+                    }
+                }
+                let s3_exact_q = h_qq.lu().solve(&h_qp_r).unwrap();
+                let de_t_full_lowdin = l_h_pq.dot(&s3_exact_q) / lr_norm;
+                for (iq, &row_q) in q_indices.iter().enumerate() {
+                    if (sub_2h[row_q] & (1u32 << ivs_so)) == 0 {
+                        de_t_2p_nov_exact_q += l2_h_pq[iq] * s3_exact_q[iq] / lr_norm;
+                    }
+                }
+                eprintln!(
+                    "  [BITMASK 3p2h/3p3h CHECK] nov: ws2={:.3e} wt2={:.3e} | hasv: ws2={:.3e} wt2={:.3e} | wc3={:.3e}",
+                    max_ws2_err, max_wt2_err, max_ws2_hasv, max_wt2_hasv, max_wc3_err
+                );
+                assert!(
+                    max_ws2_err < 1.0e-13
+                        && max_wt2_err < 1.0e-13
+                        && max_ws2_hasv < 1.0e-13
+                        && max_wc3_err < 1.0e-13,
+                    "Bitmask 3p2h/3p3h connected diagram mismatch: nov_ws2={max_ws2_err:.3e}, nov_wt2={max_wt2_err:.3e}, hasv_ws2={max_ws2_hasv:.3e}, wc3={max_wc3_err:.3e}"
+                );
+                eprintln!(
+                    "  [BITMASK EXACT H_bar EOM-EA] EA-CCSD(1h)={:+.10e} | EA-CCSDT(2h)={:+.10e} (dE_T={:+.6e}, err={:+.3e}) | FCI={:+.10e}",
+                    ea_ccsd_bm, ea_ccsdt_bm, ea_ccsdt_bm - ea_ccsd_bm, ea_ccsdt_bm - de_fci_s, de_fci_s
+                );
+                let _ = (
+                    max_ws2_flipd2,
+                    max_wt2_flipd4,
+                    e_t4_nov_proj,
+                    e_t4_nov_var,
+                    e_t4_hasv_proj,
+                    e_t4_hasv_var,
+                    e_t4_hasv_s2only,
+                    e_3p2h_bm_proj,
+                    e_3p2h_bm_var,
+                    e_3p2h_bm_nov,
+                    ea_ccsdtq_bm,
+                    de_t_0p_hasv,
+                    de_t_0p_from_v,
+                    de_t_0p_from_s2,
+                    de_t_2p_nov,
+                    de_t_2p_nov_exact_q,
+                    de_t_2p_hasv,
+                    de_t_full_lowdin,
+                );
+            }
+
+            // Compute exact 4th-order triples `E_T_val4` and `E_T_block` on the 14-SO FCI space!
+            let eval_t4_14so = |val_res: &LccsdValence, v_so_id: usize| -> (f64, f64, f64) {
+                let mut s2f = vec![0.0; nf * nf * nf];
+                for m in 0..nf {
+                    if sof[m].5 {
+                        continue;
+                    }
+                    let pm = cs_f.virt_indices.iter().position(|&id| id == sof[m].0).unwrap();
+                    for n in 0..nf {
+                        if sof[n].5 {
+                            continue;
+                        }
+                        let pn = cs_f.virt_indices.iter().position(|&id| id == sof[n].0).unwrap();
+                        for a in 0..nf {
+                            if !sof[a].5 {
+                                continue;
+                            }
+                            let pa =
+                                cs_f.core_indices.iter().position(|&id| id == sof[a].0).unwrap();
+                            if sof[m].3 + sof[n].3 != sof[v_so_id].3 + sof[a].3 {
+                                continue;
+                            }
+                            let q = (sof[n].3 - sof[a].3) / 2;
+                            let mut s = 0.0;
+                            for k in 0..=cs_f.k_max {
+                                if (q.unsigned_abs() as usize) > k {
+                                    continue;
+                                }
+                                let st = val_res.s2_tilde.get(k, 0, pa, pm, pn);
+                                if st == 0.0 {
+                                    continue;
+                                }
+                                let w1 = wigner3j(
+                                    sof[m].2,
+                                    k as f64,
+                                    sof[v_so_id].2,
+                                    -0.5 * sof[m].3 as f64,
+                                    -q as f64,
+                                    0.5 * sof[v_so_id].3 as f64,
+                                );
+                                let w2 = wigner3j(
+                                    sof[n].2,
+                                    k as f64,
+                                    sof[a].2,
+                                    -0.5 * sof[n].3 as f64,
+                                    q as f64,
+                                    0.5 * sof[a].3 as f64,
+                                );
+                                if w1 == 0.0 || w2 == 0.0 {
+                                    continue;
+                                }
+                                let ph = phase_f(
+                                    sof[m].2 - 0.5 * sof[m].3 as f64 + sof[n].2
+                                        - 0.5 * sof[n].3 as f64
+                                        + k as f64
+                                        - q as f64,
+                                );
+                                s += ph * w1 * w2 * st;
+                            }
+                            s2f[(m * nf + n) * nf + a] = s;
+                        }
+                    }
+                }
+                let mut e_var = 0.0;
+                let mut e_proj = 0.0;
+                let mut e_blk = 0.0;
+                let cores: Vec<usize> = (0..nf).filter(|&i| sof[i].5).collect();
+                let virts: Vec<usize> = (0..nf).filter(|&i| !sof[i].5).collect();
+                for (ia, &a) in cores.iter().enumerate() {
+                    for &b in cores.iter().skip(ia + 1) {
+                        for (im, &m) in virts.iter().enumerate() {
+                            for (in_, &n) in virts.iter().enumerate().skip(im + 1) {
+                                for &r in virts.iter().skip(in_ + 1) {
+                                    let denom = sof[v_so_id].4 + sof[a].4 + sof[b].4
+                                        - sof[m].4
+                                        - sof[n].4
+                                        - sof[r].4;
+                                    let mut w_s2 = 0.0;
+                                    let mut w_t2 = 0.0;
+                                    for &(p1, p2, p3) in &[(m, n, r), (n, r, m), (r, m, n)] {
+                                        for &s in &virts {
+                                            w_s2 += gbf(p1, p2, s, a) * s2f[(s * nf + p3) * nf + b]
+                                                - gbf(p1, p2, s, b) * s2f[(s * nf + p3) * nf + a];
+                                            w_t2 += gbf(p1, p2, v_so_id, s)
+                                                * t2f_so[(((s * nf + p3) * nf + a) * nf) + b];
+                                        }
+                                        for &c in &cores {
+                                            w_s2 += gbf(p1, c, a, b) * s2f[(p2 * nf + p3) * nf + c];
+                                            w_t2 -= gbf(p1, c, v_so_id, a)
+                                                * t2f_so[(((p2 * nf + p3) * nf + c) * nf) + b]
+                                                - gbf(p1, c, v_so_id, b)
+                                                    * t2f_so[(((p2 * nf + p3) * nf + c) * nf) + a];
+                                        }
+                                    }
+                                    // Exclude spectator `v` from 3p2h triples if already in T2? Check BOTH!
+                                    let wt = w_s2 + w_t2;
+                                    e_var += wt * wt / denom;
+                                    e_proj += w_s2 * wt / denom;
+                                }
+                            }
+                        }
+                    }
+                }
+                for (ia, &a) in cores.iter().enumerate() {
+                    for (ib, &b) in cores.iter().enumerate().skip(ia + 1) {
+                        for &c in cores.iter().skip(ib + 1) {
+                            for (in_, &n) in virts.iter().enumerate() {
+                                if n == v_so_id {
+                                    continue;
+                                }
+                                for &r in virts.iter().skip(in_ + 1) {
+                                    if r == v_so_id {
+                                        continue;
+                                    }
+                                    let denom = sof[a].4 + sof[b].4 + sof[c].4
+                                        - sof[v_so_id].4
+                                        - sof[n].4
+                                        - sof[r].4;
+                                    let mut wc = 0.0;
+                                    for &(p1, p2, p3) in
+                                        &[(v_so_id, n, r), (n, r, v_so_id), (r, v_so_id, n)]
+                                    {
+                                        for &(h1, h2, h3) in &[(a, b, c), (b, c, a), (c, a, b)] {
+                                            for &s in &virts {
+                                                wc += gbf(p1, p2, s, h1)
+                                                    * t2f_so[(((s * nf + p3) * nf + h2) * nf) + h3];
+                                            }
+                                            for &d in &cores {
+                                                wc += gbf(p1, d, h1, h2)
+                                                    * t2f_so[(((p2 * nf + p3) * nf + d) * nf) + h3];
+                                            }
+                                        }
+                                    }
+                                    e_blk -= wc * wc / denom;
+                                }
+                            }
+                        }
+                    }
+                }
+                (e_var, e_proj, e_blk)
+            };
+            let (et4_s_var, et4_s_proj, eblk_s) = eval_t4_14so(&ea_s, ivs_so);
+            let (et4_p3_var, et4_p3_proj, eblk_p3) = eval_t4_14so(&ea_p3, ivp3_so);
+            let t4_cache = T4CoreCache::build(&cs_f, &cc_f.core);
+            let (sph_t4_s_proj, sph_t4_s_var) = eval_ea_ccsd_t4_cached(&cs_f, &t4_cache, &ea_s);
+            let (sph_t4_p3_proj, sph_t4_p3_var) = eval_ea_ccsd_t4_cached(&cs_f, &t4_cache, &ea_p3);
+            let sph_blk_s = eval_ea_ccsd_t_block(&cs_f, &t4_cache, iv_s_f);
+            let sph_blk_p3 = eval_ea_ccsd_t_block(&cs_f, &t4_cache, iv_p3_f);
+            eprintln!(
+                "  [T4 spherical vs spin-orbital] 3s1/2: proj={:+.8e} (diff={:+.3e}), var={:+.8e} (diff={:+.3e}), blk={:+.8e} (diff={:+.3e})",
+                sph_t4_s_proj, sph_t4_s_proj - et4_s_proj, sph_t4_s_var, sph_t4_s_var - et4_s_var, sph_blk_s, sph_blk_s - eblk_s
+            );
+            eprintln!(
+                "  [T4 spherical vs spin-orbital] 3p3/2: proj={:+.8e} (diff={:+.3e}), var={:+.8e} (diff={:+.3e}), blk={:+.8e} (diff={:+.3e})",
+                sph_t4_p3_proj, sph_t4_p3_proj - et4_p3_proj, sph_t4_p3_var, sph_t4_p3_var - et4_p3_var, sph_blk_p3, sph_blk_p3 - eblk_p3
+            );
+            assert!(
+                (sph_t4_s_proj - et4_s_proj).abs() < 1.0e-12
+                    && (sph_t4_s_var - et4_s_var).abs() < 1.0e-12
+                    && (sph_t4_p3_proj - et4_p3_proj).abs() < 1.0e-12
+                    && (sph_t4_p3_var - et4_p3_var).abs() < 1.0e-12
+                    && (sph_blk_s - eblk_s).abs() < 1.0e-12
+                    && (sph_blk_p3 - eblk_p3).abs() < 1.0e-12,
+                "Spherical T4/T_block mismatch vs spin-orbital oracle!"
+            );
+            eprintln!(
+                "  [14-SO FCI 4th-order triples] 3s1/2: rem={:+.4e} | T4_var={:+.4e} T4_proj={:+.4e} E_blk={:+.4e} => var+blk err={:+.3e}, proj+blk err={:+.3e}",
+                de_fci_s - (eapt_s.delta_e_au + eapt_s.delta_e_pt_au + b33_s_ex),
+                et4_s_var, et4_s_proj, eblk_s,
+                (eapt_s.delta_e_au + eapt_s.delta_e_pt_au + b33_s_ex + et4_s_var + eblk_s) - de_fci_s,
+                (eapt_s.delta_e_au + eapt_s.delta_e_pt_au + b33_s_ex + et4_s_proj + eblk_s) - de_fci_s,
+            );
+            eprintln!(
+                "  [14-SO FCI 4th-order triples] 3p3/2: rem={:+.4e} | T4_var={:+.4e} T4_proj={:+.4e} E_blk={:+.4e} => var+blk err={:+.3e}, proj+blk err={:+.3e}",
+                de_fci_p3 - (eapt_p3.delta_e_au + eapt_p3.delta_e_pt_au + b33_p3_ex),
+                et4_p3_var, et4_p3_proj, eblk_p3,
+                (eapt_p3.delta_e_au + eapt_p3.delta_e_pt_au + b33_p3_ex + et4_p3_var + eblk_p3) - de_fci_p3,
+                (eapt_p3.delta_e_au + eapt_p3.delta_e_pt_au + b33_p3_ex + et4_p3_proj + eblk_p3) - de_fci_p3,
+            );
+            eprintln!("\n  === EXACT FCI vs CC on 23Na(2p core, nv=1, 14 SOs) ===");
+            eprintln!(
+                "  RSPT3 (3s1/2): E2={:+.10e}, E3={:+.10e} [B22={:+.4e} B33={:+.4e} B23={:+.4e} B32={:+.4e}] => E2+E3={:+.10e}",
+                e2v_f - e2c_f, e3v_f - e3c_f, b22, b33, b23, b32, (e2v_f - e2c_f) + (e3v_f - e3c_f)
+            );
+            eprintln!(
+                "  Core E_corr: FCI={:+.10e} | CCSD={:+.10e} (err={:+.3e})",
+                e_fci_core,
+                cc_f.e_corr_core_au,
+                cc_f.e_corr_core_au - e_fci_core
+            );
+            eprintln!(
+                "  3s1/2 dE: FCI={:+.10e} | EA-CCSD={:+.10e} | CCSD+pT={:+.10e} (err={:+.3e}) | CCSD+pT+B33_spec={:+.10e} (err={:+.3e}) [B33_unb={:+.4e}, B33_ex={:+.4e}]",
+                de_fci_s,
+                ea_s.delta_e_au,
+                eapt_s.delta_e_au + eapt_s.delta_e_pt_au, (eapt_s.delta_e_au + eapt_s.delta_e_pt_au) - de_fci_s,
+                eapt_s.delta_e_au + eapt_s.delta_e_pt_au + b33_s_ex, (eapt_s.delta_e_au + eapt_s.delta_e_pt_au + b33_s_ex) - de_fci_s,
+                b33_s_unb, b33_s_ex,
+            );
+            eprintln!(
+                "  3p3/2 dE: FCI={:+.10e} | EA-CCSD={:+.10e} | CCSD+pT={:+.10e} (err={:+.3e}) | CCSD+pT+B33_spec={:+.10e} (err={:+.3e}) [B33_unb={:+.4e}, B33_ex={:+.4e}]",
+                de_fci_p3,
+                ea_p3.delta_e_au,
+                eapt_p3.delta_e_au + eapt_p3.delta_e_pt_au, (eapt_p3.delta_e_au + eapt_p3.delta_e_pt_au) - de_fci_p3,
+                eapt_p3.delta_e_au + eapt_p3.delta_e_pt_au + b33_p3_ex, (eapt_p3.delta_e_au + eapt_p3.delta_e_pt_au + b33_p3_ex) - de_fci_p3,
+                b33_p3_unb, b33_p3_ex,
+            );
+            let _ = (lcc_s, sdpt_s, sdpt_p3);
+        }
     }
 }

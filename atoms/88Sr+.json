@@ -35,32 +35,40 @@
     "source": "Sr2+ core polarizability, Safronova, PRA 82, 022503 (2010)"
   },
   "alpha_q_core_au": {
-    "value": 0.0,
+    "value": 17.19,
     "unit": "a0^5",
-    "source": "Sr2+ core polarizability, Safronova, PRA 82, 022503 (2010)"
+    "source": "Sr2+ core quadrupole polarizability, pure ab initio 4c RPA (fugu)"
   },
   "quantum_defects": {
-    "source": "Higgins et al., PRX 7, 021038 (2017) & NIST ASD Sr II",
+    "source": "Pure ab initio 4c DCB + CBS-EA-CCSD(T) Bloch QDT (fugu); low_n_anchors from NIST ASD Sr II",
     "series": {
       "S1/2": [
-        2.6606,
-        0.25
+        2.70591,
+        0.3007
       ],
       "P1/2": [
-        2.238,
-        0.22
+        2.32596,
+        0.4502
       ],
       "P3/2": [
-        2.203,
-        0.22
+        2.30996,
+        0.4548
       ],
       "D3/2": [
-        1.547,
-        -0.1
+        1.45531,
+        0.3624
       ],
       "D5/2": [
-        1.529,
-        -0.1
+        1.451,
+        0.3648
+      ],
+      "F5/2": [
+        0.06577,
+        -0.4504
+      ],
+      "F7/2": [
+        0.06607,
+        -0.4485
       ]
     },
     "low_n_anchors": {

@@ -229,13 +229,20 @@ pub fn radial_e2_rydberg_znet(
 }
 
 /// Exact inward Numerov log-derivative `u'(r0) / u(r0)` at matching radius `r0` for the
-/// outer Coulomb-plus-polarization potential `V_out(r) = -1/r - alpha_d/(2 r^4) - alpha_q/(2 r^6)`.
-pub fn outer_logderiv_numerov(e_au: f64, l: usize, r0: f64, alpha_d: f64, alpha_q_eff: f64) -> f64 {
-    let nu = 1.0 / (-2.0 * e_au).max(1.0e-12).sqrt();
-    let r_max = (2.0 * nu * (nu + 15.0) + 40.0).max(r0 + 80.0);
+/// outer Coulomb-plus-polarization potential `V_out(r) = -z_net/r - alpha_d/(2 r^4) - alpha_q/(2 r^6)`.
+pub fn outer_logderiv_numerov_znet(
+    e_au: f64,
+    l: usize,
+    r0: f64,
+    alpha_d: f64,
+    alpha_q_eff: f64,
+    z_net: f64,
+) -> f64 {
+    let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
+    let r_max = ((2.0 * nu * (nu + 15.0) + 40.0) / z_net).max(r0 + 80.0 / z_net);
     let x0 = r0.sqrt();
     let x_max = r_max.sqrt();
-    let hx_target = 0.012;
+    let hx_target = 0.012 / z_net.sqrt();
     let n = ((x_max - x0) / hx_target).ceil().max(60.0) as usize;
     let hx = (x_max - x0) / (n as f64);
     let h2_12 = (hx * hx) / 12.0;
@@ -246,7 +253,7 @@ pub fn outer_logderiv_numerov(e_au: f64, l: usize, r0: f64, alpha_d: f64, alpha_
         let r2 = r * r;
         let r4 = r2 * r2;
         let v_pol = -0.5 * alpha_d / r4 - 0.5 * alpha_q_eff / (r4 * r2);
-        ll_term / r - 8.0 + 8.0 * r * (v_pol - e_au)
+        ll_term / r - 8.0 * z_net + 8.0 * r * (v_pol - e_au)
     };
 
     let mut yp = 0.0;
@@ -284,6 +291,11 @@ pub fn outer_logderiv_numerov(e_au: f64, l: usize, r0: f64, alpha_d: f64, alpha_
         - 3.0 * y_hist[4])
         / (12.0 * hx);
     (0.5 / x0) * (0.5 / x0 + dy_dx0 / y_hist[0])
+}
+
+/// Exact inward Numerov log-derivative `u'(r0) / u(r0)` at matching radius `r0` for `z_net = 1`.
+pub fn outer_logderiv_numerov(e_au: f64, l: usize, r0: f64, alpha_d: f64, alpha_q_eff: f64) -> f64 {
+    outer_logderiv_numerov_znet(e_au, l, r0, alpha_d, alpha_q_eff, 1.0)
 }
 
 /// Evaluate the Milne-WKB local amplitude `w(r)` and derivative `w'(r)` for

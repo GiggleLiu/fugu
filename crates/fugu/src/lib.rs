@@ -22,6 +22,16 @@ pub(crate) mod par {
         }
     }
     impl<I: IntoIterator> IntoParIterExt for I {}
+    pub(crate) trait ParIterExt: Iterator + Sized {
+        fn flat_map_iter<U, F>(self, f: F) -> std::iter::FlatMap<Self, U, F>
+        where
+            U: IntoIterator,
+            F: FnMut(Self::Item) -> U,
+        {
+            self.flat_map(f)
+        }
+    }
+    impl<I: Iterator> ParIterExt for I {}
 }
 
 pub mod alkali;
@@ -60,6 +70,10 @@ pub use dcb::breit::BreitMode;
 pub use dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
 pub use dcb::nucleus::NuclearModel;
 pub use dcb::qed::{QedConfig, QedModel};
+pub use dcb::ritz_qdt::{
+    compute_ab_initio_ritz_table_bloch_qdt, AbInitioRitzSeries, AbInitioRitzTable,
+    BlochQdtCbsConfig,
+};
 pub use dcb::rpa4c::Rpa4cSolution;
 pub use divalent::{DivalentAtom, DivalentCoherenceResult, DivalentLevel};
 pub use fields::{

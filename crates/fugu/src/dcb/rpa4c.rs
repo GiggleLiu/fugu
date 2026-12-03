@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 use crate::angular::{ck_j, wigner6j};
 use crate::dcb::bspline::{kappa_from_lj, DiracSpinor};
 use crate::dcb::dirac_fock::DiracFockAtom;
+use crate::par::*;
 
 /// A single converged 4-component core RPA response amplitude `u_{a -> (l', j')}(r) = (u_P, u_Q)`.
 #[derive(Debug, Clone)]
@@ -142,7 +143,122 @@ impl Rpa4cSolution {
                 (sol_p, sol_q)
             };
 
-        // Self-consistent direct + exchange 4c TDHF-RPA iterations
+        // Precompute static core-core Coulomb potentials `Y^k(a, b; r)` ONCE (independent of RPA iter)
+        let n_core = df.core_orbitals.len();
+        let mut yk_core_cache: BTreeMap<(usize, usize, usize), Vec<f64>> = BTreeMap::new();
+        for a in 0..n_core {
+            let oa = &df.core_orbitals[a];
+            for b in a..n_core {
+                let ob = &df.core_orbitals[b];
+                let k_lo = oa.l.abs_diff(ob.l);
+                let k_hi = (oa.l + ob.l).min(k_max_g);
+                let prod_ba: Vec<f64> =
+                    (0..nq).map(|i| ob.p[i] * oa.p[i] + ob.q[i] * oa.q[i]).collect();
+                for k in k_lo..=k_hi {
+                    if !(oa.l + ob.l + k).is_multiple_of(2) {
+                        continue;
+                    }
+                    let yk = df.grid.coulomb_potential_l(k, &prod_ba);
+                    yk_core_cache.insert((a, b, k), yk);
+                }
+            }
+        }
+
+        // Precompute collapsed X-block static radial kernels and non-zero Y-block angular couplings
+        // once per pair so each RPA iteration executes zero Wigner-6j or static Coulomb builds.
+        let x_kernels: Vec<Vec<(usize, Vec<f64>)>> = (0..n_pairs)
+            .into_par_iter()
+            .map(|idx| {
+                let pc = &pairs[idx];
+                let oa = &df.core_orbitals[pc.core_idx];
+                let mut list = Vec::new();
+                for (idx2, pc2) in pairs.iter().enumerate() {
+                    let ob = &df.core_orbitals[pc2.core_idx];
+                    let kx_lo = pc.lp.abs_diff(pc2.lp).max(oa.l.abs_diff(ob.l));
+                    let kx_hi = (pc.lp + pc2.lp).min(oa.l + ob.l).min(k_max_g);
+                    let mut kern = Vec::new();
+                    let (a_lo, b_hi) = if pc.core_idx <= pc2.core_idx {
+                        (pc.core_idx, pc2.core_idx)
+                    } else {
+                        (pc2.core_idx, pc.core_idx)
+                    };
+                    for k in kx_lo..=kx_hi {
+                        if !(pc.lp + pc2.lp + k).is_multiple_of(2)
+                            || !(oa.l + ob.l + k).is_multiple_of(2)
+                        {
+                            continue;
+                        }
+                        let w6 = wigner6j(pc.jp, rank_l as f64, oa.j, ob.j, k as f64, pc2.jp);
+                        if w6 == 0.0 {
+                            continue;
+                        }
+                        let p_int = (pc2.jp + ob.j + (k + rank_l) as f64).round() as i32;
+                        let ph = if p_int.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                        let coef_x = ph
+                            * w6
+                            * ck_j(pc.lp, pc.jp, pc2.lp, pc2.jp, k)
+                            * ck_j(ob.l, ob.j, oa.l, oa.j, k);
+                        if coef_x.abs() < 1.0e-15 {
+                            continue;
+                        }
+                        if let Some(yk) = yk_core_cache.get(&(a_lo, b_hi, k)) {
+                            if kern.is_empty() {
+                                kern = vec![0.0; nq];
+                            }
+                            for iq in 0..nq {
+                                kern[iq] += coef_x * yk[iq];
+                            }
+                        }
+                    }
+                    if !kern.is_empty() {
+                        list.push((idx2, kern));
+                    }
+                }
+                list
+            })
+            .collect();
+
+        // Group non-zero Y-block couplings by `(idx2, Vec<(k, coef_y)>)`
+        type YPairCouplings = Vec<(usize, Vec<(usize, f64)>)>;
+        let y_couplings: Vec<YPairCouplings> = (0..n_pairs)
+            .into_par_iter()
+            .map(|idx| {
+                let pc = &pairs[idx];
+                let oa = &df.core_orbitals[pc.core_idx];
+                let mut list = Vec::new();
+                for (idx2, pc2) in pairs.iter().enumerate() {
+                    let ob = &df.core_orbitals[pc2.core_idx];
+                    let ky_lo = pc.lp.abs_diff(ob.l).max(oa.l.abs_diff(pc2.lp));
+                    let ky_hi = (pc.lp + ob.l).min(oa.l + pc2.lp).min(k_max_g);
+                    let mut ks = Vec::new();
+                    for k in ky_lo..=ky_hi {
+                        if !(pc.lp + ob.l + k).is_multiple_of(2)
+                            || !(oa.l + pc2.lp + k).is_multiple_of(2)
+                        {
+                            continue;
+                        }
+                        let w6 = wigner6j(pc.jp, rank_l as f64, oa.j, pc2.jp, k as f64, ob.j);
+                        if w6 == 0.0 {
+                            continue;
+                        }
+                        let ph = if (k + rank_l + 1).is_multiple_of(2) { 1.0 } else { -1.0 };
+                        let coef_y = ph
+                            * w6
+                            * ck_j(pc.lp, pc.jp, ob.l, ob.j, k)
+                            * ck_j(pc2.lp, pc2.jp, oa.l, oa.j, k);
+                        if coef_y.abs() >= 1.0e-15 {
+                            ks.push((k, coef_y));
+                        }
+                    }
+                    if !ks.is_empty() {
+                        list.push((idx2, ks));
+                    }
+                }
+                list
+            })
+            .collect();
+
+        // Self-consistent direct + exchange 4c TDHF-RPA iterations (parallel across channel pairs)
         let mut converged = false;
         let mut iterations = 0usize;
         let mut final_residual = 0.0_f64;
@@ -159,123 +275,69 @@ impl Rpa4cSolution {
             let phi_dir = df.grid.coulomb_potential_l(rank_l, &drho);
             let dv_dir: Vec<f64> = phi_dir.iter().map(|&v| two_over_2l1 * v).collect();
 
-            // Precompute exchange potentials for all pairs (idx2, k) that appear in X or Y blocks
-            // Since n_pairs ~ 15..35 and k <= 6, computing directly with cumulative_inner/outer is fast
-            let mut new_up = Vec::with_capacity(n_pairs);
-            let mut new_uq = Vec::with_capacity(n_pairs);
-            let mut max_du = 0.0_f64;
+            let mix = if iter == 0 { 1.0 } else { 0.6 };
+            let updated: Vec<(Vec<f64>, Vec<f64>, f64)> = (0..n_pairs)
+                .into_par_iter()
+                .map(|idx| {
+                    let pc = &pairs[idx];
+                    let oa = &df.core_orbitals[pc.core_idx];
+                    // Driving term: -c_L (r^L + dV_dir) * psi_a
+                    let mut rhs_p = vec![0.0; nq];
+                    let mut rhs_q = vec![0.0; nq];
+                    for iq in 0..nq {
+                        let f = -pc.c_l * (r_pow[iq] + dv_dir[iq]);
+                        rhs_p[iq] = f * oa.p[iq];
+                        rhs_q[iq] = f * oa.q[iq];
+                    }
 
-            for (idx, pc) in pairs.iter().enumerate() {
-                let oa = &df.core_orbitals[pc.core_idx];
-                // Driving term: -c_L (r^L + dV_dir) * psi_a
-                let mut rhs_p = vec![0.0; nq];
-                let mut rhs_q = vec![0.0; nq];
-                for iq in 0..nq {
-                    let f = -pc.c_l * (r_pow[iq] + dv_dir[iq]);
-                    rhs_p[iq] = f * oa.p[iq];
-                    rhs_q[iq] = f * oa.q[iq];
-                }
-
-                // Nonlocal X and Y exchange blocks (matching core_df.rs exact signs verified to 1e-13!)
-                if iter > 0 {
-                    for (idx2, pc2) in pairs.iter().enumerate() {
-                        let ob = &df.core_orbitals[pc2.core_idx];
-                        let up_b = &u_p[idx2];
-                        let uq_b = &u_q[idx2];
-
-                        // X block: direct-order exchange
-                        let kx_lo = pc.lp.abs_diff(pc2.lp).max(oa.l.abs_diff(ob.l));
-                        let kx_hi = (pc.lp + pc2.lp).min(oa.l + ob.l).min(k_max_g);
-                        let mut prod_ba_ready = false;
-                        let mut prod_ba = Vec::new();
-                        for k in kx_lo..=kx_hi {
-                            if !(pc.lp + pc2.lp + k).is_multiple_of(2)
-                                || !(oa.l + ob.l + k).is_multiple_of(2)
-                            {
-                                continue;
-                            }
-                            let w6 = wigner6j(pc.jp, rank_l as f64, oa.j, ob.j, k as f64, pc2.jp);
-                            if w6 == 0.0 {
-                                continue;
-                            }
-                            let p_int = (pc2.jp + ob.j + (k + rank_l) as f64).round() as i32;
-                            let ph = if p_int.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-                            let coef_x = ph
-                                * w6
-                                * ck_j(pc.lp, pc.jp, pc2.lp, pc2.jp, k)
-                                * ck_j(ob.l, ob.j, oa.l, oa.j, k);
-                            if coef_x.abs() < 1.0e-15 {
-                                continue;
-                            }
-                            if !prod_ba_ready {
-                                prod_ba = (0..nq)
-                                    .map(|i| ob.p[i] * oa.p[i] + ob.q[i] * oa.q[i])
-                                    .collect();
-                                prod_ba_ready = true;
-                            }
-                            let yk = df.grid.coulomb_potential_l(k, &prod_ba);
+                    // Nonlocal X and Y exchange blocks (matching core_df.rs exact signs verified to 1e-13!)
+                    if iter > 0 {
+                        for (idx2, xk) in &x_kernels[idx] {
+                            let up_b = &u_p[*idx2];
+                            let uq_b = &u_q[*idx2];
                             for iq in 0..nq {
-                                let f = coef_x * yk[iq];
+                                let f = xk[iq];
                                 rhs_p[iq] += f * up_b[iq];
                                 rhs_q[iq] += f * uq_b[iq];
                             }
                         }
-
-                        // Y block: crossed-order exchange
-                        let ky_lo = pc.lp.abs_diff(ob.l).max(oa.l.abs_diff(pc2.lp));
-                        let ky_hi = (pc.lp + ob.l).min(oa.l + pc2.lp).min(k_max_g);
-                        let mut prod_ua_ready = false;
-                        let mut prod_ua = Vec::new();
-                        for k in ky_lo..=ky_hi {
-                            if !(pc.lp + ob.l + k).is_multiple_of(2)
-                                || !(oa.l + pc2.lp + k).is_multiple_of(2)
-                            {
-                                continue;
-                            }
-                            let w6 = wigner6j(pc.jp, rank_l as f64, oa.j, pc2.jp, k as f64, ob.j);
-                            if w6 == 0.0 {
-                                continue;
-                            }
-                            // Phase (-1)^{k + L + 1} for L=1 is (-1)^k; for L=2 is (-1)^{k+1}
-                            // Verify against core_df.rs: L=1 uses (-1)^k, L=2 uses (-1)^{k+1} -> (-1)^{k+L+1}!
-                            let ph = if (k + rank_l + 1).is_multiple_of(2) { 1.0 } else { -1.0 };
-                            let coef_y = ph
-                                * w6
-                                * ck_j(pc.lp, pc.jp, ob.l, ob.j, k)
-                                * ck_j(pc2.lp, pc2.jp, oa.l, oa.j, k);
-                            if coef_y.abs() < 1.0e-15 {
-                                continue;
-                            }
-                            if !prod_ua_ready {
-                                prod_ua = (0..nq)
-                                    .map(|i| up_b[i] * oa.p[i] + uq_b[i] * oa.q[i])
-                                    .collect();
-                                prod_ua_ready = true;
-                            }
-                            let yk = df.grid.coulomb_potential_l(k, &prod_ua);
-                            for iq in 0..nq {
-                                let f = coef_y * yk[iq];
-                                rhs_p[iq] += f * ob.p[iq];
-                                rhs_q[iq] += f * ob.q[iq];
+                        for (idx2, ks) in &y_couplings[idx] {
+                            let ob = &df.core_orbitals[pairs[*idx2].core_idx];
+                            let up_b = &u_p[*idx2];
+                            let uq_b = &u_q[*idx2];
+                            let prod_ua: Vec<f64> =
+                                (0..nq).map(|i| up_b[i] * oa.p[i] + uq_b[i] * oa.q[i]).collect();
+                            for &(k, coef_y) in ks {
+                                let yk = df.grid.coulomb_potential_l(k, &prod_ua);
+                                for iq in 0..nq {
+                                    let f = coef_y * yk[iq];
+                                    rhs_p[iq] += f * ob.p[iq];
+                                    rhs_q[iq] += f * ob.q[iq];
+                                }
                             }
                         }
                     }
-                }
 
-                let (sol_p, sol_q) = solve_channel(pc.kap, oa.energy_au, &rhs_p, &rhs_q);
-                let mut diff2 = 0.0;
-                for iq in 0..nq {
-                    let dp = sol_p[iq] - u_p[idx][iq];
-                    let dq = sol_q[iq] - u_q[idx][iq];
-                    diff2 += df.grid.w[iq] * (dp * dp + dq * dq);
-                }
-                max_du = max_du.max(diff2.sqrt());
+                    let (sol_p, sol_q) = solve_channel(pc.kap, oa.energy_au, &rhs_p, &rhs_q);
+                    let mut diff2 = 0.0;
+                    for iq in 0..nq {
+                        let dp = sol_p[iq] - u_p[idx][iq];
+                        let dq = sol_q[iq] - u_q[idx][iq];
+                        diff2 += df.grid.w[iq] * (dp * dp + dq * dq);
+                    }
+                    let mp: Vec<f64> =
+                        (0..nq).map(|i| (1.0 - mix) * u_p[idx][i] + mix * sol_p[i]).collect();
+                    let mq: Vec<f64> =
+                        (0..nq).map(|i| (1.0 - mix) * u_q[idx][i] + mix * sol_q[i]).collect();
+                    (mp, mq, diff2.sqrt())
+                })
+                .collect();
 
-                let mix = if iter == 0 { 1.0 } else { 0.6 };
-                let mp: Vec<f64> =
-                    (0..nq).map(|i| (1.0 - mix) * u_p[idx][i] + mix * sol_p[i]).collect();
-                let mq: Vec<f64> =
-                    (0..nq).map(|i| (1.0 - mix) * u_q[idx][i] + mix * sol_q[i]).collect();
+            let mut new_up = Vec::with_capacity(n_pairs);
+            let mut new_uq = Vec::with_capacity(n_pairs);
+            let mut max_du = 0.0_f64;
+            for (mp, mq, du) in updated {
+                max_du = max_du.max(du);
                 new_up.push(mp);
                 new_uq.push(mq);
             }
