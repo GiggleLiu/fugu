@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Run every tutorial CLI command against target/release/fugu and capture live output + numbers."""
 import json
+import os
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,8 +69,8 @@ COMMANDS = [
     ]),
 ]
 
-numbers = {}
-for name, args in COMMANDS:
+def capture_one(item: tuple[str, list[str]]) -> tuple[str, object]:
+    name, args = item
     cmd_str = "fugu " + " ".join(args)
     res_txt = subprocess.run([str(BIN), *args], capture_output=True, text=True, check=True)
     (OUT / f"{name}.txt").write_text(f"$ {cmd_str}\n{res_txt.stdout}")
@@ -76,8 +78,14 @@ for name, args in COMMANDS:
     res_json = subprocess.run([str(BIN), "--json", *args], capture_output=True, text=True, check=True)
     parsed = json.loads(res_json.stdout)
     (OUT / f"{name}.json").write_text(json.dumps(parsed, indent=2) + "\n")
-    numbers[name] = parsed
-    print(f"captured {name}")
+    print(f"captured {name}", flush=True)
+    return name, parsed
 
+
+max_workers = max(1, min(4, os.cpu_count() or 2))
+with ThreadPoolExecutor(max_workers=max_workers) as pool:
+    captured = dict(pool.map(capture_one, COMMANDS))
+
+numbers = {name: captured[name] for name, _ in COMMANDS}
 (OUT / "numbers.json").write_text(json.dumps(numbers, indent=2) + "\n")
 print(f"Wrote {len(COMMANDS)} live tutorial captures to {OUT}")
