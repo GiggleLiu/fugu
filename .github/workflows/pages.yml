@@ -18,11 +18,21 @@ concurrency:
 
 jobs:
   check:
-    name: Format, clippy, and tests
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     env:
       CARGO_PROFILE_RELEASE_LTO: "off"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Format, clippy, and unit tests
+            cmd: cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --release --lib --workspace
+          - name: Integration and CLI tests
+            cmd: cargo test --release -p fugu --test benchmarks --test physics && cargo test --release -p fugu-cli --test cli
+          - name: Roadmap target tests
+            cmd: cargo test --release -p fugu --test roadmap_targets
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -31,7 +41,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: check-no-lto
-      - run: make check
+      - run: ${{ matrix.cmd }}
 
   docs:
     name: Build documentation PDFs
