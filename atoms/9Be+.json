@@ -35,32 +35,40 @@
     "source": "Be2+ core polarizability, Safronova (2010)"
   },
   "alpha_q_core_au": {
-    "value": 0.0,
+    "value": 0.015,
     "unit": "a0^5",
-    "source": "Be2+ core polarizability, Safronova (2010)"
+    "source": "Be2+ core quadrupole polarizability, pure ab initio 4c RPA (fugu)"
   },
   "quantum_defects": {
-    "source": "NIST ASD Be II critically evaluated levels",
+    "source": "Pure ab initio 4c DCB + CBS-EA-CCSD(T) Bloch QDT (fugu); low_n_anchors from NIST ASD Be II",
     "series": {
       "S1/2": [
-        0.27,
-        0.03
+        0.25995,
+        0.0317
       ],
       "P1/2": [
-        0.052,
-        0.01
+        0.05021,
+        -0.0139
       ],
       "P3/2": [
-        0.052,
-        0.01
+        0.05015,
+        -0.0139
       ],
       "D3/2": [
-        0.002,
-        0.0
+        0.00229,
+        -0.0064
       ],
       "D5/2": [
-        0.002,
-        0.0
+        0.00227,
+        -0.0064
+      ],
+      "F5/2": [
+        0.00029,
+        -0.0015
+      ],
+      "F7/2": [
+        0.00029,
+        -0.0015
       ]
     },
     "low_n_anchors": {

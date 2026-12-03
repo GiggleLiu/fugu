@@ -35,32 +35,40 @@
     "source": "Ba2+ core polarizability, Safronova, PRA 81, 052506 (2010)"
   },
   "alpha_q_core_au": {
-    "value": 0.0,
+    "value": 46.11,
     "unit": "a0^5",
-    "source": "Ba2+ core polarizability, Safronova, PRA 81, 052506 (2010)"
+    "source": "Ba2+ core quadrupole polarizability, pure ab initio 4c RPA (fugu)"
   },
   "quantum_defects": {
-    "source": "NIST ASD Ba II critically evaluated levels",
+    "source": "Pure ab initio 4c DCB + CBS-EA-CCSD(T) Bloch QDT (fugu); low_n_anchors from NIST ASD Ba II",
     "series": {
       "S1/2": [
-        3.57,
-        0.3
+        3.57653,
+        0.4053
       ],
       "P1/2": [
-        3.16,
-        0.25
+        3.2097,
+        0.5681
       ],
       "P3/2": [
-        3.09,
-        0.25
+        3.17197,
+        0.5782
       ],
       "D3/2": [
-        2.44,
-        -0.15
+        2.38094,
+        0.6445
       ],
       "D5/2": [
-        2.41,
-        -0.15
+        2.37048,
+        0.6502
+      ],
+      "F5/2": [
+        0.83594,
+        -1.5187
+      ],
+      "F7/2": [
+        0.8284,
+        -1.6489
       ]
     },
     "low_n_anchors": {

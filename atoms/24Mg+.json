@@ -35,32 +35,40 @@
     "source": "Mg2+ core polarizability, Safronova (2011)"
   },
   "alpha_q_core_au": {
-    "value": 0.0,
+    "value": 0.519,
     "unit": "a0^5",
-    "source": "Mg2+ core polarizability, Safronova (2011)"
+    "source": "Mg2+ core quadrupole polarizability, pure ab initio 4c RPA (fugu)"
   },
   "quantum_defects": {
-    "source": "NIST ASD Mg II critically evaluated levels",
+    "source": "Pure ab initio 4c DCB + CBS-EA-CCSD(T) Bloch QDT (fugu); low_n_anchors from NIST ASD Mg II",
     "series": {
       "S1/2": [
-        1.069,
-        0.08
+        1.06737,
+        0.0991
       ],
       "P1/2": [
-        0.703,
-        0.07
+        0.6968,
+        0.1705
       ],
       "P3/2": [
-        0.702,
-        0.07
+        0.69554,
+        0.1709
       ],
       "D3/2": [
-        0.044,
-        0.01
+        0.04613,
+        -0.133
       ],
       "D5/2": [
-        0.044,
-        0.01
+        0.04618,
+        -0.1331
+      ],
+      "F5/2": [
+        0.00345,
+        -0.0176
+      ],
+      "F7/2": [
+        0.00344,
+        -0.0176
       ]
     },
     "low_n_anchors": {

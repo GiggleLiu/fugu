@@ -311,26 +311,35 @@ impl DiracFockAtom {
         let mut scf_final_dv = 0.0_f64;
 
         if !core_kappas.is_empty() {
-            // Stage 1: converge Coulomb (plus QED if enabled) core SCF tightly;
-            // Stage 2: if breit_in_scf, add exact Breit exchange and iterate to full convergence.
-            let max_iters = 120usize;
-            let mix = 0.50_f64;
+            // Exact Two-Stage Fock-Matrix Pulay DIIS (Pulay 1980) for the fixed-point map
+            // `H -> core(H) -> T(H) = H_1 + V_dir[core(H)] + K_coul[core(H)] + K_breit[core(H)]`:
+            //   Stage 1: converge Coulomb (+ QED) core (`< 1e-6`) with zero Breit GEMMs (~8-12 iters).
+            //   Stage 2 (if `breit_in_scf`): activate full self-consistent Breit exchange and
+            //            converge the coupled DFB core to `< 1e-10` in ~3-5 iterations.
+            let need_breit = cfg.breit_in_scf && cfg.breit_mode != BreitMode::None;
+            let mut breit_active = false;
+            let mut breit_iters = 0usize;
+            let max_iters = 100usize;
+            let diis_max = 6usize;
+            let mut h_prev: Vec<DMatrix<f64>> = Vec::new();
+            let mut diis_h: Vec<Vec<DMatrix<f64>>> = Vec::with_capacity(diis_max);
+            let mut diis_r: Vec<Vec<DMatrix<f64>>> = Vec::with_capacity(diis_max);
 
             for iter in 0..max_iters {
                 scf_iterations = iter + 1;
-                let use_breit_now = cfg.breit_in_scf
-                    && cfg.breit_mode != BreitMode::None
-                    && !core_orbitals.is_empty()
-                    && iter >= 4;
+                if breit_active {
+                    breit_iters += 1;
+                }
 
-                let solved: Vec<(i32, Vec<DiracSpinor>)> = core_kappas
+                // Assemble `T(H_{k-1})` for every occupied core channel in parallel
+                let h_raw: Vec<DMatrix<f64>> = core_kappas
                     .par_iter()
                     .map(|&kap| {
                         let bas = &bases[&kap];
                         let mut h = &h1_by_kap[&kap] + bas.build_local_potential(&grid, &v_dir);
                         if !core_orbitals.is_empty() {
                             h += build_coulomb_exchange_4c_kernels(bas, &core_orbitals, &g_w);
-                            if use_breit_now {
+                            if breit_active {
                                 h += build_closed_shell_breit_exchange_kernels(
                                     bas,
                                     &core_orbitals,
@@ -340,7 +349,93 @@ impl DiracFockAtom {
                                 );
                             }
                         }
-                        let (evals, evecs) = bas.solve_eigen(&h);
+                        h
+                    })
+                    .collect();
+
+                // Choose next Fock matrices `h_next` to diagonalize via Fock-matrix Pulay DIIS
+                let h_next: Vec<DMatrix<f64>> = if h_prev.is_empty() {
+                    // First iteration (Thomas-Fermi initial guess) or first step of Stage 2 Breit
+                    h_raw.clone()
+                } else {
+                    let r_curr: Vec<DMatrix<f64>> =
+                        h_raw.iter().zip(&h_prev).map(|(hn, hp)| hn - hp).collect();
+                    if diis_h.len() >= diis_max {
+                        diis_h.remove(0);
+                        diis_r.remove(0);
+                    }
+                    diis_h.push(h_raw.clone());
+                    diis_r.push(r_curr);
+
+                    let m = diis_h.len();
+                    let mut extrapolated: Option<Vec<DMatrix<f64>>> = None;
+                    if m >= 2 {
+                        let mut b_mat = DMatrix::<f64>::zeros(m + 1, m + 1);
+                        let mut rhs = nalgebra::DVector::<f64>::zeros(m + 1);
+                        for i in 0..m {
+                            for j in i..m {
+                                let mut dot = 0.0;
+                                for (ri_mat, rj_mat) in diis_r[i].iter().zip(&diis_r[j]) {
+                                    for (&a, &b) in
+                                        ri_mat.as_slice().iter().zip(rj_mat.as_slice().iter())
+                                    {
+                                        dot += a * b;
+                                    }
+                                }
+                                b_mat[(i, j)] = dot;
+                                b_mat[(j, i)] = dot;
+                            }
+                            b_mat[(i, m)] = -1.0;
+                            b_mat[(m, i)] = -1.0;
+                        }
+                        rhs[m] = -1.0;
+                        if let Some(sol) = b_mat.lu().solve(&rhs) {
+                            let max_c = sol.as_slice()[..m]
+                                .iter()
+                                .copied()
+                                .map(f64::abs)
+                                .fold(0.0_f64, f64::max);
+                            if max_c.is_finite() && max_c < 25.0 {
+                                let mut out: Vec<DMatrix<f64>> = core_kappas
+                                    .iter()
+                                    .enumerate()
+                                    .map(|(c, _)| {
+                                        let mut acc = DMatrix::<f64>::zeros(
+                                            h_raw[c].nrows(),
+                                            h_raw[c].ncols(),
+                                        );
+                                        for i in 0..m {
+                                            let ci = sol[i];
+                                            let src = diis_h[i][c].as_slice();
+                                            let dst = acc.as_mut_slice();
+                                            for idx in 0..dst.len() {
+                                                dst[idx] += ci * src[idx];
+                                            }
+                                        }
+                                        acc
+                                    })
+                                    .collect();
+                                // Symmetrize floating-point rounding
+                                for mat in &mut out {
+                                    *mat = 0.5 * (&*mat + mat.transpose());
+                                }
+                                extrapolated = Some(out);
+                            }
+                        }
+                    }
+                    extrapolated.unwrap_or_else(|| {
+                        // Safe 50/50 damped fallback on warmup step (`m == 1`) or singular B
+                        h_raw.iter().zip(&h_prev).map(|(hn, hp)| hp * 0.5 + hn * 0.5).collect()
+                    })
+                };
+
+                // Diagonalize `h_next` across all core channels in parallel
+                let solved: Vec<(i32, Vec<DiracSpinor>)> = core_kappas
+                    .par_iter()
+                    .enumerate()
+                    .map(|(c, &kap)| {
+                        let bas = &bases[&kap];
+                        let (evals, evecs) = bas.solve_eigen(&h_next[c]);
                         let elec = bas.extract_electron_spectrum(&evals, &evecs);
                         let n_occ = core_by_kap[&kap].len();
                         (kap, elec.into_iter().take(n_occ).collect())
@@ -374,14 +469,23 @@ impl DiracFockAtom {
                 for iq in 0..nq {
                     let rel_diff = (v_dir_new[iq] - v_dir[iq]).abs() / (1.0 + v_dir_new[iq].abs());
                     max_dv = max_dv.max(rel_diff);
-                    v_dir[iq] = (1.0 - mix) * v_dir[iq] + mix * v_dir_new[iq];
                 }
                 scf_final_dv = max_dv;
+                v_dir = v_dir_new;
                 core_orbitals = next_core;
+                h_prev = h_next;
 
-                let breit_ready =
-                    !cfg.breit_in_scf || cfg.breit_mode == BreitMode::None || iter >= 8;
-                if iter >= 6 && breit_ready && max_dv < 1.0e-10 && max_de < 1.0e-10 {
+                // Activate Stage 2 Breit once Coulomb core is well-converged (`< 1e-6`)
+                if need_breit && !breit_active && iter >= 3 && max_dv < 1.0e-6 && max_de < 1.0e-6 {
+                    breit_active = true;
+                    h_prev.clear();
+                    diis_h.clear();
+                    diis_r.clear();
+                    continue;
+                }
+
+                let breit_ready = !need_breit || (breit_active && breit_iters >= 2);
+                if iter >= 3 && breit_ready && max_dv < 1.0e-10 && max_de < 1.0e-10 {
                     scf_converged = true;
                     break;
                 }
@@ -436,6 +540,73 @@ impl DiracFockAtom {
             scf_iterations,
             scf_final_dv,
         }
+    }
+
+    /// Build the unconstrained relativistic Dirac-Bloch Fock matrix `H_Bloch = H_0 + L_D(0) + V_HF + V_Breit + V_QED`
+    /// on `[0, r_0 = self.grid.r_max]` for channel `kappa`, returning `(basis_bloch, h_bloch, u_r0)`
+    /// where `u_r0[col] = P_col(r_0)`.
+    ///
+    /// Solving `(H_Bloch - E S) x = u_r0` directly yields the exact relativistic R-matrix
+    /// `R_rel(E) = P(r_0) / (2 c Q(r_0)) = 0.5 * u_r0^T x` at arbitrary energy `E` (including
+    /// directly at threshold `E -> 0`) with zero Buttle correction and zero wall squeezing.
+    pub fn build_bloch_fock_channel(
+        &self,
+        kappa: i32,
+    ) -> (DkbChannelBasis, DMatrix<f64>, Vec<f64>) {
+        let (bas, u_r0) = DkbChannelBasis::build_bloch(&self.grid, kappa);
+        let mut h = &bas.h_free
+            + bas.build_local_potential(&self.grid, &self.v_nuc)
+            + bas.build_local_potential(&self.grid, &self.v_dir);
+        h += self.qed_grid.build_channel_matrix(&self.grid, &bas);
+        if !self.core_orbitals.is_empty() {
+            h += build_coulomb_exchange_4c_kernels(&bas, &self.core_orbitals, &self.g_w);
+            if self.cfg.breit_in_scf && self.cfg.breit_mode != BreitMode::None {
+                h += build_closed_shell_breit_exchange_kernels(
+                    &bas,
+                    &self.core_orbitals,
+                    &self.g_w,
+                    &self.b_w,
+                    self.cfg.breit_mode,
+                );
+            }
+        }
+        let h_sym = 0.5 * (&h + h.transpose());
+        (bas, h_sym, u_r0)
+    }
+
+    /// Return a clone of `self` whose channel bases, Fock matrices, and positive-energy electron
+    /// spectra use the unconstrained symmetric relativistic Dirac-Bloch basis on
+    /// `[0, r_0 = self.grid.r_max]`, together with each channel's boundary amplitude vector
+    /// `u_r0[col] = P_col(r_0)`.
+    ///
+    /// Core orbitals (which vanish at `r_0` to `< 1e-7`) remain unchanged, while every virtual
+    /// orbital in `spectrum` becomes an exact positive-energy eigenstate of `H_Bloch`, allowing
+    /// `SigmaInfEngine` to evaluate `<phi_i^{Bloch} | Sigma^(inf)(E) | phi_j^{Bloch}>` directly.
+    pub fn to_bloch_basis(&self) -> (Self, BTreeMap<i32, Vec<f64>>) {
+        type BlochChannelEntry = (i32, DkbChannelBasis, DMatrix<f64>, Vec<DiracSpinor>, Vec<f64>);
+        let kappas: Vec<i32> = self.bases.keys().copied().collect();
+        let built: Vec<BlochChannelEntry> = kappas
+            .par_iter()
+            .map(|&kap| {
+                let (bas, h, u_r0) = self.build_bloch_fock_channel(kap);
+                let (evals, evecs) = bas.solve_eigen(&h);
+                let elec = bas.extract_electron_spectrum(&evals, &evecs);
+                (kap, bas, h, elec, u_r0)
+            })
+            .collect();
+
+        let mut out = self.clone();
+        out.bases.clear();
+        out.fock_mats.clear();
+        out.spectrum.clear();
+        let mut u_map = BTreeMap::new();
+        for (kap, bas, h, elec, u_r0) in built {
+            out.bases.insert(kap, bas);
+            out.fock_mats.insert(kap, h);
+            out.spectrum.insert(kap, elec);
+            u_map.insert(kap, u_r0);
+        }
+        (out, u_map)
     }
 
     /// Look up a specific bound or virtual electron spinor `(n, l, j)`.
