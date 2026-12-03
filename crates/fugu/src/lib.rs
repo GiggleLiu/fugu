@@ -67,7 +67,11 @@ pub use dcb::all_order::{
     Tier1MonovalentSummary,
 };
 pub use dcb::breit::BreitMode;
+pub use dcb::ci_mbpt::{CiSectorSolution, CiValenceOrbital, DivalentCiConfig, DivalentCiSpace};
 pub use dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
+pub use dcb::mqdt_bloch::{
+    AbInitioDivalentLevel, BlochMqdtEval, BlochMqdtSector, DivalentBlochMqdtWorkspace, MqdtChannel,
+};
 pub use dcb::nucleus::NuclearModel;
 pub use dcb::qed::{QedConfig, QedModel};
 pub use dcb::ritz_qdt::{
@@ -75,6 +79,7 @@ pub use dcb::ritz_qdt::{
     BlochQdtCbsConfig,
 };
 pub use dcb::rpa4c::Rpa4cSolution;
+pub use dcb::sigma_inf::{SigmaInfConfig, SigmaInfEngine};
 pub use divalent::{DivalentAtom, DivalentCoherenceResult, DivalentLevel};
 pub use fields::{
     clausius_mossotti, compute_breit_rabi, compute_cooling_properties,

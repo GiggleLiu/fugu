@@ -115,7 +115,7 @@ pub struct DiracFockAtom {
 }
 
 /// Valid closed-shell core electron counts supported by the frozen-core `V^{N-z_net}` DCB solver.
-pub const VALID_CLOSED_CORE_ELECTRONS: &[u32] = &[0, 2, 10, 18, 28, 36, 46, 54, 78, 86];
+pub const VALID_CLOSED_CORE_ELECTRONS: &[u32] = &[0, 2, 10, 18, 28, 36, 46, 54, 68, 78, 86];
 
 /// Validate that `(z, z_net)` defines a closed-shell ionic core (`n_core = z - z_net`) and return
 /// its occupied Dirac subshells `(n, l, j, kappa)`.
@@ -876,5 +876,17 @@ mod tests {
                 assert!((b1_p3 - 19.0).abs() < 4.0, "Fr 7p3/2 B^(1) = {b1_p3:+.2} cm^-1 (ref +19)");
             }
         }
+    }
+
+    #[test]
+    fn closed_core_68_yb2_plus_validation() {
+        let shells =
+            validate_closed_core(70, 2).expect("Yb2+ 68-electron [Xe]4f14 core must be valid");
+        let n_elec: usize =
+            shells.iter().map(|&(_, _, j, _)| (2.0 * j + 1.0).round() as usize).sum();
+        assert_eq!(n_elec, 68, "Yb2+ core electron count must be 68");
+        assert!(shells.iter().any(|&(n, l, _, kap)| n == 4 && l == 3 && kap == 3));
+        assert!(shells.iter().any(|&(n, l, _, kap)| n == 4 && l == 3 && kap == -4));
+        assert!(validate_closed_core(70, 1).is_err(), "69-electron open core must be rejected");
     }
 }

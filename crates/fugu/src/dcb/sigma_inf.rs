@@ -146,6 +146,52 @@ pub struct BruecknerState {
 }
 
 impl SigmaInfEngine {
+    /// Access the precomputed static (`Omega = 0`) all-order RPA screened core-polarization
+    /// response matrix `W_k(0) = M_k(0) (I + M_k(0))^{-1}` (`r_k x r_k`) for multipole `k`.
+    /// Returns `None` when `self.cfg.include_screening` is `false` (use [`Self::static_bare_m0`]
+    /// to obtain bare `M_k(0)` directly regardless of `include_screening`).
+    pub fn static_screened_w0(&self, k: usize) -> Option<&DMatrix<f64>> {
+        if !self.cfg.include_screening {
+            return None;
+        }
+        self.w0_imag.get(k)
+    }
+
+    /// Access the precomputed static (`Omega = 0`) bare core-polarization matrix `M_k(0)` (`r_k x r_k`).
+    pub fn static_bare_m0(&self, k: usize) -> Option<&DMatrix<f64>> {
+        self.m0_bare.get(k)
+    }
+
+    /// Guard a single-reference `CBS-EA-CCSD(T)` valence state against core-hole `2p1h` intruder
+    /// divergences (e.g. `171Yb+ 7p1/2` crossing `4f^13 5d 6s`) by verifying finite binding energy,
+    /// bounded perturbative triples, and unwrapped effective quantum-number agreement
+    /// `|n*(CBS) - n*(Sigma^(inf))| < 0.12`.
+    pub(crate) fn is_cbs_state_intruder_free(
+        &self,
+        df: &DiracFockAtom,
+        kap: i32,
+        ord: usize,
+        st: &CbsSdptState,
+    ) -> bool {
+        let zf = df.cfg.z_net as f64;
+        if !st.e_final_au.is_finite()
+            || st.e_final_au >= -1.0e-4 * zf * zf
+            || (st.e_final_au - st.e_dhf_au).abs() >= 0.5 * st.e_dhf_au.abs()
+            || st.de_t4_proj_au.abs() >= 0.05 * zf * zf
+        {
+            return false;
+        }
+        let Some(br) = self.solve_brueckner_state(df, kap, ord) else {
+            return false;
+        };
+        let e_br = br.e_final_au;
+        if !e_br.is_finite() || e_br >= -1.0e-4 * zf * zf {
+            return false;
+        }
+        let dnstar = (zf / (-2.0 * st.e_final_au).sqrt() - zf / (-2.0 * e_br).sqrt()).abs();
+        dnstar < 0.12
+    }
+
     /// Build the Feynman all-order screening and hole-particle engine from a converged `DiracFockAtom`.
     pub fn build(df: &DiracFockAtom, cfg: SigmaInfConfig) -> Self {
         let lccsd_cfg = LccsdConfig {

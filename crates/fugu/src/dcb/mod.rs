@@ -4,7 +4,9 @@
 pub mod all_order;
 pub mod breit;
 pub mod bspline;
+pub mod ci_mbpt;
 pub mod dirac_fock;
+pub mod mqdt_bloch;
 pub mod nucleus;
 pub mod qed;
 pub mod ritz_qdt;

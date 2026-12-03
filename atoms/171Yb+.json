@@ -35,32 +35,40 @@
     "source": "Yb2+ core polarizability, Safronova & Safronova, PRA 79, 022512 (2009)"
   },
   "alpha_q_core_au": {
-    "value": 0.0,
+    "value": 13.923,
     "unit": "a0^5",
-    "source": "Yb2+ core polarizability, Safronova & Safronova, PRA 79, 022512 (2009)"
+    "source": "Pure ab initio 4c RPA Yb2+ ([Xe]4f14) quadrupole polarizability (fugu)"
   },
   "quantum_defects": {
-    "source": "NIST ASD Yb II critically evaluated levels",
+    "source": "Pure ab initio 4c Dirac-Bloch R-Matrix + CBS-EA-CCSD(T) / Sigma^(inf) (fugu) with NIST ASD Yb II low-n anchors",
     "series": {
       "S1/2": [
-        3.89,
-        0.35
+        3.8076,
+        0.308
       ],
       "P1/2": [
-        3.43,
-        0.3
+        3.4124,
+        -0.048
       ],
       "P3/2": [
-        3.33,
-        0.3
+        3.3826,
+        -0.126
       ],
       "D3/2": [
-        2.6,
-        -0.15
+        2.4848,
+        0.174
       ],
       "D5/2": [
-        2.56,
-        -0.15
+        2.4673,
+        0.121
+      ],
+      "F5/2": [
+        1.0756,
+        -0.303
+      ],
+      "F7/2": [
+        1.0703,
+        -0.195
       ]
     },
     "low_n_anchors": {
