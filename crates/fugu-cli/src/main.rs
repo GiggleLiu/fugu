@@ -21,17 +21,18 @@ use fugu::uncertainty::{
     single_photon_drive_unc, stark_unc, tweezer_pol_unc, zeeman_unc,
 };
 use fugu::{
-    build_builtin_mqdt_fit_input, clausius_mossotti, compute_breit_rabi,
-    compute_cooling_properties, compute_hyperfine_tweezer_coherence, compute_lifetime,
-    compute_pair_interaction, compute_pair_interaction_ext, compute_raman_gate,
+    build_builtin_mqdt_fit_input, clausius_mossotti, compute_ab_initio_ritz_table_bloch_qdt,
+    compute_breit_rabi, compute_cooling_properties, compute_hyperfine_tweezer_coherence,
+    compute_lifetime, compute_pair_interaction, compute_pair_interaction_ext, compute_raman_gate,
     compute_resonant_c3, compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi,
     compute_zeeman_map, exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom,
-    load_atom_file, run_tier1_monovalent_with_rpa, scan_forster_resonances,
-    solve_divalent_ci_rpa_cached, solve_divalent_clock_4c, validate_closed_core, AlkaliAtom,
-    BreitMode, DcbConfig, DiracFockAtom, DivalentAtom, DivalentCiConfig, DivalentClock4cConfig,
+    load_atom_file, run_tier1_monovalent_ccsdpt_with_rpa, run_tier1_monovalent_with_rpa,
+    scan_forster_resonances, solve_divalent_ci_rpa_cached, solve_divalent_clock_4c,
+    validate_closed_core, AlkaliAtom, BlochQdtCbsConfig, BreitMode, DcbConfig, DiracFockAtom,
+    DivalentAtom, DivalentBlochMqdtWorkspace, DivalentCiConfig, DivalentClock4cConfig,
     DivalentPairConfig, HyperfineMqdtAtom, HyperfinePairConfig, LccsdConfig, MqdtFitInput,
     NuclearModel, PairConfig, QedConfig, QedModel, Rpa4cSolution, SigmaInfConfig, SigmaInfEngine,
-    StateSpec, TweezerBeam,
+    StateSpec, Tier1CcsdptConfig, TweezerBeam,
 };
 
 const CONTRACT_VERSION: &str = "0.6.0";
@@ -58,6 +59,14 @@ struct Cli {
     /// Run zero-catalog ab initio ZORA DFCP + j-subshell RPA solver for arbitrary atomic number Z
     #[arg(long, global = true)]
     ab_initio_z: Option<u32>,
+
+    /// Upgrade --ab-initio-z to pure 4-component DCB+QED+Dirac-Bloch QDT (zero empirical defect tables)
+    #[arg(long, global = true)]
+    ab_initio_dcb: bool,
+
+    /// Upgrade --ab-initio-z to pure 4c DCB+QED+Dirac-Bloch QDT calibrated ab initio with CBS-EA-CCSD(T)
+    #[arg(long, global = true)]
+    ab_initio_ccsdpt: bool,
 
     /// Atomic mass in u used with --ab-initio-z (defaults to standard mass estimate for Z)
     #[arg(long, global = true)]
@@ -476,6 +485,15 @@ enum Commands {
         /// Keep shallow core shells frozen in `--divalent-clock` mode (ablation against open-core `2v + 3p1h`)
         #[arg(long)]
         frozen_core: bool,
+        /// Use focal nonlinear `CBS-EA-CCSD(T)` triples (with all-order Brueckner + full-core 4c RPA dipoles, or as ab initio calibration for `--bloch-qdt`/`--bloch-mqdt`)
+        #[arg(long, conflicts_with = "df_only")]
+        ccsdpt: bool,
+        /// Run pure ab initio 4c Dirac-Bloch R-matrix QDT Ritz quantum-defect extractor across S1/2..G9/2
+        #[arg(long, conflicts_with_all = ["divalent_clock", "bloch_mqdt", "df_only"])]
+        bloch_qdt: bool,
+        /// Run pure ab initio 4c divalent Dirac-Bloch R-matrix MQDT across all 8 (J, parity) sectors
+        #[arg(long, conflicts_with_all = ["divalent_clock", "bloch_qdt", "df_only"])]
+        bloch_mqdt: bool,
     },
     /// Compute sub-Le-Roy (R <= R_LR) Fermi-Omont s/p-wave Rydberg-molecule & trilobite PECs and vibrational states
     Molecule {
@@ -611,12 +629,16 @@ fn default_mass_for_z(z: u32) -> f64 {
         12 => 23.985042,
         19 => 38.963706,
         20 => 39.962591,
+        30 => 63.929142,
         37 => 86.909181,
         38 => 87.905613,
+        48 => 113.903365,
         55 => 132.905452,
         56 => 137.905247,
         70 => 173.938866,
+        80 => 199.968326,
         87 => 223.019736,
+        88 => 226.025410,
         _ => (2.15 * (z as f64)).max(1.0),
     }
 }
@@ -624,7 +646,12 @@ fn default_mass_for_z(z: u32) -> f64 {
 fn load_species(cli: &Cli, species: Option<&str>) -> Result<fugu::AtomData> {
     if let Some(z) = cli.ab_initio_z {
         let m = cli.mass.unwrap_or_else(|| default_mass_for_z(z));
-        fugu::AtomData::ab_initio(z, m, cli.charge)
+        if cli.ab_initio_dcb || cli.ab_initio_ccsdpt {
+            let a_est = Some(m.round().max(1.0) as u32);
+            fugu::AtomData::ab_initio_dcb(z, a_est, m, cli.charge, cli.ab_initio_ccsdpt)
+        } else {
+            fugu::AtomData::ab_initio(z, m, cli.charge)
+        }
     } else if let Some(ref path) = cli.atom_file {
         load_atom_file(path)
     } else {
@@ -4333,8 +4360,205 @@ fn main() -> Result<()> {
             core_min_ha,
             divalent_clock,
             frozen_core,
+            ccsdpt,
+            bloch_qdt,
+            bloch_mqdt,
         } => {
             ensure!(*z >= 1, "--z must be >= 1, got {z}");
+            if *bloch_qdt {
+                let z_net = ion_charge
+                    .checked_add(1)
+                    .ok_or_else(|| anyhow::anyhow!("--ion-charge value overflowed"))?;
+                validate_closed_core(*z, z_net).map_err(|e| anyhow::anyhow!(e))?;
+                let kappas = [-1i32, 1, -2, 2, -3, 3, -4, 4, -5];
+                let cbs = if *ccsdpt { Some(BlochQdtCbsConfig::default()) } else { None };
+                let t0 = std::time::Instant::now();
+                let tab =
+                    compute_ab_initio_ritz_table_bloch_qdt(*z, *mass_number, z_net, &kappas, cbs);
+                let dt = t0.elapsed().as_secs_f64();
+                if cli.json {
+                    #[derive(Serialize)]
+                    struct BlochQdtJson<'a> {
+                        #[serde(flatten)]
+                        table: &'a fugu::AbInitioRitzTable,
+                        ccsdpt_calibrated: bool,
+                        wall_time_s: f64,
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&BlochQdtJson {
+                            table: &tab,
+                            ccsdpt_calibrated: *ccsdpt,
+                            wall_time_s: dt,
+                        })?
+                    );
+                } else {
+                    let cal_tag = if *ccsdpt {
+                        "4c DKB Dirac-Bloch QDT + CBS-EA-CCSD(T)"
+                    } else {
+                        "4c DKB Dirac-Bloch QDT + Sigma^(inf)"
+                    };
+                    println!(
+                        "{cal_tag}: Z={} (A={:?}, Z_net={})  [zero empirical data]",
+                        tab.z, mass_number, tab.z_net
+                    );
+                    println!(
+                        "  4c RPA core: alpha_d = {:.4} a0^3,  alpha_q = {:.3} a0^5",
+                        tab.alpha_d_core_au, tab.alpha_q_core_au
+                    );
+                    if let Some(&(ns0, es0)) = tab.ground_energies_au.get("S1/2") {
+                        println!("  ground {ns0}S1/2: I = {:.2} cm^-1", -es0 * HA_TO_CM);
+                    }
+                    println!("──────────────────────────────────────────────────────────────────────────────");
+                    println!(
+                        "  {:8} {:>10} {:>10} {:>10} {:>10} {:>14}",
+                        "Series", "delta_0", "delta_2", "delta_4", "delta(70)", "Eb(70) [cm^-1]"
+                    );
+                    for lbl in
+                        ["S1/2", "P1/2", "P3/2", "D3/2", "D5/2", "F5/2", "F7/2", "G7/2", "G9/2"]
+                    {
+                        if let Some(ser) = tab.series.get(lbl) {
+                            let d70 = ser.delta_at_n(70);
+                            let eb70 = -ser.energy_au(70, tab.z_net as f64) * HA_TO_CM;
+                            println!(
+                                "  {:8} {:>10.5} {:>10.4} {:>10.3} {:>10.5} {:>14.4}",
+                                lbl, ser.ritz[0], ser.ritz[1], ser.ritz[2], d70, eb70
+                            );
+                        }
+                    }
+                    println!("──────────────────────────────────────────────────────────────────────────────");
+                    println!("  wall time: {:.2} s", dt);
+                }
+                return Ok(());
+            }
+            if *bloch_mqdt {
+                validate_closed_core(*z, 2).map_err(|e| anyhow::anyhow!(e))?;
+                let r0 = if *z <= 2 {
+                    18.0
+                } else if *z <= 4 {
+                    20.0
+                } else {
+                    24.0
+                };
+                let ci_cfg = if *z <= 2 {
+                    DivalentCiConfig {
+                        l_ci: 3,
+                        n_orb_per_kappa: 12,
+                        n_orb_high_l: 6,
+                        include_sigma1: false,
+                        include_sigma2: false,
+                        include_l_extrap_sigma1: false,
+                        ..DivalentCiConfig::default()
+                    }
+                } else {
+                    DivalentCiConfig::default()
+                };
+                let targets = DivalentBlochMqdtWorkspace::default_target_kappas(*z);
+                let cbs = if *ccsdpt { Some(BlochQdtCbsConfig::default()) } else { None };
+                let t0 = std::time::Instant::now();
+                let ws = DivalentBlochMqdtWorkspace::build_with_cbs_targets(
+                    *z,
+                    *mass_number,
+                    r0,
+                    ci_cfg,
+                    targets,
+                    cbs,
+                );
+                let secs = ws.build_standard_sectors(targets);
+                let dt = t0.elapsed().as_secs_f64();
+
+                let e40 = -0.5 / (40.0 * 40.0);
+                #[derive(Serialize)]
+                struct MqdtSectorJson {
+                    sector: String,
+                    n_open: usize,
+                    n_closed: usize,
+                    eigen_mus_nu40: Vec<f64>,
+                    k_asymmetry_nu40: f64,
+                    sample_levels: Vec<fugu::AbInitioDivalentLevel>,
+                }
+                #[derive(Serialize)]
+                struct BlochMqdtJson {
+                    z: u32,
+                    mass_number: Option<u32>,
+                    r0_a0: f64,
+                    ccsdpt_targets: bool,
+                    alpha_d_core_au: f64,
+                    alpha_d_ion_au: f64,
+                    sectors: Vec<MqdtSectorJson>,
+                    wall_time_s: f64,
+                }
+                let mut sec_rows = Vec::new();
+                for &lbl in &["0+", "1+", "0-", "1-", "2-", "2+", "3+", "3-"] {
+                    if let Some(sec) = secs.get(lbl) {
+                        let ev = sec.eval_open_mqdt(sec.threshold0_au + e40);
+                        let (mus, asym) = match ev {
+                            Some(e) => (e.eigen_mus, e.k_asymmetry),
+                            None => (Vec::new(), 0.0),
+                        };
+                        let sample_levels = if lbl == "0+" || lbl == "2+" {
+                            sec.find_bound_levels(10.0, 14.0, 0.05)
+                        } else {
+                            Vec::new()
+                        };
+                        sec_rows.push(MqdtSectorJson {
+                            sector: lbl.to_string(),
+                            n_open: sec.n_open,
+                            n_closed: sec.channels.len().saturating_sub(sec.n_open),
+                            eigen_mus_nu40: mus,
+                            k_asymmetry_nu40: asym,
+                            sample_levels,
+                        });
+                    }
+                }
+                let out = BlochMqdtJson {
+                    z: *z,
+                    mass_number: *mass_number,
+                    r0_a0: r0,
+                    ccsdpt_targets: *ccsdpt,
+                    alpha_d_core_au: ws.alpha_d_core_au,
+                    alpha_d_ion_au: ws.alpha_d_ion_au,
+                    sectors: sec_rows,
+                    wall_time_s: dt,
+                };
+                if cli.json {
+                    println!("{}", serde_json::to_string_pretty(&out)?);
+                } else {
+                    let cal_tag = if *ccsdpt {
+                        "4c Divalent Dirac-Bloch MQDT + CBS-EA-CCSD(T) targets"
+                    } else {
+                        "4c Divalent Dirac-Bloch MQDT (CI + Sigma_1^(inf) + Sigma_2^(RPA))"
+                    };
+                    println!(
+                        "{cal_tag}: Z={} (A={:?}, r0={:.1} a0)  [zero empirical data]",
+                        out.z, out.mass_number, out.r0_a0
+                    );
+                    println!(
+                        "  4c RPA polarizabilities: alpha_d(core) = {:.3} a0^3,  alpha_d(Ion+) = {:.2} a0^3",
+                        out.alpha_d_core_au, out.alpha_d_ion_au
+                    );
+                    println!("──────────────────────────────────────────────────────────────────────────────");
+                    println!(
+                        "  {:8} {:>6} {:>8} {:>32} {:>12}",
+                        "Sector", "N_open", "N_closed", "mu_rho(nu=40) [mod 1]", "K_asym"
+                    );
+                    for row in &out.sectors {
+                        let mus_s: Vec<String> =
+                            row.eigen_mus_nu40.iter().map(|v| format!("{v:+.4}")).collect();
+                        println!(
+                            "  {:8} {:>6} {:>8} {:>32} {:>12.2e}",
+                            row.sector,
+                            row.n_open,
+                            row.n_closed,
+                            mus_s.join(", "),
+                            row.k_asymmetry_nu40
+                        );
+                    }
+                    println!("──────────────────────────────────────────────────────────────────────────────");
+                    println!("  wall time: {:.2} s", out.wall_time_s);
+                }
+                return Ok(());
+            }
             if *divalent_clock {
                 validate_closed_core(*z, 2).map_err(|e| anyhow::anyhow!(e))?;
                 let qed_norm = qed_model.to_lowercase();
@@ -4483,11 +4707,26 @@ fn main() -> Result<()> {
             };
 
             let mut df_cfg = DcbConfig::standard(*z, *mass_number, z_net);
-            df_cfg.r_max = *r_max;
-            df_cfg.n_spans = *n_spans;
-            df_cfg.order_k = (*l_max + 3).max(7);
-            df_cfg.n_gauss = df_cfg.order_k + 2;
-            df_cfg.l_max = *l_max;
+            if *ccsdpt {
+                let l_eff = if *l_max == 4 { 6 } else { *l_max };
+                let spans_eff = if *n_spans == 32 { 36 } else { *n_spans };
+                let r_eff = if (*r_max - 45.0).abs() < 1.0e-9 {
+                    45.0 / (z_net as f64).powf(0.45)
+                } else {
+                    *r_max
+                };
+                df_cfg.r_max = r_eff;
+                df_cfg.n_spans = spans_eff;
+                df_cfg.order_k = 8;
+                df_cfg.n_gauss = 9;
+                df_cfg.l_max = l_eff;
+            } else {
+                df_cfg.r_max = *r_max;
+                df_cfg.n_spans = *n_spans;
+                df_cfg.order_k = (*l_max + 3).max(7);
+                df_cfg.n_gauss = df_cfg.order_k + 2;
+                df_cfg.l_max = *l_max;
+            }
             if *no_breit {
                 df_cfg.breit_mode = BreitMode::None;
                 df_cfg.breit_in_scf = false;
@@ -4524,6 +4763,160 @@ fn main() -> Result<()> {
                 BreitMode::FullStaticBreit => "DCB",
             };
             let qed_tag = if *no_qed { String::new() } else { format!("+QED({qed_norm})") };
+
+            if *ccsdpt {
+                let rpa0 = Rpa4cSolution::solve(&df, 1, 0.0);
+                let mut cc_cfg = Tier1CcsdptConfig::default();
+                if *n_virt != 20 {
+                    cc_cfg.n_virt_cc = *n_virt;
+                }
+                let t1 = std::time::Instant::now();
+                let sum = run_tier1_monovalent_ccsdpt_with_rpa(&df, &rpa0, &cc_cfg);
+                let cc_s = t1.elapsed().as_secs_f64();
+                let method_str = format!(
+                    "4c-DKB-{ham_tag}{qed_tag}+CBS-EA-CCSD(T)+Brueckner+4c-RPA (zero empirical data)"
+                );
+                #[derive(Serialize)]
+                struct DcbCcsdptJson {
+                    z: u32,
+                    mass_number: Option<u32>,
+                    z_net: u32,
+                    nucleus: String,
+                    r_rms_fm: f64,
+                    breit: String,
+                    qed: String,
+                    method: String,
+                    l_max_full: usize,
+                    l_cc: usize,
+                    n_virt_cc: usize,
+                    n_spans: usize,
+                    r_max: f64,
+                    scf_converged: bool,
+                    rpa_converged: bool,
+                    ccsd_converged: bool,
+                    i_s_df_cm: f64,
+                    i_p1_df_cm: f64,
+                    i_p3_df_cm: f64,
+                    fs_df_cm: f64,
+                    i_s_ccsdpt_cm: f64,
+                    i_p1_ccsdpt_cm: f64,
+                    i_p3_ccsdpt_cm: f64,
+                    fs_ccsdpt_cm: f64,
+                    d1_au: f64,
+                    d2_au: f64,
+                    d1_breakdown: fugu::CcsdptDipoleBreakdown,
+                    d2_breakdown: fugu::CcsdptDipoleBreakdown,
+                    lambda_bo: [f64; 3],
+                    alpha_core_rpa_au: f64,
+                    delta_alpha_vc_au: f64,
+                    alpha_tail_au: f64,
+                    alpha0_ccsdpt_au: f64,
+                    s_state: fugu::CbsSdptState,
+                    p1_state: fugu::CbsSdptState,
+                    p3_state: fugu::CbsSdptState,
+                    df_time_s: f64,
+                    ccsdpt_time_s: f64,
+                }
+                let i_s_df = -sum.s_state.e_dhf_au * HA_TO_CM;
+                let i_p1_df = -sum.p1_state.e_dhf_au * HA_TO_CM;
+                let i_p3_df = -sum.p3_state.e_dhf_au * HA_TO_CM;
+                let i_s_cc = -sum.s_state.e_final_au * HA_TO_CM;
+                let i_p1_cc = -sum.p1_state.e_final_au * HA_TO_CM;
+                let i_p3_cc = -sum.p3_state.e_final_au * HA_TO_CM;
+                let out = DcbCcsdptJson {
+                    z: *z,
+                    mass_number: *mass_number,
+                    z_net,
+                    nucleus: nuc_desc.clone(),
+                    r_rms_fm,
+                    breit: breit_str.to_string(),
+                    qed: qed_str.to_string(),
+                    method: method_str,
+                    l_max_full: df_cfg.l_max,
+                    l_cc: cc_cfg.l_cc.min(df_cfg.l_max),
+                    n_virt_cc: cc_cfg.n_virt_cc,
+                    n_spans: df_cfg.n_spans,
+                    r_max: df_cfg.r_max,
+                    scf_converged: df.scf_converged,
+                    rpa_converged: rpa0.converged,
+                    ccsd_converged: sum.ccsd_converged,
+                    i_s_df_cm: i_s_df,
+                    i_p1_df_cm: i_p1_df,
+                    i_p3_df_cm: i_p3_df,
+                    fs_df_cm: i_p1_df - i_p3_df,
+                    i_s_ccsdpt_cm: i_s_cc,
+                    i_p1_ccsdpt_cm: i_p1_cc,
+                    i_p3_ccsdpt_cm: i_p3_cc,
+                    fs_ccsdpt_cm: i_p1_cc - i_p3_cc,
+                    d1_au: sum.d1.d_ccsdpt_au.abs(),
+                    d2_au: sum.d2.d_ccsdpt_au.abs(),
+                    d1_breakdown: sum.d1.clone(),
+                    d2_breakdown: sum.d2.clone(),
+                    lambda_bo: [sum.lambda_bo_s, sum.lambda_bo_p1, sum.lambda_bo_p3],
+                    alpha_core_rpa_au: sum.alpha_core_au,
+                    delta_alpha_vc_au: sum.delta_alpha_vc_au,
+                    alpha_tail_au: sum.alpha_tail_au,
+                    alpha0_ccsdpt_au: sum.alpha0_ccsdpt_au,
+                    s_state: sum.s_state,
+                    p1_state: sum.p1_state,
+                    p3_state: sum.p3_state,
+                    df_time_s: df_s,
+                    ccsdpt_time_s: cc_s,
+                };
+                if cli.json {
+                    println!("{}", serde_json::to_string_pretty(&out)?);
+                } else {
+                    println!(
+                        "4c DKB CBS-EA-CCSD(T) Ab Initio Structure: Z={} (Z_net={}, {}, Breit={}, QED={})",
+                        out.z, out.z_net, out.nucleus, out.breit, out.qed
+                    );
+                    println!("──────────────────────────────────────────────────────────────────────────────");
+                    println!("  {:18} {:>12} {:>14}", "Quantity", "DF [cm^-1]", "CCSD(T) [cm^-1]");
+                    println!(
+                        "  {:18} {:>12.2} {:>14.2}",
+                        "I(ns1/2)", out.i_s_df_cm, out.i_s_ccsdpt_cm
+                    );
+                    println!(
+                        "  {:18} {:>12.2} {:>14.2}",
+                        "I(np1/2)", out.i_p1_df_cm, out.i_p1_ccsdpt_cm
+                    );
+                    println!(
+                        "  {:18} {:>12.2} {:>14.2}",
+                        "I(np3/2)", out.i_p3_df_cm, out.i_p3_ccsdpt_cm
+                    );
+                    println!(
+                        "  {:18} {:>12.2} {:>14.2}",
+                        "FS(np3/2 - np1/2)", out.fs_df_cm, out.fs_ccsdpt_cm
+                    );
+                    println!("──────────────────────────────────────────────────────────────────────────────");
+                    println!(
+                        "  |D1(ns-np1/2)|     {:.4} e a0  [DF={:.4}, RPA(DF)={:.4}, BO={:.4}]",
+                        out.d1_au,
+                        out.d1_breakdown.z_df.abs(),
+                        out.d1_breakdown.z_rpa_df.abs(),
+                        out.d1_breakdown.z_bo_bare.abs()
+                    );
+                    println!(
+                        "  |D2(ns-np3/2)|     {:.4} e a0  [DF={:.4}, RPA(DF)={:.4}, BO={:.4}]",
+                        out.d2_au,
+                        out.d2_breakdown.z_df.abs(),
+                        out.d2_breakdown.z_rpa_df.abs(),
+                        out.d2_breakdown.z_bo_bare.abs()
+                    );
+                    println!(
+                        "  alpha_core (4c)    {:.3} a0^3  (Delta_alpha_vc = {:+.3}, tail = {:.3} a0^3)",
+                        out.alpha_core_rpa_au, out.delta_alpha_vc_au, out.alpha_tail_au
+                    );
+                    println!("  alpha_0 (CCSD(T))  {:.2} a0^3", out.alpha0_ccsdpt_au);
+                    println!(
+                        "  wall time          DF={:.2}s, CBS-EA-CCSD(T)+BO+RPA={:.2}s, total={:.2}s",
+                        out.df_time_s,
+                        out.ccsdpt_time_s,
+                        out.df_time_s + out.ccsdpt_time_s
+                    );
+                }
+                return Ok(());
+            }
             let method_str = if *df_only {
                 format!("4c-DKB-{ham_tag}{qed_tag}+RPA")
             } else {

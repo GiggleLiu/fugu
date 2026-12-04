@@ -188,6 +188,91 @@ impl AtomData {
         })
     }
 
+    /// Synthesize a pure first-principles 4-component DCB+QED+Dirac-Bloch QDT (and optional
+    /// focal nonlinear `CBS-EA-CCSD(T)`) one-valence atomic or singly charged ionic record from
+    /// `(z, mass_number, mass_amu, charge, use_ccsdpt)` with zero empirical defect tables.
+    ///
+    /// Populates `ip_cm`, 4c RPA `alpha_d_core_au` / `alpha_q_core_au`, penetrating low-$n$
+    /// binding energies, and full Rydberg Ritz series (`S1/2..G9/2`) directly from the 4c
+    /// relativistic engine so downstream `AlkaliAtom` calculations (`level`, `lifetime`, `pol`,
+    /// `tuneout`, `stark`, `zeeman`, `pair`, `forster`) work cleanly on any closed-core atom
+    /// or singly charged ion (`Z = 3..88`).
+    pub fn ab_initio_dcb(
+        z: u32,
+        mass_number: Option<u32>,
+        mass_amu: f64,
+        charge: u32,
+        use_ccsdpt: bool,
+    ) -> Result<Self> {
+        let mut atom = Self::ab_initio(z, mass_amu, charge)?;
+        let z_net = atom.z_net;
+        if z == z_net {
+            // Bare-nucleus hydrogenic atom/ion (`1H`, `He+`): exact analytic Dirac-Coulomb
+            return Ok(atom);
+        }
+        crate::dcb::dirac_fock::validate_closed_core(z, z_net).map_err(|e| anyhow::anyhow!(e))?;
+
+        let kappas = [-1i32, 1, -2, 2, -3, 3, -4, 4, -5];
+        let cbs = if use_ccsdpt {
+            Some(crate::dcb::ritz_qdt::BlochQdtCbsConfig::default())
+        } else {
+            None
+        };
+        let tab = crate::dcb::ritz_qdt::compute_ab_initio_ritz_table_bloch_qdt(
+            z,
+            mass_number,
+            z_net,
+            &kappas,
+            cbs,
+        );
+        let rmu_scale = atom.r_mu_cm.value / crate::constants::R_INF_CM;
+        let ha_mu_cm = crate::constants::HA_TO_CM * rmu_scale;
+        let tag = if use_ccsdpt {
+            "4c DKB DCB+QED+Bloch-QDT+CBS-EA-CCSD(T) (zero empirical data)"
+        } else {
+            "4c DKB DCB+QED+Bloch-QDT+Sigma^(inf) (zero empirical data)"
+        };
+
+        let suffix = if charge == 1 { "+" } else { "" };
+        atom.species =
+            format!("Z{z}{suffix}(4c-dcb{})", if use_ccsdpt { "-ccsdpt" } else { "-bloch-qdt" });
+        atom.alpha_d_core_au = Quantity {
+            value: tab.alpha_d_core_au,
+            unit: "a0^3".to_string(),
+            source: "4c DKB TDHF-RPA".to_string(),
+            uncertainty: None,
+        };
+        atom.alpha_q_core_au = Quantity {
+            value: tab.alpha_q_core_au,
+            unit: "a0^5".to_string(),
+            source: "4c DKB TDHF-RPA".to_string(),
+            uncertainty: None,
+        };
+
+        let mut series = BTreeMap::new();
+        for (lbl, ser) in &tab.series {
+            series.insert(lbl.clone(), ser.ritz.to_vec());
+        }
+        let mut low_n_anchors = BTreeMap::new();
+        for (ch_lbl, &(n0, e_au)) in &tab.ground_energies_au {
+            let eb_cm = -e_au * ha_mu_cm;
+            if eb_cm > 0.0 && eb_cm.is_finite() {
+                low_n_anchors.insert(format!("{n0}{ch_lbl}"), (eb_cm, tag.to_string()));
+                if ch_lbl == "S1/2" {
+                    atom.ip_cm = Quantity {
+                        value: eb_cm,
+                        unit: "cm^-1".to_string(),
+                        source: tag.to_string(),
+                        uncertainty: None,
+                    };
+                }
+            }
+        }
+        atom.quantum_defects =
+            Some(QuantumDefectTable { source: tag.to_string(), series, low_n_anchors });
+        Ok(atom)
+    }
+
     /// Atomic number as integer.
     pub fn atomic_number(&self) -> u32 {
         self.z.value.round() as u32

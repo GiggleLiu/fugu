@@ -603,8 +603,9 @@ impl AlkaliAtom {
             }
         }
 
-        // 1. Check exact low-n spectroscopic anchor first
+        // 1. Check exact low-n spectroscopic anchor (or 4c ab initio DCB ground energy) first
         if let Some(qd) = &self.data.quantum_defects {
+            let is_dcb = qd.source.starts_with("4c DKB");
             if let Some(&(eb_cm, _)) = qd.low_n_anchors.get(&lbl) {
                 let nu = z_net * (rmu / eb_cm).sqrt();
                 return AlkaliLevel {
@@ -617,10 +618,14 @@ impl AlkaliAtom {
                     binding_energy_ghz: eb_cm * CM_TO_GHZ,
                     nu,
                     quantum_defect: (n as f64) - nu,
-                    method: "calibrated_anchor".to_string(),
+                    method: if is_dcb {
+                        "ab_initio_4c_bloch_qdt_ground".to_string()
+                    } else {
+                        "calibrated_anchor".to_string()
+                    },
                 };
             }
-            // 2. Calibrated Rydberg Ritz series for l <= 3
+            // 2. Calibrated (or pure ab initio 4c Dirac-Bloch QDT) Rydberg Ritz series
             let ser_key = format!("{}{}/2", l_letter(l), (2.0 * j).round() as i32);
             if let Some(coefs) = qd.series.get(&ser_key) {
                 let d0 = *coefs.first().unwrap_or(&0.0);
@@ -647,7 +652,11 @@ impl AlkaliAtom {
                     binding_energy_ghz: eb_cm * CM_TO_GHZ,
                     nu,
                     quantum_defect: (n as f64) - nu,
-                    method: "calibrated_ritz_rmu".to_string(),
+                    method: if is_dcb {
+                        "ab_initio_4c_bloch_qdt".to_string()
+                    } else {
+                        "calibrated_ritz_rmu".to_string()
+                    },
                 };
             }
         } else if l <= 2 && !self.core.orbitals.is_empty() {

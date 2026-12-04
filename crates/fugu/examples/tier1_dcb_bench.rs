@@ -21,8 +21,9 @@ use serde::Serialize;
 use fugu::constants::HA_TO_CM;
 use fugu::dcb::bspline::BSplineGrid;
 use fugu::{
-    run_tier1_monovalent_with_rpa, BreitMode, DcbConfig, DiracFockAtom, LccsdConfig, NuclearModel,
-    QedConfig, QedModel, Rpa4cSolution,
+    run_tier1_monovalent_ccsdpt, run_tier1_monovalent_with_rpa, BreitMode, DcbConfig,
+    DiracFockAtom, LccsdConfig, NuclearModel, QedConfig, QedModel, Rpa4cSolution,
+    Tier1CcsdptConfig,
 };
 
 struct SpecCase {
@@ -128,6 +129,14 @@ struct SpeciesBenchJson {
     df_time_s: f64,
     lccsd_time_s: f64,
     total_time_s: f64,
+    i_s_ccsdpt_cm: Option<f64>,
+    i_p1_ccsdpt_cm: Option<f64>,
+    i_p3_ccsdpt_cm: Option<f64>,
+    fs_ccsdpt_cm: Option<f64>,
+    d1_ccsdpt_au: Option<f64>,
+    d2_ccsdpt_au: Option<f64>,
+    alpha0_ccsdpt_au: Option<f64>,
+    ccsdpt_time_s: Option<f64>,
     ablation: Option<PhysicsAblationJson>,
 }
 
@@ -492,6 +501,43 @@ fn main() {
             NuclearModel::Fermi { r_rms_fm, .. } => r_rms_fm,
         };
 
+        let (
+            i_s_ccsdpt_cm,
+            i_p1_ccsdpt_cm,
+            i_p3_ccsdpt_cm,
+            fs_ccsdpt_cm,
+            d1_ccsdpt_au,
+            d2_ccsdpt_au,
+            alpha0_ccsdpt_au,
+            ccsdpt_time_s,
+        ) = if !coulomb_only {
+            let t_cc = Instant::now();
+            let mut df_cc_cfg = DcbConfig::standard(c.z, Some(c.mass_a), c.z_net);
+            df_cc_cfg.r_max = 45.0 / (c.z_net as f64).powf(0.45);
+            df_cc_cfg.n_spans = 36;
+            df_cc_cfg.order_k = 8;
+            df_cc_cfg.n_gauss = 9;
+            df_cc_cfg.l_max = 6;
+            let df_cc = DiracFockAtom::solve(df_cc_cfg);
+            let cc_sum = run_tier1_monovalent_ccsdpt(&df_cc, &Tier1CcsdptConfig::default());
+            let dt_cc = t_cc.elapsed().as_secs_f64();
+            let is_c = -cc_sum.s_state.e_final_au * HA_TO_CM;
+            let ip1_c = -cc_sum.p1_state.e_final_au * HA_TO_CM;
+            let ip3_c = -cc_sum.p3_state.e_final_au * HA_TO_CM;
+            (
+                Some(is_c),
+                Some(ip1_c),
+                Some(ip3_c),
+                Some(ip1_c - ip3_c),
+                Some(cc_sum.d1.d_ccsdpt_au.abs()),
+                Some(cc_sum.d2.d_ccsdpt_au.abs()),
+                Some(cc_sum.alpha0_ccsdpt_au),
+                Some(dt_cc),
+            )
+        } else {
+            (None, None, None, None, None, None, None, None)
+        };
+
         records.push(SpeciesBenchJson {
             name: c.name.to_string(),
             symbol: c.symbol.to_string(),
@@ -545,6 +591,14 @@ fn main() {
             df_time_s: t_df,
             lccsd_time_s: t_lcc,
             total_time_s: t_df + t_lcc,
+            i_s_ccsdpt_cm,
+            i_p1_ccsdpt_cm,
+            i_p3_ccsdpt_cm,
+            fs_ccsdpt_cm,
+            d1_ccsdpt_au,
+            d2_ccsdpt_au,
+            alpha0_ccsdpt_au,
+            ccsdpt_time_s,
             ablation,
         });
     }

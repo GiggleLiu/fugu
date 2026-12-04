@@ -174,6 +174,32 @@ pub fn alkali_level_unc(data: &AtomData, lv: &AlkaliLevel) -> LevelUncertainty {
             };
             (u, "published NIST/Steck spectroscopic anchor".to_string(), None)
         }
+        "ab_initio_4c_bloch_qdt_ground" => {
+            let u = (0.0025 * eb).max(1.0e-3);
+            (
+                u,
+                "pure ab initio 4c DCB+QED+Bloch-QDT ground/low-n binding energy (~0.25%)"
+                    .to_string(),
+                None,
+            )
+        }
+        "ab_initio_4c_bloch_qdt" => {
+            let sigma_mu = if lv.l <= 2 {
+                0.004
+            } else if lv.l == 3 {
+                0.001
+            } else {
+                0.0002
+            };
+            let u = (2.0 * sigma_mu / lv.nu.max(1.0) * eb).max(1.0e-5);
+            (
+                u,
+                format!(
+                    "pure ab initio 4c Dirac-Bloch QDT Ritz series (zero empirical defects; sigma_mu ~ {sigma_mu})"
+                ),
+                None,
+            )
+        }
         "calibrated_ritz_rmu" => {
             if data.atomic_number() == 1 {
                 let u = (1.0e-10 * eb).max(1.0e-8);

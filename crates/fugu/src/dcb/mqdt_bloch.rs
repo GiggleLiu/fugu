@@ -24,6 +24,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::PI;
 
 use colmat::{Col, Mat};
+use serde::Serialize;
 
 use crate::angular::{lande_gj, lande_gj_ls, wigner6j, wigner9j};
 use crate::constants::{C_AU, G_S};
@@ -169,7 +170,7 @@ pub struct BlochMqdtEval {
 }
 
 /// One resolved bound Rydberg level from multi-channel Dirac-Bloch MQDT.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct AbInitioDivalentLevel {
     /// Effective quantum number `nu = 1 / sqrt(-2 * (E_ion0 - E))` relative to `E_ion0`.
     pub nu: f64,

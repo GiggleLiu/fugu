@@ -88,7 +88,11 @@ pub use dcb::ritz_qdt::{
     BlochQdtCbsConfig,
 };
 pub use dcb::rpa4c::Rpa4cSolution;
-pub use dcb::sigma_inf::{SigmaInfConfig, SigmaInfEngine};
+pub use dcb::sigma_inf::{
+    run_tier1_monovalent_ccsdpt, run_tier1_monovalent_ccsdpt_with_rpa, solve_cbs_ccsdpt_channels,
+    solve_cbs_ccsdpt_states, CbsSdptState, CcsdptDipoleBreakdown, SigmaInfConfig, SigmaInfEngine,
+    Tier1CcsdptConfig, Tier1CcsdptSummary,
+};
 pub use divalent::{DivalentAtom, DivalentCoherenceResult, DivalentLevel, DivalentPairConfig};
 pub use fields::{
     clausius_mossotti, compute_breit_rabi, compute_cooling_properties,

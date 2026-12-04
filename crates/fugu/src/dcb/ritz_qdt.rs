@@ -26,6 +26,7 @@ use std::f64::consts::PI;
 
 use crate::par::*;
 use colmat::{Col, Mat, Scale};
+use serde::Serialize;
 
 use crate::constants::C_AU;
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
@@ -39,7 +40,7 @@ use crate::numerov::outer_logderiv_numerov_znet;
 use crate::seaton::SeatonInterpolator;
 
 /// Pure ab initio Ritz quantum-defect series for a single Dirac channel `kappa = (l, j)`.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct AbInitioRitzSeries {
     pub label: String,
     pub kappa: i32,
@@ -73,13 +74,16 @@ impl AbInitioRitzSeries {
 }
 
 /// Complete pure ab initio Ritz table for an atom or singly charged ion.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub struct AbInitioRitzTable {
     pub z: u32,
     pub z_net: u32,
     pub alpha_d_core_au: f64,
     pub alpha_q_core_au: f64,
     pub screening_factors: Vec<f64>,
+    /// Lowest valence-state binding energies `(n_min, e_au)` for penetrating channels (`S, P, D`),
+    /// computed purely ab initio (from `CBS-EA-CCSD(T)` when enabled, or `Sigma^(inf)` Brueckner).
+    pub ground_energies_au: BTreeMap<String, (usize, f64)>,
     pub series: BTreeMap<String, AbInitioRitzSeries>,
 }
 
@@ -391,7 +395,13 @@ pub fn compute_ab_initio_ritz_table(
         .collect();
 
     let mut series = BTreeMap::new();
+    let mut ground_energies_au = BTreeMap::new();
     for s in built {
+        if s.l <= 2 {
+            if let Some(&(n0, e0, _)) = s.bound_levels.first() {
+                ground_energies_au.insert(s.label.clone(), (n0, e0));
+            }
+        }
         series.insert(s.label.clone(), s);
     }
 
@@ -401,6 +411,7 @@ pub fn compute_ab_initio_ritz_table(
         alpha_d_core_au: alpha_d,
         alpha_q_core_au: alpha_q,
         screening_factors: eng.screening_factors.clone(),
+        ground_energies_au,
         series,
     }
 }
@@ -456,12 +467,22 @@ pub fn calibrate_ritz_table_cbs_sdpt(
         series.insert(label.clone(), shift_ritz_series(s.clone(), dmu_cal, z_net));
     }
 
+    let mut ground_energies_au = base_table.ground_energies_au.clone();
+    for (label, s) in &series {
+        if s.l <= 2 {
+            if let Some(&(n0, e0, _)) = s.bound_levels.first() {
+                ground_energies_au.insert(label.clone(), (n0, e0));
+            }
+        }
+    }
+
     AbInitioRitzTable {
         z: base_table.z,
         z_net: base_table.z_net,
         alpha_d_core_au: base_table.alpha_d_core_au,
         alpha_q_core_au: base_table.alpha_q_core_au,
         screening_factors: base_table.screening_factors.clone(),
+        ground_energies_au,
         series,
     }
 }
@@ -527,12 +548,22 @@ pub fn calibrate_ritz_table_cbs_ccsdpt(
         series.insert(label.clone(), shift_ritz_series(s.clone(), dmu_cal, z_net));
     }
 
+    let mut ground_energies_au = base_table.ground_energies_au.clone();
+    for (label, s) in &series {
+        if s.l <= 2 {
+            if let Some(&(n0, e0, _)) = s.bound_levels.first() {
+                ground_energies_au.insert(label.clone(), (n0, e0));
+            }
+        }
+    }
+
     AbInitioRitzTable {
         z: base_table.z,
         z_net: base_table.z_net,
         alpha_d_core_au: base_table.alpha_d_core_au,
         alpha_q_core_au: base_table.alpha_q_core_au,
         screening_factors: base_table.screening_factors.clone(),
+        ground_energies_au,
         series,
     }
 }
@@ -971,13 +1002,20 @@ pub fn compute_ab_initio_ritz_table_bloch_qdt(
     // centrifugal turning point (`r_tp + 6.5 n* <= 54.6 / Z_net < 56 / Z_net`), every calibration
     // state across all monovalent alkalis and singly charged ions (`Li..Fr`, `Be+..Ba+`) sits
     // completely un-squeezed inside `R = 56 / Z_net`.
-    let cbs_energies: BTreeMap<i32, f64> = if let Some(cbs_cfg) = cbs {
-        let pen_states: Vec<(i32, usize)> = kappas
-            .iter()
-            .copied()
-            .filter(|&k| l_from_kappa(k) <= 3)
-            .map(|k| (k, if l_from_kappa(k) <= 2 { 1usize } else { 0usize }))
-            .collect();
+    let (cbs_energies, mut ground_energies_au): (
+        BTreeMap<i32, f64>,
+        BTreeMap<String, (usize, f64)>,
+    ) = if let Some(cbs_cfg) = cbs {
+        let mut pen_states: Vec<(i32, usize)> = Vec::new();
+        for &k in kappas {
+            let l = l_from_kappa(k);
+            if l <= 2 {
+                pen_states.push((k, 0));
+                pen_states.push((k, 1));
+            } else if l == 3 {
+                pen_states.push((k, 0));
+            }
+        }
         let mut dcfg_c = DcbConfig::standard(z, mass_number, z_net);
         dcfg_c.r_max = (56.0 / zf).max(20.0);
         dcfg_c.n_spans = 40;
@@ -996,21 +1034,44 @@ pub fn compute_ab_initio_ritz_table_bloch_qdt(
             ..SigmaInfConfig::default()
         };
         let eng_c = SigmaInfEngine::build(&df_c, scfg_c);
-        solve_cbs_ccsdpt_states_with_eng(
+        let solved = solve_cbs_ccsdpt_states_with_eng(
             &df_c,
             &eng_c,
             &pen_states,
             cbs_cfg.l_cc,
             cbs_cfg.n_virt_cc,
             5,
-        )
-        .into_iter()
-        .filter(|&((kap, ord), ref st)| eng_c.is_cbs_state_intruder_free(&df_c, kap, ord, st))
-        .map(|((kap, _ord), st)| (kap, st.e_final_au))
-        .collect()
+        );
+        let mut cal_map = BTreeMap::new();
+        let mut gnd_map = BTreeMap::new();
+        for ((kap, ord), st) in solved {
+            let l = l_from_kappa(kap);
+            let cal_ord = if l <= 2 { 1usize } else { 0usize };
+            if eng_c.is_cbs_state_intruder_free(&df_c, kap, ord, &st) {
+                if ord == cal_ord {
+                    cal_map.insert(kap, st.e_final_au);
+                }
+                if ord == 0 && l <= 2 {
+                    gnd_map.insert(channel_label(kap), (st.n, st.e_final_au));
+                }
+            }
+        }
+        (cal_map, gnd_map)
     } else {
-        BTreeMap::new()
+        (BTreeMap::new(), BTreeMap::new())
     };
+
+    // Populate any missing penetrating (`l <= 2`) ground energies from `Sigma^(inf)` Brueckner
+    for &kap in kappas {
+        if l_from_kappa(kap) <= 2 {
+            let lbl = channel_label(kap);
+            if let std::collections::btree_map::Entry::Vacant(e) = ground_energies_au.entry(lbl) {
+                if let Some(br) = eng_bloch.solve_brueckner_state(&df_bloch, kap, 0) {
+                    e.insert((br.n, br.e_final_au));
+                }
+            }
+        }
+    }
 
     // Build unified Bloch R-matrix + (optionally CBS-EA-CCSD(T)-calibrated) Sigma^(inf) + outer
     // 4c RPA QDT table:
@@ -1070,6 +1131,7 @@ pub fn compute_ab_initio_ritz_table_bloch_qdt(
         alpha_d_core_au: alpha_d,
         alpha_q_core_au: alpha_q,
         screening_factors: eng_bloch.screening_factors.clone(),
+        ground_energies_au,
         series,
     }
 }
