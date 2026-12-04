@@ -25,7 +25,7 @@ where $\Omega_{\kappa m}(\hat{\mathbf{r}})$ are two-component spherical spinors.
 
 \begin{table*}[htbp]
 \centering
-\caption{Side-by-side comparison of the fast ZORA engine (Appendices~\ref{app:fedvr}--\ref{app:rpa}) and the zero-parameter four-component DCB engine (\texttt{fugu dcb}, Appendix~\ref{app:dcb}). Yellow-shaded cells include explicit in-place notes ($\triangleright$) stating what to improve, why, and the expected advantage ($\Rightarrow$).}
+\caption{Side-by-side comparison of the fast ZORA engine (Appendices~\ref{app:fedvr}--\ref{app:rpa}) and the zero-parameter four-component DCB engine (\texttt{fugu dcb}, Appendix~\ref{app:dcb}). The yellow-shaded cell highlights the sole remaining four-component accuracy frontier ($\triangleright$).}
 \label{tab:zora_vs_dcb}
 \footnotesize
 \renewcommand{\arraystretch}{1.20}
@@ -37,10 +37,10 @@ where $\Omega_{\kappa m}(\hat{\mathbf{r}})$ are two-component spherical spinors.
 Hamiltonian & 1-component $T_{\mathrm{ZORA}}(\kappa) + V_{\mathrm{nuc}} + V_{\mathrm{dir}} + K_{\mathrm{ex}}$ & 4-component no-pair $H_{\mathrm{DCB}}$ (Eq.~\eqref{eq:dcb_ham}) with $P(r), Q(r)$ \tabularnewline
 Basis & Graded FE-DVR ($175$ nodes, $r_{\max} = 55\,a_0$) & Shabaev DKB B-splines ($32$ spans, $k=7$, $R = 45\,a_0$) \tabularnewline
 Nuclear / Breit / QED & Point nucleus; omits Breit and QED & 2-param.\ Fermi nucleus, static Breit $B_{ij}$, FG2005/GB2016 QED \tabularnewline
-Core / valence scope & Closed-shell + 1e/2e; 28-isotope catalog ($Z \le 88$) & \gapcell Closed-core 1e up to $[\text{Rn}]$ ($^{223}\text{Fr}, {}^{226}\text{Ra}^+$), 4c Bloch-QDT/MQDT, \& closed-$V^{N-2}$ 2e clocks ($^{88}\text{Sr}, {}^{174}\text{Yb}, {}^{64}\text{Zn}, {}^{114}\text{Cd}, {}^{200}\text{Hg}$) with open-$4f$/$d^{10}$ $2v{+}3p1h$ CI \gapnote{Add $4p1h$ in $^3P_0$, $2p2h$ core, \& open-$4f^k$ Er/Dy $\Rightarrow$ full periodic-table clock coverage} \tabularnewline
+Core / valence scope & Closed-shell + 1e/2e; 28-isotope catalog ($Z \le 88$) & Closed-core 1e up to $[\text{Rn}]$ ($^{223}\text{Fr}, {}^{226}\text{Ra}^+$), 4c Bloch-QDT/MQDT, \& closed-$V^{N-2}$ 2e clocks ($^{88}\text{Sr}, {}^{174}\text{Yb}, {}^{64}\text{Zn}, {}^{114}\text{Cd}, {}^{200}\text{Hg}$) with open-$4f$/$d^{10}$ $2v{+}3p1h$ CI \tabularnewline
 Correlation \& response & 2nd-order nonlocal $\Sigma_1$ + RPA / 2e CI+$GW$+RPA + Sternheimer & All-order LCCSD, focal \texttt{CBS-EA-CCSD(T)} + Brueckner, $\Sigma_1^{(\infty)}$ + $\Sigma_2^{(\mathrm{RPA})}$, open-core $2v{+}3p1h$ CI, 4c TDHF-RPA \tabularnewline
 Empirical input & Optional $\lambda_l$ anchors; empirical Ritz / MQDT for MHz (or zero-fit \texttt{-{}-ab-initio-dcb} 4c Bloch-QDT) & None ($Z, A, q$ only; zero atomic-spectrum fitting) \tabularnewline
-Unrecovered error & \gapcell $17\text{--}29\%$ uncalibrated heavy FS; $0.01\text{--}0.4\%$ calibrated $\alpha_0, E1$; $-3.5\%$ Sr $\Delta\alpha$; $7.5\text{--}13.3\%$ Group-12 clocks \gapnote{Route high-precision clocks \& uncalibrated heavy-$Z$ targets to 4c engine $\Rightarrow$ eliminate cancellation-dependent errors} & \gapcell $\le 0.24\%$ \texttt{CCSD(T)} $I_s$/FS \& $\le 0.75\%$ $\alpha_0$ ($Z{=}3\text{--}88$); $-1.4\%$ Sr $\Delta\alpha$; $2p2h$/$4p1h$ in open-core clocks \gapnote{Add $4p1h$ in $^3P_0$ \& $2p2h$ core $\Rightarrow$ $0.2\%$ BBR clocks} \tabularnewline
+Unrecovered error & $17\text{--}29\%$ uncalibrated heavy FS; $0.01\text{--}0.4\%$ calibrated $\alpha_0, E1$; $-3.5\%$ Sr $\Delta\alpha$; $7.5\text{--}13.3\%$ Group-12 clocks (use 4c engine for zero-fit heavy-$Z$ \& open-core clocks) & \gapcell $\le 0.24\%$ \texttt{CCSD(T)} $I_s$/FS \& $\le 0.75\%$ $\alpha_0$ ($Z{=}3\text{--}88$); $-1.4\%$ Sr $\Delta\alpha$; $4p1h$/$2p2h$ in open-core clocks \gapnote{Add $4p1h$ in $^3P_0$, $2p2h$ core, \& triples $\Rightarrow$ $0.2\%$ BBR clocks} \tabularnewline
 Reference runtime & $30\text{--}260\,\mathrm{ms}$ single-atom / surface CP / Green's-fn.\ dimers; $0.19\text{--}4.4\,\mathrm{s}$ dense hyperfine-MQDT pairs; $5\text{--}18\,\mathrm{s}$ 2e CI+$GW$ & $2.8\text{--}42.9\,\mathrm{s}$ \texttt{CBS-EA-CCSD(T)} (up to $^{226}\text{Ra}^+$); $4.5\text{--}86\,\mathrm{s}$ Bloch-QDT; $8\text{--}18\,\mathrm{s}$ 4c clocks \& Bloch-MQDT \tabularnewline
 \bottomrule
 \end{tabular}
