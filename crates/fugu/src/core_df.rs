@@ -258,138 +258,146 @@ pub fn solve_frozen_core_rel_hf(
 ///
 /// Returns `(alpha_d(omega), beta_core, dV_dir_rpa)` where `dV_dir_rpa` is the induced
 /// direct dipole screening potential `delta V_dir(r)` added to bare `r`.
-/// Solve the coupled relativistic `j`-subshell RPA dipole response at frequency `omega_au`,
-/// returning `(alpha_d(omega), beta_core, dV_dir_rpa, rpa_u_channels)`.
-pub fn solve_rel_rpa_core_full(
-    z: u32,
-    grid: &FeDvr,
-    g_k: &[Mat<f64>],
-    v_dir: &[f64],
-    orbitals: &[CoreOrbital],
-    omega_au: f64,
-) -> (f64, f64, Vec<f64>, Vec<RpaResponseChannel>) {
-    let n = grid.n();
-    if orbitals.is_empty() {
-        return (0.0, 0.0, vec![0.0; n], Vec::new());
-    }
-    let zf = z as f64;
-    let v_loc: Vec<f64> = grid.r.iter().enumerate().map(|(i, &r)| -zf / r + v_dir[i]).collect();
-    let m_r = FeDvr::zora_mass_factor(&v_loc);
+struct RpaPairChannel {
+    orb_idx: usize,
+    chan_idx: usize,
+    lp: usize,
+    jp: f64,
+    c1: f64,
+}
 
-    // Virtual eigenspectra for every dipole-accessible (l', j', kappa') channel
-    type VirtSpec = (f64, Vec<f64>, Mat<f64>);
-    let mut spec: BTreeMap<(usize, i32), VirtSpec> = BTreeMap::new();
-    let mut chan_keys: Vec<(usize, i32, f64)> = Vec::new();
-    for orb in orbitals {
-        for dl in [-1i32, 1i32] {
-            let lp_i = orb.l as i32 + dl;
-            if lp_i < 0 {
-                continue;
-            }
-            let lp = lp_i as usize;
-            let js: Vec<f64> =
-                if lp == 0 { vec![0.5] } else { vec![lp as f64 - 0.5, lp as f64 + 0.5] };
-            for jp in js {
-                if (jp - orb.j).abs() <= 1.0 + 1.0e-9 {
-                    let kap = kappa_for(lp, jp);
-                    if !chan_keys.iter().any(|&(l0, k0, _)| l0 == lp && k0 == kap) {
-                        chan_keys.push((lp, kap, jp));
+/// Precomputed frequency-independent relativistic TDHF-RPA workspace for a closed-shell core.
+///
+/// Factorizes the virtual channel Hamiltonians, direct-order exchange (`X`) potentials, and
+/// unique crossed-order exchange (`Y`) matvec schedules once per core so solving one or many
+/// optical frequencies avoids redundant eigensolves, 6j evaluations, and duplicate `G^(k)` matvecs.
+pub struct RelRpaWorkspace<'a> {
+    n: usize,
+    grid: &'a FeDvr,
+    g_k: &'a [Mat<f64>],
+    orbitals: &'a [CoreOrbital],
+    /// Virtual `(evals, evecs)` indexed by `chan_idx`.
+    spec: Vec<(Vec<f64>, Mat<f64>)>,
+    pairs: Vec<RpaPairChannel>,
+    /// For each `idx`, pre-summed X-block potentials `(jdx, vec_x)` where `rhs[idx] += vec_x .* u[jdx]`.
+    x_couplings: Vec<Vec<(usize, Vec<f64>)>>,
+    /// Unique Y-block matvec tasks `(jdx, oa_idx, k)` evaluated once per RPA iteration.
+    y_tasks: Vec<(usize, usize, usize)>,
+    /// For each task `t` in `y_tasks`, list of `(idx, ob_idx, coef_y)` targets accumulating
+    /// `rhs[idx] += coef_y * (G^(k) (u[jdx] .* psi_oa)) .* psi_ob`.
+    y_targets: Vec<Vec<(usize, usize, f64)>>,
+}
+
+impl<'a> RelRpaWorkspace<'a> {
+    /// Build a reusable relativistic TDHF-RPA workspace for `(z, grid, g_k, v_dir, orbitals)`.
+    pub fn new(
+        z: u32,
+        grid: &'a FeDvr,
+        g_k: &'a [Mat<f64>],
+        v_dir: &[f64],
+        orbitals: &'a [CoreOrbital],
+    ) -> Self {
+        let n = grid.n();
+        if orbitals.is_empty() {
+            return Self {
+                n,
+                grid,
+                g_k,
+                orbitals,
+                spec: Vec::new(),
+                pairs: Vec::new(),
+                x_couplings: Vec::new(),
+                y_tasks: Vec::new(),
+                y_targets: Vec::new(),
+            };
+        }
+        let zf = z as f64;
+        let v_loc: Vec<f64> = grid.r.iter().enumerate().map(|(i, &r)| -zf / r + v_dir[i]).collect();
+        let m_r = FeDvr::zora_mass_factor(&v_loc);
+
+        let mut chan_keys: Vec<(usize, i32, f64)> = Vec::new();
+        for orb in orbitals {
+            for dl in [-1i32, 1i32] {
+                let lp_i = orb.l as i32 + dl;
+                if lp_i < 0 {
+                    continue;
+                }
+                let lp = lp_i as usize;
+                let js: &[f64] = if lp == 0 { &[0.5] } else { &[lp as f64 - 0.5, lp as f64 + 0.5] };
+                for &jp in js {
+                    if (jp - orb.j).abs() <= 1.0 + 1.0e-9 {
+                        let kap = kappa_for(lp, jp);
+                        if !chan_keys.iter().any(|&(l0, k0, _)| l0 == lp && k0 == kap) {
+                            chan_keys.push((lp, kap, jp));
+                        }
                     }
                 }
             }
         }
-    }
 
-    for &(lp, kap, jp) in &chan_keys {
-        let mut h = grid.build_zora_t(kap, &m_r);
-        for i in 0..n {
-            h[(i, i)] += v_loc[i];
-        }
-        h += build_fock_exchange(lp, jp, orbitals, g_k);
-        let (evals, evecs) = crate::linalg::symmetric_eigen(&h);
-        let n_occ = orbitals.iter().filter(|o| o.l == lp && o.kappa == kap).count();
-        let n_virt = n.saturating_sub(n_occ);
-        let ev_v = evals[n_occ..].to_vec();
-        let vc_v = evecs.subcols(n_occ, n_virt).to_owned();
-        spec.insert((lp, kap), (jp, ev_v, vc_v));
-    }
-
-    // Active excitation channels (orb_idx, lp, kap, jp, c1)
-    struct PairChannel {
-        orb_idx: usize,
-        lp: usize,
-        kap: i32,
-        jp: f64,
-        c1: f64,
-    }
-    let mut pairs = Vec::new();
-    for (oi, orb) in orbitals.iter().enumerate() {
+        let mut spec: Vec<(Vec<f64>, Mat<f64>)> = Vec::with_capacity(chan_keys.len());
         for &(lp, kap, jp) in &chan_keys {
-            if orb.l.abs_diff(lp) == 1 && (orb.j - jp).abs() <= 1.0 + 1.0e-9 {
-                let c1 = ck_j(lp, jp, orb.l, orb.j, 1);
-                if c1.abs() > 1.0e-12 {
-                    pairs.push(PairChannel { orb_idx: oi, lp, kap, jp, c1 });
-                }
-            }
-        }
-    }
-
-    // Precompute core-pair potentials y_k(a, b) = G^(k) * (psi_a .* psi_b)
-    let k_max = g_k.len() - 1;
-    let mut pair_yk: BTreeMap<(usize, usize, usize), Col<f64>> = BTreeMap::new();
-    for (ia, oa) in orbitals.iter().enumerate() {
-        for (ib, ob) in orbitals.iter().enumerate() {
-            if ib < ia {
-                continue;
-            }
-            let mut k = oa.l.abs_diff(ob.l);
-            let k_hi = (oa.l + ob.l).min(k_max);
-            while k <= k_hi {
-                let mut prod = Col::<f64>::zeros(n);
-                for i in 0..n {
-                    prod[i] = oa.psi[i] * ob.psi[i];
-                }
-                let yk = crate::linalg::matvec(&g_k[k], &prod);
-                pair_yk.insert((ia, ib, k), yk.clone());
-                pair_yk.insert((ib, ia, k), yk);
-                k += 2;
-            }
-        }
-    }
-
-    let mut u_vecs: Vec<Col<f64>> = vec![Col::zeros(n); pairs.len()];
-    let w2 = omega_au * omega_au;
-
-    for _iter in 0..60 {
-        let mut drho1 = Col::<f64>::zeros(n);
-        for (idx, pc) in pairs.iter().enumerate() {
-            let ca = &orbitals[pc.orb_idx].psi;
+            let mut h = grid.build_zora_t(kap, &m_r);
             for i in 0..n {
-                drho1[i] += pc.c1 * ca[i] * u_vecs[idx][i];
+                h[(i, i)] += v_loc[i];
+            }
+            h += build_fock_exchange(lp, jp, orbitals, g_k);
+            let (evals, evecs) = crate::linalg::symmetric_eigen(&h);
+            let n_occ = orbitals.iter().filter(|o| o.l == lp && o.kappa == kap).count();
+            let n_virt = n.saturating_sub(n_occ);
+            spec.push((evals[n_occ..].to_vec(), evecs.subcols(n_occ, n_virt).to_owned()));
+        }
+
+        let mut pairs = Vec::new();
+        for (oi, orb) in orbitals.iter().enumerate() {
+            for (ci, &(lp, _kap, jp)) in chan_keys.iter().enumerate() {
+                if orb.l.abs_diff(lp) == 1 && (orb.j - jp).abs() <= 1.0 + 1.0e-9 {
+                    let c1 = ck_j(lp, jp, orb.l, orb.j, 1);
+                    if c1.abs() > 1.0e-12 {
+                        pairs.push(RpaPairChannel { orb_idx: oi, chan_idx: ci, lp, jp, c1 });
+                    }
+                }
             }
         }
-        let dv_dir_vec = Scale(2.0 / 3.0) * crate::linalg::matvec(&g_k[1], &drho1);
 
-        let mut new_u = Vec::with_capacity(pairs.len());
-        let mut max_du = 0.0f64;
+        // Precompute core-pair potentials y_k(a, b) = G^(k) * (psi_a .* psi_b)
+        let k_max = g_k.len() - 1;
+        let mut pair_yk: BTreeMap<(usize, usize, usize), Col<f64>> = BTreeMap::new();
+        for (ia, oa) in orbitals.iter().enumerate() {
+            for (ib, ob) in orbitals.iter().enumerate() {
+                if ib < ia {
+                    continue;
+                }
+                let mut k = oa.l.abs_diff(ob.l);
+                let k_hi = (oa.l + ob.l).min(k_max);
+                while k <= k_hi {
+                    let mut prod = Col::<f64>::zeros(n);
+                    for i in 0..n {
+                        prod[i] = oa.psi[i] * ob.psi[i];
+                    }
+                    let yk = crate::linalg::matvec(&g_k[k], &prod);
+                    pair_yk.insert((ia, ib, k), yk.clone());
+                    pair_yk.insert((ib, ia, k), yk);
+                    k += 2;
+                }
+            }
+        }
+
+        // Precompute X-block summed potential vectors and deduplicated Y-block matvec schedule
+        let n_pairs = pairs.len();
+        let mut x_couplings: Vec<Vec<(usize, Vec<f64>)>> = vec![Vec::new(); n_pairs];
+        let mut y_task_map: BTreeMap<(usize, usize, usize), usize> = BTreeMap::new();
+        let mut y_tasks: Vec<(usize, usize, usize)> = Vec::new();
+        let mut y_targets: Vec<Vec<(usize, usize, f64)>> = Vec::new();
 
         for (idx, pc) in pairs.iter().enumerate() {
             let oa = &orbitals[pc.orb_idx];
-            let mut rhs = Col::<f64>::zeros(n);
-            for i in 0..n {
-                rhs[i] = -pc.c1 * (grid.r[i] + dv_dir_vec[i]) * oa.psi[i];
-            }
-
             for (jdx, pc2) in pairs.iter().enumerate() {
                 let ob = &orbitals[pc2.orb_idx];
-                let u_b = &u_vecs[jdx];
-                if u_b.norm_l2() == 0.0 {
-                    continue;
-                }
-
-                // Direct-order exchange X block
+                // Direct-order exchange X block summed across allowed multipoles k
                 let kx_lo = pc.lp.abs_diff(pc2.lp).max(oa.l.abs_diff(ob.l));
                 let kx_hi = (pc.lp + pc2.lp).min(oa.l + ob.l).min(k_max);
+                let mut acc_x: Option<Vec<f64>> = None;
                 for k in kx_lo..=kx_hi {
                     if !(pc.lp + pc2.lp + k).is_multiple_of(2)
                         || !(oa.l + ob.l + k).is_multiple_of(2)
@@ -412,17 +420,24 @@ pub fn solve_rel_rpa_core_full(
                         * w6
                         * ck_j(pc.lp, pc.jp, pc2.lp, pc2.jp, k)
                         * ck_j(ob.l, ob.j, oa.l, oa.j, k);
-                    if let Some(yk) = pair_yk.get(&(pc.orb_idx, pc2.orb_idx, k)) {
-                        for i in 0..n {
-                            rhs[i] += coef_x * yk[i] * u_b[i];
+                    if coef_x.abs() > 1.0e-15 {
+                        if let Some(yk) = pair_yk.get(&(pc.orb_idx, pc2.orb_idx, k)) {
+                            let buf = acc_x.get_or_insert_with(|| vec![0.0; n]);
+                            let ys = crate::linalg::col_as_slice(yk);
+                            for i in 0..n {
+                                buf[i] += coef_x * ys[i];
+                            }
                         }
                     }
                 }
+                if let Some(vx) = acc_x {
+                    x_couplings[idx].push((jdx, vx));
+                }
 
-                // Crossed-order exchange Y block
+                // Crossed-order exchange Y block grouped by unique (jdx, oa_idx, k)
                 let ky_lo = pc.lp.abs_diff(ob.l).max(oa.l.abs_diff(pc2.lp));
                 let ky_hi = (pc.lp + ob.l).min(oa.l + pc2.lp).min(k_max);
-                for (k, gk_mat) in g_k.iter().enumerate().take(ky_hi + 1).skip(ky_lo) {
+                for k in ky_lo..=ky_hi {
                     if !(pc.lp + ob.l + k).is_multiple_of(2)
                         || !(oa.l + pc2.lp + k).is_multiple_of(2)
                     {
@@ -437,66 +452,184 @@ pub fn solve_rel_rpa_core_full(
                         * w6
                         * ck_j(pc.lp, pc.jp, ob.l, ob.j, k)
                         * ck_j(pc2.lp, pc2.jp, oa.l, oa.j, k);
-                    let mut prod = Col::<f64>::zeros(n);
-                    for i in 0..n {
-                        prod[i] = u_b[i] * oa.psi[i];
+                    if coef_y.abs() > 1.0e-15 {
+                        let task_key = (jdx, pc.orb_idx, k);
+                        let t_idx = *y_task_map.entry(task_key).or_insert_with(|| {
+                            let id = y_tasks.len();
+                            y_tasks.push(task_key);
+                            y_targets.push(Vec::new());
+                            id
+                        });
+                        y_targets[t_idx].push((idx, pc2.orb_idx, coef_y));
                     }
-                    let gk_p = crate::linalg::matvec(gk_mat, &prod);
+                }
+            }
+        }
+
+        Self { n, grid, g_k, orbitals, spec, pairs, x_couplings, y_tasks, y_targets }
+    }
+
+    /// Solve coupled core TDHF-RPA at optical frequency `omega_au`, optionally warm-starting
+    /// from an initial response vector slice `u_init` (e.g. from static or nearby frequency).
+    pub fn solve_omega(
+        &self,
+        omega_au: f64,
+        u_init: Option<&[RpaResponseChannel]>,
+    ) -> (f64, f64, Vec<f64>, Vec<RpaResponseChannel>) {
+        let n = self.n;
+        let n_pairs = self.pairs.len();
+        if n_pairs == 0 {
+            return (0.0, 0.0, vec![0.0; n], Vec::new());
+        }
+
+        let mut u_vecs: Vec<Col<f64>> = vec![Col::zeros(n); n_pairs];
+        if let Some(init) = u_init {
+            for (idx, pc) in self.pairs.iter().enumerate() {
+                if let Some(ch) = init
+                    .iter()
+                    .find(|c| c.oi == pc.orb_idx && c.lp == pc.lp && (c.jp - pc.jp).abs() < 1.0e-6)
+                {
+                    if ch.u.len() == n {
+                        u_vecs[idx] = crate::linalg::col_from_slice(&ch.u);
+                    }
+                }
+            }
+        }
+
+        let w2 = omega_au * omega_au;
+        let mut rhs_all: Vec<Col<f64>> = vec![Col::zeros(n); n_pairs];
+        let mut prod = Col::<f64>::zeros(n);
+        let mut drho1 = Col::<f64>::zeros(n);
+
+        for _iter in 0..60 {
+            for i in 0..n {
+                drho1[i] = 0.0;
+            }
+            let mut u_nonzero = vec![false; n_pairs];
+            for (idx, pc) in self.pairs.iter().enumerate() {
+                let us = crate::linalg::col_as_slice(&u_vecs[idx]);
+                let mut norm2 = 0.0;
+                let ca = &self.orbitals[pc.orb_idx].psi;
+                for i in 0..n {
+                    let ui = us[i];
+                    norm2 += ui * ui;
+                    drho1[i] += pc.c1 * ca[i] * ui;
+                }
+                u_nonzero[idx] = norm2 > 0.0;
+            }
+            let dv_dir_vec = Scale(2.0 / 3.0) * crate::linalg::matvec(&self.g_k[1], &drho1);
+            let dv_s = crate::linalg::col_as_slice(&dv_dir_vec);
+
+            // Seed direct term + pre-summed X-block exchange
+            for (idx, pc) in self.pairs.iter().enumerate() {
+                let oa = &self.orbitals[pc.orb_idx];
+                let r = &mut rhs_all[idx];
+                for i in 0..n {
+                    r[i] = -pc.c1 * (self.grid.r[i] + dv_s[i]) * oa.psi[i];
+                }
+                for (jdx, vx) in &self.x_couplings[idx] {
+                    if !u_nonzero[*jdx] {
+                        continue;
+                    }
+                    let ub = crate::linalg::col_as_slice(&u_vecs[*jdx]);
                     for i in 0..n {
-                        rhs[i] += coef_y * gk_p[i] * ob.psi[i];
+                        r[i] += vx[i] * ub[i];
                     }
                 }
             }
 
-            let (_, ev_v, vc_v) = &spec[&(pc.lp, pc.kap)];
-            let mut coeff = crate::linalg::matvec_tr(vc_v, &rhs);
-            for (m, &ev) in ev_v.iter().enumerate() {
-                let de = ev - oa.energy_au;
-                coeff[m] *= de / (de * de - w2);
+            // Evaluate each unique Y-block matvec ONCE and scatter to all consuming channels
+            for (t_idx, &(jdx, oa_idx, k)) in self.y_tasks.iter().enumerate() {
+                if !u_nonzero[jdx] {
+                    continue;
+                }
+                let ub = crate::linalg::col_as_slice(&u_vecs[jdx]);
+                let oa_psi = &self.orbitals[oa_idx].psi;
+                for i in 0..n {
+                    prod[i] = ub[i] * oa_psi[i];
+                }
+                let gk_p = crate::linalg::matvec(&self.g_k[k], &prod);
+                let gks = crate::linalg::col_as_slice(&gk_p);
+                for &(idx, ob_idx, coef_y) in &self.y_targets[t_idx] {
+                    let ob_psi = &self.orbitals[ob_idx].psi;
+                    let r = &mut rhs_all[idx];
+                    for i in 0..n {
+                        r[i] += coef_y * gks[i] * ob_psi[i];
+                    }
+                }
             }
-            let u_sol = crate::linalg::matvec(vc_v, &coeff);
-            let diff = (&u_sol - &u_vecs[idx]).norm_l2();
-            if diff > max_du {
-                max_du = diff;
+
+            let mut max_du = 0.0f64;
+            for (idx, pc) in self.pairs.iter().enumerate() {
+                let oa = &self.orbitals[pc.orb_idx];
+                let (ev_v, vc_v) = &self.spec[pc.chan_idx];
+                let mut coeff = crate::linalg::matvec_tr(vc_v, &rhs_all[idx]);
+                for (m, &ev) in ev_v.iter().enumerate() {
+                    let de = ev - oa.energy_au;
+                    coeff[m] *= de / (de * de - w2);
+                }
+                let u_sol = crate::linalg::matvec(vc_v, &coeff);
+                let diff = (&u_sol - &u_vecs[idx]).norm_l2();
+                if diff > max_du {
+                    max_du = diff;
+                }
+                for i in 0..n {
+                    u_vecs[idx][i] = 0.4 * u_vecs[idx][i] + 0.6 * u_sol[i];
+                }
             }
-            new_u.push(Scale(0.4) * &u_vecs[idx] + Scale(0.6) * &u_sol);
+
+            if max_du < 1.0e-9 {
+                break;
+            }
         }
 
-        u_vecs = new_u;
-        if max_du < 1.0e-9 {
-            break;
-        }
-    }
-
-    let mut drho1 = Col::<f64>::zeros(n);
-    for (idx, pc) in pairs.iter().enumerate() {
-        let ca = &orbitals[pc.orb_idx].psi;
         for i in 0..n {
-            drho1[i] += pc.c1 * ca[i] * u_vecs[idx][i];
+            drho1[i] = 0.0;
         }
-    }
-    let dv_dir_vec = Scale(2.0 / 3.0) * crate::linalg::matvec(&g_k[1], &drho1);
-    let mut alpha_d = 0.0;
-    for i in 0..n {
-        alpha_d -= (2.0 / 3.0) * grid.r[i] * drho1[i];
-    }
-    let mut beta_core = 0.0;
-    for uv in &u_vecs {
-        beta_core += (1.0 / 3.0) * crate::linalg::dot(uv.as_ref(), uv.as_ref());
-    }
+        for (idx, pc) in self.pairs.iter().enumerate() {
+            let ca = &self.orbitals[pc.orb_idx].psi;
+            let us = crate::linalg::col_as_slice(&u_vecs[idx]);
+            for i in 0..n {
+                drho1[i] += pc.c1 * ca[i] * us[i];
+            }
+        }
+        let dv_dir_vec = Scale(2.0 / 3.0) * crate::linalg::matvec(&self.g_k[1], &drho1);
+        let mut alpha_d = 0.0;
+        for i in 0..n {
+            alpha_d -= (2.0 / 3.0) * self.grid.r[i] * drho1[i];
+        }
+        let mut beta_core = 0.0;
+        for uv in &u_vecs {
+            beta_core += (1.0 / 3.0) * crate::linalg::dot(uv.as_ref(), uv.as_ref());
+        }
 
-    let rpa_channels: Vec<RpaResponseChannel> = pairs
-        .into_iter()
-        .zip(u_vecs)
-        .map(|(pc, u)| RpaResponseChannel {
-            oi: pc.orb_idx,
-            lp: pc.lp,
-            jp: pc.jp,
-            u: crate::linalg::col_as_slice(&u).to_vec(),
-        })
-        .collect();
+        let rpa_channels: Vec<RpaResponseChannel> = self
+            .pairs
+            .iter()
+            .zip(u_vecs)
+            .map(|(pc, u)| RpaResponseChannel {
+                oi: pc.orb_idx,
+                lp: pc.lp,
+                jp: pc.jp,
+                u: crate::linalg::col_as_slice(&u).to_vec(),
+            })
+            .collect();
 
-    (alpha_d, beta_core, crate::linalg::col_as_slice(&dv_dir_vec).to_vec(), rpa_channels)
+        (alpha_d, beta_core, crate::linalg::col_as_slice(&dv_dir_vec).to_vec(), rpa_channels)
+    }
+}
+
+/// Solve the coupled relativistic `j`-subshell RPA dipole response at frequency `omega_au`,
+/// returning `(alpha_d(omega), beta_core, dV_dir_rpa, rpa_u_channels)`.
+pub fn solve_rel_rpa_core_full(
+    z: u32,
+    grid: &FeDvr,
+    g_k: &[Mat<f64>],
+    v_dir: &[f64],
+    orbitals: &[CoreOrbital],
+    omega_au: f64,
+) -> (f64, f64, Vec<f64>, Vec<RpaResponseChannel>) {
+    RelRpaWorkspace::new(z, grid, g_k, v_dir, orbitals).solve_omega(omega_au, None)
 }
 
 /// Backward-compatible wrapper returning `(alpha_d(omega), beta_core, dV_dir_rpa)`.

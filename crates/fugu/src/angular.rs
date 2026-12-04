@@ -463,6 +463,49 @@ pub fn lande_gj_ls(l: usize, s: f64, j: f64) -> f64 {
     1.0 + (G_S - 1.0) * (num / den)
 }
 
+/// Reduced paramagnetic magnetic-moment matrix element `<L, S, J1 || L + g_s S || L, S, J2>`
+/// in `LS` coupling (rank-1 spherical tensor, supporting `Delta J = 0, +-1`).
+pub fn mu_red_lsj(l: usize, s: f64, j1: f64, j2: f64) -> f64 {
+    if (j1 - j2).abs() > 1.0 + 1.0e-9 || (j1 + j2) < 1.0 - 1.0e-9 {
+        return 0.0;
+    }
+    if (j1 - j2).abs() < 1.0e-9 {
+        return lande_gj_ls(l, s, j1) * (j1 * (j1 + 1.0) * (2.0 * j1 + 1.0)).sqrt();
+    }
+    let lf = l as f64;
+    let pref = ((2.0 * j1 + 1.0) * (2.0 * j2 + 1.0)).sqrt();
+    let red_l = if l > 0 {
+        let pl = (lf + s + j2 + 1.0).round() as i32;
+        let sl = if pl.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+        sl * pref * wigner6j(lf, j1, s, j2, lf, 1.0) * (lf * (lf + 1.0) * (2.0 * lf + 1.0)).sqrt()
+    } else {
+        0.0
+    };
+    let red_s = if s > 0.0 {
+        let ps = (lf + s + j1 + 1.0).round() as i32;
+        let ss = if ps.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+        ss * pref * wigner6j(s, j1, lf, j2, s, 1.0) * (s * (s + 1.0) * (2.0 * s + 1.0)).sqrt()
+    } else {
+        0.0
+    };
+    red_l + G_S * red_s
+}
+
+/// Exact paramagnetic magnetic-moment matrix element
+/// `<L, S, J1, m | L_z + g_s S_z | L, S, J2, m>` in `LS` coupling (supports `Delta J = 0, +-1`
+/// Paschen-Back mixing; equals `lande_gj_ls(L, S, J) * m` when `J1 == J2`).
+pub fn mu_z_matrix_elem_lsj(l: usize, s: f64, j1: f64, j2: f64, m: f64) -> f64 {
+    if (j1 - j2).abs() > 1.0 + 1.0e-9 || m.abs() > j1 + 1.0e-9 || m.abs() > j2 + 1.0e-9 {
+        return 0.0;
+    }
+    if (j1 - j2).abs() < 1.0e-9 {
+        return lande_gj_ls(l, s, j1) * m;
+    }
+    let pm = (j1 - m).round() as i32;
+    let sm = if pm.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+    sm * wigner3j(j1, 1.0, j2, -m, 0.0, m) * mu_red_lsj(l, s, j1, j2)
+}
+
 /// Exact `LS -> jj` frame transformation `<((s_c l_c) j_c, (s_r l_r) j_r) J | ((s_c s_r) S, (l_c l_r) L) J>`
 /// (Peper et al. PRX 15, 011009, 2025, Eq. A7).
 #[allow(clippy::too_many_arguments)]
@@ -534,6 +577,57 @@ pub fn u_ls_to_fj_matrix(lr: usize, i_nuc: f64, f_tot: f64) -> FjFrameTransform 
         }
     }
     (fj_chans, ls_chans, u)
+}
+
+/// Channel listing and `jj -> FJ` frame-transformation matrix `(fj_channels, jj_channels, u_mat)`.
+pub type JjToFjFrameTransform = (Vec<(f64, f64)>, Vec<(f64, f64)>, Mat<f64>);
+
+/// Build the exact orthogonal `jj -> FJ` frame transformation matrix `U_{iF, i}` for
+/// an `s_{1/2}` ionic core (`j_c = 1/2`) with nuclear spin `i_nuc`, non-penetrating
+/// Rydberg orbital angular momentum `lr`, and total angular momentum `f_tot`.
+///
+/// Appropriate for high-`L` (`L >= 4`, `G, H, I, ...`) where the centrifugal barrier
+/// suppresses exchange below spin-orbit coupling (Kuroda et al. arXiv:2507.11487 Secs. V-VI).
+///
+/// Returns `(fj_channels, jj_channels, u_mat)` where:
+/// - `fj_channels` lists `(F_c, j_r)` pairs,
+/// - `jj_channels` lists `(j_r, J)` pairs (`J = j_c + j_r`),
+/// - `u_mat` satisfies `u_mat^T * u_mat = I` to machine precision (`< 1e-14`).
+pub fn u_jj_to_fj_matrix(lr: usize, i_nuc: f64, f_tot: f64) -> JjToFjFrameTransform {
+    let mut fj_chans = Vec::new();
+    let fc_list = if i_nuc < 1.0e-9 { vec![0.5] } else { vec![i_nuc - 0.5, i_nuc + 0.5] };
+    let jr_list = if lr == 0 { vec![0.5] } else { vec![lr as f64 - 0.5, lr as f64 + 0.5] };
+    for fc in fc_list {
+        for &jr in &jr_list {
+            if (fc - jr).abs() - 1.0e-9 <= f_tot && f_tot <= fc + jr + 1.0e-9 {
+                fj_chans.push((fc, jr));
+            }
+        }
+    }
+
+    let mut jj_chans = Vec::new();
+    for &jr in &jr_list {
+        for j in [(jr - 0.5).max(0.0), jr + 0.5] {
+            if (j - i_nuc).abs() - 1.0e-9 <= f_tot
+                && f_tot <= j + i_nuc + 1.0e-9
+                && !jj_chans.iter().any(|&(jr0, j0): &(f64, f64)| {
+                    (jr0 - jr).abs() < 1.0e-9 && (j0 - j).abs() < 1.0e-9
+                })
+            {
+                jj_chans.push((jr, j));
+            }
+        }
+    }
+
+    let mut u = Mat::<f64>::zeros(fj_chans.len(), jj_chans.len());
+    for (r, &(fc, jr)) in fj_chans.iter().enumerate() {
+        for (c, &(jr_c, j)) in jj_chans.iter().enumerate() {
+            if (jr - jr_c).abs() < 1.0e-9 {
+                u[(r, c)] = u_jj_to_fj(i_nuc, 0.5, fc, jr, f_tot, j);
+            }
+        }
+    }
+    (fj_chans, jj_chans, u)
 }
 
 /// Reduced electric multipole tensor `<(F_c1, l1 j_r1) F1 || C^(k) || (F_c2, l2 j_r2) F2>`
@@ -673,4 +767,97 @@ pub fn g_f_matrix_elem_fj(
     }
 
     tot / norm
+}
+
+/// Reduced paramagnetic magnetic-moment channel matrix element
+/// `<(J_c I) F_c1, (l_r s_r) j_r1; F1 || g_s J_c + l_r + g_s s_r || (J_c I) F_c2, (l_r s_r) j_r2; F2>`
+/// in the `FJ` basis (rank-1 spherical tensor, supporting `Delta F = 0, +-1`).
+#[allow(clippy::too_many_arguments)]
+pub fn mu_red_fj(
+    i_nuc: f64,
+    jc: f64,
+    lr: usize,
+    fc1: f64,
+    jr1: f64,
+    f1: f64,
+    fc2: f64,
+    jr2: f64,
+    f2: f64,
+) -> f64 {
+    if (f1 - f2).abs() > 1.0 + 1.0e-9 || (f1 + f2) < 1.0 - 1.0e-9 {
+        return 0.0;
+    }
+    let pref_f = ((2.0 * f1 + 1.0) * (2.0 * f2 + 1.0)).sqrt();
+    let mut red_tot = 0.0;
+
+    // 1. Core electronic spin g_s * J_c (diagonal in j_r)
+    if (jr1 - jr2).abs() < 1.0e-9 {
+        let red_jc = (jc * (jc + 1.0) * (2.0 * jc + 1.0)).sqrt();
+        let p_fc = (jc + i_nuc + fc2 + 1.0).round() as i32;
+        let s_fc = if p_fc.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+        let red_fc = s_fc
+            * ((2.0 * fc1 + 1.0) * (2.0 * fc2 + 1.0)).sqrt()
+            * wigner6j(jc, fc1, i_nuc, fc2, jc, 1.0)
+            * red_jc;
+
+        let p_f = (fc1 + jr1 + f2 + 1.0).round() as i32;
+        let s_f = if p_f.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+        red_tot += G_S * s_f * pref_f * wigner6j(fc1, f1, jr1, f2, fc2, 1.0) * red_fc;
+    }
+
+    // 2. Rydberg electron l_r + g_s * s_r (diagonal in F_c)
+    if (fc1 - fc2).abs() < 1.0e-9 {
+        let lf = lr as f64;
+        let red_l = if lr > 0 {
+            let pl = (lf + 0.5 + jr2 + 1.0).round() as i32;
+            let sl = if pl.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+            sl * ((2.0 * jr1 + 1.0) * (2.0 * jr2 + 1.0)).sqrt()
+                * wigner6j(lf, jr1, 0.5, jr2, lf, 1.0)
+                * (lf * (lf + 1.0) * (2.0 * lf + 1.0)).sqrt()
+        } else {
+            0.0
+        };
+        let ps = (lf + 0.5 + jr1 + 1.0).round() as i32;
+        let ss = if ps.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+        let red_s = ss
+            * ((2.0 * jr1 + 1.0) * (2.0 * jr2 + 1.0)).sqrt()
+            * wigner6j(0.5, jr1, lf, jr2, 0.5, 1.0)
+            * (0.5 * 1.5 * 2.0_f64).sqrt();
+        let red_jr = red_l + G_S * red_s;
+
+        let pf = (fc1 + jr2 + f1 + 1.0).round() as i32;
+        let sf = if pf.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+        red_tot += sf * pref_f * wigner6j(jr1, f1, fc1, f2, jr2, 1.0) * red_jr;
+    }
+
+    red_tot
+}
+
+/// Exact paramagnetic magnetic-moment channel matrix element
+/// `<(J_c I) F_c1, (l_r s_r) j_r1; F1 m | g_s J_{c,z} + l_{r,z} + g_s s_{r,z} | (J_c I) F_c2, (l_r s_r) j_r2; F2 m>`
+/// in the `FJ` basis (supports `Delta F = 0, +-1` hyperfine Paschen-Back mixing; equals
+/// `g_f_matrix_elem_fj(...) * m` when `F1 == F2`).
+#[allow(clippy::too_many_arguments)]
+pub fn mu_z_matrix_elem_fj(
+    i_nuc: f64,
+    jc: f64,
+    lr: usize,
+    fc1: f64,
+    jr1: f64,
+    f1: f64,
+    fc2: f64,
+    jr2: f64,
+    f2: f64,
+    m_f: f64,
+) -> f64 {
+    if (f1 - f2).abs() > 1.0 + 1.0e-9 || m_f.abs() > f1 + 1.0e-9 || m_f.abs() > f2 + 1.0e-9 {
+        return 0.0;
+    }
+    if (f1 - f2).abs() < 1.0e-9 {
+        return g_f_matrix_elem_fj(i_nuc, jc, lr, fc1, jr1, fc2, jr2, f1) * m_f;
+    }
+    let pm = (f1 - m_f).round() as i32;
+    let sm = if pm.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+    sm * wigner3j(f1, 1.0, f2, -m_f, 0.0, m_f)
+        * mu_red_fj(i_nuc, jc, lr, fc1, jr1, f1, fc2, jr2, f2)
 }

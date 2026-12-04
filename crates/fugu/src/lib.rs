@@ -46,9 +46,11 @@ pub mod fedvr;
 pub mod fields;
 pub mod hyperfine_mqdt;
 pub(crate) mod linalg;
+pub mod molecule;
 pub mod mqdt_fit;
 pub mod numerov;
 pub mod pair;
+pub mod pair_3d;
 pub mod seaton;
 pub mod uncertainty;
 
@@ -82,7 +84,7 @@ pub use dcb::ritz_qdt::{
 };
 pub use dcb::rpa4c::Rpa4cSolution;
 pub use dcb::sigma_inf::{SigmaInfConfig, SigmaInfEngine};
-pub use divalent::{DivalentAtom, DivalentCoherenceResult, DivalentLevel};
+pub use divalent::{DivalentAtom, DivalentCoherenceResult, DivalentLevel, DivalentPairConfig};
 pub use fields::{
     clausius_mossotti, compute_breit_rabi, compute_cooling_properties,
     compute_hyperfine_tweezer_coherence, compute_lifetime, compute_raman_gate,
@@ -91,7 +93,14 @@ pub use fields::{
     CoolingTransition, DielectricEstimate, LifetimeResult, RamanGateResult,
     SinglePhotonDriveResult, StarkResult, TweezerCoherenceResult, TwoPhotonResult, ZeemanResult,
 };
-pub use hyperfine_mqdt::{HyperfineMqdtAtom, HyperfineMqdtLevel};
+pub use hyperfine_mqdt::{
+    core_polarization_mu_poly, core_polarization_quantum_defect, hydrogenic_fs_mu_shift,
+    HyperfineMqdtAtom, HyperfineMqdtLevel, HyperfinePairConfig,
+};
+pub use molecule::{
+    compute_alkali_rydberg_molecule, compute_divalent_rydberg_molecule, MoleculeConfig,
+    MoleculePecPoint, RydbergMoleculeResult, ScatteringParams, VibrationalBoundState, EA0_TO_DEBYE,
+};
 pub use mqdt_fit::{
     assign_and_predict_queries, asymptotic_mu_ref, build_builtin_mqdt_fit_input,
     fit_mqdt_pole_safe, MqdtBoundRoot, MqdtFitInput, MqdtFitKind, MqdtFitResult, MqdtLevelPoint,
@@ -99,6 +108,10 @@ pub use mqdt_fit::{
 };
 pub use pair::{
     compute_pair_interaction, compute_pair_interaction_ext, compute_resonant_c3,
-    scan_forster_resonances, ForsterCandidate, ForsterScanResult, PairConfig,
-    PairInteractionResult,
+    scan_forster_resonances, DressedPairState, ForsterCandidate, ForsterScanResult, PairConfig,
+    PairInteractionResult, PairSpectrumPoint,
+};
+pub use pair_3d::{
+    compute_pair_3d, solve_single_atom_3d, BareAtomLevel, DressedSingle3DState, FieldGeometry3D,
+    Pair3DConfig, SingleAtom3DResult, SingleAtomManifold,
 };

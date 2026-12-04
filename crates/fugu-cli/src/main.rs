@@ -28,8 +28,9 @@ use fugu::{
     compute_zeeman_map, exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom,
     load_atom_file, run_tier1_monovalent_with_rpa, scan_forster_resonances,
     solve_divalent_ci_rpa_cached, validate_closed_core, AlkaliAtom, BreitMode, DcbConfig,
-    DiracFockAtom, DivalentAtom, HyperfineMqdtAtom, LccsdConfig, MqdtFitInput, NuclearModel,
-    PairConfig, QedConfig, QedModel, Rpa4cSolution, StateSpec, TweezerBeam,
+    DiracFockAtom, DivalentAtom, DivalentPairConfig, HyperfineMqdtAtom, HyperfinePairConfig,
+    LccsdConfig, MqdtFitInput, NuclearModel, PairConfig, QedConfig, QedModel, Rpa4cSolution,
+    StateSpec, TweezerBeam,
 };
 
 const CONTRACT_VERSION: &str = "0.6.0";
@@ -335,6 +336,9 @@ enum Commands {
         /// Angle theta in degrees between quantization axis z and interatomic axis R
         #[arg(long, default_value_t = 0.0)]
         theta: f64,
+        /// Azimuthal angle phi in degrees of interatomic axis R in the lab xy-plane (3D non-collinear mode)
+        #[arg(long, default_value_t = 0.0, allow_hyphen_values = true)]
+        phi: f64,
         /// Magnetic projection m_j or m_F for atom 1 (defaults to +J or +F)
         #[arg(long, allow_hyphen_values = true)]
         mj: Option<f64>,
@@ -344,9 +348,15 @@ enum Commands {
         /// External DC electric field E_z in V/cm
         #[arg(long, default_value_t = 0.0, allow_hyphen_values = true)]
         e_field: f64,
+        /// Optional 3D electric field vector `Ex,Ey,Ez` in V/cm (overrides --e-field for non-collinear fields)
+        #[arg(long, allow_hyphen_values = true)]
+        e_vec: Option<String>,
         /// External magnetic field B_z in Gauss
         #[arg(long, default_value_t = 0.0, allow_hyphen_values = true)]
         b_field: f64,
+        /// Optional 3D magnetic field vector `Bx,By,Bz` in Gauss (overrides --b-field for non-collinear fields)
+        #[arg(long, allow_hyphen_values = true)]
+        b_vec: Option<String>,
         /// Maximum electrostatic multipole order: 3 (R^-3 C6), 4 (+R^-4 C8), or 5 (+R^-5 C5)
         #[arg(long, default_value_t = 3)]
         multipole_order: usize,
@@ -453,6 +463,34 @@ enum Commands {
         /// Minimum core orbital energy (Ha) correlated in LCCSD (0.0 correlates all core shells)
         #[arg(long, default_value_t = -50.0, allow_hyphen_values = true)]
         core_min_ha: f64,
+    },
+    /// Compute sub-Le-Roy (R <= R_LR) Fermi-Omont s/p-wave Rydberg-molecule & trilobite PECs and vibrational states
+    Molecule {
+        /// Rydberg atom isotope name (e.g. 87Rb, 133Cs, 88Sr, 174Yb)
+        species: String,
+        /// Target Rydberg state (e.g. 35S1/2, 36S1/2, 30_1S0, 35_1S0)
+        state: String,
+        /// Optional ground-state perturber species (defaults to <species>)
+        #[arg(long)]
+        perturber: Option<String>,
+        /// Optional override for zero-energy s-wave scattering length a_s(0) in a0
+        #[arg(long, allow_hyphen_values = true)]
+        a_s0: Option<f64>,
+        /// Disable Omont p-wave gradient term (s-wave only ablation)
+        #[arg(long)]
+        no_p_wave: bool,
+        /// Minimum internuclear distance in a0 (auto-selected from 0.35 nu^2 if omitted)
+        #[arg(long)]
+        r_min_a0: Option<f64>,
+        /// Maximum internuclear distance in a0 (auto-selected from 2.45 nu^2 if omitted)
+        #[arg(long)]
+        r_max_a0: Option<f64>,
+        /// Number of uniform internuclear grid points
+        #[arg(long, default_value_t = 180)]
+        steps: usize,
+        /// Principal quantum number window +-dn for low-L states
+        #[arg(long, default_value_t = 1)]
+        dn: usize,
     },
     /// Emit machine-readable CLI contract metadata for manual generation
     Reference,
@@ -2538,17 +2576,202 @@ fn main() -> Result<()> {
             r_max,
             steps,
             theta,
+            phi,
             mj,
             mj2,
             e_field,
+            e_vec,
             b_field,
+            b_vec,
             multipole_order,
             omega_mhz,
             dn,
         } => {
+            let parse_vec3 = |raw: &Option<String>,
+                              z_fallback: f64,
+                              name: &str|
+             -> Result<[f64; 3]> {
+                if let Some(s) = raw {
+                    let parts: Vec<&str> = s.split(',').collect();
+                    if parts.len() != 3 {
+                        bail!("{name} must have three comma-separated numbers `x,y,z`, got `{s}`");
+                    }
+                    let x: f64 = parts[0].trim().parse()?;
+                    let y: f64 = parts[1].trim().parse()?;
+                    let z: f64 = parts[2].trim().parse()?;
+                    Ok([x, y, z])
+                } else {
+                    Ok([0.0, 0.0, z_fallback])
+                }
+            };
+            let e_v3 = parse_vec3(e_vec, *e_field, "--e-vec")?;
+            let b_v3 = parse_vec3(b_vec, *b_field, "--b-vec")?;
+            let geom_3d = fugu::FieldGeometry3D {
+                e_vec_v_cm: e_v3,
+                b_vec_gauss: b_v3,
+                theta_deg: *theta,
+                phi_deg: *phi,
+                quantization_axis: None,
+            };
+            let is_non_collinear = !geom_3d.is_collinear_fields() || phi.abs() > 1.0e-12;
+
             let (data1, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
             let sp1 = StateSpec::parse(&state_str)?;
-            if data1.is_one_valence() {
+            let data2 = if let Some(ref sp2_name) = species2 {
+                if sp2_name != &data1.species {
+                    load_atom(sp2_name)?
+                } else {
+                    data1.clone()
+                }
+            } else {
+                data1.clone()
+            };
+            let is_hetero_species = data1.species != data2.species;
+            let use_pair_3d = is_non_collinear
+                || (is_hetero_species && (!data1.is_one_valence() || !data2.is_one_valence()));
+
+            if use_pair_3d {
+                let sp2 = if let Some(ref s2_str) = state2 {
+                    StateSpec::parse(s2_str)?
+                } else {
+                    sp1.clone()
+                };
+                let order = (*multipole_order).clamp(3, 5);
+                let need_d2 = order >= 4 || geom_3d.b_mag_gauss() > 1.0e-12;
+                let build_manifold = |data: &fugu::AtomData,
+                                      sp: &StateSpec,
+                                      m_opt: Option<f64>|
+                 -> Result<(fugu::SingleAtomManifold, bool)> {
+                    if data.is_one_valence() {
+                        let atom = AlkaliAtom::new_with_cache(data.clone(), cache.as_deref())?;
+                        let mv = m_opt.unwrap_or(sp.j);
+                        let l_max = (sp.l + 2).max(3);
+                        Ok((
+                            fugu::SingleAtomManifold::from_alkali(
+                                &atom,
+                                (sp.n, sp.l, sp.j, mv),
+                                (*dn).max(3),
+                                l_max,
+                                need_d2,
+                            )?,
+                            false,
+                        ))
+                    } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
+                        let hf = HyperfineMqdtAtom::new(data.clone())?;
+                        let lv = hf.find_level(sp.l, sp.f.unwrap(), sp.nu_target, sp.n)?;
+                        let mv = m_opt.unwrap_or(-lv.f);
+                        let l_max = (lv.l + 2).max(3);
+                        Ok((
+                            fugu::SingleAtomManifold::from_hyperfine(
+                                &hf,
+                                &lv,
+                                mv,
+                                (*dn).max(3),
+                                l_max,
+                                need_d2,
+                            )?,
+                            true,
+                        ))
+                    } else {
+                        let atom = DivalentAtom::new(data.clone())?;
+                        let mv = m_opt.unwrap_or(sp.j);
+                        let l_max = (sp.l + 2).max(3);
+                        Ok((
+                            fugu::SingleAtomManifold::from_divalent(
+                                &atom,
+                                (sp.n, sp.l, sp.s.round() as usize, sp.j, mv),
+                                (*dn).max(3),
+                                l_max,
+                                need_d2,
+                            )?,
+                            false,
+                        ))
+                    }
+                };
+                let (m1, is_fj1) = build_manifold(&data1, &sp1, *mj)?;
+                let m2_default =
+                    if species2.is_none() && state2.is_none() { Some(m1.m_target) } else { *mj2 };
+                let (m2, is_fj2) = build_manifold(&data2, &sp2, m2_default)?;
+                let cfg3d =
+                    fugu::Pair3DConfig::new(geom_3d, order, *r_min, *r_max, *steps, *omega_mhz);
+                let res = fugu::compute_pair_3d(&m1, &m2, &cfg3d)?;
+                let unc = if data1.is_one_valence() && data2.is_one_valence() {
+                    alkali_pair_unc(sp1.l.max(sp2.l), &res)
+                } else {
+                    divalent_pair_ext_unc(&res, is_fj1 || is_fj2)
+                };
+                if cli.json {
+                    #[derive(Serialize)]
+                    struct PairWrap {
+                        #[serde(flatten)]
+                        result: fugu::PairInteractionResult,
+                        uncertainty: fugu::uncertainty::PairUncertainty,
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&PairWrap { result: res, uncertainty: unc })?
+                    );
+                } else {
+                    println!(
+                        "3D/Heteronuclear Pair |{} {} (m={:+.1}), {} {} (m={:+.1})⟩  (θ = {:.1}°, φ = {:.1}°, order = R^-{}, basis = {})",
+                        res.species,
+                        res.state,
+                        res.mj,
+                        res.species2,
+                        res.state2,
+                        res.mj2,
+                        res.theta_deg,
+                        res.phi_deg.unwrap_or(0.0),
+                        res.multipole_order,
+                        res.basis_size
+                    );
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────"
+                    );
+                    if let (Some(ev), Some(bv)) = (res.e_vec_v_cm, res.b_vec_gauss) {
+                        println!(
+                            "  fields (3D)      E = ({:.4}, {:.4}, {:.4}) V/cm,  B = ({:.2}, {:.2}, {:.2}) G",
+                            ev[0], ev[1], ev[2], bv[0], bv[1], bv[2]
+                        );
+                    }
+                    if res.multipole_order >= 5 {
+                        println!(
+                            "  first-order C₅   {:+.4} ± {:.4} GHz·μm⁵",
+                            res.c5_ghz_um5,
+                            unc.c5_ghz_um5_unc.unwrap_or(0.0)
+                        );
+                    }
+                    println!(
+                        "  asymptotic C₆    {:+.3} ± {:.3} GHz·μm⁶   ({:.1}%)",
+                        res.c6_ghz_um6,
+                        unc.c6_ghz_um6_unc,
+                        100.0 * unc.c6_rel_unc
+                    );
+                    if res.multipole_order >= 4 {
+                        println!(
+                            "  dipole-quad C₈   {:+.3} ± {:.3} GHz·μm⁸",
+                            res.c8_ghz_um8,
+                            unc.c8_ghz_um8_unc.unwrap_or(0.0)
+                        );
+                    }
+                    println!(
+                        "  blockade R_b     {:.3} ± {:.3} μm  (at Ω/2π = {:.2} MHz)",
+                        res.blockade_radius_um, unc.blockade_radius_um_unc, res.omega_mhz
+                    );
+                    println!("  Le Roy R_LR      {:.3} μm", res.le_roy_radius_um);
+                    for pt in &res.curve {
+                        let pv = if res.multipole_order >= 4 {
+                            pt.perturbative_total_mhz
+                        } else {
+                            pt.perturbative_c6_mhz
+                        };
+                        println!(
+                            "  R = {:>6.3} μm | V = {:>+11.3} MHz (pert {:>+11.3}) | ov = {:.4} | {}",
+                            pt.r_um, pt.energy_shift_mhz, pv, pt.target_overlap_sq, pt.dominant_admixture
+                        );
+                    }
+                }
+            } else if data1.is_one_valence() {
                 let sp2 = if let Some(ref s2_str) = state2 {
                     StateSpec::parse(s2_str)?
                 } else {
@@ -2669,6 +2892,7 @@ fn main() -> Result<()> {
                         "  blockade R_b     {:.3} ± {:.3} μm  (at Ω/2π = {:.2} MHz)",
                         res.blockade_radius_um, unc.blockade_radius_um_unc, res.omega_mhz
                     );
+                    println!("  Le Roy R_LR      {:.3} μm", res.le_roy_radius_um);
                     println!("  est. 1σ          {}", unc.basis);
                     if let Some(ref c) = unc.caveat {
                         println!("  caveat           {c}");
@@ -2712,27 +2936,49 @@ fn main() -> Result<()> {
                     }
                 }
             } else {
+                let sp2 = if let Some(ref s2_str) = state2 {
+                    StateSpec::parse(s2_str)?
+                } else {
+                    sp1.clone()
+                };
                 let is_fj = sp1.f.is_some() && data1.nuclear_spin_i.value > 0.0;
                 let res = if is_fj {
                     let hf = HyperfineMqdtAtom::new(data1)?;
-                    let lv = hf.find_level(sp1.l, sp1.f.unwrap(), sp1.nu_target, sp1.n)?;
-                    let mf_v = mj.unwrap_or(-lv.f);
-                    hf.compute_pair_interaction(
-                        &lv, mf_v, *theta, *b_field, *r_min, *r_max, *steps, *omega_mhz, *dn,
-                    )?
+                    let lv1 = hf.find_level(sp1.l, sp1.f.unwrap(), sp1.nu_target, sp1.n)?;
+                    let lv2 = if state2.is_some() {
+                        let f2 = sp2.f.ok_or_else(|| {
+                            anyhow::anyhow!("second hyperfine state must specify _F<val>")
+                        })?;
+                        hf.find_level(sp2.l, f2, sp2.nu_target, sp2.n)?
+                    } else {
+                        lv1.clone()
+                    };
+                    let mf1_v = mj.unwrap_or(-lv1.f);
+                    let mf2_v =
+                        mj2.unwrap_or_else(|| if state2.is_none() { mf1_v } else { -lv2.f });
+                    let mut cfg = HyperfinePairConfig::homonuclear(
+                        &lv1, mf1_v, *theta, *b_field, *r_min, *r_max, *steps, *omega_mhz,
+                    );
+                    cfg.target_b = &lv2;
+                    cfg.mf_b = mf2_v;
+                    cfg.e_field_v_cm = *e_field;
+                    cfg.multipole_order = *multipole_order;
+                    cfg.dn = (*dn).max(3);
+                    hf.compute_pair_interaction_ext(&cfg)?
                 } else {
                     let atom = DivalentAtom::new(data1)?;
-                    let mj_v = mj.unwrap_or(sp1.j);
-                    atom.compute_pair_interaction(
-                        (sp1.n, sp1.l, sp1.s.round() as usize, sp1.j, mj_v),
-                        *theta,
-                        *b_field,
-                        *r_min,
-                        *r_max,
-                        *steps,
-                        *omega_mhz,
-                        *dn,
-                    )?
+                    let mj1_v = mj.unwrap_or(sp1.j);
+                    let mj2_v = mj2.unwrap_or_else(|| if state2.is_none() { mj1_v } else { sp2.j });
+                    let s1_pair = (sp1.n, sp1.l, sp1.s.round() as usize, sp1.j, mj1_v);
+                    let s2_pair = (sp2.n, sp2.l, sp2.s.round() as usize, sp2.j, mj2_v);
+                    let mut cfg = DivalentPairConfig::homonuclear(
+                        s1_pair, *theta, *b_field, *r_min, *r_max, *steps, *omega_mhz,
+                    );
+                    cfg.state_b = s2_pair;
+                    cfg.e_field_v_cm = *e_field;
+                    cfg.multipole_order = *multipole_order;
+                    cfg.dn = (*dn).max(3);
+                    atom.compute_pair_interaction_ext(&cfg)?
                 };
                 let unc = divalent_pair_ext_unc(&res, is_fj);
                 if cli.json {
@@ -2749,16 +2995,30 @@ fn main() -> Result<()> {
                 } else {
                     let kind_lbl = if is_fj { "Hyperfine FJ pair" } else { "Divalent MQDT pair" };
                     println!(
-                        "{kind_lbl} {} |{}, {}⟩  (m = {:.1}, θ = {:.1}°, basis = {})",
-                        res.species, res.state, res.state, res.mj, res.theta_deg, res.basis_size
+                        "{kind_lbl} {} |{} (m={:+.1}), {} (m={:+.1})⟩  (θ = {:.1}°, order = R^-{}, basis = {})",
+                        res.species,
+                        res.state,
+                        res.mj,
+                        res.state2,
+                        res.mj2,
+                        res.theta_deg,
+                        res.multipole_order,
+                        res.basis_size
                     );
                     println!(
                         "──────────────────────────────────────────────────────────────────────"
                     );
-                    if res.b_field_gauss.abs() > 0.0 {
+                    if res.e_field_v_cm.abs() > 0.0 || res.b_field_gauss.abs() > 0.0 {
                         println!(
-                            "  magnetic field   B = {:.2} G   (asymp shift {:+.3} MHz)",
-                            res.b_field_gauss, res.asymptotic_field_shift_mhz
+                            "  external fields  E = {:.4} V/cm,  B = {:.2} G   (asymp shift {:+.3} MHz)",
+                            res.e_field_v_cm, res.b_field_gauss, res.asymptotic_field_shift_mhz
+                        );
+                    }
+                    if res.multipole_order >= 5 {
+                        println!(
+                            "  first-order C₅   {:+.4} ± {:.4} GHz·μm⁵",
+                            res.c5_ghz_um5,
+                            unc.c5_ghz_um5_unc.unwrap_or(0.0)
                         );
                     }
                     println!(
@@ -2767,10 +3027,18 @@ fn main() -> Result<()> {
                         unc.c6_ghz_um6_unc,
                         100.0 * unc.c6_rel_unc
                     );
+                    if res.multipole_order >= 4 {
+                        println!(
+                            "  dipole-quad C₈   {:+.3} ± {:.3} GHz·μm⁸",
+                            res.c8_ghz_um8,
+                            unc.c8_ghz_um8_unc.unwrap_or(0.0)
+                        );
+                    }
                     println!(
                         "  blockade R_b     {:.3} ± {:.3} μm  (at Ω/2π = {:.2} MHz)",
                         res.blockade_radius_um, unc.blockade_radius_um_unc, res.omega_mhz
                     );
+                    println!("  Le Roy R_LR      {:.3} μm", res.le_roy_radius_um);
                     println!("  est. 1σ          {}", unc.basis);
                     if let Some(ref c) = unc.caveat {
                         println!("  caveat           {c}");
@@ -2791,18 +3059,37 @@ fn main() -> Result<()> {
                         );
                     }
                     println!("\nNon-perturbative pair potential V(R, θ)");
+                    let pert_hdr =
+                        if res.multipole_order >= 4 { "V_pert [MHz]" } else { "C₆/R⁶ [MHz]" };
                     println!(
-                        "  {:>7}  {:>12}  {:>12}  {:>8}  {:<28}",
-                        "R [μm]", "V_exact [MHz]", "C₆/R⁶ [MHz]", "overlap", "top admixture"
+                        "  {:>7}  {:>12}  {:>12}  {:>8}  {:>10}  {:<28}",
+                        "R [μm]",
+                        "V_exact [MHz]",
+                        pert_hdr,
+                        "overlap",
+                        "intr [MHz]",
+                        "top admixture"
                     );
                     for pt in &res.curve {
+                        let pv = if res.multipole_order >= 4 {
+                            pt.perturbative_total_mhz
+                        } else {
+                            pt.perturbative_c6_mhz
+                        };
+                        let intr = pt
+                            .nearest_intruder_mhz
+                            .map(|v| format!("{v:+.1}"))
+                            .unwrap_or_else(|| "-".to_string());
+                        let lr_tag = if pt.beyond_le_roy { " [<=R_LR]" } else { "" };
                         println!(
-                            "  {:>7.3}  {:>+12.3}  {:>+12.3}  {:>8.4}  {:<28}",
+                            "  {:>7.3}  {:>+12.3}  {:>+12.3}  {:>8.4}  {:>10}  {}{}",
                             pt.r_um,
                             pt.energy_shift_mhz,
-                            pt.perturbative_c6_mhz,
+                            pv,
                             pt.target_overlap_sq,
-                            pt.dominant_admixture
+                            intr,
+                            pt.dominant_admixture,
+                            lr_tag
                         );
                     }
                 }
@@ -4267,6 +4554,88 @@ fn main() -> Result<()> {
                     out.lccsd_time_s,
                     out.df_time_s + out.lccsd_time_s
                 );
+            }
+        }
+        Commands::Molecule {
+            species,
+            state,
+            perturber,
+            a_s0,
+            no_p_wave,
+            r_min_a0,
+            r_max_a0,
+            steps,
+            dn,
+        } => {
+            let data = load_atom(species)?;
+            let pert_name = perturber.as_deref().unwrap_or(&data.species);
+            let pert_data = load_atom(pert_name)?;
+            let mut scatt = fugu::ScatteringParams::for_species(pert_name)?;
+            if let Some(a0) = a_s0 {
+                scatt.a_s0_au = *a0;
+            }
+            let mut cfg = fugu::MoleculeConfig::new(scatt);
+            cfg.include_p_wave = !*no_p_wave;
+            cfg.r_min_a0 = *r_min_a0;
+            cfg.r_max_a0 = *r_max_a0;
+            cfg.steps = *steps;
+            cfg.dn = *dn;
+
+            let sp = StateSpec::parse(state)?;
+            let res = if data.is_one_valence() {
+                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+                fugu::compute_alkali_rydberg_molecule(
+                    &atom,
+                    (sp.n, sp.l, sp.j),
+                    pert_data.mass_amu.value,
+                    &cfg,
+                )?
+            } else {
+                let atom = DivalentAtom::new(data)?;
+                fugu::compute_divalent_rydberg_molecule(
+                    &atom,
+                    (sp.n, sp.l, sp.s.round() as usize, sp.j),
+                    pert_data.mass_amu.value,
+                    &cfg,
+                )?
+            };
+            if cli.json {
+                println!("{}", serde_json::to_string_pretty(&res)?);
+            } else {
+                println!(
+                    "Sub-Le-Roy Fermi-Omont Rydberg Molecule {}({}) + {}(ground)",
+                    res.rydberg_species, res.state, res.perturber_species
+                );
+                println!("──────────────────────────────────────────────────────────────────────");
+                println!(
+                    "  nu_eff             {:.4}   (outer turning point {:.0} a0 = {:.3} um; R_LR = {:.3} um)",
+                    res.nu_eff, res.outer_turning_point_a0, res.outer_turning_point_um, res.le_roy_radius_um
+                );
+                println!(
+                    "  scattering         a_s(0) = {:.2} a0, alpha_0 = {:.1} a0^3, p-wave = {}",
+                    res.scattering.a_s0_au, res.scattering.alpha_pert_au, res.include_p_wave
+                );
+                println!(
+                    "  target well        {:+.3} MHz at R = {:.1} a0   (basis = {})",
+                    res.target_well_depth_mhz, res.target_well_r_a0, res.basis_size
+                );
+                println!(
+                    "  trilobite well     {:+.3} GHz   (max permanent dipole = {:.1} Debye)",
+                    res.trilobite_well_depth_ghz, res.trilobite_max_dipole_debye
+                );
+                if !res.vibrational_states.is_empty() {
+                    println!("\nBound vibrational states");
+                    println!(
+                        "  {:>4}  {:>14}  {:>12}  {:>12}",
+                        "v", "E_v [MHz]", "<R> [a0]", "rms [a0]"
+                    );
+                    for vb in &res.vibrational_states {
+                        println!(
+                            "  {:>4}  {:>+14.3}  {:>12.1}  {:>12.1}",
+                            vb.v, vb.binding_energy_mhz, vb.mean_r_a0, vb.rms_width_a0
+                        );
+                    }
+                }
             }
         }
     }

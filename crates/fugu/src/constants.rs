@@ -234,8 +234,9 @@ impl StateSpec {
     /// `54_F1/2`, `54.28_S_F1/2`, `54_P_F3/2`, or `50_S_F9/2`.
     pub fn parse(raw: &str) -> Result<Self> {
         let s = raw.trim();
-        // Split optional `_F<val>` suffix for hyperfine levels
-        let (main, f_val) = if let Some(idx) = s.find("_F") {
+        // Split optional `_F<val>` suffix for hyperfine levels (use rfind so `_F_F3/2`
+        // for orbital L=3 splits on the hyperfine `_F3/2` suffix rather than orbital `_F`).
+        let (main, f_val) = if let Some(idx) = s.rfind("_F") {
             let f_str = &s[idx + 2..];
             let f_num = parse_half_int(f_str)?;
             (&s[..idx], Some(f_num))

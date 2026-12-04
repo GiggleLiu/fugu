@@ -77,7 +77,8 @@ fn exact_hydrogen_seaton_n150_and_trk_gauge() {
 #[test]
 fn atom_catalog_and_state_parser() {
     let all = list_atoms().unwrap();
-    assert_eq!(all.len(), 27);
+    assert_eq!(all.len(), 28);
+    assert!(all.iter().any(|a| a.species == "173Yb"));
     let s1 = StateSpec::parse("70S1/2").unwrap();
     assert_eq!((s1.n, s1.l, s1.j), (70, 0, 0.5));
     let s2 = StateSpec::parse("15_1D2").unwrap();

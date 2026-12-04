@@ -24,7 +24,7 @@ fn run_json(args: &[&str]) -> Value {
 #[test]
 fn cli_every_subcommand_emits_valid_json() {
     let atoms = run_json(&["atom", "list"]);
-    assert_eq!(atoms.as_array().unwrap().len(), 27);
+    assert_eq!(atoms.as_array().unwrap().len(), 28);
 
     let rb = run_json(&["atom", "show", "87Rb"]);
     assert_eq!(rb["species"], "87Rb");

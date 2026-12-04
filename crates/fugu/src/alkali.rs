@@ -1204,8 +1204,15 @@ impl AlkaliAtom {
 
     /// Continuum-complete ground-state dynamic polarizability `alpha_0(omega)` in `a0^3`
     /// solved via exact FE-DVR Sternheimer equations `(H_{Pj} - E_0 +- omega) psi^(1) = d_eff * psi_0`
-    /// plus frequency-dependent relativistic RPA core polarizability.
-    pub fn ground_dynamic_pol_au(&self, omega_au: f64, de_hfs_au: f64) -> (f64, f64) {
+    /// using pre-solved core RPA screening `(alpha_core, dv_rpa, rpa_u)`.
+    fn ground_dynamic_pol_with_rpa(
+        &self,
+        omega_au: f64,
+        de_hfs_au: f64,
+        alpha_core: f64,
+        dv_rpa: &[f64],
+        rpa_u: &[crate::core_df::RpaResponseChannel],
+    ) -> (f64, f64) {
         let n_grid = self.grid.n();
         let n_core_s = crate::constants::core_shells_by_l_znet(
             self.data.atomic_number(),
@@ -1222,25 +1229,6 @@ impl AlkaliAtom {
         let e0 = ev_s[n_core_s] + de_hfs_mu;
         let psi0_slice = crate::linalg::mat_col_as_slice(v_s, n_core_s);
 
-        // Frequency-dependent core RPA polarizability (direct + exchange; static if omega == 0)
-        let (alpha_core, _, dv_rpa, rpa_u) = if omega_au.abs() < 1.0e-12 {
-            (
-                self.core.alpha_d_rpa_0,
-                self.core.beta_rpa_0,
-                self.core.dv_rpa_0.clone(),
-                self.core.rpa_u_0.clone(),
-            )
-        } else {
-            solve_rel_rpa_core_full(
-                self.data.atomic_number(),
-                &self.grid,
-                &self.g_k,
-                &self.core.v_dir,
-                &self.core.orbitals,
-                omega_au,
-            )
-        };
-
         let mut alpha_val = 0.0;
         // Exact spherical-averaged dipole prefactor: 1 / (3 * (2*j0 + 1)) = 1/6 for j0 = 1/2
         // since apply_rpa_dipole_to_vec already incorporates the exact reduced matrix element <Pj || d_RPA || S1/2>.
@@ -1255,8 +1243,8 @@ impl AlkaliAtom {
                 &self.grid,
                 &self.g_k,
                 &self.core.orbitals,
-                &dv_rpa,
-                &rpa_u,
+                dv_rpa,
+                rpa_u,
             );
             // Project out occupied p core orbitals via level shift +50 Ha
             let mut m_plus = h_p.clone();
@@ -1291,6 +1279,31 @@ impl AlkaliAtom {
         }
 
         (alpha_val + alpha_core, alpha_core)
+    }
+
+    /// Continuum-complete ground-state dynamic polarizability `alpha_0(omega)` in `a0^3`
+    /// solved via exact FE-DVR Sternheimer equations `(H_{Pj} - E_0 +- omega) psi^(1) = d_eff * psi_0`
+    /// plus frequency-dependent relativistic RPA core polarizability.
+    pub fn ground_dynamic_pol_au(&self, omega_au: f64, de_hfs_au: f64) -> (f64, f64) {
+        if omega_au.abs() < 1.0e-12 {
+            self.ground_dynamic_pol_with_rpa(
+                omega_au,
+                de_hfs_au,
+                self.core.alpha_d_rpa_0,
+                &self.core.dv_rpa_0,
+                &self.core.rpa_u_0,
+            )
+        } else {
+            let (alpha_core, _, dv_rpa, rpa_u) = solve_rel_rpa_core_full(
+                self.data.atomic_number(),
+                &self.grid,
+                &self.g_k,
+                &self.core.v_dir,
+                &self.core.orbitals,
+                omega_au,
+            );
+            self.ground_dynamic_pol_with_rpa(omega_au, de_hfs_au, alpha_core, &dv_rpa, &rpa_u)
+        }
     }
 
     /// Valence-core Pauli-blocking counterterm `delta_alpha_vc(omega)` (`a0^3`) subtracting the
@@ -1406,11 +1419,24 @@ impl AlkaliAtom {
         let span2 = span * span;
         let mut a = w_lo + 0.03 * span;
         let mut b = w_hi - 0.03 * span;
+        // Build reusable frequency-independent core RPA workspace ONCE for the entire tune-out scan
+        // and warm-start each frequency point from the previous solution (exact to < 1e-12).
+        let rpa_ws = crate::core_df::RelRpaWorkspace::new(
+            self.data.atomic_number(),
+            &self.grid,
+            &self.g_k,
+            &self.core.v_dir,
+            &self.core.orbitals,
+        );
+        let mut last_u: Vec<crate::core_df::RpaResponseChannel> = self.core.rpa_u_0.clone();
+
         // Multiply by (w - w_lo)*(w_hi - w)/span^2 > 0 to cancel the D1 and D2 poles:
         // the normalized pole-cleared function g(w) is smooth and nearly linear across the
         // bracket, so Illinois regula falsi converges in ~6 evaluations instead of 45.
-        let eval_g = |w: f64| -> (f64, f64, f64) {
-            let (alpha, a_core) = self.ground_dynamic_pol_au(w, de_hfs);
+        let mut eval_g = |w: f64| -> (f64, f64, f64) {
+            let (a_core, _, dv_rpa, rpa_u) = rpa_ws.solve_omega(w, Some(&last_u));
+            let (alpha, _) = self.ground_dynamic_pol_with_rpa(w, de_hfs, a_core, &dv_rpa, &rpa_u);
+            last_u = rpa_u;
             let g = alpha * ((w - w_lo) * (w_hi - w) / span2);
             (alpha, g, a_core)
         };

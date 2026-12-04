@@ -58,6 +58,30 @@ pub struct ForsterScanResult {
     pub candidates: Vec<ForsterCandidate>,
 }
 
+fn default_open_fraction() -> f64 {
+    1.0
+}
+
+/// One dressed pair eigenstate at a given interatomic separation `R` for short-range
+/// "spaghetti" spectra and blockade-violation diagnostics.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DressedPairState {
+    pub energy_shift_mhz: f64,
+    pub target_overlap_sq: f64,
+    /// Expectation value of the product open-channel probability `P_open(A) * P_open(B)`.
+    /// Values `< 1.0` quantify short-range closed-channel perturber leakage.
+    #[serde(default = "default_open_fraction")]
+    pub open_channel_fraction: f64,
+    pub dominant_basis_label: String,
+}
+
+/// Collection of near-resonant dressed pair eigenstates at a single separation `R`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PairSpectrumPoint {
+    pub r_um: f64,
+    pub states: Vec<DressedPairState>,
+}
+
 /// One distance point on a non-perturbative pair potential curve `V(R, theta)`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PairCurvePoint {
@@ -68,9 +92,18 @@ pub struct PairCurvePoint {
     pub perturbative_total_mhz: f64,
     pub target_overlap_sq: f64,
     pub dominant_admixture: String,
+    /// Product open-channel probability `P_open(A) * P_open(B)` of the tracked pair eigenstate.
+    #[serde(default = "default_open_fraction")]
+    pub open_channel_fraction: f64,
+    /// Energy shift (`MHz`, signed) of the non-target dressed pair eigenstate closest to zero detuning.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nearest_intruder_mhz: Option<f64>,
+    /// True when `r_um <= le_roy_radius_um` (wavefunction overlap invalidates pure multipole expansion).
+    #[serde(default)]
+    pub beyond_le_roy: bool,
 }
 
-/// Complete two-atom interaction calculation for a homonuclear or heteronuclear alkali pair.
+/// Complete two-atom interaction calculation for a homonuclear or heteronuclear pair.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PairInteractionResult {
     pub species: String,
@@ -83,10 +116,16 @@ pub struct PairInteractionResult {
     #[serde(default)]
     pub mj2: f64,
     pub theta_deg: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub phi_deg: Option<f64>,
     #[serde(default)]
     pub e_field_v_cm: f64,
     #[serde(default)]
     pub b_field_gauss: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub e_vec_v_cm: Option<[f64; 3]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub b_vec_gauss: Option<[f64; 3]>,
     #[serde(default)]
     pub multipole_order: usize,
     #[serde(default)]
@@ -101,10 +140,20 @@ pub struct PairInteractionResult {
     #[serde(default)]
     pub c8_ghz_um8: f64,
     pub blockade_radius_um: f64,
+    /// Le Roy radius `R_LR = 2 * (sqrt(<r_A^2>) + sqrt(<r_B^2>))` in `um`.
+    /// Multipole expansion breaks down for `R <= R_LR`.
+    #[serde(default)]
+    pub le_roy_radius_um: f64,
     pub omega_mhz: f64,
     pub basis_size: usize,
     pub top_forster_channels: Vec<ForsterChannel>,
     pub curve: Vec<PairCurvePoint>,
+    /// Nearby dressed pair eigenstates vs `R` ("Rydberg spaghetti" / blockade-violation map).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub spaghetti_spectrum: Vec<PairSpectrumPoint>,
+    /// Diagnostic warnings for short-range breakdown (Le Roy overlap, blockade intruders, perturber leakage).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub short_range_warnings: Vec<String>,
 }
 
 /// Configuration for a generalized two-atom alkali interaction calculation.
@@ -779,9 +828,15 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
         }
     }
 
+    // Exact Le Roy radius R_LR = 2 * (sqrt(<r_A^2>) + sqrt(<r_B^2>)) in micrometers.
+    let r2_a = radial_e2_rydberg_znet(nu0a, l0a, nu0a, l0a, ad1, z_net1).max(0.0);
+    let r2_b = radial_e2_rydberg_znet(nu0b, l0b, nu0b, l0b, ad2, z_net2).max(0.0);
+    let le_roy_radius_um = 2.0 * (r2_a.sqrt() + r2_b.sqrt()) * A0_UM;
+
     // 4. Evaluate non-perturbative pair potential curve V(R, theta) across r_min_um..=r_max_um
     let n_pts = cfg.steps.max(2);
     let mut curve = Vec::with_capacity(n_pts);
+    let mut spaghetti_spectrum = Vec::with_capacity(n_pts);
     for s in 0..n_pts {
         let t = (s as f64) / ((n_pts - 1) as f64);
         let r_um = cfg.r_min_um + t * (cfg.r_max_um - cfg.r_min_um);
@@ -827,6 +882,36 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
             }
         }
 
+        let mut nearest_intruder: Option<f64> = None;
+        let mut spec_states: Vec<DressedPairState> = Vec::new();
+        for c in 0..dim {
+            let e_mhz = eig_vals[c] * HA_TO_MHZ;
+            let ov = eig_vecs[(0, c)].powi(2);
+            if c != best_col && nearest_intruder.is_none_or(|cur| e_mhz.abs() < cur.abs()) {
+                nearest_intruder = Some(e_mhz);
+            }
+            if c == best_col || ov >= 1.0e-3 || e_mhz.abs() <= 500.0 {
+                let mut dom_idx = 0usize;
+                let mut dom_w = -1.0f64;
+                for i in 0..dim {
+                    let w = eig_vecs[(i, c)].powi(2);
+                    if w > dom_w {
+                        dom_w = w;
+                        dom_idx = i;
+                    }
+                }
+                spec_states.push(DressedPairState {
+                    energy_shift_mhz: e_mhz,
+                    target_overlap_sq: ov,
+                    open_channel_fraction: 1.0,
+                    dominant_basis_label: basis[dom_idx].label(),
+                });
+            }
+        }
+        spec_states.sort_by(|a, b| a.energy_shift_mhz.abs().total_cmp(&b.energy_shift_mhz.abs()));
+        spec_states.truncate(24);
+        spaghetti_spectrum.push(PairSpectrumPoint { r_um, states: spec_states });
+
         curve.push(PairCurvePoint {
             r_um,
             energy_shift_mhz: e_shift_mhz,
@@ -834,7 +919,18 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
             perturbative_total_mhz: pert_tot_mhz,
             target_overlap_sq: best_ov,
             dominant_admixture: adm_lbl,
+            open_channel_fraction: 1.0,
+            nearest_intruder_mhz: nearest_intruder,
+            beyond_le_roy: r_um <= le_roy_radius_um,
         });
+    }
+
+    let mut short_range_warnings = Vec::new();
+    if cfg.r_min_um <= le_roy_radius_um {
+        short_range_warnings.push(format!(
+            "r_min ({:.3} um) <= Le Roy radius R_LR ({:.3} um): electronic overlap invalidates multipole expansion",
+            cfg.r_min_um, le_roy_radius_um
+        ));
     }
 
     PairInteractionResult {
@@ -845,8 +941,11 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
         state2: fmt_state(n0b, l0b, j0b),
         mj2: mj0b,
         theta_deg: cfg.theta_deg,
+        phi_deg: None,
         e_field_v_cm: cfg.e_field_v_cm,
         b_field_gauss: cfg.b_field_gauss,
+        e_vec_v_cm: None,
+        b_vec_gauss: None,
         multipole_order: order,
         single_atom_shift_a_mhz: shift_a_mhz,
         single_atom_shift_b_mhz: shift_b_mhz,
@@ -855,10 +954,13 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
         c6_ghz_um6,
         c8_ghz_um8,
         blockade_radius_um,
+        le_roy_radius_um,
         omega_mhz: cfg.omega_mhz,
         basis_size: dim,
         top_forster_channels,
         curve,
+        spaghetti_spectrum,
+        short_range_warnings,
     }
 }
 

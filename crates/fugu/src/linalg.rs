@@ -7,7 +7,7 @@
 use colmat::linalg::matmul::triangular::{self, BlockStructure};
 use colmat::linalg::solvers::{DenseSolveCore, Llt, PartialPivLu, SelfAdjointEigen, Solve};
 use colmat::linalg::triangular_solve::solve_lower_triangular_in_place;
-use colmat::{Accum, Col, ColRef, Mat, MatMut, MatRef, Par, Scale, Side};
+use colmat::{c64, Accum, Col, ColRef, Mat, MatMut, MatRef, Par, Scale, Side};
 
 /// Construct a `Mat<f64>` from a compact column-major slice of length `nrows * ncols`.
 #[inline]
@@ -394,6 +394,70 @@ pub(crate) fn symmetric_eigenvalues(h: &Mat<f64>) -> Vec<f64> {
     hs.as_ref()
         .self_adjoint_eigenvalues(Side::Lower, Par::Seq)
         .expect("colmat self-adjoint eigenvalues failed to converge")
+}
+
+/// Dense complex matrix product `C = A * B`.
+#[inline]
+pub(crate) fn matmul_c64(a: &Mat<c64>, b: &Mat<c64>) -> Mat<c64> {
+    let (m, n) = (a.nrows(), b.ncols());
+    let mut c = Mat::<c64>::zeros(m, n);
+    if m == 0 || n == 0 || a.ncols() == 0 {
+        return c;
+    }
+    colmat::linalg::matmul::matmul(
+        c.as_mut(),
+        Accum::Replace,
+        a.as_ref(),
+        b.as_ref(),
+        c64::new(1.0, 0.0),
+        Par::Seq,
+    );
+    c
+}
+
+/// Dense complex matrix product `C = A^\dagger * B`.
+#[inline]
+pub(crate) fn matmul_adj_a_c64(a: &Mat<c64>, b: &Mat<c64>) -> Mat<c64> {
+    let (m, n) = (a.ncols(), b.ncols());
+    let mut c = Mat::<c64>::zeros(m, n);
+    if m == 0 || n == 0 || a.nrows() == 0 {
+        return c;
+    }
+    colmat::linalg::matmul::matmul(
+        c.as_mut(),
+        Accum::Replace,
+        a.as_ref().adjoint(),
+        b.as_ref(),
+        c64::new(1.0, 0.0),
+        Par::Seq,
+    );
+    c
+}
+
+/// Hermitian eigendecomposition of complex Hermitian matrix `h` (enforcing `0.5 * (h + h^\dagger)`),
+/// returning ascending real eigenvalues and unitary eigenvectors `U` (`H U = U diag(evals)`).
+pub(crate) fn hermitian_eigen(h: &Mat<c64>) -> (Vec<f64>, Mat<c64>) {
+    let n = h.nrows();
+    if n == 0 {
+        return (Vec::new(), Mat::zeros(0, 0));
+    }
+    let mut hs = Mat::<c64>::zeros(n, n);
+    for col in 0..n {
+        hs[(col, col)] = c64::new(h[(col, col)].re, 0.0);
+        for row in (col + 1)..n {
+            let v = c64::new(
+                0.5 * (h[(row, col)].re + h[(col, row)].re),
+                0.5 * (h[(row, col)].im - h[(col, row)].im),
+            );
+            hs[(row, col)] = v;
+            hs[(col, row)] = c64::new(v.re, -v.im);
+        }
+    }
+    let eig = SelfAdjointEigen::new(hs.as_ref(), Side::Lower, Par::Seq)
+        .expect("colmat Hermitian eigendecomposition failed to converge");
+    let s_col = eig.S().column_vector();
+    let vals: Vec<f64> = (0..n).map(|i| s_col[i].re).collect();
+    (vals, eig.U().to_owned())
 }
 
 /// Reusable partial-pivoting LU factorization backed by `colmat`.

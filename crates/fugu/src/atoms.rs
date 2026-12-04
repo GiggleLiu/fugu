@@ -250,6 +250,7 @@ const EMBEDDED_ATOMS: &[(&str, &str)] = &[
     ("138Ba", include_str!("../../../atoms/138Ba.json")),
     ("171Yb", include_str!("../../../atoms/171Yb.json")),
     ("172Yb", include_str!("../../../atoms/172Yb.json")),
+    ("173Yb", include_str!("../../../atoms/173Yb.json")),
     ("174Yb", include_str!("../../../atoms/174Yb.json")),
     ("9Be+", include_str!("../../../atoms/9Be+.json")),
     ("24Mg+", include_str!("../../../atoms/24Mg+.json")),

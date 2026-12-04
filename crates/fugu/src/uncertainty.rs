@@ -234,6 +234,10 @@ pub fn divalent_level_unc(data: &AtomData, lv: &DivalentLevel) -> LevelUncertain
     let closed_mix = (1.0 - lv.open_channel_fraction).clamp(0.0, 1.0);
     let is_odd_isotope = data.nuclear_spin_i.value > 0.0;
     let is_coupled_d2 = lv.l == 2 && (lv.j - 2.0).abs() < 1.0e-6;
+    let is_yb_fg = data.atomic_number() == 70 && (lv.l == 3 || lv.l == 4);
+    let is_non_pen_pol = (data.atomic_number() == 70 && lv.l >= 5)
+        || (data.atomic_number() == 38 && lv.l >= 4)
+        || (data.atomic_number() != 70 && data.atomic_number() != 38 && lv.l >= 3);
 
     let mut eb_unc = if is_coupled_d2 && data.atomic_number() == 38 {
         // Vaillant 2024 Table III 6-channel linear-K wall: ~4 mcm^-1 (120 MHz) for n>=12,
@@ -244,18 +248,30 @@ pub fn divalent_level_unc(data: &AtomData, lv: &DivalentLevel) -> LevelUncertain
             0.004 + 0.02 * closed_mix
         }
     } else if is_coupled_d2 && data.atomic_number() == 70 {
-        // 4-channel Yb J=2 linear-K truncation near 5d6d / 6p^2 perturbers.
+        // Kuroda 2025 Table S6 5-channel Fano MQDT for 174Yb 1,3D2.
         if lv.n < 15 {
-            0.05
+            0.03
         } else {
-            0.006 + 0.03 * closed_mix
+            0.002 + 0.015 * closed_mix
         }
+    } else if is_yb_fg {
+        // Kuroda 2025 Tables S1, S7, S8 microwave-calibrated 174Yb F & G series (< 1 MHz typical).
+        0.0005 + 0.005 * closed_mix
+    } else if is_non_pen_pol {
+        // Non-penetrating Bockasten core-polarization model (10% of polarization shift, >= 5 MHz).
+        let pol_cm = 2.0 * data.r_mu_cm.value * (lv.quantum_defect.abs()) / lv.nu.max(5.0).powi(3);
+        (0.10 * pol_cm).max(2.0e-4)
     } else {
         0.003 + 0.01 * closed_mix
     };
 
-    let mut basis = if is_coupled_d2 {
-        "coupled linear-K MQDT truncation (~100-150 MHz near avoided crossings)".to_string()
+    let mut basis = if is_yb_fg {
+        "Kuroda 2025 microwave-calibrated Fano MQDT (174Yb F/G, sub-MHz to few MHz)".to_string()
+    } else if is_non_pen_pol {
+        "adiabatic core-polarization + hydrogenic fine-structure non-penetrating model (~10% of defect)"
+            .to_string()
+    } else if is_coupled_d2 {
+        "coupled MQDT reaction matrix (~50-150 MHz near avoided crossings)".to_string()
     } else {
         "single-series Lu-Fano MQDT reaction matrix".to_string()
     };
@@ -831,20 +847,47 @@ pub fn divalent_pair_unc(c6_ghz_um6: f64, rb_um: f64) -> PairUncertainty {
     }
 }
 
-/// Uncertainty estimate for a nuclear-spin `FJ` hyperfine MQDT level (`171Yb`, `87Sr`).
+/// Uncertainty estimate for a nuclear-spin `FJ` hyperfine MQDT level (`171Yb`, `173Yb`, `87Sr`).
 pub fn hyperfine_level_unc(lv: &HyperfineMqdtLevel) -> LevelUncertainty {
     let eb = lv.binding_energy_cm.abs();
-    // Benchmarked against Peper 2025 Tables S25-S42 (~2 MHz median) & Ding 2018 (~3-5 MHz).
-    let unc_ghz = if lv.species == "171Yb" { 0.004 } else { 0.006 };
+    let is_yb171 = lv.species == "171Yb";
+    let is_yb173 = lv.species == "173Yb";
+    let is_non_pen = ((is_yb171 || is_yb173) && lv.l >= 5) || (!is_yb171 && !is_yb173 && lv.l >= 4);
+    let (unc_ghz, basis) = if is_non_pen {
+        (
+            0.015,
+            "core-polarization jj -> FJ hyperfine MQDT (non-penetrating high-L, ~15 MHz)"
+                .to_string(),
+        )
+    } else if is_yb171 && (lv.l == 3 || lv.l == 4) {
+        (
+            0.002,
+            "Kuroda 2025 microwave-calibrated FJ / p-f / jj->FJ MQDT (2 MHz median)".to_string(),
+        )
+    } else if is_yb171 {
+        (
+            0.004,
+            "Peper/Kuroda 2025 LS -> jj -> FJ frame-transformation MQDT (4 MHz median)".to_string(),
+        )
+    } else if is_yb173 {
+        (
+            0.006,
+            "173Yb (I=5/2) LS->jj->FJ & jj->FJ frame transformation with Peper/Kuroda 174Yb defects and Munch 1987 10.4917 GHz core HFS (~6 MHz)"
+                .to_string(),
+        )
+    } else {
+        (
+            0.006,
+            "LS -> jj -> FJ frame-transformation MQDT (6 MHz median vs Ding/Hummel spectroscopy)"
+                .to_string(),
+        )
+    };
     let unc_cm = unc_ghz / CM_TO_GHZ;
     LevelUncertainty {
         binding_energy_cm_unc: unc_cm,
         binding_energy_ghz_unc: unc_ghz,
         rel_unc: if eb > 0.0 { unc_cm / eb } else { 0.0 },
-        basis: format!(
-            "LS → jj → FJ frame-transformation MQDT ({:.0} MHz median vs spectroscopy)",
-            unc_ghz * 1.0e3
-        ),
+        basis,
         caveat: None,
     }
 }
@@ -928,11 +971,23 @@ pub fn divalent_rabi_unc(res: &TwoPhotonResult) -> RabiUncertainty {
 pub fn divalent_pair_ext_unc(res: &PairInteractionResult, is_fj: bool) -> PairUncertainty {
     let rel = if is_fj { 0.08 } else { 0.06 };
     let min_ov = res.curve.iter().map(|p| p.target_overlap_sq).fold(1.0_f64, f64::min);
-    let caveat = if min_ov < 0.85 {
+    let caveat = if !res.short_range_warnings.is_empty() {
+        Some(res.short_range_warnings.join(" | "))
+    } else if min_ov < 0.85 {
         Some(format!(
-            "strong short-range pair mixing (min overlap {:.3}); {} dipole-coupled basis states",
+            "strong short-range pair mixing (min overlap {:.3}); {}-state dense pair basis",
             min_ov, res.basis_size
         ))
+    } else {
+        None
+    };
+    let c5_unc = if res.multipole_order >= 5 && res.c5_ghz_um5.abs() > 0.0 {
+        Some(res.c5_ghz_um5.abs() * 0.08)
+    } else {
+        None
+    };
+    let c8_unc = if res.multipole_order >= 4 && res.c8_ghz_um8.abs() > 0.0 {
+        Some(res.c8_ghz_um8.abs() * 0.10)
     } else {
         None
     };
@@ -940,14 +995,18 @@ pub fn divalent_pair_ext_unc(res: &PairInteractionResult, is_fj: bool) -> PairUn
         c6_ghz_um6_unc: res.c6_ghz_um6.abs() * rel,
         blockade_radius_um_unc: res.blockade_radius_um * (rel / 6.0),
         c6_rel_unc: rel,
-        c5_ghz_um5_unc: None,
-        c8_ghz_um8_unc: None,
+        c5_ghz_um5_unc: c5_unc,
+        c8_ghz_um8_unc: c8_unc,
         basis: if is_fj {
-            "FJ frame-transformation MQDT pair Hamiltonian (8%; benchmarked vs Peper 2025 Fig. 6)"
-                .to_string()
+            format!(
+                "dense FJ MQDT pair Hamiltonian (order R^-{}, 8%; benchmarked vs Peper/Kuroda 2025)",
+                res.multipole_order
+            )
         } else {
-            "channel-weighted MQDT pair Hamiltonian (6%; singlet+triplet dipole coupling)"
-                .to_string()
+            format!(
+                "dense channel-weighted divalent MQDT pair Hamiltonian (order R^-{}, 6%)",
+                res.multipole_order
+            )
         },
         caveat,
     }

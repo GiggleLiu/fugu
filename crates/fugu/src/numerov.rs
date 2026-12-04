@@ -1,6 +1,8 @@
 //! Exact `x = sqrt(r)` Numerov Rydberg radial integrator, dipole and quadrupole
 //! radial matrix elements, diamagnetic `<r^2>`, and outer core-polarization matching.
 
+use std::collections::HashMap;
+
 /// Integrate the Rydberg radial wavefunction `u(r)` on `x = sqrt(r)` inward for asymptotic core
 /// charge `z_net` (`1.0` neutral, `2.0` singly charged ion) via 4th-order Numerov.
 ///
@@ -181,6 +183,210 @@ pub fn radial_rk_rydberg_znet(
         };
         2.0 * r * op * ya * yb
     })
+}
+
+/// Reusable single-orbital Numerov wavefunction cache for fast Rydberg radial integrals.
+///
+/// Integrates each unique `(nu, l)` wavefunction **once** on the shared uniform `x = sqrt(r)`
+/// grid anchored at `x_min`, then evaluates `<nu1 l1 | r^k | nu2 l2>` (`k = 0, 1, 2`) via a
+/// zero-allocation Simpson inner product matching [`radial_rk_rydberg_znet`] to machine precision.
+#[derive(Debug, Clone)]
+pub struct RydbergRadialCache {
+    alpha_d: f64,
+    z_net: f64,
+    r_in: f64,
+    h: f64,
+    rc: f64,
+    x_min: f64,
+    /// Precomputed `2 * r * op_k(r)` on the shared grid for `k = 0, 1, 2`.
+    op_grid: [Vec<f64>; 3],
+    /// Cached normalized `y(x)` wavefunctions and first nonzero index `stop_idx` by `(nu_e7, l)`.
+    wfs: HashMap<(i64, usize), (Vec<f64>, usize)>,
+    /// Cached scalar radial integrals by `(min_orb, max_orb, k)`.
+    rad_cache: HashMap<(i64, usize, i64, usize, u8), f64>,
+}
+
+impl RydbergRadialCache {
+    /// Create a new single-orbital Numerov cache for `(alpha_d, z_net)`.
+    pub fn new(alpha_d: f64, z_net: f64) -> Self {
+        let r_in = if alpha_d > 0.0 { 0.5 * alpha_d.cbrt().clamp(0.6, 2.0) } else { 0.16 };
+        let h = 0.012 / z_net.sqrt();
+        let rc = if alpha_d > 0.0 { alpha_d.cbrt().max(1.0) } else { 1.0 };
+        let r_floor = if alpha_d == 0.0 { 1.0e-5 } else { 0.15 };
+        let x_min = (r_in / z_net).max(r_floor).sqrt();
+        Self {
+            alpha_d,
+            z_net,
+            r_in,
+            h,
+            rc,
+            x_min,
+            op_grid: [Vec::new(), Vec::new(), Vec::new()],
+            wfs: HashMap::with_capacity(512),
+            rad_cache: HashMap::with_capacity(8192),
+        }
+    }
+
+    fn ensure_op_grid(&mut self, len: usize) {
+        let cur = self.op_grid[0].len();
+        if cur >= len {
+            return;
+        }
+        for k in 0..3 {
+            self.op_grid[k].reserve(len - cur);
+        }
+        for i in cur..len {
+            let x = self.x_min + self.h * (i as f64);
+            let r = x * x;
+            let op0 = 2.0 * r;
+            let op1 = if self.alpha_d > 0.0 {
+                let cut = 1.0 - (-(r / self.rc).powi(3)).exp();
+                2.0 * r * r * (1.0 - self.alpha_d * cut / (r * r * r))
+            } else {
+                2.0 * r * r
+            };
+            let op2 = 2.0 * r * r * r;
+            self.op_grid[0].push(op0);
+            self.op_grid[1].push(op1);
+            self.op_grid[2].push(op2);
+        }
+    }
+
+    fn ensure_wf(&mut self, nu: f64, l: usize) -> (i64, usize) {
+        let key = ((nu * 1.0e7).round() as i64, l);
+        if !self.wfs.contains_key(&key) {
+            let (_, y) =
+                integrate_rydberg_wf_sqrt_znet(nu, l, self.alpha_d, self.r_in, self.h, self.z_net);
+            let len = y.len();
+            let stop_idx = y.iter().position(|&v| v != 0.0).unwrap_or(len);
+            self.ensure_op_grid(len);
+            self.wfs.insert(key, (y, stop_idx));
+        }
+        key
+    }
+
+    /// Evaluate `<nu1 l1 | r^k | nu2 l2>` (`k = 0`: overlap, `1`: E1, `2`: E2) using cached
+    /// single-orbital wavefunctions.
+    pub fn radial_rk(&mut self, nu1: f64, l1: usize, nu2: f64, l2: usize, k: usize) -> f64 {
+        debug_assert!(k <= 2);
+        let k1 = (nu1 * 1.0e7).round() as i64;
+        let k2 = (nu2 * 1.0e7).round() as i64;
+        let rkey = if (k1, l1) <= (k2, l2) {
+            (k1, l1, k2, l2, k as u8)
+        } else {
+            (k2, l2, k1, l1, k as u8)
+        };
+        if let Some(&v) = self.rad_cache.get(&rkey) {
+            return v;
+        }
+        let wf_key1 = self.ensure_wf(nu1, l1);
+        let wf_key2 = self.ensure_wf(nu2, l2);
+
+        let (y1, s1) = &self.wfs[&wf_key1];
+        let (y2, s2) = &self.wfs[&wf_key2];
+        let n_common = y1.len().min(y2.len());
+        let val = if n_common < 2 {
+            0.0
+        } else {
+            let i1 = n_common - 1;
+            let op = &self.op_grid[k];
+            let m = i1;
+            if m == 1 {
+                0.5 * self.h * (op[0] * y1[0] * y2[0] + op[1] * y1[1] * y2[1])
+            } else {
+                let m_even = if m.is_multiple_of(2) { m } else { m - 1 };
+                let i_end = m_even;
+                let start = (*s1).max(*s2);
+                let mut s = if start == 0 { op[0] * y1[0] * y2[0] } else { 0.0 };
+                if i_end >= start {
+                    s += op[i_end] * y1[i_end] * y2[i_end];
+                }
+                let loop_lo = start.max(1);
+                if loop_lo < i_end {
+                    let mut idx = loop_lo;
+                    if idx.is_multiple_of(2) {
+                        s += 2.0 * op[idx] * y1[idx] * y2[idx];
+                        idx += 1;
+                    }
+                    let mut s_odd = 0.0_f64;
+                    let mut s_even = 0.0_f64;
+                    while idx + 1 < i_end {
+                        s_odd += op[idx] * y1[idx] * y2[idx];
+                        s_even += op[idx + 1] * y1[idx + 1] * y2[idx + 1];
+                        idx += 2;
+                    }
+                    if idx < i_end {
+                        s_odd += op[idx] * y1[idx] * y2[idx];
+                    }
+                    s += 4.0 * s_odd + 2.0 * s_even;
+                }
+                let mut tot = s * (self.h / 3.0);
+                if i_end < i1 {
+                    tot += 0.5
+                        * self.h
+                        * (op[i_end] * y1[i_end] * y2[i_end] + op[i1] * y1[i1] * y2[i1]);
+                }
+                tot
+            }
+        };
+        self.rad_cache.insert(rkey, val);
+        val
+    }
+
+    /// Evaluate the normalized 3D radial wavefunction `R_{nu,l}(r) = u_{nu,l}(r) / r` and its
+    /// radial derivative `dR_{nu,l}/dr` (both in atomic units, `a0^{-3/2}` and `a0^{-5/2}`)
+    /// at radius `r > 0` using 4-point cubic Lagrange interpolation on the cached `x = sqrt(r)` grid.
+    pub fn eval_radial_and_deriv(&mut self, nu: f64, l: usize, r: f64) -> (f64, f64) {
+        if r <= 0.0 || !r.is_finite() {
+            return (0.0, 0.0);
+        }
+        let x = r.sqrt();
+        if x < self.x_min {
+            return (0.0, 0.0);
+        }
+        let wf_key = self.ensure_wf(nu, l);
+        let (y, stop_idx) = &self.wfs[&wf_key];
+        let n = y.len();
+        if n < 4 {
+            return (0.0, 0.0);
+        }
+        let pos = (x - self.x_min) / self.h;
+        if pos >= (n - 1) as f64 || (pos as usize) < *stop_idx {
+            return (0.0, 0.0);
+        }
+        let i_center = (pos.floor() as usize).clamp(1, n - 3);
+        let i0 = i_center - 1;
+        let t = pos - i0 as f64; // local coordinate in [1, 2] on nodes 0, 1, 2, 3
+
+        let y0 = y[i0];
+        let y1 = y[i0 + 1];
+        let y2 = y[i0 + 2];
+        let y3 = y[i0 + 3];
+
+        // 4-point Lagrange basis on uniform nodes {0, 1, 2, 3}
+        let l0 = -(t - 1.0) * (t - 2.0) * (t - 3.0) / 6.0;
+        let l1 = t * (t - 2.0) * (t - 3.0) / 2.0;
+        let l2 = -t * (t - 1.0) * (t - 3.0) / 2.0;
+        let l3 = t * (t - 1.0) * (t - 2.0) / 6.0;
+        let y_val = l0 * y0 + l1 * y1 + l2 * y2 + l3 * y3;
+
+        let dl0 = -(3.0 * t * t - 12.0 * t + 11.0) / 6.0;
+        let dl1 = (3.0 * t * t - 10.0 * t + 6.0) / 2.0;
+        let dl2 = -(3.0 * t * t - 8.0 * t + 3.0) / 2.0;
+        let dl3 = (3.0 * t * t - 6.0 * t + 2.0) / 6.0;
+        let dy_dx = (dl0 * y0 + dl1 * y1 + dl2 * y2 + dl3 * y3) / self.h;
+
+        // Recall int 2 r y(x)^2 dx = 1 with dr = 2 x dx => u(r) = x^(1/2) y(x),
+        // R(r) = u(r) / r = y(x) / x^(3/2),
+        // dR/dr = (1 / (2 x)) d/dx (x^(-3/2) y) = dy_dx / (2 x^(5/2)) - 3 y / (4 x^(7/2)).
+        let x_half = x.sqrt();
+        let x_32 = x * x_half;
+        let x_52 = r * x_half;
+        let x_72 = r * x_32;
+        let r_val = y_val / x_32;
+        let dr_dr = dy_dx / (2.0 * x_52) - 0.75 * y_val / x_72;
+        (r_val, dr_dr)
+    }
 }
 
 /// Evaluate radial multipole integral `<nu1 l1 | r^k | nu2 l2>` in atomic units (`a0^k`) for `z_net = 1`.

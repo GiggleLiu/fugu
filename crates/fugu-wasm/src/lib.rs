@@ -19,8 +19,8 @@ use fugu::uncertainty::{
 };
 use fugu::{
     compute_breit_rabi, compute_hyperfine_tweezer_coherence, compute_lifetime,
-    compute_pair_interaction, compute_raman_gate, compute_two_photon_rabi, list_atoms, load_atom,
-    AlkaliAtom, DivalentAtom,
+    compute_pair_interaction_ext, compute_raman_gate, compute_two_photon_rabi, list_atoms,
+    load_atom, AlkaliAtom, DivalentAtom, DivalentPairConfig, PairConfig,
 };
 
 thread_local! {
@@ -113,8 +113,34 @@ enum Request {
         n: usize,
         #[serde(default)]
         l: usize,
+        #[serde(default)]
+        s: usize,
         #[serde(default = "default_j")]
         j: f64,
+        #[serde(default)]
+        species2: Option<String>,
+        #[serde(default)]
+        n2: Option<usize>,
+        #[serde(default)]
+        l2: Option<usize>,
+        #[serde(default)]
+        s2: Option<usize>,
+        #[serde(default)]
+        j2: Option<f64>,
+        #[serde(default)]
+        theta_deg: f64,
+        #[serde(default)]
+        phi_deg: f64,
+        #[serde(default)]
+        e_field_v_cm: f64,
+        #[serde(default)]
+        b_field_gauss: f64,
+        #[serde(default)]
+        e_vec_v_cm: Option<[f64; 3]>,
+        #[serde(default)]
+        b_vec_gauss: Option<[f64; 3]>,
+        #[serde(default = "default_multipole_order")]
+        multipole_order: usize,
         #[serde(default = "default_r_min")]
         r_min: f64,
         #[serde(default = "default_r_max")]
@@ -138,10 +164,38 @@ enum Request {
         #[serde(default = "default_waist")]
         w2_um: f64,
     },
+    Molecule {
+        species: String,
+        n: usize,
+        #[serde(default)]
+        l: usize,
+        #[serde(default)]
+        s: usize,
+        #[serde(default = "default_j")]
+        j: f64,
+        #[serde(default)]
+        perturber: Option<String>,
+        #[serde(default)]
+        a_s0_au: Option<f64>,
+        #[serde(default = "default_true")]
+        include_p_wave: bool,
+        #[serde(default = "default_mol_steps")]
+        steps: usize,
+    },
+}
+
+fn default_true() -> bool {
+    true
+}
+fn default_mol_steps() -> usize {
+    120
 }
 
 fn default_j() -> f64 {
     0.5
+}
+fn default_multipole_order() -> usize {
+    3
 }
 fn default_temp_k() -> f64 {
     300.0
@@ -352,14 +406,119 @@ fn dispatch(req: Request) -> Result<Value> {
                 })
             }
         }
-        Request::Pair { species, n, l, j, r_min, r_max, steps, omega_mhz } => {
+        Request::Pair {
+            species,
+            n,
+            l,
+            s,
+            j,
+            species2,
+            n2,
+            l2,
+            s2,
+            j2,
+            theta_deg,
+            phi_deg,
+            e_field_v_cm,
+            b_field_gauss,
+            e_vec_v_cm,
+            b_vec_gauss,
+            multipole_order,
+            r_min,
+            r_max,
+            steps,
+            omega_mhz,
+        } => {
             let data = load_atom(&species)?;
             let n_steps = steps.clamp(2, 25);
+            let order = multipole_order.clamp(3, 5);
+            let e_v3 = e_vec_v_cm.unwrap_or([0.0, 0.0, e_field_v_cm]);
+            let b_v3 = b_vec_gauss.unwrap_or([0.0, 0.0, b_field_gauss]);
+            let geom = fugu::FieldGeometry3D {
+                e_vec_v_cm: e_v3,
+                b_vec_gauss: b_v3,
+                theta_deg,
+                phi_deg,
+                quantization_axis: None,
+            };
+            let sp2_name = species2.as_deref().unwrap_or(&species);
+            let is_hetero = sp2_name != species || n2.is_some() || l2.is_some();
+            let is_non_collinear = !geom.is_collinear_fields() || phi_deg.abs() > 1.0e-12;
+            if is_hetero || is_non_collinear {
+                let data2 = load_atom(sp2_name)?;
+                let need_d2 = order >= 4 || geom.b_mag_gauss() > 1.0e-12;
+                let build_m = |sp_name: &str,
+                               d: &fugu::AtomData,
+                               nv: usize,
+                               lv: usize,
+                               sv: usize,
+                               jv: f64|
+                 -> Result<fugu::SingleAtomManifold> {
+                    if d.is_one_valence() {
+                        with_alkali(sp_name, |atom| {
+                            fugu::SingleAtomManifold::from_alkali(
+                                atom,
+                                (nv, lv, jv, jv),
+                                3,
+                                (lv + 2).max(3),
+                                need_d2,
+                            )
+                        })
+                    } else {
+                        with_divalent(sp_name, |atom| {
+                            let jd = if lv == 0 && sv == 0 { 0.0 } else { jv.round() };
+                            fugu::SingleAtomManifold::from_divalent(
+                                atom,
+                                (nv, lv, sv.min(1), jd, jd),
+                                3,
+                                (lv + 2).max(3),
+                                need_d2,
+                            )
+                        })
+                    }
+                };
+                let m1 = build_m(&species, &data, n, l, s, j)?;
+                let m2 = build_m(
+                    sp2_name,
+                    &data2,
+                    n2.unwrap_or(n),
+                    l2.unwrap_or(l),
+                    s2.unwrap_or(s),
+                    j2.unwrap_or(j),
+                )?;
+                let mut cfg =
+                    fugu::Pair3DConfig::new(geom, order, r_min, r_max, n_steps, omega_mhz);
+                cfg.max_basis = 140;
+                let res = fugu::compute_pair_3d(&m1, &m2, &cfg)?;
+                let unc = if data.is_one_valence() && data2.is_one_valence() {
+                    alkali_pair_unc(l.max(l2.unwrap_or(l)), &res)
+                } else {
+                    divalent_pair_ext_unc(&res, false)
+                };
+                return Ok(json!({
+                    "ok": true,
+                    "kind": if is_hetero { "heteronuclear_3d" } else { "pair_3d" },
+                    "result": res,
+                    "uncertainty": unc,
+                }));
+            }
             if data.is_one_valence() {
                 with_alkali(&species, |atom| {
-                    let res = compute_pair_interaction(
-                        atom, n, l, j, j, 0.0, r_min, r_max, n_steps, omega_mhz, 4,
-                    );
+                    let res = compute_pair_interaction_ext(&PairConfig {
+                        atom1: atom,
+                        state1: (n, l, j, j),
+                        atom2: atom,
+                        state2: (n, l, j, j),
+                        theta_deg,
+                        e_field_v_cm,
+                        b_field_gauss,
+                        multipole_order: order,
+                        r_min_um: r_min,
+                        r_max_um: r_max,
+                        steps: n_steps,
+                        omega_mhz,
+                        dn_cut: 4,
+                    });
                     let unc = alkali_pair_unc(l, &res);
                     Ok(json!({
                         "ok": true,
@@ -370,16 +529,20 @@ fn dispatch(req: Request) -> Result<Value> {
                 })
             } else {
                 with_divalent(&species, |atom| {
-                    let res = atom.compute_pair_interaction(
-                        (n, 0, 0, 0.0, 0.0),
-                        0.0,
-                        0.0,
+                    let j_div = if l == 0 && s == 0 { 0.0 } else { j.round() };
+                    let mut cfg = DivalentPairConfig::homonuclear(
+                        (n, l, s.min(1), j_div, j_div),
+                        theta_deg,
+                        b_field_gauss,
                         r_min,
                         r_max,
                         n_steps,
                         omega_mhz,
-                        4,
-                    )?;
+                    );
+                    cfg.e_field_v_cm = e_field_v_cm;
+                    cfg.multipole_order = order;
+                    cfg.max_basis = 160; // Keep interactive browser solves snappy in single-threaded WASM
+                    let res = atom.compute_pair_interaction_ext(&cfg)?;
                     let unc = divalent_pair_ext_unc(&res, false);
                     Ok(json!({
                         "ok": true,
@@ -437,6 +600,43 @@ fn dispatch(req: Request) -> Result<Value> {
                     }))
                 })
             }
+        }
+        Request::Molecule { species, n, l, s, j, perturber, a_s0_au, include_p_wave, steps } => {
+            let data = load_atom(&species)?;
+            let pert_name = perturber.as_deref().unwrap_or(&data.species);
+            let pert_data = load_atom(pert_name)?;
+            let mut scatt = fugu::ScatteringParams::for_species(pert_name)?;
+            if let Some(a0) = a_s0_au {
+                scatt.a_s0_au = a0;
+            }
+            let mut cfg = fugu::MoleculeConfig::new(scatt);
+            cfg.include_p_wave = include_p_wave;
+            cfg.steps = steps.clamp(40, 240);
+            let res = if data.is_one_valence() {
+                with_alkali(&species, |atom| {
+                    fugu::compute_alkali_rydberg_molecule(
+                        atom,
+                        (n, l, j),
+                        pert_data.mass_amu.value,
+                        &cfg,
+                    )
+                })?
+            } else {
+                with_divalent(&species, |atom| {
+                    let jd = if l == 0 && s == 0 { 0.0 } else { j.round() };
+                    fugu::compute_divalent_rydberg_molecule(
+                        atom,
+                        (n, l, s.min(1), jd),
+                        pert_data.mass_amu.value,
+                        &cfg,
+                    )
+                })?
+            };
+            Ok(json!({
+                "ok": true,
+                "kind": "molecule",
+                "result": res,
+            }))
         }
     }
 }
@@ -536,5 +736,20 @@ mod tests {
         .unwrap();
         assert_eq!(pair["ok"], true);
         assert!(pair["result"]["c6_ghz_um6"].as_f64().unwrap() > 800.0);
+
+        let het: Value = serde_json::from_str(&eval_json(
+            r#"{"op":"pair","species":"88Sr","n":60,"l":0,"s":0,"j":0.0,"species2":"174Yb","n2":60,"l2":0,"s2":0,"j2":0.0,"r_min":3.5,"r_max":8.0,"steps":4}"#,
+        ))
+        .unwrap();
+        assert_eq!(het["ok"], true);
+        assert_eq!(het["result"]["species2"], "174Yb");
+        assert!(het["result"]["c6_ghz_um6"].as_f64().unwrap().abs() > 1.0);
+
+        let mol: Value = serde_json::from_str(&eval_json(
+            r#"{"op":"molecule","species":"88Sr","n":30,"l":0,"s":1,"j":1.0,"steps":80}"#,
+        ))
+        .unwrap();
+        assert_eq!(mol["ok"], true);
+        assert!(mol["result"]["trilobite_max_dipole_debye"].as_f64().unwrap() > 400.0);
     }
 }

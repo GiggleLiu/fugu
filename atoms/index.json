@@ -181,6 +181,15 @@
       "nuclear_spin_I": 0.0
     },
     {
+      "species": "173Yb",
+      "Z": 70,
+      "z_net": 1,
+      "class": "divalent",
+      "core": "[Xe]4f14.6s+",
+      "Ip_cm": 50443.084,
+      "nuclear_spin_I": 2.5
+    },
+    {
       "species": "174Yb",
       "Z": 70,
       "z_net": 1,
