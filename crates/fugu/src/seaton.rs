@@ -45,7 +45,7 @@ fn seaton_pref(l: usize) -> f64 {
     (0.5 * PI).sqrt() * 2.0f64.powi((l + 1) as i32) / fact
 }
 
-fn seaton_f_exact(e_au: f64, l: usize, r0: f64) -> (f64, f64) {
+pub(crate) fn seaton_f_exact(e_au: f64, l: usize, r0: f64) -> (f64, f64) {
     let mut a_l = 1.0;
     for j in 1..=l {
         a_l *= 1.0 + 2.0 * e_au * ((j * j) as f64);

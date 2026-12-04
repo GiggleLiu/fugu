@@ -502,288 +502,433 @@ fn build_sturmian_dual_orbitals(
 
 #[derive(Clone)]
 struct RpaChannelItem {
-    oi: usize,
-    lp: usize,
-    jp2: usize,
     u: Col<f64>,
 }
 
 /// Coupled relativistic `j`-subshell RPA dipole response returning `(alpha_core, dv_dir, rpa_items)`.
-fn solve_rpa_dipole(
-    core: &Vn2Core,
-    grid: &FeDvr,
-    g_k: &[Mat<f64>],
-    omega_au: f64,
-) -> (f64, Vec<f64>, Vec<RpaChannelItem>) {
-    let n = grid.n();
-    if core.orbitals.is_empty() {
-        return (0.0, vec![0.0; n], vec![]);
-    }
-    let orbitals = &core.orbitals;
-    let k_max = g_k.len() - 1;
+struct RpaPairRec {
+    oi: usize,
+    lp: usize,
+    jp2: usize,
+    c1: f64,
+}
 
-    struct PairRec {
-        oi: usize,
-        lp: usize,
-        jp2: usize,
-        c1: f64,
-    }
-    let mut pairs: Vec<PairRec> = Vec::new();
-    for (oi, orb) in orbitals.iter().enumerate() {
-        let la = orb.l;
-        let ja2 = (2.0 * orb.j).round() as usize;
-        for dl in [-1i32, 1i32] {
-            let lp_i = la as i32 + dl;
-            if lp_i < 0 {
-                continue;
-            }
-            let lp = lp_i as usize;
-            for jp2 in j2_list(lp) {
-                if jp2.abs_diff(ja2) <= 2 && core.channels.contains_key(&(lp, jp2)) {
-                    let c1 = ck_j2(lp, jp2, la, ja2, 1);
-                    if c1.abs() > 1.0e-12 {
-                        pairs.push(PairRec { oi, lp, jp2, c1 });
+struct RpaDipoleWorkspace {
+    pairs: Vec<RpaPairRec>,
+    x_terms: Vec<Vec<(usize, f64, Col<f64>)>>,
+    y_terms: Vec<Vec<(usize, usize, f64, usize)>>,
+    u_cache: Vec<Col<f64>>,
+}
+
+impl RpaDipoleWorkspace {
+    fn new(core: &Vn2Core, grid: &FeDvr, g_k: &[Mat<f64>]) -> Self {
+        let n = grid.n();
+        if core.orbitals.is_empty() {
+            return Self { pairs: vec![], x_terms: vec![], y_terms: vec![], u_cache: vec![] };
+        }
+        let orbitals = &core.orbitals;
+        let k_max = g_k.len() - 1;
+        let mut pairs: Vec<RpaPairRec> = Vec::new();
+        for (oi, orb) in orbitals.iter().enumerate() {
+            let la = orb.l;
+            let ja2 = (2.0 * orb.j).round() as usize;
+            for dl in [-1i32, 1i32] {
+                let lp_i = la as i32 + dl;
+                if lp_i < 0 {
+                    continue;
+                }
+                let lp = lp_i as usize;
+                for jp2 in j2_list(lp) {
+                    if jp2.abs_diff(ja2) <= 2 && core.channels.contains_key(&(lp, jp2)) {
+                        let c1 = ck_j2(lp, jp2, la, ja2, 1);
+                        if c1.abs() > 1.0e-12 {
+                            pairs.push(RpaPairRec { oi, lp, jp2, c1 });
+                        }
                     }
                 }
             }
         }
-    }
 
-    let mut pair_yk: BTreeMap<(usize, usize, usize), Col<f64>> = BTreeMap::new();
-    for (ia, oa) in orbitals.iter().enumerate() {
-        for (ib, ob) in orbitals.iter().enumerate().skip(ia) {
-            let mut k = oa.l.abs_diff(ob.l);
-            let k_hi = (oa.l + ob.l).min(k_max);
-            while k <= k_hi {
-                let prod = Col::from_fn(n, |i| oa.psi[i] * ob.psi[i]);
-                let yk = crate::linalg::matvec(&g_k[k], &prod);
-                pair_yk.insert((ia, ib, k), yk.clone());
-                pair_yk.insert((ib, ia, k), yk);
-                k += 2;
+        let mut pair_yk: BTreeMap<(usize, usize, usize), Col<f64>> = BTreeMap::new();
+        for (ia, oa) in orbitals.iter().enumerate() {
+            for (ib, ob) in orbitals.iter().enumerate().skip(ia) {
+                let mut k = oa.l.abs_diff(ob.l);
+                let k_hi = (oa.l + ob.l).min(k_max);
+                while k <= k_hi {
+                    let prod = Col::from_fn(n, |i| oa.psi[i] * ob.psi[i]);
+                    let yk = crate::linalg::matvec(&g_k[k], &prod);
+                    pair_yk.insert((ia, ib, k), yk.clone());
+                    pair_yk.insert((ib, ia, k), yk);
+                    k += 2;
+                }
             }
         }
-    }
 
-    let mut x_terms: Vec<Vec<(usize, f64, Col<f64>)>> = vec![vec![]; pairs.len()];
-    let mut y_terms: Vec<Vec<(usize, usize, f64, usize)>> = vec![vec![]; pairs.len()];
-    for (i, p1) in pairs.iter().enumerate() {
-        let oa = &orbitals[p1.oi];
-        let ja2 = (2.0 * oa.j).round() as usize;
-        for (j, p2) in pairs.iter().enumerate() {
-            let ob = &orbitals[p2.oi];
-            let jb2 = (2.0 * ob.j).round() as usize;
-            let kx_lo = p1.lp.abs_diff(p2.lp).max(oa.l.abs_diff(ob.l));
-            let kx_hi = (p1.lp + p2.lp).min(oa.l + ob.l).min(k_max);
-            for k in kx_lo..=kx_hi {
-                if !(p1.lp + p2.lp + k).is_multiple_of(2) || !(oa.l + ob.l + k).is_multiple_of(2) {
-                    continue;
+        let mut x_terms: Vec<Vec<(usize, f64, Col<f64>)>> = vec![vec![]; pairs.len()];
+        let mut y_terms: Vec<Vec<(usize, usize, f64, usize)>> = vec![vec![]; pairs.len()];
+        for (i, p1) in pairs.iter().enumerate() {
+            let oa = &orbitals[p1.oi];
+            let ja2 = (2.0 * oa.j).round() as usize;
+            for (j, p2) in pairs.iter().enumerate() {
+                let ob = &orbitals[p2.oi];
+                let jb2 = (2.0 * ob.j).round() as usize;
+                let kx_lo = p1.lp.abs_diff(p2.lp).max(oa.l.abs_diff(ob.l));
+                let kx_hi = (p1.lp + p2.lp).min(oa.l + ob.l).min(k_max);
+                for k in kx_lo..=kx_hi {
+                    if !(p1.lp + p2.lp + k).is_multiple_of(2)
+                        || !(oa.l + ob.l + k).is_multiple_of(2)
+                    {
+                        continue;
+                    }
+                    let w6 = w6_2(p1.jp2, 2, ja2, jb2, 2 * k, p2.jp2);
+                    if w6 == 0.0 {
+                        continue;
+                    }
+                    let ph =
+                        if ((p2.jp2 + jb2) / 2 + k + 1).is_multiple_of(2) { 1.0 } else { -1.0 };
+                    let coef = ph
+                        * w6
+                        * ck_j2(p1.lp, p1.jp2, p2.lp, p2.jp2, k)
+                        * ck_j2(ob.l, jb2, oa.l, ja2, k);
+                    if coef.abs() > 1.0e-14 {
+                        if let Some(yk) = pair_yk.get(&(p1.oi, p2.oi, k)) {
+                            x_terms[i].push((j, coef, yk.clone()));
+                        }
+                    }
                 }
-                let w6 = w6_2(p1.jp2, 2, ja2, jb2, 2 * k, p2.jp2);
-                if w6 == 0.0 {
-                    continue;
-                }
-                let ph = if ((p2.jp2 + jb2) / 2 + k + 1).is_multiple_of(2) { 1.0 } else { -1.0 };
-                let coef = ph
-                    * w6
-                    * ck_j2(p1.lp, p1.jp2, p2.lp, p2.jp2, k)
-                    * ck_j2(ob.l, jb2, oa.l, ja2, k);
-                if coef.abs() > 1.0e-14 {
-                    if let Some(yk) = pair_yk.get(&(p1.oi, p2.oi, k)) {
-                        x_terms[i].push((j, coef, yk.clone()));
+                let ky_lo = p1.lp.abs_diff(ob.l).max(oa.l.abs_diff(p2.lp));
+                let ky_hi = (p1.lp + ob.l).min(oa.l + p2.lp).min(k_max);
+                for k in ky_lo..=ky_hi {
+                    if !(p1.lp + ob.l + k).is_multiple_of(2)
+                        || !(oa.l + p2.lp + k).is_multiple_of(2)
+                    {
+                        continue;
+                    }
+                    let w6 = w6_2(p1.jp2, 2, ja2, p2.jp2, 2 * k, jb2);
+                    if w6 == 0.0 {
+                        continue;
+                    }
+                    let ph = if k.is_multiple_of(2) { 1.0 } else { -1.0 };
+                    let coef = ph
+                        * w6
+                        * ck_j2(p1.lp, p1.jp2, ob.l, jb2, k)
+                        * ck_j2(p2.lp, p2.jp2, oa.l, ja2, k);
+                    if coef.abs() > 1.0e-14 {
+                        y_terms[i].push((j, k, coef, p2.oi));
                     }
                 }
             }
-            let ky_lo = p1.lp.abs_diff(ob.l).max(oa.l.abs_diff(p2.lp));
-            let ky_hi = (p1.lp + ob.l).min(oa.l + p2.lp).min(k_max);
-            for k in ky_lo..=ky_hi {
-                if !(p1.lp + ob.l + k).is_multiple_of(2) || !(oa.l + p2.lp + k).is_multiple_of(2) {
-                    continue;
+        }
+        let u_cache = vec![Col::zeros(n); pairs.len()];
+        Self { pairs, x_terms, y_terms, u_cache }
+    }
+
+    fn solve(
+        &mut self,
+        core: &Vn2Core,
+        grid: &FeDvr,
+        g_k: &[Mat<f64>],
+        omega_au: f64,
+    ) -> (f64, Vec<f64>, Vec<RpaChannelItem>) {
+        let n = grid.n();
+        if self.pairs.is_empty() {
+            return (0.0, vec![0.0; n], vec![]);
+        }
+        let orbitals = &core.orbitals;
+        let w2 = omega_au * omega_au;
+        let n_pairs = self.pairs.len();
+        let mut diis_u: Vec<Vec<Col<f64>>> = Vec::new();
+        let mut diis_r: Vec<Vec<Col<f64>>> = Vec::new();
+        let max_hist = 6usize;
+
+        for _ in 0..55 {
+            let mut drho1 = Col::<f64>::zeros(n);
+            for (p, u) in self.pairs.iter().zip(self.u_cache.iter()) {
+                let psi_a = &orbitals[p.oi].psi;
+                for i in 0..n {
+                    drho1[i] += p.c1 * psi_a[i] * u[i];
                 }
-                let w6 = w6_2(p1.jp2, 2, ja2, p2.jp2, 2 * k, jb2);
-                if w6 == 0.0 {
-                    continue;
+            }
+            let dv_dir = Scale(2.0 / 3.0) * crate::linalg::matvec(&g_k[1], &drho1);
+
+            let pairs_ref = &self.pairs;
+            let u_ref = &self.u_cache;
+            let x_ref = &self.x_terms;
+            let y_ref = &self.y_terms;
+            let step_res: Vec<(f64, Col<f64>)> = (0..n_pairs)
+                .into_par_iter()
+                .map(|idx| {
+                    let p = &pairs_ref[idx];
+                    let oa = &orbitals[p.oi];
+                    let mut rhs = Col::<f64>::zeros(n);
+                    for i in 0..n {
+                        rhs[i] = -p.c1 * (grid.r[i] + dv_dir[i]) * oa.psi[i];
+                    }
+                    for (j, coef, yk) in &x_ref[idx] {
+                        let uj = &u_ref[*j];
+                        for i in 0..n {
+                            rhs[i] += coef * yk[i] * uj[i];
+                        }
+                    }
+                    for &(j, k, coef, ob_idx) in &y_ref[idx] {
+                        let uj = &u_ref[j];
+                        let prod = Col::from_fn(n, |i| uj[i] * oa.psi[i]);
+                        let gk_p = crate::linalg::matvec(&g_k[k], &prod);
+                        let psi_b = &orbitals[ob_idx].psi;
+                        for i in 0..n {
+                            rhs[i] += coef * gk_p[i] * psi_b[i];
+                        }
+                    }
+                    let ch = &core.channels[&(p.lp, p.jp2)];
+                    let mut coeff = crate::linalg::matvec_tr(&ch.evecs_virt, &rhs);
+                    for (m, &ev) in ch.evals_virt.iter().enumerate() {
+                        let de = ev - oa.energy_au;
+                        coeff[m] *= de / (de * de - w2);
+                    }
+                    let u_sol = crate::linalg::matvec(&ch.evecs_virt, &coeff);
+                    let du = (&u_sol - &u_ref[idx]).norm_l2();
+                    (du, u_sol)
+                })
+                .collect();
+
+            let mut max_du = 0.0_f64;
+            let mut u_raw: Vec<Col<f64>> = Vec::with_capacity(n_pairs);
+            let mut r_cur: Vec<Col<f64>> = Vec::with_capacity(n_pairs);
+            for (idx, (du, u_sol)) in step_res.into_iter().enumerate() {
+                max_du = max_du.max(du);
+                r_cur.push(&u_sol - &self.u_cache[idx]);
+                u_raw.push(u_sol);
+            }
+            if max_du < 1.0e-9 {
+                self.u_cache = u_raw;
+                break;
+            }
+
+            if diis_u.len() == max_hist {
+                diis_u.remove(0);
+                diis_r.remove(0);
+            }
+            diis_u.push(u_raw.clone());
+            diis_r.push(r_cur);
+
+            let m = diis_u.len();
+            let mut used_diis = false;
+            if m >= 2 {
+                let mut b = Mat::<f64>::zeros(m + 1, m + 1);
+                let mut rhs_b = Col::<f64>::zeros(m + 1);
+                for i in 0..m {
+                    for j in i..m {
+                        let dot: f64 = diis_r[i]
+                            .iter()
+                            .zip(diis_r[j].iter())
+                            .map(|(a, b)| crate::linalg::dot(a.as_ref(), b.as_ref()))
+                            .sum();
+                        b[(i, j)] = dot;
+                        b[(j, i)] = dot;
+                    }
+                    b[(i, m)] = -1.0;
+                    b[(m, i)] = -1.0;
                 }
-                let ph = if k.is_multiple_of(2) { 1.0 } else { -1.0 };
-                let coef = ph
-                    * w6
-                    * ck_j2(p1.lp, p1.jp2, ob.l, jb2, k)
-                    * ck_j2(p2.lp, p2.jp2, oa.l, ja2, k);
-                if coef.abs() > 1.0e-14 {
-                    y_terms[i].push((j, k, coef, p2.oi));
+                rhs_b[m] = -1.0;
+                if let Some(sol) = crate::linalg::lu_solve_vec(&b, &rhs_b) {
+                    let l1: f64 = (0..m).map(|i| sol[i].abs()).sum();
+                    if l1.is_finite() && l1 < 20.0 {
+                        for (p_idx, u_slot) in self.u_cache.iter_mut().enumerate().take(n_pairs) {
+                            let mut acc = Col::<f64>::zeros(n);
+                            for (i, du) in diis_u.iter().enumerate().take(m) {
+                                acc += Scale(sol[i]) * &du[p_idx];
+                            }
+                            *u_slot = acc;
+                        }
+                        used_diis = true;
+                    }
+                }
+            }
+            if !used_diis {
+                for (u_slot, ur) in self.u_cache.iter_mut().zip(u_raw.iter()) {
+                    *u_slot = Scale(0.4) * &*u_slot + Scale(0.6) * ur;
                 }
             }
         }
-    }
 
-    let mut u_vecs: Vec<Col<f64>> = vec![Col::zeros(n); pairs.len()];
-    let w2 = omega_au * omega_au;
-    for _ in 0..55 {
         let mut drho1 = Col::<f64>::zeros(n);
-        for (p, u) in pairs.iter().zip(u_vecs.iter()) {
+        for (p, u) in self.pairs.iter().zip(self.u_cache.iter()) {
             let psi_a = &orbitals[p.oi].psi;
             for i in 0..n {
                 drho1[i] += p.c1 * psi_a[i] * u[i];
             }
         }
-        let dv_dir = Scale(2.0 / 3.0) * crate::linalg::matvec(&g_k[1], &drho1);
-
-        let mut max_du = 0.0_f64;
-        let mut new_u = Vec::with_capacity(pairs.len());
-        for (idx, p) in pairs.iter().enumerate() {
-            let oa = &orbitals[p.oi];
-            let mut rhs = Col::<f64>::zeros(n);
-            for i in 0..n {
-                rhs[i] = -p.c1 * (grid.r[i] + dv_dir[i]) * oa.psi[i];
-            }
-            for (j, coef, yk) in &x_terms[idx] {
-                let uj = &u_vecs[*j];
-                for i in 0..n {
-                    rhs[i] += coef * yk[i] * uj[i];
-                }
-            }
-            for &(j, k, coef, ob_idx) in &y_terms[idx] {
-                let uj = &u_vecs[j];
-                let prod = Col::from_fn(n, |i| uj[i] * oa.psi[i]);
-                let gk_p = crate::linalg::matvec(&g_k[k], &prod);
-                let psi_b = &orbitals[ob_idx].psi;
-                for i in 0..n {
-                    rhs[i] += coef * gk_p[i] * psi_b[i];
-                }
-            }
-            let ch = &core.channels[&(p.lp, p.jp2)];
-            let mut coeff = crate::linalg::matvec_tr(&ch.evecs_virt, &rhs);
-            for (m, &ev) in ch.evals_virt.iter().enumerate() {
-                let de = ev - oa.energy_au;
-                coeff[m] *= de / (de * de - w2);
-            }
-            let u_sol = crate::linalg::matvec(&ch.evecs_virt, &coeff);
-            max_du = max_du.max((&u_sol - &u_vecs[idx]).norm_l2());
-            new_u.push(Scale(0.4) * &u_vecs[idx] + Scale(0.6) * &u_sol);
-        }
-        u_vecs = new_u;
-        if max_du < 1.0e-9 {
-            break;
-        }
+        let dv_dir_v = Scale(2.0 / 3.0) * crate::linalg::matvec(&g_k[1], &drho1);
+        let alpha_core: f64 = -(2.0 / 3.0) * (0..n).map(|i| grid.r[i] * drho1[i]).sum::<f64>();
+        let rpa_items = self.u_cache.iter().map(|u| RpaChannelItem { u: u.clone() }).collect();
+        (alpha_core, crate::linalg::col_as_slice(&dv_dir_v).to_vec(), rpa_items)
     }
-
-    let mut drho1 = Col::<f64>::zeros(n);
-    for (p, u) in pairs.iter().zip(u_vecs.iter()) {
-        let psi_a = &orbitals[p.oi].psi;
-        for i in 0..n {
-            drho1[i] += p.c1 * psi_a[i] * u[i];
-        }
-    }
-    let dv_dir_v = Scale(2.0 / 3.0) * crate::linalg::matvec(&g_k[1], &drho1);
-    let alpha_core: f64 = -(2.0 / 3.0) * (0..n).map(|i| grid.r[i] * drho1[i]).sum::<f64>();
-    let rpa_items = pairs
-        .into_iter()
-        .zip(u_vecs)
-        .map(|(p, u)| RpaChannelItem { oi: p.oi, lp: p.lp, jp2: p.jp2, u })
-        .collect();
-    (alpha_core, crate::linalg::col_as_slice(&dv_dir_v).to_vec(), rpa_items)
 }
 
-#[allow(clippy::too_many_arguments)]
-fn compute_rpa_valence_dipole_matrix(
-    lv1: usize,
-    jv1_2: usize,
-    psi1_mat: &Mat<f64>,
-    lv2: usize,
-    jv2_2: usize,
-    psi2_mat: &Mat<f64>,
-    core: &Vn2Core,
-    grid: &FeDvr,
-    g_k: &[Mat<f64>],
-    dv_dir: &[f64],
-    rpa_u: &[RpaChannelItem],
-) -> Mat<f64> {
-    let m1 = psi1_mat.ncols();
-    let m2 = psi2_mat.ncols();
-    let n = grid.n();
-    let c1_val = ck_j2(lv1, jv1_2, lv2, jv2_2, 1);
-    if c1_val.abs() < 1.0e-14 {
-        return Mat::zeros(m1, m2);
+/// Precomputed static (`omega`-independent) RPA exchange kernels for a dipole-allowed
+/// orbital-channel pair `(psi1, psi2)`, eliminating all `O(n^2)` Coulomb GEMMs during
+/// frequency scans (`brentq` magic-wavelength evaluation).
+struct RpaDipolePairKernel {
+    c1_val: f64,
+    m1: usize,
+    m2: usize,
+    /// `(item_idx, m_x (n x m2))` where `m_x = sum_k (-coef_x) * (g_k[k] * (ob.psi .* psi2))`.
+    x_blocks: Vec<(usize, Mat<f64>)>,
+    /// `(item_idx, n_y (n x m1))` where `n_y = sum_k (-coef_y) * (g_k[k] * (ob.psi .* psi1))`.
+    y_blocks: Vec<(usize, Mat<f64>)>,
+}
+
+impl RpaDipolePairKernel {
+    #[allow(clippy::too_many_arguments)]
+    fn build(
+        lv1: usize,
+        jv1_2: usize,
+        psi1_mat: &Mat<f64>,
+        lv2: usize,
+        jv2_2: usize,
+        psi2_mat: &Mat<f64>,
+        core: &Vn2Core,
+        g_k: &[Mat<f64>],
+        rpa_pairs: &[RpaPairRec],
+    ) -> Self {
+        let m1 = psi1_mat.ncols();
+        let m2 = psi2_mat.ncols();
+        let n = psi1_mat.nrows();
+        let c1_val = ck_j2(lv1, jv1_2, lv2, jv2_2, 1);
+        if c1_val.abs() < 1.0e-14 || rpa_pairs.is_empty() {
+            return Self { c1_val, m1, m2, x_blocks: Vec::new(), y_blocks: Vec::new() };
+        }
+        let k_max = g_k.len() - 1;
+        // Cache `g_k[k] * (ob.psi .* psi2)` and `g_k[k] * (ob.psi .* psi1)` per `(oi, k)`
+        let mut yk_p2: BTreeMap<(usize, usize), Mat<f64>> = BTreeMap::new();
+        let mut yk_p1: BTreeMap<(usize, usize), Mat<f64>> = BTreeMap::new();
+        let mut x_blocks = Vec::new();
+        let mut y_blocks = Vec::new();
+
+        for (idx, p) in rpa_pairs.iter().enumerate() {
+            let ob = &core.orbitals[p.oi];
+            let jb2 = (2.0 * ob.j).round() as usize;
+
+            // X block: sum_k (-coef_x) * (g_k[k] * (ob.psi .* psi2))
+            let kx_lo = lv1.abs_diff(p.lp).max(lv2.abs_diff(ob.l));
+            let kx_hi = (lv1 + p.lp).min(lv2 + ob.l).min(k_max);
+            let mut mx_opt: Option<Mat<f64>> = None;
+            for (k, gk) in g_k.iter().enumerate().take(kx_hi + 1).skip(kx_lo) {
+                if !(lv1 + p.lp + k).is_multiple_of(2) || !(lv2 + ob.l + k).is_multiple_of(2) {
+                    continue;
+                }
+                let w6 = w6_2(jv1_2, 2, jv2_2, jb2, 2 * k, p.jp2);
+                if w6 == 0.0 {
+                    continue;
+                }
+                let ph = if ((p.jp2 + jb2) / 2 + k + 1).is_multiple_of(2) { 1.0 } else { -1.0 };
+                let coef =
+                    ph * w6 * ck_j2(lv1, jv1_2, p.lp, p.jp2, k) * ck_j2(ob.l, jb2, lv2, jv2_2, k);
+                if coef.abs() > 1.0e-14 {
+                    let yk = yk_p2.entry((p.oi, k)).or_insert_with(|| {
+                        let mut ob_p2 = psi2_mat.clone();
+                        for col in 0..m2 {
+                            let dst = crate::linalg::mat_col_as_slice_mut(&mut ob_p2, col);
+                            for (d, &p_val) in dst.iter_mut().zip(ob.psi.iter()) {
+                                *d *= p_val;
+                            }
+                        }
+                        crate::linalg::matmul(gk, &ob_p2)
+                    });
+                    let acc = mx_opt.get_or_insert_with(|| Mat::<f64>::zeros(n, m2));
+                    crate::linalg::axpy_mat(acc, -coef, yk);
+                }
+            }
+            if let Some(mx) = mx_opt {
+                x_blocks.push((idx, mx));
+            }
+
+            // Y block: sum_k (-coef_y) * (g_k[k] * (ob.psi .* psi1))
+            let ky_lo = lv1.abs_diff(ob.l).max(lv2.abs_diff(p.lp));
+            let ky_hi = (lv1 + ob.l).min(lv2 + p.lp).min(k_max);
+            let mut ny_opt: Option<Mat<f64>> = None;
+            for (k, gk) in g_k.iter().enumerate().take(ky_hi + 1).skip(ky_lo) {
+                if !(lv1 + ob.l + k).is_multiple_of(2) || !(lv2 + p.lp + k).is_multiple_of(2) {
+                    continue;
+                }
+                let w6 = w6_2(jv1_2, 2, jv2_2, p.jp2, 2 * k, jb2);
+                if w6 == 0.0 {
+                    continue;
+                }
+                let ph = if k.is_multiple_of(2) { 1.0 } else { -1.0 };
+                let coef =
+                    ph * w6 * ck_j2(lv1, jv1_2, ob.l, jb2, k) * ck_j2(p.lp, p.jp2, lv2, jv2_2, k);
+                if coef.abs() > 1.0e-14 {
+                    let yk = yk_p1.entry((p.oi, k)).or_insert_with(|| {
+                        let mut ob_p1 = psi1_mat.clone();
+                        for col in 0..m1 {
+                            let dst = crate::linalg::mat_col_as_slice_mut(&mut ob_p1, col);
+                            for (d, &p_val) in dst.iter_mut().zip(ob.psi.iter()) {
+                                *d *= p_val;
+                            }
+                        }
+                        crate::linalg::matmul(gk, &ob_p1)
+                    });
+                    let acc = ny_opt.get_or_insert_with(|| Mat::<f64>::zeros(n, m1));
+                    crate::linalg::axpy_mat(acc, -coef, yk);
+                }
+            }
+            if let Some(ny) = ny_opt {
+                y_blocks.push((idx, ny));
+            }
+        }
+        Self { c1_val, m1, m2, x_blocks, y_blocks }
     }
 
-    let mut r_psi2 = psi2_mat.clone();
-    for col in 0..m2 {
-        for row in 0..n {
-            r_psi2[(row, col)] *= grid.r[row] + dv_dir[row];
+    fn eval(
+        &self,
+        psi1_mat: &Mat<f64>,
+        psi2_mat: &Mat<f64>,
+        grid: &FeDvr,
+        dv_dir: &[f64],
+        rpa_u: &[RpaChannelItem],
+    ) -> Mat<f64> {
+        if self.c1_val.abs() < 1.0e-14 {
+            return Mat::zeros(self.m1, self.m2);
         }
-    }
-    let mut d_mat = Scale(c1_val) * crate::linalg::matmul_tr_a(psi1_mat, &r_psi2);
-    if rpa_u.is_empty() {
-        return d_mat;
-    }
-
-    let k_max = g_k.len() - 1;
-    for item in rpa_u {
-        let ob = &core.orbitals[item.oi];
-        let jb2 = (2.0 * ob.j).round() as usize;
-        // X block
-        let kx_lo = lv1.abs_diff(item.lp).max(lv2.abs_diff(ob.l));
-        let kx_hi = (lv1 + item.lp).min(lv2 + ob.l).min(k_max);
-        for (k, gk) in g_k.iter().enumerate().take(kx_hi + 1).skip(kx_lo) {
-            if !(lv1 + item.lp + k).is_multiple_of(2) || !(lv2 + ob.l + k).is_multiple_of(2) {
-                continue;
-            }
-            let w6 = w6_2(jv1_2, 2, jv2_2, jb2, 2 * k, item.jp2);
-            if w6 == 0.0 {
-                continue;
-            }
-            let ph = if ((item.jp2 + jb2) / 2 + k + 1).is_multiple_of(2) { 1.0 } else { -1.0 };
-            let coef =
-                ph * w6 * ck_j2(lv1, jv1_2, item.lp, item.jp2, k) * ck_j2(ob.l, jb2, lv2, jv2_2, k);
-            if coef.abs() > 1.0e-14 {
-                let mut ob_p2 = psi2_mat.clone();
-                for col in 0..m2 {
-                    for row in 0..n {
-                        ob_p2[(row, col)] *= ob.psi[row];
-                    }
-                }
-                let yk_mat = crate::linalg::matmul(gk, &ob_p2);
-                let mut p1_u = psi1_mat.clone();
-                for col in 0..m1 {
-                    for row in 0..n {
-                        p1_u[(row, col)] *= item.u[row];
-                    }
-                }
-                crate::linalg::matmul_tr_a_add(&mut d_mat, -coef, &p1_u, &yk_mat);
+        let n = grid.n();
+        let mut r_psi2 = psi2_mat.clone();
+        for col in 0..self.m2 {
+            let dst = crate::linalg::mat_col_as_slice_mut(&mut r_psi2, col);
+            for row in 0..n {
+                dst[row] *= grid.r[row] + dv_dir[row];
             }
         }
-        // Y block
-        let ky_lo = lv1.abs_diff(ob.l).max(lv2.abs_diff(item.lp));
-        let ky_hi = (lv1 + ob.l).min(lv2 + item.lp).min(k_max);
-        for (k, gk) in g_k.iter().enumerate().take(ky_hi + 1).skip(ky_lo) {
-            if !(lv1 + ob.l + k).is_multiple_of(2) || !(lv2 + item.lp + k).is_multiple_of(2) {
-                continue;
-            }
-            let w6 = w6_2(jv1_2, 2, jv2_2, item.jp2, 2 * k, jb2);
-            if w6 == 0.0 {
-                continue;
-            }
-            let ph = if k.is_multiple_of(2) { 1.0 } else { -1.0 };
-            let coef =
-                ph * w6 * ck_j2(lv1, jv1_2, ob.l, jb2, k) * ck_j2(item.lp, item.jp2, lv2, jv2_2, k);
-            if coef.abs() > 1.0e-14 {
-                let mut u_p2 = psi2_mat.clone();
-                for col in 0..m2 {
-                    for row in 0..n {
-                        u_p2[(row, col)] *= item.u[row];
-                    }
-                }
-                let gk_mat = crate::linalg::matmul(gk, &u_p2);
-                let mut p1_ob = psi1_mat.clone();
-                for col in 0..m1 {
-                    for row in 0..n {
-                        p1_ob[(row, col)] *= ob.psi[row];
-                    }
-                }
-                crate::linalg::matmul_tr_a_add(&mut d_mat, -coef, &p1_ob, &gk_mat);
-            }
+        let mut d_mat = Scale(self.c1_val) * crate::linalg::matmul_tr_a(psi1_mat, &r_psi2);
+        if rpa_u.is_empty() {
+            return d_mat;
         }
+        let mut p1_u = Mat::<f64>::zeros(n, self.m1);
+        for (idx, mx) in &self.x_blocks {
+            let u = crate::linalg::col_as_slice(&rpa_u[*idx].u);
+            for col in 0..self.m1 {
+                let src = crate::linalg::mat_col_as_slice(psi1_mat, col);
+                let dst = crate::linalg::mat_col_as_slice_mut(&mut p1_u, col);
+                for row in 0..n {
+                    dst[row] = src[row] * u[row];
+                }
+            }
+            crate::linalg::matmul_tr_a_add(&mut d_mat, 1.0, &p1_u, mx);
+        }
+        let mut u_p2 = Mat::<f64>::zeros(n, self.m2);
+        for (idx, ny) in &self.y_blocks {
+            let u = crate::linalg::col_as_slice(&rpa_u[*idx].u);
+            for col in 0..self.m2 {
+                let src = crate::linalg::mat_col_as_slice(psi2_mat, col);
+                let dst = crate::linalg::mat_col_as_slice_mut(&mut u_p2, col);
+                for row in 0..n {
+                    dst[row] = src[row] * u[row];
+                }
+            }
+            crate::linalg::matmul_tr_a_add(&mut d_mat, 1.0, ny, &u_p2);
+        }
+        d_mat
     }
-    d_mat
 }
 
 fn sym_mat(m: &Mat<f64>) -> Mat<f64> {
@@ -1055,6 +1200,99 @@ fn build_sigma1_and_dsigma1(
     let n = grid.n();
     let chan_entries_ref: Vec<((usize, usize), &ChannelSpec)> =
         core.channels.iter().map(|(&k, v)| (k, v)).collect();
+    let n_chans = chan_entries_ref.len();
+    let n_core = core.orbitals.len();
+    let k_screened: Vec<bool> =
+        (0..=k_max).map(|k| (&w_k[k] - &g_k[k]).norm_max() > 1.0e-15).collect();
+
+    // Exact radial zero-support `supp[ia]` for each core orbital (`|psi_a[r]| > 1e-16`),
+    // cutting inner GEMM dimension from `n` (~153) to `15..85` for deep core shells with
+    // zero approximation (`< 1e-15` exact!).
+    let core_supp: Vec<Vec<usize>> = core
+        .orbitals
+        .iter()
+        .map(|oa| (0..n).filter(|&r| oa.psi[r].abs() > 1.0e-16).collect())
+        .collect();
+
+    // Precompute compact `ac_supp[(ia, ic)]` of shape `nc x n_supp(ia)` (reused across all
+    // valence channels and multipoles) and `yk_b_map`/`yk_s_map` for the 2h-1p Pauli loop.
+    let ac_supp: Vec<Vec<Mat<f64>>> = (0..n_core)
+        .into_par_iter()
+        .map(|ia| {
+            let oa = &core.orbitals[ia];
+            let supp = &core_supp[ia];
+            let ns = supp.len();
+            (0..n_chans)
+                .map(|ic| {
+                    let ch = chan_entries_ref[ic].1;
+                    let nc = ch.evecs_virt.ncols();
+                    let mut m = Mat::<f64>::zeros(nc, ns);
+                    for (si, &r) in supp.iter().enumerate() {
+                        let pa = oa.psi[r];
+                        let dst = crate::linalg::mat_col_as_slice_mut(&mut m, si);
+                        for (col, d) in dst.iter_mut().enumerate().take(nc) {
+                            *d = pa * ch.evecs_virt[(r, col)];
+                        }
+                    }
+                    m
+                })
+                .collect()
+        })
+        .collect();
+
+    let mut yk_jobs: Vec<(usize, usize, usize)> = Vec::new();
+    for ia in 0..n_core {
+        let la = core.orbitals[ia].l;
+        let ja2 = (2.0 * core.orbitals[ia].j).round() as usize;
+        for (ic, &((lc, jc2), _)) in chan_entries_ref.iter().enumerate() {
+            let mut k = la.abs_diff(lc);
+            let kh = (la + lc).min(k_max);
+            while k <= kh {
+                if ck_j2(la, ja2, lc, jc2, k).abs() > 1.0e-13 {
+                    yk_jobs.push((ia, ic, k));
+                }
+                k += 2;
+            }
+        }
+    }
+    let yk_pairs: Vec<((usize, usize, usize), Mat<f64>, Mat<f64>)> = yk_jobs
+        .into_par_iter()
+        .map(|(ia, ic, k)| {
+            let supp = &core_supp[ia];
+            let ns = supp.len();
+            let ac_s = &ac_supp[ia][ic];
+            let mut gk_s = Mat::<f64>::zeros(ns, n);
+            for col in 0..n {
+                let src = crate::linalg::mat_col_as_slice(&g_k[k], col);
+                let dst = crate::linalg::mat_col_as_slice_mut(&mut gk_s, col);
+                for (si, &r) in supp.iter().enumerate() {
+                    dst[si] = src[r];
+                }
+            }
+            let yk_b_t = crate::linalg::matmul(ac_s, &gk_s);
+            let yk_s_t = if k_screened[k] {
+                let mut wk_s = Mat::<f64>::zeros(ns, n);
+                for col in 0..n {
+                    let src = crate::linalg::mat_col_as_slice(&w_k[k], col);
+                    let dst = crate::linalg::mat_col_as_slice_mut(&mut wk_s, col);
+                    for (si, &r) in supp.iter().enumerate() {
+                        dst[si] = src[r];
+                    }
+                }
+                crate::linalg::matmul(ac_s, &wk_s)
+            } else {
+                yk_b_t.clone()
+            };
+            ((ia, ic, k), yk_b_t, yk_s_t)
+        })
+        .collect();
+
+    let mut yk_b_map: BTreeMap<(usize, usize, usize), Mat<f64>> = BTreeMap::new();
+    let mut yk_s_map: BTreeMap<(usize, usize, usize), Mat<f64>> = BTreeMap::new();
+    for (key, yb, ys) in yk_pairs {
+        yk_b_map.insert(key, yb);
+        yk_s_map.insert(key, ys);
+    }
 
     let mut val_keys = Vec::new();
     for l in 0..=l_max_ci {
@@ -1062,180 +1300,367 @@ fn build_sigma1_and_dsigma1(
             val_keys.push((l, j2));
         }
     }
+    let n_val = val_keys.len();
 
-    let results: Vec<((usize, usize), Mat<f64>, Mat<f64>)> = val_keys
-        .into_par_iter()
-        .map(|(l, j2)| {
+    // Associative re-parenthesization: precompute `gv_b[iv_k][ic][k] = g_k[k] * vm_t[ic]` and
+    // `gv_s[iv_k][ic][k] = w_k[k] * vm_t[ic]` ONCE per `(val_key, ic, k)` across all cores `ia`!
+    struct ValPrep {
+        l: usize,
+        j2: usize,
+        mv: usize,
+        e_ref: f64,
+        ks_vm_by_c: Vec<Vec<usize>>,
+        gv_b: BTreeMap<(usize, usize), Mat<f64>>,
+        gv_s: BTreeMap<(usize, usize), Mat<f64>>,
+    }
+
+    let val_preps: Vec<ValPrep> = val_keys
+        .par_iter()
+        .map(|&(l, j2)| {
             let (ev_v, psi_v) = &active_basis[&(l, j2)];
             let mv = ev_v.len();
             let e_ref = ev_v[0];
-            let mut sig = k0_dyn[&(l, j2)].clone();
-            let mut dsig = Mat::<f64>::zeros(mv, mv);
-            let inv_2j1 = 1.0 / ((j2 + 1) as f64);
-
-            // 2p-1h diagrams (a + b)
-            for oa in &core.orbitals {
-                let la = oa.l;
-                let ja2 = (2.0 * oa.j).round() as usize;
-                let ea = oa.energy_au;
-                for &((lm, jm2), ch_m) in &chan_entries_ref {
-                    let mut ks_vm = Vec::new();
-                    let mut k = l.abs_diff(lm);
-                    let kh = (l + lm).min(k_max);
-                    while k <= kh {
-                        if ck_j2(l, j2, lm, jm2, k).abs() > 1.0e-13 {
-                            ks_vm.push(k);
-                        }
-                        k += 2;
+            let mut ks_vm_by_c: Vec<Vec<usize>> = vec![Vec::new(); n_chans];
+            let mut gv_b = BTreeMap::new();
+            let mut gv_s = BTreeMap::new();
+            for (ic, &((lm, jm2), ch_m)) in chan_entries_ref.iter().enumerate() {
+                let mut ks_vm = Vec::new();
+                let mut k = l.abs_diff(lm);
+                let kh = (l + lm).min(k_max);
+                while k <= kh {
+                    if ck_j2(l, j2, lm, jm2, k).abs() > 1.0e-13 {
+                        ks_vm.push(k);
                     }
-                    if ks_vm.is_empty() {
-                        continue;
-                    }
+                    k += 2;
+                }
+                if !ks_vm.is_empty() {
                     let nm = ch_m.evecs_virt.ncols();
-                    // Precompute vm_prod[iv] = (vc_m .* psi_v[:, iv])^T of shape (nm, n)
-                    let mut vm_prods: Vec<Mat<f64>> = Vec::with_capacity(mv);
+                    let mut vm_t = Mat::<f64>::zeros(n, nm * mv);
                     for iv in 0..mv {
-                        let mut p = Mat::<f64>::zeros(nm, n);
-                        for col in 0..nm {
+                        let pv = crate::linalg::mat_col_as_slice(psi_v, iv);
+                        for im in 0..nm {
+                            let cm = crate::linalg::mat_col_as_slice(&ch_m.evecs_virt, im);
+                            let dst = crate::linalg::mat_col_as_slice_mut(&mut vm_t, iv * nm + im);
                             for row in 0..n {
-                                p[(col, row)] = ch_m.evecs_virt[(row, col)] * psi_v[(row, iv)];
+                                dst[row] = pv[row] * cm[row];
                             }
                         }
-                        vm_prods.push(p);
                     }
+                    for &k in &ks_vm {
+                        gv_b.insert((ic, k), crate::linalg::matmul(&g_k[k], &vm_t));
+                        if k_screened[k] {
+                            gv_s.insert((ic, k), crate::linalg::matmul(&w_k[k], &vm_t));
+                        }
+                    }
+                    ks_vm_by_c[ic] = ks_vm;
+                }
+            }
+            ValPrep { l, j2, mv, e_ref, ks_vm_by_c, gv_b, gv_s }
+        })
+        .collect();
 
-                    for &((ln, jn2), ch_n) in &chan_entries_ref {
-                        let ks_dir: Vec<usize> = ks_vm
+    // Parallelize 2p-1h diagrams across ALL `(val_idx, ia)` tasks (`n_val * n_core` balanced jobs)
+    // using upper-triangle `im_c <= in_c` symmetry (zero duplicate exchange GEMMs!) and exact
+    // radial zero-support slicing on `ac_supp * gv_a`!
+    let jobs_2p1h: Vec<(usize, usize)> =
+        (0..n_val).flat_map(|vi| (0..n_core).map(move |ia| (vi, ia))).collect();
+
+    let slice_rows = |src: &Mat<f64>, supp: &[usize]| -> Mat<f64> {
+        let ns = supp.len();
+        let nc = src.ncols();
+        let mut out = Mat::<f64>::zeros(ns, nc);
+        for col in 0..nc {
+            let sc = crate::linalg::mat_col_as_slice(src, col);
+            let dc = crate::linalg::mat_col_as_slice_mut(&mut out, col);
+            for (si, &r) in supp.iter().enumerate() {
+                dc[si] = sc[r];
+            }
+        }
+        out
+    };
+
+    let contrib_2p1h: Vec<(usize, Mat<f64>, Mat<f64>)> = jobs_2p1h
+        .into_par_iter()
+        .map(|(vi, ia)| {
+            let vp = &val_preps[vi];
+            let (l, j2, mv, e_ref) = (vp.l, vp.j2, vp.mv, vp.e_ref);
+            let inv_2j1 = 1.0 / ((j2 + 1) as f64);
+            let oa = &core.orbitals[ia];
+            let la = oa.l;
+            let ja2 = (2.0 * oa.j).round() as usize;
+            let ea = oa.energy_au;
+            let supp = &core_supp[ia];
+
+            let mut sig = Mat::<f64>::zeros(mv, mv);
+            let mut dsig = Mat::<f64>::zeros(mv, mv);
+
+            // Row-slice `gv_b` and `gv_s` to `supp[ia]` once per `(vi, ia)`
+            let mut gv_b_a: BTreeMap<(usize, usize), Mat<f64>> = BTreeMap::new();
+            let mut gv_s_a: BTreeMap<(usize, usize), Mat<f64>> = BTreeMap::new();
+            for (&key, mat) in &vp.gv_b {
+                gv_b_a.insert(key, slice_rows(mat, supp));
+            }
+            for (&key, mat) in &vp.gv_s {
+                gv_s_a.insert(key, slice_rows(mat, supp));
+            }
+
+            for im_c in 0..n_chans {
+                let ((lm, jm2), ch_m) = chan_entries_ref[im_c];
+                let nm = ch_m.evecs_virt.ncols();
+                for in_c in im_c..n_chans {
+                    let ((ln, jn2), ch_n) = chan_entries_ref[in_c];
+                    let nn = ch_n.evecs_virt.ncols();
+
+                    let ks_mn: Vec<usize> = vp.ks_vm_by_c[im_c]
+                        .iter()
+                        .copied()
+                        .filter(|&k| {
+                            (la + ln + k).is_multiple_of(2)
+                                && ck_j2(la, ja2, ln, jn2, k).abs() > 1.0e-13
+                        })
+                        .collect();
+                    let ks_nm: Vec<usize> = if im_c == in_c {
+                        ks_mn.clone()
+                    } else {
+                        vp.ks_vm_by_c[in_c]
                             .iter()
                             .copied()
-                            .filter(|&k| {
-                                (la + ln + k).is_multiple_of(2)
-                                    && ck_j2(la, ja2, ln, jn2, k).abs() > 1.0e-13
+                            .filter(|&kp| {
+                                (la + lm + kp).is_multiple_of(2)
+                                    && ck_j2(la, ja2, lm, jm2, kp).abs() > 1.0e-13
                             })
-                            .collect();
-                        if ks_dir.is_empty() {
-                            continue;
-                        }
-                        let nn = ch_n.evecs_virt.ncols();
-                        let mn = nm * nn;
-                        let mut inv_den = vec![0.0; mn];
-                        let mut d_inv_den = vec![0.0; mn];
-                        for (im, &em) in ch_m.evals_virt.iter().enumerate().take(nm) {
-                            for (in_, &en) in ch_n.evals_virt.iter().enumerate().take(nn) {
-                                let d = 1.0 / (e_ref + ea - em - en);
-                                let idx = im * nn + in_;
-                                inv_den[idx] = d;
-                                d_inv_den[idx] = -(d * d);
-                            }
-                        }
-                        let mut an_prod = Mat::<f64>::zeros(n, nn);
-                        for col in 0..nn {
-                            for row in 0..n {
-                                an_prod[(row, col)] = oa.psi[row] * ch_n.evecs_virt[(row, col)];
-                            }
-                        }
+                            .collect()
+                    };
+                    if ks_mn.is_empty() && ks_nm.is_empty() {
+                        continue;
+                    }
 
-                        let mut x_scr: Vec<(usize, Mat<f64>)> = Vec::with_capacity(ks_dir.len());
-                        for &k in &ks_dir {
-                            let ang = (if k.is_multiple_of(2) { 1.0 } else { -1.0 })
-                                * ck_j2(l, j2, lm, jm2, k)
-                                * ck_j2(la, ja2, ln, jn2, k);
-                            let yk_b = crate::linalg::matmul(&g_k[k], &an_prod);
-                            let yk_s = crate::linalg::matmul(&w_k[k], &an_prod);
-                            let mut xb_f = Mat::<f64>::zeros(mv, mn);
-                            let mut xs_f = Mat::<f64>::zeros(mv, mn);
-                            let mut xs_d = Mat::<f64>::zeros(mv, mn);
-                            let mut dxs_d = Mat::<f64>::zeros(mv, mn);
-                            for iv in 0..mv {
-                                let mb = crate::linalg::matmul(&vm_prods[iv], &yk_b);
-                                let ms = crate::linalg::matmul(&vm_prods[iv], &yk_s);
-                                for im in 0..nm {
-                                    for in_ in 0..nn {
-                                        let idx = im * nn + in_;
-                                        let vb = ang * mb[(im, in_)];
-                                        let vs = ang * ms[(im, in_)];
-                                        xb_f[(iv, idx)] = vb;
-                                        xs_f[(iv, idx)] = vs;
-                                        xs_d[(iv, idx)] = vs * inv_den[idx];
-                                        dxs_d[(iv, idx)] = vs * d_inv_den[idx];
-                                    }
-                                }
-                            }
-                            let scale = inv_2j1 / ((2 * k + 1) as f64);
-                            if k > 0 {
-                                crate::linalg::matmul_tr_b_add(&mut sig, scale, &xb_f, &xs_d);
-                            }
-                            crate::linalg::matmul_tr_b_add(&mut dsig, scale, &xb_f, &dxs_d);
-                            x_scr.push((k, xs_f));
+                    let mn = nm * nn;
+                    let mut inv_den_mn = vec![0.0; mn];
+                    let mut d_inv_den_mn = vec![0.0; mn];
+                    for (im, &em) in ch_m.evals_virt.iter().enumerate().take(nm) {
+                        let base = im * nn;
+                        for (in_, &en) in ch_n.evals_virt.iter().enumerate().take(nn) {
+                            let d = 1.0 / (e_ref + ea - em - en);
+                            inv_den_mn[base + in_] = d;
+                            d_inv_den_mn[base + in_] = -(d * d);
                         }
+                    }
 
-                        // Exchange 2p-1h
-                        let mut ks_ex = Vec::new();
-                        let mut kp = l.abs_diff(ln);
-                        let kph = (l + ln).min(k_max);
-                        while kp <= kph {
-                            if (la + lm + kp).is_multiple_of(2)
-                                && ck_j2(l, j2, ln, jn2, kp).abs() > 1.0e-13
-                                && ck_j2(la, ja2, lm, jm2, kp).abs() > 1.0e-13
-                            {
-                                ks_ex.push(kp);
+                    let need_ex = !ks_mn.is_empty() && !ks_nm.is_empty();
+                    let mut mn_saved: Vec<(usize, f64, Vec<f64>, Vec<f64>, Vec<f64>)> =
+                        if need_ex { Vec::with_capacity(ks_mn.len()) } else { Vec::new() };
+
+                    // Direct `(im_c, in_c)` (zero-copy flat `mb` and `ms`!)
+                    for &k in &ks_mn {
+                        let ang = (if k.is_multiple_of(2) { 1.0 } else { -1.0 })
+                            * ck_j2(l, j2, lm, jm2, k)
+                            * ck_j2(la, ja2, ln, jn2, k);
+                        let mb_flat = crate::linalg::matmul_to_flat_col_major(
+                            &ac_supp[ia][in_c],
+                            &gv_b_a[&(im_c, k)],
+                        );
+                        let ms_flat = if k_screened[k] {
+                            crate::linalg::matmul_to_flat_col_major(
+                                &ac_supp[ia][in_c],
+                                &gv_s_a[&(im_c, k)],
+                            )
+                        } else {
+                            mb_flat.clone()
+                        };
+                        let mut xsd_flat = vec![0.0; mn * mv];
+                        let mut dxsd_flat = vec![0.0; mn * mv];
+                        for iv in 0..mv {
+                            let off = iv * mn;
+                            let ms_s = &ms_flat[off..off + mn];
+                            let xsd_s = &mut xsd_flat[off..off + mn];
+                            let dxsd_s = &mut dxsd_flat[off..off + mn];
+                            for idx in 0..mn {
+                                let vs = ang * ms_s[idx];
+                                xsd_s[idx] = vs * inv_den_mn[idx];
+                                dxsd_s[idx] = vs * d_inv_den_mn[idx];
                             }
-                            kp += 2;
                         }
-                        if !ks_ex.is_empty() {
-                            let mut am_prod = Mat::<f64>::zeros(n, nm);
-                            for col in 0..nm {
-                                for row in 0..n {
-                                    am_prod[(row, col)] = oa.psi[row] * ch_m.evecs_virt[(row, col)];
-                                }
-                            }
-                            let mut vn_prods: Vec<Mat<f64>> = Vec::with_capacity(mv);
+                        let scale_ang = (inv_2j1 / ((2 * k + 1) as f64)) * ang;
+                        if k > 0 {
+                            crate::linalg::matmul_flat_tr_a_add(
+                                &mut sig, scale_ang, &mb_flat, &xsd_flat, mn, mv, mv,
+                            );
+                        }
+                        crate::linalg::matmul_flat_tr_a_add(
+                            &mut dsig, scale_ang, &mb_flat, &dxsd_flat, mn, mv, mv,
+                        );
+                        if need_ex {
+                            mn_saved.push((k, ang, mb_flat, xsd_flat, dxsd_flat));
+                        }
+                    }
+
+                    if im_c == in_c {
+                        // Diagonal channel pair: reuse `mn_saved` directly for exchange (zero extra GEMM!)
+                        let mut xe_flat = vec![0.0; mn * mv];
+                        for &(kp, ang_kp, ref mb_kp, _, _) in &mn_saved {
                             for iv in 0..mv {
-                                let mut p = Mat::<f64>::zeros(n, nn);
-                                for col in 0..nn {
-                                    for row in 0..n {
-                                        p[(row, col)] =
-                                            ch_n.evecs_virt[(row, col)] * psi_v[(row, iv)];
-                                    }
-                                }
-                                vn_prods.push(p);
-                            }
-                            let mut xex_list: Vec<(usize, Mat<f64>)> =
-                                Vec::with_capacity(ks_ex.len());
-                            for &kp in &ks_ex {
-                                let ang_ex = (if kp.is_multiple_of(2) { 1.0 } else { -1.0 })
-                                    * ck_j2(l, j2, ln, jn2, kp)
-                                    * ck_j2(la, ja2, lm, jm2, kp);
-                                let ykp = crate::linalg::matmul(&g_k[kp], &am_prod);
-                                let mut xe_f = Mat::<f64>::zeros(mv, mn);
-                                for iv in 0..mv {
-                                    let me = crate::linalg::matmul_tr_a(&ykp, &vn_prods[iv]);
+                                let off = iv * mn;
+                                for in_ in 0..nn {
+                                    let src_base = off + in_ * nm;
                                     for im in 0..nm {
-                                        for in_ in 0..nn {
-                                            xe_f[(iv, im * nn + in_)] = ang_ex * me[(im, in_)];
+                                        xe_flat[off + im * nn + in_] =
+                                            ang_kp * mb_kp[src_base + im];
+                                    }
+                                }
+                            }
+                            for &(k, _, _, ref xsd, ref dxsd) in &mn_saved {
+                                let w6 = w6_2(j2, jm2, 2 * k, ja2, jn2, 2 * kp);
+                                if w6.abs() > 1.0e-14 {
+                                    let mut p1 = Mat::<f64>::zeros(mv, mv);
+                                    let mut p2 = Mat::<f64>::zeros(mv, mv);
+                                    crate::linalg::matmul_flat_tr_a_add(
+                                        &mut p1, 1.0, xsd, &xe_flat, mn, mv, mv,
+                                    );
+                                    crate::linalg::matmul_flat_tr_a_add(
+                                        &mut p2, 1.0, dxsd, &xe_flat, mn, mv, mv,
+                                    );
+                                    sig += Scale(inv_2j1 * w6) * sym_mat(&p1);
+                                    dsig += Scale(inv_2j1 * w6) * sym_mat(&p2);
+                                }
+                            }
+                        }
+                    } else {
+                        // Off-diagonal `im_c < in_c`: compute direct `(in_c, im_c)` AND BOTH exchanges
+                        // `(im_c, in_c)` and `(in_c, im_c)` with ZERO duplicate exchange GEMMs!
+                        let mut inv_den_nm = vec![0.0; mn];
+                        let mut d_inv_den_nm = vec![0.0; mn];
+                        for im in 0..nm {
+                            for in_ in 0..nn {
+                                inv_den_nm[in_ * nm + im] = inv_den_mn[im * nn + in_];
+                                d_inv_den_nm[in_ * nm + im] = d_inv_den_mn[im * nn + in_];
+                            }
+                        }
+                        let mut nm_saved: Vec<(usize, Vec<f64>, Vec<f64>)> =
+                            if need_ex { Vec::with_capacity(ks_nm.len()) } else { Vec::new() };
+                        let mut xe_mn_flat = if need_ex { vec![0.0; mn * mv] } else { Vec::new() };
+
+                        for &kp in &ks_nm {
+                            let ang_kp = (if kp.is_multiple_of(2) { 1.0 } else { -1.0 })
+                                * ck_j2(l, j2, ln, jn2, kp)
+                                * ck_j2(la, ja2, lm, jm2, kp);
+                            let mb_sw = crate::linalg::matmul_to_flat_col_major(
+                                &ac_supp[ia][im_c],
+                                &gv_b_a[&(in_c, kp)],
+                            );
+                            let ms_sw = if k_screened[kp] {
+                                crate::linalg::matmul_to_flat_col_major(
+                                    &ac_supp[ia][im_c],
+                                    &gv_s_a[&(in_c, kp)],
+                                )
+                            } else {
+                                mb_sw.clone()
+                            };
+                            let mut xsd_nm = vec![0.0; mn * mv];
+                            let mut dxsd_nm = vec![0.0; mn * mv];
+                            for iv in 0..mv {
+                                let off = iv * mn;
+                                let ms_s = &ms_sw[off..off + mn];
+                                let xsd_s = &mut xsd_nm[off..off + mn];
+                                let dxsd_s = &mut dxsd_nm[off..off + mn];
+                                for idx in 0..mn {
+                                    let vs = ang_kp * ms_s[idx];
+                                    xsd_s[idx] = vs * inv_den_nm[idx];
+                                    dxsd_s[idx] = vs * d_inv_den_nm[idx];
+                                }
+                            }
+                            let scale_ang = (inv_2j1 / ((2 * kp + 1) as f64)) * ang_kp;
+                            if kp > 0 {
+                                crate::linalg::matmul_flat_tr_a_add(
+                                    &mut sig, scale_ang, &mb_sw, &xsd_nm, mn, mv, mv,
+                                );
+                            }
+                            crate::linalg::matmul_flat_tr_a_add(
+                                &mut dsig, scale_ang, &mb_sw, &dxsd_nm, mn, mv, mv,
+                            );
+
+                            if need_ex {
+                                // Exchange `(im_c, in_c)` using already-computed `mb_sw`!
+                                for iv in 0..mv {
+                                    let off = iv * mn;
+                                    for in_ in 0..nn {
+                                        let src_base = off + in_ * nm;
+                                        for im in 0..nm {
+                                            xe_mn_flat[off + im * nn + in_] =
+                                                ang_kp * mb_sw[src_base + im];
                                         }
                                     }
                                 }
-                                xex_list.push((kp, xe_f));
-                            }
-                            for (k, xs_f) in &x_scr {
-                                let mut xs_d = Mat::<f64>::zeros(mv, mn);
-                                let mut dxs_d = Mat::<f64>::zeros(mv, mn);
-                                for col in 0..mn {
-                                    let d = inv_den[col];
-                                    let dd = d_inv_den[col];
-                                    for row in 0..mv {
-                                        xs_d[(row, col)] = xs_f[(row, col)] * d;
-                                        dxs_d[(row, col)] = xs_f[(row, col)] * dd;
-                                    }
-                                }
-                                for (kp, xe_f) in &xex_list {
+                                for &(k, _, _, ref xsd, ref dxsd) in &mn_saved {
                                     let w6 = w6_2(j2, jm2, 2 * k, ja2, jn2, 2 * kp);
                                     if w6.abs() > 1.0e-14 {
-                                        let prod1 = crate::linalg::matmul_tr_b(&xs_d, xe_f);
-                                        let prod2 = crate::linalg::matmul_tr_b(&dxs_d, xe_f);
-                                        sig += Scale(inv_2j1 * w6) * sym_mat(&prod1);
-                                        dsig += Scale(inv_2j1 * w6) * sym_mat(&prod2);
+                                        let mut p1 = Mat::<f64>::zeros(mv, mv);
+                                        let mut p2 = Mat::<f64>::zeros(mv, mv);
+                                        crate::linalg::matmul_flat_tr_a_add(
+                                            &mut p1,
+                                            1.0,
+                                            xsd,
+                                            &xe_mn_flat,
+                                            mn,
+                                            mv,
+                                            mv,
+                                        );
+                                        crate::linalg::matmul_flat_tr_a_add(
+                                            &mut p2,
+                                            1.0,
+                                            dxsd,
+                                            &xe_mn_flat,
+                                            mn,
+                                            mv,
+                                            mv,
+                                        );
+                                        sig += Scale(inv_2j1 * w6) * sym_mat(&p1);
+                                        dsig += Scale(inv_2j1 * w6) * sym_mat(&p2);
+                                    }
+                                }
+                                nm_saved.push((kp, xsd_nm, dxsd_nm));
+                            }
+                        }
+
+                        if need_ex {
+                            // Exchange `(in_c, im_c)` using already-computed `mb_mn`!
+                            let mut xe_nm_flat = vec![0.0; mn * mv];
+                            for &(k, ang_k, ref mb_mn, _, _) in &mn_saved {
+                                for iv in 0..mv {
+                                    let off = iv * mn;
+                                    for im in 0..nm {
+                                        let src_base = off + im * nn;
+                                        for in_ in 0..nn {
+                                            xe_nm_flat[off + in_ * nm + im] =
+                                                ang_k * mb_mn[src_base + in_];
+                                        }
+                                    }
+                                }
+                                for &(kp, ref xsd_nm, ref dxsd_nm) in &nm_saved {
+                                    let w6 = w6_2(j2, jn2, 2 * kp, ja2, jm2, 2 * k);
+                                    if w6.abs() > 1.0e-14 {
+                                        let mut p1 = Mat::<f64>::zeros(mv, mv);
+                                        let mut p2 = Mat::<f64>::zeros(mv, mv);
+                                        crate::linalg::matmul_flat_tr_a_add(
+                                            &mut p1,
+                                            1.0,
+                                            xsd_nm,
+                                            &xe_nm_flat,
+                                            mn,
+                                            mv,
+                                            mv,
+                                        );
+                                        crate::linalg::matmul_flat_tr_a_add(
+                                            &mut p2,
+                                            1.0,
+                                            dxsd_nm,
+                                            &xe_nm_flat,
+                                            mn,
+                                            mv,
+                                            mv,
+                                        );
+                                        sig += Scale(inv_2j1 * w6) * sym_mat(&p1);
+                                        dsig += Scale(inv_2j1 * w6) * sym_mat(&p2);
                                     }
                                 }
                             }
@@ -1243,29 +1668,53 @@ fn build_sigma1_and_dsigma1(
                     }
                 }
             }
+            (vi, sig, dsig)
+        })
+        .collect();
 
-            // 2h-1p Pauli blocking diagrams (c + d)
+    // 2h-1p Pauli-blocking diagrams (c + d) in parallel over valence channels
+    let mut sig_by_vi: Vec<Mat<f64>> = val_keys.iter().map(|key| k0_dyn[key].clone()).collect();
+    let mut dsig_by_vi: Vec<Mat<f64>> =
+        val_preps.iter().map(|vp| Mat::<f64>::zeros(vp.mv, vp.mv)).collect();
+    for (vi, s, ds) in contrib_2p1h {
+        sig_by_vi[vi] += &s;
+        dsig_by_vi[vi] += &ds;
+    }
+
+    let results_2h1p: Vec<(usize, Mat<f64>, Mat<f64>)> = (0..n_val)
+        .into_par_iter()
+        .map(|vi| {
+            let (l, j2) = val_keys[vi];
+            let (ev_v, psi_v) = &active_basis[&(l, j2)];
+            let mv = ev_v.len();
+            let e_ref = ev_v[0];
+            let inv_2j1 = 1.0 / ((j2 + 1) as f64);
+            let mut sig = Mat::<f64>::zeros(mv, mv);
+            let mut dsig = Mat::<f64>::zeros(mv, mv);
+
+            // 2h-1p Pauli blocking diagrams (c + d) reusing precomputed `yk_b_map`/`yk_s_map`
+            let mut va_prod_by_c: Vec<Mat<f64>> = Vec::with_capacity(n_core);
             for oa in &core.orbitals {
+                let mut va_t = Mat::<f64>::zeros(mv, n);
+                for iv in 0..mv {
+                    let pv = crate::linalg::mat_col_as_slice(psi_v, iv);
+                    for row in 0..n {
+                        va_t[(iv, row)] = oa.psi[row] * pv[row];
+                    }
+                }
+                va_prod_by_c.push(va_t);
+            }
+            for (ia, oa) in core.orbitals.iter().enumerate() {
                 let la = oa.l;
                 let ja2 = (2.0 * oa.j).round() as usize;
                 let ea = oa.energy_au;
-                let mut va_prod_t = Mat::<f64>::zeros(mv, n);
-                for iv in 0..mv {
-                    for row in 0..n {
-                        va_prod_t[(iv, row)] = oa.psi[row] * psi_v[(row, iv)];
-                    }
-                }
-                for ob in &core.orbitals {
+                let va_prod_t = &va_prod_by_c[ia];
+                for (ib, ob) in core.orbitals.iter().enumerate() {
                     let lb = ob.l;
                     let jb2 = (2.0 * ob.j).round() as usize;
                     let eb = ob.energy_au;
-                    let mut vb_prod_t = Mat::<f64>::zeros(mv, n);
-                    for iv in 0..mv {
-                        for row in 0..n {
-                            vb_prod_t[(iv, row)] = ob.psi[row] * psi_v[(row, iv)];
-                        }
-                    }
-                    for &((lm, jm2), ch_m) in &chan_entries_ref {
+                    let vb_prod_t = &va_prod_by_c[ib];
+                    for (im_c, &((lm, jm2), ch_m)) in chan_entries_ref.iter().enumerate() {
                         let mut ks_va = Vec::new();
                         let mut k = l.abs_diff(la);
                         let kh = (l + la).min(k_max);
@@ -1288,22 +1737,16 @@ fn build_sigma1_and_dsigma1(
                             .map(|&em| 1.0 / (ea + eb - em - e_ref))
                             .collect();
                         let d_inv_den: Vec<f64> = inv_den.iter().map(|&d| d * d).collect();
-                        let mut bm_prod = Mat::<f64>::zeros(n, nm);
-                        for col in 0..nm {
-                            for row in 0..n {
-                                bm_prod[(row, col)] = ob.psi[row] * ch_m.evecs_virt[(row, col)];
-                            }
-                        }
 
                         let mut x_dir_s: Vec<(usize, Mat<f64>)> = Vec::with_capacity(ks_va.len());
                         for &k in &ks_va {
                             let ang = (if k.is_multiple_of(2) { 1.0 } else { -1.0 })
                                 * ck_j2(l, j2, la, ja2, k)
                                 * ck_j2(lm, jm2, lb, jb2, k);
-                            let gk_bm = crate::linalg::matmul(&g_k[k], &bm_prod);
-                            let wk_bm = crate::linalg::matmul(&w_k[k], &bm_prod);
-                            let xb = Scale(ang) * crate::linalg::matmul(&va_prod_t, &gk_bm);
-                            let xs = Scale(ang) * crate::linalg::matmul(&va_prod_t, &wk_bm);
+                            let xb = Scale(ang)
+                                * crate::linalg::matmul_tr_b(va_prod_t, &yk_b_map[&(ib, im_c, k)]);
+                            let xs = Scale(ang)
+                                * crate::linalg::matmul_tr_b(va_prod_t, &yk_s_map[&(ib, im_c, k)]);
                             let mut xb_d = Mat::<f64>::zeros(mv, nm);
                             let mut xb_dd = Mat::<f64>::zeros(mv, nm);
                             for col in 0..nm {
@@ -1335,19 +1778,16 @@ fn build_sigma1_and_dsigma1(
                             kp += 2;
                         }
                         if !ks_vb.is_empty() {
-                            let mut am_prod = Mat::<f64>::zeros(n, nm);
-                            for col in 0..nm {
-                                for row in 0..n {
-                                    am_prod[(row, col)] = oa.psi[row] * ch_m.evecs_virt[(row, col)];
-                                }
-                            }
                             let mut xex: Vec<(usize, Mat<f64>)> = Vec::with_capacity(ks_vb.len());
                             for &kp in &ks_vb {
                                 let ang_ex = (if kp.is_multiple_of(2) { 1.0 } else { -1.0 })
                                     * ck_j2(l, j2, lb, jb2, kp)
                                     * ck_j2(lm, jm2, la, ja2, kp);
-                                let gkp_am = crate::linalg::matmul(&g_k[kp], &am_prod);
-                                let xe = Scale(ang_ex) * crate::linalg::matmul(&vb_prod_t, &gkp_am);
+                                let xe = Scale(ang_ex)
+                                    * crate::linalg::matmul_tr_b(
+                                        vb_prod_t,
+                                        &yk_b_map[&(ia, im_c, kp)],
+                                    );
                                 xex.push((kp, xe));
                             }
                             for (k, xs) in &x_dir_s {
@@ -1376,13 +1816,15 @@ fn build_sigma1_and_dsigma1(
                 }
             }
 
-            ((l, j2), sym_mat(&sig), sym_mat(&dsig))
+            (vi, sig, dsig)
         })
         .collect();
 
-    for (k, s, ds) in results {
-        sigma_by_chan.insert(k, s);
-        dsigma_by_chan.insert(k, ds);
+    for (vi, s, ds) in results_2h1p {
+        sig_by_vi[vi] += &s;
+        dsig_by_vi[vi] += &ds;
+        sigma_by_chan.insert(val_keys[vi], sym_mat(&sig_by_vi[vi]));
+        dsigma_by_chan.insert(val_keys[vi], sym_mat(&dsig_by_vi[vi]));
     }
     (sigma_by_chan, dsigma_by_chan)
 }
@@ -1513,7 +1955,8 @@ pub fn solve_divalent_ci_rpa_ablation(
         build_sturmian_dual_orbitals(&core, &grid, 5, 10, r_corr, l_max_ci)
     };
 
-    let (alpha_core_0, dv_dir_0, rpa_u_0) = solve_rpa_dipole(&core, &grid, &g_k, 0.0);
+    let mut rpa_ws = RpaDipoleWorkspace::new(&core, &grid, &g_k);
+    let (alpha_core_0, dv_dir_0, rpa_u_0) = rpa_ws.solve(&core, &grid, &g_k, 0.0);
     let (w_k, dw_k, gamma_lf) =
         build_tdhf_screened_kernels(&core, &grid, &g_k, alpha_core_0, k_max.min(4));
     let (sigma1, dsigma1) = if use_mbpt {
@@ -1612,17 +2055,24 @@ pub fn solve_divalent_ci_rpa_ablation(
         }
     }
 
-    let mut pair_yk: BTreeMap<(ChanKey, ChanKey, usize), Mat<f64>> = BTreeMap::new();
+    let mut pair_yk_jobs: Vec<(ChanKey, ChanKey, usize)> = Vec::new();
     for &c1 in &chan_list {
         for &c2 in &chan_list {
-            let p_mat = &pair_p[&(c1, c2)];
             let mut k = c1.0.abs_diff(c2.0);
             let kh = (c1.0 + c2.0).min(k_max);
             while k <= kh {
-                pair_yk.insert((c1, c2, k), crate::linalg::matmul(&v2_k[k], p_mat));
+                pair_yk_jobs.push((c1, c2, k));
                 k += 2;
             }
         }
+    }
+    let pair_yk_entries: Vec<((ChanKey, ChanKey, usize), Mat<f64>)> = pair_yk_jobs
+        .into_par_iter()
+        .map(|(c1, c2, k)| ((c1, c2, k), crate::linalg::matmul(&v2_k[k], &pair_p[&(c1, c2)])))
+        .collect();
+    let mut pair_yk: BTreeMap<(ChanKey, ChanKey, usize), Mat<f64>> = BTreeMap::new();
+    for (key, mat) in pair_yk_entries {
+        pair_yk.insert(key, mat);
     }
 
     let build_csfs = |j_tot: usize, parity: usize| -> Vec<(usize, usize, f64)> {
@@ -1699,22 +2149,27 @@ pub fn solve_divalent_ci_rpa_ablation(
         }
         let bkeys: Vec<ChanPair> = blocks.keys().copied().collect();
 
-        for (bi, &k1) in bkeys.iter().enumerate() {
-            let (ca, cb) = k1;
-            let (la, ja2) = ca;
-            let (lb, jb2) = cb;
-            let rows = &blocks[&k1];
-            let mc_a = chan_m[&ca];
-            let mc_b = chan_m[&cb];
-            let _ = (mc_a, mc_b);
-
-            for (bj, &k2) in bkeys.iter().enumerate().skip(bi) {
-                let (cc, cd) = k2;
+        // Parallelize upper-triangle `(bi, bj)` two-electron CI block assembly across `rayon`
+        let blk_pairs: Vec<(usize, usize)> =
+            (0..bkeys.len()).flat_map(|bi| (bi..bkeys.len()).map(move |bj| (bi, bj))).collect();
+        let pair_p_ref = &pair_p;
+        let pair_yk_ref = &pair_yk;
+        let blocks_ref = &blocks;
+        let bkeys_ref = &bkeys;
+        let chan_m_ref = &chan_m;
+        let blk_results: Vec<(usize, usize, Mat<f64>)> = blk_pairs
+            .into_par_iter()
+            .map(|(bi, bj)| {
+                let (ca, cb) = bkeys_ref[bi];
+                let (la, ja2) = ca;
+                let (lb, jb2) = cb;
+                let rows = &blocks_ref[&(ca, cb)];
+                let (cc, cd) = bkeys_ref[bj];
                 let (lc, jc2) = cc;
                 let (ld, jd2) = cd;
-                let cols = &blocks[&k2];
-                let mc = chan_m[&cc];
-                let md = chan_m[&cd];
+                let cols = &blocks_ref[&(cc, cd)];
+                let mc = chan_m_ref[&cc];
+                let md = chan_m_ref[&cd];
 
                 let mut sub = Mat::<f64>::zeros(rows.len(), cols.len());
                 let k_lo = la.abs_diff(lc).max(lb.abs_diff(ld));
@@ -1732,7 +2187,10 @@ pub fn solve_divalent_ci_rpa_ablation(
                     if ang.abs() < 1.0e-14 {
                         continue;
                     }
-                    let rk = crate::linalg::matmul_tr_a(&pair_p[&(ca, cc)], &pair_yk[&(cb, cd, k)]);
+                    let rk = crate::linalg::matmul_tr_a(
+                        &pair_p_ref[&(ca, cc)],
+                        &pair_yk_ref[&(cb, cd, k)],
+                    );
                     for (ri, &(_, ia, ib, _)) in rows.iter().enumerate() {
                         for (ci, &(_, ic, id, _)) in cols.iter().enumerate() {
                             sub[(ri, ci)] += ang * rk[(ia * mc + ic, ib * md + id)];
@@ -1765,21 +2223,29 @@ pub fn solve_divalent_ci_rpa_ablation(
                     if ang.abs() < 1.0e-14 {
                         continue;
                     }
-                    let rk = crate::linalg::matmul_tr_a(&pair_p[&(ca, cd)], &pair_yk[&(cb, cc, k)]);
+                    let rk = crate::linalg::matmul_tr_a(
+                        &pair_p_ref[&(ca, cd)],
+                        &pair_yk_ref[&(cb, cc, k)],
+                    );
                     for (ri, &(_, ia, ib, _)) in rows.iter().enumerate() {
                         for (ci, &(_, ic, id, _)) in cols.iter().enumerate() {
                             sub[(ri, ci)] += ang * rk[(ia * md + id, ib * mc + ic)];
                         }
                     }
                 }
+                (bi, bj, sub)
+            })
+            .collect();
 
-                for (ri, &(row_idx, _, _, ea)) in rows.iter().enumerate() {
-                    for (ci, &(col_idx, _, _, ec)) in cols.iter().enumerate() {
-                        let v = sub[(ri, ci)] * ea * ec;
-                        h_mat[(row_idx, col_idx)] += v;
-                        if bi != bj {
-                            h_mat[(col_idx, row_idx)] += v;
-                        }
+        for (bi, bj, sub) in blk_results {
+            let rows = &blocks[&bkeys[bi]];
+            let cols = &blocks[&bkeys[bj]];
+            for (ri, &(row_idx, _, _, ea)) in rows.iter().enumerate() {
+                for (ci, &(col_idx, _, _, ec)) in cols.iter().enumerate() {
+                    let v = sub[(ri, ci)] * ea * ec;
+                    h_mat[(row_idx, col_idx)] += v;
+                    if bi != bj {
+                        h_mat[(col_idx, row_idx)] += v;
                     }
                 }
             }
@@ -1788,45 +2254,75 @@ pub fn solve_divalent_ci_rpa_ablation(
     };
 
     let csf_0e = build_csfs(0, 0);
-    let (ev_0e, vec_0e) = sorted_sym_eigen(&assemble_h_ci(&csf_0e, 0));
+    let csf_1o = build_csfs(1, 1);
+    let (csf_0o, csf_1e) =
+        if compute_magic { (build_csfs(0, 1), build_csfs(1, 0)) } else { (Vec::new(), Vec::new()) };
+    let h_0e = assemble_h_ci(&csf_0e, 0);
+    let h_1o = assemble_h_ci(&csf_1o, 1);
+    let (h_0o, h_1e) = if compute_magic {
+        (assemble_h_ci(&csf_0o, 0), assemble_h_ci(&csf_1e, 1))
+    } else {
+        (Mat::zeros(0, 0), Mat::zeros(0, 0))
+    };
+    let eig_results: Vec<(Vec<f64>, Mat<f64>)> = if compute_magic {
+        [&h_0e, &h_1o, &h_0o, &h_1e].into_par_iter().map(sorted_sym_eigen).collect()
+    } else {
+        [&h_0e, &h_1o].into_par_iter().map(sorted_sym_eigen).collect()
+    };
+    let mut eig_iter = eig_results.into_iter();
+    let (ev_0e, vec_0e) = eig_iter.next().unwrap();
+    let (ev_1o, vec_1o) = eig_iter.next().unwrap();
+    let (ev_0o, vec_0o, ev_1e, vec_1e) = if compute_magic {
+        let (e0o, v0o) = eig_iter.next().unwrap();
+        let (e1e, v1e) = eig_iter.next().unwrap();
+        (e0o, v0o, e1e, v1e)
+    } else {
+        (vec![], Mat::zeros(0, 0), vec![], Mat::zeros(0, 0))
+    };
     let e_1s0 = ev_0e[0];
     let psi_1s0 = vec_0e.col(0).to_owned();
 
-    let csf_1o = build_csfs(1, 1);
-    let (ev_1o, vec_1o) = sorted_sym_eigen(&assemble_h_ci(&csf_1o, 1));
-
-    let (csf_0o, ev_0o, vec_0o, csf_1e, ev_1e, vec_1e) = if compute_magic {
-        let c0o = build_csfs(0, 1);
-        let (e0o, v0o) = sorted_sym_eigen(&assemble_h_ci(&c0o, 0));
-        let c1e = build_csfs(1, 0);
-        let (e1e, v1e) = sorted_sym_eigen(&assemble_h_ci(&c1e, 1));
-        (c0o, e0o, v0o, c1e, e1e, v1e)
-    } else {
-        (vec![], vec![], Mat::zeros(0, 0), vec![], vec![], Mat::zeros(0, 0))
-    };
+    // Precompute static RPA dipole exchange kernels ONCE across all valence dipole channel pairs
+    let mut d1_pair_specs: Vec<(ChanKey, ChanKey)> = Vec::new();
+    for &c1 in &chan_list {
+        for &c2 in &chan_list {
+            if c1.0.abs_diff(c2.0) == 1 && c1.1.abs_diff(c2.1) <= 2 {
+                d1_pair_specs.push((c1, c2));
+            }
+        }
+    }
+    let d1_kernels: Vec<(ChanKey, ChanKey, RpaDipolePairKernel)> = d1_pair_specs
+        .into_par_iter()
+        .map(|(c1, c2)| {
+            let kern = RpaDipolePairKernel::build(
+                c1.0,
+                c1.1,
+                &active_basis[&c1].1,
+                c2.0,
+                c2.1,
+                &active_basis[&c2].1,
+                &core,
+                &g_k,
+                &rpa_ws.pairs,
+            );
+            (c1, c2, kern)
+        })
+        .collect();
 
     let build_d1_matrix = |dv_dir: &[f64], rpa_u: &[RpaChannelItem]| -> Mat<f64> {
+        let blocks: Vec<(usize, usize, Mat<f64>)> = d1_kernels
+            .par_iter()
+            .map(|(c1, c2, kern)| {
+                let block =
+                    kern.eval(&active_basis[c1].1, &active_basis[c2].1, &grid, dv_dir, rpa_u);
+                (chan_offsets[c1], chan_offsets[c2], block)
+            })
+            .collect();
         let mut d1 = Mat::<f64>::zeros(n_orbs, n_orbs);
-        for &c1 in &chan_list {
-            let (l1, j1_2) = c1;
-            let off1 = chan_offsets[&c1];
-            let m1 = chan_m[&c1];
-            let (_, psi1) = &active_basis[&c1];
-            for &c2 in &chan_list {
-                let (l2, j2_2) = c2;
-                if l1.abs_diff(l2) != 1 || j1_2.abs_diff(j2_2) > 2 {
-                    continue;
-                }
-                let off2 = chan_offsets[&c2];
-                let m2 = chan_m[&c2];
-                let (_, psi2) = &active_basis[&c2];
-                let block = compute_rpa_valence_dipole_matrix(
-                    l1, j1_2, psi1, l2, j2_2, psi2, &core, &grid, &g_k, dv_dir, rpa_u,
-                );
-                for i in 0..m1 {
-                    for j in 0..m2 {
-                        d1[(off1 + i, off2 + j)] = block[(i, j)];
-                    }
+        for (off1, off2, block) in blocks {
+            for i in 0..block.nrows() {
+                for j in 0..block.ncols() {
+                    d1[(off1 + i, off2 + j)] = block[(i, j)];
                 }
             }
         }
@@ -1898,6 +2394,45 @@ pub fn solve_divalent_ci_rpa_ablation(
 
     let occ_1s0 = orbital_occupations(&csf_0e, &psi_1s0);
 
+    // Precompute static RPA dipole kernels for core-valence Pauli blocking `delta_alpha_vc`
+    struct VcKernel {
+        oa_idx: usize,
+        c: ChanKey,
+        off: usize,
+        mv: usize,
+        psi_a_col: Mat<f64>,
+        kern: RpaDipolePairKernel,
+    }
+    let mut vc_specs: Vec<(usize, ChanKey)> = Vec::new();
+    for (oa_idx, oa) in core.orbitals.iter().enumerate() {
+        let ja2 = (2.0 * oa.j).round() as usize;
+        for &c in &chan_list {
+            if c.0.abs_diff(oa.l) == 1 && c.1.abs_diff(ja2) <= 2 {
+                vc_specs.push((oa_idx, c));
+            }
+        }
+    }
+    let vc_kernels: Vec<VcKernel> = vc_specs
+        .into_par_iter()
+        .map(|(oa_idx, c)| {
+            let oa = &core.orbitals[oa_idx];
+            let ja2 = (2.0 * oa.j).round() as usize;
+            let psi_a_col = crate::linalg::mat_from_col_slice(n, 1, &oa.psi);
+            let kern = RpaDipolePairKernel::build(
+                c.0,
+                c.1,
+                &active_basis[&c].1,
+                oa.l,
+                ja2,
+                &psi_a_col,
+                &core,
+                &g_k,
+                &rpa_ws.pairs,
+            );
+            VcKernel { oa_idx, c, off: chan_offsets[&c], mv: chan_m[&c], psi_a_col, kern }
+        })
+        .collect();
+
     let delta_alpha_vc =
         |occ: &[f64], dv_dir: &[f64], rpa_u: &[RpaChannelItem], omega_au: f64| -> f64 {
             if core.orbitals.is_empty() {
@@ -1905,33 +2440,22 @@ pub fn solve_divalent_ci_rpa_ablation(
             }
             let w2 = omega_au * omega_au;
             let mut tot = 0.0;
-            for oa in &core.orbitals {
-                let la = oa.l;
-                let ja2 = (2.0 * oa.j).round() as usize;
-                let psi_a_col = crate::linalg::mat_from_col_slice(n, 1, &oa.psi);
-                for &c in &chan_list {
-                    let (lv, jv2) = c;
-                    if lv.abs_diff(la) != 1 || jv2.abs_diff(ja2) > 2 {
-                        continue;
-                    }
-                    let off = chan_offsets[&c];
-                    let mv = chan_m[&c];
-                    let max_occ = occ[off..off + mv].iter().copied().fold(0.0_f64, f64::max);
-                    if max_occ < 1.0e-6 {
-                        continue;
-                    }
-                    let (ev_c, psi_c) = &active_basis[&c];
-                    let d_va = compute_rpa_valence_dipole_matrix(
-                        lv, jv2, psi_c, la, ja2, &psi_a_col, &core, &grid, &g_k, dv_dir, rpa_u,
-                    );
-                    for i in 0..mv {
-                        let oc = occ[off + i];
-                        if oc > 1.0e-6 {
-                            let de = ev_c[i] - oa.energy_au;
-                            let d = d_va[(i, 0)];
-                            tot -= (2.0 / 3.0) * (oc / ((jv2 + 1) as f64)) * (de * d * d)
-                                / (de * de - w2);
-                        }
+            for vk in &vc_kernels {
+                let max_occ = occ[vk.off..vk.off + vk.mv].iter().copied().fold(0.0_f64, f64::max);
+                if max_occ < 1.0e-6 {
+                    continue;
+                }
+                let oa = &core.orbitals[vk.oa_idx];
+                let (ev_c, psi_c) = &active_basis[&vk.c];
+                let jv2 = vk.c.1;
+                let d_va = vk.kern.eval(psi_c, &vk.psi_a_col, &grid, dv_dir, rpa_u);
+                for i in 0..vk.mv {
+                    let oc = occ[vk.off + i];
+                    if oc > 1.0e-6 {
+                        let de = ev_c[i] - oa.energy_au;
+                        let d = d_va[(i, 0)];
+                        tot -=
+                            (2.0 / 3.0) * (oc / ((jv2 + 1) as f64)) * (de * d * d) / (de * de - w2);
                     }
                 }
             }
@@ -2022,8 +2546,8 @@ pub fn solve_divalent_ci_rpa_ablation(
         })
         .collect();
 
-    let eval_diff_alpha = |omega_au: f64, de_1o_use: &[f64], de_1e_use: &[f64]| -> f64 {
-        let (ac, dv_w, ru_w) = solve_rpa_dipole(&core, &grid, &g_k, omega_au);
+    let mut eval_diff_alpha = |omega_au: f64, de_1o_use: &[f64], de_1e_use: &[f64]| -> f64 {
+        let (ac, dv_w, ru_w) = rpa_ws.solve(&core, &grid, &g_k, omega_au);
         let d1_w = build_d1_matrix(&dv_w, &ru_w);
         let dv1s = crate::linalg::matvec_tr(
             &vec_1o,
@@ -2051,7 +2575,7 @@ pub fn solve_divalent_ci_rpa_ablation(
         a_3p - a_1s
     };
 
-    let find_clock_magic_nm = |de_1o_use: &[f64], de_1e_use: &[f64]| -> Option<f64> {
+    let mut find_clock_magic_nm = |de_1o_use: &[f64], de_1e_use: &[f64]| -> Option<f64> {
         let mut poles = Vec::new();
         for (k, &de) in de_1e_use.iter().enumerate() {
             if dvec_3p0_0[k] * dvec_3p0_0[k] > 0.05 && de > 0.015 {

@@ -51,6 +51,20 @@ impl Rpa4cSolution {
     /// for multipole rank `rank_l` (`1` for E1 dipole, `2` for E2 quadrupole) at frequency `omega_au`
     /// inside the no-pair positive-energy virtual subspace of `df`.
     pub fn solve(df: &DiracFockAtom, rank_l: usize, omega_au: f64) -> Self {
+        Self::solve_excluding_active(df, rank_l, omega_au, &[], &BTreeMap::new())
+    }
+
+    /// Solve coupled 4-component TDHF-RPA while excluding excitations from core shells `(n, l)`
+    /// in `excluded_core_shells` into the first `excluded_active_by_kappa[kap]` virtual orbitals
+    /// (preserving all deep-core and high-energy continuum polarization while eliminating
+    /// double-counting with explicit open-core `3p1h` multireference CI!).
+    pub fn solve_excluding_active(
+        df: &DiracFockAtom,
+        rank_l: usize,
+        omega_au: f64,
+        excluded_core_shells: &[(usize, usize)],
+        excluded_active_by_kappa: &BTreeMap<i32, usize>,
+    ) -> Self {
         assert!(rank_l == 1 || rank_l == 2, "Only L=1 (E1) and L=2 (E2) RPA supported");
         let nq = df.grid.n_quad();
         if df.core_orbitals.is_empty() {
@@ -121,37 +135,41 @@ impl Rpa4cSolution {
         // (already WITHOUT quadrature weights `w`, i.e., `V * psi_a`) onto virtual states `|m>`
         // via `<m | rhs> = sum_iq w[iq] (P_m rhs_p + Q_m rhs_q)`, scale by `de / (de^2 - w^2)`,
         // and reconstruct `(sol_p, sol_q)`.
-        let solve_channel =
-            |kap: i32, e_core: f64, rhs_p: &[f64], rhs_q: &[f64]| -> (Vec<f64>, Vec<f64>) {
-                let virts = &virt_by_kap[&kap];
-                let w_rhs_p: Vec<f64> =
-                    df.grid.w.iter().zip(rhs_p.iter()).map(|(&w, &r)| w * r).collect();
-                let w_rhs_q: Vec<f64> =
-                    df.grid.w.iter().zip(rhs_q.iter()).map(|(&w, &r)| w * r).collect();
-                let mut sol_p = vec![0.0; nq];
-                let mut sol_q = vec![0.0; nq];
-                for vm in virts {
-                    let mut ov = 0.0;
-                    for ((&vp, &wp), (&vq, &wq)) in
-                        vm.p.iter().zip(w_rhs_p.iter()).zip(vm.q.iter().zip(w_rhs_q.iter()))
-                    {
-                        ov += vp * wp + vq * wq;
-                    }
-                    let de = vm.energy_au - e_core;
-                    let denom = de * de - w2;
-                    if denom.abs() < 1.0e-12 {
-                        continue;
-                    }
-                    let fac = ov * de / denom;
-                    for (dst, &vp) in sol_p.iter_mut().zip(vm.p.iter()) {
-                        *dst += fac * vp;
-                    }
-                    for (dst, &vq) in sol_q.iter_mut().zip(vm.q.iter()) {
-                        *dst += fac * vq;
-                    }
+        let solve_channel = |kap: i32,
+                             e_core: f64,
+                             skip_active: usize,
+                             rhs_p: &[f64],
+                             rhs_q: &[f64]|
+         -> (Vec<f64>, Vec<f64>) {
+            let virts = &virt_by_kap[&kap];
+            let w_rhs_p: Vec<f64> =
+                df.grid.w.iter().zip(rhs_p.iter()).map(|(&w, &r)| w * r).collect();
+            let w_rhs_q: Vec<f64> =
+                df.grid.w.iter().zip(rhs_q.iter()).map(|(&w, &r)| w * r).collect();
+            let mut sol_p = vec![0.0; nq];
+            let mut sol_q = vec![0.0; nq];
+            for vm in virts.iter().skip(skip_active) {
+                let mut ov = 0.0;
+                for ((&vp, &wp), (&vq, &wq)) in
+                    vm.p.iter().zip(w_rhs_p.iter()).zip(vm.q.iter().zip(w_rhs_q.iter()))
+                {
+                    ov += vp * wp + vq * wq;
                 }
-                (sol_p, sol_q)
-            };
+                let de = vm.energy_au - e_core;
+                let denom = de * de - w2;
+                if denom.abs() < 1.0e-12 {
+                    continue;
+                }
+                let fac = ov * de / denom;
+                for (dst, &vp) in sol_p.iter_mut().zip(vm.p.iter()) {
+                    *dst += fac * vp;
+                }
+                for (dst, &vq) in sol_q.iter_mut().zip(vm.q.iter()) {
+                    *dst += fac * vq;
+                }
+            }
+            (sol_p, sol_q)
+        };
 
         // Precompute static core-core Coulomb potentials `Y^k(a, b; r)` ONCE (independent of RPA iter)
         let n_core = df.core_orbitals.len();
@@ -340,7 +358,13 @@ impl Rpa4cSolution {
                         }
                     }
 
-                    let (sol_p, sol_q) = solve_channel(pc.kap, oa.energy_au, &rhs_p, &rhs_q);
+                    let skip_active = if excluded_core_shells.contains(&(oa.n, oa.l)) {
+                        excluded_active_by_kappa.get(&pc.kap).copied().unwrap_or(0)
+                    } else {
+                        0
+                    };
+                    let (sol_p, sol_q) =
+                        solve_channel(pc.kap, oa.energy_au, skip_active, &rhs_p, &rhs_q);
                     let mut res_p = vec![0.0; nq];
                     let mut res_q = vec![0.0; nq];
                     let mut diff2 = 0.0;

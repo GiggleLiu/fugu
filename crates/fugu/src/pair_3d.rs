@@ -36,8 +36,9 @@ use crate::pair::{
     DressedPairState, ForsterChannel, PairCurvePoint, PairInteractionResult, PairSpectrumPoint,
 };
 use crate::par::*;
+use crate::surface::{image_dipole_spherical_weights, PlanarSurfaceGeometry};
 
-/// Full 3D external-field and interatomic-axis geometry in the lab frame.
+/// Full 3D external-field, interatomic-axis, and optional planar-surface geometry in the lab frame.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct FieldGeometry3D {
     /// Electric field vector `(E_x, E_y, E_z)` in `V/cm`.
@@ -52,6 +53,9 @@ pub struct FieldGeometry3D {
     /// (`None` defaults to lab `+z`; set to `B_hat` for field-aligned tracking under 3D rotations).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quantization_axis: Option<[f64; 3]>,
+    /// Optional planar dielectric or metallic surface at distance `z_um` with normal `n_hat`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub surface: Option<PlanarSurfaceGeometry>,
 }
 
 impl FieldGeometry3D {
@@ -63,10 +67,11 @@ impl FieldGeometry3D {
             theta_deg,
             phi_deg: 0.0,
             quantization_axis: None,
+            surface: None,
         }
     }
 
-    /// True if both `E` and `B` have negligible transverse (`x, y`) components and `quantization_axis` is lab `+z`.
+    /// True if `E`, `B`, `quantization_axis`, and any planar surface normal all align with lab `+z`.
     pub fn is_collinear_fields(&self) -> bool {
         let e_t = self.e_vec_v_cm[0].hypot(self.e_vec_v_cm[1]);
         let b_t = self.b_vec_gauss[0].hypot(self.b_vec_gauss[1]);
@@ -74,7 +79,14 @@ impl FieldGeometry3D {
             None => true,
             Some(q) => q[0].hypot(q[1]) < 1.0e-12 && q[2] > 0.0,
         };
-        e_t < 1.0e-12 && b_t < 1.0e-12 && q_z
+        let s_z = match self.surface {
+            None => true,
+            Some(s) => {
+                let n = s.unit_normal();
+                n[0].hypot(n[1]) < 1.0e-12
+            }
+        };
+        e_t < 1.0e-12 && b_t < 1.0e-12 && q_z && s_z
     }
 
     /// Magnitude `|E|` in `V/cm`.
@@ -110,12 +122,14 @@ impl FieldGeometry3D {
         let th_deg = (r_rot[2] / r_norm).clamp(-1.0, 1.0).acos().to_degrees();
         let ph_deg = r_rot[1].atan2(r_rot[0]).to_degrees();
         let q_rot = self.quantization_axis.map(apply);
+        let surf_rot = self.surface.map(|s| s.rotate(rot));
         Self {
             e_vec_v_cm: apply(self.e_vec_v_cm),
             b_vec_gauss: apply(self.b_vec_gauss),
             theta_deg: th_deg,
             phi_deg: ph_deg,
             quantization_axis: q_rot,
+            surface: surf_rot,
         }
     }
 }
@@ -959,6 +973,13 @@ fn dress_single_atom_3d(
     let b_mag = (b_au_vec[0].powi(2) + b_au_vec[1].powi(2) + b_au_vec[2].powi(2)).sqrt();
     let has_e = e_mag > 1.0e-15;
     let has_b = b_mag > 1.0e-15;
+    let surf_pref = geom.surface.filter(|s| s.z_um > 0.0 && s.beta_0 > 1.0e-15).map(|s| {
+        let z_au = s.z_um / A0_UM;
+        // H_surf = -(beta_0 / (24 z^3)) * r^2 * (2 + P_2(n_hat . r_hat))
+        let pref = -s.beta_0 / (24.0 * z_au * z_au * z_au);
+        (pref, s.unit_normal())
+    });
+    let has_surf = surf_pref.is_some();
     let is_collinear = geom.is_collinear_fields();
 
     // Build `(u, m2)` single-atom basis.
@@ -1003,7 +1024,7 @@ fn dress_single_atom_3d(
         }
     }
 
-    let (energies_au, evecs): (Vec<f64>, Mat<c64>) = if !has_e && !has_b {
+    let (energies_au, evecs): (Vec<f64>, Mat<c64>) = if !has_e && !has_b && !has_surf {
         let mut e_out = Vec::with_capacity(n_sm);
         let mut u_eye = Mat::<c64>::zeros(n_sm, n_sm);
         for (p, &(u, _)) in um_basis.iter().enumerate() {
@@ -1012,7 +1033,7 @@ fn dress_single_atom_3d(
         }
         (e_out, u_eye)
     } else if is_collinear {
-        // Fast exact m-block real symmetric diagonalization for collinear (0,0,Ez) + (0,0,Bz)
+        // Fast exact m-block real symmetric diagonalization for collinear (0,0,Ez), (0,0,Bz), and z-normal surface
         let mut by_m2: BTreeMap<i32, Vec<usize>> = BTreeMap::new();
         for (p, &(_, m2)) in um_basis.iter().enumerate() {
             by_m2.entry(m2).or_default().push(p);
@@ -1021,6 +1042,7 @@ fn dress_single_atom_3d(
         let mut u_full = Mat::<c64>::zeros(n_sm, n_sm);
         let ez = e_au_vec[2];
         let bz = b_au_vec[2];
+        let s_pref = surf_pref.map(|(p, _)| p).unwrap_or(0.0);
         let mut col_cursor = 0usize;
         for (m2, indices) in by_m2 {
             let nb = indices.len();
@@ -1032,6 +1054,14 @@ fn dress_single_atom_3d(
                 let sgn_u =
                     if ((lu.ang_mom - mf).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
                 let mut diag = lu.energy_au - e_ref_au;
+                let c2_uu =
+                    if (has_b || has_surf) && manifold.d2_red[u * n_bare + u].abs() > 1.0e-12 {
+                        sgn_u
+                            * wigner3j(lu.ang_mom, 2.0, lu.ang_mom, -mf, 0.0, mf)
+                            * manifold.d2_red[u * n_bare + u]
+                    } else {
+                        0.0
+                    };
                 if has_b {
                     let m_uu = manifold.mu_red[u * n_bare + u];
                     if m_uu.abs() > 1.0e-12 {
@@ -1041,15 +1071,11 @@ fn dress_single_atom_3d(
                             * wigner3j(lu.ang_mom, 1.0, lu.ang_mom, -mf, 0.0, mf)
                             * m_uu;
                     }
-                    let c2_uu = if manifold.d2_red[u * n_bare + u].abs() > 1.0e-12 {
-                        sgn_u
-                            * wigner3j(lu.ang_mom, 2.0, lu.ang_mom, -mf, 0.0, mf)
-                            * manifold.d2_red[u * n_bare + u]
-                    } else {
-                        0.0
-                    };
                     diag +=
                         0.125 * bz * bz * (2.0 / 3.0) * (manifold.r2_iso[u * n_bare + u] - c2_uu);
+                }
+                if has_surf {
+                    diag += s_pref * (2.0 * manifold.r2_iso[u * n_bare + u] + c2_uu);
                 }
                 h[(a, a)] = diag;
                 let row = u * n_bare;
@@ -1072,6 +1098,8 @@ fn dress_single_atom_3d(
                                 * wigner3j(lu.ang_mom, 1.0, lv.ang_mom, -mf, 0.0, mf)
                                 * m_uv;
                         }
+                    }
+                    if has_b || has_surf {
                         let iso = manifold.r2_iso[row + v];
                         let d2 = manifold.d2_red[row + v];
                         if iso.abs() > 1.0e-12 || d2.abs() > 1.0e-12 {
@@ -1080,7 +1108,12 @@ fn dress_single_atom_3d(
                             } else {
                                 0.0
                             };
-                            off += 0.125 * bz * bz * (2.0 / 3.0) * (iso - c2);
+                            if has_b {
+                                off += 0.125 * bz * bz * (2.0 / 3.0) * (iso - c2);
+                            }
+                            if has_surf {
+                                off += s_pref * (2.0 * iso + c2);
+                            }
                         }
                     }
                     if off.abs() > 1.0e-16 {
@@ -1100,7 +1133,8 @@ fn dress_single_atom_3d(
         }
         (e_out, u_full)
     } else {
-        // Full 3D non-collinear complex Hermitian single-atom Hamiltonian H = H0 + r.E + (1/2) mu.B + (1/8) |B x r|^2
+        // Full 3D non-collinear complex Hermitian single-atom Hamiltonian:
+        // H = H0 + r.E + (1/2) mu.B + (1/8) |B x r|^2 - (beta_0 / 24 z^3) r^2 (2 + P_2(n_hat . r_hat))
         let mut h = Mat::<c64>::zeros(n_sm, n_sm);
         let e_q = rank1_conj_components(e_au_vec);
         let b_q = rank1_conj_components(b_au_vec);
@@ -1111,6 +1145,10 @@ fn dress_single_atom_3d(
         };
         let c2_b = rank2_conj_harmonics(b_hat);
         let dia_pref = 0.125 * b_mag * b_mag * (2.0 / 3.0);
+        let (s_pref, c2_n) = match surf_pref {
+            Some((p, n_hat)) => (p, rank2_conj_harmonics(n_hat)),
+            None => (0.0, [c64::new(0.0, 0.0); 5]),
+        };
 
         for p in 0..n_sm {
             let (u, m1_2) = um_basis[p];
@@ -1154,12 +1192,14 @@ fn dress_single_atom_3d(
                         }
                     }
                 }
-                if has_b && dq2.abs() <= 4 && dq2 % 2 == 0 {
+                if (has_b || has_surf) && dq2.abs() <= 4 && dq2 % 2 == 0 {
                     let q = dq2 / 2;
                     if q == 0 {
                         let iso = manifold.r2_iso[row + v];
                         if iso.abs() > 1.0e-12 {
-                            val += c64::new(dia_pref * iso, 0.0);
+                            let iso_coeff = (if has_b { dia_pref } else { 0.0 })
+                                + (if has_surf { 2.0 * s_pref } else { 0.0 });
+                            val += c64::new(iso_coeff * iso, 0.0);
                         }
                     }
                     let d2_uv = manifold.d2_red[row + v];
@@ -1167,7 +1207,13 @@ fn dress_single_atom_3d(
                         let w3 = wigner3j(lu.ang_mom, 2.0, lv.ang_mom, -m1, q as f64, m2);
                         if w3.abs() > 1.0e-14 {
                             let qi = (q + 2) as usize;
-                            val -= c2_b[qi] * c64::new(dia_pref * sgn_u * w3 * d2_uv, 0.0);
+                            let sw = sgn_u * w3 * d2_uv;
+                            if has_b {
+                                val -= c2_b[qi] * c64::new(dia_pref * sw, 0.0);
+                            }
+                            if has_surf {
+                                val += c2_n[qi] * c64::new(s_pref * sw, 0.0);
+                            }
                         }
                     }
                 }
@@ -1228,7 +1274,7 @@ fn dress_single_atom_3d(
     // Exploit exact adjoint symmetry T^(k)_{-q} = (-1)^q (T^(k)_q)^\dagger to halve GEMM count!
     let transform_tk = |d_table: &[f64], k: usize, q: i32| -> Mat<c64> {
         let d_bare = build_bare_tk_um(manifold, &um_basis, d_table, k, q);
-        if !has_e && !has_b {
+        if !has_e && !has_b && !has_surf {
             return d_bare;
         }
         let tmp = matmul_c64(&d_bare, &evecs);
@@ -1285,12 +1331,26 @@ pub fn solve_single_atom_3d(
     b_vec_gauss: [f64; 3],
     quantization_axis: Option<[f64; 3]>,
 ) -> SingleAtom3DResult {
+    solve_single_atom_3d_with_surface(manifold, e_vec_v_cm, b_vec_gauss, quantization_axis, None)
+}
+
+/// Solve a single atom in arbitrary 3D non-collinear `(E, B)` fields plus an optional planar
+/// dielectric or metallic surface (`PlanarSurfaceGeometry`), returning exact non-retarded
+/// Casimir-Polder + Stark + Zeeman shifts, induced 3D dipole, and magnetic moment.
+pub fn solve_single_atom_3d_with_surface(
+    manifold: &SingleAtomManifold,
+    e_vec_v_cm: [f64; 3],
+    b_vec_gauss: [f64; 3],
+    quantization_axis: Option<[f64; 3]>,
+    surface: Option<PlanarSurfaceGeometry>,
+) -> SingleAtom3DResult {
     let geom = FieldGeometry3D {
         e_vec_v_cm,
         b_vec_gauss,
         theta_deg: 0.0,
         phi_deg: 0.0,
         quantization_axis,
+        surface,
     };
     let dr = dress_single_atom_3d(manifold, &geom, false);
     let e0 = manifold.bare[manifold.target_bare].energy_au;
@@ -1900,6 +1960,8 @@ pub fn compute_pair_3d(
         })
         .collect();
 
+    let r_hat_vec = cfg.geometry.r_hat();
+    let surf_opt = cfg.geometry.surface;
     let grid_results: Vec<(PairCurvePoint, PairSpectrumPoint)> = r_grid
         .into_par_iter()
         .map(|r_um| {
@@ -1907,11 +1969,37 @@ pub fn compute_pair_3d(
             let inv_r3 = 1.0 / (r_au * r_au * r_au);
             let inv_r4 = inv_r3 / r_au;
             let inv_r5 = inv_r4 / r_au;
+            let w_img_opt = surf_opt.and_then(|s| {
+                image_dipole_spherical_weights(
+                    [r_au * r_hat_vec[0], r_au * r_hat_vec[1], r_au * r_hat_vec[2]],
+                    &s,
+                )
+            });
 
             let mut h = Mat::<c64>::zeros(dim, dim);
             for col in 0..dim {
+                let (c, d) = basis_pairs[col];
                 for row in 0..dim {
                     let mut z = m_dd[(row, col)] * c64::new(inv_r3, 0.0);
+                    if let Some(w_img) = &w_img_opt {
+                        let (a, b) = basis_pairs[row];
+                        for (q1i, w_row) in w_img.iter().enumerate() {
+                            let m1 = dr_a.t1[q1i][(a, c)];
+                            if m1.re.abs() < 1.0e-13 && m1.im.abs() < 1.0e-13 {
+                                continue;
+                            }
+                            for (q2i, &w) in w_row.iter().enumerate() {
+                                if w.re == 0.0 && w.im == 0.0 {
+                                    continue;
+                                }
+                                let m2 = dr_b.t1[q2i][(b, d)];
+                                if m2.re.abs() < 1.0e-13 && m2.im.abs() < 1.0e-13 {
+                                    continue;
+                                }
+                                z += w * m1 * m2;
+                            }
+                        }
+                    }
                     if order >= 4 {
                         z += m_dq[(row, col)] * c64::new(inv_r4, 0.0);
                     }

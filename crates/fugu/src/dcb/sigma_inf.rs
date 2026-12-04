@@ -162,6 +162,291 @@ impl SigmaInfEngine {
         self.m0_bare.get(k)
     }
 
+    /// Build the static (`Omega = 0`) bare core-polarization matrix `M_k(0)` (`r_k x r_k`)
+    /// excluding excitations from core shells `(n, l)` in `excluded_shells` into the first
+    /// `n_active_by_kappa[kap]` active CI virtual orbitals (so open-core `3p1h` multireference CI
+    /// has zero double-counting with static `Sigma_2` core-polarization screening).
+    pub fn static_bare_m0_excluding_active(
+        &self,
+        k: usize,
+        excluded_shells: &[(usize, usize)],
+        n_active_by_kappa: &BTreeMap<i32, usize>,
+    ) -> Option<Mat<f64>> {
+        if k > self.k_coul_max {
+            return None;
+        }
+        if excluded_shells.is_empty() {
+            return self.m0_bare.get(k).cloned();
+        }
+        let rk = self.cs.rank(k);
+        let mut m_mat = Mat::<f64>::zeros(rk, rk);
+        if rk == 0 {
+            return Some(m_mat);
+        }
+        let inv_2kp1 = 1.0 / ((2 * k + 1) as f64);
+        for hc in &self.hole_channels {
+            let oa = &self.cs.orbs[hc.core_idx];
+            let is_excl = excluded_shells.contains(&(oa.n, oa.l));
+            let b_list = &hc.b_dressed[k];
+            let mut ord_by_kap: BTreeMap<i32, usize> = BTreeMap::new();
+            for (im, b_opt) in b_list.iter().enumerate() {
+                let kap_m = hc.kappas[im];
+                let ord = *ord_by_kap.entry(kap_m).or_insert(0);
+                *ord_by_kap.get_mut(&kap_m).unwrap() += 1;
+                if is_excl && ord < n_active_by_kappa.get(&kap_m).copied().unwrap_or(0) {
+                    continue;
+                }
+                let Some(b) = b_opt else { continue };
+                let delta = hc.energies[im] - oa.energy_au;
+                if delta <= 1.0e-12 {
+                    continue;
+                }
+                let w = inv_2kp1 * (2.0 / delta);
+                for i in 0..rk {
+                    let wi = w * b[i];
+                    for j in i..rk {
+                        m_mat[(i, j)] += wi * b[j];
+                    }
+                }
+            }
+        }
+        for i in 0..rk {
+            for j in 0..i {
+                m_mat[(i, j)] = m_mat[(j, i)];
+            }
+        }
+        Some(m_mat)
+    }
+
+    /// Solve the self-consistent all-order correlated core-hole quasiparticle energy
+    /// `e_c = e_c^{DF} + Sigma_1^{(inf, no-hp)}(c; e_c)` for core orbital `core_orb_idx` in `self.cs.orbs`.
+    ///
+    /// Uses bare-denominator all-order RPA screening (without the valence hole-particle ladder `V_hp`),
+    /// because `2h-1p` core-hole intermediate states `|a^{-1} b^{-1} m>` include an opposing hole-hole
+    /// repulsion `+V_{hh}(a, b)` that cancels `-2 V_{hp}`.
+    pub fn solve_core_hole_energy(&self, core_orb_idx: usize) -> f64 {
+        self.solve_core_hole_energies(&[core_orb_idx])[&core_orb_idx]
+    }
+
+    /// Batch version of [`Self::solve_core_hole_energy`] that builds the bare-denominator RPA
+    /// polarization tables `W_k^{(no-hp)}(i Omega)` once across all requested core holes.
+    pub fn solve_core_hole_energies(&self, core_ids: &[usize]) -> BTreeMap<usize, f64> {
+        if core_ids.is_empty() {
+            return BTreeMap::new();
+        }
+        let n_omega = self.omega_nodes.len();
+        let build_m_imag = |k: usize, omega: f64| -> Mat<f64> {
+            let rk = self.cs.rank(k);
+            let mut m_mat = Mat::<f64>::zeros(rk, rk);
+            if rk == 0 {
+                return m_mat;
+            }
+            let inv_2kp1 = 1.0 / ((2 * k + 1) as f64);
+            let om2 = omega * omega;
+            for &a in &self.cs.core_indices {
+                let ea = self.cs.orbs[a].energy_au;
+                for vlist in self.cs.virt_by_kap.values() {
+                    if self.cs.b_factor(k, a, vlist[0]).is_none() {
+                        continue;
+                    }
+                    for &m in vlist {
+                        let Some(b) = self.cs.b_factor(k, a, m) else { continue };
+                        let delta = self.cs.orbs[m].energy_au - ea;
+                        if delta <= 1.0e-12 {
+                            continue;
+                        }
+                        let w = inv_2kp1 * (2.0 * delta) / (delta * delta + om2);
+                        for i in 0..rk {
+                            let wi = w * b[i];
+                            for j in i..rk {
+                                m_mat[(i, j)] += wi * b[j];
+                            }
+                        }
+                    }
+                }
+            }
+            for i in 0..rk {
+                for j in 0..i {
+                    m_mat[(i, j)] = m_mat[(j, i)];
+                }
+            }
+            m_mat
+        };
+        let build_m_real = |k: usize, omega_real: f64| -> Mat<f64> {
+            let rk = self.cs.rank(k);
+            let mut m_mat = Mat::<f64>::zeros(rk, rk);
+            if rk == 0 {
+                return m_mat;
+            }
+            let inv_2kp1 = 1.0 / ((2 * k + 1) as f64);
+            let om2 = omega_real * omega_real;
+            for &a in &self.cs.core_indices {
+                let ea = self.cs.orbs[a].energy_au;
+                for vlist in self.cs.virt_by_kap.values() {
+                    if self.cs.b_factor(k, a, vlist[0]).is_none() {
+                        continue;
+                    }
+                    for &m in vlist {
+                        let Some(b) = self.cs.b_factor(k, a, m) else { continue };
+                        let delta = self.cs.orbs[m].energy_au - ea;
+                        let denom = delta * delta - om2;
+                        if denom.abs() < 1.0e-10 {
+                            continue;
+                        }
+                        let w = inv_2kp1 * (2.0 * delta) / denom;
+                        for i in 0..rk {
+                            let wi = w * b[i];
+                            for j in i..rk {
+                                m_mat[(i, j)] += wi * b[j];
+                            }
+                        }
+                    }
+                }
+            }
+            for i in 0..rk {
+                for j in 0..i {
+                    m_mat[(i, j)] = m_mat[(j, i)];
+                }
+            }
+            m_mat
+        };
+
+        // Precompute bare-denominator `M_k(i Omega)` and RPA `W_k(i Omega)` for `k = 0..=k_coul_max`
+        type BareRpaTable = (Vec<Mat<f64>>, Vec<Mat<f64>>, Mat<f64>, Mat<f64>);
+        let per_k: Vec<BareRpaTable> = (0..=self.k_coul_max)
+            .into_par_iter()
+            .map(|k| {
+                let m0 = build_m_imag(k, 0.0);
+                let w0 = if self.cfg.include_screening {
+                    screen_response_matrix(&m0)
+                } else {
+                    m0.clone()
+                };
+                let mut m_vec = Vec::with_capacity(n_omega);
+                let mut w_vec = Vec::with_capacity(n_omega);
+                for &om in &self.omega_nodes {
+                    let mq = build_m_imag(k, om);
+                    let wq = if self.cfg.include_screening {
+                        screen_response_matrix(&mq)
+                    } else {
+                        mq.clone()
+                    };
+                    m_vec.push(mq);
+                    w_vec.push(wq);
+                }
+                (m_vec, w_vec, m0, w0)
+            })
+            .collect();
+
+        let eval_direct_and_fks = |cid: usize, energy_au: f64| -> (f64, Vec<f64>) {
+            let jv = self.cs.orbs[cid].j;
+            let inv_2jv1 = 1.0 / (2.0 * jv + 1.0);
+            let mut s_dir_tot = 0.0;
+            let mut fks = vec![1.0; self.k_coul_max + 1];
+            for k in 0..=self.k_coul_max {
+                let rk = self.cs.rank(k);
+                if rk == 0 {
+                    continue;
+                }
+                let (ref m_vec, ref w_vec, ref m0, ref w0) = per_k[k];
+                let mut num_v = 0.0;
+                let mut den_v = 0.0;
+                for n in 0..self.cs.n_orb() {
+                    let Some(bcn) = self.cs.b_factor(k, cid, n) else { continue };
+                    let on = &self.cs.orbs[n];
+                    let de = energy_au - on.energy_au;
+                    let s0 = if de > 0.0 || (on.is_core && de == 0.0) { 0.5 } else { -0.5 };
+                    let mut ks = Scale(s0) * w0;
+                    let mut kb = Scale(s0) * m0;
+                    if de.abs() > 1.0e-15 {
+                        for (q, &omega) in self.omega_nodes.iter().enumerate() {
+                            let c = self.omega_weights_over_pi[q] * de / (de * de + omega * omega);
+                            for col in 0..rk {
+                                let ws_q = crate::linalg::mat_col_as_slice(&w_vec[q], col);
+                                let mb_q = crate::linalg::mat_col_as_slice(&m_vec[q], col);
+                                let w0_sl = crate::linalg::mat_col_as_slice(w0, col);
+                                let m0_sl = crate::linalg::mat_col_as_slice(m0, col);
+                                let ks_sl = crate::linalg::mat_col_as_slice_mut(&mut ks, col);
+                                let kb_sl = crate::linalg::mat_col_as_slice_mut(&mut kb, col);
+                                for row in 0..rk {
+                                    ks_sl[row] += c * (ws_q[row] - w0_sl[row]);
+                                    kb_sl[row] += c * (mb_q[row] - m0_sl[row]);
+                                }
+                            }
+                        }
+                    }
+                    if !on.is_core && on.energy_au < energy_au {
+                        let mb_p = build_m_real(k, on.energy_au - energy_au);
+                        let ws_p = if self.cfg.include_screening {
+                            screen_response_matrix(&mb_p)
+                        } else {
+                            mb_p.clone()
+                        };
+                        ks -= &ws_p;
+                        kb -= &mb_p;
+                    } else if on.is_core && on.energy_au > energy_au {
+                        let mb_p = build_m_real(k, on.energy_au - energy_au);
+                        let ws_p = if self.cfg.include_screening {
+                            screen_response_matrix(&mb_p)
+                        } else {
+                            mb_p.clone()
+                        };
+                        ks += &ws_p;
+                        kb += &mb_p;
+                    }
+                    let mut q_s = 0.0;
+                    let mut q_b = 0.0;
+                    for r in 0..rk {
+                        let br = bcn[r];
+                        let mut ts = 0.0;
+                        let mut tb = 0.0;
+                        for c_idx in 0..rk {
+                            ts += ks[(r, c_idx)] * bcn[c_idx];
+                            tb += kb[(r, c_idx)] * bcn[c_idx];
+                        }
+                        q_s += br * ts;
+                        q_b += br * tb;
+                    }
+                    num_v += q_s;
+                    den_v += q_b;
+                }
+                s_dir_tot += inv_2jv1 * num_v;
+                if self.cfg.include_screening
+                    && self.cfg.include_exchange_screening
+                    && den_v.abs() > 1.0e-10
+                    && num_v / den_v > 0.2
+                    && num_v / den_v <= 1.05
+                {
+                    fks[k] = (num_v / den_v).clamp(0.2, 1.0);
+                } else {
+                    fks[k] = self.screening_factors[k];
+                }
+            }
+            (s_dir_tot, fks)
+        };
+
+        let mut out = BTreeMap::new();
+        for &cid in core_ids {
+            let e_df = self.cs.orbs[cid].energy_au;
+            let (_, fks) = eval_direct_and_fks(cid, e_df);
+            let mut e_cur = e_df;
+            for _ in 0..4 {
+                let (s_dir, _) = eval_direct_and_fks(cid, e_cur);
+                let s_ex =
+                    self.sigma_exchange_matrix_with_fk(&[cid], e_cur, false, &fks, 0.5, None)
+                        [(0, 0)];
+                let e_next = e_df + s_dir + s_ex;
+                if (e_next - e_cur).abs() < 1.0e-5 {
+                    e_cur = e_next;
+                    break;
+                }
+                e_cur = 0.5 * e_cur + 0.5 * e_next;
+            }
+            out.insert(cid, e_cur);
+        }
+        out
+    }
+
     /// Guard a single-reference `CBS-EA-CCSD(T)` valence state against core-hole `2p1h` intruder
     /// divergences (e.g. `171Yb+ 7p1/2` crossing `4f^13 5d 6s`) by verifying finite binding energy,
     /// bounded perturbative triples, and unwrapped effective quantum-number agreement
@@ -464,13 +749,13 @@ impl SigmaInfEngine {
                     let on = &self.cs.orbs[n];
                     let de = energy_au - on.energy_au;
 
-                    // Exact Lorentzian singularity subtraction:
+                    // Exact Lorentzian singularity subtraction for both particle and hole energies:
                     //   int_0^inf (dOmega/pi) * [de / (de^2 + Omega^2)] * W_k(Omega)
                     // = int_0^inf (dOmega/pi) * [de / (de^2 + Omega^2)] * [W_k(Omega) - W_k(0)]
                     //   + (s_0 / 2) * W_k(0)
-                    // where s_0 = +1 for core (de > 0) or pole-crossed virtual (eps_n < E),
-                    // and s_0 = -1 for uncrossed virtual (eps_n >= E, exact even at de == 0!).
-                    let s0 = if on.is_core || on.energy_au < energy_au { 0.5 } else { -0.5 };
+                    // Core states with `eps_n > E` (`de < 0`) cross the imaginary axis in the
+                    // opposite direction (+W_real), matching exact Goldstone 2h-1p!
+                    let s0 = if de > 0.0 || (on.is_core && de == 0.0) { 0.5 } else { -0.5 };
                     let mut k_eff = Scale(s0) * w0;
                     if de.abs() > 1.0e-15 {
                         for (q, &omega) in self.omega_nodes.iter().enumerate() {
@@ -489,6 +774,10 @@ impl SigmaInfEngine {
                         let w_pole =
                             self.screened_response_real(k, on.energy_au - energy_au, screened);
                         k_eff -= &w_pole;
+                    } else if on.is_core && on.energy_au > energy_au {
+                        let w_pole =
+                            self.screened_response_real(k, on.energy_au - energy_au, screened);
+                        k_eff += &w_pole;
                     }
 
                     // Project B_{w, n}^T * K_eff * B_{v, n} for all pairs `(i, j)` in `orb_ids`
@@ -977,7 +1266,7 @@ impl SigmaInfEngine {
                 let Some(bvn) = self.cs.b_factor(k, v_ref, n) else { continue };
                 let on = &self.cs.orbs[n];
                 let de = energy_au - on.energy_au;
-                let s0 = if on.is_core || on.energy_au < energy_au { 0.5 } else { -0.5 };
+                let s0 = if de > 0.0 || (on.is_core && de == 0.0) { 0.5 } else { -0.5 };
                 let mut ks = Scale(s0) * w0_s;
                 let mut kb = Scale(s0) * m0_b;
                 if de.abs() > 1.0e-15 {
@@ -1003,6 +1292,11 @@ impl SigmaInfEngine {
                     let mb_p = self.screened_response_real(k, on.energy_au - energy_au, false);
                     ks -= &ws_p;
                     kb -= &mb_p;
+                } else if on.is_core && on.energy_au > energy_au {
+                    let ws_p = self.screened_response_real(k, on.energy_au - energy_au, true);
+                    let mb_p = self.screened_response_real(k, on.energy_au - energy_au, false);
+                    ks += &ws_p;
+                    kb += &mb_p;
                 }
                 let mut q_s = 0.0;
                 let mut q_b = 0.0;

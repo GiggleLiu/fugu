@@ -45,6 +45,7 @@ fn test_exact_so3_rotational_invariance_3d_noncollinear_fields_and_pair() {
         theta_deg: 47.0,
         phi_deg: 31.0,
         quantization_axis: Some(b_hat),
+        surface: None,
     };
     let q_rot = euler_so3(1.13, 0.77, -0.62);
     let geom1 = geom0.rotate(&q_rot);

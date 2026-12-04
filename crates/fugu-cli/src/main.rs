@@ -27,9 +27,10 @@ use fugu::{
     compute_resonant_c3, compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi,
     compute_zeeman_map, exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom,
     load_atom_file, run_tier1_monovalent_with_rpa, scan_forster_resonances,
-    solve_divalent_ci_rpa_cached, validate_closed_core, AlkaliAtom, BreitMode, DcbConfig,
-    DiracFockAtom, DivalentAtom, DivalentPairConfig, HyperfineMqdtAtom, HyperfinePairConfig,
-    LccsdConfig, MqdtFitInput, NuclearModel, PairConfig, QedConfig, QedModel, Rpa4cSolution,
+    solve_divalent_ci_rpa_cached, solve_divalent_clock_4c, validate_closed_core, AlkaliAtom,
+    BreitMode, DcbConfig, DiracFockAtom, DivalentAtom, DivalentCiConfig, DivalentClock4cConfig,
+    DivalentPairConfig, HyperfineMqdtAtom, HyperfinePairConfig, LccsdConfig, MqdtFitInput,
+    NuclearModel, PairConfig, QedConfig, QedModel, Rpa4cSolution, SigmaInfConfig, SigmaInfEngine,
     StateSpec, TweezerBeam,
 };
 
@@ -366,6 +367,12 @@ enum Commands {
         /// Principal quantum number basis window ±dn
         #[arg(long, default_value_t = 5)]
         dn: usize,
+        /// Optional distance z in um above a planar dielectric/metallic surface (enables image Green's tensor)
+        #[arg(long)]
+        surface_z_um: Option<f64>,
+        /// Planar surface material (pec, gold, silica, sapphire, sin, or eps=<val>)
+        #[arg(long, default_value = "pec")]
+        surface_material: String,
     },
     /// Scan near-resonant Forster pair channels and solve electric tuning fields E_res
     Forster {
@@ -463,6 +470,12 @@ enum Commands {
         /// Minimum core orbital energy (Ha) correlated in LCCSD (0.0 correlates all core shells)
         #[arg(long, default_value_t = -50.0, allow_hyphen_values = true)]
         core_min_ha: f64,
+        /// Run 4c relativistic divalent clock solver (`V^{N-2}` CI + Sigma_1^(inf) + Sigma_2^(RPA) + 4c RPA + open-core 3p1h)
+        #[arg(long)]
+        divalent_clock: bool,
+        /// Keep shallow core shells frozen in `--divalent-clock` mode (ablation against open-core `2v + 3p1h`)
+        #[arg(long)]
+        frozen_core: bool,
     },
     /// Compute sub-Le-Roy (R <= R_LR) Fermi-Omont s/p-wave Rydberg-molecule & trilobite PECs and vibrational states
     Molecule {
@@ -491,6 +504,29 @@ enum Commands {
         /// Principal quantum number window +-dn for low-L states
         #[arg(long, default_value_t = 1)]
         dn: usize,
+        /// Disable exact regularized Coulomb Green's-function root solver (finite-basis ablation)
+        #[arg(long)]
+        no_greens_function: bool,
+    },
+    /// Compute planar atom-surface retarded QED Casimir-Polder potential U_CP(z) and C3/C4 coefficients
+    Surface {
+        /// Isotope name (e.g. 87Rb, 133Cs, 88Sr, 174Yb)
+        species: String,
+        /// Substrate material (pec, gold, silica, sapphire, sin, or eps=<val>)
+        #[arg(long, default_value = "silica")]
+        material: String,
+        /// Optional divalent clock state ("1S0" or "3P0"; defaults to ground state)
+        #[arg(long, default_value = "ground")]
+        state: String,
+        /// Minimum atom-surface distance in um
+        #[arg(long, default_value_t = 0.05)]
+        z_min: f64,
+        /// Maximum atom-surface distance in um
+        #[arg(long, default_value_t = 10.0)]
+        z_max: f64,
+        /// Number of logarithmically spaced distance points
+        #[arg(long, default_value_t = 25)]
+        steps: usize,
     },
     /// Emit machine-readable CLI contract metadata for manual generation
     Reference,
@@ -2586,6 +2622,8 @@ fn main() -> Result<()> {
             multipole_order,
             omega_mhz,
             dn,
+            surface_z_um,
+            surface_material,
         } => {
             let parse_vec3 = |raw: &Option<String>,
                               z_fallback: f64,
@@ -2606,14 +2644,22 @@ fn main() -> Result<()> {
             };
             let e_v3 = parse_vec3(e_vec, *e_field, "--e-vec")?;
             let b_v3 = parse_vec3(b_vec, *b_field, "--b-vec")?;
+            let surf_geom = if let Some(z_um) = surface_z_um {
+                let mat = fugu::SurfaceMaterial::parse(surface_material)?;
+                Some(fugu::PlanarSurfaceGeometry::horizontal(*z_um, mat.beta_static()))
+            } else {
+                None
+            };
             let geom_3d = fugu::FieldGeometry3D {
                 e_vec_v_cm: e_v3,
                 b_vec_gauss: b_v3,
                 theta_deg: *theta,
                 phi_deg: *phi,
                 quantization_axis: None,
+                surface: surf_geom,
             };
-            let is_non_collinear = !geom_3d.is_collinear_fields() || phi.abs() > 1.0e-12;
+            let is_non_collinear =
+                !geom_3d.is_collinear_fields() || phi.abs() > 1.0e-12 || surf_geom.is_some();
 
             let (data1, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
             let sp1 = StateSpec::parse(&state_str)?;
@@ -2637,7 +2683,7 @@ fn main() -> Result<()> {
                     sp1.clone()
                 };
                 let order = (*multipole_order).clamp(3, 5);
-                let need_d2 = order >= 4 || geom_3d.b_mag_gauss() > 1.0e-12;
+                let need_d2 = order >= 4 || geom_3d.b_mag_gauss() > 1.0e-12 || surf_geom.is_some();
                 let build_manifold = |data: &fugu::AtomData,
                                       sp: &StateSpec,
                                       m_opt: Option<f64>|
@@ -4285,8 +4331,132 @@ fn main() -> Result<()> {
             n_virt,
             r_max,
             core_min_ha,
+            divalent_clock,
+            frozen_core,
         } => {
             ensure!(*z >= 1, "--z must be >= 1, got {z}");
+            if *divalent_clock {
+                validate_closed_core(*z, 2).map_err(|e| anyhow::anyhow!(e))?;
+                let qed_norm = qed_model.to_lowercase();
+                let parsed_qed_model = match qed_norm.as_str() {
+                    "fg2005" => QedModel::FlambaumGinges2005,
+                    "gb2016" => QedModel::GingesBerengut2016,
+                    other => bail!("unknown --qed-model '{other}' (expected fg2005 or gb2016)"),
+                };
+                let l_eff = if *l_max == 4 { 6 } else { *l_max };
+                let spans_eff = if *n_spans == 32 { 36 } else { *n_spans };
+                let r_eff = if (*r_max - 45.0).abs() < 1.0e-9 { 26.0 } else { *r_max };
+                let mut df_cfg = DcbConfig::standard(*z, *mass_number, 2);
+                df_cfg.r_max = r_eff;
+                df_cfg.n_spans = spans_eff;
+                df_cfg.order_k = 8;
+                df_cfg.n_gauss = 9;
+                df_cfg.l_max = l_eff;
+                if *no_breit {
+                    df_cfg.breit_mode = BreitMode::None;
+                    df_cfg.breit_in_scf = false;
+                } else if *gaunt_only {
+                    df_cfg.breit_mode = BreitMode::GauntOnly;
+                    df_cfg.breit_in_scf = true;
+                }
+                if *no_qed {
+                    df_cfg.qed = QedConfig::none();
+                    df_cfg.qed_in_scf = false;
+                } else {
+                    df_cfg.qed.model = parsed_qed_model;
+                }
+                let t0 = std::time::Instant::now();
+                let df = DiracFockAtom::solve(df_cfg);
+                let scfg = SigmaInfConfig {
+                    l_max: l_eff,
+                    n_virt_per_kappa: 30,
+                    n_omega: 14,
+                    core_min_energy_au: Some(-80.0),
+                    kernel_rank_tol: 1.0e-10,
+                    n_brueckner_orbs: 16,
+                    extrapolate_l_max: true,
+                    ..SigmaInfConfig::default()
+                };
+                let eng = SigmaInfEngine::build(&df, scfg);
+                let build_s = t0.elapsed().as_secs_f64();
+                let open_shells = if *frozen_core {
+                    Vec::new()
+                } else {
+                    DivalentClock4cConfig::recommended_open_core_shells(*z)
+                };
+                let t1 = std::time::Instant::now();
+                let clk_cfg = DivalentClock4cConfig {
+                    ci_cfg: DivalentCiConfig::default(),
+                    open_core_shells: open_shells,
+                    include_brueckner_z_norm: true,
+                    compute_magic: true,
+                    low_n_levels_cm: None,
+                };
+                let res = solve_divalent_clock_4c(&df, &eng, &clk_cfg);
+                let solve_s = t1.elapsed().as_secs_f64();
+                if cli.json {
+                    #[derive(Serialize)]
+                    struct Clock4cJson<'a> {
+                        #[serde(flatten)]
+                        result: &'a fugu::DivalentClock4cResult,
+                        build_time_s: f64,
+                        solve_time_s: f64,
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&Clock4cJson {
+                            result: &res,
+                            build_time_s: build_s,
+                            solve_time_s: solve_s,
+                        })?
+                    );
+                } else {
+                    let core_desc = if res.open_core_shells.is_empty() {
+                        "frozen-core 2v".to_string()
+                    } else {
+                        let sh: Vec<String> = res
+                            .open_core_shells
+                            .iter()
+                            .map(|&(n, l)| format!("{n}{}", l_letter(l).to_lowercase()))
+                            .collect();
+                        format!("open-{} 2v+3p1h ({} 3p1h CSFs)", sh.join(","), res.n_csf_3p1h_1o)
+                    };
+                    println!(
+                        "4c DKB Divalent Clock: Z={} (A={:?})  [{}]",
+                        res.z, mass_number, core_desc
+                    );
+                    println!(
+                        "  IP        = {:9.2} cm^-1   3P0 = {:9.2} cm^-1   3P1 = {:9.2} cm^-1",
+                        res.ip_cm, res.e_3p0_cm, res.e_3p1_cm
+                    );
+                    println!(
+                        "  1P1       = {:9.2} cm^-1   |<1S0||d||1P1>| = {:.4} e a0  (w_3p1h = {:.1}%)",
+                        res.e_1p1_cm,
+                        res.d_1s0_1p1_au,
+                        100.0 * res.intruder_weight_in_1p1
+                    );
+                    if let Some(e_intr) = res.dominant_intruder_cm {
+                        println!(
+                            "  Intruder  = {:9.2} cm^-1   (lowest >40% 3p1h J=1^- root)",
+                            e_intr
+                        );
+                    }
+                    println!(
+                        "  alpha0    : 1S0 = {:7.2} a0^3,  3P0 = {:7.2} a0^3,  Delta alpha = {:+7.2} a0^3  (alpha_core = {:.2})",
+                        res.alpha0_1s0_au, res.alpha0_3p0_au, res.delta_alpha0_au, res.alpha_core_0_au
+                    );
+                    if let Some(lam) = res.magic_wavelength_zero_shot_nm {
+                        println!("  lambda_m  = {:.3} nm (pure ab initio zero-shot)", lam);
+                    }
+                    println!(
+                        "  timing    : build = {:.2} s,  clock+RPA = {:.2} s,  total = {:.2} s",
+                        build_s,
+                        solve_s,
+                        build_s + solve_s
+                    );
+                }
+                return Ok(());
+            }
             let z_net = ion_charge
                 .checked_add(1)
                 .ok_or_else(|| anyhow::anyhow!("--ion-charge value overflowed"))?;
@@ -4566,6 +4736,7 @@ fn main() -> Result<()> {
             r_max_a0,
             steps,
             dn,
+            no_greens_function,
         } => {
             let data = load_atom(species)?;
             let pert_name = perturber.as_deref().unwrap_or(&data.species);
@@ -4580,6 +4751,7 @@ fn main() -> Result<()> {
             cfg.r_max_a0 = *r_max_a0;
             cfg.steps = *steps;
             cfg.dn = *dn;
+            cfg.use_greens_function = !*no_greens_function;
 
             let sp = StateSpec::parse(state)?;
             let res = if data.is_one_valence() {
@@ -4635,6 +4807,50 @@ fn main() -> Result<()> {
                             vb.v, vb.binding_energy_mhz, vb.mean_r_a0, vb.rms_width_a0
                         );
                     }
+                }
+            }
+        }
+        Commands::Surface { species, material, state, z_min, z_max, steps } => {
+            let data = load_atom(species)?;
+            let mat = fugu::SurfaceMaterial::parse(material)?;
+            let res = if data.is_one_valence() {
+                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+                fugu::compute_alkali_ground_surface_cp(&atom, mat, *z_min, *z_max, *steps)?
+            } else {
+                let atom = DivalentAtom::new(data)?;
+                let is_3p0 =
+                    state.eq_ignore_ascii_case("3p0") || state.eq_ignore_ascii_case("clock");
+                fugu::compute_divalent_clock_surface_cp(&atom, is_3p0, mat, *z_min, *z_max, *steps)?
+            };
+            if cli.json {
+                println!("{}", serde_json::to_string_pretty(&res)?);
+            } else {
+                println!(
+                    "Planar Casimir-Polder Potential {}({}) above {}",
+                    res.species, res.state, res.material
+                );
+                println!("──────────────────────────────────────────────────────────────────────");
+                println!(
+                    "  static alpha_0     {:.2} a0^3   (crossover z = C4/C3 = {:.3} um)",
+                    res.alpha0_au, res.crossover_um
+                );
+                println!(
+                    "  non-retarded C3    {:.4} kHz um^3   ({:.4} E_h a0^3)",
+                    res.c3_khz_um3, res.c3_au
+                );
+                println!(
+                    "  retarded C4        {:.5} kHz um^4   ({:.2} E_h a0^4)",
+                    res.c4_khz_um4, res.c4_au
+                );
+                println!(
+                    "\n  {:>9}  {:>14}  {:>14}  {:>14}  {:>7}",
+                    "z [um]", "U_CP [kHz]", "-C3/z^3 [kHz]", "-C4/z^4 [kHz]", "p_eff"
+                );
+                for pt in &res.curve {
+                    println!(
+                        "  {:>9.4}  {:>+14.4}  {:>+14.4}  {:>+14.4}  {:>7.2}",
+                        pt.z_um, pt.u_cp_khz, pt.u_vdw_khz, pt.u_ret_khz, pt.eff_exponent
+                    );
                 }
             }
         }

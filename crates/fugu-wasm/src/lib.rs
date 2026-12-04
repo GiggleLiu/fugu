@@ -63,6 +63,7 @@ fn with_divalent<T>(species: &str, f: impl FnOnce(&DivalentAtom) -> Result<T>) -
 
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
+#[allow(clippy::large_enum_variant)]
 enum Request {
     ListAtoms,
     LoadCore {
@@ -149,6 +150,10 @@ enum Request {
         steps: usize,
         #[serde(default = "default_omega_mhz")]
         omega_mhz: f64,
+        #[serde(default)]
+        surface_z_um: Option<f64>,
+        #[serde(default)]
+        surface_material: Option<String>,
     },
     TwoPhoton {
         species: String,
@@ -181,7 +186,35 @@ enum Request {
         include_p_wave: bool,
         #[serde(default = "default_mol_steps")]
         steps: usize,
+        #[serde(default = "default_true")]
+        use_greens_function: bool,
     },
+    Surface {
+        species: String,
+        #[serde(default = "default_surface_material")]
+        material: String,
+        #[serde(default)]
+        is_3p0: bool,
+        #[serde(default = "default_z_min")]
+        z_min_um: f64,
+        #[serde(default = "default_z_max")]
+        z_max_um: f64,
+        #[serde(default = "default_surface_steps")]
+        steps: usize,
+    },
+}
+
+fn default_surface_material() -> String {
+    "silica".to_string()
+}
+fn default_z_min() -> f64 {
+    0.05
+}
+fn default_z_max() -> f64 {
+    10.0
+}
+fn default_surface_steps() -> usize {
+    25
 }
 
 fn default_true() -> bool {
@@ -428,25 +461,36 @@ fn dispatch(req: Request) -> Result<Value> {
             r_max,
             steps,
             omega_mhz,
+            surface_z_um,
+            surface_material,
         } => {
             let data = load_atom(&species)?;
             let n_steps = steps.clamp(2, 25);
             let order = multipole_order.clamp(3, 5);
             let e_v3 = e_vec_v_cm.unwrap_or([0.0, 0.0, e_field_v_cm]);
             let b_v3 = b_vec_gauss.unwrap_or([0.0, 0.0, b_field_gauss]);
+            let surf_geom = if let Some(z_um) = surface_z_um {
+                let mat =
+                    fugu::SurfaceMaterial::parse(surface_material.as_deref().unwrap_or("pec"))?;
+                Some(fugu::PlanarSurfaceGeometry::horizontal(z_um, mat.beta_static()))
+            } else {
+                None
+            };
             let geom = fugu::FieldGeometry3D {
                 e_vec_v_cm: e_v3,
                 b_vec_gauss: b_v3,
                 theta_deg,
                 phi_deg,
                 quantization_axis: None,
+                surface: surf_geom,
             };
             let sp2_name = species2.as_deref().unwrap_or(&species);
             let is_hetero = sp2_name != species || n2.is_some() || l2.is_some();
-            let is_non_collinear = !geom.is_collinear_fields() || phi_deg.abs() > 1.0e-12;
+            let is_non_collinear =
+                !geom.is_collinear_fields() || phi_deg.abs() > 1.0e-12 || surf_geom.is_some();
             if is_hetero || is_non_collinear {
                 let data2 = load_atom(sp2_name)?;
-                let need_d2 = order >= 4 || geom.b_mag_gauss() > 1.0e-12;
+                let need_d2 = order >= 4 || geom.b_mag_gauss() > 1.0e-12 || surf_geom.is_some();
                 let build_m = |sp_name: &str,
                                d: &fugu::AtomData,
                                nv: usize,
@@ -601,7 +645,18 @@ fn dispatch(req: Request) -> Result<Value> {
                 })
             }
         }
-        Request::Molecule { species, n, l, s, j, perturber, a_s0_au, include_p_wave, steps } => {
+        Request::Molecule {
+            species,
+            n,
+            l,
+            s,
+            j,
+            perturber,
+            a_s0_au,
+            include_p_wave,
+            steps,
+            use_greens_function,
+        } => {
             let data = load_atom(&species)?;
             let pert_name = perturber.as_deref().unwrap_or(&data.species);
             let pert_data = load_atom(pert_name)?;
@@ -612,6 +667,7 @@ fn dispatch(req: Request) -> Result<Value> {
             let mut cfg = fugu::MoleculeConfig::new(scatt);
             cfg.include_p_wave = include_p_wave;
             cfg.steps = steps.clamp(40, 240);
+            cfg.use_greens_function = use_greens_function;
             let res = if data.is_one_valence() {
                 with_alkali(&species, |atom| {
                     fugu::compute_alkali_rydberg_molecule(
@@ -635,6 +691,26 @@ fn dispatch(req: Request) -> Result<Value> {
             Ok(json!({
                 "ok": true,
                 "kind": "molecule",
+                "result": res,
+            }))
+        }
+        Request::Surface { species, material, is_3p0, z_min_um, z_max_um, steps } => {
+            let data = load_atom(&species)?;
+            let mat = fugu::SurfaceMaterial::parse(&material)?;
+            let res = if data.is_one_valence() {
+                with_alkali(&species, |atom| {
+                    fugu::compute_alkali_ground_surface_cp(atom, mat, z_min_um, z_max_um, steps)
+                })?
+            } else {
+                with_divalent(&species, |atom| {
+                    fugu::compute_divalent_clock_surface_cp(
+                        atom, is_3p0, mat, z_min_um, z_max_um, steps,
+                    )
+                })?
+            };
+            Ok(json!({
+                "ok": true,
+                "kind": "surface",
                 "result": res,
             }))
         }
@@ -751,5 +827,12 @@ mod tests {
         .unwrap();
         assert_eq!(mol["ok"], true);
         assert!(mol["result"]["trilobite_max_dipole_debye"].as_f64().unwrap() > 400.0);
+
+        let surf: Value = serde_json::from_str(&eval_json(
+            r#"{"op":"surface","species":"87Rb","material":"silica","z_min_um":0.05,"z_max_um":5.0,"steps":10}"#,
+        ))
+        .unwrap();
+        assert_eq!(surf["ok"], true);
+        assert!(surf["result"]["c3_khz_um3"].as_f64().unwrap() > 0.7);
     }
 }

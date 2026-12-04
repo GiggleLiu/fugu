@@ -208,6 +208,44 @@ pub(crate) fn matmul_tr_b_add(dst: &mut Mat<f64>, alpha: f64, a: &Mat<f64>, b: &
     );
 }
 
+/// Compute `A * B` directly into a preallocated compact column-major slice `dst` of length
+/// `a.nrows() * b.ncols()` (zero heap allocation).
+#[inline]
+pub(crate) fn matmul_into_slice(dst: &mut [f64], a: &Mat<f64>, b: &Mat<f64>) {
+    let (m, n) = (a.nrows(), b.ncols());
+    if m == 0 || n == 0 || a.ncols() == 0 {
+        dst[..m * n].fill(0.0);
+        return;
+    }
+    let dst_view = MatMut::from_column_major_slice_mut(&mut dst[..m * n], m, n);
+    colmat::linalg::matmul::matmul(dst_view, Accum::Replace, a.as_ref(), b.as_ref(), 1.0, Par::Seq);
+}
+
+/// Accumulate into column subslice `dst[:, col_start..col_start + b_cols] += alpha * A * B`
+/// where `B` is a compact column-major slice of shape `b_rows x b_cols` (zero heap allocation).
+#[inline]
+pub(crate) fn matmul_mat_slice_subcols_add(
+    dst: &mut Mat<f64>,
+    col_start: usize,
+    alpha: f64,
+    a: &Mat<f64>,
+    b_slice: &[f64],
+    b_rows: usize,
+    b_cols: usize,
+) {
+    if a.nrows() == 0 || b_cols == 0 || b_rows == 0 {
+        return;
+    }
+    colmat::linalg::matmul::matmul(
+        dst.as_mut().subcols_mut(col_start, b_cols),
+        Accum::Add,
+        a.as_ref(),
+        MatRef::from_column_major_slice(b_slice, b_rows, b_cols),
+        alpha,
+        Par::Seq,
+    );
+}
+
 /// Compute `A * B` directly into a compact unpadded column-major `Vec<f64>` of length `a.nrows() * b.ncols()`.
 #[inline]
 pub(crate) fn matmul_to_flat_col_major(a: &Mat<f64>, b: &Mat<f64>) -> Vec<f64> {
@@ -240,6 +278,31 @@ pub(crate) fn matmul_slice_into_tr_add(
         Accum::Add,
         a.as_ref(),
         MatRef::from_column_major_slice(b_slice, b_rows, b_cols),
+        alpha,
+        Par::Seq,
+    );
+}
+
+/// Accumulate `dst += alpha * A^T * B` where `A` and `B` are compact column-major slices
+/// of shape `rows x cols_a` and `rows x cols_b`.
+#[inline]
+pub(crate) fn matmul_flat_tr_a_add(
+    dst: &mut Mat<f64>,
+    alpha: f64,
+    a_slice: &[f64],
+    b_slice: &[f64],
+    rows: usize,
+    cols_a: usize,
+    cols_b: usize,
+) {
+    if rows == 0 || cols_a == 0 || cols_b == 0 {
+        return;
+    }
+    colmat::linalg::matmul::matmul(
+        dst.as_mut(),
+        Accum::Add,
+        MatRef::from_column_major_slice(a_slice, rows, cols_a).transpose(),
+        MatRef::from_column_major_slice(b_slice, rows, cols_b),
         alpha,
         Par::Seq,
     );
