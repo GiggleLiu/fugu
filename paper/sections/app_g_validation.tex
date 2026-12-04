@@ -39,23 +39,27 @@ Dividing by $N = 81$ proves $\chi^2_{\mathrm{red}}(\mathbf{v}_{\mathrm{V24}}) \g
 
 Every \texttt{fugu} output pairs its central prediction with a post-hoc residual-calibrated $1\sigma$ uncertainty derived from measured development and holdout residuals together with known truncation scales rather than from formal first-principles error propagation. Specifically, calibrated alkali levels propagate published Ritz and anchor uncertainties; zero-shot high-$l$ levels assign $0.75\,\mathrm{ppm}$ from sealed-holdout verification; alkali static polarizabilities and E1/E2 matrix elements assign $0.35\%$ to $0.6\%$ below $Z = 55$, rising toward $1.0\%$ near Cooper minima and $Z = 87$; Rydberg lifetimes assign $0.6\%$ to $1.0\%$ on bound-bound decay alongside explicit direct BBR photoionization rates; two-electron CI+MBPT($GW$) static polarizabilities assign $1.5\%$ for closed-$p^6$ alkaline earths from $^4\text{He}$ through $^{226}\text{Ra}$, explicitly flag a $5.0\%$ open-$4f^{14}$ caveat on $^{174}\text{Yb}$, and flag a $10\%$ shallow-$d^{10}$ caveat on Group-12 clocks ($^{64}\text{Zn}$, $^{114}\text{Cd}$, $^{200}\text{Hg}$); and pole-safe MQDT fits combine experimental uncertainty in quadrature with the fitted model-form floor $\hat{\sigma}_\mu$. Across all $51$ scalar benchmarks in \texttt{fugu verify -{}-all}, this budget yields $50/51$ ($98.0\%$) within $|z| \le 1$, $51/51$ within $|z| \le 2$, and $\mathrm{rms}\,z = 0.45$, demonstrating roughly $2\times$ conservative safety margins.
 
-Table~\ref{tab:repro} lists the exact commands to reproduce every verification benchmark, live dataset, and figure in this manuscript from the open-source \texttt{fugu v0.6.0} repository.
+Table~\ref{tab:repro} lists the exact commands to reproduce every verification benchmark, live dataset, and figure in this manuscript from the open-source \texttt{fugu} repository.
 
 \begin{table}[htbp]
 \centering
-\caption{Commands reproducing all verification checks, live datasets, and figures from \texttt{fugu v0.6.0} (manuscript scripts on branch \texttt{paper}).}
+\caption{Commands reproducing all verification checks, live datasets, and figures from \texttt{fugu} (manuscript scripts on branch \texttt{paper}).}
 \label{tab:repro}
-\begin{ruledtabular}
-\begin{tabular}{ll}
-Artifact or check & Command \\
-\hline
-All 65 live benchmarks & \texttt{cargo run -{}-release -{}- verify -{}-all} \\
-Figs. 1 to 8 live datasets & \texttt{cargo run -{}-release -{}-example paper\_data} \\
-Figs. 2c, 3a, 4a, 8c checks & \texttt{cargo run -{}-release -{}-example paper\_data\_extra} \\
+\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{l l}
+\toprule
+\textbf{Artifact or check} & \textbf{Command} \\
+\midrule
+All 65 live CLI benchmarks & \texttt{cargo run -{}-release -{}- verify -{}-all} \\
+High-$L$ ($F, G, H$) \& short-range divalent pairs & \texttt{cargo test -{}-release -p fugu -{}-test divalent\_short\_range\_high\_l} \\
+Figs.\ 1 to 8 live datasets & \texttt{cargo run -{}-release -{}-example paper\_data} \\
+Figs.\ 2c, 3a, 4a, 8c checks & \texttt{cargo run -{}-release -{}-example paper\_data\_extra} \\
 Ablations, heavy clocks, Fermi, BBR PI & \texttt{cargo run -{}-release -{}-example paper\_gap\_audit} \\
-Fig. 9 and Table~\ref{tab:tier1_dcb} (4c DCB+QED+LCCSD) & \texttt{cargo run -{}-release -{}-example tier1\_dcb\_bench -{}- -{}-paper-json} \\
+Fig.\ 9 and Table~\ref{tab:tier1_dcb} (4c DCB+QED+LCCSD) & \texttt{cargo run -{}-release -{}-example tier1\_dcb\_bench -{}- -{}-paper-json} \\
 All 9 vector PDFs & \texttt{python3 paper/scripts/make\_paper\_figures.py} \\
 Compile manuscript PDF & \texttt{make -C paper} \\
+\bottomrule
 \end{tabular}
-\end{ruledtabular}
 \end{table}

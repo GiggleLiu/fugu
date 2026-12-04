@@ -8,12 +8,11 @@ This appendix lists our global notation conventions (Table~\ref{tab:symbols}) an
 \caption{Global symbol conventions resolving notation across main text and Appendices~\ref{app:fedvr} through \ref{app:dcb}.}
 \label{tab:symbols}
 \footnotesize
-\raggedright
-\renewcommand{\arraystretch}{1.12}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{} p{2.4cm} p{5.8cm} p{2.4cm} p{5.8cm} @{}}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{L{2.35cm} L{5.75cm} L{2.35cm} L{5.75cm}}
 \toprule
-Symbol & Meaning & Symbol & Meaning \tabularnewline
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Symbol} & \textbf{Meaning} \tabularnewline
 \midrule
 $a_0$ & Bohr radius ($= 1$ a.u. $\approx 0.052918\,\mathrm{nm}$) & $b_0, \dots, b_{N_{\mathrm{el}}}$ & Graded FE-DVR element boundaries ($b_0 = 0$) \tabularnewline
 $\alpha_{\mathrm{fs}}$ & Fine-structure constant ($\approx 1/137.036$) & $\alpha_0, \alpha_v, \alpha_L^{\mathrm{core}}$ & Scalar, vector, and rank-$L$ core polarizabilities \tabularnewline
@@ -68,16 +67,40 @@ where $q(i)$ and $q'(j)$ denote the local node indices of global nodes $i$ and $
 
 \subsection{Relativistic ZORA kinetic and spin-orbit operator}
 
-To capture scalar-relativistic contraction and spin-orbit splitting without four-component variational collapse \cite{drake_1981_application,lenthe_1993_relativistic,lenthe_1994_relativistic}, we expand the Dirac small-component elimination in $E / (2c^2 - V_{\mathrm{loc}})$ within each partial wave $\kappa = -(l+1)$ ($j = l + 1/2$) or $\kappa = +l$ ($j = l - 1/2$). Given a local spherical potential $V_{\mathrm{loc}}(r) = -Z/r + V_{\mathrm{dir}}(r)$ (point-nucleus Coulomb potential), the ZORA mass factor is
+To make this appendix self-contained, we derive the zeroth-order regular approximation (ZORA) from the relativistic $N$-electron problem. Because inner electrons in heavy alkali and alkaline-earth atoms ($Z = 37$ to $88$) reach speeds $v/c \sim Z/c \approx 0.27$ to $0.64$, relativistic kinematics and spin-orbit coupling must enter from the outset. Under the Dirac-Hartree-Fock mean-field split $\hat{H} = \hat{H}_0 + \hat{V}_{\mathrm{res}}$, a single Slater determinant absorbs $\sim 99\%$ of the total energy through the local Hartree cloud repulsion $V_{\mathrm{dir}}(r)$ and the nonlocal Pauli exchange operator $K_{\mathrm{ex}}$ (Eq.~\eqref{eq:fock_ex}), leaving the residual core-polarization interaction $\hat{V}_{\mathrm{res}}$ (asymptotically $-\alpha_1^{\mathrm{core}}/(2r^4)$) to be restored by $\Sigma_1$ and TDHF-RPA in Appendix~\ref{app:rpa}.
+
+In a central field $V_{\mathrm{loc}}(r) = V_{\mathrm{nuc}}(r) + V_{\mathrm{dir}}(r)$ with rest energy $c^2$ subtracted so bound states have $E < 0$, factoring out two-component spin-angular harmonics $\Omega_{\kappa m}(\hat{\mathbf{r}})$ reduces the 3D one-electron Dirac equation to a coupled $2\times 2$ radial system for the large and small components $P(r)$ and $Q(r)$ \cite{lenthe_1993_relativistic,lenthe_1994_relativistic}:
+\begin{equation}
+\begin{pmatrix}
+V_{\mathrm{loc}}(r) & c\!\left(-\dfrac{d}{dr} + \dfrac{\kappa}{r}\right) \\[8pt]
+c\!\left(\dfrac{d}{dr} + \dfrac{\kappa}{r}\right) & V_{\mathrm{loc}}(r) - 2c^2
+\end{pmatrix}
+\begin{pmatrix} P(r) \\ Q(r) \end{pmatrix}
+= E \begin{pmatrix} P(r) \\ Q(r) \end{pmatrix}.
+\label{eq:radial_dirac_zora}
+\end{equation}
+Here the Dirac angular quantum number $\kappa = -(1 + 2\,\mathbf{L}\cdot\mathbf{S})$ encodes both orbital angular momentum $l$ and total angular momentum $j = l \pm 1/2$: $\kappa = -(l+1)$ for $j = l + 1/2$ (e.g.\ $s_{1/2}$ has $\kappa = -1$, $p_{3/2}$ has $\kappa = -2$) and $\kappa = +l$ for $j = l - 1/2$ (e.g.\ $p_{1/2}$ has $\kappa = +1$). Eliminating the small component from the lower row gives
+\begin{equation}
+Q(r) = \frac{c}{2c^2 - V_{\mathrm{loc}}(r) + E}\left(\frac{d}{dr} + \frac{\kappa}{r}\right) P(r).
+\label{eq:zora_q_elim}
+\end{equation}
+Two standard limits follow immediately from Eq.~\eqref{eq:zora_q_elim}:
+\begin{itemize}
+\item Keeping only $O(c^0)$ sets $Q \approx \frac{1}{2c}(d/dr + \kappa/r)P$ and recovers the non-relativistic radial Schr\"odinger equation with centrifugal barrier $\kappa(\kappa+1)/(2r^2) = l(l+1)/(2r^2)$.
+\item Expanding the denominator in $(V_{\mathrm{loc}} - E)/(2c^2)$ to $O(c^{-2})$ recovers the textbook Breit-Pauli spin-orbit term $-(1+\kappa)/(2c^2 r)\,V_{\mathrm{loc}}'(r) = (\mathbf{L}\cdot\mathbf{S})/(2c^2 r)\,V_{\mathrm{loc}}'(r)$, which lowers $p_{1/2}$ ($-(1+\kappa) = -2$) below $p_{3/2}$ ($+1$). However, near a point nucleus where $|V_{\mathrm{loc}}(r)| = Z/r \gg 2c^2$, this naive expansion diverges and produces a non-variational $-r^{-3}$ singularity.
+\end{itemize}
+
+ZORA avoids that singularity by factoring out $2c^2 - V_{\mathrm{loc}}(r)$ instead of $2c^2$ and expanding in the regular ratio $E/(2c^2 - V_{\mathrm{loc}}(r))$, which remains small everywhere for an attractive atomic potential ($V_{\mathrm{loc}}(r) < 0$). Dropping $E$ in the denominator of Eq.~\eqref{eq:zora_q_elim} and substituting back into the upper row of Eq.~\eqref{eq:radial_dirac_zora} yields a single-component equation $[T_{\mathrm{ZORA}}(\kappa) + V_{\mathrm{loc}}(r)]P(r) = E P(r)$ with the ZORA mass factor
 \begin{equation}
 M(r) = \frac{1}{1 - V_{\mathrm{loc}}(r)/(2c^2)}.
 \label{eq:zora_mass}
 \end{equation}
 Because $V_{\mathrm{loc}}(r) < 0$ everywhere inside an attractive atomic potential, $0 < M(r) \le 1$ strictly. The positive-definite ZORA kinetic-plus-spin-orbit operator is
 \begin{equation}
-T_{\mathrm{ZORA}}(\kappa) = \frac{1}{2}\left(\frac{d}{dr} + \frac{\kappa}{r}\right)^\dagger M(r) \left(\frac{d}{dr} + \frac{\kappa}{r}\right).
+T_{\mathrm{ZORA}}(\kappa) = \frac{1}{2}\left(\frac{d}{dr} + \frac{\kappa}{r}\right)^\dagger M(r) \left(\frac{d}{dr} + \frac{\kappa}{r}\right),
 \label{eq:zora_op}
 \end{equation}
+which captures both scalar-relativistic orbital contraction (mass-velocity and Darwin shifts) and $j$-dependent spin-orbit splitting at one-component cost without four-component variational collapse \cite{drake_1981_application}. Its unrecovered approximations are mild gauge dependence under a constant potential shift $V_{\mathrm{loc}} \to V_{\mathrm{loc}} + C$, omitted $O(E/2c^2)$ small-component normalization/density corrections, and omitted two-body Breit and QED interactions (contributing $17\%$ to $29\%$ of uncalibrated heavy-alkali fine structure); these are resolved by the four-component DCB engine of Appendix~\ref{app:dcb}.
 In the FE-DVR basis, defining the local element matrix $O_{k,q}^{(e)} = (2/h_e) D_{k,q}^{\mathrm{ref}} + (\kappa / r_{e,k})\delta_{k,q}$, we assemble
 \begin{equation}
 \bigl[T_{\mathrm{ZORA}}(\kappa)\bigr]_{ij} = \frac{1}{2\sqrt{w_i w_j}} \sum_{e=1}^{N_{\mathrm{el}}} \frac{h_e}{2} \sum_{k=0}^p w_k^{\mathrm{ref}} M(r_{e,k})\, O_{k,q(i)}^{(e)} O_{k,q'(j)}^{(e)}.

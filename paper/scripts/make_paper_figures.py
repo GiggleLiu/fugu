@@ -1506,10 +1506,13 @@ def make_fig5():
 # =============================================================================
 def make_fig6():
     d = load_json("fig6_mqdt_hyperfine.json")
+    d2 = load_json("fig6_high_l_short_range.json")
 
-    fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(7.0, 3.55), gridspec_kw={"width_ratios": [1.10, 1.08], "wspace": 0.30}
+    fig, axes = plt.subplots(
+        2, 2, figsize=(7.0, 6.25), gridspec_kw={"width_ratios": [1.08, 1.08], "height_ratios": [1.0, 1.02]}
     )
+    ax1, ax2 = axes[0]
+    ax3, ax4 = axes[1]
 
     # Panel (a): 88Sr 1D2 / 3D2 Lu-Fano plot + 2-channel avoided-crossing schematic inset
     nu4d = np.array(d["curve_nu_4d_mod1"])
@@ -1526,8 +1529,8 @@ def make_fig6():
     x1, y1 = mask_wrap(nu4d, mu1)
     x2, y2 = mask_wrap(nu4d, mu2)
 
-    ax1.plot(x1, y1, color=BLUE, lw=1.85, ls="-", label="Pole-safe MQDT branch 1")
-    ax1.plot(x2, y2, color=GREEN, lw=1.85, ls="--", label="Pole-safe MQDT branch 2")
+    ax1.plot(x1, y1, color=BLUE, lw=1.8, ls="-", label="Pole-safe MQDT branch 1")
+    ax1.plot(x2, y2, color=GREEN, lw=1.8, ls="--", label="Pole-safe MQDT branch 2")
 
     pts_s0 = [p for p in d["sr_d2_levels"] if p["s"] == 0]
     pts_s1 = [p for p in d["sr_d2_levels"] if p["s"] == 1]
@@ -1537,8 +1540,8 @@ def make_fig6():
         "o",
         color=DARK,
         mfc="white",
-        ms=4.1,
-        mew=1.05,
+        ms=3.9,
+        mew=1.0,
         label=r"$^{88}\mathrm{Sr}\;^1D_2$ levels",
     )
     ax1.plot(
@@ -1547,8 +1550,8 @@ def make_fig6():
         "^",
         color=VERMILION,
         mfc="white",
-        ms=4.3,
-        mew=1.05,
+        ms=4.1,
+        mew=1.0,
         label=r"$^{88}\mathrm{Sr}\;^3D_2$ levels",
     )
 
@@ -1557,12 +1560,12 @@ def make_fig6():
     y_spur = 0.62 + 0.0020 / (xg - 0.79)
     y_spur[np.abs(xg - 0.79) < 0.004] = np.nan
     y_spur = np.where((y_spur > 0.30) & (y_spur < 0.88), y_spur, np.nan)
-    ax1.plot(xg, y_spur, color=VERMILION, lw=1.25, ls=":", alpha=0.9)
+    ax1.plot(xg, y_spur, color=VERMILION, lw=1.2, ls=":", alpha=0.9)
     ax1.annotate(
-        "Spurious pole–zero\n(blocked by guard)",
+        "Spurious pole-zero\n(blocked by guard)",
         xy=(0.79, 0.45),
         xytext=(0.905, 0.42),
-        fontsize=6.0,
+        fontsize=5.8,
         color=VERMILION,
         fontweight="bold",
         ha="center",
@@ -1570,10 +1573,9 @@ def make_fig6():
         arrowprops=dict(arrowstyle="->", color=VERMILION, lw=0.8),
     )
 
-    # NEW 2-channel avoided-crossing schematic inset in wide-open mid-left white space!
+    # 2-channel avoided-crossing schematic inset
     ax1_in = ax1.inset_axes([0.035, 0.33, 0.26, 0.33])
     xe = np.linspace(-1.0, 1.0, 80)
-    # Uncoupled: open Rydberg ladder (sloped) crossing a localized core-excited perturber (flat)
     e_open = 0.55 * xe
     e_pert = np.zeros_like(xe)
     v_c = 0.22
@@ -1581,11 +1583,11 @@ def make_fig6():
     e_minus = 0.5 * (e_open + e_pert) - np.sqrt((0.5 * (e_open - e_pert)) ** 2 + v_c ** 2)
     ax1_in.plot(xe, e_open, color=GREY, lw=0.8, ls=":")
     ax1_in.plot(xe, e_pert, color=VERMILION, lw=0.8, ls=":")
-    ax1_in.plot(xe, e_plus, color=BLUE, lw=1.4)
-    ax1_in.plot(xe, e_minus, color=GREEN, lw=1.4, ls="--")
-    ax1_in.text(-0.92, 0.12, r"$4d5p$", fontsize=5.1, color=VERMILION, fontweight="bold")
-    ax1_in.text(0.05, -0.46, "Avoided\ncrossing", fontsize=4.9, color=DARK, ha="left")
-    ax1_in.set_title("2-ch. coupling", fontsize=5.6, pad=1.2)
+    ax1_in.plot(xe, e_plus, color=BLUE, lw=1.35)
+    ax1_in.plot(xe, e_minus, color=GREEN, lw=1.35, ls="--")
+    ax1_in.text(-0.92, 0.12, r"$4d5p$", fontsize=5.0, color=VERMILION, fontweight="bold")
+    ax1_in.text(0.05, -0.46, "Avoided\ncrossing", fontsize=4.8, color=DARK, ha="left")
+    ax1_in.set_title("2-ch. coupling", fontsize=5.5, pad=1.2)
     ax1_in.set_xticks([])
     ax1_in.set_yticks([])
     ax1_in.set_xlim(-1.0, 1.0)
@@ -1594,17 +1596,17 @@ def make_fig6():
     ax1_in.spines["right"].set_visible(False)
     ax1_in.patch.set_facecolor("#FAFAFA")
 
-    ax1.legend(loc="upper right", fontsize=6.0, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax1.legend(loc="upper right", fontsize=5.7, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
     ax1.text(
         0.97,
         0.04,
         "0 stray poles, 0 swaps\n4-pt sparse test: refused",
         transform=ax1.transAxes,
-        fontsize=5.8,
+        fontsize=5.6,
         color=DARK,
         ha="right",
         va="bottom",
-        bbox=dict(boxstyle="round,pad=0.25", facecolor="#F4F8FB", edgecolor=BLUE, lw=0.8),
+        bbox=dict(boxstyle="round,pad=0.23", facecolor="#F4F8FB", edgecolor=BLUE, lw=0.8),
     )
 
     ax1.set_xlim(0.55, 0.99)
@@ -1614,45 +1616,142 @@ def make_fig6():
     style_ax(ax1, grid_axis="both")
     panel_label(ax1, "(a)", x=-0.16, y=1.04)
 
-    # Panel (b): SCALED V(R) * R^6 (GHz um^6) vs R (um) so Peper ±9% band is crystal clear!
+    # Panel (b): SCALED V(R) * R^6 (GHz um^6) vs R (um) for 171Yb 54.28 S (F=1/2)
     r_yb = np.array(d["yb171_r_um"])
-    v90_r6 = np.abs(np.array(d["yb171_v_90_mhz"])) * (r_yb ** 6) / 1e3  # GHz um^6
+    v90_r6 = np.abs(np.array(d["yb171_v_90_mhz"])) * (r_yb ** 6) / 1e3
     v0_r6 = np.abs(np.array(d["yb171_v_0_mhz"])) * (r_yb ** 6) / 1e3
 
     ax2.axhspan(31.0, 37.0, color=GREEN, alpha=0.22, zorder=0, label=r"Peper 2025 expt. ($\theta=90^\circ$): $34\pm 3\,\mathrm{GHz}\,\mu\mathrm{m}^6$")
     ax2.axhline(34.0, color=GREEN, lw=1.1, ls=":", zorder=1)
-    ax2.plot(r_yb, v90_r6, "o-", color=BLUE, lw=2.0, ms=3.5, label=rf"$^{{171}}\mathrm{{Yb}}\;\theta=90^\circ$ ($C_6 = +{d['yb171_c6_90']:.1f}\,\mathrm{{GHz}}\,\mu\mathrm{{m}}^6$)")
-    ax2.plot(r_yb, v0_r6, "s--", color=VERMILION, lw=1.8, ms=3.5, label=rf"$^{{171}}\mathrm{{Yb}}\;\theta=0^\circ$ ($C_6 = +{d['yb171_c6_0']:.1f}\,\mathrm{{GHz}}\,\mu\mathrm{{m}}^6$)")
+    ax2.plot(r_yb, v90_r6, "o-", color=BLUE, lw=1.9, ms=3.3, label=rf"$^{{171}}\mathrm{{Yb}}\;\theta=90^\circ$ ($C_6 = +{d['yb171_c6_90']:.1f}\,\mathrm{{GHz}}\,\mu\mathrm{{m}}^6$)")
+    ax2.plot(r_yb, v0_r6, "s--", color=VERMILION, lw=1.7, ms=3.3, label=rf"$^{{171}}\mathrm{{Yb}}\;\theta=0^\circ$ ($C_6 = +{d['yb171_c6_0']:.1f}\,\mathrm{{GHz}}\,\mu\mathrm{{m}}^6$)")
 
     ax2.set_xlabel(r"Pair separation $R$ ($\mu\mathrm{m}$)")
     ax2.set_ylabel(r"Scaled shift $V(R)\,R^6$ ($\mathrm{GHz}\,\mu\mathrm{m}^6$)")
     ax2.set_xlim(2.5, 7.5)
     ax2.set_ylim(16.0, 62.0)
-    ax2.legend(loc="lower right", fontsize=5.8, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax2.legend(loc="lower right", fontsize=5.6, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
     style_ax(ax2, grid_axis="both")
 
-    # 87Sr (I = 9/2) spin-mixing inset cleanly in upper right (y > 40 is empty!)
     ax_in = ax2.inset_axes([0.44, 0.54, 0.53, 0.43])
     sr87 = [r for r in d["sr87_hfs_series"] if r["triplet_frac_f92"] > 0.5]
     sr87.sort(key=lambda r: r["nu_f92"])
     nus = [r["nu_f92"] for r in sr87]
     s_mix = [100.0 * r["singlet_frac_f92"] for r in sr87]
-    ax_in.plot(nus, s_mix, "o-", color=PURPLE, lw=1.4, ms=2.6)
+    ax_in.plot(nus, s_mix, "o-", color=PURPLE, lw=1.35, ms=2.5)
     n50 = min(sr87, key=lambda r: abs(r["nu_f92"] - 45.58))
-    ax_in.plot(n50["nu_f92"], 100.0 * n50["singlet_frac_f92"], "*", color=DARK, ms=6.8, zorder=5)
-    ax_in.set_title(r"$^{87}\mathrm{Sr}$ ($I=9/2$) spin mixing", fontsize=6.1, pad=1.4)
-    ax_in.set_xlabel(r"Effective $\nu$ ($n - \delta$)", fontsize=5.8, labelpad=1)
-    ax_in.set_ylabel("Singlet (%)", fontsize=5.8, labelpad=1)
+    ax_in.plot(n50["nu_f92"], 100.0 * n50["singlet_frac_f92"], "*", color=DARK, ms=6.5, zorder=5)
+    ax_in.set_title(r"$^{87}\mathrm{Sr}$ ($I=9/2$) spin mixing", fontsize=6.0, pad=1.4)
+    ax_in.set_xlabel(r"Effective $\nu$ ($n - \delta$)", fontsize=5.6, labelpad=1)
+    ax_in.set_ylabel("Singlet (%)", fontsize=5.6, labelpad=1)
     ax_in.set_xlim(34, 62)
     ax_in.set_ylim(0, 33)
-    ax_in.tick_params(labelsize=5.5, length=1.9, pad=1.0)
-    ax_in.text(35.0, 22.0, r"$n=50$ ($\nu=45.6$):" + "\n+1.94 vs +1.89 GHz", fontsize=5.4, color=DARK)
+    ax_in.tick_params(labelsize=5.4, length=1.9, pad=1.0)
+    ax_in.text(35.0, 22.0, r"$n=50$ ($\nu=45.6$):" + "\n+1.94 vs +1.89 GHz", fontsize=5.2, color=DARK)
     ax_in.spines["top"].set_visible(False)
     ax_in.spines["right"].set_visible(False)
     ax_in.patch.set_facecolor("#FAFAFA")
     panel_label(ax2, "(b)", x=-0.18, y=1.04)
 
-    fig.subplots_adjust(left=0.085, right=0.99, top=0.90, bottom=0.16, wspace=0.31)
+    # Panel (c): High-L (F, G, H, I) divalent spectroscopy vs Kuroda 2025 + L=3..6 defect inset
+    hl = d2["high_l_results"]
+    y_pos = np.arange(len(hl))
+    errs = [abs(r["err_mhz"]) for r in hl]
+    labels = [r["label"] for r in hl]
+    colors_c = [BLUE if r["species"] == "174Yb" else VERMILION for r in hl]
+
+    ax3.axvspan(0.008, 1.0, color=GREEN, alpha=0.10, zorder=0)
+    ax3.axvline(1.0, color=GREEN, lw=1.1, ls="--", zorder=1)
+    ax3.text(1.12, 5.05, "1 MHz\nbar", fontsize=5.6, color=GREEN, fontweight="bold", va="center", ha="left")
+
+    for yi, ev, col in zip(y_pos, errs, colors_c):
+        ax3.hlines(yi, 0.008, ev, color=col, lw=1.8, zorder=2)
+        ax3.plot(ev, yi, "o", color=col, ms=4.6, mfc="white", mew=1.35, zorder=3)
+        ax3.text(ev * 1.18, yi, f"{ev:.2f}", fontsize=5.5, color=DARK, va="center", ha="left")
+
+    ax3.set_xscale("log")
+    ax3.set_xlim(0.008, 14.0)
+    ax3.set_ylim(-0.7, len(hl) - 0.3)
+    ax3.set_yticks(y_pos)
+    ax3.set_yticklabels(labels, fontsize=6.2)
+    ax3.invert_yaxis()
+    ax3.set_xlabel(r"Level residual $|\Delta E|$ vs. Kuroda 2025 (MHz)")
+    style_ax(ax3, grid_axis="x")
+
+    # Compact legend cleanly in top-right (above blue bars)
+    h_even = mpl.lines.Line2D([], [], color=BLUE, marker="o", mfc="white", ms=4.2, lw=1.6, label=r"$^{174}\mathrm{Yb}$ $F/G$ MQDT")
+    h_odd = mpl.lines.Line2D([], [], color=VERMILION, marker="o", mfc="white", ms=4.2, lw=1.6, label=r"$^{171}\mathrm{Yb}$ $jj\!\to\!FJ$ ($p\text{-}f, G$)")
+    ax3.legend(handles=[h_even, h_odd], loc="upper right", fontsize=5.3, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.96)
+
+    # Inset cleanly in upper-mid right white space (rows 0.9..3.6, x > 0.35 -> zero overlap with 42.92 P at row 4!)
+    ax3_in = ax3.inset_axes([0.56, 0.49, 0.41, 0.31])
+    yb_lad = sorted([x for x in d2["l_ladder"] if x["species"] == "174Yb"], key=lambda x: x["l"])
+    sr_lad = sorted([x for x in d2["l_ladder"] if x["species"] == "88Sr"], key=lambda x: x["l"])
+    ax3_in.semilogy([x["l"] for x in yb_lad], [x["mu"] for x in yb_lad], "o-", color=BLUE, lw=1.35, ms=3.0, label=r"$^{174}\mathrm{Yb}$")
+    ax3_in.semilogy([x["l"] for x in sr_lad], [x["mu"] for x in sr_lad], "s--", color=PURPLE, lw=1.25, ms=2.8, label=r"$^{88}\mathrm{Sr}$")
+    ax3_in.set_xticks([3, 4, 5, 6])
+    ax3_in.set_xticklabels(["F", "G", "H", "I"], fontsize=5.5)
+    ax3_in.set_ylabel(r"$\mu(n{=}40)$", fontsize=5.4, labelpad=1)
+    ax3_in.set_title(r"$L=3\text{-}6$ ($g_J, g_F \leq 0.19\%$)", fontsize=5.2, pad=1.5)
+    ax3_in.tick_params(labelsize=5.1, length=1.7, pad=1.0)
+    ax3_in.legend(loc="upper right", fontsize=4.8, frameon=False, handlelength=1.3)
+    ax3_in.spines["top"].set_visible(False)
+    ax3_in.spines["right"].set_visible(False)
+    ax3_in.patch.set_facecolor("#FAFAFA")
+    panel_label(ax3, "(c)", x=-0.16, y=1.04)
+
+    # Panel (d): Short-range multi-multipole & spaghetti breakdown on 171Yb 53.30 S (F=1/2)
+    c3 = d2["yb171_5330_ord3"]["curve"]
+    c5 = d2["yb171_5330_ord5"]["curve"]
+    r_sr = np.array([p["r_um"] for p in c5])
+    r_lr = d2["yb171_5330_ord5"]["le_roy_radius_um"]
+    c6_asym = d2["yb171_5330_ord5"]["c6_ghz_um6"]
+    v3_r6 = np.array([p["energy_shift_mhz"] for p in c3]) * (r_sr ** 6) / 1e3
+    v5_r6 = np.array([p["energy_shift_mhz"] for p in c5]) * (r_sr ** 6) / 1e3
+    ov5 = np.array([p["target_overlap_sq"] for p in c5])
+
+    ax4.axvspan(0.75, r_lr, facecolor=VERMILION, alpha=0.14, hatch="///", edgecolor=VERMILION, lw=0.4, zorder=0)
+    ax4.axvline(r_lr, color=VERMILION, lw=1.2, ls="-", zorder=2)
+    ax4.text(r_lr - 0.04, 21.5, r"$R_{\mathrm{LR}}$" + "\n(exch.)", fontsize=5.5, color=VERMILION, fontweight="bold", ha="right", va="center")
+
+    ax4.axhline(c6_asym, color=GREY, lw=1.3, ls="--", zorder=1, label=rf"Naive $C_6/R^6$ ($+{c6_asym:.1f}$)")
+    ax4.plot(r_sr, v3_r6, "s-.", color=BLUE, lw=1.6, ms=3.0, label="Dense ord. 3 ($R^{-3}$)")
+    ax4.plot(r_sr, v5_r6, "o-", color=VERMILION, lw=1.9, ms=3.4, label=r"Dense ord. 5 ($R^{-3}\!+\!R^{-4}\!+\!R^{-5}$)")
+    ax4.fill_between(r_sr, v5_r6, v3_r6, color=ORANGE, alpha=0.28, zorder=1)
+
+    ax4.set_xlim(0.75, 4.05)
+    ax4.set_ylim(5.0, 32.5)
+    ax4.set_xlabel(r"Pair separation $R$ ($\mu\mathrm{m}$)")
+    ax4.set_ylabel(r"Scaled shift $V(R)\,R^6$ ($\mathrm{GHz}\,\mu\mathrm{m}^6$)")
+    style_ax(ax4, grid_axis="both")
+
+    # Right axis: dressed target overlap plunging into spaghetti regime
+    ax4_r = ax4.twinx()
+    ax4_r.plot(r_sr, ov5, "D:", color=PURPLE, lw=1.4, ms=2.8, mfc="white", mew=1.0, label=r"Target overlap $|\langle\psi_0|\Psi\rangle|^2$")
+    ax4_r.set_ylabel(r"Target overlap $|\langle\psi_0|\Psi\rangle|^2$", color=PURPLE, fontsize=7.8)
+    ax4_r.tick_params(axis="y", colors=PURPLE, labelsize=7.3)
+    ax4_r.set_ylim(0.35, 1.05)
+    ax4_r.spines["top"].set_visible(False)
+
+    # Combined legend in clean lower-right space
+    h1, l1 = ax4.get_legend_handles_labels()
+    h2, l2 = ax4_r.get_legend_handles_labels()
+    ax4.legend(h1 + h2, l1 + l2, loc="lower right", fontsize=5.35, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+
+    ax4.annotate(
+        r"$R=1.8\,\mu\mathrm{m}$: $+489$ vs $+833\,\mathrm{MHz}$" + "\n(overlap $0.51$, spaghetti)",
+        xy=(1.80, v5_r6[2]),
+        xytext=(2.18, 17.5),
+        fontsize=5.4,
+        color=DARK,
+        ha="left",
+        va="center",
+        bbox=dict(boxstyle="round,pad=0.20", facecolor="#FFF8EB", edgecolor=ORANGE, lw=0.75),
+        arrowprops=dict(arrowstyle="->", color=VERMILION, lw=0.8),
+    )
+    panel_label(ax4, "(d)", x=-0.18, y=1.04)
+
+    fig.subplots_adjust(left=0.11, right=0.92, top=0.95, bottom=0.08, wspace=0.33, hspace=0.30)
     save_fig(fig, "fig6_mqdt_hyperfine")
 
 

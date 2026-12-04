@@ -48,3 +48,19 @@ U^{(jj \to FJ)}_{(F_c j_r), (I J); F} &= (-1)^{I + 1/2 + j_r + F} \sqrt{(2F_c + 
 \label{eq:ls_jj_fj}
 \end{align}
 By unitarity, $U^\top U = I$ holds to $3.7\times 10^{-15}$ in double precision. Applying the short-range eigenchannel defects $\mu_c(\varepsilon)$ and Euler rotations $V(\varepsilon)$ determined from the spin-zero even isotope yields the Fano MQDT boundary matrix $F_{ic}(E) = \sum_{\bar{c}} U_{i\bar{c}} V_{\bar{c}c}(E) \sin\!\bigl[\pi(\nu_i(E) + \mu_c(E))\bigr]$. Bound states satisfy $\det F(E) = 0$. Normalized collision-channel amplitudes $A_i$ enter channel-weighted reduced dipoles, paramagnetic Land\'e $g_F$ factors with radial overlaps $O_{i,i'}$ across the two $F_c$ thresholds, and non-perturbative $FJ$-coupled pair blockade curves $V(R, \theta, B)$.
+
+\subsection{High-$L$ ($F, G, H+$) core polarization, $p\text{--}f$ mixing, and dense order-5 short-range divalent pairs}
+
+For non-penetrating high-angular-momentum states ($L \ge 3$) without fitted MQDT channels, the adiabatic dipole-plus-quadrupole core-polarization energy shift follows the hydrogenic Bockasten expectation value
+\begin{equation}
+\Delta E_{\mathrm{pol}}(n, L) = -\frac{\alpha_d^{\mathrm{ion}}}{2}\langle r^{-4} \rangle_{nL} - \frac{\alpha_q^{\mathrm{ion}}}{2}\langle r^{-6} \rangle_{nL}, \qquad \mu_{\mathrm{pol}}(n, L) = -\frac{\nu^3 \Delta E_{\mathrm{pol}}}{2 R_{\mathrm{red}}},
+\label{eq:bockasten_pol}
+\end{equation}
+using the singly charged ionic-core polarizabilities $\alpha_d^{\mathrm{ion}}$ and $\alpha_q^{\mathrm{ion}}$ (with closed-form analytical $\langle r^{-4} \rangle_{nL}$ and $\langle r^{-6} \rangle_{nL}$). For penetrating $^{174}\text{Yb}$ and $^{171}\text{Yb}$ $F$, $G$, and coupled $p\text{--}f$ manifolds \cite{kuroda_2025_microwave}, \texttt{fugu} evaluates full multichannel MQDT sectors directly in $jj$ coupling and maps even-isotope channels into odd-isotope hyperfine sectors via $U^{(jj \to FJ)}$ in Eq.~\eqref{eq:ls_jj_fj}.
+
+At micrometer interatomic separations, the dense divalent and hyperfine pair Hamiltonian adds off-diagonal collinear Zeeman coupling $\mu_B B\,\hat{\mu}_z$ (evaluated with full collision-channel radial overlaps $O_{i,i'}$ across $F_c = I \pm 1/2$ thresholds in both $FJ$ and $LSJ$ bases) to the multi-multipole electrostatic expansion through $L_1 + L_2 \le 5$:
+\begin{equation}
+H_{\mathrm{pair}}(R, \theta, B) = H_1(B) + H_2(B) + \frac{V_{\mathrm{dd}}(\theta)}{R^3} + \frac{V_{\mathrm{dq}}(\theta) + V_{\mathrm{qd}}(\theta)}{R^4} + \frac{V_{\mathrm{qq}}(\theta) + V_{\mathrm{do}}(\theta) + V_{\mathrm{od}}(\theta)}{R^5},
+\label{eq:divalent_pair_ord5}
+\end{equation}
+where dipole ($L = 1$), quadrupole ($L = 2$), and octupole ($L = 3$) reduced matrix elements are weighted by MQDT open-channel amplitudes $A_i$, Wigner $3j/6j$ angular recoupling, and Wigner $d$-matrix polar rotations to angle $\theta$. Each separation $R$ reports the target-dressed eigenstate overlap $|\langle \psi_{\mathrm{target}} | \Psi_k(R) \rangle|^2$, open-channel fraction, nearest intruder detuning, dressed ``spaghetti'' spectrum, and automatic short-range warnings whenever $R$ approaches or crosses the Le Roy electron-overlap radius $R_{\mathrm{LR}} = 2(\langle r_1^2 \rangle^{1/2} + \langle r_2^2 \rangle^{1/2})$.

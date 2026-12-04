@@ -3,6 +3,49 @@
 
 This appendix documents the zero-empirical-parameter four-component relativistic engine invoked by \texttt{fugu dcb} (\texttt{crates/fugu/src/dcb/}) and analyzed in Sec.~\ref{sec:dcb}. Unlike the semi-empirical ZORA cavity of Appendices~\ref{app:fedvr} and \ref{app:rpa}, the four-component solver takes only nuclear charge $Z$, mass number $A$, and ionic charge as inputs and performs zero $\lambda_l$ energy fitting.
 
+\subsection{Self-contained formulation of the four-component DCB Hamiltonian}
+
+In relativistic quantum electrodynamics for a bound $N$-electron atom or ion ($N = Z - q$ with ionic charge $q \in \{0, 1\}$), the no-pair Dirac-Coulomb-Breit-QED Hamiltonian in Hartree atomic units is
+\begin{equation}
+H_{\mathrm{DCB}} = \Lambda_+ \!\left[\sum_{i=1}^N \Bigl(c\,\boldsymbol{\alpha}_i \cdot \mathbf{p}_i + (\beta_i - 1)c^2 + V_N(r_i) + V_{\mathrm{rad}}(r_i)\Bigr) + \sum_{i < j} \!\left(\frac{1}{r_{ij}} + B_{ij}\right)\right]\! \Lambda_+,
+\label{eq:dcb_ham}
+\end{equation}
+where $\boldsymbol{\alpha}$ and $\beta$ are the standard $4\times 4$ Dirac matrices, $V_N(r)$ is the electrostatic potential of a finite nuclear charge distribution ($\approx -Z/r$ outside the nucleus), $V_{\mathrm{rad}}(r)$ is a short-range QED radiative patch on the nuclear surface (width $\sim 1/(2c) \approx 0.004\,a_0$, combining attractive Uehling vacuum polarization and $5$ to $10\times$ larger repulsive electron self-energy), $B_{ij}$ is the static Breit interaction (current-current magnetism, spin-other-orbit coupling, and finite-$c$ retardation), and $\Lambda_+$ projects onto the positive-energy electronic spectrum ($E > -c^2$), excluding negative-energy Dirac-sea continuum states. The only Hamiltonian-level omissions never restored later are virtual $e^+ e^-$ pair loops and higher-order QED loops ($\sim 10^{-6}$ to $10^{-5}$ relative error on heavy valence energies).
+
+In a central field, each single-particle Dirac eigenstate is a four-component bispinor labeled by principal quantum number $n$, relativistic angular quantum number $\kappa = (l - j)(2j + 1)$, and magnetic projection $m$:
+\begin{equation}
+\psi_{n\kappa m}(\mathbf{r}) = \frac{1}{r}
+\begin{pmatrix}
+P_{n\kappa}(r)\,\Omega_{\kappa m}(\hat{\mathbf{r}}) \\[4pt]
+i\,Q_{n\kappa}(r)\,\Omega_{-\kappa m}(\hat{\mathbf{r}})
+\end{pmatrix},
+\label{eq:dirac_bispinor}
+\end{equation}
+where $\Omega_{\kappa m}(\hat{\mathbf{r}})$ are two-component spherical spinors. Splitting $H_{\mathrm{DCB}} = H_0 + V_{\mathrm{res}}$ via closed-shell Dirac-Hartree-Fock generates a complete orthonormal positive-energy orbital basis $\{P_p, Q_p, \varepsilon_p\}$ that absorbs $\sim 99\%$ of the total energy (including Breit exchange and QED core relaxation); the residual interaction $V_{\mathrm{res}}$ (which shifts valence binding energies by $5\%$ to $15\%$ and polarizabilities by $20\%$ to $40\%$) is then restored to all orders by relativistic LCCSD below. Retaining both $P_{n\kappa}(r)$ and $Q_{n\kappa}(r)$ explicitly removes the ZORA $E/(2c^2 - V_{\mathrm{loc}})$ truncation and gauge ambiguity of Appendix~\ref{app:fedvr}, while enforcing kinetic balance ($Q \propto \frac{1}{2c} D_\kappa^+ P$) via Shabaev's dual-kinetic-balance (DKB) basis prevents variational collapse into the negative-energy sea and eliminates spurious states. Table~\ref{tab:zora_vs_dcb} summarizes the physical scope, unrecovered error budget, and runtime trade-offs of both relativistic engines in \texttt{fugu}.
+
+\begin{table*}[htbp]
+\centering
+\caption{Side-by-side comparison of the fast ZORA engine (Appendices~\ref{app:fedvr}--\ref{app:rpa}) and the zero-parameter four-component DCB engine (\texttt{fugu dcb}, Appendix~\ref{app:dcb}). Yellow-shaded cells include explicit in-place notes ($\triangleright$) stating what to improve, why, and the expected advantage ($\Rightarrow$).}
+\label{tab:zora_vs_dcb}
+\footnotesize
+\renewcommand{\arraystretch}{1.20}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{L{2.8cm} L{6.6cm} L{7.0cm}}
+\toprule
+\textbf{Property} & \textbf{Fast ZORA engine (\texttt{AlkaliAtom} / \texttt{DivalentAtom})} & \textbf{Four-component DCB engine (\texttt{fugu dcb})} \tabularnewline
+\midrule
+Hamiltonian & 1-component $T_{\mathrm{ZORA}}(\kappa) + V_{\mathrm{nuc}} + V_{\mathrm{dir}} + K_{\mathrm{ex}}$ & 4-component no-pair $H_{\mathrm{DCB}}$ (Eq.~\eqref{eq:dcb_ham}) with $P(r), Q(r)$ \tabularnewline
+Basis & Graded FE-DVR ($175$ nodes, $r_{\max} = 55\,a_0$) & Shabaev DKB B-splines ($32$ spans, $k=7$, $R = 45\,a_0$) \tabularnewline
+Nuclear / Breit / QED & Point nucleus; omits Breit and QED & 2-param.\ Fermi nucleus, static Breit $B_{ij}$, FG2005/GB2016 QED \tabularnewline
+Core / valence scope & Closed-shell + 1e/2e; 27-isotope catalog ($Z \le 88$) & \gapcell Monovalent closed-core atoms \& ions up to $[\text{Rn}]$ ($^{223}\text{Fr}, {}^{226}\text{Ra}^+$) \gapnote{Extend to $[\text{Xe}]4f^{14}$, 2e 4c CI/MQDT (companion), and open-$4f$/$d^{10}$ multiref.\ CI $\Rightarrow$ predictive Yb, Group-12 clocks, and Er/Dy} \tabularnewline
+Correlation \& response & 2nd-order nonlocal $\Sigma_1$ + RPA / 2e CI+$GW$+RPA + Sternheimer & All-order LCCSD (25-block linked dipoles) + 4c TDHF-RPA ($\alpha_{\mathrm{tail}}, \alpha_1^{\mathrm{core}}, \Delta\alpha_{\mathrm{vc}}$) \tabularnewline
+Empirical input & \gapcell Optional $\lambda_l$ anchors; empirical Ritz / MQDT parameters for MHz spectroscopy \gapnote{Replace via pure ab initio 4c Bloch-QDT/MQDT (companion) $\Rightarrow$ zero-fit Rydberg predictions for unmeasured species} & None ($Z, A, q$ only; zero atomic-spectrum fitting) \tabularnewline
+Unrecovered error & \gapcell $17\text{--}29\%$ uncalibrated heavy FS; $0.01\text{--}0.4\%$ calibrated $\alpha_0, E1$; $-3.5\%$ Sr $\Delta\alpha$; $7.5\text{--}13.3\%$ Group-12 clocks \gapnote{Route high-precision clocks \& uncalibrated heavy-$Z$ targets to 4c engine $\Rightarrow$ eliminate cancellation-dependent errors} & \gapcell $0.3\text{--}1.1\%$ LCCSD heavy $I_s$ ($-1.9\text{ to }-2.4\%$ neutral-alkali $\alpha_0$); $10^{-5}$ higher-order QED loops \gapnote{Add nonlinear (T) triples (companion) $\Rightarrow$ $<0.3\%$ heavy $\alpha_0$, parity violation, and MHz Rydberg defects} \tabularnewline
+Reference runtime & \gapcell $30\text{--}200\,\mathrm{ms}$ single-atom / alkali pair (native \& browser WASM); $8\text{--}41\,\mathrm{s}$ uncached dense hyperfine-MQDT pair ($^{171}\text{Yb}, {}^{87}\text{Sr}$) \gapnote{Cache MQDT basis \& matrix elements $\Rightarrow$ sub-second divalent tweezer gate optimization} & \gapcell $4\text{--}232\,\mathrm{s}$ LCCSD (up to $^{226}\text{Ra}^+$) \gapnote{Density-fit / Cholesky-compress CC tensors $\Rightarrow$ interactive periodic-table ab initio workflows} \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \subsection{Two-parameter Fermi nucleus and Shabaev DKB B-splines}
 
 The nuclear charge density follows the spherical two-parameter Fermi distribution
@@ -69,3 +112,7 @@ Finally, the ab initio static ground polarizability combines the converged LCCSD
 \alpha_0^{\mathrm{SD}} = \frac{1}{3}\sum_{j = \frac{1}{2}, \frac{3}{2}} \frac{|\langle n_p p_j \| D \| n_s s_{1/2} \rangle_{\mathrm{SD}}|^2}{E_{n_p p_j}^{\mathrm{SD}} - E_{n_s s_{1/2}}^{\mathrm{SD}}} + \alpha_{\mathrm{tail}}^{\mathrm{4c\text{-}RPA}} + \alpha_1^{\mathrm{core, 4c}} + \Delta\alpha_{\mathrm{vc}}^{\mathrm{4c}}.
 \label{eq:lccsd_alpha0}
 \end{equation}
+
+\subsection{Single pure-Rust linear algebra backend and scope boundary}
+
+All dense linear-algebra operations across ZORA, CI+$GW$, MQDT, short-range pair diagonalization, and four-component DCB share the single pure-Rust \texttt{colmat} backend alongside $O(N_q)$ semi-separable Coulomb and Breit retardation kernels over compact B-spline span support, allowing the same solver core to target both native CPUs and browser WebAssembly (\texttt{fugu-wasm}) with zero external BLAS or database dependencies. Extending the four-component engine beyond cavity LCCSD to nonlinear \texttt{CBS-EA-CCSD(T)} Dirac-Bloch $R$-matrix QDT and pure ab initio four-component divalent Bloch-MQDT is developed in full in a companion paper.
