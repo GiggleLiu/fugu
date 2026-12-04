@@ -53,7 +53,10 @@ Table~\ref{tab:repro} lists the exact commands to reproduce every verification b
 \textbf{Artifact or check} & \textbf{Command} \\
 \midrule
 All 65 live CLI benchmarks & \texttt{cargo run -{}-release -{}- verify -{}-all} \\
-High-$L$ ($F, G, H$) \& short-range divalent pairs & \texttt{cargo test -{}-release -p fugu -{}-test divalent\_short\_range\_high\_l} \\
+High-$L$ ($F, G, H$), $^{173}\text{Yb}$ \& short-range pairs & \texttt{cargo test -{}-release -p fugu -{}-test divalent\_short\_range\_high\_l} \\
+3D non-collinear $(\mathbf{E},\mathbf{B},\hat{R})$ \& hetero.\ pairs & \texttt{cargo test -{}-release -p fugu -{}-test pair\_3d\_heteronuclear} \\
+Sub-Le-Roy Fermi-Omont molecules \& trilobites & \texttt{cargo test -{}-release -p fugu -{}-test molecule\_fermi\_omont} \\
+CLI Fermi-Omont dimer example & \texttt{cargo run -{}-release -{}- molecule 87Rb 35S1/2} \\
 Figs.\ 1 to 8 live datasets & \texttt{cargo run -{}-release -{}-example paper\_data} \\
 Figs.\ 2c, 3a, 4a, 8c checks & \texttt{cargo run -{}-release -{}-example paper\_data\_extra} \\
 Ablations, heavy clocks, Fermi, BBR PI & \texttt{cargo run -{}-release -{}-example paper\_gap\_audit} \\
