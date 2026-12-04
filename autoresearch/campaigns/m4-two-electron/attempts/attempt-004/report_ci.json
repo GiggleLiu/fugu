@@ -1,0 +1,48 @@
+{
+  "status": "scored",
+  "instances": "dev",
+  "track": "ci",
+  "elapsed_s": 92.2,
+  "passed_goal": false,
+  "mqdt": {
+    "pass": true,
+    "skipped": true
+  },
+  "ci_rpa": {
+    "pass": false,
+    "max_zero_shot_magic_rel_err": 0.030904525151873773,
+    "max_alpha0_rel_err": 0.01930695476334408,
+    "tasks": {
+      "he_exact": {
+        "pass": false,
+        "ground_energy_ha": -2.902435190875267,
+        "energy_rel_err": 0.00044397676615919935,
+        "alpha0_1s0_au": 1.3879968887254182,
+        "alpha0_rel_err": 0.003473642213810135
+      },
+      "mg24_clock": {
+        "pass": false,
+        "magic_zero_shot_rel_err": 0.030904525151873773,
+        "magic_calibrated_abs_err_nm": 9.595564323506267,
+        "alpha0_rel_err": 0.002493004271119925,
+        "magic_zero_shot_nm": 453.9824661473532,
+        "magic_calibrated_nm": 458.8644356764937,
+        "alpha0_1s0_au": 71.39755176418916
+      },
+      "sr88_clock": {
+        "pass": false,
+        "magic_zero_shot_rel_err": 0.006119314827846568,
+        "magic_calibrated_abs_err_nm": 2.971751596556601,
+        "alpha0_rel_err": 0.01930695476334408,
+        "magic_zero_shot_nm": 818.4056220217856,
+        "magic_calibrated_nm": 816.3997515965566,
+        "alpha0_1s0_au": 201.00733147933144
+      },
+      "z_shift_control": {
+        "pass": false,
+        "delta_magic_nm": -27.189851018478123,
+        "delta_e_1p1_cm": 1315.1373223100818
+      }
+    }
+  }
+}

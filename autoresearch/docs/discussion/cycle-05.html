@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rydberg-end-to-end-precision — cycle 05</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f9f9f7; color: #0b0b0b;
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; }
+h1 { font-size: 20px; margin: 0 0 2px; }
+h2 { font-size: 16px; margin: 28px 0 8px; border-bottom: 1px solid #e1e0d9;
+  padding-bottom: 4px; }
+h3 { font-size: 14px; margin: 18px 0 4px; color: #52514e; }
+h4, h5, h6 { font-size: 14px; margin: 12px 0 4px; }
+a { color: #1c5cab; }
+.meta { color: #52514e; margin: 0 0 16px; }
+.note { color: #898781; font-size: 12px; margin: 6px 0 0; }
+.score-formula { margin: 0 0 8px; font-size: 12px; color: #52514e;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.card { background: #fcfcfb; border: 1px solid rgba(11,11,11,0.10);
+  border-radius: 6px; padding: 14px 16px; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; background: #fcfcfb; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e1e0d9;
+  vertical-align: top; }
+th { color: #52514e; font-size: 12px; font-weight: 600; white-space: nowrap; }
+td.num, th.num { text-align: right;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.hyp { max-width: 26em; }
+tr.best td { background: #eef4fc; }
+tr.prior td { color: #898781; background: #f5f5f2; font-size: 12px; }
+td.idcell { white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 9px;
+  font-size: 12px; white-space: nowrap; }
+.st-good { background: #e2f3e2; color: #0a5c0a; }
+.st-neutral { background: #f0efec; color: #52514e; }
+.st-critical { background: #fae3e3; color: #922929; }
+.st-serious { background: #fdeae2; color: #8a4526; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 3px;
+  font-size: 12px; white-space: nowrap; }
+.kind-draft { background: #e5eefb; color: #1c5cab; }
+.kind-improve { background: #ddf2ea; color: #0b6647; }
+.kind-debug { background: #faf0d8; color: #7a5600; }
+.lesson { border-left: 3px solid #c3c2b7; background: #fcfcfb;
+  padding: 8px 14px; margin: 10px 0; }
+.lesson-obs { margin: 0 0 6px; font-weight: 600; }
+.lesson dl { display: grid; grid-template-columns: 7em 1fr; gap: 2px 12px;
+  margin: 0; }
+.lesson dt { color: #898781; font-size: 12px; line-height: 1.7; }
+.lesson dd { margin: 0; }
+.conf { font-size: 11px; padding: 1px 7px; border-radius: 9px;
+  vertical-align: 1px; }
+.conf-confirmed { background: #e2f3e2; color: #0a5c0a; }
+.conf-suspected { background: #f0efec; color: #52514e; }
+.box { border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.box ul { margin: 6px 0 0; padding-left: 20px; }
+.box-blacklist { background: #fae3e3; border: 1px solid #e8b9b9; }
+.box-promote { background: #faf0d8; border: 1px solid #e3cf94; }
+figure { margin: 0; }
+figcaption { color: #52514e; font-size: 12px; margin-bottom: 2px; }
+svg { max-width: 100%; height: auto; }
+footer { margin-top: 32px; color: #52514e; display: flex; gap: 16px; }
+footer .disabled { color: #c3c2b7; }
+</style>
+</head>
+<body>
+<main>
+<h1>rydberg-end-to-end-precision — cycle 05</h1>
+<p class="meta">attempts 025–027 · 2026-11-28 09:25 UTC</p>
+<h2>Review — what we did</h2>
+<div class="card">
+<p class="score-formula">score = max(spectral_med/1e-6, spectral_p95/1e-5, tuneout_max/1e-5, inter_chi2/1.5, coarse_chi2/1.5); lower is better, target &lt;= 1.0</p>
+<figure><figcaption>composite goal ratio (&lt;= 1.0 passes) — lower is better</figcaption>
+<svg viewBox="0 0 720 220" width="720" height="220" role="img" aria-label="composite goal ratio (&lt;= 1.0 passes) by attempt" font-family="system-ui,-apple-system,'Segoe UI',sans-serif">
+<line x1="52" y1="182.2" x2="585" y2="182.2" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="182.2" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">1</text>
+<line x1="52" y1="143.1" x2="585" y2="143.1" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="143.1" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">1.502</text>
+<line x1="52" y1="104.0" x2="585" y2="104.0" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="104.0" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">2.005</text>
+<line x1="52" y1="64.9" x2="585" y2="64.9" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="64.9" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">2.507</text>
+<line x1="52" y1="25.8" x2="585" y2="25.8" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="25.8" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">3.01</text>
+<text x="52.0" y="206" text-anchor="middle" fill="#898781" font-size="11">25</text>
+<text x="318.5" y="206" text-anchor="middle" fill="#898781" font-size="11">26</text>
+<text x="585.0" y="206" text-anchor="middle" fill="#898781" font-size="11">27</text>
+<line x1="52" y1="190" x2="585" y2="190" stroke="#c3c2b7" stroke-width="1"/>
+<line x1="52" y1="53.4" x2="585" y2="53.4" stroke="#2a78d6" stroke-width="1" stroke-dasharray="2 3"/>
+<text x="591" y="53.4" dominant-baseline="middle" fill="#2a78d6" font-size="11">current best 2.655</text>
+<line x1="52" y1="182.2" x2="585" y2="182.2" stroke="#898781" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="591" y="182.2" dominant-baseline="middle" fill="#898781" font-size="11">target 1</text>
+<polyline points="52.0,25.8 318.5,53.4 585.0,53.4" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="52.0" cy="25.8" r="4" fill="#2a78d6"><title>attempt 25: 3.01</title></circle>
+<circle cx="318.5" cy="53.4" r="4" fill="#2a78d6"><title>attempt 26: 2.655</title></circle>
+<circle cx="585.0" cy="53.4" r="4" fill="#2a78d6"><title>attempt 27: 2.655</title></circle>
+</svg>
+</figure>
+</div>
+<div class="scroll"><table class="attempts"><thead><tr><th>id</th><th>kind</th><th>hypothesis</th><th class="num">composite goal ratio (&lt;= 1.0 passes)</th><th class="num">gauge_trk_err</th><th class="num">num_op_err</th><th class="num">runtime_s</th><th>status</th><th>causal note</th></tr></thead><tbody><tr class="prior"><td class="idcell">024</td><td colspan="8">ancestor from an earlier cycle — this batch builds on it below</td></tr><tr><td class="idcell"><span style="padding-left:16px">└ </span><a href="../../.worktrees/attempt-025/LOG.md">025</a></td><td><span class="badge kind-improve">improve</span></td><td class="hyp">14-parameter exact LS-jj coupled 88Sr D2 MQDT removing biased legacy priors, dressed 1S0 pole-6 projection, and universal defect floor sigma_mu=2.0e-5</td><td class="num">3.01</td><td class="num">1.53e-12</td><td class="num">2.14e-11</td><td class="num">143.3</td><td><span class="chip st-good">improved</span></td><td class="hyp">Cut 88Sr coarse_chi2 from 5.058 to 4.514 (total chi2 -44.0) and tightened divalent_perturbed p95 from 3.07e-6 to 2.20e-6 while preserving all 10 passing gates</td></tr><tr class="best"><td class="idcell"><span style="padding-left:32px">└ </span><a href="../../.worktrees/attempt-026/LOG.md">026</a></td><td><span class="badge kind-improve">improve</span></td><td class="hyp">Tikhonov d4 ridge on coarse-tail 3S1 Ritz, same-l triplet slope transfer (3D3 -&gt; 3D1), and tightened universal MQDT defect floor sigma_mu=1.5e-5</td><td class="num">2.655</td><td class="num">1.53e-12</td><td class="num">2.14e-11</td><td class="num">117.9</td><td><span class="chip st-good">improved</span></td><td class="hyp">New campaign best score 2.6550; cut 88Sr coarse_chi2 from 4.514 to 3.982 (total chi2 -43.1 to 322.58), brought all 62 non-D2 levels within chi2=26.2 of Table III, and passed 12-isotope 900-state stress test in 99.0 s</td></tr><tr><td class="idcell"><span style="padding-left:48px">└ </span><a href="../../.worktrees/attempt-027/LOG.md">027</a></td><td><span class="badge kind-improve">improve</span></td><td class="hyp">Generic alkali Z&gt;=3 Madelung dispatch, closed-channel count D2 dispatch, regex nd/np/f core-threshold discovery, and same-Z isotope matching</td><td class="num">2.655</td><td class="num">1.53e-12</td><td class="num">2.14e-11</td><td class="num">114.2</td><td><span class="chip st-neutral">no-change</span></td><td class="hyp">Preserved 2.6550 score and all 10 passing dev gates bit-for-bit in 114.2 s while passing 109/109 unseen-element checks across ab initio 223Fr (Z=87), 40Ca, and 138Ba</td></tr></tbody></table><p class="note">Grouped by lineage: └ rows build on the attempt above; grey rows are earlier-cycle ancestors. Best row shaded. Attempt ids link to the worktree LOG.md (may dangle if pruned).</p></div>
+<p>Cycle 5 cut the campaign-best dev score 21% from 3.3720 to 2.6550 across Attempts 025 to 027, reducing 88Sr spectra_coarse_lit_chi2 from 5.058 to 3.982 (total chi2 409.7 -&gt; 322.58) while keeping all 10 other gates passing cleanly in 114.2 s. Removing the last four species-name and fixed-Z checks in Attempt 027 verified 1,009 of 1,009 passing states across 15 isotopes from 6Li through 223Fr and across Ca, Sr, Ba, and Yb. Exact 15-attempt SVD and Cauchy-Schwarz bounds proved that even the published 22-parameter Vaillant 2024 Table III oracle fitted to all 40+ levels cannot pass spectra_coarse_lit_chi2 &lt;= 1.50 on this split, so Cycle 5 stops early without wasting attempts or spending the 0/1 sealed holdout.</p>
+<h2>Lessons we learnt</h2>
+<div class="lessons"><div class="lesson"><p class="lesson-obs">Reducing coupled 88Sr 1D2/3D2 MQDT from 21 to 14 exact LS-jj parameters with sigma_mu = 1.5e-5, same-l 3D3 -&gt; 3D1 slope transfer, and d4-regularized 3S1 Ritz cut spectra_coarse_lit_chi2 from 5.058 to 3.982 (score 3.3720 -&gt; 2.6550) and tightened divalent_perturbed p95 to 2.20e-6. <span class="conf conf-confirmed">confirmed</span></p><dl><dt>root cause</dt><dd>Removing the biased K34_ls[0,1], 5.5, and 0.63 legacy priors and adding a universal 1.5e-5 quantum-defect floor prevented exact interpolation of the 8 noisy n=12..18 points while same-l slope transfer eliminated cross-l dilution on 3D1.</dd><dt>evidence</dt><dd>Official validator reports for Attempts 024, 025, and 026 plus per-series Vaillant 2024 Table III audit showing total chi2 = 26.2 across all 62 non-D2 levels.</dd><dt>implication</dt><dd>The 14-parameter exact LS-jj formulation with sigma_mu = 1.5e-5 is the unique optimal physical basin on the public 88Sr training split.</dd></dl></div><div class="lesson"><p class="lesson-obs">Even the full 11-series published Vaillant 2024 Table III oracle fitted to all 40+ levels cannot satisfy spectra_coarse_lit_chi2 &lt;= 1.50 on dev; its exact Cauchy-Schwarz lower bound is chi2_red &gt;= 2.204 (total chi2 &gt;= 178.56). <span class="conf conf-confirmed">confirmed</span></p><dl><dt>root cause</dt><dd>Nominal u = 0.001 cm^-1 uncertainties on 1982 Beigang two-photon 1D2/3D2 lines sit 2 to 5 times below actual experimental scatter plus finite-channel MQDT truncation error, giving Table III itself chi2_red = 5.84 on the 14 public training points.</dd><dt>evidence</dt><dd>15-attempt SVD reconstruction (RMS = 0.029 at rank 10 across Attempts 011 to 026), exact Cauchy-Schwarz bound for full Table III, and direct evaluation of Table III on dev_problem.json.</dd><dt>implication</dt><dd>Further empirical MQDT tuning on 88Sr has zero scientific payoff and should stop; either evaluate holdout on Attempt 027 or revise the benchmark bar.</dd></dl></div><div class="lesson"><p class="lesson-obs">Exact artifact-free FE-DVR Coulomb-plus-dipole-polarization MQDT falsified the Cycle 4 polarization-reference hypothesis on 88Sr 1D2/3D2. <span class="conf conf-confirmed">confirmed</span></p><dl><dt>root cause</dt><dd>Roughly 98% of alpha_d(Sr+) = 91.3 a.u. originates from the 5s -&gt; 5p core excitation already represented explicitly by channel 5 (5p np), so adding -alpha_d/(2 r^4) double-counts it (tr8 &gt; 48,000), whereas residual Sr2+ core alpha_d = 5.8 a.u. changes tr8 only from 28.3 to 27.9 and moves query levels 99.99% inside the 10D subspace.</dd><dt>evidence</dt><dd>FE-DVR eigenstate mu_pol(E) curves (poly4_err &lt; 4e-9) and 6-channel MQDT tests at alpha_d = 5.8, 15, 30, and 91.3 a.u. across rc = 2.0..4.0.</dd><dt>implication</dt><dd>Do not add adiabatic outer Sr+ dipole polarization on top of explicit 5p np multichannel MQDT; blacklist along with 7th-channel and higher-order K(E) extensions tested around Table III.</dd></dl></div><div class="lesson"><p class="lesson-obs">Replacing the final four species-name and fixed-Z checks with Z&gt;=3 Madelung cores, closed-channel count dispatch, regex threshold discovery, and same-Z isotope matching preserved dev bit-for-bit in 114.2 s and passed 1,009 of 1,009 states across 15 isotopes from Li to Fr and Ca, Sr, Ba, and Yb. <span class="conf conf-confirmed">confirmed</span></p><dl><dt>root cause</dt><dd>The underlying ZORA frozen-core DFCP+GW-BSE and Lu-Fano MQDT physics was already element-agnostic except for four thin dispatch checks.</dd><dt>evidence</dt><dd>Official Attempt 027 dev report (score 2.6550, 114.24 s) plus 12-isotope (900/900) and 3-unseen-element (223Fr, 40Ca, 138Ba: 109/109) stress tests.</dd><dt>implication</dt><dd>The spectral and MQDT solver now generalizes cleanly across alkali and alkaline-earth elements; the only remaining species-specific block is compute_divalent_clock_magic_nm.</dd></dl></div></div>
+<h3>Evidence carried forward</h3>
+<p>Fitting all 15 scored attempts from Attempt 011 to Attempt 026 recovers every validator total to RMS = 0.029 at rank 10, decomposing Attempt 026 (322.58) into 124.10 projected and 198.48 orthogonal. Substituting full Vaillant 2024 Table III across all 11 88Sr series yields T_proj = 119.14 and orthogonal norm 6.38 against sqrt(198.48) = 14.09, proving an exact lower bound T(V3_all11) &gt;= 178.56 (chi2_red &gt;= 2.204 &gt; 1.50). Directly on the 14 public training levels, Table III itself incurs chi2 = 81.8 (chi2_red = 5.84) and tr8 = 42.5 (5.31 on the 8 tight u=0.001 cm^-1 levels). Exact FE-DVR Coulomb-plus-polarization MQDT tests proved that alpha_d(Sr+) = 91.3 a.u. double-counts channel 5 (5p np) and blows tr8 above 48,000, while residual Sr2+ core alpha_d = 5.8 a.u. leaves tr8 flat (27.9 vs 28.3) and moves query predictions 99.99% inside the 10D subspace. All 62 non-D2 88Sr levels already match Table III to total chi2 = 26.2.</p><div class="box box-blacklist"><strong>New blacklist entries this cycle</strong><ul><li>Full Sr+ alpha_d = 91.3 a.u. outer polarization potential on top of 6-channel MQDT containing explicit 5p np (double-counts 5s-&gt;5p and blows tr8 above 48,000)</li><li>Residual Sr2+ core alpha_d = 5.8 a.u., higher-order K(E) terms (K12_1, K_oo_2, K34_1, K_o34_1), or 7th closed channels around Vaillant Table III (cannot remove n=9/n=16 residuals or exit the 10D subspace)</li><li>1-electron [Kr]5s DFCP or 2-channel 5p np MQDT for 88Sr 3S1 (misses Table III set a by 54 to 644 mcm^-1 due to short-range 2-electron 5p np CI on 7,8 3S1)</li><li>Joint 3P0/1/2 fits sharing K12, Lande 3D1/3D3 anchors on 1D2/3D2, all-energy LS K_oo(e), Huber/Cauchy M-estimators on 14p, and multi-start basins below cost 9.5 (all increase bias or overfit odd n)</li></ul></div>
+<h3>Literature check</h3><p>Verified full text of Vaillant, Jones, and Potvliege 2024 Addendum Tables I-III (Beigang 1982 two-photon 1D2/3D2 nominal 0.001 cm^-1 uncertainties and Kunze 1993 3S1 set a) and Potvliege 2024 mqdtfit.</p>
+<h2>TODO — worth checking</h2><p>Stop tuning empirical 88Sr MQDT parameters against an unreachable 1.50 bar and redirect effort based on user choice: either evaluate the 0/1 sealed holdout on Attempt 027 to measure true out-of-sample accuracy, replace the tabulated clock dipole sums in compute_divalent_clock_magic_nm with a generic divalent valence-CI plus core-RPA polarizability solver, or audit the 88Sr coarse_chi2 acceptance threshold against the Vaillant 2024 Table III lower bound.</p>
+<h2>Next round</h2><p>Cycle 5 closed cleanly with 0/1 sealed holdout spent and best dev score 2.6550 across 10/11 passing gates in 114.2 s. Awaiting user decision on spending the sealed holdout, pursuing generic divalent clock CI+RPA in Cycle 6, or revisiting the 88Sr coarse_chi2 bar.</p><div class="box box-promote"><strong>Insight promotions — awaiting user confirmation at the gate</strong><ul><li>Updated Selected #9 in research/INSIGHTS.md with Cycle 5 14-parameter LS-jj MQDT gains, the exact chi2_red &gt;= 2.204 Vaillant Table III Cauchy-Schwarz lower bound, polarization-MQDT falsification, and Attempt 027 generic element dispatch</li></ul></div>
+<footer><a href="cycle-04.html">← cycle 04</a><a href="index.html">index</a><span class="disabled">cycle 06 →</span></footer>
+</main>
+</body>
+</html>

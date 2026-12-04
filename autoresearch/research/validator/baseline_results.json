@@ -1,0 +1,106 @@
+{
+  "generated_at": "2026-11-25",
+  "arc_3_10_2": {
+    "evaluated_sub_ppm": 202,
+    "missing_or_unsupported": 0,
+    "spectral_rel_err_median": 1.533403448818017e-07,
+    "spectral_rel_err_p95": 2.3309321025703456e-06,
+    "coarse_chi2_red": 2.1396501789081666,
+    "by_family": {
+      "alkali_extrap_fs": {
+        "n": 78,
+        "median": 1.3965833243974304e-07,
+        "p95": 6.965700074314898e-07
+      },
+      "divalent_perturbed": {
+        "n": 57,
+        "median": 3.960259859312627e-07,
+        "p95": 1.7590237346040081e-06
+      },
+      "unseen_high_l": {
+        "n": 59,
+        "median": 3.778375999859162e-08,
+        "p95": 5.379127101846742e-05
+      },
+      "unseen_isotope": {
+        "n": 8,
+        "median": 8.066028099904468e-08,
+        "p95": 1.2759956007396575e-07
+      }
+    },
+    "hydrogen_e1_max_rel_err": 0.00959598640298218,
+    "rb87_d2_d1_ratio": 1.4126083977221708,
+    "supports_nonlocal_operators": false,
+    "supports_continuum_sternheimer": false,
+    "runtime_seconds": 0.983,
+    "note": "ARC uses pre-fitted community literature tables (not restricted to dev training split!) yet still suffers Numerov cutoff errors and single-channel divalent failures."
+  },
+  "pairinteraction_2_7_0": {
+    "evaluated_sub_ppm": 59,
+    "missing_or_unsupported": 224,
+    "spectral_rel_err_median": 0.002238417437745356,
+    "spectral_rel_err_p95": 0.0035775025883591576,
+    "coarse_chi2_red": null,
+    "by_family": {
+      "alkali_extrap_fs": {
+        "n": 51,
+        "median": 0.002348220588163977,
+        "p95": 0.0035776257432971995
+      },
+      "unseen_isotope": {
+        "n": 8,
+        "median": 1.709813476658728e-08,
+        "p95": 7.422900376161655e-08
+      }
+    },
+    "rb87_53D32_C6_GHz_um6": 16.797596780324163,
+    "supports_nonlocal_operators": false,
+    "supports_continuum_sternheimer": false,
+    "runtime_seconds": 0.859,
+    "note": "PairInteraction v2 uses pre-fitted SQDT/MQDT SQLite databases (cannot fit arbitrary training splits or arbitrary nonlocal operators)."
+  },
+  "trivial_fedvr_qdt_candidate": {
+    "exit_code": 0,
+    "status": "scored",
+    "score": 14030548.991078407,
+    "passed_goal": false,
+    "metrics": {
+      "spectral_rel_err_median": 3.2039225632760085e-05,
+      "spectral_rel_err_p95": 0.0074070790390270164,
+      "spectral_coarse_chi2_red": 21045823.48661761,
+      "spectral_by_family": {
+        "alkali_extrap_fs": {
+          "count": 78,
+          "median_rel_err": 5.759911745312534e-07,
+          "p95_rel_err": 0.0014392327062533387,
+          "pass": false
+        },
+        "divalent_perturbed": {
+          "count": 57,
+          "median_rel_err": 5.7161888195326136e-05,
+          "p95_rel_err": 0.00045520377985362525,
+          "pass": false
+        },
+        "unseen_high_l": {
+          "count": 59,
+          "median_rel_err": 0.0014061548255189919,
+          "p95_rel_err": 0.019795074585616978,
+          "pass": false
+        },
+        "unseen_isotope": {
+          "count": 8,
+          "median_rel_err": 0.014998830316554567,
+          "p95_rel_err": 0.0250387049855244,
+          "pass": false
+        }
+      },
+      "exp_tuneout_rel_err_max": 1.267619100241756,
+      "exp_interaction_chi2_red": 78821.19689196293,
+      "num_op_err": 2.1394049810049642e-11,
+      "gauge_trk_err": 1.7589660750842754e-12,
+      "synthetic_shift_pass": true,
+      "runtime_seconds": 6.6847
+    },
+    "wall_seconds": 7.148
+  }
+}

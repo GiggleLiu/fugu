@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rydberg-end-to-end-precision — autoresearch cycles</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f9f9f7; color: #0b0b0b;
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; }
+h1 { font-size: 20px; margin: 0 0 2px; }
+h2 { font-size: 16px; margin: 28px 0 8px; border-bottom: 1px solid #e1e0d9;
+  padding-bottom: 4px; }
+h3 { font-size: 14px; margin: 18px 0 4px; color: #52514e; }
+h4, h5, h6 { font-size: 14px; margin: 12px 0 4px; }
+a { color: #1c5cab; }
+.meta { color: #52514e; margin: 0 0 16px; }
+.note { color: #898781; font-size: 12px; margin: 6px 0 0; }
+.score-formula { margin: 0 0 8px; font-size: 12px; color: #52514e;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.card { background: #fcfcfb; border: 1px solid rgba(11,11,11,0.10);
+  border-radius: 6px; padding: 14px 16px; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; background: #fcfcfb; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e1e0d9;
+  vertical-align: top; }
+th { color: #52514e; font-size: 12px; font-weight: 600; white-space: nowrap; }
+td.num, th.num { text-align: right;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.hyp { max-width: 26em; }
+tr.best td { background: #eef4fc; }
+tr.prior td { color: #898781; background: #f5f5f2; font-size: 12px; }
+td.idcell { white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 9px;
+  font-size: 12px; white-space: nowrap; }
+.st-good { background: #e2f3e2; color: #0a5c0a; }
+.st-neutral { background: #f0efec; color: #52514e; }
+.st-critical { background: #fae3e3; color: #922929; }
+.st-serious { background: #fdeae2; color: #8a4526; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 3px;
+  font-size: 12px; white-space: nowrap; }
+.kind-draft { background: #e5eefb; color: #1c5cab; }
+.kind-improve { background: #ddf2ea; color: #0b6647; }
+.kind-debug { background: #faf0d8; color: #7a5600; }
+.lesson { border-left: 3px solid #c3c2b7; background: #fcfcfb;
+  padding: 8px 14px; margin: 10px 0; }
+.lesson-obs { margin: 0 0 6px; font-weight: 600; }
+.lesson dl { display: grid; grid-template-columns: 7em 1fr; gap: 2px 12px;
+  margin: 0; }
+.lesson dt { color: #898781; font-size: 12px; line-height: 1.7; }
+.lesson dd { margin: 0; }
+.conf { font-size: 11px; padding: 1px 7px; border-radius: 9px;
+  vertical-align: 1px; }
+.conf-confirmed { background: #e2f3e2; color: #0a5c0a; }
+.conf-suspected { background: #f0efec; color: #52514e; }
+.box { border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.box ul { margin: 6px 0 0; padding-left: 20px; }
+.box-blacklist { background: #fae3e3; border: 1px solid #e8b9b9; }
+.box-promote { background: #faf0d8; border: 1px solid #e3cf94; }
+figure { margin: 0; }
+figcaption { color: #52514e; font-size: 12px; margin-bottom: 2px; }
+svg { max-width: 100%; height: auto; }
+footer { margin-top: 32px; color: #52514e; display: flex; gap: 16px; }
+footer .disabled { color: #c3c2b7; }
+</style>
+</head>
+<body>
+<main>
+<h1>rydberg-end-to-end-precision — autoresearch cycles</h1>
+<p class="meta">5 cycles · 27 attempts · 22 blacklisted approaches · best composite goal ratio (&lt;= 1.0 passes) 2.655 vs target 1</p>
+<div class="card">
+<figure><figcaption>best-so-far composite goal ratio (&lt;= 1.0 passes) — lower is better</figcaption>
+<svg viewBox="0 0 720 220" width="720" height="220" role="img" aria-label="best-so-far composite goal ratio (&lt;= 1.0 passes) by cycle" font-family="system-ui,-apple-system,'Segoe UI',sans-serif">
+<line x1="52" y1="182.2" x2="624" y2="182.2" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="182.2" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">1</text>
+<line x1="52" y1="143.1" x2="624" y2="143.1" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="143.1" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">6.624e+05</text>
+<line x1="52" y1="104.0" x2="624" y2="104.0" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="104.0" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">1.325e+06</text>
+<line x1="52" y1="64.9" x2="624" y2="64.9" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="64.9" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">1.987e+06</text>
+<line x1="52" y1="25.8" x2="624" y2="25.8" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="25.8" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">2.65e+06</text>
+<text x="52.0" y="206" text-anchor="middle" fill="#898781" font-size="11">1</text>
+<text x="195.0" y="206" text-anchor="middle" fill="#898781" font-size="11">2</text>
+<text x="338.0" y="206" text-anchor="middle" fill="#898781" font-size="11">3</text>
+<text x="481.0" y="206" text-anchor="middle" fill="#898781" font-size="11">4</text>
+<text x="624.0" y="206" text-anchor="middle" fill="#898781" font-size="11">5</text>
+<line x1="52" y1="190" x2="624" y2="190" stroke="#c3c2b7" stroke-width="1"/>
+<line x1="52" y1="182.2" x2="624" y2="182.2" stroke="#898781" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="630" y="182.2" dominant-baseline="middle" fill="#898781" font-size="11">target 1</text>
+<polyline points="52.0,25.8 195.0,182.2 338.0,182.2 481.0,182.2 624.0,182.2" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="52.0" cy="25.8" r="4" fill="#2a78d6"><title>cycle 1: 2.65e+06</title></circle>
+<circle cx="195.0" cy="182.2" r="4" fill="#2a78d6"><title>cycle 2: 45.02</title></circle>
+<circle cx="338.0" cy="182.2" r="4" fill="#2a78d6"><title>cycle 3: 3.627</title></circle>
+<circle cx="481.0" cy="182.2" r="4" fill="#2a78d6"><title>cycle 4: 3.372</title></circle>
+<circle cx="624.0" cy="182.2" r="4" fill="#2a78d6"><title>cycle 5: 2.655</title></circle>
+</svg>
+</figure>
+</div>
+<div class="scroll">
+<table><thead><tr><th>cycle</th><th>date</th><th class="num">attempts</th><th class="num">yield</th><th class="num">best</th><th>next</th></tr></thead><tbody><tr><td><a href="cycle-01.html">cycle 01</a></td><td>2026-11-25</td><td class="num">001–006</td><td class="num">1/6</td><td class="num">2.65e+06</td><td class="hyp">Recommended: execute Direction A (Attempt 007: ab initio frozen-core HF + exact Fock exchange on FE-DVR R-matrix) and Direction B (Attempt 008: exact closed-channel Lu-Fano MQDT + coupled 2x2 J=2 for Sr/Yb) in parallel, then combine with Direction C (Attempt 009: calibrated dipole screening + non-perturbative pair C6 + divalent clock magic) and Direction D (Attempts 010-012: atomic precision polish toward score &lt;= 1.</td></tr><tr><td><a href="cycle-02.html">cycle 02</a></td><td>2026-11-25</td><td class="num">007–012</td><td class="num">2/6</td><td class="num">45.02</td><td class="hyp">Soft gate reached (0 attempts remaining, 0/1 holdout spent).</td></tr><tr><td><a href="cycle-03.html">cycle 03</a></td><td>2026-11-26</td><td class="num">013–018</td><td class="num">5/6</td><td class="num">3.627</td><td class="hyp">Soft gate reached (0 attempts remaining, 0/1 holdout spent).</td></tr><tr><td><a href="cycle-04.html">cycle 04</a></td><td>2026-11-28</td><td class="num">019–024</td><td class="num">3/6</td><td class="num">3.372</td><td class="hyp">Soft gate reached with 0 attempts remaining in Cycle 4 and 0/1 holdout evaluations spent.</td></tr><tr><td><a href="cycle-05.html">cycle 05</a></td><td>2026-11-28</td><td class="num">025–027</td><td class="num">2/3</td><td class="num">2.655</td><td class="hyp">Cycle 5 closed cleanly with 0/1 sealed holdout spent and best dev score 2.</td></tr></tbody></table>
+</div>
+<footer><a href="campaign.html">full campaign overview</a></footer>
+</main>
+</body>
+</html>

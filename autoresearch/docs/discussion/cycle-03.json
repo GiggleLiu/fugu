@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "cycle": 3,
+  "date_utc": "2026-11-26T22:55:00Z",
+  "project": "rydberg-end-to-end-precision",
+  "attempts_range": [13, 18],
+  "attempts_remaining": 0,
+  "primary_metric": {"name": "composite goal ratio (<= 1.0 passes)", "direction": "min"},
+  "score_formula": "score = max(spectral_med/1e-6, spectral_p95/1e-5, tuneout_max/1e-5, inter_chi2/1.5, coarse_chi2/1.5); lower is better, target <= 1.0",
+  "guard_metrics": [
+    {"name": "num_op_err", "direction": "min", "limit": 1e-10},
+    {"name": "gauge_trk_err", "direction": "min", "limit": 1e-8},
+    {"name": "runtime_s", "direction": "min", "limit": 300}
+  ],
+  "bar": {"value": 1.0, "source": "GOAL.md"},
+  "best_this_cycle": 3.6265,
+  "best_prior": 45.0198,
+  "holdout": {"spent": false, "result": null},
+  "attempts": [
+    {
+      "id": 13,
+      "kind": "improve",
+      "parent": 12,
+      "hypothesis": "Ab initio relativistic Sigma^(2) on unseen high-l, LS-jj regularized 88Sr 1D2/3D2, and Sr/Yb clock continuum polarizability",
+      "primary": null,
+      "guards": {"num_op_err": null, "gauge_trk_err": null, "runtime_s": null},
+      "status": "failed",
+      "causal_note": "Crashed with KeyError (3, 3.5) in self_consistency because high-l Sigma^(2) branch skipped populating low_spec for l >= 3",
+      "log_path": ".worktrees/attempt-013/LOG.md"
+    },
+    {
+      "id": 14,
+      "kind": "debug",
+      "parent": 13,
+      "hypothesis": "Populate low_spec for high-l Sigma^(2) channels, add relativistic exchange-correlation Sigma^(2) on D/S, and tie 88Sr 1D2/3D2 LS-jj blocks",
+      "primary": 10.0926,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 1.53e-12, "runtime_s": 106.8},
+      "status": "improved",
+      "causal_note": "4.46x score drop; passed exp_tuneout_rel_err_max at 6.73e-6 (Sr and Yb magic passed), cut 88Sr chi2 from 67.53 to 15.14",
+      "log_path": ".worktrees/attempt-014/LOG.md"
+    },
+    {
+      "id": 15,
+      "kind": "improve",
+      "parent": 14,
+      "hypothesis": "Non-adiabatic RPA Sigma^(3+4) on high-l, screened SOSEX exchange on S/D, 1S0-projected pole 6 prior on 88Sr 1D2/3D2, and exact C3/Forster fix",
+      "primary": 4.4366,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 1.53e-12, "runtime_s": 118.3},
+      "status": "improved",
+      "causal_note": "2.27x score drop; passed unseen_isotope (7.17e-6) and exp_interaction_chi2_red (1.492), cut 88Sr chi2 to 5.222 and high-l p95 3.7x to 5.01e-5",
+      "log_path": ".worktrees/attempt-015/LOG.md"
+    },
+    {
+      "id": 16,
+      "kind": "improve",
+      "parent": 15,
+      "hypothesis": "Imaginary-frequency GW-BSE beta1, dressed-propagator virt_cal in Sigma^(2+3+4), inward Numerov R-matrix, and soft_l1 f_scale=1.0 on 88Sr D2",
+      "primary": 3.8360,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 1.53e-12, "runtime_s": 142.5},
+      "status": "improved",
+      "causal_note": "Cut unseen_high_l med 4.4x to 2.29e-6 and p95 2.2x to 2.32e-5 and improved inter_chi2 to 1.241; soft_l1 f=1.0 regressed 88Sr chi2 from 5.222 to 5.754",
+      "log_path": ".worktrees/attempt-016/LOG.md"
+    },
+    {
+      "id": 17,
+      "kind": "improve",
+      "parent": 16,
+      "hypothesis": "Exact spectral Casida GW-BSE eigensolver for (alpha_1, beta_1), 88Sr soft_l1 f_scale=2.0 on D2, and n_lin_c=0 on sparse 7-point 2-channel series",
+      "primary": 3.7156,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 1.57e-12, "runtime_s": 209.1},
+      "status": "improved",
+      "causal_note": "Cut 88Sr chi2 from 5.754 to 5.573 and trimmed high-l to 2.28e-6 / 2.30e-5; uncached B-block matmuls slowed Casida assembly to 209.1 s",
+      "log_path": ".worktrees/attempt-017/LOG.md"
+    },
+    {
+      "id": 18,
+      "kind": "improve",
+      "parent": 17,
+      "hypothesis": "Cache Casida B-block Poisson matmuls with n_cut=48 and restore linear loss on 88Sr LuFanoCoupledD2 while keeping 3P and 3D3 improvements",
+      "primary": 3.6265,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 1.53e-12, "runtime_s": 165.5},
+      "status": "improved",
+      "causal_note": "New campaign best score 3.6265 (12.4x Cycle 3 drop); cut runtime 43.6 s to 165.5 s, cut 88Sr chi2 to 5.440, and trimmed high-l to 2.26e-6 / 2.28e-5",
+      "log_path": ".worktrees/attempt-018/LOG.md"
+    }
+  ],
+  "reflection": {
+    "review": "Cycle 3 cut the composite dev score 12.4x from 45.0198 to 3.6265 across Attempts 013 to 018 and advanced from 5 passing gates to 9 of 11 passing gates. Newly passing gates include exp_tuneout_rel_err_max at 6.73e-6 (Sr and Yb clock magic wavelengths plus alkali tune-outs), spectra_unseen_isotope at 7.17e-6 (85Rb 4D fixed via screened exchange Sigma^(2)), and exp_interaction_chi2_red at 1.240. Only two gates remain above goal: spectra_unseen_high_l at med 2.26e-6 and p95 2.28e-5 (2.3x above goal) and 88Sr spectra_coarse_lit_chi2 at 5.440 (3.6x above goal). Holdout remains unspent (0/1).",
+    "evidence": "Every metric moved monotonically toward goal across five consecutive scored improvements (10.09 -> 4.44 -> 3.84 -> 3.72 -> 3.63). On unseen_high_l, term-by-term MHz decomposition showed that C7 contributes -46.3 MHz on 39K 30F and -103.6 MHz on 133Cs 45F while k=3,4 octupole/hexadecapole TDHF adds +15.2 MHz on 39K and +52.4 MHz on 133Cs; scalar multipole screening (f_k, w_rat_k) and static W_RPA(0)/W_BSE(0) SOSEX both hit a 20 to 60 ppm floor across 39K and 133Cs because core screening varies strongly with radius and frequency. On 88Sr, Vaillant Table III itself exhibits 0.002 to 0.004 cm^-1 residuals (chi2_red = 5.4) on even n=12..18 1D2/3D2 training points at u=0.001 cm^-1 because pure-1/r outer MQDT omits the Sr+ dipole core-polarization potential (alpha_d = 91.3 a.u.), while our 21-parameter fit interpolates those 8 points to 1e-5 cm^-1 and pushes extrapolation error into odd n=13..29.",
+    "literature": "Verified Peper 2019 Table X (K+ alpha_d = 5.4880 vs our ab initio GW-BSE 5.4846, 0.06% error), Allinson 2025 Tables I-III (Cs+ alpha_d = 15.729, 10F..16F defects), Bai 2023 (Cs 45..47F microwave transitions), and Vaillant 2024 Addendum Tables I-III (explicitly noting that pure-1/r MQDT struggles at 1e-3 cm^-1 precision on 88Sr because multipolar Sr+ core polarization is neglected).",
+    "todo": "1. Replace scalar multipole screening (f_k, w_rat_k) on unseen high-l with either full mode-resolved dynamical Casida GW-BSE plus frequency-dependent SOSEX or compact FE-DVR linearized coupled-cluster (LCCSD) with corrected (-1)^(k + km + 1) quadrupole exchange phase across k=1..4. 2. Upgrade divalent MQDT outer channel functions from pure -1/r Coulomb to Coulomb plus Sr+/Yb+ multipolar core-polarization (-0.5*alpha_d/r^4) via outward/inward Numerov phase matching so the 6-channel K-matrix removes the 0.003 cm^-1 structural floor on 88Sr 1D2/3D2.",
+    "next": "Soft gate reached (0 attempts remaining, 0/1 holdout spent). Requesting 4 to 6 attempts for Cycle 4 to implement polarization-matched outer MQDT channels for 88Sr (target coarse_chi2 <= 1.5) and mode-resolved dynamical GW-BSE+SOSEX or FE-DVR LCCSD for alkali high-l (target med <= 1e-6, p95 <= 1e-5), then run the single sealed holdout once dev passes all 11 gates."
+  },
+  "lessons": [
+    {
+      "observation": "Dressed-propagator Sigma^(2+3+4) plus exact Casida GW-BSE beta1 and Numerov R-matrix matching cut spectra_unseen_high_l p95 8.2x across Cycle 3 (1.87e-4 -> 2.28e-5) and matched K+ alpha_d to 0.06% (5.4846 vs Peper 5.4880).",
+      "root_cause": "Dressing intermediate S/P/D virtual propagators and including non-adiabatic C7/gamma terms with exact outward/inward Numerov matching at r0=35 removed ~15 MHz of core-polarization drift on 39K and 133Cs F states.",
+      "evidence": "Attempts 014 to 018 validator reports and Casida benchmark against Peper 2019 and Bai 2023.",
+      "implication": "Promoted spectral Casida GW-BSE multipole response + dressed Sigma^(2+3+4) + Numerov R-matrix into Selected #8 in INSIGHTS.md.",
+      "confidence": "confirmed"
+    },
+    {
+      "observation": "Fixing the (-1)^(k + km + 1) quadrupole exchange phase bug in solve_rel_rpa_quad recovers Johnson 1983 alpha_2 to 0.07% (Rb+ 35.42, Cs+ 86.46), yet scalar (f_k, w_rat_k) scaling across k=2..4 and static W_RPA(0)/W_BSE(0) SOSEX all leave 20 to 60 ppm cross-species bias between 39K and 133Cs.",
+      "root_cause": "For k >= 2, static W(0) over-screens short-range exchange (driving Cs 45F fine structure to -42 to -84 ppm) while scalar (f_k, w_rat_k) distorts the radial profile of the core-edge polarization bubble.",
+      "evidence": "Systematic Casida multipole sweeps (k=1..4) and W_RPA(0)/W_BSE(0) SOSEX tests on 39K 30F and 133Cs 5F, 10F, 45F.",
+      "implication": "Cycle 4 must move beyond scalar multipole rescaling to mode-resolved dynamical Casida GW-BSE+SOSEX or FE-DVR linearized CCSD.",
+      "confidence": "confirmed"
+    },
+    {
+      "observation": "On 88Sr, LS-jj frame-transformation priors and the 1S0-projected 4d^2 3P2 pole cut spectra_coarse_lit_chi2 12.4x (67.53 -> 5.222 in Attempt 015, 5.440 in Attempt 018), whereas soft_l1 loss (Attempts 016 and 017) regressed chi2 to 5.754 and 5.573.",
+      "root_cause": "Even Vaillant 2024 Table III fit to all n=8..30 levels carries 0.002 to 0.004 cm^-1 residuals (chi2_red = 5.4) on n=12..18 1D2/3D2 because pure-1/r MQDT neglects the strong Sr+ dipole core-polarization tail (alpha_d = 91.3 a.u.). Applying soft_l1 globally weakened high-precision 3D2 constraints and drifted n=19..29.",
+      "evidence": "Per-level Vaillant Table III audit across all 11 88Sr series and Attempts 015 to 018 validator reports.",
+      "implication": "Cycle 4 should replace pure-1/r outer Coulomb functions in LuFanoDivalentModel with polarization-matched (-1/r - 0.5*alpha_d/r^4) outer channel functions.",
+      "confidence": "confirmed"
+    },
+    {
+      "observation": "Caching B_g = G_in[k] @ (vcj * ca) in solve_rel_bse_multipole cut Casida assembly time 3x and shaved 43.6 s off total dev runtime (209.1 s -> 165.5 s).",
+      "root_cause": "Computing G_in[k] @ (vcj * ca) inside the double (i, j) channel loop duplicated matrix multiplications ~20x.",
+      "evidence": "Casida timing benchmark (K+ 3.96 s -> 1.39 s, Cs+ 10.88 s -> 3.40 s) and Attempt 018 validator runtime.",
+      "implication": "Leaves ~135 s of CPU headroom within the 300 s limit for Cycle 4 dynamical GW-BSE/LCCSD and polarization-matched MQDT.",
+      "confidence": "confirmed"
+    }
+  ],
+  "blacklist_new": [
+    "Static W_RPA(0) or W_BSE(0) in high-l SOSEX exchange diagrams (over-screens short-range exchange and drives 133Cs 45F fine structure to -42 to -84 ppm)",
+    "Global soft_l1 loss on 88Sr LuFanoCoupledD2 (down-weights high-precision 3D2 levels and regresses dev coarse_chi2 from 5.222 to 5.573-5.754)",
+    "5-channel 88Sr 1D2/3D2 eliminating 5p np or hard 14-parameter LS frame transformation (representation error >= 0.10 cm^-1)",
+    "Pinning 88Sr 3D2 asymptotic threshold to pure Lande interval rule 0.6*3D1 + 0.4*3D3 (omits +0.012 singlet-triplet repulsion shift)",
+    "Scalar (f_k, w_rat_k) rescaling on k=3,4 octupole/hexadecapole without full radial-dynamical response (over-binds 39K by +13 MHz and 133Cs by +34 MHz)"
+  ],
+  "insight_promotions": [
+    "Added Selected #8 (spectral Casida relativistic GW-BSE multipole response, dressed-propagator Sigma^(2+3+4), and Numerov R-matrix matching) to research/INSIGHTS.md"
+  ]
+}

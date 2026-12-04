@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rydberg-end-to-end-precision — cycle 03</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f9f9f7; color: #0b0b0b;
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; }
+h1 { font-size: 20px; margin: 0 0 2px; }
+h2 { font-size: 16px; margin: 28px 0 8px; border-bottom: 1px solid #e1e0d9;
+  padding-bottom: 4px; }
+h3 { font-size: 14px; margin: 18px 0 4px; color: #52514e; }
+h4, h5, h6 { font-size: 14px; margin: 12px 0 4px; }
+a { color: #1c5cab; }
+.meta { color: #52514e; margin: 0 0 16px; }
+.note { color: #898781; font-size: 12px; margin: 6px 0 0; }
+.score-formula { margin: 0 0 8px; font-size: 12px; color: #52514e;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.card { background: #fcfcfb; border: 1px solid rgba(11,11,11,0.10);
+  border-radius: 6px; padding: 14px 16px; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; background: #fcfcfb; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e1e0d9;
+  vertical-align: top; }
+th { color: #52514e; font-size: 12px; font-weight: 600; white-space: nowrap; }
+td.num, th.num { text-align: right;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.hyp { max-width: 26em; }
+tr.best td { background: #eef4fc; }
+tr.prior td { color: #898781; background: #f5f5f2; font-size: 12px; }
+td.idcell { white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 9px;
+  font-size: 12px; white-space: nowrap; }
+.st-good { background: #e2f3e2; color: #0a5c0a; }
+.st-neutral { background: #f0efec; color: #52514e; }
+.st-critical { background: #fae3e3; color: #922929; }
+.st-serious { background: #fdeae2; color: #8a4526; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 3px;
+  font-size: 12px; white-space: nowrap; }
+.kind-draft { background: #e5eefb; color: #1c5cab; }
+.kind-improve { background: #ddf2ea; color: #0b6647; }
+.kind-debug { background: #faf0d8; color: #7a5600; }
+.lesson { border-left: 3px solid #c3c2b7; background: #fcfcfb;
+  padding: 8px 14px; margin: 10px 0; }
+.lesson-obs { margin: 0 0 6px; font-weight: 600; }
+.lesson dl { display: grid; grid-template-columns: 7em 1fr; gap: 2px 12px;
+  margin: 0; }
+.lesson dt { color: #898781; font-size: 12px; line-height: 1.7; }
+.lesson dd { margin: 0; }
+.conf { font-size: 11px; padding: 1px 7px; border-radius: 9px;
+  vertical-align: 1px; }
+.conf-confirmed { background: #e2f3e2; color: #0a5c0a; }
+.conf-suspected { background: #f0efec; color: #52514e; }
+.box { border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.box ul { margin: 6px 0 0; padding-left: 20px; }
+.box-blacklist { background: #fae3e3; border: 1px solid #e8b9b9; }
+.box-promote { background: #faf0d8; border: 1px solid #e3cf94; }
+figure { margin: 0; }
+figcaption { color: #52514e; font-size: 12px; margin-bottom: 2px; }
+svg { max-width: 100%; height: auto; }
+footer { margin-top: 32px; color: #52514e; display: flex; gap: 16px; }
+footer .disabled { color: #c3c2b7; }
+</style>
+</head>
+<body>
+<main>
+<h1>rydberg-end-to-end-precision — cycle 03</h1>
+<p class="meta">attempts 013–018 · 2026-11-26 22:55 UTC</p>
+<h2>Review — what we did</h2>
+<div class="card">
+<p class="score-formula">score = max(spectral_med/1e-6, spectral_p95/1e-5, tuneout_max/1e-5, inter_chi2/1.5, coarse_chi2/1.5); lower is better, target &lt;= 1.0</p>
+<figure><figcaption>composite goal ratio (&lt;= 1.0 passes) — lower is better</figcaption>
+<svg viewBox="0 0 720 220" width="720" height="220" role="img" aria-label="composite goal ratio (&lt;= 1.0 passes) by attempt" font-family="system-ui,-apple-system,'Segoe UI',sans-serif">
+<line x1="52" y1="182.2" x2="585" y2="182.2" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="182.2" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">1</text>
+<line x1="52" y1="143.1" x2="585" y2="143.1" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="143.1" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">3.273</text>
+<line x1="52" y1="104.0" x2="585" y2="104.0" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="104.0" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">5.546</text>
+<line x1="52" y1="64.9" x2="585" y2="64.9" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="64.9" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">7.819</text>
+<line x1="52" y1="25.8" x2="585" y2="25.8" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="25.8" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">10.09</text>
+<text x="52.0" y="206" text-anchor="middle" fill="#898781" font-size="11">14</text>
+<text x="185.2" y="206" text-anchor="middle" fill="#898781" font-size="11">15</text>
+<text x="318.5" y="206" text-anchor="middle" fill="#898781" font-size="11">16</text>
+<text x="451.8" y="206" text-anchor="middle" fill="#898781" font-size="11">17</text>
+<text x="585.0" y="206" text-anchor="middle" fill="#898781" font-size="11">18</text>
+<line x1="52" y1="190" x2="585" y2="190" stroke="#c3c2b7" stroke-width="1"/>
+<line x1="52" y1="137.0" x2="585" y2="137.0" stroke="#2a78d6" stroke-width="1" stroke-dasharray="2 3"/>
+<text x="591" y="137.0" dominant-baseline="middle" fill="#2a78d6" font-size="11">current best 3.627</text>
+<line x1="52" y1="182.2" x2="585" y2="182.2" stroke="#898781" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="591" y="182.2" dominant-baseline="middle" fill="#898781" font-size="11">target 1</text>
+<polyline points="52.0,25.8 185.2,123.1 318.5,133.4 451.8,135.5 585.0,137.0" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="52.0" cy="25.8" r="4" fill="#2a78d6"><title>attempt 14: 10.09</title></circle>
+<circle cx="185.2" cy="123.1" r="4" fill="#2a78d6"><title>attempt 15: 4.437</title></circle>
+<circle cx="318.5" cy="133.4" r="4" fill="#2a78d6"><title>attempt 16: 3.836</title></circle>
+<circle cx="451.8" cy="135.5" r="4" fill="#2a78d6"><title>attempt 17: 3.716</title></circle>
+<circle cx="585.0" cy="137.0" r="4" fill="#2a78d6"><title>attempt 18: 3.627</title></circle>
+</svg>
+</figure>
+</div>
+<div class="scroll"><table class="attempts"><thead><tr><th>id</th><th>kind</th><th>hypothesis</th><th class="num">composite goal ratio (&lt;= 1.0 passes)</th><th class="num">gauge_trk_err</th><th class="num">num_op_err</th><th class="num">runtime_s</th><th>status</th><th>causal note</th></tr></thead><tbody><tr class="prior"><td class="idcell">012</td><td colspan="8">ancestor from an earlier cycle — this batch builds on it below</td></tr><tr><td class="idcell"><span style="padding-left:16px">└ </span><a href="../../.worktrees/attempt-013/LOG.md">013</a></td><td><span class="badge kind-improve">improve</span></td><td class="hyp">Ab initio relativistic Sigma^(2) on unseen high-l, LS-jj regularized 88Sr 1D2/3D2, and Sr/Yb clock continuum polarizability</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td><span class="chip st-critical">failed</span></td><td class="hyp">Crashed with KeyError (3, 3.5) in self_consistency because high-l Sigma^(2) branch skipped populating low_spec for l &gt;= 3</td></tr><tr><td class="idcell"><span style="padding-left:32px">└ </span><a href="../../.worktrees/attempt-014/LOG.md">014</a></td><td><span class="badge kind-debug">debug</span></td><td class="hyp">Populate low_spec for high-l Sigma^(2) channels, add relativistic exchange-correlation Sigma^(2) on D/S, and tie 88Sr 1D2/3D2 LS-jj blocks</td><td class="num">10.09</td><td class="num">1.53e-12</td><td class="num">2.14e-11</td><td class="num">106.8</td><td><span class="chip st-good">improved</span></td><td class="hyp">4.46x score drop; passed exp_tuneout_rel_err_max at 6.73e-6 (Sr and Yb magic passed), cut 88Sr chi2 from 67.53 to 15.14</td></tr><tr><td class="idcell"><span style="padding-left:48px">└ </span><a href="../../.worktrees/attempt-015/LOG.md">015</a></td><td><span class="badge kind-improve">improve</span></td><td class="hyp">Non-adiabatic RPA Sigma^(3+4) on high-l, screened SOSEX exchange on S/D, 1S0-projected pole 6 prior on 88Sr 1D2/3D2, and exact C3/Forster fix</td><td class="num">4.437</td><td class="num">1.53e-12</td><td class="num">2.14e-11</td><td class="num">118.3</td><td><span class="chip st-good">improved</span></td><td class="hyp">2.27x score drop; passed unseen_isotope (7.17e-6) and exp_interaction_chi2_red (1.492), cut 88Sr chi2 to 5.222 and high-l p95 3.7x to 5.01e-5</td></tr><tr><td class="idcell"><span style="padding-left:64px">└ </span><a href="../../.worktrees/attempt-016/LOG.md">016</a></td><td><span class="badge kind-improve">improve</span></td><td class="hyp">Imaginary-frequency GW-BSE beta1, dressed-propagator virt_cal in Sigma^(2+3+4), inward Numerov R-matrix, and soft_l1 f_scale=1.0 on 88Sr D2</td><td class="num">3.836</td><td class="num">1.53e-12</td><td class="num">2.14e-11</td><td class="num">142.5</td><td><span class="chip st-good">improved</span></td><td class="hyp">Cut unseen_high_l med 4.4x to 2.29e-6 and p95 2.2x to 2.32e-5 and improved inter_chi2 to 1.241; soft_l1 f=1.0 regressed 88Sr chi2 from 5.222 to 5.754</td></tr><tr><td class="idcell"><span style="padding-left:80px">└ </span><a href="../../.worktrees/attempt-017/LOG.md">017</a></td><td><span class="badge kind-improve">improve</span></td><td class="hyp">Exact spectral Casida GW-BSE eigensolver for (alpha_1, beta_1), 88Sr soft_l1 f_scale=2.0 on D2, and n_lin_c=0 on sparse 7-point 2-channel series</td><td class="num">3.716</td><td class="num">1.57e-12</td><td class="num">2.14e-11</td><td class="num">209.1</td><td><span class="chip st-good">improved</span></td><td class="hyp">Cut 88Sr chi2 from 5.754 to 5.573 and trimmed high-l to 2.28e-6 / 2.30e-5; uncached B-block matmuls slowed Casida assembly to 209.1 s</td></tr><tr class="best"><td class="idcell"><span style="padding-left:96px">└ </span><a href="../../.worktrees/attempt-018/LOG.md">018</a></td><td><span class="badge kind-improve">improve</span></td><td class="hyp">Cache Casida B-block Poisson matmuls with n_cut=48 and restore linear loss on 88Sr LuFanoCoupledD2 while keeping 3P and 3D3 improvements</td><td class="num">3.627</td><td class="num">1.53e-12</td><td class="num">2.14e-11</td><td class="num">165.5</td><td><span class="chip st-good">improved</span></td><td class="hyp">New campaign best score 3.6265 (12.4x Cycle 3 drop); cut runtime 43.6 s to 165.5 s, cut 88Sr chi2 to 5.440, and trimmed high-l to 2.26e-6 / 2.28e-5</td></tr></tbody></table><p class="note">Grouped by lineage: └ rows build on the attempt above; grey rows are earlier-cycle ancestors. Best row shaded. Attempt ids link to the worktree LOG.md (may dangle if pruned).</p></div>
+
+<p>Cycle 3 cut the composite dev score 12.4x from 45.0198 to 3.6265 across Attempts 013 to 018 and advanced from 5 passing gates to 9 of 11 passing gates. Newly passing gates include exp_tuneout_rel_err_max at 6.73e-6 (Sr and Yb clock magic wavelengths plus alkali tune-outs), spectra_unseen_isotope at 7.17e-6 (85Rb 4D fixed via screened exchange Sigma^(2)), and exp_interaction_chi2_red at 1.240. Only two gates remain above goal: spectra_unseen_high_l at med 2.26e-6 and p95 2.28e-5 (2.3x above goal) and 88Sr spectra_coarse_lit_chi2 at 5.440 (3.6x above goal). Holdout remains unspent (0/1).</p>
+<h2>Lessons we learnt</h2>
+<div class="lessons"><div class="lesson">
+<p class="lesson-obs">Dressed-propagator Sigma^(2+3+4) plus exact Casida GW-BSE beta1 and Numerov R-matrix matching cut spectra_unseen_high_l p95 8.2x across Cycle 3 (1.87e-4 -&gt; 2.28e-5) and matched K+ alpha_d to 0.06% (5.4846 vs Peper 5.4880). <span class="conf conf-confirmed">confirmed</span></p>
+<dl>
+<dt>root cause</dt><dd>Dressing intermediate S/P/D virtual propagators and including non-adiabatic C7/gamma terms with exact outward/inward Numerov matching at r0=35 removed ~15 MHz of core-polarization drift on 39K and 133Cs F states.</dd>
+<dt>evidence</dt><dd>Attempts 014 to 018 validator reports and Casida benchmark against Peper 2019 and Bai 2023.</dd>
+<dt>implication</dt><dd>Promoted spectral Casida GW-BSE multipole response + dressed Sigma^(2+3+4) + Numerov R-matrix into Selected #8 in INSIGHTS.md.</dd>
+</dl>
+</div><div class="lesson">
+<p class="lesson-obs">Fixing the (-1)^(k + km + 1) quadrupole exchange phase bug in solve_rel_rpa_quad recovers Johnson 1983 alpha_2 to 0.07% (Rb+ 35.42, Cs+ 86.46), yet scalar (f_k, w_rat_k) scaling across k=2..4 and static W_RPA(0)/W_BSE(0) SOSEX all leave 20 to 60 ppm cross-species bias between 39K and 133Cs. <span class="conf conf-confirmed">confirmed</span></p>
+<dl>
+<dt>root cause</dt><dd>For k &gt;= 2, static W(0) over-screens short-range exchange (driving Cs 45F fine structure to -42 to -84 ppm) while scalar (f_k, w_rat_k) distorts the radial profile of the core-edge polarization bubble.</dd>
+<dt>evidence</dt><dd>Systematic Casida multipole sweeps (k=1..4) and W_RPA(0)/W_BSE(0) SOSEX tests on 39K 30F and 133Cs 5F, 10F, 45F.</dd>
+<dt>implication</dt><dd>Cycle 4 must move beyond scalar multipole rescaling to mode-resolved dynamical Casida GW-BSE+SOSEX or FE-DVR linearized CCSD.</dd>
+</dl>
+</div><div class="lesson">
+<p class="lesson-obs">On 88Sr, LS-jj frame-transformation priors and the 1S0-projected 4d^2 3P2 pole cut spectra_coarse_lit_chi2 12.4x (67.53 -&gt; 5.222 in Attempt 015, 5.440 in Attempt 018), whereas soft_l1 loss (Attempts 016 and 017) regressed chi2 to 5.754 and 5.573. <span class="conf conf-confirmed">confirmed</span></p>
+<dl>
+<dt>root cause</dt><dd>Even Vaillant 2024 Table III fit to all n=8..30 levels carries 0.002 to 0.004 cm^-1 residuals (chi2_red = 5.4) on n=12..18 1D2/3D2 because pure-1/r MQDT neglects the strong Sr+ dipole core-polarization tail (alpha_d = 91.3 a.u.). Applying soft_l1 globally weakened high-precision 3D2 constraints and drifted n=19..29.</dd>
+<dt>evidence</dt><dd>Per-level Vaillant Table III audit across all 11 88Sr series and Attempts 015 to 018 validator reports.</dd>
+<dt>implication</dt><dd>Cycle 4 should replace pure-1/r outer Coulomb functions in LuFanoDivalentModel with polarization-matched (-1/r - 0.5*alpha_d/r^4) outer channel functions.</dd>
+</dl>
+</div><div class="lesson">
+<p class="lesson-obs">Caching B_g = G_in[k] @ (vcj * ca) in solve_rel_bse_multipole cut Casida assembly time 3x and shaved 43.6 s off total dev runtime (209.1 s -&gt; 165.5 s). <span class="conf conf-confirmed">confirmed</span></p>
+<dl>
+<dt>root cause</dt><dd>Computing G_in[k] @ (vcj * ca) inside the double (i, j) channel loop duplicated matrix multiplications ~20x.</dd>
+<dt>evidence</dt><dd>Casida timing benchmark (K+ 3.96 s -&gt; 1.39 s, Cs+ 10.88 s -&gt; 3.40 s) and Attempt 018 validator runtime.</dd>
+<dt>implication</dt><dd>Leaves ~135 s of CPU headroom within the 300 s limit for Cycle 4 dynamical GW-BSE/LCCSD and polarization-matched MQDT.</dd>
+</dl>
+</div></div>
+<h3>Evidence carried forward</h3>
+<p>Every metric moved monotonically toward goal across five consecutive scored improvements (10.09 -&gt; 4.44 -&gt; 3.84 -&gt; 3.72 -&gt; 3.63). On unseen_high_l, term-by-term MHz decomposition showed that C7 contributes -46.3 MHz on 39K 30F and -103.6 MHz on 133Cs 45F while k=3,4 octupole/hexadecapole TDHF adds +15.2 MHz on 39K and +52.4 MHz on 133Cs; scalar multipole screening (f_k, w_rat_k) and static W_RPA(0)/W_BSE(0) SOSEX both hit a 20 to 60 ppm floor across 39K and 133Cs because core screening varies strongly with radius and frequency. On 88Sr, Vaillant Table III itself exhibits 0.002 to 0.004 cm^-1 residuals (chi2_red = 5.4) on even n=12..18 1D2/3D2 training points at u=0.001 cm^-1 because pure-1/r outer MQDT omits the Sr+ dipole core-polarization potential (alpha_d = 91.3 a.u.), while our 21-parameter fit interpolates those 8 points to 1e-5 cm^-1 and pushes extrapolation error into odd n=13..29.</p><div class="box box-blacklist"><strong>New blacklist entries this cycle</strong><ul><li>Static W_RPA(0) or W_BSE(0) in high-l SOSEX exchange diagrams (over-screens short-range exchange and drives 133Cs 45F fine structure to -42 to -84 ppm)</li><li>Global soft_l1 loss on 88Sr LuFanoCoupledD2 (down-weights high-precision 3D2 levels and regresses dev coarse_chi2 from 5.222 to 5.573-5.754)</li><li>5-channel 88Sr 1D2/3D2 eliminating 5p np or hard 14-parameter LS frame transformation (representation error &gt;= 0.10 cm^-1)</li><li>Pinning 88Sr 3D2 asymptotic threshold to pure Lande interval rule 0.6<em>3D1 + 0.4</em>3D3 (omits +0.012 singlet-triplet repulsion shift)</li><li>Scalar (f_k, w_rat_k) rescaling on k=3,4 octupole/hexadecapole without full radial-dynamical response (over-binds 39K by +13 MHz and 133Cs by +34 MHz)</li></ul></div>
+<h3>Literature check</h3><p>Verified Peper 2019 Table X (K+ alpha_d = 5.4880 vs our ab initio GW-BSE 5.4846, 0.06% error), Allinson 2025 Tables I-III (Cs+ alpha_d = 15.729, 10F..16F defects), Bai 2023 (Cs 45..47F microwave transitions), and Vaillant 2024 Addendum Tables I-III (explicitly noting that pure-1/r MQDT struggles at 1e-3 cm^-1 precision on 88Sr because multipolar Sr+ core polarization is neglected).</p>
+<h2>TODO — worth checking</h2><ol>
+<li>Replace scalar multipole screening (f_k, w_rat_k) on unseen high-l with either full mode-resolved dynamical Casida GW-BSE plus frequency-dependent SOSEX or compact FE-DVR linearized coupled-cluster (LCCSD) with corrected (-1)^(k + km + 1) quadrupole exchange phase across k=1..4. 2. Upgrade divalent MQDT outer channel functions from pure -1/r Coulomb to Coulomb plus Sr+/Yb+ multipolar core-polarization (-0.5*alpha_d/r^4) via outward/inward Numerov phase matching so the 6-channel K-matrix removes the 0.003 cm^-1 structural floor on 88Sr 1D2/3D2.</li>
+</ol>
+<h2>Next round</h2><p>Soft gate reached (0 attempts remaining, 0/1 holdout spent). Requesting 4 to 6 attempts for Cycle 4 to implement polarization-matched outer MQDT channels for 88Sr (target coarse_chi2 &lt;= 1.5) and mode-resolved dynamical GW-BSE+SOSEX or FE-DVR LCCSD for alkali high-l (target med &lt;= 1e-6, p95 &lt;= 1e-5), then run the single sealed holdout once dev passes all 11 gates.</p><div class="box box-promote"><strong>Insight promotions — awaiting user confirmation at the gate</strong><ul><li>Added Selected #8 (spectral Casida relativistic GW-BSE multipole response, dressed-propagator Sigma^(2+3+4), and Numerov R-matrix matching) to research/INSIGHTS.md</li></ul></div>
+<footer><a href="cycle-02.html">← cycle 02</a><a href="index.html">index</a><span class="disabled">cycle 04 →</span></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-11-25",
+  "dev_counts": {
+    "training_levels": 489,
+    "query_levels_by_family": {
+      "unseen_isotope": 8,
+      "unseen_high_l": 43,
+      "alkali_extrap_fs": 69,
+      "divalent_perturbed": 138
+    },
+    "query_levels_sub_ppm": 177,
+    "query_transitions_by_family": {
+      "alkali_extrap_fs": 9,
+      "unseen_high_l": 16
+    },
+    "query_interactions": 13,
+    "exact_operators": [
+      "dev_local_rb",
+      "dev_nonlocal_cs"
+    ],
+    "operator_verification": {
+      "dev_local_rb": {
+        "max_energy_grid_rel": 9.188861004124909e-14,
+        "max_e1_grid_rel": 4.473290149902685e-12,
+        "max_gauge_rel": 8.068518201061543e-13,
+        "max_resp_grid_rel": 8.554456428075149e-12
+      },
+      "dev_nonlocal_cs": {
+        "max_energy_grid_rel": 2.314967736834704e-13,
+        "max_e1_grid_rel": 7.374384668205412e-12,
+        "max_gauge_rel": 1.7590180361093822e-12,
+        "max_resp_grid_rel": 5.4596255976891685e-12
+      }
+    }
+  },
+  "holdout_counts": {
+    "training_levels": 522,
+    "query_levels_by_family": {
+      "unseen_species_li": 34,
+      "unseen_species_na": 8,
+      "unseen_isotope": 62,
+      "alkali_extrap_fs": 56,
+      "unseen_high_l": 25,
+      "divalent_perturbed": 56
+    },
+    "query_levels_sub_ppm": 139,
+    "query_transitions_by_family": {
+      "alkali_extrap_fs": 8,
+      "unseen_high_l": 11
+    },
+    "query_interactions": 15,
+    "exact_operators": [
+      "holdout_local_k",
+      "holdout_nonlocal_heavy"
+    ],
+    "operator_verification": {
+      "holdout_local_k": {
+        "max_energy_grid_rel": 2.514259116167153e-13,
+        "max_e1_grid_rel": 7.676296930693185e-12,
+        "max_gauge_rel": 1.6960245052061846e-12,
+        "max_resp_grid_rel": 5.828651323753057e-12
+      },
+      "holdout_nonlocal_heavy": {
+        "max_energy_grid_rel": 1.834997291274189e-13,
+        "max_e1_grid_rel": 1.8761643330315934e-11,
+        "max_gauge_rel": 5.277245857137308e-12,
+        "max_resp_grid_rel": 1.8828627757642675e-12
+      }
+    }
+  },
+  "sources": [
+    "NIST ASD (Li I, Na I, K I, Rb I, Cs I)",
+    "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] (87Rb)",
+    "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] (39K)",
+    "Bai et al., PRA 108, 022804 (2023) [arXiv:2304.07974] (133Cs)",
+    "Vaillant, Jones & Potvliege, JPB 57 (2024) [arXiv:2403.08742] / mqdtfit (88Sr)",
+    "Potvliege, CPC 300 (2024) [arXiv:2403.11783] & Peper et al., PRX 15, 011009 (2025) [arXiv:2406.01482] (174Yb, 171Yb)",
+    "Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134] (E1 amplitudes & ratios)",
+    "Patenotte et al., PRA (2026) [arXiv:2603.24789] (133Cs 1064nm polarizabilities)",
+    "Beguin et al., PRL 110, 263201 (2013) [arXiv:1302.4262] & Ravets et al., Nat. Phys. 10, 914 (2014) [arXiv:1405.7804] (87Rb C6/C3/Forster)",
+    "Exact 250-digit mpmath Hydrogen + two-grid Gauss-Lobatto FE-DVR & Sternheimer (<1e-12 verified)"
+  ]
+}

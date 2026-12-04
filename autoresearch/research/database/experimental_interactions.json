@@ -1,0 +1,237 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-25",
+  "tune_out_and_magic_wavelengths": [
+    {
+      "species": "7Li",
+      "state": "2S1/2 (F=2)",
+      "type": "tune_out",
+      "wavelength_nm": 670.9716,
+      "uncertainty_nm": 0.0026,
+      "source": "Holmgren et al., PRA 85, 042505 (2012) / Leonard et al."
+    },
+    {
+      "species": "39K",
+      "state": "4S1/2",
+      "type": "tune_out",
+      "wavelength_nm": 768.971,
+      "uncertainty_nm": 0.003,
+      "source": "Holmgren et al., PRL 109, 243004 (2012)"
+    },
+    {
+      "species": "87Rb",
+      "state": "5S1/2 (F=1, mF=0)",
+      "type": "tune_out",
+      "wavelength_nm": 790.01858,
+      "uncertainty_nm": 0.00023,
+      "source": "Leonard et al., PRA 92, 052501 (2015)"
+    },
+    {
+      "species": "133Cs",
+      "state": "6S1/2",
+      "type": "tune_out",
+      "wavelength_nm": 880.25,
+      "uncertainty_nm": 0.04,
+      "source": "Ratkata et al., PRA 104, 062813 (2021)"
+    },
+    {
+      "species": "88Sr",
+      "state": "5S0 - 5P0 clock",
+      "type": "magic",
+      "wavelength_nm": 813.428,
+      "uncertainty_nm": 0.0005,
+      "source": "Ye, Kimble & Katori, Science 320, 1734 (2008)"
+    },
+    {
+      "species": "174Yb",
+      "state": "6S0 - 6P0 clock",
+      "type": "magic",
+      "wavelength_nm": 759.355,
+      "uncertainty_nm": 0.001,
+      "source": "Barber et al., PRL 100, 103002 (2008)"
+    }
+  ],
+  "e1_reduced_matrix_elements_and_ratios": [
+    {
+      "species": "87Rb",
+      "transition": "5S1/2 - 5P1/2",
+      "value_ea0": 4.2339,
+      "uncertainty_ea0": 0.0016,
+      "source": "Volz & Schmoranzer (1996); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134]"
+    },
+    {
+      "species": "87Rb",
+      "transition": "5S1/2 - 5P3/2",
+      "value_ea0": 5.977,
+      "uncertainty_ea0": 0.002,
+      "source": "Volz & Schmoranzer (1996); Roberts et al. [arXiv:2211.11134]"
+    },
+    {
+      "species": "87Rb",
+      "transition": "ratio |<5S||d||5P3/2>| / |<5S||d||5P1/2>|",
+      "value": 1.41144,
+      "uncertainty": 1e-05,
+      "is_ratio": true,
+      "source": "Leonard et al. (2015); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134] Eq. (11)"
+    },
+    {
+      "species": "133Cs",
+      "transition": "6S1/2 - 6P1/2",
+      "value_ea0": 4.5057,
+      "uncertainty_ea0": 0.0016,
+      "source": "Toh et al. (2019); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134]"
+    },
+    {
+      "species": "133Cs",
+      "transition": "6S1/2 - 6P3/2",
+      "value_ea0": 6.3349,
+      "uncertainty_ea0": 0.0024,
+      "source": "Toh et al. (2019); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134]"
+    },
+    {
+      "species": "133Cs",
+      "transition": "5D5/2 - 6P3/2",
+      "value_ea0": 9.65,
+      "uncertainty_ea0": 0.018,
+      "source": "Pucher et al. (2020); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134] Eq. (12)"
+    },
+    {
+      "species": "133Cs",
+      "transition": "7P1/2 - 5D3/2",
+      "value_ea0": 2.033,
+      "uncertainty_ea0": 0.005,
+      "source": "Toh et al. (2019); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134]"
+    },
+    {
+      "species": "39K",
+      "transition": "4S1/2 - 4P1/2",
+      "value_ea0": 4.106,
+      "uncertainty_ea0": 0.003,
+      "source": "Falke et al. (2006); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134]"
+    },
+    {
+      "species": "39K",
+      "transition": "4S1/2 - 4P3/2",
+      "value_ea0": 5.807,
+      "uncertainty_ea0": 0.004,
+      "source": "Falke et al. (2006); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134]"
+    }
+  ],
+  "rydberg_polarizabilities_and_g_factors": [
+    {
+      "species": "133Cs",
+      "state": "54S1/2",
+      "observable": "vector_pol_1064nm_au",
+      "value": -10.0,
+      "uncertainty": 5.0,
+      "source": "Patenotte et al., PRA (2026) [arXiv:2603.24789] (refutes naive SOS ~1800 a.u.)"
+    },
+    {
+      "species": "133Cs",
+      "state": "54P1/2",
+      "observable": "vector_pol_1064nm_au",
+      "value": 2.0,
+      "uncertainty": 12.0,
+      "source": "Patenotte et al., PRA (2026) [arXiv:2603.24789]"
+    },
+    {
+      "species": "133Cs",
+      "state": "53D5/2",
+      "observable": "vector_pol_1064nm_au",
+      "value": -15.0,
+      "uncertainty": 2.0,
+      "source": "Patenotte et al., PRA (2026) [arXiv:2603.24789]"
+    },
+    {
+      "species": "133Cs",
+      "state": "53D5/2",
+      "observable": "tensor_pol_1064nm_au",
+      "value": -6.0,
+      "uncertainty": 11.0,
+      "source": "Patenotte et al., PRA (2026) [arXiv:2603.24789]"
+    },
+    {
+      "species": "87Rb",
+      "state": "5S1/2",
+      "observable": "static_pol_au",
+      "value": 319.8,
+      "uncertainty": 0.6,
+      "source": "Holmgren et al., PRA 81, 053607 (2010); Gregoire et al. (2015)"
+    },
+    {
+      "species": "133Cs",
+      "state": "6S1/2",
+      "observable": "static_pol_au",
+      "value": 400.9,
+      "uncertainty": 0.7,
+      "source": "Amini & Gould, PRL 91, 153001 (2003); Gregoire et al. (2015)"
+    },
+    {
+      "species": "39K",
+      "state": "4S1/2",
+      "observable": "static_pol_au",
+      "value": 290.6,
+      "uncertainty": 0.8,
+      "source": "Holmgren et al., PRA 81, 053607 (2010)"
+    }
+  ],
+  "rydberg_c3_c6_and_forster": [
+    {
+      "species": "87Rb",
+      "pair_state": "53D3/2(mj=3/2) + 53D3/2(mj=3/2)",
+      "observable": "|C6|",
+      "value": 13.7,
+      "uncertainty": 1.2,
+      "unit": "GHz*um^6",
+      "source": "Beguin et al., PRL 110, 263201 (2013) [arXiv:1302.4262] Table I"
+    },
+    {
+      "species": "87Rb",
+      "pair_state": "62D3/2(mj=3/2) + 62D3/2(mj=3/2)",
+      "observable": "|C6|",
+      "value": 730.0,
+      "uncertainty": 20.0,
+      "unit": "GHz*um^6",
+      "source": "Beguin et al., PRL 110, 263201 (2013) [arXiv:1302.4262] Table I"
+    },
+    {
+      "species": "87Rb",
+      "pair_state": "82D3/2(mj=3/2) + 82D3/2(mj=3/2)",
+      "observable": "|C6|",
+      "value": 8500.0,
+      "uncertainty": 300.0,
+      "unit": "GHz*um^6",
+      "source": "Beguin et al., PRL 110, 263201 (2013) [arXiv:1302.4262] Table I"
+    },
+    {
+      "species": "87Rb",
+      "pair_state": "59D3/2(mj=3/2) + 59D3/2(mj=3/2) <-> 61P1/2 + 57F5/2",
+      "observable": "C3_resonant",
+      "value": 2.1,
+      "uncertainty": 0.3,
+      "unit": "GHz*um^3",
+      "forster_field_mV_cm": 32.0,
+      "forster_field_unc_mV_cm": 4.0,
+      "forster_defect_zero_field_MHz": 8.5,
+      "source": "Ravets et al., Nature Physics 10, 914 (2014) [arXiv:1405.7804]"
+    },
+    {
+      "species": "171Yb",
+      "pair_state": "|nu=54.28, L=0, F=1/2, mF=-1/2>^2 (B=4.88G, theta=pi/2)",
+      "observable": "C6",
+      "value": 34.0,
+      "uncertainty": 3.0,
+      "unit": "GHz*um^6",
+      "source": "Peper et al., PRX 15, 011009 (2025) [arXiv:2406.01482] Fig. 6"
+    },
+    {
+      "species": "171Yb",
+      "pair_state": "|nu=54.56, L=0, F=3/2>^2",
+      "observable": "forster_defect_zero_field_MHz",
+      "value": 3.0,
+      "uncertainty": 2.0,
+      "unit": "MHz",
+      "source": "Peper et al., PRX 15, 011009 (2025) [arXiv:2406.01482] Fig. 7"
+    }
+  ]
+}

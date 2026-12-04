@@ -1,0 +1,3395 @@
+{
+  "schema_version": "1.0",
+  "split": "dev",
+  "experimental_tasks": {
+    "query_levels": {
+      "lvl_unseen_isotope_85Rb_n5_l0_j0.5_417": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 33690.7989,
+        "energy_cm": 0.0,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": true,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n5_l1_j0.5_418": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 21111.8489,
+        "energy_cm": 12578.95,
+        "uncertainty_cm": 0.002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n5_l1_j1.5_419": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 20874.2539,
+        "energy_cm": 12816.545,
+        "uncertainty_cm": 0.002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n4_l2_j2.5_420": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 14335.5959,
+        "energy_cm": 19355.203,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": true,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n4_l2_j1.5_421": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 14335.1499,
+        "energy_cm": 19355.649,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": true,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n6_l0_j0.5_422": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 13558.2889,
+        "energy_cm": 20132.51,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": true,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n6_l1_j0.5_423": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 9975.7179,
+        "energy_cm": 23715.081,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": true,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n6_l1_j1.5_424": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 9898.2079,
+        "energy_cm": 23792.591,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": true,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_high_l_133Cs_n4_l3_j3.5_659": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 6934.4222325,
+        "energy_cm": 24472.0455,
+        "uncertainty_cm": 0.002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L793,L6284)"
+      },
+      "lvl_unseen_high_l_133Cs_n4_l3_j2.5_660": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 6934.2408325,
+        "energy_cm": 24472.2269,
+        "uncertainty_cm": 0.002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L793)"
+      },
+      "lvl_unseen_high_l_133Cs_n5_l3_j3.5_666": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 4435.3142325,
+        "energy_cm": 26971.1535,
+        "uncertainty_cm": 0.003,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L793,L6284)"
+      },
+      "lvl_unseen_high_l_133Cs_n5_l3_j2.5_667": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 4435.1647325,
+        "energy_cm": 26971.303,
+        "uncertainty_cm": 0.003,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L793)"
+      },
+      "lvl_unseen_high_l_133Cs_n5_l4_j3.5_668": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 4398.4136325,
+        "energy_cm": 27008.0541,
+        "uncertainty_cm": 0.002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n5_l4_j4.5_669": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 4398.4108325,
+        "energy_cm": 27008.0569,
+        "uncertainty_cm": 0.002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L5289)"
+      },
+      "lvl_unseen_high_l_133Cs_n6_l3_j3.5_675": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 3077.0602325,
+        "energy_cm": 28329.4075,
+        "uncertainty_cm": 0.0005,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L6284)"
+      },
+      "lvl_unseen_high_l_133Cs_n6_l3_j2.5_676": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 3076.9544325,
+        "energy_cm": 28329.5133,
+        "uncertainty_cm": 0.0005,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n6_l4_j3.5_677": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 3054.0233325,
+        "energy_cm": 28352.4444,
+        "uncertainty_cm": 0.0005,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n6_l4_j4.5_678": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 3054.0217325,
+        "energy_cm": 28352.446,
+        "uncertainty_cm": 0.0006,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L5289)"
+      },
+      "lvl_unseen_high_l_133Cs_n7_l3_j3.5_684": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 2258.5595525,
+        "energy_cm": 29147.90818,
+        "uncertainty_cm": 0.0003,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L6284)"
+      },
+      "lvl_unseen_high_l_133Cs_n7_l3_j2.5_685": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 2258.4858525,
+        "energy_cm": 29147.98188,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n7_l4_j3.5_686": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 2243.3956725,
+        "energy_cm": 29163.07206,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n7_l4_j4.5_687": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 2243.3946325,
+        "energy_cm": 29163.0731,
+        "uncertainty_cm": 0.0005,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L5289)"
+      },
+      "lvl_unseen_high_l_133Cs_n8_l3_j3.5_693": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 1727.7780325,
+        "energy_cm": 29678.6897,
+        "uncertainty_cm": 0.0006,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L6284)"
+      },
+      "lvl_unseen_high_l_133Cs_n8_l3_j2.5_694": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 1727.7249325,
+        "energy_cm": 29678.7428,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n8_l4_j3.5_695": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 1717.3297825,
+        "energy_cm": 29689.13795,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n8_l4_j4.5_696": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 1717.3289325,
+        "energy_cm": 29689.1388,
+        "uncertainty_cm": 0.0007,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L5289)"
+      },
+      "lvl_unseen_high_l_133Cs_n9_l3_j3.5_702": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 1364.1925825,
+        "energy_cm": 30042.27515,
+        "uncertainty_cm": 0.0007,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L6284)"
+      },
+      "lvl_unseen_high_l_133Cs_n9_l3_j2.5_703": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 1364.1536825,
+        "energy_cm": 30042.31405,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n9_l4_j3.5_704": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 1356.7145625,
+        "energy_cm": 30049.75317,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n9_l4_j4.5_705": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 1356.7132325,
+        "energy_cm": 30049.7545,
+        "uncertainty_cm": 0.0012,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L5289)"
+      },
+      "lvl_unseen_high_l_133Cs_n10_l3_j3.5_711": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 1104.3314925,
+        "energy_cm": 30302.13624,
+        "uncertainty_cm": 0.00017,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L4940)"
+      },
+      "lvl_unseen_high_l_133Cs_n10_l3_j2.5_712": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 1104.3023625,
+        "energy_cm": 30302.16537,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n10_l4_j3.5_713": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 1098.8069725,
+        "energy_cm": 30307.66076,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n11_l3_j3.5_720": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 912.2019025,
+        "energy_cm": 30494.26583,
+        "uncertainty_cm": 0.00017,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L4940)"
+      },
+      "lvl_unseen_high_l_133Cs_n11_l3_j2.5_721": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 912.1796425,
+        "energy_cm": 30494.28809,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n11_l4_j3.5_723": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 908.0107825,
+        "energy_cm": 30498.45695,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n12_l3_j3.5_729": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 766.1648625,
+        "energy_cm": 30640.30287,
+        "uncertainty_cm": 0.00018,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L4940)"
+      },
+      "lvl_unseen_high_l_133Cs_n12_l3_j2.5_730": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 766.1474525,
+        "energy_cm": 30640.32028,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n12_l4_j3.5_731": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 762.9128925,
+        "energy_cm": 30643.55484,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n13_l3_j3.5_737": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 652.5775525,
+        "energy_cm": 30753.89018,
+        "uncertainty_cm": 0.00018,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L4940)"
+      },
+      "lvl_unseen_high_l_133Cs_n13_l3_j2.5_738": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 652.5636725,
+        "energy_cm": 30753.90406,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n13_l4_j3.5_739": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 650.0053225,
+        "energy_cm": 30756.46241,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n14_l3_j3.5_745": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 562.4940825,
+        "energy_cm": 30843.97365,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L4940)"
+      },
+      "lvl_unseen_high_l_133Cs_n14_l3_j2.5_746": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 562.4828525,
+        "energy_cm": 30843.98488,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n14_l4_j3.5_747": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 560.4255025,
+        "energy_cm": 30846.04223,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n15_l3_j3.5_753": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 489.8511225,
+        "energy_cm": 30916.61661,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L4940)"
+      },
+      "lvl_unseen_high_l_133Cs_n15_l3_j2.5_754": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 489.8419025,
+        "energy_cm": 30916.62583,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n15_l4_j3.5_755": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 488.1632525,
+        "energy_cm": 30918.30448,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n16_l3_j3.5_761": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 430.4215325,
+        "energy_cm": 30976.0462,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L4940)"
+      },
+      "lvl_unseen_high_l_133Cs_n16_l3_j2.5_762": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 430.4138825,
+        "energy_cm": 30976.05385,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n16_l4_j3.5_763": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 429.0268325,
+        "energy_cm": 30977.4409,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n36_l0_j0.5_839": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 101.57522041,
+        "energy_cm": 33589.22961959,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n37_l0_j0.5_840": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 95.66556207,
+        "energy_cm": 33595.13927793,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n38_l0_j0.5_841": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 90.25698705,
+        "energy_cm": 33600.54785295,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n39_l0_j0.5_842": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 85.2944506,
+        "energy_cm": 33605.5103894,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n40_l0_j0.5_843": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 80.73018968,
+        "energy_cm": 33610.07465032,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n41_l0_j0.5_844": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 76.52284568,
+        "energy_cm": 33614.28199432,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n42_l0_j0.5_845": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 72.63592668,
+        "energy_cm": 33618.16891332,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n43_l0_j0.5_846": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 69.03789754,
+        "energy_cm": 33621.76694246,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n44_l0_j0.5_847": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 65.70061879,
+        "energy_cm": 33625.10422121,
+        "uncertainty_cm": 3.0021e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n45_l0_j0.5_848": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 62.59968355,
+        "energy_cm": 33628.20515645,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n46_l0_j0.5_849": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 59.71321333,
+        "energy_cm": 33631.09162667,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n47_l0_j0.5_850": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 57.02188812,
+        "energy_cm": 33633.78295188,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n48_l0_j0.5_851": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 54.508486,
+        "energy_cm": 33636.296354,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n49_l0_j0.5_852": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 52.15765968,
+        "energy_cm": 33638.64718032,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n50_l0_j0.5_853": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 49.95568301,
+        "energy_cm": 33640.84915699,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n51_l0_j0.5_854": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 47.8903075,
+        "energy_cm": 33642.9145325,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n52_l0_j0.5_855": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 45.95040546,
+        "energy_cm": 33644.85443454,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n53_l0_j0.5_856": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 44.12602334,
+        "energy_cm": 33646.67881666,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n54_l0_j0.5_857": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 42.40819827,
+        "energy_cm": 33648.39664173,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n55_l0_j0.5_858": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 40.78871124,
+        "energy_cm": 33650.01612876,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n37_l2_j1.5_886": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 86.33253542,
+        "energy_cm": 33604.47230458,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n38_l2_j1.5_887": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 81.68601426,
+        "energy_cm": 33609.11882574,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n39_l2_j1.5_888": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 77.40478915,
+        "energy_cm": 33613.40005085,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n40_l2_j1.5_889": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 73.4515009,
+        "energy_cm": 33617.3533391,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n41_l2_j1.5_890": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 69.79351695,
+        "energy_cm": 33621.01132305,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n42_l2_j1.5_891": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 66.40212076,
+        "energy_cm": 33624.40271924,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n43_l2_j1.5_892": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 63.25202817,
+        "energy_cm": 33627.55281183,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n44_l2_j1.5_893": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 60.32096378,
+        "energy_cm": 33630.48387622,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n45_l2_j1.5_894": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 57.58891373,
+        "energy_cm": 33633.21592627,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n46_l2_j1.5_895": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 55.03838259,
+        "energy_cm": 33635.76645741,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n47_l2_j1.5_896": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 52.6536328,
+        "energy_cm": 33638.1512072,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n48_l2_j1.5_897": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 50.42058129,
+        "energy_cm": 33640.38425871,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n51_l2_j1.5_898": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 44.5118069,
+        "energy_cm": 33646.2930331,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n53_l2_j1.5_899": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 41.1315751,
+        "energy_cm": 33649.6732649,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n54_l2_j1.5_900": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 39.58402116,
+        "energy_cm": 33651.22081884,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n55_l2_j1.5_901": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 38.1221665,
+        "energy_cm": 33652.6826735,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n37_l2_j2.5_920": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 86.32465998,
+        "energy_cm": 33604.48018002,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n38_l2_j2.5_921": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 81.67879594,
+        "energy_cm": 33609.12604406,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n39_l2_j2.5_922": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 77.39810786,
+        "energy_cm": 33613.40673214,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n40_l2_j2.5_923": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 73.44529661,
+        "energy_cm": 33617.35954339,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n41_l2_j2.5_924": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 69.78778966,
+        "energy_cm": 33621.01705034,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n42_l2_j2.5_925": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 66.39681709,
+        "energy_cm": 33624.40802291,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n43_l2_j2.5_926": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 63.24708475,
+        "energy_cm": 33627.55775525,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n44_l2_j2.5_927": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 60.3162672,
+        "energy_cm": 33630.4885728,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n45_l2_j2.5_928": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 57.58465078,
+        "energy_cm": 33633.22018922,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n46_l2_j2.5_929": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 55.03435313,
+        "energy_cm": 33635.77048687,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n48_l2_j2.5_930": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 50.41703217,
+        "energy_cm": 33640.38780783,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n51_l2_j2.5_931": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 44.50890489,
+        "energy_cm": 33646.29593511,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n53_l2_j2.5_932": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 41.12896329,
+        "energy_cm": 33649.67587671,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n54_l2_j2.5_933": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 39.58157613,
+        "energy_cm": 33651.22326387,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n55_l2_j2.5_934": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 38.11985157,
+        "energy_cm": 33652.68498843,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_39K_n37_l1_j0.5_945": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 88.134536,
+        "energy_cm": 34921.679435,
+        "uncertainty_cm": 1e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n37_l1_j1.5_946": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 88.1193166,
+        "energy_cm": 34921.6946544,
+        "uncertainty_cm": 4e-07,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n50_l1_j0.5_947": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 47.0658817,
+        "energy_cm": 34962.7480893,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n50_l1_j1.5_948": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 47.0599418,
+        "energy_cm": 34962.7540292,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n52_l1_j0.5_949": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 43.3964644,
+        "energy_cm": 34966.4175066,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n52_l1_j1.5_950": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 43.3912052,
+        "energy_cm": 34966.4227658,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n54_l1_j0.5_951": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 40.1400196,
+        "energy_cm": 34969.6739514,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n54_l1_j1.5_952": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 40.1353401,
+        "energy_cm": 34969.6786309,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n56_l1_j0.5_953": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 37.2368199,
+        "energy_cm": 34972.5771511,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n56_l1_j1.5_954": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 37.2326394,
+        "energy_cm": 34972.5813316,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n58_l1_j0.5_955": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 34.6375705,
+        "energy_cm": 34975.1764005,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n58_l1_j1.5_956": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 34.6338198,
+        "energy_cm": 34975.1801512,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n60_l1_j0.5_957": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 32.3012729,
+        "energy_cm": 34977.5126981,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n60_l1_j1.5_958": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 32.2978955,
+        "energy_cm": 34977.5160755,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n62_l1_j0.5_959": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 30.1936157,
+        "energy_cm": 34979.6203553,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n62_l1_j1.5_960": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 30.1905638,
+        "energy_cm": 34979.6234072,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n64_l1_j0.5_961": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 28.2857141,
+        "energy_cm": 34981.5282569,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n64_l1_j1.5_962": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 28.2829462,
+        "energy_cm": 34981.5310248,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_divalent_perturbed_88Sr_n11_l0_j0_989": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 1835.0778,
+        "energy_cm": 44097.1224,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": true,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1S0.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n13_l0_j0_991": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 1158.5295,
+        "energy_cm": 44773.6707,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": true,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1S0.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n15_l0_j0_993": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 797.276,
+        "energy_cm": 45134.9242,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1S0.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n17_l0_j0_995": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 581.9706,
+        "energy_cm": 45350.2296,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1S0.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n19_l0_j0_997": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 443.4134,
+        "energy_cm": 45488.7868,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1S0.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n21_l0_j0_999": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 349.0314,
+        "energy_cm": 45583.1688,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1S0.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n23_l0_j0_1001": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 281.8637,
+        "energy_cm": 45650.3365,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1S0.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n25_l0_j0_1003": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 232.3802,
+        "energy_cm": 45699.82,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1S0.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n27_l0_j0_1005": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 194.8502,
+        "energy_cm": 45737.35,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1S0.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n29_l0_j0_1007": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 165.7202,
+        "energy_cm": 45766.48,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1S0.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n11_l0_j1_1014": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 1888.8502,
+        "energy_cm": 44043.35,
+        "uncertainty_cm": 0.2,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3S1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n13_l0_j1_1016": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 1184.5502,
+        "energy_cm": 44747.65,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3S1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n15_l0_j1_1018": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 811.7902,
+        "energy_cm": 45120.41,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3S1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n17_l0_j1_1020": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 590.9202,
+        "energy_cm": 45341.28,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3S1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n19_l0_j1_1022": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 449.3102,
+        "energy_cm": 45482.89,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3S1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n21_l0_j1_1024": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 353.1202,
+        "energy_cm": 45579.08,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3S1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n23_l0_j1_1026": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 284.8002,
+        "energy_cm": 45647.4,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3S1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n11_l1_j1_1032": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 1565.7802,
+        "energy_cm": 44366.42,
+        "uncertainty_cm": 0.03,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1P1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n13_l1_j1_1034": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 1028.7002,
+        "energy_cm": 44903.5,
+        "uncertainty_cm": 0.03,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1P1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n15_l1_j1_1036": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 724.3702,
+        "energy_cm": 45207.83,
+        "uncertainty_cm": 0.04,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1P1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n17_l1_j1_1038": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 536.8602,
+        "energy_cm": 45395.34,
+        "uncertainty_cm": 0.04,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1P1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n19_l1_j1_1040": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 413.5602,
+        "energy_cm": 45518.64,
+        "uncertainty_cm": 0.03,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1P1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n21_l1_j1_1042": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 328.2202,
+        "energy_cm": 45603.98,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1P1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n23_l1_j1_1044": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 266.7702,
+        "energy_cm": 45665.43,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1P1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n25_l1_j1_1046": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 221.1102,
+        "energy_cm": 45711.09,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1P1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n27_l1_j1_1048": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 186.2002,
+        "energy_cm": 45746.0,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1P1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n29_l1_j1_1050": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 159.0602,
+        "energy_cm": 45773.14,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1P1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n11_l1_j0_1057": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 1669.5002,
+        "energy_cm": 44262.7,
+        "uncertainty_cm": 0.07,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3P0.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n13_l1_j0_1059": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 1073.8702,
+        "energy_cm": 44858.33,
+        "uncertainty_cm": 0.03,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3P0.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n15_l1_j0_1061": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 748.2702,
+        "energy_cm": 45183.93,
+        "uncertainty_cm": 0.02,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3P0.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n11_l1_j1_1068": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 1667.6802,
+        "energy_cm": 44264.52,
+        "uncertainty_cm": 0.07,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3P1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n13_l1_j1_1070": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 1072.8802,
+        "energy_cm": 44859.32,
+        "uncertainty_cm": 0.03,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3P1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n15_l1_j1_1072": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 747.6602,
+        "energy_cm": 45184.54,
+        "uncertainty_cm": 0.02,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3P1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n11_l1_j2_1079": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 1663.4802,
+        "energy_cm": 44268.72,
+        "uncertainty_cm": 0.07,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3P2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n13_l1_j2_1081": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 1070.7402,
+        "energy_cm": 44861.46,
+        "uncertainty_cm": 0.03,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3P2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n15_l1_j2_1083": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 746.4102,
+        "energy_cm": 45185.79,
+        "uncertainty_cm": 0.02,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3P2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n13_l2_j1_1086": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 903.53503,
+        "energy_cm": 45028.66517,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n15_l2_j1_1088": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 671.32005,
+        "energy_cm": 45260.88015,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n17_l2_j1_1090": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 517.66327,
+        "energy_cm": 45414.53693,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n19_l2_j1_1092": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 405.25307,
+        "energy_cm": 45526.94713,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n21_l2_j1_1094": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 323.81438,
+        "energy_cm": 45608.38582,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n23_l2_j1_1096": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 264.09592,
+        "energy_cm": 45668.10428,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n25_l2_j1_1098": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 219.30047,
+        "energy_cm": 45712.89973,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n27_l2_j1_1100": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 184.92861,
+        "energy_cm": 45747.27159,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n29_l2_j1_1102": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 158.01191,
+        "energy_cm": 45774.18829,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n11_l2_j2_1127": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 1353.5112,
+        "energy_cm": 44578.689,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": true,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n13_l2_j2_1129": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 920.1753,
+        "energy_cm": 45012.0249,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n15_l2_j2_1131": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 668.569,
+        "energy_cm": 45263.6312,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n17_l2_j2_1133": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 498.9285,
+        "energy_cm": 45433.2717,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n19_l2_j2_1135": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 389.9047,
+        "energy_cm": 45542.2955,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n21_l2_j2_1137": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 312.413,
+        "energy_cm": 45619.7872,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n23_l2_j2_1139": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 255.6667,
+        "energy_cm": 45676.5335,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n25_l2_j2_1141": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 212.9666,
+        "energy_cm": 45719.2336,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n27_l2_j2_1143": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 179.9802,
+        "energy_cm": 45752.22,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n29_l2_j2_1145": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 154.2095,
+        "energy_cm": 45777.9907,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n11_l2_j2_1150": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 1312.1202,
+        "energy_cm": 44620.08,
+        "uncertainty_cm": 0.16,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n13_l2_j2_1152": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 895.23978,
+        "energy_cm": 45036.96042,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n15_l2_j2_1154": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 655.5397,
+        "energy_cm": 45276.6605,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n17_l2_j2_1156": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 511.35208,
+        "energy_cm": 45420.84812,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n19_l2_j2_1158": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 402.01506,
+        "energy_cm": 45530.18514,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n21_l2_j2_1160": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 322.17051,
+        "energy_cm": 45610.02969,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n23_l2_j2_1162": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 263.15915,
+        "energy_cm": 45669.04105,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n25_l2_j2_1164": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 218.71251,
+        "energy_cm": 45713.48769,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n27_l2_j2_1166": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 184.53221,
+        "energy_cm": 45747.66799,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n29_l2_j2_1168": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 157.73027,
+        "energy_cm": 45774.46993,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1and3D2.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n13_l2_j3_1175": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 888.4102,
+        "energy_cm": 45043.79,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n15_l2_j3_1177": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 645.6702,
+        "energy_cm": 45286.53,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n17_l2_j3_1179": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 493.1202,
+        "energy_cm": 45439.08,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n19_l2_j3_1181": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 389.9702,
+        "energy_cm": 45542.23,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n21_l2_j3_1183": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 315.4002,
+        "energy_cm": 45616.8,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n23_l2_j3_1185": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 259.1002,
+        "energy_cm": 45673.1,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n25_l2_j3_1187": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 216.4002,
+        "energy_cm": 45715.8,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n27_l2_j3_1189": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 183.0402,
+        "energy_cm": 45749.16,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n29_l2_j3_1191": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 156.6002,
+        "energy_cm": 45775.6,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n11_l3_j3_1199": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 919.3802,
+        "energy_cm": 45012.82,
+        "uncertainty_cm": 0.03,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1F3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n13_l3_j3_1201": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 657.2302,
+        "energy_cm": 45274.97,
+        "uncertainty_cm": 0.03,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1F3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n15_l3_j3_1203": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 493.0402,
+        "energy_cm": 45439.16,
+        "uncertainty_cm": 0.03,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1F3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n17_l3_j3_1205": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 383.4402,
+        "energy_cm": 45548.76,
+        "uncertainty_cm": 0.03,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1F3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n19_l3_j3_1207": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 306.7202,
+        "energy_cm": 45625.48,
+        "uncertainty_cm": 0.03,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1F3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n21_l3_j3_1209": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 250.8902,
+        "energy_cm": 45681.31,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1F3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n23_l3_j3_1211": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 209.0402,
+        "energy_cm": 45723.16,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1F3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n25_l3_j3_1213": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 176.8202,
+        "energy_cm": 45755.38,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1F3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n27_l3_j3_1215": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 151.4002,
+        "energy_cm": 45780.8,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1F3.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n29_l3_j3_1217": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 131.1702,
+        "energy_cm": 45801.03,
+        "uncertainty_cm": 0.15,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver1F3.py"
+      },
+      "lvl_divalent_perturbed_174Yb_n23_l2_j2_1251": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 266.623209,
+        "energy_cm": 50176.447184,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n23_l2_j2_1252": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 267.570931,
+        "energy_cm": 50175.499462,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n25_l2_j2_1255": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 220.988038,
+        "energy_cm": 50222.082355,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n25_l2_j2_1256": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 221.63682,
+        "energy_cm": 50221.433573,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n27_l2_j2_1260": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 185.908036,
+        "energy_cm": 50257.162357,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n27_l2_j2_1261": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 186.580568,
+        "energy_cm": 50256.489825,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n29_l2_j2_1264": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 158.767352,
+        "energy_cm": 50284.303041,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n29_l2_j2_1265": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 159.236518,
+        "energy_cm": 50283.833875,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n31_l2_j2_1268": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 137.122752,
+        "energy_cm": 50305.947641,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n31_l2_j2_1269": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 137.48954,
+        "energy_cm": 50305.580853,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n33_l2_j2_1272": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 119.616205,
+        "energy_cm": 50323.454188,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n33_l2_j2_1273": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 119.911113,
+        "energy_cm": 50323.15928,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n35_l2_j2_1276": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 105.258873,
+        "energy_cm": 50337.81152,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n35_l2_j2_1277": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 105.50021,
+        "energy_cm": 50337.570183,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n36_l2_j2_1278": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 99.030537,
+        "energy_cm": 50344.039856,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n36_l2_j2_1279": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 99.250086,
+        "energy_cm": 50343.820307,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n37_l2_j2_1280": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 93.338995,
+        "energy_cm": 50349.731398,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n37_l2_j2_1281": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 93.539535,
+        "energy_cm": 50349.530858,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n38_l2_j2_1282": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 88.1243,
+        "energy_cm": 50354.946093,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n38_l2_j2_1283": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 88.307849,
+        "energy_cm": 50354.762544,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n39_l2_j2_1284": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 83.334644,
+        "energy_cm": 50359.735749,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n39_l2_j2_1285": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 83.502858,
+        "energy_cm": 50359.567535,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n40_l2_j2_1286": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 78.92513,
+        "energy_cm": 50364.145263,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n40_l2_j2_1287": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 79.079932,
+        "energy_cm": 50363.990461,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n41_l2_j2_1288": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 74.856474,
+        "energy_cm": 50368.213919,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n41_l2_j2_1289": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 74.999309,
+        "energy_cm": 50368.071084,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n42_l2_j2_1290": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 71.094529,
+        "energy_cm": 50371.975864,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n42_l2_j2_1291": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 71.226499,
+        "energy_cm": 50371.843894,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n43_l2_j2_1292": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 67.609173,
+        "energy_cm": 50375.46122,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n43_l2_j2_1293": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 67.731414,
+        "energy_cm": 50375.338979,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n44_l2_j2_1294": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 64.373946,
+        "energy_cm": 50378.696447,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n44_l2_j2_1295": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 64.487303,
+        "energy_cm": 50378.58309,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n45_l2_j2_1296": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 61.365478,
+        "energy_cm": 50381.704915,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n45_l2_j2_1297": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 61.471017,
+        "energy_cm": 50381.599376,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n46_l2_j2_1298": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 58.563093,
+        "energy_cm": 50384.5073,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n46_l2_j2_1299": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 58.661273,
+        "energy_cm": 50384.40912,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n47_l2_j2_1300": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 55.948373,
+        "energy_cm": 50387.12202,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n47_l2_j2_1301": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 56.039993,
+        "energy_cm": 50387.0304,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n48_l2_j2_1302": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 53.504955,
+        "energy_cm": 50389.565438,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n48_l2_j2_1303": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 53.590565,
+        "energy_cm": 50389.479828,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n49_l2_j2_1304": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 51.21819,
+        "energy_cm": 50391.852203,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n49_l2_j2_1305": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 51.298312,
+        "energy_cm": 50391.772081,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n50_l2_j2_1306": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 49.074908,
+        "energy_cm": 50393.995485,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n50_l2_j2_1307": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 49.150026,
+        "energy_cm": 50393.920367,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n51_l2_j2_1308": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 47.063449,
+        "energy_cm": 50396.006944,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n51_l2_j2_1309": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 47.133831,
+        "energy_cm": 50395.936562,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n52_l2_j2_1310": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 45.173075,
+        "energy_cm": 50397.897318,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n52_l2_j2_1311": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 45.239254,
+        "energy_cm": 50397.831139,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n53_l2_j2_1312": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 43.394378,
+        "energy_cm": 50399.676015,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n53_l2_j2_1313": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 43.456621,
+        "energy_cm": 50399.613772,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n54_l2_j2_1314": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 41.718685,
+        "energy_cm": 50401.351708,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n54_l2_j2_1315": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 41.777459,
+        "energy_cm": 50401.292934,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n55_l2_j2_1316": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 40.138392,
+        "energy_cm": 50402.932001,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n55_l2_j2_1317": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 40.193697,
+        "energy_cm": 50402.876696,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      }
+    },
+    "query_transitions": {
+      "tr_alkali_extrap_fs_39K_0": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 85.498564,
+        "uncertainty_GHz": 1.9e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table IV"
+      },
+      "tr_alkali_extrap_fs_39K_1": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 92.450458,
+        "uncertainty_GHz": 1.4e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table IV"
+      },
+      "tr_alkali_extrap_fs_39K_2": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 77.707357,
+        "uncertainty_GHz": 3e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table IV"
+      },
+      "tr_alkali_extrap_fs_39K_7": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 113.369342,
+        "uncertainty_GHz": 1.1e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table V"
+      },
+      "tr_alkali_extrap_fs_39K_8": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 113.405206,
+        "uncertainty_GHz": 1.1e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table V"
+      },
+      "tr_alkali_extrap_fs_39K_9": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 103.387013,
+        "uncertainty_GHz": 1.2e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table V"
+      },
+      "tr_alkali_extrap_fs_39K_10": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 103.419729,
+        "uncertainty_GHz": 1.2e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table V"
+      },
+      "tr_alkali_extrap_fs_39K_11": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 86.678837,
+        "uncertainty_GHz": 1.6e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table V"
+      },
+      "tr_alkali_extrap_fs_39K_12": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 86.706135,
+        "uncertainty_GHz": 1.4e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table V"
+      },
+      "tr_unseen_high_l_39K_17": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 71.683751,
+        "uncertainty_GHz": 3.4e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VI"
+      },
+      "tr_unseen_high_l_39K_18": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 156.556214,
+        "uncertainty_GHz": 2e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VI"
+      },
+      "tr_unseen_high_l_39K_19": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 156.520393,
+        "uncertainty_GHz": 1.4e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VI"
+      },
+      "tr_unseen_high_l_39K_20": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 59.12378,
+        "uncertainty_GHz": 5e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VI"
+      },
+      "tr_unseen_high_l_39K_21": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 44.786853,
+        "uncertainty_GHz": 6e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VI"
+      },
+      "tr_unseen_high_l_39K_22": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 45.243104,
+        "uncertainty_GHz": 8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VI"
+      },
+      "tr_unseen_high_l_39K_23": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 35.388501,
+        "uncertainty_GHz": 6e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VI"
+      },
+      "tr_unseen_high_l_39K_24": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 30.35958,
+        "uncertainty_GHz": 9e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VI"
+      },
+      "tr_unseen_high_l_39K_28": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 230.52574,
+        "uncertainty_GHz": 6e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VII"
+      },
+      "tr_unseen_high_l_39K_29": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 159.25024,
+        "uncertainty_GHz": 5e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VII"
+      },
+      "tr_unseen_high_l_133Cs_32": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "frequency_GHz": 31.7931217,
+        "uncertainty_GHz": 1.9e-06,
+        "sub_ppm": true,
+        "source": "Bai et al., PRA 108, 022804 (2023) [arXiv:2304.07974] Table I"
+      },
+      "tr_unseen_high_l_133Cs_33": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "frequency_GHz": 31.7824486,
+        "uncertainty_GHz": 3.3e-06,
+        "sub_ppm": true,
+        "source": "Bai et al., PRA 108, 022804 (2023) [arXiv:2304.07974] Table I"
+      },
+      "tr_unseen_high_l_133Cs_34": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "frequency_GHz": 29.7532231,
+        "uncertainty_GHz": 1.9e-06,
+        "sub_ppm": true,
+        "source": "Bai et al., PRA 108, 022804 (2023) [arXiv:2304.07974] Table I"
+      },
+      "tr_unseen_high_l_133Cs_35": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "frequency_GHz": 29.7432386,
+        "uncertainty_GHz": 4.1e-06,
+        "sub_ppm": true,
+        "source": "Bai et al., PRA 108, 022804 (2023) [arXiv:2304.07974] Table I"
+      },
+      "tr_unseen_high_l_133Cs_36": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "frequency_GHz": 27.8841485,
+        "uncertainty_GHz": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Bai et al., PRA 108, 022804 (2023) [arXiv:2304.07974] Table I"
+      },
+      "tr_unseen_high_l_133Cs_37": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "frequency_GHz": 27.8747898,
+        "uncertainty_GHz": 2.3e-06,
+        "sub_ppm": true,
+        "source": "Bai et al., PRA 108, 022804 (2023) [arXiv:2304.07974] Table I"
+      }
+    },
+    "query_interactions": {
+      "ix_wl_39K_tune_out_1": {
+        "kind": "tune_out_nm",
+        "species": "39K",
+        "value": 768.971,
+        "uncertainty": 0.003,
+        "unit": "nm",
+        "source": "Holmgren et al., PRL 109, 243004 (2012)"
+      },
+      "ix_wl_87Rb_tune_out_2": {
+        "kind": "tune_out_nm",
+        "species": "87Rb",
+        "value": 790.01858,
+        "uncertainty": 0.00023,
+        "unit": "nm",
+        "source": "Leonard et al., PRA 92, 052501 (2015)"
+      },
+      "ix_wl_88Sr_magic_4": {
+        "kind": "magic_nm",
+        "species": "88Sr",
+        "value": 813.428,
+        "uncertainty": 0.0005,
+        "unit": "nm",
+        "source": "Ye, Kimble & Katori, Science 320, 1734 (2008)"
+      },
+      "ix_e1_87Rb_0": {
+        "kind": "e1_reduced_ea0",
+        "species": "87Rb",
+        "value": 4.2339,
+        "uncertainty": 0.0016,
+        "unit": "ea0",
+        "source": "Volz & Schmoranzer (1996); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134]"
+      },
+      "ix_e1_87Rb_1": {
+        "kind": "e1_reduced_ea0",
+        "species": "87Rb",
+        "value": 5.977,
+        "uncertainty": 0.002,
+        "unit": "ea0",
+        "source": "Volz & Schmoranzer (1996); Roberts et al. [arXiv:2211.11134]"
+      },
+      "ix_e1_87Rb_2": {
+        "kind": "e1_ratio",
+        "species": "87Rb",
+        "value": 1.41144,
+        "uncertainty": 1e-05,
+        "unit": "dimensionless",
+        "source": "Leonard et al. (2015); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134] Eq. (11)"
+      },
+      "ix_e1_39K_7": {
+        "kind": "e1_reduced_ea0",
+        "species": "39K",
+        "value": 4.106,
+        "uncertainty": 0.003,
+        "unit": "ea0",
+        "source": "Falke et al. (2006); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134]"
+      },
+      "ix_e1_39K_8": {
+        "kind": "e1_reduced_ea0",
+        "species": "39K",
+        "value": 5.807,
+        "uncertainty": 0.004,
+        "unit": "ea0",
+        "source": "Falke et al. (2006); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134]"
+      },
+      "ix_pol_87Rb_4": {
+        "kind": "static_pol_au",
+        "species": "87Rb",
+        "value": 319.8,
+        "uncertainty": 0.6,
+        "unit": "au",
+        "source": "Holmgren et al., PRA 81, 053607 (2010); Gregoire et al. (2015)"
+      },
+      "ix_pol_39K_6": {
+        "kind": "static_pol_au",
+        "species": "39K",
+        "value": 290.6,
+        "uncertainty": 0.8,
+        "unit": "au",
+        "source": "Holmgren et al., PRA 81, 053607 (2010)"
+      },
+      "ix_pair_87Rb_0": {
+        "kind": "|C6|",
+        "species": "87Rb",
+        "value": 13.7,
+        "uncertainty": 1.2,
+        "unit": "GHz*um^6",
+        "source": "Beguin et al., PRL 110, 263201 (2013) [arXiv:1302.4262] Table I"
+      },
+      "ix_pair_87Rb_1": {
+        "kind": "|C6|",
+        "species": "87Rb",
+        "value": 730.0,
+        "uncertainty": 20.0,
+        "unit": "GHz*um^6",
+        "source": "Beguin et al., PRL 110, 263201 (2013) [arXiv:1302.4262] Table I"
+      },
+      "ix_pair_87Rb_3": {
+        "kind": "C3_resonant",
+        "species": "87Rb",
+        "value": 2.1,
+        "uncertainty": 0.3,
+        "unit": "GHz*um^3",
+        "source": "Ravets et al., Nature Physics 10, 914 (2014) [arXiv:1405.7804]"
+      }
+    }
+  },
+  "exact_operator_tasks": {
+    "hydrogen": {
+      "e1_pairs": {
+        "H_E1_1_0_2_1": 1.2902662019598634,
+        "H_E1_5_0_6_1": 12.21385477455393,
+        "H_E1_20_1_22_2": 56.734451574967444,
+        "H_E1_50_0_50_1": -3749.249924984996,
+        "H_E1_50_1_52_2": 309.1409216390639,
+        "H_E1_100_0_101_1": 3328.2679867937522,
+        "H_E1_100_2_100_3": -14993.248480566177,
+        "H_E1_150_0_150_1": -33749.24999166648,
+        "H_E1_150_2_120_3": 22.782406939009984
+      },
+      "e2_pairs": {
+        "H_E2_1_0_3_2": 1.7330284046061897,
+        "H_E2_20_0_21_2": -171901.0312656033,
+        "H_E2_50_0_50_2": 15609372.184684431
+      },
+      "static_pol_ns": {
+        "H_alpha0_1S": 4.5,
+        "H_alpha0_5S": 17812.5,
+        "H_alpha0_20S": 64560000.0,
+        "H_alpha0_50S": 15646875000.0,
+        "H_alpha0_100S": 1000350000000.0,
+        "H_alpha0_150S": 11392396875000.0
+      },
+      "c6_1s_1s_au": 6.499026705405839
+    },
+    "operators": {
+      "dev_local_rb": {
+        "name": "dev_local_rb",
+        "is_nonlocal": false,
+        "verification": {
+          "max_energy_grid_rel": 9.188861004124909e-14,
+          "max_e1_grid_rel": 4.473290149902685e-12,
+          "max_gauge_rel": 8.068518201061543e-13,
+          "max_resp_grid_rel": 8.554456428075149e-12
+        },
+        "energies": {
+          "dev_local_rb_E_l0_k0": {
+            "energy_au": -0.15411873165886908,
+            "grid_rel": 1.2966635676373214e-14
+          },
+          "dev_local_rb_E_l0_k1": {
+            "energy_au": -0.06235376924163798,
+            "grid_rel": 1.535700841160638e-14
+          },
+          "dev_local_rb_E_l0_k2": {
+            "energy_au": -0.03389558246271068,
+            "grid_rel": 8.270438014341574e-14
+          },
+          "dev_local_rb_E_l0_k4": {
+            "energy_au": -0.014627682733131534,
+            "grid_rel": 2.6564567041003694e-14
+          },
+          "dev_local_rb_E_l1_k0": {
+            "energy_au": -0.09860122232824561,
+            "grid_rel": 2.7304842385759783e-14
+          },
+          "dev_local_rb_E_l1_k1": {
+            "energy_au": -0.04635394664717325,
+            "grid_rel": 9.281009561426054e-15
+          },
+          "dev_local_rb_E_l1_k2": {
+            "energy_au": -0.027104178747134763,
+            "grid_rel": 1.6000516859048794e-14
+          },
+          "dev_local_rb_E_l1_k4": {
+            "energy_au": -0.012586856592912499,
+            "grid_rel": 2.053521433350465e-14
+          },
+          "dev_local_rb_E_l2_k0": {
+            "energy_au": -0.06086464303682677,
+            "grid_rel": 4.081390925263036e-14
+          },
+          "dev_local_rb_E_l2_k1": {
+            "energy_au": -0.034123430241812094,
+            "grid_rel": 2.0334690430403647e-14
+          },
+          "dev_local_rb_E_l2_k2": {
+            "energy_au": -0.021611859222257914,
+            "grid_rel": 2.7290848777354474e-15
+          },
+          "dev_local_rb_E_l2_k4": {
+            "energy_au": -0.01083030726643016,
+            "grid_rel": 4.805191856431787e-15
+          },
+          "dev_local_rb_E_l3_k0": {
+            "energy_au": -0.03141390279741539,
+            "grid_rel": 9.188861004124909e-14
+          },
+          "dev_local_rb_E_l3_k1": {
+            "energy_au": -0.020093647412143215,
+            "grid_rel": 7.597210339905958e-15
+          },
+          "dev_local_rb_E_l3_k2": {
+            "energy_au": -0.01394618443816334,
+            "grid_rel": 8.707087150381073e-16
+          },
+          "dev_local_rb_E_l3_k4": {
+            "energy_au": -0.007837980858174476,
+            "grid_rel": 1.6599206230845885e-14
+          }
+        },
+        "e1_pairs": {
+          "dev_local_rb_E1_l0k0_l1k0": {
+            "radial_e1_abs_au": 5.415769077562208,
+            "grid_rel": 2.3090999579706726e-13,
+            "gauge_rel": 6.008907845173682e-13
+          },
+          "dev_local_rb_E1_l0k0_l1k1": {
+            "radial_e1_abs_au": 0.38881968571259884,
+            "grid_rel": 1.967348084665011e-12,
+            "gauge_rel": 1.1050271535056012e-13
+          },
+          "dev_local_rb_E1_l0k0_l1k3": {
+            "radial_e1_abs_au": 0.0696940811137612,
+            "grid_rel": 4.35305716666847e-12,
+            "gauge_rel": 8.068518201061543e-13
+          },
+          "dev_local_rb_E1_l0k1_l1k0": {
+            "radial_e1_abs_au": 4.765993957469948,
+            "grid_rel": 4.4893506625288106e-13,
+            "gauge_rel": 4.591847252997505e-13
+          },
+          "dev_local_rb_E1_l0k1_l1k1": {
+            "radial_e1_abs_au": 11.957723046024672,
+            "grid_rel": 1.2656724205300604e-13,
+            "gauge_rel": 3.740567083209733e-13
+          },
+          "dev_local_rb_E1_l0k1_l1k3": {
+            "radial_e1_abs_au": 0.40000454504920036,
+            "grid_rel": 1.4096896677455497e-12,
+            "gauge_rel": 3.6636943520853033e-14
+          },
+          "dev_local_rb_E1_l0k3_l1k0": {
+            "radial_e1_abs_au": 0.5938501809550649,
+            "grid_rel": 5.515124904697191e-14,
+            "gauge_rel": 2.3313087309008125e-13
+          },
+          "dev_local_rb_E1_l0k3_l1k1": {
+            "radial_e1_abs_au": 2.251552555231684,
+            "grid_rel": 2.388538663593785e-13,
+            "gauge_rel": 8.500909694541051e-14
+          },
+          "dev_local_rb_E1_l0k3_l1k3": {
+            "radial_e1_abs_au": 31.93702441347891,
+            "grid_rel": 5.495316453422438e-14,
+            "gauge_rel": 1.3170960892413293e-13
+          },
+          "dev_local_rb_E1_l1k0_l2k0": {
+            "radial_e1_abs_au": 7.223347620967557,
+            "grid_rel": 9.283433970796106e-14,
+            "gauge_rel": 2.687892272868912e-13
+          },
+          "dev_local_rb_E1_l1k0_l2k1": {
+            "radial_e1_abs_au": 0.2573463584445971,
+            "grid_rel": 1.7657692408222102e-12,
+            "gauge_rel": 1.1863829494896355e-13
+          },
+          "dev_local_rb_E1_l1k0_l2k3": {
+            "radial_e1_abs_au": 0.1968321501917532,
+            "grid_rel": 3.2926160182346505e-13,
+            "gauge_rel": 8.883717736564581e-14
+          },
+          "dev_local_rb_E1_l1k1_l2k0": {
+            "radial_e1_abs_au": 6.276406921251801,
+            "grid_rel": 1.1193492372267648e-13,
+            "gauge_rel": 1.132085195678144e-14
+          },
+          "dev_local_rb_E1_l1k1_l2k1": {
+            "radial_e1_abs_au": 15.010072897100898,
+            "grid_rel": 2.295879768246885e-14,
+            "gauge_rel": 6.142070101650172e-14
+          },
+          "dev_local_rb_E1_l1k1_l2k3": {
+            "radial_e1_abs_au": 0.15297151275613136,
+            "grid_rel": 4.473290149902685e-12,
+            "gauge_rel": 5.853343888856194e-13
+          },
+          "dev_local_rb_E1_l1k3_l2k0": {
+            "radial_e1_abs_au": 0.4489881858249959,
+            "grid_rel": 9.890888532714248e-15,
+            "gauge_rel": 2.698976208364401e-13
+          },
+          "dev_local_rb_E1_l1k3_l2k1": {
+            "radial_e1_abs_au": 2.125344688202911,
+            "grid_rel": 5.4326808823958995e-15,
+            "gauge_rel": 2.379932125018819e-13
+          },
+          "dev_local_rb_E1_l1k3_l2k3": {
+            "radial_e1_abs_au": 37.645778314306284,
+            "grid_rel": 8.965355867215174e-14,
+            "gauge_rel": 1.8308200402523618e-14
+          },
+          "dev_local_rb_E1_l2k0_l3k0": {
+            "radial_e1_abs_au": 8.227325528343794,
+            "grid_rel": 1.2954563423658582e-14,
+            "gauge_rel": 6.434099833750428e-14
+          },
+          "dev_local_rb_E1_l2k0_l3k1": {
+            "radial_e1_abs_au": 3.2442814316200774,
+            "grid_rel": 1.398951299487366e-13,
+            "gauge_rel": 6.748365857605397e-14
+          },
+          "dev_local_rb_E1_l2k0_l3k3": {
+            "radial_e1_abs_au": 1.305257390161736,
+            "grid_rel": 1.5956840466068644e-13,
+            "gauge_rel": 4.201854579018076e-14
+          },
+          "dev_local_rb_E1_l2k1_l3k0": {
+            "radial_e1_abs_au": 16.355302732406898,
+            "grid_rel": 8.645392062116319e-14,
+            "gauge_rel": 4.257529759233162e-14
+          },
+          "dev_local_rb_E1_l2k1_l3k1": {
+            "radial_e1_abs_au": 9.236950174873913,
+            "grid_rel": 1.9884842260339801e-13,
+            "gauge_rel": 1.5096326087395304e-13
+          },
+          "dev_local_rb_E1_l2k1_l3k3": {
+            "radial_e1_abs_au": 2.668726600051668,
+            "grid_rel": 7.488220952594363e-15,
+            "gauge_rel": 1.5974871365534642e-14
+          },
+          "dev_local_rb_E1_l2k3_l3k0": {
+            "radial_e1_abs_au": 1.2084320972056983,
+            "grid_rel": 2.057955578067563e-13,
+            "gauge_rel": 3.3533651160475916e-13
+          },
+          "dev_local_rb_E1_l2k3_l3k1": {
+            "radial_e1_abs_au": 8.70332175417673,
+            "grid_rel": 2.671682339744636e-13,
+            "gauge_rel": 3.992215933186026e-13
+          },
+          "dev_local_rb_E1_l2k3_l3k3": {
+            "radial_e1_abs_au": 11.878927940239205,
+            "grid_rel": 4.740369845854459e-14,
+            "gauge_rel": 1.134997070348118e-13
+          }
+        },
+        "responses": {
+          "dev_local_rb_resp_l0_k0": {
+            "alpha0_au": 352.8554893108374,
+            "alpha_sub_au": 680.274158881464,
+            "alpha_imag_au": 120.64967764319717,
+            "c3_sp_au": 9.776851567159671,
+            "c6_ss_au": 5210.495127230648,
+            "trk_sum_rule": 1.0000000000014309,
+            "max_grid_rel": 9.984290488927395e-13
+          },
+          "dev_local_rb_resp_l0_k1": {
+            "alpha0_au": 5565.850899688145,
+            "alpha_sub_au": 116887.4995183037,
+            "alpha_imag_au": 1016.8798011333143,
+            "c3_sp_au": 47.662380148476515,
+            "c6_ss_au": 178184.2210687612,
+            "trk_sum_rule": 1.0000000000011284,
+            "max_grid_rel": 3.770929489291408e-12
+          },
+          "dev_local_rb_resp_l0_k2": {
+            "alpha0_au": 36424.86521103715,
+            "alpha_sub_au": -87451.19777509921,
+            "alpha_imag_au": 3787.5438640952134,
+            "c3_sp_au": 144.06797075358958,
+            "c6_ss_au": -2652832.1660715584,
+            "trk_sum_rule": 0.9999999999999474,
+            "max_grid_rel": 8.554456428075149e-12
+          }
+        }
+      },
+      "dev_nonlocal_cs": {
+        "name": "dev_nonlocal_cs",
+        "is_nonlocal": true,
+        "verification": {
+          "max_energy_grid_rel": 2.314967736834704e-13,
+          "max_e1_grid_rel": 7.374384668205412e-12,
+          "max_gauge_rel": 1.7590180361093822e-12,
+          "max_resp_grid_rel": 5.4596255976891685e-12
+        },
+        "energies": {
+          "dev_nonlocal_cs_E_l0_k0": {
+            "energy_au": -0.15082937688022874,
+            "grid_rel": 2.314967736834704e-13
+          },
+          "dev_nonlocal_cs_E_l0_k1": {
+            "energy_au": -0.06110901584230767,
+            "grid_rel": 1.3012764653906087e-13
+          },
+          "dev_nonlocal_cs_E_l0_k2": {
+            "energy_au": -0.033346848396935996,
+            "grid_rel": 3.0796202554260855e-14
+          },
+          "dev_nonlocal_cs_E_l0_k4": {
+            "energy_au": -0.014462677785405139,
+            "grid_rel": 4.222058132001251e-14
+          },
+          "dev_nonlocal_cs_E_l1_k0": {
+            "energy_au": -0.09962122542632151,
+            "grid_rel": 4.0537909815823124e-14
+          },
+          "dev_nonlocal_cs_E_l1_k1": {
+            "energy_au": -0.04643079371887396,
+            "grid_rel": 6.665289204144318e-14
+          },
+          "dev_nonlocal_cs_E_l1_k2": {
+            "energy_au": -0.02710395403012192,
+            "grid_rel": 1.894476902958447e-14
+          },
+          "dev_nonlocal_cs_E_l1_k4": {
+            "energy_au": -0.012579296757510041,
+            "grid_rel": 3.089028473605391e-14
+          },
+          "dev_nonlocal_cs_E_l2_k0": {
+            "energy_au": -0.3312316342110778,
+            "grid_rel": 1.1396128551296711e-14
+          },
+          "dev_nonlocal_cs_E_l2_k1": {
+            "energy_au": -0.04986951020541837,
+            "grid_rel": 7.889295137067392e-14
+          },
+          "dev_nonlocal_cs_E_l2_k2": {
+            "energy_au": -0.028320999146371772,
+            "grid_rel": 2.584842798372799e-14
+          },
+          "dev_nonlocal_cs_E_l2_k4": {
+            "energy_au": -0.012910924623181566,
+            "grid_rel": 1.088323304915211e-14
+          },
+          "dev_nonlocal_cs_E_l3_k0": {
+            "energy_au": -0.06672772921014872,
+            "grid_rel": 9.962065903678471e-14
+          },
+          "dev_nonlocal_cs_E_l3_k1": {
+            "energy_au": -0.02865517187392703,
+            "grid_rel": 6.647059682638372e-14
+          },
+          "dev_nonlocal_cs_E_l3_k2": {
+            "energy_au": -0.018397985419622016,
+            "grid_rel": 1.4143315991488975e-14
+          },
+          "dev_nonlocal_cs_E_l3_k4": {
+            "energy_au": -0.009540672924951627,
+            "grid_rel": 2.054611391956643e-14
+          }
+        },
+        "e1_pairs": {
+          "dev_nonlocal_cs_E1_l0k0_l1k0": {
+            "radial_e1_abs_au": 5.601267460567647,
+            "grid_rel": 2.5957483431825946e-13,
+            "gauge_rel": 2.6306331712522446e-13
+          },
+          "dev_nonlocal_cs_E1_l0k0_l1k1": {
+            "radial_e1_abs_au": 0.2623456413105769,
+            "grid_rel": 1.4940756663072825e-12,
+            "gauge_rel": 2.2132886941756371e-13
+          },
+          "dev_nonlocal_cs_E1_l0k0_l1k3": {
+            "radial_e1_abs_au": 0.024591598101310078,
+            "grid_rel": 3.0722150107730112e-12,
+            "gauge_rel": 1.7590180361093822e-12
+          },
+          "dev_nonlocal_cs_E1_l0k1_l1k0": {
+            "radial_e1_abs_au": 4.487506459138607,
+            "grid_rel": 3.206344220372209e-13,
+            "gauge_rel": 3.3923913541468927e-13
+          },
+          "dev_nonlocal_cs_E1_l0k1_l1k1": {
+            "radial_e1_abs_au": 12.402351199388503,
+            "grid_rel": 2.1183336314508702e-13,
+            "gauge_rel": 1.0025919824311082e-15
+          },
+          "dev_nonlocal_cs_E1_l0k1_l1k3": {
+            "radial_e1_abs_au": 0.26215697757961376,
+            "grid_rel": 4.98665960969555e-13,
+            "gauge_rel": 7.123194448838993e-13
+          },
+          "dev_nonlocal_cs_E1_l0k3_l1k0": {
+            "radial_e1_abs_au": 0.6166173912624628,
+            "grid_rel": 1.782500477530425e-13,
+            "gauge_rel": 1.5574372859230482e-13
+          },
+          "dev_nonlocal_cs_E1_l0k3_l1k1": {
+            "radial_e1_abs_au": 2.3122388366782274,
+            "grid_rel": 9.410953114996596e-14,
+            "gauge_rel": 2.387309126926687e-13
+          },
+          "dev_nonlocal_cs_E1_l0k3_l1k3": {
+            "radial_e1_abs_au": 33.110576038103716,
+            "grid_rel": 1.8498253776085145e-13,
+            "gauge_rel": 4.4872214206257584e-13
+          },
+          "dev_nonlocal_cs_E1_l1k0_l2k0": {
+            "radial_e1_abs_au": 2.063022283005125,
+            "grid_rel": 2.8220778753071075e-13,
+            "gauge_rel": 6.328687226089166e-14
+          },
+          "dev_nonlocal_cs_E1_l1k0_l2k1": {
+            "radial_e1_abs_au": 6.302253811726253,
+            "grid_rel": 5.094629767594985e-13,
+            "gauge_rel": 2.285889206926436e-13
+          },
+          "dev_nonlocal_cs_E1_l1k0_l2k3": {
+            "radial_e1_abs_au": 1.1528373627332225,
+            "grid_rel": 1.4946307171491082e-13,
+            "gauge_rel": 1.8528798323420647e-13
+          },
+          "dev_nonlocal_cs_E1_l1k1_l2k0": {
+            "radial_e1_abs_au": 0.7557262640967692,
+            "grid_rel": 1.2193371518458774e-14,
+            "gauge_rel": 3.995900063880465e-14
+          },
+          "dev_nonlocal_cs_E1_l1k1_l2k1": {
+            "radial_e1_abs_au": 11.656862046686236,
+            "grid_rel": 1.0560434572993179e-13,
+            "gauge_rel": 6.688275229562347e-13
+          },
+          "dev_nonlocal_cs_E1_l1k1_l2k3": {
+            "radial_e1_abs_au": 3.524510147722784,
+            "grid_rel": 1.2600026421742393e-16,
+            "gauge_rel": 1.764003699043935e-13
+          },
+          "dev_nonlocal_cs_E1_l1k3_l2k0": {
+            "radial_e1_abs_au": 0.30164733070871586,
+            "grid_rel": 1.1336042350553706e-13,
+            "gauge_rel": 1.343394629205228e-14
+          },
+          "dev_nonlocal_cs_E1_l1k3_l2k1": {
+            "radial_e1_abs_au": 0.12912782978714996,
+            "grid_rel": 7.374384668205412e-12,
+            "gauge_rel": 1.5643806580155938e-12
+          },
+          "dev_nonlocal_cs_E1_l1k3_l2k3": {
+            "radial_e1_abs_au": 37.20983490972092,
+            "grid_rel": 4.964846303291799e-14,
+            "gauge_rel": 4.178109119847099e-13
+          },
+          "dev_nonlocal_cs_E1_l2k0_l3k0": {
+            "radial_e1_abs_au": 2.73251298359637,
+            "grid_rel": 4.843109084193354e-14,
+            "gauge_rel": 1.14901950420292e-13
+          },
+          "dev_nonlocal_cs_E1_l2k0_l3k1": {
+            "radial_e1_abs_au": 0.4738011078788409,
+            "grid_rel": 3.4351691607202435e-13,
+            "gauge_rel": 6.83050348124114e-14
+          },
+          "dev_nonlocal_cs_E1_l2k0_l3k3": {
+            "radial_e1_abs_au": 0.23109233209870103,
+            "grid_rel": 8.119165593149774e-14,
+            "gauge_rel": 3.3389467971828955e-14
+          },
+          "dev_nonlocal_cs_E1_l2k1_l3k0": {
+            "radial_e1_abs_au": 5.182565109561212,
+            "grid_rel": 9.648589833799645e-14,
+            "gauge_rel": 3.684630220722777e-14
+          },
+          "dev_nonlocal_cs_E1_l2k1_l3k1": {
+            "radial_e1_abs_au": 10.930555536832365,
+            "grid_rel": 1.1375906589469857e-14,
+            "gauge_rel": 1.7015105998821343e-13
+          },
+          "dev_nonlocal_cs_E1_l2k1_l3k3": {
+            "radial_e1_abs_au": 2.0410615692252962,
+            "grid_rel": 2.2541035916877858e-13,
+            "gauge_rel": 9.181773317492718e-14
+          },
+          "dev_nonlocal_cs_E1_l2k3_l3k0": {
+            "radial_e1_abs_au": 0.8350032146389377,
+            "grid_rel": 1.6300936383568383e-13,
+            "gauge_rel": 1.874740644439757e-14
+          },
+          "dev_nonlocal_cs_E1_l2k3_l3k1": {
+            "radial_e1_abs_au": 1.376376981020092,
+            "grid_rel": 1.594379200419111e-12,
+            "gauge_rel": 2.132722152134033e-13
+          },
+          "dev_nonlocal_cs_E1_l2k3_l3k3": {
+            "radial_e1_abs_au": 19.140777282639284,
+            "grid_rel": 2.47417712661879e-13,
+            "gauge_rel": 1.8746578378732018e-13
+          }
+        },
+        "responses": {
+          "dev_nonlocal_cs_resp_l0_k0": {
+            "alpha0_au": 408.65402933837055,
+            "alpha_sub_au": 892.5139302339954,
+            "alpha_imag_au": 128.9347515714589,
+            "c3_sp_au": 10.458065721604646,
+            "c6_ss_au": 6434.5078757648635,
+            "trk_sum_rule": 0.9272150499290648,
+            "max_grid_rel": 1.6086636928154025e-12
+          },
+          "dev_nonlocal_cs_resp_l0_k1": {
+            "alpha0_au": 6652.584026205759,
+            "alpha_sub_au": -84276.2778687139,
+            "alpha_imag_au": 1104.5420280864234,
+            "c3_sp_au": 51.272771757657814,
+            "c6_ss_au": 360182.0729371597,
+            "trk_sum_rule": 0.9891948695034737,
+            "max_grid_rel": 4.301361776068891e-12
+          },
+          "dev_nonlocal_cs_resp_l0_k2": {
+            "alpha0_au": 44433.051541036875,
+            "alpha_sub_au": -72160.31435635344,
+            "alpha_imag_au": 4125.852820036328,
+            "c3_sp_au": 154.93720757713407,
+            "c6_ss_au": 2029774.2248186478,
+            "trk_sum_rule": 0.9962632718526141,
+            "max_grid_rel": 5.4596255976891685e-12
+          }
+        }
+      }
+    }
+  },
+  "synthetic_shift_tasks": {
+    "mass_shift_probes": {
+      "mp_87Rb_40S": {
+        "expected_eb_ratio": 0.9989091454017381,
+        "rel_tol_on_shift": 0.05
+      },
+      "mp_39K_45P": {
+        "expected_eb_ratio": 0.9990997667306892,
+        "rel_tol_on_shift": 0.05
+      }
+    },
+    "perturbed_operators": {
+      "dev_probe_b_shifted": {
+        "name": "dev_probe_b_shifted",
+        "is_nonlocal": false,
+        "verification": {
+          "max_energy_grid_rel": 2.0954029951148682e-13,
+          "max_e1_grid_rel": 3.261613427217911e-12,
+          "max_gauge_rel": 3.3360955640477085e-13,
+          "max_resp_grid_rel": 5.100200415733227e-12
+        },
+        "energies": {
+          "dev_probe_b_shifted_E_l0_k0": {
+            "energy_au": -0.16411715678529437,
+            "grid_rel": 2.0954029951148682e-13
+          },
+          "dev_probe_b_shifted_E_l0_k1": {
+            "energy_au": -0.06457471278914476,
+            "grid_rel": 5.587674608501417e-15
+          },
+          "dev_probe_b_shifted_E_l0_k3": {
+            "energy_au": -0.021724157786802797,
+            "grid_rel": 1.38942962844493e-14
+          },
+          "dev_probe_b_shifted_E_l1_k0": {
+            "energy_au": -0.10357746268994902,
+            "grid_rel": 5.1986035664441115e-14
+          },
+          "dev_probe_b_shifted_E_l1_k1": {
+            "energy_au": -0.04782159732933501,
+            "grid_rel": 6.384381719190967e-14
+          },
+          "dev_probe_b_shifted_E_l1_k3": {
+            "energy_au": -0.018137492085094315,
+            "grid_rel": 5.795963529631934e-14
+          },
+          "dev_probe_b_shifted_E_l2_k0": {
+            "energy_au": -0.06491386000595359,
+            "grid_rel": 2.5013166269351003e-14
+          },
+          "dev_probe_b_shifted_E_l2_k1": {
+            "energy_au": -0.03646887942570194,
+            "grid_rel": 4.946991636228906e-14
+          },
+          "dev_probe_b_shifted_E_l2_k3": {
+            "energy_au": -0.015630092395190955,
+            "grid_rel": 1.908961446445535e-14
+          },
+          "dev_probe_b_shifted_E_l3_k0": {
+            "energy_au": -0.03145859104077273,
+            "grid_rel": 5.073162990135812e-15
+          },
+          "dev_probe_b_shifted_E_l3_k1": {
+            "energy_au": -0.020119452071952218,
+            "grid_rel": 3.069475029633948e-14
+          },
+          "dev_probe_b_shifted_E_l3_k3": {
+            "energy_au": -0.010251670863415384,
+            "grid_rel": 9.306755206042409e-15
+          }
+        },
+        "e1_pairs": {
+          "dev_probe_b_shifted_E1_l0k0_l1k0": {
+            "radial_e1_abs_au": 5.150203609867059,
+            "grid_rel": 1.6141789020663132e-13,
+            "gauge_rel": 3.742273736628098e-14
+          },
+          "dev_probe_b_shifted_E1_l0k0_l1k1": {
+            "radial_e1_abs_au": 0.3613766050876916,
+            "grid_rel": 2.3986240787937884e-12,
+            "gauge_rel": 7.081432598936513e-14
+          },
+          "dev_probe_b_shifted_E1_l0k1_l1k0": {
+            "radial_e1_abs_au": 4.514924811814124,
+            "grid_rel": 1.3042571400531796e-13,
+            "gauge_rel": 2.036057526327362e-13
+          },
+          "dev_probe_b_shifted_E1_l0k1_l1k1": {
+            "radial_e1_abs_au": 11.607754740676748,
+            "grid_rel": 1.6267291672397772e-13,
+            "gauge_rel": 3.3360955640477085e-13
+          },
+          "dev_probe_b_shifted_E1_l1k0_l2k0": {
+            "radial_e1_abs_au": 6.690443477196961,
+            "grid_rel": 9.890120511918848e-14,
+            "gauge_rel": 6.398708841268302e-14
+          },
+          "dev_probe_b_shifted_E1_l1k0_l2k1": {
+            "radial_e1_abs_au": 0.4087752457560857,
+            "grid_rel": 3.261613427217911e-12,
+            "gauge_rel": 2.0627824115013769e-13
+          },
+          "dev_probe_b_shifted_E1_l1k1_l2k0": {
+            "radial_e1_abs_au": 5.215391544080589,
+            "grid_rel": 1.803471395220521e-13,
+            "gauge_rel": 2.3416177227839625e-13
+          },
+          "dev_probe_b_shifted_E1_l1k1_l2k1": {
+            "radial_e1_abs_au": 14.786876991235555,
+            "grid_rel": 7.676347216856874e-14,
+            "gauge_rel": 1.1772801678434643e-14
+          },
+          "dev_probe_b_shifted_E1_l2k0_l3k0": {
+            "radial_e1_abs_au": 6.867279005646838,
+            "grid_rel": 7.022881719245677e-14,
+            "gauge_rel": 4.604320243188694e-14
+          },
+          "dev_probe_b_shifted_E1_l2k0_l3k1": {
+            "radial_e1_abs_au": 3.0224113379407536,
+            "grid_rel": 7.170285913315969e-14,
+            "gauge_rel": 1.322388795488601e-15
+          },
+          "dev_probe_b_shifted_E1_l2k1_l3k0": {
+            "radial_e1_abs_au": 16.25103441129913,
+            "grid_rel": 2.6889598005443427e-14,
+            "gauge_rel": 3.956924584540862e-14
+          },
+          "dev_probe_b_shifted_E1_l2k1_l3k1": {
+            "radial_e1_abs_au": 5.988484649250722,
+            "grid_rel": 1.63145823842494e-14,
+            "gauge_rel": 3.411230862161238e-15
+          }
+        },
+        "responses": {
+          "dev_probe_b_shifted_resp_l0_k0": {
+            "alpha0_au": 292.71971818689053,
+            "alpha_sub_au": 540.9653201993222,
+            "alpha_imag_au": 103.30260257192867,
+            "c3_sp_au": 8.841532407695896,
+            "c6_ss_au": 3907.0901898677334,
+            "trk_sum_rule": 0.9999999999998611,
+            "max_grid_rel": 1.7770749138221555e-12
+          },
+          "dev_probe_b_shifted_resp_l0_k1": {
+            "alpha0_au": 5035.620156209523,
+            "alpha_sub_au": 74668.36408067145,
+            "alpha_imag_au": 943.6564016904287,
+            "c3_sp_au": 44.913323373234505,
+            "c6_ss_au": 184884.48466708494,
+            "trk_sum_rule": 1.0000000000004161,
+            "max_grid_rel": 5.100200415733227e-12
+          }
+        }
+      }
+    },
+    "synthetic_species_queries": {
+      "syn_alkali_dev_n11_l0_j0.5": {
+        "binding_energy_cm": 2032.385445678059,
+        "energy_cm": 32067.61455432194,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_dev"
+      },
+      "syn_alkali_dev_n12_l0_j0.5": {
+        "binding_energy_cm": 1574.4174625785752,
+        "energy_cm": 32525.582537421426,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_dev"
+      },
+      "syn_alkali_dev_n13_l0_j0.5": {
+        "binding_energy_cm": 1255.5011074631152,
+        "energy_cm": 32844.49889253688,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_dev"
+      },
+      "syn_alkali_dev_n11_l1_j1.5": {
+        "binding_energy_cm": 1774.5159120863013,
+        "energy_cm": 32325.484087913697,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_dev"
+      },
+      "syn_alkali_dev_n12_l1_j1.5": {
+        "binding_energy_cm": 1396.511017252105,
+        "energy_cm": 32703.488982747895,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_dev"
+      },
+      "syn_alkali_dev_n13_l1_j1.5": {
+        "binding_energy_cm": 1127.6221373400172,
+        "energy_cm": 32972.37786265998,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_dev"
+      },
+      "syn_alkali_dev_n10_l2_j2.5": {
+        "binding_energy_cm": 1364.4400815538463,
+        "energy_cm": 32735.559918446153,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_dev"
+      },
+      "syn_alkali_dev_n11_l2_j2.5": {
+        "binding_energy_cm": 1104.4115141162047,
+        "energy_cm": 32995.588485883796,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_dev"
+      },
+      "syn_alkali_dev_n12_l2_j2.5": {
+        "binding_energy_cm": 912.2061724604913,
+        "energy_cm": 33187.793827539506,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_dev"
+      },
+      "syn_alkali_dev_n4_l3_j3.5": {
+        "binding_energy_cm": 6886.981348763849,
+        "energy_cm": 27213.01865123615,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_dev"
+      },
+      "syn_alkali_dev_n5_l3_j3.5": {
+        "binding_energy_cm": 4405.648262242514,
+        "energy_cm": 29694.351737757486,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_dev"
+      },
+      "syn_alkali_dev_n6_l3_j3.5": {
+        "binding_energy_cm": 3058.1181737746924,
+        "energy_cm": 31041.881826225308,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_dev"
+      }
+    }
+  }
+}

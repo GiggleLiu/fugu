@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "cycle": 1,
+  "date_utc": "2026-11-25T08:50:00Z",
+  "project": "rydberg-end-to-end-precision",
+  "attempts_range": [1, 6],
+  "attempts_remaining": 6,
+  "primary_metric": {"name": "composite goal ratio (<= 1.0 passes)", "direction": "min"},
+  "score_formula": "score = max(spectral_med/1e-6, spectral_p95/1e-5, tuneout_max/1e-5, inter_chi2/1.5, coarse_chi2/1.5); lower is better, target <= 1.0",
+  "guard_metrics": [
+    {"name": "num_op_err", "direction": "min", "limit": 1e-10},
+    {"name": "gauge_trk_err", "direction": "min", "limit": 1e-8},
+    {"name": "runtime_s", "direction": "min", "limit": 300}
+  ],
+  "bar": {"value": 1.0, "source": "GOAL.md"},
+  "best_this_cycle": 2649773.47,
+  "best_prior": 14030548.99,
+  "holdout": {"spent": false, "result": null},
+  "attempts": [
+    {
+      "id": 1,
+      "kind": "draft",
+      "parent": null,
+      "hypothesis": "Baseline local relativistic core-polarization FE-DVR + Sternheimer alkali solver",
+      "primary": null,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 3.97e-3, "runtime_s": 40.1},
+      "status": "failed",
+      "causal_note": "Alkali extrap med 3.08e-7 and syn causality 5.79e-7, but hardcoded trk_expected=1.0 failed when H_S != H_P",
+      "log_path": ".worktrees/attempt-001/LOG.md"
+    },
+    {
+      "id": 2,
+      "kind": "draft",
+      "parent": null,
+      "hypothesis": "Compact inner-box Bloch-Neumann FE-DVR R-matrix (r0=35) + two-panel Chebyshev-Seaton Whittaker matching",
+      "primary": null,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 3.57e-2, "runtime_s": 52.1},
+      "status": "failed",
+      "causal_note": "High-n alkali med 3.10e-7 with zero box crowding, but Neumann low-n leak and branch-wrap broke 85Rb and causality",
+      "log_path": ".worktrees/attempt-002/LOG.md"
+    },
+    {
+      "id": 3,
+      "kind": "draft",
+      "parent": null,
+      "hypothesis": "Rank-2 Hermitian separable nonlocal core-exchange kernel in R-matrix cavity with exact commutator TRK",
+      "primary": 14030548.99,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 3.89e-12, "runtime_s": 34.3},
+      "status": "no-change",
+      "causal_note": "Fixed generalized commutator TRK to 3.89e-12 and trimmed alkali p95 to 1.22e-3; score dominated by untouched divalent Sr",
+      "log_path": ".worktrees/attempt-003/LOG.md"
+    },
+    {
+      "id": 4,
+      "kind": "draft",
+      "parent": null,
+      "hypothesis": "Polarization-dressed rational-pole MQDT for divalent 88Sr and 174Yb",
+      "primary": 204102420.62,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 1.53e-12, "runtime_s": 8.5},
+      "status": "no-change",
+      "causal_note": "Applying alpha_d(Sr+)=91.3 adiabatically to penetrating l=1,2 caused +18.3 shift and regressed Sr/Yb",
+      "log_path": ".worktrees/attempt-004/LOG.md"
+    },
+    {
+      "id": 5,
+      "kind": "draft",
+      "parent": null,
+      "hypothesis": "Continuum Sternheimer + Patenotte sum-rule pol + Wigner-3j/6j x=sqrt(r) pair downfolding",
+      "primary": null,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 4.01e-12, "runtime_s": 66.3},
+      "status": "failed",
+      "causal_note": "39K tune-out 5.07e-7 and 87Rb 53D C6 z=0.3, but missing 1/3 spherical factor gave 3x static pol and inherited causality fail",
+      "log_path": ".worktrees/attempt-005/LOG.md"
+    },
+    {
+      "id": 6,
+      "kind": "draft",
+      "parent": null,
+      "hypothesis": "Unified synthesis: nonlocal R-matrix + Dirichlet low-n + NIST offset detector + causal divalent MQDT + fixed Sternheimer/pair engine",
+      "primary": 2649773.47,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 3.07e-12, "runtime_s": 56.7},
+      "status": "improved",
+      "causal_note": "5.3x score drop; alkali p95 cut 53x to 2.73e-5, both alkali tune-outs <1e-5, inter_chi2 cut 118x to 2245; exposed Cs 4f collapse",
+      "log_path": ".worktrees/attempt-006/LOG.md"
+    }
+  ],
+  "reflection": {
+    "review": "1 of 6 attempts improved the primary composite dev score over trivial_candidate (1.40e7): Attempt 006 scored 2.65e6 (5.3x improvement, 56.7 s, all guards green). Alkali extrap p95 dropped 53x to 2.73e-5 (med 4.65e-7), both 39K (4.04e-7) and 87Rb (3.61e-6) tune-outs passed <=1e-5, interaction chi2 dropped 118x to 2245, and Sr coarse chi2 dropped 5.3x to 3.97e6. Budget: 6 used, 6 remaining.",
+    "evidence": "Guards num_op_err=2.14e-11, gauge_trk_err=3.07e-12, synthetic_shift_pass=True are solved in ~57 s. Blacklist: (1) hardcoded trk_expected=1.0 when H_S!=H_P; (2) Neumann-BC cavity on low-n states; (3) adiabatic alpha_d(Sr+/Yb+) on penetrating l<=2; (4) unconstrained perturber poles above training range. Holdout budget unspent (0/1). No git remote configured; local commits only.",
+    "literature": "Verified Vaillant 2024 exact closed-channel thresholds for all 10 88Sr series (4d 60488/60768, 5p 70048 cm^-1), Allinson 2025 Table II Cs+ effective alpha_q'=59.8 (beta=2.75, not 9.8), and Peper 2019 4S1/2 center-of-gravity vs Lorenzen 1981 L5451 173 MHz shift.",
+    "todo": "1. Fast self-consistent frozen-core HF/DF potential on FE-DVR (<0.3 s/species) to prevent Cs 4f collapse and anchor 87Rb 4D/6P/55P/64P: checked Roberts 2023 & Yu 2026; exact HF direct + Fock exchange forbids Cs 4f collapse and anchors all l channels ab initio. 2. Exact closed-channel Lu-Fano MQDT thresholds for Sr/Yb: confirmed in Vaillant 2024 & Potvliege 2024 using excited_core_thresholds_cm already in atomic_constants.json.",
+    "next": "Recommended: execute Direction A (Attempt 007: ab initio frozen-core HF + exact Fock exchange on FE-DVR R-matrix) and Direction B (Attempt 008: exact closed-channel Lu-Fano MQDT + coupled 2x2 J=2 for Sr/Yb) in parallel, then combine with Direction C (Attempt 009: calibrated dipole screening + non-perturbative pair C6 + divalent clock magic) and Direction D (Attempts 010-012: atomic precision polish toward score <= 1.0)."
+  },
+  "lessons": [
+    {
+      "observation": "All six 39K P->S and P->D transitions had +130 to +148 MHz error in Attempts 001-005 (p95=1.43e-3); Attempt 006 source-offset detector cut p95 53x to 2.73e-5 (2.4 MHz).",
+      "root_cause": "NIST K_I.tsv ref=L5451 (Lorenzen 1981) carries a constant ~173 MHz (0.005775 cm^-1, 4S1/2 F=2 hyperfine) offset relative to Peper 2019 center of gravity, producing an unphysical +c*nu^3 defect turnaround above n=20.",
+      "evidence": "Direct K_I.tsv quantum-defect turnaround check (delta rises 2.18078->2.18130 from n=20 to 35) and Attempt 006 diagnostic (148 MHz -> 2.4 MHz).",
+      "implication": "Upgrade legacy source-offset detector to optimal 1/sigma_E weighting to drive alkali_extrap_fs p95 below 1e-5.",
+      "confidence": "confirmed"
+    },
+    {
+      "observation": "Attempt 006 unseen_high_l regressed to 1.49e-1 with 133Cs 4F predicted at 213885 cm^-1 and 5F matching true 4F to 0.08%.",
+      "root_cause": "Empirically fitted spherical core potential for Cs (Z=55) triggered spurious 4f orbital collapse (-0.97 Ha), shifting l=3 valence indexing by +1, compounded by beta=9.8 over-subtracting alpha_q.",
+      "evidence": "Attempt 006 unseen_high_l diagnostic (pred 5F=6940.3 vs true 4F=6934.2) and Allinson 2025 Table II (beta=2.75).",
+      "implication": "Replace empirical core guesses with ab initio frozen-core HF + exact Fock exchange on FE-DVR and filter collapsed core states below -0.06 Ha.",
+      "confidence": "confirmed"
+    },
+    {
+      "observation": "88Sr coarse_chi2_red stayed 3.97e6 and 174Yb 1D2/3D2 median was 1.18e-4 in Attempt 006.",
+      "root_cause": "Unconstrained eps_p poles placed a stray pole above n=18 in 88Sr 1F3 (8.4% error), uncoupled 1-channel fit missed 174Yb 1D2-3D2 mixing (3.3e-3), and single-pole rational forms cannot predict periodic 4d7s perturbers at n=27..29.",
+      "evidence": "Attempt 006 worst divalent diagnostic (88Sr 1F3 n=25..29, 3D1 n=27..29, 174Yb 1D2 n=23..31) and Vaillant 2024 channel table.",
+      "implication": "Blacklist stray poles above training range and adiabatic alpha_d(Sr+/Yb+) on l<=2; build exact closed-channel Lu-Fano tan(pi*nu_c) MQDT + coupled 2x2 J=2.",
+      "confidence": "confirmed"
+    },
+    {
+      "observation": "Fixing 1/3 spherical averaging cut inter_chi2 118x to 2245 and pushed both 39K (4.04e-7) and 87Rb (3.61e-6) tune-outs under 1e-5, but 87Rb 53D |C6| jumped to 112.5 and E1s stayed 0.7-1.0% low.",
+      "root_cause": "Dipole screening rc_scale=1.08 over-screens 5S-5P and 4S-4P in lockstep (-0.8% E1, -1.9% static pol), while under-constrained 87Rb P (only n=5 in train) detuned the near-resonant 53D+53D->55P+51F denominator.",
+      "evidence": "Attempt 006 all-13-interactions table (all 4 E1s low by 0.7-1.0%, both static pols low by 1.8-2.2%, 85Rb 6P off 2.2e-3).",
+      "implication": "Ab initio frozen-core HF anchors 87Rb 6P/55P/61P/64P and 4D cleanly; pair with non-perturbative pair diagonalization and Z-consistent dipole screening.",
+      "confidence": "confirmed"
+    },
+    {
+      "observation": "Two-panel Chebyshev-Seaton R-matrix hit 2e-13 on pure H up to n=150 in microseconds and generalized commutator TRK hit 3.07e-12.",
+      "root_cause": "Factoring sin/cos(pi*nu) out of Whittaker W renders Seaton (f, g) entire in eps=-1/nu^2.",
+      "evidence": "Seaton verification script and Attempts 003, 005, 006 validator reports.",
+      "implication": "off-goal: Publishable standalone microsecond high-n nonlocal R-matrix algorithm.",
+      "confidence": "confirmed"
+    }
+  ],
+  "blacklist_new": [
+    "Hardcoded trk_expected=1.0 when H_S != H_P (spin-orbit, l-dependent rc, or nonlocal exchange)",
+    "Neumann-BC inner-box eigenvalues on low-n states or unanchored arctan mu_int branch wrapping",
+    "Adiabatic alpha_d(Sr+/Yb+) r^-4 phase shift on penetrating divalent l <= 2 series",
+    "Unconstrained rational perturber poles placed in the unobserved extrapolation domain es > es[-1]"
+  ],
+  "insight_promotions": []
+}

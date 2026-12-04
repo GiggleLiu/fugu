@@ -1,0 +1,18 @@
+{
+  "status": "precheck_ok",
+  "score": null,
+  "per_instance": [
+    {
+      "instance": "precheck_smoke",
+      "result": "pass",
+      "seconds": 28.517,
+      "detail": "structure, imports, sandbox, and schema valid"
+    }
+  ],
+  "errors": [],
+  "environment": {
+    "kind": "fallback",
+    "image_or_lock": "venv-py3.11.8+macos-sandbox-exec",
+    "reason": "Docker daemon not running; isolated locked .venv + macOS sandbox-exec Seatbelt profile blocking network, private/validator/database/kb/third_party reads, and banned packages"
+  }
+}

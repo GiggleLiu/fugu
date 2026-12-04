@@ -3,9 +3,6 @@
 /_site
 /.knowledge/.raw
 /.knowledge/.figures
-/.knowledge/*.md
-!/.knowledge/INDEX.md
-!/.knowledge/NOTES.md
 /paper/*.aux
 /paper/*.bbl
 /paper/*.blg

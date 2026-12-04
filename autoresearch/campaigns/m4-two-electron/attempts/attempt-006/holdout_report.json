@@ -1,0 +1,76 @@
+{
+  "status": "scored",
+  "instances": "holdout",
+  "track": "all",
+  "elapsed_s": 163.51,
+  "passed_goal": false,
+  "mqdt": {
+    "pass": false,
+    "total_stray_poles": 0,
+    "total_branch_swaps": 2,
+    "tasks": {
+      "sr88_d2_stride3_holdout": {
+        "pass": true,
+        "stray_poles": 0,
+        "branch_swaps": 0,
+        "chi2_red": 948858.4254,
+        "rel_err_p95": 0.0014753701428613787
+      },
+      "sr88_d2_extrap_holdout": {
+        "pass": false,
+        "stray_poles": 0,
+        "branch_swaps": 0,
+        "chi2_red": 34922.6165,
+        "rel_err_p95": 0.0014963743228214514
+      },
+      "yb174_d2_extrap_holdout": {
+        "pass": true,
+        "stray_poles": 0,
+        "branch_swaps": 0,
+        "chi2_red": 62.7823,
+        "rel_err_p95": 6.099544088381093e-06
+      },
+      "sr88_1s0_extrap_holdout": {
+        "pass": false,
+        "stray_poles": 0,
+        "branch_swaps": 0,
+        "chi2_red": 83567.2809,
+        "rel_err_p95": 0.0011549660507099166
+      },
+      "synthetic_d2_holdout": {
+        "pass": false,
+        "stray_poles": 0,
+        "branch_swaps": 2,
+        "chi2_red": 1194770526.0166,
+        "rel_err_p95": 0.22543047338680833
+      }
+    }
+  },
+  "ci_rpa": {
+    "pass": false,
+    "max_zero_shot_magic_rel_err": 0.024293291532661777,
+    "max_alpha0_rel_err": 0.04907949112223268,
+    "tasks": {
+      "ca40_clock": {
+        "pass": false,
+        "magic_zero_shot_rel_err": 0.024293291532661777,
+        "magic_calibrated_abs_err_nm": 11.336310872288891,
+        "alpha0_rel_err": 0.011006388323412945
+      },
+      "yb174_clock": {
+        "pass": false,
+        "magic_zero_shot_rel_err": 0.010872453078641986,
+        "magic_calibrated_abs_err_nm": 20.12361002999478,
+        "alpha0_rel_err": 0.04907949112223268
+      },
+      "be9_static": {
+        "pass": true,
+        "alpha0_rel_err": 0.005711694775416441
+      },
+      "ba138_static": {
+        "pass": true,
+        "alpha0_rel_err": 0.0065570116127180835
+      }
+    }
+  }
+}

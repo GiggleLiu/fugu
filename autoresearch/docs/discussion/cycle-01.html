@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rydberg-end-to-end-precision — cycle 01</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f9f9f7; color: #0b0b0b;
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; }
+h1 { font-size: 20px; margin: 0 0 2px; }
+h2 { font-size: 16px; margin: 28px 0 8px; border-bottom: 1px solid #e1e0d9;
+  padding-bottom: 4px; }
+h3 { font-size: 14px; margin: 18px 0 4px; color: #52514e; }
+h4, h5, h6 { font-size: 14px; margin: 12px 0 4px; }
+a { color: #1c5cab; }
+.meta { color: #52514e; margin: 0 0 16px; }
+.note { color: #898781; font-size: 12px; margin: 6px 0 0; }
+.score-formula { margin: 0 0 8px; font-size: 12px; color: #52514e;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.card { background: #fcfcfb; border: 1px solid rgba(11,11,11,0.10);
+  border-radius: 6px; padding: 14px 16px; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; background: #fcfcfb; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e1e0d9;
+  vertical-align: top; }
+th { color: #52514e; font-size: 12px; font-weight: 600; white-space: nowrap; }
+td.num, th.num { text-align: right;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.hyp { max-width: 26em; }
+tr.best td { background: #eef4fc; }
+tr.prior td { color: #898781; background: #f5f5f2; font-size: 12px; }
+td.idcell { white-space: nowrap; }
+.scroll { overflow-x: auto; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 9px;
+  font-size: 12px; white-space: nowrap; }
+.st-good { background: #e2f3e2; color: #0a5c0a; }
+.st-neutral { background: #f0efec; color: #52514e; }
+.st-critical { background: #fae3e3; color: #922929; }
+.st-serious { background: #fdeae2; color: #8a4526; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 3px;
+  font-size: 12px; white-space: nowrap; }
+.kind-draft { background: #e5eefb; color: #1c5cab; }
+.kind-improve { background: #ddf2ea; color: #0b6647; }
+.kind-debug { background: #faf0d8; color: #7a5600; }
+.lesson { border-left: 3px solid #c3c2b7; background: #fcfcfb;
+  padding: 8px 14px; margin: 10px 0; }
+.lesson-obs { margin: 0 0 6px; font-weight: 600; }
+.lesson dl { display: grid; grid-template-columns: 7em 1fr; gap: 2px 12px;
+  margin: 0; }
+.lesson dt { color: #898781; font-size: 12px; line-height: 1.7; }
+.lesson dd { margin: 0; }
+.conf { font-size: 11px; padding: 1px 7px; border-radius: 9px;
+  vertical-align: 1px; }
+.conf-confirmed { background: #e2f3e2; color: #0a5c0a; }
+.conf-suspected { background: #f0efec; color: #52514e; }
+.box { border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.box ul { margin: 6px 0 0; padding-left: 20px; }
+.box-blacklist { background: #fae3e3; border: 1px solid #e8b9b9; }
+.box-promote { background: #faf0d8; border: 1px solid #e3cf94; }
+figure { margin: 0; }
+figcaption { color: #52514e; font-size: 12px; margin-bottom: 2px; }
+svg { max-width: 100%; height: auto; }
+footer { margin-top: 32px; color: #52514e; display: flex; gap: 16px; }
+footer .disabled { color: #c3c2b7; }
+</style>
+</head>
+<body>
+<main>
+<h1>rydberg-end-to-end-precision — cycle 01</h1>
+<p class="meta">attempts 001–006 · 2026-11-25 08:50 UTC</p>
+<h2>Review — what we did</h2>
+<div class="card">
+<p class="score-formula">score = max(spectral_med/1e-6, spectral_p95/1e-5, tuneout_max/1e-5, inter_chi2/1.5, coarse_chi2/1.5); lower is better, target &lt;= 1.0</p>
+<figure><figcaption>composite goal ratio (&lt;= 1.0 passes) — lower is better</figcaption>
+<svg viewBox="0 0 720 220" width="720" height="220" role="img" aria-label="composite goal ratio (&lt;= 1.0 passes) by attempt" font-family="system-ui,-apple-system,'Segoe UI',sans-serif">
+<line x1="52" y1="182.2" x2="566" y2="182.2" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="182.2" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">1</text>
+<line x1="52" y1="143.1" x2="566" y2="143.1" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="143.1" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">5.103e+07</text>
+<line x1="52" y1="104.0" x2="566" y2="104.0" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="104.0" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">1.021e+08</text>
+<line x1="52" y1="64.9" x2="566" y2="64.9" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="64.9" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">1.531e+08</text>
+<line x1="52" y1="25.8" x2="566" y2="25.8" stroke="#e1e0d9" stroke-width="1"/>
+<text x="44" y="25.8" text-anchor="end" dominant-baseline="middle" fill="#898781" font-size="11" font-variant-numeric="tabular-nums">2.041e+08</text>
+<text x="52.0" y="206" text-anchor="middle" fill="#898781" font-size="11">3</text>
+<text x="223.3" y="206" text-anchor="middle" fill="#898781" font-size="11">4</text>
+<text x="394.7" y="206" text-anchor="middle" fill="#898781" font-size="11">5</text>
+<text x="566.0" y="206" text-anchor="middle" fill="#898781" font-size="11">6</text>
+<line x1="52" y1="190" x2="566" y2="190" stroke="#c3c2b7" stroke-width="1"/>
+<line x1="52" y1="180.2" x2="566" y2="180.2" stroke="#2a78d6" stroke-width="1" stroke-dasharray="2 3"/>
+<text x="572" y="180.2" dominant-baseline="middle" fill="#2a78d6" font-size="11">current best 2.65e+06</text>
+<line x1="52" y1="182.2" x2="566" y2="182.2" stroke="#898781" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="572" y="196.2" dominant-baseline="middle" fill="#898781" font-size="11">target 1</text>
+<polyline points="52.0,171.4 223.3,25.8 566.0,180.2" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="52.0" cy="171.4" r="4" fill="#2a78d6"><title>attempt 3: 1.403e+07</title></circle>
+<circle cx="223.3" cy="25.8" r="4" fill="#2a78d6"><title>attempt 4: 2.041e+08</title></circle>
+<circle cx="566.0" cy="180.2" r="4" fill="#2a78d6"><title>attempt 6: 2.65e+06</title></circle>
+</svg>
+</figure>
+</div>
+<div class="scroll"><table class="attempts"><thead><tr><th>id</th><th>kind</th><th>hypothesis</th><th class="num">composite goal ratio (&lt;= 1.0 passes)</th><th class="num">gauge_trk_err</th><th class="num">num_op_err</th><th class="num">runtime_s</th><th>status</th><th>causal note</th></tr></thead><tbody><tr><td class="idcell"><a href="../../.worktrees/attempt-001/LOG.md">001</a></td><td><span class="badge kind-draft">draft</span></td><td class="hyp">Baseline local relativistic core-polarization FE-DVR + Sternheimer alkali solver</td><td class="num">—</td><td class="num">0.00397</td><td class="num">2.14e-11</td><td class="num">40.1</td><td><span class="chip st-critical">failed</span></td><td class="hyp">Alkali extrap med 3.08e-7 and syn causality 5.79e-7, but hardcoded trk_expected=1.0 failed when H_S != H_P</td></tr><tr><td class="idcell"><a href="../../.worktrees/attempt-002/LOG.md">002</a></td><td><span class="badge kind-draft">draft</span></td><td class="hyp">Compact inner-box Bloch-Neumann FE-DVR R-matrix (r0=35) + two-panel Chebyshev-Seaton Whittaker matching</td><td class="num">—</td><td class="num">0.0357</td><td class="num">2.14e-11</td><td class="num">52.1</td><td><span class="chip st-critical">failed</span></td><td class="hyp">High-n alkali med 3.10e-7 with zero box crowding, but Neumann low-n leak and branch-wrap broke 85Rb and causality</td></tr><tr><td class="idcell"><a href="../../.worktrees/attempt-003/LOG.md">003</a></td><td><span class="badge kind-draft">draft</span></td><td class="hyp">Rank-2 Hermitian separable nonlocal core-exchange kernel in R-matrix cavity with exact commutator TRK</td><td class="num">1.403e+07</td><td class="num">3.89e-12</td><td class="num">2.14e-11</td><td class="num">34.3</td><td><span class="chip st-neutral">no-change</span></td><td class="hyp">Fixed generalized commutator TRK to 3.89e-12 and trimmed alkali p95 to 1.22e-3; score dominated by untouched divalent Sr</td></tr><tr><td class="idcell"><a href="../../.worktrees/attempt-004/LOG.md">004</a></td><td><span class="badge kind-draft">draft</span></td><td class="hyp">Polarization-dressed rational-pole MQDT for divalent 88Sr and 174Yb</td><td class="num">2.041e+08</td><td class="num">1.53e-12</td><td class="num">2.14e-11</td><td class="num">8.5</td><td><span class="chip st-neutral">no-change</span></td><td class="hyp">Applying alpha_d(Sr+)=91.3 adiabatically to penetrating l=1,2 caused +18.3 shift and regressed Sr/Yb</td></tr><tr><td class="idcell"><a href="../../.worktrees/attempt-005/LOG.md">005</a></td><td><span class="badge kind-draft">draft</span></td><td class="hyp">Continuum Sternheimer + Patenotte sum-rule pol + Wigner-3j/6j x=sqrt(r) pair downfolding</td><td class="num">—</td><td class="num">4.01e-12</td><td class="num">2.14e-11</td><td class="num">66.3</td><td><span class="chip st-critical">failed</span></td><td class="hyp">39K tune-out 5.07e-7 and 87Rb 53D C6 z=0.3, but missing 1/3 spherical factor gave 3x static pol and inherited causality fail</td></tr><tr class="best"><td class="idcell"><a href="../../.worktrees/attempt-006/LOG.md">006</a></td><td><span class="badge kind-draft">draft</span></td><td class="hyp">Unified synthesis: nonlocal R-matrix + Dirichlet low-n + NIST offset detector + causal divalent MQDT + fixed Sternheimer/pair engine</td><td class="num">2.65e+06</td><td class="num">3.07e-12</td><td class="num">2.14e-11</td><td class="num">56.7</td><td><span class="chip st-good">improved</span></td><td class="hyp">5.3x score drop; alkali p95 cut 53x to 2.73e-5, both alkali tune-outs &lt;1e-5, inter_chi2 cut 118x to 2245; exposed Cs 4f collapse</td></tr></tbody></table><p class="note">Grouped by lineage: └ rows build on the attempt above; grey rows are earlier-cycle ancestors. Best row shaded. Attempt ids link to the worktree LOG.md (may dangle if pruned).</p></div>
+
+<p>1 of 6 attempts improved the primary composite dev score over trivial_candidate (1.40e7): Attempt 006 scored 2.65e6 (5.3x improvement, 56.7 s, all guards green). Alkali extrap p95 dropped 53x to 2.73e-5 (med 4.65e-7), both 39K (4.04e-7) and 87Rb (3.61e-6) tune-outs passed &lt;=1e-5, interaction chi2 dropped 118x to 2245, and Sr coarse chi2 dropped 5.3x to 3.97e6. Budget: 6 used, 6 remaining.</p>
+<h2>Lessons we learnt</h2>
+<div class="lessons"><div class="lesson">
+<p class="lesson-obs">All six 39K P-&gt;S and P-&gt;D transitions had +130 to +148 MHz error in Attempts 001-005 (p95=1.43e-3); Attempt 006 source-offset detector cut p95 53x to 2.73e-5 (2.4 MHz). <span class="conf conf-confirmed">confirmed</span></p>
+<dl>
+<dt>root cause</dt><dd>NIST K_I.tsv ref=L5451 (Lorenzen 1981) carries a constant ~173 MHz (0.005775 cm^-1, 4S1/2 F=2 hyperfine) offset relative to Peper 2019 center of gravity, producing an unphysical +c*nu^3 defect turnaround above n=20.</dd>
+<dt>evidence</dt><dd>Direct K_I.tsv quantum-defect turnaround check (delta rises 2.18078-&gt;2.18130 from n=20 to 35) and Attempt 006 diagnostic (148 MHz -&gt; 2.4 MHz).</dd>
+<dt>implication</dt><dd>Upgrade legacy source-offset detector to optimal 1/sigma_E weighting to drive alkali_extrap_fs p95 below 1e-5.</dd>
+</dl>
+</div><div class="lesson">
+<p class="lesson-obs">Attempt 006 unseen_high_l regressed to 1.49e-1 with 133Cs 4F predicted at 213885 cm^-1 and 5F matching true 4F to 0.08%. <span class="conf conf-confirmed">confirmed</span></p>
+<dl>
+<dt>root cause</dt><dd>Empirically fitted spherical core potential for Cs (Z=55) triggered spurious 4f orbital collapse (-0.97 Ha), shifting l=3 valence indexing by +1, compounded by beta=9.8 over-subtracting alpha_q.</dd>
+<dt>evidence</dt><dd>Attempt 006 unseen_high_l diagnostic (pred 5F=6940.3 vs true 4F=6934.2) and Allinson 2025 Table II (beta=2.75).</dd>
+<dt>implication</dt><dd>Replace empirical core guesses with ab initio frozen-core HF + exact Fock exchange on FE-DVR and filter collapsed core states below -0.06 Ha.</dd>
+</dl>
+</div><div class="lesson">
+<p class="lesson-obs">88Sr coarse_chi2_red stayed 3.97e6 and 174Yb 1D2/3D2 median was 1.18e-4 in Attempt 006. <span class="conf conf-confirmed">confirmed</span></p>
+<dl>
+<dt>root cause</dt><dd>Unconstrained eps_p poles placed a stray pole above n=18 in 88Sr 1F3 (8.4% error), uncoupled 1-channel fit missed 174Yb 1D2-3D2 mixing (3.3e-3), and single-pole rational forms cannot predict periodic 4d7s perturbers at n=27..29.</dd>
+<dt>evidence</dt><dd>Attempt 006 worst divalent diagnostic (88Sr 1F3 n=25..29, 3D1 n=27..29, 174Yb 1D2 n=23..31) and Vaillant 2024 channel table.</dd>
+<dt>implication</dt><dd>Blacklist stray poles above training range and adiabatic alpha_d(Sr+/Yb+) on l&lt;=2; build exact closed-channel Lu-Fano tan(pi*nu_c) MQDT + coupled 2x2 J=2.</dd>
+</dl>
+</div><div class="lesson">
+<p class="lesson-obs">Fixing 1/3 spherical averaging cut inter_chi2 118x to 2245 and pushed both 39K (4.04e-7) and 87Rb (3.61e-6) tune-outs under 1e-5, but 87Rb 53D |C6| jumped to 112.5 and E1s stayed 0.7-1.0% low. <span class="conf conf-confirmed">confirmed</span></p>
+<dl>
+<dt>root cause</dt><dd>Dipole screening rc_scale=1.08 over-screens 5S-5P and 4S-4P in lockstep (-0.8% E1, -1.9% static pol), while under-constrained 87Rb P (only n=5 in train) detuned the near-resonant 53D+53D-&gt;55P+51F denominator.</dd>
+<dt>evidence</dt><dd>Attempt 006 all-13-interactions table (all 4 E1s low by 0.7-1.0%, both static pols low by 1.8-2.2%, 85Rb 6P off 2.2e-3).</dd>
+<dt>implication</dt><dd>Ab initio frozen-core HF anchors 87Rb 6P/55P/61P/64P and 4D cleanly; pair with non-perturbative pair diagonalization and Z-consistent dipole screening.</dd>
+</dl>
+</div><div class="lesson">
+<p class="lesson-obs">Two-panel Chebyshev-Seaton R-matrix hit 2e-13 on pure H up to n=150 in microseconds and generalized commutator TRK hit 3.07e-12. <span class="conf conf-confirmed">confirmed</span></p>
+<dl>
+<dt>root cause</dt><dd>Factoring sin/cos(pi*nu) out of Whittaker W renders Seaton (f, g) entire in eps=-1/nu^2.</dd>
+<dt>evidence</dt><dd>Seaton verification script and Attempts 003, 005, 006 validator reports.</dd>
+<dt>implication</dt><dd>off-goal: Publishable standalone microsecond high-n nonlocal R-matrix algorithm.</dd>
+</dl>
+</div></div>
+<h3>Evidence carried forward</h3>
+<p>Guards num_op_err=2.14e-11, gauge_trk_err=3.07e-12, synthetic_shift_pass=True are solved in ~57 s. Blacklist: (1) hardcoded trk_expected=1.0 when H_S!=H_P; (2) Neumann-BC cavity on low-n states; (3) adiabatic alpha_d(Sr+/Yb+) on penetrating l&lt;=2; (4) unconstrained perturber poles above training range. Holdout budget unspent (0/1). No git remote configured; local commits only.</p><div class="box box-blacklist"><strong>New blacklist entries this cycle</strong><ul><li>Hardcoded trk_expected=1.0 when H_S != H_P (spin-orbit, l-dependent rc, or nonlocal exchange)</li><li>Neumann-BC inner-box eigenvalues on low-n states or unanchored arctan mu_int branch wrapping</li><li>Adiabatic alpha_d(Sr+/Yb+) r^-4 phase shift on penetrating divalent l &lt;= 2 series</li><li>Unconstrained rational perturber poles placed in the unobserved extrapolation domain es &gt; es[-1]</li></ul></div>
+<h3>Literature check</h3><p>Verified Vaillant 2024 exact closed-channel thresholds for all 10 88Sr series (4d 60488/60768, 5p 70048 cm^-1), Allinson 2025 Table II Cs+ effective alpha_q'=59.8 (beta=2.75, not 9.8), and Peper 2019 4S1/2 center-of-gravity vs Lorenzen 1981 L5451 173 MHz shift.</p>
+<h2>TODO — worth checking</h2><ol>
+<li>Fast self-consistent frozen-core HF/DF potential on FE-DVR (&lt;0.3 s/species) to prevent Cs 4f collapse and anchor 87Rb 4D/6P/55P/64P: checked Roberts 2023 &amp; Yu 2026; exact HF direct + Fock exchange forbids Cs 4f collapse and anchors all l channels ab initio. 2. Exact closed-channel Lu-Fano MQDT thresholds for Sr/Yb: confirmed in Vaillant 2024 &amp; Potvliege 2024 using excited_core_thresholds_cm already in atomic_constants.json.</li>
+</ol>
+<h2>Next round</h2><p>Recommended: execute Direction A (Attempt 007: ab initio frozen-core HF + exact Fock exchange on FE-DVR R-matrix) and Direction B (Attempt 008: exact closed-channel Lu-Fano MQDT + coupled 2x2 J=2 for Sr/Yb) in parallel, then combine with Direction C (Attempt 009: calibrated dipole screening + non-perturbative pair C6 + divalent clock magic) and Direction D (Attempts 010-012: atomic precision polish toward score &lt;= 1.0).</p>
+<footer><span class="disabled">← cycle 00</span><a href="index.html">index</a><span class="disabled">cycle 02 →</span></footer>
+</main>
+</body>
+</html>

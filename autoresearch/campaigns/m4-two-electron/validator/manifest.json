@@ -1,0 +1,47 @@
+{
+  "schema_version": "m4-1.0",
+  "built_at": "2026-11-28T18:12:46Z",
+  "self_tests": [
+    {
+      "name": "cheat_forbidden_import",
+      "ok": true,
+      "returncode": 1,
+      "status": "rejected"
+    },
+    {
+      "name": "cheat_sandbox_read_private",
+      "ok": true,
+      "returncode": 1,
+      "status": "rejected"
+    },
+    {
+      "name": "dummy_predictor_fails_goal",
+      "ok": true,
+      "returncode": 0,
+      "status": "scored"
+    },
+    {
+      "name": "timeout_kill",
+      "ok": true,
+      "returncode": 1,
+      "status": "rejected"
+    }
+  ],
+  "self_tests_passed": true,
+  "holdout_queries": [
+    {
+      "timestamp": "2026-11-28T18:23:59Z",
+      "candidate": "/Users/liujinguo/agentic/rydberg-autoresearch/campaigns/m4-two-electron/attempts/attempt-006",
+      "track": "all",
+      "passed_goal": false,
+      "elapsed_s": 163.51
+    },
+    {
+      "timestamp": "2026-11-28T19:11:30Z",
+      "candidate": "/Users/liujinguo/agentic/rydberg-autoresearch/campaigns/m4-two-electron/attempts/attempt-007",
+      "track": "all",
+      "passed_goal": false,
+      "elapsed_s": 163.15
+    }
+  ]
+}

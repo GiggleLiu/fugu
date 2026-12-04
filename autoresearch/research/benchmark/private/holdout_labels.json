@@ -1,0 +1,3211 @@
+{
+  "schema_version": "1.0",
+  "split": "holdout",
+  "experimental_tasks": {
+    "query_levels": {
+      "lvl_unseen_species_li_7Li_n6_l0_j0.5_23": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 3499.5194,
+        "energy_cm": 39987.64,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n6_l1_j0.5_24": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 3096.3194,
+        "energy_cm": 40390.84,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n6_l1_j1.5_25": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 3096.3194,
+        "energy_cm": 40390.84,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n6_l2_j1.5_26": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 3049.8494,
+        "energy_cm": 40437.31,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n6_l2_j2.5_27": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 3049.8394,
+        "energy_cm": 40437.32,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n7_l0_j0.5_28": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 2519.2594,
+        "energy_cm": 40967.9,
+        "uncertainty_cm": 1.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n7_l1_j0.5_29": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 2269.8094,
+        "energy_cm": 41217.35,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n7_l1_j1.5_30": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 2269.8094,
+        "energy_cm": 41217.35,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n7_l2_j1.5_31": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 2240.6594,
+        "energy_cm": 41246.5,
+        "uncertainty_cm": 1.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n7_l2_j2.5_32": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 2240.6594,
+        "energy_cm": 41246.5,
+        "uncertainty_cm": 1.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n8_l0_j0.5_33": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1900.0594,
+        "energy_cm": 41587.1,
+        "uncertainty_cm": 1.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n8_l1_j0.5_34": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1735.5294,
+        "energy_cm": 41751.63,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n8_l1_j1.5_35": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1735.5294,
+        "energy_cm": 41751.63,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n8_l2_j1.5_36": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1715.8594,
+        "energy_cm": 41771.3,
+        "uncertainty_cm": 1.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n8_l2_j2.5_37": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1715.8594,
+        "energy_cm": 41771.3,
+        "uncertainty_cm": 1.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n9_l0_j0.5_38": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1483.8594,
+        "energy_cm": 42003.3,
+        "uncertainty_cm": 1.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n9_l1_j0.5_39": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1368.8894,
+        "energy_cm": 42118.27,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n9_l1_j1.5_40": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1368.8894,
+        "energy_cm": 42118.27,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n9_l2_j1.5_41": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1355.8594,
+        "energy_cm": 42131.3,
+        "uncertainty_cm": 1.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n9_l2_j2.5_42": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1355.8594,
+        "energy_cm": 42131.3,
+        "uncertainty_cm": 1.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n10_l0_j0.5_43": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1189.1594,
+        "energy_cm": 42298.0,
+        "uncertainty_cm": 10.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n10_l1_j0.5_44": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1107.9994,
+        "energy_cm": 42379.16,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n10_l1_j1.5_45": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1107.9994,
+        "energy_cm": 42379.16,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n10_l2_j1.5_46": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1098.1594,
+        "energy_cm": 42389.0,
+        "uncertainty_cm": 10.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n10_l2_j2.5_47": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 1098.1594,
+        "energy_cm": 42389.0,
+        "uncertainty_cm": 10.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n11_l0_j0.5_48": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 977.1594,
+        "energy_cm": 42510.0,
+        "uncertainty_cm": 10.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n11_l1_j0.5_49": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 918.0594,
+        "energy_cm": 42569.1,
+        "uncertainty_cm": 1.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n11_l1_j1.5_50": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 918.0594,
+        "energy_cm": 42569.1,
+        "uncertainty_cm": 1.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n11_l2_j1.5_51": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 909.1594,
+        "energy_cm": 42578.0,
+        "uncertainty_cm": 10.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n11_l2_j2.5_52": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 909.1594,
+        "energy_cm": 42578.0,
+        "uncertainty_cm": 10.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n12_l1_j0.5_53": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 768.0194,
+        "energy_cm": 42719.14,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n12_l1_j1.5_54": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 768.0194,
+        "energy_cm": 42719.14,
+        "uncertainty_cm": 0.1,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n12_l2_j1.5_55": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 762.1594,
+        "energy_cm": 42725.0,
+        "uncertainty_cm": 10.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_li_7Li_n12_l2_j2.5_56": {
+        "family": "unseen_species_li",
+        "species": "7Li",
+        "binding_energy_cm": 762.1594,
+        "energy_cm": 42725.0,
+        "uncertainty_cm": 10.0,
+        "sub_ppm": false,
+        "source": "NIST ASD (Li_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_na_23Na_n6_l0_j0.5_132": {
+        "family": "unseen_species_na",
+        "species": "23Na",
+        "binding_energy_cm": 5076.833,
+        "energy_cm": 36372.618,
+        "uncertainty_cm": 0.002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Na_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_na_23Na_n7_l0_j0.5_139": {
+        "family": "unseen_species_na",
+        "species": "23Na",
+        "binding_energy_cm": 3437.409,
+        "energy_cm": 38012.042,
+        "uncertainty_cm": 0.002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Na_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_na_23Na_n6_l2_j2.5_140": {
+        "family": "unseen_species_na",
+        "species": "23Na",
+        "binding_energy_cm": 3062.196,
+        "energy_cm": 38387.255,
+        "uncertainty_cm": 0.002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Na_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_na_23Na_n6_l2_j1.5_141": {
+        "family": "unseen_species_na",
+        "species": "23Na",
+        "binding_energy_cm": 3062.183,
+        "energy_cm": 38387.268,
+        "uncertainty_cm": 0.002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Na_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_na_23Na_n6_l4_j3.5_144": {
+        "family": "unseen_species_na",
+        "species": "23Na",
+        "binding_energy_cm": 3048.551,
+        "energy_cm": 38400.9,
+        "uncertainty_cm": 0.002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Na_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_na_23Na_n6_l4_j4.5_145": {
+        "family": "unseen_species_na",
+        "species": "23Na",
+        "binding_energy_cm": 3048.547,
+        "energy_cm": 38400.904,
+        "uncertainty_cm": 0.002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Na_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_na_23Na_n6_l5_j5.5_146": {
+        "family": "unseen_species_na",
+        "species": "23Na",
+        "binding_energy_cm": 3048.304,
+        "energy_cm": 38401.147,
+        "uncertainty_cm": 0.002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Na_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_species_na_23Na_n6_l5_j4.5_147": {
+        "family": "unseen_species_na",
+        "species": "23Na",
+        "binding_energy_cm": 3048.298,
+        "energy_cm": 38401.153,
+        "uncertainty_cm": 0.002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Na_I.tsv, ref=NIST)"
+      },
+      "lvl_unseen_isotope_85Rb_n15_l1_j0.5_471": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 720.1389,
+        "energy_cm": 32970.66,
+        "uncertainty_cm": 0.05,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n15_l1_j1.5_472": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 718.6089,
+        "energy_cm": 32972.19,
+        "uncertainty_cm": 0.05,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n20_l1_j0.5_481": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 364.6689,
+        "energy_cm": 33326.13,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n20_l1_j1.5_482": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 364.0989,
+        "energy_cm": 33326.7,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n25_l1_j0.5_491": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 219.6889,
+        "energy_cm": 33471.11,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n25_l1_j1.5_492": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 219.3689,
+        "energy_cm": 33471.43,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n30_l1_j1.5_501": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 146.5389,
+        "energy_cm": 33544.26,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n30_l1_j0.5_502": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 146.5389,
+        "energy_cm": 33544.26,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n35_l1_j0.5_511": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 104.6889,
+        "energy_cm": 33586.11,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n35_l1_j1.5_512": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 104.6889,
+        "energy_cm": 33586.11,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n40_l0_j0.5_526": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 80.3989,
+        "energy_cm": 33610.4,
+        "uncertainty_cm": 0.3,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n40_l1_j1.5_527": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 78.4589,
+        "energy_cm": 33612.34,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n40_l1_j0.5_528": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 78.4589,
+        "energy_cm": 33612.34,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n40_l2_j2.5_534": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 73.2989,
+        "energy_cm": 33617.5,
+        "uncertainty_cm": 0.3,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n40_l2_j1.5_535": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 73.2989,
+        "energy_cm": 33617.5,
+        "uncertainty_cm": 0.3,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n45_l0_j0.5_551": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 62.3989,
+        "energy_cm": 33628.4,
+        "uncertainty_cm": 0.3,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n45_l1_j0.5_552": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 60.9989,
+        "energy_cm": 33629.8,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n45_l1_j1.5_553": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 60.9989,
+        "energy_cm": 33629.8,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n45_l2_j1.5_559": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 57.2989,
+        "energy_cm": 33633.5,
+        "uncertainty_cm": 0.3,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n45_l2_j2.5_560": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 57.2989,
+        "energy_cm": 33633.5,
+        "uncertainty_cm": 0.3,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n50_l0_j0.5_576": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 49.7989,
+        "energy_cm": 33641.0,
+        "uncertainty_cm": 0.3,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n50_l1_j1.5_577": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 48.7889,
+        "energy_cm": 33642.01,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n50_l1_j0.5_578": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 48.7889,
+        "energy_cm": 33642.01,
+        "uncertainty_cm": 0.06,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n50_l2_j1.5_584": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 46.0989,
+        "energy_cm": 33644.7,
+        "uncertainty_cm": 0.3,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_unseen_isotope_85Rb_n50_l2_j2.5_585": {
+        "family": "unseen_isotope",
+        "species": "85Rb",
+        "binding_energy_cm": 46.0989,
+        "energy_cm": 33644.7,
+        "uncertainty_cm": 0.3,
+        "sub_ppm": false,
+        "source": "NIST ASD (Rb_I.tsv, ref=L9039)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n19_l0_j0.5_752": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 491.0151125,
+        "energy_cm": 30915.45262,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n19_l1_j0.5_756": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 462.2991425,
+        "energy_cm": 30944.16859,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n20_l0_j0.5_760": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 431.3673925,
+        "energy_cm": 30975.10034,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n19_l2_j2.5_767": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 401.4354225,
+        "energy_cm": 31005.03231,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n21_l0_j0.5_768": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 381.9641825,
+        "energy_cm": 31024.50355,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n17_l3_j3.5_769": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 381.1850125,
+        "energy_cm": 31025.28272,
+        "uncertainty_cm": 0.00017,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L4940)"
+      },
+      "lvl_unseen_high_l_133Cs_n17_l3_j2.5_770": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 381.1786625,
+        "energy_cm": 31025.28907,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n17_l4_j3.5_771": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 380.0194125,
+        "energy_cm": 31026.44832,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n21_l1_j0.5_772": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 362.1545825,
+        "energy_cm": 31044.31315,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n20_l2_j2.5_775": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 356.9507225,
+        "energy_cm": 31049.51701,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n22_l0_j0.5_776": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 340.5871725,
+        "energy_cm": 31065.88056,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n18_l3_j3.5_777": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 339.9373125,
+        "energy_cm": 31066.53042,
+        "uncertainty_cm": 0.00016,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L4940)"
+      },
+      "lvl_unseen_high_l_133Cs_n18_l3_j2.5_778": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 339.9319125,
+        "energy_cm": 31066.53582,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n18_l4_j3.5_779": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 338.9533825,
+        "energy_cm": 31067.51435,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n22_l1_j0.5_780": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 323.8698325,
+        "energy_cm": 31082.5979,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n21_l2_j2.5_783": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 319.4705625,
+        "energy_cm": 31086.99717,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n23_l0_j0.5_784": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 305.5872125,
+        "energy_cm": 31100.88052,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n19_l3_j3.5_785": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 305.0391425,
+        "energy_cm": 31101.42859,
+        "uncertainty_cm": 0.00017,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L6284)"
+      },
+      "lvl_unseen_high_l_133Cs_n19_l3_j2.5_786": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 305.0345225,
+        "energy_cm": 31101.43321,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n19_l4_j3.5_787": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 304.2025525,
+        "energy_cm": 31102.26518,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n23_l1_j0.5_788": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 291.3504025,
+        "energy_cm": 31115.11733,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n23_l1_j1.5_789": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 290.3773325,
+        "energy_cm": 31116.0904,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L6284)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n22_l2_j2.5_791": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 287.5979025,
+        "energy_cm": 31118.86983,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n24_l0_j0.5_792": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 275.7178625,
+        "energy_cm": 31130.74987,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n20_l3_j3.5_793": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 275.2515825,
+        "energy_cm": 31131.21615,
+        "uncertainty_cm": 0.00016,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L6284)"
+      },
+      "lvl_unseen_high_l_133Cs_n20_l3_j2.5_794": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 275.2476125,
+        "energy_cm": 31131.22012,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n20_l4_j3.5_795": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 274.5320325,
+        "energy_cm": 31131.9357,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n24_l1_j0.5_796": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 263.4943325,
+        "energy_cm": 31142.9734,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n23_l2_j2.5_799": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 260.2676625,
+        "energy_cm": 31146.20007,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n25_l0_j0.5_800": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 250.0233425,
+        "energy_cm": 31156.44439,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n21_l3_j3.5_801": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 249.6230325,
+        "energy_cm": 31156.8447,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L6284)"
+      },
+      "lvl_unseen_high_l_133Cs_n21_l3_j2.5_802": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 249.6195325,
+        "energy_cm": 31156.8482,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n21_l4_j3.5_803": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 249.0017825,
+        "energy_cm": 31157.46595,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n25_l1_j0.5_804": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 239.4504625,
+        "energy_cm": 31167.01727,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n25_l1_j1.5_805": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 238.7251625,
+        "energy_cm": 31167.74257,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L6284)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n24_l2_j2.5_807": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 236.6558625,
+        "energy_cm": 31169.81187,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n22_l3_j3.5_808": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 227.4138125,
+        "energy_cm": 31179.05392,
+        "uncertainty_cm": 0.00017,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L6284)"
+      },
+      "lvl_unseen_high_l_133Cs_n22_l3_j2.5_809": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 227.4108125,
+        "energy_cm": 31179.05692,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n22_l4_j3.5_810": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 226.8720625,
+        "energy_cm": 31179.59567,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_133Cs_n25_l2_j2.5_812": {
+        "family": "alkali_extrap_fs",
+        "species": "133Cs",
+        "binding_energy_cm": 216.1171025,
+        "energy_cm": 31190.35063,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n23_l3_j3.5_813": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 208.0420325,
+        "energy_cm": 31198.4257,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L6284)"
+      },
+      "lvl_unseen_high_l_133Cs_n23_l3_j2.5_814": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 208.0394325,
+        "energy_cm": 31198.4283,
+        "uncertainty_cm": 0.0002,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n23_l4_j3.5_815": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 207.5683725,
+        "energy_cm": 31198.89936,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n24_l3_j3.5_816": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 191.0439025,
+        "energy_cm": 31215.42383,
+        "uncertainty_cm": 0.00017,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057,L6284)"
+      },
+      "lvl_unseen_high_l_133Cs_n24_l3_j2.5_817": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 191.0415325,
+        "energy_cm": 31215.4262,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n24_l4_j3.5_818": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 190.6259725,
+        "energy_cm": 31215.84176,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_unseen_high_l_133Cs_n25_l4_j3.5_821": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "binding_energy_cm": 175.6776025,
+        "energy_cm": 31230.79013,
+        "uncertainty_cm": 0.00015,
+        "sub_ppm": true,
+        "source": "NIST ASD (Cs_I.tsv, ref=L7057)"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n56_l0_j0.5_859": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 39.26028052,
+        "energy_cm": 33651.54455948,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n57_l0_j0.5_860": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 37.81618816,
+        "energy_cm": 33652.98865184,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n58_l0_j0.5_861": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 36.45032991,
+        "energy_cm": 33654.35451009,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n59_l0_j0.5_862": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 35.15714528,
+        "energy_cm": 33655.64769472,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n60_l0_j0.5_863": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 33.93156742,
+        "energy_cm": 33656.87327258,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n61_l0_j0.5_864": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 32.76904985,
+        "energy_cm": 33658.03579015,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n62_l0_j0.5_865": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 31.66518952,
+        "energy_cm": 33659.13965048,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n63_l0_j0.5_866": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 30.61618048,
+        "energy_cm": 33660.18865952,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n64_l0_j0.5_867": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 29.6184836,
+        "energy_cm": 33661.1863564,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n65_l0_j0.5_868": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 28.66875991,
+        "energy_cm": 33662.13608009,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table III"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n57_l2_j1.5_902": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 35.43139834,
+        "energy_cm": 33655.37344166,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table IV"
+      },
+      "lvl_alkali_extrap_fs_87Rb_n57_l2_j2.5_935": {
+        "family": "alkali_extrap_fs",
+        "species": "87Rb",
+        "binding_energy_cm": 35.42932358,
+        "energy_cm": 33655.37551642,
+        "uncertainty_cm": 2.6685e-05,
+        "sub_ppm": true,
+        "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] Table V"
+      },
+      "lvl_alkali_extrap_fs_39K_n66_l1_j0.5_963": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 26.5530981,
+        "energy_cm": 34983.2608729,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n66_l1_j1.5_964": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 26.5505794,
+        "energy_cm": 34983.2633916,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n68_l1_j0.5_965": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 24.9749351,
+        "energy_cm": 34984.8390359,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n68_l1_j1.5_966": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 24.9726384,
+        "energy_cm": 34984.8413326,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n70_l1_j0.5_967": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 23.5333948,
+        "energy_cm": 34986.2805762,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n70_l1_j1.5_968": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 23.5312945,
+        "energy_cm": 34986.2826765,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n72_l1_j0.5_969": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 22.2131537,
+        "energy_cm": 34987.6008173,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n72_l1_j1.5_970": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 22.211226,
+        "energy_cm": 34987.602745,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n76_l1_j0.5_971": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 19.8853783,
+        "energy_cm": 34989.9285927,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n76_l1_j1.5_972": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 19.8837472,
+        "energy_cm": 34989.9302238,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n80_l1_j0.5_973": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 17.9052166,
+        "energy_cm": 34991.9087544,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n80_l1_j1.5_974": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 17.9038254,
+        "energy_cm": 34991.9101456,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n84_l1_j0.5_975": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 16.2067482,
+        "energy_cm": 34993.6072228,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n84_l1_j1.5_976": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 16.2055471,
+        "energy_cm": 34993.6084239,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n88_l1_j0.5_977": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 14.7389673,
+        "energy_cm": 34995.0750037,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n88_l1_j1.5_978": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 14.7379312,
+        "energy_cm": 34995.0760398,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n92_l1_j0.5_979": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 13.4619226,
+        "energy_cm": 34996.3520484,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n92_l1_j1.5_980": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 13.4610131,
+        "energy_cm": 34996.3529579,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n96_l1_j0.5_981": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 12.3439309,
+        "energy_cm": 34997.4700401,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n96_l1_j1.5_982": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 12.3431326,
+        "energy_cm": 34997.4708384,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n100_l1_j0.5_983": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 11.3596358,
+        "energy_cm": 34998.4543352,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_alkali_extrap_fs_39K_n100_l1_j1.5_984": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "binding_energy_cm": 11.358932,
+        "energy_cm": 34998.455039,
+        "uncertainty_cm": 1.8e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table II"
+      },
+      "lvl_divalent_perturbed_88Sr_n33_l2_j1_1106": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 119.17771,
+        "energy_cm": 45813.02249,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n36_l2_j1_1109": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 98.72184,
+        "energy_cm": 45833.47836,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n39_l2_j1_1112": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 83.10848,
+        "energy_cm": 45849.09172,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n42_l2_j1_1115": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 70.92341,
+        "energy_cm": 45861.27679,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n45_l2_j1_1118": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 61.23263,
+        "energy_cm": 45870.96757,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_88Sr_n48_l2_j1_1121": {
+        "family": "divalent_perturbed",
+        "species": "88Sr",
+        "binding_energy_cm": 53.39944,
+        "energy_cm": 45878.80076,
+        "uncertainty_cm": 0.001,
+        "sub_ppm": false,
+        "source": "Vaillant, Jones & Potvliege (2024) [arXiv:2403.08742] / mqdtfit driver3D1.py"
+      },
+      "lvl_divalent_perturbed_174Yb_n56_l2_j2_1318": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 38.646026,
+        "energy_cm": 50404.424367,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n56_l2_j2_1319": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 38.698196,
+        "energy_cm": 50404.372197,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n57_l2_j2_1320": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 37.235384,
+        "energy_cm": 50405.835009,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n57_l2_j2_1321": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 37.284751,
+        "energy_cm": 50405.785642,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n58_l2_j2_1322": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 35.900594,
+        "energy_cm": 50407.169799,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n58_l2_j2_1323": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 35.947293,
+        "energy_cm": 50407.1231,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n59_l2_j2_1324": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 34.636386,
+        "energy_cm": 50408.434007,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n59_l2_j2_1325": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 34.68055,
+        "energy_cm": 50408.389843,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n60_l2_j2_1326": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 33.437756,
+        "energy_cm": 50409.632637,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n60_l2_j2_1327": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 33.479719,
+        "energy_cm": 50409.590674,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n61_l2_j2_1328": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 32.300236,
+        "energy_cm": 50410.770157,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n61_l2_j2_1329": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 32.340064,
+        "energy_cm": 50410.730329,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n62_l2_j2_1330": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 31.219755,
+        "energy_cm": 50411.850638,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n62_l2_j2_1331": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 31.257648,
+        "energy_cm": 50411.812745,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n63_l2_j2_1332": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 30.192645,
+        "energy_cm": 50412.877748,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n63_l2_j2_1333": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 30.228803,
+        "energy_cm": 50412.84159,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n64_l2_j2_1334": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 29.215435,
+        "energy_cm": 50413.854958,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n64_l2_j2_1335": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 29.249659,
+        "energy_cm": 50413.820734,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n65_l2_j2_1336": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 28.284925,
+        "energy_cm": 50414.785468,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n65_l2_j2_1337": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 28.317414,
+        "energy_cm": 50414.752979,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n66_l2_j2_1338": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 27.397978,
+        "energy_cm": 50415.672415,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n66_l2_j2_1339": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 27.429133,
+        "energy_cm": 50415.64126,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n67_l2_j2_1340": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 26.552326,
+        "energy_cm": 50416.518067,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n67_l2_j2_1341": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 26.582014,
+        "energy_cm": 50416.488379,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n68_l2_j2_1342": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 25.745101,
+        "energy_cm": 50417.325292,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n68_l2_j2_1343": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 25.773454,
+        "energy_cm": 50417.296939,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n69_l2_j2_1344": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 24.974301,
+        "energy_cm": 50418.096092,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n69_l2_j2_1345": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 25.001187,
+        "energy_cm": 50418.069206,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n70_l2_j2_1346": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 24.237392,
+        "energy_cm": 50418.833001,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n70_l2_j2_1347": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 24.263276,
+        "energy_cm": 50418.807117,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n71_l2_j2_1348": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 23.532704,
+        "energy_cm": 50419.537689,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n71_l2_j2_1349": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 23.557521,
+        "energy_cm": 50419.512872,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n72_l2_j2_1350": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 22.858371,
+        "energy_cm": 50420.212022,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n72_l2_j2_1351": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 22.882054,
+        "energy_cm": 50420.188339,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n73_l2_j2_1352": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 22.212657,
+        "energy_cm": 50420.857736,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n73_l2_j2_1353": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 22.235273,
+        "energy_cm": 50420.83512,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n74_l2_j2_1354": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 21.593896,
+        "energy_cm": 50421.476497,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n74_l2_j2_1355": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 21.615278,
+        "energy_cm": 50421.455115,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n75_l2_j2_1356": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 21.000486,
+        "energy_cm": 50422.069907,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n75_l2_j2_1357": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 21.021233,
+        "energy_cm": 50422.04916,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n76_l2_j2_1358": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 20.431158,
+        "energy_cm": 50422.639235,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n76_l2_j2_1359": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 20.451239,
+        "energy_cm": 50422.619154,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n77_l2_j2_1360": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 19.884981,
+        "energy_cm": 50423.185412,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n77_l2_j2_1361": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 19.904127,
+        "energy_cm": 50423.166266,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n78_l2_j2_1362": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 19.360217,
+        "energy_cm": 50423.710176,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n78_l2_j2_1363": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 19.378564,
+        "energy_cm": 50423.691829,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n79_l2_j2_1364": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 18.855935,
+        "energy_cm": 50424.214458,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n79_l2_j2_1365": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 18.873547,
+        "energy_cm": 50424.196846,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n80_l2_j2_1366": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 18.371133,
+        "energy_cm": 50424.69926,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_divalent_perturbed_174Yb_n80_l2_j2_1367": {
+        "family": "divalent_perturbed",
+        "species": "174Yb",
+        "binding_energy_cm": 18.388278,
+        "energy_cm": 50424.682115,
+        "uncertainty_cm": 1e-05,
+        "sub_ppm": true,
+        "source": "Potvliege (2024) [arXiv:2403.11783] / mqdtfit ytterbiumD2data.dat (Aymar et al. / Lehec et al.)"
+      },
+      "lvl_unseen_isotope_171Yb_n8_l0_j1_1479": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 8828.03,
+        "energy_cm": 41615.04,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n8_l0_j0_1480": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 8503.29,
+        "energy_cm": 41939.78,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n8_l1_j0_1481": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 6828.8,
+        "energy_cm": 43614.27,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n8_l1_j1_1482": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 6783.69,
+        "energy_cm": 43659.38,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n8_l1_j2_1483": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 6637.38,
+        "energy_cm": 43805.69,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n8_l1_j1_1484": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 6425.47,
+        "energy_cm": 44017.6,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n10_l1_j0_1489": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 3033.25,
+        "energy_cm": 47409.82,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n10_l1_j1_1490": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 3022.14,
+        "energy_cm": 47420.93,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n10_l1_j2_1491": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 2971.97,
+        "energy_cm": 47471.1,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n10_l1_j1_1492": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 2944.24,
+        "energy_cm": 47498.83,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n12_l1_j0_1497": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 1724.0,
+        "energy_cm": 48719.07,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n12_l1_j1_1498": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 1723.9,
+        "energy_cm": 48719.17,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n12_l1_j2_1499": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 1681.36,
+        "energy_cm": 48761.71,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n12_l1_j1_1500": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 1681.26,
+        "energy_cm": 48761.81,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n10_l0_j1_1502": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 3565.97,
+        "energy_cm": 46877.1,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n12_l0_j1_1504": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 1923.36,
+        "energy_cm": 48519.71,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n14_l0_j1_1506": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 1200.7069824,
+        "energy_cm": 49242.3630176,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n16_l0_j1_1508": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 821.1775861,
+        "energy_cm": 49621.8924139,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n18_l0_j1_1510": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 596.806161,
+        "energy_cm": 49846.263839,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n20_l0_j1_1512": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 453.2453957,
+        "energy_cm": 49989.8246043,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n8_l2_j1_1523": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 3998.11,
+        "energy_cm": 46444.96,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n10_l2_j1_1525": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 2087.7421913,
+        "energy_cm": 48355.3278087,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n12_l2_j1_1527": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 1282.5354093,
+        "energy_cm": 49160.5345907,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n14_l2_j1_1529": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 867.0571445,
+        "energy_cm": 49576.0128555,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n16_l2_j1_1531": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 625.0588855,
+        "energy_cm": 49818.0111145,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n18_l2_j1_1533": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 471.8597288,
+        "energy_cm": 49971.2102712,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n20_l2_j1_1535": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 368.7858942,
+        "energy_cm": 50074.2841058,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n8_l2_j2_1546": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 4037.45,
+        "energy_cm": 46405.62,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n8_l2_j2_1547": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 3975.38,
+        "energy_cm": 46467.69,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n8_l2_j3_1550": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 3962.42,
+        "energy_cm": 46480.65,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n10_l2_j3_1552": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 2087.7421913,
+        "energy_cm": 48355.3278087,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n12_l2_j3_1554": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 1282.5354093,
+        "energy_cm": 49160.5345907,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n14_l2_j3_1556": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 867.0571445,
+        "energy_cm": 49576.0128555,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n16_l2_j3_1558": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 625.0588855,
+        "energy_cm": 49818.0111145,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n18_l2_j3_1560": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 471.8597288,
+        "energy_cm": 49971.2102712,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n20_l2_j3_1562": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 368.7858942,
+        "energy_cm": 50074.2841058,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      },
+      "lvl_unseen_isotope_171Yb_n10_l0_j0_1573": {
+        "family": "unseen_isotope",
+        "species": "171Yb",
+        "binding_energy_cm": 3549.93,
+        "energy_cm": 46893.14,
+        "uncertainty_cm": 0.01,
+        "sub_ppm": false,
+        "source": "rydcalc Yb171_NIST.txt (NIST ASD / Peper et al. PRX 2025)"
+      }
+    },
+    "query_transitions": {
+      "tr_alkali_extrap_fs_39K_3": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 84.493027,
+        "uncertainty_GHz": 2e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table IV"
+      },
+      "tr_alkali_extrap_fs_39K_4": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 80.347017,
+        "uncertainty_GHz": 1e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table IV"
+      },
+      "tr_alkali_extrap_fs_39K_5": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 77.535721,
+        "uncertainty_GHz": 2e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table IV"
+      },
+      "tr_alkali_extrap_fs_39K_6": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 85.052474,
+        "uncertainty_GHz": 1.9e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table IV"
+      },
+      "tr_alkali_extrap_fs_39K_13": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 90.302892,
+        "uncertainty_GHz": 1.4e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table V"
+      },
+      "tr_alkali_extrap_fs_39K_14": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 90.313359,
+        "uncertainty_GHz": 1e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table V"
+      },
+      "tr_alkali_extrap_fs_39K_15": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 75.504404,
+        "uncertainty_GHz": 1.4e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table V"
+      },
+      "tr_alkali_extrap_fs_39K_16": {
+        "family": "alkali_extrap_fs",
+        "species": "39K",
+        "frequency_GHz": 75.495704,
+        "uncertainty_GHz": 9e-06,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table V"
+      },
+      "tr_unseen_high_l_39K_25": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 26.240076,
+        "uncertainty_GHz": 1.5e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VI"
+      },
+      "tr_unseen_high_l_39K_26": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 21.349724,
+        "uncertainty_GHz": 1.3e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VI"
+      },
+      "tr_unseen_high_l_39K_27": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 18.74666,
+        "uncertainty_GHz": 1.1e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VI"
+      },
+      "tr_unseen_high_l_39K_30": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 146.16236,
+        "uncertainty_GHz": 4e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VII"
+      },
+      "tr_unseen_high_l_39K_31": {
+        "family": "unseen_high_l",
+        "species": "39K",
+        "frequency_GHz": 123.99316,
+        "uncertainty_GHz": 5e-05,
+        "sub_ppm": true,
+        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] Table VII"
+      },
+      "tr_unseen_high_l_133Cs_38": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "frequency_GHz": 26.168411,
+        "uncertainty_GHz": 1.7e-06,
+        "sub_ppm": true,
+        "source": "Bai et al., PRA 108, 022804 (2023) [arXiv:2304.07974] Table I"
+      },
+      "tr_unseen_high_l_133Cs_39": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "frequency_GHz": 26.1596197,
+        "uncertainty_GHz": 3e-06,
+        "sub_ppm": true,
+        "source": "Bai et al., PRA 108, 022804 (2023) [arXiv:2304.07974] Table I"
+      },
+      "tr_unseen_high_l_133Cs_40": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "frequency_GHz": 24.5906056,
+        "uncertainty_GHz": 4e-06,
+        "sub_ppm": true,
+        "source": "Bai et al., PRA 108, 022804 (2023) [arXiv:2304.07974] Table I"
+      },
+      "tr_unseen_high_l_133Cs_41": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "frequency_GHz": 24.5823252,
+        "uncertainty_GHz": 2.1e-06,
+        "sub_ppm": true,
+        "source": "Bai et al., PRA 108, 022804 (2023) [arXiv:2304.07974] Table I"
+      },
+      "tr_unseen_high_l_133Cs_42": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "frequency_GHz": 23.1371463,
+        "uncertainty_GHz": 1.9e-06,
+        "sub_ppm": true,
+        "source": "Bai et al., PRA 108, 022804 (2023) [arXiv:2304.07974] Table I"
+      },
+      "tr_unseen_high_l_133Cs_43": {
+        "family": "unseen_high_l",
+        "species": "133Cs",
+        "frequency_GHz": 23.1293529,
+        "uncertainty_GHz": 3.6e-06,
+        "sub_ppm": true,
+        "source": "Bai et al., PRA 108, 022804 (2023) [arXiv:2304.07974] Table I"
+      }
+    },
+    "query_interactions": {
+      "ix_wl_7Li_tune_out_0": {
+        "kind": "tune_out_nm",
+        "species": "7Li",
+        "value": 670.9716,
+        "uncertainty": 0.0026,
+        "unit": "nm",
+        "source": "Holmgren et al., PRA 85, 042505 (2012) / Leonard et al."
+      },
+      "ix_wl_133Cs_tune_out_3": {
+        "kind": "tune_out_nm",
+        "species": "133Cs",
+        "value": 880.25,
+        "uncertainty": 0.04,
+        "unit": "nm",
+        "source": "Ratkata et al., PRA 104, 062813 (2021)"
+      },
+      "ix_wl_174Yb_magic_5": {
+        "kind": "magic_nm",
+        "species": "174Yb",
+        "value": 759.355,
+        "uncertainty": 0.001,
+        "unit": "nm",
+        "source": "Barber et al., PRL 100, 103002 (2008)"
+      },
+      "ix_e1_133Cs_3": {
+        "kind": "e1_reduced_ea0",
+        "species": "133Cs",
+        "value": 4.5057,
+        "uncertainty": 0.0016,
+        "unit": "ea0",
+        "source": "Toh et al. (2019); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134]"
+      },
+      "ix_e1_133Cs_4": {
+        "kind": "e1_reduced_ea0",
+        "species": "133Cs",
+        "value": 6.3349,
+        "uncertainty": 0.0024,
+        "unit": "ea0",
+        "source": "Toh et al. (2019); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134]"
+      },
+      "ix_e1_133Cs_5": {
+        "kind": "e1_reduced_ea0",
+        "species": "133Cs",
+        "value": 9.65,
+        "uncertainty": 0.018,
+        "unit": "ea0",
+        "source": "Pucher et al. (2020); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134] Eq. (12)"
+      },
+      "ix_e1_133Cs_6": {
+        "kind": "e1_reduced_ea0",
+        "species": "133Cs",
+        "value": 2.033,
+        "uncertainty": 0.005,
+        "unit": "ea0",
+        "source": "Toh et al. (2019); Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134]"
+      },
+      "ix_pol_133Cs_0": {
+        "kind": "vector_pol_1064nm_au",
+        "species": "133Cs",
+        "value": -10.0,
+        "uncertainty": 5.0,
+        "unit": "au",
+        "source": "Patenotte et al., PRA (2026) [arXiv:2603.24789] (refutes naive SOS ~1800 a.u.)"
+      },
+      "ix_pol_133Cs_1": {
+        "kind": "vector_pol_1064nm_au",
+        "species": "133Cs",
+        "value": 2.0,
+        "uncertainty": 12.0,
+        "unit": "au",
+        "source": "Patenotte et al., PRA (2026) [arXiv:2603.24789]"
+      },
+      "ix_pol_133Cs_2": {
+        "kind": "vector_pol_1064nm_au",
+        "species": "133Cs",
+        "value": -15.0,
+        "uncertainty": 2.0,
+        "unit": "au",
+        "source": "Patenotte et al., PRA (2026) [arXiv:2603.24789]"
+      },
+      "ix_pol_133Cs_3": {
+        "kind": "tensor_pol_1064nm_au",
+        "species": "133Cs",
+        "value": -6.0,
+        "uncertainty": 11.0,
+        "unit": "au",
+        "source": "Patenotte et al., PRA (2026) [arXiv:2603.24789]"
+      },
+      "ix_pol_133Cs_5": {
+        "kind": "static_pol_au",
+        "species": "133Cs",
+        "value": 400.9,
+        "uncertainty": 0.7,
+        "unit": "au",
+        "source": "Amini & Gould, PRL 91, 153001 (2003); Gregoire et al. (2015)"
+      },
+      "ix_pair_87Rb_2": {
+        "kind": "|C6|",
+        "species": "87Rb",
+        "value": 8500.0,
+        "uncertainty": 300.0,
+        "unit": "GHz*um^6",
+        "source": "Beguin et al., PRL 110, 263201 (2013) [arXiv:1302.4262] Table I"
+      },
+      "ix_pair_171Yb_4": {
+        "kind": "C6",
+        "species": "171Yb",
+        "value": 34.0,
+        "uncertainty": 3.0,
+        "unit": "GHz*um^6",
+        "source": "Peper et al., PRX 15, 011009 (2025) [arXiv:2406.01482] Fig. 6"
+      },
+      "ix_pair_171Yb_5": {
+        "kind": "forster_defect_zero_field_MHz",
+        "species": "171Yb",
+        "value": 3.0,
+        "uncertainty": 2.0,
+        "unit": "MHz",
+        "source": "Peper et al., PRX 15, 011009 (2025) [arXiv:2406.01482] Fig. 7"
+      }
+    }
+  },
+  "exact_operator_tasks": {
+    "hydrogen": {
+      "e1_pairs": {
+        "H_E1_2_0_3_1": 3.064815406570516,
+        "H_E1_10_1_12_2": 17.350864270455443,
+        "H_E1_35_2_33_3": 111.71887690823138,
+        "H_E1_75_0_76_1": 1886.619152692357,
+        "H_E1_75_1_78_2": 360.9380345672667,
+        "H_E1_120_0_120_1": -21599.249986978713,
+        "H_E1_120_1_125_2": 402.9571634565244,
+        "H_E1_148_0_150_1": 2511.40540144175,
+        "H_E1_150_1_145_2": 550.3942901588873,
+        "H_E1_150_2_149_3": 7071.026522497729
+      },
+      "e2_pairs": {
+        "H_E2_2_0_4_2": -7.896777501020992,
+        "H_E2_30_1_32_3": -177450.02379056945,
+        "H_E2_60_0_61_2": -12220429.664313676
+      },
+      "static_pol_ns": {
+        "H_alpha0_2S": 120.0,
+        "H_alpha0_10S": 1035000.0,
+        "H_alpha0_35S": 1843517812.5,
+        "H_alpha0_75S": 178089257812.5,
+        "H_alpha0_125S": 3815551757812.5,
+        "H_alpha0_149S": 10944251682004.5
+      },
+      "c6_1s_1s_au": 6.499026705405839
+    },
+    "operators": {
+      "holdout_local_k": {
+        "name": "holdout_local_k",
+        "is_nonlocal": false,
+        "verification": {
+          "max_energy_grid_rel": 2.514259116167153e-13,
+          "max_e1_grid_rel": 7.676296930693185e-12,
+          "max_gauge_rel": 1.6960245052061846e-12,
+          "max_resp_grid_rel": 5.828651323753057e-12
+        },
+        "energies": {
+          "holdout_local_k_E_l0_k0": {
+            "energy_au": -0.13158805280286845,
+            "grid_rel": 2.514259116167153e-13
+          },
+          "holdout_local_k_E_l0_k1": {
+            "energy_au": -0.05673850976170018,
+            "grid_rel": 2.886186063398355e-14
+          },
+          "holdout_local_k_E_l0_k2": {
+            "energy_au": -0.03164968174819482,
+            "grid_rel": 2.6528107582650896e-14
+          },
+          "holdout_local_k_E_l0_k4": {
+            "energy_au": -0.013987623894343625,
+            "grid_rel": 1.178175303129495e-14
+          },
+          "holdout_local_k_E_l1_k0": {
+            "energy_au": -0.3069095156156124,
+            "grid_rel": 2.392928512875935e-13
+          },
+          "holdout_local_k_E_l1_k1": {
+            "energy_au": -0.08324234191652216,
+            "grid_rel": 4.9847931461343557e-14
+          },
+          "holdout_local_k_E_l1_k2": {
+            "energy_au": -0.04146789265830724,
+            "grid_rel": 9.487708661576348e-14
+          },
+          "holdout_local_k_E_l1_k4": {
+            "energy_au": -0.01662746063411064,
+            "grid_rel": 2.77514681744734e-14
+          },
+          "holdout_local_k_E_l2_k0": {
+            "energy_au": -0.05736021172399068,
+            "grid_rel": 2.5040894985191418e-14
+          },
+          "holdout_local_k_E_l2_k1": {
+            "energy_au": -0.03214463803020504,
+            "grid_rel": 1.7053314393945733e-14
+          },
+          "holdout_local_k_E_l2_k2": {
+            "energy_au": -0.020489220465590166,
+            "grid_rel": 2.7092856619159277e-15
+          },
+          "holdout_local_k_E_l2_k4": {
+            "energy_au": -0.010391908268437677,
+            "grid_rel": 1.569144015994427e-14
+          },
+          "holdout_local_k_E_l3_k0": {
+            "energy_au": -0.03134566516878119,
+            "grid_rel": 1.8152088879169146e-14
+          },
+          "holdout_local_k_E_l3_k1": {
+            "energy_au": -0.020054444177705716,
+            "grid_rel": 1.0207082697052399e-14
+          },
+          "holdout_local_k_E_l3_k2": {
+            "energy_au": -0.013922122861404622,
+            "grid_rel": 3.9872619846753195e-15
+          },
+          "holdout_local_k_E_l3_k4": {
+            "energy_au": -0.007827246377961904,
+            "grid_rel": 1.9503112399243044e-14
+          }
+        },
+        "e1_pairs": {
+          "holdout_local_k_E1_l0k0_l1k0": {
+            "radial_e1_abs_au": 1.4639935482914646,
+            "grid_rel": 1.2039602742456806e-12,
+            "gauge_rel": 2.8802224247827504e-13
+          },
+          "holdout_local_k_E1_l0k0_l1k1": {
+            "radial_e1_abs_au": 6.056682782483035,
+            "grid_rel": 2.0266251677826108e-13,
+            "gauge_rel": 2.2157964026914073e-13
+          },
+          "holdout_local_k_E1_l0k0_l1k3": {
+            "radial_e1_abs_au": 0.2944541571329182,
+            "grid_rel": 1.8086821734776213e-12,
+            "gauge_rel": 1.8267803065455651e-13
+          },
+          "holdout_local_k_E1_l0k1_l1k0": {
+            "radial_e1_abs_au": 0.44332383096535927,
+            "grid_rel": 4.286137071648716e-13,
+            "gauge_rel": 1.9433493237507472e-13
+          },
+          "holdout_local_k_E1_l0k1_l1k1": {
+            "radial_e1_abs_au": 6.184827390450069,
+            "grid_rel": 3.295758061670749e-13,
+            "gauge_rel": 2.21153264268974e-14
+          },
+          "holdout_local_k_E1_l0k1_l1k3": {
+            "radial_e1_abs_au": 1.6175517064011897,
+            "grid_rel": 1.00263490060588e-12,
+            "gauge_rel": 3.6500632539855356e-13
+          },
+          "holdout_local_k_E1_l0k3_l1k0": {
+            "radial_e1_abs_au": 0.1660891114115128,
+            "grid_rel": 3.161769523509524e-13,
+            "gauge_rel": 2.7891085278738874e-13
+          },
+          "holdout_local_k_E1_l0k3_l1k1": {
+            "radial_e1_abs_au": 0.6371796091158382,
+            "grid_rel": 8.955946274696095e-14,
+            "gauge_rel": 2.7704191783592978e-14
+          },
+          "holdout_local_k_E1_l0k3_l1k3": {
+            "radial_e1_abs_au": 22.00087279195509,
+            "grid_rel": 3.7851047737312755e-13,
+            "gauge_rel": 3.0342200809902163e-13
+          },
+          "holdout_local_k_E1_l1k0_l2k0": {
+            "radial_e1_abs_au": 1.00011727491268,
+            "grid_rel": 1.00552209318979e-12,
+            "gauge_rel": 2.353396817799023e-13
+          },
+          "holdout_local_k_E1_l1k0_l2k1": {
+            "radial_e1_abs_au": 0.6267795401534382,
+            "grid_rel": 7.666244576843371e-13,
+            "gauge_rel": 1.9484447861662911e-13
+          },
+          "holdout_local_k_E1_l1k0_l2k3": {
+            "radial_e1_abs_au": 0.32683479083549405,
+            "grid_rel": 8.611125395280679e-13,
+            "gauge_rel": 1.593143120468102e-13
+          },
+          "holdout_local_k_E1_l1k1_l2k0": {
+            "radial_e1_abs_au": 8.64811425060169,
+            "grid_rel": 9.962091643842247e-14,
+            "gauge_rel": 2.633278657197064e-13
+          },
+          "holdout_local_k_E1_l1k1_l2k1": {
+            "radial_e1_abs_au": 0.2575065297813278,
+            "grid_rel": 7.676296930693185e-12,
+            "gauge_rel": 5.264263839128523e-13
+          },
+          "holdout_local_k_E1_l1k1_l2k3": {
+            "radial_e1_abs_au": 0.34951257405150365,
+            "grid_rel": 2.3718847161288212e-12,
+            "gauge_rel": 5.511209297553911e-14
+          },
+          "holdout_local_k_E1_l1k3_l2k0": {
+            "radial_e1_abs_au": 1.1736846886737302,
+            "grid_rel": 5.113695125311497e-13,
+            "gauge_rel": 3.8215553655676006e-13
+          },
+          "holdout_local_k_E1_l1k3_l2k1": {
+            "radial_e1_abs_au": 12.695733536271709,
+            "grid_rel": 3.7511914320081304e-13,
+            "gauge_rel": 4.78518265478098e-13
+          },
+          "holdout_local_k_E1_l1k3_l2k3": {
+            "radial_e1_abs_au": 1.5018269455926556,
+            "grid_rel": 3.0622621805419675e-12,
+            "gauge_rel": 2.9717781879535317e-13
+          },
+          "holdout_local_k_E1_l2k0_l3k0": {
+            "radial_e1_abs_au": 9.556713912683854,
+            "grid_rel": 3.7546805820211105e-14,
+            "gauge_rel": 4.219368772865308e-14
+          },
+          "holdout_local_k_E1_l2k0_l3k1": {
+            "radial_e1_abs_au": 3.328995906426,
+            "grid_rel": 3.110896097442728e-13,
+            "gauge_rel": 4.8157525350635714e-14
+          },
+          "holdout_local_k_E1_l2k0_l3k3": {
+            "radial_e1_abs_au": 1.242885181571523,
+            "grid_rel": 2.0026950663795988e-13,
+            "gauge_rel": 6.145647661325442e-14
+          },
+          "holdout_local_k_E1_l2k1_l3k0": {
+            "radial_e1_abs_au": 16.08752760908419,
+            "grid_rel": 8.656791745323234e-14,
+            "gauge_rel": 1.6960245052061846e-12
+          },
+          "holdout_local_k_E1_l2k1_l3k1": {
+            "radial_e1_abs_au": 12.532014789449196,
+            "grid_rel": 3.033353934051345e-13,
+            "gauge_rel": 1.3040587006202044e-13
+          },
+          "holdout_local_k_E1_l2k1_l3k3": {
+            "radial_e1_abs_au": 2.9052636058488135,
+            "grid_rel": 3.882561949794576e-14,
+            "gauge_rel": 3.454562994699111e-14
+          },
+          "holdout_local_k_E1_l2k3_l3k0": {
+            "radial_e1_abs_au": 0.7673236494080331,
+            "grid_rel": 3.0095043897081144e-13,
+            "gauge_rel": 1.5496053852775915e-13
+          },
+          "holdout_local_k_E1_l2k3_l3k1": {
+            "radial_e1_abs_au": 5.027788668654002,
+            "grid_rel": 8.724935561130682e-13,
+            "gauge_rel": 4.04007443375296e-13
+          },
+          "holdout_local_k_E1_l2k3_l3k3": {
+            "radial_e1_abs_au": 20.071023699950125,
+            "grid_rel": 4.071163276670067e-14,
+            "gauge_rel": 7.080283959426203e-14
+          }
+        },
+        "responses": {
+          "holdout_local_k_resp_l0_k0": {
+            "alpha0_au": 502.49341098601144,
+            "alpha_sub_au": 939.0276119893084,
+            "alpha_imag_au": 173.47131020727602,
+            "c3_sp_au": 0.7144257031463442,
+            "c6_ss_au": 8643.630993667157,
+            "trk_sum_rule": 0.9999999999994542,
+            "max_grid_rel": 2.9036889483730084e-12
+          },
+          "holdout_local_k_resp_l0_k1": {
+            "alpha0_au": 6021.418943964078,
+            "alpha_sub_au": 49140.36095244362,
+            "alpha_imag_au": 1145.6993926234725,
+            "c3_sp_au": 12.750696616553803,
+            "c6_ss_au": -146716.24751771428,
+            "trk_sum_rule": 0.9999999999992306,
+            "max_grid_rel": 5.828651323753057e-12
+          },
+          "holdout_local_k_resp_l0_k2": {
+            "alpha0_au": 33767.20645108361,
+            "alpha_sub_au": -150276.48528177213,
+            "alpha_imag_au": 3901.4099403635555,
+            "c3_sp_au": 56.23734856552952,
+            "c6_ss_au": -23221920.31133429,
+            "trk_sum_rule": 0.9999999999995987,
+            "max_grid_rel": 2.5263143975024425e-12
+          }
+        }
+      },
+      "holdout_nonlocal_heavy": {
+        "name": "holdout_nonlocal_heavy",
+        "is_nonlocal": true,
+        "verification": {
+          "max_energy_grid_rel": 1.834997291274189e-13,
+          "max_e1_grid_rel": 1.8761643330315934e-11,
+          "max_gauge_rel": 5.277245857137308e-12,
+          "max_resp_grid_rel": 1.8828627757642675e-12
+        },
+        "energies": {
+          "holdout_nonlocal_heavy_E_l0_k0": {
+            "energy_au": -0.32176132787376965,
+            "grid_rel": 1.5182002575110947e-14
+          },
+          "holdout_nonlocal_heavy_E_l0_k1": {
+            "energy_au": -0.09008957403081067,
+            "grid_rel": 4.775374139244078e-15
+          },
+          "holdout_nonlocal_heavy_E_l0_k2": {
+            "energy_au": -0.043859081787539625,
+            "grid_rel": 2.151640053712856e-14
+          },
+          "holdout_nonlocal_heavy_E_l0_k4": {
+            "energy_au": -0.017227074795487934,
+            "grid_rel": 6.041850389241338e-16
+          },
+          "holdout_nonlocal_heavy_E_l1_k0": {
+            "energy_au": -0.17939052464365302,
+            "grid_rel": 1.834997291274189e-13
+          },
+          "holdout_nonlocal_heavy_E_l1_k1": {
+            "energy_au": -0.0641898920896111,
+            "grid_rel": 1.377187364832563e-13
+          },
+          "holdout_nonlocal_heavy_E_l1_k2": {
+            "energy_au": -0.034359647902372295,
+            "grid_rel": 4.644825239284462e-14
+          },
+          "holdout_nonlocal_heavy_E_l1_k4": {
+            "energy_au": -0.014717030989008999,
+            "grid_rel": 2.3456495537530293e-14
+          },
+          "holdout_nonlocal_heavy_E_l2_k0": {
+            "energy_au": -0.06206845080178391,
+            "grid_rel": 4.572383505689962e-14
+          },
+          "holdout_nonlocal_heavy_E_l2_k1": {
+            "energy_au": -0.034133662535820834,
+            "grid_rel": 8.111109274469205e-14
+          },
+          "holdout_nonlocal_heavy_E_l2_k2": {
+            "energy_au": -0.021478641526419165,
+            "grid_rel": 5.330493051603943e-14
+          },
+          "holdout_nonlocal_heavy_E_l2_k4": {
+            "energy_au": -0.010738601113753353,
+            "grid_rel": 5.0077684407522515e-15
+          },
+          "holdout_nonlocal_heavy_E_l3_k0": {
+            "energy_au": -0.03164671085280493,
+            "grid_rel": 8.17844052797669e-14
+          },
+          "holdout_nonlocal_heavy_E_l3_k1": {
+            "energy_au": -0.020266965587405934,
+            "grid_rel": 2.2767909809674282e-14
+          },
+          "holdout_nonlocal_heavy_E_l3_k2": {
+            "energy_au": -0.014064434943163884,
+            "grid_rel": 3.2808743932803004e-14
+          },
+          "holdout_nonlocal_heavy_E_l3_k4": {
+            "energy_au": -0.007895535903220754,
+            "grid_rel": 3.295641037999417e-14
+          }
+        },
+        "e1_pairs": {
+          "holdout_nonlocal_heavy_E1_l0k0_l1k0": {
+            "radial_e1_abs_au": 3.078554262268276,
+            "grid_rel": 3.229813919608093e-13,
+            "gauge_rel": 1.186765480867163e-12
+          },
+          "holdout_nonlocal_heavy_E1_l0k0_l1k1": {
+            "radial_e1_abs_au": 0.12308825419972873,
+            "grid_rel": 3.500445114527955e-12,
+            "gauge_rel": 6.89107499597219e-13
+          },
+          "holdout_nonlocal_heavy_E1_l0k0_l1k3": {
+            "radial_e1_abs_au": 0.01519294191791253,
+            "grid_rel": 1.8761643330315934e-11,
+            "gauge_rel": 2.8967355251746032e-12
+          },
+          "holdout_nonlocal_heavy_E1_l0k1_l1k0": {
+            "radial_e1_abs_au": 2.431682643255185,
+            "grid_rel": 2.5914672316518586e-13,
+            "gauge_rel": 5.593843643798198e-13
+          },
+          "holdout_nonlocal_heavy_E1_l0k1_l1k1": {
+            "radial_e1_abs_au": 8.743702584599783,
+            "grid_rel": 8.227916183062064e-14,
+            "gauge_rel": 4.0205052163653887e-13
+          },
+          "holdout_nonlocal_heavy_E1_l0k1_l1k3": {
+            "radial_e1_abs_au": 0.22190335779633757,
+            "grid_rel": 1.40301748820877e-12,
+            "gauge_rel": 1.1795003043424e-13
+          },
+          "holdout_nonlocal_heavy_E1_l0k3_l1k0": {
+            "radial_e1_abs_au": 0.40960383841467607,
+            "grid_rel": 2.4394320278587498e-15,
+            "gauge_rel": 4.304242289155216e-13
+          },
+          "holdout_nonlocal_heavy_E1_l0k3_l1k1": {
+            "radial_e1_abs_au": 1.711407060342272,
+            "grid_rel": 9.224790393825031e-14,
+            "gauge_rel": 3.1008789087541246e-13
+          },
+          "holdout_nonlocal_heavy_E1_l0k3_l1k3": {
+            "radial_e1_abs_au": 26.842708058833445,
+            "grid_rel": 1.3500008808477858e-13,
+            "gauge_rel": 4.912944382065668e-13
+          },
+          "holdout_nonlocal_heavy_E1_l1k0_l2k0": {
+            "radial_e1_abs_au": 3.3591647592991745,
+            "grid_rel": 1.753002113489777e-13,
+            "gauge_rel": 6.590283209461944e-13
+          },
+          "holdout_nonlocal_heavy_E1_l1k0_l2k1": {
+            "radial_e1_abs_au": 1.384930180022559,
+            "grid_rel": 3.381340651983359e-13,
+            "gauge_rel": 5.361404997739379e-13
+          },
+          "holdout_nonlocal_heavy_E1_l1k0_l2k3": {
+            "radial_e1_abs_au": 0.560485509067977,
+            "grid_rel": 2.0679800261670786e-13,
+            "gauge_rel": 3.60906092689312e-13
+          },
+          "holdout_nonlocal_heavy_E1_l1k1_l2k0": {
+            "radial_e1_abs_au": 8.834918672716535,
+            "grid_rel": 1.2485882871498717e-13,
+            "gauge_rel": 5.277245857137308e-12
+          },
+          "holdout_nonlocal_heavy_E1_l1k1_l2k1": {
+            "radial_e1_abs_au": 6.463884232798412,
+            "grid_rel": 6.677946207390295e-14,
+            "gauge_rel": 2.0940720205890557e-13
+          },
+          "holdout_nonlocal_heavy_E1_l1k1_l2k3": {
+            "radial_e1_abs_au": 1.5686607623664488,
+            "grid_rel": 4.24651289020692e-14,
+            "gauge_rel": 2.269053387667231e-13
+          },
+          "holdout_nonlocal_heavy_E1_l1k3_l2k0": {
+            "radial_e1_abs_au": 0.40841592403941496,
+            "grid_rel": 5.564490504998946e-13,
+            "gauge_rel": 5.761571873642045e-13
+          },
+          "holdout_nonlocal_heavy_E1_l1k3_l2k1": {
+            "radial_e1_abs_au": 2.743353018841251,
+            "grid_rel": 4.289773857101858e-13,
+            "gauge_rel": 5.027938717040894e-13
+          },
+          "holdout_nonlocal_heavy_E1_l1k3_l2k3": {
+            "radial_e1_abs_au": 14.42895816122418,
+            "grid_rel": 5.687706975326678e-14,
+            "gauge_rel": 1.024279697721168e-13
+          },
+          "holdout_nonlocal_heavy_E1_l2k0_l3k0": {
+            "radial_e1_abs_au": 8.139967454790728,
+            "grid_rel": 2.507422811954426e-13,
+            "gauge_rel": 3.9935454707368137e-14
+          },
+          "holdout_nonlocal_heavy_E1_l2k0_l3k1": {
+            "radial_e1_abs_au": 3.264368923392139,
+            "grid_rel": 1.7141212208013094e-14,
+            "gauge_rel": 1.3059971206105214e-14
+          },
+          "holdout_nonlocal_heavy_E1_l2k0_l3k3": {
+            "radial_e1_abs_au": 1.3124329992788502,
+            "grid_rel": 4.070602611662285e-13,
+            "gauge_rel": 1.861040263020995e-15
+          },
+          "holdout_nonlocal_heavy_E1_l2k1_l3k0": {
+            "radial_e1_abs_au": 16.219345333556692,
+            "grid_rel": 1.2638708594648124e-13,
+            "gauge_rel": 1.14690256848488e-12
+          },
+          "holdout_nonlocal_heavy_E1_l2k1_l3k1": {
+            "radial_e1_abs_au": 9.850896110884921,
+            "grid_rel": 1.4498081015184971e-13,
+            "gauge_rel": 1.2171896374688874e-13
+          },
+          "holdout_nonlocal_heavy_E1_l2k1_l3k3": {
+            "radial_e1_abs_au": 2.7454735501796406,
+            "grid_rel": 1.7744329140364242e-13,
+            "gauge_rel": 2.102791967408707e-14
+          },
+          "holdout_nonlocal_heavy_E1_l2k3_l3k0": {
+            "radial_e1_abs_au": 1.0741315394391715,
+            "grid_rel": 2.6088079637033925e-13,
+            "gauge_rel": 6.209872522159264e-13
+          },
+          "holdout_nonlocal_heavy_E1_l2k3_l3k1": {
+            "radial_e1_abs_au": 7.306645638370854,
+            "grid_rel": 3.9263109744447087e-14,
+            "gauge_rel": 3.7062916907374355e-13
+          },
+          "holdout_nonlocal_heavy_E1_l2k3_l3k3": {
+            "radial_e1_abs_au": 14.863457509574282,
+            "grid_rel": 2.861109718774984e-13,
+            "gauge_rel": 6.82411716549923e-14
+          }
+        },
+        "responses": {
+          "holdout_nonlocal_heavy_resp_l0_k0": {
+            "alpha0_au": 44.47124824516358,
+            "alpha_sub_au": 65.28752257586802,
+            "alpha_imag_au": 19.56741826804634,
+            "c3_sp_au": 3.1591654485767227,
+            "c6_ss_au": 211.85920677033283,
+            "trk_sum_rule": 0.9085048898372601,
+            "max_grid_rel": 1.5847583809059075e-12
+          },
+          "holdout_nonlocal_heavy_resp_l0_k1": {
+            "alpha0_au": 1929.4801877285302,
+            "alpha_sub_au": 8031.632748523643,
+            "alpha_imag_au": 457.3213720207091,
+            "c3_sp_au": 25.484111629312302,
+            "c6_ss_au": 66062.45444190668,
+            "trk_sum_rule": 0.9984813867929648,
+            "max_grid_rel": 1.0678445225592806e-12
+          },
+          "holdout_nonlocal_heavy_resp_l0_k2": {
+            "alpha0_au": 17651.686618470027,
+            "alpha_sub_au": -60817.94835214745,
+            "alpha_imag_au": 2262.87518486803,
+            "c3_sp_au": 92.10734220040293,
+            "c6_ss_au": 855155.4244492236,
+            "trk_sum_rule": 0.9996538939130085,
+            "max_grid_rel": 1.8828627757642675e-12
+          }
+        }
+      }
+    }
+  },
+  "synthetic_shift_tasks": {
+    "mass_shift_probes": {
+      "mp_133Cs_20S": {
+        "expected_eb_ratio": 0.998436749974065,
+        "rel_tol_on_shift": 0.05
+      },
+      "mp_39K_55P": {
+        "expected_eb_ratio": 1.0000127079828551,
+        "rel_tol_on_shift": 0.05
+      }
+    },
+    "perturbed_operators": {
+      "holdout_probe_b_shifted": {
+        "name": "holdout_probe_b_shifted",
+        "is_nonlocal": true,
+        "verification": {
+          "max_energy_grid_rel": 2.9389312898149e-13,
+          "max_e1_grid_rel": 7.891064399112184e-13,
+          "max_gauge_rel": 9.32884734455865e-12,
+          "max_resp_grid_rel": 8.874659104338001e-13
+        },
+        "energies": {
+          "holdout_probe_b_shifted_E_l0_k0": {
+            "energy_au": -0.09345484672014842,
+            "grid_rel": 1.1285791057495875e-14
+          },
+          "holdout_probe_b_shifted_E_l0_k1": {
+            "energy_au": -0.04491850934054229,
+            "grid_rel": 1.529326120951195e-14
+          },
+          "holdout_probe_b_shifted_E_l0_k3": {
+            "energy_au": -0.017478169167319473,
+            "grid_rel": 4.72434135784027e-14
+          },
+          "holdout_probe_b_shifted_E_l1_k0": {
+            "energy_au": -0.20342602116373432,
+            "grid_rel": 2.9389312898149e-13
+          },
+          "holdout_probe_b_shifted_E_l1_k1": {
+            "energy_au": -0.06699021786748949,
+            "grid_rel": 3.0245565463733316e-14
+          },
+          "holdout_probe_b_shifted_E_l1_k3": {
+            "energy_au": -0.021963241741854336,
+            "grid_rel": 7.424405224802326e-14
+          },
+          "holdout_probe_b_shifted_E_l2_k0": {
+            "energy_au": -0.06788149082727808,
+            "grid_rel": 1.5782876977309248e-13
+          },
+          "holdout_probe_b_shifted_E_l2_k1": {
+            "energy_au": -0.036313596130382514,
+            "grid_rel": 7.108270199915061e-14
+          },
+          "holdout_probe_b_shifted_E_l2_k3": {
+            "energy_au": -0.015313000284840152,
+            "grid_rel": 4.304805776852161e-14
+          },
+          "holdout_probe_b_shifted_E_l3_k0": {
+            "energy_au": -0.031982525915387715,
+            "grid_rel": 1.0197068685145038e-14
+          },
+          "holdout_probe_b_shifted_E_l3_k1": {
+            "energy_au": -0.02053501813541562,
+            "grid_rel": 2.0443277839739328e-14
+          },
+          "holdout_probe_b_shifted_E_l3_k3": {
+            "energy_au": -0.010453496373293073,
+            "grid_rel": 9.127069812018146e-15
+          }
+        },
+        "e1_pairs": {
+          "holdout_probe_b_shifted_E1_l0k0_l1k0": {
+            "radial_e1_abs_au": 2.0715739965853,
+            "grid_rel": 7.891064399112184e-13,
+            "gauge_rel": 1.247006835360923e-12
+          },
+          "holdout_probe_b_shifted_E1_l0k0_l1k1": {
+            "radial_e1_abs_au": 8.541175078440519,
+            "grid_rel": 2.5165059326552845e-14,
+            "gauge_rel": 1.5286213723154e-13
+          },
+          "holdout_probe_b_shifted_E1_l0k1_l1k0": {
+            "radial_e1_abs_au": 0.6768952900740911,
+            "grid_rel": 4.223436520140152e-13,
+            "gauge_rel": 8.215609137624086e-13
+          },
+          "holdout_probe_b_shifted_E1_l0k1_l1k1": {
+            "radial_e1_abs_au": 6.9148180994248944,
+            "grid_rel": 9.864627189346141e-14,
+            "gauge_rel": 3.5630827894851817e-13
+          },
+          "holdout_probe_b_shifted_E1_l1k0_l2k0": {
+            "radial_e1_abs_au": 3.2300497262112073,
+            "grid_rel": 5.066388684415179e-13,
+            "gauge_rel": 1.0079157515725285e-12
+          },
+          "holdout_probe_b_shifted_E1_l1k0_l2k1": {
+            "radial_e1_abs_au": 1.1947871501968035,
+            "grid_rel": 1.7041939451952975e-13,
+            "gauge_rel": 9.111955194430255e-13
+          },
+          "holdout_probe_b_shifted_E1_l1k1_l2k0": {
+            "radial_e1_abs_au": 7.722394540234075,
+            "grid_rel": 1.217991312878353e-13,
+            "gauge_rel": 9.32884734455865e-12
+          },
+          "holdout_probe_b_shifted_E1_l1k1_l2k1": {
+            "radial_e1_abs_au": 7.1204659940531965,
+            "grid_rel": 2.130490816352153e-13,
+            "gauge_rel": 8.531942145110495e-14
+          },
+          "holdout_probe_b_shifted_E1_l2k0_l3k0": {
+            "radial_e1_abs_au": 6.776861917827867,
+            "grid_rel": 8.964533237377917e-14,
+            "gauge_rel": 3.154624488650387e-13
+          },
+          "holdout_probe_b_shifted_E1_l2k0_l3k1": {
+            "radial_e1_abs_au": 3.0964280192633344,
+            "grid_rel": 1.2620945884639981e-14,
+            "gauge_rel": 2.492636812216396e-13
+          },
+          "holdout_probe_b_shifted_E1_l2k1_l3k0": {
+            "radial_e1_abs_au": 16.050106305070006,
+            "grid_rel": 5.046812172892839e-14,
+            "gauge_rel": 1.5231190597226152e-12
+          },
+          "holdout_probe_b_shifted_E1_l2k1_l3k1": {
+            "radial_e1_abs_au": 7.542386339687763,
+            "grid_rel": 1.2270412461606193e-13,
+            "gauge_rel": 2.757898846936824e-13
+          }
+        },
+        "responses": {
+          "holdout_probe_b_shifted_resp_l0_k0": {
+            "alpha0_au": 1815.2881597974974,
+            "alpha_sub_au": 8306.95353213376,
+            "alpha_imag_au": 426.53030076100333,
+            "c3_sp_au": 1.430472941109464,
+            "c6_ss_au": 62308.9947178783,
+            "trk_sum_rule": 0.9988868458523986,
+            "max_grid_rel": 3.671570781304829e-13
+          },
+          "holdout_probe_b_shifted_resp_l0_k1": {
+            "alpha0_au": 17385.080225962574,
+            "alpha_sub_au": -51314.893531982154,
+            "alpha_imag_au": 2195.218625213539,
+            "c3_sp_au": 15.938236449378035,
+            "c6_ss_au": 1248888.8492938709,
+            "trk_sum_rule": 0.9997726020112988,
+            "max_grid_rel": 8.874659104338001e-13
+          }
+        }
+      }
+    },
+    "synthetic_species_queries": {
+      "syn_alkali_holdout_n11_l0_j0.5": {
+        "binding_energy_cm": 1969.8835669228122,
+        "energy_cm": 30680.116433077186,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_holdout"
+      },
+      "syn_alkali_holdout_n12_l0_j0.5": {
+        "binding_energy_cm": 1531.6265535669372,
+        "energy_cm": 31118.373446433063,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_holdout"
+      },
+      "syn_alkali_holdout_n13_l0_j0.5": {
+        "binding_energy_cm": 1224.9337407280225,
+        "energy_cm": 31425.06625927198,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_holdout"
+      },
+      "syn_alkali_holdout_n11_l1_j1.5": {
+        "binding_energy_cm": 1744.1437393303104,
+        "energy_cm": 30905.85626066969,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_holdout"
+      },
+      "syn_alkali_holdout_n12_l1_j1.5": {
+        "binding_energy_cm": 1375.1994796154752,
+        "energy_cm": 31274.800520384524,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_holdout"
+      },
+      "syn_alkali_holdout_n13_l1_j1.5": {
+        "binding_energy_cm": 1112.1016067465218,
+        "energy_cm": 31537.89839325348,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_holdout"
+      },
+      "syn_alkali_holdout_n10_l2_j2.5": {
+        "binding_energy_cm": 1367.2435401179512,
+        "energy_cm": 31282.75645988205,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_holdout"
+      },
+      "syn_alkali_holdout_n11_l2_j2.5": {
+        "binding_energy_cm": 1106.4280391972288,
+        "energy_cm": 31543.571960802772,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_holdout"
+      },
+      "syn_alkali_holdout_n12_l2_j2.5": {
+        "binding_energy_cm": 913.7061030225537,
+        "energy_cm": 31736.293896977448,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_holdout"
+      },
+      "syn_alkali_holdout_n4_l3_j3.5": {
+        "binding_energy_cm": 6905.570503311227,
+        "energy_cm": 25744.429496688772,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_holdout"
+      },
+      "syn_alkali_holdout_n5_l3_j3.5": {
+        "binding_energy_cm": 4416.43799718229,
+        "energy_cm": 28233.56200281771,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_holdout"
+      },
+      "syn_alkali_holdout_n6_l3_j3.5": {
+        "binding_energy_cm": 3064.778010881771,
+        "energy_cm": 29585.22198911823,
+        "uncertainty_cm": 1e-06,
+        "family": "synthetic_causality",
+        "species": "syn_alkali_holdout"
+      }
+    }
+  }
+}

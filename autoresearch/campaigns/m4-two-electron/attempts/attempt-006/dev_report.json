@@ -1,0 +1,113 @@
+{
+  "status": "scored",
+  "instances": "dev",
+  "track": "all",
+  "elapsed_s": 113.2,
+  "passed_goal": false,
+  "mqdt": {
+    "pass": false,
+    "total_stray_poles": 0,
+    "total_branch_swaps": 1,
+    "tasks": {
+      "sr88_d2_even_odd": {
+        "pass": false,
+        "n_query": 22,
+        "missing": 0,
+        "stray_poles": 0,
+        "pole_count_in_window": 2,
+        "branch_swaps": 0,
+        "chi2_red": 888846.7986,
+        "rel_err_med": 8.50715528693342e-05,
+        "rel_err_p95": 0.003102603347240047,
+        "fine_rel_err_p95": 0.001135511495235035,
+        "max_coarse_z": 385.842,
+        "sigma_mu_est": 0.000423416647492529
+      },
+      "sr88_d2_block_crossing": {
+        "pass": false,
+        "n_query": 10,
+        "missing": 0,
+        "stray_poles": 0,
+        "pole_count_in_window": 2,
+        "branch_swaps": 1,
+        "chi2_red": 33639773.8158,
+        "rel_err_med": 0.0002476628392352089,
+        "rel_err_p95": 0.019611204971020594,
+        "fine_rel_err_p95": 0.019611204971020594,
+        "max_coarse_z": 0.0,
+        "sigma_mu_est": 0.0025717020545692527
+      },
+      "yb174_d2_sparse_dev": {
+        "pass": false,
+        "n_query": 28,
+        "missing": 0,
+        "stray_poles": 0,
+        "pole_count_in_window": 1,
+        "branch_swaps": 0,
+        "chi2_red": 107276.6793,
+        "rel_err_med": 1.1340243094631572e-05,
+        "rel_err_p95": 0.0003327459810464648,
+        "fine_rel_err_p95": 3.554877274665823e-05,
+        "max_coarse_z": 1.381,
+        "sigma_mu_est": 0.0006967139473193478
+      },
+      "synthetic_d2_dev": {
+        "pass": false,
+        "n_query": 24,
+        "missing": 0,
+        "stray_poles": 0,
+        "pole_count_in_window": 2,
+        "branch_swaps": 0,
+        "chi2_red": 8548702.9345,
+        "rel_err_med": 0.002233478432904203,
+        "rel_err_p95": 0.013782891662292488,
+        "fine_rel_err_p95": 0.013782891662292488,
+        "max_coarse_z": 0.0,
+        "sigma_mu_est": 0.024159737144329643
+      },
+      "rank_deficient_refusal_dev": {
+        "pass": true,
+        "status": "refused_ill_conditioned",
+        "condition_number": 1000000000000.0,
+        "effective_rank": 2.0
+      }
+    }
+  },
+  "ci_rpa": {
+    "pass": true,
+    "max_zero_shot_magic_rel_err": 0.0013443574568422392,
+    "max_alpha0_rel_err": 0.015076077030069458,
+    "tasks": {
+      "he_exact": {
+        "pass": true,
+        "ground_energy_ha": -2.90346031688478,
+        "energy_rel_err": 9.093843455265974e-05,
+        "alpha0_1s0_au": 1.3839065216866393,
+        "alpha0_rel_err": 0.0005164486179628721
+      },
+      "mg24_clock": {
+        "pass": true,
+        "magic_zero_shot_rel_err": 0.0011833577832574824,
+        "magic_calibrated_abs_err_nm": 0.040019053852802244,
+        "alpha0_rel_err": 0.003841032833606769,
+        "magic_zero_shot_nm": 467.9056442128552,
+        "magic_calibrated_nm": 468.4199809461472,
+        "alpha0_1s0_au": 71.49355835840947
+      },
+      "sr88_clock": {
+        "pass": true,
+        "magic_zero_shot_rel_err": 0.0013443574568422392,
+        "magic_calibrated_abs_err_nm": 1.9533541403626486,
+        "alpha0_rel_err": 0.015076077030069458,
+        "magic_zero_shot_nm": 812.3344620025957,
+        "magic_calibrated_nm": 811.4746458596373,
+        "alpha0_1s0_au": 200.17300239032969
+      },
+      "z_shift_control": {
+        "pass": true,
+        "delta_magic_nm": -29.68631121058212,
+        "delta_e_1p1_cm": 1323.110156936331
+      }
+    }
+  }
+}

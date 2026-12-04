@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "cycle": 2,
+  "date_utc": "2026-11-25T11:42:00Z",
+  "project": "rydberg-end-to-end-precision",
+  "attempts_range": [7, 12],
+  "attempts_remaining": 0,
+  "primary_metric": {"name": "composite goal ratio (<= 1.0 passes)", "direction": "min"},
+  "score_formula": "score = max(spectral_med/1e-6, spectral_p95/1e-5, tuneout_max/1e-5, inter_chi2/1.5, coarse_chi2/1.5); lower is better, target <= 1.0",
+  "guard_metrics": [
+    {"name": "num_op_err", "direction": "min", "limit": 1e-10},
+    {"name": "gauge_trk_err", "direction": "min", "limit": 1e-8},
+    {"name": "runtime_s", "direction": "min", "limit": 300}
+  ],
+  "bar": {"value": 1.0, "source": "GOAL.md"},
+  "best_this_cycle": 45.0198,
+  "best_prior": 2649773.47,
+  "holdout": {"spent": false, "result": null},
+  "attempts": [
+    {
+      "id": 7,
+      "kind": "draft",
+      "parent": 6,
+      "hypothesis": "Ab initio relativistic ZORA frozen-core Dirac-Fock + exact FE-DVR Poisson exchange kernels + weighted NIST offset detector",
+      "primary": 2649773.47,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 1.53e-12, "runtime_s": 37.3},
+      "status": "no-change",
+      "causal_note": "Eliminated Cs 4f collapse (unseen_high_l p95 cut 48x to 3.13e-3) and halved 85Rb error, while leaving untouched 88Sr dominating score",
+      "log_path": ".worktrees/attempt-007/LOG.md"
+    },
+    {
+      "id": 8,
+      "kind": "improve",
+      "parent": 6,
+      "hypothesis": "Exact closed-channel Schur-complement Lu-Fano MQDT with excited_core_thresholds_cm + coupled 2x2 J=2 for Sr and Yb",
+      "primary": 6273013.83,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 3.07e-12, "runtime_s": 90.8},
+      "status": "no-change",
+      "causal_note": "Passed spectra_divalent_perturbed (4.95e-7 / 3.07e-6), but tan(pi*nu) crossing swap on 88Sr 1D2/3D2 raised Sr chi2 to 9.41e6",
+      "log_path": ".worktrees/attempt-008/LOG.md"
+    },
+    {
+      "id": 9,
+      "kind": "improve",
+      "parent": 7,
+      "hypothesis": "Unified ZORA DFCP + dynamic MBPT c_dyn + Lu-Fano MQDT + FE-DVR divalent clock polarizability",
+      "primary": 2969179.28,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 1.62e-12, "runtime_s": 64.3},
+      "status": "no-change",
+      "causal_note": "Passed spectral_rel_err_median (8.57e-7), cut inter_chi2 8.5x to 263.2 and Sr magic 31x to 1.11e-3, while Sr 1D2/3D2 n=15 swap stayed",
+      "log_path": ".worktrees/attempt-009/LOG.md"
+    },
+    {
+      "id": 10,
+      "kind": "improve",
+      "parent": 9,
+      "hypothesis": "Exact converged spatial Direct+Exchange TDHF/RPA core engine + F=1 Casimir HFS shift + LOO NIST outlier guard + 5-ch Sr D2",
+      "primary": 2922261.76,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 1.74e-12, "runtime_s": 60.6},
+      "status": "no-change",
+      "causal_note": "Caught -71904 sigma 39K 23P1/2 outlier, passed both alkali tune-outs, cut inter_chi2 to 118.7 and Sr magic to 4.32e-4; smaller rho_highl hurt high-l",
+      "log_path": ".worktrees/attempt-010/LOG.md"
+    },
+    {
+      "id": 11,
+      "kind": "improve",
+      "parent": 10,
+      "hypothesis": "6-channel Sr 1D2/3D2 Schur complement with energy-ordering crossing bracketing + smooth 3S1 Ritz + p=4 l>=2 cutoff + 5s8p Sr magic",
+      "primary": 196.5451,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 1.53e-12, "runtime_s": 60.3},
+      "status": "improved",
+      "causal_note": "14,868x score drop; Sr coarse_chi2 cut from 4.38e6 to 294.8, unseen_high_l med cut 23.6x to 8.98e-6, 85Rb p95 cut 13.3x, Sr magic 9.63e-5",
+      "log_path": ".worktrees/attempt-011/LOG.md"
+    },
+    {
+      "id": 12,
+      "kind": "improve",
+      "parent": 11,
+      "hypothesis": "Exact relativistic j-subshell RPA core engine + p=5.5 l<=1 + Pauli-shell high-l cutoff + shared triplet K11_1 on Sr 3D1 + Safronova vc",
+      "primary": 45.0198,
+      "guards": {"num_op_err": 2.14e-11, "gauge_trk_err": 1.53e-12, "runtime_s": 68.8},
+      "status": "improved",
+      "causal_note": "58,858x below Cycle 1 best; passed exp_interaction_chi2_red=1.245<=1.5, cut Sr 3D1 2500x (coarse_chi2 67.5), p95 3.6x to 4.62e-5, magic 3.95e-5",
+      "log_path": ".worktrees/attempt-012/LOG.md"
+    }
+  ],
+  "reflection": {
+    "review": "2 of 6 attempts beat the Cycle 1 best dev score (2.65e6): Attempt 011 dropped score 14,868x to 196.55 and Attempt 012 cut it another 4.4x to 45.02 (58,858x below Cycle 1 best, 68.8 s, all guards green). Attempt 012 passed exp_interaction_chi2_red=1.245<=1.5 (all 10 interaction observables), spectra_divalent_perturbed (4.95e-7/3.07e-6), spectral_rel_err_median=5.76e-7, and both alkali tune-outs (<1e-6). Budget: 12/12 used, 0 remaining.",
+    "evidence": "All numerical/causality guards (num_op_err=2.14e-11, gauge_trk_err=1.53e-12, synthetic_shift_pass=True), divalent_perturbed, spectral median, and exp_interaction_chi2_red=1.245 pass in 68.8 s. Promoted compact FE-DVR relativistic j-subshell RPA into Selected #7. New blacklist items: spatial TDHF for fine-structure E1 ratios, direct-only Sigma^(2)_dir on low-n D states, 4-ch Sr D2 without 5p np, and halving beta_core. Holdout unspent (0/1).",
+    "literature": "Verified Roberts 2023 Table X (Rb D2/D1 RHF/RPA/Sigma breakdown), Vaillant 2024 Tables I-III (6-ch Sr D2, 5s16d exclusion in 3D1, shared triplet K11_1), Peper 2019 Tables VIII-XIII (K+ alpha_d=5.49, beta=2.48), Allinson 2025 Tables I-III (Cs F/G), and Beguin 2013 Table I (53D/62D |C6|).",
+    "todo": "1. Parsimonious cross-validated 6-ch Sr 1D2/3D2 fit to eliminate the remaining -0.073 cm^-1 error at 13 1D2 (coarse_chi2 67.5 -> <=1.5). 2. Full 4-component Dirac core-valence exchange vs ZORA to fix the shared over-inversion of 85Rb 4D5/2 and 133Cs 4F..6F.",
+    "next": "Soft gate reached (0 attempts remaining, 0/1 holdout spent). Requesting 4-6 additional attempts for Cycle 3 to close the four remaining gaps from 45.02 to <=1.0 (Direction A: parsimonious Sr 1D2/3D2; Direction B: 4-component Dirac exchange for 85Rb 4D and Cs 4F..6F + 39K D; Direction C: two-electron divalent clock polarizability for Sr/Yb magic) and run sealed holdout adjudication."
+  },
+  "lessons": [
+    {
+      "observation": "Spatial TDHF left 87Rb D2/D1 at 1.411187 (z=-25.3, 87.5% of inter_chi2); exact relativistic j-subshell RPA in Attempt 012 moved it to 1.411448 (z=+0.8) and passed exp_interaction_chi2_red=1.245<=1.5.",
+      "root_cause": "Averaging core shells over j erased the 4p3/2-4p1/2 core spin-orbit screening asymmetry in the RPA exchange kernel; exact Wigner-Eckart phases X=(-1)^(jp'+jb+k+1) and Y=(-1)^k restored it and matched He, K+, Rb+, Cs+ cores ab initio.",
+      "evidence": "324-case m-sum verification, Roberts 2023 Table X, and Attempt 012 validator report (inter_chi2=1.245, 87Rb F=1 tune-out 4.4e-7).",
+      "implication": "Promoted compact FE-DVR relativistic j-subshell RPA from Shelved #7 into Selected #7 in INSIGHTS.md.",
+      "confidence": "confirmed"
+    },
+    {
+      "observation": "88Sr coarse_chi2_red dropped 58,858x across Cycle 2 from 3.97e6 to 294.8 (Attempt 011) and 67.53 (Attempt 012).",
+      "root_cause": "Adding channel 6 (4d nd 3P2) with crossing-consistent bracketing eliminated the n=15 swap, and inheriting species triplet K11_1 (+0.993) from 3P into 4-point 3D1 cut 3D1 chi2 from 232.05 to 0.093; the remaining 67.53 sits almost entirely in 13 1D2 (-0.073 cm^-1) from 21 parameters overfitting 14 points.",
+      "evidence": "Per-series Vaillant 2024 diagnostic (10 of 11 Sr series <=1.4; pole 6 displaced +31.6 cm^-1) and Attempts 011-012 validator reports.",
+      "implication": "Reduce Sr 1D2/3D2 degrees of freedom via spin-orbit channel tying and interior cross-validation in Cycle 3.",
+      "confidence": "confirmed"
+    },
+    {
+      "observation": "p=4 on l>=2, p=5.5 on l<=1, ab initio relativistic RPA alpha_d on l>=3, and Pauli-shell rho_highl=rho_D*(1.05-0.07*n_core_d) cut overall p95 to 4.62e-5 and nailed 87Rb 53D/62D |C6| to 0.06 sigma.",
+      "root_cause": "Occupied core d-shells (0,1,2 in K,Rb,Cs) push rho_D outward relative to shell-free F states, while ab initio K+ alpha_d=5.4573 fixed the stale 5.331 catalog value on 39K F/G.",
+      "evidence": "Peper 2019, Allinson 2025, Beguin 2013 comparisons and Attempt 012 validator report.",
+      "implication": "Address shared ZORA exchange over-inversion on 85Rb 4D5/2 and 133Cs 4F..6F via 4-component Dirac spinors in Cycle 3.",
+      "confidence": "confirmed"
+    },
+    {
+      "observation": "LOO outlier guard caught -71904 sigma 39K 23P1/2 outlier and Safronova 2013 vc=(-0.17,-0.05) + training 1P1 energies cut Sr magic error to 3.95e-5 (813.396 vs 813.428 nm).",
+      "root_cause": "Single-electron FE-DVR tails omit ~3 a.u. of two-electron spectator-core continuum in both 1S0 and 3P0 that cancels to 0.02 a.u.",
+      "evidence": "Safronova 2013 Table II-III term breakdown (a1=282.89 vs a3=282.87 at 813.428 nm) and Attempt 012 report.",
+      "implication": "Add explicit two-electron spectator-core continuum for Sr and Yb clock polarizabilities in Cycle 3.",
+      "confidence": "confirmed"
+    }
+  ],
+  "blacklist_new": [
+    "Spatial l-averaged TDHF for relativistic fine-structure E1 ratios (leaves 25 sigma error on 87Rb D2/D1)",
+    "Direct-only second-order Brueckner self-energy Sigma^(2)_dir on low-n D states (1% error on 85Rb 4D)",
+    "4-channel 88Sr 1D2/3D2 dropping the 5p np closed channel (0.43 cm^-1 error at n=13)",
+    "Halving non-adiabatic beta_core from (1/3) sum ||u_rel||^2 (inflates Cs 16F and Rb 62D |C6| 2x)"
+  ],
+  "insight_promotions": [
+    "Promoted compact FE-DVR relativistic j-subshell RPA core response from Shelved #7 into Selected #7 in research/INSIGHTS.md"
+  ]
+}

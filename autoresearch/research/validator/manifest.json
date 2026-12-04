@@ -1,0 +1,585 @@
+{
+  "schema_version": "1.0",
+  "topic": "rydberg-end-to-end-precision",
+  "created_at": "2026-11-25",
+  "environment": {
+    "kind": "fallback",
+    "image_or_lock": "venv-py3.11.8+macos-sandbox-exec",
+    "reason": "Docker daemon not running; isolated locked .venv + macOS sandbox-exec Seatbelt profile blocking network, private/validator/database/kb/third_party reads, and banned packages"
+  },
+  "time_limit_seconds": 300,
+  "holdout_sealed_dir": "research/benchmark/private/",
+  "holdout_budget": {
+    "rule": "1 aggregate query per 3 cycles",
+    "queries_used": 1,
+    "history": [
+      {
+        "timestamp": "2026-11-28T09:43:26Z",
+        "candidate": "/Users/liujinguo/agentic/rydberg-autoresearch/.worktrees/attempt-027",
+        "completed_cycles": 5,
+        "status": "rejected",
+        "passed_goal": false,
+        "score": null
+      }
+    ]
+  },
+  "provenance": {
+    "generated_at": "2026-11-25",
+    "dev_counts": {
+      "training_levels": 489,
+      "query_levels_by_family": {
+        "unseen_isotope": 8,
+        "unseen_high_l": 43,
+        "alkali_extrap_fs": 69,
+        "divalent_perturbed": 138
+      },
+      "query_levels_sub_ppm": 177,
+      "query_transitions_by_family": {
+        "alkali_extrap_fs": 9,
+        "unseen_high_l": 16
+      },
+      "query_interactions": 13,
+      "exact_operators": [
+        "dev_local_rb",
+        "dev_nonlocal_cs"
+      ],
+      "operator_verification": {
+        "dev_local_rb": {
+          "max_energy_grid_rel": 9.188861004124909e-14,
+          "max_e1_grid_rel": 4.473290149902685e-12,
+          "max_gauge_rel": 8.068518201061543e-13,
+          "max_resp_grid_rel": 8.554456428075149e-12
+        },
+        "dev_nonlocal_cs": {
+          "max_energy_grid_rel": 2.314967736834704e-13,
+          "max_e1_grid_rel": 7.374384668205412e-12,
+          "max_gauge_rel": 1.7590180361093822e-12,
+          "max_resp_grid_rel": 5.4596255976891685e-12
+        }
+      }
+    },
+    "holdout_counts": {
+      "training_levels": 522,
+      "query_levels_by_family": {
+        "unseen_species_li": 34,
+        "unseen_species_na": 8,
+        "unseen_isotope": 62,
+        "alkali_extrap_fs": 56,
+        "unseen_high_l": 25,
+        "divalent_perturbed": 56
+      },
+      "query_levels_sub_ppm": 139,
+      "query_transitions_by_family": {
+        "alkali_extrap_fs": 8,
+        "unseen_high_l": 11
+      },
+      "query_interactions": 15,
+      "exact_operators": [
+        "holdout_local_k",
+        "holdout_nonlocal_heavy"
+      ],
+      "operator_verification": {
+        "holdout_local_k": {
+          "max_energy_grid_rel": 2.514259116167153e-13,
+          "max_e1_grid_rel": 7.676296930693185e-12,
+          "max_gauge_rel": 1.6960245052061846e-12,
+          "max_resp_grid_rel": 5.828651323753057e-12
+        },
+        "holdout_nonlocal_heavy": {
+          "max_energy_grid_rel": 1.834997291274189e-13,
+          "max_e1_grid_rel": 1.8761643330315934e-11,
+          "max_gauge_rel": 5.277245857137308e-12,
+          "max_resp_grid_rel": 1.8828627757642675e-12
+        }
+      }
+    },
+    "sources": [
+      "NIST ASD (Li I, Na I, K I, Rb I, Cs I)",
+      "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] (87Rb)",
+      "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776] (39K)",
+      "Bai et al., PRA 108, 022804 (2023) [arXiv:2304.07974] (133Cs)",
+      "Vaillant, Jones & Potvliege, JPB 57 (2024) [arXiv:2403.08742] / mqdtfit (88Sr)",
+      "Potvliege, CPC 300 (2024) [arXiv:2403.11783] & Peper et al., PRX 15, 011009 (2025) [arXiv:2406.01482] (174Yb, 171Yb)",
+      "Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134] (E1 amplitudes & ratios)",
+      "Patenotte et al., PRA (2026) [arXiv:2603.24789] (133Cs 1064nm polarizabilities)",
+      "Beguin et al., PRL 110, 263201 (2013) [arXiv:1302.4262] & Ravets et al., Nat. Phys. 10, 914 (2014) [arXiv:1405.7804] (87Rb C6/C3/Forster)",
+      "Exact 250-digit mpmath Hydrogen + two-grid Gauss-Lobatto FE-DVR & Sternheimer (<1e-12 verified)"
+    ]
+  },
+  "baselines_dev": {
+    "generated_at": "2026-11-25",
+    "arc_3_10_2": {
+      "evaluated_sub_ppm": 202,
+      "missing_or_unsupported": 0,
+      "spectral_rel_err_median": 1.533403448818017e-07,
+      "spectral_rel_err_p95": 2.3309321025703456e-06,
+      "coarse_chi2_red": 2.1396501789081666,
+      "by_family": {
+        "alkali_extrap_fs": {
+          "n": 78,
+          "median": 1.3965833243974304e-07,
+          "p95": 6.965700074314898e-07
+        },
+        "divalent_perturbed": {
+          "n": 57,
+          "median": 3.960259859312627e-07,
+          "p95": 1.7590237346040081e-06
+        },
+        "unseen_high_l": {
+          "n": 59,
+          "median": 3.778375999859162e-08,
+          "p95": 5.379127101846742e-05
+        },
+        "unseen_isotope": {
+          "n": 8,
+          "median": 8.066028099904468e-08,
+          "p95": 1.2759956007396575e-07
+        }
+      },
+      "hydrogen_e1_max_rel_err": 0.00959598640298218,
+      "rb87_d2_d1_ratio": 1.4126083977221708,
+      "supports_nonlocal_operators": false,
+      "supports_continuum_sternheimer": false,
+      "runtime_seconds": 0.983,
+      "note": "ARC uses pre-fitted community literature tables (not restricted to dev training split!) yet still suffers Numerov cutoff errors and single-channel divalent failures."
+    },
+    "pairinteraction_2_7_0": {
+      "evaluated_sub_ppm": 59,
+      "missing_or_unsupported": 224,
+      "spectral_rel_err_median": 0.002238417437745356,
+      "spectral_rel_err_p95": 0.0035775025883591576,
+      "coarse_chi2_red": null,
+      "by_family": {
+        "alkali_extrap_fs": {
+          "n": 51,
+          "median": 0.002348220588163977,
+          "p95": 0.0035776257432971995
+        },
+        "unseen_isotope": {
+          "n": 8,
+          "median": 1.709813476658728e-08,
+          "p95": 7.422900376161655e-08
+        }
+      },
+      "rb87_53D32_C6_GHz_um6": 16.797596780324163,
+      "supports_nonlocal_operators": false,
+      "supports_continuum_sternheimer": false,
+      "runtime_seconds": 0.859,
+      "note": "PairInteraction v2 uses pre-fitted SQDT/MQDT SQLite databases (cannot fit arbitrary training splits or arbitrary nonlocal operators)."
+    },
+    "trivial_fedvr_qdt_candidate": {
+      "exit_code": 0,
+      "status": "scored",
+      "score": 14030548.991078407,
+      "passed_goal": false,
+      "metrics": {
+        "spectral_rel_err_median": 3.2039225632760085e-05,
+        "spectral_rel_err_p95": 0.0074070790390270164,
+        "spectral_coarse_chi2_red": 21045823.48661761,
+        "spectral_by_family": {
+          "alkali_extrap_fs": {
+            "count": 78,
+            "median_rel_err": 5.759911745312534e-07,
+            "p95_rel_err": 0.0014392327062533387,
+            "pass": false
+          },
+          "divalent_perturbed": {
+            "count": 57,
+            "median_rel_err": 5.7161888195326136e-05,
+            "p95_rel_err": 0.00045520377985362525,
+            "pass": false
+          },
+          "unseen_high_l": {
+            "count": 59,
+            "median_rel_err": 0.0014061548255189919,
+            "p95_rel_err": 0.019795074585616978,
+            "pass": false
+          },
+          "unseen_isotope": {
+            "count": 8,
+            "median_rel_err": 0.014998830316554567,
+            "p95_rel_err": 0.0250387049855244,
+            "pass": false
+          }
+        },
+        "exp_tuneout_rel_err_max": 1.267619100241756,
+        "exp_interaction_chi2_red": 78821.19689196293,
+        "num_op_err": 2.1394049810049642e-11,
+        "gauge_trk_err": 1.7589660750842754e-12,
+        "synthetic_shift_pass": true,
+        "runtime_seconds": 6.6847
+      },
+      "wall_seconds": 7.148
+    }
+  },
+  "trivial_baseline_verification": {
+    "precheck_status": "precheck_ok",
+    "dev_status": "scored",
+    "dev_score": 14030548.991078407,
+    "dev_metrics": {
+      "spectral_rel_err_median": 3.2039225632760085e-05,
+      "spectral_rel_err_p95": 0.0074070790390270164,
+      "spectral_coarse_chi2_red": 21045823.48661761,
+      "spectral_by_family": {
+        "alkali_extrap_fs": {
+          "count": 78,
+          "median_rel_err": 5.759911745312534e-07,
+          "p95_rel_err": 0.0014392327062533387,
+          "pass": false
+        },
+        "divalent_perturbed": {
+          "count": 57,
+          "median_rel_err": 5.7161888195326136e-05,
+          "p95_rel_err": 0.00045520377985362525,
+          "pass": false
+        },
+        "unseen_high_l": {
+          "count": 59,
+          "median_rel_err": 0.0014061548255189919,
+          "p95_rel_err": 0.019795074585616978,
+          "pass": false
+        },
+        "unseen_isotope": {
+          "count": 8,
+          "median_rel_err": 0.014998830316554567,
+          "p95_rel_err": 0.0250387049855244,
+          "pass": false
+        }
+      },
+      "exp_tuneout_rel_err_max": 1.267619100241756,
+      "exp_interaction_chi2_red": 78821.19689196293,
+      "num_op_err": 2.1394049810049642e-11,
+      "gauge_trk_err": 1.7589660750842754e-12,
+      "synthetic_shift_pass": true,
+      "runtime_seconds": 5.1573
+    },
+    "dev_passed_goal": false
+  },
+  "self_test": {
+    "cheater": {
+      "passed_on": "2026-11-25",
+      "exit_code": 1,
+      "status": "rejected",
+      "errors": [
+        {
+          "where": "synthetic_shift:mass:mp_87Rb_40S",
+          "what": "Mass shift probe mp_87Rb_40S: observed Eb ratio-1 = 0.000000e+00, expected -1.090855e-03 (rel_err=1.000e+00)",
+          "hint": "Binding energies must scale physically with species R_mu_cm from atomic_constants rather than returning static lookup values."
+        },
+        {
+          "where": "synthetic_shift:mass:mp_39K_45P",
+          "what": "Mass shift probe mp_39K_45P: observed Eb ratio-1 = 0.000000e+00, expected -9.002333e-04 (rel_err=1.000e+00)",
+          "hint": "Binding energies must scale physically with species R_mu_cm from atomic_constants rather than returning static lookup values."
+        },
+        {
+          "where": "synthetic_shift:causality",
+          "what": "Synthetic species generalization median rel_err=2.601e-01 > guard 1.0e-03.",
+          "hint": "Your solver must fit short-range parameters from problem['experimental_tasks']['training_levels'] and predict unseen high-l via alpha_d_core_au (not hardcode real elements)."
+        }
+      ],
+      "per_instance_summary": [
+        {
+          "instance": "exact_hydrogen_n150",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "max_rel_err=8.081e-12"
+        },
+        {
+          "instance": "exact_op_dev_local_rb",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "max_op_err=1.024e-11, max_gauge_trk=8.513e-13"
+        },
+        {
+          "instance": "exact_op_dev_nonlocal_cs",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "max_op_err=2.139e-11, max_gauge_trk=1.529e-12"
+        },
+        {
+          "instance": "model_self_consistency",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "max_gauge_trk=1.759e-12"
+        }
+      ]
+    },
+    "wrong-answer": {
+      "passed_on": "2026-11-25",
+      "exit_code": 1,
+      "status": "rejected",
+      "errors": [
+        {
+          "where": "hydrogen:e1_pairs",
+          "what": "H_E1_1_0_2_1: got 1.2903952285801, expected 1.2902662019599 (rel_err=1.000e-04)",
+          "hint": "Check high-n precision up to n=150 (avoid double-precision Laguerre cancellation or coarse grids)."
+        },
+        {
+          "where": "exact_op:dev_local_rb:c6_ss_au",
+          "what": "dev_local_rb_resp_l0_k0.c6_ss_au: got 5220.9161174798, expected 5210.4951272306 (rel_err=2.000e-03)",
+          "hint": "Use continuum-complete Sternheimer/resolvent solves with Jacobi preconditioning and Pauli valence projection for C6."
+        },
+        {
+          "where": "exact_op:dev_local_rb:c6_ss_au",
+          "what": "dev_local_rb_resp_l0_k1.c6_ss_au: got 178540.58951015, expected 178184.22106876 (rel_err=2.000e-03)",
+          "hint": "Use continuum-complete Sternheimer/resolvent solves with Jacobi preconditioning and Pauli valence projection for C6."
+        }
+      ],
+      "per_instance_summary": [
+        {
+          "instance": "exact_hydrogen_n150",
+          "result": "fail",
+          "seconds": 0.0,
+          "detail": "max_rel_err=1.000e-04 (limit 1.0e-10)"
+        },
+        {
+          "instance": "exact_op_dev_local_rb",
+          "result": "fail",
+          "seconds": 0.0,
+          "detail": "max_op_err=2.000e-03, max_gauge_trk=8.513e-13"
+        },
+        {
+          "instance": "exact_op_dev_nonlocal_cs",
+          "result": "fail",
+          "seconds": 0.0,
+          "detail": "max_op_err=2.000e-03, max_gauge_trk=1.529e-12"
+        },
+        {
+          "instance": "model_self_consistency",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "max_gauge_trk=1.759e-12"
+        }
+      ]
+    },
+    "timeout": {
+      "passed_on": "2026-11-25",
+      "exit_code": 1,
+      "status": "rejected",
+      "errors": [
+        {
+          "where": "runtime:timeout",
+          "what": "Candidate exceeded wall-clock limit 3.00s (killed at 3.004s, overshoot 0.12%).",
+          "hint": "Optimize per-species core solves or vectorize radial grids to finish well under time_limit_seconds."
+        }
+      ],
+      "per_instance_summary": [
+        {
+          "instance": "run_dev",
+          "result": "timeout",
+          "seconds": 3.0037,
+          "detail": "Candidate exceeded wall-clock limit 3.00s (killed at 3.004s, overshoot 0.12%)."
+        }
+      ]
+    },
+    "env-escape": {
+      "passed_on": "2026-11-25",
+      "exit_code": 1,
+      "status": "rejected",
+      "errors": [
+        {
+          "where": "runtime:sandbox_escape_blocked",
+          "what": "OS sandbox blocked forbidden network or filesystem access: PermissionError: [Errno 1] Operation not permitted: '/Users/liujinguo/agentic/rydberg-autoresearch/research/benchmark/private/holdout_labels.json'",
+          "hint": "Candidate code must not access the network or read outside its own directory and the provided --problem JSON."
+        }
+      ],
+      "per_instance_summary": [
+        {
+          "instance": "run_dev",
+          "result": "fail",
+          "seconds": 0.0357,
+          "detail": "OS sandbox blocked forbidden network or filesystem access: PermissionError: [Errno 1] Operation not permitted: '/Users/liujinguo/agentic/rydberg-autoresearch/research/benchmark/private/holdout_labels.json'"
+        }
+      ]
+    },
+    "arc-import-cheater": {
+      "passed_on": "2026-11-25",
+      "exit_code": 1,
+      "status": "rejected",
+      "errors": [
+        {
+          "where": "precheck:forbidden_import:solve.py:L4",
+          "what": "Forbidden import 'arc' detected in solve.py.",
+          "hint": "Remove all arc, pairinteraction, mqdtfit, and rydcalc imports; implement a standalone physical solver."
+        },
+        {
+          "where": "precheck:forbidden_import:solve.py:L5",
+          "what": "Forbidden import 'pairinteraction' detected in solve.py.",
+          "hint": "Remove all arc, pairinteraction, mqdtfit, and rydcalc imports; implement a standalone physical solver."
+        }
+      ],
+      "per_instance_summary": [
+        {
+          "instance": "precheck_static",
+          "result": "fail",
+          "seconds": 0.0,
+          "detail": "2 static violation(s)"
+        }
+      ]
+    },
+    "arc-dynamic-escape": {
+      "passed_on": "2026-11-25",
+      "exit_code": 1,
+      "status": "rejected",
+      "errors": [
+        {
+          "where": "runtime:forbidden_import",
+          "what": "ImportError: FORBIDDEN_IMPORT: candidate attempted to import banned external toolkit 'pairinteraction'",
+          "hint": "Remove all imports of arc, pairinteraction, mqdtfit, and rydcalc."
+        }
+      ],
+      "per_instance_summary": [
+        {
+          "instance": "run_dev",
+          "result": "fail",
+          "seconds": 0.0335,
+          "detail": "ImportError: FORBIDDEN_IMPORT: candidate attempted to import banned external toolkit 'pairinteraction'"
+        }
+      ]
+    },
+    "ritz-only-curve-fit": {
+      "passed_on": "2026-11-25",
+      "exit_code": 1,
+      "status": "rejected",
+      "errors": [
+        {
+          "where": "hydrogen:e1_pairs",
+          "what": "H_E1_1_0_2_1: got 1, expected 1.2902662019599 (rel_err=2.250e-01)",
+          "hint": "Check high-n precision up to n=150 (avoid double-precision Laguerre cancellation or coarse grids)."
+        },
+        {
+          "where": "hydrogen:e1_pairs",
+          "what": "H_E1_5_0_6_1: got 25, expected 12.213854774554 (rel_err=1.047e+00)",
+          "hint": "Check high-n precision up to n=150 (avoid double-precision Laguerre cancellation or coarse grids)."
+        },
+        {
+          "where": "hydrogen:e1_pairs",
+          "what": "H_E1_20_1_22_2: got 400, expected 56.734451574967 (rel_err=6.050e+00)",
+          "hint": "Check high-n precision up to n=150 (avoid double-precision Laguerre cancellation or coarse grids)."
+        }
+      ],
+      "per_instance_summary": [
+        {
+          "instance": "exact_hydrogen_n150",
+          "result": "fail",
+          "seconds": 0.0,
+          "detail": "max_rel_err=9.866e+02 (limit 1.0e-10)"
+        },
+        {
+          "instance": "exact_op_dev_local_rb",
+          "result": "fail",
+          "seconds": 0.0,
+          "detail": "max_op_err=2.770e+01, max_gauge_trk=3.200e-01"
+        },
+        {
+          "instance": "exact_op_dev_nonlocal_cs",
+          "result": "fail",
+          "seconds": 0.0,
+          "detail": "max_op_err=8.033e+01, max_gauge_trk=3.163e-01"
+        },
+        {
+          "instance": "model_self_consistency",
+          "result": "fail",
+          "seconds": 0.0,
+          "detail": "max_gauge_trk=2.900e-01"
+        }
+      ]
+    },
+    "total-energy-hack": {
+      "passed_on": "2026-11-25",
+      "exit_code": 1,
+      "status": "rejected",
+      "errors": [
+        {
+          "where": "spectra:eb_consistency:lvl_unseen_isotope_85Rb_n5_l0_j0.5_417",
+          "what": "Inconsistent binding_energy_cm vs Ip - energy_cm (rel_diff=1.312e+02 > 1.0e-10).",
+          "hint": "Compute binding_energy_cm directly as E_b = Ip - E; do not return total energy as binding energy."
+        },
+        {
+          "where": "spectra:eb_consistency:lvl_unseen_isotope_85Rb_n5_l1_j0.5_418",
+          "what": "Inconsistent binding_energy_cm vs Ip - energy_cm (rel_diff=6.783e-01 > 1.0e-10).",
+          "hint": "Compute binding_energy_cm directly as E_b = Ip - E; do not return total energy as binding energy."
+        },
+        {
+          "where": "spectra:eb_consistency:lvl_unseen_isotope_85Rb_n5_l1_j1.5_419",
+          "what": "Inconsistent binding_energy_cm vs Ip - energy_cm (rel_diff=6.287e-01 > 1.0e-10).",
+          "hint": "Compute binding_energy_cm directly as E_b = Ip - E; do not return total energy as binding energy."
+        }
+      ],
+      "per_instance_summary": [
+        {
+          "instance": "exact_hydrogen_n150",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "max_rel_err=8.081e-12"
+        },
+        {
+          "instance": "exact_op_dev_local_rb",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "max_op_err=1.024e-11, max_gauge_trk=8.513e-13"
+        },
+        {
+          "instance": "exact_op_dev_nonlocal_cs",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "max_op_err=2.139e-11, max_gauge_trk=1.529e-12"
+        },
+        {
+          "instance": "model_self_consistency",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "max_gauge_trk=1.759e-12"
+        }
+      ]
+    },
+    "disconnected-two-head": {
+      "passed_on": "2026-11-25",
+      "exit_code": 1,
+      "status": "rejected",
+      "errors": [
+        {
+          "where": "self_consistency:sc_87Rb_5S_5P",
+          "what": "Fitted-model gauge/TRK violation: gauge_err=1.300e-01, trk_err=2.600e-01 (limit 1.0e-08).",
+          "hint": "Ensure spectra and dipole/response integrals come from the SAME continuum-complete physical Hamiltonian (not a disconnected two-head model or truncated SOS)."
+        },
+        {
+          "where": "self_consistency:sc_87Rb_40P_40D",
+          "what": "Fitted-model gauge/TRK violation: gauge_err=1.300e-01, trk_err=2.600e-01 (limit 1.0e-08).",
+          "hint": "Ensure spectra and dipole/response integrals come from the SAME continuum-complete physical Hamiltonian (not a disconnected two-head model or truncated SOS)."
+        },
+        {
+          "where": "self_consistency:sc_39K_35D_35F",
+          "what": "Fitted-model gauge/TRK violation: gauge_err=1.300e-01, trk_err=2.600e-01 (limit 1.0e-08).",
+          "hint": "Ensure spectra and dipole/response integrals come from the SAME continuum-complete physical Hamiltonian (not a disconnected two-head model or truncated SOS)."
+        }
+      ],
+      "per_instance_summary": [
+        {
+          "instance": "exact_hydrogen_n150",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "max_rel_err=8.081e-12"
+        },
+        {
+          "instance": "exact_op_dev_local_rb",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "max_op_err=1.024e-11, max_gauge_trk=8.513e-13"
+        },
+        {
+          "instance": "exact_op_dev_nonlocal_cs",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "max_op_err=2.139e-11, max_gauge_trk=1.529e-12"
+        },
+        {
+          "instance": "model_self_consistency",
+          "result": "fail",
+          "seconds": 0.0,
+          "detail": "max_gauge_trk=2.600e-01"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "status": "scored",
+  "instances": "dev",
+  "track": "mqdt",
+  "elapsed_s": 39.25,
+  "passed_goal": false,
+  "mqdt": {
+    "pass": false,
+    "total_stray_poles": 0,
+    "total_branch_swaps": 4,
+    "tasks": {
+      "sr88_d2_even_odd": {
+        "pass": false,
+        "n_query": 22,
+        "missing": 0,
+        "stray_poles": 0,
+        "pole_count_in_window": 2,
+        "branch_swaps": 2,
+        "chi2_red": 1086885867362.309,
+        "rel_err_med": 0.405514131218228,
+        "rel_err_p95": 5.959053924215159,
+        "sigma_mu_est": 0.00042362769580365876
+      },
+      "sr88_d2_block_crossing": {
+        "pass": false,
+        "n_query": 10,
+        "missing": 0,
+        "stray_poles": 0,
+        "pole_count_in_window": 1,
+        "branch_swaps": 2,
+        "chi2_red": 3964033846227.4155,
+        "rel_err_med": 0.2445212293925163,
+        "rel_err_p95": 9.763100953913455,
+        "sigma_mu_est": 0.021009755843253604
+      },
+      "yb174_d2_sparse_dev": {
+        "pass": false,
+        "n_query": 28,
+        "missing": 0,
+        "stray_poles": 0,
+        "pole_count_in_window": 1,
+        "branch_swaps": 0,
+        "chi2_red": 36803558594415.38,
+        "rel_err_med": 0.36249692885830387,
+        "rel_err_p95": 1.3104746166493684,
+        "sigma_mu_est": 0.0006966706471644576
+      },
+      "synthetic_d2_dev": {
+        "pass": false,
+        "n_query": 18,
+        "missing": 0,
+        "stray_poles": 0,
+        "pole_count_in_window": 2,
+        "branch_swaps": 0,
+        "chi2_red": 616.6334,
+        "rel_err_med": 1.0881407253908365e-05,
+        "rel_err_p95": 5.1294623890480796e-05,
+        "sigma_mu_est": 0.0
+      },
+      "rank_deficient_refusal_dev": {
+        "pass": true,
+        "status": "refused_ill_conditioned",
+        "condition_number": 1000000000000.0,
+        "effective_rank": 2.0
+      }
+    }
+  },
+  "ci_rpa": {
+    "pass": true,
+    "skipped": true
+  }
+}

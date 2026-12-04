@@ -1,0 +1,37 @@
+{
+  "status": "scored",
+  "instances": "dev",
+  "track": "ci",
+  "elapsed_s": 28.53,
+  "passed_goal": false,
+  "mqdt": {
+    "pass": true,
+    "skipped": true
+  },
+  "ci_rpa": {
+    "pass": false,
+    "max_zero_shot_magic_rel_err": 0.0,
+    "max_alpha0_rel_err": 0.0,
+    "tasks": {
+      "he_exact": {
+        "pass": false,
+        "ground_energy_ha": -2.970387032528997,
+        "energy_rel_err": 0.02295763882489746,
+        "alpha0_1s0_au": 1.2572965245414662,
+        "alpha0_rel_err": 0.0910181909824294
+      },
+      "mg24_clock": {
+        "pass": false,
+        "error": "Non-finite clock_magic prediction"
+      },
+      "sr88_clock": {
+        "pass": false,
+        "error": "Non-finite clock_magic prediction"
+      },
+      "z_shift_control": {
+        "pass": false,
+        "error": "Non-finite Z-shift control"
+      }
+    }
+  }
+}
