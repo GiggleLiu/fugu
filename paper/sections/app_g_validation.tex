@@ -45,9 +45,9 @@ Table~\ref{tab:repro} lists the exact commands to reproduce every verification b
 \centering
 \caption{Commands reproducing all verification checks, live datasets, and figures from \texttt{fugu} (manuscript scripts on branch \texttt{paper}).}
 \label{tab:repro}
-\footnotesize
-\renewcommand{\arraystretch}{1.22}
-\setlength{\tabcolsep}{8pt}
+\scriptsize
+\renewcommand{\arraystretch}{1.20}
+\setlength{\tabcolsep}{6pt}
 \begin{tabular}{l l}
 \toprule
 \textbf{Artifact or check} & \textbf{Command} \\
@@ -56,7 +56,11 @@ All 65 live CLI benchmarks & \texttt{cargo run -{}-release -{}- verify -{}-all} 
 High-$L$ ($F, G, H$), $^{173}\text{Yb}$ \& short-range pairs & \texttt{cargo test -{}-release -p fugu -{}-test divalent\_short\_range\_high\_l} \\
 3D non-collinear $(\mathbf{E},\mathbf{B},\hat{R})$ \& hetero.\ pairs & \texttt{cargo test -{}-release -p fugu -{}-test pair\_3d\_heteronuclear} \\
 Sub-Le-Roy Fermi-Omont molecules \& trilobites & \texttt{cargo test -{}-release -p fugu -{}-test molecule\_fermi\_omont} \\
-CLI Fermi-Omont dimer example & \texttt{cargo run -{}-release -{}- molecule 87Rb 35S1/2} \\
+Planar Casimir-Polder \& Green's-fn.\ dimers & \texttt{cargo test -{}-release -p fugu -{}-test surface\_and\_greens\_dimers} \\
+CLI planar Casimir-Polder example & \texttt{cargo run -{}-release -{}- surface 87Rb -{}-material silica} \\
+CLI Green's-fn.\ Rydberg dimer example & \texttt{cargo run -{}-release -{}- molecule 87Rb 35S1/2} \\
+4c divalent clock \& open-core $2v{+}3p1h$ suite & \texttt{cargo test -{}-release -p fugu -{}-test dcb\_clock\_open\_core -{}- -{}-include-ignored} \\
+CLI 4c open-$4f^{14}$ Yb clock example & \texttt{cargo run -{}-release -{}- dcb -{}-z 70 -{}-mass-number 174 -{}-divalent-clock} \\
 Figs.\ 1 to 8 live datasets & \texttt{cargo run -{}-release -{}-example paper\_data} \\
 Figs.\ 2c, 3a, 4a, 8c checks & \texttt{cargo run -{}-release -{}-example paper\_data\_extra} \\
 Ablations, heavy clocks, Fermi, BBR PI & \texttt{cargo run -{}-release -{}-example paper\_gap\_audit} \\
