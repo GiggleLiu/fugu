@@ -2176,44 +2176,76 @@ def make_fig9():
     ]
     z_labels = [str(r["z"]) for r in rows]
 
-    # --- Panel (a): Zero-parameter 4c DCB+QED+LCCSD accuracy across Li..Ra+ ---
-    is_err = [100.0 * (r["i_s_sd_cm"] - r["expt_i_s_cm"]) / r["expt_i_s_cm"] for r in rows]
-    fs_err = [100.0 * (r["fs_sd_cm"] - r["expt_fs_cm"]) / r["expt_fs_cm"] for r in rows]
-    d1_err = [100.0 * (r["d1"]["d_sd_au"] - r["ref_d1_au"]) / r["ref_d1_au"] for r in rows]
-    d2_err = [100.0 * (r["d2"]["d_sd_au"] - r["ref_d2_au"]) / r["ref_d2_au"] for r in rows]
-    a0_err = [100.0 * (r["alpha0_sd_au"] - r["ref_alpha0_au"]) / r["ref_alpha0_au"] for r in rows]
+    # --- Panel (a): Zero-parameter 4c DCB+QED+CBS-EA-CCSD(T) vs LCCSD across Li..Ra+ ---
+    has_ccsdpt = all(r.get("i_s_ccsdpt_cm") is not None for r in rows)
     df_is_errs = [100.0 * (r["i_s_df_cm"] - r["expt_i_s_cm"]) / r["expt_i_s_cm"] for r in rows]
+    fs_sd_err = [100.0 * (r["fs_sd_cm"] - r["expt_fs_cm"]) / r["expt_fs_cm"] for r in rows]
+    a0_sd_err = [100.0 * (r["alpha0_sd_au"] - r["ref_alpha0_au"]) / r["ref_alpha0_au"] for r in rows]
 
-    ax1.axhspan(-1.5, 1.5, color="#DFF2EA", alpha=0.58, zorder=0)
-    ax1.axhline(0.0, color=DARK, lw=0.8, zorder=1)
-    ax1.plot(x, is_err, "o-", color=BLUE, lw=1.45, ms=4.2, label=r"$I(ns)$ vs. NIST")
-    ax1.plot(x, fs_err, "v:", color=PURPLE, lw=1.35, ms=4.2, label=r"$\mathrm{FS}(np)$ vs. NIST")
-    ax1.plot(x, d1_err, "s--", color=GREEN, lw=1.35, ms=3.9, label=r"$|D_1|$ vs. ref.")
-    ax1.plot(x, d2_err, "^-.", color=SKY, lw=1.25, ms=3.8, label=r"$|D_2|$ vs. ref.")
-    ax1.plot(x, a0_err, "D-", color=VERMILION, lw=1.30, ms=3.9, label=r"$\alpha_0$ vs. ref.")
+    if has_ccsdpt:
+        is_err = [100.0 * (r["i_s_ccsdpt_cm"] - r["expt_i_s_cm"]) / r["expt_i_s_cm"] for r in rows]
+        fs_err = [100.0 * (r["fs_ccsdpt_cm"] - r["expt_fs_cm"]) / r["expt_fs_cm"] for r in rows]
+        d1_err = [100.0 * (r["d1_ccsdpt_au"] - r["ref_d1_au"]) / r["ref_d1_au"] for r in rows]
+        d2_err = [100.0 * (r["d2_ccsdpt_au"] - r["ref_d2_au"]) / r["ref_d2_au"] for r in rows]
+        a0_err = [100.0 * (r["alpha0_ccsdpt_au"] - r["ref_alpha0_au"]) / r["ref_alpha0_au"] for r in rows]
 
-    ax1.text(
-        0.50,
-        0.04,
-        f"Bare 4c DF $I_s$: {min(df_is_errs):.1f}% to {max(df_is_errs):.1f}% (zero $\\lambda_l$ fit)",
-        transform=ax1.transAxes,
-        fontsize=5.3,
-        color=DARK,
-        ha="center",
-        va="bottom",
-        bbox=dict(boxstyle="round,pad=0.18", facecolor="#FFF8F0", edgecolor=ORANGE, lw=0.6),
-    )
+        ax1.axhspan(-0.5, 0.5, color="#DFF2EA", alpha=0.72, zorder=0)
+        ax1.axhline(1.5, color="#B8B8B8", lw=0.65, ls="--", zorder=0)
+        ax1.axhline(-1.5, color="#B8B8B8", lw=0.65, ls="--", zorder=0)
+        ax1.axhline(0.0, color=DARK, lw=0.8, zorder=1)
+        ax1.plot(x, fs_sd_err, "v:", color=PURPLE, mfc="white", mew=0.8, lw=0.95, ms=3.5, alpha=0.60, label=r"LCCSD $\mathrm{FS}$")
+        ax1.plot(x, a0_sd_err, "D:", color=VERMILION, mfc="white", mew=0.8, lw=0.95, ms=3.4, alpha=0.60, label=r"LCCSD $\alpha_0$")
+        ax1.plot(x, is_err, "o-", color=BLUE, lw=1.45, ms=4.0, zorder=4, label=r"CCSD(T) $I_s$")
+        ax1.plot(x, fs_err, "v-", color=PURPLE, lw=1.35, ms=4.0, zorder=4, label=r"CCSD(T) $\mathrm{FS}$")
+        ax1.plot(x, d1_err, "s--", color=GREEN, lw=1.30, ms=3.7, zorder=4, label=r"CCSD(T) $|D_1|$")
+        ax1.plot(x, d2_err, "^-.", color=SKY, lw=1.20, ms=3.6, zorder=4, label=r"CCSD(T) $|D_2|$")
+        ax1.plot(x, a0_err, "D-", color=VERMILION, lw=1.35, ms=3.8, zorder=5, label=r"CCSD(T) $\alpha_0$")
+        ax1.text(
+            0.50,
+            0.035,
+            f"Bare 4c DF $I_s$: {min(df_is_errs):.1f}% to {max(df_is_errs):.1f}%; green band: $\\pm 0.5\\%$",
+            transform=ax1.transAxes,
+            fontsize=5.0,
+            color=DARK,
+            ha="center",
+            va="bottom",
+            bbox=dict(boxstyle="round,pad=0.16", facecolor="#FFF8F0", edgecolor=ORANGE, lw=0.6),
+        )
+        ax1.set_ylim(-3.15, 4.95)
+        ax1.set_ylabel("Zero-fit 4c error (%)")
+    else:
+        is_err = [100.0 * (r["i_s_sd_cm"] - r["expt_i_s_cm"]) / r["expt_i_s_cm"] for r in rows]
+        d1_err = [100.0 * (r["d1"]["d_sd_au"] - r["ref_d1_au"]) / r["ref_d1_au"] for r in rows]
+        d2_err = [100.0 * (r["d2"]["d_sd_au"] - r["ref_d2_au"]) / r["ref_d2_au"] for r in rows]
+        ax1.axhspan(-1.5, 1.5, color="#DFF2EA", alpha=0.58, zorder=0)
+        ax1.axhline(0.0, color=DARK, lw=0.8, zorder=1)
+        ax1.plot(x, is_err, "o-", color=BLUE, lw=1.45, ms=4.2, label=r"$I(ns)$ vs. NIST")
+        ax1.plot(x, fs_sd_err, "v:", color=PURPLE, lw=1.35, ms=4.2, label=r"$\mathrm{FS}(np)$ vs. NIST")
+        ax1.plot(x, d1_err, "s--", color=GREEN, lw=1.35, ms=3.9, label=r"$|D_1|$ vs. ref.")
+        ax1.plot(x, d2_err, "^-.", color=SKY, lw=1.25, ms=3.8, label=r"$|D_2|$ vs. ref.")
+        ax1.plot(x, a0_sd_err, "D-", color=VERMILION, lw=1.30, ms=3.9, label=r"$\alpha_0$ vs. ref.")
+        ax1.text(
+            0.50,
+            0.04,
+            f"Bare 4c DF $I_s$: {min(df_is_errs):.1f}% to {max(df_is_errs):.1f}% (zero $\\lambda_l$ fit)",
+            transform=ax1.transAxes,
+            fontsize=5.3,
+            color=DARK,
+            ha="center",
+            va="bottom",
+            bbox=dict(boxstyle="round,pad=0.18", facecolor="#FFF8F0", edgecolor=ORANGE, lw=0.6),
+        )
+        ax1.set_ylim(-3.8, 5.05)
+        ax1.set_ylabel("Ab initio LCCSD error (%)")
 
     ax1.set_xticks(x)
     ax1.set_xticklabels(short_labels, fontsize=5.8, rotation=32, ha="right")
-    ax1.set_ylim(-3.8, 5.05)
-    ax1.set_ylabel("Ab initio LCCSD error (%)")
     ax1.legend(
         loc="upper left",
         ncol=2,
-        fontsize=5.0,
-        columnspacing=0.55,
-        handlelength=1.4,
+        fontsize=4.65,
+        columnspacing=0.45,
+        handlelength=1.25,
         frameon=True,
         facecolor="white",
         edgecolor="#CCCCCC",

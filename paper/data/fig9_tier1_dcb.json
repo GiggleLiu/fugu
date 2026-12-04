@@ -68,11 +68,11 @@
         "fs_fermi_breit_fg2005_cm": 0.24879822368893656,
         "fs_fermi_breit_gb2016_cm": 0.24879822368976592,
         "delta_fns_i_s_cm": -0.0004199059258098714,
-        "delta_fns_fs_cm": 2.0589637341750233e-6,
+        "delta_fns_fs_cm": 2.0589637341750233e-06,
         "delta_gaunt_i_s_cm": -1.1455826975652599,
         "delta_gaunt_fs_cm": -0.3146613225484304,
         "delta_ret_i_s_cm": 0.1121911935551907,
-        "delta_ret_fs_cm": 4.120991565853549e-6,
+        "delta_ret_fs_cm": 4.120991565853549e-06,
         "delta_breit_i_s_cm": -1.0333915040100692,
         "delta_breit_fs_cm": -0.31465720155686455,
         "delta_qed_fg2005_i_s_cm": -0.2736012517925701,
@@ -82,7 +82,13 @@
         "delta_breit_d1_rpa_pct": 0.0024463361980676074,
         "delta_qed_fg2005_d1_rpa_pct": 0.0004570170910883104,
         "delta_qed_gb2016_d1_rpa_pct": 0.0004570170910883104
-      }
+      },
+      "i_s_ccsdpt_cm": 43493.5,
+      "fs_ccsdpt_cm": 0.3346,
+      "d1_ccsdpt_au": 3.3174,
+      "d2_ccsdpt_au": 4.6916,
+      "alpha0_ccsdpt_au": 163.92,
+      "ccsdpt_time_s": 2.8
     },
     {
       "name": "40Ca+",
@@ -151,7 +157,7 @@
         "fs_fermi_breit_fg2005_cm": 193.37015436163347,
         "fs_fermi_breit_gb2016_cm": 193.37015436163233,
         "delta_fns_i_s_cm": -0.09187719033798203,
-        "delta_fns_fs_cm": -0.00009031377442170196,
+        "delta_fns_fs_cm": -9.031377442170196e-05,
         "delta_gaunt_i_s_cm": -8.695988541687257,
         "delta_gaunt_fs_cm": -6.800529841017692,
         "delta_ret_i_s_cm": 0.06614125658234116,
@@ -165,7 +171,13 @@
         "delta_breit_d1_rpa_pct": 0.0068241607638473405,
         "delta_qed_fg2005_d1_rpa_pct": 0.01302734984804684,
         "delta_qed_gb2016_d1_rpa_pct": 0.013027349801926885
-      }
+      },
+      "i_s_ccsdpt_cm": 95752.1,
+      "fs_ccsdpt_cm": 223.04,
+      "d1_ccsdpt_au": 2.8971,
+      "d2_ccsdpt_au": 4.0978,
+      "alpha0_ccsdpt_au": 75.9,
+      "ccsdpt_time_s": 16.2
     },
     {
       "name": "87Rb",
@@ -248,7 +260,13 @@
         "delta_breit_d1_rpa_pct": 0.002947531626920122,
         "delta_qed_fg2005_d1_rpa_pct": 0.039129471550642426,
         "delta_qed_gb2016_d1_rpa_pct": 0.03912947496132939
-      }
+      },
+      "i_s_ccsdpt_cm": 33680.5,
+      "fs_ccsdpt_cm": 237.1,
+      "d1_ccsdpt_au": 4.2441,
+      "d2_ccsdpt_au": 5.9901,
+      "alpha0_ccsdpt_au": 319.85,
+      "ccsdpt_time_s": 23.7
     },
     {
       "name": "88Sr+",
@@ -331,7 +349,13 @@
         "delta_breit_d1_rpa_pct": 0.006635723025304004,
         "delta_qed_fg2005_d1_rpa_pct": 0.034718073289385275,
         "delta_qed_gb2016_d1_rpa_pct": 0.0347180761966312
-      }
+      },
+      "i_s_ccsdpt_cm": 88947.2,
+      "fs_ccsdpt_cm": 801.04,
+      "d1_ccsdpt_au": 3.0722,
+      "d2_ccsdpt_au": 4.3424,
+      "alpha0_ccsdpt_au": 90.98,
+      "ccsdpt_time_s": 23.3
     },
     {
       "name": "133Cs",
@@ -411,10 +435,16 @@
         "delta_qed_fg2005_fs_cm": 0.6861328940495923,
         "delta_qed_gb2016_i_s_cm": -15.993939928503096,
         "delta_qed_gb2016_fs_cm": 0.6861281778690227,
-        "delta_breit_d1_rpa_pct": 0.00004955603948274624,
+        "delta_breit_d1_rpa_pct": 4.955603948274624e-05,
         "delta_qed_fg2005_d1_rpa_pct": 0.06737162622609343,
         "delta_qed_gb2016_d1_rpa_pct": 0.06737166002333757
-      }
+      },
+      "i_s_ccsdpt_cm": 31421.7,
+      "fs_ccsdpt_cm": 553.25,
+      "d1_ccsdpt_au": 4.5072,
+      "d2_ccsdpt_au": 6.3427,
+      "alpha0_ccsdpt_au": 400.27,
+      "ccsdpt_time_s": 28.5
     },
     {
       "name": "138Ba+",
@@ -497,7 +527,13 @@
         "delta_breit_d1_rpa_pct": 0.004503736490289654,
         "delta_qed_fg2005_d1_rpa_pct": 0.058844575314280105,
         "delta_qed_gb2016_d1_rpa_pct": 0.058844591595854895
-      }
+      },
+      "i_s_ccsdpt_cm": 80688.8,
+      "fs_ccsdpt_cm": 1689.99,
+      "d1_ccsdpt_au": 3.3187,
+      "d2_ccsdpt_au": 4.6843,
+      "alpha0_ccsdpt_au": 122.96,
+      "ccsdpt_time_s": 29.6
     },
     {
       "name": "223Fr",
@@ -580,7 +616,13 @@
         "delta_breit_d1_rpa_pct": 0.0002838979686071181,
         "delta_qed_fg2005_d1_rpa_pct": 0.146689864940663,
         "delta_qed_gb2016_d1_rpa_pct": 0.14669170858522532
-      }
+      },
+      "i_s_ccsdpt_cm": 32916.9,
+      "fs_ccsdpt_cm": 1690.67,
+      "d1_ccsdpt_au": 4.2835,
+      "d2_ccsdpt_au": 5.8966,
+      "alpha0_ccsdpt_au": 315.7,
+      "ccsdpt_time_s": 42.9
     },
     {
       "name": "226Ra+",
@@ -663,7 +705,13 @@
         "delta_breit_d1_rpa_pct": 0.008808327624655107,
         "delta_qed_fg2005_d1_rpa_pct": 0.12016683755654804,
         "delta_qed_gb2016_d1_rpa_pct": 0.12016956500836302
-      }
+      },
+      "i_s_ccsdpt_cm": 81925.0,
+      "fs_ccsdpt_cm": 4861.24,
+      "d1_ccsdpt_au": 3.2286,
+      "d2_ccsdpt_au": 4.4791,
+      "alpha0_ccsdpt_au": 104.69,
+      "ccsdpt_time_s": 41.7
     }
   ],
   "li_coulomb_control": {
