@@ -59,9 +59,10 @@ Sub-Le-Roy Fermi-Omont molecules \& trilobites & \texttt{cargo test -{}-release 
 Planar Casimir-Polder \& Green's-fn.\ dimers & \texttt{cargo test -{}-release -p fugu -{}-test surface\_and\_greens\_dimers} \\
 CLI planar Casimir-Polder example & \texttt{cargo run -{}-release -{}- surface 87Rb -{}-material silica} \\
 CLI Green's-fn.\ Rydberg dimer example & \texttt{cargo run -{}-release -{}- molecule 87Rb 35S1/2} \\
-4c divalent clock \& open-core $2v{+}3p1h$ suite & \texttt{cargo test -{}-release -p fugu -{}-test dcb\_clock\_open\_core -{}- -{}-include-ignored} \\
+4c divalent clock \& open-core $2v{+}3p1h/4p1h$ MR-RPA & \texttt{cargo test -{}-release -p fugu -{}-test dcb\_clock\_open\_core -{}- -{}-include-ignored} \\
 4c \texttt{CBS-EA-CCSD(T)} \& Bloch-QDT/MQDT suite & \texttt{cargo test -{}-release -p fugu -{}-test dcb\_ccsdpt\_and\_bloch -{}- -{}-include-ignored} \\
 CLI 4c \texttt{CBS-EA-CCSD(T)} uncataloged $^{226}\text{Ra}^+$ & \texttt{cargo run -{}-release -{}- dcb -{}-z 88 -{}-mass-number 226 -{}-ion-charge 1 -{}-ccsdpt} \\
+CLI 4c direct Bloch \texttt{EA-CCSD(T)+PP} ($^{87}\text{Rb}$) & \texttt{fugu dcb -{}-z 37 -{}-mass-number 87 -{}-bloch-qdt -{}-direct-cc} \\
 CLI 4c Bloch-QDT ($^{87}\text{Rb}$) \& Bloch-MQDT ($^{88}\text{Sr}$) & \texttt{fugu dcb -{}-z 37 -{}-bloch-qdt -{}-ccsdpt} / \texttt{fugu dcb -{}-z 38 -{}-bloch-mqdt} \\
 CLI 4c open-$4f^{14}$ Yb clock example & \texttt{cargo run -{}-release -{}- dcb -{}-z 70 -{}-mass-number 174 -{}-divalent-clock} \\
 Figs.\ 1 to 8 live datasets & \texttt{cargo run -{}-release -{}-example paper\_data} \\
