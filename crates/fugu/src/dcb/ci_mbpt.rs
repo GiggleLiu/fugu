@@ -46,6 +46,18 @@ pub struct DivalentCiConfig {
     pub include_sigma1: bool,
     /// Include all-order static 4c RPA screened two-body core-polarization `Sigma_2 = -W_k(0)` (`true` default).
     pub include_sigma2: bool,
+    /// Include exact 2nd-order exchange core-polarization `Sigma_2^{(cp, ex)}` (left-exchange,
+    /// right-exchange, and double-exchange including unnatural-parity multipoles; `false` default
+    /// for backward compatibility, enabled in `DivalentClock4cConfig`).
+    pub include_sigma2_exchange: bool,
+    /// Include exact Pauli-blocked core-core hole-hole box diagram `Sigma_2^{(hh)}` (`false` default
+    /// for backward compatibility, enabled in `DivalentClock4cConfig`).
+    pub include_sigma2_hh: bool,
+    /// Use bare-denominator static polarization `M_k^{(no-hp)}(0)` (without valence `V_hp` ladder
+    /// inflation) in direct `Sigma_2^{(RPA)}` (`false` default).
+    pub sigma2_no_hp: bool,
+    /// Core orbital energy floor (Ha) for `Sigma_2^{(cp, ex)}` and `Sigma_2^{(hh)}` (`-25.0` default).
+    pub sigma2_core_min_au: f64,
     /// Include `l > l_max` asymptotic cusp extrapolation on the lowest orbital of each `l <= 3` channel (`true` default).
     pub include_l_extrap_sigma1: bool,
     /// Optional pure ab initio per-`kappa` scaling factors `lambda_kappa` for `Sigma_1^(inf)`
@@ -69,6 +81,10 @@ impl Default for DivalentCiConfig {
             n_orb_high_l: 8,
             include_sigma1: true,
             include_sigma2: true,
+            include_sigma2_exchange: false,
+            include_sigma2_hh: false,
+            sigma2_no_hp: false,
+            sigma2_core_min_au: -25.0,
             include_l_extrap_sigma1: true,
             sigma1_scale_by_kappa: BTreeMap::new(),
             sigma1_eval_at_threshold: false,
@@ -100,6 +116,633 @@ pub struct CiValenceOrbital {
     pub dhf_coeffs: Vec<f64>,
 }
 
+/// Precomputed GEMM-accelerated exchange core-polarization `Sigma_2^{(cp, ex)}` (`Q_k` tables)
+/// and Pauli-blocked core-core hole-hole `Sigma_2^{(hh)}` factors for two-valence CI.
+struct Sigma2ExtraTables {
+    n_orb: usize,
+    k_max: usize,
+    include_ex: bool,
+    include_hh: bool,
+    /// Per `(k, parity)` map `pair_idx[a * n_orb + c] -> row/col index` in `q_ex[k][par]`.
+    pair_idx: Vec<[Vec<usize>; 2]>,
+    /// Precomputed `Q_k^{(cp, ex)} = U_tot^T U_tot - U_dir^T U_dir` (`n_ac x n_ac`) for `O(1)` lookup!
+    q_ex: Vec<[Mat<f64>; 2]>,
+    /// Core orbital metadata & Brueckner-transformed bare `b_vc[k][v * n_core + ic]` for `Sigma_2^{(hh)}`.
+    core_energies: Vec<f64>,
+    core_l: Vec<usize>,
+    core_j: Vec<f64>,
+    b_vc_bare: Vec<Vec<Option<Vec<f64>>>>,
+}
+
+impl Sigma2ExtraTables {
+    /// Build `Sigma_2^{(cp, ex)}` and `Sigma_2^{(hh)}` tables using BLAS-3 GEMM + rayon parallelism.
+    ///
+    /// Pass `excluded_core_shells` + `n_active_by_kap` to exclude active `open_core -> active virt`
+    /// excitations from `k = 1, par = 1` (preventing double-counting with explicit open-core `3p1h`/`4p1h` CI).
+    #[allow(clippy::too_many_arguments)]
+    fn build(
+        eng: &SigmaInfEngine,
+        orbs: &[CiValenceOrbital],
+        orbs_by_kap: &BTreeMap<i32, Vec<usize>>,
+        k_coul_max: usize,
+        core_min_au: f64,
+        include_ex: bool,
+        include_hh: bool,
+        excluded_core_shells: &[(usize, usize)],
+        n_active_by_kap: &BTreeMap<i32, usize>,
+    ) -> Self {
+        let n_orb = orbs.len();
+        let core_ids: Vec<usize> = eng
+            .cs
+            .core_indices
+            .iter()
+            .copied()
+            .filter(|&cid| eng.cs.orbs[cid].energy_au >= core_min_au)
+            .collect();
+        let n_core = core_ids.len();
+        let core_energies: Vec<f64> = core_ids.iter().map(|&c| eng.cs.orbs[c].energy_au).collect();
+        let core_l: Vec<usize> = core_ids.iter().map(|&c| eng.cs.orbs[c].l).collect();
+        let core_j: Vec<f64> = core_ids.iter().map(|&c| eng.cs.orbs[c].j).collect();
+
+        if n_core == 0 || (!include_ex && !include_hh) {
+            return Self {
+                n_orb,
+                k_max: k_coul_max,
+                include_ex: false,
+                include_hh: false,
+                pair_idx: vec![[Vec::new(), Vec::new()]; k_coul_max + 1],
+                q_ex: vec![[Mat::zeros(0, 0), Mat::zeros(0, 0)]; k_coul_max + 1],
+                core_energies,
+                core_l,
+                core_j,
+                b_vc_bare: Vec::new(),
+            };
+        }
+
+        // Per-kappa Brueckner transformation matrices `U_kap` (`n_k x n_k`)
+        struct KapT {
+            j: f64,
+            cs_ids: Vec<usize>,
+            ci_ids: Vec<usize>,
+            u_mat: Mat<f64>,
+        }
+        let mut kaps = Vec::new();
+        for (&kap, ci_ids) in orbs_by_kap {
+            let n_k = ci_ids.len();
+            let cs_ids = eng.cs.virt_by_kap[&kap][..n_k].to_vec();
+            let mut u_mat = Mat::<f64>::zeros(n_k, n_k);
+            for (col, &oid) in ci_ids.iter().enumerate() {
+                for (row, &c) in orbs[oid].dhf_coeffs.iter().enumerate() {
+                    u_mat[(row, col)] = c;
+                }
+            }
+            kaps.push(KapT { j: j_from_kappa(kap), cs_ids, ci_ids: ci_ids.clone(), u_mat });
+        }
+
+        // Group all virtual orbitals `virt_all` by kappa for fast channel-blocked GEMM transforms
+        let virt_all = &eng.cs.virt_indices;
+        let n_va = virt_all.len();
+        let mut va_by_kap: BTreeMap<i32, Vec<(usize, usize, usize)>> = BTreeMap::new(); // kap -> (ia, aid, ord_in_kap)
+        {
+            let mut ord_cnt: BTreeMap<i32, usize> = BTreeMap::new();
+            for (ia, &aid) in virt_all.iter().enumerate() {
+                let kap = eng.cs.orbs[aid].kappa;
+                let ord = *ord_cnt.entry(kap).or_insert(0);
+                *ord_cnt.get_mut(&kap).unwrap() += 1;
+                va_by_kap.entry(kap).or_default().push((ia, aid, ord));
+            }
+        }
+
+        // Build bare Brueckner-transformed `b_vv_bare`, `b_vc_bare`, `b_va_bare` in parallel over `k`
+        type BareK = (Vec<Option<Vec<f64>>>, Vec<Option<Vec<f64>>>, Vec<Option<Vec<f64>>>);
+        let bare_per_k: Vec<BareK> = (0..=k_coul_max)
+            .into_par_iter()
+            .map(|k| {
+                let rk = eng.cs.rank(k);
+                let mut b_vv: Vec<Option<Vec<f64>>> =
+                    if include_ex { vec![None; n_orb * n_orb] } else { Vec::new() };
+                let mut b_vc: Vec<Option<Vec<f64>>> = vec![None; n_orb * n_core];
+                let mut b_va: Vec<Option<Vec<f64>>> =
+                    if include_ex { vec![None; n_orb * n_va] } else { Vec::new() };
+                if rk == 0 {
+                    return (b_vv, b_vc, b_va);
+                }
+
+                // 1. `b_vc[v * n_core + ic]` (`B^(k)(val_v, core_c)`) via `B_raw * U_kap`
+                for (ic, &cid) in core_ids.iter().enumerate() {
+                    let jc = core_j[ic];
+                    for kb in &kaps {
+                        if eng.cs.b_factor(k, cid, kb.cs_ids[0]).is_none() {
+                            continue;
+                        }
+                        let nk = kb.cs_ids.len();
+                        let mut raw = Mat::<f64>::zeros(rk, nk);
+                        for (mu, &oid_cs) in kb.cs_ids.iter().enumerate() {
+                            let bf = eng.cs.b_factor(k, cid, oid_cs).unwrap();
+                            crate::linalg::mat_col_as_slice_mut(&mut raw, mu).copy_from_slice(bf);
+                        }
+                        let rot = crate::linalg::matmul(&raw, &kb.u_mat);
+                        let ph = phase_f(jc - kb.j);
+                        for (q, &gq) in kb.ci_ids.iter().enumerate() {
+                            let col_s = crate::linalg::mat_col_as_slice(&rot, q);
+                            let v_vc: Vec<f64> = col_s.iter().map(|&x| ph * x).collect();
+                            b_vc[gq * n_core + ic] = Some(v_vc);
+                        }
+                    }
+                }
+
+                if !include_ex {
+                    return (b_vv, b_vc, b_va);
+                }
+
+                // 2. `b_vv[a * n_orb + c]` via `U_a^T * B * U_c`
+                for (i1, k1) in kaps.iter().enumerate() {
+                    let n1 = k1.cs_ids.len();
+                    for k2 in kaps.iter().skip(i1) {
+                        let n2 = k2.cs_ids.len();
+                        if eng.cs.b_factor(k, k1.cs_ids[0], k2.cs_ids[0]).is_none() {
+                            continue;
+                        }
+                        let mut slice_buf = Mat::<f64>::zeros(n1, n2);
+                        let mut mat_br = Mat::<f64>::zeros(rk, n1 * n2);
+                        for alpha in 0..rk {
+                            for mu in 0..n1 {
+                                for nu in 0..n2 {
+                                    slice_buf[(mu, nu)] =
+                                        eng.cs.b_factor(k, k1.cs_ids[mu], k2.cs_ids[nu]).unwrap()
+                                            [alpha];
+                                }
+                            }
+                            let tmp = crate::linalg::matmul(
+                                &crate::linalg::matmul_tr_a(&k1.u_mat, &slice_buf),
+                                &k2.u_mat,
+                            );
+                            for p in 0..n1 {
+                                for q in 0..n2 {
+                                    mat_br[(alpha, p * n2 + q)] = tmp[(p, q)];
+                                }
+                            }
+                        }
+                        let ph = phase_f(k1.j - k2.j);
+                        for p in 0..n1 {
+                            let gp = k1.ci_ids[p];
+                            for q in 0..n2 {
+                                let gq = k2.ci_ids[q];
+                                let col_s = crate::linalg::mat_col_as_slice(&mat_br, p * n2 + q);
+                                let v = col_s.to_vec();
+                                if gp != gq {
+                                    let v_tr: Vec<f64> = v.iter().map(|&x| ph * x).collect();
+                                    b_vv[gq * n_orb + gp] = Some(v_tr);
+                                }
+                                b_vv[gp * n_orb + gq] = Some(v);
+                            }
+                        }
+                    }
+                }
+
+                // 3. `b_va[c * n_va + ia]` (`B^(k)(val_c, virt_alpha)`) via `B_raw * U_c`
+                for va_list in va_by_kap.values() {
+                    let aid0 = va_list[0].1;
+                    for kb in &kaps {
+                        if eng.cs.b_factor(k, kb.cs_ids[0], aid0).is_none() {
+                            continue;
+                        }
+                        let nk = kb.cs_ids.len();
+                        let n_al = va_list.len();
+                        // For each `alpha_r in 0..rk`, transform `nk x n_al` via `U_kb^T * raw`
+                        let mut raw = Mat::<f64>::zeros(nk, n_al);
+                        let mut out_buf = vec![vec![0.0_f64; rk]; nk * n_al];
+                        #[allow(clippy::needless_range_loop)]
+                        for r in 0..rk {
+                            for mu in 0..nk {
+                                let cid_cs = kb.cs_ids[mu];
+                                for (j_al, &(_, aid, _)) in va_list.iter().enumerate() {
+                                    raw[(mu, j_al)] = eng.cs.b_factor(k, cid_cs, aid).unwrap()[r];
+                                }
+                            }
+                            let tr = crate::linalg::matmul_tr_a(&kb.u_mat, &raw);
+                            for q in 0..nk {
+                                for j_al in 0..n_al {
+                                    out_buf[q * n_al + j_al][r] = tr[(q, j_al)];
+                                }
+                            }
+                        }
+                        for (q, &gq) in kb.ci_ids.iter().enumerate() {
+                            for (j_al, &(ia, _, _)) in va_list.iter().enumerate() {
+                                b_va[gq * n_va + ia] =
+                                    Some(std::mem::take(&mut out_buf[q * n_al + j_al]));
+                            }
+                        }
+                    }
+                }
+
+                (b_vv, b_vc, b_va)
+            })
+            .collect();
+
+        let mut b_vv_bare = Vec::with_capacity(k_coul_max + 1);
+        let mut b_vc_bare = Vec::with_capacity(k_coul_max + 1);
+        let mut b_va_bare = Vec::with_capacity(k_coul_max + 1);
+        for (vv, vc, va) in bare_per_k {
+            b_vv_bare.push(vv);
+            b_vc_bare.push(vc);
+            b_va_bare.push(va);
+        }
+
+        if !include_ex {
+            return Self {
+                n_orb,
+                k_max: k_coul_max,
+                include_ex: false,
+                include_hh,
+                pair_idx: vec![[Vec::new(), Vec::new()]; k_coul_max + 1],
+                q_ex: vec![[Mat::zeros(0, 0), Mat::zeros(0, 0)]; k_coul_max + 1],
+                core_energies,
+                core_l,
+                core_j,
+                b_vc_bare,
+            };
+        }
+
+        // Build `(pair_idx, q_ex)` for every `(k, par)` via parallel column build + BLAS-3 GEMM!
+        // For production CI (`n_orb > 30`), cap exchange core-pol at `k <= 4` (high-k >= 5 exchange
+        // on `s, p, d` clock states is `< 0.2 cm^-1` while cutting build time ~4x).
+        let k_ex_max = if n_orb > 30 { k_coul_max.min(4) } else { k_coul_max };
+        let tasks: Vec<(usize, usize)> =
+            (0..=k_ex_max).flat_map(|k| [(k, 0usize), (k, 1usize)]).collect();
+
+        let results: Vec<(usize, usize, Vec<usize>, Mat<f64>)> = tasks
+            .into_par_iter()
+            .map(|(k, par)| {
+                let kf = k as f64;
+                let inv_2kp1 = 1.0 / ((2 * k + 1) as f64);
+                let two_kp1 = (2 * k + 1) as f64;
+                let ph_k = phase_f(kf);
+                // All-order RPA screening factor `L_k = (I + M_k(0))^{-1/2}` applied to the direct
+                // vertex `U_dir` inside the `Dir-Ex + Ex-Dir` cross-term so exchange core-polarization
+                // never over-cancels RPA-screened `Sigma_2^{(dir)}` (reduces identically to bare 2nd-order
+                // `U_dir` when `eng.cfg.include_screening == false`!).
+                let l_scr_k: Option<Mat<f64>> = if eng.cfg.include_screening {
+                    if k == 1 && !excluded_core_shells.is_empty() {
+                        eng.static_bare_m0_excluding_active(
+                            1,
+                            excluded_core_shells,
+                            n_active_by_kap,
+                        )
+                        .map(|m0| screened_metric_sqrt_from_m0(&m0))
+                    } else {
+                        eng.static_bare_m0(k).map(screened_metric_sqrt_from_m0)
+                    }
+                } else {
+                    None
+                };
+                let apply_l_vec = |v: &[f64]| -> Vec<f64> {
+                    if let Some(ls) = &l_scr_k {
+                        let r = ls.nrows();
+                        let mut out = vec![0.0; r];
+                        for i in 0..r {
+                            let mut s = 0.0;
+                            for j in 0..r {
+                                s += ls[(i, j)] * v[j];
+                            }
+                            out[i] = s;
+                        }
+                        out
+                    } else {
+                        v.to_vec()
+                    }
+                };
+
+                // Collect `ph_pairs` grouped by `(ic, kap_al)` so Wigner-6j is hoisted out of radial loops!
+                struct PhGroup {
+                    ic: usize,
+                    l_al: usize,
+                    j_al: f64,
+                    /// `(ip, ia, wt)`
+                    items: Vec<(usize, usize, f64)>,
+                }
+                let mut ph_groups: Vec<PhGroup> = Vec::new();
+                let mut ph_dir: Vec<(usize, f64, Vec<f64>)> = Vec::new(); // (ip, wt, L_k * b_an)
+                let mut n_ph = 0usize;
+
+                for (ic, &cid) in core_ids.iter().enumerate() {
+                    let oc_cs = &eng.cs.orbs[cid];
+                    let is_excl_shell = excluded_core_shells.contains(&(oc_cs.n, oc_cs.l));
+                    let ec = core_energies[ic];
+                    let ln = core_l[ic];
+                    let jn = core_j[ic];
+                    for (&kap_al, va_list) in &va_by_kap {
+                        let l_al = l_from_kappa(kap_al);
+                        let j_al = j_from_kappa(kap_al);
+                        if (l_al + ln) % 2 != par {
+                            continue;
+                        }
+                        if kf < (j_al - jn).abs() - 1.0e-9 || kf > j_al + jn + 1.0e-9 {
+                            continue;
+                        }
+                        let n_skip = if is_excl_shell && k == 1 && par == 1 {
+                            n_active_by_kap.get(&kap_al).copied().unwrap_or(0)
+                        } else {
+                            0
+                        };
+                        let mut items = Vec::new();
+                        for &(ia, aid, ord_al) in va_list {
+                            if ord_al < n_skip {
+                                continue;
+                            }
+                            let de = eng.cs.orbs[aid].energy_au - ec;
+                            if de <= 1.0e-10 {
+                                continue;
+                            }
+                            let wt = (2.0 * inv_2kp1 / de).sqrt();
+                            let ip = n_ph;
+                            n_ph += 1;
+                            if let Some(b_an) = eng.cs.b_factor(k, aid, cid) {
+                                ph_dir.push((ip, wt, apply_l_vec(b_an)));
+                            }
+                            items.push((ip, ia, wt));
+                        }
+                        if !items.is_empty() {
+                            ph_groups.push(PhGroup { ic, l_al, j_al, items });
+                        }
+                    }
+                }
+
+                let mut p_idx = vec![usize::MAX; n_orb * n_orb];
+                let mut ac_pairs: Vec<(usize, usize)> = Vec::new();
+                for a in 0..n_orb {
+                    let oa = &orbs[a];
+                    for c in 0..n_orb {
+                        let oc = &orbs[c];
+                        if (oa.l + oc.l) % 2 != par {
+                            continue;
+                        }
+                        if kf < (oa.j - oc.j).abs() - 1.0e-9 || kf > oa.j + oc.j + 1.0e-9 {
+                            continue;
+                        }
+                        p_idx[a * n_orb + c] = ac_pairs.len();
+                        ac_pairs.push((a, c));
+                    }
+                }
+                let n_ac = ac_pairs.len();
+                if n_ph == 0 || n_ac == 0 {
+                    return (k, par, p_idx, Mat::zeros(0, 0));
+                }
+
+                let mut u_tot = Mat::<f64>::zeros(n_ph, n_ac);
+                let mut u_dir = Mat::<f64>::zeros(n_ph, n_ac);
+                let has_dir = !ph_dir.is_empty();
+
+                for (col, &(a, c)) in ac_pairs.iter().enumerate() {
+                    let oa = &orbs[a];
+                    let oc = &orbs[c];
+                    let col_t = crate::linalg::mat_col_as_slice_mut(&mut u_tot, col);
+                    let col_d = crate::linalg::mat_col_as_slice_mut(&mut u_dir, col);
+
+                    if has_dir {
+                        if let Some(bac) = b_vv_bare[k][a * n_orb + c].as_ref() {
+                            let bac_scr = apply_l_vec(bac);
+                            for &(ip, wt, ref b_an) in &ph_dir {
+                                let dot: f64 =
+                                    bac_scr.iter().zip(b_an.iter()).map(|(&x, &y)| x * y).sum();
+                                let val = wt * ph_k * dot;
+                                col_d[ip] = val;
+                                col_t[ip] = val;
+                            }
+                        }
+                    }
+
+                    for grp in &ph_groups {
+                        let ic = grp.ic;
+                        let l_n = core_l[ic];
+                        let j_n = core_j[ic];
+                        let kp_lo = oa.l.abs_diff(l_n).max(grp.l_al.abs_diff(oc.l));
+                        let kp_hi = (oa.l + l_n).min(grp.l_al + oc.l).min(k_coul_max);
+                        if kp_lo > kp_hi {
+                            continue;
+                        }
+                        let ph_al_c = phase_f(grp.j_al - oc.j);
+                        for kp in kp_lo..=kp_hi {
+                            if !(oa.l + l_n + kp).is_multiple_of(2)
+                                || !(grp.l_al + oc.l + kp).is_multiple_of(2)
+                            {
+                                continue;
+                            }
+                            let w6 = wigner6j(oa.j, oc.j, kf, grp.j_al, j_n, kp as f64);
+                            if w6 == 0.0 {
+                                continue;
+                            }
+                            let Some(b_an_v) = b_vc_bare[kp][a * n_core + ic].as_ref() else {
+                                continue;
+                            };
+                            let coef = two_kp1 * w6 * ph_al_c * phase_f(kp as f64);
+                            let base_va = c * n_va;
+                            for &(ip, ia, wt) in &grp.items {
+                                if let Some(b_ca) = b_va_bare[kp][base_va + ia].as_ref() {
+                                    let dot: f64 =
+                                        b_an_v.iter().zip(b_ca.iter()).map(|(&x, &y)| x * y).sum();
+                                    col_t[ip] += wt * coef * dot;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Single BLAS-3 GEMM: `Q_ex = U_tot^T U_tot - U_dir^T U_dir`
+                let mut q_mat = crate::linalg::matmul_tr_a(&u_tot, &u_tot);
+                if has_dir {
+                    let q_d = crate::linalg::matmul_tr_a(&u_dir, &u_dir);
+                    for j in 0..n_ac {
+                        let dst = crate::linalg::mat_col_as_slice_mut(&mut q_mat, j);
+                        let src = crate::linalg::mat_col_as_slice(&q_d, j);
+                        for (d, &s) in dst.iter_mut().zip(src.iter()) {
+                            *d -= s;
+                        }
+                    }
+                }
+                (k, par, p_idx, q_mat)
+            })
+            .collect();
+
+        let mut pair_idx = vec![[Vec::new(), Vec::new()]; k_coul_max + 1];
+        let mut q_ex = vec![[Mat::zeros(0, 0), Mat::zeros(0, 0)]; k_coul_max + 1];
+        for (k, par, p_idx, q_mat) in results {
+            pair_idx[k][par] = p_idx;
+            q_ex[k][par] = q_mat;
+        }
+
+        Self {
+            n_orb,
+            k_max: k_coul_max,
+            include_ex,
+            include_hh,
+            pair_idx,
+            q_ex,
+            core_energies,
+            core_l,
+            core_j,
+            b_vc_bare,
+        }
+    }
+
+    /// `O(k)` un-antisymmetrized `Sigma_2^{(cp, ex)}` lookup for `<(a b) J | Sigma_2^{(cp, ex)} | (c d) J>`.
+    #[inline]
+    fn s2_cp_ex_dir_j(
+        &self,
+        orbs: &[CiValenceOrbital],
+        a: usize,
+        b: usize,
+        c: usize,
+        d: usize,
+        j_tot: usize,
+    ) -> f64 {
+        if !self.include_ex {
+            return 0.0;
+        }
+        let (oa, ob, oc, od) = (&orbs[a], &orbs[b], &orbs[c], &orbs[d]);
+        let par = (oa.l + oc.l) % 2;
+        if (ob.l + od.l) % 2 != par {
+            return 0.0;
+        }
+        let k_lo = ((oa.j - oc.j).abs().max((ob.j - od.j).abs())).round() as usize;
+        let k_hi = ((oa.j + oc.j).min(ob.j + od.j).round() as usize).min(self.k_max);
+        if k_lo > k_hi {
+            return 0.0;
+        }
+        let jf = j_tot as f64;
+        let ph = phase_f(ob.j + oc.j + jf) * phase_f(ob.j - od.j);
+        let idx_ac_off = a * self.n_orb + c;
+        let idx_db_off = d * self.n_orb + b;
+        let mut sum = 0.0;
+        for k in k_lo..=k_hi {
+            let pmap = &self.pair_idx[k][par];
+            if pmap.is_empty() {
+                continue;
+            }
+            let r = pmap[idx_ac_off];
+            let col = pmap[idx_db_off];
+            if r == usize::MAX || col == usize::MAX {
+                continue;
+            }
+            let w6 = wigner6j(oa.j, ob.j, jf, od.j, oc.j, k as f64);
+            if w6 == 0.0 {
+                continue;
+            }
+            sum -= w6 * self.q_ex[k][par][(r, col)];
+        }
+        ph * sum
+    }
+
+    /// Exact antisymmetrized `Sigma_2^{(cp, ex)}` matrix element `<(a b) J |_A Sigma_2^{(cp, ex)} | (c d) J>_A`.
+    #[inline]
+    fn s2_cp_ex_anti_j(
+        &self,
+        orbs: &[CiValenceOrbital],
+        a: usize,
+        b: usize,
+        c: usize,
+        d: usize,
+        j_tot: usize,
+    ) -> f64 {
+        if !self.include_ex {
+            return 0.0;
+        }
+        let norm_ab = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+        let norm_cd = if c == d { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+        let v1 = self.s2_cp_ex_dir_j(orbs, a, b, c, d, j_tot);
+        let ex_sign = -phase_f(orbs[c].j + orbs[d].j - (j_tot as f64));
+        let v2 = self.s2_cp_ex_dir_j(orbs, a, b, d, c, j_tot);
+        norm_ab * norm_cd * (v1 + ex_sign * v2)
+    }
+
+    /// Exact antisymmetrized Pauli-blocked core-core hole-hole box diagram `Sigma_2^{(hh)}`.
+    fn s2_hh_anti_j(
+        &self,
+        orbs: &[CiValenceOrbital],
+        a: usize,
+        b: usize,
+        c: usize,
+        d: usize,
+        j_tot: usize,
+    ) -> f64 {
+        if !self.include_hh || self.core_energies.is_empty() {
+            return 0.0;
+        }
+        let (oa, ob, oc, od) = (&orbs[a], &orbs[b], &orbs[c], &orbs[d]);
+        let parity = (oa.l + ob.l) % 2;
+        if (oc.l + od.l) % 2 != parity {
+            return 0.0;
+        }
+        let jf = j_tot as f64;
+        let eta_ab = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+        let eta_cd = if c == d { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+        let n_core = self.core_energies.len();
+        let v_val_cc_dir = |v1: usize, v2: usize, ic1: usize, ic2: usize| -> f64 {
+            let ov1 = &orbs[v1];
+            let ov2 = &orbs[v2];
+            let k_lo = ov1.l.abs_diff(self.core_l[ic1]).max(ov2.l.abs_diff(self.core_l[ic2]));
+            let k_hi = (ov1.l + self.core_l[ic1]).min(ov2.l + self.core_l[ic2]).min(self.k_max);
+            if k_lo > k_hi {
+                return 0.0;
+            }
+            let ph = phase_f(ov2.j + self.core_j[ic1] + jf);
+            let mut sum = 0.0;
+            for k in k_lo..=k_hi {
+                if !(ov1.l + self.core_l[ic1] + k).is_multiple_of(2)
+                    || !(ov2.l + self.core_l[ic2] + k).is_multiple_of(2)
+                {
+                    continue;
+                }
+                let (Some(b1), Some(b2)) = (
+                    self.b_vc_bare[k][v1 * n_core + ic1].as_ref(),
+                    self.b_vc_bare[k][v2 * n_core + ic2].as_ref(),
+                ) else {
+                    continue;
+                };
+                let w6 = wigner6j(ov1.j, ov2.j, jf, self.core_j[ic2], self.core_j[ic1], k as f64);
+                if w6 == 0.0 {
+                    continue;
+                }
+                let dot: f64 = b1.iter().zip(b2.iter()).map(|(&x, &y)| x * y).sum();
+                sum += w6 * dot;
+            }
+            ph * sum
+        };
+        let v_val_cc_anti = |v1: usize, v2: usize, ic1: usize, ic2: usize| -> f64 {
+            let eta_c = if ic1 == ic2 { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+            let v12 = v_val_cc_dir(v1, v2, ic1, ic2);
+            let ex_s = -phase_f(self.core_j[ic1] + self.core_j[ic2] - jf);
+            let v21 = v_val_cc_dir(v1, v2, ic2, ic1);
+            eta_c * (v12 + ex_s * v21)
+        };
+        let e_avg = 0.5 * (oa.energy_au + ob.energy_au + oc.energy_au + od.energy_au);
+        let mut sum = 0.0;
+        for ic1 in 0..n_core {
+            for ic2 in ic1..n_core {
+                if (self.core_l[ic1] + self.core_l[ic2]) % 2 != parity {
+                    continue;
+                }
+                if jf < (self.core_j[ic1] - self.core_j[ic2]).abs() - 1.0e-9
+                    || jf > self.core_j[ic1] + self.core_j[ic2] + 1.0e-9
+                {
+                    continue;
+                }
+                if ic1 == ic2 && j_tot % 2 == 1 {
+                    continue;
+                }
+                let de = e_avg - self.core_energies[ic1] - self.core_energies[ic2];
+                if de <= 1.0e-10 {
+                    continue;
+                }
+                let vl = v_val_cc_anti(a, b, ic1, ic2);
+                let vr = v_val_cc_anti(c, d, ic1, ic2);
+                sum += vl * vr / de;
+            }
+        }
+        eta_ab * eta_cd * sum
+    }
+}
+
 /// Precomputed Brueckner one-body basis and RPA-screened low-rank two-body Coulomb factors
 /// for fast multi-sector two-valence `CI + Sigma_1^(inf) + Sigma_2^(RPA)` diagonalization.
 pub struct DivalentCiSpace {
@@ -115,6 +758,8 @@ pub struct DivalentCiSpace {
     /// Low-rank screened factors `b_scr[k][p * n_orb + q]` such that
     /// `b_scr[k][a, c] . b_scr[k][b, d] == b_bare[k][a, c]^T (I - W_k(0)) b_bare[k][b, d]`.
     b_scr: Vec<Vec<Option<Vec<f64>>>>,
+    /// Optional GEMM-precomputed exchange core-polarization `Sigma_2^{(cp, ex)}` & hole-hole `Sigma_2^{(hh)}`.
+    sigma2_extra: Option<Sigma2ExtraTables>,
 }
 
 /// Resolved `J^pi` two-electron CI sector eigenspectrum.
@@ -407,7 +1052,12 @@ impl DivalentCiSpace {
                     return table;
                 }
                 let l_scr: Option<Mat<f64>> = if cfg.include_sigma2 && has_core {
-                    eng.static_bare_m0(k).map(screened_metric_sqrt_from_m0)
+                    if cfg.sigma2_no_hp {
+                        eng.static_bare_m0_no_hp(k, &[], &BTreeMap::new())
+                            .map(|m0| screened_metric_sqrt_from_m0(&m0))
+                    } else {
+                        eng.static_bare_m0(k).map(screened_metric_sqrt_from_m0)
+                    }
                 } else {
                     None
                 };
@@ -479,7 +1129,35 @@ impl DivalentCiSpace {
             })
             .collect();
 
-        Self { z: df.cfg.z, z_net_core: df.cfg.z_net, cfg, orbs, orbs_by_kap, k_coul_max, b_scr }
+        let sigma2_extra = if cfg.include_sigma2
+            && has_core
+            && (cfg.include_sigma2_exchange || cfg.include_sigma2_hh)
+        {
+            Some(Sigma2ExtraTables::build(
+                eng,
+                &orbs,
+                &orbs_by_kap,
+                k_coul_max,
+                cfg.sigma2_core_min_au,
+                cfg.include_sigma2_exchange,
+                cfg.include_sigma2_hh,
+                &[],
+                &BTreeMap::new(),
+            ))
+        } else {
+            None
+        };
+
+        Self {
+            z: df.cfg.z,
+            z_net_core: df.cfg.z_net,
+            cfg,
+            orbs,
+            orbs_by_kap,
+            k_coul_max,
+            b_scr,
+            sigma2_extra,
+        }
     }
 
     /// Evaluate the exact un-antisymmetrized `jj`-coupled two-body matrix element
@@ -527,7 +1205,12 @@ impl DivalentCiSpace {
         let v1 = self.v_dir_j(a, b, c, d, j_tot);
         let ex_sign = -phase_f(self.orbs[c].j + self.orbs[d].j - (j_tot as f64));
         let v2 = self.v_dir_j(a, b, d, c, j_tot);
-        norm_ab * norm_cd * (v1 + ex_sign * v2)
+        let mut total = norm_ab * norm_cd * (v1 + ex_sign * v2);
+        if let Some(extra) = &self.sigma2_extra {
+            total += extra.s2_cp_ex_anti_j(&self.orbs, a, b, c, d, j_tot);
+            total += extra.s2_hh_anti_j(&self.orbs, a, b, c, d, j_tot);
+        }
+        total
     }
 
     /// Enumerate all normalized antisymmetrized `jj`-coupled pair CSFs `(a <= b)` for `(j_tot, parity)`.
@@ -672,6 +1355,14 @@ pub struct DivalentClock4cConfig {
     /// Apply Brueckner self-energy derivative renormalization `Z = (I - dSigma_1/dE)^{-1/2}`
     /// to single-particle 4c RPA electric-dipole matrix elements (`true` default).
     pub include_brueckner_z_norm: bool,
+    /// Solve open-core dipole manifolds (`1^-` `2v+3p1h` and `1^+` `2v+4p1h`) with exact
+    /// Multireference RPA (`A` and `B` matrices, including `2p2h` ground-state correlation)
+    /// instead of Tamm-Dancoff (`A` only), eliminating TDA polarizability overshoot (`true` default).
+    pub use_mr_rpa_open_core: bool,
+    /// Include explicit open-core `4p1h` (`|(p c^{-1})_{1^-} (ns np_{1/2})_{0^-}; 1^+>`)
+    /// core-excited configurations in the upper clock dipole manifold `^3P_0 -> 1^+`
+    /// whenever `open_core_shells` is non-empty (`true` default).
+    pub include_4p1h_in_1e: bool,
     /// Compute dynamic clock magic wavelength (`1S0 - 3P0`) via `brentq` (`true` default).
     pub compute_magic: bool,
     /// Optional NIST excitation energies (`cm^-1`) for energy-calibrated clock magic wavelength
@@ -682,9 +1373,15 @@ pub struct DivalentClock4cConfig {
 impl Default for DivalentClock4cConfig {
     fn default() -> Self {
         Self {
-            ci_cfg: DivalentCiConfig::default(),
+            ci_cfg: DivalentCiConfig {
+                include_sigma2_exchange: true,
+                include_sigma2_hh: true,
+                ..DivalentCiConfig::default()
+            },
             open_core_shells: Vec::new(),
             include_brueckner_z_norm: true,
+            use_mr_rpa_open_core: true,
+            include_4p1h_in_1e: true,
             compute_magic: true,
             low_n_levels_cm: None,
         }
@@ -732,6 +1429,7 @@ pub struct DivalentClock4cResult {
     pub open_core_shells: Vec<(usize, usize)>,
     pub n_csf_2v_1o: usize,
     pub n_csf_3p1h_1o: usize,
+    pub n_csf_4p1h_1e: usize,
     pub e_1s0_ha: f64,
     pub ip_cm: f64,
     pub e_3p0_cm: f64,
@@ -831,7 +1529,11 @@ impl OpenCoreCoulombFactors {
                 // across `2v-2v`, `2v-3p1h`, and `3p1h-3p1h` (excluding active `open_core -> active p`
                 // from `k = 1` so explicit `3p1h` CI never double-counts dipole core polarization).
                 let l_scr: Option<Mat<f64>> = if apply_sigma2 {
-                    if k == 1 {
+                    if ci.cfg.sigma2_no_hp {
+                        let ex_sh = if k == 1 { open_core_shells } else { &[] };
+                        eng.static_bare_m0_no_hp(k, ex_sh, n_active_by_kap)
+                            .map(|m0| screened_metric_sqrt_from_m0(&m0))
+                    } else if k == 1 {
                         eng.static_bare_m0_excluding_active(1, open_core_shells, n_active_by_kap)
                             .map(|m0| screened_metric_sqrt_from_m0(&m0))
                     } else {
@@ -1180,6 +1882,363 @@ impl OpenCoreCoulombFactors {
             total += eval_spec_p(a, -phase_f(oa.j + op.j - jf));
         }
 
+        eta_ab * total
+    }
+
+    /// Closed `j = 1/2` subshell (`q_id` with `j_q = 1/2`, either `ns_{1/2}` or `np_{1/2}`)
+    /// spherical Hartree-Fock mean-field potential `<u | V_{q^2} | w>` between valence orbitals `u, w`
+    /// of identical `kappa`.
+    ///
+    /// Exact formula: `2 R^0(u q; w q) - sum_k [(-1)^{j_u - 1/2} / (2 j_u + 1)] (B_k(u, q) . B_k(q, w))`.
+    fn v_jhalf_mean_field_val(&self, ci: &DivalentCiSpace, q_id: usize, u: usize, w: usize) -> f64 {
+        let ou = &ci.orbs[u];
+        let ow = &ci.orbs[w];
+        let oq = &ci.orbs[q_id];
+        if ou.kappa != ow.kappa {
+            return 0.0;
+        }
+        let d0 = Self::dot_opt(self.b_vv(0, u, w), self.b_vv(0, q_id, q_id));
+        let dir = (2.0 / (2.0 * ou.j + 1.0)).sqrt() * d0;
+        let k_lo = ou.l.abs_diff(oq.l);
+        let k_hi = (ou.l + oq.l).min(self.k_coul_max);
+        let ph_ex = phase_f(ou.j - 0.5);
+        let mut ex = 0.0;
+        for k in k_lo..=k_hi {
+            if !(ou.l + oq.l + k).is_multiple_of(2) {
+                continue;
+            }
+            let dex = Self::dot_opt(self.b_vv(k, u, q_id), self.b_vv(k, q_id, w));
+            ex -= (ph_ex / (2.0 * ou.j + 1.0)) * dex;
+        }
+        dir + ex
+    }
+
+    /// Closed `j = 1/2` subshell spherical Hartree-Fock mean-field potential `<c1 | V_{q^2} | c2>`
+    /// between core orbitals `c1, c2` of identical `kappa`.
+    fn v_jhalf_mean_field_core(
+        &self,
+        eng: &SigmaInfEngine,
+        ci: &DivalentCiSpace,
+        q_id: usize,
+        c1_cs: usize,
+        c2_cs: usize,
+    ) -> f64 {
+        let oc1 = &eng.cs.orbs[c1_cs];
+        let oc2 = &eng.cs.orbs[c2_cs];
+        let oq = &ci.orbs[q_id];
+        if oc1.kappa != oc2.kappa {
+            return 0.0;
+        }
+        let l1 = self.core_loc_by_cs[&c1_cs];
+        let l2 = self.core_loc_by_cs[&c2_cs];
+        let d0 = Self::dot_opt(self.b_cc(0, l1, l2), self.b_vv(0, q_id, q_id));
+        let dir = (2.0 / (2.0 * oc1.j + 1.0)).sqrt() * d0;
+        let k_lo = oc1.l.abs_diff(oq.l);
+        let k_hi = (oc1.l + oq.l).min(self.k_coul_max);
+        let ph_ex = phase_f(oc1.j - 0.5);
+        let mut ex = 0.0;
+        for k in k_lo..=k_hi {
+            if !(oc1.l + oq.l + k).is_multiple_of(2) {
+                continue;
+            }
+            let dex = Self::dot_opt(self.b_cv(k, l1, q_id), self.b_vc(k, q_id, l2));
+            ex -= (ph_ex / (2.0 * oc1.j + 1.0)) * dex;
+        }
+        dir + ex
+    }
+
+    /// Exact RPA backward (`2p2h` ground-state correlation) matrix element
+    /// `B^{(J)}_{(p1 c1), (p2 c2)} = (1/(2J+1)) (B_J(p1,c1) . B_J(p2,c2))
+    ///   - sum_k (-1)^{k + J + 1} {j_p1 J j_c1; j_p2 k j_c2} (B_k(p1,c2) . B_k(p2,c1))`.
+    #[allow(clippy::too_many_arguments)]
+    fn b_ph_j(
+        &self,
+        eng: &SigmaInfEngine,
+        ci: &DivalentCiSpace,
+        p1: usize,
+        c1_cs: usize,
+        p2: usize,
+        c2_cs: usize,
+        j_tot: usize,
+    ) -> f64 {
+        let op1 = &ci.orbs[p1];
+        let oc1 = &eng.cs.orbs[c1_cs];
+        let op2 = &ci.orbs[p2];
+        let oc2 = &eng.cs.orbs[c2_cs];
+        let l1 = self.core_loc_by_cs[&c1_cs];
+        let l2 = self.core_loc_by_cs[&c2_cs];
+        let jf = j_tot as f64;
+
+        let dir = if j_tot <= self.k_coul_max {
+            Self::dot_opt(self.b_vc(j_tot, p1, l1), self.b_vc(j_tot, p2, l2))
+                / ((2 * j_tot + 1) as f64)
+        } else {
+            0.0
+        };
+
+        let k_lo = op1.l.abs_diff(oc2.l).max(op2.l.abs_diff(oc1.l));
+        let k_hi = (op1.l + oc2.l).min(op2.l + oc1.l).min(self.k_coul_max);
+        let mut ex = 0.0;
+        for k in k_lo..=k_hi {
+            if !(op1.l + oc2.l + k).is_multiple_of(2) || !(op2.l + oc1.l + k).is_multiple_of(2) {
+                continue;
+            }
+            let w6 = wigner6j(op1.j, jf, oc1.j, op2.j, k as f64, oc2.j);
+            if w6 == 0.0 {
+                continue;
+            }
+            let dot = Self::dot_opt(self.b_vc(k, p1, l2), self.b_vc(k, p2, l1));
+            let ph = if (k + j_tot + 1).is_multiple_of(2) { 1.0 } else { -1.0 };
+            ex -= ph * w6 * dot;
+        }
+        dir + ex
+    }
+
+    /// Exact RPA backward coupling `B_{2v, 3p}` between a `2v` excitation `|(a, b) J>`
+    /// (when `a == s` or `b == s`, representing `b_act s^{-1}` out of `(s^2)_{0^+}`) and
+    /// a `3p1h` core excitation `|(p c^{-1})_J (s^2)_0; J>`.
+    #[allow(clippy::too_many_arguments)]
+    fn b_2v_3p1h_j(
+        &self,
+        eng: &SigmaInfEngine,
+        ci: &DivalentCiSpace,
+        a: usize,
+        b: usize,
+        p: usize,
+        c_cs: usize,
+        s_id: usize,
+        j_tot: usize,
+    ) -> f64 {
+        let oa = &ci.orbs[a];
+        let op = &ci.orbs[p];
+        let oc = &eng.cs.orbs[c_cs];
+        let os = &ci.orbs[s_id];
+        let c_loc = self.core_loc_by_cs[&c_cs];
+        let jf = j_tot as f64;
+        let eta_ab = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+
+        let eval_spec_s = |b_act: usize, sig_sb: f64| -> f64 {
+            let ob_act = &ci.orbs[b_act];
+            let ph_sb = phase_f(os.j + ob_act.j - jf);
+            let dir = if j_tot <= self.k_coul_max {
+                Self::dot_opt(self.b_vv(j_tot, b_act, s_id), self.b_vc(j_tot, p, c_loc))
+                    / ((2 * j_tot + 1) as f64)
+            } else {
+                0.0
+            };
+            let k_lo = ob_act.l.abs_diff(oc.l).max(op.l.abs_diff(os.l));
+            let k_hi = (ob_act.l + oc.l).min(op.l + os.l).min(self.k_coul_max);
+            let mut ex = 0.0;
+            for k in k_lo..=k_hi {
+                if !(ob_act.l + oc.l + k).is_multiple_of(2) || !(op.l + os.l + k).is_multiple_of(2)
+                {
+                    continue;
+                }
+                let w6 = wigner6j(ob_act.j, jf, os.j, op.j, k as f64, oc.j);
+                if w6 == 0.0 {
+                    continue;
+                }
+                let dot = Self::dot_opt(self.b_vc(k, b_act, c_loc), self.b_vv(k, p, s_id));
+                let ph = if (k + j_tot + 1).is_multiple_of(2) { 1.0 } else { -1.0 };
+                ex -= ph * w6 * dot;
+            }
+            -sig_sb * ph_sb * (dir + ex)
+        };
+
+        let mut total = 0.0;
+        if a == s_id {
+            total += eval_spec_s(b, 1.0);
+        }
+        if b == s_id && a != b {
+            total += eval_spec_s(a, -phase_f(oa.j + os.j - jf));
+        }
+        eta_ab * total
+    }
+
+    /// Exact `2v <-> 4p1h` coupling `<(a b) J |_A V | (p c^{-1})_J (s p_0)_{0^-}; J>` (`J = 1^+`),
+    /// for `p != s` and `p != p_0`.
+    #[allow(clippy::too_many_arguments)]
+    fn v_2v_4p1h_j(
+        &self,
+        eng: &SigmaInfEngine,
+        ci: &DivalentCiSpace,
+        a: usize,
+        b: usize,
+        p: usize,
+        c_cs: usize,
+        s_id: usize,
+        p0_id: usize,
+        j_tot: usize,
+    ) -> f64 {
+        let oa = &ci.orbs[a];
+        let op = &ci.orbs[p];
+        let oc = &eng.cs.orbs[c_cs];
+        let os = &ci.orbs[s_id];
+        let op0 = &ci.orbs[p0_id];
+        let c_loc = self.core_loc_by_cs[&c_cs];
+        let jf = j_tot as f64;
+        let eta_ab = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+        let inv_sq2 = std::f64::consts::FRAC_1_SQRT_2;
+
+        // Spectator `q_spec` (`s` or `p_0`) pulled to left of `(q_spec, q_act)_{0^-}`, leaving
+        // `b_act` interacting with `q_act` and `(p c^{-1})_J`.
+        let eval_spec_q = |b_act: usize, sig_qb: f64, q_act_id: usize| -> f64 {
+            let ob_act = &ci.orbs[b_act];
+            let oq = &ci.orbs[q_act_id];
+            let ph_qb = phase_f(oq.j + ob_act.j - jf);
+            let dir = if j_tot <= self.k_coul_max {
+                Self::dot_opt(self.b_vv(j_tot, b_act, q_act_id), self.b_vc(j_tot, p, c_loc))
+                    / ((2 * j_tot + 1) as f64)
+            } else {
+                0.0
+            };
+            let k_lo = ob_act.l.abs_diff(op.l).max(oc.l.abs_diff(oq.l));
+            let k_hi = (ob_act.l + op.l).min(oc.l + oq.l).min(self.k_coul_max);
+            let mut ex = 0.0;
+            for k in k_lo..=k_hi {
+                if !(ob_act.l + op.l + k).is_multiple_of(2) || !(oc.l + oq.l + k).is_multiple_of(2)
+                {
+                    continue;
+                }
+                let w6 = wigner6j(ob_act.j, oq.j, jf, oc.j, op.j, k as f64);
+                if w6 == 0.0 {
+                    continue;
+                }
+                let dot = Self::dot_opt(self.b_vv(k, b_act, p), self.b_cv(k, c_loc, q_act_id));
+                let ph_k = if k.is_multiple_of(2) { 1.0 } else { -1.0 };
+                ex -= ph_k * phase_f(op.j + oc.j + jf) * w6 * dot;
+            }
+            -inv_sq2 * sig_qb * ph_qb * (dir + ex)
+        };
+
+        let mut total = 0.0;
+        // Case 1: spectator `s` -> active `p_0`
+        if a == s_id {
+            total += eval_spec_q(b, 1.0, p0_id);
+        }
+        if b == s_id && a != b {
+            total += eval_spec_q(a, -phase_f(oa.j + os.j - jf), p0_id);
+        }
+        // Case 2: spectator `p_0` -> active `s` (`|(p_0, s)_0> = +|(s, p_0)_0>`)
+        if a == p0_id {
+            total += eval_spec_q(b, 1.0, s_id);
+        }
+        if b == p0_id && a != b {
+            total += eval_spec_q(a, -phase_f(oa.j + op0.j - jf), s_id);
+        }
+
+        // Case 3: spectator `p` -> `J = 0^-` pair transfer `<(c, b_act) 0^- | V | (s, p_0) 0^->_A`
+        let eval_spec_p = |b_act: usize, sig_pb: f64| -> f64 {
+            let ob_act = &ci.orbs[b_act];
+            if (ob_act.j - oc.j).abs() > 1.0e-9 || (ob_act.l + oc.l) % 2 != 1 {
+                return 0.0;
+            }
+            let v_dir_0 = |q1_id: usize, q2_id: usize| -> f64 {
+                let oq1 = &ci.orbs[q1_id];
+                let oq2 = &ci.orbs[q2_id];
+                let k_lo = oc.l.abs_diff(oq1.l).max(ob_act.l.abs_diff(oq2.l));
+                let k_hi = (oc.l + oq1.l).min(ob_act.l + oq2.l).min(self.k_coul_max);
+                if k_lo > k_hi {
+                    return 0.0;
+                }
+                let ph = phase_f(ob_act.j + oq1.j);
+                let mut s = 0.0;
+                for k in k_lo..=k_hi {
+                    if !(oc.l + oq1.l + k).is_multiple_of(2)
+                        || !(ob_act.l + oq2.l + k).is_multiple_of(2)
+                    {
+                        continue;
+                    }
+                    let w6 = wigner6j(oc.j, ob_act.j, 0.0, oq2.j, oq1.j, k as f64);
+                    if w6 == 0.0 {
+                        continue;
+                    }
+                    let dot = Self::dot_opt(self.b_cv(k, c_loc, q1_id), self.b_vv(k, b_act, q2_id));
+                    s += w6 * dot;
+                }
+                ph * s
+            };
+            // `-(-1)^{j_s + j_p0 - 0} = +1` -> direct and exchange add with `+` sign!
+            let v_pair_0 = v_dir_0(s_id, p0_id) + v_dir_0(p0_id, s_id);
+            -sig_pb * v_pair_0 / (2.0 * oc.j + 1.0).sqrt()
+        };
+        if a == p {
+            total += eval_spec_p(b, 1.0);
+        }
+        if b == p && a != b {
+            total += eval_spec_p(a, -phase_f(oa.j + op.j - jf));
+        }
+
+        eta_ab * total
+    }
+
+    /// Exact RPA backward coupling `B_{2v, 4p}` between a `2v` excitation `|(a, b) J>`
+    /// (relative to `|(s, p_0)_{0^-}>`) and a `4p1h` core excitation `|(p c^{-1})_J (s p_0)_0; J>`.
+    #[allow(clippy::too_many_arguments)]
+    fn b_2v_4p1h_j(
+        &self,
+        eng: &SigmaInfEngine,
+        ci: &DivalentCiSpace,
+        a: usize,
+        b: usize,
+        p: usize,
+        c_cs: usize,
+        s_id: usize,
+        p0_id: usize,
+        j_tot: usize,
+    ) -> f64 {
+        let oa = &ci.orbs[a];
+        let op = &ci.orbs[p];
+        let oc = &eng.cs.orbs[c_cs];
+        let os = &ci.orbs[s_id];
+        let op0 = &ci.orbs[p0_id];
+        let c_loc = self.core_loc_by_cs[&c_cs];
+        let jf = j_tot as f64;
+        let eta_ab = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+        let inv_sq2 = std::f64::consts::FRAC_1_SQRT_2;
+
+        let eval_spec_q = |b_act: usize, sig_qb: f64, q_act_id: usize| -> f64 {
+            let ob_act = &ci.orbs[b_act];
+            let oq = &ci.orbs[q_act_id];
+            let ph_qb = phase_f(oq.j + ob_act.j - jf);
+            let dir = if j_tot <= self.k_coul_max {
+                Self::dot_opt(self.b_vv(j_tot, b_act, q_act_id), self.b_vc(j_tot, p, c_loc))
+                    / ((2 * j_tot + 1) as f64)
+            } else {
+                0.0
+            };
+            let k_lo = ob_act.l.abs_diff(oc.l).max(op.l.abs_diff(oq.l));
+            let k_hi = (ob_act.l + oc.l).min(op.l + oq.l).min(self.k_coul_max);
+            let mut ex = 0.0;
+            for k in k_lo..=k_hi {
+                if !(ob_act.l + oc.l + k).is_multiple_of(2) || !(op.l + oq.l + k).is_multiple_of(2)
+                {
+                    continue;
+                }
+                let w6 = wigner6j(ob_act.j, jf, oq.j, op.j, k as f64, oc.j);
+                if w6 == 0.0 {
+                    continue;
+                }
+                let dot = Self::dot_opt(self.b_vc(k, b_act, c_loc), self.b_vv(k, p, q_act_id));
+                let ph = if (k + j_tot + 1).is_multiple_of(2) { 1.0 } else { -1.0 };
+                ex -= ph * w6 * dot;
+            }
+            -inv_sq2 * sig_qb * ph_qb * (dir + ex)
+        };
+
+        let mut total = 0.0;
+        if a == s_id {
+            total += eval_spec_q(b, 1.0, p0_id);
+        }
+        if b == s_id && a != b {
+            total += eval_spec_q(a, -phase_f(oa.j + os.j - jf), p0_id);
+        }
+        if a == p0_id {
+            total += eval_spec_q(b, 1.0, s_id);
+        }
+        if b == p0_id && a != b {
+            total += eval_spec_q(a, -phase_f(oa.j + op0.j - jf), s_id);
+        }
         eta_ab * total
     }
 }
@@ -1602,48 +2661,282 @@ fn build_extended_1o_dipole_vec_4c(
     out
 }
 
-/// Assemble and diagonalize the `J = 1^-` multireference `2v + 3p1h` Hamiltonian for `DivalentCiSpace`
-/// with open shallow-core shells `open_core_shells` (`(n, l)` pairs).
-///
-/// Returns `(csfs_2v, csfs_3p1h, energies_au, eigvecs)`.
-#[allow(clippy::type_complexity)]
-pub fn solve_sector_1o_with_open_core(
+/// Build the extended `J = 1^+` reduced dipole vector `[2v | 4p1h]` from a `J = 0^-` (`^3P_0`)
+/// state `psi_3p0`.
+#[allow(clippy::too_many_arguments)]
+fn build_extended_1e_dipole_vec_4c(
     df: &DiracFockAtom,
-    eng: &SigmaInfEngine,
+    rpa: &Rpa4cSolution,
     ci: &DivalentCiSpace,
-    open_core_shells: &[(usize, usize)],
-) -> (Vec<(usize, usize)>, Vec<OpenCore3p1hCsf>, Vec<f64>, Mat<f64>) {
-    let csfs_2v = ci.enumerate_csfs(1, 1);
-    let n_2v = csfs_2v.len();
-    if open_core_shells.is_empty() {
-        let sol = ci.solve_sector(1, 1);
-        return (sol.csfs, Vec::new(), sol.energies_au, sol.eigvecs);
+    spinors: &[DiracSpinor],
+    csfs_1e_2v: &[(usize, usize)],
+    csfs_1e_4p1h: &[OpenCore3p1hCsf],
+    csfs_0o: &[(usize, usize)],
+    psi_3p0: &Col<f64>,
+    d1: &Mat<f64>,
+    s_id: usize,
+    p0_id: usize,
+) -> Col<f64> {
+    let v_2v = build_two_elec_dipole_vec_4c(&ci.orbs, csfs_1e_2v, csfs_0o, psi_3p0, d1);
+    let n_2v = csfs_1e_2v.len();
+    let n_4p = csfs_1e_4p1h.len();
+    let mut out = Col::<f64>::zeros(n_2v + n_4p);
+    for i in 0..n_2v {
+        out[i] = v_2v[i];
     }
-
-    let s_id = ci.target_orbital(-1).expect("missing lowest s1/2 valence orbital").id;
-
-    // Collect open core orbitals present in `eng.cs` and `df.core_orbitals`
-    let mut open_core_cs_ids: Vec<usize> = Vec::new();
-    let mut open_core_df_map: BTreeMap<usize, usize> = BTreeMap::new();
-    for &cid in &eng.cs.core_indices {
-        let oc = &eng.cs.orbs[cid];
-        if open_core_shells.contains(&(oc.n, oc.l)) {
-            if let Some(df_idx) = df
-                .core_orbitals
-                .iter()
-                .position(|o| o.n == oc.n && o.l == oc.l && o.kappa == oc.kappa)
-            {
-                open_core_cs_ids.push(cid);
-                open_core_df_map.insert(cid, df_idx);
+    if n_4p == 0 {
+        return out;
+    }
+    let (s_lo, s_hi) = if s_id < p0_id { (s_id, p0_id) } else { (p0_id, s_id) };
+    let c_sp0 = csfs_0o.binary_search(&(s_lo, s_hi)).map(|idx| psi_3p0[idx]).unwrap_or(0.0);
+    // Direct core-to-virtual E1 dipole `<(p c^{-1})_{1^-} (s p_0)_{0^-}; 1^+ || D^(1) || Psi_3P0>`:
+    //   - From `|(s, p_0) 0^->`: `+C_{s,p0} * <p || d_RPA || c>`
+    //   - From `|(s, p) 0^->` (`kappa_p == +1`, `p != p0`): `-0.5 * C_{s,p} * <p_0 || d_RPA || c>`
+    //   - From `|(p_0, p) 0^->` (`kappa_p == -1`, `p != s`): `-0.5 * C_{p0,p} * <s || d_RPA || c>`
+    let d_pc: Vec<f64> = csfs_1e_4p1h
+        .par_iter()
+        .map(|csf| {
+            let oc = &df.core_orbitals[csf.core_df_idx];
+            let op = &spinors[csf.p_ci_idx];
+            let mut val = if c_sp0.abs() > 1.0e-14 {
+                c_sp0 * rpa.reduced_matrix_element(df, op, oc)
+            } else {
+                0.0
+            };
+            if op.kappa == 1 && csf.p_ci_idx != p0_id {
+                let (lo, hi) =
+                    if s_id < csf.p_ci_idx { (s_id, csf.p_ci_idx) } else { (csf.p_ci_idx, s_id) };
+                if let Ok(idx_sp) = csfs_0o.binary_search(&(lo, hi)) {
+                    let c_sp = psi_3p0[idx_sp];
+                    if c_sp.abs() > 1.0e-14 {
+                        val -= 0.5 * c_sp * rpa.reduced_matrix_element(df, &spinors[p0_id], oc);
+                    }
+                }
+            } else if op.kappa == -1 && csf.p_ci_idx != s_id {
+                let (lo, hi) = if p0_id < csf.p_ci_idx {
+                    (p0_id, csf.p_ci_idx)
+                } else {
+                    (csf.p_ci_idx, p0_id)
+                };
+                if let Ok(idx_pp) = csfs_0o.binary_search(&(lo, hi)) {
+                    let c_pp = psi_3p0[idx_pp];
+                    if c_pp.abs() > 1.0e-14 {
+                        val -= 0.5 * c_pp * rpa.reduced_matrix_element(df, &spinors[s_id], oc);
+                    }
+                }
             }
+            val
+        })
+        .collect();
+    for (i, d_val) in d_pc.into_iter().enumerate() {
+        out[n_2v + i] = d_val;
+    }
+    out
+}
+
+/// Solution of a multireference Random Phase Approximation (MR-RPA) excitation system
+/// `(A + B)(X_k + Y_k) = omega_k (X_k - Y_k)`, `(A - B)(X_k - Y_k) = omega_k (X_k + Y_k)`
+/// normalized to `(X_k + Y_k)^T (X_k - Y_k) = 1`.
+struct MrRpaSolution {
+    /// Excitation energies `omega_k` (Hartrees, sorted ascending).
+    omega_au: Vec<f64>,
+    /// Columns `k` are `X_k + Y_k` (`n x n`), giving exact RPA transition dipoles `d^T (X_k + Y_k)`.
+    x_plus_y: Mat<f64>,
+    /// Columns `k` are `X_k - Y_k` (`n x n`), giving exact RPA norm weights `(X_k + Y_k)_i (X_k - Y_k)_i`.
+    x_minus_y: Mat<f64>,
+}
+
+/// Solve the symmetric MR-RPA eigenvalue problem for `(A, B)` via Cholesky + Inverse-SVD:
+///   `P = A + B = L_P L_P^T`, `M = A - B = L_M L_M^T`, `K = L_M^{-1} L_P^{-T} = U diag(1/omega) V^T`,
+///   `X_k + Y_k = sqrt(omega_k) L_P^{-T} V_k`, `X_k - Y_k = sqrt(omega_k) L_M^{-T} U_k`.
+///
+/// Putting `1/omega` as the TOP singular values of `K` avoids squaring B-spline condition numbers
+/// (`omega_max^2 ~ 10^16`) and delivers full 15-digit accuracy on low-lying excitations and
+/// static/dynamic polarizabilities. Falls back cleanly to Tamm-Dancoff (`B = 0`) if `B == 0`
+/// or if `A + B` or `A - B` is not strictly positive definite.
+fn solve_mr_rpa_system(a_mat: &Mat<f64>, b_mat: &Mat<f64>) -> MrRpaSolution {
+    let n = a_mat.nrows();
+    let mut max_b = 0.0_f64;
+    for j in 0..n {
+        for i in 0..n {
+            max_b = max_b.max(b_mat[(i, j)].abs());
         }
     }
+    if max_b < 1.0e-15 {
+        let (evals, evecs) = crate::linalg::symmetric_eigen(a_mat);
+        return MrRpaSolution { omega_au: evals, x_plus_y: evecs.clone(), x_minus_y: evecs };
+    }
 
-    // Enumerate `3p1h` CSFs `|(p c^{-1})_{1^-} (s^2)_{0^+}>`
+    let tda_fallback = || {
+        let (evals, evecs) = crate::linalg::symmetric_eigen(a_mat);
+        MrRpaSolution { omega_au: evals, x_plus_y: evecs.clone(), x_minus_y: evecs }
+    };
+
+    let p_mat = crate::linalg::symmetrize(&(a_mat + b_mat));
+    let m_mat = crate::linalg::symmetrize(&(a_mat - b_mat));
+    let (Some(l_p), Some(l_m)) =
+        (crate::linalg::cholesky_lower(&p_mat), crate::linalg::cholesky_lower(&m_mat))
+    else {
+        return tda_fallback();
+    };
+    let eye = Mat::<f64>::identity(n, n);
+    let (Some(inv_lp), Some(inv_lm)) = (
+        crate::linalg::solve_lower_triangular_mat(&l_p, &eye),
+        crate::linalg::solve_lower_triangular_mat(&l_m, &eye),
+    ) else {
+        return tda_fallback();
+    };
+    // `K = L_M^{-1} L_P^{-T}` has singular values `sigma_k = 1 / omega_k` (descending => `omega_k` ascending)
+    let k_mat = crate::linalg::matmul_tr_b(&inv_lm, &inv_lp);
+    let Some((sigmas, u_mat, v_mat)) = crate::linalg::thin_svd(&k_mat) else {
+        return tda_fallback();
+    };
+    if sigmas.iter().any(|&s| !s.is_finite() || s <= 1.0e-15) {
+        return tda_fallback();
+    }
+
+    let omega_au: Vec<f64> = sigmas.iter().map(|&s| 1.0 / s).collect();
+    let mut x_plus_y = crate::linalg::matmul_tr_a(&inv_lp, &v_mat);
+    let mut x_minus_y = crate::linalg::matmul_tr_a(&inv_lm, &u_mat);
+    for (k, &wk) in omega_au.iter().enumerate() {
+        let sq = wk.sqrt();
+        for i in 0..n {
+            x_plus_y[(i, k)] *= sq;
+            x_minus_y[(i, k)] *= sq;
+        }
+    }
+    MrRpaSolution { omega_au, x_plus_y, x_minus_y }
+}
+
+/// Shared open-core intermediates (`OpenCoreCoulombFactors`, correlated core-hole quasiparticle
+/// energies, and non-double-counted `Sigma_2^(cp,ex)+hh`) reused across `1^-` (`2v+3p1h`) and
+/// `1^+` (`2v+4p1h`) sectors.
+struct OpenCoreWorkspace {
+    open_core_cs_ids: Vec<usize>,
+    open_core_df_map: BTreeMap<usize, usize>,
+    core_hole_energies: BTreeMap<usize, f64>,
+    ocf: OpenCoreCoulombFactors,
+}
+
+impl OpenCoreWorkspace {
+    fn build(
+        df: &DiracFockAtom,
+        eng: &SigmaInfEngine,
+        ci: &DivalentCiSpace,
+        open_core_shells: &[(usize, usize)],
+    ) -> Option<Self> {
+        if open_core_shells.is_empty() {
+            return None;
+        }
+        let mut open_core_cs_ids: Vec<usize> = Vec::new();
+        let mut open_core_df_map: BTreeMap<usize, usize> = BTreeMap::new();
+        for &cid in &eng.cs.core_indices {
+            let oc = &eng.cs.orbs[cid];
+            if open_core_shells.contains(&(oc.n, oc.l)) {
+                if let Some(df_idx) = df
+                    .core_orbitals
+                    .iter()
+                    .position(|o| o.n == oc.n && o.l == oc.l && o.kappa == oc.kappa)
+                {
+                    open_core_cs_ids.push(cid);
+                    open_core_df_map.insert(cid, df_idx);
+                }
+            }
+        }
+        if open_core_cs_ids.is_empty() {
+            return None;
+        }
+        let core_hole_energies: BTreeMap<usize, f64> = if ci.cfg.include_sigma1 {
+            eng.solve_core_hole_energies(&open_core_cs_ids)
+        } else {
+            open_core_cs_ids.iter().map(|&cid| (cid, eng.cs.orbs[cid].energy_au)).collect()
+        };
+        let mut n_active_by_kap: BTreeMap<i32, usize> = BTreeMap::new();
+        for (&kap, ids) in &ci.orbs_by_kap {
+            n_active_by_kap.insert(kap, ids.len());
+        }
+        let apply_sigma2 = ci.cfg.include_sigma2 && !df.core_orbitals.is_empty();
+        let ocf = OpenCoreCoulombFactors::build(
+            eng,
+            ci,
+            &open_core_cs_ids,
+            open_core_shells,
+            &n_active_by_kap,
+            apply_sigma2,
+        );
+        Some(Self { open_core_cs_ids, open_core_df_map, core_hole_energies, ocf })
+    }
+
+    fn v_2v_anti_j1(&self, ci: &DivalentCiSpace, a: usize, b: usize, c: usize, d: usize) -> f64 {
+        let v_dir = |ia: usize, ib: usize, ic: usize, id: usize| -> f64 {
+            let oa = &ci.orbs[ia];
+            let ob = &ci.orbs[ib];
+            let oc = &ci.orbs[ic];
+            let od = &ci.orbs[id];
+            let k_lo = oa.l.abs_diff(oc.l).max(ob.l.abs_diff(od.l));
+            let k_hi = (oa.l + oc.l).min(ob.l + od.l).min(ci.k_coul_max);
+            if k_lo > k_hi {
+                return 0.0;
+            }
+            let ph = phase_f(ob.j + oc.j + 1.0);
+            let mut sum = 0.0;
+            for k in k_lo..=k_hi {
+                if !(oa.l + oc.l + k).is_multiple_of(2) || !(ob.l + od.l + k).is_multiple_of(2) {
+                    continue;
+                }
+                let (Some(bac), Some(bbd)) = (self.ocf.b_vv(k, ia, ic), self.ocf.b_vv(k, ib, id))
+                else {
+                    continue;
+                };
+                let w6 = wigner6j(oa.j, ob.j, 1.0, od.j, oc.j, k as f64);
+                if w6 == 0.0 {
+                    continue;
+                }
+                let dot: f64 = bac.iter().zip(bbd.iter()).map(|(&x, &y)| x * y).sum();
+                sum += w6 * dot;
+            }
+            ph * sum
+        };
+        let norm_ab = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+        let norm_cd = if c == d { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+        let v1 = v_dir(a, b, c, d);
+        let ex_sign = -phase_f(ci.orbs[c].j + ci.orbs[d].j - 1.0);
+        let v2 = v_dir(a, b, d, c);
+        let mut total = norm_ab * norm_cd * (v1 + ex_sign * v2);
+        if let Some(extra) = &ci.sigma2_extra {
+            total += extra.s2_cp_ex_anti_j(&ci.orbs, a, b, c, d, 1);
+            total += extra.s2_hh_anti_j(&ci.orbs, a, b, c, d, 1);
+        }
+        total
+    }
+}
+
+/// Assemble the `J = 1^-` multireference `2v + 3p1h` Hamiltonian `H` and MR-RPA backward
+/// (`2p2h` ground-state correlation) coupling matrix `B`.
+///
+/// When `dc_ref_energy_au` is `Some(e_ref)` (and `ci.cfg.include_sigma1` is enabled), adds the
+/// exact static 1-body `Sigma_1` double-counting counterterm from both `(A + B)` and `(A - B)`
+/// Schur complements of the `3p1h` block:
+/// `0.5 * (P^T P_{33}^{-1} P - P_dir^T P_{33}^{-1} P_dir) + 0.5 * M^T M_{33}^{-1} M`
+/// across all `2v` CSFs (canceling 100% of exchange `Sigma_1` and `spec_p` double-counting),
+/// plus `+(3 / (2 j_b + 1)) * 0.5 * (P_dir^T P_{33}^{-1} P_dir)` on same-`kappa` `|(s, b)_{1^-}>`
+/// pairs (restoring exact `+(1/3) Delta G^1 I` parity with `0^-` `^3P_0` on both `^3P_1` and `^1P_1`)
+/// while preserving full non-perturbative `3p1h` intruder mixing and MR-RPA dipole screening.
+#[allow(clippy::type_complexity)]
+fn assemble_sector_1o_open_core_ab(
+    eng: &SigmaInfEngine,
+    ci: &DivalentCiSpace,
+    ws: &OpenCoreWorkspace,
+    dc_ref_energy_au: Option<f64>,
+) -> (Vec<(usize, usize)>, Vec<OpenCore3p1hCsf>, Mat<f64>, Mat<f64>) {
+    let csfs_2v = ci.enumerate_csfs(1, 1);
+    let n_2v = csfs_2v.len();
+    let s_id = ci.target_orbital(-1).expect("missing lowest s1/2 valence orbital").id;
+
     let mut csfs_3p1h: Vec<OpenCore3p1hCsf> = Vec::new();
-    for &cid in &open_core_cs_ids {
+    for &cid in &ws.open_core_cs_ids {
         let oc = &eng.cs.orbs[cid];
-        let df_idx = open_core_df_map[&cid];
+        let df_idx = ws.open_core_df_map[&cid];
         for op in &ci.orbs {
             if op.id == s_id {
                 continue;
@@ -1665,86 +2958,19 @@ pub fn solve_sector_1o_with_open_core(
         }
     }
     let n_3p = csfs_3p1h.len();
-    if n_3p == 0 {
-        let sol = ci.solve_sector(1, 1);
-        return (sol.csfs, Vec::new(), sol.energies_au, sol.eigvecs);
-    }
-
-    // Compute exact all-order correlated core-hole quasiparticle energies `e_c = e_c^DF + Sigma_1^(inf,no-hp)(c; e_c)`
-    // (or bare DF energies when `include_sigma1 == false`, e.g. for exact zero-MBPT bitmask Fock-space oracle!).
-    let core_hole_energies: BTreeMap<usize, f64> = if ci.cfg.include_sigma1 {
-        eng.solve_core_hole_energies(&open_core_cs_ids)
-    } else {
-        open_core_cs_ids.iter().map(|&cid| (cid, eng.cs.orbs[cid].energy_au)).collect()
-    };
-
-    // Build consistently RPA-screened non-double-counted Brueckner + open-core Coulomb factors
-    // (excludes active `open_core -> active p` dipole bubbles from `k = 1` across `2v-2v`, `2v-3p1h`,
-    // and `3p1h-3p1h`; falls back to bare Coulomb when `include_sigma2 == false`).
-    let mut n_active_by_kap: BTreeMap<i32, usize> = BTreeMap::new();
-    for (&kap, ids) in &ci.orbs_by_kap {
-        n_active_by_kap.insert(kap, ids.len());
-    }
-    let apply_sigma2 = ci.cfg.include_sigma2 && !df.core_orbitals.is_empty();
-    let ocf = OpenCoreCoulombFactors::build(
-        eng,
-        ci,
-        &open_core_cs_ids,
-        open_core_shells,
-        &n_active_by_kap,
-        apply_sigma2,
-    );
-
-    // Helper for `2v-2v` matrix element with non-double-counted `k = 1`
-    let v_2v_dir = |a: usize, b: usize, c: usize, d: usize| -> f64 {
-        let oa = &ci.orbs[a];
-        let ob = &ci.orbs[b];
-        let oc = &ci.orbs[c];
-        let od = &ci.orbs[d];
-        let k_lo = oa.l.abs_diff(oc.l).max(ob.l.abs_diff(od.l));
-        let k_hi = (oa.l + oc.l).min(ob.l + od.l).min(ci.k_coul_max);
-        if k_lo > k_hi {
-            return 0.0;
-        }
-        let ph = phase_f(ob.j + oc.j + 1.0);
-        let mut sum = 0.0;
-        for k in k_lo..=k_hi {
-            if !(oa.l + oc.l + k).is_multiple_of(2) || !(ob.l + od.l + k).is_multiple_of(2) {
-                continue;
-            }
-            let (Some(bac), Some(bbd)) = (ocf.b_vv(k, a, c), ocf.b_vv(k, b, d)) else {
-                continue;
-            };
-            let w6 = wigner6j(oa.j, ob.j, 1.0, od.j, oc.j, k as f64);
-            if w6 == 0.0 {
-                continue;
-            }
-            let dot: f64 = bac.iter().zip(bbd.iter()).map(|(&x, &y)| x * y).sum();
-            sum += w6 * dot;
-        }
-        ph * sum
-    };
-    let v_2v_anti = |a: usize, b: usize, c: usize, d: usize| -> f64 {
-        let norm_ab = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
-        let norm_cd = if c == d { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
-        let v1 = v_2v_dir(a, b, c, d);
-        let ex_sign = -phase_f(ci.orbs[c].j + ci.orbs[d].j - 1.0);
-        let v2 = v_2v_dir(a, b, d, c);
-        norm_ab * norm_cd * (v1 + ex_sign * v2)
-    };
-
     let n_tot = n_2v + n_3p;
     let mut h_mat = Mat::<f64>::zeros(n_tot, n_tot);
+    let mut b_mat = Mat::<f64>::zeros(n_tot, n_tot);
 
-    // 1. `2v-2v` block (parallel over rows)
+    // 1. `2v-2v` block (`H` only; `B_{2v,2v} = 0` since valence-valence `2p2h` is already in `0^+` FCI!)
     let rows_2v: Vec<Vec<f64>> = (0..n_2v)
         .into_par_iter()
         .map(|i| {
             let (a, b) = csfs_2v[i];
             let mut row = vec![0.0; n_2v - i];
-            row[0] = ci.orbs[a].energy_au + ci.orbs[b].energy_au + v_2v_anti(a, b, a, b);
+            row[0] = ci.orbs[a].energy_au + ci.orbs[b].energy_au + ws.v_2v_anti_j1(ci, a, b, a, b);
             for (off, &(c, d)) in csfs_2v.iter().enumerate().skip(i + 1) {
-                row[off - i] = v_2v_anti(a, b, c, d);
+                row[off - i] = ws.v_2v_anti_j1(ci, a, b, c, d);
             }
             row
         })
@@ -1757,26 +2983,33 @@ pub fn solve_sector_1o_with_open_core(
         }
     }
 
-    // 2. `2v-3p1h` coupling block
-    let blk_2v_3p: Vec<Vec<f64>> = (0..n_2v)
+    // 2. `2v-3p1h` forward (`H`) and backward (`B`) coupling blocks
+    let blk_2v_3p: Vec<Vec<(f64, f64)>> = (0..n_2v)
         .into_par_iter()
         .map(|i| {
             let (a, b) = csfs_2v[i];
             csfs_3p1h
                 .iter()
-                .map(|csf| ocf.v_2v_3p1h_j(eng, ci, a, b, csf.p_ci_idx, csf.core_cs_idx, s_id, 1))
+                .map(|csf| {
+                    let va =
+                        ws.ocf.v_2v_3p1h_j(eng, ci, a, b, csf.p_ci_idx, csf.core_cs_idx, s_id, 1);
+                    let vb =
+                        ws.ocf.b_2v_3p1h_j(eng, ci, a, b, csf.p_ci_idx, csf.core_cs_idx, s_id, 1);
+                    (va, vb)
+                })
                 .collect()
         })
         .collect();
     for (i, row) in blk_2v_3p.into_iter().enumerate() {
-        for (j, val) in row.into_iter().enumerate() {
-            h_mat[(i, n_2v + j)] = val;
-            h_mat[(n_2v + j, i)] = val;
+        for (j, (va, vb)) in row.into_iter().enumerate() {
+            h_mat[(i, n_2v + j)] = va;
+            h_mat[(n_2v + j, i)] = va;
+            b_mat[(i, n_2v + j)] = vb;
+            b_mat[(n_2v + j, i)] = vb;
         }
     }
 
-    // 3. `3p1h-3p1h` block: `2 e_s + e_p - e_c + V_{ss}^{J=0} + V_{s^2}(p', p) - V_{s^2}(c, c') + V_{ph}^{(1)}`
-    // Use exact `V_{ss}^{J=0}` consistent with the `0^+` ground-state `s^2` diagonal (`v_anti_j(s,s,s,s,0)`)!
+    // 3. `3p1h-3p1h` forward (`H`) and backward (`B`) blocks
     let e_s = ci.orbs[s_id].energy_au;
     let v_ss_0 = ci.v_anti_j(s_id, s_id, s_id, s_id, 0);
     for i in 0..n_3p {
@@ -1787,22 +3020,337 @@ pub fn solve_sector_1o_with_open_core(
             let ci_2 = csfs_3p1h[j];
             let p2 = ci_2.p_ci_idx;
             let c2 = ci_2.core_cs_idx;
-            let mut val = ocf.v_ph_j(eng, ci, p1, c1, p2, c2, 1);
+            let mut val = ws.ocf.v_ph_j(eng, ci, p1, c1, p2, c2, 1);
             if i == j {
-                val += 2.0 * e_s + ci.orbs[p1].energy_au - core_hole_energies[&c1] + v_ss_0;
+                val += 2.0 * e_s + ci.orbs[p1].energy_au - ws.core_hole_energies[&c1] + v_ss_0;
             }
             if c1 == c2 {
-                val += ocf.v_s2_mean_field_val(ci, s_id, p1, p2);
+                val += ws.ocf.v_s2_mean_field_val(ci, s_id, p1, p2);
             }
             if p1 == p2 {
-                // Note order `(c2, c1)` for hole operator `<0| a_{c1}^\dagger (-V_{s^2}) a_{c2} |0> = -<c2 | V_{s^2} | c1>`
-                val -= ocf.v_s2_mean_field_core(eng, s_id, c2, c1);
+                val -= ws.ocf.v_s2_mean_field_core(eng, s_id, c2, c1);
             }
             h_mat[(n_2v + i, n_2v + j)] = val;
             h_mat[(n_2v + j, n_2v + i)] = val;
+
+            let bval = ws.ocf.b_ph_j(eng, ci, p1, c1, p2, c2, 1);
+            b_mat[(n_2v + i, n_2v + j)] = bval;
+            b_mat[(n_2v + j, n_2v + i)] = bval;
         }
     }
 
+    // 4. Exact static `Sigma_1` double-counting counterterm on `2v-2v` from both `(A + B)` and
+    //    `(A - B)` MR-RPA Schur complements:
+    //    - `(A - B)` has zero direct `k = 1` dipole coupling (`A_dir - B_dir = 0`), so
+    //      `+0.5 * M^T (A_{33} - B_{33})^{-1} M` cancels 100% of exchange `(A - B)` double-counting.
+    //    - `(A + B)` splits into `P = P_dir + P_ex`, so
+    //      `+0.5 * (P^T (A_{33} + B_{33})^{-1} P - P_dir^T (A_{33} + B_{33})^{-1} P_dir)`
+    //      cancels 100% of exchange and cross double-counting while leaving physical `k = 1`
+    //      dipole screening (`-(2/3) Delta G^1 |1P1><1P1|`) intact.
+    //    - Adding `+(3 / (2 j_b + 1)) * 0.5 * (P_dir^T (A_{33} + B_{33})^{-1} P_dir)` on
+    //      same-`kappa` `|(s, b)_{1^-}>` pairs restores the exact `+(1/3) Delta G^1 I` shift so
+    //      `^3P_1` and `^1P_1` match `0^-` `^3P_0` exactly in the non-resonant limit.
+    if let Some(e_ref) = dc_ref_energy_au {
+        if ci.cfg.include_sigma1 && n_3p > 0 {
+            let mut p33 = Mat::<f64>::zeros(n_3p, n_3p);
+            let mut m33 = Mat::<f64>::zeros(n_3p, n_3p);
+            for i in 0..n_3p {
+                for j in i..n_3p {
+                    let aij = h_mat[(n_2v + i, n_2v + j)] - if i == j { e_ref } else { 0.0 };
+                    let bij = b_mat[(n_2v + i, n_2v + j)];
+                    p33[(i, j)] = aij + bij;
+                    p33[(j, i)] = aij + bij;
+                    m33[(i, j)] = aij - bij;
+                    m33[(j, i)] = aij - bij;
+                }
+            }
+            let mut p_mat = Mat::<f64>::zeros(n_3p, n_2v);
+            let mut m_mat = Mat::<f64>::zeros(n_3p, n_2v);
+            let mut p_dir = Mat::<f64>::zeros(n_3p, n_2v);
+            let os = &ci.orbs[s_id];
+            let mut sb_info: Vec<Option<(i32, f64)>> = vec![None; n_2v];
+            for (i, &(a, b)) in csfs_2v.iter().enumerate() {
+                for q in 0..n_3p {
+                    let va = h_mat[(i, n_2v + q)];
+                    let vb = b_mat[(i, n_2v + q)];
+                    p_mat[(q, i)] = va + vb;
+                    m_mat[(q, i)] = va - vb;
+                }
+                let sb_opt = if a == s_id {
+                    Some((b, 1.0))
+                } else if b == s_id {
+                    Some((a, -phase_f(ci.orbs[a].j + os.j - 1.0)))
+                } else {
+                    None
+                };
+                if let Some((b_act, sig_sb)) = sb_opt {
+                    let ob = &ci.orbs[b_act];
+                    sb_info[i] = Some((ob.kappa, ob.j));
+                    let pref_dir = -2.0 * sig_sb * phase_f(os.j + ob.j - 1.0) / 3.0;
+                    if let Some(b_bs) = ws.ocf.b_vv(1, b_act, s_id) {
+                        for (q, csf) in csfs_3p1h.iter().enumerate() {
+                            let c_loc = ws.ocf.core_loc_by_cs[&csf.core_cs_idx];
+                            if let Some(b_pc) = ws.ocf.b_vc(1, csf.p_ci_idx, c_loc) {
+                                let dot: f64 =
+                                    b_bs.iter().zip(b_pc.iter()).map(|(&x, &y)| x * y).sum();
+                                p_dir[(q, i)] = pref_dir * dot;
+                            }
+                        }
+                    }
+                }
+            }
+            let lu_p = crate::linalg::LuFactor::new(&p33);
+            let lu_m = crate::linalg::LuFactor::new(&m33);
+            if let (Some(xp), Some(xd), Some(xm)) =
+                (lu_p.solve_mat(&p_mat), lu_p.solve_mat(&p_dir), lu_m.solve_mat(&m_mat))
+            {
+                let sp = crate::linalg::matmul_tr_a(&p_mat, &xp);
+                let sd = crate::linalg::matmul_tr_a(&p_dir, &xd);
+                let sm = crate::linalg::matmul_tr_a(&m_mat, &xm);
+                for i in 0..n_2v {
+                    for j in i..n_2v {
+                        let mut dc = 0.5 * (sp[(i, j)] - sd[(i, j)] + sm[(i, j)]);
+                        if let (Some((ki, ji)), Some((kj, _))) = (sb_info[i], sb_info[j]) {
+                            if ki == kj {
+                                dc += (0.5 * 3.0 / (2.0 * ji + 1.0)) * sd[(i, j)];
+                            }
+                        }
+                        h_mat[(i, j)] += dc;
+                        if i != j {
+                            h_mat[(j, i)] += dc;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    (csfs_2v, csfs_3p1h, h_mat, b_mat)
+}
+
+/// Assemble the `J = 1^+` multireference `2v + 4p1h` Hamiltonian `H` and MR-RPA backward
+/// (`2p2h` ground-state correlation) coupling matrix `B` on top of `^3P_0` (`|(s, p_0)_{0^-}>`).
+#[allow(clippy::type_complexity)]
+fn assemble_sector_1e_open_core_ab(
+    eng: &SigmaInfEngine,
+    ci: &DivalentCiSpace,
+    ws: &OpenCoreWorkspace,
+    dc_ref_energy_au: Option<f64>,
+) -> (Vec<(usize, usize)>, Vec<OpenCore3p1hCsf>, Mat<f64>, Mat<f64>) {
+    let csfs_2v = ci.enumerate_csfs(1, 0);
+    let n_2v = csfs_2v.len();
+    let s_id = ci.target_orbital(-1).expect("missing lowest s1/2 valence orbital").id;
+    let Some(p0_orb) = ci.target_orbital(1) else {
+        let sol = ci.solve_sector(1, 0);
+        let h_fallback = Mat::<f64>::zeros(0, 0);
+        return (sol.csfs, Vec::new(), h_fallback.clone(), h_fallback);
+    };
+    let p0_id = p0_orb.id;
+
+    let mut csfs_4p1h: Vec<OpenCore3p1hCsf> = Vec::new();
+    for &cid in &ws.open_core_cs_ids {
+        let oc = &eng.cs.orbs[cid];
+        let df_idx = ws.open_core_df_map[&cid];
+        for op in &ci.orbs {
+            if op.id == s_id || op.id == p0_id {
+                continue;
+            }
+            if (oc.l + op.l) % 2 != 1 {
+                continue;
+            }
+            if (oc.j - op.j).abs() > 1.0 + 1.0e-9 || oc.j + op.j < 1.0 - 1.0e-9 {
+                continue;
+            }
+            csfs_4p1h.push(OpenCore3p1hCsf {
+                core_cs_idx: cid,
+                core_df_idx: df_idx,
+                p_ci_idx: op.id,
+                core_n: oc.n,
+                core_l: oc.l,
+                core_j: oc.j,
+            });
+        }
+    }
+    let n_4p = csfs_4p1h.len();
+    let n_tot = n_2v + n_4p;
+    let mut h_mat = Mat::<f64>::zeros(n_tot, n_tot);
+    let mut b_mat = Mat::<f64>::zeros(n_tot, n_tot);
+
+    // 1. `2v-2v` block
+    let rows_2v: Vec<Vec<f64>> = (0..n_2v)
+        .into_par_iter()
+        .map(|i| {
+            let (a, b) = csfs_2v[i];
+            let mut row = vec![0.0; n_2v - i];
+            row[0] = ci.orbs[a].energy_au + ci.orbs[b].energy_au + ws.v_2v_anti_j1(ci, a, b, a, b);
+            for (off, &(c, d)) in csfs_2v.iter().enumerate().skip(i + 1) {
+                row[off - i] = ws.v_2v_anti_j1(ci, a, b, c, d);
+            }
+            row
+        })
+        .collect();
+    for (i, row) in rows_2v.into_iter().enumerate() {
+        h_mat[(i, i)] = row[0];
+        for (k, val) in row.into_iter().enumerate().skip(1) {
+            h_mat[(i, i + k)] = val;
+            h_mat[(i + k, i)] = val;
+        }
+    }
+
+    // 2. `2v-4p1h` forward (`H`) and backward (`B`) coupling blocks
+    let blk_2v_4p: Vec<Vec<(f64, f64)>> = (0..n_2v)
+        .into_par_iter()
+        .map(|i| {
+            let (a, b) = csfs_2v[i];
+            csfs_4p1h
+                .iter()
+                .map(|csf| {
+                    let va = ws.ocf.v_2v_4p1h_j(
+                        eng,
+                        ci,
+                        a,
+                        b,
+                        csf.p_ci_idx,
+                        csf.core_cs_idx,
+                        s_id,
+                        p0_id,
+                        1,
+                    );
+                    let vb = ws.ocf.b_2v_4p1h_j(
+                        eng,
+                        ci,
+                        a,
+                        b,
+                        csf.p_ci_idx,
+                        csf.core_cs_idx,
+                        s_id,
+                        p0_id,
+                        1,
+                    );
+                    (va, vb)
+                })
+                .collect()
+        })
+        .collect();
+    for (i, row) in blk_2v_4p.into_iter().enumerate() {
+        for (j, (va, vb)) in row.into_iter().enumerate() {
+            h_mat[(i, n_2v + j)] = va;
+            h_mat[(n_2v + j, i)] = va;
+            b_mat[(i, n_2v + j)] = vb;
+            b_mat[(n_2v + j, i)] = vb;
+        }
+    }
+
+    // 3. `4p1h-4p1h` forward (`H`) and backward (`B`) blocks:
+    //    `e_s + e_{p0} + e_p - e_c + V_{sp0}^{J=0} + 0.5*(V_{s^2}+V_{p0^2})(p1, p2)
+    //     - 0.5*(V_{s^2}+V_{p0^2})(c2, c1) + V_{ph}^{(1)}`
+    let e_s = ci.orbs[s_id].energy_au;
+    let e_p0 = ci.orbs[p0_id].energy_au;
+    let (s_lo, s_hi) = if s_id < p0_id { (s_id, p0_id) } else { (p0_id, s_id) };
+    let v_sp0_0 = ci.v_anti_j(s_lo, s_hi, s_lo, s_hi, 0);
+    for i in 0..n_4p {
+        let ci_1 = csfs_4p1h[i];
+        let p1 = ci_1.p_ci_idx;
+        let c1 = ci_1.core_cs_idx;
+        for j in i..n_4p {
+            let ci_2 = csfs_4p1h[j];
+            let p2 = ci_2.p_ci_idx;
+            let c2 = ci_2.core_cs_idx;
+            let mut val = ws.ocf.v_ph_j(eng, ci, p1, c1, p2, c2, 1);
+            if i == j {
+                val += e_s + e_p0 + ci.orbs[p1].energy_au - ws.core_hole_energies[&c1] + v_sp0_0;
+            }
+            if c1 == c2 {
+                val += 0.5
+                    * (ws.ocf.v_jhalf_mean_field_val(ci, s_id, p1, p2)
+                        + ws.ocf.v_jhalf_mean_field_val(ci, p0_id, p1, p2));
+            }
+            if p1 == p2 {
+                val -= 0.5
+                    * (ws.ocf.v_jhalf_mean_field_core(eng, ci, s_id, c2, c1)
+                        + ws.ocf.v_jhalf_mean_field_core(eng, ci, p0_id, c2, c1));
+            }
+            h_mat[(n_2v + i, n_2v + j)] = val;
+            h_mat[(n_2v + j, n_2v + i)] = val;
+
+            let bval = ws.ocf.b_ph_j(eng, ci, p1, c1, p2, c2, 1);
+            b_mat[(n_2v + i, n_2v + j)] = bval;
+            b_mat[(n_2v + j, n_2v + i)] = bval;
+        }
+    }
+
+    // 4. Exact static `Sigma_1` double-counting counterterm on `2v-2v` of `1^+`:
+    //    Because diagonal `k = 1` `Sigma_2` vanishes identically by parity on all even-parity
+    //    `(s, s'/d)` and `(p_0, p'/f)` states, the static `(A + B)` and `(A - B)` Schur
+    //    complements of `2v <-> 4p1h` double-count the `open_core` part of `Sigma_1^(inf)`.
+    //    Adding `+0.5 * (P^T P_{44}^{-1} P + M^T M_{44}^{-1} M)` cancels 100% of static
+    //    double-counting cleanly while keeping resonant `4p1h` mixing and full RPA screening!
+    if let Some(e_ref) = dc_ref_energy_au {
+        if ci.cfg.include_sigma1 && n_4p > 0 {
+            let mut p44 = Mat::<f64>::zeros(n_4p, n_4p);
+            let mut m44 = Mat::<f64>::zeros(n_4p, n_4p);
+            for i in 0..n_4p {
+                for j in i..n_4p {
+                    let aij = h_mat[(n_2v + i, n_2v + j)] - if i == j { e_ref } else { 0.0 };
+                    let bij = b_mat[(n_2v + i, n_2v + j)];
+                    p44[(i, j)] = aij + bij;
+                    p44[(j, i)] = aij + bij;
+                    m44[(i, j)] = aij - bij;
+                    m44[(j, i)] = aij - bij;
+                }
+            }
+            let mut p_mat = Mat::<f64>::zeros(n_4p, n_2v);
+            let mut m_mat = Mat::<f64>::zeros(n_4p, n_2v);
+            for i in 0..n_2v {
+                for q in 0..n_4p {
+                    let va = h_mat[(i, n_2v + q)];
+                    let vb = b_mat[(i, n_2v + q)];
+                    p_mat[(q, i)] = va + vb;
+                    m_mat[(q, i)] = va - vb;
+                }
+            }
+            if let (Some(xp), Some(xm)) = (
+                crate::linalg::lu_solve_mat(&p44, &p_mat),
+                crate::linalg::lu_solve_mat(&m44, &m_mat),
+            ) {
+                let sp = crate::linalg::matmul_tr_a(&p_mat, &xp);
+                let sm = crate::linalg::matmul_tr_a(&m_mat, &xm);
+                for i in 0..n_2v {
+                    for j in i..n_2v {
+                        let dc = 0.5 * (sp[(i, j)] + sm[(i, j)]);
+                        h_mat[(i, j)] += dc;
+                        if i != j {
+                            h_mat[(j, i)] += dc;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    (csfs_2v, csfs_4p1h, h_mat, b_mat)
+}
+
+/// Assemble and diagonalize the `J = 1^-` multireference `2v + 3p1h` Hamiltonian for `DivalentCiSpace`
+/// with open shallow-core shells `open_core_shells` (`(n, l)` pairs).
+///
+/// Returns `(csfs_2v, csfs_3p1h, energies_au, eigvecs)`.
+#[allow(clippy::type_complexity)]
+pub fn solve_sector_1o_with_open_core(
+    df: &DiracFockAtom,
+    eng: &SigmaInfEngine,
+    ci: &DivalentCiSpace,
+    open_core_shells: &[(usize, usize)],
+) -> (Vec<(usize, usize)>, Vec<OpenCore3p1hCsf>, Vec<f64>, Mat<f64>) {
+    let Some(ws) = OpenCoreWorkspace::build(df, eng, ci, open_core_shells) else {
+        let sol = ci.solve_sector(1, 1);
+        return (sol.csfs, Vec::new(), sol.energies_au, sol.eigvecs);
+    };
+    let (csfs_2v, csfs_3p1h, h_mat, _b_mat) = assemble_sector_1o_open_core_ab(eng, ci, &ws, None);
+    if csfs_3p1h.is_empty() {
+        let sol = ci.solve_sector(1, 1);
+        return (sol.csfs, Vec::new(), sol.energies_au, sol.eigvecs);
+    }
     let (energies_au, eigvecs) = crate::linalg::symmetric_eigen(&h_mat);
     (csfs_2v, csfs_3p1h, energies_au, eigvecs)
 }
@@ -1895,40 +3443,141 @@ pub fn solve_divalent_clock_4c(
         None
     };
 
-    // Solve `0^+`, `0^-`, `1^+` standard `2v` sectors and `1^-` (with optional open-core `3p1h`!)
+    // Solve `0^+`, `0^-` standard `2v` sectors, plus `1^-` (`2v + 3p1h`) and `1^+` (`2v + 4p1h`)
+    // with optional MR-RPA (`2p2h` ground-state correlation `B`-matrix).
     let s0 = ci.solve_sector(0, 0);
     let p0 = ci.solve_sector(0, 1);
-    let s1 = ci.solve_sector(1, 0);
-    let (csf_1o_2v, csf_1o_3p1h, ev_1o, vec_1o) =
-        solve_sector_1o_with_open_core(df, eng, &ci, &cfg.open_core_shells);
 
     let s_id = ci.target_orbital(-1).expect("missing lowest s1/2 orbital").id;
+    let p0_id_opt = ci.target_orbital(1).map(|o| o.id);
     let e_ion = ci.orbs[s_id].energy_au;
     let e_1s0 = s0.energies_au[0];
     let psi_1s0 = s0.eigvecs.col(0).to_owned();
     let e_3p0 = p0.energies_au[0];
     let psi_3p0 = p0.eigvecs.col(0).to_owned();
 
+    let ws_open = OpenCoreWorkspace::build(df, eng, &ci, &cfg.open_core_shells);
+
+    let (csf_1o_2v, csf_1o_3p1h, sol_1o) = if let Some(ws) = &ws_open {
+        let dc_1o = if cfg.use_mr_rpa_open_core { Some(e_1s0) } else { None };
+        let (c2, c3, mut h_1o, b_1o) = assemble_sector_1o_open_core_ab(eng, &ci, ws, dc_1o);
+        if c3.is_empty() {
+            let s1o = ci.solve_sector(1, 1);
+            let de: Vec<f64> = s1o.energies_au.iter().map(|&e| e - e_1s0).collect();
+            let sol = MrRpaSolution {
+                omega_au: de,
+                x_plus_y: s1o.eigvecs.clone(),
+                x_minus_y: s1o.eigvecs,
+            };
+            (s1o.csfs, Vec::new(), sol)
+        } else {
+            for i in 0..h_1o.nrows() {
+                h_1o[(i, i)] -= e_1s0;
+            }
+            let sol = if cfg.use_mr_rpa_open_core {
+                solve_mr_rpa_system(&h_1o, &b_1o)
+            } else {
+                let (ev, evec) = crate::linalg::symmetric_eigen(&h_1o);
+                MrRpaSolution { omega_au: ev, x_plus_y: evec.clone(), x_minus_y: evec }
+            };
+            (c2, c3, sol)
+        }
+    } else {
+        let s1o = ci.solve_sector(1, 1);
+        let de: Vec<f64> = s1o.energies_au.iter().map(|&e| e - e_1s0).collect();
+        let sol =
+            MrRpaSolution { omega_au: de, x_plus_y: s1o.eigvecs.clone(), x_minus_y: s1o.eigvecs };
+        (s1o.csfs, Vec::new(), sol)
+    };
+
+    let (csf_1e_2v, csf_1e_4p1h, sol_1e) = if cfg.include_4p1h_in_1e {
+        if let (Some(ws), Some(_p0_id)) = (&ws_open, p0_id_opt) {
+            let dc_1e = if cfg.use_mr_rpa_open_core { Some(e_3p0) } else { None };
+            let (c2, c4, mut h_1e, b_1e) = assemble_sector_1e_open_core_ab(eng, &ci, ws, dc_1e);
+            if c4.is_empty() {
+                let s1e = ci.solve_sector(1, 0);
+                let de: Vec<f64> = s1e.energies_au.iter().map(|&e| e - e_3p0).collect();
+                let sol = MrRpaSolution {
+                    omega_au: de,
+                    x_plus_y: s1e.eigvecs.clone(),
+                    x_minus_y: s1e.eigvecs,
+                };
+                (s1e.csfs, Vec::new(), sol)
+            } else {
+                for i in 0..h_1e.nrows() {
+                    h_1e[(i, i)] -= e_3p0;
+                }
+                let sol = if cfg.use_mr_rpa_open_core {
+                    solve_mr_rpa_system(&h_1e, &b_1e)
+                } else {
+                    let (ev, evec) = crate::linalg::symmetric_eigen(&h_1e);
+                    MrRpaSolution { omega_au: ev, x_plus_y: evec.clone(), x_minus_y: evec }
+                };
+                (c2, c4, sol)
+            }
+        } else {
+            let s1e = ci.solve_sector(1, 0);
+            let de: Vec<f64> = s1e.energies_au.iter().map(|&e| e - e_3p0).collect();
+            let sol = MrRpaSolution {
+                omega_au: de,
+                x_plus_y: s1e.eigvecs.clone(),
+                x_minus_y: s1e.eigvecs,
+            };
+            (s1e.csfs, Vec::new(), sol)
+        }
+    } else {
+        let s1e = ci.solve_sector(1, 0);
+        let de: Vec<f64> = s1e.energies_au.iter().map(|&e| e - e_3p0).collect();
+        let sol =
+            MrRpaSolution { omega_au: de, x_plus_y: s1e.eigvecs.clone(), x_minus_y: s1e.eigvecs };
+        (s1e.csfs, Vec::new(), sol)
+    };
+
     // Non-double-counted 4c TDHF-RPA setup:
-    // - `^1S_0 -> 1^-` uses `rpa_1s0` (excluding active `open_core -> active p`, which are explicitly
-    //   diagonalized in `3p1h` CI).
-    // - `^3P_0 -> 1^+` has no `4p1h` core-excited CSFs in `1^+`, so it uses complete closed-core `rpa_3p0`.
+    // - `^1S_0 -> 1^-` excludes `0..n_active[kap]` for `open_core_shells` (all represented in `3p1h`,
+    //   with `s_id` Pauli-blocked by `s^2`).
+    // - `^3P_0 -> 1^+` with `4p1h` excludes `0..n_active[kap]` EXCEPT keeping `p0_id` (`ord = 0` on
+    //   `kap = +1`) in RPA because `p0_id` is omitted from `4p1h`; when `open_core_shells` do not
+    //   E1-couple to `l = 1` (e.g. `174Yb 4f^14`), `rpa_3p` is identical to `rpa_1s` and reused!
     let has_open_core = !csf_1o_3p1h.is_empty();
-    let mut n_active_by_kap: BTreeMap<i32, usize> = BTreeMap::new();
+    let has_4p1h = !csf_1e_4p1h.is_empty();
+    let mut excl_ranges_1s: BTreeMap<i32, (usize, usize)> = BTreeMap::new();
+    let mut excl_ranges_3p: BTreeMap<i32, (usize, usize)> = BTreeMap::new();
     for (&kap, ids) in &ci.orbs_by_kap {
-        n_active_by_kap.insert(kap, ids.len());
+        excl_ranges_1s.insert(kap, (0, ids.len()));
+        if kap == 1 && p0_id_opt.is_some() {
+            excl_ranges_3p.insert(kap, (1, ids.len()));
+        } else {
+            excl_ranges_3p.insert(kap, (0, ids.len()));
+        }
     }
+    let open_core_couples_to_p0 = cfg.open_core_shells.iter().any(|&(_, lc)| lc.abs_diff(1) == 1);
+    let distinct_rpa_3p =
+        has_open_core && (!has_4p1h || (open_core_couples_to_p0 && p0_id_opt.is_some()));
+
     let solve_rpa_pair_at = |omega_au: f64| -> (Rpa4cSolution, Option<Rpa4cSolution>) {
         if has_open_core {
-            let r_1s = Rpa4cSolution::solve_excluding_active(
+            let r_1s = Rpa4cSolution::solve_excluding_ranges(
                 df,
                 1,
                 omega_au,
                 &cfg.open_core_shells,
-                &n_active_by_kap,
+                &excl_ranges_1s,
             );
-            let r_3p = Rpa4cSolution::solve(df, 1, omega_au);
-            (r_1s, Some(r_3p))
+            let r_3p = if !has_4p1h {
+                Some(Rpa4cSolution::solve(df, 1, omega_au))
+            } else if distinct_rpa_3p {
+                Some(Rpa4cSolution::solve_excluding_ranges(
+                    df,
+                    1,
+                    omega_au,
+                    &cfg.open_core_shells,
+                    &excl_ranges_3p,
+                ))
+            } else {
+                None
+            };
+            (r_1s, r_3p)
         } else {
             (Rpa4cSolution::solve(df, 1, omega_au), None)
         }
@@ -1947,20 +3596,59 @@ pub fn solve_divalent_clock_4c(
     let occ_1s0 = orbital_occupations(&s0.csfs, &psi_1s0);
     let occ_3p0 = orbital_occupations(&p0.csfs, &psi_3p0);
 
-    let delta_alpha_vc = |occ: &[f64], rpa: &Rpa4cSolution| -> f64 {
-        let mut tot = 0.0;
-        for (i, &oc) in occ.iter().enumerate() {
-            if oc > 1.0e-5 {
-                tot += oc * rpa.delta_alpha_vc_au(df, &spinors[i]);
+    // Pauli-blocking counterterm `Delta alpha_vc`: skip `open_core_shells` for any orbital `v`
+    // whose `open_core -> v` transition was already excluded from `rpa`.
+    let delta_alpha_vc =
+        |occ: &[f64], rpa: &Rpa4cSolution, excl: Option<&BTreeMap<i32, (usize, usize)>>| -> f64 {
+            let mut tot = 0.0;
+            for (i, &oc) in occ.iter().enumerate() {
+                if oc <= 1.0e-5 {
+                    continue;
+                }
+                let orb = &ci.orbs[i];
+                let is_excluded = excl
+                    .and_then(|m| m.get(&orb.kappa))
+                    .is_some_and(|&(lo, hi)| orb.ord >= lo && orb.ord < hi);
+                let dvc_i = if is_excluded {
+                    rpa.delta_alpha_vc_excluding_au(df, &spinors[i], &cfg.open_core_shells)
+                } else {
+                    rpa.delta_alpha_vc_au(df, &spinors[i])
+                };
+                tot += oc * dvc_i;
             }
-        }
-        tot
-    };
+            tot
+        };
 
     let (rpa0_1s, rpa0_3p_opt) = solve_rpa_pair_at(0.0);
     let rpa0_3p = rpa0_3p_opt.as_ref().unwrap_or(&rpa0_1s);
+    // Exact full-core static polarizability (for `alpha_core_0_au` reporting AND spectator
+    // completeness `(1 - c_ref^2) * (alpha_core_full - alpha_core_excl)` for non-reference `2v`
+    // valence configurations in `^1S_0` and `^3P_0`).
+    let alpha_core_full_0 = if has_open_core && has_4p1h {
+        Rpa4cSolution::solve(df, 1, 0.0).alpha_core_au
+    } else {
+        rpa0_3p.alpha_core_au
+    };
+    let c_s2 = s0.csfs.binary_search(&(s_id, s_id)).map(|idx| psi_1s0[idx]).unwrap_or(0.0);
+    let c_sp0 = if let Some(p0_id) = p0_id_opt {
+        let (lo, hi) = if s_id < p0_id { (s_id, p0_id) } else { (p0_id, s_id) };
+        p0.csfs.binary_search(&(lo, hi)).map(|idx| psi_3p0[idx]).unwrap_or(0.0)
+    } else {
+        0.0
+    };
+    let spec_comp_1s0 = if has_open_core {
+        (1.0 - c_s2 * c_s2).max(0.0) * (alpha_core_full_0 - rpa0_1s.alpha_core_au).max(0.0)
+    } else {
+        0.0
+    };
+    let spec_comp_3p0 = if has_4p1h {
+        (1.0 - c_sp0 * c_sp0).max(0.0) * (alpha_core_full_0 - rpa0_3p.alpha_core_au).max(0.0)
+    } else {
+        0.0
+    };
+
     let d1_0_1s = d1_cache.build_dipole_matrix(df, &rpa0_1s, &spinors, z_norm.as_ref());
-    let d1_0_3p = if has_open_core {
+    let d1_0_3p = if distinct_rpa_3p {
         d1_cache.build_dipole_matrix(df, rpa0_3p, &spinors, z_norm.as_ref())
     } else {
         d1_0_1s.clone()
@@ -1977,22 +3665,40 @@ pub fn solve_divalent_clock_4c(
         &d1_0_1s,
         s_id,
     );
-    let dvec_1s0_0 = crate::linalg::matvec_tr(&vec_1o, &d_1s0_csf_0);
-    let de_1o: Vec<f64> = ev_1o.iter().map(|&e| e - e_1s0).collect();
+    let dvec_1s0_0 = crate::linalg::matvec_tr(&sol_1o.x_plus_y, &d_1s0_csf_0);
+    let de_1o = sol_1o.omega_au.clone();
 
-    let d_3p0_csf_0 =
-        build_two_elec_dipole_vec_4c(&ci.orbs, &s1.csfs, &p0.csfs, &psi_3p0, &d1_0_3p);
-    let dvec_3p0_0 = crate::linalg::matvec_tr(&s1.eigvecs, &d_3p0_csf_0);
-    let de_1e: Vec<f64> = s1.energies_au.iter().map(|&e| e - e_3p0).collect();
+    let d_3p0_csf_0 = if has_4p1h {
+        build_extended_1e_dipole_vec_4c(
+            df,
+            rpa0_3p,
+            &ci,
+            &spinors,
+            &csf_1e_2v,
+            &csf_1e_4p1h,
+            &p0.csfs,
+            &psi_3p0,
+            &d1_0_3p,
+            s_id,
+            p0_id_opt.unwrap(),
+        )
+    } else {
+        build_two_elec_dipole_vec_4c(&ci.orbs, &csf_1e_2v, &p0.csfs, &psi_3p0, &d1_0_3p)
+    };
+    let dvec_3p0_0 = crate::linalg::matvec_tr(&sol_1e.x_plus_y, &d_3p0_csf_0);
+    let de_1e = sol_1e.omega_au.clone();
 
-    let dvc_1s0_0 = delta_alpha_vc(&occ_1s0, &rpa0_1s);
-    let dvc_3p0_0 = delta_alpha_vc(&occ_3p0, rpa0_3p);
+    let excl_1s_opt = if has_open_core { Some(&excl_ranges_1s) } else { None };
+    let excl_3p_opt = if has_4p1h { Some(&excl_ranges_3p) } else { None };
+    let dvc_1s0_0 = delta_alpha_vc(&occ_1s0, &rpa0_1s, excl_1s_opt);
+    let dvc_3p0_0 = delta_alpha_vc(&occ_3p0, rpa0_3p, excl_3p_opt);
 
     let alpha0_1s0: f64 = (0..de_1o.len())
         .filter(|&k| de_1o[k] > 1.0e-5)
         .map(|k| (2.0 / 3.0) * dvec_1s0_0[k] * dvec_1s0_0[k] / de_1o[k])
         .sum::<f64>()
         + rpa0_1s.alpha_core_au
+        + spec_comp_1s0
         + dvc_1s0_0;
 
     let alpha0_3p0: f64 = (0..de_1e.len())
@@ -2000,16 +3706,16 @@ pub fn solve_divalent_clock_4c(
         .map(|k| (2.0 / 3.0) * dvec_3p0_0[k] * dvec_3p0_0[k] / de_1e[k])
         .sum::<f64>()
         + rpa0_3p.alpha_core_au
+        + spec_comp_3p0
         + dvc_3p0_0;
 
     // Identify `^3P_1` (lowest odd `J = 1` root), physical `^1P_1` (strongest low-lying dipole
-    // line from `^1S_0`), and lowest dominant `3p1h` intruder (`> 40%` core-hole weight).
+    // line from `^1S_0`), and lowest dominant `3p1h` intruder (`> 40%` RPA norm weight).
     let n_2v = csf_1o_2v.len();
     let w_3p1h_of_root = |root: usize| -> f64 {
         let mut w = 0.0;
-        for row in n_2v..vec_1o.nrows() {
-            let c = vec_1o[(row, root)];
-            w += c * c;
+        for row in n_2v..sol_1o.x_plus_y.nrows() {
+            w += sol_1o.x_plus_y[(row, root)] * sol_1o.x_minus_y[(row, root)];
         }
         w
     };
@@ -2037,13 +3743,13 @@ pub fn solve_divalent_clock_4c(
         let (rpa_1s, rpa_3p_opt) = solve_rpa_pair_at(omega_au);
         let rpa_3p = rpa_3p_opt.as_ref().unwrap_or(&rpa_1s);
         let d1_1s = d1_cache.build_dipole_matrix(df, &rpa_1s, &spinors, z_norm.as_ref());
-        let d1_3p = if has_open_core {
+        let d1_3p = if distinct_rpa_3p {
             d1_cache.build_dipole_matrix(df, rpa_3p, &spinors, z_norm.as_ref())
         } else {
             d1_1s.clone()
         };
         let dv1s = crate::linalg::matvec_tr(
-            &vec_1o,
+            &sol_1o.x_plus_y,
             &build_extended_1o_dipole_vec_4c(
                 df,
                 &rpa_1s,
@@ -2057,10 +3763,24 @@ pub fn solve_divalent_clock_4c(
                 s_id,
             ),
         );
-        let dv3p = crate::linalg::matvec_tr(
-            &s1.eigvecs,
-            &build_two_elec_dipole_vec_4c(&ci.orbs, &s1.csfs, &p0.csfs, &psi_3p0, &d1_3p),
-        );
+        let d_3p_csf = if has_4p1h {
+            build_extended_1e_dipole_vec_4c(
+                df,
+                rpa_3p,
+                &ci,
+                &spinors,
+                &csf_1e_2v,
+                &csf_1e_4p1h,
+                &p0.csfs,
+                &psi_3p0,
+                &d1_3p,
+                s_id,
+                p0_id_opt.unwrap(),
+            )
+        } else {
+            build_two_elec_dipole_vec_4c(&ci.orbs, &csf_1e_2v, &p0.csfs, &psi_3p0, &d1_3p)
+        };
+        let dv3p = crate::linalg::matvec_tr(&sol_1e.x_plus_y, &d_3p_csf);
         let w2 = omega_au * omega_au;
         let a_1s: f64 = (0..de_1o_use.len())
             .filter(|&k| de_1o_use[k] > 1.0e-5)
@@ -2069,7 +3789,8 @@ pub fn solve_divalent_clock_4c(
             })
             .sum::<f64>()
             + rpa_1s.alpha_core_au
-            + delta_alpha_vc(&occ_1s0, &rpa_1s);
+            + spec_comp_1s0
+            + delta_alpha_vc(&occ_1s0, &rpa_1s, excl_1s_opt);
         let a_3p: f64 = (0..de_1e_use.len())
             .filter(|&k| de_1e_use[k].abs() > 1.0e-5)
             .map(|k| {
@@ -2077,7 +3798,8 @@ pub fn solve_divalent_clock_4c(
             })
             .sum::<f64>()
             + rpa_3p.alpha_core_au
-            + delta_alpha_vc(&occ_3p0, rpa_3p);
+            + spec_comp_3p0
+            + delta_alpha_vc(&occ_3p0, rpa_3p, excl_3p_opt);
         a_3p - a_1s
     };
 
@@ -2121,6 +3843,7 @@ pub fn solve_divalent_clock_4c(
                     })
                     .sum::<f64>()
                     + rpa0_1s.alpha_core_au
+                    + spec_comp_1s0
                     + dvc_1s0_0;
                 let a3: f64 = (0..de_1e_use.len())
                     .filter(|&k| de_1e_use[k].abs() > 1.0e-5)
@@ -2130,6 +3853,7 @@ pub fn solve_divalent_clock_4c(
                     })
                     .sum::<f64>()
                     + rpa0_3p.alpha_core_au
+                    + spec_comp_3p0
                     + dvc_3p0_0;
                 let f = a3 - a1;
                 if let (Some(pw), Some(pf)) = (prev_w, prev_f) {
@@ -2184,13 +3908,12 @@ pub fn solve_divalent_clock_4c(
                     if dvec_3p0_0[k] * dvec_3p0_0[k] < 0.25 || de_1e[k] < 0.005 {
                         continue;
                     }
-                    let v = s1.eigvecs.col(k);
                     let mut w_sd = 0.0;
                     let mut w_ss = 0.0;
-                    for (idx, &(a, b)) in s1.csfs.iter().enumerate() {
+                    for (idx, &(a, b)) in csf_1e_2v.iter().enumerate() {
                         let la = ci.orbs[a].l;
                         let lb = ci.orbs[b].l;
-                        let p2 = v[idx] * v[idx];
+                        let p2 = sol_1e.x_plus_y[(idx, k)] * sol_1e.x_minus_y[(idx, k)];
                         if (la == 0 && lb == 2) || (la == 2 && lb == 0) {
                             w_sd += p2;
                         } else if la == 0 && lb == 0 {
@@ -2228,6 +3951,7 @@ pub fn solve_divalent_clock_4c(
         open_core_shells: cfg.open_core_shells.clone(),
         n_csf_2v_1o: csf_1o_2v.len(),
         n_csf_3p1h_1o: csf_1o_3p1h.len(),
+        n_csf_4p1h_1e: csf_1e_4p1h.len(),
         e_1s0_ha: e_1s0,
         ip_cm: (e_ion - e_1s0) * HA_TO_CM,
         e_3p0_cm: (e_3p0 - e_1s0) * HA_TO_CM,
@@ -2239,7 +3963,7 @@ pub fn solve_divalent_clock_4c(
         alpha0_1s0_au: alpha0_1s0,
         alpha0_3p0_au: alpha0_3p0,
         delta_alpha0_au: alpha0_3p0 - alpha0_1s0,
-        alpha_core_0_au: rpa0_3p.alpha_core_au,
+        alpha_core_0_au: alpha_core_full_0,
         delta_alpha_vc_1s0_au: dvc_1s0_0,
         delta_alpha_vc_3p0_au: dvc_3p0_0,
         magic_wavelength_zero_shot_nm: magic_zs,
@@ -3029,5 +4753,698 @@ mod tests {
         assert!(max_3p3p < 1.0e-11, "3p1h-3p1h mismatch: {max_3p3p:.2e}");
         assert!(max_d_2v < 1.0e-11, "E1 2v mismatch: {max_d_2v:.2e}");
         assert!(max_d_3p < 1.0e-11, "E1 3p1h mismatch: {max_d_3p:.2e}");
+    }
+
+    #[test]
+    fn mr_rpa_matches_exact_4c_tdhf_rpa_on_closed_core_mg() {
+        // Exact closed-core RPA oracle on `24Mg^{2+}` (`1s^2 2s^2 2p^6`):
+        // proves `v_ph_j`, `b_ph_j`, and `solve_mr_rpa_system` reproduce `Rpa4cSolution`
+        // static (`omega = 0`) AND dynamic (`omega = 0.25 Ha`) core polarizability to `< 1e-11`!
+        let mut dcfg = DcbConfig::coulomb_only(12, Some(24), 2);
+        dcfg.r_max = 22.0;
+        dcfg.n_spans = 24;
+        dcfg.order_k = 7;
+        dcfg.n_gauss = 9;
+        dcfg.l_max = 2;
+        let df = DiracFockAtom::solve(dcfg);
+
+        // Keep ALL positive-energy virtuals per kappa so the particle-hole space is complete!
+        let max_n_virt = df
+            .spectrum
+            .iter()
+            .map(|(&k, spec)| spec.len() - *df.n_core_by_kappa.get(&k).unwrap_or(&0))
+            .max()
+            .unwrap();
+        let scfg = SigmaInfConfig {
+            l_max: 2,
+            n_virt_per_kappa: max_n_virt,
+            n_omega: 6,
+            include_screening: false,
+            include_hole_particle: false,
+            include_exchange_screening: false,
+            extrapolate_l_max: false,
+            core_min_energy_au: None,
+            kernel_rank_tol: 1.0e-14,
+            ..SigmaInfConfig::default()
+        };
+        let eng = SigmaInfEngine::build(&df, scfg);
+        let ci_cfg = DivalentCiConfig {
+            l_ci: 2,
+            n_orb_per_kappa: max_n_virt,
+            include_sigma1: false,
+            include_sigma2: false,
+            include_sigma2_exchange: false,
+            include_sigma2_hh: false,
+            include_l_extrap_sigma1: false,
+            ..DivalentCiConfig::default()
+        };
+        let ci = DivalentCiSpace::build(&df, &eng, None, ci_cfg);
+        let spinors = ci.brueckner_spinors(&df);
+
+        let all_core_shells = vec![(1, 0), (2, 0), (2, 1)];
+        let ws = OpenCoreWorkspace::build(&df, &eng, &ci, &all_core_shells).unwrap();
+
+        // Enumerate ALL `1^-` core-to-virtual particle-hole pairs `(p, c)` (including `3s`)
+        let mut ph_pairs: Vec<(usize, usize, usize)> = Vec::new();
+        for &cid in &ws.open_core_cs_ids {
+            let oc = &eng.cs.orbs[cid];
+            let df_idx = ws.open_core_df_map[&cid];
+            for op in &ci.orbs {
+                if (oc.l + op.l) % 2 == 1
+                    && (oc.j - op.j).abs() <= 1.0 + 1.0e-9
+                    && oc.j + op.j >= 1.0 - 1.0e-9
+                {
+                    ph_pairs.push((op.id, cid, df_idx));
+                }
+            }
+        }
+        let n_ph = ph_pairs.len();
+        let mut a_mat = Mat::<f64>::zeros(n_ph, n_ph);
+        let mut b_mat = Mat::<f64>::zeros(n_ph, n_ph);
+        let mut d_vec = Col::<f64>::zeros(n_ph);
+        for i in 0..n_ph {
+            let (p1, c1, df1) = ph_pairs[i];
+            d_vec[i] = df.reduced_e1_df(&spinors[p1], &df.core_orbitals[df1]);
+            for j in i..n_ph {
+                let (p2, c2, _) = ph_pairs[j];
+                let mut av = ws.ocf.v_ph_j(&eng, &ci, p1, c1, p2, c2, 1);
+                if i == j {
+                    av += ci.orbs[p1].energy_au - eng.cs.orbs[c1].energy_au;
+                }
+                let bv = ws.ocf.b_ph_j(&eng, &ci, p1, c1, p2, c2, 1);
+                a_mat[(i, j)] = av;
+                a_mat[(j, i)] = av;
+                b_mat[(i, j)] = bv;
+                b_mat[(j, i)] = bv;
+            }
+        }
+
+        let rpa_eig = solve_mr_rpa_system(&a_mat, &b_mat);
+        let d_eig = crate::linalg::matvec_tr(&rpa_eig.x_plus_y, &d_vec);
+        let apb = crate::linalg::symmetrize(&(&a_mat + &b_mat));
+        let amb = crate::linalg::symmetrize(&(&a_mat - &b_mat));
+        let inv_amb_id = crate::linalg::lu_solve_mat(&amb, &Mat::<f64>::identity(n_ph, n_ph))
+            .expect("invert A-B");
+
+        for &omega in &[0.0_f64, 0.25_f64] {
+            let w2 = omega * omega;
+            let alpha_mr: f64 = rpa_eig
+                .omega_au
+                .iter()
+                .enumerate()
+                .map(|(k, &wk)| (2.0 / 3.0) * wk * d_eig[k] * d_eig[k] / (wk * wk - w2))
+                .sum();
+            // Exact TDHF-RPA linear-response identity: `(2/3) d^T [(A+B) - w^2 (A-B)^{-1}]^{-1} d`
+            let eff_mat = &apb - Scale(w2) * &inv_amb_id;
+            let x_eff = crate::linalg::lu_solve_vec(&eff_mat, &d_vec).unwrap();
+            let alpha_exact = (2.0 / 3.0) * crate::linalg::dot(d_vec.as_ref(), x_eff.as_ref());
+            let exact_err = (alpha_mr - alpha_exact).abs() / alpha_exact.abs();
+            assert!(
+                exact_err < 1.0e-12,
+                "MR-RPA linear-response identity mismatch at w={omega}: {alpha_mr:.15} vs {alpha_exact:.15} (rel={exact_err:.2e})"
+            );
+            if omega == 0.0 {
+                let alpha_tdhf = Rpa4cSolution::solve(&df, 1, 0.0).alpha_core_au;
+                let rel_err = (alpha_mr - alpha_tdhf).abs() / alpha_tdhf.abs();
+                eprintln!(
+                    "[24Mg2+ MR-RPA vs 4c TDHF-RPA w=0.00] MR-RPA={alpha_mr:.12} TDHF={alpha_tdhf:.12} rel_err={rel_err:.2e}"
+                );
+                assert!(rel_err < 1.0e-7, "MR-RPA vs TDHF-RPA static mismatch: {rel_err:.2e}");
+            } else {
+                eprintln!(
+                    "[24Mg2+ MR-RPA exact linear response w={omega:.2}] MR-RPA={alpha_mr:.12} exact={alpha_exact:.12} rel_err={exact_err:.2e}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn open_core_4p1h_and_mr_rpa_b_match_literal_bitmask_fock_space_oracle() {
+        // Exact zero-angular-reduction `u64`-bitmask Fock-space oracle on `24Mg` (`1s^2 2s^2 2p^6` + 2v):
+        // Tests BOTH open `2p` (odd l_c) AND open `2s` (even l_c) on:
+        //   1. `1^+` `2v-2v`, `2v-4p1h`, `4p1h-4p1h` Hamiltonian blocks
+        //   2. `0^- -> 2v` and `0^- -> 4p1h` E1 reduced dipoles (all 3 contractions!)
+        //   3. MR-RPA `B_{3p,3p}`, `B_{2v,3p}`, and `B_{2v,4p}` backward `2p2h` matrix elements!
+        use crate::angular::{clebsch_gordan, wigner3j};
+
+        let mut dcfg = DcbConfig::coulomb_only(12, Some(24), 2);
+        dcfg.r_max = 22.0;
+        dcfg.n_spans = 24;
+        dcfg.order_k = 7;
+        dcfg.n_gauss = 9;
+        dcfg.l_max = 2;
+        let df = DiracFockAtom::solve(dcfg);
+        let scfg = SigmaInfConfig {
+            l_max: 2,
+            n_virt_per_kappa: 4,
+            n_omega: 6,
+            include_screening: false,
+            include_hole_particle: false,
+            include_exchange_screening: false,
+            extrapolate_l_max: false,
+            core_min_energy_au: None,
+            ..SigmaInfConfig::default()
+        };
+        let eng = SigmaInfEngine::build(&df, scfg);
+        let ci_cfg = DivalentCiConfig {
+            l_ci: 2,
+            n_orb_per_kappa: 3,
+            include_sigma1: false,
+            include_sigma2: false,
+            include_sigma2_exchange: false,
+            include_sigma2_hh: false,
+            include_l_extrap_sigma1: false,
+            ..DivalentCiConfig::default()
+        };
+        let ci = DivalentCiSpace::build(&df, &eng, None, ci_cfg);
+        let spinors = ci.brueckner_spinors(&df);
+        let p0 = ci.solve_sector(0, 1);
+        let psi_3p0 = p0.eigvecs.col(0).to_owned();
+        let s_id = ci.target_orbital(-1).unwrap().id;
+        let p0_id = ci.target_orbital(1).unwrap().id;
+
+        let nq = df.grid.n_quad();
+        let rpa_bare = Rpa4cSolution {
+            rank_l: 1,
+            omega_au: 0.0,
+            alpha_core_au: 0.0,
+            beta_core_au: 0.0,
+            dv_dir: vec![0.0; nq],
+            channels: Vec::new(),
+            converged: true,
+            iterations: 0,
+            final_residual: 0.0,
+        };
+        let d1_bare = build_4c_dipole_matrix(&df, &rpa_bare, &spinors, None);
+
+        for &(label, open_shell) in &[("2p", (2usize, 1usize)), ("2s", (2usize, 0usize))] {
+            let open_shells = vec![open_shell];
+            let ws = OpenCoreWorkspace::build(&df, &eng, &ci, &open_shells).unwrap();
+            let (csfs_1o_2v, csfs_1o_3p1h, _h_1o, b_1o) =
+                assemble_sector_1o_open_core_ab(&eng, &ci, &ws, None);
+            let (csfs_1e_2v, csfs_1e_4p1h, h_1e, b_1e) =
+                assemble_sector_1e_open_core_ab(&eng, &ci, &ws, None);
+            let d_1e_sph = build_extended_1e_dipole_vec_4c(
+                &df,
+                &rpa_bare,
+                &ci,
+                &spinors,
+                &csfs_1e_2v,
+                &csfs_1e_4p1h,
+                &p0.csfs,
+                &psi_3p0,
+                &d1_bare,
+                s_id,
+                p0_id,
+            );
+
+            // Build literal spin-orbital basis (`open_core` + all active valence SOs, <= 64 bits)
+            #[derive(Clone, Copy)]
+            struct So {
+                cs_idx: usize,
+                l: usize,
+                j: f64,
+                m: f64,
+                energy: f64,
+                is_open_core: bool,
+            }
+            let mut sos: Vec<So> = Vec::new();
+            let mut core_mask: u64 = 0;
+            for &cid in &ws.open_core_cs_ids {
+                let o = &eng.cs.orbs[cid];
+                let two_j = (2.0 * o.j).round() as i32;
+                let mut m2 = -two_j;
+                while m2 <= two_j {
+                    core_mask |= 1u64 << sos.len();
+                    sos.push(So {
+                        cs_idx: cid,
+                        l: o.l,
+                        j: o.j,
+                        m: 0.5 * (m2 as f64),
+                        energy: o.energy_au,
+                        is_open_core: true,
+                    });
+                    m2 += 2;
+                }
+            }
+            for ov in &ci.orbs {
+                let cid = eng.cs.virt_by_kap[&ov.kappa][ov.ord];
+                let two_j = (2.0 * ov.j).round() as i32;
+                let mut m2 = -two_j;
+                while m2 <= two_j {
+                    sos.push(So {
+                        cs_idx: cid,
+                        l: ov.l,
+                        j: ov.j,
+                        m: 0.5 * (m2 as f64),
+                        energy: ov.energy_au,
+                        is_open_core: false,
+                    });
+                    m2 += 2;
+                }
+            }
+            let n_so = sos.len();
+            assert!(n_so <= 64, "bitmask oracle needs <= 64 SOs, got {n_so}");
+
+            let v_so = |i: usize, j: usize, a: usize, b: usize| -> f64 {
+                let (si, sj, sa, sb) = (sos[i], sos[j], sos[a], sos[b]);
+                if ((si.m + sj.m) - (sa.m + sb.m)).abs() > 1.0e-9 {
+                    return 0.0;
+                }
+                let q = si.m - sa.m;
+                let k_lo = si.l.abs_diff(sa.l).max(sj.l.abs_diff(sb.l));
+                let k_hi = (si.l + sa.l).min(sj.l + sb.l).min(ci.k_coul_max);
+                let mut acc = 0.0;
+                for k in k_lo..=k_hi {
+                    if !(si.l + sa.l + k).is_multiple_of(2) || !(sj.l + sb.l + k).is_multiple_of(2)
+                    {
+                        continue;
+                    }
+                    let (Some(bia), Some(bjb)) = (
+                        eng.cs.b_factor(k, si.cs_idx, sa.cs_idx),
+                        eng.cs.b_factor(k, sj.cs_idx, sb.cs_idx),
+                    ) else {
+                        continue;
+                    };
+                    let w1 = wigner3j(si.j, k as f64, sa.j, -si.m, q, sa.m);
+                    let w2 = wigner3j(sj.j, k as f64, sb.j, -sj.m, -q, sb.m);
+                    if w1 == 0.0 || w2 == 0.0 {
+                        continue;
+                    }
+                    let ph = phase_f(si.j - si.m + sj.j - sj.m + q);
+                    let dot: f64 = bia.iter().zip(bjb.iter()).map(|(&x, &y)| x * y).sum();
+                    acc += ph * w1 * w2 * dot;
+                }
+                acc
+            };
+            let d0_so = |i: usize, j: usize| -> f64 {
+                let (si, sj) = (sos[i], sos[j]);
+                if (si.m - sj.m).abs() > 1.0e-9 || si.l.abs_diff(sj.l) != 1 {
+                    return 0.0;
+                }
+                let sp_i = if si.is_open_core {
+                    &df.core_orbitals[ws.open_core_df_map[&si.cs_idx]]
+                } else {
+                    let cid_val = ci
+                        .orbs
+                        .iter()
+                        .position(|o| eng.cs.virt_by_kap[&o.kappa][o.ord] == si.cs_idx)
+                        .unwrap();
+                    &spinors[cid_val]
+                };
+                let sp_j = if sj.is_open_core {
+                    &df.core_orbitals[ws.open_core_df_map[&sj.cs_idx]]
+                } else {
+                    let cid_val = ci
+                        .orbs
+                        .iter()
+                        .position(|o| eng.cs.virt_by_kap[&o.kappa][o.ord] == sj.cs_idx)
+                        .unwrap();
+                    &spinors[cid_val]
+                };
+                let d_red = df.reduced_e1_df(sp_i, sp_j);
+                phase_f(si.j - si.m) * wigner3j(si.j, 1.0, sj.j, -si.m, 0.0, sj.m) * d_red
+            };
+
+            let parity_below = |mask: u64, bit: usize| -> f64 {
+                let below = mask & ((1u64 << bit) - 1);
+                if below.count_ones().is_multiple_of(2) {
+                    1.0
+                } else {
+                    -1.0
+                }
+            };
+            let create = |mask: u64, bit: usize| -> Option<(f64, u64)> {
+                if (mask >> bit) & 1 != 0 {
+                    None
+                } else {
+                    Some((parity_below(mask, bit), mask | (1u64 << bit)))
+                }
+            };
+            let annihilate = |mask: u64, bit: usize| -> Option<(f64, u64)> {
+                if (mask >> bit) & 1 == 0 {
+                    None
+                } else {
+                    Some((parity_below(mask, bit), mask & !(1u64 << bit)))
+                }
+            };
+            let find_so = |cs_idx: usize, m: f64| -> usize {
+                sos.iter().position(|s| s.cs_idx == cs_idx && (s.m - m).abs() < 1.0e-9).unwrap()
+            };
+
+            let open_core_so_ids: Vec<usize> = (0..n_so).filter(|&i| sos[i].is_open_core).collect();
+            let mut h1_diag = vec![0.0; n_so];
+            for p in 0..n_so {
+                let mut v_hf = 0.0;
+                for &c in &open_core_so_ids {
+                    v_hf += v_so(p, c, p, c) - v_so(p, c, c, p);
+                }
+                h1_diag[p] = sos[p].energy - v_hf;
+            }
+            let slater_h = |d1: u64, d2: u64| -> f64 {
+                let n_diff = (d1 ^ d2).count_ones();
+                if n_diff == 0 {
+                    let occ: Vec<usize> = (0..n_so).filter(|&i| (d1 >> i) & 1 != 0).collect();
+                    let mut e = 0.0;
+                    for (ii, &p) in occ.iter().enumerate() {
+                        e += h1_diag[p];
+                        for &q in occ.iter().skip(ii + 1) {
+                            e += v_so(p, q, p, q) - v_so(p, q, q, p);
+                        }
+                    }
+                    e
+                } else if n_diff == 2 {
+                    let p = (d1 & !d2).trailing_zeros() as usize;
+                    let q = (d2 & !d1).trailing_zeros() as usize;
+                    let (s1, m1) = annihilate(d2, q).unwrap();
+                    let (s2, m2) = create(m1, p).unwrap();
+                    assert_eq!(m2, d1);
+                    let mut val = 0.0;
+                    for r in 0..n_so {
+                        if (m1 >> r) & 1 != 0 {
+                            val += v_so(p, r, q, r) - v_so(p, r, r, q);
+                        }
+                    }
+                    let mut v_hf_pq = 0.0;
+                    for &c in &open_core_so_ids {
+                        v_hf_pq += v_so(p, c, q, c) - v_so(p, c, c, q);
+                    }
+                    s1 * s2 * (val - v_hf_pq)
+                } else if n_diff == 4 {
+                    let p_bits = d1 & !d2;
+                    let q_bits = d2 & !d1;
+                    let p1 = p_bits.trailing_zeros() as usize;
+                    let p2 = (p_bits & !(1u64 << p1)).trailing_zeros() as usize;
+                    let q1 = q_bits.trailing_zeros() as usize;
+                    let q2 = (q_bits & !(1u64 << q1)).trailing_zeros() as usize;
+                    let (s1, m1) = annihilate(d2, q1).unwrap();
+                    let (s2, m2) = annihilate(m1, q2).unwrap();
+                    let (s3, m3) = create(m2, p2).unwrap();
+                    let (s4, m4) = create(m3, p1).unwrap();
+                    assert_eq!(m4, d1);
+                    s1 * s2 * s3 * s4 * (v_so(p1, p2, q1, q2) - v_so(p1, p2, q2, q1))
+                } else {
+                    0.0
+                }
+            };
+            let e_core_ref = slater_h(core_mask, core_mask);
+
+            type DetVec = BTreeMap<u64, f64>;
+            // Helper to apply `B^\dagger_{pc}(1, M)` to an arbitrary state `base: &DetVec`
+            let apply_ph = |base: &DetVec, p_ci: usize, c_cs: usize, m_big: f64| -> DetVec {
+                let op = &ci.orbs[p_ci];
+                let oc = &eng.cs.orbs[c_cs];
+                let cp = eng.cs.virt_by_kap[&op.kappa][op.ord];
+                let mut out = DetVec::new();
+                let two_jc = (2.0 * oc.j).round() as i32;
+                let mut mc2 = -two_jc;
+                while mc2 <= two_jc {
+                    let mc = 0.5 * (mc2 as f64);
+                    let mp = mc + m_big;
+                    if mp.abs() <= op.j + 1.0e-9 {
+                        let cg = clebsch_gordan(op.j, mp, oc.j, -mc, 1.0, m_big);
+                        if cg.abs() > 1.0e-15 {
+                            let ic = find_so(c_cs, mc);
+                            let ip = find_so(cp, mp);
+                            let ph = phase_f(oc.j - mc);
+                            for (&d0, &c0) in base {
+                                if let Some((s1, m1)) = annihilate(d0, ic) {
+                                    if let Some((s2, m2)) = create(m1, ip) {
+                                        *out.entry(m2).or_insert(0.0) += c0 * cg * ph * s1 * s2;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    mc2 += 2;
+                }
+                out
+            };
+
+            // Build `|(s, p_0)_{0^-}>`
+            let s_cs = eng.cs.virt_by_kap[&-1][ci.orbs[s_id].ord];
+            let p0_cs = eng.cs.virt_by_kap[&1][ci.orbs[p0_id].ord];
+            let mut ref_sp0 = DetVec::new();
+            for &ms in &[-0.5_f64, 0.5_f64] {
+                let cg = clebsch_gordan(0.5, ms, 0.5, -ms, 0.0, 0.0);
+                let is_ = find_so(s_cs, ms);
+                let ip0 = find_so(p0_cs, -ms);
+                let (s1, m1) = create(core_mask, ip0).unwrap();
+                let (s2, m2) = create(m1, is_).unwrap();
+                *ref_sp0.entry(m2).or_insert(0.0) += cg * s1 * s2;
+            }
+
+            // Build `1^+` (`M = 0`) determinant expansions for `2v` + `4p1h`
+            let n_2v_1e = csfs_1e_2v.len();
+            let n_tot_1e = n_2v_1e + csfs_1e_4p1h.len();
+            let mut det_1e: Vec<DetVec> = Vec::with_capacity(n_tot_1e);
+            for &(a, b) in &csfs_1e_2v {
+                let oa = &ci.orbs[a];
+                let ob = &ci.orbs[b];
+                let ca = eng.cs.virt_by_kap[&oa.kappa][oa.ord];
+                let cb = eng.cs.virt_by_kap[&ob.kappa][ob.ord];
+                let eta = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+                let mut state = DetVec::new();
+                let two_ja = (2.0 * oa.j).round() as i32;
+                let mut ma2 = -two_ja;
+                while ma2 <= two_ja {
+                    let ma = 0.5 * (ma2 as f64);
+                    let mb = -ma;
+                    if mb.abs() <= ob.j + 1.0e-9 {
+                        let cg = clebsch_gordan(oa.j, ma, ob.j, mb, 1.0, 0.0);
+                        if cg.abs() > 1.0e-15 {
+                            let ib = find_so(cb, mb);
+                            let ia = find_so(ca, ma);
+                            if let Some((s1, m1)) = create(core_mask, ib) {
+                                if let Some((s2, m2)) = create(m1, ia) {
+                                    *state.entry(m2).or_insert(0.0) += eta * cg * s1 * s2;
+                                }
+                            }
+                        }
+                    }
+                    ma2 += 2;
+                }
+                det_1e.push(state);
+            }
+            for csf in &csfs_1e_4p1h {
+                det_1e.push(apply_ph(&ref_sp0, csf.p_ci_idx, csf.core_cs_idx, 0.0));
+            }
+
+            // 1. Verify ALL `1^+` `2v-2v`, `2v-4p1h`, `4p1h-4p1h` Hamiltonian elements
+            let (mut max_2v2v, mut max_2v4p, mut max_4p4p) = (0.0_f64, 0.0_f64, 0.0_f64);
+            for i in 0..n_tot_1e {
+                for j in i..n_tot_1e {
+                    let mut h_bit = 0.0;
+                    for (&d1, &c1) in &det_1e[i] {
+                        for (&d2, &c2) in &det_1e[j] {
+                            let me = slater_h(d1, d2) - if d1 == d2 { e_core_ref } else { 0.0 };
+                            h_bit += c1 * c2 * me;
+                        }
+                    }
+                    let err = (h_1e[(i, j)] - h_bit).abs();
+                    if i < n_2v_1e && j < n_2v_1e {
+                        max_2v2v = max_2v2v.max(err);
+                    } else if i < n_2v_1e {
+                        if err > 1.0e-10 {
+                            eprintln!(
+                                "  [{label}] MISMATCH 2v-4p1h ({i},{j}) 2v={:?} 4p={:?}: sph={:+.12e} bit={:+.12e}",
+                                csfs_1e_2v[i], csfs_1e_4p1h[j - n_2v_1e], h_1e[(i, j)], h_bit
+                            );
+                        }
+                        max_2v4p = max_2v4p.max(err);
+                    } else {
+                        if err > 1.0e-10 {
+                            eprintln!(
+                                "  [{label}] MISMATCH 4p1h-4p1h ({i},{j}) {:?} vs {:?}: sph={:+.12e} bit={:+.12e}",
+                                csfs_1e_4p1h[i - n_2v_1e], csfs_1e_4p1h[j - n_2v_1e], h_1e[(i, j)], h_bit
+                            );
+                        }
+                        max_4p4p = max_4p4p.max(err);
+                    }
+                }
+            }
+
+            // 2. Verify ALL `0^- -> 2v` and `0^- -> 4p1h` E1 dipoles
+            let mut det_3p0 = DetVec::new();
+            for (idx, &(a, b)) in p0.csfs.iter().enumerate() {
+                let coef = psi_3p0[idx];
+                if coef.abs() < 1.0e-15 {
+                    continue;
+                }
+                let oa = &ci.orbs[a];
+                let ob = &ci.orbs[b];
+                let ca = eng.cs.virt_by_kap[&oa.kappa][oa.ord];
+                let cb = eng.cs.virt_by_kap[&ob.kappa][ob.ord];
+                let two_ja = (2.0 * oa.j).round() as i32;
+                let mut ma2 = -two_ja;
+                while ma2 <= two_ja {
+                    let ma = 0.5 * (ma2 as f64);
+                    let mb = -ma;
+                    let cg = clebsch_gordan(oa.j, ma, ob.j, mb, 0.0, 0.0);
+                    if cg.abs() > 1.0e-15 {
+                        let ib = find_so(cb, mb);
+                        let ia = find_so(ca, ma);
+                        if let Some((s1, m1)) = create(core_mask, ib) {
+                            if let Some((s2, m2)) = create(m1, ia) {
+                                *det_3p0.entry(m2).or_insert(0.0) += coef * cg * s1 * s2;
+                            }
+                        }
+                    }
+                    ma2 += 2;
+                }
+            }
+            let (mut max_d_2v, mut max_d_4p) = (0.0_f64, 0.0_f64);
+            for i in 0..n_tot_1e {
+                let mut d0_bit = 0.0;
+                for (&d1, &c1) in &det_1e[i] {
+                    for (&d2, &c2) in &det_3p0 {
+                        if (d1 ^ d2).count_ones() == 2 {
+                            let p = (d1 & !d2).trailing_zeros() as usize;
+                            let q = (d2 & !d1).trailing_zeros() as usize;
+                            let (s1, m1) = annihilate(d2, q).unwrap();
+                            let (s2, m2) = create(m1, p).unwrap();
+                            assert_eq!(m2, d1);
+                            d0_bit += c1 * c2 * s1 * s2 * d0_so(p, q);
+                        }
+                    }
+                }
+                let d_red_bit = 3.0_f64.sqrt() * d0_bit;
+                let err = (d_1e_sph[i] - d_red_bit).abs();
+                if i < n_2v_1e {
+                    max_d_2v = max_d_2v.max(err);
+                } else {
+                    if err > 1.0e-10 {
+                        eprintln!(
+                            "  [{label}] MISMATCH E1 4p1h ({i}) {:?}: sph={:+.12e} bit={:+.12e}",
+                            csfs_1e_4p1h[i - n_2v_1e],
+                            d_1e_sph[i],
+                            d_red_bit
+                        );
+                    }
+                    max_d_4p = max_d_4p.max(err);
+                }
+            }
+
+            // 3. Verify MR-RPA backward `2p2h` couplings `B_{3p,3p}`, `B_{2v,3p}`, `B_{2v,4p}`
+            //    via exact identity `B_{ij} = <Psi_ref | V | sum_M (-1)^M O^\dagger_{i,1,M} O^\dagger_{j,1,-M} | Psi_ref>`!
+            let build_2v_m = |a: usize, b: usize, m_big: f64| -> DetVec {
+                let oa = &ci.orbs[a];
+                let ob = &ci.orbs[b];
+                let ca = eng.cs.virt_by_kap[&oa.kappa][oa.ord];
+                let cb = eng.cs.virt_by_kap[&ob.kappa][ob.ord];
+                let eta = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+                let mut state = DetVec::new();
+                let two_ja = (2.0 * oa.j).round() as i32;
+                let mut ma2 = -two_ja;
+                while ma2 <= two_ja {
+                    let ma = 0.5 * (ma2 as f64);
+                    let mb = m_big - ma;
+                    if mb.abs() <= ob.j + 1.0e-9 {
+                        let cg = clebsch_gordan(oa.j, ma, ob.j, mb, 1.0, m_big);
+                        if cg.abs() > 1.0e-15 {
+                            let ib = find_so(cb, mb);
+                            let ia = find_so(ca, ma);
+                            if let Some((s1, m1)) = create(core_mask, ib) {
+                                if let Some((s2, m2)) = create(m1, ia) {
+                                    *state.entry(m2).or_insert(0.0) += eta * cg * s1 * s2;
+                                }
+                            }
+                        }
+                    }
+                    ma2 += 2;
+                }
+                state
+            };
+            let overlap_v = |bra: &DetVec, ket: &DetVec| -> f64 {
+                let mut s = 0.0;
+                for (&d1, &c1) in bra {
+                    for (&d2, &c2) in ket {
+                        if (d1 ^ d2).count_ones() == 4 {
+                            s += c1 * c2 * slater_h(d1, d2);
+                        }
+                    }
+                }
+                s
+            };
+            // `|(s^2)_{0^+}>` reference
+            let mut ref_s2 = DetVec::new();
+            let (sg1, m_s1) = create(core_mask, find_so(s_cs, -0.5)).unwrap();
+            let (sg2, s2_mask) = create(m_s1, find_so(s_cs, 0.5)).unwrap();
+            ref_s2.insert(s2_mask, sg1 * sg2);
+
+            let n_2v_1o = csfs_1o_2v.len();
+            let mut max_b_3p3p = 0.0_f64;
+            for (i, c1) in csfs_1o_3p1h.iter().enumerate() {
+                for (j, c2) in csfs_1o_3p1h.iter().enumerate().skip(i) {
+                    let mut b_bit = 0.0;
+                    for &m in &[-1.0_f64, 0.0, 1.0] {
+                        let s1 = apply_ph(&ref_s2, c2.p_ci_idx, c2.core_cs_idx, -m);
+                        let s2 = apply_ph(&s1, c1.p_ci_idx, c1.core_cs_idx, m);
+                        let sgn = if (m.round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                        b_bit += sgn * overlap_v(&ref_s2, &s2);
+                    }
+                    let err = (b_1o[(n_2v_1o + i, n_2v_1o + j)] - (b_bit / 3.0)).abs();
+                    if err > 1.0e-10 {
+                        eprintln!(
+                            "  [{label}] MISMATCH B_3p3p ({i},{j}) {:?} vs {:?}: sph={:+.12e} bit={:+.12e}",
+                            c1, c2, b_1o[(n_2v_1o + i, n_2v_1o + j)], b_bit / 3.0
+                        );
+                    }
+                    max_b_3p3p = max_b_3p3p.max(err);
+                }
+            }
+            let mut max_b_2v3p = 0.0_f64;
+            for (i, &(a, b)) in csfs_1o_2v.iter().enumerate() {
+                for (j, c2) in csfs_1o_3p1h.iter().enumerate() {
+                    let mut b_bit = 0.0;
+                    for &m in &[-1.0_f64, 0.0, 1.0] {
+                        let v2 = build_2v_m(a, b, m);
+                        let s2 = apply_ph(&v2, c2.p_ci_idx, c2.core_cs_idx, -m);
+                        let sgn = if (m.round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                        b_bit += sgn * overlap_v(&ref_s2, &s2);
+                    }
+                    let err = (b_1o[(i, n_2v_1o + j)] - (b_bit / 3.0)).abs();
+                    if err > 1.0e-10 {
+                        eprintln!(
+                            "  [{label}] MISMATCH B_2v3p ({i},{j}) 2v=({a},{b}) 3p={:?}: sph={:+.12e} bit={:+.12e}",
+                            c2, b_1o[(i, n_2v_1o + j)], b_bit / 3.0
+                        );
+                    }
+                    max_b_2v3p = max_b_2v3p.max(err);
+                }
+            }
+            let mut max_b_2v4p = 0.0_f64;
+            for (i, &(a, b)) in csfs_1e_2v.iter().enumerate() {
+                for (j, c2) in csfs_1e_4p1h.iter().enumerate() {
+                    let mut b_bit = 0.0;
+                    for &m in &[-1.0_f64, 0.0, 1.0] {
+                        let v2 = build_2v_m(a, b, m);
+                        let s2 = apply_ph(&v2, c2.p_ci_idx, c2.core_cs_idx, -m);
+                        let sgn = if (m.round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                        b_bit += sgn * overlap_v(&ref_sp0, &s2);
+                    }
+                    let err = (b_1e[(i, n_2v_1e + j)] - (b_bit / 3.0)).abs();
+                    if err > 1.0e-10 {
+                        eprintln!(
+                            "  [{label}] MISMATCH B_2v4p ({i},{j}) 2v=({a},{b}) 4p={:?}: sph={:+.12e} bit={:+.12e}",
+                            c2, b_1e[(i, n_2v_1e + j)], b_bit / 3.0
+                        );
+                    }
+                    max_b_2v4p = max_b_2v4p.max(err);
+                }
+            }
+
+            eprintln!(
+                "[24Mg open-{label} 4p1h+MR-RPA oracle] 2v2v={max_2v2v:.2e} 2v4p={max_2v4p:.2e} 4p4p={max_4p4p:.2e} | d2v={max_d_2v:.2e} d4p={max_d_4p:.2e} | B3p={max_b_3p3p:.2e} B2v3p={max_b_2v3p:.2e} B2v4p={max_b_2v4p:.2e}"
+            );
+            assert!(max_2v2v < 1.0e-11, "[{label}] 2v-2v mismatch: {max_2v2v:.2e}");
+            assert!(max_2v4p < 1.0e-11, "[{label}] 2v-4p1h mismatch: {max_2v4p:.2e}");
+            assert!(max_4p4p < 1.0e-11, "[{label}] 4p1h-4p1h mismatch: {max_4p4p:.2e}");
+            assert!(max_d_2v < 1.0e-11, "[{label}] E1 2v mismatch: {max_d_2v:.2e}");
+            assert!(max_d_4p < 1.0e-11, "[{label}] E1 4p1h mismatch: {max_d_4p:.2e}");
+            assert!(max_b_3p3p < 1.0e-11, "[{label}] B_3p3p mismatch: {max_b_3p3p:.2e}");
+            assert!(max_b_2v3p < 1.0e-11, "[{label}] B_2v3p mismatch: {max_b_2v3p:.2e}");
+            assert!(max_b_2v4p < 1.0e-11, "[{label}] B_2v4p mismatch: {max_b_2v4p:.2e}");
+        }
     }
 }

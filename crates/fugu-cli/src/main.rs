@@ -22,17 +22,18 @@ use fugu::uncertainty::{
 };
 use fugu::{
     build_builtin_mqdt_fit_input, clausius_mossotti, compute_ab_initio_ritz_table_bloch_qdt,
-    compute_breit_rabi, compute_cooling_properties, compute_hyperfine_tweezer_coherence,
-    compute_lifetime, compute_pair_interaction, compute_pair_interaction_ext, compute_raman_gate,
-    compute_resonant_c3, compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi,
-    compute_zeeman_map, exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom,
-    load_atom_file, run_tier1_monovalent_ccsdpt_with_rpa, run_tier1_monovalent_with_rpa,
-    scan_forster_resonances, solve_divalent_ci_rpa_cached, solve_divalent_clock_4c,
-    validate_closed_core, AlkaliAtom, BlochQdtCbsConfig, BreitMode, DcbConfig, DiracFockAtom,
-    DivalentAtom, DivalentBlochMqdtWorkspace, DivalentCiConfig, DivalentClock4cConfig,
-    DivalentPairConfig, HyperfineMqdtAtom, HyperfinePairConfig, LccsdConfig, MqdtFitInput,
-    NuclearModel, PairConfig, QedConfig, QedModel, Rpa4cSolution, SigmaInfConfig, SigmaInfEngine,
-    StateSpec, Tier1CcsdptConfig, TweezerBeam,
+    compute_ab_initio_ritz_table_direct_bloch_cc, compute_breit_rabi, compute_cooling_properties,
+    compute_hyperfine_tweezer_coherence, compute_lifetime, compute_pair_interaction,
+    compute_pair_interaction_ext, compute_raman_gate, compute_resonant_c3,
+    compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi, compute_zeeman_map,
+    exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom, load_atom_file,
+    run_tier1_monovalent_ccsdpt_with_rpa, run_tier1_monovalent_with_rpa, scan_forster_resonances,
+    solve_divalent_ci_rpa_cached, solve_divalent_clock_4c, validate_closed_core, AlkaliAtom,
+    BlochQdtCbsConfig, BreitMode, DcbConfig, DiracFockAtom, DirectBlochCcConfig, DivalentAtom,
+    DivalentBlochMqdtWorkspace, DivalentCiConfig, DivalentClock4cConfig, DivalentPairConfig,
+    HyperfineMqdtAtom, HyperfinePairConfig, LccsdConfig, MqdtFitInput, NuclearModel, PairConfig,
+    QedConfig, QedModel, Rpa4cSolution, SigmaInfConfig, SigmaInfEngine, StateSpec,
+    Tier1CcsdptConfig, TweezerBeam,
 };
 
 const CONTRACT_VERSION: &str = "0.6.0";
@@ -491,6 +492,15 @@ enum Commands {
         /// Run pure ab initio 4c Dirac-Bloch R-matrix QDT Ritz quantum-defect extractor across S1/2..G9/2
         #[arg(long, conflicts_with_all = ["divalent_clock", "bloch_mqdt", "df_only"])]
         bloch_qdt: bool,
+        /// Use direct threshold Dirac-Bloch R-matrix `EA-CCSD(T)` + 2b-Gaunt + Shabaev SMS + Bethe-Goldstone high-l pp-ladder CBS tail inside `--bloch-qdt`
+        #[arg(long, requires = "bloch_qdt", conflicts_with = "ccsdpt")]
+        direct_cc: bool,
+        /// Upgrade `--direct-cc` from perturbative `EA-CCSD(T)` to full iterative on-the-fly `EA-CCSDT-1b` (`l <= 2`)
+        #[arg(long, requires = "direct_cc")]
+        ccsdt: bool,
+        /// Optional maximum coupled-cluster angular momentum `l_cc` for `--direct-cc` (`4` default, `5` high precision)
+        #[arg(long, requires = "direct_cc")]
+        l_cc: Option<usize>,
         /// Run pure ab initio 4c divalent Dirac-Bloch R-matrix MQDT across all 8 (J, parity) sectors
         #[arg(long, conflicts_with_all = ["divalent_clock", "bloch_qdt", "df_only"])]
         bloch_mqdt: bool,
@@ -4362,6 +4372,9 @@ fn main() -> Result<()> {
             frozen_core,
             ccsdpt,
             bloch_qdt,
+            direct_cc,
+            ccsdt,
+            l_cc,
             bloch_mqdt,
         } => {
             ensure!(*z >= 1, "--z must be >= 1, got {z}");
@@ -4371,10 +4384,25 @@ fn main() -> Result<()> {
                     .ok_or_else(|| anyhow::anyhow!("--ion-charge value overflowed"))?;
                 validate_closed_core(*z, z_net).map_err(|e| anyhow::anyhow!(e))?;
                 let kappas = [-1i32, 1, -2, 2, -3, 3, -4, 4, -5];
-                let cbs = if *ccsdpt { Some(BlochQdtCbsConfig::default()) } else { None };
                 let t0 = std::time::Instant::now();
-                let tab =
-                    compute_ab_initio_ritz_table_bloch_qdt(*z, *mass_number, z_net, &kappas, cbs);
+                let tab = if *direct_cc {
+                    let mut cfg = DirectBlochCcConfig::default();
+                    if let Some(lc) = *l_cc {
+                        cfg.l_cc = lc.max(3);
+                        cfg.l_full = cfg.l_full.max(cfg.l_cc);
+                    }
+                    cfg.use_ccsdt1b = *ccsdt;
+                    compute_ab_initio_ritz_table_direct_bloch_cc(
+                        *z,
+                        *mass_number,
+                        z_net,
+                        &kappas,
+                        cfg,
+                    )
+                } else {
+                    let cbs = if *ccsdpt { Some(BlochQdtCbsConfig::default()) } else { None };
+                    compute_ab_initio_ritz_table_bloch_qdt(*z, *mass_number, z_net, &kappas, cbs)
+                };
                 let dt = t0.elapsed().as_secs_f64();
                 if cli.json {
                     #[derive(Serialize)]
@@ -4382,6 +4410,8 @@ fn main() -> Result<()> {
                         #[serde(flatten)]
                         table: &'a fugu::AbInitioRitzTable,
                         ccsdpt_calibrated: bool,
+                        direct_cc: bool,
+                        ccsdt1b: bool,
                         wall_time_s: f64,
                     }
                     println!(
@@ -4389,11 +4419,19 @@ fn main() -> Result<()> {
                         serde_json::to_string_pretty(&BlochQdtJson {
                             table: &tab,
                             ccsdpt_calibrated: *ccsdpt,
+                            direct_cc: *direct_cc,
+                            ccsdt1b: *ccsdt,
                             wall_time_s: dt,
                         })?
                     );
                 } else {
-                    let cal_tag = if *ccsdpt {
+                    let cal_tag = if *direct_cc {
+                        if *ccsdt {
+                            "4c DKB Direct Threshold Bloch EA-CCSDT-1b + 2b-Gaunt + SMS + PP-CBS"
+                        } else {
+                            "4c DKB Direct Threshold Bloch EA-CCSD(T) + 2b-Gaunt + SMS + PP-CBS"
+                        }
+                    } else if *ccsdpt {
                         "4c DKB Dirac-Bloch QDT + CBS-EA-CCSD(T)"
                     } else {
                         "4c DKB Dirac-Bloch QDT + Sigma^(inf)"
@@ -4609,13 +4647,18 @@ fn main() -> Result<()> {
                     DivalentClock4cConfig::recommended_open_core_shells(*z)
                 };
                 let t1 = std::time::Instant::now();
-                let clk_cfg = DivalentClock4cConfig {
-                    ci_cfg: DivalentCiConfig::default(),
+                let mut clk_cfg = DivalentClock4cConfig {
                     open_core_shells: open_shells,
-                    include_brueckner_z_norm: true,
-                    compute_magic: true,
                     low_n_levels_cm: None,
+                    ..DivalentClock4cConfig::default()
                 };
+                if *ccsdpt {
+                    let lams = fugu::compute_divalent_ion_ccsdpt_lambdas(&df, &eng, 4, 18, 5);
+                    if !lams.is_empty() {
+                        clk_cfg.ci_cfg.sigma1_scale_by_kappa = lams;
+                        clk_cfg.ci_cfg.include_l_extrap_sigma1 = false;
+                    }
+                }
                 let res = solve_divalent_clock_4c(&df, &eng, &clk_cfg);
                 let solve_s = t1.elapsed().as_secs_f64();
                 if cli.json {
@@ -4643,7 +4686,20 @@ fn main() -> Result<()> {
                             .iter()
                             .map(|&(n, l)| format!("{n}{}", l_letter(l).to_lowercase()))
                             .collect();
-                        format!("open-{} 2v+3p1h ({} 3p1h CSFs)", sh.join(","), res.n_csf_3p1h_1o)
+                        if res.n_csf_4p1h_1e > 0 {
+                            format!(
+                                "open-{} MR-RPA ({} 3p1h, {} 4p1h CSFs)",
+                                sh.join(","),
+                                res.n_csf_3p1h_1o,
+                                res.n_csf_4p1h_1e
+                            )
+                        } else {
+                            format!(
+                                "open-{} 2v+3p1h ({} 3p1h CSFs)",
+                                sh.join(","),
+                                res.n_csf_3p1h_1o
+                            )
+                        }
                     };
                     println!(
                         "4c DKB Divalent Clock: Z={} (A={:?})  [{}]",

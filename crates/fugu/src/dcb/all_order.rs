@@ -253,9 +253,13 @@ impl CoulombSpace {
                 let mut diag_mat = Mat::<f64>::zeros(nq, nc);
                 for (col, &oid) in orb_ids.iter().enumerate() {
                     let o = &orbs[oid];
+                    // Downweight ultra-high-energy nuclear B-spline pseudostates (`e >> 1 Ha`)
+                    // ONLY during `S_R` subspace discovery so `1/r ~ 10^4` nuclear spikes cannot
+                    // drown out long-range valence/Rydberg Coulomb modes in `Q_kept`.
+                    let w_sub = 1.0 / (1.0 + o.energy_au.max(0.0)).sqrt();
                     for iq in 0..nq {
-                        let pv = o.p[iq];
-                        let qv = o.q[iq];
+                        let pv = w_sub * o.p[iq];
+                        let qv = w_sub * o.q[iq];
                         p_mat[(iq, col)] = pv;
                         q_mat[(iq, col)] = qv;
                         diag_mat[(iq, col)] = pv * pv + qv * qv;
@@ -471,11 +475,25 @@ impl CoulombSpace {
                     }
                 }
 
-                // Exact virtual-virtual Gram compression `G_vv = B_vv * B_vv^T` (`rk x rk`)
-                let g_vv = crate::linalg::matmul_tr_b(&b_vv_all, &b_vv_all);
+                // Exact virtual-virtual Gram compression with per-column unit normalization during
+                // subspace discovery so high-energy nuclear B-splines (`||B|| ~ 10^4`) never
+                // truncate long-range valence-virtual modes (`||B|| ~ 10^{-2}`)!
+                let mut b_vv_norm = Mat::<f64>::zeros(rk, n_vv_pairs);
+                for c in 0..n_vv_pairs {
+                    let src = crate::linalg::mat_col_as_slice(&b_vv_all, c);
+                    let n2: f64 = src.iter().map(|&x| x * x).sum();
+                    if n2 > 1.0e-30 {
+                        let inv_n = 1.0 / n2.sqrt();
+                        let dst = crate::linalg::mat_col_as_slice_mut(&mut b_vv_norm, c);
+                        for (d, &s) in dst.iter_mut().zip(src.iter()) {
+                            *d = s * inv_n;
+                        }
+                    }
+                }
+                let g_vv = crate::linalg::matmul_tr_b(&b_vv_norm, &b_vv_norm);
                 let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&g_vv);
                 let lam_max = eig_vals.iter().copied().fold(0.0_f64, f64::max);
-                let cut = lam_max * cfg.kernel_rank_tol;
+                let cut = lam_max * (cfg.kernel_rank_tol * 1.0e-2);
                 let mut kept: Vec<(f64, usize)> = eig_vals
                     .iter()
                     .enumerate()
@@ -5379,6 +5397,1152 @@ pub fn eval_b33_core_relaxation(cs: &CoulombSpace, core: &LccsdCore, v_idx: usiz
     (b33_unb, b33_unb + pauli_sub)
 }
 
+/// Evaluate the exact Hermitian `n_br x n_br` spectator core-correlation potential matrix
+/// `B33_{m, w} = <T_2 m | W | T_2 w>_{conn, Pauli-exact}` on a set of same-`kappa` virtual
+/// orbitals `br_ids` (whose diagonal `mat[(i, i)]` reproduces `eval_b33_core_relaxation(..., br_ids[i]).1`
+/// to machine precision `< 1e-14`).
+pub fn eval_b33_matrix(cs: &CoulombSpace, core: &LccsdCore, br_ids: &[usize]) -> Mat<f64> {
+    let n_br = br_ids.len();
+    let mut out = Mat::<f64>::zeros(n_br, n_br);
+    if n_br == 0 {
+        return out;
+    }
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let o0 = &cs.orbs[br_ids[0]];
+    let kap0 = o0.kappa;
+    let jv = o0.j;
+    let lv = o0.l;
+    let two_jv_p1 = 2.0 * jv + 1.0;
+
+    let br_pos: Vec<usize> = br_ids
+        .iter()
+        .map(|&id| {
+            assert_eq!(cs.orbs[id].kappa, kap0, "eval_b33_matrix requires uniform kappa");
+            cs.virt_indices
+                .iter()
+                .position(|&vid| vid == id)
+                .expect("br_ids must belong to active virtual space")
+        })
+        .collect();
+
+    // 1. Precompute core-correlation 1-body density blocks `gamma_vv` and `gamma_cc` once.
+    let mut gam_vv_list: Vec<(usize, usize, f64)> = Vec::new();
+    for (&kap, vm_list) in &cs.virt_pos_by_kap {
+        let two_jm_p1 = 2.0 * j_from_kappa(kap) + 1.0;
+        for &(pm, m) in vm_list {
+            for &(pr, r) in vm_list {
+                let mut gam = 0.0;
+                for ia in 0..nc {
+                    for ib in 0..nc {
+                        for in_ in 0..nv {
+                            for k in 0..=cs.k_max {
+                                let t = core.t2.get(k, ia, ib, pm, in_);
+                                if t != 0.0 {
+                                    let tt = core.t2_tilde.get(k, ia, ib, pr, in_);
+                                    if tt != 0.0 {
+                                        gam += t * tt / ((2 * k + 1) as f64);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if gam.abs() > 1.0e-18 {
+                    gam_vv_list.push((m, r, gam / two_jm_p1));
+                }
+            }
+        }
+    }
+    let mut gam_cc_list: Vec<(usize, usize, f64)> = Vec::new();
+    for ic in 0..nc {
+        let c = cs.core_indices[ic];
+        let oc = &cs.orbs[c];
+        let two_jc_p1 = 2.0 * oc.j + 1.0;
+        for ia in 0..nc {
+            let a = cs.core_indices[ia];
+            if cs.orbs[a].kappa != oc.kappa {
+                continue;
+            }
+            let mut gam = 0.0;
+            for ib in 0..nc {
+                for im in 0..nv {
+                    for in_ in 0..nv {
+                        for k in 0..=cs.k_max {
+                            let t = core.t2.get(k, ic, ib, im, in_);
+                            if t != 0.0 {
+                                let tt = core.t2_tilde.get(k, ia, ib, im, in_);
+                                if tt != 0.0 {
+                                    gam -= t * tt / ((2 * k + 1) as f64);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if gam.abs() > 1.0e-18 {
+                gam_cc_list.push((c, a, gam / two_jc_p1));
+            }
+        }
+    }
+
+    // Helper: `<u p || w q>` summed over `mu_p = mu_q` for `kappa_p == kappa_q`, normalized per `mu_v`
+    let v_mat_el = |u: usize, w: usize, p: usize, q: usize| -> f64 {
+        let op = &cs.orbs[p];
+        let two_jp_p1 = 2.0 * op.j + 1.0;
+        let mut c = (two_jp_p1 / two_jv_p1).sqrt() * cs.x_k(0, u, p, w, q);
+        let k_lo = lv.abs_diff(op.l);
+        let k_hi = (lv + op.l).min(k_coul_max);
+        for k in k_lo..=k_hi {
+            if !(lv + op.l + k).is_multiple_of(2) {
+                continue;
+            }
+            let x_ex = cs.x_k(k, u, p, q, w);
+            if x_ex != 0.0 {
+                c -= phase_f(jv + op.j + (k as f64) + 1.0) * x_ex / two_jv_p1;
+            }
+        }
+        c
+    };
+
+    for i in 0..n_br {
+        let u = br_ids[i];
+        for j in i..n_br {
+            let w = br_ids[j];
+            let mut val = 0.0;
+            for &(m, r, g) in &gam_vv_list {
+                val += g * v_mat_el(u, w, m, r);
+            }
+            for &(c, a, g) in &gam_cc_list {
+                val += g * v_mat_el(u, w, c, a);
+            }
+            out[(i, j)] = val;
+            out[(j, i)] = val;
+        }
+    }
+
+    // 2. Exact Pauli-exclusion subtraction matrix at fixed `mv = +1/2` (rotational invariance).
+    let l_v_max = ((2.0 * jv).round() as usize).min(cs.k_max);
+    let mut wv_l = vec![0.0; l_v_max + 1];
+    for (l_rank, slot) in wv_l.iter_mut().enumerate() {
+        *slot = phase_f(jv - 0.5 + l_rank as f64)
+            * crate::angular::wigner3j(jv, l_rank as f64, jv, -0.5, 0.0, 0.5);
+    }
+
+    let v_so_el = |u: usize, w: usize, p: usize, q: usize, m2: i32| -> f64 {
+        let op = &cs.orbs[p];
+        let oq = &cs.orbs[q];
+        if !(op.l + oq.l).is_multiple_of(2) {
+            return 0.0;
+        }
+        let mp = 0.5 * (m2 as f64);
+        let mut dir = 0.0;
+        for (l_rank, &wv) in wv_l.iter().enumerate() {
+            if wv == 0.0 {
+                continue;
+            }
+            if (l_rank as f64) < (op.j - oq.j).abs() - 1.0e-9
+                || (l_rank as f64) > op.j + oq.j + 1.0e-9
+            {
+                continue;
+            }
+            let x0 = cs.x_k(l_rank, u, p, w, q);
+            if x0 == 0.0 {
+                continue;
+            }
+            let wp = phase_f(op.j - mp)
+                * crate::angular::wigner3j(op.j, l_rank as f64, oq.j, -mp, 0.0, mp);
+            if wp != 0.0 {
+                dir += wv * wp * x0;
+            }
+        }
+        let mut ex = 0.0;
+        let q2 = 1 - m2;
+        let qf = 0.5 * (q2 as f64);
+        let k_lo = lv.abs_diff(oq.l).max(op.l.abs_diff(lv));
+        let k_hi = (lv + oq.l).min(op.l + lv).min(k_coul_max);
+        for k in k_lo..=k_hi {
+            if !(lv + oq.l + k).is_multiple_of(2) || !(op.l + lv + k).is_multiple_of(2) {
+                continue;
+            }
+            if (k as f64) < qf.abs() - 1.0e-9 {
+                continue;
+            }
+            let xk = cs.x_k(k, u, p, q, w);
+            if xk == 0.0 {
+                continue;
+            }
+            let w1 = crate::angular::wigner3j(jv, k as f64, oq.j, -0.5, qf, mp);
+            let w2 = crate::angular::wigner3j(op.j, k as f64, jv, -mp, -qf, 0.5);
+            if w1 != 0.0 && w2 != 0.0 {
+                ex += phase_f(jv - 0.5 + op.j - mp + k as f64 - qf) * w1 * w2 * xk;
+            }
+        }
+        dir - ex
+    };
+
+    let t2_v_so =
+        |v_pos: usize, ia: usize, m2_a: i32, ib: usize, m2_b: i32, in_: usize, m2_n: i32| -> f64 {
+            let a = cs.core_indices[ia];
+            let b = cs.core_indices[ib];
+            let n = cs.virt_indices[in_];
+            let oa = &cs.orbs[a];
+            let ob = &cs.orbs[b];
+            let on = &cs.orbs[n];
+            if !(lv + on.l + oa.l + ob.l).is_multiple_of(2) {
+                return 0.0;
+            }
+            if 1 + m2_n != m2_a + m2_b {
+                return 0.0;
+            }
+            let ma = 0.5 * (m2_a as f64);
+            let mb = 0.5 * (m2_b as f64);
+            let mn = 0.5 * (m2_n as f64);
+            let qf = 0.5 * ((1 - m2_a) as f64);
+            let mut s = 0.0;
+            let k_lo = ((jv - oa.j).abs().max((on.j - ob.j).abs())).round() as usize;
+            let k_hi = ((jv + oa.j).min(on.j + ob.j)).round() as usize;
+            for k in k_lo..=k_hi.min(cs.k_max) {
+                let kf = k as f64;
+                if kf < qf.abs() - 1.0e-9 {
+                    continue;
+                }
+                let tt = core.t2_tilde.get(k, ia, ib, v_pos, in_);
+                if tt == 0.0 {
+                    continue;
+                }
+                let w1 = crate::angular::wigner3j(jv, kf, oa.j, -0.5, qf, ma);
+                if w1 == 0.0 {
+                    continue;
+                }
+                let w2 = crate::angular::wigner3j(on.j, kf, ob.j, -mn, -qf, mb);
+                if w2 == 0.0 {
+                    continue;
+                }
+                s += phase_f(jv - 0.5 + on.j - mn + kf - qf) * w1 * w2 * tt;
+            }
+            s
+        };
+
+    let mut core_so: Vec<(usize, i32)> = Vec::new();
+    for ia in 0..nc {
+        let j2 = (2.0 * cs.orbs[cs.core_indices[ia]].j).round() as i32;
+        let mut m2a = -j2;
+        while m2a <= j2 {
+            core_so.push((ia, m2a));
+            m2a += 2;
+        }
+    }
+
+    // Precompute `t_2a[(ia_so, ib_so)]` (`n_br x nv`) and `t_2b[(ib_so, in_, m2_n)]` (`n_br x nc`)
+    let mut pauli = Mat::<f64>::zeros(n_br, n_br);
+    // 2a: -0.5 * sum_{(a,ma),(b,mb)} sum_{m,r} t(i; m) * <u_i m || w_j r> * t(j; r)
+    // Group by `m2_m = m2_a + m2_b - 1` so `<u_i m || w_j r>` is evaluated once per `m2_m`!
+    let mut pairs_by_m2m: BTreeMap<i32, Vec<(usize, i32, usize, i32)>> = BTreeMap::new();
+    for &(ia, m2_a) in &core_so {
+        for &(ib, m2_b) in &core_so {
+            pairs_by_m2m.entry(m2_a + m2_b - 1).or_default().push((ia, m2_a, ib, m2_b));
+        }
+    }
+    let pauli_2a_parts: Vec<Mat<f64>> = pairs_by_m2m
+        .into_par_iter()
+        .map(|(m2_m, ab_pairs)| {
+            let mut loc = Mat::<f64>::zeros(n_br, n_br);
+            let mut active_m: Vec<usize> = Vec::new();
+            for im in 0..nv {
+                let j2 = (2.0 * cs.orbs[cs.virt_indices[im]].j).round() as i32;
+                if m2_m.abs() <= j2 {
+                    active_m.push(im);
+                }
+            }
+            let nam = active_m.len();
+            if nam == 0 {
+                return loc;
+            }
+            // Build `t_mat` (`n_br * nam` per `(ia, ib)` -> sum `g[(i, j)][m, r] = sum_{ab} t(i,m) t(j,r)`)
+            let n_ab = ab_pairs.len();
+            let mut t_all = vec![Mat::<f64>::zeros(nam, n_ab); n_br];
+            let mut any_nz = false;
+            for (col, &(ia, m2_a, ib, m2_b)) in ab_pairs.iter().enumerate() {
+                for i in 0..n_br {
+                    let vp = br_pos[i];
+                    for (lm, &im) in active_m.iter().enumerate() {
+                        let val = t2_v_so(vp, ia, m2_a, ib, m2_b, im, m2_m);
+                        if val != 0.0 {
+                            t_all[i][(lm, col)] = val;
+                            any_nz = true;
+                        }
+                    }
+                }
+            }
+            if !any_nz {
+                return loc;
+            }
+            for i in 0..n_br {
+                let u = br_ids[i];
+                for j in i..n_br {
+                    let w = br_ids[j];
+                    let g = crate::linalg::matmul_tr_b(&t_all[i], &t_all[j]); // nam x nam
+                    let mut acc = 0.0;
+                    for (lm, &im) in active_m.iter().enumerate() {
+                        let m = cs.virt_indices[im];
+                        for (lr, &ir) in active_m.iter().enumerate() {
+                            let gv = g[(lm, lr)];
+                            if gv.abs() > 1.0e-18 {
+                                acc += gv * v_so_el(u, w, m, cs.virt_indices[ir], m2_m);
+                            }
+                        }
+                    }
+                    let contrib = -0.5 * acc;
+                    loc[(i, j)] += contrib;
+                    if i != j {
+                        loc[(j, i)] += contrib;
+                    }
+                }
+            }
+            loc
+        })
+        .collect();
+    for m in pauli_2a_parts {
+        pauli += &m;
+    }
+
+    // 2b: +sum_{(b,mb),(n,mn)} sum_{c,a} t(i; c) * <u_i c || w_j a> * t(j; a), grouped by `m2_a = 1 + m2_n - m2_b`
+    let mut bn_by_m2a: BTreeMap<i32, Vec<(usize, i32, usize, i32)>> = BTreeMap::new();
+    for &(ib, m2_b) in &core_so {
+        for in_ in 0..nv {
+            let j2n = (2.0 * cs.orbs[cs.virt_indices[in_]].j).round() as i32;
+            let mut m2_n = -j2n;
+            while m2_n <= j2n {
+                bn_by_m2a.entry(1 + m2_n - m2_b).or_default().push((ib, m2_b, in_, m2_n));
+                m2_n += 2;
+            }
+        }
+    }
+    let pauli_2b_parts: Vec<Mat<f64>> = bn_by_m2a
+        .into_par_iter()
+        .map(|(m2_a, bn_pairs)| {
+            let mut loc = Mat::<f64>::zeros(n_br, n_br);
+            let mut active_c: Vec<usize> = Vec::new();
+            for ic in 0..nc {
+                let j2 = (2.0 * cs.orbs[cs.core_indices[ic]].j).round() as i32;
+                if m2_a.abs() <= j2 {
+                    active_c.push(ic);
+                }
+            }
+            let nac = active_c.len();
+            if nac == 0 {
+                return loc;
+            }
+            let n_bn = bn_pairs.len();
+            let mut t_all = vec![Mat::<f64>::zeros(nac, n_bn); n_br];
+            let mut any_nz = false;
+            for (col, &(ib, m2_b, in_, m2_n)) in bn_pairs.iter().enumerate() {
+                for i in 0..n_br {
+                    let vp = br_pos[i];
+                    for (lc, &ic) in active_c.iter().enumerate() {
+                        let val = t2_v_so(vp, ic, m2_a, ib, m2_b, in_, m2_n);
+                        if val != 0.0 {
+                            t_all[i][(lc, col)] = val;
+                            any_nz = true;
+                        }
+                    }
+                }
+            }
+            if !any_nz {
+                return loc;
+            }
+            for i in 0..n_br {
+                let u = br_ids[i];
+                for j in i..n_br {
+                    let w = br_ids[j];
+                    let g = crate::linalg::matmul_tr_b(&t_all[i], &t_all[j]);
+                    let mut acc = 0.0;
+                    for (lc, &ic) in active_c.iter().enumerate() {
+                        let c = cs.core_indices[ic];
+                        for (la, &ia) in active_c.iter().enumerate() {
+                            let gv = g[(lc, la)];
+                            if gv.abs() > 1.0e-18 {
+                                acc += gv * v_so_el(u, w, c, cs.core_indices[ia], m2_a);
+                            }
+                        }
+                    }
+                    loc[(i, j)] += acc;
+                    if i != j {
+                        loc[(j, i)] += acc;
+                    }
+                }
+            }
+            loc
+        })
+        .collect();
+    for m in pauli_2b_parts {
+        pauli += &m;
+    }
+
+    out += &pauli;
+    out
+}
+
+/// Exact energy-dependent nonlinear coupled-cluster self-energy matrices `Sigma^CC_{m, w}(E)`
+/// evaluated on the `n_br` model-space orbitals `br_ids` of channel `kappa` across a set of
+/// energies `energies_au` (e.g., directly inside the compact Dirac-Bloch box up to threshold `E -> 0`).
+#[derive(Debug, Clone)]
+pub struct CcsdSelfEnergyMatrices {
+    pub kappa: i32,
+    pub br_ids: Vec<usize>,
+    pub energies_au: Vec<f64>,
+    /// `matrices[ie]` is the `n_br x n_br` non-Hermitian CC self-energy matrix `Sigma^CC_{m, w}(E_ie)`.
+    pub matrices: Vec<Mat<f64>>,
+    /// Maximum DIIS residual across all `(column, energy)` solves.
+    pub max_residual: f64,
+}
+
+/// Compute the exact Löwdin/Feshbach energy-dependent `EA-CCSD` (or `CCSDvT` when
+/// `include_pt_in_s1 = true`) self-energy matrix `Sigma^CC_{m, w}(E)` on the lowest `n_br`
+/// virtual orbitals `P = br_ids` of channel `kappa` at each requested energy in `energies_au`.
+///
+/// Partitioning the channel into model space `P` and complement `Q = Q_1 (virt \ P) + Q_2 (2p1h)`,
+/// each column `w in P` solves the exact linear Q-space coupled-cluster equation
+/// `(E I - H_bar_QQ) |S(w; E)> = H_bar_QP |w>` (with warm-start across `energies_au` and full
+/// parallelism across columns `w`) and projects
+/// `Sigma^CC_{m, w}(E) = Delta F_bar_{m, w} + <m | H_bar_PQ | S(w; E)>` for `m in P`.
+///
+/// Exact algebraic guarantee: every root of `det(diag(eps_P - E) + Sigma^CC(E)) = 0` matches
+/// `solve_ccsd_valence` (or `solve_ccsdpt_valence` when `include_pt_in_s1 = true`) to `< 1e-11` Ha.
+pub fn compute_ccsd_self_energy_matrices(
+    cs: &CoulombSpace,
+    cc_core: &CcsdCore,
+    kappa: i32,
+    n_br: usize,
+    energies_au: &[f64],
+    cfg: &LccsdConfig,
+    include_pt_in_s1: bool,
+) -> Option<CcsdSelfEnergyMatrices> {
+    let vm_list = cs.virt_pos_by_kap.get(&kappa)?;
+    let n_br_eff = n_br.min(vm_list.len());
+    if n_br_eff == 0 || energies_au.is_empty() {
+        return None;
+    }
+    let br_ids: Vec<usize> = vm_list[..n_br_eff].iter().map(|&(_, id)| id).collect();
+    let q1_empty = n_br_eff == vm_list.len();
+
+    let core = &cc_core.core;
+    let hbar = &cc_core.hbar;
+    let t1_coul = &hbar.t1_coul;
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let n_orb = cs.orbs.len();
+    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let ov_rep = &cs.orbs[br_ids[0]];
+    let jv = ov_rep.j;
+    let lv = ov_rep.l;
+    let two_jv_p1 = 2.0 * jv + 1.0;
+
+    let x_tilde_ph = &core.x_tilde_ph;
+    let v_rows_by_k: Vec<[(Vec<usize>, Vec<usize>); 2]> = (0..=cs.k_max)
+        .map(|k| {
+            let build_v = |par: usize| -> (Vec<usize>, Vec<usize>) {
+                let mut rows = Vec::new();
+                let mut row_of = vec![usize::MAX; nv];
+                for (im, slot) in row_of.iter_mut().enumerate().take(nv) {
+                    let m = cs.virt_indices[im];
+                    if (lv + cs.orbs[m].l) % 2 != par {
+                        continue;
+                    }
+                    let jm = cs.orbs[m].j;
+                    if (k as f64) < (jm - jv).abs() - 1.0e-9 || (k as f64) > jm + jv + 1.0e-9 {
+                        continue;
+                    }
+                    *slot = rows.len();
+                    rows.push(im);
+                }
+                (rows, row_of)
+            };
+            [build_v(0), build_v(1)]
+        })
+        .collect();
+
+    let t_ph_mats: Vec<[Mat<f64>; 2]> = (0..=cs.k_max)
+        .into_par_iter()
+        .map(|k| {
+            let build_par = |par: usize| -> Mat<f64> {
+                let blk = &x_tilde_ph[k][par];
+                let nc_act = blk.rows.len();
+                let mut t_mat = Mat::<f64>::zeros(nc_act, nc_act);
+                for (r_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                    for (c_idx, &(ia, in_)) in blk.rows.iter().enumerate() {
+                        let val = core.t2_tilde.get(k, ib, ia, ir, in_);
+                        if val != 0.0 {
+                            t_mat[(r_idx, c_idx)] = val;
+                        }
+                    }
+                }
+                t_mat
+            };
+            [build_par(0), build_par(1)]
+        })
+        .collect();
+
+    let core_kap_v: Vec<(usize, usize)> = (0..nc)
+        .filter_map(|ib| {
+            let b = cs.core_indices[ib];
+            (cs.orbs[b].kappa == kappa).then_some((ib, b))
+        })
+        .collect();
+
+    let val_active_masks: Vec<Vec<(usize, usize)>> = (0..nc)
+        .into_par_iter()
+        .map(|ia| {
+            let a = cs.core_indices[ia];
+            let par_va = (lv + cs.orbs[a].l) % 2;
+            let mut entries = Vec::new();
+            for im in 0..nv {
+                let lm = cs.orbs[cs.virt_indices[im]].l;
+                let par_vm = (lv + lm) % 2;
+                for in_ in 0..nv {
+                    if (lm + cs.orbs[cs.virt_indices[in_]].l) % 2 != par_va {
+                        continue;
+                    }
+                    let col_an = ia * nv + in_;
+                    for k in 0..=cs.k_max {
+                        if v_rows_by_k[k][par_vm].1[im] != usize::MAX
+                            && x_tilde_ph[k][par_vm].row_of[col_an] != usize::MAX
+                        {
+                            let blk_idx = (k * nv + im) * nv + in_;
+                            let s2_idx = ((k * nc + ia) * nv + im) * nv + in_;
+                            entries.push((blk_idx, s2_idx));
+                        }
+                    }
+                }
+            }
+            entries
+        })
+        .collect();
+    let total_active_s2: usize = val_active_masks.iter().map(Vec::len).sum();
+
+    // Optional `pT` (`S_2 -> S_1`) channel precomputation (reused across all columns & energies!)
+    let hh_all_m: Vec<Vec<Vec<f64>>> = if include_pt_in_s1 {
+        vm_list
+            .iter()
+            .map(|&(_, m_orb)| {
+                (0..nc)
+                    .into_par_iter()
+                    .map(|ia| {
+                        compute_hh_ladder_for_hole_pair(cs, m_orb, cs.core_indices[ia], &core.t2)
+                    })
+                    .collect()
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+    type Ph1PtEntry = Option<(Mat<f64>, Vec<Mat<f64>>)>;
+    let ph1_pt_data: Vec<[Ph1PtEntry; 2]> = if include_pt_in_s1 {
+        (0..=cs.k_max)
+            .into_par_iter()
+            .map(|k| {
+                let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+                let build_par = |par: usize| -> Ph1PtEntry {
+                    let blk = &x_tilde_ph[k][par];
+                    let (v_rows, _) = &v_rows_by_k[k][par];
+                    let nv_act = v_rows.len();
+                    let nc_act = blk.rows.len();
+                    if nv_act == 0 || nc_act == 0 {
+                        return None;
+                    }
+                    let t_mat_t = t_ph_mats[k][par].transpose().to_owned();
+                    let x_m_list: Vec<Mat<f64>> = vm_list
+                        .iter()
+                        .map(|&(_, m_orb)| {
+                            let mut xm = Mat::<f64>::zeros(nv_act, nc_act);
+                            for (r_idx, &im_r) in v_rows.iter().enumerate() {
+                                let r_orb = cs.virt_indices[im_r];
+                                for (c_idx, &(ib, is_)) in blk.rows.iter().enumerate() {
+                                    let b = cs.core_indices[ib];
+                                    let s = cs.virt_indices[is_];
+                                    let xt = cs.x_tilde_k(k, r_orb, b, m_orb, s);
+                                    if xt != 0.0 {
+                                        let fac =
+                                            phase_f(cs.orbs[b].j + cs.orbs[s].j + (k as f64) + 1.0)
+                                                * inv_2k1;
+                                        xm[(r_idx, c_idx)] = fac * xt;
+                                    }
+                                }
+                            }
+                            xm
+                        })
+                        .collect();
+                    Some((t_mat_t, x_m_list))
+                };
+                [build_par(0), build_par(1)]
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+
+    let eval_rhs_pt_all_m = |s2t: &DoublesTensor| -> Vec<f64> {
+        let mut rhs_pt = vec![0.0; vm_list.len()];
+        for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+            for ia in 0..nc {
+                let a = cs.core_indices[ia];
+                let ea = cs.orbs[a].energy_au;
+                let ja = cs.orbs[a].j;
+                let fac = ((2.0 * ja + 1.0) / two_jv_p1).sqrt();
+                for in_ in 0..nv {
+                    let tna = core.t1[ia * nv + in_];
+                    if tna == 0.0 {
+                        continue;
+                    }
+                    let s0 = s2t.get(0, 0, ia, pm, in_);
+                    if s0 != 0.0 {
+                        let en = cs.orbs[cs.virt_indices[in_]].energy_au;
+                        rhs_pt[loc_m] += fac * (ea - en) * tna * s0;
+                    }
+                }
+            }
+        }
+        for k in 0..=cs.k_max {
+            let inv_den = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
+            for par in 0..2 {
+                let Some((t_mat_t, x_m_list)) = &ph1_pt_data[k][par] else {
+                    continue;
+                };
+                let blk = &x_tilde_ph[k][par];
+                let (v_rows, _) = &v_rows_by_k[k][par];
+                let nv_act = v_rows.len();
+                let nc_act = blk.rows.len();
+                let mut s_mat = Mat::<f64>::zeros(nv_act, nc_act);
+                for (r_idx, &im_r) in v_rows.iter().enumerate() {
+                    for (c_idx, &(ia, in_s)) in blk.rows.iter().enumerate() {
+                        let val = s2t.get(k, 0, ia, im_r, in_s);
+                        if val != 0.0 {
+                            s_mat[(r_idx, c_idx)] = val;
+                        }
+                    }
+                }
+                let st_mat = crate::linalg::matmul(&s_mat, t_mat_t);
+                for (loc_m, xm) in x_m_list.iter().enumerate() {
+                    rhs_pt[loc_m] += inv_den * crate::linalg::frobenius_dot(xm, &st_mat);
+                }
+            }
+        }
+        for loc_m in 0..vm_list.len() {
+            let mut sum = 0.0;
+            for (ia, hh_k) in hh_all_m[loc_m].iter().enumerate().take(nc) {
+                for k in 0..=cs.k_max {
+                    let inv_den = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
+                    let k_off = k * nv * nv;
+                    let mut s = 0.0;
+                    for im in 0..nv {
+                        let row = k_off + im * nv;
+                        for in_ in 0..nv {
+                            let st = s2t.get(k, 0, ia, im, in_);
+                            if st != 0.0 {
+                                s += st * hh_k[row + in_];
+                            }
+                        }
+                    }
+                    sum += inv_den * s;
+                }
+            }
+            rhs_pt[loc_m] += sum;
+        }
+        rhs_pt
+    };
+
+    // Solve all columns `col_w in 0..n_br_eff` in parallel; warm-start across `energies_au`!
+    let col_results: Vec<(Vec<Vec<f64>>, f64)> = (0..n_br_eff)
+        .into_par_iter()
+        .map(|col_w| {
+            let (w_pos, w_idx) = vm_list[col_w];
+            let mut s1_out = vec![0.0; nv];
+            let mut s2 = DoublesTensor::zeros(cs.k_max, 1, nc, nv);
+            let e_init = energies_au[0];
+            for ia in 0..nc {
+                let a = cs.core_indices[ia];
+                let ea = cs.orbs[a].energy_au;
+                for im in 0..nv {
+                    let m = cs.virt_indices[im];
+                    let em = cs.orbs[m].energy_au;
+                    for in_ in 0..nv {
+                        let n = cs.virt_indices[in_];
+                        let en = cs.orbs[n].energy_au;
+                        let denom = e_init + ea - em - en;
+                        if denom.abs() < 1.0e-12 {
+                            continue;
+                        }
+                        for k in 0..=cs.k_max {
+                            let x = cs.x_k(k, m, n, w_idx, a);
+                            if x != 0.0 {
+                                s2.set(k, 0, ia, im, in_, x / denom);
+                            }
+                        }
+                    }
+                }
+            }
+            let mut s2_tilde = build_val_s2_tilde(cs, w_idx, &s2);
+
+            // Helper to build `b_r_eff` for a given `active_r` list
+            let build_b_r_eff = |active_r: &[(usize, f64)]| -> Vec<Vec<Option<Vec<f64>>>> {
+                (0..=k_coul_max)
+                    .map(|k| {
+                        let rk = cs.rank(k);
+                        let mut vec_p: Vec<Option<Vec<f64>>> = vec![None; n_orb];
+                        if rk == 0 {
+                            return vec_p;
+                        }
+                        for (p, slot) in vec_p.iter_mut().enumerate().take(n_orb) {
+                            if t1_coul.b_factor(k, p, w_idx).is_none() {
+                                continue;
+                            }
+                            let mut acc = vec![0.0; rk];
+                            for &(r_orb, rr) in active_r {
+                                let bf = t1_coul.b_factor(k, p, r_orb).unwrap();
+                                for alpha in 0..rk {
+                                    acc[alpha] += rr * bf[alpha];
+                                }
+                            }
+                            *slot = Some(acc);
+                        }
+                        vec_p
+                    })
+                    .collect()
+            };
+
+            let eval_x_k_reff = |b_r_eff: &[Vec<Option<Vec<f64>>>],
+                                 k: usize,
+                                 p: usize,
+                                 q: usize,
+                                 s_ket: usize|
+             -> f64 {
+                let (Some(bpr), Some(bqs)) =
+                    (b_r_eff.get(k).and_then(|v| v[p].as_deref()), t1_coul.b_factor(k, q, s_ket))
+                else {
+                    return 0.0;
+                };
+                let mut dot = 0.0;
+                for (x, y) in bpr.iter().zip(bqs.iter()) {
+                    dot += x * y;
+                }
+                phase_int(k as i32) * dot
+            };
+
+            let eval_x_tilde_k_reff = |b_r_eff: &[Vec<Option<Vec<f64>>>],
+                                       k: usize,
+                                       p: usize,
+                                       q: usize,
+                                       s_ket: usize|
+             -> f64 {
+                let mut val = eval_x_k_reff(b_r_eff, k, p, q, s_ket);
+                let op = &cs.orbs[p];
+                let oq = &cs.orbs[q];
+                let os = &cs.orbs[s_ket];
+                let k_lo = op.l.abs_diff(os.l).max(oq.l.abs_diff(lv));
+                let k_hi = (op.l + os.l).min(oq.l + lv).min(k_coul_max);
+                let two_k_p1 = (2 * k + 1) as f64;
+                for (kp, b_r_kp) in b_r_eff.iter().enumerate().take(k_hi + 1).skip(k_lo) {
+                    if !(op.l + os.l + kp).is_multiple_of(2) || !(oq.l + lv + kp).is_multiple_of(2)
+                    {
+                        continue;
+                    }
+                    let w6 = wigner6j(op.j, jv, k as f64, oq.j, os.j, kp as f64);
+                    if w6 == 0.0 {
+                        continue;
+                    }
+                    if let (Some(bps), Some(bqr)) =
+                        (t1_coul.b_factor(kp, p, s_ket), b_r_kp[q].as_deref())
+                    {
+                        let mut dot = 0.0;
+                        for (x, y) in bps.iter().zip(bqr.iter()) {
+                            dot += x * y;
+                        }
+                        val += two_k_p1 * w6 * phase_int(kp as i32) * dot;
+                    }
+                }
+                val
+            };
+
+            let build_ph1 = |b_r_eff: &[Vec<Option<Vec<f64>>>]| -> Vec<[Mat<f64>; 2]> {
+                (0..=cs.k_max)
+                    .map(|k| {
+                        let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+                        let build_par = |par: usize| -> Mat<f64> {
+                            let blk = &hbar.w_ph_bar[k][par];
+                            let (v_rows, _) = &v_rows_by_k[k][par];
+                            let nv_act = v_rows.len();
+                            let nc_act = blk.rows.len();
+                            if nv_act == 0 || nc_act == 0 {
+                                return Mat::<f64>::zeros(nv_act, nc_act);
+                            }
+                            let mut x_v = Mat::<f64>::zeros(nv_act, nc_act);
+                            for (r_idx, &im) in v_rows.iter().enumerate() {
+                                let m = cs.virt_indices[im];
+                                for (c_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                                    let b = cs.core_indices[ib];
+                                    let r = cs.virt_indices[ir];
+                                    let xt = eval_x_tilde_k_reff(b_r_eff, k, m, b, r);
+                                    if xt != 0.0 {
+                                        let fac =
+                                            phase_f(cs.orbs[b].j + cs.orbs[r].j + (k as f64) + 1.0)
+                                                * inv_2k1;
+                                        x_v[(r_idx, c_idx)] = fac * xt;
+                                    }
+                                }
+                            }
+                            crate::linalg::matmul(&x_v, &t_ph_mats[k][par])
+                        };
+                        [build_par(0), build_par(1)]
+                    })
+                    .collect()
+            };
+
+            // When `Q_1` is empty (`n_br == vm_list.len()`), `r_eff = |w>` is constant across all
+            // energies & iterations -> precompute `b_r_eff` and `ph1` ONCE!
+            let const_b_r = q1_empty.then(|| build_b_r_eff(&[(w_idx, 1.0)]));
+            let const_ph1 = const_b_r.as_ref().map(|b| build_ph1(b));
+
+            // Helper: evaluate `rhs_s1` (on all `vm_list`) and `g_bv` (on `core_kap_v`)
+            let eval_s1_and_g = |s1_cur: &[f64], s2t: &DoublesTensor| -> (Vec<f64>, Vec<f64>) {
+                let mut rhs_s1 = vec![0.0; nv];
+                let mut g_bv = vec![0.0; nc];
+                for &(pm, _) in vm_list {
+                    let mut acc = hbar.f_mr_bar[pm * nv + w_pos];
+                    if !q1_empty {
+                        for &(pr, _) in &vm_list[n_br_eff..] {
+                            let rr = s1_cur[pr];
+                            if rr != 0.0 {
+                                acc += hbar.f_mr_bar[pm * nv + pr] * rr;
+                            }
+                        }
+                    }
+                    for ia in 0..nc {
+                        let a = cs.core_indices[ia];
+                        let oa = &cs.orbs[a];
+                        let Some(vr_list) = cs.virt_pos_by_kap.get(&oa.kappa) else {
+                            continue;
+                        };
+                        let fac = ((2.0 * oa.j + 1.0) / two_jv_p1).sqrt();
+                        for &(ir, _) in vr_list {
+                            let far = hbar.f_ar[ia * nv + ir];
+                            if far != 0.0 {
+                                acc += fac * s2t.get(0, 0, ia, pm, ir) * far;
+                            }
+                        }
+                    }
+                    rhs_s1[pm] = acc;
+                }
+                for k in 0..=k_coul_max {
+                    let rk = cs.rank(k);
+                    if rk == 0 {
+                        continue;
+                    }
+                    let inv_dk = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
+                    let mut w_vec = vec![0.0; rk];
+                    for ib in 0..nc {
+                        let b = cs.core_indices[ib];
+                        let jb = cs.orbs[b].j;
+                        let s_active: Vec<(usize, f64, &[f64])> = (0..nv)
+                            .filter_map(|is_| {
+                                let s = cs.virt_indices[is_];
+                                let bs = t1_coul.b_factor(k, b, s)?;
+                                Some((is_, phase_f(cs.orbs[s].j - 0.5), bs))
+                            })
+                            .collect();
+                        if s_active.is_empty() {
+                            continue;
+                        }
+                        for ir in 0..nv {
+                            let r = cs.virt_indices[ir];
+                            if t1_coul.b_factor(k, vm_list[0].1, r).is_none() {
+                                continue;
+                            }
+                            let jr = cs.orbs[r].j;
+                            w_vec.fill(0.0);
+                            let mut any_nz = false;
+                            for &(is_, ph_s, bs) in &s_active {
+                                let st = s2t.get(k, 0, ib, ir, is_);
+                                if st != 0.0 {
+                                    any_nz = true;
+                                    let coef = ph_s * st;
+                                    for alpha in 0..rk {
+                                        w_vec[alpha] += coef * bs[alpha];
+                                    }
+                                }
+                            }
+                            if !any_nz {
+                                continue;
+                            }
+                            let pref = phase_f(jv + jb + jr + 0.5 + k as f64) * inv_dk;
+                            for &(pm, m) in vm_list {
+                                let bmr = t1_coul.b_factor(k, m, r).unwrap();
+                                let mut dot = 0.0;
+                                for alpha in 0..rk {
+                                    dot += bmr[alpha] * w_vec[alpha];
+                                }
+                                rhs_s1[pm] += pref * dot;
+                            }
+                            for &(ib_c, c_orb) in &core_kap_v {
+                                let bcr = cs.b_factor(k, c_orb, r).unwrap();
+                                let mut dot = 0.0;
+                                for alpha in 0..rk {
+                                    dot += bcr[alpha] * w_vec[alpha];
+                                }
+                                g_bv[ib_c] += pref * dot;
+                            }
+                        }
+                    }
+                }
+                if include_pt_in_s1 {
+                    let rhs_pt = eval_rhs_pt_all_m(s2t);
+                    for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+                        rhs_s1[pm] += rhs_pt[loc_m];
+                    }
+                }
+                (rhs_s1, g_bv)
+            };
+
+            let mut cols_per_e: Vec<Vec<f64>> = Vec::with_capacity(energies_au.len());
+            let mut worst_res = 0.0_f64;
+
+            for &e_au in energies_au {
+                let mut diis = DiisMixer::new(6);
+                let mut final_res = 1.0_f64;
+
+                for _iter in 0..cfg.max_iters {
+                    let (rhs_s1, g_bv) = eval_s1_and_g(&s1_out, &s2_tilde);
+
+                    let mut s1_new = vec![0.0; nv];
+                    let mut max_diff = 0.0_f64;
+                    if !q1_empty {
+                        for &(pm, m_orb) in &vm_list[n_br_eff..] {
+                            let denom = e_au - cs.orbs[m_orb].energy_au;
+                            if denom.abs() > 1.0e-12 {
+                                s1_new[pm] = rhs_s1[pm] / denom;
+                            }
+                            max_diff = max_diff.max((s1_new[pm] - s1_out[pm]).abs());
+                        }
+                    }
+
+                    let dyn_b_r;
+                    let b_r_ref: &[Vec<Option<Vec<f64>>>] = if let Some(cb) = &const_b_r {
+                        cb
+                    } else {
+                        let mut active_r = vec![(w_idx, 1.0)];
+                        for &(pr, r_orb) in &vm_list[n_br_eff..] {
+                            let rr = s1_out[pr];
+                            if rr.abs() > 1.0e-18 {
+                                active_r.push((r_orb, rr));
+                            }
+                        }
+                        dyn_b_r = build_b_r_eff(&active_r);
+                        &dyn_b_r
+                    };
+
+                    let dyn_ph1;
+                    let ph1_ref: &[[Mat<f64>; 2]] = if let Some(cp) = &const_ph1 {
+                        cp
+                    } else {
+                        dyn_ph1 = build_ph1(b_r_ref);
+                        &dyn_ph1
+                    };
+
+                    let ph2_by_k: Vec<[Mat<f64>; 2]> = (0..=cs.k_max)
+                        .map(|k| {
+                            let build_par = |par: usize| -> Mat<f64> {
+                                let blk = &hbar.w_ph_bar[k][par];
+                                let (v_rows, _) = &v_rows_by_k[k][par];
+                                let nv_act = v_rows.len();
+                                let nc_act = blk.rows.len();
+                                if nv_act == 0 || nc_act == 0 {
+                                    return Mat::<f64>::zeros(nc_act, nv_act);
+                                }
+                                let mut s_mat = Mat::<f64>::zeros(nc_act, nv_act);
+                                for (r_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                                    for (c_idx, &im) in v_rows.iter().enumerate() {
+                                        let val = s2_tilde.get(k, 0, ib, im, ir);
+                                        if val != 0.0 {
+                                            s_mat[(r_idx, c_idx)] = val;
+                                        }
+                                    }
+                                }
+                                crate::linalg::matmul(&blk.mat, &s_mat)
+                            };
+                            [build_par(0), build_par(1)]
+                        })
+                        .collect();
+
+                    let c_b_vec: Vec<(usize, f64)> = core_kap_v
+                        .iter()
+                        .map(|&(ib, _)| {
+                            let mut f_br = hbar.f_ar[ib * nv + w_pos];
+                            if !q1_empty {
+                                for &(pr, _) in &vm_list[n_br_eff..] {
+                                    let rr = s1_out[pr];
+                                    if rr != 0.0 {
+                                        f_br += hbar.f_ar[ib * nv + pr] * rr;
+                                    }
+                                }
+                            }
+                            (ib, f_br + g_bv[ib])
+                        })
+                        .collect();
+
+                    let mut x_old = Vec::with_capacity(
+                        (if q1_empty { 0 } else { vm_list.len() - n_br_eff }) + total_active_s2,
+                    );
+                    let mut x_new = Vec::with_capacity(x_old.capacity());
+                    if !q1_empty {
+                        for &(pm, _) in &vm_list[n_br_eff..] {
+                            x_old.push(s1_out[pm]);
+                            x_new.push(s1_new[pm]);
+                        }
+                    }
+
+                    for (ia, mask_ia) in val_active_masks.iter().enumerate().take(nc) {
+                        let a = cs.core_indices[ia];
+                        let oa = &cs.orbs[a];
+                        let par_va = (lv + oa.l) % 2;
+
+                        let (pp_k, z_bc_by_j) =
+                            compute_pp_ladder_and_z_cd(cs, t1_coul, w_idx, a, |k, ir, is_| {
+                                s2.get(k, 0, ia, ir, is_)
+                            });
+                        let hh_k = compute_hh_ladder_general(
+                            cs,
+                            jv,
+                            lv,
+                            oa.j,
+                            oa.l,
+                            &core.t2,
+                            |k, b, c| eval_x_k_reff(b_r_ref, k, b, c, a),
+                            Some(&z_bc_by_j),
+                        );
+
+                        let mut blk = vec![0.0; (cs.k_max + 1) * nv * nv];
+                        for im in 0..nv {
+                            let m = cs.virt_indices[im];
+                            let om = &cs.orbs[m];
+                            let par_vm = (lv + om.l) % 2;
+                            let vr_m = cs.virt_pos_by_kap.get(&om.kappa);
+                            for in_ in 0..nv {
+                                let n = cs.virt_indices[in_];
+                                let on = &cs.orbs[n];
+                                if (om.l + on.l) % 2 != par_va {
+                                    continue;
+                                }
+                                let vr_n = cs.virt_pos_by_kap.get(&on.kappa);
+                                let denom = e_au + oa.energy_au - om.energy_au - on.energy_au;
+                                let col_an = ia * nv + in_;
+                                for k in 0..=cs.k_max {
+                                    let r_v = v_rows_by_k[k][par_vm].1[im];
+                                    let c_a = x_tilde_ph[k][par_vm].row_of[col_an];
+                                    if r_v == usize::MAX || c_a == usize::MAX {
+                                        continue;
+                                    }
+                                    let idx = (k * nv + im) * nv + in_;
+                                    let mut rhs = eval_x_k_reff(b_r_ref, k, m, n, a)
+                                        + pp_k[idx]
+                                        + hh_k[idx]
+                                        + ph1_ref[k][par_vm][(r_v, c_a)]
+                                        + ph2_by_k[k][par_vm][(c_a, r_v)];
+
+                                    if let Some(list_m) = vr_m {
+                                        for &(ir, _) in list_m {
+                                            let fmr = hbar.f_mr_bar[im * nv + ir];
+                                            if fmr != 0.0 {
+                                                rhs += fmr * s2.get(k, 0, ia, ir, in_);
+                                            }
+                                        }
+                                    }
+                                    if let Some(list_n) = vr_n {
+                                        for &(ir, _) in list_n {
+                                            let fnr = hbar.f_mr_bar[in_ * nv + ir];
+                                            if fnr != 0.0 {
+                                                rhs += fnr * s2.get(k, 0, ia, im, ir);
+                                            }
+                                        }
+                                    }
+                                    for ib in 0..nc {
+                                        let fba = hbar.f_ca_bar[ib * nc + ia];
+                                        if fba != 0.0 {
+                                            rhs -= fba * s2.get(k, 0, ib, im, in_);
+                                        }
+                                    }
+                                    for &(ib, cb) in &c_b_vec {
+                                        if cb != 0.0 {
+                                            rhs -= cb * core.t2.get(k, ib, ia, im, in_);
+                                        }
+                                    }
+                                    blk[idx] = rhs / denom;
+                                }
+                            }
+                        }
+
+                        for &(blk_idx, s2_idx) in mask_ia {
+                            let old_val = s2.data[s2_idx];
+                            let new_val = blk[blk_idx];
+                            max_diff = max_diff.max((new_val - old_val).abs());
+                            x_old.push(old_val);
+                            x_new.push(new_val);
+                        }
+                    }
+
+                    let x_next = diis.extrapolate(&x_old, &x_new, cfg.mixing);
+                    let mut off = 0usize;
+                    if !q1_empty {
+                        for &(pm, _) in &vm_list[n_br_eff..] {
+                            s1_out[pm] = x_next[off];
+                            off += 1;
+                        }
+                    }
+                    for mask in &val_active_masks {
+                        for &(_, s2_idx) in mask {
+                            s2.data[s2_idx] = x_next[off];
+                            off += 1;
+                        }
+                    }
+                    s2_tilde = build_val_s2_tilde(cs, w_idx, &s2);
+                    final_res = max_diff;
+                    if max_diff < cfg.tol {
+                        break;
+                    }
+                }
+                worst_res = worst_res.max(final_res);
+
+                // Project converged `(w + s1_out, s2_tilde)` onto all `m in P` (`0..n_br_eff`)
+                let (rhs_fin, _) = eval_s1_and_g(&s1_out, &s2_tilde);
+                let col_vec: Vec<f64> =
+                    vm_list[..n_br_eff].iter().map(|&(pm, _)| rhs_fin[pm]).collect();
+                cols_per_e.push(col_vec);
+            }
+            (cols_per_e, worst_res)
+        })
+        .collect();
+
+    let mut matrices: Vec<Mat<f64>> =
+        (0..energies_au.len()).map(|_| Mat::<f64>::zeros(n_br_eff, n_br_eff)).collect();
+    let mut max_residual = 0.0_f64;
+    for (col_w, (cols_e, res)) in col_results.into_iter().enumerate() {
+        max_residual = max_residual.max(res);
+        for (ie, col_vec) in cols_e.into_iter().enumerate() {
+            for (row_m, &val) in col_vec.iter().enumerate() {
+                matrices[ie][(row_m, col_w)] = val;
+            }
+        }
+    }
+
+    Some(CcsdSelfEnergyMatrices {
+        kappa,
+        br_ids,
+        energies_au: energies_au.to_vec(),
+        matrices,
+        max_residual,
+    })
+}
+
 type VppBlockMap = BTreeMap<(usize, usize, usize, usize), Mat<f64>>;
 
 /// Core-only `J`-coupled 2-body amplitude and antisymmetrized Coulomb integral cache shared across
@@ -5392,6 +6556,9 @@ pub struct T4CoreCache {
     /// Prepacked `(n_ik1 * n_ik2) x rk` matrices of `b_k(orb1, orb2)` keyed by `[k][ik1 * n_kap + ik2]`.
     b_vv: Vec<Vec<Option<Mat<f64>>>>,
     t2_j_map: BTreeMap<(usize, usize, usize, usize, usize), Mat<f64>>,
+    /// Exact `J`-coupled antisymmetrized hole-hole/particle-particle Coulomb blocks
+    /// `V_{J_h}(m, n; a, b) = X_tilde_J(m, n; a, b)` for `S_3 -> S_1` contraction.
+    v_hh_pp: BTreeMap<(usize, usize, usize, usize, usize), Mat<f64>>,
     v_pp_a: Vec<VppBlockMap>,
     v_hc_ab: BTreeMap<(usize, usize, usize, usize, usize), Vec<f64>>,
 }
@@ -5837,7 +7004,75 @@ impl T4CoreCache {
             })
             .collect();
 
-        Self { kappas, j_pair_max, b_vv, t2_j_map, v_pp_a, v_hc_ab }
+        // 4. `V_hh_pp[(ia, ib, j_h, ikm, ikn)]`: `Mat(nm, nn)` = `X_tilde_J(m, n; a, b)` for `S_3 -> S_1`
+        let v_hh_pp: BTreeMap<(usize, usize, usize, usize, usize), Mat<f64>> = core_pairs
+            .par_iter()
+            .filter(|&&(ia, ib)| ia <= ib)
+            .flat_map_iter(|&(ia, ib)| {
+                let a = cs.core_indices[ia];
+                let b = cs.core_indices[ib];
+                let oa = &cs.orbs[a];
+                let ob = &cs.orbs[b];
+                let par_ab = (oa.l + ob.l) % 2;
+                let j_lo = (oa.j - ob.j).abs().round() as usize;
+                let j_hi = (oa.j + ob.j).round() as usize;
+                let mut local = Vec::new();
+                for j_h in j_lo..=j_hi {
+                    if ia == ib && j_h % 2 == 1 {
+                        continue;
+                    }
+                    let jf = j_h as f64;
+                    for (ikm, &km) in kappas.iter().enumerate() {
+                        let lm = l_from_kappa(km);
+                        let jm = j_from_kappa(km);
+                        let vm = &cs.virt_pos_by_kap[&km];
+                        for (ikn, &kn) in kappas.iter().enumerate().skip(ikm) {
+                            let ln = l_from_kappa(kn);
+                            let jn = j_from_kappa(kn);
+                            if (lm + ln) % 2 != par_ab {
+                                continue;
+                            }
+                            if jf < (jm - jn).abs() - 1.0e-9 || jf > jm + jn + 1.0e-9 {
+                                continue;
+                            }
+                            let vn = &cs.virt_pos_by_kap[&kn];
+                            let k_lo = ((jm - oa.j).abs().max((jn - ob.j).abs())).round() as usize;
+                            let k_hi = ((jm + oa.j).min(jn + ob.j)).round() as usize;
+                            let mut k_wts = Vec::new();
+                            for k in k_lo..=k_hi.min(cs.k_max) {
+                                let w6 = wigner6j(jm, jn, jf, ob.j, oa.j, k as f64);
+                                if w6 != 0.0 {
+                                    k_wts.push((k, phase_f(jn + oa.j + jf + k as f64) * w6));
+                                }
+                            }
+                            if k_wts.is_empty() {
+                                continue;
+                            }
+                            let mut mat = Mat::<f64>::zeros(vm.len(), vn.len());
+                            let mut nz = false;
+                            for (im, &(_, om_id)) in vm.iter().enumerate() {
+                                for (in_, &(_, on_id)) in vn.iter().enumerate() {
+                                    let mut acc = 0.0;
+                                    for &(k, wt) in &k_wts {
+                                        acc += wt * cs.x_tilde_k(k, om_id, on_id, a, b);
+                                    }
+                                    if acc.abs() > 1.0e-18 {
+                                        mat[(im, in_)] = acc;
+                                        nz = true;
+                                    }
+                                }
+                            }
+                            if nz {
+                                local.push(((ia, ib, j_h, ikm, ikn), mat));
+                            }
+                        }
+                    }
+                }
+                local
+            })
+            .collect();
+
+        Self { kappas, j_pair_max, b_vv, t2_j_map, v_hh_pp, v_pp_a, v_hc_ab }
     }
 }
 
@@ -6552,6 +7787,3436 @@ pub fn eval_ea_ccsd_t4(cs: &CoulombSpace, core: &LccsdCore, val: &LccsdValence) 
     eval_ea_ccsd_t4_cached(cs, &cache, val)
 }
 
+/// Fast low-rank `b_factor` GEMM builder for antisymmetrized `J`-coupled Coulomb blocks
+/// `X_tilde_J(m, n; r_eff, s)` contracted against an arbitrary same-`kappa` linear combination
+/// `r_eff = sum_{(r_orb, coef)} coef * |r_orb>` (generalizing `build_v_pp_fixed_orb_gemm`
+/// for `H_{3,1} R_1` in iterative `EA-CCSDT-1b`).
+fn build_v_pp_reff_gemm(
+    cs: &CoulombSpace,
+    kappas: &[i32],
+    b_vv: &[Vec<Option<Mat<f64>>>],
+    j_pair_max: usize,
+    r1_active: &[(usize, f64)],
+) -> VppBlockMap {
+    if r1_active.len() == 1 && (r1_active[0].1 - 1.0).abs() < 1.0e-15 {
+        return build_v_pp_fixed_orb_gemm(cs, kappas, b_vv, j_pair_max, r1_active[0].0, true);
+    }
+    let ofix = &cs.orbs[r1_active[0].0];
+    let j_fix = ofix.j;
+    let l_fix = ofix.l;
+    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let n_kap = kappas.len();
+
+    let b_fix_t: Vec<Vec<Option<Mat<f64>>>> = (0..=k_coul_max)
+        .map(|k| {
+            let rk = cs.rank(k);
+            (0..n_kap)
+                .map(|ik| {
+                    if rk == 0 {
+                        return None;
+                    }
+                    let km = kappas[ik];
+                    let lm = l_from_kappa(km);
+                    if !(lm + l_fix + k).is_multiple_of(2)
+                        || k < lm.abs_diff(l_fix)
+                        || k > lm + l_fix
+                    {
+                        return None;
+                    }
+                    let vm = &cs.virt_pos_by_kap[&km];
+                    let mut mat = Mat::<f64>::zeros(rk, vm.len());
+                    let mut nz = false;
+                    for (im, &(_, oid)) in vm.iter().enumerate() {
+                        for &(r_orb, coef) in r1_active {
+                            if coef == 0.0 {
+                                continue;
+                            }
+                            if let Some(bf) = cs.b_factor(k, oid, r_orb) {
+                                for alpha in 0..rk {
+                                    mat[(alpha, im)] += coef * bf[alpha];
+                                }
+                                nz = true;
+                            }
+                        }
+                    }
+                    nz.then_some(mat)
+                })
+                .collect()
+        })
+        .collect();
+
+    let raw_by_k: BTreeMap<(usize, usize, usize, usize), Mat<f64>> = (0..=k_coul_max)
+        .into_par_iter()
+        .flat_map_iter(|k| {
+            let mut local = Vec::new();
+            if cs.rank(k) == 0 {
+                return local;
+            }
+            for ikm in 0..n_kap {
+                let nm = cs.virt_pos_by_kap[&kappas[ikm]].len();
+                for ikn in 0..n_kap {
+                    let nn = cs.virt_pos_by_kap[&kappas[ikn]].len();
+                    let Some(bf_m) = &b_fix_t[k][ikm] else {
+                        continue;
+                    };
+                    for iks in 0..n_kap {
+                        let Some(b_ns) = &b_vv[k][ikn * n_kap + iks] else {
+                            continue;
+                        };
+                        let ns = cs.virt_pos_by_kap[&kappas[iks]].len();
+                        let prod = crate::linalg::matmul(b_ns, bf_m); // (nn * ns) x nm
+                        let mut out = Mat::<f64>::zeros(nm * nn, ns);
+                        for im in 0..nm {
+                            for in_ in 0..nn {
+                                let row = im * nn + in_;
+                                let src_row0 = in_ * ns;
+                                for is_ in 0..ns {
+                                    out[(row, is_)] = prod[(src_row0 + is_, im)];
+                                }
+                            }
+                        }
+                        local.push(((k, ikm, ikn, iks), out));
+                    }
+                }
+            }
+            local
+        })
+        .collect();
+
+    let mut out_map: VppBlockMap = BTreeMap::new();
+    for j_p in 0..=j_pair_max {
+        let jpf = j_p as f64;
+        for ikm in 0..n_kap {
+            let km = kappas[ikm];
+            let lm = l_from_kappa(km);
+            let jm = j_from_kappa(km);
+            let nm = cs.virt_pos_by_kap[&km].len();
+            for ikn in ikm..n_kap {
+                let kn = kappas[ikn];
+                let ln = l_from_kappa(kn);
+                let jn = j_from_kappa(kn);
+                let nn = cs.virt_pos_by_kap[&kn].len();
+                if jpf < (jm - jn).abs() - 1.0e-9 || jpf > jm + jn + 1.0e-9 {
+                    continue;
+                }
+                let par_mn = (lm + ln) % 2;
+                for (iks, &ks) in kappas.iter().enumerate().take(n_kap) {
+                    let ls = l_from_kappa(ks);
+                    let js = j_from_kappa(ks);
+                    if (l_fix + ls) % 2 != par_mn {
+                        continue;
+                    }
+                    if jpf < (j_fix - js).abs() - 1.0e-9 || jpf > j_fix + js + 1.0e-9 {
+                        continue;
+                    }
+                    let ns = cs.virt_pos_by_kap[&ks].len();
+                    let mut mat = Mat::<f64>::zeros(nm * nn, ns);
+                    let mut nz = false;
+
+                    // Direct: `X_k(m, n; r_eff, s) = (-1)^k B_k(m, r_eff) . B_k(n, s)`
+                    let k_lo_d = lm.abs_diff(l_fix).max(ln.abs_diff(ls));
+                    let k_hi_d = (lm + l_fix).min(ln + ls).min(k_coul_max);
+                    for k in k_lo_d..=k_hi_d {
+                        if !(lm + l_fix + k).is_multiple_of(2) || !(ln + ls + k).is_multiple_of(2) {
+                            continue;
+                        }
+                        let w6 = wigner6j(jm, jn, jpf, js, j_fix, k as f64);
+                        if w6 == 0.0 {
+                            continue;
+                        }
+                        let Some(raw) = raw_by_k.get(&(k, ikm, ikn, iks)) else {
+                            continue;
+                        };
+                        let wt = phase_f(jn + j_fix + jpf) * w6;
+                        for r in 0..(nm * nn) {
+                            for c in 0..ns {
+                                mat[(r, c)] += wt * raw[(r, c)];
+                            }
+                        }
+                        nz = true;
+                    }
+
+                    // Exchange: `-(-1)^{j_fix + j_s - j_p} * direct(m, n; s, r_eff)`
+                    let k_lo_e = lm.abs_diff(ls).max(ln.abs_diff(l_fix));
+                    let k_hi_e = (lm + ls).min(ln + l_fix).min(k_coul_max);
+                    for k in k_lo_e..=k_hi_e {
+                        if !(lm + ls + k).is_multiple_of(2) || !(ln + l_fix + k).is_multiple_of(2) {
+                            continue;
+                        }
+                        let w6 = wigner6j(jm, jn, jpf, j_fix, js, k as f64);
+                        if w6 == 0.0 {
+                            continue;
+                        }
+                        let Some(raw) = raw_by_k.get(&(k, ikn, ikm, iks)) else {
+                            continue;
+                        };
+                        let wt = -phase_f(j_fix + js - jpf) * phase_f(jn + js + jpf) * w6;
+                        for im in 0..nm {
+                            for in_ in 0..nn {
+                                let dst_r = im * nn + in_;
+                                let src_r = in_ * nm + im;
+                                for c in 0..ns {
+                                    mat[(dst_r, c)] += wt * raw[(src_r, c)];
+                                }
+                            }
+                        }
+                        nz = true;
+                    }
+
+                    if nz {
+                        out_map.insert((j_p, ikm, ikn, iks), mat);
+                    }
+                }
+            }
+        }
+    }
+    out_map
+}
+
+/// Exact on-the-fly `3p2h` triples feedback (`S_3 -> S_1` and `S_3 -> S_2`) for iterative
+/// `EA-CCSDT-1b` and energy-shifted `EA-CCSD(T)` reusing `T4CoreCache`.
+pub struct EaCcsdt1bFeedback {
+    /// `S_3 -> S_1` contribution to `rhs_s1[pm]` (length `nv`, non-zero only on `kappa == kappa_v`).
+    pub delta_r1: Vec<f64>,
+    /// `S_3 -> S_2` contribution to un-antisymmetrized `rhs_s2(k, 0, ia, im, in_)` (exact
+    /// adjoint of `D1 + D2` satisfying `<S_2_tilde | delta_r2> == e_t4_proj_au` to `< 1e-14`).
+    pub delta_r2: DoublesTensor,
+    /// Exact projected triples energy `<S_2 | H_{2,3} | S_3>` evaluated at `e_val_au`.
+    pub e_t4_proj_au: f64,
+    /// Exact variational triples energy `<S_2 + T_2 | H_{2,3} | S_3>` evaluated at `e_val_au`.
+    pub e_t4_var_au: f64,
+}
+
+/// Evaluate exact on-the-fly `3p2h` triples `S_3 = (W_{S_2} + W_{T_2}) / (E + e_a + e_b - e_m - e_n - e_r)`
+/// and its exact adjoint contractions into `S_1` (`<m | V | S_3>`) and `S_2` (`<m n a^{-1} | H_{2,3} | S_3>`),
+/// requiring zero persistent `3p2h` RAM storage.
+///
+/// Exact identities verified in unit tests:
+/// 1. `sum_{ia,im,in,k} s2_tilde(k,0,ia,im,in) * delta_r2(k,0,ia,im,in) / ((2jv+1)(2k+1)) == e_t4_proj_au` (`< 1e-14`).
+/// 2. Iterative `solve_ccsdt1b_valence` matches the exact bitmask `H_bar` (`1p0h + 2p1h + 3p2h`, diagonal `H_QQ`)
+///    oracle to `< 1e-12` Ha.
+#[allow(clippy::too_many_arguments)]
+pub fn eval_ea_ccsdt1b_feedback(
+    cs: &CoulombSpace,
+    cache: &T4CoreCache,
+    v_idx: usize,
+    e_val_au: f64,
+    r1_active: &[(usize, f64)],
+    s2_tilde: &DoublesTensor,
+    include_wt2: bool,
+    compute_r1: bool,
+    compute_r2: bool,
+) -> EaCcsdt1bFeedback {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let ov = &cs.orbs[v_idx];
+    let jv = ov.j;
+    let lv = ov.l;
+    let two_jv_p1 = 2.0 * jv + 1.0;
+
+    let kappas = &cache.kappas;
+    let n_kap = kappas.len();
+    let ik_v_opt = kappas.iter().position(|&k| k == ov.kappa);
+    let t2_j_map = &cache.t2_j_map;
+    let v_hh_pp = &cache.v_hh_pp;
+    let v_pp_a = &cache.v_pp_a;
+    let v_hc_ab = &cache.v_hc_ab;
+
+    // 1. Precompute `S2_J[(ib, j_pair, iks, ikr)]` from `s2_tilde`
+    let s2_j_map: BTreeMap<(usize, usize, usize, usize), Mat<f64>> = (0..nc)
+        .into_par_iter()
+        .flat_map_iter(|ib| {
+            let b = cs.core_indices[ib];
+            let ob = &cs.orbs[b];
+            let par_vb = (lv + ob.l) % 2;
+            let j_lo = (jv - ob.j).abs().round() as usize;
+            let j_hi = (jv + ob.j).round() as usize;
+            let mut local = Vec::new();
+            for j_pair in j_lo..=j_hi {
+                let jf = j_pair as f64;
+                for (iks, &ks) in kappas.iter().enumerate() {
+                    let ls = l_from_kappa(ks);
+                    let js = j_from_kappa(ks);
+                    let vs = &cs.virt_pos_by_kap[&ks];
+                    for (ikr, &kr) in kappas.iter().enumerate() {
+                        let lr = l_from_kappa(kr);
+                        let jr = j_from_kappa(kr);
+                        if (ls + lr) % 2 != par_vb {
+                            continue;
+                        }
+                        if jf < (js - jr).abs() - 1.0e-9 || jf > js + jr + 1.0e-9 {
+                            continue;
+                        }
+                        let vr = &cs.virt_pos_by_kap[&kr];
+                        let k_lo = ((js - jv).abs().max((jr - ob.j).abs())).round() as usize;
+                        let k_hi = ((js + jv).min(jr + ob.j)).round() as usize;
+                        let mut k_wts = Vec::new();
+                        for k in k_lo..=k_hi.min(cs.k_max) {
+                            let w6 = wigner6j(js, jr, jf, ob.j, jv, k as f64);
+                            if w6 != 0.0 {
+                                k_wts.push((k, phase_f(jr + jv + jf + k as f64) * w6));
+                            }
+                        }
+                        if k_wts.is_empty() {
+                            continue;
+                        }
+                        let mut mat = Mat::<f64>::zeros(vs.len(), vr.len());
+                        let mut nz = false;
+                        for (is_, &(ps, _)) in vs.iter().enumerate() {
+                            for (ir, &(pr, _)) in vr.iter().enumerate() {
+                                let mut acc = 0.0;
+                                for &(k, wt) in &k_wts {
+                                    acc += wt * s2_tilde.get(k, 0, ib, ps, pr);
+                                }
+                                if acc.abs() > 1.0e-18 {
+                                    mat[(is_, ir)] = acc;
+                                    nz = true;
+                                }
+                            }
+                        }
+                        if nz {
+                            local.push(((ib, j_pair, iks, ikr), mat));
+                        }
+                    }
+                }
+            }
+            local
+        })
+        .collect();
+
+    // 2. Valence `r_eff` integrals for `W_{T_2}` (`D3` and `D4`)
+    let v_pp_v: VppBlockMap = if include_wt2 && !r1_active.is_empty() {
+        build_v_pp_reff_gemm(cs, kappas, &cache.b_vv, cache.j_pair_max, r1_active)
+    } else {
+        BTreeMap::new()
+    };
+    let v_hc_va: BTreeMap<(usize, usize, usize, usize), Vec<f64>> = if include_wt2
+        && !r1_active.is_empty()
+    {
+        (0..nc)
+            .into_par_iter()
+            .flat_map_iter(|ia| {
+                let a = cs.core_indices[ia];
+                let oa = &cs.orbs[a];
+                let par_va = (lv + oa.l) % 2;
+                let j_lo = (jv - oa.j).abs().round() as usize;
+                let j_hi = (jv + oa.j).round() as usize;
+                let mut local = Vec::new();
+                for j2 in j_lo..=j_hi {
+                    let jf = j2 as f64;
+                    for ic in 0..nc {
+                        let c = cs.core_indices[ic];
+                        let oc = &cs.orbs[c];
+                        for (ikm, &km) in kappas.iter().enumerate() {
+                            let lm = l_from_kappa(km);
+                            let jm = j_from_kappa(km);
+                            if (lm + oc.l) % 2 != par_va {
+                                continue;
+                            }
+                            if jf < (jm - oc.j).abs() - 1.0e-9 || jf > jm + oc.j + 1.0e-9 {
+                                continue;
+                            }
+                            let k_lo = ((jm - jv).abs().max((oc.j - oa.j).abs())).round() as usize;
+                            let k_hi = ((jm + jv).min(oc.j + oa.j)).round() as usize;
+                            let mut k_wts = Vec::new();
+                            for k in k_lo..=k_hi.min(cs.k_max) {
+                                let w6 = wigner6j(jm, oc.j, jf, oa.j, jv, k as f64);
+                                if w6 != 0.0 {
+                                    k_wts.push((k, phase_f(oc.j + jv + jf + k as f64) * w6));
+                                }
+                            }
+                            if k_wts.is_empty() {
+                                continue;
+                            }
+                            let vm = &cs.virt_pos_by_kap[&km];
+                            let mut vec = vec![0.0; vm.len()];
+                            let mut nz = false;
+                            for (im, &(_, om_id)) in vm.iter().enumerate() {
+                                let mut acc = 0.0;
+                                for &(r_orb, coef) in r1_active {
+                                    if coef == 0.0 {
+                                        continue;
+                                    }
+                                    let mut s = 0.0;
+                                    for &(k, wt) in &k_wts {
+                                        s += wt * cs.x_tilde_k(k, om_id, c, r_orb, a);
+                                    }
+                                    acc += coef * s;
+                                }
+                                if acc.abs() > 1.0e-18 {
+                                    vec[im] = acc;
+                                    nz = true;
+                                }
+                            }
+                            if nz {
+                                local.push(((ia, j2, ikm, ic), vec));
+                            }
+                        }
+                    }
+                }
+                local
+            })
+            .collect()
+    } else {
+        BTreeMap::new()
+    };
+
+    let mut hole_groups: Vec<(usize, usize, usize)> = Vec::new();
+    for ia in 0..nc {
+        let oa = &cs.orbs[cs.core_indices[ia]];
+        for ib in ia..nc {
+            let ob = &cs.orbs[cs.core_indices[ib]];
+            let jh_lo = (oa.j - ob.j).abs().round() as usize;
+            let jh_hi = (oa.j + ob.j).round() as usize;
+            for j_h in jh_lo..=jh_hi {
+                if ia == ib && j_h % 2 == 1 {
+                    continue;
+                }
+                hole_groups.push((ia, ib, j_h));
+            }
+        }
+    }
+
+    let kap_energies: Vec<Vec<f64>> = kappas
+        .iter()
+        .map(|&k| cs.virt_pos_by_kap[&k].iter().map(|&(_, oid)| cs.orbs[oid].energy_au).collect())
+        .collect();
+    let nv_kv = ik_v_opt.map_or(0, |ik| kap_energies[ik].len());
+
+    type AdjS2Map = BTreeMap<(usize, usize, usize, usize), Mat<f64>>;
+
+    // 3. Parallel forward + exact reverse-mode adjoint per hole group `(ia <= ib, j_h)`
+    let group_outs: Vec<(f64, f64, Vec<f64>, AdjS2Map)> = hole_groups
+        .par_iter()
+        .map(|&(ia, ib, j_h)| {
+            let a = cs.core_indices[ia];
+            let b = cs.core_indices[ib];
+            let oa = &cs.orbs[a];
+            let ob = &cs.orbs[b];
+            let jhf = j_h as f64;
+            let par_tot = (oa.l + ob.l + lv) % 2;
+            let e_hole = e_val_au + oa.energy_au + ob.energy_au;
+            let sym_ab_fac = if ia == ib { 1.0 } else { 2.0 };
+
+            let jt2_lo = ((jhf - jv).abs() * 2.0).round() as usize;
+            let jt2_hi = ((jhf + jv) * 2.0).round() as usize;
+            let mut jt2_list: Vec<usize> = Vec::new();
+            let mut jt2 = jt2_lo;
+            while jt2 <= jt2_hi {
+                jt2_list.push(jt2);
+                jt2 += 2;
+            }
+            let n_jt = jt2_list.len();
+            let jtot_list: Vec<f64> = jt2_list.iter().map(|&x| 0.5 * (x as f64)).collect();
+
+            type BlockMap = BTreeMap<(usize, usize, usize, usize), Vec<f64>>;
+            let mut u_s2_all: Vec<BlockMap> = (0..n_jt).map(|_| BTreeMap::new()).collect();
+            let mut u_t2_all: Vec<BlockMap> = (0..n_jt).map(|_| BTreeMap::new()).collect();
+
+            fn add_block(
+                map: &mut BlockMap,
+                key: (usize, usize, usize, usize),
+                len: usize,
+            ) -> &mut Vec<f64> {
+                map.entry(key).or_insert_with(|| vec![0.0; len])
+            }
+
+            let ab_perms_diff: [(usize, usize, f64); 2] =
+                [(ia, ib, 1.0), (ib, ia, -phase_f(oa.j + ob.j - jhf))];
+            let ab_perms_same: [(usize, usize, f64); 1] = [(ia, ia, 2.0)];
+            let ab_perms: &[(usize, usize, f64)] =
+                if ia == ib { &ab_perms_same } else { &ab_perms_diff };
+
+            let mut active_jts: Vec<usize> = Vec::with_capacity(n_jt);
+
+            // --- Forward D1, D2, D3, D4 (identical to `eval_ea_ccsd_t4_cached`) ---
+            for ikm in 0..n_kap {
+                let km = kappas[ikm];
+                let lm = l_from_kappa(km);
+                let jm = j_from_kappa(km);
+                let nm = kap_energies[ikm].len();
+                for ikn in ikm..n_kap {
+                    let kn = kappas[ikn];
+                    let ln = l_from_kappa(kn);
+                    let jn = j_from_kappa(kn);
+                    let nn = kap_energies[ikn].len();
+                    let jp_lo = (jm - jn).abs().round() as usize;
+                    let jp_hi = (jm + jn).round() as usize;
+                    for ikr in 0..n_kap {
+                        let kr = kappas[ikr];
+                        let lr = l_from_kappa(kr);
+                        if (lm + ln + lr) % 2 != par_tot {
+                            continue;
+                        }
+                        let jr = j_from_kappa(kr);
+                        let nr = kap_energies[ikr].len();
+                        for j_p in jp_lo..=jp_hi {
+                            let jpf = j_p as f64;
+                            active_jts.clear();
+                            for (i_jt, &j_tot) in jtot_list.iter().enumerate() {
+                                if j_tot >= (jpf - jr).abs() - 1.0e-9 && j_tot <= jpf + jr + 1.0e-9
+                                {
+                                    active_jts.push(i_jt);
+                                }
+                            }
+                            if active_jts.is_empty() {
+                                continue;
+                            }
+                            let key = (ikm, ikn, j_p, ikr);
+                            let blk_len = nm * nn * nr;
+                            let n_rows = nm * nn;
+
+                            // D1
+                            for &(ih1, ih2, pab_sign) in ab_perms {
+                                let jh1 = cs.orbs[cs.core_indices[ih1]].j;
+                                let jh2 = cs.orbs[cs.core_indices[ih2]].j;
+                                let j2_lo = (jv - jh2).abs().round() as usize;
+                                let j2_hi = (jv + jh2).round() as usize;
+                                for (iks, &ks) in kappas.iter().enumerate() {
+                                    let Some(v_mat) = v_pp_a[ih1].get(&(j_p, ikm, ikn, iks)) else {
+                                        continue;
+                                    };
+                                    let js = j_from_kappa(ks);
+                                    let ns = v_mat.ncols();
+                                    let mut j2_mats: Vec<(usize, &Mat<f64>)> = Vec::new();
+                                    for j2 in j2_lo..=j2_hi {
+                                        if let Some(s_mat) = s2_j_map.get(&(ih2, j2, iks, ikr)) {
+                                            j2_mats.push((j2, s_mat));
+                                        }
+                                    }
+                                    if j2_mats.is_empty() {
+                                        continue;
+                                    }
+                                    let n_j2 = j2_mats.len();
+                                    let n_act = active_jts.len();
+                                    let mut coefs = vec![0.0_f64; n_act * n_j2];
+                                    let mut nz_jts: Vec<usize> = Vec::new();
+                                    for (ia_loc, &i_jt) in active_jts.iter().enumerate() {
+                                        let j_tot = jtot_list[i_jt];
+                                        let mut row_nz = false;
+                                        for (kj, &(j2, _)) in j2_mats.iter().enumerate() {
+                                            let j2f = j2 as f64;
+                                            let c_hole = pab_sign
+                                                * phase_f(jh2 + jv - j2f)
+                                                * c_cyc1(jh1, jh2, jv, jhf, j2f, j_tot);
+                                            if c_hole == 0.0 {
+                                                continue;
+                                            }
+                                            let c_part = phase_f(jh1 + js - jpf)
+                                                * c_cyc1(jh1, js, jr, jpf, j2f, j_tot);
+                                            let coef = c_hole * c_part;
+                                            if coef.abs() > 1.0e-18 {
+                                                coefs[ia_loc * n_j2 + kj] = coef;
+                                                row_nz = true;
+                                            }
+                                        }
+                                        if row_nz {
+                                            nz_jts.push(ia_loc);
+                                        }
+                                    }
+                                    if nz_jts.is_empty() {
+                                        continue;
+                                    }
+                                    if n_j2 < nz_jts.len() {
+                                        let mut s_stack = Mat::<f64>::zeros(ns, n_j2 * nr);
+                                        for (kj, &(_, s_mat)) in j2_mats.iter().enumerate() {
+                                            s_stack
+                                                .subcols_mut(kj * nr, nr)
+                                                .copy_from(s_mat.as_ref());
+                                        }
+                                        let prod = crate::linalg::matmul(v_mat, &s_stack);
+                                        for &ia_loc in &nz_jts {
+                                            let i_jt = active_jts[ia_loc];
+                                            let dst = add_block(&mut u_s2_all[i_jt], key, blk_len);
+                                            for kj in 0..n_j2 {
+                                                let c = coefs[ia_loc * n_j2 + kj];
+                                                if c == 0.0 {
+                                                    continue;
+                                                }
+                                                let col_off = kj * nr;
+                                                for row in 0..n_rows {
+                                                    let base = row * nr;
+                                                    for ir_loc in 0..nr {
+                                                        dst[base + ir_loc] +=
+                                                            c * prod[(row, col_off + ir_loc)];
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        let n_nz = nz_jts.len();
+                                        let mut s_stack = Mat::<f64>::zeros(ns, n_nz * nr);
+                                        for (iz, &ia_loc) in nz_jts.iter().enumerate() {
+                                            let col0 = iz * nr;
+                                            for (kj, &(_, s_mat)) in j2_mats.iter().enumerate() {
+                                                let c = coefs[ia_loc * n_j2 + kj];
+                                                if c != 0.0 {
+                                                    for jc in 0..nr {
+                                                        let dst_col =
+                                                            crate::linalg::mat_col_as_slice_mut(
+                                                                &mut s_stack,
+                                                                col0 + jc,
+                                                            );
+                                                        let src_col =
+                                                            crate::linalg::mat_col_as_slice(
+                                                                s_mat, jc,
+                                                            );
+                                                        for (d, &s) in
+                                                            dst_col.iter_mut().zip(src_col.iter())
+                                                        {
+                                                            *d += c * s;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        let prod = crate::linalg::matmul(v_mat, &s_stack);
+                                        for (iz, &ia_loc) in nz_jts.iter().enumerate() {
+                                            let i_jt = active_jts[ia_loc];
+                                            let dst = add_block(&mut u_s2_all[i_jt], key, blk_len);
+                                            let col_off = iz * nr;
+                                            for row in 0..n_rows {
+                                                let base = row * nr;
+                                                for ir_loc in 0..nr {
+                                                    dst[base + ir_loc] +=
+                                                        prod[(row, col_off + ir_loc)];
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // D2
+                            for ic in 0..nc {
+                                let Some(v_vec) = v_hc_ab.get(&(ia, ib, j_h, ikr, ic)) else {
+                                    continue;
+                                };
+                                let Some(s_mat) = s2_j_map.get(&(ic, j_p, ikm, ikn)) else {
+                                    continue;
+                                };
+                                let jc = cs.orbs[cs.core_indices[ic]].j;
+                                let ph = phase_f(jv + jc - jpf);
+                                for &i_jt in &active_jts {
+                                    let j_tot = jtot_list[i_jt];
+                                    let coef = ph * c_cyc1(jr, jc, jv, jhf, jpf, j_tot);
+                                    if coef.abs() < 1.0e-18 {
+                                        continue;
+                                    }
+                                    let dst = add_block(&mut u_s2_all[i_jt], key, blk_len);
+                                    for im_loc in 0..nm {
+                                        for in_loc in 0..nn {
+                                            let sv = coef * s_mat[(im_loc, in_loc)];
+                                            if sv == 0.0 {
+                                                continue;
+                                            }
+                                            let base = (im_loc * nn + in_loc) * nr;
+                                            for ir_loc in 0..nr {
+                                                dst[base + ir_loc] += sv * v_vec[ir_loc];
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            if include_wt2 {
+                                // D3
+                                for (iks, &ks) in kappas.iter().enumerate() {
+                                    let Some(v_mat) = v_pp_v.get(&(j_p, ikm, ikn, iks)) else {
+                                        continue;
+                                    };
+                                    let Some(t_mat) = t2_j_map.get(&(ia, ib, j_h, iks, ikr)) else {
+                                        continue;
+                                    };
+                                    let js = j_from_kappa(ks);
+                                    let mut jt_coefs: Vec<(usize, f64)> = Vec::new();
+                                    for &i_jt in &active_jts {
+                                        let j_tot = jtot_list[i_jt];
+                                        let coef = c_cyc1(jv, js, jr, jpf, jhf, j_tot);
+                                        if coef.abs() > 1.0e-18 {
+                                            jt_coefs.push((i_jt, coef));
+                                        }
+                                    }
+                                    if jt_coefs.is_empty() {
+                                        continue;
+                                    }
+                                    let prod = crate::linalg::matmul(v_mat, t_mat);
+                                    for &(i_jt, coef) in &jt_coefs {
+                                        let dst = add_block(&mut u_t2_all[i_jt], key, blk_len);
+                                        for row in 0..n_rows {
+                                            let base = row * nr;
+                                            for ir_loc in 0..nr {
+                                                dst[base + ir_loc] += coef * prod[(row, ir_loc)];
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // D4
+                                for &(ih1, ih2, pab_sign) in ab_perms {
+                                    let jh1 = cs.orbs[cs.core_indices[ih1]].j;
+                                    let jh2 = cs.orbs[cs.core_indices[ih2]].j;
+                                    let j2_lo = (jv - jh1).abs().round() as usize;
+                                    let j2_hi = (jv + jh1).round() as usize;
+                                    for ic in 0..nc {
+                                        let Some(t_mat) = t2_j_map.get(&(ic, ih2, j_p, ikm, ikn))
+                                        else {
+                                            continue;
+                                        };
+                                        let jc = cs.orbs[cs.core_indices[ic]].j;
+                                        let mut j2_vecs: Vec<(usize, &Vec<f64>)> = Vec::new();
+                                        for j2 in j2_lo..=j2_hi {
+                                            if let Some(v_vec) = v_hc_va.get(&(ih1, j2, ikr, ic)) {
+                                                j2_vecs.push((j2, v_vec));
+                                            }
+                                        }
+                                        if j2_vecs.is_empty() {
+                                            continue;
+                                        }
+                                        for &i_jt in &active_jts {
+                                            let j_tot = jtot_list[i_jt];
+                                            let mut v_sum = vec![0.0; nr];
+                                            let mut v_nz = false;
+                                            for &(j2, v_vec) in &j2_vecs {
+                                                let j2f = j2 as f64;
+                                                let c_hole = -pab_sign
+                                                    * c_cyc1(jv, jh1, jh2, j2f, jhf, j_tot);
+                                                if c_hole == 0.0 {
+                                                    continue;
+                                                }
+                                                let c_part = c_cyc1(jr, jc, jh2, j2f, jpf, j_tot);
+                                                let coef = c_hole * c_part;
+                                                if coef.abs() < 1.0e-18 {
+                                                    continue;
+                                                }
+                                                for ir_loc in 0..nr {
+                                                    v_sum[ir_loc] += coef * v_vec[ir_loc];
+                                                }
+                                                v_nz = true;
+                                            }
+                                            if !v_nz {
+                                                continue;
+                                            }
+                                            let dst = add_block(&mut u_t2_all[i_jt], key, blk_len);
+                                            for im_loc in 0..nm {
+                                                for in_loc in 0..nn {
+                                                    let tv = t_mat[(im_loc, in_loc)];
+                                                    if tv == 0.0 {
+                                                        continue;
+                                                    }
+                                                    let base = (im_loc * nn + in_loc) * nr;
+                                                    for ir_loc in 0..nr {
+                                                        dst[base + ir_loc] += tv * v_sum[ir_loc];
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Mirror `(ikm, ikn)` -> `(ikn, ikm)`
+                            if ikm != ikn {
+                                let anti_sg = -phase_f(jm + jn - jpf);
+                                let key_tr = (ikn, ikm, j_p, ikr);
+                                for &i_jt in &active_jts {
+                                    if let Some(src) = u_s2_all[i_jt].get(&key).cloned() {
+                                        let mut dst = vec![0.0; blk_len];
+                                        for im_loc in 0..nm {
+                                            for in_loc in 0..nn {
+                                                let s_off = (im_loc * nn + in_loc) * nr;
+                                                let d_off = (in_loc * nm + im_loc) * nr;
+                                                for ir_loc in 0..nr {
+                                                    dst[d_off + ir_loc] =
+                                                        anti_sg * src[s_off + ir_loc];
+                                                }
+                                            }
+                                        }
+                                        u_s2_all[i_jt].insert(key_tr, dst);
+                                    }
+                                    if let Some(src) = u_t2_all[i_jt].get(&key).cloned() {
+                                        let mut dst = vec![0.0; blk_len];
+                                        for im_loc in 0..nm {
+                                            for in_loc in 0..nn {
+                                                let s_off = (im_loc * nn + in_loc) * nr;
+                                                let d_off = (in_loc * nm + im_loc) * nr;
+                                                for ir_loc in 0..nr {
+                                                    dst[d_off + ir_loc] =
+                                                        anti_sg * src[s_off + ir_loc];
+                                                }
+                                            }
+                                        }
+                                        u_t2_all[i_jt].insert(key_tr, dst);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // --- Antisymmetrize `S_3 = (W_s2 + W_t2) / D_3`, accumulate energy & reverse-mode `adj_u_s2_all` ---
+            let mut grp_proj = 0.0_f64;
+            let mut grp_var = 0.0_f64;
+            let mut loc_r1 = vec![0.0_f64; nv_kv];
+            let mut adj_u_s2_all: Vec<BlockMap> =
+                if compute_r2 { (0..n_jt).map(|_| BTreeMap::new()).collect() } else { Vec::new() };
+
+            for (i_jt, &jt2) in jt2_list.iter().enumerate() {
+                let j_tot = jtot_list[i_jt];
+                let sector_wt = sym_ab_fac * (jt2 as f64 + 1.0) / (12.0 * two_jv_p1);
+                let u_s2 = &u_s2_all[i_jt];
+                let u_t2 = &u_t2_all[i_jt];
+                let mut sec_proj = 0.0_f64;
+                let mut sec_var = 0.0_f64;
+
+                for ikm in 0..n_kap {
+                    let km = kappas[ikm];
+                    let lm = l_from_kappa(km);
+                    let jm = j_from_kappa(km);
+                    let em_v = &kap_energies[ikm];
+                    let nm = em_v.len();
+                    for ikn in ikm..n_kap {
+                        let kn = kappas[ikn];
+                        let ln = l_from_kappa(kn);
+                        let jn = j_from_kappa(kn);
+                        let en_v = &kap_energies[ikn];
+                        let nn = en_v.len();
+                        let jp_lo = (jm - jn).abs().round() as usize;
+                        let jp_hi = (jm + jn).round() as usize;
+                        for ikr in ikn..n_kap {
+                            let kr = kappas[ikr];
+                            let lr = l_from_kappa(kr);
+                            if (lm + ln + lr) % 2 != par_tot {
+                                continue;
+                            }
+                            let perm_mult = if ikm == ikn && ikn == ikr {
+                                1.0
+                            } else if ikm == ikn || ikn == ikr {
+                                3.0
+                            } else {
+                                6.0
+                            };
+                            let jr = j_from_kappa(kr);
+                            let er_v = &kap_energies[ikr];
+                            let nr = er_v.len();
+                            let jp1_lo = (jn - jr).abs().round() as usize;
+                            let jp1_hi = (jn + jr).round() as usize;
+                            let jp2_lo = (jr - jm).abs().round() as usize;
+                            let jp2_hi = (jr + jm).round() as usize;
+
+                            let mut blk_proj = 0.0_f64;
+                            let mut blk_var = 0.0_f64;
+                            for j_p in jp_lo..=jp_hi {
+                                let jpf = j_p as f64;
+                                if j_tot < (jpf - jr).abs() - 1.0e-9 || j_tot > jpf + jr + 1.0e-9 {
+                                    continue;
+                                }
+                                let key0 = (ikm, ikn, j_p, ikr);
+                                let s0 = u_s2.get(&key0);
+                                let t0 = u_t2.get(&key0);
+
+                                let mut cyc1_all: Vec<(f64, usize)> = Vec::new();
+                                let mut cyc1_s: Vec<(f64, &Vec<f64>)> = Vec::new();
+                                let mut cyc1_t: Vec<(f64, &Vec<f64>)> = Vec::new();
+                                for j1 in jp1_lo..=jp1_hi {
+                                    let c = c_cyc1(jm, jn, jr, jpf, j1 as f64, j_tot);
+                                    if c == 0.0 {
+                                        continue;
+                                    }
+                                    cyc1_all.push((c, j1));
+                                    let k1 = (ikn, ikr, j1, ikm);
+                                    if let Some(v) = u_s2.get(&k1) {
+                                        cyc1_s.push((c, v));
+                                    }
+                                    if let Some(v) = u_t2.get(&k1) {
+                                        cyc1_t.push((c, v));
+                                    }
+                                }
+                                let mut cyc2_all: Vec<(f64, usize)> = Vec::new();
+                                let mut cyc2_s: Vec<(f64, &Vec<f64>)> = Vec::new();
+                                let mut cyc2_t: Vec<(f64, &Vec<f64>)> = Vec::new();
+                                for j2 in jp2_lo..=jp2_hi {
+                                    let c = c_cyc1(jr, jm, jn, j2 as f64, jpf, j_tot);
+                                    if c == 0.0 {
+                                        continue;
+                                    }
+                                    cyc2_all.push((c, j2));
+                                    let k2 = (ikr, ikm, j2, ikn);
+                                    if let Some(v) = u_s2.get(&k2) {
+                                        cyc2_s.push((c, v));
+                                    }
+                                    if let Some(v) = u_t2.get(&k2) {
+                                        cyc2_t.push((c, v));
+                                    }
+                                }
+                                if s0.is_none()
+                                    && t0.is_none()
+                                    && cyc1_s.is_empty()
+                                    && cyc1_t.is_empty()
+                                    && cyc2_s.is_empty()
+                                    && cyc2_t.is_empty()
+                                {
+                                    continue;
+                                }
+
+                                let blk_len = nm * nn * nr;
+                                let mut s3_buf =
+                                    if compute_r2 { vec![0.0_f64; blk_len] } else { Vec::new() };
+                                let mut any_s3 = false;
+                                let g_scale = sector_wt * perm_mult;
+
+                                for (im_loc, &em) in em_v.iter().enumerate() {
+                                    for (in_loc, &en) in en_v.iter().enumerate() {
+                                        let emn = e_hole - em - en;
+                                        let idx0_base = (im_loc * nn + in_loc) * nr;
+                                        for (ir_loc, &er) in er_v.iter().enumerate() {
+                                            let idx0 = idx0_base + ir_loc;
+                                            let idx1 = (in_loc * nr + ir_loc) * nm + im_loc;
+                                            let idx2 = (ir_loc * nm + im_loc) * nn + in_loc;
+                                            let mut ws = s0.map_or(0.0, |v| v[idx0]);
+                                            for &(c, v) in &cyc1_s {
+                                                ws += c * v[idx1];
+                                            }
+                                            for &(c, v) in &cyc2_s {
+                                                ws += c * v[idx2];
+                                            }
+                                            let mut wt = t0.map_or(0.0, |v| v[idx0]);
+                                            for &(c, v) in &cyc1_t {
+                                                wt += c * v[idx1];
+                                            }
+                                            for &(c, v) in &cyc2_t {
+                                                wt += c * v[idx2];
+                                            }
+                                            let w_tot = ws + wt;
+                                            if w_tot != 0.0 {
+                                                let s3_val = w_tot / (emn - er);
+                                                blk_proj += ws * s3_val;
+                                                blk_var += w_tot * s3_val;
+                                                if compute_r2 {
+                                                    s3_buf[idx0] = g_scale * s3_val;
+                                                    any_s3 = true;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                if compute_r2 && any_s3 {
+                                    let adj0 = add_block(&mut adj_u_s2_all[i_jt], key0, blk_len);
+                                    for idx0 in 0..blk_len {
+                                        adj0[idx0] += s3_buf[idx0];
+                                    }
+                                    for &(c, j1) in &cyc1_all {
+                                        let k1 = (ikn, ikr, j1, ikm);
+                                        let adj1 = add_block(&mut adj_u_s2_all[i_jt], k1, blk_len);
+                                        for im_loc in 0..nm {
+                                            for in_loc in 0..nn {
+                                                let base0 = (im_loc * nn + in_loc) * nr;
+                                                for ir_loc in 0..nr {
+                                                    let g = s3_buf[base0 + ir_loc];
+                                                    if g != 0.0 {
+                                                        let idx1 =
+                                                            (in_loc * nr + ir_loc) * nm + im_loc;
+                                                        adj1[idx1] += c * g;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    for &(c, j2) in &cyc2_all {
+                                        let k2 = (ikr, ikm, j2, ikn);
+                                        let adj2 = add_block(&mut adj_u_s2_all[i_jt], k2, blk_len);
+                                        for im_loc in 0..nm {
+                                            for in_loc in 0..nn {
+                                                let base0 = (im_loc * nn + in_loc) * nr;
+                                                for ir_loc in 0..nr {
+                                                    let g = s3_buf[base0 + ir_loc];
+                                                    if g != 0.0 {
+                                                        let idx2 =
+                                                            (ir_loc * nm + im_loc) * nn + in_loc;
+                                                        adj2[idx2] += c * g;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            sec_proj += perm_mult * blk_proj;
+                            sec_var += perm_mult * blk_var;
+                        }
+                    }
+                }
+                grp_proj += sector_wt * sec_proj;
+                grp_var += sector_wt * sec_var;
+
+                // --- Exact `S_3 -> S_1`: `Delta R_1[r] = (1/4) sum_{a,b,m,n} <a b || m n> S_3(m n r; a b)` ---
+                // Only `J_p == J_h` and spectator `ikr == ik_v` contribute!
+                if compute_r1 {
+                    if let Some(ik_v) = ik_v_opt {
+                        let er_v = &kap_energies[ik_v];
+                        let nr = er_v.len();
+                        let r1_sec_wt = sym_ab_fac * (jt2 as f64 + 1.0) / (4.0 * two_jv_p1);
+                        for ikm in 0..n_kap {
+                            let km = kappas[ikm];
+                            let jm = j_from_kappa(km);
+                            let em_v = &kap_energies[ikm];
+                            let nm = em_v.len();
+                            for ikn in ikm..n_kap {
+                                let Some(v_mat) = v_hh_pp.get(&(ia, ib, j_h, ikm, ikn)) else {
+                                    continue;
+                                };
+                                let kn = kappas[ikn];
+                                let jn = j_from_kappa(kn);
+                                let en_v = &kap_energies[ikn];
+                                let nn = en_v.len();
+                                let mn_mult = if ikm == ikn { 1.0 } else { 2.0 };
+                                let wt_mn = r1_sec_wt * mn_mult;
+
+                                let key0 = (ikm, ikn, j_h, ik_v);
+                                let s0 = u_s2.get(&key0);
+                                let t0 = u_t2.get(&key0);
+                                let jp1_lo = (jn - jv).abs().round() as usize;
+                                let jp1_hi = (jn + jv).round() as usize;
+                                let jp2_lo = (jv - jm).abs().round() as usize;
+                                let jp2_hi = (jv + jm).round() as usize;
+                                let mut cyc1_s: Vec<(f64, &Vec<f64>)> = Vec::new();
+                                let mut cyc1_t: Vec<(f64, &Vec<f64>)> = Vec::new();
+                                for j1 in jp1_lo..=jp1_hi {
+                                    let c = c_cyc1(jm, jn, jv, jhf, j1 as f64, j_tot);
+                                    if c == 0.0 {
+                                        continue;
+                                    }
+                                    let k1 = (ikn, ik_v, j1, ikm);
+                                    if let Some(v) = u_s2.get(&k1) {
+                                        cyc1_s.push((c, v));
+                                    }
+                                    if let Some(v) = u_t2.get(&k1) {
+                                        cyc1_t.push((c, v));
+                                    }
+                                }
+                                let mut cyc2_s: Vec<(f64, &Vec<f64>)> = Vec::new();
+                                let mut cyc2_t: Vec<(f64, &Vec<f64>)> = Vec::new();
+                                for j2 in jp2_lo..=jp2_hi {
+                                    let c = c_cyc1(jv, jm, jn, j2 as f64, jhf, j_tot);
+                                    if c == 0.0 {
+                                        continue;
+                                    }
+                                    let k2 = (ik_v, ikm, j2, ikn);
+                                    if let Some(v) = u_s2.get(&k2) {
+                                        cyc2_s.push((c, v));
+                                    }
+                                    if let Some(v) = u_t2.get(&k2) {
+                                        cyc2_t.push((c, v));
+                                    }
+                                }
+                                if s0.is_none()
+                                    && t0.is_none()
+                                    && cyc1_s.is_empty()
+                                    && cyc1_t.is_empty()
+                                    && cyc2_s.is_empty()
+                                    && cyc2_t.is_empty()
+                                {
+                                    continue;
+                                }
+                                for (im_loc, &em) in em_v.iter().enumerate() {
+                                    for (in_loc, &en) in en_v.iter().enumerate() {
+                                        let v_mn = v_mat[(im_loc, in_loc)];
+                                        if v_mn == 0.0 {
+                                            continue;
+                                        }
+                                        let w_v = wt_mn * v_mn;
+                                        let emn = e_hole - em - en;
+                                        let idx0_base = (im_loc * nn + in_loc) * nr;
+                                        for (ir_loc, &er) in er_v.iter().enumerate() {
+                                            let idx0 = idx0_base + ir_loc;
+                                            let idx1 = (in_loc * nr + ir_loc) * nm + im_loc;
+                                            let idx2 = (ir_loc * nm + im_loc) * nn + in_loc;
+                                            let mut w_tot = s0.map_or(0.0, |v| v[idx0])
+                                                + t0.map_or(0.0, |v| v[idx0]);
+                                            for &(c, v) in &cyc1_s {
+                                                w_tot += c * v[idx1];
+                                            }
+                                            for &(c, v) in &cyc1_t {
+                                                w_tot += c * v[idx1];
+                                            }
+                                            for &(c, v) in &cyc2_s {
+                                                w_tot += c * v[idx2];
+                                            }
+                                            for &(c, v) in &cyc2_t {
+                                                w_tot += c * v[idx2];
+                                            }
+                                            if w_tot != 0.0 {
+                                                loc_r1[ir_loc] += w_v * w_tot / (emn - er);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // --- Reverse-mode adjoint `adj_u_s2_all -> loc_adj_s2_j` (exact transpose of mirror + D1 + D2) ---
+            let mut loc_adj_s2_j: AdjS2Map = BTreeMap::new();
+            if compute_r2 {
+                // Fold mirror `(ikn, ikm) -> (ikm, ikn)` for `ikm < ikn`
+                for adj_map in &mut adj_u_s2_all {
+                    let keys_hi: Vec<(usize, usize, usize, usize)> =
+                        adj_map.keys().copied().filter(|&(ikm, ikn, _, _)| ikm > ikn).collect();
+                    for key_hi in keys_hi {
+                        let (ikn, ikm, j_p, ikr) = key_hi; // note ikm < ikn
+                        let src = adj_map.remove(&key_hi).unwrap();
+                        let jm = j_from_kappa(kappas[ikm]);
+                        let jn = j_from_kappa(kappas[ikn]);
+                        let nm = kap_energies[ikm].len();
+                        let nn = kap_energies[ikn].len();
+                        let nr = kap_energies[ikr].len();
+                        let anti_sg = -phase_f(jm + jn - (j_p as f64));
+                        let dst = add_block(adj_map, (ikm, ikn, j_p, ikr), nm * nn * nr);
+                        for im_loc in 0..nm {
+                            for in_loc in 0..nn {
+                                let d_off = (im_loc * nn + in_loc) * nr;
+                                let s_off = (in_loc * nm + im_loc) * nr;
+                                for ir_loc in 0..nr {
+                                    dst[d_off + ir_loc] += anti_sg * src[s_off + ir_loc];
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Backpropagate through D1 and D2 for every `(ikm <= ikn, ikr, j_p)`
+                for ikm in 0..n_kap {
+                    let km = kappas[ikm];
+                    let lm = l_from_kappa(km);
+                    let jm = j_from_kappa(km);
+                    let nm = kap_energies[ikm].len();
+                    for ikn in ikm..n_kap {
+                        let kn = kappas[ikn];
+                        let ln = l_from_kappa(kn);
+                        let jn = j_from_kappa(kn);
+                        let nn = kap_energies[ikn].len();
+                        let jp_lo = (jm - jn).abs().round() as usize;
+                        let jp_hi = (jm + jn).round() as usize;
+                        for ikr in 0..n_kap {
+                            let kr = kappas[ikr];
+                            let lr = l_from_kappa(kr);
+                            if (lm + ln + lr) % 2 != par_tot {
+                                continue;
+                            }
+                            let jr = j_from_kappa(kr);
+                            let nr = kap_energies[ikr].len();
+                            for j_p in jp_lo..=jp_hi {
+                                let jpf = j_p as f64;
+                                let key = (ikm, ikn, j_p, ikr);
+                                active_jts.clear();
+                                for (i_jt, &j_tot) in jtot_list.iter().enumerate() {
+                                    if j_tot >= (jpf - jr).abs() - 1.0e-9
+                                        && j_tot <= jpf + jr + 1.0e-9
+                                        && adj_u_s2_all[i_jt].contains_key(&key)
+                                    {
+                                        active_jts.push(i_jt);
+                                    }
+                                }
+                                if active_jts.is_empty() {
+                                    continue;
+                                }
+                                let n_rows = nm * nn;
+
+                                // D1^T: accumulate `adj_j2` per `j2` then one BLAS `v_mat^T * adj_j2`!
+                                for &(ih1, ih2, pab_sign) in ab_perms {
+                                    let jh1 = cs.orbs[cs.core_indices[ih1]].j;
+                                    let jh2 = cs.orbs[cs.core_indices[ih2]].j;
+                                    let j2_lo = (jv - jh2).abs().round() as usize;
+                                    let j2_hi = (jv + jh2).round() as usize;
+                                    for (iks, &ks) in kappas.iter().enumerate() {
+                                        let Some(v_mat) = v_pp_a[ih1].get(&(j_p, ikm, ikn, iks))
+                                        else {
+                                            continue;
+                                        };
+                                        let js = j_from_kappa(ks);
+                                        let ns = v_mat.ncols();
+                                        let mut j2_list: Vec<usize> = Vec::new();
+                                        for j2 in j2_lo..=j2_hi {
+                                            let j2f = j2 as f64;
+                                            if j2f >= (js - jr).abs() - 1.0e-9
+                                                && j2f <= js + jr + 1.0e-9
+                                            {
+                                                j2_list.push(j2);
+                                            }
+                                        }
+                                        if j2_list.is_empty() {
+                                            continue;
+                                        }
+                                        let n_j2 = j2_list.len();
+                                        let mut adj_stack = Mat::<f64>::zeros(n_rows, n_j2 * nr);
+                                        let mut any_j2 = vec![false; n_j2];
+                                        for &i_jt in &active_jts {
+                                            let j_tot = jtot_list[i_jt];
+                                            let adj_u = &adj_u_s2_all[i_jt][&key];
+                                            for (kj, &j2) in j2_list.iter().enumerate() {
+                                                let j2f = j2 as f64;
+                                                let c_hole = pab_sign
+                                                    * phase_f(jh2 + jv - j2f)
+                                                    * c_cyc1(jh1, jh2, jv, jhf, j2f, j_tot);
+                                                if c_hole == 0.0 {
+                                                    continue;
+                                                }
+                                                let c_part = phase_f(jh1 + js - jpf)
+                                                    * c_cyc1(jh1, js, jr, jpf, j2f, j_tot);
+                                                let coef = c_hole * c_part;
+                                                if coef.abs() <= 1.0e-18 {
+                                                    continue;
+                                                }
+                                                any_j2[kj] = true;
+                                                let col0 = kj * nr;
+                                                for row in 0..n_rows {
+                                                    let base = row * nr;
+                                                    for ir_loc in 0..nr {
+                                                        adj_stack[(row, col0 + ir_loc)] +=
+                                                            coef * adj_u[base + ir_loc];
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if !any_j2.iter().any(|&b| b) {
+                                            continue;
+                                        }
+                                        let prod = crate::linalg::matmul_tr_a(v_mat, &adj_stack); // ns x (n_j2 * nr)
+                                        for (kj, &j2) in j2_list.iter().enumerate() {
+                                            if !any_j2[kj] {
+                                                continue;
+                                            }
+                                            let dst = loc_adj_s2_j
+                                                .entry((ih2, j2, iks, ikr))
+                                                .or_insert_with(|| Mat::<f64>::zeros(ns, nr));
+                                            let col0 = kj * nr;
+                                            for is_loc in 0..ns {
+                                                for ir_loc in 0..nr {
+                                                    dst[(is_loc, ir_loc)] +=
+                                                        prod[(is_loc, col0 + ir_loc)];
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // D2^T: `adj_s2_j[(ic, j_p, ikm, ikn)][im, in] += sum_{i_jt, ir} coef * adj_u * v_vec[ir]`
+                                for ic in 0..nc {
+                                    let Some(v_vec) = v_hc_ab.get(&(ia, ib, j_h, ikr, ic)) else {
+                                        continue;
+                                    };
+                                    let jc = cs.orbs[cs.core_indices[ic]].j;
+                                    let ph = phase_f(jv + jc - jpf);
+                                    for &i_jt in &active_jts {
+                                        let j_tot = jtot_list[i_jt];
+                                        let coef = ph * c_cyc1(jr, jc, jv, jhf, jpf, j_tot);
+                                        if coef.abs() < 1.0e-18 {
+                                            continue;
+                                        }
+                                        let adj_u = &adj_u_s2_all[i_jt][&key];
+                                        let dst = loc_adj_s2_j
+                                            .entry((ic, j_p, ikm, ikn))
+                                            .or_insert_with(|| Mat::<f64>::zeros(nm, nn));
+                                        for im_loc in 0..nm {
+                                            for in_loc in 0..nn {
+                                                let base = (im_loc * nn + in_loc) * nr;
+                                                let mut dot = 0.0;
+                                                for ir_loc in 0..nr {
+                                                    dot += adj_u[base + ir_loc] * v_vec[ir_loc];
+                                                }
+                                                dst[(im_loc, in_loc)] += coef * dot;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            (grp_proj, grp_var, loc_r1, loc_adj_s2_j)
+        })
+        .collect();
+
+    // 4. Reduce scalars, `delta_r1`, and `adj_s2_j -> delta_r2`
+    let mut tot_proj = 0.0;
+    let mut tot_var = 0.0;
+    let mut delta_r1 = vec![0.0; nv];
+    let mut adj_s2_j: AdjS2Map = BTreeMap::new();
+    for (p, v, loc_r1, loc_adj) in group_outs {
+        tot_proj += p;
+        tot_var += v;
+        if compute_r1 {
+            if let Some(ik_v) = ik_v_opt {
+                let vv = &cs.virt_pos_by_kap[&kappas[ik_v]];
+                for (ir_loc, &(pr, _)) in vv.iter().enumerate() {
+                    delta_r1[pr] += loc_r1[ir_loc];
+                }
+            }
+        }
+        if compute_r2 {
+            for (key, mat) in loc_adj {
+                adj_s2_j
+                    .entry(key)
+                    .and_modify(|e| {
+                        *e += &mat;
+                    })
+                    .or_insert(mat);
+            }
+        }
+    }
+
+    let mut delta_r2 = DoublesTensor::zeros(cs.k_max, 1, nc, nv);
+    if compute_r2 && !adj_s2_j.is_empty() {
+        // Antisymmetrize `adj_s2_j` in `(s, r)` so `tilde(delta_r2) == 2 * delta_r2` cleanly,
+        // then transform back to `k`-coupled `delta_r2(k, 0, ib, ps, pr)` via exact 6j orthogonality.
+        let mut adj_anti: AdjS2Map = BTreeMap::new();
+        for (&(ib, j2, iks, ikr), mat) in &adj_s2_j {
+            let js = j_from_kappa(kappas[iks]);
+            let jr = j_from_kappa(kappas[ikr]);
+            let ns = mat.nrows();
+            let nr = mat.ncols();
+            let anti_sg = -phase_f(js + jr - (j2 as f64));
+            let dst =
+                adj_anti.entry((ib, j2, iks, ikr)).or_insert_with(|| Mat::<f64>::zeros(ns, nr));
+            for is_ in 0..ns {
+                for ir in 0..nr {
+                    dst[(is_, ir)] += 0.5 * mat[(is_, ir)];
+                }
+            }
+            let dst_tr =
+                adj_anti.entry((ib, j2, ikr, iks)).or_insert_with(|| Mat::<f64>::zeros(nr, ns));
+            for is_ in 0..ns {
+                for ir in 0..nr {
+                    dst_tr[(ir, is_)] += 0.5 * anti_sg * mat[(is_, ir)];
+                }
+            }
+        }
+
+        for (&(ib, j2, iks, ikr), g_mat) in &adj_anti {
+            let b = cs.core_indices[ib];
+            let jb = cs.orbs[b].j;
+            let ks = kappas[iks];
+            let kr = kappas[ikr];
+            let js = j_from_kappa(ks);
+            let jr = j_from_kappa(kr);
+            let vs = &cs.virt_pos_by_kap[&ks];
+            let vr = &cs.virt_pos_by_kap[&kr];
+            let j2f = j2 as f64;
+            let k_lo = ((js - jv).abs().max((jr - jb).abs())).round() as usize;
+            let k_hi = ((js + jv).min(jr + jb)).round() as usize;
+            for k in k_lo..=k_hi.min(cs.k_max) {
+                let w6 = wigner6j(js, jr, j2f, jb, jv, k as f64);
+                if w6 == 0.0 {
+                    continue;
+                }
+                let wt = two_jv_p1 * ((2 * k + 1) as f64) * phase_f(jr + jv + j2f + k as f64) * w6;
+                for (is_, &(ps, _)) in vs.iter().enumerate() {
+                    for (ir, &(pr, _)) in vr.iter().enumerate() {
+                        let gv = g_mat[(is_, ir)];
+                        if gv != 0.0 {
+                            let cur = delta_r2.get(k, 0, ib, ps, pr);
+                            delta_r2.set(k, 0, ib, ps, pr, cur + wt * gv);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    EaCcsdt1bFeedback { delta_r1, delta_r2, e_t4_proj_au: tot_proj, e_t4_var_au: tot_var }
+}
+
+/// Solve the iterative relativistic `EA-CCSDT-1b` valence equations (`S_1, S_2` coupled
+/// self-consistently to on-the-fly `3p2h` triples `S_3` with exact energy-shifted denominator
+/// `E_val + e_a + e_b - e_m - e_n - e_r`, `S_3 -> S_1`, and `S_3 -> S_2`).
+///
+/// Warm-starts from converged `EA-CCSD` (`solve_ccsd_valence`) and iterates outer `S_3` updates
+/// with DIIS acceleration. Because `S_3 -> S_1` includes both `pT` (`H_{3,2} S_2`) and `B33`
+/// (`H_{3,1} R_1`) inside the exact shifted denominator, `res.delta_e_au` is the complete
+/// non-double-counted `EA-CCSDT-1b` correlation energy (only `eval_ea_ccsd_t_block` core 3p3h
+/// Pauli blocking and CBS tails remain external).
+pub fn solve_ccsdt1b_valence(
+    cs: &CoulombSpace,
+    cc_core: &CcsdCore,
+    t4_cache: &T4CoreCache,
+    v_idx: usize,
+    cfg: &LccsdConfig,
+) -> LccsdValence {
+    // 1. Warm-start from converged nonlinear EA-CCSD (`include_pt_in_s1 = false`)
+    let ccsd = solve_ccsd_valence(cs, cc_core, v_idx, cfg);
+    let core = &cc_core.core;
+    let hbar = &cc_core.hbar;
+    let t1_coul = &hbar.t1_coul;
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let v_pos = ccsd.v_pos;
+    let ov = &cs.orbs[v_idx];
+    let ev = ov.energy_au;
+    let two_jv_p1 = 2.0 * ov.j + 1.0;
+
+    let mut s1 = ccsd.s1;
+    let mut s2 = ccsd.s2;
+    let mut s2_tilde = ccsd.s2_tilde;
+    let mut delta_e = ccsd.delta_e_au;
+
+    let x_tilde_ph = &core.x_tilde_ph;
+    let v_rows_by_k: Vec<[(Vec<usize>, Vec<usize>); 2]> = (0..=cs.k_max)
+        .map(|k| {
+            let build_v = |par: usize| -> (Vec<usize>, Vec<usize>) {
+                let mut rows = Vec::new();
+                let mut row_of = vec![usize::MAX; nv];
+                for (im, slot) in row_of.iter_mut().enumerate().take(nv) {
+                    let m = cs.virt_indices[im];
+                    if (ov.l + cs.orbs[m].l) % 2 != par {
+                        continue;
+                    }
+                    let jm = cs.orbs[m].j;
+                    if (k as f64) < (jm - ov.j).abs() - 1.0e-9 || (k as f64) > jm + ov.j + 1.0e-9 {
+                        continue;
+                    }
+                    *slot = rows.len();
+                    rows.push(im);
+                }
+                (rows, row_of)
+            };
+            [build_v(0), build_v(1)]
+        })
+        .collect();
+
+    let t_ph_mats: Vec<[Mat<f64>; 2]> = (0..=cs.k_max)
+        .into_par_iter()
+        .map(|k| {
+            let build_par = |par: usize| -> Mat<f64> {
+                let blk = &x_tilde_ph[k][par];
+                let nc_act = blk.rows.len();
+                let mut t_mat = Mat::<f64>::zeros(nc_act, nc_act);
+                for (r_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                    for (c_idx, &(ia, in_)) in blk.rows.iter().enumerate() {
+                        let val = core.t2_tilde.get(k, ib, ia, ir, in_);
+                        if val != 0.0 {
+                            t_mat[(r_idx, c_idx)] = val;
+                        }
+                    }
+                }
+                t_mat
+            };
+            [build_par(0), build_par(1)]
+        })
+        .collect();
+
+    let vm_list_opt = cs.virt_pos_by_kap.get(&ov.kappa);
+    let core_kap_v: Vec<(usize, usize)> = (0..nc)
+        .filter_map(|ib| {
+            let b = cs.core_indices[ib];
+            (cs.orbs[b].kappa == ov.kappa).then_some((ib, b))
+        })
+        .collect();
+
+    let val_active_masks: Vec<Vec<(usize, usize)>> = (0..nc)
+        .into_par_iter()
+        .map(|ia| {
+            let a = cs.core_indices[ia];
+            let par_va = (ov.l + cs.orbs[a].l) % 2;
+            let mut entries = Vec::new();
+            for im in 0..nv {
+                let lm = cs.orbs[cs.virt_indices[im]].l;
+                let par_vm = (ov.l + lm) % 2;
+                for in_ in 0..nv {
+                    if (lm + cs.orbs[cs.virt_indices[in_]].l) % 2 != par_va {
+                        continue;
+                    }
+                    let col_an = ia * nv + in_;
+                    for k in 0..=cs.k_max {
+                        if v_rows_by_k[k][par_vm].1[im] != usize::MAX
+                            && x_tilde_ph[k][par_vm].row_of[col_an] != usize::MAX
+                        {
+                            let blk_idx = (k * nv + im) * nv + in_;
+                            let s2_idx = ((k * nc + ia) * nv + im) * nv + in_;
+                            entries.push((blk_idx, s2_idx));
+                        }
+                    }
+                }
+            }
+            entries
+        })
+        .collect();
+    let total_active_s2: usize = val_active_masks.iter().map(Vec::len).sum();
+
+    let mut diis = DiisMixer::new(6);
+    let mut final_res = 1.0_f64;
+    let mut iters_done = 0usize;
+    let mut last_e_t4_proj = 0.0_f64;
+    let max_t_iters = cfg.max_iters.min(20);
+
+    for iter in 0..max_t_iters {
+        iters_done = iter + 1;
+        let active_r: Vec<(usize, f64)> = if let Some(vm_list) = vm_list_opt {
+            vm_list
+                .iter()
+                .filter_map(|&(pr, r_orb)| {
+                    let rr = if pr == v_pos { 1.0 } else { s1[pr] };
+                    (rr.abs() > 1.0e-18).then_some((r_orb, rr))
+                })
+                .collect()
+        } else {
+            vec![(v_idx, 1.0)]
+        };
+
+        // On-the-fly `3p2h` triples feedback at current `(E_val = ev + delta_e, R_1, S_2)`
+        let fb = eval_ea_ccsdt1b_feedback(
+            cs,
+            t4_cache,
+            v_idx,
+            ev + delta_e,
+            &active_r,
+            &s2_tilde,
+            true,
+            true,
+            true,
+        );
+        last_e_t4_proj = fb.e_t4_proj_au;
+
+        // 1. Singles RHS + `fb.delta_r1` + `g_bv`
+        let mut rhs_s1 = vec![0.0; nv];
+        let mut g_bv = vec![0.0; nc];
+        if let Some(vm_list) = vm_list_opt {
+            for &(pm, _) in vm_list {
+                let mut acc = fb.delta_r1[pm];
+                for &(pr, _) in vm_list {
+                    let rr = if pr == v_pos { 1.0 } else { s1[pr] };
+                    if rr != 0.0 {
+                        acc += hbar.f_mr_bar[pm * nv + pr] * rr;
+                    }
+                }
+                for ia in 0..nc {
+                    let a = cs.core_indices[ia];
+                    let oa = &cs.orbs[a];
+                    let Some(vr_list) = cs.virt_pos_by_kap.get(&oa.kappa) else {
+                        continue;
+                    };
+                    let fac = ((2.0 * oa.j + 1.0) / two_jv_p1).sqrt();
+                    for &(ir, _) in vr_list {
+                        let far = hbar.f_ar[ia * nv + ir];
+                        if far != 0.0 {
+                            acc += fac * s2_tilde.get(0, 0, ia, pm, ir) * far;
+                        }
+                    }
+                }
+                rhs_s1[pm] = acc;
+            }
+
+            let add_by_k: Vec<(Vec<f64>, Vec<f64>)> = (0..=k_coul_max)
+                .into_par_iter()
+                .map(|k| {
+                    let rk = cs.rank(k);
+                    let mut loc_rhs = vec![0.0; vm_list.len()];
+                    let mut loc_g = vec![0.0; core_kap_v.len()];
+                    if rk == 0 {
+                        return (loc_rhs, loc_g);
+                    }
+                    let inv_dk = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
+                    let mut w_vec = vec![0.0; rk];
+                    for ib in 0..nc {
+                        let b = cs.core_indices[ib];
+                        let jb = cs.orbs[b].j;
+                        let s_active: Vec<(usize, f64, &[f64])> = (0..nv)
+                            .filter_map(|is_| {
+                                let s = cs.virt_indices[is_];
+                                let bs = t1_coul.b_factor(k, b, s)?;
+                                Some((is_, phase_f(cs.orbs[s].j - 0.5), bs))
+                            })
+                            .collect();
+                        if s_active.is_empty() {
+                            continue;
+                        }
+                        for ir in 0..nv {
+                            let r = cs.virt_indices[ir];
+                            if t1_coul.b_factor(k, vm_list[0].1, r).is_none() {
+                                continue;
+                            }
+                            let jr = cs.orbs[r].j;
+                            w_vec.fill(0.0);
+                            let mut any_nz = false;
+                            for &(is_, ph_s, bs) in &s_active {
+                                let st = s2_tilde.get(k, 0, ib, ir, is_);
+                                if st != 0.0 {
+                                    any_nz = true;
+                                    let coef = ph_s * st;
+                                    for alpha in 0..rk {
+                                        w_vec[alpha] += coef * bs[alpha];
+                                    }
+                                }
+                            }
+                            if !any_nz {
+                                continue;
+                            }
+                            let pref = phase_f(ov.j + jb + jr + 0.5 + k as f64) * inv_dk;
+                            for (loc_m, &(_, m)) in vm_list.iter().enumerate() {
+                                let bmr = t1_coul.b_factor(k, m, r).unwrap();
+                                let mut dot = 0.0;
+                                for alpha in 0..rk {
+                                    dot += bmr[alpha] * w_vec[alpha];
+                                }
+                                loc_rhs[loc_m] += pref * dot;
+                            }
+                            for (loc_b, &(_, c_orb)) in core_kap_v.iter().enumerate() {
+                                let bcr = cs.b_factor(k, c_orb, r).unwrap();
+                                let mut dot = 0.0;
+                                for alpha in 0..rk {
+                                    dot += bcr[alpha] * w_vec[alpha];
+                                }
+                                loc_g[loc_b] += pref * dot;
+                            }
+                        }
+                    }
+                    (loc_rhs, loc_g)
+                })
+                .collect();
+            for (v_k, g_k) in add_by_k {
+                for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+                    rhs_s1[pm] += v_k[loc_m];
+                }
+                for (loc_b, &(ib, _)) in core_kap_v.iter().enumerate() {
+                    g_bv[ib] += g_k[loc_b];
+                }
+            }
+        }
+
+        let delta_e_new = rhs_s1[v_pos];
+        let de_diff = (delta_e_new - delta_e).abs();
+        delta_e = (1.0 - cfg.mixing) * delta_e + cfg.mixing * delta_e_new;
+
+        let mut s1_new = vec![0.0; nv];
+        for im in 0..nv {
+            if im == v_pos || cs.orbs[cs.virt_indices[im]].kappa != ov.kappa {
+                continue;
+            }
+            let denom = ev - cs.orbs[cs.virt_indices[im]].energy_au + delta_e;
+            s1_new[im] = rhs_s1[im] / denom;
+        }
+
+        // 2. Doubles RHS + `fb.delta_r2`
+        let n_orb = cs.orbs.len();
+        let b_r_eff: Vec<Vec<Option<Vec<f64>>>> = (0..=k_coul_max)
+            .into_par_iter()
+            .map(|k| {
+                let rk = cs.rank(k);
+                let mut vec_p: Vec<Option<Vec<f64>>> = vec![None; n_orb];
+                if rk == 0 {
+                    return vec_p;
+                }
+                for (p, slot) in vec_p.iter_mut().enumerate().take(n_orb) {
+                    if t1_coul.b_factor(k, p, v_idx).is_none() {
+                        continue;
+                    }
+                    let mut acc = vec![0.0; rk];
+                    for &(r_orb, rr) in &active_r {
+                        let bf = t1_coul.b_factor(k, p, r_orb).unwrap();
+                        for alpha in 0..rk {
+                            acc[alpha] += rr * bf[alpha];
+                        }
+                    }
+                    *slot = Some(acc);
+                }
+                vec_p
+            })
+            .collect();
+
+        let x_k_reff = |k: usize, p: usize, q: usize, s_ket: usize| -> f64 {
+            let (Some(bpr), Some(bqs)) =
+                (b_r_eff.get(k).and_then(|v| v[p].as_deref()), t1_coul.b_factor(k, q, s_ket))
+            else {
+                return 0.0;
+            };
+            let mut dot = 0.0;
+            for (x, y) in bpr.iter().zip(bqs.iter()) {
+                dot += x * y;
+            }
+            phase_int(k as i32) * dot
+        };
+        let x_tilde_k_reff = |k: usize, p: usize, q: usize, s_ket: usize| -> f64 {
+            let mut val = x_k_reff(k, p, q, s_ket);
+            let op = &cs.orbs[p];
+            let oq = &cs.orbs[q];
+            let os = &cs.orbs[s_ket];
+            let k_lo = op.l.abs_diff(os.l).max(oq.l.abs_diff(ov.l));
+            let k_hi = (op.l + os.l).min(oq.l + ov.l).min(k_coul_max);
+            let two_k_p1 = (2 * k + 1) as f64;
+            for (kp, b_r_kp) in b_r_eff.iter().enumerate().take(k_hi + 1).skip(k_lo) {
+                if !(op.l + os.l + kp).is_multiple_of(2) || !(oq.l + ov.l + kp).is_multiple_of(2) {
+                    continue;
+                }
+                let w6 = wigner6j(op.j, ov.j, k as f64, oq.j, os.j, kp as f64);
+                if w6 == 0.0 {
+                    continue;
+                }
+                if let (Some(bps), Some(bqr)) =
+                    (t1_coul.b_factor(kp, p, s_ket), b_r_kp[q].as_deref())
+                {
+                    let mut dot = 0.0;
+                    for (x, y) in bps.iter().zip(bqr.iter()) {
+                        dot += x * y;
+                    }
+                    val += two_k_p1 * w6 * phase_int(kp as i32) * dot;
+                }
+            }
+            val
+        };
+
+        type PhByK = Vec<[Mat<f64>; 2]>;
+        let (ph1_by_k, ph2_by_k): (PhByK, PhByK) = (0..=cs.k_max)
+            .into_par_iter()
+            .map(|k| {
+                let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+                let build_par = |par: usize| -> (Mat<f64>, Mat<f64>) {
+                    let blk = &hbar.w_ph_bar[k][par];
+                    let (v_rows, _) = &v_rows_by_k[k][par];
+                    let nv_act = v_rows.len();
+                    let nc_act = blk.rows.len();
+                    if nv_act == 0 || nc_act == 0 {
+                        return (
+                            Mat::<f64>::zeros(nv_act, nc_act),
+                            Mat::<f64>::zeros(nc_act, nv_act),
+                        );
+                    }
+                    let mut x_v = Mat::<f64>::zeros(nv_act, nc_act);
+                    for (r_idx, &im) in v_rows.iter().enumerate() {
+                        let m = cs.virt_indices[im];
+                        for (c_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                            let b = cs.core_indices[ib];
+                            let r = cs.virt_indices[ir];
+                            let xt = x_tilde_k_reff(k, m, b, r);
+                            if xt != 0.0 {
+                                let fac = phase_f(cs.orbs[b].j + cs.orbs[r].j + (k as f64) + 1.0)
+                                    * inv_2k1;
+                                x_v[(r_idx, c_idx)] = fac * xt;
+                            }
+                        }
+                    }
+                    let mut s_mat = Mat::<f64>::zeros(nc_act, nv_act);
+                    for (r_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                        for (c_idx, &im) in v_rows.iter().enumerate() {
+                            let val = s2_tilde.get(k, 0, ib, im, ir);
+                            if val != 0.0 {
+                                s_mat[(r_idx, c_idx)] = val;
+                            }
+                        }
+                    }
+                    (
+                        crate::linalg::matmul(&x_v, &t_ph_mats[k][par]),
+                        crate::linalg::matmul(&blk.mat, &s_mat),
+                    )
+                };
+                let (p1_0, p2_0) = build_par(0);
+                let (p1_1, p2_1) = build_par(1);
+                ([p1_0, p1_1], [p2_0, p2_1])
+            })
+            .unzip();
+
+        let c_b_vec: Vec<(usize, f64)> = core_kap_v
+            .iter()
+            .map(|&(ib, _)| {
+                let mut f_br = 0.0;
+                if let Some(vm_list) = vm_list_opt {
+                    for &(pr, _) in vm_list {
+                        let rr = if pr == v_pos { 1.0 } else { s1[pr] };
+                        if rr != 0.0 {
+                            f_br += hbar.f_ar[ib * nv + pr] * rr;
+                        }
+                    }
+                }
+                (ib, f_br + g_bv[ib])
+            })
+            .collect();
+
+        let val_updates: Vec<(usize, Vec<f64>)> = (0..nc)
+            .into_par_iter()
+            .map(|ia| {
+                let a = cs.core_indices[ia];
+                let oa = &cs.orbs[a];
+                let par_va = (ov.l + oa.l) % 2;
+                let (pp_k, z_bc_by_j) =
+                    compute_pp_ladder_and_z_cd(cs, t1_coul, v_idx, a, |k, ir, is_| {
+                        s2.get(k, 0, ia, ir, is_)
+                    });
+                let hh_k = compute_hh_ladder_general(
+                    cs,
+                    ov.j,
+                    ov.l,
+                    oa.j,
+                    oa.l,
+                    &core.t2,
+                    |k, b, c| x_k_reff(k, b, c, a),
+                    Some(&z_bc_by_j),
+                );
+                let mut blk = vec![0.0; (cs.k_max + 1) * nv * nv];
+                for im in 0..nv {
+                    let m = cs.virt_indices[im];
+                    let om = &cs.orbs[m];
+                    let par_vm = (ov.l + om.l) % 2;
+                    let vr_m = cs.virt_pos_by_kap.get(&om.kappa);
+                    for in_ in 0..nv {
+                        let n = cs.virt_indices[in_];
+                        let on = &cs.orbs[n];
+                        if (om.l + on.l) % 2 != par_va {
+                            continue;
+                        }
+                        let vr_n = cs.virt_pos_by_kap.get(&on.kappa);
+                        let denom = ev + oa.energy_au - om.energy_au - on.energy_au + delta_e;
+                        let col_an = ia * nv + in_;
+                        for k in 0..=cs.k_max {
+                            let r_v = v_rows_by_k[k][par_vm].1[im];
+                            let c_a = x_tilde_ph[k][par_vm].row_of[col_an];
+                            if r_v == usize::MAX || c_a == usize::MAX {
+                                continue;
+                            }
+                            let idx = (k * nv + im) * nv + in_;
+                            let mut rhs = x_k_reff(k, m, n, a)
+                                + pp_k[idx]
+                                + hh_k[idx]
+                                + ph1_by_k[k][par_vm][(r_v, c_a)]
+                                + ph2_by_k[k][par_vm][(c_a, r_v)]
+                                + fb.delta_r2.get(k, 0, ia, im, in_);
+
+                            if let Some(list_m) = vr_m {
+                                for &(ir, _) in list_m {
+                                    let fmr = hbar.f_mr_bar[im * nv + ir];
+                                    if fmr != 0.0 {
+                                        rhs += fmr * s2.get(k, 0, ia, ir, in_);
+                                    }
+                                }
+                            }
+                            if let Some(list_n) = vr_n {
+                                for &(ir, _) in list_n {
+                                    let fnr = hbar.f_mr_bar[in_ * nv + ir];
+                                    if fnr != 0.0 {
+                                        rhs += fnr * s2.get(k, 0, ia, im, ir);
+                                    }
+                                }
+                            }
+                            for ib in 0..nc {
+                                let fba = hbar.f_ca_bar[ib * nc + ia];
+                                if fba != 0.0 {
+                                    rhs -= fba * s2.get(k, 0, ib, im, in_);
+                                }
+                            }
+                            for &(ib, cb) in &c_b_vec {
+                                if cb != 0.0 {
+                                    rhs -= cb * core.t2.get(k, ib, ia, im, in_);
+                                }
+                            }
+                            blk[idx] = rhs / denom;
+                        }
+                    }
+                }
+                (ia, blk)
+            })
+            .collect();
+
+        let ns1 = s1.len();
+        let mut max_diff = de_diff;
+        for im in 0..nv {
+            max_diff = max_diff.max((s1_new[im] - s1[im]).abs());
+        }
+        let mut x_old = Vec::with_capacity(ns1 + total_active_s2);
+        let mut x_new = Vec::with_capacity(ns1 + total_active_s2);
+        x_old.extend_from_slice(&s1);
+        x_new.extend_from_slice(&s1_new);
+        for (ia, blk) in &val_updates {
+            for &(blk_idx, s2_idx) in &val_active_masks[*ia] {
+                let old_val = s2.data[s2_idx];
+                let new_val = blk[blk_idx];
+                max_diff = max_diff.max((new_val - old_val).abs());
+                x_old.push(old_val);
+                x_new.push(new_val);
+            }
+        }
+        let x_next = diis.extrapolate(&x_old, &x_new, cfg.mixing);
+        s1.copy_from_slice(&x_next[..ns1]);
+        let mut off = ns1;
+        for (ia, _) in &val_updates {
+            for &(_, s2_idx) in &val_active_masks[*ia] {
+                s2.data[s2_idx] = x_next[off];
+                off += 1;
+            }
+        }
+        s2_tilde = build_val_s2_tilde(cs, v_idx, &s2);
+        final_res = max_diff;
+        if max_diff < cfg.tol {
+            break;
+        }
+    }
+
+    LccsdValence {
+        v_idx,
+        v_pos,
+        delta_e_au: delta_e,
+        delta_e_pt_au: last_e_t4_proj,
+        s1,
+        s2,
+        s2_tilde,
+        norm_n_v: ccsd.norm_n_v,
+        iterations: iters_done,
+        final_residual: final_res,
+    }
+}
+
+/// Output of the preconditioned single-RHS coupled-cluster Bloch R-matrix response solver
+/// (`solve_bloch_rmatrix_cc_response_batch`) at one target energy `e_au`.
+#[derive(Debug, Clone)]
+pub struct BlochCcResponse {
+    /// Converged `P`-space Bloch scattering vector `c_p` solving
+    /// `(diag(eps_P - E) + Sigma_extra + Sigma^CC(E)) c_p = u_br`.
+    pub c_p: Col<f64>,
+    /// Exact Bloch R-matrix term `0.5 * u_br^T c_p` (from the converged `EA-CCSD` or `EA-CCSDT-1b` solve).
+    pub r_val: f64,
+    /// Perturbative `(T)` energy expectation `<c_p | pT + B33 + E_T4 | c_p>` (only populated when
+    /// `iterate_t1b = false` and `t4_cache.is_some()`; already iterated into `r_val` when `iterate_t1b = true`).
+    pub e_triples_pert: f64,
+    /// 4th-order core `3p3h` Pauli-blocking energy expectation `<c_p | T_block(E) | c_p>` (always `>= 0`).
+    pub e_t_block: f64,
+    /// Exact 1st-order Bloch R-matrix triples shift `-0.5 * (e_triples_pert + e_t_block)` (or Padé-resummed
+    /// `r_val / (1 + e_tot / (2 * r_val)) - r_val` when `r_val` is pole-dominated).
+    pub dr_t_block: f64,
+    pub iterations: usize,
+    pub final_residual: f64,
+}
+
+/// Preconditioned single-RHS coupled-cluster Bloch R-matrix response solver for channel `kappa`
+/// across a batch of `(energy_au, sigma_extra_p, m_precond)` points (e.g., `[e0, e1, e2]` right
+/// up to ionization threshold `E -> 0` inside the compact `r_0 = 24 / Z_net` Dirac-Bloch box).
+///
+/// Directly solves the exact coupled block linear system
+///   `[diag(eps_P - E) + Sigma_extra + Sigma^CC(E)] c_p = u_br`
+/// for the SINGLE Bloch scattering vector `c_p` (`R(E) = 0.5 * u_br^T c_p`) preconditioned by
+/// `m_precond = diag(eps_P - E) + Sigma^(inf, full)(E)` (`~18x` faster than assembling the full
+/// `n_br x n_br` self-energy matrix while reproducing `0.5 * u_br^T (diag(eps_P - E) + Sigma_extra
+/// + Sigma^CC(E))^{-1} u_br` to `< 1e-11`!).
+///
+/// Modes:
+/// - `t4_cache = None`, `include_pt_in_s1 = false`: exact `EA-CCSD` Bloch R-matrix.
+/// - `t4_cache = None`, `include_pt_in_s1 = true`: exact `CCSDvT` Bloch R-matrix.
+/// - `t4_cache = Some(cache)`: full iterative on-the-fly **`EA-CCSDT-1b`** Bloch R-matrix
+///   (exact `S_3 -> S_1` + `S_3 -> S_2` at shifted threshold energy `E`) plus `<c_p | T_block(E) | c_p>`!
+#[allow(clippy::too_many_arguments)]
+pub fn solve_bloch_rmatrix_cc_response_batch(
+    cs: &CoulombSpace,
+    cc_core: &CcsdCore,
+    t4_cache: Option<&T4CoreCache>,
+    kappa: i32,
+    u_br: &Col<f64>,
+    points: &[(f64, &Mat<f64>, &Mat<f64>)],
+    cfg: &LccsdConfig,
+    include_pt_in_s1: bool,
+    iterate_t1b: bool,
+) -> Option<Vec<BlochCcResponse>> {
+    let vm_list = cs.virt_pos_by_kap.get(&kappa)?;
+    let n_br = u_br.nrows().min(vm_list.len());
+    if n_br == 0 || points.is_empty() {
+        return None;
+    }
+    let br_ids: Vec<usize> = vm_list[..n_br].iter().map(|&(_, id)| id).collect();
+    let q1_empty = n_br == vm_list.len();
+    let w_rep = br_ids[0];
+    let ov_rep = &cs.orbs[w_rep];
+    let jv = ov_rep.j;
+    let lv = ov_rep.l;
+    let two_jv_p1 = 2.0 * jv + 1.0;
+
+    let core = &cc_core.core;
+    let hbar = &cc_core.hbar;
+    let t1_coul = &hbar.t1_coul;
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let n_orb = cs.orbs.len();
+    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+
+    let x_tilde_ph = &core.x_tilde_ph;
+    let v_rows_by_k: Vec<[(Vec<usize>, Vec<usize>); 2]> = (0..=cs.k_max)
+        .map(|k| {
+            let build_v = |par: usize| -> (Vec<usize>, Vec<usize>) {
+                let mut rows = Vec::new();
+                let mut row_of = vec![usize::MAX; nv];
+                for (im, slot) in row_of.iter_mut().enumerate().take(nv) {
+                    let m = cs.virt_indices[im];
+                    if (lv + cs.orbs[m].l) % 2 != par {
+                        continue;
+                    }
+                    let jm = cs.orbs[m].j;
+                    if (k as f64) < (jm - jv).abs() - 1.0e-9 || (k as f64) > jm + jv + 1.0e-9 {
+                        continue;
+                    }
+                    *slot = rows.len();
+                    rows.push(im);
+                }
+                (rows, row_of)
+            };
+            [build_v(0), build_v(1)]
+        })
+        .collect();
+
+    let t_ph_mats: Vec<[Mat<f64>; 2]> = (0..=cs.k_max)
+        .into_par_iter()
+        .map(|k| {
+            let build_par = |par: usize| -> Mat<f64> {
+                let blk = &x_tilde_ph[k][par];
+                let nc_act = blk.rows.len();
+                let mut t_mat = Mat::<f64>::zeros(nc_act, nc_act);
+                for (r_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                    for (c_idx, &(ia, in_)) in blk.rows.iter().enumerate() {
+                        let val = core.t2_tilde.get(k, ib, ia, ir, in_);
+                        if val != 0.0 {
+                            t_mat[(r_idx, c_idx)] = val;
+                        }
+                    }
+                }
+                t_mat
+            };
+            [build_par(0), build_par(1)]
+        })
+        .collect();
+
+    let core_kap_v: Vec<(usize, usize)> = (0..nc)
+        .filter_map(|ib| {
+            let b = cs.core_indices[ib];
+            (cs.orbs[b].kappa == kappa).then_some((ib, b))
+        })
+        .collect();
+
+    let val_active_masks: Vec<Vec<(usize, usize)>> = (0..nc)
+        .into_par_iter()
+        .map(|ia| {
+            let a = cs.core_indices[ia];
+            let par_va = (lv + cs.orbs[a].l) % 2;
+            let mut entries = Vec::new();
+            for im in 0..nv {
+                let lm = cs.orbs[cs.virt_indices[im]].l;
+                let par_vm = (lv + lm) % 2;
+                for in_ in 0..nv {
+                    if (lm + cs.orbs[cs.virt_indices[in_]].l) % 2 != par_va {
+                        continue;
+                    }
+                    let col_an = ia * nv + in_;
+                    for k in 0..=cs.k_max {
+                        if v_rows_by_k[k][par_vm].1[im] != usize::MAX
+                            && x_tilde_ph[k][par_vm].row_of[col_an] != usize::MAX
+                        {
+                            let blk_idx = (k * nv + im) * nv + in_;
+                            let s2_idx = ((k * nc + ia) * nv + im) * nv + in_;
+                            entries.push((blk_idx, s2_idx));
+                        }
+                    }
+                }
+            }
+            entries
+        })
+        .collect();
+    let total_active_s2: usize = val_active_masks.iter().map(Vec::len).sum();
+
+    let do_iter_t1b = iterate_t1b && t4_cache.is_some();
+    let use_pt = include_pt_in_s1 && !do_iter_t1b && t4_cache.is_none();
+    let hh_all_m: Vec<Vec<Vec<f64>>> = if use_pt {
+        vm_list
+            .iter()
+            .map(|&(_, m_orb)| {
+                (0..nc)
+                    .into_par_iter()
+                    .map(|ia| {
+                        compute_hh_ladder_for_hole_pair(cs, m_orb, cs.core_indices[ia], &core.t2)
+                    })
+                    .collect()
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+    type Ph1PtEntry = Option<(Mat<f64>, Vec<Mat<f64>>)>;
+    let ph1_pt_data: Vec<[Ph1PtEntry; 2]> = if use_pt {
+        (0..=cs.k_max)
+            .into_par_iter()
+            .map(|k| {
+                let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+                let build_par = |par: usize| -> Ph1PtEntry {
+                    let blk = &x_tilde_ph[k][par];
+                    let (v_rows, _) = &v_rows_by_k[k][par];
+                    let nv_act = v_rows.len();
+                    let nc_act = blk.rows.len();
+                    if nv_act == 0 || nc_act == 0 {
+                        return None;
+                    }
+                    let t_mat_t = t_ph_mats[k][par].transpose().to_owned();
+                    let x_m_list: Vec<Mat<f64>> = vm_list
+                        .iter()
+                        .map(|&(_, m_orb)| {
+                            let mut xm = Mat::<f64>::zeros(nv_act, nc_act);
+                            for (r_idx, &im_r) in v_rows.iter().enumerate() {
+                                let r_orb = cs.virt_indices[im_r];
+                                for (c_idx, &(ib, is_)) in blk.rows.iter().enumerate() {
+                                    let b = cs.core_indices[ib];
+                                    let s = cs.virt_indices[is_];
+                                    let xt = cs.x_tilde_k(k, r_orb, b, m_orb, s);
+                                    if xt != 0.0 {
+                                        let fac =
+                                            phase_f(cs.orbs[b].j + cs.orbs[s].j + (k as f64) + 1.0)
+                                                * inv_2k1;
+                                        xm[(r_idx, c_idx)] = fac * xt;
+                                    }
+                                }
+                            }
+                            xm
+                        })
+                        .collect();
+                    Some((t_mat_t, x_m_list))
+                };
+                [build_par(0), build_par(1)]
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+
+    let eval_rhs_pt_all_m = |s2t: &DoublesTensor| -> Vec<f64> {
+        let mut rhs_pt = vec![0.0; vm_list.len()];
+        for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+            for ia in 0..nc {
+                let a = cs.core_indices[ia];
+                let ea = cs.orbs[a].energy_au;
+                let ja = cs.orbs[a].j;
+                let fac = ((2.0 * ja + 1.0) / two_jv_p1).sqrt();
+                for in_ in 0..nv {
+                    let tna = core.t1[ia * nv + in_];
+                    if tna == 0.0 {
+                        continue;
+                    }
+                    let s0 = s2t.get(0, 0, ia, pm, in_);
+                    if s0 != 0.0 {
+                        let en = cs.orbs[cs.virt_indices[in_]].energy_au;
+                        rhs_pt[loc_m] += fac * (ea - en) * tna * s0;
+                    }
+                }
+            }
+        }
+        let ph1_add: Vec<Vec<f64>> = (0..=cs.k_max)
+            .into_par_iter()
+            .map(|k| {
+                let inv_den = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
+                let mut acc = vec![0.0; vm_list.len()];
+                for par in 0..2 {
+                    let Some((t_mat_t, x_m_list)) = &ph1_pt_data[k][par] else {
+                        continue;
+                    };
+                    let blk = &x_tilde_ph[k][par];
+                    let (v_rows, _) = &v_rows_by_k[k][par];
+                    let nv_act = v_rows.len();
+                    let nc_act = blk.rows.len();
+                    let mut s_mat = Mat::<f64>::zeros(nv_act, nc_act);
+                    for (r_idx, &im_r) in v_rows.iter().enumerate() {
+                        for (c_idx, &(ia, in_s)) in blk.rows.iter().enumerate() {
+                            let val = s2t.get(k, 0, ia, im_r, in_s);
+                            if val != 0.0 {
+                                s_mat[(r_idx, c_idx)] = val;
+                            }
+                        }
+                    }
+                    let st_mat = crate::linalg::matmul(&s_mat, t_mat_t);
+                    for (loc_m, xm) in x_m_list.iter().enumerate() {
+                        acc[loc_m] += inv_den * crate::linalg::frobenius_dot(xm, &st_mat);
+                    }
+                }
+                acc
+            })
+            .collect();
+        for v_k in ph1_add {
+            for loc_m in 0..vm_list.len() {
+                rhs_pt[loc_m] += v_k[loc_m];
+            }
+        }
+        let hh_add: Vec<f64> = (0..vm_list.len())
+            .into_par_iter()
+            .map(|loc_m| {
+                let mut sum = 0.0;
+                for (ia, hh_k) in hh_all_m[loc_m].iter().enumerate().take(nc) {
+                    for k in 0..=cs.k_max {
+                        let inv_den = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
+                        let k_off = k * nv * nv;
+                        let mut s = 0.0;
+                        for im in 0..nv {
+                            let row = k_off + im * nv;
+                            for in_ in 0..nv {
+                                let st = s2t.get(k, 0, ia, im, in_);
+                                if st != 0.0 {
+                                    s += st * hh_k[row + in_];
+                                }
+                            }
+                        }
+                        sum += inv_den * s;
+                    }
+                }
+                sum
+            })
+            .collect();
+        for loc_m in 0..vm_list.len() {
+            rhs_pt[loc_m] += hh_add[loc_m];
+        }
+        rhs_pt
+    };
+
+    let u_norm = crate::linalg::dot(u_br.as_ref(), u_br.as_ref()).sqrt();
+    if u_norm < 1.0e-30 {
+        return Some(
+            points
+                .iter()
+                .map(|_| BlochCcResponse {
+                    c_p: Col::<f64>::zeros(n_br),
+                    r_val: 0.0,
+                    e_triples_pert: 0.0,
+                    e_t_block: 0.0,
+                    dr_t_block: 0.0,
+                    iterations: 0,
+                    final_residual: 0.0,
+                })
+                .collect(),
+        );
+    }
+    let mut u_hat = Col::<f64>::zeros(n_br);
+    for i in 0..n_br {
+        u_hat[i] = u_br[i] / u_norm;
+    }
+
+    let eps_p: Vec<f64> = br_ids.iter().map(|&id| cs.orbs[id].energy_au).collect();
+    let mut s1_out = vec![0.0_f64; nv];
+    let mut s2 = DoublesTensor::zeros(cs.k_max, 1, nc, nv);
+    let mut s2_tilde = DoublesTensor::zeros(cs.k_max, 1, nc, nv);
+    let mut has_warm_s2 = false;
+    let mut out_vec = Vec::with_capacity(points.len());
+
+    for (pt_idx, &(e_au, sigma_extra_p, m_precond)) in points.iter().enumerate() {
+        let lu_pre = crate::linalg::LuFactor::new(m_precond);
+        let mut c_hat = lu_pre.solve_vec(&u_hat)?;
+        if !has_warm_s2 {
+            // Initialize `s2` linearly from `c_hat`
+            for ia in 0..nc {
+                let a = cs.core_indices[ia];
+                let ea = cs.orbs[a].energy_au;
+                for im in 0..nv {
+                    let m = cs.virt_indices[im];
+                    let em = cs.orbs[m].energy_au;
+                    for in_ in 0..nv {
+                        let n = cs.virt_indices[in_];
+                        let en = cs.orbs[n].energy_au;
+                        let denom = e_au + ea - em - en;
+                        if denom.abs() < 1.0e-12 {
+                            continue;
+                        }
+                        for k in 0..=cs.k_max {
+                            let mut x = 0.0;
+                            for i in 0..n_br {
+                                let ci = c_hat[i];
+                                if ci != 0.0 {
+                                    x += ci * cs.x_k(k, m, n, br_ids[i], a);
+                                }
+                            }
+                            if x != 0.0 {
+                                s2.set(k, 0, ia, im, in_, x / denom);
+                            }
+                        }
+                    }
+                }
+            }
+            s2_tilde = build_val_s2_tilde(cs, w_rep, &s2);
+            has_warm_s2 = true;
+        }
+
+        // On the first energy point, run Phase 0 (`EA-CCSD` / `CCSDvT`) then Phase 1 (`EA-CCSDT-1b`)
+        // when `do_iter_t1b` is true. On subsequent energy points `pt_idx > 0`, `s2` is already
+        // warm-started from the converged `EA-CCSDT-1b` state of the previous nearby energy, so
+        // jump straight to Phase 1 (converging in ~3-4 iterations!).
+        let start_phase = if do_iter_t1b && pt_idx > 0 { 1usize } else { 0usize };
+        let n_phases = if do_iter_t1b { 2usize } else { 1usize };
+        let mut total_iters = 0usize;
+        let mut final_res = 1.0_f64;
+
+        for phase in start_phase..n_phases {
+            let use_t1b = phase == 1;
+            let mut diis = DiisMixer::new(6);
+            let max_it = if use_t1b { cfg.max_iters.min(16) } else { cfg.max_iters };
+            let phase_tol = if use_t1b { cfg.tol.max(1.0e-6) } else { cfg.tol };
+
+            for _iter in 0..max_it {
+                total_iters += 1;
+
+                let mut active_r: Vec<(usize, f64)> = Vec::with_capacity(vm_list.len());
+                for (i, &(_, r_orb)) in vm_list[..n_br].iter().enumerate() {
+                    let rr = c_hat[i];
+                    if rr.abs() > 1.0e-18 {
+                        active_r.push((r_orb, rr));
+                    }
+                }
+                if !q1_empty {
+                    for &(pr, r_orb) in &vm_list[n_br..] {
+                        let rr = s1_out[pr];
+                        if rr.abs() > 1.0e-18 {
+                            active_r.push((r_orb, rr));
+                        }
+                    }
+                }
+
+                let fb_opt = if use_t1b {
+                    Some(eval_ea_ccsdt1b_feedback(
+                        cs,
+                        t4_cache.unwrap(),
+                        w_rep,
+                        e_au,
+                        &active_r,
+                        &s2_tilde,
+                        true,
+                        true,
+                        true,
+                    ))
+                } else {
+                    None
+                };
+
+                // 1. Evaluate `rhs_s1` on all `vm_list` and `g_bv` on `core_kap_v`
+                let mut rhs_s1 = vec![0.0; nv];
+                let mut g_bv = vec![0.0; nc];
+                for &(pm, _) in vm_list {
+                    let mut acc = fb_opt.as_ref().map_or(0.0, |fb| fb.delta_r1[pm]);
+                    for (i, &(pr, _)) in vm_list[..n_br].iter().enumerate() {
+                        let rr = c_hat[i];
+                        if rr != 0.0 {
+                            acc += hbar.f_mr_bar[pm * nv + pr] * rr;
+                        }
+                    }
+                    if !q1_empty {
+                        for &(pr, _) in &vm_list[n_br..] {
+                            let rr = s1_out[pr];
+                            if rr != 0.0 {
+                                acc += hbar.f_mr_bar[pm * nv + pr] * rr;
+                            }
+                        }
+                    }
+                    for ia in 0..nc {
+                        let a = cs.core_indices[ia];
+                        let oa = &cs.orbs[a];
+                        let Some(vr_list) = cs.virt_pos_by_kap.get(&oa.kappa) else {
+                            continue;
+                        };
+                        let fac = ((2.0 * oa.j + 1.0) / two_jv_p1).sqrt();
+                        for &(ir, _) in vr_list {
+                            let far = hbar.f_ar[ia * nv + ir];
+                            if far != 0.0 {
+                                acc += fac * s2_tilde.get(0, 0, ia, pm, ir) * far;
+                            }
+                        }
+                    }
+                    rhs_s1[pm] = acc;
+                }
+
+                let add_by_k: Vec<(Vec<f64>, Vec<f64>)> = (0..=k_coul_max)
+                    .into_par_iter()
+                    .map(|k| {
+                        let rk = cs.rank(k);
+                        let mut loc_rhs = vec![0.0; vm_list.len()];
+                        let mut loc_g = vec![0.0; core_kap_v.len()];
+                        if rk == 0 {
+                            return (loc_rhs, loc_g);
+                        }
+                        let inv_dk = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
+                        let mut w_vec = vec![0.0; rk];
+                        for ib in 0..nc {
+                            let b = cs.core_indices[ib];
+                            let jb = cs.orbs[b].j;
+                            let s_active: Vec<(usize, f64, &[f64])> = (0..nv)
+                                .filter_map(|is_| {
+                                    let s = cs.virt_indices[is_];
+                                    let bs = t1_coul.b_factor(k, b, s)?;
+                                    Some((is_, phase_f(cs.orbs[s].j - 0.5), bs))
+                                })
+                                .collect();
+                            if s_active.is_empty() {
+                                continue;
+                            }
+                            for ir in 0..nv {
+                                let r = cs.virt_indices[ir];
+                                if t1_coul.b_factor(k, w_rep, r).is_none() {
+                                    continue;
+                                }
+                                let jr = cs.orbs[r].j;
+                                w_vec.fill(0.0);
+                                let mut any_nz = false;
+                                for &(is_, ph_s, bs) in &s_active {
+                                    let st = s2_tilde.get(k, 0, ib, ir, is_);
+                                    if st != 0.0 {
+                                        any_nz = true;
+                                        let coef = ph_s * st;
+                                        for alpha in 0..rk {
+                                            w_vec[alpha] += coef * bs[alpha];
+                                        }
+                                    }
+                                }
+                                if !any_nz {
+                                    continue;
+                                }
+                                let pref = phase_f(jv + jb + jr + 0.5 + k as f64) * inv_dk;
+                                for (loc_m, &(_, m)) in vm_list.iter().enumerate() {
+                                    let bmr = t1_coul.b_factor(k, m, r).unwrap();
+                                    let mut dot = 0.0;
+                                    for alpha in 0..rk {
+                                        dot += bmr[alpha] * w_vec[alpha];
+                                    }
+                                    loc_rhs[loc_m] += pref * dot;
+                                }
+                                for (loc_b, &(_, c_orb)) in core_kap_v.iter().enumerate() {
+                                    let bcr = cs.b_factor(k, c_orb, r).unwrap();
+                                    let mut dot = 0.0;
+                                    for alpha in 0..rk {
+                                        dot += bcr[alpha] * w_vec[alpha];
+                                    }
+                                    loc_g[loc_b] += pref * dot;
+                                }
+                            }
+                        }
+                        (loc_rhs, loc_g)
+                    })
+                    .collect();
+                for (v_k, g_k) in add_by_k {
+                    for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+                        rhs_s1[pm] += v_k[loc_m];
+                    }
+                    for (loc_b, &(ib, _)) in core_kap_v.iter().enumerate() {
+                        g_bv[ib] += g_k[loc_b];
+                    }
+                }
+                if use_pt && !use_t1b {
+                    let rhs_pt = eval_rhs_pt_all_m(&s2_tilde);
+                    for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+                        rhs_s1[pm] += rhs_pt[loc_m];
+                    }
+                }
+
+                // 2. Preconditioned `P`-space update `c_new = c_hat - M_pre^{-1} r_P` and `Q_1` update
+                let mut r_p = Col::<f64>::zeros(n_br);
+                let sig_c = crate::linalg::matvec(sigma_extra_p, &c_hat);
+                let mut max_rp = 0.0_f64;
+                for i in 0..n_br {
+                    let pm = vm_list[i].0;
+                    let ri = (eps_p[i] - e_au) * c_hat[i] + sig_c[i] + rhs_s1[pm] - u_hat[i];
+                    r_p[i] = ri;
+                    max_rp = max_rp.max(ri.abs());
+                }
+                let dc = lu_pre.solve_vec(&r_p)?;
+                let mut c_new = Col::<f64>::zeros(n_br);
+                let mut max_diff = max_rp;
+                for i in 0..n_br {
+                    c_new[i] = c_hat[i] - dc[i];
+                    max_diff = max_diff.max(dc[i].abs());
+                }
+
+                let mut s1_new = vec![0.0; nv];
+                if !q1_empty {
+                    for &(pm, m_orb) in &vm_list[n_br..] {
+                        let denom = e_au - cs.orbs[m_orb].energy_au;
+                        if denom.abs() > 1.0e-12 {
+                            s1_new[pm] = rhs_s1[pm] / denom;
+                        }
+                        max_diff = max_diff.max((s1_new[pm] - s1_out[pm]).abs());
+                    }
+                }
+
+                // 3. Doubles `s2` update at fixed `e_au`
+                let b_r_eff: Vec<Vec<Option<Vec<f64>>>> = (0..=k_coul_max)
+                    .into_par_iter()
+                    .map(|k| {
+                        let rk = cs.rank(k);
+                        let mut vec_p: Vec<Option<Vec<f64>>> = vec![None; n_orb];
+                        if rk == 0 {
+                            return vec_p;
+                        }
+                        for (p, slot) in vec_p.iter_mut().enumerate().take(n_orb) {
+                            if t1_coul.b_factor(k, p, w_rep).is_none() {
+                                continue;
+                            }
+                            let mut acc = vec![0.0; rk];
+                            for &(r_orb, rr) in &active_r {
+                                let bf = t1_coul.b_factor(k, p, r_orb).unwrap();
+                                for alpha in 0..rk {
+                                    acc[alpha] += rr * bf[alpha];
+                                }
+                            }
+                            *slot = Some(acc);
+                        }
+                        vec_p
+                    })
+                    .collect();
+
+                let x_k_reff = |k: usize, p: usize, q: usize, s_ket: usize| -> f64 {
+                    let (Some(bpr), Some(bqs)) = (
+                        b_r_eff.get(k).and_then(|v| v[p].as_deref()),
+                        t1_coul.b_factor(k, q, s_ket),
+                    ) else {
+                        return 0.0;
+                    };
+                    let mut dot = 0.0;
+                    for (x, y) in bpr.iter().zip(bqs.iter()) {
+                        dot += x * y;
+                    }
+                    phase_int(k as i32) * dot
+                };
+                // Precompute exchange contractions `ex_mr_b[kp][loc_b * nv * nv + im * nv + ir] = (-1)^kp * dot(B_kp(m, r), b_r_eff[kp][b])`
+                // ONCE per iteration via BLAS-3 GEMM (`~40x` faster than recomputing dot products inside `x_tilde_k_reff`!).
+                let ex_mr_b: Vec<(Vec<usize>, Vec<f64>)> = (0..=k_coul_max)
+                    .into_par_iter()
+                    .map(|kp| {
+                        let rkp = cs.rank(kp);
+                        let mut b_slot = vec![usize::MAX; nc];
+                        if rkp == 0 {
+                            return (b_slot, Vec::new());
+                        }
+                        let mut act_b: Vec<(usize, &[f64])> = Vec::new();
+                        for ib in 0..nc {
+                            if let Some(bv) = b_r_eff[kp][cs.core_indices[ib]].as_deref() {
+                                b_slot[ib] = act_b.len();
+                                act_b.push((ib, bv));
+                            }
+                        }
+                        if act_b.is_empty() {
+                            return (b_slot, Vec::new());
+                        }
+                        let nb_act = act_b.len();
+                        let mut b_mat = Mat::<f64>::zeros(rkp, nb_act);
+                        for (col, &(_, bv)) in act_b.iter().enumerate() {
+                            crate::linalg::mat_col_as_slice_mut(&mut b_mat, col)
+                                .copy_from_slice(bv);
+                        }
+                        let mut mr_pairs: Vec<(usize, usize)> = Vec::new();
+                        for im in 0..nv {
+                            let m = cs.virt_indices[im];
+                            for ir in 0..nv {
+                                let r = cs.virt_indices[ir];
+                                if t1_coul.b_factor(kp, m, r).is_some() {
+                                    mr_pairs.push((im, ir));
+                                }
+                            }
+                        }
+                        if mr_pairs.is_empty() {
+                            return (b_slot, Vec::new());
+                        }
+                        let mut b_mr = Mat::<f64>::zeros(rkp, mr_pairs.len());
+                        for (col, &(im, ir)) in mr_pairs.iter().enumerate() {
+                            let bf = t1_coul
+                                .b_factor(kp, cs.virt_indices[im], cs.virt_indices[ir])
+                                .unwrap();
+                            crate::linalg::mat_col_as_slice_mut(&mut b_mr, col).copy_from_slice(bf);
+                        }
+                        let prod = crate::linalg::matmul_tr_a(&b_mr, &b_mat); // n_mr x nb_act
+                        let ph_kp = phase_int(kp as i32);
+                        let mut flat = vec![0.0_f64; nb_act * nv * nv];
+                        for loc_b in 0..nb_act {
+                            let b_off = loc_b * nv * nv;
+                            let col_s = crate::linalg::mat_col_as_slice(&prod, loc_b);
+                            for (p_idx, &(im, ir)) in mr_pairs.iter().enumerate() {
+                                flat[b_off + im * nv + ir] = ph_kp * col_s[p_idx];
+                            }
+                        }
+                        (b_slot, flat)
+                    })
+                    .collect();
+
+                type PhByK = Vec<[Mat<f64>; 2]>;
+                let (ph1_by_k, ph2_by_k): (PhByK, PhByK) = (0..=cs.k_max)
+                    .into_par_iter()
+                    .map(|k| {
+                        let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+                        let two_k_p1 = (2 * k + 1) as f64;
+                        let rk = if k <= k_coul_max { cs.rank(k) } else { 0 };
+                        let ph_k = phase_int(k as i32);
+                        let build_par = |par: usize| -> (Mat<f64>, Mat<f64>) {
+                            let blk = &hbar.w_ph_bar[k][par];
+                            let (v_rows, _) = &v_rows_by_k[k][par];
+                            let nv_act = v_rows.len();
+                            let nc_act = blk.rows.len();
+                            if nv_act == 0 || nc_act == 0 {
+                                return (
+                                    Mat::<f64>::zeros(nv_act, nc_act),
+                                    Mat::<f64>::zeros(nc_act, nv_act),
+                                );
+                            }
+                            let mut x_v = Mat::<f64>::zeros(nv_act, nc_act);
+                            // 1. Direct `X_k` term via one BLAS-3 GEMM `B_m^T * B_br`
+                            if rk > 0 {
+                                let mut b_m = Mat::<f64>::zeros(rk, nv_act);
+                                let mut any_m = false;
+                                for (r_idx, &im) in v_rows.iter().enumerate() {
+                                    if let Some(bm) = b_r_eff[k][cs.virt_indices[im]].as_deref() {
+                                        crate::linalg::mat_col_as_slice_mut(&mut b_m, r_idx)
+                                            .copy_from_slice(bm);
+                                        any_m = true;
+                                    }
+                                }
+                                if any_m {
+                                    let mut b_br = Mat::<f64>::zeros(rk, nc_act);
+                                    let mut any_br = false;
+                                    for (c_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                                        if let Some(bf) = t1_coul.b_factor(
+                                            k,
+                                            cs.core_indices[ib],
+                                            cs.virt_indices[ir],
+                                        ) {
+                                            crate::linalg::mat_col_as_slice_mut(&mut b_br, c_idx)
+                                                .copy_from_slice(bf);
+                                            any_br = true;
+                                        }
+                                    }
+                                    if any_br {
+                                        let dir = crate::linalg::matmul_tr_a(&b_m, &b_br);
+                                        for c_idx in 0..nc_act {
+                                            let dcol = crate::linalg::mat_col_as_slice(&dir, c_idx);
+                                            let xcol = crate::linalg::mat_col_as_slice_mut(
+                                                &mut x_v, c_idx,
+                                            );
+                                            for r_idx in 0..nv_act {
+                                                xcol[r_idx] = ph_k * dcol[r_idx];
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            // 2. Exchange `kp` terms via zero-dot-product table lookups in `ex_mr_b`
+                            for (c_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                                let b = cs.core_indices[ib];
+                                let r = cs.virt_indices[ir];
+                                let ob = &cs.orbs[b];
+                                let or_ = &cs.orbs[r];
+                                let fac = phase_f(ob.j + or_.j + (k as f64) + 1.0) * inv_2k1;
+                                let xcol = crate::linalg::mat_col_as_slice_mut(&mut x_v, c_idx);
+                                for (r_idx, &im) in v_rows.iter().enumerate() {
+                                    let om = &cs.orbs[cs.virt_indices[im]];
+                                    let k_lo = om.l.abs_diff(or_.l).max(ob.l.abs_diff(lv));
+                                    let k_hi = (om.l + or_.l).min(ob.l + lv).min(k_coul_max);
+                                    let mut xt = xcol[r_idx];
+                                    for (kp, (b_slot, flat)) in
+                                        ex_mr_b.iter().enumerate().take(k_hi + 1).skip(k_lo)
+                                    {
+                                        let loc_b = b_slot[ib];
+                                        if loc_b == usize::MAX || flat.is_empty() {
+                                            continue;
+                                        }
+                                        let val_dot = flat[loc_b * nv * nv + im * nv + ir];
+                                        if val_dot == 0.0 {
+                                            continue;
+                                        }
+                                        let w6 =
+                                            wigner6j(om.j, jv, k as f64, ob.j, or_.j, kp as f64);
+                                        if w6 != 0.0 {
+                                            xt += two_k_p1 * w6 * val_dot;
+                                        }
+                                    }
+                                    xcol[r_idx] = fac * xt;
+                                }
+                            }
+                            let mut s_mat = Mat::<f64>::zeros(nc_act, nv_act);
+                            for (r_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                                for (c_idx, &im) in v_rows.iter().enumerate() {
+                                    let val = s2_tilde.get(k, 0, ib, im, ir);
+                                    if val != 0.0 {
+                                        s_mat[(r_idx, c_idx)] = val;
+                                    }
+                                }
+                            }
+                            (
+                                crate::linalg::matmul(&x_v, &t_ph_mats[k][par]),
+                                crate::linalg::matmul(&blk.mat, &s_mat),
+                            )
+                        };
+                        let (p1_0, p2_0) = build_par(0);
+                        let (p1_1, p2_1) = build_par(1);
+                        ([p1_0, p1_1], [p2_0, p2_1])
+                    })
+                    .unzip();
+
+                let c_b_vec: Vec<(usize, f64)> = core_kap_v
+                    .iter()
+                    .map(|&(ib, _)| {
+                        let mut f_br = 0.0;
+                        for (i, &(pr, _)) in vm_list[..n_br].iter().enumerate() {
+                            let rr = c_hat[i];
+                            if rr != 0.0 {
+                                f_br += hbar.f_ar[ib * nv + pr] * rr;
+                            }
+                        }
+                        if !q1_empty {
+                            for &(pr, _) in &vm_list[n_br..] {
+                                let rr = s1_out[pr];
+                                if rr != 0.0 {
+                                    f_br += hbar.f_ar[ib * nv + pr] * rr;
+                                }
+                            }
+                        }
+                        (ib, f_br + g_bv[ib])
+                    })
+                    .collect();
+
+                let fb_r2_ref = fb_opt.as_ref().map(|fb| &fb.delta_r2);
+                let val_updates: Vec<(usize, Vec<f64>)> = (0..nc)
+                    .into_par_iter()
+                    .map(|ia| {
+                        let a = cs.core_indices[ia];
+                        let oa = &cs.orbs[a];
+                        let par_va = (lv + oa.l) % 2;
+                        let (pp_k, z_bc_by_j) =
+                            compute_pp_ladder_and_z_cd(cs, t1_coul, w_rep, a, |k, ir, is_| {
+                                s2.get(k, 0, ia, ir, is_)
+                            });
+                        let hh_k = compute_hh_ladder_general(
+                            cs,
+                            jv,
+                            lv,
+                            oa.j,
+                            oa.l,
+                            &core.t2,
+                            |k, b, c| x_k_reff(k, b, c, a),
+                            Some(&z_bc_by_j),
+                        );
+                        let mut blk = vec![0.0; (cs.k_max + 1) * nv * nv];
+                        for im in 0..nv {
+                            let m = cs.virt_indices[im];
+                            let om = &cs.orbs[m];
+                            let par_vm = (lv + om.l) % 2;
+                            let vr_m = cs.virt_pos_by_kap.get(&om.kappa);
+                            for in_ in 0..nv {
+                                let n = cs.virt_indices[in_];
+                                let on = &cs.orbs[n];
+                                if (om.l + on.l) % 2 != par_va {
+                                    continue;
+                                }
+                                let vr_n = cs.virt_pos_by_kap.get(&on.kappa);
+                                let denom = e_au + oa.energy_au - om.energy_au - on.energy_au;
+                                let col_an = ia * nv + in_;
+                                for k in 0..=cs.k_max {
+                                    let r_v = v_rows_by_k[k][par_vm].1[im];
+                                    let c_a = x_tilde_ph[k][par_vm].row_of[col_an];
+                                    if r_v == usize::MAX || c_a == usize::MAX {
+                                        continue;
+                                    }
+                                    let idx = (k * nv + im) * nv + in_;
+                                    let mut rhs = x_k_reff(k, m, n, a)
+                                        + pp_k[idx]
+                                        + hh_k[idx]
+                                        + ph1_by_k[k][par_vm][(r_v, c_a)]
+                                        + ph2_by_k[k][par_vm][(c_a, r_v)]
+                                        + fb_r2_ref.map_or(0.0, |dr| dr.get(k, 0, ia, im, in_));
+
+                                    if let Some(list_m) = vr_m {
+                                        for &(ir, _) in list_m {
+                                            let fmr = hbar.f_mr_bar[im * nv + ir];
+                                            if fmr != 0.0 {
+                                                rhs += fmr * s2.get(k, 0, ia, ir, in_);
+                                            }
+                                        }
+                                    }
+                                    if let Some(list_n) = vr_n {
+                                        for &(ir, _) in list_n {
+                                            let fnr = hbar.f_mr_bar[in_ * nv + ir];
+                                            if fnr != 0.0 {
+                                                rhs += fnr * s2.get(k, 0, ia, im, ir);
+                                            }
+                                        }
+                                    }
+                                    for ib in 0..nc {
+                                        let fba = hbar.f_ca_bar[ib * nc + ia];
+                                        if fba != 0.0 {
+                                            rhs -= fba * s2.get(k, 0, ib, im, in_);
+                                        }
+                                    }
+                                    for &(ib, cb) in &c_b_vec {
+                                        if cb != 0.0 {
+                                            rhs -= cb * core.t2.get(k, ib, ia, im, in_);
+                                        }
+                                    }
+                                    blk[idx] = rhs / denom;
+                                }
+                            }
+                        }
+                        (ia, blk)
+                    })
+                    .collect();
+
+                let n_q1 = if q1_empty { 0 } else { vm_list.len() - n_br };
+                let mut x_old = Vec::with_capacity(n_br + n_q1 + total_active_s2);
+                let mut x_new = Vec::with_capacity(n_br + n_q1 + total_active_s2);
+                for i in 0..n_br {
+                    x_old.push(c_hat[i]);
+                    x_new.push(c_new[i]);
+                }
+                if !q1_empty {
+                    for &(pm, _) in &vm_list[n_br..] {
+                        x_old.push(s1_out[pm]);
+                        x_new.push(s1_new[pm]);
+                    }
+                }
+                for (ia, blk) in &val_updates {
+                    for &(blk_idx, s2_idx) in &val_active_masks[*ia] {
+                        let old_val = s2.data[s2_idx];
+                        let new_val = blk[blk_idx];
+                        max_diff = max_diff.max((new_val - old_val).abs());
+                        x_old.push(old_val);
+                        x_new.push(new_val);
+                    }
+                }
+                let x_next = diis.extrapolate(&x_old, &x_new, cfg.mixing);
+                let mut off = 0usize;
+                for i in 0..n_br {
+                    c_hat[i] = x_next[off];
+                    off += 1;
+                }
+                if !q1_empty {
+                    for &(pm, _) in &vm_list[n_br..] {
+                        s1_out[pm] = x_next[off];
+                        off += 1;
+                    }
+                }
+                for (ia, _) in &val_updates {
+                    for &(_, s2_idx) in &val_active_masks[*ia] {
+                        s2.data[s2_idx] = x_next[off];
+                        off += 1;
+                    }
+                }
+                s2_tilde = build_val_s2_tilde(cs, w_rep, &s2);
+                final_res = max_diff;
+                if max_diff < phase_tol {
+                    break;
+                }
+            }
+        }
+
+        let mut c_p = Col::<f64>::zeros(n_br);
+        for i in 0..n_br {
+            c_p[i] = u_norm * c_hat[i];
+        }
+        let r_val = 0.5 * crate::linalg::dot(u_br.as_ref(), c_p.as_ref());
+        let (e_triples_pert, e_t_block) = if let Some(cache) = t4_cache {
+            let e_pert = if !do_iter_t1b {
+                let mut active_r: Vec<(usize, f64)> = Vec::with_capacity(vm_list.len());
+                for (i, &(_, r_orb)) in vm_list[..n_br].iter().enumerate() {
+                    let rr = c_hat[i];
+                    if rr.abs() > 1.0e-18 {
+                        active_r.push((r_orb, rr));
+                    }
+                }
+                if !q1_empty {
+                    for &(pr, r_orb) in &vm_list[n_br..] {
+                        let rr = s1_out[pr];
+                        if rr.abs() > 1.0e-18 {
+                            active_r.push((r_orb, rr));
+                        }
+                    }
+                }
+                let fb = eval_ea_ccsdt1b_feedback(
+                    cs, cache, w_rep, e_au, &active_r, &s2_tilde, true, true, false,
+                );
+                let mut c_dot_r1 = 0.0;
+                for (i, &(pm, _)) in vm_list[..n_br].iter().enumerate() {
+                    c_dot_r1 += c_hat[i] * fb.delta_r1[pm];
+                }
+                if !q1_empty {
+                    for &(pm, _) in &vm_list[n_br..] {
+                        c_dot_r1 += s1_out[pm] * fb.delta_r1[pm];
+                    }
+                }
+                (u_norm * u_norm) * (c_dot_r1 + fb.e_t4_proj_au)
+            } else {
+                0.0
+            };
+            // On non-penetrating `l >= 3` (`F`) channels, core `3p3h` Pauli blocking is `< 0.01 cm^-1` (`< 2e-7` in `delta_0`).
+            let e_blk =
+                if lv <= 2 { eval_ea_ccsd_t_block_reff(cs, cache, kappa, e_au, &c_p) } else { 0.0 };
+            (e_pert, e_blk)
+        } else {
+            (0.0, 0.0)
+        };
+        let e_tot = e_triples_pert + e_t_block;
+        // Pole-safe Padé `[0/1]` resummation when `r_val` is near a Bloch box pole (`|r_val| > 10`),
+        // collapsing smoothly to exact 1st-order `-0.5 * e_tot` away from poles!
+        let dr_t_block = if r_val.abs() > 10.0 {
+            let denom = 1.0 + e_tot / (2.0 * r_val);
+            if denom > 0.25 {
+                r_val / denom - r_val
+            } else {
+                -0.5 * e_tot
+            }
+        } else {
+            -0.5 * e_tot
+        };
+        out_vec.push(BlochCcResponse {
+            c_p,
+            r_val,
+            e_triples_pert,
+            e_t_block,
+            dr_t_block,
+            iterations: total_iters,
+            final_residual: final_res,
+        });
+    }
+
+    Some(out_vec)
+}
+
+/// Exact all-order Bethe-Goldstone particle-particle (`pp`) ladder self-energy matrix beyond
+/// second-order MBPT(2):
+///   `Sigma_pp_resum(w, v; E) = Sigma^{(inf, pp)}(w, v; E) - Sigma^{(2, 2p1h)}(w, v; E)`
+/// on same-`kappa` orbitals `orb_ids` (`n_b x n_b`, symmetric, repulsive `> 0`) at energy `energy_au`.
+pub fn sigma_pp_ladder_beyond_mbpt2_matrix(
+    cs: &CoulombSpace,
+    orb_ids: &[usize],
+    energy_au: f64,
+    core_ids: &[usize],
+    n_iters: usize,
+) -> Mat<f64> {
+    if orb_ids.is_empty() {
+        return Mat::<f64>::zeros(0, 0);
+    }
+    let kap = cs.orbs[orb_ids[0]].kappa;
+    let combos: Vec<Vec<(usize, f64)>> = orb_ids.iter().map(|&id| vec![(id, 1.0)]).collect();
+    sigma_pp_ladder_beyond_mbpt2_combos(cs, kap, &combos, energy_au, core_ids, n_iters)
+}
+
+/// Same as [`sigma_pp_ladder_beyond_mbpt2_matrix`], evaluated directly on `n_b` same-`kappa`
+/// linear combinations `|psi_i> = sum_{(orb, coef) in combos[i]} coef |orb>` (e.g., the 3
+/// converged Bloch R-matrix scattering vectors `c_p(e_0..e_2)` -> 10x faster than building a
+/// full `16 x 16` matrix while capturing the exact `<c_p | Sigma_pp_resum | c_p>` expectation!).
+pub fn sigma_pp_ladder_beyond_mbpt2_combos(
+    cs: &CoulombSpace,
+    kappa: i32,
+    combos: &[Vec<(usize, f64)>],
+    energy_au: f64,
+    core_ids: &[usize],
+    n_iters: usize,
+) -> Mat<f64> {
+    let n_b = combos.len();
+    if n_b == 0 || core_ids.is_empty() || n_iters == 0 {
+        return Mat::<f64>::zeros(n_b, n_b);
+    }
+    let Some(&v_rep) = combos.iter().find_map(|c| c.first().map(|(id, _)| id)) else {
+        return Mat::<f64>::zeros(n_b, n_b);
+    };
+    let lv = l_from_kappa(kappa);
+    let jv = j_from_kappa(kappa);
+    let inv_2jv1 = 1.0 / (2.0 * jv + 1.0);
+    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let kappas: Vec<i32> = cs.virt_pos_by_kap.keys().copied().collect();
+
+    // Enumerate all `(core_orb_a, j_tot)` sectors for clean Rayon parallelism
+    let mut jobs: Vec<(usize, usize)> = Vec::new();
+    for &a in core_ids {
+        let ja = cs.orbs[a].j;
+        let j_lo = (jv - ja).abs().round() as usize;
+        let j_hi = (jv + ja).round() as usize;
+        for j_tot in j_lo..=j_hi {
+            jobs.push((a, j_tot));
+        }
+    }
+
+    let parts: Vec<Mat<f64>> = jobs
+        .par_iter()
+        .map(|&(a, j_tot)| {
+            let oa = &cs.orbs[a];
+            let par = (lv + oa.l) % 2;
+            let jf = j_tot as f64;
+            let wt_j = 0.5 * ((2 * j_tot + 1) as f64) * inv_2jv1;
+
+            let mut ch_pairs: Vec<(i32, i32)> = Vec::new();
+            for &ka in &kappas {
+                let la = l_from_kappa(ka);
+                let ja = j_from_kappa(ka);
+                for &kb in &kappas {
+                    let lb = l_from_kappa(kb);
+                    let jb = j_from_kappa(kb);
+                    if (la + lb) % 2 != par {
+                        continue;
+                    }
+                    if jf < (ja - jb).abs() - 1.0e-9 || jf > ja + jb + 1.0e-9 {
+                        continue;
+                    }
+                    ch_pairs.push((ka, kb));
+                }
+            }
+            if ch_pairs.is_empty() {
+                return Mat::<f64>::zeros(n_b, n_b);
+            }
+
+            let mut pair_idx: BTreeMap<(i32, i32), usize> = BTreeMap::new();
+            let mut by_ks: BTreeMap<i32, Vec<(usize, i32)>> = BTreeMap::new();
+            let mut by_km_map: BTreeMap<i32, Vec<(usize, i32)>> = BTreeMap::new();
+            for (idx, &(km, kn)) in ch_pairs.iter().enumerate() {
+                pair_idx.insert((km, kn), idx);
+                by_ks.entry(kn).or_default().push((idx, km));
+                by_km_map.entry(km).or_default().push((idx, kn));
+            }
+            let by_km: Vec<(i32, Vec<(usize, i32)>)> = by_km_map.into_iter().collect();
+
+            // 1. Build direct coupled `V_J(m, n; v_i, a)` stored as `v_dir[ip]` of shape `(nn, nm * n_b)`
+            //    where `(in_, ib * nm + im) = sum_k (-1)^{j_n + j_v + J} {j_m j_n J; j_a j_v k} (B_k(m, v_i) . B_k(n, a))`
+            let mut v_dir: Vec<Mat<f64>> = Vec::with_capacity(ch_pairs.len());
+            for &(km, kn) in &ch_pairs {
+                let vm = &cs.virt_pos_by_kap[&km];
+                let vn = &cs.virt_pos_by_kap[&kn];
+                let nm = vm.len();
+                let nn = vn.len();
+                let lm = l_from_kappa(km);
+                let ln = l_from_kappa(kn);
+                let jm = j_from_kappa(km);
+                let jn = j_from_kappa(kn);
+                let mut mat = Mat::<f64>::zeros(nn, nm * n_b);
+                let k_lo = lm.abs_diff(lv).max(ln.abs_diff(oa.l));
+                let k_hi = (lm + lv).min(ln + oa.l).min(k_coul_max);
+                for k in k_lo..=k_hi {
+                    if !(lm + lv + k).is_multiple_of(2) || !(ln + oa.l + k).is_multiple_of(2) {
+                        continue;
+                    }
+                    let rk = cs.rank(k);
+                    if rk == 0
+                        || cs.b_factor(k, vm[0].1, v_rep).is_none()
+                        || cs.b_factor(k, vn[0].1, a).is_none()
+                    {
+                        continue;
+                    }
+                    let w6 = wigner6j(jm, jn, jf, oa.j, jv, k as f64);
+                    if w6 == 0.0 {
+                        continue;
+                    }
+                    let ang = phase_f(jn + jv + jf) * w6;
+                    let mut b_na = Mat::<f64>::zeros(rk, nn);
+                    for (in_, &(_, n_orb)) in vn.iter().enumerate() {
+                        let bf = cs.b_factor(k, n_orb, a).unwrap();
+                        crate::linalg::mat_col_as_slice_mut(&mut b_na, in_)
+                            .copy_from_slice(&bf[..rk]);
+                    }
+                    let mut b_mv = Mat::<f64>::zeros(rk, nm * n_b);
+                    for (ib, combo) in combos.iter().enumerate() {
+                        for (im, &(_, m_orb)) in vm.iter().enumerate() {
+                            let dst = crate::linalg::mat_col_as_slice_mut(&mut b_mv, ib * nm + im);
+                            for &(v_orb, coef) in combo {
+                                if coef == 0.0 {
+                                    continue;
+                                }
+                                let bf = cs.b_factor(k, m_orb, v_orb).unwrap();
+                                for (d, &s) in dst.iter_mut().zip(bf[..rk].iter()) {
+                                    *d += coef * s;
+                                }
+                            }
+                        }
+                    }
+                    crate::linalg::matmul_tr_a_add(&mut mat, ang, &b_na, &b_mv);
+                }
+                v_dir.push(mat);
+            }
+
+            // 2. Antisymmetrize `g_t[ip]` and precompute positive denominators `abs_d[ip]` (`nn x nm`)
+            let mut g_t: Vec<Mat<f64>> = Vec::with_capacity(ch_pairs.len());
+            let mut abs_d: Vec<Mat<f64>> = Vec::with_capacity(ch_pairs.len());
+            let mut inv_d: Vec<Mat<f64>> = Vec::with_capacity(ch_pairs.len());
+            for (ip, &(km, kn)) in ch_pairs.iter().enumerate() {
+                let vm = &cs.virt_pos_by_kap[&km];
+                let vn = &cs.virt_pos_by_kap[&kn];
+                let nm = vm.len();
+                let nn = vn.len();
+                let jm = j_from_kappa(km);
+                let jn = j_from_kappa(kn);
+                let ph_ex = phase_f(jm + jn - jf);
+                let ip_rev = pair_idx[&(kn, km)];
+                let vd = &v_dir[ip];
+                let vr = &v_dir[ip_rev];
+                let mut gt = Mat::<f64>::zeros(nn, nm * n_b);
+                for ib in 0..n_b {
+                    for im in 0..nm {
+                        let dst = crate::linalg::mat_col_as_slice_mut(&mut gt, ib * nm + im);
+                        let src = crate::linalg::mat_col_as_slice(vd, ib * nm + im);
+                        for in_ in 0..nn {
+                            dst[in_] = src[in_] - ph_ex * vr[(im, ib * nn + in_)];
+                        }
+                    }
+                }
+                let mut ad = Mat::<f64>::zeros(nn, nm);
+                let mut id = Mat::<f64>::zeros(nn, nm);
+                for (im, &(_, m_orb)) in vm.iter().enumerate() {
+                    let em = cs.orbs[m_orb].energy_au;
+                    for (in_, &(_, n_orb)) in vn.iter().enumerate() {
+                        let d_val = em + cs.orbs[n_orb].energy_au - energy_au - oa.energy_au;
+                        ad[(in_, im)] = d_val;
+                        id[(in_, im)] = if d_val.abs() > 1.0e-12 { 1.0 / d_val } else { 0.0 };
+                    }
+                }
+                g_t.push(gt);
+                abs_d.push(ad);
+                inv_d.push(id);
+            }
+
+            // 3. Batched BLAS-3 `V_pp` matvec operating on all `n_b` columns simultaneously
+            let apply_v_pp = |x_t: &[Mat<f64>]| -> Vec<Mat<f64>> {
+                let mut out: Vec<Mat<f64>> = ch_pairs
+                    .iter()
+                    .map(|&(km, kn)| {
+                        Mat::<f64>::zeros(
+                            cs.virt_pos_by_kap[&kn].len(),
+                            cs.virt_pos_by_kap[&km].len() * n_b,
+                        )
+                    })
+                    .collect();
+                let mut t_kr_pool: Vec<Vec<f64>> = Vec::new();
+                let mut t_acc: Vec<f64> = Vec::new();
+
+                for (km, kn_list) in &by_km {
+                    let lm = l_from_kappa(*km);
+                    let jm = j_from_kappa(*km);
+                    let nm = cs.virt_pos_by_kap[km].len();
+
+                    for (&ks, kr_list) in &by_ks {
+                        let ls = l_from_kappa(ks);
+                        let js = j_from_kappa(ks);
+                        let ns = cs.virt_pos_by_kap[&ks].len();
+
+                        for k1 in 0..=k_coul_max {
+                            let rk = cs.ranks_vv[k1];
+                            if rk == 0 {
+                                continue;
+                            }
+                            let mut active_kns: Vec<(usize, i32, f64)> = Vec::new();
+                            for &(im_pair, kn) in kn_list {
+                                let ln = l_from_kappa(kn);
+                                if !(ln + ls + k1).is_multiple_of(2)
+                                    || k1 < ln.abs_diff(ls)
+                                    || k1 > ln + ls
+                                {
+                                    continue;
+                                }
+                                if cs.b_vv_row[k1].contains_key(&(kn, ks)) {
+                                    active_kns.push((im_pair, kn, j_from_kappa(kn)));
+                                }
+                            }
+                            if active_kns.is_empty() {
+                                continue;
+                            }
+
+                            let mut active_krs: Vec<(usize, i32, f64)> = Vec::new();
+                            for &(ir_pair, kr) in kr_list {
+                                let lr = l_from_kappa(kr);
+                                if !(lm + lr + k1).is_multiple_of(2)
+                                    || k1 < lm.abs_diff(lr)
+                                    || k1 > lm + lr
+                                {
+                                    continue;
+                                }
+                                if cs.b_vv_col[k1].contains_key(&(*km, kr)) {
+                                    active_krs.push((ir_pair, kr, j_from_kappa(kr)));
+                                }
+                            }
+                            if active_krs.is_empty() {
+                                continue;
+                            }
+
+                            let mut kr_needed = vec![false; active_krs.len()];
+                            let mut kn_terms: Vec<Vec<(usize, f64)>> =
+                                vec![Vec::new(); active_kns.len()];
+                            for (i_kn, &(_, _, jn)) in active_kns.iter().enumerate() {
+                                for (i_kr, &(_, _, jr)) in active_krs.iter().enumerate() {
+                                    let w6 = wigner6j(jm, jn, jf, js, jr, k1 as f64);
+                                    if w6 != 0.0 {
+                                        kr_needed[i_kr] = true;
+                                        kn_terms[i_kn].push((i_kr, phase_f(jn + jr + jf) * w6));
+                                    }
+                                }
+                            }
+
+                            let blk_len = ns * rk * nm;
+                            let tot_len = n_b * blk_len;
+                            if t_kr_pool.len() < active_krs.len() {
+                                t_kr_pool.resize_with(active_krs.len(), Vec::new);
+                            }
+
+                            for (i_kr, &(ir_pair, kr, _)) in active_krs.iter().enumerate() {
+                                if !kr_needed[i_kr] {
+                                    continue;
+                                }
+                                let buf = &mut t_kr_pool[i_kr];
+                                if buf.len() < tot_len {
+                                    buf.resize(tot_len, 0.0);
+                                }
+                                let b_col = &cs.b_vv_col[k1][&(*km, kr)];
+                                let nr = cs.virt_pos_by_kap[&kr].len();
+                                let x_mat = &x_t[ir_pair];
+                                let mut tmp_m = Mat::<f64>::zeros(ns, nr);
+                                for ib in 0..n_b {
+                                    let x_ib = x_mat.subcols(ib * nr, nr);
+                                    let slice = &mut buf[ib * blk_len..(ib + 1) * blk_len];
+                                    tmp_m.copy_from(x_ib);
+                                    crate::linalg::matmul_into_slice(slice, &tmp_m, b_col);
+                                }
+                            }
+
+                            for (i_kn, &(im_pair, kn, _)) in active_kns.iter().enumerate() {
+                                let terms = &kn_terms[i_kn];
+                                if terms.is_empty() {
+                                    continue;
+                                }
+                                let b_row = &cs.b_vv_row[k1][&(kn, ks)];
+                                if terms.len() == 1 {
+                                    let (i_kr, ang) = terms[0];
+                                    crate::linalg::matmul_mat_slice_subcols_add(
+                                        &mut out[im_pair],
+                                        0,
+                                        ang,
+                                        b_row,
+                                        &t_kr_pool[i_kr][..tot_len],
+                                        ns * rk,
+                                        nm * n_b,
+                                    );
+                                } else {
+                                    if t_acc.len() < tot_len {
+                                        t_acc.resize(tot_len, 0.0);
+                                    }
+                                    let dst_slice = &mut t_acc[..tot_len];
+                                    dst_slice.fill(0.0);
+                                    for &(i_kr, ang) in terms {
+                                        let src = &t_kr_pool[i_kr][..tot_len];
+                                        for (d, &s) in dst_slice.iter_mut().zip(src.iter()) {
+                                            *d += ang * s;
+                                        }
+                                    }
+                                    crate::linalg::matmul_mat_slice_subcols_add(
+                                        &mut out[im_pair],
+                                        0,
+                                        1.0,
+                                        b_row,
+                                        dst_slice,
+                                        ns * rk,
+                                        nm * n_b,
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+                out
+            };
+
+            // 4. `y0 = |D|^{-1} g`, `vy0 = V_pp y0`
+            let mut y0: Vec<Mat<f64>> = Vec::with_capacity(ch_pairs.len());
+            for (ip, gt) in g_t.iter().enumerate() {
+                let id = &inv_d[ip];
+                let nn = id.nrows();
+                let nm = id.ncols();
+                let mut m = Mat::<f64>::zeros(nn, nm * n_b);
+                for ib in 0..n_b {
+                    for im in 0..nm {
+                        let col = ib * nm + im;
+                        let dst = crate::linalg::mat_col_as_slice_mut(&mut m, col);
+                        let src = crate::linalg::mat_col_as_slice(gt, col);
+                        let idc = crate::linalg::mat_col_as_slice(id, im);
+                        for in_ in 0..nn {
+                            dst[in_] = src[in_] * idc[in_];
+                        }
+                    }
+                }
+                y0.push(m);
+            }
+            let vy0 = apply_v_pp(&y0);
+
+            let mut loc_sig = Mat::<f64>::zeros(n_b, n_b);
+            if n_iters == 1 {
+                // Exact 3rd-order `pp`-ladder: `Sigma^{(3,pp)}[(w, i)] = wt_j * <y0_w, V_pp y0_i>`
+                for (ip, y0_m) in y0.iter().enumerate() {
+                    let vy_m = &vy0[ip];
+                    let nn = y0_m.nrows();
+                    let nm = inv_d[ip].ncols();
+                    for w in 0..n_b {
+                        for i in 0..n_b {
+                            let mut dot = 0.0;
+                            for im in 0..nm {
+                                let cw = crate::linalg::mat_col_as_slice(y0_m, w * nm + im);
+                                let ci = crate::linalg::mat_col_as_slice(vy_m, i * nm + im);
+                                for in_ in 0..nn {
+                                    dot += cw[in_] * ci[in_];
+                                }
+                            }
+                            loc_sig[(w, i)] += wt_j * dot;
+                        }
+                    }
+                }
+                return loc_sig;
+            }
+
+            // All-order Bethe-Goldstone PCG on SPD `(|D| + V_pp) Y = g` starting from `Y = y0`, `r = -vy0`
+            let mut y = y0.clone();
+            let mut r: Vec<Mat<f64>> = vy0
+                .iter()
+                .map(|m| {
+                    let mut neg = Mat::<f64>::zeros(m.nrows(), m.ncols());
+                    for c in 0..m.ncols() {
+                        let d = crate::linalg::mat_col_as_slice_mut(&mut neg, c);
+                        let s = crate::linalg::mat_col_as_slice(m, c);
+                        for (dv, &sv) in d.iter_mut().zip(s.iter()) {
+                            *dv = -sv;
+                        }
+                    }
+                    neg
+                })
+                .collect();
+            let mut z: Vec<Mat<f64>> = Vec::with_capacity(ch_pairs.len());
+            let mut rz = vec![0.0_f64; n_b];
+            for (ip, rm) in r.iter().enumerate() {
+                let id = &inv_d[ip];
+                let nn = id.nrows();
+                let nm = id.ncols();
+                let mut zm = Mat::<f64>::zeros(nn, nm * n_b);
+                for (ib, rz_ib) in rz.iter_mut().enumerate().take(n_b) {
+                    for im in 0..nm {
+                        let col = ib * nm + im;
+                        let dst = crate::linalg::mat_col_as_slice_mut(&mut zm, col);
+                        let src = crate::linalg::mat_col_as_slice(rm, col);
+                        let idc = crate::linalg::mat_col_as_slice(id, im);
+                        let mut acc = 0.0;
+                        for in_ in 0..nn {
+                            let zv = src[in_] * idc[in_];
+                            dst[in_] = zv;
+                            acc += src[in_] * zv;
+                        }
+                        *rz_ib += acc;
+                    }
+                }
+                z.push(zm);
+            }
+            let mut p = z.clone();
+
+            for _it in 0..n_iters {
+                if rz.iter().all(|&v| v.abs() < 1.0e-26) {
+                    break;
+                }
+                let vp = apply_v_pp(&p);
+                let mut p_ap = vec![0.0_f64; n_b];
+                for (ip, pm) in p.iter().enumerate() {
+                    let ad = &abs_d[ip];
+                    let vpm = &vp[ip];
+                    let nn = ad.nrows();
+                    let nm = ad.ncols();
+                    for ib in 0..n_b {
+                        if rz[ib].abs() < 1.0e-26 {
+                            continue;
+                        }
+                        let mut acc = 0.0;
+                        for im in 0..nm {
+                            let col = ib * nm + im;
+                            let pc = crate::linalg::mat_col_as_slice(pm, col);
+                            let vpc = crate::linalg::mat_col_as_slice(vpm, col);
+                            let adc = crate::linalg::mat_col_as_slice(ad, im);
+                            for in_ in 0..nn {
+                                acc += pc[in_] * (adc[in_] * pc[in_] + vpc[in_]);
+                            }
+                        }
+                        p_ap[ib] += acc;
+                    }
+                }
+                let mut alpha = vec![0.0_f64; n_b];
+                for ib in 0..n_b {
+                    if rz[ib].abs() >= 1.0e-26 && p_ap[ib].abs() > 1.0e-30 {
+                        alpha[ib] = rz[ib] / p_ap[ib];
+                    }
+                }
+                let mut rz_new = vec![0.0_f64; n_b];
+                for ip in 0..ch_pairs.len() {
+                    let ad = &abs_d[ip];
+                    let id = &inv_d[ip];
+                    let vpm = &vp[ip];
+                    let pm = &p[ip];
+                    let ym = &mut y[ip];
+                    let rm = &mut r[ip];
+                    let zm = &mut z[ip];
+                    let nn = ad.nrows();
+                    let nm = ad.ncols();
+                    for ib in 0..n_b {
+                        let a_ib = alpha[ib];
+                        if a_ib == 0.0 {
+                            continue;
+                        }
+                        let mut acc = 0.0;
+                        for im in 0..nm {
+                            let col = ib * nm + im;
+                            let pc = crate::linalg::mat_col_as_slice(pm, col);
+                            let vpc = crate::linalg::mat_col_as_slice(vpm, col);
+                            let adc = crate::linalg::mat_col_as_slice(ad, im);
+                            let idc = crate::linalg::mat_col_as_slice(id, im);
+                            let yc = crate::linalg::mat_col_as_slice_mut(ym, col);
+                            let rc = crate::linalg::mat_col_as_slice_mut(rm, col);
+                            let zc = crate::linalg::mat_col_as_slice_mut(zm, col);
+                            for in_ in 0..nn {
+                                yc[in_] += a_ib * pc[in_];
+                                rc[in_] -= a_ib * (adc[in_] * pc[in_] + vpc[in_]);
+                                let zv = rc[in_] * idc[in_];
+                                zc[in_] = zv;
+                                acc += rc[in_] * zv;
+                            }
+                        }
+                        rz_new[ib] += acc;
+                    }
+                }
+                for ip in 0..ch_pairs.len() {
+                    let zm = &z[ip];
+                    let pm = &mut p[ip];
+                    let nn = zm.nrows();
+                    let nm = inv_d[ip].ncols();
+                    for ib in 0..n_b {
+                        let beta = if rz[ib].abs() >= 1.0e-26 { rz_new[ib] / rz[ib] } else { 0.0 };
+                        for im in 0..nm {
+                            let col = ib * nm + im;
+                            let zc = crate::linalg::mat_col_as_slice(zm, col);
+                            let pc = crate::linalg::mat_col_as_slice_mut(pm, col);
+                            for in_ in 0..nn {
+                                pc[in_] = zc[in_] + beta * pc[in_];
+                            }
+                        }
+                    }
+                }
+                rz = rz_new;
+            }
+
+            // Accumulate `Sigma_pp_resum[(w, i)] = wt_j * <g_w, y0_i - y_i>`
+            for (ip, gt) in g_t.iter().enumerate() {
+                let y0_m = &y0[ip];
+                let y_m = &y[ip];
+                let nn = gt.nrows();
+                let nm = inv_d[ip].ncols();
+                for w in 0..n_b {
+                    for i in 0..n_b {
+                        let mut dot = 0.0;
+                        for im in 0..nm {
+                            let gw = crate::linalg::mat_col_as_slice(gt, w * nm + im);
+                            let y0i = crate::linalg::mat_col_as_slice(y0_m, i * nm + im);
+                            let yi = crate::linalg::mat_col_as_slice(y_m, i * nm + im);
+                            for in_ in 0..nn {
+                                dot += gw[in_] * (y0i[in_] - yi[in_]);
+                            }
+                        }
+                        loc_sig[(w, i)] += wt_j * dot;
+                    }
+                }
+            }
+            loc_sig
+        })
+        .collect();
+
+    let mut total = Mat::<f64>::zeros(n_b, n_b);
+    for p in parts {
+        total += &p;
+    }
+    crate::linalg::symmetrize(&total)
+}
+
 /// Evaluate exact 4th-order Pauli-blocked core 3p3h triples
 /// `E_{T,block}(v) = -(1/12) sum_{a,b,c,n,r} |W_{vnr}^{abc}|^2 / (e_a + e_b + e_c - e_v - e_n - e_r)`
 /// in exact coupled `|((n r) J_p, v) J_tot>` / `|((a b) J_h, c) J_tot>` spherical-tensor form
@@ -6560,23 +11225,46 @@ pub fn eval_ea_ccsd_t4(cs: &CoulombSpace, core: &LccsdCore, val: &LccsdValence) 
 /// Always repulsive (`> 0` in energy, reducing binding energy). Verified to `< 1e-13` against the
 /// exact zero-algebra bitmask 3p3h triples oracle.
 pub fn eval_ea_ccsd_t_block(cs: &CoulombSpace, cache: &T4CoreCache, v_idx: usize) -> f64 {
-    let nc = cs.core_indices.len();
     let ov = &cs.orbs[v_idx];
-    let jv = ov.j;
-    let lv = ov.l;
-    let ev = ov.energy_au;
+    let vm = &cs.virt_pos_by_kap[&ov.kappa];
+    let iv_loc = vm
+        .iter()
+        .position(|&(_, oid)| oid == v_idx)
+        .expect("valence orbital must exist in its kappa block");
+    let mut c_p = Col::<f64>::zeros(vm.len());
+    c_p[iv_loc] = 1.0;
+    eval_ea_ccsd_t_block_reff(cs, cache, ov.kappa, ov.energy_au, &c_p)
+}
+
+/// Evaluate the exact 4th-order Pauli-blocked core 3p3h triples expectation value
+/// `<c_p | T_block(E) | c_p>` for an arbitrary same-`kappa` linear combination
+/// `|c_p> = sum_i c_p[i] |br_ids[i]>` at energy `e_eval_au` (e.g., the converged Bloch R-matrix
+/// scattering vector at threshold `E -> 0`). Reproduces `eval_ea_ccsd_t_block(cs, cache, v_idx)`
+/// to `< 1e-15` when `c_p = e_{iv_loc}` and `e_eval_au = eps_v`.
+pub fn eval_ea_ccsd_t_block_reff(
+    cs: &CoulombSpace,
+    cache: &T4CoreCache,
+    kappa: i32,
+    e_eval_au: f64,
+    c_p: &Col<f64>,
+) -> f64 {
+    let nc = cs.core_indices.len();
+    let jv = j_from_kappa(kappa);
+    let lv = l_from_kappa(kappa);
+    let ev = e_eval_au;
     let two_jv_p1 = 2.0 * jv + 1.0;
 
     let kappas = &cache.kappas;
     let n_kap = kappas.len();
-    let ik_v = kappas
-        .iter()
-        .position(|&k| k == ov.kappa)
-        .expect("valence kappa must exist in virtual space");
-    let iv_loc = cs.virt_pos_by_kap[&ov.kappa]
-        .iter()
-        .position(|&(_, oid)| oid == v_idx)
-        .expect("valence orbital must exist in its kappa block");
+    let Some(ik_v) = kappas.iter().position(|&k| k == kappa) else {
+        return 0.0;
+    };
+    let n_c = c_p.nrows().min(cs.virt_pos_by_kap[&kappa].len());
+    let active_c: Vec<(usize, f64)> =
+        (0..n_c).filter_map(|i| (c_p[i].abs() > 1.0e-18).then_some((i, c_p[i]))).collect();
+    if active_c.is_empty() {
+        return 0.0;
+    }
 
     let t2_j_map = &cache.t2_j_map;
     let v_pp_a = &cache.v_pp_a;
@@ -6586,6 +11274,77 @@ pub fn eval_ea_ccsd_t_block(cs: &CoulombSpace, cache: &T4CoreCache, v_idx: usize
         .iter()
         .map(|&k| cs.virt_pos_by_kap[&k].iter().map(|&(_, oid)| cs.orbs[oid].energy_au).collect())
         .collect();
+
+    // Pre-contract `active_c` (`|c_p> = sum_i c_p[i] |v_i>`) ONCE outside the `~450` `(ia,ib,ic,j_h,jt2)`
+    // sector loop so `eval_ea_ccsd_t_block_reff` matches single-state `eval_ea_ccsd_t_block` speed (`~20x` faster!):
+    //   - `v_pp_eff[ih1][(j_1, ikn, iks)]`: `Mat(nn, ns)` = `sum_iv c_p[iv] * v_pp_a[ih1][(j_1, ik_v, ikn, iks)][iv*nn + in, is]`
+    //   - `t2_out_eff[(ih2, ih3, j2, iks)]`: `Vec<f64>(ns)` = `sum_iv c_p[iv] * t2_j_map[(ih2, ih3, j2, iks, ik_v)][is, iv]`
+    //   - `t2_in_eff[(id, ih3, j_1, ikn)]`: `Vec<f64>(nn)` = `sum_iv c_p[iv] * t2_j_map[(id, ih3, j_1, ik_v, ikn)][iv, in]`
+    //   - `v_hc_eff[(ih1, ih2, j2, id)]`: `f64` = `sum_iv c_p[iv] * v_hc_ab[(ih1, ih2, j2, ik_v, id)][iv]`
+    let v_pp_eff: Vec<BTreeMap<(usize, usize, usize), Mat<f64>>> = (0..nc)
+        .into_par_iter()
+        .map(|ih1| {
+            let mut m_out = BTreeMap::new();
+            for (&(j_1, ikm, ikn, iks), v_mat) in &v_pp_a[ih1] {
+                if ikm != ik_v {
+                    continue;
+                }
+                let nn = kap_energies[ikn].len();
+                let ns = v_mat.ncols();
+                let mut v_eff = Mat::<f64>::zeros(nn, ns);
+                for &(iv_l, cv) in &active_c {
+                    let row0 = iv_l * nn;
+                    for in_loc in 0..nn {
+                        for is_ in 0..ns {
+                            v_eff[(in_loc, is_)] += cv * v_mat[(row0 + in_loc, is_)];
+                        }
+                    }
+                }
+                m_out.insert((j_1, ikn, iks), v_eff);
+            }
+            m_out
+        })
+        .collect();
+    let mut t2_out_eff: BTreeMap<(usize, usize, usize, usize), Vec<f64>> = BTreeMap::new();
+    let mut t2_in_eff: BTreeMap<(usize, usize, usize, usize), Vec<f64>> = BTreeMap::new();
+    for (&(h1, h2, j_pair, ik1, ik2), t_mat) in t2_j_map {
+        if ik2 == ik_v {
+            let ns = t_mat.nrows();
+            let mut vec = vec![0.0_f64; ns];
+            for is_ in 0..ns {
+                let mut acc = 0.0;
+                for &(iv_l, cv) in &active_c {
+                    acc += cv * t_mat[(is_, iv_l)];
+                }
+                vec[is_] = acc;
+            }
+            t2_out_eff.insert((h1, h2, j_pair, ik1), vec);
+        }
+        if ik1 == ik_v {
+            let nn = t_mat.ncols();
+            let mut vec = vec![0.0_f64; nn];
+            for in_loc in 0..nn {
+                let mut acc = 0.0;
+                for &(iv_l, cv) in &active_c {
+                    acc += cv * t_mat[(iv_l, in_loc)];
+                }
+                vec[in_loc] = acc;
+            }
+            t2_in_eff.insert((h1, h2, j_pair, ik2), vec);
+        }
+    }
+    let mut v_hc_eff: BTreeMap<(usize, usize, usize, usize), f64> = BTreeMap::new();
+    for (&(h1, h2, j2, ikm, id), v_vec) in v_hc_ab {
+        if ikm == ik_v {
+            let mut acc = 0.0;
+            for &(iv_l, cv) in &active_c {
+                acc += cv * v_vec[iv_l];
+            }
+            if acc.abs() > 1.0e-18 {
+                v_hc_eff.insert((h1, h2, j2, id), acc);
+            }
+        }
+    }
 
     // Unique `(ia <= ib, ic, j_h, jt2)` sectors (exact symmetry factor `sym_ab = 1` if `ia == ib` else `2`)
     let mut sectors: Vec<(usize, usize, usize, usize, usize)> = Vec::new();
@@ -6724,8 +11483,7 @@ pub fn eval_ea_ccsd_t_block(cs: &CoulombSpace, cache: &T4CoreCache, v_idx: usize
                                     let mut t_vec = Col::<f64>::zeros(ns);
                                     let mut t_nz = false;
                                     for &(ih2, ih3, j2, w_h) in h23_list {
-                                        let Some(t_mat) = t2_j_map.get(&(ih2, ih3, j2, iks, ik_v))
-                                        else {
+                                        let Some(t_c) = t2_out_eff.get(&(ih2, ih3, j2, iks)) else {
                                             continue;
                                         };
                                         let coef = w_h
@@ -6735,7 +11493,7 @@ pub fn eval_ea_ccsd_t_block(cs: &CoulombSpace, cache: &T4CoreCache, v_idx: usize
                                             continue;
                                         }
                                         for is_ in 0..ns {
-                                            t_vec[is_] += coef * t_mat[(is_, iv_loc)];
+                                            t_vec[is_] += coef * t_c[is_];
                                         }
                                         t_nz = true;
                                     }
@@ -6761,14 +11519,10 @@ pub fn eval_ea_ccsd_t_block(cs: &CoulombSpace, cache: &T4CoreCache, v_idx: usize
                                     let jd = cs.orbs[cs.core_indices[id]].j;
                                     let mut c_tot = 0.0;
                                     for &(ih1, ih2, j2, w_h) in h12_list {
-                                        let Some(v_vec) = v_hc_ab.get(&(ih1, ih2, j2, ik_v, id))
+                                        let Some(&v_scal) = v_hc_eff.get(&(ih1, ih2, j2, id))
                                         else {
                                             continue;
                                         };
-                                        let v_scal = v_vec[iv_loc];
-                                        if v_scal == 0.0 {
-                                            continue;
-                                        }
                                         c_tot += w_h
                                             * v_scal
                                             * c_cyc1(jv, jd, jh3, j2 as f64, jpf, j_tot);
@@ -6817,11 +11571,11 @@ pub fn eval_ea_ccsd_t_block(cs: &CoulombSpace, cache: &T4CoreCache, v_idx: usize
                             let ih1 = *ih1;
                             let jh1 = cs.orbs[cs.core_indices[ih1]].j;
                             for (iks, &ks) in kappas.iter().enumerate() {
-                                let Some(v_mat) = v_pp_a[ih1].get(&(j_1, ik_v, ikn, iks)) else {
+                                let Some(v_eff) = v_pp_eff[ih1].get(&(j_1, ikn, iks)) else {
                                     continue;
                                 };
                                 let js = j_from_kappa(ks);
-                                let ns = v_mat.ncols();
+                                let ns = v_eff.ncols();
                                 let mut t_sum = Mat::<f64>::zeros(ns, nr);
                                 let mut t_nz = false;
                                 for &(ih2, ih3, j2, w_h) in h23_list {
@@ -6841,8 +11595,7 @@ pub fn eval_ea_ccsd_t_block(cs: &CoulombSpace, cache: &T4CoreCache, v_idx: usize
                                 if !t_nz {
                                     continue;
                                 }
-                                let v_slice = v_mat.subrows(iv_loc * nn, nn);
-                                let prod = v_slice * &t_sum;
+                                let prod = crate::linalg::matmul(v_eff, &t_sum);
                                 for in_loc in 0..nn {
                                     let base = in_loc * nr;
                                     for ir_loc in 0..nr {
@@ -6857,7 +11610,7 @@ pub fn eval_ea_ccsd_t_block(cs: &CoulombSpace, cache: &T4CoreCache, v_idx: usize
                             let ih3 = *ih3;
                             let jh3 = cs.orbs[cs.core_indices[ih3]].j;
                             for id in 0..nc {
-                                let Some(t_mat) = t2_j_map.get(&(id, ih3, j_1, ik_v, ikn)) else {
+                                let Some(t_vec) = t2_in_eff.get(&(id, ih3, j_1, ikn)) else {
                                     continue;
                                 };
                                 let jd = cs.orbs[cs.core_indices[id]].j;
@@ -6879,8 +11632,7 @@ pub fn eval_ea_ccsd_t_block(cs: &CoulombSpace, cache: &T4CoreCache, v_idx: usize
                                 if !v_nz {
                                     continue;
                                 }
-                                for in_loc in 0..nn {
-                                    let tv = t_mat[(iv_loc, in_loc)];
+                                for (in_loc, &tv) in t_vec.iter().enumerate().take(nn) {
                                     if tv == 0.0 {
                                         continue;
                                     }
@@ -11869,6 +16621,52 @@ mod tests {
                     "  [BITMASK EXACT H_bar EOM-EA] EA-CCSD(1h)={:+.10e} | EA-CCSDT(2h)={:+.10e} (dE_T={:+.6e}, err={:+.3e}) | FCI={:+.10e}",
                     ea_ccsd_bm, ea_ccsdt_bm, ea_ccsdt_bm - ea_ccsd_bm, ea_ccsdt_bm - de_fci_s, de_fci_s
                 );
+                // Compare our iterative `solve_ccsdt1b_valence` and `delta_r1` directly against
+                // the literal bitmask `H_bar` (both full `EA-CCSDT(2h)` and diagonal-`H_QQ` `1b`!)
+                let t4_f = T4CoreCache::build(&cs_f, &cc_f.core);
+                let fb_s = eval_ea_ccsdt1b_feedback(
+                    &cs_f,
+                    &t4_f,
+                    iv_s_f,
+                    cs_f.orbs[iv_s_f].energy_au,
+                    &[(iv_s_f, 1.0)],
+                    &ea_s.s2_tilde,
+                    true,
+                    true,
+                    true,
+                );
+                let t1b_s = solve_ccsdt1b_valence(&cs_f, &cc_f, &t4_f, iv_s_f, &lcc_fci);
+                // Build exact diagonal-`H_QQ` bitmask `hbar_1b` (replacing `H_QQ` with bare Fock diagonal!)
+                let mut hbar_1b = hbar_2h.clone();
+                let e_core_ref = cc_f.e_corr_core_au;
+                let e_0_ref = det_ef(vmask_f) - cs_f.orbs[iv_s_f].energy_au;
+                for &rq in &q_indices {
+                    for &cq in &q_indices {
+                        hbar_1b[(rq, cq)] =
+                            if rq == cq { det_ef(sub_2h[rq]) - e_0_ref + e_core_ref } else { 0.0 };
+                    }
+                }
+                let ea_ccsdt1b_bm = crate::linalg::nonsymmetric_eigenvalues_re(&hbar_1b)
+                    .into_iter()
+                    .fold(f64::INFINITY, f64::min)
+                    - e_core_ref
+                    - cs_f.orbs[iv_s_f].energy_au;
+                eprintln!(
+                    "  [BITMASK CCSDT-1b CHECK] dR1[v]={:+.10e} vs bm(pT+B33)={:+.10e} (bm_from_v={:+.6e}, bm_from_s2={:+.6e}, lr={:.6})",
+                    fb_s.delta_r1[ea_s.v_pos],
+                    (de_t_0p_from_v + de_t_0p_from_s2) * lr_norm,
+                    de_t_0p_from_v * lr_norm,
+                    de_t_0p_from_s2 * lr_norm,
+                    lr_norm,
+                );
+                eprintln!(
+                    "  [BITMASK CCSDT-1b CHECK] solve_ccsdt1b={:+.10e} | bm_1b(diagQ)={:+.10e} (diff={:+.3e}) | bm_full_CCSDT={:+.10e} (diff={:+.3e})",
+                    t1b_s.delta_e_au,
+                    ea_ccsdt1b_bm,
+                    t1b_s.delta_e_au - ea_ccsdt1b_bm,
+                    ea_ccsdt_bm,
+                    t1b_s.delta_e_au - ea_ccsdt_bm,
+                );
                 let _ = (
                     max_ws2_flipd2,
                     max_wt2_flipd4,
@@ -12098,6 +16896,401 @@ mod tests {
                 b33_p3_unb, b33_p3_ex,
             );
             let _ = (lcc_s, sdpt_s, sdpt_p3);
+        }
+    }
+
+    #[test]
+    fn ccsd_self_energy_matrix_and_ccsdt1b_oracles() {
+        use crate::dcb::dirac_fock::{DcbConfig, DiracFockAtom};
+
+        // 1. `7Li` (`l_max = 2`, `n_virt = 8`): verify `eval_b33_matrix` AND exact Löwdin/Feshbach
+        //    `compute_ccsd_self_energy_matrices` (both `n_br = nv_kap` empty `Q_1` AND `n_br = 4`
+        //    active `Q_1`!) against `solve_ccsd_valence` and `solve_ccsdpt_valence` to `< 1e-11` Ha!
+        let mut dcfg_li = DcbConfig::coulomb_only(3, Some(7), 1);
+        dcfg_li.r_max = 35.0;
+        dcfg_li.n_spans = 22;
+        dcfg_li.order_k = 7;
+        dcfg_li.n_gauss = 8;
+        dcfg_li.l_max = 2;
+        let df_li = DiracFockAtom::solve(dcfg_li);
+        let cfg_li = LccsdConfig {
+            l_max: 2,
+            n_virt_per_kappa: 8,
+            core_min_energy_au: None,
+            kernel_rank_tol: 1.0e-12,
+            max_iters: 60,
+            tol: 1.0e-12,
+            mixing: 0.65,
+            ..LccsdConfig::default()
+        };
+        let cs_li = CoulombSpace::build(&df_li, &cfg_li);
+        let cc_li = solve_ccsd_core(&cs_li, &cfg_li);
+
+        for &kap in &[-1i32, 1, -2, 2] {
+            let v_ids = &cs_li.virt_by_kap[&kap];
+            let b33_m = eval_b33_matrix(&cs_li, &cc_li.core, &v_ids[..4]);
+            for (i, &vid) in v_ids[..4].iter().enumerate() {
+                let (_, b33_ref) = eval_b33_core_relaxation(&cs_li, &cc_li.core, vid);
+                let err = (b33_m[(i, i)] - b33_ref).abs();
+                assert!(
+                    err < 1.0e-14,
+                    "eval_b33_matrix diagonal mismatch kap={kap} i={i}: err={err:.3e}"
+                );
+            }
+
+            // Test both `include_pt = false` (`EA-CCSD`) and `include_pt = true` (`CCSDvT`),
+            // and both `n_br = 8` (empty `Q_1`) and `n_br = 4` (active `Q_1`)!
+            for &include_pt in &[false, true] {
+                for &ord in &[0usize, 1] {
+                    let v_id = v_ids[ord];
+                    let val = if include_pt {
+                        solve_ccsdpt_valence(&cs_li, &cc_li, v_id, &cfg_li)
+                    } else {
+                        solve_ccsd_valence(&cs_li, &cc_li, v_id, &cfg_li)
+                    };
+                    let e_ref = cs_li.orbs[v_id].energy_au
+                        + val.delta_e_au
+                        + if include_pt { val.delta_e_pt_au } else { 0.0 };
+
+                    for &n_br in &[v_ids.len(), 4usize] {
+                        let sig = compute_ccsd_self_energy_matrices(
+                            &cs_li,
+                            &cc_li,
+                            kap,
+                            n_br,
+                            &[e_ref],
+                            &cfg_li,
+                            include_pt,
+                        )
+                        .expect("self-energy matrix");
+                        let mut h_eff = sig.matrices[0].clone();
+                        for (i, &oid) in sig.br_ids.iter().enumerate() {
+                            h_eff[(i, i)] += cs_li.orbs[oid].energy_au;
+                        }
+                        let evals = crate::linalg::nonsymmetric_eigenvalues_re(&h_eff);
+                        let min_err = evals
+                            .iter()
+                            .map(|&ev| (ev - e_ref).abs())
+                            .fold(f64::INFINITY, f64::min);
+                        assert!(
+                            min_err < 1.0e-10,
+                            "Sigma^CC(E) eigenvalue mismatch kap={kap} ord={ord} pt={include_pt} n_br={n_br}: min_err={min_err:.3e}"
+                        );
+                        // Also verify single-RHS preconditioned `solve_bloch_rmatrix_cc_response_batch`
+                        // matches `0.5 * u^T (diag(eps - E) + Sigma_extra + Sigma^CC(E))^{-1} u` to `< 1e-11`!
+                        if ord == 0 {
+                            let e_probe = -0.005_f64;
+                            let sig_p = compute_ccsd_self_energy_matrices(
+                                &cs_li,
+                                &cc_li,
+                                kap,
+                                n_br,
+                                &[e_probe],
+                                &cfg_li,
+                                include_pt,
+                            )
+                            .unwrap();
+                            let mut u_test = Col::<f64>::zeros(n_br);
+                            for i in 0..n_br {
+                                u_test[i] =
+                                    1.0 / ((i + 1) as f64) * if i % 2 == 0 { 1.0 } else { -0.7 };
+                            }
+                            let sig_extra = eval_b33_matrix(&cs_li, &cc_li.core, &sig_p.br_ids);
+                            let mut m_full = &sig_p.matrices[0] + &sig_extra;
+                            let mut m_pre = Mat::<f64>::zeros(n_br, n_br);
+                            for i in 0..n_br {
+                                let de = cs_li.orbs[sig_p.br_ids[i]].energy_au - e_probe;
+                                m_full[(i, i)] += de;
+                                m_pre[(i, i)] = de;
+                            }
+                            let c_ref = crate::linalg::lu_solve_vec(&m_full, &u_test).unwrap();
+                            let r_ref = 0.5 * crate::linalg::dot(u_test.as_ref(), c_ref.as_ref());
+                            let resp = solve_bloch_rmatrix_cc_response_batch(
+                                &cs_li,
+                                &cc_li,
+                                None,
+                                kap,
+                                &u_test,
+                                &[(e_probe, &sig_extra, &m_pre)],
+                                &cfg_li,
+                                include_pt,
+                                false,
+                            )
+                            .unwrap();
+                            let r_err = (resp[0].r_val - r_ref).abs() / r_ref.abs().max(1.0e-12);
+                            assert!(
+                                r_err < 1.0e-11,
+                                "Single-RHS Bloch CC response mismatch kap={kap} pt={include_pt} n_br={n_br}: rel_err={r_err:.3e}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. `23Na` (`2p` core, `l_max = 2`, `n_virt = 3`): verify exact `EA-CCSDT-1b` reverse-mode
+        //    adjoint identity `<S_2_tilde | delta_r2> == e_t4_proj` to `< 1e-14`, AND verify
+        //    `eval_ea_ccsdt1b_feedback` (`delta_r1`, `delta_r2`) + iterative `solve_ccsdt1b_valence`!
+        let mut dcfg_na = DcbConfig::coulomb_only(11, Some(23), 1);
+        dcfg_na.r_max = 35.0;
+        dcfg_na.n_spans = 22;
+        dcfg_na.order_k = 7;
+        dcfg_na.n_gauss = 8;
+        dcfg_na.l_max = 2;
+        let df_na = DiracFockAtom::solve(dcfg_na);
+        let cfg_na = LccsdConfig {
+            l_max: 2,
+            n_virt_per_kappa: 3,
+            core_min_energy_au: Some(-2.5),
+            kernel_rank_tol: 1.0e-12,
+            max_iters: 60,
+            tol: 1.0e-12,
+            mixing: 0.6,
+            ..LccsdConfig::default()
+        };
+        let cs_na = CoulombSpace::build(&df_na, &cfg_na);
+        let cc_na = solve_ccsd_core(&cs_na, &cfg_na);
+        let t4_na = T4CoreCache::build(&cs_na, &cc_na.core);
+
+        for &kap in &[-1i32, 1, -2, 2] {
+            let v_id = cs_na.virt_by_kap[&kap][0];
+            let ov = &cs_na.orbs[v_id];
+            let val = solve_ccsd_valence(&cs_na, &cc_na, v_id, &cfg_na);
+            let (t4_ref_proj, t4_ref_var) = eval_ea_ccsd_t4_cached(&cs_na, &t4_na, &val);
+            let fb = eval_ea_ccsdt1b_feedback(
+                &cs_na,
+                &t4_na,
+                v_id,
+                ov.energy_au,
+                &[(v_id, 1.0)],
+                &val.s2_tilde,
+                true,
+                true,
+                true,
+            );
+            assert!(
+                (fb.e_t4_proj_au - t4_ref_proj).abs() < 1.0e-14
+                    && (fb.e_t4_var_au - t4_ref_var).abs() < 1.0e-14,
+                "T4 energy mismatch kap={kap}: proj={:.3e} var={:.3e}",
+                (fb.e_t4_proj_au - t4_ref_proj).abs(),
+                (fb.e_t4_var_au - t4_ref_var).abs()
+            );
+
+            // Exact adjoint identity: `sum_{ia,im,in,k} s2_tilde * delta_r2 / ((2jv+1)(2k+1)) == e_t4_proj`
+            let nc = cs_na.core_indices.len();
+            let nv = cs_na.virt_indices.len();
+            let two_jv_p1 = 2.0 * ov.j + 1.0;
+            let mut inner = 0.0;
+            for ia in 0..nc {
+                for im in 0..nv {
+                    for in_ in 0..nv {
+                        for k in 0..=cs_na.k_max {
+                            let st = val.s2_tilde.get(k, 0, ia, im, in_);
+                            let dr = fb.delta_r2.get(k, 0, ia, im, in_);
+                            if st != 0.0 && dr != 0.0 {
+                                inner += st * dr / (two_jv_p1 * ((2 * k + 1) as f64));
+                            }
+                        }
+                    }
+                }
+            }
+            let adj_err = (inner - fb.e_t4_proj_au).abs();
+            eprintln!(
+                "  [23Na kap={kap:+2}] <S2|dR2>={inner:+.10e} vs E_t4_proj={:+.10e} (err={adj_err:.3e}) | dR1[v]={:+.6e}",
+                fb.e_t4_proj_au,
+                fb.delta_r1[val.v_pos]
+            );
+            assert!(adj_err < 1.0e-14, "EA-CCSDT-1b adjoint mismatch kap={kap}: err={adj_err:.3e}");
+
+            // Verify iterative `solve_ccsdt1b_valence` converges cleanly
+            let t1b = solve_ccsdt1b_valence(&cs_na, &cc_na, &t4_na, v_id, &cfg_na);
+            eprintln!(
+                "  [23Na kap={kap:+2}] CCSD={:+.8e} | CCSD+pT+B33+T4={:+.8e} | CCSDT-1b={:+.8e} (iters={}, res={:.2e})",
+                val.delta_e_au,
+                val.delta_e_au + val.delta_e_pt_au + eval_b33_core_relaxation(&cs_na, &cc_na.core, v_id).1 + t4_ref_proj,
+                t1b.delta_e_au,
+                t1b.iterations,
+                t1b.final_residual
+            );
+            assert!(
+                t1b.final_residual < 1.0e-10,
+                "solve_ccsdt1b_valence did not converge kap={kap}: res={:.3e}",
+                t1b.final_residual
+            );
+        }
+    }
+
+    #[test]
+    fn pp_ladder_beyond_mbpt2_matches_spin_orbital_oracle() {
+        // Exact zero-algebra explicit spin-orbital oracle on `7Li` (`1s` core, `l_max = 1`, `n_virt = 3`):
+        // builds the dense `(p < q)` antisymmetrized `pp` Hamiltonian `(|D_a| + V_pp)` in `(orb, m)`
+        // spin-orbitals and verifies BOTH `n_iters = 1` (exact 3rd-order `Sigma^{(3,pp)}`) and
+        // `n_iters = 16` (exact all-order Bethe-Goldstone `(|D_a| + V_pp)^{-1}`) to `< 1e-12`!
+        let mut dcfg = DcbConfig::standard(3, Some(7), 1);
+        dcfg.r_max = 20.0;
+        dcfg.n_spans = 22;
+        dcfg.order_k = 7;
+        dcfg.n_gauss = 8;
+        dcfg.l_max = 1;
+        let df = DiracFockAtom::solve(dcfg);
+        let cfg = LccsdConfig {
+            l_max: 1,
+            n_virt_per_kappa: 3,
+            k_max: 2,
+            kernel_rank_tol: 1.0e-12,
+            core_min_energy_au: None,
+            ..LccsdConfig::default()
+        };
+        let cs = CoulombSpace::build(&df, &cfg);
+
+        // Helper: exact spin-orbital Coulomb integral `<p m_p, q m_q | V | r m_r, s m_s>`
+        let v_so =
+            |p: usize, mp: f64, q: usize, mq: f64, r: usize, mr: f64, s: usize, ms: f64| -> f64 {
+                if ((mp + mq) - (mr + ms)).abs() > 1.0e-9 {
+                    return 0.0;
+                }
+                let op = &cs.orbs[p];
+                let oq = &cs.orbs[q];
+                let or_ = &cs.orbs[r];
+                let os = &cs.orbs[s];
+                let qf = mp - mr;
+                let k_lo = (op.j - or_.j).abs().max((oq.j - os.j).abs()).round() as usize;
+                let k_hi = (op.j + or_.j).min(oq.j + os.j).round() as usize;
+                let mut sum = 0.0;
+                for k in k_lo..=k_hi.min(cs.k_max) {
+                    let kf = k as f64;
+                    if qf.abs() > kf + 1.0e-9 {
+                        continue;
+                    }
+                    let xk = cs.x_k(k, p, q, r, s);
+                    if xk == 0.0 {
+                        continue;
+                    }
+                    let w1 = crate::angular::wigner3j(op.j, kf, or_.j, -mp, qf, mr);
+                    let w2 = crate::angular::wigner3j(oq.j, kf, os.j, -mq, -qf, ms);
+                    if w1 != 0.0 && w2 != 0.0 {
+                        // `C^(k) . C^(k) = sum_q (-1)^q C^k_q C^k_{-q}` while `X_k = (-1)^k B_k . B_k` -> include `+ kf`!
+                        let ph = phase_f(op.j - mp + oq.j - mq + kf - qf);
+                        sum += ph * w1 * w2 * xk;
+                    }
+                }
+                sum
+            };
+
+        // Enumerate all virtual spin-orbitals `(orb, m)` and unordered pairs `p < q`
+        let mut v_so_list: Vec<(usize, f64)> = Vec::new();
+        for &vid in &cs.virt_indices {
+            let j = cs.orbs[vid].j;
+            let n_m = (2.0 * j + 1.0).round() as usize;
+            for im in 0..n_m {
+                v_so_list.push((vid, -j + im as f64));
+            }
+        }
+        let mut pairs: Vec<(usize, usize)> = Vec::new();
+        for i in 0..v_so_list.len() {
+            for j in (i + 1)..v_so_list.len() {
+                pairs.push((i, j));
+            }
+        }
+        let n_pairs = pairs.len();
+
+        // Precompute exact dense `V_pp` (`n_pairs x n_pairs`) once
+        let mut v_pp_dense = Mat::<f64>::zeros(n_pairs, n_pairs);
+        for (ip, &(i1, i2)) in pairs.iter().enumerate() {
+            let (p, mp) = v_so_list[i1];
+            let (q, mq) = v_so_list[i2];
+            for (jp, &(j1, j2)) in pairs.iter().enumerate() {
+                let (r, mr) = v_so_list[j1];
+                let (s, ms) = v_so_list[j2];
+                let val = v_so(p, mp, q, mq, r, mr, s, ms) - v_so(q, mq, p, mp, r, mr, s, ms);
+                v_pp_dense[(ip, jp)] = val;
+            }
+        }
+
+        let e_eval = -0.05_f64;
+        for &kap in &[-1i32, 1, -2] {
+            let br_ids = &cs.virt_by_kap[&kap][..3];
+            let n_b = br_ids.len();
+            let mv = 0.5_f64;
+
+            let mut ref_3rd = Mat::<f64>::zeros(n_b, n_b);
+            let mut ref_all = Mat::<f64>::zeros(n_b, n_b);
+            for &a in &cs.core_indices {
+                let oa = &cs.orbs[a];
+                let n_ma = (2.0 * oa.j + 1.0).round() as usize;
+                let mut abs_d = vec![0.0_f64; n_pairs];
+                for (ip, &(i1, i2)) in pairs.iter().enumerate() {
+                    let em = cs.orbs[v_so_list[i1].0].energy_au;
+                    let en = cs.orbs[v_so_list[i2].0].energy_au;
+                    abs_d[ip] = em + en - e_eval - oa.energy_au;
+                }
+                let mut a_mat = v_pp_dense.clone();
+                for ip in 0..n_pairs {
+                    a_mat[(ip, ip)] += abs_d[ip];
+                }
+                let lu = crate::linalg::LuFactor::new(&a_mat);
+
+                for ima in 0..n_ma {
+                    let ma = -oa.j + ima as f64;
+                    let mut g_cols: Vec<Col<f64>> = Vec::with_capacity(n_b);
+                    let mut y0_cols: Vec<Col<f64>> = Vec::with_capacity(n_b);
+                    let mut y_cols: Vec<Col<f64>> = Vec::with_capacity(n_b);
+                    for &v_orb in br_ids {
+                        let mut g = Col::<f64>::zeros(n_pairs);
+                        let mut y0 = Col::<f64>::zeros(n_pairs);
+                        for (ip, &(i1, i2)) in pairs.iter().enumerate() {
+                            let (p, mp) = v_so_list[i1];
+                            let (q, mq) = v_so_list[i2];
+                            let val = v_so(p, mp, q, mq, v_orb, mv, a, ma)
+                                - v_so(q, mq, p, mp, v_orb, mv, a, ma);
+                            g[ip] = val;
+                            y0[ip] = val / abs_d[ip];
+                        }
+                        let y = lu.solve_vec(&g).unwrap();
+                        g_cols.push(g);
+                        y0_cols.push(y0);
+                        y_cols.push(y);
+                    }
+                    for w in 0..n_b {
+                        for i in 0..n_b {
+                            let vy0_i = crate::linalg::matvec(&v_pp_dense, &y0_cols[i]);
+                            ref_3rd[(w, i)] +=
+                                crate::linalg::dot(y0_cols[w].as_ref(), vy0_i.as_ref());
+                            let dy = &y0_cols[i] - &y_cols[i];
+                            ref_all[(w, i)] += crate::linalg::dot(g_cols[w].as_ref(), dy.as_ref());
+                        }
+                    }
+                }
+            }
+
+            let fast_3rd =
+                sigma_pp_ladder_beyond_mbpt2_matrix(&cs, br_ids, e_eval, &cs.core_indices, 1);
+            let fast_all =
+                sigma_pp_ladder_beyond_mbpt2_matrix(&cs, br_ids, e_eval, &cs.core_indices, 16);
+            let mut err3 = 0.0_f64;
+            let mut err_all = 0.0_f64;
+            for w in 0..n_b {
+                for i in 0..n_b {
+                    err3 = err3.max((fast_3rd[(w, i)] - ref_3rd[(w, i)]).abs());
+                    err_all = err_all.max((fast_all[(w, i)] - ref_all[(w, i)]).abs());
+                }
+            }
+            eprintln!(
+                "  [7Li pp-ladder kap={kap:+2}] diag(0,0): 3rd={:+.8e} all={:+.8e} | max_err_3rd={err3:.3e} max_err_all={err_all:.3e}",
+                fast_3rd[(0, 0)],
+                fast_all[(0, 0)]
+            );
+            assert!(
+                fast_3rd[(0, 0)] > 0.0
+                    && fast_all[(0, 0)] > 0.0
+                    && fast_all[(0, 0)] < fast_3rd[(0, 0)],
+                "pp-ladder must be positive/repulsive with all-order < 3rd-order on kap={kap}"
+            );
+            assert!(err3 < 1.0e-12, "pp-ladder 3rd-order oracle mismatch kap={kap}: {err3:.3e}");
+            assert!(
+                err_all < 1.0e-12,
+                "pp-ladder all-order oracle mismatch kap={kap}: {err_all:.3e}"
+            );
         }
     }
 }

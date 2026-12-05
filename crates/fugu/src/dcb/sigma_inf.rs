@@ -220,6 +220,58 @@ impl SigmaInfEngine {
         Some(m_mat)
     }
 
+    /// Build the static (`Omega = 0`) bare-denominator polarization matrix `M_k^{(no-hp)}(0)`
+    /// (`r_k x r_k`, without valence `V_hp` ladder inflation), optionally excluding excitations
+    /// from core shells `(n, l)` in `excluded_shells` into the first `n_active_by_kappa[kap]`
+    /// active CI virtual orbitals.
+    pub fn static_bare_m0_no_hp(
+        &self,
+        k: usize,
+        excluded_shells: &[(usize, usize)],
+        n_active_by_kappa: &BTreeMap<i32, usize>,
+    ) -> Option<Mat<f64>> {
+        if k > self.k_coul_max {
+            return None;
+        }
+        let rk = self.cs.rank(k);
+        let mut m_mat = Mat::<f64>::zeros(rk, rk);
+        if rk == 0 {
+            return Some(m_mat);
+        }
+        let inv_2kp1 = 1.0 / ((2 * k + 1) as f64);
+        for &a in &self.cs.core_indices {
+            let oa = &self.cs.orbs[a];
+            let is_excl = excluded_shells.contains(&(oa.n, oa.l));
+            for (&kap_m, vlist) in &self.cs.virt_by_kap {
+                if self.cs.b_factor(k, a, vlist[0]).is_none() {
+                    continue;
+                }
+                let n_skip =
+                    if is_excl { n_active_by_kappa.get(&kap_m).copied().unwrap_or(0) } else { 0 };
+                for &m in vlist.iter().skip(n_skip) {
+                    let Some(b) = self.cs.b_factor(k, a, m) else { continue };
+                    let delta = self.cs.orbs[m].energy_au - oa.energy_au;
+                    if delta <= 1.0e-12 {
+                        continue;
+                    }
+                    let w = inv_2kp1 * (2.0 / delta);
+                    for i in 0..rk {
+                        let wi = w * b[i];
+                        for j in i..rk {
+                            m_mat[(i, j)] += wi * b[j];
+                        }
+                    }
+                }
+            }
+        }
+        for i in 0..rk {
+            for j in 0..i {
+                m_mat[(i, j)] = m_mat[(j, i)];
+            }
+        }
+        Some(m_mat)
+    }
+
     /// Solve the self-consistent all-order correlated core-hole quasiparticle energy
     /// `e_c = e_c^{DF} + Sigma_1^{(inf, no-hp)}(c; e_c)` for core orbital `core_orb_idx` in `self.cs.orbs`.
     ///
@@ -1946,6 +1998,297 @@ pub fn high_l_extrapolation_shift_cs(
     inc_l * tail_ratio
 }
 
+/// Exact `n_b x n_b` symmetric bare second-order MBPT(2) boundary-shell self-energy matrix
+/// (`max(l_n, l_m) == l_shell`) on same-`kappa` orbitals `orb_ids` at energy `energy_au`.
+pub fn bare_sigma2_shell_matrix_cs(
+    cs: &CoulombSpace,
+    orb_ids: &[usize],
+    energy_au: f64,
+    l_shell: usize,
+) -> Mat<f64> {
+    let n_b = orb_ids.len();
+    if n_b == 0 {
+        return Mat::<f64>::zeros(0, 0);
+    }
+    let ov0 = &cs.orbs[orb_ids[0]];
+    let lv = ov0.l;
+    let jv = ov0.j;
+    let inv_2jv1 = 1.0 / (2.0 * jv + 1.0);
+    let k_lim = cs.k_max;
+
+    let virt_kaps: Vec<i32> =
+        cs.virt_by_kap.keys().copied().filter(|&kap| l_from_kappa(kap) <= l_shell).collect();
+
+    // 1. 2p1h shell `max(l_n, l_m) == l_shell` in parallel over core orbitals `a`
+    let parts_2p1h: Vec<Mat<f64>> = cs
+        .core_indices
+        .par_iter()
+        .map(|&a| {
+            let oa = &cs.orbs[a];
+            let mut acc = Mat::<f64>::zeros(n_b, n_b);
+            for &kn in &virt_kaps {
+                let vn = &cs.virt_by_kap[&kn];
+                let ln = l_from_kappa(kn);
+                let jn = j_from_kappa(kn);
+                let nn = vn.len();
+                for &km in &virt_kaps {
+                    let lm = l_from_kappa(km);
+                    if ln.max(lm) != l_shell {
+                        continue;
+                    }
+                    if !(lv + oa.l + ln + lm).is_multiple_of(2) {
+                        continue;
+                    }
+                    let vm = &cs.virt_by_kap[&km];
+                    let jm = j_from_kappa(km);
+                    let nm = vm.len();
+                    let k_lo = lv.abs_diff(ln).max(oa.l.abs_diff(lm));
+                    let k_hi = (lv + ln).min(oa.l + lm).min(k_lim);
+                    if k_lo > k_hi {
+                        continue;
+                    }
+                    let n_mn = nn * nm;
+                    let mut inv_den = vec![0.0_f64; n_mn];
+                    for (im, &m_id) in vm.iter().enumerate() {
+                        let em = cs.orbs[m_id].energy_au;
+                        let base = im * nn;
+                        for (in_, &n_id) in vn.iter().enumerate() {
+                            inv_den[base + in_] =
+                                1.0 / (energy_au + oa.energy_au - cs.orbs[n_id].energy_au - em);
+                        }
+                    }
+
+                    let mut xw_by_k: Vec<(usize, Mat<f64>)> = Vec::new();
+                    for k in k_lo..=k_hi {
+                        if !(lv + ln + k).is_multiple_of(2) || !(oa.l + lm + k).is_multiple_of(2) {
+                            continue;
+                        }
+                        let rk = cs.rank(k);
+                        if rk == 0
+                            || cs.b_factor(k, orb_ids[0], vn[0]).is_none()
+                            || cs.b_factor(k, a, vm[0]).is_none()
+                        {
+                            continue;
+                        }
+                        let mut b_am = Mat::<f64>::zeros(rk, nm);
+                        for (im, &m_id) in vm.iter().enumerate() {
+                            let bf = cs.b_factor(k, a, m_id).unwrap();
+                            crate::linalg::mat_col_as_slice_mut(&mut b_am, im)
+                                .copy_from_slice(&bf[..rk]);
+                        }
+                        let mut x_mat = Mat::<f64>::zeros(n_mn, n_b);
+                        let mut x_w = Mat::<f64>::zeros(n_mn, n_b);
+                        for (col_i, &v_id) in orb_ids.iter().enumerate() {
+                            let mut b_vn = Mat::<f64>::zeros(rk, nn);
+                            for (in_, &n_id) in vn.iter().enumerate() {
+                                let bf = cs.b_factor(k, v_id, n_id).unwrap();
+                                crate::linalg::mat_col_as_slice_mut(&mut b_vn, in_)
+                                    .copy_from_slice(&bf[..rk]);
+                            }
+                            let xi = crate::linalg::matmul_tr_a(&b_vn, &b_am); // nn x nm
+                            let x_sl = crate::linalg::mat_col_as_slice_mut(&mut x_mat, col_i);
+                            let xw_sl = crate::linalg::mat_col_as_slice_mut(&mut x_w, col_i);
+                            for im in 0..nm {
+                                let xi_c = crate::linalg::mat_col_as_slice(&xi, im);
+                                let base = im * nn;
+                                for in_ in 0..nn {
+                                    let val = xi_c[in_];
+                                    x_sl[base + in_] = val;
+                                    xw_sl[base + in_] = val * inv_den[base + in_];
+                                }
+                            }
+                        }
+                        let pref_d = inv_2jv1 / ((2 * k + 1) as f64);
+                        crate::linalg::matmul_tr_a_add(&mut acc, pref_d, &x_w, &x_mat);
+                        xw_by_k.push((k, x_w));
+                    }
+
+                    let kp_lo = lv.abs_diff(lm).max(oa.l.abs_diff(ln));
+                    let kp_hi = (lv + lm).min(oa.l + ln).min(k_lim);
+                    if !xw_by_k.is_empty() && kp_lo <= kp_hi {
+                        for kp in kp_lo..=kp_hi {
+                            if !(lv + lm + kp).is_multiple_of(2)
+                                || !(oa.l + ln + kp).is_multiple_of(2)
+                            {
+                                continue;
+                            }
+                            let rkp = cs.rank(kp);
+                            if rkp == 0
+                                || cs.b_factor(kp, orb_ids[0], vm[0]).is_none()
+                                || cs.b_factor(kp, a, vn[0]).is_none()
+                            {
+                                continue;
+                            }
+                            let mut b_an = Mat::<f64>::zeros(rkp, nn);
+                            for (in_, &n_id) in vn.iter().enumerate() {
+                                let bf = cs.b_factor(kp, a, n_id).unwrap();
+                                crate::linalg::mat_col_as_slice_mut(&mut b_an, in_)
+                                    .copy_from_slice(&bf[..rkp]);
+                            }
+                            let mut y_mat = Mat::<f64>::zeros(n_mn, n_b);
+                            for (col_j, &w_id) in orb_ids.iter().enumerate() {
+                                let mut b_wm = Mat::<f64>::zeros(rkp, nm);
+                                for (im, &m_id) in vm.iter().enumerate() {
+                                    let bf = cs.b_factor(kp, w_id, m_id).unwrap();
+                                    crate::linalg::mat_col_as_slice_mut(&mut b_wm, im)
+                                        .copy_from_slice(&bf[..rkp]);
+                                }
+                                let yj = crate::linalg::matmul_tr_a(&b_an, &b_wm); // nn x nm
+                                let y_sl = crate::linalg::mat_col_as_slice_mut(&mut y_mat, col_j);
+                                for im in 0..nm {
+                                    let yj_c = crate::linalg::mat_col_as_slice(&yj, im);
+                                    let base = im * nn;
+                                    y_sl[base..base + nn].copy_from_slice(yj_c);
+                                }
+                            }
+                            let ph_kp = if kp.is_multiple_of(2) { 1.0 } else { -1.0 };
+                            for (k, x_w) in &xw_by_k {
+                                let w6 = wigner6j(jv, jn, *k as f64, oa.j, jm, kp as f64);
+                                if w6.abs() < 1.0e-15 {
+                                    continue;
+                                }
+                                let ph_k = if k.is_multiple_of(2) { 1.0 } else { -1.0 };
+                                crate::linalg::matmul_tr_a_add(
+                                    &mut acc,
+                                    inv_2jv1 * w6 * ph_k * ph_kp,
+                                    x_w,
+                                    &y_mat,
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+            acc
+        })
+        .collect();
+
+    let mut total = Mat::<f64>::zeros(n_b, n_b);
+    for p in parts_2p1h {
+        total += &p;
+    }
+
+    // 2. 2h1p shell `l_m == l_shell`
+    let hi_kaps: Vec<i32> =
+        virt_kaps.iter().copied().filter(|&kap| l_from_kappa(kap) == l_shell).collect();
+    for &a in &cs.core_indices {
+        let oa = &cs.orbs[a];
+        for &b in &cs.core_indices {
+            let ob = &cs.orbs[b];
+            for &km in &hi_kaps {
+                if !(lv + l_shell + oa.l + ob.l).is_multiple_of(2) {
+                    continue;
+                }
+                let vm = &cs.virt_by_kap[&km];
+                for &m_id in vm {
+                    let denom = energy_au + cs.orbs[m_id].energy_au - oa.energy_au - ob.energy_au;
+                    for k in 0..=k_lim {
+                        let pref = inv_2jv1 / (((2 * k + 1) as f64) * denom);
+                        let mut xk_v = vec![0.0; n_b];
+                        let mut xt_v = vec![0.0; n_b];
+                        let mut any_nz = false;
+                        for i in 0..n_b {
+                            let xk = cs.x_k(k, orb_ids[i], m_id, b, a);
+                            if xk != 0.0 {
+                                xk_v[i] = xk;
+                                any_nz = true;
+                            }
+                            xt_v[i] = cs.x_tilde_k(k, orb_ids[i], m_id, b, a);
+                        }
+                        if !any_nz {
+                            continue;
+                        }
+                        for i in 0..n_b {
+                            let xi = pref * xk_v[i];
+                            if xi == 0.0 {
+                                continue;
+                            }
+                            for j in 0..n_b {
+                                total[(i, j)] += xi * xt_v[j];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    crate::linalg::symmetrize(&total)
+}
+
+/// Exact `n_b x n_b` symmetric `(l + 1/2)^{-4}` high-`l` (`l > l_hi`) partial-wave cusp
+/// self-energy matrix on same-`kappa` orbitals `orb_ids` at energy `energy_au`.
+///
+/// Computes only the boundary shell `max(l_m, l_n) == l_hi` (10x faster than differencing
+/// full `l_hi` and `l_hi - 1` sums) via BLAS GEMMs and scales by the Riemann-zeta tail ratio.
+/// Diagonal entries `mat[(i, i)]` match `high_l_extrapolation_shift_cs(cs, orb_ids[i], energy_au, l_hi)`
+/// to `< 1e-14` while capturing full off-diagonal orbital collapse and exact energy slope!
+pub fn high_l_extrapolation_matrix_cs(
+    cs: &CoulombSpace,
+    orb_ids: &[usize],
+    energy_au: f64,
+    l_hi: usize,
+) -> Mat<f64> {
+    let n_b = orb_ids.len();
+    if n_b == 0 || l_hi < 4 {
+        return Mat::<f64>::zeros(n_b, n_b);
+    }
+    let m_hi = bare_sigma2_shell_matrix_cs(cs, orb_ids, energy_au, l_hi);
+    let scale = (l_hi as f64 + 0.5).powi(4);
+    let mut tail_ratio = 0.0;
+    for l in (l_hi + 1)..=(l_hi + 50) {
+        tail_ratio += scale / (l as f64 + 0.5).powi(4);
+    }
+    Scale(tail_ratio) * m_hi
+}
+
+/// Two-point Richardson `(l + 1/2)^{-4} + (l + 1/2)^{-6}` high-`l` (`l > l_hi`) partial-wave
+/// self-energy matrix extrapolation on same-`kappa` orbitals `orb_ids` at energy `energy_au`.
+///
+/// Fits the monotonic `l^{-6}` subleading weight `w_6 in [0, 1]` from the consecutive shells
+/// `l_hi - 1` and `l_hi`, eliminating `+5..20 cm^-1` over-extrapolation of pure `l^{-4}` tails
+/// on collapsed `d` states and non-penetrating `f` states while guaranteeing positive-definite
+/// scaling.
+pub fn high_l_extrapolation_matrix_cs_2pt(
+    cs: &CoulombSpace,
+    orb_ids: &[usize],
+    energy_au: f64,
+    l_hi: usize,
+) -> Mat<f64> {
+    let n_b = orb_ids.len();
+    if n_b == 0 || l_hi < 4 {
+        return Mat::<f64>::zeros(n_b, n_b);
+    }
+    let m_hi = bare_sigma2_shell_matrix_cs(cs, orb_ids, energy_au, l_hi);
+    let d_hi = m_hi[(0, 0)];
+    let d_prev = bare_sigma2_shell_matrix_cs(cs, &[orb_ids[0]], energy_au, l_hi - 1)[(0, 0)];
+    let x_hi = l_hi as f64 + 0.5;
+    let x_prev = (l_hi - 1) as f64 + 0.5;
+    let r4 = (x_hi / x_prev).powi(4);
+    let r6 = (x_hi / x_prev).powi(6);
+    let w6 = if d_hi.abs() > 1.0e-14 && d_prev * d_hi > 0.0 {
+        let ratio = d_prev / d_hi;
+        if ratio > r4 {
+            ((ratio - r4) / (r6 - r4)).clamp(0.0, 1.0)
+        } else {
+            0.0
+        }
+    } else {
+        0.0
+    };
+    let s4 = x_hi.powi(4);
+    let s6 = x_hi.powi(6);
+    let mut tail4 = 0.0;
+    let mut tail6 = 0.0;
+    for l in (l_hi + 1)..=(l_hi + 50) {
+        let xl = l as f64 + 0.5;
+        tail4 += s4 / xl.powi(4);
+        tail6 += s6 / xl.powi(6);
+    }
+    let tail_ratio = (1.0 - w6) * tail4 + w6 * tail6;
+    Scale(tail_ratio) * m_hi
+}
+
 /// Focal pure ab initio `CBS-SDpT` / `CBS-EA-CCSD(T)` valence state result.
 #[derive(Debug, Clone, Serialize)]
 pub struct CbsSdptState {
@@ -2232,6 +2575,62 @@ pub fn solve_cbs_ccsdpt_channels(
         .into_iter()
         .map(|((k, _), st)| (k, st))
         .collect()
+}
+
+/// Compute intruder-safe pure ab initio `CBS-EA-CCSD(T)` Brueckner scaling factors `lambda_kappa`
+/// for the lowest `s1/2, p1/2, p3/2, d3/2, d5/2` states of a `V^{N-2}` divalent-ion core
+/// (`Sr+, Yb+, Zn+, Cd+, Hg+, ...`), reusing a prebuilt `SigmaInfEngine`.
+///
+/// If an excited ion `d`-channel hits a `2p1h` core-excited intruder pole in single-reference
+/// `EA-CCSD` (e.g., `5d^9 6s^2` near `6d3/2` in `Hg+`), the channel automatically inherits its
+/// converged spin-orbit partner's `lambda_kappa` (or `1.0`).
+pub fn compute_divalent_ion_ccsdpt_lambdas(
+    df: &DiracFockAtom,
+    eng: &SigmaInfEngine,
+    l_cc: usize,
+    n_virt_cc: usize,
+    max_outer_shells: usize,
+) -> BTreeMap<i32, f64> {
+    if df.core_orbitals.is_empty() {
+        return BTreeMap::new();
+    }
+    let kappas: Vec<i32> =
+        [-1i32, 1, -2, 2, -3].into_iter().filter(|k| eng.cs.virt_by_kap.contains_key(k)).collect();
+    let states: Vec<(i32, usize)> = kappas.iter().map(|&k| (k, 0)).collect();
+    let cbs = solve_cbs_ccsdpt_states_with_eng(df, eng, &states, l_cc, n_virt_cc, max_outer_shells);
+
+    let mut lam_map = BTreeMap::new();
+    let mut bad_kaps = Vec::new();
+    for &kap in &kappas {
+        let Some(st) = cbs.get(&(kap, 0)) else { continue };
+        let Some(br_raw) = eng.solve_brueckner_state(df, kap, 0) else { continue };
+        let e_sig = br_raw.spinor.energy_au;
+        let rel_jump = ((st.e_final_au - e_sig) / e_sig.abs().max(1.0e-4)).abs();
+        if !st.e_final_au.is_finite() || st.iterations >= 24 || rel_jump > 0.12 {
+            bad_kaps.push(kap);
+            continue;
+        }
+        if let Some((_, lam)) = eng.solve_brueckner_state_to_target(df, kap, 0, st.e_final_au) {
+            if lam.is_finite() && (0.6..=1.48).contains(&lam) {
+                lam_map.insert(kap, lam);
+            } else {
+                bad_kaps.push(kap);
+            }
+        }
+    }
+    // Inherit converged spin-orbit partner `lambda` for any intruder-polluted channel (e.g. `Hg+ 6d3/2 <- 6d5/2`)
+    for kap in bad_kaps {
+        let partner = match kap {
+            1 => Some(-2),
+            -2 => Some(1),
+            2 => Some(-3),
+            -3 => Some(2),
+            _ => None,
+        };
+        let fallback = partner.and_then(|pk| lam_map.get(&pk).copied()).unwrap_or(1.0);
+        lam_map.insert(kap, fallback);
+    }
+    lam_map
 }
 
 /// Configuration for the pure ab initio 4-component focal nonlinear `CBS-EA-CCSD(T)` +

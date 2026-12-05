@@ -9,8 +9,8 @@
 use std::collections::BTreeMap;
 
 use fugu::{
-    solve_divalent_clock_4c, DcbConfig, DiracFockAtom, DivalentCiConfig, DivalentClock4cConfig,
-    SigmaInfConfig, SigmaInfEngine,
+    solve_divalent_clock_4c, DcbConfig, DiracFockAtom, DivalentClock4cConfig, SigmaInfConfig,
+    SigmaInfEngine,
 };
 
 #[test]
@@ -185,11 +185,9 @@ fn benchmark_4c_clock_and_open_core_catalog() {
         // 1. Frozen core
         let t_frz = std::time::Instant::now();
         let cfg_frz = DivalentClock4cConfig {
-            ci_cfg: DivalentCiConfig::default(),
             open_core_shells: vec![],
-            include_brueckner_z_norm: true,
-            compute_magic: true,
             low_n_levels_cm: cal_map.clone(),
+            ..DivalentClock4cConfig::default()
         };
         let r_frz = solve_divalent_clock_4c(&df, &eng, &cfg_frz);
         let dt_frz = t_frz.elapsed().as_secs_f64();
@@ -210,20 +208,20 @@ fn benchmark_4c_clock_and_open_core_catalog() {
             r_frz.magic_wavelength_cal_nm.map(|x| (x * 100.0).round() / 100.0),
         );
 
-        // 2. Open core `2v + 3p1h` (if applicable)
+        // 2. Open core `2v + 3p1h / 4p1h` MR-RPA (if applicable)
         if !sp.open_shells.is_empty() {
             let t_op = std::time::Instant::now();
             let cfg_op = DivalentClock4cConfig {
-                ci_cfg: DivalentCiConfig::default(),
                 open_core_shells: sp.open_shells.clone(),
-                include_brueckner_z_norm: true,
-                compute_magic: true,
                 low_n_levels_cm: cal_map.clone(),
+                ..DivalentClock4cConfig::default()
             };
             let r_op = solve_divalent_clock_4c(&df, &eng, &cfg_op);
             let dt_op = t_op.elapsed().as_secs_f64();
             eprintln!(
-                "  [Open3p1h{dt_op:5.1}s] 1P1={:7.1} d={:.4} w_intr={:.3} E_intr={:?} a0(1S0)={:6.2} a0(3P0)={:6.2} dA={:6.2} a_core={:5.2} lam_zs={:?} lam_cal={:?} (n_3p={})",
+                "  [OpenMR  {dt_op:5.1}s] 3P0={:7.1} FS={:+6.1} 1P1={:7.1} d={:.4} w_intr={:.3} E_intr={:?} a0(1S0)={:6.2} a0(3P0)={:6.2} dA={:6.2} lam_zs={:?} lam_cal={:?} (n_3p={}, n_4p={})",
+                r_op.e_3p0_cm,
+                r_op.e_3p1_cm - r_op.e_3p0_cm,
                 r_op.e_1p1_cm,
                 r_op.d_1s0_1p1_au,
                 r_op.intruder_weight_in_1p1,
@@ -231,10 +229,10 @@ fn benchmark_4c_clock_and_open_core_catalog() {
                 r_op.alpha0_1s0_au,
                 r_op.alpha0_3p0_au,
                 r_op.delta_alpha0_au,
-                r_op.alpha_core_0_au,
                 r_op.magic_wavelength_zero_shot_nm.map(|x| (x * 100.0).round() / 100.0),
                 r_op.magic_wavelength_cal_nm.map(|x| (x * 100.0).round() / 100.0),
                 r_op.n_csf_3p1h_1o,
+                r_op.n_csf_4p1h_1e,
             );
         }
     }

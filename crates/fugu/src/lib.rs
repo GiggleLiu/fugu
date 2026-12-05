@@ -67,8 +67,11 @@ pub use ci_rpa::{
 pub use colmat::{Col, Mat};
 pub use constants::StateSpec;
 pub use dcb::all_order::{
-    lccsd_reduced_e1, run_tier1_monovalent, run_tier1_monovalent_with_rpa, solve_lccsd_core,
-    solve_lccsd_valence, CoulombSpace, LccsdConfig, LccsdCore, LccsdDipoleResult, LccsdValence,
+    compute_ccsd_self_energy_matrices, eval_b33_matrix, eval_ea_ccsdt1b_feedback, lccsd_reduced_e1,
+    run_tier1_monovalent, run_tier1_monovalent_with_rpa, solve_bloch_rmatrix_cc_response_batch,
+    solve_ccsd_core, solve_ccsd_valence, solve_ccsdt1b_valence, solve_lccsd_core,
+    solve_lccsd_valence, BlochCcResponse, CcsdCore, CcsdSelfEnergyMatrices, CoulombSpace,
+    EaCcsdt1bFeedback, LccsdConfig, LccsdCore, LccsdDipoleResult, LccsdValence, T4CoreCache,
     Tier1MonovalentSummary,
 };
 pub use dcb::breit::BreitMode;
@@ -84,14 +87,15 @@ pub use dcb::mqdt_bloch::{
 pub use dcb::nucleus::NuclearModel;
 pub use dcb::qed::{QedConfig, QedModel};
 pub use dcb::ritz_qdt::{
-    compute_ab_initio_ritz_table_bloch_qdt, AbInitioRitzSeries, AbInitioRitzTable,
-    BlochQdtCbsConfig,
+    compute_ab_initio_ritz_table_bloch_qdt, compute_ab_initio_ritz_table_direct_bloch_cc,
+    AbInitioRitzSeries, AbInitioRitzTable, BlochQdtCbsConfig, DirectBlochCcConfig,
 };
 pub use dcb::rpa4c::Rpa4cSolution;
 pub use dcb::sigma_inf::{
-    run_tier1_monovalent_ccsdpt, run_tier1_monovalent_ccsdpt_with_rpa, solve_cbs_ccsdpt_channels,
-    solve_cbs_ccsdpt_states, CbsSdptState, CcsdptDipoleBreakdown, SigmaInfConfig, SigmaInfEngine,
-    Tier1CcsdptConfig, Tier1CcsdptSummary,
+    compute_divalent_ion_ccsdpt_lambdas, run_tier1_monovalent_ccsdpt,
+    run_tier1_monovalent_ccsdpt_with_rpa, solve_cbs_ccsdpt_channels, solve_cbs_ccsdpt_states,
+    CbsSdptState, CcsdptDipoleBreakdown, SigmaInfConfig, SigmaInfEngine, Tier1CcsdptConfig,
+    Tier1CcsdptSummary,
 };
 pub use divalent::{DivalentAtom, DivalentCoherenceResult, DivalentLevel, DivalentPairConfig};
 pub use fields::{

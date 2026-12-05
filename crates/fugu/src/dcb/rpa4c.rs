@@ -65,6 +65,22 @@ impl Rpa4cSolution {
         excluded_core_shells: &[(usize, usize)],
         excluded_active_by_kappa: &BTreeMap<i32, usize>,
     ) -> Self {
+        let ranges: BTreeMap<i32, (usize, usize)> =
+            excluded_active_by_kappa.iter().map(|(&k, &hi)| (k, (0, hi))).collect();
+        Self::solve_excluding_ranges(df, rank_l, omega_au, excluded_core_shells, &ranges)
+    }
+
+    /// Solve coupled 4-component TDHF-RPA while excluding excitations from core shells `(n, l)`
+    /// in `excluded_core_shells` into virtual ordinals `lo <= ord < hi` specified by
+    /// `excluded_ranges_by_kappa[kap] = (lo, hi)` (enabling exact non-double-counted `3p1h`
+    /// and `4p1h` open-core MR-RPA).
+    pub fn solve_excluding_ranges(
+        df: &DiracFockAtom,
+        rank_l: usize,
+        omega_au: f64,
+        excluded_core_shells: &[(usize, usize)],
+        excluded_ranges_by_kappa: &BTreeMap<i32, (usize, usize)>,
+    ) -> Self {
         assert!(rank_l == 1 || rank_l == 2, "Only L=1 (E1) and L=2 (E2) RPA supported");
         let nq = df.grid.n_quad();
         if df.core_orbitals.is_empty() {
@@ -137,7 +153,7 @@ impl Rpa4cSolution {
         // and reconstruct `(sol_p, sol_q)`.
         let solve_channel = |kap: i32,
                              e_core: f64,
-                             skip_active: usize,
+                             skip_range: (usize, usize),
                              rhs_p: &[f64],
                              rhs_q: &[f64]|
          -> (Vec<f64>, Vec<f64>) {
@@ -148,7 +164,10 @@ impl Rpa4cSolution {
                 df.grid.w.iter().zip(rhs_q.iter()).map(|(&w, &r)| w * r).collect();
             let mut sol_p = vec![0.0; nq];
             let mut sol_q = vec![0.0; nq];
-            for vm in virts.iter().skip(skip_active) {
+            for (ord, vm) in virts.iter().enumerate() {
+                if ord >= skip_range.0 && ord < skip_range.1 {
+                    continue;
+                }
                 let mut ov = 0.0;
                 for ((&vp, &wp), (&vq, &wq)) in
                     vm.p.iter().zip(w_rhs_p.iter()).zip(vm.q.iter().zip(w_rhs_q.iter()))
@@ -358,13 +377,13 @@ impl Rpa4cSolution {
                         }
                     }
 
-                    let skip_active = if excluded_core_shells.contains(&(oa.n, oa.l)) {
-                        excluded_active_by_kappa.get(&pc.kap).copied().unwrap_or(0)
+                    let skip_range = if excluded_core_shells.contains(&(oa.n, oa.l)) {
+                        excluded_ranges_by_kappa.get(&pc.kap).copied().unwrap_or((0, 0))
                     } else {
-                        0
+                        (0, 0)
                     };
                     let (sol_p, sol_q) =
-                        solve_channel(pc.kap, oa.energy_au, skip_active, &rhs_p, &rhs_q);
+                        solve_channel(pc.kap, oa.energy_au, skip_range, &rhs_p, &rhs_q);
                     let mut res_p = vec![0.0; nq];
                     let mut res_q = vec![0.0; nq];
                     let mut diff2 = 0.0;
@@ -637,11 +656,25 @@ impl Rpa4cSolution {
     /// (`a0^3`) for a single occupied valence orbital `v` (`rank_l == 1`):
     /// `Delta alpha_vc = -(2 / (3 (2 j_v + 1))) sum_{c in core} (e_v - e_c) <c||d||v><c||d_RPA||v> / ((e_v - e_c)^2 - w^2)`.
     pub fn delta_alpha_vc_au(&self, df: &DiracFockAtom, v: &DiracSpinor) -> f64 {
+        self.delta_alpha_vc_excluding_au(df, v, &[])
+    }
+
+    /// Same as [`Self::delta_alpha_vc_au`], skipping open core shells `(n, l)` whose transitions
+    /// into `v` were already excluded from the core RPA response.
+    pub fn delta_alpha_vc_excluding_au(
+        &self,
+        df: &DiracFockAtom,
+        v: &DiracSpinor,
+        excluded_core_shells: &[(usize, usize)],
+    ) -> f64 {
         assert_eq!(self.rank_l, 1);
         let pref = 2.0 / (3.0 * (2.0 * v.j + 1.0));
         let w2 = self.omega_au * self.omega_au;
         let mut dvc = 0.0;
         for oc in &df.core_orbitals {
+            if excluded_core_shells.contains(&(oc.n, oc.l)) {
+                continue;
+            }
             if v.l.abs_diff(oc.l) != 1 || (v.j - oc.j).abs() > 1.0 + 1.0e-9 {
                 continue;
             }
