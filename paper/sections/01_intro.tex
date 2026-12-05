@@ -5,23 +5,20 @@ In undergraduate quantum mechanics, the hydrogen atom is solved in half a page a
 
 \begin{table*}[t]
 \centering
-\caption{Structure of the paper, pairing each atomic-physics target with the failure of the natural naive calculation, the mathematical method introduced, the empirical inputs used, and the self-contained appendix containing complete equations and algorithms.}
+\caption{Four-step capability ladder of the paper, pairing each atomic-physics target with the failure of the natural naive calculation, the mathematical method introduced, the empirical inputs used, and the self-contained appendix containing complete equations and algorithms.}
 \label{tab:roadmap}
 \footnotesize
 \renewcommand{\arraystretch}{1.18}
-\setlength{\tabcolsep}{3.8pt}
-\begin{tabular}{L{2.20cm} L{2.45cm} L{3.40cm} L{3.95cm} L{3.45cm} C{0.68cm}}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{L{2.30cm} L{2.45cm} L{3.35cm} L{3.65cm} L{3.40cm} C{0.92cm}}
 \toprule
-\textbf{Section} & \textbf{Target observable} & \textbf{Naive failure} & \textbf{Method in \texttt{fugu}} & \textbf{Empirical inputs} & \textbf{App.} \tabularnewline
+\textbf{Step / Section} & \textbf{Target observable} & \textbf{Naive failure} & \textbf{Method in \texttt{fugu}} & \textbf{Empirical inputs} & \textbf{App.} \tabularnewline
 \midrule
-Sec.~\ref{sec:cavity}: Cavity & $Z = 1\text{ to }87$ radial grid & Uniform grid skips core; naive 4c Dirac collapses & Graded FE-DVR, exact Poisson $G^{(k)}$, ZORA, TRK checks & None ($Z$ only) & \ref{app:fedvr} \tabularnewline
-Sec.~\ref{sec:core}: Core & Static $\alpha_0$, E1/E2 lines & Bare DF off $3\%\text{ to }62\%$; bare Cooper $+27.6\%$ & Nonlocal Brueckner $\Sigma_1$ + coupled $L=1,2$ exchange RPA & Lowest $ns, np, d$ binding $E$ ($\lambda_l$; zero-fit 4c \texttt{CCSD(T)} in Sec.~\ref{sec:dcb}) & \ref{app:rpa} \tabularnewline
-Sec.~\ref{sec:traps}: Light traps & Tune-outs, $1064\,\mathrm{nm}$ traps & Infinite mass $-15\,\mathrm{ppm}$; sum blows $|\alpha_v|$ $10^5\times$ & Reduced-mass Sternheimer, sum-rule subtraction, 3D average & $D_1, D_2$, mass, ground HFS (or \texttt{-{}-ab-initio-dcb} search guides) & \ref{app:traps} \tabularnewline
-Sec.~\ref{sec:rydberg}: Rydberg & $n \le 150$, $\tau$, pair $V(R)$ & Box crowding; $C^0$ kink biases $\tau$ by $-3.5\%$ & Chebyshev-Seaton R-matrix, $C^1$ bridge, BBR PI, order-5 pair & Ritz defects for sub-MHz (or zero-fit \texttt{-{}-ab-initio-dcb} 4c Bloch-QDT, Sec.~\ref{sec:dcb}) & \ref{app:rydberg} \tabularnewline
-Sec.~\ref{sec:divalent}: Two $e^-$ & Divalent $\alpha_0$, $\lambda_{\mathrm{magic}}$, $\Delta\alpha$ & Bare CI off $3\%\text{ to }18\%$; $\gamma_0=1$ self-screens $d$ & Dual-Sturmian CI+MBPT($GW$)+RPA ($\gamma_0 = 1/2$); 4c open-$4f$/$d^{10}$ $2v{+}3p1h/4p1h$ MR-RPA (\texttt{dcb}) & None ($Z$ only) & \ref{app:ci_gw} \tabularnewline
-Sec.~\ref{sec:mqdt}: MQDT & Perturbed Sr/Yb, $F\text{--}H$, pairs, surface CP, dimers & Tangent fit spawns Froissart poles; $C_6/R^6$ \& finite-basis dimers fail & Cotangent MQDT, $F\text{--}H$, $^{173}\text{Yb}$, 3D/hetero.\ ord.-5 pairs, Casimir-Polder Green's tensors, Green's-fn.\ dimers & Measured $E_n$ (or 4c Bloch-MQDT, Sec.~\ref{sec:dcb}), HFS $A$, $a_s/a_p$ & \ref{app:mqdt} \tabularnewline
-Sec.~\ref{sec:validation}: Limits & Generalization, error budgets & Unconstrained fit collapses $200{,}000\times$ out of sample & Three-tier validation, residual $1\sigma$ bars, systematic limits & Published ref.\ benchmarks & \ref{app:validation} \tabularnewline
-Sec.~\ref{sec:dcb}: 4c Ab Initio & Pure ab initio $Z = 3\text{ to }88$ (1e, 2e clocks, QDT/MQDT) & ZORA misses Breit/QED; LCCSD misses (T); frozen $4f$/$d^{10}$ misses intruders & Shabaev DKB 4c DCB+Fermi+QED+RPA, LCCSD, \texttt{CBS-EA-CCSD(T)}, direct Bloch \texttt{EA-CCSD(T)+PP}, open-core MR-RPA & None ($Z, A, q$ only) & \ref{app:dcb} \tabularnewline
+Step 1 (Sec.~\ref{sec:rydberg}): Alkali Ritz & High-$n/l$, blockade, surface CP, dimers & Box crowding; $C_6/R^6$ \& finite-basis dimers fail & Chebyshev-Seaton, shared-grid Numerov, ord.-5 pair, Lifshitz CP, reg.\ Green's fn. & Published Ritz defects, $a_s/a_p$ (or 4c Bloch-QDT, Sec.~\ref{sec:dcb}) & \ref{app:rydberg}, \ref{app:mqdt} \tabularnewline
+Step 2 (Sec.~\ref{sec:core_step}): Relativistic core & $\alpha_0$, $E1/E2$, Cooper, traps, $\tau$, BBR PI & Uniform grid skips $1s$; bare DF $+62\%$; $C^0$ kink $-3.5\%$; $|\alpha_v|$ off $10^5\times$ & Graded FE-DVR, ZORA, $\Sigma_1$ + exch.\ RPA, Sternheimer, sum-rule sub., $C^1$ bridge + Milne-WKB PI & Lowest $ns, np, d$ binding $E$ ($\lambda_l$), $D_1/D_2$, mass, HFS & \ref{app:fedvr}--\ref{app:rydberg} \tabularnewline
+Step 3 (Sec.~\ref{sec:divalent_step}): Two valence $e^-$ & Clocks ($\alpha_0, \lambda_{\mathrm{m}}, \Delta\alpha$), MQDT, $F\text{--}I$, short-$R$ pairs & Bare CI off $18\%$; $\gamma_0=1$ self-screens; tangent MQDT spawns Froissart poles & Dual-Sturmian CI+$GW$+RPA ($\gamma_0 = 1/2$), cotangent MQDT, $F\text{--}I$, $jj\to FJ$, ord.-5 3D/hetero.\ pairs & $Z$ only (clocks); measured $E_n$, HFS $A$ (MQDT; or 4c Bloch-MQDT) & \ref{app:ci_gw}, \ref{app:mqdt} \tabularnewline
+Step 4 (Sec.~\ref{sec:dcb}): 4c Ab Initio & Pure ab initio $Z = 3\text{ to }88$ (1e, 2e clocks, QDT/MQDT) & ZORA misses Breit/QED; LCCSD misses (T); frozen $4f$/$d^{10}$ misses intruders & Shabaev DKB 4c DCB+Fermi+QED+RPA, \texttt{CBS-EA-CCSD(T)}, Bloch \texttt{CC(T)+PP}, open-core MR-RPA, Bloch-MQDT & None ($Z, A, q$ only) & \ref{app:dcb} \tabularnewline
+Audit (Sec.~\ref{sec:validation}): Validation & Generalization, $1\sigma$ bars, error budgets & Unconstrained fit collapses $200{,}000\times$ out of sample & Three-tier holdout validation, residual $1\sigma$ bars, SVD / intruder / QED limits & Published ref.\ benchmarks & \ref{app:validation} \tabularnewline
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -32,9 +29,35 @@ Why is computing a single isolated atom so difficult? A heavy atom is a multisca
 
 Because of this multiscale tension, existing atomic-structure software splits into two mostly separate worlds, summarized in Table~\ref{tab:comparison}. Relativistic many-body packages such as \texttt{pCI} \cite{kozlov_2015_ci,cheung_2024_pci}, \texttt{AMBiT} \cite{kahl_2018_ambit}, \texttt{ampsci} \cite{roberts_2022_electric}, and \texttt{GRASP2018} \cite{fischer_2019_grasp} achieve sub-percent accuracy on low-lying ground and clock states inside radial cavities of $30\text{ to }60\,a_0$ without energy fitting, typically at minutes-to-days compute cost, yet hit the cavity wall above $n \approx 15\text{ to }20$. Conversely, Rydberg calculators such as \texttt{ARC 3.0} \cite{ibali_2016_arc,robertson_2020_arc} and \texttt{PairInteraction v2} \cite{weber_2016_calculation,mgerle_2026_pairinteraction} reach $n > 100$ and two-atom blockade curves rapidly, yet rely on empirical single-electron model potentials, hard inner cutoffs, and tabulated low-$n$ dipoles, while dedicated tools such as \texttt{mqdtfit} \cite{potvliege_2024_mqdtfit} address multichannel fitting in isolation. Classic monographs likewise codify relativistic structure \cite{johnson_2007_atomic}, diagrammatic perturbation theory \cite{lindgren_1986_atomic}, Rydberg physics \cite{gallagher_1994_rydberg}, and multichannel scattering \cite{aymar_1996_multichannel} separately. Readers coming from condensed matter, quantum information, or computational physics rarely see how these pieces fit together in one concrete pipeline, why naive approximations break, or where each approximation reaches its limit.
 
-This paper develops both a unified conceptual walkthrough of precision atomic simulation and the open-source Rust library \texttt{fugu}, which compiles to both a single native binary and a bit-for-bit identical browser WebAssembly (\texttt{fugu-wasm}) engine with zero external database downloads. Throughout every stage, \texttt{fugu} pairs physical solvers with explicit failure-mode engineering: algebraic commutator checks, anti-Froissart cotangent MQDT, SVD identifiability refusal, Le Roy overlap warnings, spaghetti breakdown diagnostics, literal bitmask Fock-space oracles, and residual-calibrated $1\sigma$ uncertainty bars. Each section starts from a physical target, runs the simplest textbook model, measures how it breaks, introduces the minimal mathematical structure that repairs it, and extracts the physical insight gained. Table~\ref{tab:benchmarks} previews the resulting accuracy and reference wall-clock runtime record across nineteen benchmark observables spanning single-valence alkalis, optical tweezers, high-$n$ Rydberg pairs, divalent optical clocks, high-$L$ ($F\text{--}H$) and short-range divalent pairs, planar atom-surface Casimir-Polder potentials, exact regularized Coulomb Green's-function Rydberg molecules, four-component open-core ($4f^{14}$, $d^{10}$) divalent clocks, pure ab initio four-component Dirac-Bloch QDT and divalent Bloch-MQDT, and uncataloged four-component \texttt{CBS-EA-CCSD(T)} $^{226}\text{Ra}^+$, side by side with open baselines (\texttt{ARC 3.0}, bare models) and specialized literature calculations.
+\begin{table*}[t]
+\centering
+\caption{Capability and trade-off map comparing \texttt{fugu} against established relativistic atomic-structure codes and Rydberg toolkits, including explicit limitations and planned additions.}
+\label{tab:comparison}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{L{1.70cm} L{1.62cm} L{1.95cm} L{2.05cm} L{1.65cm} L{2.05cm} L{1.85cm} L{3.10cm}}
+\toprule
+\textbf{Code / suite} & \textbf{Spatial basis} & \textbf{Relativity / nucleus} & \textbf{Core corr.} & \textbf{High-$n$ bridge} & \textbf{2e / MQDT} & \textbf{Pair blockade} & \textbf{Key advantages / planned additions} \tabularnewline
+\midrule
+\texttt{pCI} \cite{cheung_2024_pci} & Cavity B-spline & 4c Dirac + Breit, finite nuc. & CI + all-order & Cavity only & 2e to $m$e CI & None & Gold-standard ab initio accuracy; no Rydberg \tabularnewline
+\texttt{AMBiT} \cite{kahl_2018_ambit} & Finite-diff / B-sp. & 4c Dirac + Breit + QED & CI + MBPT & Cavity only & General CI & None & Open-shell heavy atoms; no Rydberg \tabularnewline
+\texttt{ampsci} \cite{roberts_2022_electric} & Finite-diff / B-sp. & 4c Dirac + Breit + QED & $\Sigma^{(\infty)}$ + RPA + SR & Cavity only & 1e focus & None & Sub-0.1\% heavy alkalis; no 2e/Rydberg \tabularnewline
+\texttt{GRASP2018} \cite{fischer_2019_grasp} & Finite-diff grid & 4c MCDHF + Breit & Multiconfig. & Cavity only & General CI & None & General open shells; heavy compute \tabularnewline
+\texttt{BSR} \cite{zatsarinny_2006_bsr} & B-spline R-matrix & Breit-Pauli / Dirac & Close-coupling & R-matrix cont. & Ab initio & None & Exact scattering $K(E)$; specialist setup \tabularnewline
+\midrule
+\texttt{ARC 3.0} \cite{robertson_2020_arc} & $x=\sqrt{r}$ Numerov & Empirical $V_l(r)$ & Parametric & Hard cutoff & Single-$e^-$ $LS$ (no MQDT/$F\text{--}H$) & $C_6$ + Stark (no $B^2$ pair) & Fast 1e Rydberg; weak on Cooper, 2e, short-$R$ \tabularnewline
+\texttt{PairInt v2} \cite{mgerle_2026_pairinteraction} & $x=\sqrt{r}$ Numerov & Empirical / MQDT & Parametric & Hard cutoff & Fano MQDT (SQLite DB) & Full order-5 + Green's tens. & Fast C++ pair/surface physics; external MQDT DB, no ab initio core \tabularnewline
+\texttt{mqdtfit} \cite{potvliege_2024_mqdtfit} & Analytical MQDT & Empirical $K(E)$ & Implicit & Exact Seaton & Multi-ch.\ fit & None & Dedicated MQDT fitting only \tabularnewline
+\midrule
+\textbf{\texttt{fugu}} & Graded FE-DVR + Shabaev DKB B-spline & ZORA (fast) + 4c DCB+QED, Fermi nuc.\ (\texttt{dcb}) & $\Sigma_1$+RPA / $GW$ + 4c LCCSD, \texttt{CCSD(T)} \& $\Sigma_1^{(\infty)}$+$\Sigma_2^{(\mathrm{RPA})}$ & $C^1$ bridge + 4c Bloch \texttt{CC(T)+PP} + BBR PI & 2e CI+$GW$, 4c open-$4f$/$d^{10}$ $2v{+}3p1h/4p1h$ MR-RPA, 4c Bloch-MQDT, pole-safe fit & Order-5 + 3D $(\mathbf{E},\mathbf{B},\hat{R})$ + hetero.\ + Casimir-Polder + Green's-fn.\ dimers & \textbf{Now:} one zero-DB native + WASM binary uniting 4c \texttt{CCSD(T)} cores, direct Bloch \texttt{EA-CCSD(T)+PP} QDT, open-core MR-RPA clocks, Bloch-MQDT, $F\text{--}H$/$^{173}\text{Yb}$ MQDT, 3D/surface/hetero.\ pairs, Green's-fn.\ dimers \& $1\sigma$ bars. \textbf{Next:} open-$4f^k$ lanthanides (Er, Dy). \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table*}
 
-\begin{table*}[tp]
+This paper develops both a unified conceptual walkthrough of precision atomic simulation and the open-source Rust library \texttt{fugu}, which compiles to both a single native binary and a bit-for-bit identical browser WebAssembly (\texttt{fugu-wasm}) engine with zero external database downloads. Throughout every stage, \texttt{fugu} pairs physical solvers with explicit failure-mode engineering: algebraic commutator checks, anti-Froissart cotangent MQDT, SVD identifiability refusal, Le Roy overlap warnings, spaghetti breakdown diagnostics, literal bitmask Fock-space oracles, and residual-calibrated $1\sigma$ uncertainty bars. We organize the paper as a four-step capability ladder from easy to hard (Table~\ref{tab:roadmap}): Step 1 (Sec.~\ref{sec:rydberg}) starts from a published alkali Ritz table and asks how much high-$n$ Rydberg, blockade, surface, and molecular physics it unlocks immediately; Step 2 (Sec.~\ref{sec:core_step}) steps inside the relativistic closed core to compute low-$n$ dipoles, Cooper minima, sub-ppm optical traps, and cutoff-free $C^1$-stitched lifetimes; Step 3 (Sec.~\ref{sec:divalent_step}) adds a second valence electron for optical lattice clocks, colliding multichannel Rydberg ladders, high-$L$ states, hyperfine mixing, and short-range pairs; and Step 4 (Sec.~\ref{sec:dcb}) removes every empirical energy level and defect table altogether, computing heavy monovalent atoms, open-core clocks, and the Ritz and MQDT tables themselves from four-component DCB-QED first principles. Within each rung, we run the simplest textbook model, measure how it breaks, introduce the minimal mathematical structure that repairs it, and record where it stops before auditing the full ladder in Sec.~\ref{sec:validation}. Table~\ref{tab:benchmarks} previews the resulting accuracy and reference wall-clock runtime record across nineteen benchmark observables spanning single-valence alkalis, optical tweezers, high-$n$ Rydberg pairs, divalent optical clocks, high-$L$ ($F\text{--}H$) and short-range divalent pairs, planar atom-surface Casimir-Polder potentials, exact regularized Coulomb Green's-function Rydberg molecules, four-component open-core ($4f^{14}$, $d^{10}$) divalent clocks, pure ab initio four-component Dirac-Bloch QDT and divalent Bloch-MQDT, and uncataloged four-component \texttt{CBS-EA-CCSD(T)} $^{226}\text{Ra}^+$, side by side with open baselines (\texttt{ARC 3.0}, bare models) and specialized literature calculations.
+
+\begin{table*}[p]
 \centering
 \caption{Quantitative accuracy and reference wall-clock runtime benchmark across nineteen physical observables derived and validated in this paper, comparing \texttt{fugu} (native Rust release binary on Apple Silicon) against prior open baselines (\texttt{ARC 3.0} or bare models) and specialized literature or code benchmarks where available. References are marked as experiment (Expt.) or theory/code benchmark (Th.).}
 \label{tab:benchmarks}
@@ -71,30 +94,4 @@ $^{87}\text{Rb}$ / $^{133}\text{Cs}$ / $^{88}\text{Sr}$ 4c Bloch & Rb/Cs $S\text
 \end{tabular}
 \end{table*}
 
-\begin{table*}[t]
-\centering
-\caption{Capability and trade-off map comparing \texttt{fugu} against established relativistic atomic-structure codes and Rydberg toolkits, including explicit limitations and planned additions.}
-\label{tab:comparison}
-\footnotesize
-\renewcommand{\arraystretch}{1.18}
-\setlength{\tabcolsep}{3.0pt}
-\begin{tabular}{L{1.70cm} L{1.62cm} L{1.95cm} L{2.05cm} L{1.65cm} L{2.05cm} L{1.85cm} L{3.10cm}}
-\toprule
-\textbf{Code / suite} & \textbf{Spatial basis} & \textbf{Relativity / nucleus} & \textbf{Core corr.} & \textbf{High-$n$ bridge} & \textbf{2e / MQDT} & \textbf{Pair blockade} & \textbf{Key advantages / planned additions} \tabularnewline
-\midrule
-\texttt{pCI} \cite{cheung_2024_pci} & Cavity B-spline & 4c Dirac + Breit, finite nuc. & CI + all-order & Cavity only & 2e to $m$e CI & None & Gold-standard ab initio accuracy; no Rydberg \tabularnewline
-\texttt{AMBiT} \cite{kahl_2018_ambit} & Finite-diff / B-sp. & 4c Dirac + Breit + QED & CI + MBPT & Cavity only & General CI & None & Open-shell heavy atoms; no Rydberg \tabularnewline
-\texttt{ampsci} \cite{roberts_2022_electric} & Finite-diff / B-sp. & 4c Dirac + Breit + QED & $\Sigma^{(\infty)}$ + RPA + SR & Cavity only & 1e focus & None & Sub-0.1\% heavy alkalis; no 2e/Rydberg \tabularnewline
-\texttt{GRASP2018} \cite{fischer_2019_grasp} & Finite-diff grid & 4c MCDHF + Breit & Multiconfig. & Cavity only & General CI & None & General open shells; heavy compute \tabularnewline
-\texttt{BSR} \cite{zatsarinny_2006_bsr} & B-spline R-matrix & Breit-Pauli / Dirac & Close-coupling & R-matrix cont. & Ab initio & None & Exact scattering $K(E)$; specialist setup \tabularnewline
-\midrule
-\texttt{ARC 3.0} \cite{robertson_2020_arc} & $x=\sqrt{r}$ Numerov & Empirical $V_l(r)$ & Parametric & Hard cutoff & Single-$e^-$ $LS$ (no MQDT/$F\text{--}H$) & $C_6$ + Stark (no $B^2$ pair) & Fast 1e Rydberg; weak on Cooper, 2e, short-$R$ \tabularnewline
-\texttt{PairInt v2} \cite{mgerle_2026_pairinteraction} & $x=\sqrt{r}$ Numerov & Empirical / MQDT & Parametric & Hard cutoff & Fano MQDT (SQLite DB) & Full order-5 + Green's tens. & Fast C++ pair/surface physics; external MQDT DB, no ab initio core \tabularnewline
-\texttt{mqdtfit} \cite{potvliege_2024_mqdtfit} & Analytical MQDT & Empirical $K(E)$ & Implicit & Exact Seaton & Multi-ch.\ fit & None & Dedicated MQDT fitting only \tabularnewline
-\midrule
-\textbf{\texttt{fugu}} & Graded FE-DVR + Shabaev DKB B-spline & ZORA (fast) + 4c DCB+QED, Fermi nuc.\ (\texttt{dcb}) & $\Sigma_1$+RPA / $GW$ + 4c LCCSD, \texttt{CCSD(T)} \& $\Sigma_1^{(\infty)}$+$\Sigma_2^{(\mathrm{RPA})}$ & $C^1$ bridge + 4c Bloch \texttt{CC(T)+PP} + BBR PI & 2e CI+$GW$, 4c open-$4f$/$d^{10}$ $2v{+}3p1h/4p1h$ MR-RPA, 4c Bloch-MQDT, pole-safe fit & Order-5 + 3D $(\mathbf{E},\mathbf{B},\hat{R})$ + hetero.\ + Casimir-Polder + Green's-fn.\ dimers & \textbf{Now:} one zero-DB native + WASM binary uniting 4c \texttt{CCSD(T)} cores, direct Bloch \texttt{EA-CCSD(T)+PP} QDT, open-core MR-RPA clocks, Bloch-MQDT, $F\text{--}H$/$^{173}\text{Yb}$ MQDT, 3D/surface/hetero.\ pairs, Green's-fn.\ dimers \& $1\sigma$ bars. \textbf{Next:} open-$4f^k$ lanthanides (Er, Dy). \tabularnewline
-\bottomrule
-\end{tabular}
-\end{table*}
-
-Readers seeking conceptual understanding can read Secs.~\ref{sec:cavity} through \ref{sec:conclusion} directly using only undergraduate quantum mechanics; all specialist spectroscopic and many-body terms are defined where introduced and summarized in Table~\ref{tab:primer}. Readers wishing to re-implement any solver from scratch will find self-contained equations, quadrature rules, phase conventions, and reproducible commands in Appendices~\ref{app:fedvr} through \ref{app:dcb}, mapped one-to-one in Table~\ref{tab:roadmap}.
+Readers seeking conceptual understanding can read Secs.~\ref{sec:rydberg} through \ref{sec:conclusion} directly using only undergraduate quantum mechanics; all specialist spectroscopic and many-body terms are defined where introduced and summarized in Table~\ref{tab:primer}. Readers wishing to re-implement any solver from scratch will find self-contained equations, quadrature rules, phase conventions, and reproducible commands in Appendices~\ref{app:fedvr} through \ref{app:validation}, mapped in Table~\ref{tab:roadmap}.

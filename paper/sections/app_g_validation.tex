@@ -65,10 +65,10 @@ CLI 4c \texttt{CBS-EA-CCSD(T)} uncataloged $^{226}\text{Ra}^+$ & \texttt{cargo r
 CLI 4c direct Bloch \texttt{EA-CCSD(T)+PP} ($^{87}\text{Rb}$) & \texttt{fugu dcb -{}-z 37 -{}-mass-number 87 -{}-bloch-qdt -{}-direct-cc} \\
 CLI 4c Bloch-QDT ($^{87}\text{Rb}$) \& Bloch-MQDT ($^{88}\text{Sr}$) & \texttt{fugu dcb -{}-z 37 -{}-bloch-qdt -{}-ccsdpt} / \texttt{fugu dcb -{}-z 38 -{}-bloch-mqdt} \\
 CLI 4c open-$4f^{14}$ Yb clock example & \texttt{cargo run -{}-release -{}- dcb -{}-z 70 -{}-mass-number 174 -{}-divalent-clock} \\
-Figs.\ 1 to 8 live datasets & \texttt{cargo run -{}-release -{}-example paper\_data} \\
-Figs.\ 2c, 3a, 4a, 8c checks & \texttt{cargo run -{}-release -{}-example paper\_data\_extra} \\
+Figs.~\ref{fig:scales}--\ref{fig:mqdt}, \ref{fig:validation}, \ref{fig:walls} live datasets & \texttt{cargo run -{}-release -{}-example paper\_data} \\
+Figs.~\ref{fig:core_ladder}(c), \ref{fig:traps}(a), \ref{fig:rydberg}(a), \ref{fig:walls}(c) checks & \texttt{cargo run -{}-release -{}-example paper\_data\_extra} \\
 Ablations, heavy clocks, Fermi, BBR PI & \texttt{cargo run -{}-release -{}-example paper\_gap\_audit} \\
-Fig.\ 9 and Table~\ref{tab:tier1_dcb} (4c DCB+QED+LCCSD) & \texttt{cargo run -{}-release -{}-example tier1\_dcb\_bench -{}- -{}-paper-json} \\
+Fig.~\ref{fig:tier1_dcb} and Table~\ref{tab:tier1_dcb} (4c DCB+QED+\texttt{CCSD(T)}) & \texttt{cargo run -{}-release -{}-example tier1\_dcb\_bench -{}- -{}-paper-json} \\
 All 9 vector PDFs & \texttt{python3 paper/scripts/make\_paper\_figures.py} \\
 Compile manuscript PDF & \texttt{make -C paper} \\
 \bottomrule
