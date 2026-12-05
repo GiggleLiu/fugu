@@ -199,11 +199,11 @@ jobs:
               };
               const a = call({ op: "list_atoms" });
               const c = call({ op: "coherence", species: "87Sr", wavelength_nm: 813.423, trap_depth_mk: 1.0, b_field_g: 1.0 });
-              if (!a.ok || a.species.length !== 27 || !c.ok || !(c.result.t1_clock_3p0_raman_s > 0.001)) {
+              if (!a.ok || a.species.length !== 28 || !c.ok || !(c.result.t1_clock_3p0_raman_s > 0.001)) {
                 console.error("WASM smoke failed:", a, c);
                 process.exit(1);
               }
-              console.log("WASM smoke OK: 27 isotopes, 87Sr T1_3P0 =", c.result.t1_clock_3p0_raman_s.toFixed(4), "s");
+              console.log("WASM smoke OK: 28 isotopes, 87Sr T1_3P0 =", c.result.t1_clock_3p0_raman_s.toFixed(4), "s");
             });
           '
       - name: Upload WASM artifact

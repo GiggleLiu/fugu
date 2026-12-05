@@ -129,7 +129,67 @@
     .doc-dl:hover { color: var(--ink); text-decoration: none; }
     .doc-actions svg { width: 13px; height: 13px; display: block; }
 
-    @media (max-width: 740px) { .doc-grid { grid-template-columns: 1fr; } }
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .cap-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 11px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .cap-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 6px;
+    }
+
+    .cap-title {
+      margin: 0 0 6px;
+      font-family: var(--serif);
+      font-size: 15.5px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .cap-body {
+      margin: 0;
+      font-size: 13.3px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+
+    .quick-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .scope-note {
+      margin: 14px 0 0;
+      padding: 12px 15px;
+      border-radius: 9px;
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--accent);
+      background: var(--surface-subtle);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+
+    .scope-note strong { color: var(--ink); }
+
+    @media (max-width: 740px) { .doc-grid, .cap-grid { grid-template-columns: 1fr; } }
     @media (max-width: 560px) {
       .install-main, .archives-bar { padding-left: 16px; padding-right: 16px; }
       .archive-row { flex-direction: column; align-items: flex-start; }
@@ -242,6 +302,63 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <section aria-labelledby="capabilities-heading">
+      <div class="section-head">
+        <h2 id="capabilities-heading">Four-Component Ab Initio &amp; Multiscale Solvers</h2>
+      </div>
+      <div class="cap-grid">
+        <article class="cap-card">
+          <p class="cap-kicker">4c CBS-EA-CCSD(T)</p>
+          <h3 class="cap-title">Zero-fit heavy atoms &amp; ions</h3>
+          <p class="cap-body">Shabaev DKB Dirac-Coulomb-Breit-QED with focal nonlinear triples, Dyson Brueckner orbitals, and 4c TDHF-RPA predicts 8 species from <sup>7</sup>Li to uncataloged <sup>226</sup>Ra<sup>+</sup> within 0.24% on ionization and fine structure and 0.75% on static &alpha;<sub>0</sub> in 2.8 to 43 s.</p>
+        </article>
+        <article class="cap-card">
+          <p class="cap-kicker">Direct Bloch EA-CCSD(T)+PP</p>
+          <h3 class="cap-title">Pure ab initio Rydberg QDT</h3>
+          <p class="cap-body">Threshold Dirac-Bloch <em>R</em>-matrix coupled cluster with two-body Gaunt, Shabaev SMS recoil, two-point high-<em>l</em> extrapolation, and an all-order Bethe-Goldstone <code>pp</code>-ladder CBS tail reaches 0.00055 RMS &Delta;&delta;<sub>0</sub> on <sup>87</sup>Rb, 0.00098 on <sup>133</sup>Cs, and +9.9 MHz on <sup>223</sup>Fr 70S (0.3 to 22 MHz at <em>n</em> = 70).</p>
+        </article>
+        <article class="cap-card">
+          <p class="cap-kicker">Open-Core 2v + 3p1h/4p1h MR-RPA</p>
+          <h3 class="cap-title">4c divalent optical clocks</h3>
+          <p class="cap-body">Explicit <code>3p1h</code>/<code>4p1h</code> intruders, backward <code>2p2h</code> core correlation, and screened &Sigma;<sub>2</sub> tighten <sup>88</sup>Sr clock &Delta;&alpha; to &minus;1.20%, capture <sup>174</sup>Yb 4<em>f</em><sup>13</sup>5<em>d</em>6<em>s</em><sup>2</sup> ab initio at 27,100 cm<sup>&minus;1</sup> (<em>d</em> within &minus;3.3%, <code>--ccsdpt</code> &alpha;<sub>0</sub> = 141.7 a<sub>0</sub><sup>3</sup>), and land Zn/Cd/Hg dipoles within 0.5% to 0.7%.</p>
+        </article>
+        <article class="cap-card">
+          <p class="cap-kicker">Fast Multiscale Pipeline</p>
+          <h3 class="cap-title">MQDT, pairs, surfaces &amp; dimers</h3>
+          <p class="cap-body">28 built-in isotopes plus browser WebAssembly: sub-ppm tune-outs, high-<em>L</em> (<em>F</em>&ndash;<em>H</em>) and <sup>173</sup>Yb MQDT, order-5 3D/heteronuclear pairs, planar QED Casimir-Polder Green&apos;s tensors, regularized Coulomb Green&apos;s-function Rydberg dimers, and 65/65 live verification checks.</p>
+        </article>
+      </div>
+      <div class="quick-stack">
+        <div class="terminal">
+          <span class="prompt" aria-hidden="true">$</span>
+          <pre id="cmd-ex-ccsdpt">fugu dcb --z 88 --mass-number 226 --ion-charge 1 --ccsdpt</pre>
+          <button class="copy-btn" type="button" data-copy="cmd-ex-ccsdpt" aria-label="Copy Ra+ CCSD(T) command">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5"/></svg>
+            <span>Copy</span>
+          </button>
+        </div>
+        <div class="terminal">
+          <span class="prompt" aria-hidden="true">$</span>
+          <pre id="cmd-ex-bloch">fugu dcb --z 37 --mass-number 87 --bloch-qdt --direct-cc</pre>
+          <button class="copy-btn" type="button" data-copy="cmd-ex-bloch" aria-label="Copy Rb direct Bloch QDT command">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5"/></svg>
+            <span>Copy</span>
+          </button>
+        </div>
+        <div class="terminal">
+          <span class="prompt" aria-hidden="true">$</span>
+          <pre id="cmd-ex-clock">fugu dcb --z 70 --mass-number 174 --divalent-clock</pre>
+          <button class="copy-btn" type="button" data-copy="cmd-ex-clock" aria-label="Copy Yb open-core clock command">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5"/></svg>
+            <span>Copy</span>
+          </button>
+        </div>
+      </div>
+      <p class="scope-note">
+        <strong>Precision regimes:</strong> Pure ab initio <code>--bloch-qdt --direct-cc</code> reaches 4&times;10<sup>&minus;7</sup> to 3&times;10<sup>&minus;5</sup> fractional binding-energy accuracy at <em>n</em> = 70 (0.3 to 22 MHz) and MHz Rydberg-Rydberg search guides for uncataloged heavy atoms. Optical ground-to-Rydberg frequencies inherit the ground ionization-energy budget, bounded near 10<sup>&minus;5</sup> to 10<sup>&minus;4</sup> in heavy atoms by nuclear charge-radius uncertainty and two-loop QED, so sub-MHz optical lines use calibrated spectroscopic anchors in <code>fugu</code>&apos;s fast pipeline.
+      </p>
     </section>
 
     <section aria-labelledby="manuals-heading">

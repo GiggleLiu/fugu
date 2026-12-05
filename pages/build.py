@@ -46,7 +46,7 @@ DOCS = [
         "fugu-note.pdf",
         "Physics note",
         "Algorithms and validation",
-        "FE-DVR, ZORA Dirac-Fock, nonlocal Brueckner Sigma_1, full TDHF-RPA exchange, Seaton R-matrix, pole-safe Lu-Fano MQDT, two-electron CI+MBPT(GW)+TDHF-RPA, and holdout validation.",
+        "FE-DVR, ZORA/4c DCB-QED, focal CBS-EA-CCSD(T), direct threshold Bloch EA-CCSD(T)+PP QDT, divalent Bloch-MQDT, open-core 2v+3p1h/4p1h MR-RPA clocks, pole-safe MQDT, and holdout validation.",
     ),
 ]
 
@@ -411,16 +411,18 @@ def main() -> int:
         .replace("__DOC_CARDS__", render_doc_cards(docs_info))
     )
     home_lead = (
-        "Pure-Rust atomic structure library and CLI for Rydberg atom array scientists. Computes "
-        "alkali, trapped-ion, and alkaline-earth spectra, pole-safe MQDT fits, first-principles "
-        "two-electron CI+MBPT(GW)+TDHF-RPA polarizabilities and clock magic wavelengths, dipole "
-        "matrix elements, lifetimes, DC Stark and Zeeman maps, two-photon Rabi budgets, and "
-        "non-perturbative pair blockade potentials from a single self-contained <code>fugu</code> binary."
+        "Pure-Rust atomic structure library, CLI, and browser WebAssembly engine for neutral-atom, "
+        "trapped-ion, and optical-clock physics. Unites millisecond calibrated alkali, trapped-ion, "
+        "high-L divalent MQDT, order-5 blockade, planar Casimir-Polder, and Green's-function Rydberg "
+        "dimer solvers with a zero-fit four-component DCB-QED engine (<code>fugu dcb</code>: focal "
+        "<code>CBS-EA-CCSD(T)</code>, direct threshold Bloch <code>EA-CCSD(T)+PP</code> QDT, "
+        "divalent Bloch-MQDT, and open-core <code>2v+3p1h/4p1h</code> MR-RPA clocks) in one "
+        "self-contained binary."
     )
     page = render_page(
         base_tpl,
         title=f"fugu v{version}",
-        description="Install fugu on macOS, Linux, or Windows and read the manual, tutorial, and technical note PDFs for Rydberg atom array calculations.",
+        description="Install fugu on macOS, Linux, or Windows, explore the 28-isotope AMO catalog and live WASM calculator, and read the manual, tutorial, and physics note PDFs.",
         lead_html=home_lead,
         asset_prefix="",
         home_href="./",
@@ -445,14 +447,14 @@ def main() -> int:
         cat_styles, cat_content, cat_scripts = parse_fragment(cat_frag)
         cat_lead = (
             "Reproducible, 1&sigma; uncertainty-annotated AMO atomic properties catalog across all "
-            "27 built-in isotopes and trapped ions: laser cooling, dynamic polarizabilities, "
+            "28 built-in isotopes and trapped ions: laser cooling, dynamic polarizabilities, "
             "optical-tweezer coherence, Raman and Rydberg pulse budgets, F&ouml;rster landscapes, "
             "JSON/CSV exports, and live in-browser <code>fugu</code> WebAssembly calculators."
         )
         cat_page = render_page(
             base_tpl,
             title=f"fugu v{version} · AMO Atomic Properties Catalog",
-            description="Interactive AMO atomic properties catalog across 27 isotopes with 1-sigma uncertainties, CSV/JSON exports, and live browser WebAssembly calculators.",
+            description="Interactive AMO atomic properties catalog across 28 isotopes with 1-sigma uncertainties, CSV/JSON exports, and live browser WebAssembly calculators.",
             lead_html=cat_lead,
             asset_prefix="../",
             home_href="../",

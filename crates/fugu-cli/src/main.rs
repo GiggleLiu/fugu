@@ -204,7 +204,7 @@ enum Commands {
         /// Output directory where catalog.json and per-species JSON files are written
         #[arg(long, default_value = "target/catalog")]
         out_dir: PathBuf,
-        /// Comma-separated list of species to export, or "all" for all 27 built-in isotopes
+        /// Comma-separated list of species to export, or "all" for all 28 built-in isotopes
         #[arg(long, default_value = "all")]
         species: String,
     },

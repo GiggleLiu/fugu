@@ -217,11 +217,11 @@
     <section aria-label="AMO Atomic Properties Catalog">
       <div class="toolbar">
         <div class="segmented" id="class-filters" role="group" aria-label="Filter by species class">
-          <button class="tab is-active" type="button" data-cls="all">All (27)</button>
+          <button class="tab is-active" type="button" data-cls="all">All (28)</button>
           <button class="tab" type="button" data-cls="alkali">Alkali (11)</button>
-          <button class="tab" type="button" data-cls="divalent">Alkaline-Earth (10)</button>
+          <button class="tab" type="button" data-cls="divalent">Alkaline-Earth (11)</button>
           <button class="tab" type="button" data-cls="ion">Trapped Ion (6)</button>
-          <button class="tab" type="button" id="compare-toggle" data-cls="compare">Compare All 27</button>
+          <button class="tab" type="button" id="compare-toggle" data-cls="compare">Compare All 28</button>
         </div>
         <input id="species-search" class="search-box" type="search" placeholder="Filter species (e.g. Sr, 87Rb)...">
       </div>
@@ -868,6 +868,10 @@ function renderTab(sp) {
       sp.rydberg_70s ? `fugu forster ${sp.species} 59D3/2 --max-defect-mhz 200` : null,
       sp.rydberg_60_pair ? `fugu pair ${sp.species} 60_1S0 --r-min 3.5 --r-max 11.5 --steps 11` : null,
       sp.clock_magic ? `fugu tuneout ${sp.species}` : null,
+      (sp.class === "alkali" && sp.atomic_number >= 3) ? `fugu dcb --z ${sp.atomic_number} --mass-number ${Math.round(sp.mass_amu)} --ccsdpt` : null,
+      (sp.class === "alkali" && sp.atomic_number >= 3) ? `fugu dcb --z ${sp.atomic_number} --mass-number ${Math.round(sp.mass_amu)} --bloch-qdt --direct-cc` : null,
+      (sp.class === "ion" && sp.atomic_number >= 4) ? `fugu dcb --z ${sp.atomic_number} --mass-number ${Math.round(sp.mass_amu)} --ion-charge 1 --ccsdpt` : null,
+      (sp.class === "divalent" && sp.atomic_number >= 12) ? `fugu dcb --z ${sp.atomic_number} --mass-number ${Math.round(sp.mass_amu)} --divalent-clock` : null,
     ].filter(Boolean);
     const hasPol = sp.pol_curve && sp.pol_curve.length > 0;
     const pairCurve = (sp.rydberg_70s && sp.rydberg_70s.pair_curve) || (sp.rydberg_60_pair && sp.rydberg_60_pair.pair_curve);
@@ -878,7 +882,7 @@ function renderTab(sp) {
       <h3>Download Machine-Readable JSON &amp; CSV</h3>
       <div>
         <a class="btn-sm" href="${file}" download="${file}">Download ${file}</a>
-        <a class="btn-sm" href="catalog.json" download="catalog.json">Download full catalog.json (27 species)</a>
+        <a class="btn-sm" href="catalog.json" download="catalog.json">Download full catalog.json (${catalog.species.length} species)</a>
         ${hasPol ? '<button class="btn-sm" type="button" id="csv-pol">pol_curve.csv</button>' : ""}
         ${sp.breit_rabi ? '<button class="btn-sm" type="button" id="csv-br">breit_rabi.csv</button>' : ""}
         ${pairCurve ? '<button class="btn-sm" type="button" id="csv-pair">pair_curve.csv</button>' : ""}

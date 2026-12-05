@@ -23,7 +23,7 @@
 
 #let semantics = (
   "atom": (
-    purpose: [Inspect the built-in provenance-backed catalog of 27 neutral isotopes and singly charged alkaline-earth ions: `1H`, `6Li`, `7Li`, `23Na`, `39K`, `40K`, `41K`, `85Rb`, `87Rb`, `133Cs`, `223Fr`, `24Mg`, `40Ca`, `84Sr`, `86Sr`, `87Sr`, `88Sr`, `138Ba`, `171Yb`, `172Yb`, `174Yb`, `9Be+`, `24Mg+`, `40Ca+`, `88Sr+`, `138Ba+`, and `171Yb+`.],
+    purpose: [Inspect the built-in provenance-backed catalog of 28 neutral isotopes and singly charged alkaline-earth ions: `1H`, `6Li`, `7Li`, `23Na`, `39K`, `40K`, `41K`, `85Rb`, `87Rb`, `133Cs`, `223Fr`, `24Mg`, `40Ca`, `84Sr`, `86Sr`, `87Sr`, `88Sr`, `138Ba`, `171Yb`, `172Yb`, `173Yb`, `174Yb`, `9Be+`, `24Mg+`, `40Ca+`, `88Sr+`, `138Ba+`, and `171Yb+`.],
     outputs: [Terminal table or full JSON record containing every constant with unit, source citation, and uncertainty.],
   ),
   "level": (
@@ -79,8 +79,16 @@
     outputs: [Pass/fail scorecard table or JSON array; exits with status 1 if any check fails.],
   ),
   "dcb": (
-    purpose: [Run the pure ab initio four-component relativistic monovalent solver (Shabaev dual-kinetic-balance B-splines, two-parameter Fermi nucleus, static Breit interaction, Flambaum-Ginges or Ginges-Berengut QED radiative potentials, four-component TDHF-RPA, and relativistic all-order LCCSD with zero empirical $lambda_l$ scaling). Supports neutral alkalis (`--ion-charge 0`) and singly charged ions (`--ion-charge 1`) with closed-shell cores, plus ablation switches `--no-breit`, `--gaunt-only`, `--no-qed`, and `--df-only`.],
-    outputs: [Dirac-Fock and LCCSD binding energies ($I(n s_(1/2))$, $I(n p_(1/2))$, $I(n p_(3/2))$), fine-structure splitting, decomposed $D_1$ and $D_2$ reduced E1 amplitudes, core and Pauli-blocked polarizabilities, total ab initio static $alpha_0$, basis/convergence metadata, and wall-clock runtimes.],
+    purpose: [Run the pure ab initio four-component relativistic engine (Shabaev dual-kinetic-balance B-splines, two-parameter Fermi nucleus, static Breit interaction, Flambaum-Ginges or Ginges-Berengut QED radiative potentials, and four-component TDHF-RPA with zero empirical $lambda_l$ scaling). Supports monovalent LCCSD and focal nonlinear `CBS-EA-CCSD(T)` (`--ccsdpt`, Dyson Brueckner plus 4c TDHF-RPA dipoles), compact Dirac-Bloch R-matrix QDT (`--bloch-qdt`, plus direct threshold `EA-CCSD(T)` / `EA-CCSDT-1b` with two-body Gaunt, Shabaev SMS recoil, two-point high-$l$ extrapolation, and an all-order Bethe-Goldstone `pp`-ladder CBS tail via `--direct-cc`, `--ccsdt`, `--l-cc`), divalent Bloch-MQDT (`--bloch-mqdt`), and open-core `2v + 3p1h/4p1h` MR-RPA divalent clocks (`--divalent-clock`).],
+    outputs: [Ab initio binding energies, fine-structure splittings, decomposed $D_1$/$D_2$ dipoles, static polarizabilities, $S$ to $G$ Ritz quantum-defect tables, divalent reaction matrices $K_"eff"(E)$, or open-core divalent clock $Delta alpha$ and magic wavelengths.],
+  ),
+  "molecule": (
+    purpose: [Compute sub-Le-Roy Fermi-Omont $s$/$p$-wave ultralong-range Rydberg molecule potential curves and kilodebye trilobite states using the exact scale-invariant regularized Coulomb Green's function.],
+    outputs: [Born-Oppenheimer potential energy curves in MHz versus internuclear separation $R$, outer well depths, and permanent electric dipole moments.],
+  ),
+  "surface": (
+    purpose: [Compute planar atom-surface retarded QED Casimir-Polder potentials $U_"CP"(z)$ via Lifshitz / Wylie-Sipe Green's tensors for PEC, gold, silica, sapphire, or silicon substrates across alkali and divalent clock states.],
+    outputs: [Potential $U_"CP"(z)$ in MHz or kHz, local power-law exponent $p_"eff"(z)$, and fitted $C_3$ / $C_4$ asymptotes.],
   ),
   "reference": (
     purpose: [Emit the live Clap CLI metadata as JSON so this manual stays synchronized with the compiled binary.],
@@ -202,7 +210,7 @@ The `crates/fugu` crate exposes every solver directly for Rust applications and 
   [`fugu::atoms`], [`list_atoms()`, `load_atom(species)`, `load_atom_file(path)`, `AtomData::ab_initio(z, mass_amu, charge)` returning `AtomData`.],
   [`fugu::fedvr::FeDvr`], [`graded_edges(...)`, `new(...)`, `build_zora_t(kappa, m_r)`, `build_poisson_kernels(k_max)`, `check_commutator_gauge(h1, h2)`.],
   [`fugu::core_df`], [`solve_frozen_core_rel_hf_znet`, `solve_rel_rpa_core_full`, `solve_rel_rpa_quadrupole_full`, `build_brueckner_sigma1`, `apply_rpa_dipole_to_vec`, `apply_rpa_quadrupole_to_vec`, `load_or_solve_core_znet` with JSON disk cache.],
-  [`fugu::dcb`], [`NuclearModel`, `BSplineGrid`, `DkbChannelBasis`, `QedConfig`, `QedModel`, `BreitMode`, `DcbConfig`, `DiracFockAtom`, `validate_closed_core`, `Rpa4cSolution`, `LccsdConfig`, `solve_lccsd_core`, `solve_lccsd_valence`, `lccsd_reduced_e1`, `run_tier1_monovalent`, `run_tier1_monovalent_with_rpa`.],
+  [`fugu::dcb`], [`NuclearModel`, `BSplineGrid`, `DkbChannelBasis`, `QedConfig`, `QedModel`, `BreitMode`, `DcbConfig`, `DiracFockAtom`, `validate_closed_core`, `Rpa4cSolution`, `LccsdConfig`, `Tier1CcsdptConfig`, `run_tier1_monovalent_ccsdpt_with_rpa`, `DirectBlochCcConfig`, `compute_ab_initio_ritz_table_bloch_qdt`, `compute_ab_initio_ritz_table_direct_bloch_cc`, `DivalentBlochMqdtWorkspace`, `DivalentClock4cConfig`, `solve_divalent_clock_4c`.],
   [`fugu::seaton::SeatonInterpolator`], [`new(r0, l_max)`, `new_znet(r0, l_max, z_net)`, `eval_fg(e_au, l)`, `mu_from_rmat_znet(e_au, l, r_mat)`, `verify_exact_hydrogenic_ion(n, l, eval_rmat)`.],
   [`fugu::numerov`], [`integrate_rydberg_wf_sqrt_znet`, `radial_e1_rydberg_znet`, `radial_e2_rydberg_znet`, `outer_logderiv_numerov`.],
   [`fugu::alkali::AlkaliAtom`], [`new(data)`, `level(n, l, j)`, `level_ab_initio_dfcp(...)`, `reduced_e1(...)`, `reduced_e2(...)`, `einstein_a_e2(...)`, `exact_hydrogen_e2_fedvr(...)`, `ground_dynamic_pol_au(...)`, `find_tune_out_nm(...)`, `polarizability(...)`, `ponderomotive_polarizability(...)`.],
