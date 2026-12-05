@@ -24,8 +24,8 @@ use serde::Serialize;
 use crate::angular::{c_rel_exchange, wigner6j};
 use crate::dcb::all_order::{
     eval_b33_core_relaxation, eval_ea_ccsd_t4_cached, eval_ea_ccsd_t_block,
-    outer_core_energy_cutoff, solve_ccsd_core, solve_ccsd_valence, solve_lccsd_core,
-    solve_sdpt_valence, CoulombSpace, LccsdConfig, T4CoreCache,
+    outer_core_energy_cutoff, solve_ccsd_core, solve_ccsd_valence, CoulombSpace, LccsdConfig,
+    T4CoreCache,
 };
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa, DiracSpinor};
 use crate::dcb::dirac_fock::DiracFockAtom;
@@ -1377,12 +1377,6 @@ impl SigmaInfEngine {
         fks
     }
 
-    /// Exact fast bare Goldstone `Sigma^(2)(v, E)` restricted consistently to BOTH `l_m <= l_cap`
-    /// and `l_n <= l_cap` (used for exact `(l + 1/2)^{-4}` high-`l` tail extrapolation and focal CBS-SDpT).
-    pub fn bare_sigma2_diag_lcap(&self, v_idx: usize, energy_au: f64, l_cap: usize) -> f64 {
-        bare_sigma2_diag_cs(&self.cs, v_idx, energy_au, l_cap)
-    }
-
     /// Estimate the omitted partial-wave tail (`l > l_max`) for a single orbital `v_idx` at `energy_au`
     /// using the exact non-relativistic `(l + 1/2)^{-4}` partial-wave asymptotics fitted to `l_max - 1`
     /// and `l_max` (restricting BOTH virtual lines `l_m, l_n <= l_cap` consistently!).
@@ -1610,67 +1604,6 @@ impl SigmaInfEngine {
             h_br[(i, i)] += self.cs.orbs[orb_ids[i]].energy_au;
         }
         Some(crate::linalg::symmetric_eigenvalues(&h_br))
-    }
-
-    /// Solve the full Brueckner spectrum `(E_n, psi_n)` in channel `kappa` at a fixed reference
-    /// energy `energy_au` (e.g. `E = 0.0` for threshold QDT / Ritz extraction).
-    pub fn solve_brueckner_channel_at_energy(
-        &self,
-        df: &DiracFockAtom,
-        kappa: i32,
-        energy_au: f64,
-    ) -> Option<(Vec<f64>, Vec<DiracSpinor>)> {
-        let virt_list = self.cs.virt_by_kap.get(&kappa)?;
-        let n_b = virt_list.len().min(self.cfg.n_brueckner_orbs);
-        let orb_ids = &virt_list[..n_b];
-        let mut h_br = self.sigma_total_matrix(orb_ids, energy_au);
-        for i in 0..n_b {
-            h_br[(i, i)] += self.cs.orbs[orb_ids[i]].energy_au;
-        }
-        let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h_br);
-
-        let nq = df.grid.n_quad();
-        let n_occ = *df.n_core_by_kappa.get(&kappa).unwrap_or(&0);
-        let spec = &df.spectrum[&kappa];
-        let dkb_dim = spec[n_occ].coeffs.len();
-
-        let mut evals = Vec::with_capacity(n_b);
-        let mut spinors = Vec::with_capacity(n_b);
-        for (rank_i, &ev) in eig_vals.iter().enumerate() {
-            evals.push(ev);
-            let mut p = vec![0.0; nq];
-            let mut q = vec![0.0; nq];
-            let mut dp_plus = vec![0.0; nq];
-            let mut dq_minus = vec![0.0; nq];
-            let mut dkb_coeffs = vec![0.0; dkb_dim];
-            for i in 0..n_b {
-                let c = eig_vecs[(i, rank_i)];
-                let sp = &spec[n_occ + i];
-                for iq in 0..nq {
-                    p[iq] += c * sp.p[iq];
-                    q[iq] += c * sp.q[iq];
-                    dp_plus[iq] += c * sp.dp_plus[iq];
-                    dq_minus[iq] += c * sp.dq_minus[iq];
-                }
-                for k in 0..dkb_dim {
-                    dkb_coeffs[k] += c * sp.coeffs[k];
-                }
-            }
-            let base_n = spec[n_occ + rank_i].n;
-            spinors.push(DiracSpinor {
-                n: base_n,
-                kappa,
-                l: l_from_kappa(kappa),
-                j: j_from_kappa(kappa),
-                energy_au: ev,
-                p,
-                q,
-                dp_plus,
-                dq_minus,
-                coeffs: dkb_coeffs,
-            });
-        }
-        Some((evals, spinors))
     }
 }
 
@@ -2216,32 +2149,6 @@ pub fn bare_sigma2_shell_matrix_cs(
     crate::linalg::symmetrize(&total)
 }
 
-/// Exact `n_b x n_b` symmetric `(l + 1/2)^{-4}` high-`l` (`l > l_hi`) partial-wave cusp
-/// self-energy matrix on same-`kappa` orbitals `orb_ids` at energy `energy_au`.
-///
-/// Computes only the boundary shell `max(l_m, l_n) == l_hi` (10x faster than differencing
-/// full `l_hi` and `l_hi - 1` sums) via BLAS GEMMs and scales by the Riemann-zeta tail ratio.
-/// Diagonal entries `mat[(i, i)]` match `high_l_extrapolation_shift_cs(cs, orb_ids[i], energy_au, l_hi)`
-/// to `< 1e-14` while capturing full off-diagonal orbital collapse and exact energy slope!
-pub fn high_l_extrapolation_matrix_cs(
-    cs: &CoulombSpace,
-    orb_ids: &[usize],
-    energy_au: f64,
-    l_hi: usize,
-) -> Mat<f64> {
-    let n_b = orb_ids.len();
-    if n_b == 0 || l_hi < 4 {
-        return Mat::<f64>::zeros(n_b, n_b);
-    }
-    let m_hi = bare_sigma2_shell_matrix_cs(cs, orb_ids, energy_au, l_hi);
-    let scale = (l_hi as f64 + 0.5).powi(4);
-    let mut tail_ratio = 0.0;
-    for l in (l_hi + 1)..=(l_hi + 50) {
-        tail_ratio += scale / (l as f64 + 0.5).powi(4);
-    }
-    Scale(tail_ratio) * m_hi
-}
-
 /// Two-point Richardson `(l + 1/2)^{-4} + (l + 1/2)^{-6}` high-`l` (`l > l_hi`) partial-wave
 /// self-energy matrix extrapolation on same-`kappa` orbitals `orb_ids` at energy `energy_au`.
 ///
@@ -2306,99 +2213,6 @@ pub struct CbsSdptState {
     pub de_cbs_tail_au: f64,
     pub e_final_au: f64,
     pub iterations: usize,
-}
-
-/// Solve pure ab initio focal `CBS-SDpT` binding energies for arbitrary `(kappa, val_order)`
-/// valence states in parallel, sharing one `CoulombSpace` and one outer-core `LCCSD` solve:
-///   `E_CBS_SDpT = E_DHF + (dE_SD + dE_pT)_{outer, l_cc} + [Sigma^(2)(all-core, l_max + l>l_max) - Sigma^(2)(outer, l_cc)]`
-///
-/// Automatically selects the top `max_outer_shells` (default `5`) valence-adjacent core subshells
-/// via `outer_core_energy_cutoff` with zero atom-specific parameters.
-pub fn solve_cbs_sdpt_states(
-    df: &DiracFockAtom,
-    states: &[(i32, usize)],
-    l_cc: usize,
-    n_virt_cc: usize,
-    max_outer_shells: usize,
-) -> BTreeMap<(i32, usize), CbsSdptState> {
-    let l_full = df.cfg.l_max;
-    let lcc_full_cfg = LccsdConfig {
-        l_max: l_full,
-        n_virt_per_kappa: 34.min(df.grid.n_spans * 2),
-        k_max: 2 * l_full,
-        kernel_rank_tol: 1.0e-10,
-        core_min_energy_au: Some(-80.0),
-        ..LccsdConfig::default()
-    };
-    let cs_full = CoulombSpace::build(df, &lcc_full_cfg);
-
-    let core_cut = outer_core_energy_cutoff(df, max_outer_shells);
-    let l_eff = l_cc.min(l_full);
-    let lcc_cc_cfg = LccsdConfig {
-        l_max: l_eff,
-        n_virt_per_kappa: n_virt_cc,
-        k_max: 2 * l_eff,
-        kernel_rank_tol: 1.0e-10,
-        max_iters: 22,
-        tol: 1.0e-4,
-        mixing: 0.65,
-        core_min_energy_au: core_cut,
-    };
-    let cs_cc = CoulombSpace::build(df, &lcc_cc_cfg);
-    let core_lcc = solve_lccsd_core(&cs_cc, &lcc_cc_cfg);
-
-    let entries: Vec<((i32, usize), CbsSdptState)> = states
-        .par_iter()
-        .filter_map(|&(kap, ord)| {
-            let v_full = *cs_full.virt_by_kap.get(&kap)?.get(ord)?;
-            let v_cc = *cs_cc.virt_by_kap.get(&kap)?.get(ord)?;
-            let ov = &cs_full.orbs[v_full];
-            let e0 = ov.energy_au;
-            let val = solve_sdpt_valence(&cs_cc, &core_lcc, v_cc, &lcc_cc_cfg);
-            let s2_full = bare_sigma2_diag_cs(&cs_full, v_full, e0, l_full)
-                + high_l_extrapolation_shift_cs(&cs_full, v_full, e0, l_full);
-            let s2_cc = bare_sigma2_diag_cs(&cs_cc, v_cc, e0, l_eff);
-            let de_tail = s2_full - s2_cc;
-            let e_final = e0 + val.delta_e_au + val.delta_e_pt_au + de_tail;
-            Some((
-                (kap, ord),
-                CbsSdptState {
-                    n: ov.n,
-                    kappa: kap,
-                    l: ov.l,
-                    j: ov.j,
-                    e_dhf_au: e0,
-                    de_sd_au: val.delta_e_au,
-                    de_pt_au: val.delta_e_pt_au,
-                    de_b33_au: 0.0,
-                    de_t4_proj_au: 0.0,
-                    de_t4_var_au: 0.0,
-                    de_t_blk_au: 0.0,
-                    de_cbs_tail_au: de_tail,
-                    e_final_au: e_final,
-                    iterations: val.iterations,
-                },
-            ))
-        })
-        .collect();
-
-    entries.into_iter().collect()
-}
-
-/// Solve pure ab initio focal `CBS-SDpT` binding energies for the lowest valence state (`ord = 0`)
-/// in each requested channel `kappas` in parallel (~6-10s total per heavy atom).
-pub fn solve_cbs_sdpt_channels(
-    df: &DiracFockAtom,
-    kappas: &[i32],
-    l_cc: usize,
-    n_virt_cc: usize,
-    max_outer_shells: usize,
-) -> BTreeMap<i32, CbsSdptState> {
-    let states: Vec<(i32, usize)> = kappas.iter().map(|&k| (k, 0)).collect();
-    solve_cbs_sdpt_states(df, &states, l_cc, n_virt_cc, max_outer_shells)
-        .into_iter()
-        .map(|((k, _), st)| (k, st))
-        .collect()
 }
 
 /// Solve pure ab initio focal nonlinear `CBS-EA-CCSD(T)` binding energies for arbitrary
@@ -3155,99 +2969,6 @@ mod tests {
                 eprintln!(
                     "  {label:6}: DHF={dhf_cm:8.1} dS2={ds2_cm:+7.1} Br={br_cm:8.1} lEx={lex_cm:+6.1} Final={fin_cm:8.1} Expt={exp_cm:8.1} Diff={diff:+7.1} cm^-1 ({pct:+.3}%)"
                 );
-            }
-        }
-    }
-
-    #[test]
-    #[ignore = "heavy multi-atom benchmark; run with cargo test --release -- --ignored"]
-    fn cbs_sdpt_four_atom_accuracy_rb_cs_ba_plus_fr() {
-        // Pure ab initio focal `CBS-SDpT` benchmark across four heavy monovalent systems
-        // (neutral alkalis Rb, Cs, super-heavy Fr, and singly charged ion Ba+): zero empirical
-        // parameters, automatic outer-core selection (`max_outer_shells = 5`), `l_cc = 3, nv = 16`.
-        type StateRef<'a> = (&'a str, i32, f64);
-        type AtomRef<'a> = (&'a str, u32, u32, u32, &'a [StateRef<'a>]);
-        let atoms: &[AtomRef<'_>] = &[
-            (
-                "Rb",
-                37,
-                85,
-                1,
-                &[
-                    ("5s1/2", -1, 33690.81),
-                    ("5p1/2", 1, 21111.86),
-                    ("5p3/2", -2, 20874.26),
-                    ("4d3/2", 2, 14335.60),
-                    ("4d5/2", -3, 14336.05),
-                ],
-            ),
-            (
-                "Cs",
-                55,
-                133,
-                1,
-                &[
-                    ("6s1/2", -1, 31406.47),
-                    ("6p1/2", 1, 20228.20),
-                    ("6p3/2", -2, 19674.16),
-                    ("5d3/2", 2, 16907.21),
-                    ("5d5/2", -3, 16809.62),
-                ],
-            ),
-            (
-                "Ba+",
-                56,
-                138,
-                2,
-                &[
-                    ("6s1/2", -1, 80686.30),
-                    ("6p1/2", 1, 60424.72),
-                    ("6p3/2", -2, 58733.89),
-                    ("5d3/2", 2, 75812.45),
-                    ("5d5/2", -3, 75011.55),
-                ],
-            ),
-            (
-                "Fr",
-                87,
-                212,
-                1,
-                &[
-                    ("7s1/2", -1, 32848.87),
-                    ("7p1/2", 1, 20611.46),
-                    ("7p3/2", -2, 18924.87),
-                    ("6d3/2", 2, 16618.99),
-                    ("6d5/2", -3, 16419.30),
-                ],
-            ),
-        ];
-
-        for &(name, z, a, z_net, states) in atoms {
-            let t0 = std::time::Instant::now();
-            let mut dcfg = DcbConfig::standard(z, Some(a), z_net);
-            dcfg.r_max = 42.0 / (z_net as f64);
-            dcfg.n_spans = 40;
-            dcfg.order_k = 9;
-            dcfg.n_gauss = 11;
-            dcfg.l_max = 6;
-            let df = DiracFockAtom::solve(dcfg);
-            let kappas: Vec<i32> = states.iter().map(|s| s.1).collect();
-            let res = solve_cbs_sdpt_channels(&df, &kappas, 3, 16, 5);
-            let dt = t0.elapsed().as_secs_f64();
-            eprintln!("\n=== {name} (Z={z}, z_net={z_net}) pure ab initio CBS-SDpT ({dt:.2}s) ===");
-            for &(label, kap, exp_cm) in states {
-                let st = &res[&kap];
-                let fin_cm = -st.e_final_au * HA_TO_CM;
-                let diff = fin_cm - exp_cm;
-                let pct = 100.0 * diff / exp_cm;
-                eprintln!(
-                    "  {label:6}: DHF={:7.1} SD={:+7.1} pT={:+6.1} Tail={:+6.1} Final={fin_cm:8.1} Expt={exp_cm:8.1} Diff={diff:+6.1} cm^-1 ({pct:+.3}%)",
-                    -st.e_dhf_au * HA_TO_CM,
-                    -st.de_sd_au * HA_TO_CM,
-                    -st.de_pt_au * HA_TO_CM,
-                    -st.de_cbs_tail_au * HA_TO_CM,
-                );
-                assert!(pct.abs() < 0.65, "{name} {label} CBS-SDpT error {pct:+.3}% exceeds 0.65%");
             }
         }
     }

@@ -638,20 +638,6 @@ pub fn build_closed_shell_breit_exchange(
     build_closed_shell_breit_exchange_fast(grid, basis, core_orbitals, &coul_ss, &breit_ss, mode)
 }
 
-/// First-order Breit expectation value `<v | F_B | v>` for a single valence spinor `v`
-/// against a closed core (computed directly from the exact magnetic-substate sum or fast operator).
-pub fn first_order_breit_shift_au(
-    grid: &BSplineGrid,
-    basis: &DkbChannelBasis,
-    core_orbitals: &[DiracSpinor],
-    valence: &DiracSpinor,
-    mode: BreitMode,
-) -> f64 {
-    let fb = build_closed_shell_breit_exchange(grid, basis, core_orbitals, mode);
-    let c = crate::linalg::col_from_slice(&valence.coeffs);
-    crate::linalg::dot(c.as_ref(), crate::linalg::matvec(&fb, &c).as_ref())
-}
-
 /// Exact real Wigner-Eckart reduced spherical-spinor matrix element
 /// `R^{(L, lambda)}(kappa_a, kappa_b) = <kappa_a || [sigma x C^{(L)}]^{(lambda)} || kappa_b>`
 /// for coupling spin rank-1 `sigma` with orbital tensor `C^{(L)}` to total rank `lambda`.

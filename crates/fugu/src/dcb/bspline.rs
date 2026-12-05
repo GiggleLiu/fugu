@@ -3,7 +3,7 @@
 //! `P(R) = 0`, and overflow-free piecewise-Gauss cumulative Coulomb (`A_L`) and Breit
 //! retardation (`B_L`) radial integral kernels.
 
-use colmat::{Col, Mat};
+use colmat::Mat;
 
 use crate::constants::C_AU;
 use crate::dcb::nucleus::{gauss_legendre_nodes_weights, NuclearModel};
@@ -1289,23 +1289,6 @@ impl DkbChannelBasis {
                 out.push(self.reconstruct_spinor(self.l + 1 + idx, e, c));
                 idx += 1;
             }
-        }
-        out
-    }
-
-    /// Project an arbitrary local radial spinor action `(vp_q, vq_q)` onto the DKB basis vector:
-    /// `vec[i] = <p_i * vp + q_i * vq>_G`.
-    pub fn project_spinor_rhs(&self, grid: &BSplineGrid, vp: &[f64], vq: &[f64]) -> Col<f64> {
-        let nq = grid.n_quad();
-        let mut out = Col::<f64>::zeros(self.n_dim);
-        for i in 0..self.n_dim {
-            let pi = &self.p_col[i];
-            let qi = &self.q_col[i];
-            let mut acc = 0.0;
-            for iq in 0..nq {
-                acc += grid.w[iq] * (pi[iq] * vp[iq] + qi[iq] * vq[iq]);
-            }
-            out[i] = acc;
         }
         out
     }

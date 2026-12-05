@@ -12,4 +12,3 @@ pub mod qed;
 pub mod ritz_qdt;
 pub mod rpa4c;
 pub mod sigma_inf;
-pub mod x2c_xtc;

@@ -789,26 +789,6 @@ impl DiracFockAtom {
         }
         c1 * self.radial_dipole_4c(a, b)
     }
-
-    /// Exact four-component Coulomb radial Slater integral `R^k(a b; c d)`:
-    /// `int dr dr' (P_a P_c + Q_a Q_c)(r) A_k(r, r') (P_b P_d + Q_b Q_d)(r')`.
-    pub fn slater_rk_4c(
-        &self,
-        k: usize,
-        a: &DiracSpinor,
-        b: &DiracSpinor,
-        c: &DiracSpinor,
-        d: &DiracSpinor,
-    ) -> f64 {
-        let nq = self.grid.n_quad();
-        let rho_bd: Vec<f64> = (0..nq).map(|i| b.p[i] * d.p[i] + b.q[i] * d.q[i]).collect();
-        let phi = self.grid.coulomb_potential_l(k, &rho_bd);
-        let mut acc = 0.0;
-        for (iq, &phi_q) in phi.iter().enumerate() {
-            acc += self.grid.w[iq] * (a.p[iq] * c.p[iq] + a.q[iq] * c.q[iq]) * phi_q;
-        }
-        acc
-    }
 }
 
 #[cfg(test)]

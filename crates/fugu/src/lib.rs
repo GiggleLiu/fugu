@@ -67,12 +67,11 @@ pub use ci_rpa::{
 pub use colmat::{Col, Mat};
 pub use constants::StateSpec;
 pub use dcb::all_order::{
-    compute_ccsd_self_energy_matrices, eval_b33_matrix, eval_ea_ccsdt1b_feedback, lccsd_reduced_e1,
-    run_tier1_monovalent, run_tier1_monovalent_with_rpa, solve_bloch_rmatrix_cc_response_batch,
-    solve_ccsd_core, solve_ccsd_valence, solve_ccsdt1b_valence, solve_lccsd_core,
-    solve_lccsd_valence, BlochCcResponse, CcsdCore, CcsdSelfEnergyMatrices, CoulombSpace,
-    EaCcsdt1bFeedback, LccsdConfig, LccsdCore, LccsdDipoleResult, LccsdValence, T4CoreCache,
-    Tier1MonovalentSummary,
+    eval_ea_ccsdt1b_feedback, lccsd_reduced_e1, run_tier1_monovalent,
+    run_tier1_monovalent_with_rpa, solve_bloch_rmatrix_cc_response_batch, solve_ccsd_core,
+    solve_ccsd_valence, solve_lccsd_core, solve_lccsd_valence, BlochCcResponse, CcsdCore,
+    CoulombSpace, EaCcsdt1bFeedback, LccsdConfig, LccsdCore, LccsdDipoleResult, LccsdValence,
+    T4CoreCache, Tier1MonovalentSummary,
 };
 pub use dcb::breit::BreitMode;
 pub use dcb::ci_mbpt::{
