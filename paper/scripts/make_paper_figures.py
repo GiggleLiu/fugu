@@ -1280,12 +1280,13 @@ def make_fig4():
         ("87Rb 53D3/2 (theta=0)", VERMILION, "-", r"Rb $53D$" + "\n" + r"($C_5+C_6$)", (4.0, 3.476), (3.0, 0.14), None),
         ("87Rb 62D3/2 (theta=0)", ORANGE, "--", r"Rb $62D$", (6.0, 766e3 / (6.0**6)), (3.3, 44.0), (4.7, 36.0)),
         ("87Rb 82D3/2 (theta=0)", BLUE, "-", r"Rb $82D$", (10.0, 8870e3 / (10.0**6)), (11.8, 120.0), (9.5, 22.0)),
-        ("87Rb 68S + 133Cs 71S", PURPLE, "-.", r"Rb $68S$" + "\n" + r"+Cs $71S$", (8.0, 1788.4e3 / (8.0**6)), (11.5, 10.0), (8.9, 3.4)),
+        ("87Rb 68S + 133Cs 71S", PURPLE, "-.", r"Rb $68S$" + "\n" + r"+Cs $71S$", None, (11.5, 10.0), (8.9, 3.4)),
     ]
-    for key, col, ls, lbl, (xr, yr), (xt, yt), arr_xy in plot_specs:
+    for key, col, ls, lbl, ref_xy, (xt, yt), arr_xy in plot_specs:
         c = curves[key]
         ax3.loglog(c["r_um"], np.abs(c["v_mhz"]), color=col, ls=ls, lw=1.85)
-        ax3.plot(xr, yr, "o", color=col, ms=5.0, mfc="white", mew=1.4, zorder=6)
+        if ref_xy is not None:
+            ax3.plot(ref_xy[0], ref_xy[1], "o", color=col, ms=5.0, mfc="white", mew=1.4, zorder=6)
         if arr_xy is not None:
             ax3.annotate(
                 lbl,
@@ -1591,8 +1592,7 @@ def make_fig6():
     v90_r6 = np.abs(np.array(d["yb171_v_90_mhz"])) * (r_yb ** 6) / 1e3
     v0_r6 = np.abs(np.array(d["yb171_v_0_mhz"])) * (r_yb ** 6) / 1e3
 
-    ax2.axhspan(31.0, 37.0, color=GREEN, alpha=0.22, zorder=0, label=r"Peper 2025 expt. ($\theta=90^\circ$): $34\pm 3\,\mathrm{GHz}\,\mu\mathrm{m}^6$")
-    ax2.axhline(34.0, color=GREEN, lw=1.1, ls=":", zorder=1)
+    ax2.axhline(34.0, color=GREEN, lw=1.35, ls=":", zorder=2, label=r"Peper 2025 ($\theta=90^\circ$): $C_6 \approx 34\,\mathrm{GHz}\,\mu\mathrm{m}^6$")
     ax2.plot(r_yb, v90_r6, "o-", color=BLUE, lw=1.9, ms=3.3, label=rf"$^{{171}}\mathrm{{Yb}}\;\theta=90^\circ$ ($C_6 = +{d['yb171_c6_90']:.1f}\,\mathrm{{GHz}}\,\mu\mathrm{{m}}^6$)")
     ax2.plot(r_yb, v0_r6, "s--", color=VERMILION, lw=1.7, ms=3.3, label=rf"$^{{171}}\mathrm{{Yb}}\;\theta=0^\circ$ ($C_6 = +{d['yb171_c6_0']:.1f}\,\mathrm{{GHz}}\,\mu\mathrm{{m}}^6$)")
 
@@ -1617,7 +1617,7 @@ def make_fig6():
     ax_in.set_xlim(34, 62)
     ax_in.set_ylim(0, 33)
     ax_in.tick_params(labelsize=5.4, length=1.9, pad=1.0)
-    ax_in.text(35.0, 22.0, r"$n=50$ ($\nu=45.6$):" + "\n+1.94 vs +1.89 GHz", fontsize=5.2, color=DARK)
+    ax_in.text(35.0, 22.0, r"$n=50$ ($\nu=45.6$):" + "\n+1.94 vs +1.88(9) GHz", fontsize=5.2, color=DARK)
     ax_in.spines["top"].set_visible(False)
     ax_in.spines["right"].set_visible(False)
     ax_in.patch.set_facecolor("#FAFAFA")
