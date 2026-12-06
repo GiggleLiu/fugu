@@ -553,3 +553,14 @@ fn fit_mqdt_holdout_lists_every_held_out_level_even_if_unpredicted() {
     assert_eq!(v["holdout_missing"].as_u64().unwrap(), 14);
     assert!(v["holdout_rms_cm"].is_null());
 }
+
+#[test]
+fn cli_level_ab_initio_is_not_the_calibrated_anchor() {
+    let cal = run_json(&["level", "87Rb", "5P3/2"]);
+    let ab = run_json(&["level", "87Rb", "5P3/2", "--ab-initio"]);
+    assert_eq!(ab["method"], "ab_initio_zora_dfcp");
+    let diff = (ab["binding_energy_cm"].as_f64().unwrap()
+        - cal["binding_energy_cm"].as_f64().unwrap())
+    .abs();
+    assert!(diff > 1.0, "--ab-initio echoes the calibrated anchor (diff {diff})");
+}

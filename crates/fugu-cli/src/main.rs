@@ -809,7 +809,9 @@ fn main() -> Result<()> {
             let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
             let sp = StateSpec::parse(&state_str)?;
             if data.is_one_valence() {
-                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+                // `--ab-initio` uses the unscaled solver: the calibrated one fits its low-n
+                // eigenvalues to the measured anchors and would just echo them.
+                let atom = AlkaliAtom::new_with_options(data, cache.as_deref(), !*ab_initio)?;
                 let lv = if *ab_initio {
                     atom.level_ab_initio_dfcp(sp.n, sp.l, sp.j)
                 } else {

@@ -92,8 +92,8 @@ fn anchor_source(atom: &AlkaliAtom, state: &State) -> String {
 /// Level rows (binding energy, T = 0 radiative lifetime) for every anchored `l <= 2` state.
 ///
 /// The binding energy primary is the pure ab initio ZORA-DFCP eigenvalue from an uncalibrated
-/// solver. The calibrated solver is not used for it because its `--ab-initio` eigenvalues for
-/// the anchored states reproduce the measured anchors (an input echo). The calibrated value
+/// solver. The calibrated solver is not used for it because its low-n eigenvalues are fitted to
+/// the measured anchors (an input echo); `fugu level --ab-initio` uses the same unscaled solver. The calibrated value
 /// is attached as the cited bracket reference.
 #[allow(dead_code)]
 pub fn one_valence_levels(atom: &AlkaliAtom, _refs: &RefTable) -> Vec<LevelRow> {
@@ -135,9 +135,7 @@ pub fn one_valence_levels(atom: &AlkaliAtom, _refs: &RefTable) -> Vec<LevelRow> 
                                     "fugu level {species} {} --ab-initio --json",
                                     st.label
                                 ),
-                                // The CLI solver is calibrated, so its --ab-initio output differs
-                                // from this uncalibrated value: not reproducible by any command.
-                                json_path: String::new(),
+                                json_path: "binding_energy_cm".into(),
                                 reference: None,
                                 bracket: false,
                             }
