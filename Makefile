@@ -1,6 +1,6 @@
 # fugu: build, test, and documentation. Run from the repository root.
 .PHONY: help build install uninstall test fmt fmt-check clippy check \
-        manual tutorial note docs pages wasm catalog clean compare-baselines
+        manual tutorial note docs pages wasm catalog clean compare-baselines pages-test
 
 DOCS_OUT := docs/build
 PYTHON ?= python3
@@ -29,7 +29,10 @@ fmt-check:
 clippy:
 	cargo clippy --workspace --all-targets -- -D warnings
 
-check: fmt-check clippy test  ## fmt, clippy, and tests
+check: fmt-check clippy test pages-test  ## fmt, clippy, Rust tests, and site tests
+
+pages-test:  ## Run the release-site Python tests (precision table, baselines, catalog plot)
+	$(PYTHON) -m unittest discover -s pages/tests -t .
 
 manual: build  ## Build docs/build/fugu-manual.pdf from live CLI reference and benchmarks
 	@mkdir -p $(DOCS_OUT) target/manual
