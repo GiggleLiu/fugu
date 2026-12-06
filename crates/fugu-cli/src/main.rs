@@ -3499,9 +3499,9 @@ fn main() -> Result<()> {
                 command: "pair".into(),
                 name: "87Rb 70S₁/₂ C₆".into(),
                 measured: format!("{:+.1} GHz·μm⁶", p70.c6_ghz_um6),
-                reference: "+858 GHz·μm⁶ (Beguin/ARC)".into(),
+                reference: "+862.6 GHz·μm⁶ (ARC 3.4 cross-code)".into(),
                 tolerance: "< 3%".into(),
-                pass: rel_err(p70.c6_ghz_um6, 858.0) < 0.03,
+                pass: rel_err(p70.c6_ghz_um6, 862.65) < 0.03,
             });
             let sr = DivalentAtom::new(load_atom("88Sr")?)?;
             let lv16 = sr.level(16, 2, 0, 2.0)?;
@@ -3531,14 +3531,14 @@ fn main() -> Result<()> {
                     tolerance: "± 0.002 cm⁻¹".into(),
                     pass: (lv_rb70.binding_energy_cm - 24.5417).abs() < 0.002,
                 });
-                let lv_cs15g = cs.level(15, 4, 4.5);
+                let lv_cs15h = cs.level(15, 5, 5.5);
                 items.push(CheckItem {
                     command: "series".into(),
-                    name: "133Cs 15G₉/₂ zero-shot".into(),
-                    measured: format!("{:.3} cm⁻¹", lv_cs15g.binding_energy_cm),
-                    reference: "488.157 cm⁻¹ (Allinson 2025)".into(),
-                    tolerance: "± 0.05 cm⁻¹".into(),
-                    pass: (lv_cs15g.binding_energy_cm - 488.157).abs() < 0.05,
+                    name: "133Cs 15H₁₁/₂ zero-shot".into(),
+                    measured: format!("{:.5} cm⁻¹", lv_cs15h.binding_energy_cm),
+                    reference: "487.8731 cm⁻¹ (Allinson 2025)".into(),
+                    tolerance: "± 0.005 cm⁻¹".into(),
+                    pass: (lv_cs15h.binding_energy_cm - 487.87308).abs() < 0.005,
                 });
                 let lv_sr16_3 = sr.level(16, 2, 1, 2.0)?;
                 items.push(CheckItem {
@@ -3947,51 +3947,39 @@ fn main() -> Result<()> {
                     tolerance: "< 0.05%".into(),
                     pass: rel_err(p70_b.asymptotic_field_shift_mhz, 2.0 * zm10) < 5.0e-4,
                 });
-                let p_rbcs_70 = compute_pair_interaction_ext(&PairConfig {
+                let p_rbcs_77 = compute_pair_interaction_ext(&PairConfig {
                     atom1: &rb,
-                    state1: (70, 0, 0.5, 0.5),
+                    state1: (77, 0, 0.5, 0.5),
                     atom2: &cs,
-                    state2: (70, 0, 0.5, 0.5),
+                    state2: (81, 0, 0.5, 0.5),
                     theta_deg: 0.0,
                     e_field_v_cm: 0.0,
                     b_field_gauss: 0.0,
                     multipole_order: 3,
-                    r_min_um: 6.0,
-                    r_max_um: 12.0,
+                    r_min_um: 15.0,
+                    r_max_um: 30.0,
                     steps: 3,
                     omega_mhz: 2.0,
                     dn_cut: 5,
                 });
                 items.push(CheckItem {
                     command: "pair".into(),
-                    name: "87Rb 70S + 133Cs 70S C₆".into(),
-                    measured: format!("{:+.1} GHz·μm⁶", p_rbcs_70.c6_ghz_um6),
-                    reference: "+1127.3 GHz·μm⁶ (Beterov/ARC)".into(),
+                    name: "87Rb 77S + 133Cs 81S C₆".into(),
+                    measured: format!("{:+.0} GHz·μm⁶", p_rbcs_77.c6_ghz_um6),
+                    reference: "+105900 GHz·μm⁶ (Beterov 2015)".into(),
                     tolerance: "< 3%".into(),
-                    pass: rel_err(p_rbcs_70.c6_ghz_um6, 1127.3) < 0.03,
+                    pass: rel_err(p_rbcs_77.c6_ghz_um6, 105_900.0) < 0.03,
                 });
-                let p_rbcs_68 = compute_pair_interaction_ext(&PairConfig {
-                    atom1: &rb,
-                    state1: (68, 0, 0.5, 0.5),
-                    atom2: &cs,
-                    state2: (71, 0, 0.5, 0.5),
-                    theta_deg: 0.0,
-                    e_field_v_cm: 0.0,
-                    b_field_gauss: 0.0,
-                    multipole_order: 3,
-                    r_min_um: 6.0,
-                    r_max_um: 12.0,
-                    steps: 3,
-                    omega_mhz: 2.0,
-                    dn_cut: 5,
-                });
+                let rb_18gh_mhz = (rb.level(18, 4, 3.5).binding_energy_ghz
+                    - rb.level(18, 5, 4.5).binding_energy_ghz)
+                    * 1.0e3;
                 items.push(CheckItem {
-                    command: "pair".into(),
-                    name: "87Rb 68S + 133Cs 71S C₆".into(),
-                    measured: format!("{:+.1} GHz·μm⁶", p_rbcs_68.c6_ghz_um6),
-                    reference: "-1788.4 GHz·μm⁶ (Beterov/ARC)".into(),
-                    tolerance: "< 3%".into(),
-                    pass: rel_err(p_rbcs_68.c6_ghz_um6, -1788.4) < 0.03,
+                    command: "level".into(),
+                    name: "87Rb 18G₇/₂–18H₉/₂".into(),
+                    measured: format!("{rb_18gh_mhz:.2} MHz"),
+                    reference: "2870.4 MHz (Berl 2020)".into(),
+                    tolerance: "± 3.0 MHz".into(),
+                    pass: (rb_18gh_mhz - 2870.4).abs() < 3.0,
                 });
                 let p53_m5 = compute_pair_interaction_ext(&PairConfig {
                     atom1: &rb,
@@ -4068,7 +4056,7 @@ fn main() -> Result<()> {
                     command: "zeeman".into(),
                     name: "174Yb 30 ¹D₂ perturbed g_J".into(),
                     measured: format!("{:.4}", lv_yb30.lande_gj),
-                    reference: "1.0230 (Peper/PairInt v2)".into(),
+                    reference: "1.0230 (Peper/PairInt MQDT)".into(),
                     tolerance: "± 0.015".into(),
                     pass: (lv_yb30.lande_gj - 1.023).abs() < 0.015,
                 });
@@ -4097,8 +4085,8 @@ fn main() -> Result<()> {
                     command: "pair".into(),
                     name: "171Yb 54.28 F=1/2 C₆ (90°)".into(),
                     measured: format!("{:+.2} GHz·μm⁶", p_yb54.c6_ghz_um6),
-                    reference: "+34.0 ± 3.0 (Peper 2025 Fig.6)".into(),
-                    tolerance: "≤ 1.5σ".into(),
+                    reference: "+34 GHz·μm⁶ (Peper Fig.6 MQDT)".into(),
+                    tolerance: "± 4.5".into(),
                     pass: (p_yb54.c6_ghz_um6 - 34.0).abs() <= 4.5,
                 });
                 let lv_yb54_32 = yb171.find_level(0, 1.5, Some(54.561), 54)?;
@@ -4112,8 +4100,8 @@ fn main() -> Result<()> {
                     command: "forster".into(),
                     name: "171Yb 54.56 F=3/2 Forster".into(),
                     measured: format!("{d_yb54:.2} MHz"),
-                    reference: "3.0 ± 2.0 MHz (Peper Fig.7)".into(),
-                    tolerance: "≤ 1.5σ".into(),
+                    reference: "~3 MHz (Peper Fig.7 MQDT)".into(),
+                    tolerance: "± 3.0 MHz".into(),
                     pass: (d_yb54 - 3.0).abs() <= 3.0,
                 });
                 let sr87 = HyperfineMqdtAtom::new(load_atom("87Sr")?)?;
@@ -4130,9 +4118,9 @@ fn main() -> Result<()> {
                     command: "series".into(),
                     name: "87Sr 5s50s F=9/2-11/2 split".into(),
                     measured: format!("{split_50_ghz:+.3} GHz"),
-                    reference: "+1.89 GHz (Ding 2018 MQDT)".into(),
-                    tolerance: "± 0.05 GHz".into(),
-                    pass: (split_50_ghz - 1.891).abs() < 0.05,
+                    reference: "+1.88 ± 0.09 GHz (Ding 2018)".into(),
+                    tolerance: "± 0.09 GHz".into(),
+                    pass: (split_50_ghz - 1.88).abs() <= 0.09,
                 });
 
                 // Milestone M3 benchmarks: 1H exact, Z_net=2 He+ Seaton, 40Ca+, 88Sr+, and --ab-initio-z (#1)

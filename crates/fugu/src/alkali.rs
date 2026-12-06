@@ -675,17 +675,21 @@ impl AlkaliAtom {
             -0.5 * ALPHA_FS * ALPHA_FS * (z2 * z2) / (nf.powi(3)) * (1.0 / (j + 0.5) - 0.75 / nf);
 
         let de_pol = if l >= 2 && !self.core.orbitals.is_empty() {
+            // Purely ab initio ZORA-RPA core polarizabilities (alpha_d, alpha_q, beta_1)
+            // together with exact second-order dipole polarization E^(2) (Drake & Swainson 1991,
+            // PRA 44, 5448; Allinson et al. 2025, PRA 111, 062802, Eq. 6):
+            //   dE_pol = -1/2 alpha_d <r^-4> - 1/2 (alpha_q - 6 beta_1) <r^-6> + E^(2).
             let ad = self.core.alpha_d_rpa_0;
-            let aq_base = if self.data.alpha_q_core_au.value > 0.0 {
-                self.data.alpha_q_core_au.value
-            } else {
+            let aq_base = if self.core.alpha_q_rpa_0 > 0.0 {
                 self.core.alpha_q_rpa_0
+            } else {
+                self.data.alpha_q_core_au.value
             };
-            let aq_eff = (aq_base - 6.0 * self.core.beta_rpa_0).max(0.0);
+            let aq_eff = aq_base - 6.0 * self.core.beta_rpa_0;
             // Exact hydrogenic <r^-4> and <r^-6> expectation values scaled by Z_net^4 and Z_net^6
             let r4_inv = (z2 * z2) * (3.0 * nf * nf - lf * (lf + 1.0))
                 / (2.0 * nf.powi(5) * lf * (lf + 0.5) * (lf + 1.0) * (lf + 1.5) * (lf - 0.5));
-            let r6_inv = if l >= 3 {
+            let (r6_inv, e2_pol) = if l >= 3 {
                 let num = 35.0 * nf.powi(4) - 5.0 * nf * nf * (6.0 * lf * (lf + 1.0) - 5.0)
                     + 3.0 * (lf - 1.0) * lf * (lf + 1.0) * (lf + 2.0);
                 let den = 8.0
@@ -699,11 +703,13 @@ impl AlkaliAtom {
                     * (lf + 1.5)
                     * (lf + 2.0)
                     * (lf + 2.5);
-                (z2 * z2 * z2) * num / den
+                let r6 = (z2 * z2 * z2) * num / den;
+                let s2 = sturmian_second_order_r4_sum(n, l, z_net);
+                (r6, 0.25 * ad * ad * s2)
             } else {
-                0.0
+                (0.0, 0.0)
             };
-            -0.5 * ad * r4_inv - 0.5 * aq_eff * r6_inv
+            -0.5 * ad * r4_inv - 0.5 * aq_eff * r6_inv + e2_pol
         } else {
             0.0
         };
@@ -2927,10 +2933,151 @@ pub fn exact_hydrogen_e2_fedvr(
     (rad, c2 * rad)
 }
 
+/// Solve symmetric tridiagonal system `T x = b` in `O(m)` via Thomas algorithm.
+fn solve_sym_tridiag(diag: &[f64], off: &[f64], rhs: &[f64]) -> Vec<f64> {
+    let m = diag.len();
+    if m == 0 {
+        return Vec::new();
+    }
+    let mut c = vec![0.0; m];
+    let mut d = vec![0.0; m];
+    let mut b0 = diag[0];
+    if m > 1 {
+        c[0] = off[0] / b0;
+    }
+    d[0] = rhs[0] / b0;
+    for i in 1..m {
+        b0 = diag[i] - off[i - 1] * c[i - 1];
+        if i + 1 < m {
+            c[i] = off[i] / b0;
+        }
+        d[i] = (rhs[i] - off[i - 1] * d[i - 1]) / b0;
+    }
+    let mut x = vec![0.0; m];
+    x[m - 1] = d[m - 1];
+    for i in (0..m - 1).rev() {
+        x[i] = d[i] - c[i] * x[i + 1];
+    }
+    x
+}
+
+/// Exact complete-spectrum (bound + continuum) second-order perturbation sum
+/// `S_2 = sum_{m != n} |<m l | r^-4 | n l>|^2 / (E_n - E_m)` for a hydrogenic state `(n, l)`
+/// (`l >= 3`), evaluated in `O(M)` via the Coulomb-Sturmian tridiagonal representation
+/// where `(H_0 - E_n) S_k = (lambda (k - k_0) / r) S_k` and `x = 2 lambda r` is symmetric
+/// tridiagonal (`J`), so `<S_j | x^-3 | S_{k_0}> = (J^-3 e_{k_0})_j`.
+///
+/// The second-order dipole core-polarization shift is `E^(2) = 0.25 * alpha_d^2 * S_2 < 0`
+/// (Drake & Swainson, Phys. Rev. A 44, 5448 (1991); Allinson et al., Phys. Rev. A 111, 062802 (2025)).
+fn sturmian_second_order_r4_sum(n: usize, l: usize, z_net: f64) -> f64 {
+    if l < 3 || n <= l {
+        return 0.0;
+    }
+    let nf = n as f64;
+    let lam = z_net / nf;
+    let k0 = n - l - 1;
+    let a = (2 * l + 1) as f64;
+    let m = (k0 + 260).max(300);
+    let mut diag = Vec::with_capacity(m);
+    let mut off = Vec::with_capacity(m - 1);
+    for k in 0..m {
+        let kf = k as f64;
+        diag.push(2.0 * kf + a + 1.0);
+        if k + 1 < m {
+            let kp1 = (k + 1) as f64;
+            off.push(-(kp1 * (kp1 + a)).sqrt());
+        }
+    }
+    let mut e_k0 = vec![0.0; m];
+    e_k0[k0] = 1.0;
+    let y1 = solve_sym_tridiag(&diag, &off, &e_k0);
+    let y2 = solve_sym_tridiag(&diag, &off, &y1);
+    let y3 = solve_sym_tridiag(&diag, &off, &y2);
+
+    let scale_r4 = (2.0 * lam).powi(3);
+    let r4_num = (lam / nf) * scale_r4 * y3[k0];
+    let inv_2lam = 0.5 / lam;
+    let norm_u = (lam / nf).sqrt();
+
+    let mut s2 = 0.0;
+    for j in 0..m {
+        if j == k0 {
+            continue;
+        }
+        let s_j = if j + 1 == k0 {
+            off[j] * inv_2lam
+        } else if j == k0 + 1 {
+            off[k0] * inv_2lam
+        } else {
+            0.0
+        };
+        let rhs_j = norm_u * (scale_r4 * y3[j] - r4_num * s_j);
+        let denom = lam * ((j as isize - k0 as isize) as f64);
+        s2 -= (rhs_j * rhs_j) / denom;
+    }
+    s2
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::atoms::load_atom;
+
+    #[test]
+    fn sturmian_second_order_polarization_matches_berl_and_allinson() {
+        // 1. Verify exact tridiagonal J^-3 <r^-4> against closed-form hydrogenic formula
+        let (n, l) = (15usize, 4usize);
+        let nf = n as f64;
+        let lf = l as f64;
+        let r4_exact = (3.0 * nf * nf - lf * (lf + 1.0))
+            / (2.0 * nf.powi(5) * lf * (lf + 0.5) * (lf + 1.0) * (lf + 1.5) * (lf - 0.5));
+        let k0 = n - l - 1;
+        let a = (2 * l + 1) as f64;
+        let m = 300usize;
+        let diag: Vec<f64> = (0..m).map(|k| 2.0 * (k as f64) + a + 1.0).collect();
+        let off: Vec<f64> = (1..m).map(|k| -((k as f64) * ((k as f64) + a)).sqrt()).collect();
+        let mut e_k0 = vec![0.0; m];
+        e_k0[k0] = 1.0;
+        let y3 = solve_sym_tridiag(
+            &diag,
+            &off,
+            &solve_sym_tridiag(&diag, &off, &solve_sym_tridiag(&diag, &off, &e_k0)),
+        );
+        let lam = 1.0 / nf;
+        let r4_sturm = (lam / nf) * (2.0 * lam).powi(3) * y3[k0];
+        assert!(
+            (r4_sturm - r4_exact).abs() / r4_exact < 1.0e-7,
+            "Sturmian <r^-4>={r4_sturm:.12e} vs exact {r4_exact:.12e}"
+        );
+
+        // 2. Berl et al. (2020, PRA 102, 062818, Table I) direct microwave intervals in 87Rb:
+        //    18g_{7/2} -> 18h_{9/2} = 16815.6(6) - 13945.2(2) = 2870.4(6) MHz
+        //    19g_{7/2} -> 19h_{9/2} = 14317.0(8) - 11872.3(3) = 2444.7(9) MHz
+        let rb = AlkaliAtom::new_with_cache(load_atom("87Rb").unwrap(), None).unwrap();
+        let d18_mhz = (rb.level(18, 4, 3.5).binding_energy_ghz
+            - rb.level(18, 5, 4.5).binding_energy_ghz)
+            * 1.0e3;
+        let d19_mhz = (rb.level(19, 4, 3.5).binding_energy_ghz
+            - rb.level(19, 5, 4.5).binding_energy_ghz)
+            * 1.0e3;
+        assert!(
+            (d18_mhz - 2870.4).abs() < 2.5,
+            "87Rb 18G7/2->18H9/2 = {d18_mhz:.2} MHz vs Berl 2020 2870.4(6) MHz"
+        );
+        assert!(
+            (d19_mhz - 2444.7).abs() < 2.5,
+            "87Rb 19G7/2->19H9/2 = {d19_mhz:.2} MHz vs Berl 2020 2444.7(9) MHz"
+        );
+
+        // 3. Allinson et al. (2025, PRA 111, 062802) non-penetrating 133Cs 15H11/2 (487.87308 cm^-1)
+        let cs = AlkaliAtom::new_with_cache(load_atom("133Cs").unwrap(), None).unwrap();
+        let cs15h = cs.level(15, 5, 5.5);
+        assert!(
+            (cs15h.binding_energy_cm - 487.87308).abs() < 0.002,
+            "133Cs 15H11/2 = {:.5} vs Allinson 2025 487.87308 cm^-1",
+            cs15h.binding_energy_cm
+        );
+    }
 
     #[test]
     fn hybrid_fedvr_matched_hydrogen_e1_matches_exact_gordon_formula() {

@@ -72,14 +72,28 @@ fn benchmark_spectra_alkali_high_l_and_divalent() {
     let k50 = k39.level(50, 0, 0.5);
     assert!((k50.binding_energy_cm - 47.9881).abs() < 0.005, "K 50S eb={}", k50.binding_energy_cm);
 
-    // 133Cs zero-shot high-l 15G9/2 (Weber & Sansonetti 1987 / Allinson 2025)
+    // 133Cs zero-shot high-l 15G9/2 (Allinson 2025 Table I: 488.16353 cm^-1) &
+    // 15H11/2 (Allinson 2025 App. C: 487.87308 cm^-1), plus 87Rb 18G7/2->18H9/2 (Berl 2020: 2870.4 MHz)
     let cs = alkali("133Cs");
     let cs15g = cs.level(15, 4, 4.5);
     assert_eq!(cs15g.method, "ab_initio_rpa_pol_dirac");
     assert!(
-        (cs15g.binding_energy_cm - 488.157).abs() < 0.05,
+        (cs15g.binding_energy_cm - 488.16353).abs() < 0.01,
         "Cs 15G9/2 eb={}",
         cs15g.binding_energy_cm
+    );
+    let cs15h = cs.level(15, 5, 5.5);
+    assert_eq!(cs15h.method, "ab_initio_rpa_pol_dirac");
+    assert!(
+        (cs15h.binding_energy_cm - 487.87308).abs() < 0.003,
+        "Cs 15H11/2 eb={}",
+        cs15h.binding_energy_cm
+    );
+    let rb_18gh_mhz =
+        (rb.level(18, 4, 3.5).binding_energy_ghz - rb.level(18, 5, 4.5).binding_energy_ghz) * 1.0e3;
+    assert!(
+        (rb_18gh_mhz - 2870.4).abs() < 3.0,
+        "Rb 18G7/2->18H9/2 = {rb_18gh_mhz:.2} MHz vs Berl 2020 2870.4(6)"
     );
 
     // 88Sr coupled 6-channel MQDT avoided crossing (Vaillant et al., JPB 57, 2024)

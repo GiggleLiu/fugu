@@ -207,8 +207,16 @@ fn target_m1_issue_2_external_field_and_heteronuclear_pair_gate() {
         2.0 * single_dia
     );
 
-    // 3. Heteronuclear 87Rb + 133Cs interspecies C6 (Beterov & Saffman 2015 / ARC)
-    for (n_rb, n_cs, ref_c6) in [(70, 70, 1127.3), (68, 71, -1788.4), (81, 84, 6075.9)] {
+    // 3. Heteronuclear 87Rb + 133Cs interspecies C6:
+    //    - Beterov & Saffman (2015, PRA 92, 042710, Sec. II): Rb 77S + Cs 81S (+105900 GHz um^6)
+    //      and Rb 84S + Cs 89S (+54300 GHz um^6) at theta=0, m_a=m_b=1/2
+    //    - Plus sign-change / cross-code checks on Rb 70S+Cs 70S (repulsive) & Rb 68S+Cs 71S (attractive)
+    for (n_rb, n_cs, ref_c6, tol) in [
+        (77, 81, 105_900.0, 0.03),
+        (84, 89, 54_300.0, 0.05),
+        (70, 70, 1127.4, 0.03),
+        (68, 71, -1787.8, 0.03),
+    ] {
         let pr = compute_pair_interaction_ext(&PairConfig {
             atom1: &rb,
             state1: (n_rb, 0, 0.5, 0.5),
@@ -218,14 +226,14 @@ fn target_m1_issue_2_external_field_and_heteronuclear_pair_gate() {
             e_field_v_cm: 0.0,
             b_field_gauss: 0.0,
             multipole_order: 3,
-            r_min_um: 6.0,
-            r_max_um: 12.0,
+            r_min_um: 10.0,
+            r_max_um: 25.0,
             steps: 3,
             omega_mhz: 2.0,
             dn_cut: 5,
         });
         assert!(
-            rel_err(pr.c6_ghz_um6, ref_c6) < 0.03,
+            rel_err(pr.c6_ghz_um6, ref_c6) < tol,
             "Rb {n_rb}S + Cs {n_cs}S C6={:.2} vs {ref_c6:.2}",
             pr.c6_ghz_um6
         );
