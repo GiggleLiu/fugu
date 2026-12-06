@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Generate all 9 publication-grade figures from live `fugu` datasets in `paper/data/`.
+Generate all 10 publication-grade figures from live `fugu` datasets in `paper/data/`.
 
 Usage:
     python3 paper/scripts/make_paper_figures.py
 
 Outputs:
-    paper/figures/fig1_scales.pdf        ... paper/figures/fig9_tier1_dcb.pdf
-    paper/figures/preview/fig1_scales.png ... paper/figures/preview/fig9_tier1_dcb.png
+    paper/figures/fig1_scales.pdf        ... paper/figures/fig10_dcb_bloch_mrrpa.pdf
+    paper/figures/preview/fig1_scales.png ... paper/figures/preview/fig10_dcb_bloch_mrrpa.png
 """
 
 import json
@@ -20,6 +20,36 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import numpy as np
 
+from fugu_plot_style import (
+    BAND_LIMIT,
+    BAND_TARGET,
+    BASELINE_TINT,
+    BLUE,
+    BORDER,
+    CALLOUT_BG,
+    DARK,
+    GREEN,
+    GREY,
+    INK,
+    MUTED,
+    ORANGE,
+    PURPLE,
+    SKY,
+    VERMILION,
+    ZONE_CORE,
+    ZONE_RYDBERG,
+    ZONE_VALENCE,
+    apply_theme,
+    callout_box,
+    limit_band,
+    panel_label,
+    precision_arrow,
+    save_figure,
+    style_ax,
+    styled_legend,
+    target_band,
+)
+
 ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "paper" / "data"
 FIG_DIR = ROOT / "paper" / "figures"
@@ -27,75 +57,15 @@ PREV_DIR = FIG_DIR / "preview"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 PREV_DIR.mkdir(parents=True, exist_ok=True)
 
-# Okabe-Ito colorblind-safe & greyscale-distinguishable palette
-BLUE = "#0072B2"
-VERMILION = "#D55E00"
-GREEN = "#009E73"
-PURPLE = "#CC79A7"
-ORANGE = "#E69F00"
-SKY = "#56B4E9"
-DARK = "#1E1E1E"
-GREY = "#6E6E6E"
-
 A0_TO_NM = 0.0529177210903
 
 
 def configure_style():
-    mpl.rcParams.update(
-        {
-            "font.family": "sans-serif",
-            "font.sans-serif": ["DejaVu Sans", "Helvetica", "Arial"],
-            "mathtext.fontset": "stixsans",
-            "font.size": 8.4,
-            "axes.titlesize": 8.9,
-            "axes.labelsize": 8.6,
-            "xtick.labelsize": 7.7,
-            "ytick.labelsize": 7.7,
-            "legend.fontsize": 7.0,
-            "axes.linewidth": 0.85,
-            "xtick.major.width": 0.8,
-            "ytick.major.width": 0.8,
-            "xtick.minor.width": 0.55,
-            "ytick.minor.width": 0.55,
-            "xtick.direction": "out",
-            "ytick.direction": "out",
-            "pdf.fonttype": 42,
-            "ps.fonttype": 42,
-            "savefig.bbox": "tight",
-            "savefig.pad_inches": 0.06,
-        }
-    )
-
-
-def style_ax(ax, grid_axis="y"):
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    if grid_axis:
-        ax.grid(True, axis=grid_axis, linestyle="--", linewidth=0.55, color="#BDBDBD", alpha=0.5)
-        ax.set_axisbelow(True)
-
-
-def panel_label(ax, text, x=-0.14, y=1.04):
-    ax.text(
-        x,
-        y,
-        text,
-        transform=ax.transAxes,
-        fontsize=10.2,
-        fontweight="bold",
-        va="bottom",
-        ha="left",
-        color=DARK,
-    )
+    apply_theme()
 
 
 def save_fig(fig, stem):
-    pdf_path = FIG_DIR / f"{stem}.pdf"
-    png_path = PREV_DIR / f"{stem}.png"
-    fig.savefig(pdf_path)
-    fig.savefig(png_path, dpi=300)
-    plt.close(fig)
-    print(f"  saved {pdf_path.relative_to(ROOT)} and {png_path.relative_to(ROOT)}")
+    save_figure(fig, stem, FIG_DIR, PREV_DIR, root=ROOT)
 
 
 def load_json(name):
@@ -167,9 +137,9 @@ def make_fig1():
 
     # Background radial zones shared across all 3 vertically aligned panels
     for ax in (ax0, ax1, ax2):
-        ax.axvspan(1.5e-3, 0.5, color="#FCE8DF", alpha=0.45, zorder=0)
-        ax.axvspan(0.5, 55.0, color="#E4F0FA", alpha=0.45, zorder=0)
-        ax.axvspan(55.0, 6.5e4, color="#E6F5EE", alpha=0.40, zorder=0)
+        ax.axvspan(1.5e-3, 0.5, color=ZONE_CORE, alpha=0.45, zorder=0)
+        ax.axvspan(0.5, 55.0, color=ZONE_VALENCE, alpha=0.45, zorder=0)
+        ax.axvspan(55.0, 6.5e4, color=ZONE_RYDBERG, alpha=0.40, zorder=0)
         ax.axvline(55.0, color=BLUE, linestyle=":", linewidth=1.0, zorder=1)
         ax.axvline(32.0, color=PURPLE, linestyle="--", linewidth=1.05, alpha=0.9, zorder=1)
 
@@ -613,7 +583,7 @@ def make_fig1():
         bbox_to_anchor=(0.99, 0.04),
         frameon=True,
         facecolor="white",
-        edgecolor="#CCCCCC",
+        edgecolor=BORDER,
         framealpha=0.95,
         fontsize=6.3,
         ncol=2,
@@ -643,7 +613,7 @@ def make_fig1():
     r_eval_R = np.linspace(bM, bR, 280)
 
     # Light element shading and boundaries
-    ax3.axvspan(bL, bM, color="#E4F0FA", alpha=0.55, zorder=0)
+    ax3.axvspan(bL, bM, color=ZONE_VALENCE, alpha=0.55, zorder=0)
     ax3.axvspan(bM, bR, color="#F3EBF7", alpha=0.55, zorder=0)
     for bx in (bL, bM, bR):
         ax3.axvline(bx, color=GREY, ls=":", lw=0.9, zorder=1)
@@ -702,7 +672,7 @@ def make_fig1():
         color=DARK,
         ha="center",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.16", facecolor="white", edgecolor="#CCCCCC", lw=0.65, alpha=0.95),
+        bbox=dict(boxstyle="round,pad=0.16", facecolor="white", edgecolor=BORDER, lw=0.65, alpha=0.95),
         zorder=8,
     )
 
@@ -717,7 +687,7 @@ def make_fig1():
         bbox_to_anchor=(1.01, 0.87),
         frameon=True,
         facecolor="white",
-        edgecolor="#CCCCCC",
+        edgecolor=BORDER,
         framealpha=0.95,
         fontsize=5.8,
         handlelength=1.35,
@@ -831,7 +801,7 @@ def make_fig2():
     def rel_pct(key, subset):
         return [100.0 * (r[key] - r["ref_val"]) / r["ref_val"] for r in subset]
 
-    ax1.axhspan(-1.0, 1.0, color="#DFF2EA", alpha=0.85, zorder=0)
+    target_band(ax1, -1.0, 1.0)
     ax1.axhline(0.0, color=DARK, lw=0.8, zorder=1)
     ax1.axvline(4.5, color=GREY, lw=0.9, ls=":", zorder=1)
     ax1.text(2.0, 60.5, "Neutral alkalis (Expt.)", fontsize=6.9, color=GREY, ha="center")
@@ -871,7 +841,7 @@ def make_fig2():
     def trel(key):
         return [100.0 * (r[key] - r["ref_val"]) / r["ref_val"] for r in sel]
 
-    ax2.axhspan(-1.0, 1.0, color="#DFF2EA", alpha=0.85, zorder=0)
+    target_band(ax2, -1.0, 1.0)
     ax2.axhline(0.0, color=DARK, lw=0.8, zorder=1)
     b1 = ax2.bar(xt - 1.5 * w, trel("df_bare"), width=w, color=VERMILION, alpha=0.86, edgecolor=DARK, lw=0.4, hatch="///")
     b2 = ax2.bar(xt - 0.5 * w, trel("brueckner_bare"), width=w, color=ORANGE, alpha=0.90, edgecolor=DARK, lw=0.4, hatch="...")
@@ -930,7 +900,7 @@ def make_fig2():
         fontsize=6.9,
         frameon=True,
         facecolor="white",
-        edgecolor="#CCCCCC",
+        edgecolor=BORDER,
         columnspacing=1.2,
         handlelength=2.1,
     )
@@ -963,7 +933,7 @@ def make_fig2():
     ax3.set_ylim(-0.24, 0.56)
     ax3.set_xlabel(r"Radius $r$ ($a_0$)")
     ax3.set_ylabel(r"Integrand $u_{5s}\,\hat{d}\,u_{6p}$ ($e$)")
-    ax3.legend(loc="upper right", fontsize=6.2, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax3.legend(loc="upper right", fontsize=6.2, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
     style_ax(ax3)
 
     # Small cumulative integral inset inside Panel (c) cleanly below legend, zero clipping
@@ -1014,7 +984,7 @@ def make_fig2():
     ax4.set_ylim(5e-16, 4e-3)
     ax4.set_xlabel(r"Finite-element polynomial order $p$")
     ax4.set_ylabel("Relative error")
-    ax4.legend(loc="lower left", fontsize=5.9, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.94, ncol=1)
+    ax4.legend(loc="lower left", fontsize=5.9, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.94, ncol=1)
     style_ax(ax4)
     panel_label(ax4, "(d)", x=-0.16, y=1.03)
 
@@ -1043,7 +1013,7 @@ def make_fig3():
     nocore_ppm = [r["no_core_ppm"] for r in nc]
     full_ppm = [r["full_ppm"] for r in trows]
 
-    ax1.axhspan(-1.5, 1.5, color="#DFF2EA", alpha=0.85, zorder=0)
+    target_band(ax1, -1.5, 1.5)
     ax1.axhline(0.0, color=DARK, lw=0.8, zorder=1)
     ax1.bar(x - w, inf_ppm, width=w, color=VERMILION, alpha=0.86, edgecolor=DARK, lw=0.4, hatch="///", label="Infinite nuclear mass")
     ax1.bar(x, nocore_ppm, width=w, color=ORANGE, alpha=0.90, edgecolor=DARK, lw=0.4, hatch="...", label="No core polarizability")
@@ -1065,7 +1035,7 @@ def make_fig3():
         fontsize=5.8,
         frameon=True,
         facecolor="white",
-        edgecolor="#CCCCCC",
+        edgecolor=BORDER,
         framealpha=0.95,
     )
     style_ax(ax1)
@@ -1089,7 +1059,7 @@ def make_fig3():
     ax2.set_ylabel(r"Scalar polarizability $\alpha_0$ ($a_0^3$)")
     ax2.set_ylim(-845, -490)
     ax2.set_xlim(1.2, 23.0)
-    ax2.legend(loc="lower right", fontsize=6.0, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax2.legend(loc="lower right", fontsize=6.0, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
     style_ax(ax2)
 
     ax_in = ax2.inset_axes([0.35, 0.34, 0.62, 0.43])
@@ -1155,7 +1125,7 @@ def make_fig3():
     ax3.set_ylabel(r"Optical potential $U(\rho)$ (MHz)")
     ax3.set_xlim(0.0, 1.65)
     ax3.set_ylim(-5.2, 31.5)
-    ax3.legend(loc="upper right", fontsize=5.7, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax3.legend(loc="upper right", fontsize=5.7, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
     style_ax(ax3)
     panel_label(ax3, "(c)", x=-0.22, y=1.04)
 
@@ -1198,7 +1168,7 @@ def make_fig4():
     ax1.set_xlim(5.5, 76)
     ax1.set_ylim(4.6, 11.4)
     ax1.set_ylabel(r"$|d|\,\nu^{3/2}$ ($e\,a_0$)")
-    ax1.legend(loc="upper right", fontsize=5.6, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax1.legend(loc="upper right", fontsize=5.6, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
     ax1.tick_params(axis="x", labelbottom=False)
     style_ax(ax1)
 
@@ -1254,7 +1224,7 @@ def make_fig4():
     cs_c1_0k = [100.0 * (r["tau0_c1_us"] - arc_map[("133Cs", r["n"])]["tau0_arc_us"]) / arc_map[("133Cs", r["n"])]["tau0_arc_us"] for r in cs_rows]
     cs_c1_300 = [100.0 * (r["tau300_c1_us"] - arc_map[("133Cs", r["n"])]["tau300_arc_us"]) / arc_map[("133Cs", r["n"])]["tau300_arc_us"] for r in cs_rows]
 
-    ax2.axhspan(-1.0, 1.0, color="#DFF2EA", alpha=0.85, zorder=0)
+    target_band(ax2, -1.0, 1.0)
     ax2.axhline(0.0, color=DARK, lw=0.8, zorder=1)
     ax2.plot(n_lt, rb_c0_0k, "s--", color=VERMILION, lw=1.6, ms=3.9, label=r"Rb 0 K ($C^0$ kink)")
     ax2.plot(n_lt, cs_bare_0k, "^:", color=ORANGE, lw=1.5, ms=4.0, label="Cs 0 K (bare cutoff)")
@@ -1273,7 +1243,7 @@ def make_fig4():
         fontsize=4.75,
         frameon=True,
         facecolor="white",
-        edgecolor="#CCCCCC",
+        edgecolor=BORDER,
         framealpha=0.95,
         ncol=1,
         handlelength=1.3,
@@ -1333,7 +1303,7 @@ def make_fig4():
 
     # Tiny clean key in upper-right for open reference dots
     ax3.plot([], [], "o", color=DARK, ms=4.8, mfc="white", mew=1.3, label="Ref. (PairInt / Béguin)")
-    ax3.legend(loc="upper right", fontsize=5.7, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax3.legend(loc="upper right", fontsize=5.7, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
 
     ax3.set_xlabel(r"Pair separation $R$ ($\mu\mathrm{m}$)")
     ax3.set_ylabel(r"Interaction shift $|V(R)|$ (MHz)")
@@ -1374,7 +1344,7 @@ def make_fig5():
     bare_err = [100.0 * (r["bare_ci_alpha0"] - r["ref_alpha0"]) / r["ref_alpha0"] for r in rows]
     g05_err = [100.0 * (r["gw_gamma05_alpha0"] - r["ref_alpha0"]) / r["ref_alpha0"] for r in rows]
 
-    ax1.axhspan(-1.5, 1.5, color="#DFF2EA", alpha=0.85, zorder=0)
+    target_band(ax1, -1.5, 1.5)
     ax1.axhline(0.0, color=DARK, lw=0.8, zorder=1)
     ax1.axvline(5.5, color=GREY, lw=0.85, ls=":", zorder=1)
 
@@ -1407,7 +1377,7 @@ def make_fig5():
     ax1.set_xticklabels(sp_labels, fontsize=7.4)
     ax1.set_ylim(-3.8, 22.0)
     ax1.set_ylabel(r"Ground-state $\alpha_0(^1S_0)$ error (%)")
-    ax1.legend(loc="upper left", fontsize=6.4, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax1.legend(loc="upper left", fontsize=6.4, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
     style_ax(ax1)
     panel_label(ax1, "(a)", x=-0.16, y=1.04)
 
@@ -1428,7 +1398,7 @@ def make_fig5():
     err_g05 = [100.0 * (r["gw_gamma05_magic_nm"] - r["ref_magic_nm"]) / r["ref_magic_nm"] for r in clock_rows]
     w = 0.30
 
-    ax2.axhspan(-1.0, 1.0, color="#DFF2EA", alpha=0.85, zorder=0)
+    target_band(ax2, -1.0, 1.0)
     ax2.axhline(0.0, color=DARK, lw=0.8, zorder=1)
     ax2.bar(xc - w / 2, err_g1, width=w, color=VERMILION, alpha=0.85, edgecolor=DARK, lw=0.45, hatch="///", label=r"Unrestricted $GW$ ($\gamma_0 = 1$)")
     ax2.bar(xc + w / 2, err_g05, width=w, color=BLUE, alpha=0.95, edgecolor=DARK, lw=0.45, label=r"Spin-$1/2$ ansatz ($\gamma_0 = 1/2$)")
@@ -1474,7 +1444,7 @@ def make_fig5():
     ax2.set_xticklabels(clabels, fontsize=6.0)
     ax2.set_ylim(-3.65, 1.95)
     ax2.set_ylabel("Clock magic wavelength error (%)")
-    ax2.legend(loc="upper left", fontsize=6.3, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax2.legend(loc="upper left", fontsize=6.3, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
     style_ax(ax2)
 
     # 88Sr alpha(lambda) crossing inset cleanly below 174Yb vermilion bar (-1.09%)
@@ -1596,7 +1566,7 @@ def make_fig6():
     ax1_in.spines["right"].set_visible(False)
     ax1_in.patch.set_facecolor("#FAFAFA")
 
-    ax1.legend(loc="upper right", fontsize=5.7, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax1.legend(loc="upper right", fontsize=5.7, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
     ax1.text(
         0.97,
         0.04,
@@ -1630,7 +1600,7 @@ def make_fig6():
     ax2.set_ylabel(r"Scaled shift $V(R)\,R^6$ ($\mathrm{GHz}\,\mu\mathrm{m}^6$)")
     ax2.set_xlim(2.5, 7.5)
     ax2.set_ylim(16.0, 62.0)
-    ax2.legend(loc="lower right", fontsize=5.6, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax2.legend(loc="lower right", fontsize=5.6, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
     style_ax(ax2, grid_axis="both")
 
     ax_in = ax2.inset_axes([0.44, 0.54, 0.53, 0.43])
@@ -1660,7 +1630,7 @@ def make_fig6():
     labels = [r["label"] for r in hl]
     colors_c = [BLUE if r["species"] == "174Yb" else VERMILION for r in hl]
 
-    ax3.axvspan(0.008, 1.0, color=GREEN, alpha=0.10, zorder=0)
+    target_band(ax3, 0.008, 1.0, axis="x", alpha=0.68)
     ax3.axvline(1.0, color=GREEN, lw=1.1, ls="--", zorder=1)
     ax3.text(1.12, 5.05, "1 MHz\nbar", fontsize=5.6, color=GREEN, fontweight="bold", va="center", ha="left")
 
@@ -1681,7 +1651,7 @@ def make_fig6():
     # Compact legend cleanly in top-right (above blue bars)
     h_even = mpl.lines.Line2D([], [], color=BLUE, marker="o", mfc="white", ms=4.2, lw=1.6, label=r"$^{174}\mathrm{Yb}$ $F/G$ MQDT")
     h_odd = mpl.lines.Line2D([], [], color=VERMILION, marker="o", mfc="white", ms=4.2, lw=1.6, label=r"$^{171}\mathrm{Yb}$ $jj\!\to\!FJ$ ($p\text{-}f, G$)")
-    ax3.legend(handles=[h_even, h_odd], loc="upper right", fontsize=5.3, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.96)
+    ax3.legend(handles=[h_even, h_odd], loc="upper right", fontsize=5.3, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.96)
 
     # Inset cleanly in upper-mid right white space (rows 0.9..3.6, x > 0.35 -> zero overlap with 42.92 P at row 4!)
     ax3_in = ax3.inset_axes([0.56, 0.49, 0.41, 0.31])
@@ -1710,7 +1680,7 @@ def make_fig6():
     v5_r6 = np.array([p["energy_shift_mhz"] for p in c5]) * (r_sr ** 6) / 1e3
     ov5 = np.array([p["target_overlap_sq"] for p in c5])
 
-    ax4.axvspan(0.75, r_lr, facecolor=VERMILION, alpha=0.14, hatch="///", edgecolor=VERMILION, lw=0.4, zorder=0)
+    limit_band(ax4, 0.75, r_lr, axis="x", alpha=0.42, hatch="///")
     ax4.axvline(r_lr, color=VERMILION, lw=1.2, ls="-", zorder=2)
     ax4.text(r_lr - 0.04, 21.5, r"$R_{\mathrm{LR}}$" + "\n(exch.)", fontsize=5.5, color=VERMILION, fontweight="bold", ha="right", va="center")
 
@@ -1736,7 +1706,7 @@ def make_fig6():
     # Combined legend in clean lower-right space
     h1, l1 = ax4.get_legend_handles_labels()
     h2, l2 = ax4_r.get_legend_handles_labels()
-    ax4.legend(h1 + h2, l1 + l2, loc="lower right", fontsize=5.35, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax4.legend(h1 + h2, l1 + l2, loc="lower right", fontsize=5.35, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
 
     ax4.annotate(
         r"$R=1.8\,\mu\mathrm{m}$: $+489$ vs $+833\,\mathrm{MHz}$" + "\n(overlap $0.51$, spaghetti)",
@@ -1746,7 +1716,7 @@ def make_fig6():
         color=DARK,
         ha="left",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.20", facecolor="#FFF8EB", edgecolor=ORANGE, lw=0.75),
+        bbox=dict(boxstyle="round,pad=0.20", facecolor=CALLOUT_BG, edgecolor=ORANGE, lw=0.75),
         arrowprops=dict(arrowstyle="->", color=VERMILION, lw=0.8),
     )
     panel_label(ax4, "(d)", x=-0.18, y=1.04)
@@ -1880,7 +1850,7 @@ def make_fig7():
     ax1.set_yticklabels([t[0] for t in tasks], fontsize=6.7)
     ax1.invert_yaxis()
     ax1.set_xlabel("Relative error (dimensionless)", fontsize=8.0, labelpad=2)
-    ax1.legend(loc="upper right", fontsize=6.0, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax1.legend(loc="upper right", fontsize=6.0, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
     style_ax(ax1, grid_axis="x")
     panel_label(ax1, "(a)", x=-0.38, y=1.06)
 
@@ -1916,7 +1886,7 @@ def make_fig7():
     dom_colors = [BLUE, GREEN, SKY, VERMILION, PURPLE, ORANGE]
 
     rng = np.random.default_rng(42)
-    ax2.axvspan(-1.0, 1.0, color="#DFF2EA", alpha=0.80, zorder=0)
+    target_band(ax2, -1.0, 1.0, axis="x", alpha=0.80)
     ax2.axvspan(-2.0, -1.0, color="#F3F7FA", alpha=0.70, zorder=0)
     ax2.axvspan(1.0, 2.0, color="#F3F7FA", alpha=0.70, zorder=0)
     ax2.axvline(0.0, color=DARK, lw=0.85, zorder=1)
@@ -1954,7 +1924,7 @@ def make_fig7():
     rms_z = float(np.sqrt(np.mean([r["z"] ** 2 for r in srows])))
     ax2.plot([], [], "o", color=DARK, ms=4.4, label=f"Expt. ref. ({counts['scalar_expt']})")
     ax2.plot([], [], "s", color=DARK, mfc="white", ms=4.2, mew=1.1, label=f"Theory ref. ({counts['scalar_theory']})")
-    ax2.legend(loc="upper left", bbox_to_anchor=(0.01, 0.99), fontsize=5.5, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax2.legend(loc="upper left", bbox_to_anchor=(0.01, 0.99), fontsize=5.5, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
     ax2.text(
         0.50,
         0.025,
@@ -2036,14 +2006,14 @@ def make_fig8():
         color=DARK,
         ha="center",
         va="top",
-        bbox=dict(boxstyle="round,pad=0.18", facecolor="#FFF8F0", edgecolor=ORANGE, lw=0.65),
+        bbox=dict(boxstyle="round,pad=0.18", facecolor=CALLOUT_BG, edgecolor=ORANGE, lw=0.65),
     )
 
     ax1.set_xticks(x)
     ax1.set_xticklabels(cats, fontsize=6.5)
     ax1.set_ylim(0, 6.5)
     ax1.set_ylabel(r"$^{88}\mathrm{Sr}$ MQDT reduced $\chi^2_{\mathrm{red}}$")
-    ax1.legend(loc="upper right", bbox_to_anchor=(0.99, 0.85), fontsize=5.6, frameon=True, facecolor="white", edgecolor="#CCCCCC", framealpha=0.95)
+    ax1.legend(loc="upper right", bbox_to_anchor=(0.99, 0.85), fontsize=5.6, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
     style_ax(ax1)
     panel_label(ax1, "(a)", x=-0.20, y=1.04)
 
@@ -2057,7 +2027,7 @@ def make_fig8():
     dzuba_d_err = 100.0 * (4.825 - 4.148) / 4.148
     vals_b = da_errs + [yb_d_err]
 
-    ax2.axhspan(-3.5, 3.5, color="#DFF2EA", alpha=0.60, zorder=0)
+    target_band(ax2, -3.5, 3.5, alpha=0.62)
     ax2.axhline(0.0, color=DARK, lw=0.8, zorder=1)
     ax2.axvline(3.5, color=GREY, lw=0.9, ls=":", zorder=1)
 
@@ -2109,7 +2079,7 @@ def make_fig8():
 
     z_line = np.linspace(3.0, 90.0, 120)
     qed_scale = 0.18 * (z_line / 87.0) ** 2.2
-    ax3.fill_between(z_line, 0.003, qed_scale, color="#FCE8DF", alpha=0.58, zorder=0, label="Omitted QED shift scale")
+    ax3.fill_between(z_line, 0.003, qed_scale, color=ZONE_CORE, alpha=0.58, zorder=0, label="Omitted QED shift scale")
     ax3.semilogy(z_line, qed_scale, color=VERMILION, lw=1.1, ls=":", zorder=1)
 
     ax3.semilogy(zora_fs_z, zora_fs_err, "x:", color=GREY, lw=1.3, ms=4.5, label="ZORA-DF FS deficit")
@@ -2132,7 +2102,7 @@ def make_fig8():
         handlelength=1.25,
         frameon=True,
         facecolor="white",
-        edgecolor="#CCCCCC",
+        edgecolor=BORDER,
         framealpha=0.95,
     )
     style_ax(ax3)
@@ -2189,7 +2159,7 @@ def make_fig9():
         d2_err = [100.0 * (r["d2_ccsdpt_au"] - r["ref_d2_au"]) / r["ref_d2_au"] for r in rows]
         a0_err = [100.0 * (r["alpha0_ccsdpt_au"] - r["ref_alpha0_au"]) / r["ref_alpha0_au"] for r in rows]
 
-        ax1.axhspan(-0.5, 0.5, color="#DFF2EA", alpha=0.72, zorder=0)
+        target_band(ax1, -0.5, 0.5, alpha=0.76)
         ax1.axhline(1.5, color="#B8B8B8", lw=0.65, ls="--", zorder=0)
         ax1.axhline(-1.5, color="#B8B8B8", lw=0.65, ls="--", zorder=0)
         ax1.axhline(0.0, color=DARK, lw=0.8, zorder=1)
@@ -2209,7 +2179,7 @@ def make_fig9():
             color=DARK,
             ha="center",
             va="bottom",
-            bbox=dict(boxstyle="round,pad=0.16", facecolor="#FFF8F0", edgecolor=ORANGE, lw=0.6),
+            bbox=dict(boxstyle="round,pad=0.16", facecolor=CALLOUT_BG, edgecolor=ORANGE, lw=0.6),
         )
         ax1.set_ylim(-3.15, 4.95)
         ax1.set_ylabel("Zero-fit 4c error (%)")
@@ -2217,7 +2187,7 @@ def make_fig9():
         is_err = [100.0 * (r["i_s_sd_cm"] - r["expt_i_s_cm"]) / r["expt_i_s_cm"] for r in rows]
         d1_err = [100.0 * (r["d1"]["d_sd_au"] - r["ref_d1_au"]) / r["ref_d1_au"] for r in rows]
         d2_err = [100.0 * (r["d2"]["d_sd_au"] - r["ref_d2_au"]) / r["ref_d2_au"] for r in rows]
-        ax1.axhspan(-1.5, 1.5, color="#DFF2EA", alpha=0.58, zorder=0)
+        target_band(ax1, -1.5, 1.5, alpha=0.62)
         ax1.axhline(0.0, color=DARK, lw=0.8, zorder=1)
         ax1.plot(x, is_err, "o-", color=BLUE, lw=1.45, ms=4.2, label=r"$I(ns)$ vs. NIST")
         ax1.plot(x, fs_sd_err, "v:", color=PURPLE, lw=1.35, ms=4.2, label=r"$\mathrm{FS}(np)$ vs. NIST")
@@ -2233,7 +2203,7 @@ def make_fig9():
             color=DARK,
             ha="center",
             va="bottom",
-            bbox=dict(boxstyle="round,pad=0.18", facecolor="#FFF8F0", edgecolor=ORANGE, lw=0.6),
+            bbox=dict(boxstyle="round,pad=0.18", facecolor=CALLOUT_BG, edgecolor=ORANGE, lw=0.6),
         )
         ax1.set_ylim(-3.8, 5.05)
         ax1.set_ylabel("Ab initio LCCSD error (%)")
@@ -2248,7 +2218,7 @@ def make_fig9():
         handlelength=1.25,
         frameon=True,
         facecolor="white",
-        edgecolor="#CCCCCC",
+        edgecolor=BORDER,
         framealpha=0.95,
     )
     style_ax(ax1)
@@ -2299,7 +2269,7 @@ def make_fig9():
         handlelength=1.35,
         frameon=True,
         facecolor="white",
-        edgecolor="#CCCCCC",
+        edgecolor=BORDER,
         framealpha=0.95,
     )
     style_ax(ax2)
@@ -2376,7 +2346,7 @@ def make_fig9():
         handlelength=1.15,
         frameon=True,
         facecolor="white",
-        edgecolor="#CCCCCC",
+        edgecolor=BORDER,
         framealpha=0.95,
     )
     style_ax(ax3)
@@ -2403,7 +2373,7 @@ def make_fig10():
     frz_err = [100.0 * (c["frozen_d_1p1"] - c["exp_d_1p1"]) / c["exp_d_1p1"] for c in clocks]
     opn_err = [100.0 * (c["open_d_1p1"] - c["exp_d_1p1"]) / c["exp_d_1p1"] for c in clocks]
 
-    ax1.axhspan(-1.0, 1.0, color=GREEN, alpha=0.11, zorder=0)
+    target_band(ax1, -1.0, 1.0)
     ax1.axhline(0.0, color=DARK, lw=0.85, zorder=2)
 
     # Frozen 4c bars (hatched vermilion) and Open-core MR-RPA bars (solid blue; Sr uses solid blue)
@@ -2413,7 +2383,7 @@ def make_fig10():
                 x[i] - w / 2,
                 frz_err[i],
                 width=w,
-                color="#F4B69C",
+                color=BASELINE_TINT,
                 edgecolor=VERMILION,
                 lw=0.85,
                 hatch="///",
@@ -2460,7 +2430,7 @@ def make_fig10():
         color=DARK,
         ha="center",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFDF0", edgecolor=ORANGE, lw=0.7),
+        bbox=dict(boxstyle="round,pad=0.22", facecolor=CALLOUT_BG, edgecolor=ORANGE, lw=0.7),
         arrowprops=dict(arrowstyle="->", color=ORANGE, lw=0.9),
     )
 
@@ -2474,7 +2444,7 @@ def make_fig10():
         fontsize=4.85,
         frameon=True,
         facecolor="white",
-        edgecolor="#CCCCCC",
+        edgecolor=BORDER,
         framealpha=0.95,
         handlelength=1.15,
     )
@@ -2553,7 +2523,7 @@ def make_fig10():
         columnspacing=0.55,
         frameon=True,
         facecolor="white",
-        edgecolor="#CCCCCC",
+        edgecolor=BORDER,
         framealpha=0.95,
         handlelength=1.0,
         labelspacing=0.25,
@@ -2572,7 +2542,7 @@ def make_fig10():
     }
 
     # Optical floor band (nuclear radius + 2-loop QED ~ 1e-5 to 1e-4) and actual CBS-EA-CCSD(T) I_s errors
-    ax3.axhspan(1e-5, 1e-4, color="#F2C6C2", alpha=0.35, zorder=0)
+    limit_band(ax3, 1e-5, 1e-4, alpha=0.45)
     ax3.text(145.0, 6.2e-5, r"Heavy-$Z$ nuclear/QED" + "\noptical floor", fontsize=4.8, color="#8C2D19", va="center", ha="right")
 
     # Actual Table V optical I_s horizontal lines for Rb and Fr
@@ -2607,7 +2577,7 @@ def make_fig10():
         fontsize=4.55,
         frameon=True,
         facecolor="white",
-        edgecolor="#CCCCCC",
+        edgecolor=BORDER,
         framealpha=0.94,
         handlelength=1.25,
         labelspacing=0.22,
