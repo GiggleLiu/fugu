@@ -4,23 +4,17 @@
 \usepackage{graphicx}
 \usepackage{bm}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{hyperref}
-\usepackage[dvipsnames,table]{xcolor}
-% Prevent revtex4-2's 2019 \switch@array override from clobbering TeX Live 2024/2025 array + colortbl
+\usepackage[dvipsnames]{xcolor}
+% Prevent revtex4-2's 2019 \switch@array override from clobbering TeX Live 2024/2025 array
 \makeatletter
 \def\switch@array{}
 \makeatother
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
-\definecolor{GapYellow}{HTML}{FFF3B8}
-\definecolor{TblHead}{HTML}{EFF4F8}
-\definecolor{TblGroup}{HTML}{F7FAFC}
-\definecolor{TblFugu}{HTML}{EAF6F1}
 \definecolor{GainGreen}{HTML}{006B4F}
 \definecolor{BaseRust}{HTML}{A64400}
-\newcommand{\gapcell}{\cellcolor{GapYellow}}
-\newcommand{\gaprow}{\rowcolor{GapYellow}}
-\newcommand{\gapnote}[1]{\par\vspace{1.2pt}{\scriptsize\color{Sepia}\textit{$\triangleright$ #1}}}
 \newcommand{\gain}[1]{\textbf{\textcolor{GainGreen}{#1}}}
 \newcommand{\baseerr}[1]{\textcolor{BaseRust}{#1}}
 
