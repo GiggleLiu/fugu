@@ -161,6 +161,14 @@ class RenderTest(unittest.TestCase):
                        "How we ran the baselines", "documented defaults, converged basis", "n 40-60"]:
             self.assertIn(needle, html)
 
+    def test_tool_note_is_visible(self):
+        r = mkrow(ref_value=None, dev_unit="abs", unit="cm⁻¹", holdout=HoldoutSpec("88Sr", "1D2,3D2", 12))
+        fcell = {"value": None, "levels": {"a": 1.0}, "exp_levels": {"a": 1.0}}
+        s = snap({"r": {"arc": {"value": None, "levels": {"a": 1.0}, "reason": "shipped parameters may include the held-out levels"},
+                        "pairinteraction": {"value": None, "reason": "x"}}})
+        html = self.render([r], {"r": fcell}, s)
+        self.assertIn('<span class="tool-note">shipped parameters may include the held-out levels</span>', html)
+
     def test_fugu_not_built(self):
         html = self.render([mkrow()], None, snap({}))
         self.assertIn("not built", html)

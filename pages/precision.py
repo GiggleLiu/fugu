@@ -189,12 +189,12 @@ def _cell_html(tool: str, row: Row, cell: dict | None, sc: Score | None, best: b
         reason = cell.get("reason") or "not computed"
         return f'<td class="tool na" title="{_html.escape(reason)}">n/a</td>'
     note = cell.get("reason")
-    title = f' title="{_html.escape(note)}"' if note else ""
+    note_html = f'<span class="tool-note">{_html.escape(note)}</span>' if note else ""
     if row.holdout is not None:
-        return f'<td class="{cls}"{title}><span class="dev">{_html.escape(sc.label)}</span></td>'
+        return f'<td class="{cls}"><span class="dev">{_html.escape(sc.label)}</span>{note_html}</td>'
     return (
-        f'<td class="{cls}"{title}><span class="val">{_html.escape(_fmt_value(cell["value"]))}</span>'
-        f'<span class="dev">{_html.escape(sc.label)}</span></td>'
+        f'<td class="{cls}"><span class="val">{_html.escape(_fmt_value(cell["value"]))}</span>'
+        f'<span class="dev">{_html.escape(sc.label)}</span>{note_html}</td>'
     )
 
 

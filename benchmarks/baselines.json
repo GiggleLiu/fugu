@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "run_date": "2026-12-06",
+  "python": "3.11.8",
+  "tools": {
+    "arc": {
+      "version": "3.10.2"
+    },
+    "pairinteraction": {
+      "version": "2.7.0"
+    }
+  },
+  "protocol": {
+    "API": "documented public API and recommended model of each package; no per-row tuning",
+    "Convergence": "basis enlarged until the value changes by < 1/10 of the displayed precision; final basis stored per cell",
+    "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
+    "PairInteraction divalent model": "MQDT where the database has the state, otherwise SQDT (rule fixed before running)",
+    "MQDT level assignment": "singlet/triplet-mixed MQDT states are matched to the nearest J=2 state with the same n label",
+    "Held-out levels": "tools are scored with their shipped parameters, which may have been fitted to data that includes the held-out levels"
+  },
+  "rows": {
+    "rb87_tuneout_f2": {
+      "arc": {
+        "value": null,
+        "reason": "ARC polarizability is fine-structure resolved; no hyperfine (F) tune-out"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no public API for ground-state polarizability or tune-out"
+      }
+    },
+    "rb87_tuneout_f1": {
+      "arc": {
+        "value": null,
+        "reason": "ARC polarizability is fine-structure resolved; no hyperfine (F) tune-out"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no public API for ground-state polarizability or tune-out"
+      }
+    },
+    "k39_tuneout": {
+      "arc": {
+        "value": 768.9627595578427,
+        "basis": "fine-structure tune-out, nmax=30"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no public API for ground-state polarizability or tune-out"
+      }
+    },
+    "li7_alpha0": {
+      "arc": {
+        "value": 166.9861481082027,
+        "basis": "DynamicPolarizability nmax=52, incl. core"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no public API for ground-state polarizability or tune-out"
+      }
+    },
+    "na23_alpha0": {
+      "arc": {
+        "value": 163.03455138286833,
+        "basis": "DynamicPolarizability nmax=28, incl. core"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no public API for ground-state polarizability or tune-out"
+      }
+    },
+    "rb87_alpha0": {
+      "arc": {
+        "value": 318.7722827079021,
+        "basis": "DynamicPolarizability nmax=40, incl. core"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no public API for ground-state polarizability or tune-out"
+      }
+    },
+    "cs133_alpha0": {
+      "arc": {
+        "value": 400.14598269282845,
+        "basis": "DynamicPolarizability nmax=41, incl. core"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no public API for ground-state polarizability or tune-out"
+      }
+    },
+    "rb87_d1_dipole": {
+      "arc": {
+        "value": 4.2321,
+        "basis": "getReducedMatrixElementJ (symmetric convention)",
+        "reason": "ARC returns a tabulated literature value for this transition"
+      },
+      "pairinteraction": {
+        "value": 4.240737055760222,
+        "basis": "get_matrix_element q=0 + Wigner-Eckart"
+      }
+    },
+    "rb87_d2_dipole": {
+      "arc": {
+        "value": 5.9783,
+        "basis": "getReducedMatrixElementJ (symmetric convention)",
+        "reason": "ARC returns a tabulated literature value for this transition"
+      },
+      "pairinteraction": {
+        "value": 5.985586446903256,
+        "basis": "get_matrix_element q=0 + Wigner-Eckart"
+      }
+    },
+    "rb87_d1_gamma": {
+      "arc": {
+        "value": 5.7478018450837185,
+        "basis": "getStateLifetime, T=0"
+      },
+      "pairinteraction": {
+        "value": 5.7712864508016875,
+        "basis": "KetAtom.get_lifetime, T=0"
+      }
+    },
+    "rb87_d2_gamma": {
+      "arc": {
+        "value": 6.06589782145594,
+        "basis": "getStateLifetime, T=0"
+      },
+      "pairinteraction": {
+        "value": 6.080693301543936,
+        "basis": "KetAtom.get_lifetime, T=0"
+      }
+    },
+    "rb87_c3_ravets": {
+      "arc": {
+        "value": null,
+        "reason": "getC3term is radial-only; no m-resolved Förster-channel C3"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "C3 class computes |a,b>↔|b,a> exchange only, not this Förster channel"
+      }
+    },
+    "rb87_forster_field": {
+      "arc": {
+        "value": null,
+        "reason": "no public API for a pair Förster-resonance field"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no public API for a pair Förster-resonance field"
+      }
+    },
+    "rydberg_dc_pol": {
+      "arc": {
+        "value": 534.182105041223,
+        "basis": "StarkMap n=70±10, lmax=20, F<=0.5 V/cm"
+      },
+      "pairinteraction": {
+        "value": 527.1189212799071,
+        "basis": "SystemAtom n=70±10, l<=20, F=0.1-0.3 V/cm"
+      }
+    },
+    "sr88_1d2_holdout": {
+      "arc": {
+        "value": null,
+        "levels": {
+          "14_1D2": 45153.28987804501,
+          "16_1D2": 45362.141278035975,
+          "18_1D2": 45492.61009803032
+        },
+        "reason": "shipped parameters may include the held-out levels",
+        "basis": "getEnergy (quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "levels": {
+          "14_1D2": 45153.27858468278,
+          "16_1D2": 45360.87876748001,
+          "18_1D2": 45492.326270521495
+        },
+        "reason": "shipped parameters may include the held-out levels",
+        "basis": "KetAtom.get_energy, model=sqdt"
+      }
+    },
+    "sr88_3d2_holdout": {
+      "arc": {
+        "value": null,
+        "levels": {
+          "14_3D2": 45171.49568804423,
+          "16_3D2": 45350.52391803648,
+          "18_3D2": 45479.87946803087
+        },
+        "reason": "shipped parameters may include the held-out levels",
+        "basis": "getEnergy (quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "levels": {
+          "14_3D2": 45171.5004659517,
+          "16_3D2": 45342.41273510165,
+          "18_3D2": 45476.992165672
+        },
+        "reason": "shipped parameters may include the held-out levels",
+        "basis": "KetAtom.get_energy, model=sqdt"
+      }
+    },
+    "yb174_holdout": {
+      "arc": {
+        "value": null,
+        "levels": {
+          "26_1D2": 50240.29061782476,
+          "26_3D2": 50240.035767824775,
+          "28_1D2": 50271.51620782341,
+          "28_3D2": 50270.97303782342,
+          "30_1D2": 50295.71832782236,
+          "30_3D2": 50295.305737822375,
+          "32_1D2": 50315.14860782152,
+          "32_3D2": 50314.82077782153,
+          "34_1D2": 50330.97670782083,
+          "34_3D2": 50330.71036782085
+        },
+        "reason": "shipped parameters may include the held-out levels",
+        "basis": "getEnergy (quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "levels": {
+          "26_1D2": 50240.29132048341,
+          "26_3D2": 50240.03640295831,
+          "28_1D2": 50271.51598161821,
+          "28_3D2": 50270.97272847182,
+          "30_1D2": 50295.71817163908,
+          "30_3D2": 50295.30550490116,
+          "32_1D2": 50315.14847611809,
+          "32_3D2": 50314.82056370954,
+          "34_1D2": 50330.97659947755,
+          "34_3D2": 50330.71035810404
+        },
+        "reason": "shipped parameters may include the held-out levels",
+        "basis": "KetAtom.get_energy, model=mqdt, nearest J=2 state with the same n label"
+      }
+    },
+    "sr88_lifetime_madjarov": {
+      "arc": {
+        "value": 6.13007934274211,
+        "basis": "getStateLifetime T=300 K, BBR to n=90",
+        "reason": "ARC warns its alkaline-earth lifetimes omit inter-electron correlation"
+      },
+      "pairinteraction": {
+        "value": 126.87184626380063,
+        "basis": "KetAtom.get_lifetime T=300 K, model=mqdt"
+      }
+    },
+    "sr88_magic_empirical": {
+      "arc": {
+        "value": null,
+        "reason": "ARC DynamicPolarizability supports alkali atoms only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no public API for clock magic wavelengths"
+      }
+    },
+    "sr88_magic_ab_initio": {
+      "arc": {
+        "value": null,
+        "reason": "ARC DynamicPolarizability supports alkali atoms only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no public API for clock magic wavelengths"
+      }
+    }
+  }
+}

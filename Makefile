@@ -1,6 +1,6 @@
 # fugu: build, test, and documentation. Run from the repository root.
 .PHONY: help build install uninstall test fmt fmt-check clippy check \
-        manual tutorial note docs pages wasm catalog clean
+        manual tutorial note docs pages wasm catalog clean compare-baselines
 
 DOCS_OUT := docs/build
 PYTHON ?= python3
@@ -61,3 +61,8 @@ catalog: build wasm  ## Assemble unified site and 27-species AMO Catalog + WASM 
 clean:
 	cargo clean
 	rm -rf $(DOCS_OUT) target/manual _site
+
+compare-baselines:  ## Regenerate benchmarks/baselines.json from pinned ARC/PairInteraction (needs network; isolated venv)
+	$(PYTHON) -m venv target/baselines-venv
+	target/baselines-venv/bin/pip install -q -r tools/baselines-requirements.txt
+	target/baselines-venv/bin/python tools/compare_baselines.py --rows benchmarks/precision_rows.json --out benchmarks/baselines.json

@@ -1,0 +1,2 @@
+ARC-Alkali-Rydberg-Calculator==3.10.2
+pairinteraction==2.7.0
