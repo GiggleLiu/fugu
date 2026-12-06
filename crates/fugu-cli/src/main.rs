@@ -36,6 +36,10 @@ use fugu::{
     SigmaInfEngine, StateSpec, Tier1CcsdptConfig, TweezerBeam,
 };
 
+// Later datasheet tasks consume these items; silence dead-code until then.
+#[allow(dead_code)]
+mod datasheet;
+
 const CONTRACT_VERSION: &str = "0.6.0";
 
 #[derive(Parser, Debug)]
