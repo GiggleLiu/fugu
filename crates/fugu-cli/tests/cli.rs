@@ -488,3 +488,47 @@ fn cli_dcb_ccsdpt_and_bloch_contracts() {
     let qd = lv_li["quantum_defect"].as_f64().unwrap();
     assert!((qd - 0.3995).abs() < 0.015, "7Li --ab-initio-dcb 70S1/2 qd={qd}");
 }
+
+#[test]
+fn fit_mqdt_train_n_max_reports_holdout() {
+    let base =
+        run_json(&["fit-mqdt", "--species", "88Sr", "--series", "1D2,3D2", "--from-anchors"]);
+    let held = run_json(&[
+        "fit-mqdt",
+        "--species",
+        "88Sr",
+        "--series",
+        "1D2,3D2",
+        "--from-anchors",
+        "--train-n-max",
+        "12",
+    ]);
+    let holdout = held["holdout"].as_array().expect("holdout array");
+    assert!(!holdout.is_empty());
+    for h in holdout {
+        assert!(h["n"].as_u64().unwrap() > 12);
+        let exp = h["exp_cm"].as_f64().unwrap();
+        let pred = h["pred_cm"].as_f64().unwrap();
+        assert!((h["resid_cm"].as_f64().unwrap() - (pred - exp)).abs() < 1e-9);
+    }
+    assert!(held["n_train"].as_u64().unwrap() < base["n_train"].as_u64().unwrap());
+    let rms = held["holdout_rms_cm"].as_f64().unwrap();
+    let want = (holdout.iter().map(|h| h["resid_cm"].as_f64().unwrap().powi(2)).sum::<f64>()
+        / holdout.len() as f64)
+        .sqrt();
+    assert!(rms.is_finite() && (rms - want).abs() < 1e-9);
+}
+
+#[test]
+fn fit_mqdt_from_anchors_trains_on_measured_levels() {
+    // 88Sr catalog anchors: 7 measured 1D2 + 7 measured 3D2 levels (n = 8..18)
+    let v = run_json(&["fit-mqdt", "--species", "88Sr", "--series", "1D2,3D2", "--from-anchors"]);
+    assert_eq!(v["n_train"].as_u64().unwrap(), 14);
+}
+
+#[test]
+fn fit_mqdt_without_flag_has_no_holdout_key() {
+    let v = run_json(&["fit-mqdt", "--species", "88Sr", "--series", "1D2,3D2"]);
+    assert!(v.get("holdout").is_none());
+    assert!(v.get("holdout_rms_cm").is_none());
+}

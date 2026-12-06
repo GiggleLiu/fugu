@@ -21,19 +21,19 @@ use fugu::uncertainty::{
     single_photon_drive_unc, stark_unc, tweezer_pol_unc, zeeman_unc,
 };
 use fugu::{
-    build_builtin_mqdt_fit_input, clausius_mossotti, compute_ab_initio_ritz_table_bloch_qdt,
-    compute_ab_initio_ritz_table_direct_bloch_cc, compute_breit_rabi, compute_cooling_properties,
-    compute_hyperfine_tweezer_coherence, compute_lifetime, compute_pair_interaction,
-    compute_pair_interaction_ext, compute_raman_gate, compute_resonant_c3,
-    compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi, compute_zeeman_map,
-    exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom, load_atom_file,
-    run_tier1_monovalent_ccsdpt_with_rpa, run_tier1_monovalent_with_rpa, scan_forster_resonances,
-    solve_divalent_ci_rpa_cached, solve_divalent_clock_4c, validate_closed_core, AlkaliAtom,
-    BlochQdtCbsConfig, BreitMode, DcbConfig, DiracFockAtom, DirectBlochCcConfig, DivalentAtom,
-    DivalentBlochMqdtWorkspace, DivalentCiConfig, DivalentClock4cConfig, DivalentPairConfig,
-    HyperfineMqdtAtom, HyperfinePairConfig, LccsdConfig, MqdtFitInput, NuclearModel, PairConfig,
-    QedConfig, QedModel, Rpa4cSolution, SigmaInfConfig, SigmaInfEngine, StateSpec,
-    Tier1CcsdptConfig, TweezerBeam,
+    build_anchor_mqdt_fit_input, build_builtin_mqdt_fit_input, clausius_mossotti,
+    compute_ab_initio_ritz_table_bloch_qdt, compute_ab_initio_ritz_table_direct_bloch_cc,
+    compute_breit_rabi, compute_cooling_properties, compute_hyperfine_tweezer_coherence,
+    compute_lifetime, compute_pair_interaction, compute_pair_interaction_ext, compute_raman_gate,
+    compute_resonant_c3, compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi,
+    compute_zeeman_map, exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom,
+    load_atom_file, run_tier1_monovalent_ccsdpt_with_rpa, run_tier1_monovalent_with_rpa,
+    scan_forster_resonances, solve_divalent_ci_rpa_cached, solve_divalent_clock_4c,
+    validate_closed_core, AlkaliAtom, BlochQdtCbsConfig, BreitMode, DcbConfig, DiracFockAtom,
+    DirectBlochCcConfig, DivalentAtom, DivalentBlochMqdtWorkspace, DivalentCiConfig,
+    DivalentClock4cConfig, DivalentPairConfig, HyperfineMqdtAtom, HyperfinePairConfig, LccsdConfig,
+    MqdtFitInput, NuclearModel, PairConfig, QedConfig, QedModel, Rpa4cSolution, SigmaInfConfig,
+    SigmaInfEngine, StateSpec, Tier1CcsdptConfig, TweezerBeam,
 };
 
 const CONTRACT_VERSION: &str = "0.6.0";
@@ -432,6 +432,12 @@ enum Commands {
         /// Cross-validation scheme: structural leave-block-out (`structural`)
         #[arg(long, default_value = "structural")]
         cv_split: String,
+        /// Train on the catalog's measured anchor energies instead of model-evaluated levels (coupled 1D2,3D2 only)
+        #[arg(long)]
+        from_anchors: bool,
+        /// Hold out levels with n > N from the fit and report their prediction residuals
+        #[arg(long)]
+        train_n_max: Option<usize>,
     },
     /// Run built-in numerical and literature physics verification checks
     Verify {
@@ -3303,29 +3309,70 @@ fn main() -> Result<()> {
                 println!("  est. 1σ: {}", unc.basis);
             }
         }
-        Commands::FitMqdt { species, series, input, cv_split } => {
+        Commands::FitMqdt { species, series, input, cv_split, from_anchors, train_n_max } => {
             if !cv_split.eq_ignore_ascii_case("structural") {
                 bail!("unsupported --cv-split '{}'; expected 'structural'", cv_split);
             }
-            let fit_in: MqdtFitInput = if let Some(ref path) = input {
+            let mut fit_in: MqdtFitInput = if let Some(ref path) = input {
+                if *from_anchors {
+                    bail!("--from-anchors cannot be combined with --input");
+                }
                 let raw = std::fs::read_to_string(path)?;
                 serde_json::from_str(&raw)?
             } else {
                 let data = load_species(&cli, Some(species.as_str()))?;
-                build_builtin_mqdt_fit_input(&data, series)?
+                if *from_anchors {
+                    build_anchor_mqdt_fit_input(&data, series)?
+                } else {
+                    build_builtin_mqdt_fit_input(&data, series)?
+                }
             };
+            let held = train_n_max.map(|n| fugu::mqdt_fit::split_train_n_max(&mut fit_in, n));
             let res = fit_mqdt_pole_safe(&fit_in);
             let unc = mqdt_fit_unc(&res);
+            #[derive(Serialize)]
+            struct HoldoutLevel {
+                id: String,
+                n: usize,
+                exp_cm: f64,
+                pred_cm: f64,
+                resid_cm: f64,
+            }
+            let holdout: Option<Vec<HoldoutLevel>> = held.as_ref().map(|lvls| {
+                lvls.iter()
+                    .filter_map(|lv| {
+                        res.query_energies_cm.get(&lv.id).map(|&pred| HoldoutLevel {
+                            id: lv.id.clone(),
+                            n: lv.n,
+                            exp_cm: lv.energy_cm,
+                            pred_cm: pred,
+                            resid_cm: pred - lv.energy_cm,
+                        })
+                    })
+                    .collect()
+            });
+            let holdout_rms_cm = holdout.as_ref().filter(|h| !h.is_empty()).map(|h| {
+                (h.iter().map(|x| x.resid_cm * x.resid_cm).sum::<f64>() / h.len() as f64).sqrt()
+            });
             if cli.json {
                 #[derive(Serialize)]
                 struct FitWrap {
                     #[serde(flatten)]
                     result: fugu::MqdtFitResult,
                     uncertainty: fugu::uncertainty::MqdtFitUncertainty,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    holdout: Option<Vec<HoldoutLevel>>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    holdout_rms_cm: Option<f64>,
                 }
                 println!(
                     "{}",
-                    serde_json::to_string_pretty(&FitWrap { result: res, uncertainty: unc })?
+                    serde_json::to_string_pretty(&FitWrap {
+                        result: res,
+                        uncertainty: unc,
+                        holdout,
+                        holdout_rms_cm,
+                    })?
                 );
             } else {
                 println!(
