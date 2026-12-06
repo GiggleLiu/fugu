@@ -99,3 +99,171 @@ def load_rows(path: Path) -> list[Row]:
         seen.add(row.id)
         rows.append(row)
     return rows
+
+
+# ---------------------------------------------------------------------------
+# fugu values, scoring, and rendering
+# ---------------------------------------------------------------------------
+
+import html as _html  # noqa: E402
+import subprocess  # noqa: E402
+
+TOOLS = (("fugu", "fugu"), ("arc", "ARC"), ("pairinteraction", "PairInteraction"))
+
+
+@dataclass(frozen=True)
+class Score:
+    dev: float
+    label: str
+    n: int | None = None
+
+
+def _extract(obj, path: str):
+    for seg in path.split("."):
+        obj = obj[int(seg)] if isinstance(obj, list) else obj[seg]
+    return obj
+
+
+def fugu_value(row: Row, fugu_bin: Path) -> dict:
+    """Run `fugu --json <args>` and return a Cell for this row."""
+    try:
+        out = subprocess.run(
+            [str(fugu_bin), "--json", *row.fugu.args],
+            check=True, capture_output=True, text=True, timeout=1800,
+        ).stdout
+        data = json.loads(out)
+        if row.holdout is not None:
+            wanted = set(row.holdout.level_ids)
+            held = [h for h in data.get("holdout", []) if not wanted or h["id"] in wanted]
+            return {
+                "value": None,
+                "levels": {h["id"]: h["pred_cm"] for h in held},
+                "exp_levels": {h["id"]: h["exp_cm"] for h in held},
+            }
+        v = float(_extract(data, row.fugu.json_path)) * row.fugu.scale
+        return {"value": abs(v) if row.fugu.abs else v}
+    except Exception as exc:  # a broken row must not break the site
+        return {"value": None, "reason": f"fugu failed: {exc}"[:200]}
+
+
+def _fmt_sig(x: float, digits: int = 3) -> str:
+    return f"{x:+.{digits}g}" if abs(x) >= 1e-3 else f"{x:+.2e}"
+
+
+def score(row: Row, cell: dict | None, exp_levels: dict | None) -> Score | None:
+    if not cell:
+        return None
+    if row.holdout is not None:
+        levels = cell.get("levels") or {}
+        common = [k for k in levels if exp_levels and k in exp_levels]
+        if not common:
+            return None
+        rms = (sum((levels[k] - exp_levels[k]) ** 2 for k in common) / len(common)) ** 0.5
+        return Score(rms, f"RMS {rms:.3g} {row.unit} (n={len(common)})", len(common))
+    v = cell.get("value")
+    if v is None or row.ref_value is None:
+        return None
+    if row.dev_unit == "abs":
+        dev = v - row.ref_value
+        return Score(dev, f"{_fmt_sig(dev)} {row.unit}")
+    rel = (v - row.ref_value) / abs(row.ref_value)
+    if row.dev_unit == "ppm":
+        dev = rel * 1e6
+        return Score(dev, f"{dev:+.2f} ppm")
+    dev = rel * 100
+    return Score(dev, f"{dev:+.2f} %")
+
+
+def _fmt_value(v: float) -> str:
+    a = abs(v)
+    if a >= 100:
+        return f"{v:.4f}".rstrip("0").rstrip(".") if a < 1e4 else f"{v:.6g}"
+    return f"{v:.5g}"
+
+
+def _cell_html(tool: str, row: Row, cell: dict | None, sc: Score | None, best: bool, missing: str) -> str:
+    cls = "tool is-best" if best else "tool"
+    if cell is None:
+        return f'<td class="tool na" title="{_html.escape(missing)}">n/a</td>'
+    if sc is None:
+        reason = cell.get("reason") or "not computed"
+        return f'<td class="tool na" title="{_html.escape(reason)}">n/a</td>'
+    note = cell.get("reason")
+    title = f' title="{_html.escape(note)}"' if note else ""
+    if row.holdout is not None:
+        return f'<td class="{cls}"{title}><span class="dev">{_html.escape(sc.label)}</span></td>'
+    return (
+        f'<td class="{cls}"{title}><span class="val">{_html.escape(_fmt_value(cell["value"]))}</span>'
+        f'<span class="dev">{_html.escape(sc.label)}</span></td>'
+    )
+
+
+def render_precision_table(rows, fugu_cells, snapshot, *, fugu_version: str, commit: str) -> str:
+    e = _html.escape
+    snap_rows = (snapshot or {}).get("rows", {})
+    groups: dict[str, list[Row]] = {}
+    for r in rows:
+        groups.setdefault(r.group, []).append(r)
+    body = []
+    for group, grows in groups.items():
+        grows = sorted(grows, key=lambda r: r.ref_type == "theory")
+        body.append(f'<tr class="group"><th colspan="5" scope="rowgroup">{e(group)}</th></tr>')
+        for r in grows:
+            fcell = None if fugu_cells is None else fugu_cells.get(r.id)
+            exp_levels = (fcell or {}).get("exp_levels")
+            cells = {"fugu": fcell}
+            for tool in ("arc", "pairinteraction"):
+                cells[tool] = None if snapshot is None else snap_rows.get(r.id, {}).get(tool)
+            scores = {t: score(r, cells[t], exp_levels) for t in cells}
+            scored = {t: s for t, s in scores.items() if s is not None}
+            best_dev = min((abs(s.dev) for s in scored.values()), default=None)
+            best = {t for t, s in scored.items() if len(scored) >= 2 and abs(s.dev) == best_dev}
+            if r.holdout is not None:
+                ref_html = f'<span class="val">held-out levels n &gt; {r.holdout.n_split}</span>'
+            else:
+                unc = f" ± {r.ref_unc:g}" if r.ref_unc is not None else ""
+                ref_html = f'<span class="val">{e(_fmt_value(r.ref_value))}{e(unc)} {e(r.unit)}</span>'
+            badge = '<span class="ref-theory">vs. theory</span>' if r.ref_type == "theory" else ""
+            ref_html += f'<span class="cite">{e(r.citation)}</span>{badge}'
+            tds = []
+            for tool, _label in TOOLS:
+                if tool == "fugu" and fugu_cells is None:
+                    tds.append('<td class="tool na" title="fugu binary not available in this build">not built</td>')
+                    continue
+                missing = "no baseline snapshot" if snapshot is None else "not in snapshot"
+                tds.append(_cell_html(tool, r, cells[tool], scores[tool], tool in best, missing))
+            note = f'<span class="note">{e(r.note)}</span>' if r.note else ""
+            body.append(
+                f'<tr><th scope="row">{e(r.quantity)}{note}</th><td class="ref">{ref_html}</td>{"".join(tds)}</tr>'
+            )
+    tools = (snapshot or {}).get("tools", {})
+    arc_v = tools.get("arc", {}).get("version", "?")
+    pi_v = tools.get("pairinteraction", {}).get("version", "?")
+    run_date = (snapshot or {}).get("run_date", "never")
+    protocol = (snapshot or {}).get("protocol", {})
+    proto_items = "".join(f"<li><b>{e(str(k))}</b>: {e(str(v))}</li>" for k, v in protocol.items())
+    basis_items = "".join(
+        f"<li>{e(rid)} · {e(tool)}: {e(str(c['basis']))}</li>"
+        for rid, tc in snap_rows.items() for tool, c in tc.items()
+        if isinstance(c, dict) and c.get("basis")
+    )
+    head = "".join(f'<th scope="col">{e(label)}</th>' for _t, label in TOOLS)
+    return f"""<section aria-labelledby="precision-heading">
+      <div class="section-head">
+        <h2 id="precision-heading">How precise?</h2>
+      </div>
+      <p class="precision-intro">Every row is fixed in advance and kept whatever the outcome. Each cell shows the computed value and its signed deviation from the reference; the closest result is highlighted.</p>
+      <div class="precision-scroll">
+        <table class="precision">
+          <thead><tr><th scope="col">Quantity</th><th scope="col">Reference</th>{head}</tr></thead>
+          <tbody>
+            {"".join(body)}
+          </tbody>
+        </table>
+      </div>
+      <p class="precision-foot">ARC {e(arc_v)} / PairInteraction {e(pi_v)}, run {e(run_date)} by <code>tools/compare_baselines.py</code> · fugu {e(fugu_version)}@{e(commit)} · rows: <code>benchmarks/precision_rows.json</code></p>
+      <details class="precision-how"><summary>How we ran the baselines</summary>
+        <ul>{proto_items}</ul>
+        <ul class="basis">{basis_items}</ul>
+      </details>
+    </section>"""

@@ -67,3 +67,99 @@ class LoadRowsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+from pages.precision import FuguSpec, HoldoutSpec, Row, render_precision_table, score  # noqa: E402
+
+
+def mkrow(**over):
+    base = dict(
+        id="r", group="Trapping", quantity="Q", ref_value=790.032388, ref_unc=None,
+        unit="nm", ref_type="experiment", citation="Leonard 2015", conditions={},
+        dev_unit="ppm", fugu=FuguSpec(["x"], "v"),
+    )
+    base.update(over)
+    return Row(**base)
+
+
+def snap(rows_cells, **over):
+    s = {
+        "tools": {"arc": {"version": "3.9.1"}, "pairinteraction": {"version": "2.1.0"}},
+        "run_date": "2026-12-06",
+        "protocol": {"rule": "documented defaults, converged basis"},
+        "rows": rows_cells,
+    }
+    s.update(over)
+    return s
+
+
+class ScoreTest(unittest.TestCase):
+    def test_score_ppm(self):
+        s = score(mkrow(), {"value": 790.0331}, None)
+        self.assertAlmostEqual(s.dev, 0.9012, places=3)
+        self.assertIn("ppm", s.label)
+
+    def test_score_negative_ref_keeps_sign(self):
+        r = mkrow(ref_value=-536.2, dev_unit="%")
+        s = score(r, {"value": -530.0}, None)
+        self.assertAlmostEqual(s.dev, 1.1563, places=3)
+        self.assertTrue(s.label.startswith("+"))
+
+    def test_score_none_for_missing_value(self):
+        self.assertIsNone(score(mkrow(), {"value": None, "reason": "n/a"}, None))
+
+    def test_holdout_rms_uses_intersection(self):
+        r = mkrow(ref_value=None, dev_unit="abs", unit="cm⁻¹",
+                  holdout=HoldoutSpec("88Sr", "1D2,3D2", 12))
+        exp = {"a": 100.0, "b": 200.0, "c": 300.0}
+        s = score(r, {"value": None, "levels": {"a": 100.3, "b": 199.6}}, exp)
+        self.assertEqual(s.n, 2)
+        self.assertAlmostEqual(s.dev, ((0.3**2 + 0.4**2) / 2) ** 0.5, places=9)
+
+
+class RenderTest(unittest.TestCase):
+    def render(self, rows, fugu_cells, snapshot):
+        return render_precision_table(rows, fugu_cells, snapshot, fugu_version="0.6.0", commit="abc1234")
+
+    def test_best_highlight_and_ties(self):
+        r = mkrow()
+        html = self.render([r], {"r": {"value": 790.0331}},
+                           snap({"r": {"arc": {"value": 790.0331}, "pairinteraction": {"value": 790.1}}}))
+        self.assertEqual(html.count('class="tool is-best"'), 2)
+
+    def test_only_fugu_no_highlight(self):
+        r = mkrow()
+        html = self.render([r], {"r": {"value": 790.0331}},
+                           snap({"r": {"arc": {"value": None, "reason": "not supported by arc"},
+                                       "pairinteraction": {"value": None, "reason": "x"}}}))
+        self.assertNotIn("is-best", html)
+        self.assertIn('title="not supported by arc"', html)
+
+    def test_theory_badge(self):
+        r = mkrow(ref_type="theory", citation="Safronova 2013")
+        html = self.render([r], {"r": {"value": 790.0331}}, snap({}))
+        self.assertIn('class="ref-theory"', html)
+        self.assertIn("vs. theory", html)
+
+    def test_missing_snapshot_row(self):
+        html = self.render([mkrow()], {"r": {"value": 790.0331}}, snap({}))
+        self.assertIn('title="not in snapshot"', html)
+
+    def test_missing_snapshot_file(self):
+        html = self.render([mkrow()], {"r": {"value": 790.0331}}, None)
+        self.assertIn('title="no baseline snapshot"', html)
+
+    def test_footer_versions(self):
+        s = snap({"r": {"arc": {"value": 790.03, "basis": "n 40-60"}, "pairinteraction": {"value": None, "reason": "x"}}})
+        html = self.render([mkrow()], {"r": {"value": 790.0331}}, s)
+        for needle in ["3.9.1", "2.1.0", "2026-12-06", "0.6.0@abc1234", "tools/compare_baselines.py",
+                       "How we ran the baselines", "documented defaults, converged basis", "n 40-60"]:
+            self.assertIn(needle, html)
+
+    def test_fugu_not_built(self):
+        html = self.render([mkrow()], None, snap({}))
+        self.assertIn("not built", html)
+
+    def test_escapes_html(self):
+        html = self.render([mkrow(quantity="<b>x</b>")], None, snap({}))
+        self.assertIn("&lt;b&gt;x&lt;/b&gt;", html)
