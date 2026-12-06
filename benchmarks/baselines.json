@@ -16,6 +16,7 @@
     "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
     "PairInteraction divalent model": "MQDT where the database has the state, otherwise SQDT (rule fixed before running)",
     "MQDT level assignment": "singlet/triplet-mixed MQDT states are matched to the nearest J=2 state with the same n label",
+    "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
     "Held-out levels": "tools are scored with their shipped parameters, which may have been fitted to data that includes the held-out levels"
   },
   "rows": {
@@ -93,7 +94,8 @@
       "arc": {
         "value": 4.2321,
         "basis": "getReducedMatrixElementJ (symmetric convention)",
-        "reason": "ARC returns a tabulated literature value for this transition"
+        "lookup": true,
+        "reason": "ARC returns the tabulated literature value (the reference itself), not a computation"
       },
       "pairinteraction": {
         "value": 4.240737055760222,
@@ -104,7 +106,8 @@
       "arc": {
         "value": 5.9783,
         "basis": "getReducedMatrixElementJ (symmetric convention)",
-        "reason": "ARC returns a tabulated literature value for this transition"
+        "lookup": true,
+        "reason": "ARC returns the tabulated literature value (the reference itself), not a computation"
       },
       "pairinteraction": {
         "value": 5.985586446903256,
@@ -169,8 +172,9 @@
           "16_1D2": 45362.141278035975,
           "18_1D2": 45492.61009803032
         },
-        "reason": "shipped parameters may include the held-out levels",
-        "basis": "getEnergy (quantum defects)"
+        "reason": "ARC returns its tabulated measured levels here, not a prediction",
+        "basis": "getEnergy",
+        "lookup": true
       },
       "pairinteraction": {
         "value": null,
@@ -191,8 +195,9 @@
           "16_3D2": 45350.52391803648,
           "18_3D2": 45479.87946803087
         },
-        "reason": "shipped parameters may include the held-out levels",
-        "basis": "getEnergy (quantum defects)"
+        "reason": "ARC returns its tabulated measured levels here, not a prediction",
+        "basis": "getEnergy",
+        "lookup": true
       },
       "pairinteraction": {
         "value": null,
@@ -220,8 +225,9 @@
           "34_1D2": 50330.97670782083,
           "34_3D2": 50330.71036782085
         },
-        "reason": "shipped parameters may include the held-out levels",
-        "basis": "getEnergy (quantum defects)"
+        "reason": "ARC returns its tabulated measured levels here, not a prediction",
+        "basis": "getEnergy",
+        "lookup": true
       },
       "pairinteraction": {
         "value": null,

@@ -48,6 +48,7 @@ PROTOCOL = {
     "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
     "PairInteraction divalent model": "MQDT where the database has the state, otherwise SQDT (rule fixed before running)",
     "MQDT level assignment": "singlet/triplet-mixed MQDT states are matched to the nearest J=2 state with the same n label",
+    "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
     "Held-out levels": "tools are scored with their shipped parameters, which may have been fitted to data that includes the held-out levels",
 }
 
@@ -156,7 +157,7 @@ def arc_adapters() -> dict[str, Adapter]:
             v = abs(float(rb.getReducedMatrixElementJ(5, 0, 0.5, 5, 1, j2)))
             cell = {"value": v, "basis": "getReducedMatrixElementJ (symmetric convention)"}
             if rb.getLiteratureDME(5, 0, 0.5, 5, 1, j2)[0] != 0:
-                cell["reason"] = "ARC returns a tabulated literature value for this transition"
+                cell.update(lookup=True, reason="ARC returns the tabulated literature value (the reference itself), not a computation")
             return cell
         return run
 
@@ -194,7 +195,10 @@ def arc_adapters() -> dict[str, Adapter]:
                 n_str, term = lid.split("_")
                 s = 0 if term.startswith("1") else 1
                 levels[lid] = ip_cm + float(_quiet(atom.getEnergy, int(n_str), 2, 2, s=s)) * CM_PER_EV
-            return {"value": None, "levels": levels, "reason": HOLDOUT_NOTE, "basis": "getEnergy (quantum defects)"}
+            cell = {"value": None, "levels": levels, "reason": HOLDOUT_NOTE, "basis": "getEnergy"}
+            if _is_lookup(levels, _measured_anchors(row.holdout.species)):
+                cell.update(lookup=True, reason="ARC returns its tabulated measured levels here, not a prediction")
+            return cell
         return run
 
     def sr_lifetime(row: Row) -> Cell:
@@ -223,6 +227,15 @@ def arc_adapters() -> dict[str, Adapter]:
         "sr88_lifetime_madjarov": sr_lifetime,
         "sr88_magic_empirical": no_divalent_pol, "sr88_magic_ab_initio": no_divalent_pol,
     }
+
+
+LOOKUP_TOL_CM = 1e-4  # far below the 0.002 cm^-1 measurement uncertainty
+
+
+def _is_lookup(levels: dict[str, float], measured: dict[str, float]) -> bool:
+    """True when every returned level equals the measured value: a table lookup, not a prediction."""
+    common = [k for k in levels if k in measured]
+    return bool(common) and all(abs(levels[k] - measured[k]) < LOOKUP_TOL_CM for k in common)
 
 
 def _catalog_name(pi_species: str) -> str:

@@ -59,5 +59,17 @@ class HomeBuildTest(unittest.TestCase):
         self.assertIn('title="no baseline snapshot"', html)
 
 
+class SnapshotMismatchTest(unittest.TestCase):
+    def test_missing_and_stale_snapshot_rows_warn(self):
+        import json
+        snap = Path(tempfile.mkdtemp()) / "b.json"
+        snap.write_text(json.dumps({"tools": {}, "run_date": "x", "protocol": {},
+                                    "rows": {"k39_tuneout": {}, "zombie_row": {}}}))
+        proc, html = build("--no-fugu", "--baselines", str(snap))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("rb87_alpha0: not in snapshot", proc.stderr)
+        self.assertIn("zombie_row: stale", proc.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

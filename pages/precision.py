@@ -118,6 +118,37 @@ class Score:
     n: int | None = None
 
 
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def holdout_reference(row: Row) -> dict[str, float]:
+    """Measured held-out levels (n > n_split) from the catalog's anchors: the
+    single source of truth used to score every tool."""
+    h = row.holdout
+    cd = json.loads((ROOT / "atoms" / f"{h.species}.json").read_text(encoding="utf-8"))["mqdt"]["coupled_d2"]
+    ref = {}
+    for term, key in (("1D2", "anchors_1d2"), ("3D2", "anchors_3d2")):
+        for n, e in cd[key]:
+            lid = f"{int(round(n))}_{term}"
+            if int(round(n)) > h.n_split and (not h.level_ids or lid in h.level_ids):
+                ref[lid] = float(e)
+    return ref
+
+
+def precision_warnings(rows, fugu_cells, snapshot) -> list[str]:
+    out = []
+    ids = {r.id for r in rows}
+    if snapshot is not None:
+        snap_rows = snapshot.get("rows", {})
+        out += [f"row {r.id}: not in snapshot (baselines show n/a)" for r in rows if r.id not in snap_rows]
+        out += [f"snapshot row {sid}: stale (no such row in precision_rows.json)" for sid in snap_rows if sid not in ids]
+    for rid, cell in (fugu_cells or {}).items():
+        reason = (cell or {}).get("reason") or ""
+        if reason.startswith("fugu"):
+            out.append(f"row {rid}: {reason}")
+    return out
+
+
 def _extract(obj, path: str):
     for seg in path.split("."):
         obj = obj[int(seg)] if isinstance(obj, list) else obj[seg]
@@ -135,11 +166,11 @@ def fugu_value(row: Row, fugu_bin: Path) -> dict:
         if row.holdout is not None:
             wanted = set(row.holdout.level_ids)
             held = [h for h in data.get("holdout", []) if not wanted or h["id"] in wanted]
-            return {
-                "value": None,
-                "levels": {h["id"]: h["pred_cm"] for h in held},
-                "exp_levels": {h["id"]: h["exp_cm"] for h in held},
-            }
+            levels = {h["id"]: h["pred_cm"] for h in held if h.get("pred_cm") is not None}
+            if not levels:
+                return {"value": None,
+                        "reason": f"fugu predicted 0 held-out levels (fit status: {data.get('status', '?')})"}
+            return {"value": None, "levels": levels}
         v = float(_extract(data, row.fugu.json_path)) * row.fugu.scale
         return {"value": abs(v) if row.fugu.abs else v}
     except Exception as exc:  # a broken row must not break the site
@@ -159,7 +190,9 @@ def score(row: Row, cell: dict | None, exp_levels: dict | None) -> Score | None:
         if not common:
             return None
         rms = (sum((levels[k] - exp_levels[k]) ** 2 for k in common) / len(common)) ** 0.5
-        return Score(rms, f"RMS {rms:.3g} {row.unit} (n={len(common)})", len(common))
+        k, total = len(common), len(exp_levels)
+        count = f"n={k}" if k == total else f"{k} of {total} levels"
+        return Score(rms, f"RMS {rms:.3g} {row.unit} ({count})", k)
     v = cell.get("value")
     if v is None or row.ref_value is None:
         return None
@@ -181,8 +214,15 @@ def _fmt_value(v: float) -> str:
     return f"{v:.5g}"
 
 
+def _within_unc(row: Row, cell: dict | None) -> bool:
+    return (row.holdout is None and row.ref_unc is not None and cell is not None
+            and cell.get("value") is not None and abs(cell["value"] - row.ref_value) <= row.ref_unc)
+
+
 def _cell_html(tool: str, row: Row, cell: dict | None, sc: Score | None, best: bool, missing: str) -> str:
     cls = "tool is-best" if best else "tool"
+    if sc is not None and _within_unc(row, cell):
+        sc = Score(sc.dev, f"{sc.label} · within 1σ", sc.n)
     if cell is None:
         return f'<td class="tool na" title="{_html.escape(missing)}">n/a</td>'
     if sc is None:
@@ -210,14 +250,17 @@ def render_precision_table(rows, fugu_cells, snapshot, *, fugu_version: str, com
         body.append(f'<tr class="group"><th colspan="5" scope="rowgroup">{e(group)}</th></tr>')
         for r in grows:
             fcell = None if fugu_cells is None else fugu_cells.get(r.id)
-            exp_levels = (fcell or {}).get("exp_levels")
+            exp_levels = holdout_reference(r) if r.holdout is not None else None
             cells = {"fugu": fcell}
             for tool in ("arc", "pairinteraction"):
                 cells[tool] = None if snapshot is None else snap_rows.get(r.id, {}).get(tool)
             scores = {t: score(r, cells[t], exp_levels) for t in cells}
-            scored = {t: s for t, s in scores.items() if s is not None}
+            # table lookups of the reference are not computations: never "best"
+            scored = {t: s for t, s in scores.items() if s is not None and not (cells[t] or {}).get("lookup")}
+            all_within = bool(scored) and all(_within_unc(r, cells[t]) for t in scored)
             best_dev = min((abs(s.dev) for s in scored.values()), default=None)
-            best = {t for t, s in scored.items() if len(scored) >= 2 and abs(s.dev) == best_dev}
+            best = set() if all_within else {
+                t for t, s in scored.items() if len(scored) >= 2 and abs(s.dev) == best_dev}
             if r.holdout is not None:
                 ref_html = f'<span class="val">held-out levels n &gt; {r.holdout.n_split}</span>'
             else:

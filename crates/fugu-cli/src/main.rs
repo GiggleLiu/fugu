@@ -3335,24 +3335,29 @@ fn main() -> Result<()> {
                 id: String,
                 n: usize,
                 exp_cm: f64,
-                pred_cm: f64,
-                resid_cm: f64,
+                pred_cm: Option<f64>,
+                resid_cm: Option<f64>,
             }
             let holdout: Option<Vec<HoldoutLevel>> = held.as_ref().map(|lvls| {
                 lvls.iter()
-                    .filter_map(|lv| {
-                        res.query_energies_cm.get(&lv.id).map(|&pred| HoldoutLevel {
+                    .map(|lv| {
+                        let pred = res.query_energies_cm.get(&lv.id).copied();
+                        HoldoutLevel {
                             id: lv.id.clone(),
                             n: lv.n,
                             exp_cm: lv.energy_cm,
                             pred_cm: pred,
-                            resid_cm: pred - lv.energy_cm,
-                        })
+                            resid_cm: pred.map(|p| p - lv.energy_cm),
+                        }
                     })
                     .collect()
             });
-            let holdout_rms_cm = holdout.as_ref().filter(|h| !h.is_empty()).map(|h| {
-                (h.iter().map(|x| x.resid_cm * x.resid_cm).sum::<f64>() / h.len() as f64).sqrt()
+            let holdout_missing =
+                holdout.as_ref().map(|h| h.iter().filter(|x| x.pred_cm.is_none()).count());
+            let holdout_rms_cm = holdout.as_ref().map(|h| {
+                let r: Vec<f64> = h.iter().filter_map(|x| x.resid_cm).collect();
+                (!r.is_empty())
+                    .then(|| (r.iter().map(|x| x * x).sum::<f64>() / r.len() as f64).sqrt())
             });
             if cli.json {
                 #[derive(Serialize)]
@@ -3363,7 +3368,9 @@ fn main() -> Result<()> {
                     #[serde(skip_serializing_if = "Option::is_none")]
                     holdout: Option<Vec<HoldoutLevel>>,
                     #[serde(skip_serializing_if = "Option::is_none")]
-                    holdout_rms_cm: Option<f64>,
+                    holdout_missing: Option<usize>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    holdout_rms_cm: Option<Option<f64>>,
                 }
                 println!(
                     "{}",
@@ -3371,6 +3378,7 @@ fn main() -> Result<()> {
                         result: res,
                         uncertainty: unc,
                         holdout,
+                        holdout_missing,
                         holdout_rms_cm,
                     })?
                 );

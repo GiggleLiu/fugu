@@ -58,6 +58,11 @@ class SnapshotTest(unittest.TestCase):
         self.assertAlmostEqual(a["26_1D2"], 50240.290618)
         self.assertAlmostEqual(a["26_3D2"], 50240.035775)
 
+    def test_lookup_detects_values_equal_to_measured_levels(self):
+        anchors = {"14_1D2": 45153.28988, "16_1D2": 45362.14128}
+        self.assertTrue(self.cb._is_lookup({"14_1D2": 45153.28988, "16_1D2": 45362.141281}, anchors))
+        self.assertFalse(self.cb._is_lookup({"14_1D2": 45153.2895, "16_1D2": 45362.1419}, anchors))
+
     def test_module_imports_without_arc(self):
         real_import = builtins.__import__
 

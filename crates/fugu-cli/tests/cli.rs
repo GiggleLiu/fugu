@@ -532,3 +532,24 @@ fn fit_mqdt_without_flag_has_no_holdout_key() {
     assert!(v.get("holdout").is_none());
     assert!(v.get("holdout_rms_cm").is_none());
 }
+
+#[test]
+fn fit_mqdt_holdout_lists_every_held_out_level_even_if_unpredicted() {
+    // n <= 5 leaves no training levels: the fit refuses, but all 14 measured
+    // anchors must still be listed as held out, with pred_cm = null.
+    let v = run_json(&[
+        "fit-mqdt",
+        "--species",
+        "88Sr",
+        "--series",
+        "1D2,3D2",
+        "--from-anchors",
+        "--train-n-max",
+        "5",
+    ]);
+    let holdout = v["holdout"].as_array().expect("holdout array");
+    assert_eq!(holdout.len(), 14);
+    assert!(holdout.iter().all(|h| h["pred_cm"].is_null() && h["resid_cm"].is_null()));
+    assert_eq!(v["holdout_missing"].as_u64().unwrap(), 14);
+    assert!(v["holdout_rms_cm"].is_null());
+}

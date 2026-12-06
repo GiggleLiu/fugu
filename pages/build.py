@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
-from pages.precision import fugu_value, load_rows, render_precision_table  # noqa: E402
+from pages.precision import fugu_value, load_rows, precision_warnings, render_precision_table  # noqa: E402
 
 DEFAULT_BASE_URL = "https://giggleliu.github.io/fugu"
 
@@ -460,9 +460,14 @@ def main() -> int:
         return 1
     rows = load_rows(args.rows)
     fugu_cells = None if fugu_bin is None else {r.id: fugu_value(r, fugu_bin) for r in rows}
-    precision_html = render_precision_table(
-        rows, fugu_cells, load_snapshot(args.baselines), fugu_version=version, commit=commit
-    )
+    snapshot = load_snapshot(args.baselines)
+    warnings_list = precision_warnings(rows, fugu_cells, snapshot)
+    for w in warnings_list:
+        print(f"warning: precision table: {w}", file=sys.stderr)
+    if args.require_releases and any(": fugu" in w for w in warnings_list):
+        print("error: fugu failed on precision rows in a release build", file=sys.stderr)
+        return 1
+    precision_html = render_precision_table(rows, fugu_cells, snapshot, fugu_version=version, commit=commit)
     task_cards_html = render_task_cards(fugu_bin)
 
     home_styles, home_content, home_scripts = parse_fragment(PAGES_DIR / "home.html")
