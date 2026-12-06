@@ -1,6 +1,7 @@
 //! Per-species atomic-property data sheets: shared cell model and reference table.
 
 pub mod cell;
+pub mod one_valence;
 pub mod refs;
 
 #[allow(unused_imports)]
