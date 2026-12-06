@@ -1,5 +1,5 @@
 {
-  "provenance": "Live verbatim outputs from fugu release benchmarks: dcb_clock_open_core (88Sr, 174Yb, 64Zn, 114Cd, 200Hg frozen vs open-core 2v+3p1h/4p1h MR-RPA), direct_threshold_bloch_cc_benchmark_rb_cs_fr_ra_plus (87Rb, 133Cs, 223Fr at l_cc=4 raw vs +PP, plus 87Rb l_cc=5), and tier1_dcb_bench CBS-EA-CCSD(T) I_s residuals.",
+  "provenance": "Live verbatim outputs from fugu release benchmarks: dcb_clock_open_core (88Sr, 174Yb, 64Zn, 114Cd, 200Hg frozen vs open-core 2v+3p1h/4p1h MR-RPA), direct_threshold_bloch_cc_benchmark_rb_cs_fr_ra_plus (87Rb, 133Cs, 223Fr at l_cc=4 raw vs +PP), converged 64-vCPU fugu dcb --bloch-qdt --direct-cc --l-cc 5/6 runs (7Li..226Ra+), and tier1_dcb_bench CBS-EA-CCSD(T) I_s residuals.",
   "panel_a_open_core_clocks": [
     {
       "name": "88Sr",
@@ -60,36 +60,42 @@
       "pp_err": [-0.000421, -0.000257, -0.000256, -0.000766, -0.001094, -0.000097, -0.000095],
       "raw_rms": 0.002072,
       "pp_rms": 0.000549,
-      "l5_p12_err": 0.000014,
-      "l5_p32_err": 0.000021
+      "l5_err": [-0.000531, -0.000280, -0.000264, 0.000668, 0.000493, -0.000188, -0.000186],
+      "l5_rms": 0.000412,
+      "l6_rms": 0.000425
     },
     "cs133": {
       "exp_d0": [4.049353, 3.591587, 3.559068, 2.475456, 2.466314, 0.033415, 0.033565],
       "raw_err": [-0.000301, -0.000113, -0.000120, 0.004541, 0.004442, -0.000073, -0.000033],
       "pp_err": [-0.001472, -0.001197, -0.001153, -0.000855, -0.001048, -0.000073, -0.000033],
       "raw_rms": 0.002405,
-      "pp_rms": 0.000983
+      "pp_rms": 0.000983,
+      "l5_err": [-0.001647, -0.001264, -0.001162, 0.000881, 0.000789, -0.000355, -0.000314],
+      "l5_rms": 0.001020,
+      "l6_rms": 0.001085
     },
     "fr223_s12": {
       "exp_d0": 5.070670,
       "fast_err": 0.001775,
       "raw_err": 0.001024,
-      "pp_err": -0.000412
+      "pp_err": -0.000412,
+      "l5_err": -0.000636
     }
   },
   "panel_c_precision_boundary": {
     "optical_is_rel": {
+      "7Li": 0.0001460,
       "87Rb": 0.0003057,
       "133Cs": 0.0004840,
       "223Fr": 0.0020701,
       "226Ra+": 0.0010080
     },
     "rydberg_curves": [
-      {"label": "$^{87}\\mathrm{Rb}\\;nD_{3/2}$ ($l_{\\mathrm{cc}}{=}4$)", "d0": 1.348092, "abs_dd0": 0.000766, "n70_rel": 2.19e-5, "color": "VERMILION", "ls": "-"},
+      {"label": "$^{87}\\mathrm{Rb}\\;nD_{3/2}$ ($l_{\\mathrm{cc}}{=}5$)", "d0": 1.348092, "abs_dd0": 0.000668, "n70_rel": 1.95e-5, "color": "VERMILION", "ls": "-"},
       {"label": "$^{223}\\mathrm{Fr}\\;nS_{1/2}$ ($l_{\\mathrm{cc}}{=}4$)", "d0": 5.070670, "abs_dd0": 0.000412, "n70_rel": 1.27e-5, "color": "ORANGE", "ls": "--"},
-      {"label": "$^{87}\\mathrm{Rb}\\;nP_{3/2}$ ($l_{\\mathrm{cc}}{=}4$)", "d0": 2.641674, "abs_dd0": 0.000256, "n70_rel": 7.60e-6, "color": "BLUE", "ls": "-"},
-      {"label": "$^{133}\\mathrm{Cs}\\;nF_{7/2}$ ($l_{\\mathrm{cc}}{=}4$)", "d0": 0.033565, "abs_dd0": 0.000033, "n70_rel": 9.17e-7, "color": "PURPLE", "ls": "-."},
-      {"label": "$^{87}\\mathrm{Rb}\\;nP_{1/2}$ ($l_{\\mathrm{cc}}{=}5$)", "d0": 2.654885, "abs_dd0": 0.000014, "n70_rel": 3.98e-7, "color": "GREEN", "ls": "-"}
+      {"label": "$^{87}\\mathrm{Rb}\\;nP_{3/2}$ ($l_{\\mathrm{cc}}{=}5$)", "d0": 2.641674, "abs_dd0": 0.000264, "n70_rel": 7.85e-6, "color": "BLUE", "ls": "-"},
+      {"label": "$^{7}\\mathrm{Li}\\;nP_{3/2}$ ($l_{\\mathrm{cc}}{=}5$)", "d0": 0.047167, "abs_dd0": 0.000092, "n70_rel": 2.62e-6, "color": "PURPLE", "ls": "-."},
+      {"label": "$^{133}\\mathrm{Cs}\\;nF_{7/2}$ ($l_{\\mathrm{cc}}{=}4$)", "d0": 0.033565, "abs_dd0": 0.000033, "n70_rel": 9.17e-7, "color": "GREEN", "ls": "-"}
     ]
   }
 }

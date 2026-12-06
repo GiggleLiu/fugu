@@ -1,0 +1,266 @@
+{
+  "schema_version": "2.0-blind",
+  "run_nonce": "precheck_smoke_0000",
+  "atomic_constants": {
+    "codata_2022": {
+      "c_m_s": 299792458.0,
+      "cm_to_GHz": 29.979245799999998,
+      "R_inf_cm": 109737.31568157,
+      "m_e_u": 0.0005485799090441,
+      "hartree_cm": 219474.63136314
+    },
+    "species": {
+      "sp_smoke0": {
+        "Z": 11,
+        "class": "alkali",
+        "mass_u": 25.0,
+        "nuclear_spin_I": 0.0,
+        "Ip_cm": 40000.0,
+        "Ip_unc_cm": 1e-06,
+        "alpha_d_core_au": 1.1,
+        "alpha_q_core_au": 0.0,
+        "R_mu_cm": 109734.9076941038,
+        "R_mu_GHz": 3289769.77060185
+      }
+    }
+  },
+  "experimental_tasks": {
+    "training_levels": [
+      {
+        "species": "sp_smoke0",
+        "n": 5,
+        "l": 0,
+        "s": 0.5,
+        "j": 0.5,
+        "energy_cm": 1988.63837029,
+        "binding_energy_cm": 38011.36162971,
+        "uncertainty_cm": 1e-06
+      },
+      {
+        "species": "sp_smoke0",
+        "n": 6,
+        "l": 0,
+        "s": 0.5,
+        "j": 0.5,
+        "energy_cm": 25087.2345432,
+        "binding_energy_cm": 14912.7654568,
+        "uncertainty_cm": 1e-06
+      },
+      {
+        "species": "sp_smoke0",
+        "n": 7,
+        "l": 0,
+        "s": 0.5,
+        "j": 0.5,
+        "energy_cm": 32055.58169891,
+        "binding_energy_cm": 7944.41830109,
+        "uncertainty_cm": 1e-06
+      },
+      {
+        "species": "sp_smoke0",
+        "n": 8,
+        "l": 0,
+        "s": 0.5,
+        "j": 0.5,
+        "energy_cm": 35070.66258498,
+        "binding_energy_cm": 4929.33741502,
+        "uncertainty_cm": 1e-06
+      },
+      {
+        "species": "sp_smoke0",
+        "n": 9,
+        "l": 0,
+        "s": 0.5,
+        "j": 0.5,
+        "energy_cm": 36644.99476393,
+        "binding_energy_cm": 3355.00523607,
+        "uncertainty_cm": 1e-06
+      },
+      {
+        "species": "sp_smoke0",
+        "n": 10,
+        "l": 0,
+        "s": 0.5,
+        "j": 0.5,
+        "energy_cm": 37569.69228872,
+        "binding_energy_cm": 2430.30771128,
+        "uncertainty_cm": 1e-06
+      }
+    ],
+    "training_transitions": [],
+    "query_levels": [
+      {
+        "id": "q_smoke_lvl0",
+        "species": "sp_smoke0",
+        "n": 11,
+        "l": 0,
+        "s": 0.5,
+        "j": 0.5
+      },
+      {
+        "id": "q_smoke_lvl1",
+        "species": "sp_smoke0",
+        "n": 5,
+        "l": 0,
+        "s": 0.5,
+        "j": 0.5
+      },
+      {
+        "id": "q_smoke_lvl2",
+        "species": "sp_smoke0",
+        "n": 5,
+        "l": 1,
+        "s": 0.5,
+        "j": 1.5
+      }
+    ],
+    "query_transitions": [
+      {
+        "id": "q_smoke_tr0",
+        "species": "sp_smoke0",
+        "state_i": {
+          "n": 5,
+          "l": 0,
+          "s": 0.5,
+          "j": 0.5
+        },
+        "state_f": {
+          "n": 5,
+          "l": 1,
+          "s": 0.5,
+          "j": 1.5
+        }
+      }
+    ],
+    "query_interactions": [
+      {
+        "id": "q_smoke_ix0",
+        "kind": "e1_reduced_ea0",
+        "species": "sp_smoke0",
+        "transition": "5S1/2->5P3/2"
+      }
+    ],
+    "model_self_consistency_queries": [
+      {
+        "id": "q_smoke_sc0",
+        "species": "sp_smoke0",
+        "state1": {
+          "n": 5,
+          "l": 0,
+          "j": 0.5
+        },
+        "state2": {
+          "n": 5,
+          "l": 1,
+          "j": 1.5
+        }
+      }
+    ]
+  },
+  "exact_operator_tasks": {
+    "high_n_radial": [
+      {
+        "id": "q_smoke_hr0",
+        "z_net": 1.0,
+        "z_c": 2.0,
+        "a1": 3.0,
+        "alpha_d": 0.5,
+        "r_c": 1.3,
+        "nu_approx1": 15,
+        "l1": 1,
+        "nu_approx2": 14,
+        "l2": 2,
+        "multipole_k": 1
+      }
+    ],
+    "operators": [
+      {
+        "name": "op_smoke0",
+        "is_nonlocal": false,
+        "params": {
+          "Z_core": 2.0,
+          "a1": 3.0,
+          "a2": 0.0,
+          "a3": 2.0,
+          "alpha_d": 0.25,
+          "r_c": 1.2
+        },
+        "valence_min_energy_au": -0.6,
+        "energies": [
+          {
+            "id": "op_smoke0_E_l0_k0",
+            "l": 0,
+            "valence_index": 0
+          },
+          {
+            "id": "op_smoke0_E_l0_k1",
+            "l": 0,
+            "valence_index": 1
+          },
+          {
+            "id": "op_smoke0_E_l1_k0",
+            "l": 1,
+            "valence_index": 0
+          },
+          {
+            "id": "op_smoke0_E_l1_k1",
+            "l": 1,
+            "valence_index": 1
+          },
+          {
+            "id": "op_smoke0_E_l2_k0",
+            "l": 2,
+            "valence_index": 0
+          },
+          {
+            "id": "op_smoke0_E_l2_k1",
+            "l": 2,
+            "valence_index": 1
+          },
+          {
+            "id": "op_smoke0_E_l3_k0",
+            "l": 3,
+            "valence_index": 0
+          },
+          {
+            "id": "op_smoke0_E_l3_k1",
+            "l": 3,
+            "valence_index": 1
+          }
+        ],
+        "e1_pairs": [
+          {
+            "id": "op_smoke0_E1_l0k0_l1k0",
+            "l1": 0,
+            "valence_index1": 0,
+            "l2": 1,
+            "valence_index2": 0
+          },
+          {
+            "id": "op_smoke0_E1_l1k0_l2k0",
+            "l1": 1,
+            "valence_index1": 0,
+            "l2": 2,
+            "valence_index2": 0
+          },
+          {
+            "id": "op_smoke0_E1_l2k0_l3k0",
+            "l1": 2,
+            "valence_index1": 0,
+            "l2": 3,
+            "valence_index2": 0
+          }
+        ],
+        "responses": [
+          {
+            "id": "op_smoke0_resp_l0_k0",
+            "l": 0,
+            "valence_index": 0,
+            "omega_sub_au": 0.0456826891,
+            "omega_im_au": 0.0913653781
+          }
+        ]
+      }
+    ]
+  }
+}

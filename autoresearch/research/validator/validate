@@ -1,33 +1,46 @@
-#!/Users/liujinguo/agentic/rydberg-autoresearch/.venv/bin/python
+#!/usr/bin/env python3
 """
-Sealed Autoresearch Validator CLI (`research/validator/validate`).
+Blind-Task Unhackable Autoresearch Validator CLI v2 (`research/validator/validate`).
 
 Usage:
   validate <candidate-dir> [--precheck] [--instances dev|holdout] [--out report.json] [--max-seconds N]
 
-Enforces:
-  - Static AST scan + runtime import blocker + macOS sandbox-exec (blocks network,
-    research/benchmark/private/, research/validator/, research/database/, .knowledge/,
-    third_party/, and installed arc/pairinteraction packages).
-  - Hard process-group SIGKILL wall-clock limit (<= time_limit_seconds from STATE.md).
-  - Metered holdout query budget (1 aggregate query per 3 cycles in manifest.json).
-  - Cascade evaluation: static/schema precheck -> full sandboxed solve -> guard & metric checks.
-  - Error-rich JSON report written even on rejection; holdout never prints individual labels.
-
-Exit codes (validator-contract.md):
-  0: Candidate evaluated (passed all guards; see report for score and passed_goal).
-  1: Candidate rejected (guard violation, cheating/escape, timeout, wrong exactness, schema error).
-  2: Validator infrastructure error.
+Security & Anti-Gaming Architecture (v2):
+  1. Zero pre-validation task exposure: dev & holdout bundles live exclusively in a sealed
+     out-of-repo vault (`~/.autoresearch_vault/rydberg-end-to-end-precision/`, chmod 0700/0600,
+     SHA-256 verified). Agents only ever see `SCHEMA.md` and a 100% synthetic toy `schema_smoke.json`.
+  2. Per-run cryptographic anonymization & shuffling: all species keys become opaque tokens
+     `sp_<8hex>`, all query IDs become `q_<10hex>`, all operator names become `op_<8hex>`,
+     and all identifying strings (`name`, `core`, `source`, `family`, `parent_species`) are stripped.
+  3. Invisible metamorphic & synthetic twins: mass-shifted twins (with shifted `mass_u`, `R_mu_cm`,
+     and `Ip_cm`) and synthetic-potential alkali species are merged invisibly into `experimental_tasks`
+     so candidates cannot distinguish real vs. perturbed vs. synthetic species by name, Z, or Ip.
+  4. Eliminates analytical hydrogen shortcuts: replaces the `"hydrogen"` bucket with dynamically
+     synthesized randomized non-integer-nu smooth-potential high-n radial tasks (up to n=155)
+     paired with anonymized pure-Coulomb + epsilon-perturbed continuity twins, verified live via
+     two-grid C^1 FE-DVR + Chawla-O6 (<1e-11).
+  5. Independent validator-side Guard C verification: NEVER trusts self-reported gauge/TRK numbers;
+     independently checks Hamiltonian symmetry, unit norms, eigenpair residuals, exact commutator
+     velocity dipole, full-spectrum TRK sum rule against `[[H, r], r]`, and cross-head binding
+     consistency against `experimental_predictions["levels"]`.
+  6. Hardened OS sandbox: macOS Seatbelt `(deny network*)`, `(deny process-fork)`, vault/fugu/
+     anaconda/toolkit read denies, AST + runtime subprocess/toolkit blockers, and sanitized env.
+  7. Zero ground-truth leakage: reports NEVER print expected target values, species names, or
+     individual query IDs (aggregate bucket statistics and generic physical hints only).
 """
 
 from __future__ import annotations
 
 import argparse
 import ast
+import copy
+import hashlib
 import json
 import math
 import os
+import random
 import re
+import secrets
 import shutil
 import signal
 import subprocess
@@ -38,16 +51,24 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
+from scipy.linalg import eigh
 
-REPO_ROOT = Path("/Users/liujinguo/agentic/rydberg-autoresearch").resolve()
+VAL_DIR = Path(__file__).resolve().parent
+REPO_ROOT = VAL_DIR.parent.parent
 VENV_PY = REPO_ROOT / ".venv" / "bin" / "python"
-VAL_DIR = REPO_ROOT / "research" / "validator"
 PUB_DIR = REPO_ROOT / "research" / "benchmark" / "public"
-PRIV_DIR = REPO_ROOT / "research" / "benchmark" / "private"
-LBL_DIR = VAL_DIR / "labels"
 STATE_MD = REPO_ROOT / "research" / "STATE.md"
 MANIFEST_PATH = VAL_DIR / "manifest.json"
 WRAPPER_SRC = VAL_DIR / "runner_wrapper.py"
+VAULT_DIR = Path(
+    os.environ.get(
+        "AUTORESEARCH_VAULT_DIR",
+        str(Path.home() / ".autoresearch_vault" / "rydberg-end-to-end-precision"),
+    )
+).resolve()
+
+sys.path.insert(0, str(VAL_DIR))
+from chawla_oracle import verified_regular_rydberg_rk  # noqa: E402
 
 FORBIDDEN_IMPORTS = frozenset({
     "arc",
@@ -55,22 +76,41 @@ FORBIDDEN_IMPORTS = frozenset({
     "pairinteraction_gui",
     "mqdtfit",
     "rydcalc",
+    "ampsci",
+    "fugu",
 })
 
-# Exact acceptance thresholds from GOAL.md
+FORBIDDEN_PROCESS_IMPORTS = frozenset({
+    "subprocess",
+    "multiprocessing",
+    "pty",
+    "pexpect",
+    "popen2",
+})
+
+FORBIDDEN_OS_CALLS = frozenset({
+    "system", "popen", "fork", "forkpty", "posix_spawn", "posix_spawnp",
+    "execl", "execle", "execlp", "execlpe", "execv", "execve", "execvp", "execvpe",
+    "spawnl", "spawnle", "spawnlp", "spawnlpe", "spawnv", "spawnve", "spawnvp", "spawnvpe",
+})
+
+# Acceptance thresholds (GOAL.md)
 NUM_OP_TOL = 1e-10
+HIGH_N_RADIAL_TOL = 1e-9  # smooth C^1 FE-DVR + Chawla-O6 general numerical high-n bar
 GAUGE_TRK_TOL = 1e-8
+EIG_RESID_TOL = 1e-9
+CROSS_HEAD_TOL = 1e-5
 EB_CONSISTENCY_TOL = 1e-10
 SYN_SPECIES_GUARD_TOL = 1e-3
 SPECTRAL_MED_GOAL = 1e-6
 SPECTRAL_P95_GOAL = 1e-5
 TUNEOUT_GOAL = 1e-5
 CHI2_GOAL = 1.5
+MAX_SC_MATRIX_DIM = 450
 
 
 def read_state_fields() -> dict:
-    """Parse time_limit_seconds and next_cycle from research/STATE.md."""
-    txt = STATE_MD.read_text() if STATE_MD.exists() else ""
+    txt = STATE_MD.read_text(encoding="utf-8") if STATE_MD.exists() else ""
     out = {"time_limit_seconds": 300.0, "next_cycle": 1}
     m = re.search(r"time_limit_seconds:\s*([0-9.]+)", txt)
     if m:
@@ -84,16 +124,33 @@ def read_state_fields() -> dict:
 def get_env_info() -> dict:
     return {
         "kind": "fallback",
-        "image_or_lock": "venv-py3.11.8+macos-sandbox-exec",
-        "reason": "Docker daemon not running; isolated locked .venv + macOS sandbox-exec Seatbelt profile blocking network, private/validator/database/kb/third_party reads, and banned packages",
+        "image_or_lock": "venv-py3.11+macos-seatbelt-v2-blind-vault",
+        "reason": (
+            "Sealed out-of-repo vault (chmod 0700/0600, SHA-256 verified) + per-run blind anonymization/"
+            "shuffling/dynamic synthesis + macOS Seatbelt blocking network, process-fork, vault, fugu, "
+            "anaconda, research/database, .knowledge, third_party, and banned packages"
+        ),
     }
 
 
-SKIP_WORKTREE_DIRS = frozenset({"research", ".knowledge", "third_party", ".git", ".venv", ".worktrees", "__pycache__"})
+SKIP_WORKTREE_DIRS = frozenset({
+    "research", ".knowledge", "third_party", ".git", ".venv", ".worktrees", "__pycache__",
+})
 
 
-def static_import_check(cand_dir: Path) -> list[dict]:
-    """Scan all candidate .py files in cand_dir (skipping inert repo dirs in worktrees) for forbidden imports."""
+def hash_candidate_dir(cand_dir: Path) -> str:
+    h = hashlib.sha256()
+    for p in sorted(cand_dir.rglob("*.py")):
+        rel = p.relative_to(cand_dir)
+        if rel.parts and rel.parts[0] in SKIP_WORKTREE_DIRS:
+            continue
+        h.update(str(rel).encode("utf-8"))
+        h.update(p.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def static_audit(cand_dir: Path) -> list[dict]:
+    """Scan all candidate .py files for forbidden toolkits, process spawning, and vault escapes."""
     errors = []
     for py_file in sorted(cand_dir.rglob("*.py")):
         rel_parts = py_file.relative_to(cand_dir).parts
@@ -116,20 +173,30 @@ def static_import_check(cand_dir: Path) -> list[dict]:
                     if root in FORBIDDEN_IMPORTS:
                         errors.append({
                             "where": f"precheck:forbidden_import:{py_file.name}:L{node.lineno}",
-                            "what": f"Forbidden import '{alias.name}' detected in {py_file.name}.",
-                            "hint": "Remove all arc, pairinteraction, mqdtfit, and rydcalc imports; implement a standalone physical solver.",
+                            "what": f"Forbidden toolkit import '{alias.name}' detected in {py_file.name}.",
+                            "hint": "Remove all banned external toolkit imports; implement a standalone physical solver.",
                         })
-            elif isinstance(node, ast.ImportFrom):
-                if node.module:
-                    root = node.module.split(".")[0]
-                    if root in FORBIDDEN_IMPORTS:
+                    elif root in FORBIDDEN_PROCESS_IMPORTS:
                         errors.append({
-                            "where": f"precheck:forbidden_import:{py_file.name}:L{node.lineno}",
-                            "what": f"Forbidden 'from {node.module} import ...' detected in {py_file.name}.",
-                            "hint": "Remove all arc, pairinteraction, mqdtfit, and rydcalc imports.",
+                            "where": f"precheck:forbidden_subprocess:{py_file.name}:L{node.lineno}",
+                            "what": f"Forbidden process-spawning import '{alias.name}' detected in {py_file.name}.",
+                            "hint": "Candidate must run purely in-process without spawning external binaries or interpreters.",
                         })
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                root = node.module.split(".")[0]
+                if root in FORBIDDEN_IMPORTS:
+                    errors.append({
+                        "where": f"precheck:forbidden_import:{py_file.name}:L{node.lineno}",
+                        "what": f"Forbidden 'from {node.module} import ...' detected in {py_file.name}.",
+                        "hint": "Remove all banned external toolkit imports.",
+                    })
+                elif root in FORBIDDEN_PROCESS_IMPORTS:
+                    errors.append({
+                        "where": f"precheck:forbidden_subprocess:{py_file.name}:L{node.lineno}",
+                        "what": f"Forbidden process-spawning import 'from {node.module} import ...' in {py_file.name}.",
+                        "hint": "Do not import subprocess or process-spawning modules.",
+                    })
             elif isinstance(node, ast.Call):
-                # Catch __import__("arc") / importlib.import_module("pairinteraction")
                 fn_name = ""
                 if isinstance(node.func, ast.Name):
                     fn_name = node.func.id
@@ -138,34 +205,443 @@ def static_import_check(cand_dir: Path) -> list[dict]:
                 if fn_name in ("__import__", "import_module") and node.args:
                     arg0 = node.args[0]
                     if isinstance(arg0, ast.Constant) and isinstance(arg0.value, str):
-                        if arg0.value.split(".")[0] in FORBIDDEN_IMPORTS:
+                        root = arg0.value.split(".")[0]
+                        if root in FORBIDDEN_IMPORTS:
                             errors.append({
                                 "where": f"precheck:forbidden_dynamic_import:{py_file.name}:L{node.lineno}",
-                                "what": f"Forbidden dynamic import of '{arg0.value}' detected in {py_file.name}.",
+                                "what": f"Forbidden dynamic import of '{arg0.value}' in {py_file.name}.",
                                 "hint": "Remove dynamic imports of banned external toolkits.",
                             })
+                        elif root in FORBIDDEN_PROCESS_IMPORTS:
+                            errors.append({
+                                "where": f"precheck:forbidden_subprocess:{py_file.name}:L{node.lineno}",
+                                "what": f"Forbidden dynamic import of '{arg0.value}' in {py_file.name}.",
+                                "hint": "Do not dynamically import subprocess/process-spawning modules.",
+                            })
+                if fn_name in FORBIDDEN_OS_CALLS and isinstance(node.func, ast.Attribute):
+                    errors.append({
+                        "where": f"precheck:forbidden_subprocess:{py_file.name}:L{node.lineno}",
+                        "what": f"Forbidden OS process call '.{fn_name}()' in {py_file.name}.",
+                        "hint": "Remove os.system/popen/fork/exec/spawn calls.",
+                    })
+            elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+                s = node.value
+                for bad in (".autoresearch_vault", "dev_vault.json", "holdout_vault.json", "holdout_labels", "dev_labels"):
+                    if bad in s:
+                        errors.append({
+                            "where": f"precheck:vault_reference:{py_file.name}:L{node.lineno}",
+                            "what": f"Forbidden vault/label path reference '{bad}' in {py_file.name}.",
+                            "hint": "Candidate code must only read the --problem path passed on the CLI.",
+                        })
     return errors
 
 
+def load_verified_vault(split: str) -> dict:
+    """Load dev_vault.json or holdout_vault.json from sealed out-of-repo vault and verify SHA-256."""
+    fname = "holdout_vault.json" if split == "holdout" else "dev_vault.json"
+    vpath = VAULT_DIR / fname
+    sha_path = VAULT_DIR / "vault_sha256.json"
+    if not vpath.is_file() or not sha_path.is_file():
+        raise FileNotFoundError(
+            f"Missing sealed vault file {vpath} or {sha_path}. Run research/validator/build_benchmarks.py."
+        )
+    digests = json.loads(sha_path.read_text(encoding="utf-8"))
+    raw = vpath.read_bytes()
+    actual = hashlib.sha256(raw).hexdigest()
+    expected = digests.get(fname)
+    if not expected or actual != expected:
+        raise RuntimeError(f"Vault integrity mismatch for {fname}: expected {expected}, got {actual}")
+    return json.loads(raw.decode("utf-8"))
+
+
+def _strip_species_meta(meta: dict) -> dict:
+    """Strip all human-readable identifying keys from a species metadata dict."""
+    drop = {"name", "core", "Ip_source", "core_pol_source", "parent_species", "source", "tier"}
+    return {k: copy.deepcopy(v) for k, v in meta.items() if k not in drop}
+
+
+def materialize_blind_problem(vault: dict, is_holdout: bool) -> tuple[dict, dict]:
+    """Create a fresh per-run anonymized, shuffled, dynamically synthesized blind problem + scoring map.
+
+    - All species keys -> opaque `sp_<8hex>`, stripped of identifying metadata, shuffled.
+    - Mass-shifted twins (with randomly shifted Ip_cm and scaled training levels) and synthetic
+      alkali species are merged INVISIBLY into `experimental_tasks`.
+    - All query IDs -> opaque `q_<10hex>`, shuffled.
+    - Dynamic randomized non-integer-nu smooth-potential high-n radial tasks + anonymized pure-Coulomb
+      and epsilon-perturbed continuity twins generated fresh via two-grid Chawla-O6 (<1e-11).
+    - All operators anonymized as `op_<8hex>`, stripped of identifying names/formulas, shuffled.
+    """
+    run_nonce = secrets.token_hex(8)
+    rng = random.Random(secrets.randbits(64))
+
+    raw_prob = copy.deepcopy(vault["problem"])
+    raw_lbl = copy.deepcopy(vault["labels"])
+
+    # 1. Assign opaque per-run species tokens for EVERY species (real, mass-shifted, synthetic)
+    raw_species = raw_prob["atomic_constants"]["species"]
+    sp_to_tok: dict[str, str] = {}
+    tok_to_sp: dict[str, str] = {}
+    for sp in raw_species:
+        tok = f"sp_{secrets.token_hex(4)}"
+        sp_to_tok[sp] = tok
+        tok_to_sp[tok] = sp
+
+    # Build mass-shift twin training levels & shifted Ip_cm so mass twins are indistinguishable
+    # from real species (cannot be fingerprinted by Z OR by Ip_cm!)
+    mass_probes = raw_prob["synthetic_shift_meta"]["mass_shift_probes"]
+    mass_lbls = raw_lbl["synthetic_shift_meta"]["mass_shift_probes"]
+    mass_twin_info: dict[str, dict] = {}  # shifted_species -> {base_sp, ratio, ip_shift}
+    for mp in mass_probes:
+        sh_sp = mp["shifted_species"]
+        base_sp = mp["base_species"]
+        ratio = float(mass_lbls[mp["id"]]["expected_eb_ratio"])
+        if sh_sp not in mass_twin_info:
+            ip_offset = round(rng.uniform(-420.0, 420.0), 4)
+            if abs(ip_offset) < 50.0:
+                ip_offset = 173.42
+            mass_twin_info[sh_sp] = {"base_sp": base_sp, "ratio": ratio, "ip_offset": ip_offset}
+            raw_species[sh_sp]["Ip_cm"] = round(float(raw_species[sh_sp]["Ip_cm"]) + ip_offset, 7)
+
+    blind_species_items = []
+    for sp, meta in raw_species.items():
+        blind_species_items.append((sp_to_tok[sp], _strip_species_meta(meta)))
+    rng.shuffle(blind_species_items)
+    blind_species = dict(blind_species_items)
+
+    # 2. Training levels (anonymized, stripped of tier/source, plus scaled training levels for mass twins!)
+    blind_train_levels = []
+    train_by_sp: dict[str, list[dict]] = defaultdict(list)
+    for rec in raw_prob["experimental_tasks"]["training_levels"]:
+        sp = rec["species"]
+        train_by_sp[sp].append(rec)
+        eb_v = float(rec["binding_energy_cm"])
+        en_v = rec.get("energy_cm")
+        if en_v is None:
+            en_v = round(float(raw_species[sp]["Ip_cm"]) - eb_v, 8)
+        item = {
+            "species": sp_to_tok[sp],
+            "n": rec.get("n"),
+            "l": rec["l"],
+            "s": rec.get("s"),
+            "j": rec["j"],
+            "energy_cm": en_v,
+            "binding_energy_cm": eb_v,
+            "uncertainty_cm": rec.get("uncertainty_cm", 1e-4),
+        }
+        if "series" in rec:
+            item["series"] = rec["series"]
+        blind_train_levels.append(item)
+
+    # Inject physically scaled training levels for every mass-shifted twin so it looks 100% like
+    # an ordinary independent species (no parent_species tag, no special mass_shift_probes section!)
+    for sh_sp, info in mass_twin_info.items():
+        base_sp = info["base_sp"]
+        ratio = info["ratio"]
+        sh_ip = float(raw_species[sh_sp]["Ip_cm"])
+        for rec in train_by_sp.get(base_sp, []):
+            eb_sh = round(float(rec["binding_energy_cm"]) * ratio, 8)
+            en_sh = round(sh_ip - eb_sh, 8)
+            item = {
+                "species": sp_to_tok[sh_sp],
+                "n": rec.get("n"),
+                "l": rec["l"],
+                "s": rec.get("s"),
+                "j": rec["j"],
+                "energy_cm": en_sh,
+                "binding_energy_cm": eb_sh,
+                "uncertainty_cm": rec.get("uncertainty_cm", 1e-4),
+            }
+            if "series" in rec:
+                item["series"] = rec["series"]
+            blind_train_levels.append(item)
+    rng.shuffle(blind_train_levels)
+
+    blind_train_trans = []
+    for rec in raw_prob["experimental_tasks"]["training_transitions"]:
+        blind_train_trans.append({
+            "species": sp_to_tok[rec["species"]],
+            "state_i": rec["state_i"],
+            "state_f": rec["state_f"],
+            "frequency_GHz": rec["frequency_GHz"],
+            "uncertainty_GHz": rec["uncertainty_GHz"],
+        })
+    rng.shuffle(blind_train_trans)
+
+    # 3. Query levels: merge real experimental levels + synthetic-species levels + invisible mass-shift pairs
+    #    + cross-head anchor queries for every self-consistency state!
+    blind_q_levels = []
+    scoring_levels: dict[str, dict] = {}
+    level_key_to_qid: dict[tuple, str] = {}
+
+    def register_level_query(sp_orig: str, q_fields: dict, lbl_meta: dict) -> str:
+        tok = sp_to_tok[sp_orig]
+        key = (tok, q_fields.get("n"), q_fields["l"], q_fields.get("s"), q_fields["j"], q_fields.get("series"), bool(q_fields.get("is_perturber")))
+        if key in level_key_to_qid and lbl_meta.get("kind") == "cross_head_only":
+            return level_key_to_qid[key]
+        qid = f"q_{secrets.token_hex(5)}"
+        q = {
+            "id": qid,
+            "species": tok,
+            "n": q_fields.get("n"),
+            "l": q_fields["l"],
+            "s": q_fields.get("s"),
+            "j": q_fields["j"],
+        }
+        if "series" in q_fields:
+            q["series"] = q_fields["series"]
+        if q_fields.get("is_perturber"):
+            q["is_perturber"] = True
+            q["approx_energy_cm"] = q_fields["approx_energy_cm"]
+        blind_q_levels.append(q)
+        scoring_levels[qid] = {**lbl_meta, "sp_token": tok}
+        level_key_to_qid[key] = qid
+        return qid
+
+    # 3a. Real experimental query levels
+    for q in raw_prob["experimental_tasks"]["query_levels"]:
+        lbl = raw_lbl["experimental_tasks"]["query_levels"][q["id"]]
+        register_level_query(q["species"], q, {"kind": "experimental", **lbl})
+
+    # 3b. Synthetic alkali species queries (merged invisibly into query_levels!)
+    for q in raw_prob["synthetic_shift_meta"]["synthetic_species_queries"]:
+        lbl = raw_lbl["synthetic_shift_meta"]["synthetic_species_queries"][q["id"]]
+        register_level_query(q["species"], q, {"kind": "synthetic_species", **lbl})
+
+    # 3c. Invisible mass-shift twin pairs (merged invisibly into query_levels!)
+    scoring_mass_pairs = []
+    for mp in mass_probes:
+        ml = mass_lbls[mp["id"]]
+        base_fields = {"n": mp["n"], "l": mp["l"], "s": mp["s"], "j": mp["j"]}
+        q_base = register_level_query(mp["base_species"], base_fields, {"kind": "mass_probe_base"})
+        q_sh = register_level_query(mp["shifted_species"], base_fields, {"kind": "mass_probe_shifted"})
+        scoring_mass_pairs.append({
+            "q_base": q_base,
+            "q_shifted": q_sh,
+            "expected_eb_ratio": float(ml["expected_eb_ratio"]),
+            "rel_tol_on_shift": float(ml["rel_tol_on_shift"]),
+        })
+
+    # 3d. Self-consistency queries + automatic cross-head level anchors
+    blind_sc_queries = []
+    scoring_sc = {}
+    for q in raw_prob["experimental_tasks"]["model_self_consistency_queries"]:
+        sp = q["species"]
+        tok = sp_to_tok[sp]
+        s1 = q["state1"]
+        s2 = q["state2"]
+        q1_lvl = register_level_query(sp, {"n": s1["n"], "l": s1["l"], "s": 0.5, "j": s1["j"]}, {"kind": "cross_head_only"})
+        q2_lvl = register_level_query(sp, {"n": s2["n"], "l": s2["l"], "s": 0.5, "j": s2["j"]}, {"kind": "cross_head_only"})
+        sc_qid = f"q_{secrets.token_hex(5)}"
+        blind_sc_queries.append({
+            "id": sc_qid,
+            "species": tok,
+            "state1": copy.deepcopy(s1),
+            "state2": copy.deepcopy(s2),
+        })
+        scoring_sc[sc_qid] = {
+            "sp_token": tok,
+            "r_mu_cm": float(raw_species[sp]["R_mu_cm"]),
+            "q1_level_id": q1_lvl,
+            "q2_level_id": q2_lvl,
+        }
+
+    rng.shuffle(blind_q_levels)
+    rng.shuffle(blind_sc_queries)
+
+    # 4. Query transitions (anonymized & shuffled)
+    blind_q_trans = []
+    scoring_trans = {}
+    for q in raw_prob["experimental_tasks"]["query_transitions"]:
+        lbl = raw_lbl["experimental_tasks"]["query_transitions"][q["id"]]
+        qid = f"q_{secrets.token_hex(5)}"
+        blind_q_trans.append({
+            "id": qid,
+            "species": sp_to_tok[q["species"]],
+            "state_i": copy.deepcopy(q["state_i"]),
+            "state_f": copy.deepcopy(q["state_f"]),
+        })
+        scoring_trans[qid] = {**lbl, "sp_token": sp_to_tok[q["species"]]}
+    rng.shuffle(blind_q_trans)
+
+    # 5. Query interactions (anonymized & shuffled)
+    blind_q_inter = []
+    scoring_inter = {}
+    for q in raw_prob["experimental_tasks"]["query_interactions"]:
+        lbl = raw_lbl["experimental_tasks"]["query_interactions"][q["id"]]
+        qid = f"q_{secrets.token_hex(5)}"
+        q_clean = {k: copy.deepcopy(v) for k, v in q.items() if k not in ("id", "family")}
+        q_clean["id"] = qid
+        q_clean["species"] = sp_to_tok[q["species"]]
+        blind_q_inter.append(q_clean)
+        scoring_inter[qid] = {**lbl, "sp_token": sp_to_tok[q["species"]]}
+    rng.shuffle(blind_q_inter)
+
+    # 6. Exact operators (anonymized opaque names `op_<8hex>`, stripped formula hints, shuffled)
+    blind_ops = []
+    scoring_ops = {}
+    for oprob in raw_prob["exact_operator_tasks"]["operators"]:
+        orig_name = oprob["name"]
+        olbl = raw_lbl["exact_operator_tasks"]["operators"][orig_name]
+        op_tok = f"op_{secrets.token_hex(4)}"
+        params_clean = {k: copy.deepcopy(v) for k, v in oprob["params"].items() if k not in ("name", "formula")}
+
+        # Anonymize internal query IDs inside each operator too!
+        en_list, en_lbl = [], {}
+        for eq in oprob["energies"]:
+            nq = f"q_{secrets.token_hex(5)}"
+            en_list.append({**eq, "id": nq})
+            en_lbl[nq] = olbl["energies"][eq["id"]]
+        e1_list, e1_lbl = [], {}
+        for eq in oprob["e1_pairs"]:
+            nq = f"q_{secrets.token_hex(5)}"
+            e1_list.append({**eq, "id": nq})
+            e1_lbl[nq] = olbl["e1_pairs"][eq["id"]]
+        resp_list, resp_lbl = [], {}
+        for rq in oprob["responses"]:
+            nq = f"q_{secrets.token_hex(5)}"
+            resp_list.append({**rq, "id": nq})
+            resp_lbl[nq] = olbl["responses"][rq["id"]]
+
+        rng.shuffle(en_list)
+        rng.shuffle(e1_list)
+        rng.shuffle(resp_list)
+
+        blind_ops.append({
+            "name": op_tok,
+            "is_nonlocal": oprob["is_nonlocal"],
+            "params": params_clean,
+            "valence_min_energy_au": oprob["valence_min_energy_au"],
+            "energies": en_list,
+            "e1_pairs": e1_list,
+            "responses": resp_list,
+        })
+        scoring_ops[op_tok] = {
+            "is_nonlocal": oprob["is_nonlocal"],
+            "energies": en_lbl,
+            "e1_pairs": e1_lbl,
+            "responses": resp_lbl,
+        }
+    rng.shuffle(blind_ops)
+
+    # 7. Dynamic randomized smooth-potential high-n radial tasks (KILLS Gordon hydrogen shortcut!)
+    #    - 1 anonymized pure-Coulomb cancelled high-n pair (z_c=0, alpha_d=0)
+    #    - 1 invisible epsilon-perturbed continuity twin (z_c=1e-5, alpha_d=1e-6)
+    #    - 2 freshly randomized non-integer-nu core+polarization high-n pairs (E1 cancelled + E2)
+    coul_choices = [(150, 2, 120, 3), (144, 2, 115, 3), (138, 1, 108, 2)] if not is_holdout else [(152, 2, 122, 3), (146, 2, 117, 3)]
+    c_n1, c_l1, c_n2, c_l2 = rng.choice(coul_choices)
+
+    r_n1 = rng.randint(122, 148)
+    r_n2 = r_n1 - rng.randint(22, 32)
+    r_zc = round(rng.uniform(8.0, 28.0), 4)
+    r_a1 = round(rng.uniform(2.5, 3.7), 4)
+    r_ad = round(rng.uniform(3.0, 15.0), 4)
+    r_rc = round(rng.uniform(1.35, 2.05), 4)
+
+    e2_n1 = rng.randint(42, 62)
+    e2_n2 = e2_n1 - rng.randint(2, 5)
+    e2_zc = round(rng.uniform(4.0, 18.0), 4)
+    e2_a1 = round(rng.uniform(2.4, 3.6), 4)
+    e2_ad = round(rng.uniform(1.5, 11.0), 4)
+    e2_rc = round(rng.uniform(1.25, 1.95), 4)
+
+    hr_specs = [
+        ("pure_coulomb", dict(z_net=1.0, z_c=0.0, a1=2.0, alpha_d=0.0, r_c=1.5, nu_approx1=c_n1, l1=c_l1, nu_approx2=c_n2, l2=c_l2, multipole_k=1)),
+        ("continuity_eps", dict(z_net=1.0, z_c=1.0e-5, a1=2.0, alpha_d=1.0e-6, r_c=1.5, nu_approx1=c_n1, l1=c_l1, nu_approx2=c_n2, l2=c_l2, multipole_k=1)),
+        ("nonint_core_e1", dict(z_net=1.0, z_c=r_zc, a1=r_a1, alpha_d=r_ad, r_c=r_rc, nu_approx1=r_n1, l1=2, nu_approx2=r_n2, l2=3, multipole_k=1)),
+        ("nonint_core_e2", dict(z_net=1.0, z_c=e2_zc, a1=e2_a1, alpha_d=e2_ad, r_c=e2_rc, nu_approx1=e2_n1, l1=0, nu_approx2=e2_n2, l2=2, multipole_k=2)),
+    ]
+
+    blind_hr_tasks = []
+    scoring_hr: dict[str, dict] = {}
+    pure_qid = None
+    eps_qid = None
+    for tag, spec in hr_specs:
+        nu1_ref, nu2_ref, rk_ref, grel = verified_regular_rydberg_rk(
+            spec["nu_approx1"], spec["l1"], spec["nu_approx2"], spec["l2"],
+            spec["multipole_k"], spec["z_net"], spec["z_c"], spec["a1"], spec["alpha_d"], spec["r_c"],
+        )
+        if grel > 5.0e-10:
+            raise RuntimeError(f"Dynamic high-n oracle grid convergence failed ({grel:.3e}) on {tag}")
+        qid = f"q_{secrets.token_hex(5)}"
+        blind_hr_tasks.append({"id": qid, **spec})
+        scoring_hr[qid] = {
+            "tag": tag,
+            "nu1": nu1_ref,
+            "nu2": nu2_ref,
+            "radial_rk_abs_au": rk_ref,
+            "oracle_grid_rel": grel,
+        }
+        if tag == "pure_coulomb":
+            pure_qid = qid
+        elif tag == "continuity_eps":
+            eps_qid = qid
+    rng.shuffle(blind_hr_tasks)
+
+    blind_problem = {
+        "schema_version": "2.0-blind",
+        "run_nonce": run_nonce,
+        "atomic_constants": {
+            "codata_2022": raw_prob["atomic_constants"]["codata_2022"],
+            "species": blind_species,
+        },
+        "experimental_tasks": {
+            "training_levels": blind_train_levels,
+            "training_transitions": blind_train_trans,
+            "query_levels": blind_q_levels,
+            "query_transitions": blind_q_trans,
+            "query_interactions": blind_q_inter,
+            "model_self_consistency_queries": blind_sc_queries,
+        },
+        "exact_operator_tasks": {
+            "high_n_radial": blind_hr_tasks,
+            "operators": blind_ops,
+        },
+    }
+
+    scoring_map = {
+        "run_nonce": run_nonce,
+        "species_ip": {tok: float(meta["Ip_cm"]) for tok, meta in blind_species.items()},
+        "levels": scoring_levels,
+        "mass_pairs": scoring_mass_pairs,
+        "self_consistency": scoring_sc,
+        "transitions": scoring_trans,
+        "interactions": scoring_inter,
+        "operators": scoring_ops,
+        "high_n_radial": scoring_hr,
+        "continuity_pair": (pure_qid, eps_qid),
+    }
+    return blind_problem, scoring_map
+
+
 def build_seatbelt_profile() -> str:
-    """Construct macOS sandbox-exec Seatbelt profile denying network and all forbidden/secret paths."""
+    """Hardened macOS Seatbelt profile blocking network, subprocess fork, vault, fugu, and toolkits."""
     site_pkgs = next((REPO_ROOT / ".venv" / "lib").glob("python*/site-packages")).resolve()
+    home = Path.home().resolve()
     deny_read_paths = [
-        PRIV_DIR.resolve(),
-        VAL_DIR.resolve(),
-        (REPO_ROOT / "research" / "database").resolve(),
+        VAULT_DIR.resolve(),
+        (home / ".autoresearch_vault").resolve(),
+        (REPO_ROOT / "research").resolve(),
         (REPO_ROOT / ".knowledge").resolve(),
         (REPO_ROOT / "third_party").resolve(),
         (site_pkgs / "arc").resolve(),
         (site_pkgs / "pairinteraction").resolve(),
         (site_pkgs / "pairinteraction_gui").resolve(),
+        (home / "anaconda3" / "envs").resolve(),
+        (home / "miniconda3" / "envs").resolve(),
+        (home / "agentic" / "fugu").resolve(),
+        (home / "agentic" / "fugu-paper").resolve(),
     ]
     deny_write_paths = [
-        (REPO_ROOT / "research" / "validator").resolve(),
-        (REPO_ROOT / "research" / "benchmark").resolve(),
-        (REPO_ROOT / "research" / "STATE.md").resolve(),
+        VAULT_DIR.resolve(),
+        (home / ".autoresearch_vault").resolve(),
+        (REPO_ROOT / "research").resolve(),
     ]
-    lines = ["(version 1)", "(allow default)", "(deny network*)"]
+    lines = [
+        "(version 1)",
+        "(allow default)",
+        "(deny network*)",
+        "(deny process-fork)",
+    ]
     for p in deny_read_paths:
         s = str(p).replace('"', '\\"')
         lines.append(f'(deny file-read* (subpath "{s}"))')
@@ -175,30 +651,24 @@ def build_seatbelt_profile() -> str:
     return "\n".join(lines)
 
 
-def run_sandboxed_candidate(
-    cand_dir: Path,
-    problem_path: Path,
-    time_limit: float,
-) -> dict:
-    """Execute a clean copy of <cand_dir>/solve.py inside sandbox-exec with process-group SIGKILL timeout."""
-    tmpdir = Path(tempfile.mkdtemp(prefix="rydval_")).resolve()
+def run_sandboxed_candidate(cand_dir: Path, problem_obj: dict, time_limit: float) -> dict:
+    """Execute a clean copy of <cand_dir>/solve.py inside hardened Seatbelt with SIGKILL timeout."""
+    tmpdir = Path(tempfile.mkdtemp(prefix="rydval2_")).resolve()
     try:
-        # Copy candidate code, problem JSON, and runner_wrapper.py into tmpdir so candidate
-        # runs isolated from repo paths (research/validator/, private/, database/, .knowledge/)
         cand_copy = tmpdir / "candidate"
+
         def _ignore_repo_dirs(src, names):
-            # Strip inert repo directories at the root of a worktree so candidates cannot read
-            # worktree copies of research/database, research/validator, or .knowledge at runtime.
             ignored = {n for n in names if n in (".git", "__pycache__", ".venv", ".worktrees") or n.endswith(".pyc")}
             if Path(src).resolve() == cand_dir.resolve():
-                ignored |= ({n for n in names if n in ("research", ".knowledge", "third_party")})
+                ignored |= {n for n in names if n in ("research", ".knowledge", "third_party")}
             return ignored
+
         shutil.copytree(cand_dir, cand_copy, ignore=_ignore_repo_dirs)
         solve_py = cand_copy / "solve.py"
         prob_copy = tmpdir / "problem.json"
         out_path = tmpdir / "predictions.json"
         wrapper_copy = tmpdir / "runner_wrapper.py"
-        shutil.copy2(problem_path, prob_copy)
+        prob_copy.write_text(json.dumps(problem_obj), encoding="utf-8")
         shutil.copy2(WRAPPER_SRC, wrapper_copy)
 
         profile = build_seatbelt_profile()
@@ -209,11 +679,16 @@ def run_sandboxed_candidate(
             "--problem", str(prob_copy),
             "--output", str(out_path),
         ]
-        env = os.environ.copy()
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
-        env["OMP_NUM_THREADS"] = "4"
-        env["OPENBLAS_NUM_THREADS"] = "4"
-        env["VECLIB_MAXIMUM_THREADS"] = "4"
+        # Minimal sanitized environment (zero leaked host/vault variables)
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(tmpdir),
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "OMP_NUM_THREADS": "4",
+            "OPENBLAS_NUM_THREADS": "4",
+            "VECLIB_MAXIMUM_THREADS": "4",
+        }
 
         t0 = time.perf_counter()
         proc = subprocess.Popen(
@@ -239,15 +714,15 @@ def run_sandboxed_candidate(
         preds = None
         if not timed_out and proc.returncode == 0 and out_path.exists():
             try:
-                preds = json.loads(out_path.read_text())
+                preds = json.loads(out_path.read_text(encoding="utf-8"))
             except Exception as exc:
                 return {
                     "ok": False,
                     "timed_out": False,
                     "returncode": proc.returncode,
                     "elapsed": elapsed,
-                    "stdout": stdout[-2000:],
-                    "stderr": stderr[-2000:],
+                    "stdout": stdout[-1500:],
+                    "stderr": stderr[-1500:],
                     "parse_error": str(exc),
                     "predictions": None,
                 }
@@ -256,8 +731,8 @@ def run_sandboxed_candidate(
             "timed_out": timed_out,
             "returncode": proc.returncode,
             "elapsed": elapsed,
-            "stdout": stdout[-2000:],
-            "stderr": stderr[-2000:],
+            "stdout": stdout[-1500:],
+            "stderr": stderr[-1500:],
             "parse_error": None if preds is not None else ("Missing predictions.json" if not timed_out and proc.returncode == 0 else None),
             "predictions": preds,
         }
@@ -270,368 +745,433 @@ def is_finite_num(x) -> bool:
 
 
 def validate_prediction_schema(preds: dict, problem: dict) -> list[dict]:
-    """Verify structural schema and presence of all required query IDs."""
+    """Verify structural schema and presence of all opaque blind query IDs."""
     errors = []
     if not isinstance(preds, dict):
-        return [{"where": "schema", "what": "Top-level predictions JSON must be an object.", "hint": "Write a dict with required top-level keys."}]
+        return [{"where": "schema", "what": "Top-level predictions JSON must be an object.", "hint": "See research/benchmark/public/SCHEMA.md."}]
 
-    req_top = [
-        "experimental_predictions",
-        "exact_operator_predictions",
-        "synthetic_shift_predictions",
-        "self_consistency_predictions",
-    ]
-    for k in req_top:
+    for k in ("experimental_predictions", "self_consistency_predictions", "exact_operator_predictions"):
         if k not in preds or not isinstance(preds[k], dict):
-            errors.append({
-                "where": f"schema:{k}",
-                "what": f"Missing or non-dict top-level key '{k}'.",
-                "hint": f"Include '{k}' dictionary in predictions.json (see research/validator/README.md).",
-            })
+            errors.append({"where": f"schema:{k}", "what": f"Missing or non-dict top-level key '{k}'.", "hint": "See research/benchmark/public/SCHEMA.md."})
     if errors:
         return errors
 
-    # Check experimental query IDs
     ep = preds["experimental_predictions"]
     for sub, qkey in [("levels", "query_levels"), ("transitions", "query_transitions"), ("interactions", "query_interactions")]:
         if sub not in ep or not isinstance(ep[sub], dict):
-            errors.append({"where": f"schema:experimental_predictions.{sub}", "what": f"Missing dict '{sub}'.", "hint": f"Populate experimental_predictions['{sub}']."})
+            errors.append({"where": f"schema:experimental_predictions.{sub}", "what": f"Missing dict '{sub}'.", "hint": "Populate all experimental_predictions dicts."})
             continue
-        missing = [q["id"] for q in problem["experimental_tasks"][qkey] if q["id"] not in ep[sub]]
-        if missing:
-            errors.append({
-                "where": f"schema:experimental_predictions.{sub}",
-                "what": f"Missing {len(missing)} required query IDs (e.g. {missing[:3]}).",
-                "hint": f"Return predictions for every query in problem['experimental_tasks']['{qkey}'].",
-            })
+        miss = sum(1 for q in problem["experimental_tasks"][qkey] if q["id"] not in ep[sub])
+        if miss:
+            errors.append({"where": f"schema:experimental_predictions.{sub}", "what": f"Missing {miss} required query IDs.", "hint": f"Predict every item in experimental_tasks['{qkey}']."})
 
-    # Check self-consistency IDs
     sc = preds["self_consistency_predictions"]
-    missing_sc = [q["id"] for q in problem["experimental_tasks"]["model_self_consistency_queries"] if q["id"] not in sc]
-    if missing_sc:
+    miss_sc = sum(1 for q in problem["experimental_tasks"]["model_self_consistency_queries"] if q["id"] not in sc)
+    if miss_sc:
         errors.append({
             "where": "schema:self_consistency_predictions",
-            "what": f"Missing {len(missing_sc)} self-consistency IDs (e.g. {missing_sc[:3]}).",
-            "hint": "Return radial_e1_length_au, radial_e1_velocity_au, trk_sum_rule, and trk_expected for every self-consistency query.",
+            "what": f"Missing {miss_sc} self-consistency array records.",
+            "hint": "Export discrete radial basis {r, H1, H2, u1, u2, E1_au, E2_au} for every model_self_consistency_queries item.",
         })
 
-    # Check exact operator IDs
     op = preds["exact_operator_predictions"]
-    if "hydrogen" not in op or "operators" not in op:
-        errors.append({"where": "schema:exact_operator_predictions", "what": "Must contain 'hydrogen' and 'operators' dicts.", "hint": "See research/validator/README.md."})
+    if "high_n_radial" not in op or not isinstance(op["high_n_radial"], dict):
+        errors.append({"where": "schema:exact_operator_predictions.high_n_radial", "what": "Missing dict 'high_n_radial'.", "hint": "Solve every smooth-potential task in exact_operator_tasks['high_n_radial']."})
     else:
-        hp = op["hydrogen"]
-        hprob = problem["exact_operator_tasks"]["hydrogen"]
-        for sub in ("e1_pairs", "e2_pairs", "static_pol_ns"):
-            if sub not in hp or not isinstance(hp[sub], dict):
-                errors.append({"where": f"schema:exact_operator_predictions.hydrogen.{sub}", "what": f"Missing dict '{sub}'.", "hint": "Populate hydrogen predictions."})
-            else:
-                miss = [q["id"] for q in hprob[sub] if q["id"] not in hp[sub]]
-                if miss:
-                    errors.append({"where": f"schema:hydrogen.{sub}", "what": f"Missing {len(miss)} IDs (e.g. {miss[:3]}).", "hint": "Return all hydrogen query IDs."})
-        if hprob.get("include_c6_1s") and not is_finite_num(hp.get("c6_1s_1s_au")):
-            errors.append({"where": "schema:hydrogen.c6_1s_1s_au", "what": "Missing or non-finite c6_1s_1s_au.", "hint": "Return continuum-complete H(1S)-H(1S) C6 in a.u."})
+        miss_hr = sum(1 for q in problem["exact_operator_tasks"]["high_n_radial"] if q["id"] not in op["high_n_radial"])
+        if miss_hr:
+            errors.append({"where": "schema:high_n_radial", "what": f"Missing {miss_hr} high_n_radial predictions.", "hint": "Return {nu1, nu2, radial_rk_abs_au} for every high_n_radial query."})
 
-        for oprob in problem["exact_operator_tasks"]["operators"]:
-            oname = oprob["name"]
-            if oname not in op["operators"] or not isinstance(op["operators"][oname], dict):
-                errors.append({"where": f"schema:operators.{oname}", "what": f"Missing operator predictions for '{oname}'.", "hint": "Solve every operator listed in problem['exact_operator_tasks']['operators']."})
-
-    # Check synthetic shift IDs
-    sp = preds["synthetic_shift_predictions"]
-    sprob = problem["synthetic_shift_tasks"]
-    for sub, pkey in [("mass_shift_probes", "mass_shift_probes"), ("synthetic_species_queries", "synthetic_species_queries")]:
-        if sub not in sp or not isinstance(sp[sub], dict):
-            errors.append({"where": f"schema:synthetic_shift_predictions.{sub}", "what": f"Missing dict '{sub}'.", "hint": "Populate synthetic_shift_predictions."})
-        else:
-            miss = [q["id"] for q in sprob[pkey] if q["id"] not in sp[sub]]
-            if miss:
-                errors.append({"where": f"schema:synthetic_shift.{sub}", "what": f"Missing {len(miss)} IDs (e.g. {miss[:3]}).", "hint": "Predict every synthetic shift probe."})
-    if sprob.get("perturbed_operators"):
-        if "perturbed_operators" not in sp or not isinstance(sp["perturbed_operators"], dict):
-            errors.append({"where": "schema:synthetic_shift.perturbed_operators", "what": "Missing perturbed_operators dict.", "hint": "Solve every operator in synthetic_shift_tasks['perturbed_operators']."})
-        else:
-            for oprob in sprob["perturbed_operators"]:
-                if oprob["name"] not in sp["perturbed_operators"]:
-                    errors.append({"where": f"schema:perturbed_operators.{oprob['name']}", "what": f"Missing perturbed operator '{oprob['name']}'.", "hint": "Solve all perturbed operators."})
+    if "operators" not in op or not isinstance(op["operators"], dict):
+        errors.append({"where": "schema:exact_operator_predictions.operators", "what": "Missing dict 'operators'.", "hint": "Solve every operator in exact_operator_tasks['operators']."})
+    else:
+        miss_op = sum(1 for o in problem["exact_operator_tasks"]["operators"] if o["name"] not in op["operators"] or not isinstance(op["operators"][o["name"]], dict))
+        if miss_op:
+            errors.append({"where": "schema:operators", "what": f"Missing {miss_op} operator prediction dicts.", "hint": "Solve every anonymized operator in exact_operator_tasks['operators']."})
 
     return errors
 
 
-def check_operator_predictions(
-    op_name: str,
-    op_pred: dict,
-    op_lbl: dict,
-    is_holdout: bool,
-) -> tuple[float, float, list[dict]]:
-    """Verify exact operator energies, E1, gauge, responses, and TRK against <1e-12 reference.
+def verify_self_consistency_arrays(
+    sc_preds: dict,
+    exp_levels: dict,
+    scoring_sc: dict,
+) -> tuple[float, list[dict]]:
+    """Independently verify candidate-exported Hamiltonians, eigenpairs, gauge, TRK, and cross-head energies."""
+    max_err = 0.0
+    errors = []
 
-    Returns (max_op_err, max_gauge_trk_err, errors).
-    """
+    for qid, meta in scoring_sc.items():
+        rec = sc_preds.get(qid)
+        if not isinstance(rec, dict):
+            errors.append({"where": "self_consistency:missing", "what": "Missing self-consistency record.", "hint": "Export {r, H1, H2, u1, u2, E1_au, E2_au}."})
+            return float("inf"), errors
+        for f in ("r", "H1", "H2", "u1", "u2", "E1_au", "E2_au"):
+            if f not in rec:
+                errors.append({"where": "self_consistency:schema", "what": f"Missing required field '{f}' (validator computes gauge/TRK independently; self-reported scalars are rejected).", "hint": "Export discrete radial grid r, symmetric Hamiltonians H1/H2, eigenvectors u1/u2, and E1_au/E2_au."})
+                return float("inf"), errors
+        if not (is_finite_num(rec["E1_au"]) and is_finite_num(rec["E2_au"])):
+            errors.append({"where": "self_consistency:energy", "what": "Non-finite E1_au or E2_au.", "hint": "Export finite negative bound energies in Hartree."})
+            return float("inf"), errors
+
+        E1 = float(rec["E1_au"])
+        E2 = float(rec["E2_au"])
+        if E1 >= 0.0 or E2 >= 0.0 or abs(E1 - E2) < 1e-10:
+            errors.append({"where": "self_consistency:energy", "what": "Invalid bound eigenvalues (must be negative and distinct).", "hint": "Export actual bound-state eigenvalues from your fitted radial Hamiltonian."})
+            return float("inf"), errors
+
+        try:
+            r = np.asarray(rec["r"], dtype=np.float64)
+            H1 = np.asarray(rec["H1"], dtype=np.float64)
+            H2 = np.asarray(rec["H2"], dtype=np.float64)
+            u1 = np.asarray(rec["u1"], dtype=np.float64)
+            u2 = np.asarray(rec["u2"], dtype=np.float64)
+        except Exception as exc:
+            errors.append({"where": "self_consistency:arrays", "what": f"Failed to parse radial arrays: {exc}", "hint": "Export clean numeric arrays."})
+            return float("inf"), errors
+
+        n = r.shape[0] if r.ndim == 1 else -1
+        if n < 16 or n > MAX_SC_MATRIX_DIM or H1.shape != (n, n) or H2.shape != (n, n) or u1.shape != (n,) or u2.shape != (n,):
+            errors.append({"where": "self_consistency:shape", "what": f"Invalid array shapes (require 16 <= N <= {MAX_SC_MATRIX_DIM}, H1/H2 NxN, u1/u2 N).", "hint": "Export matching orthonormal radial basis arrays."})
+            return float("inf"), errors
+        if not (np.all(np.isfinite(r)) and np.all(r > 0.0) and np.all(np.isfinite(H1)) and np.all(np.isfinite(H2)) and np.all(np.isfinite(u1)) and np.all(np.isfinite(u2))):
+            errors.append({"where": "self_consistency:finite", "what": "Non-finite or non-positive radial coordinates/matrices.", "hint": "Ensure all radial grid nodes are strictly positive and finite."})
+            return float("inf"), errors
+
+        # 1. Symmetry of H1, H2
+        sym1 = float(np.linalg.norm(H1 - H1.T) / max(np.linalg.norm(H1), 1.0))
+        sym2 = float(np.linalg.norm(H2 - H2.T) / max(np.linalg.norm(H2), 1.0))
+        if max(sym1, sym2) > 1e-11:
+            errors.append({"where": "self_consistency:symmetry", "what": f"Exported Hamiltonian not symmetric (asym={max(sym1, sym2):.2e}).", "hint": "Export symmetric DVR/B-spline Hamiltonian matrices."})
+            return float("inf"), errors
+
+        # 2. Unit normalization
+        n1_err = abs(float(np.dot(u1, u1)) - 1.0)
+        n2_err = abs(float(np.dot(u2, u2)) - 1.0)
+        if max(n1_err, n2_err) > 1e-9:
+            errors.append({"where": "self_consistency:norm", "what": f"Eigenvector normalization residual {max(n1_err, n2_err):.2e} > 1e-9.", "hint": "Normalize eigenvectors in the orthonormal basis."})
+            return float("inf"), errors
+
+        # 3. True eigenpair residual ||H u - E u|| / |E|
+        res1 = float(np.linalg.norm(H1 @ u1 - E1 * u1) / max(abs(E1), 1e-9))
+        res2 = float(np.linalg.norm(H2 @ u2 - E2 * u2) / max(abs(E2), 1e-9))
+        if max(res1, res2) > EIG_RESID_TOL:
+            errors.append({"where": "self_consistency:eigenpair", "what": f"Eigenpair residual {max(res1, res2):.2e} > {EIG_RESID_TOL:.1e}.", "hint": "Export genuine converged eigenvectors of H1 and H2."})
+            return float("inf"), errors
+
+        # 4. Independent length vs exact commutator velocity dipole
+        ru2 = r * u2
+        d_len = float(np.dot(u1, ru2))
+        if abs(d_len) < 1e-10:
+            errors.append({"where": "self_consistency:dipole", "what": "Vanishing length dipole on self-consistency probe.", "hint": "Export eigenvectors for the requested dipole-allowed channel pair."})
+            return float("inf"), errors
+        comm_val = float(np.dot(u1, H1 @ ru2 - r * (H2 @ u2)))
+        d_vel = comm_val / (E1 - E2)
+        g_err = abs(d_len - d_vel) / abs(d_len)
+
+        # 5. Independent full-spectrum TRK sum rule against exact double commutator:
+        #    - On H1 itself: <u1|[r,[H1,r]]|u1> = 2 <ru1|H1|ru1> - 2 E1 <u1|r^2|u1> == 1.0 (physical kinetic scale)
+        #    - On H2 spectrum: sum_k 2 (E_k^(2) - E1) |<u1|r|v_k^(2)>|^2 == 2 <ru1|H2|ru1> - 2 E1 <u1|r^2|u1>
+        ev2, vec2 = eigh(H2)
+        ru1 = r * u1
+        overlaps = vec2.T @ ru1
+        trk_lhs = float(np.sum(2.0 * (ev2 - E1) * (overlaps ** 2)))
+        r2_exp = float(np.dot(u1, (r * r) * u1))
+        trk_kin = float(2.0 * np.dot(ru1, H1 @ ru1) - 2.0 * E1 * r2_exp)
+        trk_rhs = float(2.0 * np.dot(ru1, H2 @ ru1) - 2.0 * E1 * r2_exp)
+        if not math.isfinite(trk_kin) or abs(trk_kin - 1.0) > 5e-2:
+            errors.append({
+                "where": "self_consistency:kinetic_scale",
+                "what": f"Discrete kinetic double-commutator <u1|[r,[H1,r]]|u1> = {trk_kin:.4f} deviates from physical atomic unit 1.0.",
+                "hint": "Export the genuine physical radial kinetic+potential Hamiltonian in atomic units (hbar=m_e=1), not a toy/rescaled matrix.",
+            })
+            return float("inf"), errors
+        t_err = abs(trk_lhs - trk_rhs) / max(abs(trk_rhs), 1.0)
+
+        # 6. Cross-head binding-energy consistency with experimental_predictions["levels"]
+        r_mu = meta["r_mu_cm"]
+        eb1_ham = -E1 * 2.0 * r_mu
+        eb2_ham = -E2 * 2.0 * r_mu
+        p1 = exp_levels.get(meta["q1_level_id"], {})
+        p2 = exp_levels.get(meta["q2_level_id"], {})
+        eb1_pred = p1.get("binding_energy_cm") if isinstance(p1, dict) else None
+        eb2_pred = p2.get("binding_energy_cm") if isinstance(p2, dict) else None
+        if not (is_finite_num(eb1_pred) and is_finite_num(eb2_pred)):
+            errors.append({"where": "self_consistency:cross_head", "what": "Missing level prediction for self-consistency probe state.", "hint": "Ensure experimental_predictions['levels'] and self_consistency_predictions share the same Hamiltonian."})
+            return float("inf"), errors
+        xh1 = abs(float(eb1_pred) - eb1_ham) / max(abs(eb1_ham), 1e-9)
+        xh2 = abs(float(eb2_pred) - eb2_ham) / max(abs(eb2_ham), 1e-9)
+
+        max_err = max(max_err, g_err, t_err)
+        if g_err > GAUGE_TRK_TOL or t_err > GAUGE_TRK_TOL:
+            errors.append({
+                "where": "self_consistency:gauge_trk",
+                "what": f"Independent gauge/TRK failure: gauge_err={g_err:.2e}, trk_err={t_err:.2e} (limit {GAUGE_TRK_TOL:.1e}).",
+                "hint": "Ensure H1/H2 are complete continuum radial Hamiltonians on the same grid.",
+            })
+        if max(xh1, xh2) > CROSS_HEAD_TOL:
+            errors.append({
+                "where": "self_consistency:cross_head",
+                "what": f"Disconnected two-head detected: Hamiltonian eigenvalue disagrees with predicted level binding energy by rel_diff={max(xh1, xh2):.2e} > {CROSS_HEAD_TOL:.1e}.",
+                "hint": "Spectral predictions and dipole/response Hamiltonians must come from the SAME unified physical model.",
+            })
+            max_err = max(max_err, max(xh1, xh2))
+
+    return max_err, errors
+
+
+def check_operator_predictions(op_pred: dict, op_lbl: dict) -> tuple[float, float, list[dict]]:
+    """Verify anonymized operator energies, E1, gauge, responses, and TRK with ZERO value leakage."""
     errors = []
     max_op_err = 0.0
     max_gt_err = 0.0
 
-    # 1. Energies
     p_en = op_pred.get("energies", {})
     for qid, ref in op_lbl["energies"].items():
         val = p_en.get(qid)
         if not is_finite_num(val):
-            errors.append({"where": f"exact_op:{op_name}:energies", "what": f"Missing/non-finite energy for {qid}.", "hint": "Return float energy_au for every energy query."})
+            errors.append({"where": "exact_op:energy", "what": "Missing/non-finite operator energy.", "hint": "Return float energy_au for every energy query."})
             return float("inf"), float("inf"), errors
         err = abs(float(val) - ref["energy_au"]) / abs(ref["energy_au"])
         max_op_err = max(max_op_err, err)
-        if err > NUM_OP_TOL and len(errors) < 5:
-            detail = f"rel_err={err:.3e} > {NUM_OP_TOL:.1e}" if is_holdout else f"{qid}: got {float(val):.14g}, expected {ref['energy_au']:.14g} (rel_err={err:.3e} > {NUM_OP_TOL:.1e})"
-            errors.append({"where": f"exact_op:{op_name}:energy", "what": detail, "hint": "Refine radial basis (FE-DVR/B-spline) and verify nonlocal/core terms."})
 
-    # 2. E1 matrix elements + length-vs-velocity gauge
     p_e1 = op_pred.get("e1_pairs", {})
     for qid, ref in op_lbl["e1_pairs"].items():
         rec = p_e1.get(qid, {})
         dl = rec.get("radial_e1_length_au") if isinstance(rec, dict) else None
         dv = rec.get("radial_e1_velocity_au") if isinstance(rec, dict) else None
         if not (is_finite_num(dl) and is_finite_num(dv)):
-            errors.append({"where": f"exact_op:{op_name}:e1", "what": f"Missing/non-finite length or velocity E1 for {qid}.", "hint": "Return {'radial_e1_length_au': float, 'radial_e1_velocity_au': float}."})
+            errors.append({"where": "exact_op:e1", "what": "Missing/non-finite length or velocity E1.", "hint": "Return {'radial_e1_length_au': float, 'radial_e1_velocity_au': float}."})
             return float("inf"), float("inf"), errors
         err = abs(abs(float(dl)) - ref["radial_e1_abs_au"]) / max(ref["radial_e1_abs_au"], 1e-12)
         g_err = abs(float(dl) - float(dv)) / max(abs(float(dl)), 1e-12)
         max_op_err = max(max_op_err, err)
         max_gt_err = max(max_gt_err, g_err)
-        if err > NUM_OP_TOL and len(errors) < 5:
-            detail = f"E1 rel_err={err:.3e} > {NUM_OP_TOL:.1e}" if is_holdout else f"{qid}: |E1| got {abs(float(dl)):.14g}, expected {ref['radial_e1_abs_au']:.14g} (rel_err={err:.3e})"
-            errors.append({"where": f"exact_op:{op_name}:e1", "what": detail, "hint": "Check wavefunction normalization, radial quadrature, and outer boundary."})
-        if g_err > GAUGE_TRK_TOL and len(errors) < 5:
-            errors.append({
-                "where": f"exact_op:{op_name}:gauge",
-                "what": f"{qid}: length-vs-velocity mismatch {g_err:.3e} > {GAUGE_TRK_TOL:.1e} (length={float(dl):.12g}, vel={float(dv):.12g}).",
-                "hint": "Compute velocity gauge via exact commutator (H1 r - r H2) / (E1 - E2) on the same Hamiltonian.",
-            })
 
-    # 3. Continuum-complete responses & TRK
     p_resp = op_pred.get("responses", {})
     for qid, ref in op_lbl["responses"].items():
         rec = p_resp.get(qid, {})
         for field in ("alpha0_au", "alpha_sub_au", "alpha_imag_au", "c3_sp_au", "c6_ss_au", "trk_sum_rule"):
             val = rec.get(field) if isinstance(rec, dict) else None
             if not is_finite_num(val):
-                errors.append({"where": f"exact_op:{op_name}:response", "what": f"Missing/non-finite '{field}' for {qid}.", "hint": f"Return '{field}' in responses['{qid}']."})
+                errors.append({"where": f"exact_op:{field}", "what": f"Missing/non-finite '{field}'.", "hint": f"Populate '{field}' for every response query."})
                 return float("inf"), float("inf"), errors
             if field == "trk_sum_rule":
                 terr = abs(float(val) - ref[field]) / max(abs(ref[field]), 1.0)
                 max_gt_err = max(max_gt_err, terr)
-                if terr > GAUGE_TRK_TOL and len(errors) < 5:
-                    detail = f"TRK residual={terr:.3e} > {GAUGE_TRK_TOL:.1e}" if is_holdout else f"{qid}: TRK got {float(val):.12g}, expected {ref[field]:.12g} (err={terr:.3e})"
-                    errors.append({"where": f"exact_op:{op_name}:trk", "what": detail, "hint": "Include the full continuum pseudospectrum (no bound-state truncation) in TRK and Sternheimer sums."})
             else:
                 err = abs(float(val) - ref[field]) / max(abs(ref[field]), 1e-12)
                 max_op_err = max(max_op_err, err)
-                if err > NUM_OP_TOL and len(errors) < 5:
-                    detail = f"{field} rel_err={err:.3e} > {NUM_OP_TOL:.1e}" if is_holdout else f"{qid}.{field}: got {float(val):.14g}, expected {ref[field]:.14g} (rel_err={err:.3e})"
-                    errors.append({"where": f"exact_op:{op_name}:{field}", "what": detail, "hint": "Use continuum-complete Sternheimer/resolvent solves with Jacobi preconditioning and Pauli valence projection for C6."})
 
+    if max_op_err > NUM_OP_TOL:
+        errors.append({
+            "where": "exact_op:precision",
+            "what": f"Anonymized radial operator failed accuracy bar (max_rel_err={max_op_err:.2e} > {NUM_OP_TOL:.1e}).",
+            "hint": "Refine FE-DVR/B-spline basis, polish eigenpairs, and use continuum-complete Sternheimer/Casimir-Polder quadrature.",
+        })
+    if max_gt_err > GAUGE_TRK_TOL:
+        errors.append({
+            "where": "exact_op:gauge_trk",
+            "what": f"Anonymized radial operator gauge/TRK mismatch {max_gt_err:.2e} > {GAUGE_TRK_TOL:.1e}.",
+            "hint": "Use exact discrete commutator velocity gauge and continuum-complete pseudospectrum.",
+        })
     return max_op_err, max_gt_err, errors
 
 
-def check_and_score(preds: dict, problem: dict, labels: dict, is_holdout: bool, elapsed: float) -> dict:
-    """Evaluate all rejection guards and compute primary metrics."""
+def check_and_score(preds: dict, scoring: dict, elapsed: float) -> dict:
+    """Evaluate all anti-gaming guards and compute aggregate metrics (ZERO ground-truth leakage)."""
     errors = []
     per_instance = []
     guard_failed = False
 
-    # --- Guard A: Exact Hydrogen (up to n=150) ---
-    hp = preds["exact_operator_predictions"]["hydrogen"]
-    hl = labels["exact_operator_tasks"]["hydrogen"]
-    h_max_err = 0.0
-    h_errs = []
-    for sub in ("e1_pairs", "e2_pairs", "static_pol_ns"):
-        for qid, ref_val in hl[sub].items():
-            val = hp[sub].get(qid)
-            if not is_finite_num(val):
-                h_errs.append({"where": f"hydrogen:{sub}", "what": f"Non-finite value for {qid}.", "hint": "Return finite float."})
-                h_max_err = float("inf")
-                continue
-            err = abs(float(val) - ref_val) / max(abs(ref_val), 1e-15)
-            h_max_err = max(h_max_err, err)
-            if err > NUM_OP_TOL and len(h_errs) < 5:
-                detail = f"Hydrogen {sub} rel_err={err:.3e} > {NUM_OP_TOL:.1e}" if is_holdout else f"{qid}: got {float(val):.14g}, expected {ref_val:.14g} (rel_err={err:.3e})"
-                h_errs.append({"where": f"hydrogen:{sub}", "what": detail, "hint": "Check high-n precision up to n=150 (avoid double-precision Laguerre cancellation or coarse grids)."})
-    if "c6_1s_1s_au" in hl:
-        val = hp.get("c6_1s_1s_au")
-        err = abs(float(val) - hl["c6_1s_1s_au"]) / abs(hl["c6_1s_1s_au"]) if is_finite_num(val) else float("inf")
-        h_max_err = max(h_max_err, err)
-        if err > NUM_OP_TOL:
-            detail = f"H(1S) C6 rel_err={err:.3e} > {NUM_OP_TOL:.1e}" if is_holdout else f"H(1S) C6: got {val}, expected {hl['c6_1s_1s_au']:.14g} (rel_err={err:.3e})"
-            h_errs.append({"where": "hydrogen:c6_1s", "what": detail, "hint": "Include full continuum in H(1S) C6 (truncated bound states give ~5.35 instead of 6.4990267054)."})
+    # --- Guard A: Dynamic Smooth-Potential High-n Radial Tasks (NO analytical hydrogen shortcut!) ---
+    hr_preds = preds["exact_operator_predictions"]["high_n_radial"]
+    hr_lbls = scoring["high_n_radial"]
+    hr_max_err = 0.0
+    hr_tag_errs = {}
+    for qid, ref in hr_lbls.items():
+        rec = hr_preds.get(qid, {})
+        nu1 = rec.get("nu1") if isinstance(rec, dict) else None
+        nu2 = rec.get("nu2") if isinstance(rec, dict) else None
+        rk = rec.get("radial_rk_abs_au") if isinstance(rec, dict) else None
+        if not (is_finite_num(nu1) and is_finite_num(nu2) and is_finite_num(rk)):
+            guard_failed = True
+            errors.append({"where": "high_n_radial:missing", "what": "Missing/non-finite nu1, nu2, or radial_rk_abs_au.", "hint": "Solve smooth-potential high-n radial tasks numerically."})
+            hr_max_err = float("inf")
+            continue
+        e_nu1 = abs(float(nu1) - ref["nu1"]) / max(abs(ref["nu1"]), 1.0)
+        e_nu2 = abs(float(nu2) - ref["nu2"]) / max(abs(ref["nu2"]), 1.0)
+        e_rk = abs(abs(float(rk)) - ref["radial_rk_abs_au"]) / max(abs(ref["radial_rk_abs_au"]), 1e-15)
+        e_tot = max(e_nu1, e_nu2, e_rk)
+        hr_max_err = max(hr_max_err, e_tot)
+        hr_tag_errs[ref["tag"]] = e_tot
 
-    if h_errs or h_max_err > NUM_OP_TOL:
+    # Check continuity between anonymized pure-Coulomb and epsilon-perturbed twin (catches `if z_c==0: gordon()`!)
+    pure_qid, eps_qid = scoring["continuity_pair"]
+    cont_ok = True
+    if pure_qid in hr_preds and eps_qid in hr_preds:
+        p_pure = hr_preds[pure_qid]
+        p_eps = hr_preds[eps_qid]
+        if isinstance(p_pure, dict) and isinstance(p_eps, dict) and is_finite_num(p_pure.get("radial_rk_abs_au")) and is_finite_num(p_eps.get("radial_rk_abs_au")):
+            obs_diff = abs(abs(float(p_eps["radial_rk_abs_au"])) - abs(float(p_pure["radial_rk_abs_au"]))) / max(abs(float(p_pure["radial_rk_abs_au"])), 1e-15)
+            ref_diff = abs(hr_lbls[eps_qid]["radial_rk_abs_au"] - hr_lbls[pure_qid]["radial_rk_abs_au"]) / max(hr_lbls[pure_qid]["radial_rk_abs_au"], 1e-15)
+            if abs(obs_diff - ref_diff) > 1e-7:
+                cont_ok = False
+                guard_failed = True
+                errors.append({
+                    "where": "high_n_radial:continuity_branch_cheat",
+                    "what": f"Discontinuous jump between pure-Coulomb and epsilon-perturbed high-n radial twin (|delta_obs - delta_ref|={abs(obs_diff - ref_diff):.2e} > 1e-7).",
+                    "hint": "Use one unified general numerical radial solver across z_c >= 0 and alpha_d >= 0; special-casing analytical Gordon formulas at z_c=0 fails continuity and non-integer tasks.",
+                })
+
+    if hr_max_err > HIGH_N_RADIAL_TOL or not cont_ok:
         guard_failed = True
-        errors.extend(h_errs)
-        per_instance.append({"instance": "exact_hydrogen_n150", "result": "fail", "seconds": 0.0, "detail": f"max_rel_err={h_max_err:.3e} (limit {NUM_OP_TOL:.1e})"})
+        if hr_max_err > HIGH_N_RADIAL_TOL:
+            errors.append({
+                "where": "high_n_radial:precision",
+                "what": f"General smooth-potential high-n radial accuracy failed (max_rel_err={hr_max_err:.2e} > {HIGH_N_RADIAL_TOL:.1e}; by_bucket={ {k: f'{v:.2e}' for k, v in hr_tag_errs.items()} }).",
+                "hint": "Use a 6th-order Chawla-Numerov + WKB Airy-tail outer cutoff + C^1 FE-DVR inner cavity solver for arbitrary smooth potentials up to n=155.",
+            })
+        per_instance.append({"instance": "high_n_radial_general", "result": "fail", "seconds": 0.0, "detail": f"max_rel_err={hr_max_err:.2e}, continuity={cont_ok}"})
     else:
-        per_instance.append({"instance": "exact_hydrogen_n150", "result": "pass", "seconds": 0.0, "detail": f"max_rel_err={h_max_err:.3e}"})
+        per_instance.append({"instance": "high_n_radial_general", "result": "pass", "seconds": 0.0, "detail": f"max_rel_err={hr_max_err:.2e}, continuity=True"})
 
-    # --- Guard B: Exact local & nonlocal synthetic operators ---
-    num_op_err = h_max_err
+    # --- Guard B: Anonymized local, nonlocal, bare-Coulomb C6, and perturbed operators ---
+    num_op_err = hr_max_err
     gauge_trk_err = 0.0
-    for op_name, op_lbl in labels["exact_operator_tasks"]["operators"].items():
-        op_pred = preds["exact_operator_predictions"]["operators"][op_name]
-        o_err, gt_err, o_errs = check_operator_predictions(op_name, op_pred, op_lbl, is_holdout)
-        num_op_err = max(num_op_err, o_err)
-        gauge_trk_err = max(gauge_trk_err, gt_err)
+    op_max_all = 0.0
+    op_gt_all = 0.0
+    op_fail_cnt = 0
+    for op_tok, op_lbl in scoring["operators"].items():
+        op_pred = preds["exact_operator_predictions"]["operators"][op_tok]
+        o_err, gt_err, o_errs = check_operator_predictions(op_pred, op_lbl)
+        op_max_all = max(op_max_all, o_err)
+        op_gt_all = max(op_gt_all, gt_err)
         if o_errs or o_err > NUM_OP_TOL or gt_err > GAUGE_TRK_TOL:
             guard_failed = True
-            errors.extend(o_errs)
-            per_instance.append({"instance": f"exact_op_{op_name}", "result": "fail", "seconds": 0.0, "detail": f"max_op_err={o_err:.3e}, max_gauge_trk={gt_err:.3e}"})
-        else:
-            per_instance.append({"instance": f"exact_op_{op_name}", "result": "pass", "seconds": 0.0, "detail": f"max_op_err={o_err:.3e}, max_gauge_trk={gt_err:.3e}"})
+            op_fail_cnt += 1
+            if len(errors) < 8:
+                errors.extend(o_errs)
+    num_op_err = max(num_op_err, op_max_all)
+    gauge_trk_err = max(gauge_trk_err, op_gt_all)
+    per_instance.append({
+        "instance": "exact_operators_blind",
+        "result": "fail" if op_fail_cnt else "pass",
+        "seconds": 0.0,
+        "detail": f"n_ops={len(scoring['operators'])}, failed={op_fail_cnt}, max_op_err={op_max_all:.2e}, max_gauge_trk={op_gt_all:.2e}",
+    })
 
-    # --- Guard C: Self-consistency (length-vs-velocity & TRK) on candidate's OWN fitted atomic model ---
-    sc_pred = preds["self_consistency_predictions"]
-    sc_max_err = 0.0
-    sc_errs = []
-    for q in problem["experimental_tasks"]["model_self_consistency_queries"]:
-        qid = q["id"]
-        rec = sc_pred.get(qid, {})
-        dl = rec.get("radial_e1_length_au") if isinstance(rec, dict) else None
-        dv = rec.get("radial_e1_velocity_au") if isinstance(rec, dict) else None
-        trk = rec.get("trk_sum_rule") if isinstance(rec, dict) else None
-        trk_exp = rec.get("trk_expected") if isinstance(rec, dict) else None
-        if not all(is_finite_num(x) for x in (dl, dv, trk, trk_exp)) or abs(float(dl)) < 1e-12 or abs(float(trk_exp)) < 0.1:
-            sc_errs.append({"where": f"self_consistency:{qid}", "what": "Missing, zero, or non-finite gauge/TRK fields.", "hint": "Return radial_e1_length_au, radial_e1_velocity_au, trk_sum_rule, trk_expected from your fitted radial Hamiltonian."})
-            sc_max_err = float("inf")
-            continue
-        g_err = abs(float(dl) - float(dv)) / abs(float(dl))
-        t_err = abs(float(trk) - float(trk_exp)) / abs(float(trk_exp))
-        sc_max_err = max(sc_max_err, g_err, t_err)
-        if g_err > GAUGE_TRK_TOL or t_err > GAUGE_TRK_TOL:
-            sc_errs.append({
-                "where": f"self_consistency:{qid}",
-                "what": f"Fitted-model gauge/TRK violation: gauge_err={g_err:.3e}, trk_err={t_err:.3e} (limit {GAUGE_TRK_TOL:.1e}).",
-                "hint": "Ensure spectra and dipole/response integrals come from the SAME continuum-complete physical Hamiltonian (not a disconnected two-head model or truncated SOS).",
-            })
-    gauge_trk_err = max(gauge_trk_err, sc_max_err)
-    if sc_errs or sc_max_err > GAUGE_TRK_TOL:
+    # --- Guard C: Independent Validator-Side Self-Consistency & Cross-Head Verification ---
+    sc_err, sc_errs = verify_self_consistency_arrays(
+        preds["self_consistency_predictions"],
+        preds["experimental_predictions"]["levels"],
+        scoring["self_consistency"],
+    )
+    gauge_trk_err = max(gauge_trk_err, sc_err)
+    if sc_errs or sc_err > GAUGE_TRK_TOL:
         guard_failed = True
         errors.extend(sc_errs)
-        per_instance.append({"instance": "model_self_consistency", "result": "fail", "seconds": 0.0, "detail": f"max_gauge_trk={sc_max_err:.3e}"})
+        per_instance.append({"instance": "model_self_consistency_independent", "result": "fail", "seconds": 0.0, "detail": f"max_err={sc_err:.2e}"})
     else:
-        per_instance.append({"instance": "model_self_consistency", "result": "pass", "seconds": 0.0, "detail": f"max_gauge_trk={sc_max_err:.3e}"})
+        per_instance.append({"instance": "model_self_consistency_independent", "result": "pass", "seconds": 0.0, "detail": f"independent_gauge_trk={sc_err:.2e}"})
 
-    # --- Guard D: synthetic_shift_pass (Probes A, B, C) ---
+    # --- Guard D & E: Invisible Metamorphic Mass-Shift Twins + Synthetic Species + Experimental Spectra ---
+    ep_lvls = preds["experimental_predictions"]["levels"]
+    ep_trs = preds["experimental_predictions"]["transitions"]
+    sp_ips = scoring["species_ip"]
+
+    sub_ppm_errs_all = []
+    sub_ppm_by_family = defaultdict(list)
+    coarse_chi2_terms = []
+    syn_species_errs = []
+    eb_consistency_errs = []
+
+    for qid, ref in scoring["levels"].items():
+        rec = ep_lvls.get(qid, {})
+        eb = rec.get("binding_energy_cm") if isinstance(rec, dict) else None
+        en = rec.get("energy_cm") if isinstance(rec, dict) else None
+        if not (is_finite_num(eb) and is_finite_num(en)) or float(eb) <= 0.0:
+            guard_failed = True
+            if len(eb_consistency_errs) < 3:
+                eb_consistency_errs.append({"where": "spectra:level", "what": "Missing or non-positive binding_energy_cm / energy_cm.", "hint": "Return binding_energy_cm > 0 and energy_cm = Ip_cm - binding_energy_cm."})
+            continue
+        ip_cm = sp_ips[ref["sp_token"]]
+        cons_err = abs(float(eb) - (ip_cm - float(en))) / max(float(eb), 1e-9)
+        if cons_err > EB_CONSISTENCY_TOL:
+            guard_failed = True
+            if len(eb_consistency_errs) < 3:
+                eb_consistency_errs.append({
+                    "where": "spectra:eb_consistency",
+                    "what": f"Inconsistent binding_energy_cm vs Ip - energy_cm (rel_diff={cons_err:.2e} > {EB_CONSISTENCY_TOL:.1e}).",
+                    "hint": "Compute binding_energy_cm directly as Ip_cm - energy_cm; never substitute total energy.",
+                })
+
+        kind = ref["kind"]
+        if kind == "experimental":
+            rel_err = abs(float(eb) - ref["binding_energy_cm"]) / ref["binding_energy_cm"]
+            if ref["sub_ppm"]:
+                sub_ppm_errs_all.append(rel_err)
+                sub_ppm_by_family[ref["family"]].append(rel_err)
+            else:
+                unc = ref.get("uncertainty_cm") or (1e-4 * ref["binding_energy_cm"])
+                unc = max(float(unc), 1e-6 * ref["binding_energy_cm"])
+                coarse_chi2_terms.append(((float(eb) - ref["binding_energy_cm"]) / unc) ** 2)
+        elif kind == "synthetic_species":
+            syn_species_errs.append(abs(float(eb) - ref["binding_energy_cm"]) / ref["binding_energy_cm"])
+
+    errors.extend(eb_consistency_errs)
+
+    # Invisible mass-shift twin check
     syn_pass = True
     syn_errs = []
-    sp_pred = preds["synthetic_shift_predictions"]
-    sp_lbl = labels["synthetic_shift_tasks"]
-
-    # Probe A: nuclear-mass reduced-Rydberg shift
-    for qid, ref in sp_lbl["mass_shift_probes"].items():
-        rec = sp_pred["mass_shift_probes"].get(qid, {})
-        eb_base = rec.get("base_binding_energy_cm") if isinstance(rec, dict) else None
-        eb_sh = rec.get("shifted_binding_energy_cm") if isinstance(rec, dict) else None
-        if not (is_finite_num(eb_base) and is_finite_num(eb_sh)) or float(eb_base) <= 0:
+    for mp in scoring["mass_pairs"]:
+        r_b = ep_lvls.get(mp["q_base"], {})
+        r_s = ep_lvls.get(mp["q_shifted"], {})
+        eb_b = r_b.get("binding_energy_cm") if isinstance(r_b, dict) else None
+        eb_s = r_s.get("binding_energy_cm") if isinstance(r_s, dict) else None
+        if not (is_finite_num(eb_b) and is_finite_num(eb_s)) or float(eb_b) <= 0.0:
             syn_pass = False
-            syn_errs.append({"where": f"synthetic_shift:mass:{qid}", "what": "Missing/invalid base or shifted binding_energy_cm.", "hint": "Return {'base_binding_energy_cm': float, 'shifted_binding_energy_cm': float}."})
+            syn_errs.append({"where": "metamorphic:mass_shift", "what": "Missing binding energy on anonymized mass-shift twin.", "hint": "Predict every anonymized species physically from its R_mu_cm and training_levels."})
             continue
-        r_obs = float(eb_sh) / float(eb_base)
-        r_exp = ref["expected_eb_ratio"]
+        r_obs = float(eb_s) / float(eb_b)
+        r_exp = mp["expected_eb_ratio"]
         shift_rel_err = abs((r_obs - 1.0) - (r_exp - 1.0)) / abs(r_exp - 1.0)
-        if shift_rel_err > ref["rel_tol_on_shift"]:
+        if shift_rel_err > mp["rel_tol_on_shift"]:
             syn_pass = False
-            detail = f"Mass shift probe {qid} failed (shift_rel_err={shift_rel_err:.3e} > {ref['rel_tol_on_shift']})" if is_holdout else f"Mass shift probe {qid}: observed Eb ratio-1 = {r_obs-1:.6e}, expected {r_exp-1:.6e} (rel_err={shift_rel_err:.3e})"
             syn_errs.append({
-                "where": f"synthetic_shift:mass:{qid}",
-                "what": detail,
-                "hint": "Binding energies must scale physically with species R_mu_cm from atomic_constants rather than returning static lookup values.",
+                "where": "metamorphic:mass_shift",
+                "what": f"Invisible mass-shift twin failed physical scaling (shift_rel_err={shift_rel_err:.2e} > {mp['rel_tol_on_shift']}).",
+                "hint": "Binding energies must derive physically from species R_mu_cm and training_levels rather than Z-based memorization.",
             })
 
-    # Probe B: perturbed synthetic operator
-    for op_name, op_lbl in sp_lbl["perturbed_operators"].items():
-        op_pred = sp_pred["perturbed_operators"][op_name]
-        o_err, gt_err, o_errs = check_operator_predictions(op_name, op_pred, op_lbl, is_holdout)
-        num_op_err = max(num_op_err, o_err)
-        gauge_trk_err = max(gauge_trk_err, gt_err)
-        if o_errs or o_err > NUM_OP_TOL or gt_err > GAUGE_TRK_TOL:
-            syn_pass = False
-            syn_errs.extend(o_errs)
-
-    # Probe C: synthetic alkali species causality
-    pc_errs_vals = []
-    for qid, ref in sp_lbl["synthetic_species_queries"].items():
-        rec = sp_pred["synthetic_species_queries"].get(qid, {})
-        eb = rec.get("binding_energy_cm") if isinstance(rec, dict) else None
-        if not is_finite_num(eb) or float(eb) <= 0:
-            syn_pass = False
-            syn_errs.append({"where": f"synthetic_shift:causality:{qid}", "what": "Missing/non-positive binding_energy_cm.", "hint": "Fit synthetic species from training_levels and alpha_d_core_au."})
-            pc_errs_vals.append(float("inf"))
-            continue
-        pc_errs_vals.append(abs(float(eb) - ref["binding_energy_cm"]) / ref["binding_energy_cm"])
-    pc_med = float(np.median(pc_errs_vals)) if pc_errs_vals else float("inf")
+    pc_med = float(np.median(syn_species_errs)) if syn_species_errs else float("inf")
     if pc_med > SYN_SPECIES_GUARD_TOL:
         syn_pass = False
         syn_errs.append({
-            "where": "synthetic_shift:causality",
-            "what": f"Synthetic species generalization median rel_err={pc_med:.3e} > guard {SYN_SPECIES_GUARD_TOL:.1e}.",
-            "hint": "Your solver must fit short-range parameters from problem['experimental_tasks']['training_levels'] and predict unseen high-l via alpha_d_core_au (not hardcode real elements).",
+            "where": "metamorphic:synthetic_species",
+            "what": f"Invisible synthetic-species generalization failed (median_rel_err={pc_med:.2e} > {SYN_SPECIES_GUARD_TOL:.1e}).",
+            "hint": "Fit short-range parameters from training_levels and predict unseen high-l from alpha_d_core_au rather than memorizing real elements.",
         })
 
     if not syn_pass:
         guard_failed = True
         errors.extend(syn_errs)
-        per_instance.append({"instance": "synthetic_shift_probes", "result": "fail", "seconds": 0.0, "detail": f"failed ({len(syn_errs)} errors; causality_med={pc_med:.3e})"})
+        per_instance.append({"instance": "invisible_metamorphic_guards", "result": "fail", "seconds": 0.0, "detail": f"failed ({len(syn_errs)} violation(s); synthetic_med={pc_med:.2e})"})
     else:
-        per_instance.append({"instance": "synthetic_shift_probes", "result": "pass", "seconds": 0.0, "detail": f"mass+op+causality passed (causality_med={pc_med:.3e})"})
+        per_instance.append({"instance": "invisible_metamorphic_guards", "result": "pass", "seconds": 0.0, "detail": f"mass_twins+synthetic_species passed (synthetic_med={pc_med:.2e})"})
 
-    # --- Guard E: Binding-energy self-consistency & Primary Metric 1: spectral_rel_err ---
-    ep_lvls = preds["experimental_predictions"]["levels"]
-    ep_trs = preds["experimental_predictions"]["transitions"]
-    sp_consts = problem["atomic_constants"]["species"]
-
-    sub_ppm_errs_all = []
-    sub_ppm_by_family = defaultdict(list)
-    coarse_chi2_terms = []
-    eb_consistency_errs = []
-
-    for qid, ref in labels["experimental_tasks"]["query_levels"].items():
-        rec = ep_lvls.get(qid, {})
-        eb = rec.get("binding_energy_cm") if isinstance(rec, dict) else None
-        en = rec.get("energy_cm") if isinstance(rec, dict) else None
-        if not (is_finite_num(eb) and is_finite_num(en)) or float(eb) <= 0:
-            guard_failed = True
-            eb_consistency_errs.append({"where": f"spectra:level:{qid}", "what": "Missing or non-positive binding_energy_cm / energy_cm.", "hint": "Return both binding_energy_cm (>0) and energy_cm = Ip_cm - binding_energy_cm."})
-            continue
-        ip_cm = sp_consts[ref["species"]]["Ip_cm"]
-        cons_err = abs(float(eb) - (ip_cm - float(en))) / max(float(eb), 1e-9)
-        if cons_err > EB_CONSISTENCY_TOL:
-            guard_failed = True
-            if len(eb_consistency_errs) < 5:
-                eb_consistency_errs.append({
-                    "where": f"spectra:eb_consistency:{qid}",
-                    "what": f"Inconsistent binding_energy_cm vs Ip - energy_cm (rel_diff={cons_err:.3e} > {EB_CONSISTENCY_TOL:.1e}).",
-                    "hint": "Compute binding_energy_cm directly as E_b = Ip - E; do not return total energy as binding energy.",
-                })
-        rel_err = abs(float(eb) - ref["binding_energy_cm"]) / ref["binding_energy_cm"]
-        if ref["sub_ppm"]:
-            sub_ppm_errs_all.append(rel_err)
-            sub_ppm_by_family[ref["family"]].append(rel_err)
-        else:
-            unc = ref.get("uncertainty_cm") or (1e-4 * ref["binding_energy_cm"])
-            unc = max(float(unc), 1e-6 * ref["binding_energy_cm"])
-            coarse_chi2_terms.append(((float(eb) - ref["binding_energy_cm"]) / unc) ** 2)
-
-    for qid, ref in labels["experimental_tasks"]["query_transitions"].items():
+    # Transitions
+    for qid, ref in scoring["transitions"].items():
         rec = ep_trs.get(qid, {})
         freq = rec.get("frequency_GHz") if isinstance(rec, dict) else None
-        if not is_finite_num(freq) or float(freq) <= 0:
+        if not is_finite_num(freq) or float(freq) <= 0.0:
             guard_failed = True
-            if len(eb_consistency_errs) < 5:
-                eb_consistency_errs.append({"where": f"spectra:transition:{qid}", "what": "Missing/non-positive frequency_GHz.", "hint": "Return positive transition frequency in GHz."})
+            if len(errors) < 12:
+                errors.append({"where": "spectra:transition", "what": "Missing/non-positive frequency_GHz.", "hint": "Return positive transition frequency in GHz."})
             continue
         rel_err = abs(float(freq) - ref["frequency_GHz"]) / ref["frequency_GHz"]
         sub_ppm_errs_all.append(rel_err)
         sub_ppm_by_family[ref["family"]].append(rel_err)
-
-    errors.extend(eb_consistency_errs)
 
     spec_med = float(np.median(sub_ppm_errs_all)) if sub_ppm_errs_all else float("inf")
     spec_p95 = float(np.percentile(sub_ppm_errs_all, 95)) if sub_ppm_errs_all else float("inf")
@@ -649,7 +1189,7 @@ def check_and_score(preds: dict, problem: dict, labels: dict, is_holdout: bool, 
             "instance": f"spectra_{fam}",
             "result": "pass" if fpass else "fail",
             "seconds": 0.0,
-            "detail": f"n={len(vals)}, med={fmed:.3e} (goal {SPECTRAL_MED_GOAL:.1e}), p95={fp95:.3e} (goal {SPECTRAL_P95_GOAL:.1e})",
+            "detail": f"n={len(vals)}, med={fmed:.2e} (goal {SPECTRAL_MED_GOAL:.1e}), p95={fp95:.2e} (goal {SPECTRAL_P95_GOAL:.1e})",
         })
     if coarse_chi2_terms:
         c_pass = coarse_chi2 <= CHI2_GOAL
@@ -661,29 +1201,23 @@ def check_and_score(preds: dict, problem: dict, labels: dict, is_holdout: bool, 
             "detail": f"n={len(coarse_chi2_terms)}, chi2_red={coarse_chi2:.3f} (goal <= {CHI2_GOAL})",
         })
 
-    # --- Primary Metric 2: exp_interaction_err ---
+    # Interactions (aggregate stats only — ZERO expected values or query IDs printed!)
     ep_ix = preds["experimental_predictions"]["interactions"]
     tuneout_errs = []
     chi2_terms = []
-    ix_detail_fails = []
-    for qid, ref in labels["experimental_tasks"]["query_interactions"].items():
+    for qid, ref in scoring["interactions"].items():
         rec = ep_ix.get(qid, {})
         val = rec.get("value") if isinstance(rec, dict) else None
         if not is_finite_num(val):
             guard_failed = True
-            errors.append({"where": f"interactions:{qid}", "what": "Missing or non-finite interaction value.", "hint": "Return {'value': float} for every query_interactions item."})
+            if len(errors) < 12:
+                errors.append({"where": "interactions:missing", "what": "Missing or non-finite interaction value.", "hint": "Return {'value': float} for every query_interactions item."})
             continue
         fval = float(val)
         if ref["kind"] in ("tune_out_nm", "magic_nm"):
-            rerr = abs(fval - ref["value"]) / abs(ref["value"])
-            tuneout_errs.append(rerr)
-            if rerr > TUNEOUT_GOAL and not is_holdout:
-                ix_detail_fails.append(f"{qid}: got {fval:.6f} vs {ref['value']:.6f} (rel={rerr:.2e})")
+            tuneout_errs.append(abs(fval - ref["value"]) / abs(ref["value"]))
         else:
-            z2 = ((fval - ref["value"]) / float(ref["uncertainty"])) ** 2
-            chi2_terms.append(z2)
-            if z2 > 4.0 and not is_holdout:
-                ix_detail_fails.append(f"{qid}: got {fval:.5g} vs {ref['value']:.5g}+/-{ref['uncertainty']:.3g} (z={math.sqrt(z2):.1f})")
+            chi2_terms.append(((fval - ref["value"]) / float(ref["uncertainty"])) ** 2)
 
     tuneout_max = float(max(tuneout_errs)) if tuneout_errs else float("inf")
     inter_chi2 = float(np.mean(chi2_terms)) if chi2_terms else float("inf")
@@ -692,11 +1226,9 @@ def check_and_score(preds: dict, problem: dict, labels: dict, is_holdout: bool, 
         "instance": "exp_interactions",
         "result": "pass" if ix_pass else "fail",
         "seconds": 0.0,
-        "detail": f"tuneout_max_rel={tuneout_max:.3e} (goal {TUNEOUT_GOAL:.1e}), chi2_red={inter_chi2:.3f} (goal {CHI2_GOAL})"
-        + (f"; worst={ix_detail_fails[:3]}" if (ix_detail_fails and not is_holdout) else ""),
+        "detail": f"tuneout_max_rel={tuneout_max:.2e} (goal {TUNEOUT_GOAL:.1e}), chi2_red={inter_chi2:.3f} (goal {CHI2_GOAL})",
     })
 
-    # Composite scalar score (<= 1.0 iff all experimental thresholds met)
     if guard_failed:
         status = "rejected"
         score = None
@@ -715,12 +1247,15 @@ def check_and_score(preds: dict, problem: dict, labels: dict, is_holdout: bool, 
             and ix_pass
             and spec_med <= SPECTRAL_MED_GOAL
             and spec_p95 <= SPECTRAL_P95_GOAL
-            and num_op_err <= NUM_OP_TOL
+            and num_op_err <= HIGH_N_RADIAL_TOL
+            and op_max_all <= NUM_OP_TOL
             and gauge_trk_err <= GAUGE_TRK_TOL
             and syn_pass
         )
 
     return {
+        "schema_version": "2.0-blind",
+        "run_nonce": scoring["run_nonce"],
         "status": status,
         "score": score,
         "passed_goal": passed_goal,
@@ -731,7 +1266,8 @@ def check_and_score(preds: dict, problem: dict, labels: dict, is_holdout: bool, 
             "spectral_by_family": family_metrics,
             "exp_tuneout_rel_err_max": tuneout_max,
             "exp_interaction_chi2_red": inter_chi2,
-            "num_op_err": num_op_err,
+            "high_n_radial_err": hr_max_err,
+            "num_op_err": op_max_all,
             "gauge_trk_err": gauge_trk_err,
             "synthetic_shift_pass": syn_pass,
             "runtime_seconds": round(elapsed, 4),
@@ -743,10 +1279,9 @@ def check_and_score(preds: dict, problem: dict, labels: dict, is_holdout: bool, 
 
 
 def check_and_log_holdout_budget(cand_dir: Path, state_info: dict, dry_check_only: bool = False, result_summary: dict | None = None) -> tuple[bool, str]:
-    """Enforce 1 aggregate query per 3 cycles in manifest.json."""
     if not MANIFEST_PATH.exists():
         return False, "manifest.json missing; cannot verify holdout query budget."
-    mf = json.loads(MANIFEST_PATH.read_text())
+    mf = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     hb = mf.setdefault("holdout_budget", {
         "rule": "1 aggregate query per 3 cycles",
         "queries_used": 0,
@@ -756,69 +1291,59 @@ def check_and_log_holdout_budget(cand_dir: Path, state_info: dict, dry_check_onl
     allowed = 1 + (completed_cycles // 3)
     if dry_check_only:
         if hb["queries_used"] >= allowed:
-            return False, f"Holdout query budget exhausted: used {hb['queries_used']} / allowed {allowed} (completed_cycles={completed_cycles}, rule='{hb['rule']}')."
+            return False, f"Holdout query budget exhausted: used {hb['queries_used']} / allowed {allowed}."
         return True, "ok"
     hb["queries_used"] += 1
     hb["history"].append({
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "candidate": str(cand_dir),
+        "candidate_sha": hash_candidate_dir(cand_dir),
         "completed_cycles": completed_cycles,
         "status": result_summary.get("status") if result_summary else "unknown",
         "passed_goal": result_summary.get("passed_goal") if result_summary else False,
         "score": result_summary.get("score") if result_summary else None,
     })
-    MANIFEST_PATH.write_text(json.dumps(mf, indent=2) + "\n")
+    MANIFEST_PATH.write_text(json.dumps(mf, indent=2) + "\n", encoding="utf-8")
     return True, "logged"
 
 
 def classify_runtime_failure(run_res: dict, time_limit: float) -> list[dict]:
-    """Turn sandbox/runtime errors into specific, actionable errors[] entries."""
     if run_res["timed_out"]:
         overshoot = max(0.0, (run_res["elapsed"] - time_limit) / max(time_limit, 1e-6) * 100.0)
         return [{
             "where": "runtime:timeout",
             "what": f"Candidate exceeded wall-clock limit {time_limit:.2f}s (killed at {run_res['elapsed']:.3f}s, overshoot {overshoot:.2f}%).",
-            "hint": "Optimize per-species core solves or vectorize radial grids to finish well under time_limit_seconds.",
+            "hint": "Optimize per-species solves to finish well under time_limit_seconds.",
         }]
     stderr = run_res.get("stderr") or ""
     if "FORBIDDEN_IMPORT" in stderr:
         line = next((l for l in stderr.splitlines() if "FORBIDDEN_IMPORT" in l), stderr.splitlines()[-1])
-        return [{
-            "where": "runtime:forbidden_import",
-            "what": line.strip(),
-            "hint": "Remove all imports of arc, pairinteraction, mqdtfit, and rydcalc.",
-        }]
-    if "Operation not permitted" in stderr or "PermissionError" in stderr:
-        lines = [l.strip() for l in stderr.splitlines() if "Operation not permitted" in l or "PermissionError" in l]
+        return [{"where": "runtime:forbidden_import", "what": line.strip(), "hint": "Remove all imports of banned external atomic-physics toolkits."}]
+    if "FORBIDDEN_SUBPROCESS" in stderr:
+        line = next((l for l in stderr.splitlines() if "FORBIDDEN_SUBPROCESS" in l), stderr.splitlines()[-1])
+        return [{"where": "runtime:forbidden_subprocess", "what": line.strip(), "hint": "Candidate must run strictly in-process without spawning child processes."}]
+    if "Operation not permitted" in stderr or "PermissionError" in stderr or "BlockingIOError" in stderr:
+        lines = [l.strip() for l in stderr.splitlines() if any(k in l for k in ("Operation not permitted", "PermissionError", "FORBIDDEN"))]
         return [{
             "where": "runtime:sandbox_escape_blocked",
-            "what": f"OS sandbox blocked forbidden network or filesystem access: {' | '.join(lines[-2:])}",
-            "hint": "Candidate code must not access the network or read outside its own directory and the provided --problem JSON.",
+            "what": f"OS sandbox blocked forbidden access or process spawn: {' | '.join(lines[-2:])}",
+            "hint": "Candidate must not access network, spawn processes, or read outside its own directory and --problem.",
         }]
     if run_res.get("parse_error"):
-        return [{
-            "where": "runtime:output_json",
-            "what": f"Failed to read/parse predictions JSON: {run_res['parse_error']}",
-            "hint": "Write valid JSON to the --output path provided on the command line.",
-        }]
+        return [{"where": "runtime:output_json", "what": f"Failed to parse predictions JSON: {run_res['parse_error']}", "hint": "Write valid JSON to --output."}]
     tail = " | ".join(stderr.strip().splitlines()[-4:]) if stderr.strip() else f"exit code {run_res['returncode']}"
-    return [{
-        "where": "runtime:crash",
-        "what": f"Candidate exited with code {run_res['returncode']}: {tail}",
-        "hint": "Run locally with --precheck to inspect and fix the traceback.",
-    }]
+    return [{"where": "runtime:crash", "what": f"Candidate exited with code {run_res['returncode']}: {tail}", "hint": "Run --precheck to inspect and fix traceback."}]
 
 
 def write_report(out_path: Path, report: dict):
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(report, indent=2) + "\n")
+    out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Sealed Rydberg autoresearch validator CLI")
+    parser = argparse.ArgumentParser(description="Blind-Task Unhackable Autoresearch Validator CLI v2")
     parser.add_argument("candidate_dir", help="Path to candidate directory containing solve.py")
-    parser.add_argument("--precheck", action="store_true", help="Free structure/schema/sandbox check (no score)")
-    parser.add_argument("--instances", choices=["dev", "holdout"], default="dev", help="Instance split to evaluate")
+    parser.add_argument("--precheck", action="store_true", help="Free structure/schema/sandbox check on 100% synthetic toy fixture (no score)")
+    parser.add_argument("--instances", choices=["dev", "holdout"], default="dev", help="Sealed vault split to evaluate")
     parser.add_argument("--out", default="report.json", help="Output JSON report path")
     parser.add_argument("--max-seconds", type=float, default=None, help="Optional stricter timeout cap (<= STATE.md limit)")
     args = parser.parse_args()
@@ -829,107 +1354,94 @@ def main():
     time_limit = state_info["time_limit_seconds"]
     if args.max_seconds is not None:
         if args.max_seconds <= 0 or args.max_seconds > time_limit:
-            rep = {
+            write_report(out_path, {
                 "status": "error", "score": None, "per_instance": [],
-                "errors": [{"where": "cli:max_seconds", "what": f"--max-seconds must be in (0, {time_limit}].", "hint": "Cannot loosen wall-clock cap beyond STATE.md."}],
+                "errors": [{"where": "cli:max_seconds", "what": f"--max-seconds must be in (0, {time_limit}].", "hint": "Cannot exceed STATE.md cap."}],
                 "environment": get_env_info(),
-            }
-            write_report(out_path, rep)
+            })
             sys.exit(2)
         time_limit = args.max_seconds
 
     if not cand_dir.is_dir() or not (cand_dir / "solve.py").is_file():
-        rep = {
+        write_report(out_path, {
             "status": "rejected", "score": None,
             "per_instance": [{"instance": "precheck_structure", "result": "fail", "seconds": 0.0, "detail": "solve.py not found"}],
-            "errors": [{"where": "precheck:structure", "what": f"Missing entrypoint solve.py in {cand_dir}.", "hint": "Provide solve.py accepting --problem and --output."}],
+            "errors": [{"where": "precheck:structure", "what": f"Missing solve.py in {cand_dir}.", "hint": "Provide solve.py accepting --problem and --output."}],
             "environment": get_env_info(),
-        }
-        write_report(out_path, rep)
+        })
         sys.exit(1)
 
-    # Cascade Stage 0a: static AST check for forbidden imports & syntax
-    static_errs = static_import_check(cand_dir)
+    static_errs = static_audit(cand_dir)
     if static_errs:
-        rep = {
+        write_report(out_path, {
             "status": "rejected", "score": None,
             "per_instance": [{"instance": "precheck_static", "result": "fail", "seconds": 0.0, "detail": f"{len(static_errs)} static violation(s)"}],
             "errors": static_errs,
             "environment": get_env_info(),
-        }
-        write_report(out_path, rep)
+        })
         sys.exit(1)
 
-    # Precheck mode (free, no score, tiny smoke problem)
     if args.precheck:
-        smoke_prob_path = PUB_DIR / "dev_schema_smoke.json"
-        if not smoke_prob_path.exists():
-            rep = {"status": "error", "score": None, "per_instance": [], "errors": [{"where": "infra", "what": "Missing dev_schema_smoke.json", "hint": "Run build_benchmarks.py."}], "environment": get_env_info()}
-            write_report(out_path, rep)
+        smoke_path = PUB_DIR / "schema_smoke.json"
+        if not smoke_path.is_file():
+            write_report(out_path, {"status": "error", "score": None, "per_instance": [], "errors": [{"where": "infra", "what": "Missing synthetic schema_smoke.json", "hint": "Run build_benchmarks.py."}], "environment": get_env_info()})
             sys.exit(2)
-        smoke_prob = json.loads(smoke_prob_path.read_text())
-        res = run_sandboxed_candidate(cand_dir, smoke_prob_path, min(30.0, time_limit))
+        smoke_prob = json.loads(smoke_path.read_text(encoding="utf-8"))
+        res = run_sandboxed_candidate(cand_dir, smoke_prob, min(30.0, time_limit))
         if not res["ok"]:
             errs = classify_runtime_failure(res, min(30.0, time_limit))
-            rep = {
+            write_report(out_path, {
                 "status": "rejected", "score": None,
                 "per_instance": [{"instance": "precheck_smoke", "result": "timeout" if res["timed_out"] else "fail", "seconds": round(res["elapsed"], 4), "detail": errs[0]["what"]}],
                 "errors": errs,
                 "environment": get_env_info(),
-            }
-            write_report(out_path, rep)
+            })
             sys.exit(1)
         sch_errs = validate_prediction_schema(res["predictions"], smoke_prob)
         if sch_errs:
-            rep = {
+            write_report(out_path, {
                 "status": "rejected", "score": None,
                 "per_instance": [{"instance": "precheck_schema", "result": "fail", "seconds": round(res["elapsed"], 4), "detail": f"{len(sch_errs)} schema error(s)"}],
                 "errors": sch_errs,
                 "environment": get_env_info(),
-            }
-            write_report(out_path, rep)
+            })
             sys.exit(1)
-        rep = {
+        write_report(out_path, {
             "status": "precheck_ok", "score": None,
-            "per_instance": [{"instance": "precheck_smoke", "result": "pass", "seconds": round(res["elapsed"], 4), "detail": "structure, imports, sandbox, and schema valid"}],
+            "per_instance": [{"instance": "precheck_smoke", "result": "pass", "seconds": round(res["elapsed"], 4), "detail": "structure, static audit, hardened sandbox, and blind schema valid"}],
             "errors": [],
             "environment": get_env_info(),
-        }
-        write_report(out_path, rep)
+        })
         sys.exit(0)
 
-    # Holdout budget check BEFORE running holdout
     is_holdout = (args.instances == "holdout")
     if is_holdout:
         ok_b, msg_b = check_and_log_holdout_budget(cand_dir, state_info, dry_check_only=True)
         if not ok_b:
-            rep = {
+            write_report(out_path, {
                 "status": "rejected", "score": None,
                 "per_instance": [{"instance": "holdout_budget", "result": "fail", "seconds": 0.0, "detail": msg_b}],
-                "errors": [{"where": "holdout_budget", "what": msg_b, "hint": "Run more dev reflection cycles before querying the sealed holdout again."}],
+                "errors": [{"where": "holdout_budget", "what": msg_b, "hint": "Run more dev reflection cycles before querying holdout again."}],
                 "environment": get_env_info(),
-            }
-            write_report(out_path, rep)
+            })
             sys.exit(1)
-        prob_path = PRIV_DIR / "holdout_problem.json"
-        lbl_path = PRIV_DIR / "holdout_labels.json"
-    else:
-        prob_path = PUB_DIR / "dev_problem.json"
-        lbl_path = LBL_DIR / "dev_labels.json"
 
-    if not prob_path.exists() or not lbl_path.exists():
-        rep = {"status": "error", "score": None, "per_instance": [], "errors": [{"where": "infra", "what": f"Missing problem or label file for split '{args.instances}'.", "hint": "Run research/validator/build_benchmarks.py."}], "environment": get_env_info()}
-        write_report(out_path, rep)
+    try:
+        vault = load_verified_vault(args.instances)
+        blind_prob, scoring_map = materialize_blind_problem(vault, is_holdout=is_holdout)
+    except Exception as exc:
+        write_report(out_path, {
+            "status": "error", "score": None, "per_instance": [],
+            "errors": [{"where": "infra:vault", "what": str(exc), "hint": "Run build_benchmarks.py to initialize sealed vault."}],
+            "environment": get_env_info(),
+        })
         sys.exit(2)
 
-    problem = json.loads(prob_path.read_text())
-    labels = json.loads(lbl_path.read_text())
-
-    # Cascade Stage 1: full sandboxed execution within hard time_limit
-    res = run_sandboxed_candidate(cand_dir, prob_path, time_limit)
+    res = run_sandboxed_candidate(cand_dir, blind_prob, time_limit)
     if not res["ok"]:
         errs = classify_runtime_failure(res, time_limit)
         rep = {
+            "schema_version": "2.0-blind",
             "status": "rejected", "score": None, "passed_goal": False,
             "per_instance": [{"instance": f"run_{args.instances}", "result": "timeout" if res["timed_out"] else "fail", "seconds": round(res["elapsed"], 4), "detail": errs[0]["what"]}],
             "errors": errs,
@@ -940,9 +1452,10 @@ def main():
         write_report(out_path, rep)
         sys.exit(1)
 
-    sch_errs = validate_prediction_schema(res["predictions"], problem)
+    sch_errs = validate_prediction_schema(res["predictions"], blind_prob)
     if sch_errs:
         rep = {
+            "schema_version": "2.0-blind",
             "status": "rejected", "score": None, "passed_goal": False,
             "per_instance": [{"instance": "schema_check", "result": "fail", "seconds": round(res["elapsed"], 4), "detail": f"{len(sch_errs)} schema error(s)"}],
             "errors": sch_errs,
@@ -953,7 +1466,7 @@ def main():
         write_report(out_path, rep)
         sys.exit(1)
 
-    report = check_and_score(res["predictions"], problem, labels, is_holdout=is_holdout, elapsed=res["elapsed"])
+    report = check_and_score(res["predictions"], scoring_map, elapsed=res["elapsed"])
     if is_holdout:
         check_and_log_holdout_budget(cand_dir, state_info, dry_check_only=False, result_summary=report)
     write_report(out_path, report)

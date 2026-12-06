@@ -3,20 +3,28 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
 
-REPO_ROOT = Path("/Users/liujinguo/agentic/rydberg-autoresearch").resolve()
-CAMP_DIR = REPO_ROOT / "campaigns" / "m4-two-electron"
+VAL_DIR = Path(__file__).resolve().parent
+CAMP_DIR = VAL_DIR.parent
+REPO_ROOT = CAMP_DIR.parent.parent
 PUB_DIR = CAMP_DIR / "benchmark" / "public"
 PRIV_DIR = CAMP_DIR / "benchmark" / "private"
-VAL_DIR = CAMP_DIR / "validator"
+VAULT_DIR = Path(
+    os.environ.get(
+        "AUTORESEARCH_M4_VAULT_DIR",
+        str(Path.home() / ".autoresearch_vault" / "m4-two-electron"),
+    )
+).resolve()
 
 EXP_SPECTRA_PATH = REPO_ROOT / "research" / "database" / "experimental_spectra.json"
-FUGU_ATOMS_DIR = Path("/Users/liujinguo/agentic/fugu/atoms").resolve()
+FUGU_ATOMS_DIR = Path(os.environ.get("FUGU_ATOMS_DIR", str(Path(__file__).resolve().parents[4] / "atoms"))).resolve()
 
 
 def load_series_levels(levels: list[dict], species: str, series: str) -> list[dict]:
@@ -701,15 +709,37 @@ def main() -> None:
         "ci_rpa_labels": holdout_ci_labels,
     }
 
-    (PUB_DIR / "dev_problem.json").write_text(json.dumps(dev_problem, indent=2) + "\n")
-    (VAL_DIR / "dev_labels.json").write_text(json.dumps(dev_labels, indent=2) + "\n")
-    (PRIV_DIR / "holdout_problem.json").write_text(json.dumps(holdout_problem, indent=2) + "\n")
-    (PRIV_DIR / "holdout_labels.json").write_text(json.dumps(holdout_labels, indent=2) + "\n")
+    # Seal dev & holdout bundles into out-of-repo vault (0700/0600, SHA-256 verified)
+    VAULT_DIR.mkdir(parents=True, exist_ok=True)
+    os.chmod(VAULT_DIR, 0o700)
+    dev_vault = {"schema_version": "m4-2.0-blind", "split": "dev", "problem": dev_problem, "labels": dev_labels}
+    ho_vault = {"schema_version": "m4-2.0-blind", "split": "holdout", "problem": holdout_problem, "labels": holdout_labels}
+    digests = {}
+    for fname, obj in [("dev_vault.json", dev_vault), ("holdout_vault.json", ho_vault)]:
+        p = VAULT_DIR / fname
+        raw = (json.dumps(obj, indent=2) + "\n").encode("utf-8")
+        p.write_bytes(raw)
+        os.chmod(p, 0o600)
+        digests[fname] = hashlib.sha256(raw).hexdigest()
+    sha_p = VAULT_DIR / "vault_sha256.json"
+    sha_p.write_text(json.dumps(digests, indent=2) + "\n", encoding="utf-8")
+    os.chmod(sha_p, 0o600)
+
+    # Purge leaked dev/holdout task & label JSONs from workspace
+    for leaked in [
+        PUB_DIR / "dev_problem.json",
+        VAL_DIR / "dev_labels.json",
+        PRIV_DIR / "holdout_problem.json",
+        PRIV_DIR / "holdout_labels.json",
+    ]:
+        if leaked.exists():
+            leaked.unlink()
 
     print(
-        f"Built Campaign 2 M4 benchmarks:\n"
+        f"Sealed Campaign 2 M4 blind vaults at {VAULT_DIR}:\n"
         f"  dev:     {len(dev_mqdt_tasks)} MQDT tasks, {len(dev_ci_tasks)} CI+RPA tasks\n"
-        f"  holdout: {len(holdout_mqdt_tasks)} MQDT tasks, {len(holdout_ci_tasks)} CI+RPA tasks"
+        f"  holdout: {len(holdout_mqdt_tasks)} MQDT tasks, {len(holdout_ci_tasks)} CI+RPA tasks\n"
+        f"  Purged all workspace task/label files."
     )
 
 

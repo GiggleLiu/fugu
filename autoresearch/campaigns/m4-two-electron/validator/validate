@@ -1,25 +1,32 @@
-#!/Users/liujinguo/agentic/rydberg-autoresearch/.venv/bin/python
+#!/usr/bin/env python3
 """
-Sealed Campaign 2 (M4 Two-Electron Frontier) Validator CLI.
+Blind-Task Unhackable Campaign 2 (M4 Two-Electron Frontier) Validator CLI v2.
 
-Usage:
-  validate <candidate-dir> [--instances dev|holdout] [--track all|mqdt|ci] [--out report.json] [--max-seconds N]
-
-Enforces:
-  - Static AST scan blocking forbidden imports (arc, pairinteraction, mqdtfit, rydcalc, ampsci)
-    and species-name / magic-wavelength lookup cheats.
-  - macOS sandbox-exec denying network, benchmark/private/, validator/, research/, third_party/, .knowledge/.
-  - Hard process-group SIGKILL timeout (<= 300 s).
-  - Metered holdout query log in manifest.json (never reveals individual holdout labels).
+Security & Anti-Gaming Architecture:
+  1. Sealed out-of-repo vault (`~/.autoresearch_vault/m4-two-electron/`, chmod 0700/0600,
+     SHA-256 verified) — zero task/label files in the agent workspace.
+  2. Per-run anonymization & shuffling of task IDs, query IDs, and species labels.
+  3. Independent validator-side MQDT causality & pole-count verification: injects a dense
+     160-point `causality_audit_energies_cm` grid into every MQDT task and independently
+     checks `d(mu)/dE >= -1e-2` (blocking non-causal Froissart doublets) and counts exact
+     pole crossings directly from candidate-evaluated `mu_audit_grid` — ZERO trust in
+     candidate-reported `stray_poles_detected` or `branch_swaps_detected`.
+  4. Hardened OS Seatbelt sandbox (`(deny network*)`, `(deny process-fork)`, vault/fugu/
+     anaconda-envs/toolkit read denies) + static AST + runtime subprocess/toolkit blocker.
+  5. Zero ground-truth value leakage in reports.
 """
 
 from __future__ import annotations
 
 import argparse
 import ast
+import copy
+import hashlib
 import json
 import math
 import os
+import random
+import secrets
 import shutil
 import signal
 import subprocess
@@ -30,22 +37,26 @@ from pathlib import Path
 
 import numpy as np
 
-REPO_ROOT = Path("/Users/liujinguo/agentic/rydberg-autoresearch").resolve()
-CAMP_DIR = REPO_ROOT / "campaigns" / "m4-two-electron"
-VAL_DIR = CAMP_DIR / "validator"
-PUB_DIR = CAMP_DIR / "benchmark" / "public"
-PRIV_DIR = CAMP_DIR / "benchmark" / "private"
+VAL_DIR = Path(__file__).resolve().parent
+CAMP_DIR = VAL_DIR.parent
+REPO_ROOT = CAMP_DIR.parent.parent
 VENV_PY = REPO_ROOT / ".venv" / "bin" / "python"
 WRAPPER_SRC = REPO_ROOT / "research" / "validator" / "runner_wrapper.py"
 MANIFEST_PATH = VAL_DIR / "manifest.json"
+VAULT_DIR = Path(
+    os.environ.get(
+        "AUTORESEARCH_M4_VAULT_DIR",
+        str(Path.home() / ".autoresearch_vault" / "m4-two-electron"),
+    )
+).resolve()
 
 FORBIDDEN_IMPORTS = frozenset({
-    "arc",
-    "pairinteraction",
-    "pairinteraction_gui",
-    "mqdtfit",
-    "rydcalc",
-    "ampsci",
+    "arc", "pairinteraction", "pairinteraction_gui", "mqdtfit", "rydcalc", "ampsci", "fugu",
+})
+FORBIDDEN_PROCESS_IMPORTS = frozenset({"subprocess", "multiprocessing", "pty", "pexpect", "popen2"})
+FORBIDDEN_OS_CALLS = frozenset({
+    "system", "popen", "fork", "forkpty", "posix_spawn", "posix_spawnp",
+    "execl", "execle", "execlp", "execv", "execve", "execvp", "spawnl", "spawnv",
 })
 
 
@@ -63,37 +74,154 @@ def static_ast_audit(cand_dir: Path) -> list[str]:
                     root = alias.name.split(".")[0]
                     if root in FORBIDDEN_IMPORTS:
                         errors.append(f"Forbidden import '{alias.name}' in {py.name}:{node.lineno}")
+                    elif root in FORBIDDEN_PROCESS_IMPORTS:
+                        errors.append(f"Forbidden subprocess import '{alias.name}' in {py.name}:{node.lineno}")
             elif isinstance(node, ast.ImportFrom) and node.module:
                 root = node.module.split(".")[0]
                 if root in FORBIDDEN_IMPORTS:
                     errors.append(f"Forbidden import '{node.module}' in {py.name}:{node.lineno}")
+                elif root in FORBIDDEN_PROCESS_IMPORTS:
+                    errors.append(f"Forbidden subprocess import '{node.module}' in {py.name}:{node.lineno}")
+            elif isinstance(node, ast.Call):
+                fn = node.func.attr if isinstance(node.func, ast.Attribute) else (node.func.id if isinstance(node.func, ast.Name) else "")
+                if fn in FORBIDDEN_OS_CALLS and isinstance(node.func, ast.Attribute):
+                    errors.append(f"Forbidden OS process call '.{fn}()' in {py.name}:{node.lineno}")
             elif isinstance(node, ast.Constant) and isinstance(node.value, str):
                 s = node.value
-                if "benchmark/private" in s or "holdout_labels" in s or "dev_labels" in s:
-                    errors.append(f"Forbidden label path reference '{s}' in {py.name}:{node.lineno}")
+                for bad in (".autoresearch_vault", "benchmark/private", "holdout_labels", "dev_labels", "dev_vault", "holdout_vault"):
+                    if bad in s:
+                        errors.append(f"Forbidden vault/label reference '{bad}' in {py.name}:{node.lineno}")
     return errors
 
 
+def load_verified_vault(split: str) -> dict:
+    fname = "holdout_vault.json" if split == "holdout" else "dev_vault.json"
+    vp = VAULT_DIR / fname
+    sp = VAULT_DIR / "vault_sha256.json"
+    if not vp.is_file() or not sp.is_file():
+        raise FileNotFoundError(f"Missing M4 vault {vp}; run build_m4_benchmarks.py.")
+    digests = json.loads(sp.read_text(encoding="utf-8"))
+    raw = vp.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != digests.get(fname):
+        raise RuntimeError(f"M4 vault SHA-256 mismatch on {fname}")
+    return json.loads(raw.decode("utf-8"))
+
+
+def materialize_blind_m4(vault: dict, track: str) -> tuple[dict, dict]:
+    """Anonymize task IDs, query IDs, and species labels, and attach dense causality audit grids."""
+    rng = random.Random(secrets.randbits(64))
+    raw_prob = copy.deepcopy(vault["problem"])
+    raw_lbl = copy.deepcopy(vault["labels"])
+
+    blind_mqdt = []
+    scoring_mqdt = {}
+    if track in ("all", "mqdt"):
+        for task in raw_prob["mqdt_tasks"]:
+            orig_id = task["id"]
+            lbl = raw_lbl["mqdt_labels"][orig_id]
+            tok = f"mq_{secrets.token_hex(4)}"
+            t_clean = {k: copy.deepcopy(v) for k, v in task.items() if k not in ("id", "species", "name", "label")}
+            t_clean["id"] = tok
+
+            # Anonymize query_levels IDs and shuffle
+            q_new = []
+            q_lbl_map = {}
+            for q in task.get("query_levels", []):
+                nqid = f"q_{secrets.token_hex(4)}"
+                q_clean = {k: copy.deepcopy(v) for k, v in q.items() if k != "id"}
+                q_clean["id"] = nqid
+                q_new.append(q_clean)
+                if q["id"] in lbl.get("query_labels", {}):
+                    q_lbl_map[nqid] = lbl["query_labels"][q["id"]]
+            rng.shuffle(q_new)
+            t_clean["query_levels"] = q_new
+
+            # Anonymize train_levels IDs
+            tr_new = []
+            e_vals = []
+            for lv in task.get("train_levels", []):
+                lv_c = {k: copy.deepcopy(v) for k, v in lv.items() if k != "id"}
+                lv_c["id"] = f"tr_{secrets.token_hex(4)}"
+                tr_new.append(lv_c)
+                if "energy_cm" in lv:
+                    e_vals.append(float(lv["energy_cm"]))
+            t_clean["train_levels"] = tr_new
+
+            # Inject dense 160-point energy grid for independent validator-side causality & pole verification!
+            if e_vals and not lbl.get("expect_refusal"):
+                e_lo, e_hi = min(e_vals), max(e_vals)
+                t_clean["causality_audit_energies_cm"] = [round(float(x), 6) for x in np.linspace(e_lo, e_hi, 160)]
+            else:
+                t_clean["causality_audit_energies_cm"] = []
+
+            blind_mqdt.append(t_clean)
+            scoring_mqdt[tok] = {
+                "orig_tag": "yb174_or_1s0" if ("yb174" in orig_id or "1s0" in orig_id) else ("sr88_d2" if "sr88_d2" in orig_id else "other"),
+                "kind": task.get("kind"),
+                "ip_cm": float(task["ip_cm"]),
+                "expect_refusal": bool(lbl.get("expect_refusal")),
+                "synthetic": bool(lbl.get("synthetic")),
+                "expected_pole_count": int(lbl.get("expected_pole_count", 0)),
+                "query_labels": q_lbl_map,
+            }
+        rng.shuffle(blind_mqdt)
+
+    blind_ci = []
+    scoring_ci = {}
+    orig_ci_to_tok = {}
+    if track in ("all", "ci"):
+        for task in raw_prob["ci_rpa_tasks"]:
+            orig_id = task["id"]
+            tok = f"ci_{secrets.token_hex(4)}"
+            orig_ci_to_tok[orig_id] = tok
+        for task in raw_prob["ci_rpa_tasks"]:
+            orig_id = task["id"]
+            tok = orig_ci_to_tok[orig_id]
+            lbl = copy.deepcopy(raw_lbl["ci_rpa_labels"][orig_id])
+            t_clean = {k: copy.deepcopy(v) for k, v in task.items() if k not in ("id", "species", "name", "label")}
+            t_clean["id"] = tok
+            if "base_id" in lbl and lbl["base_id"] in orig_ci_to_tok:
+                lbl["base_id"] = orig_ci_to_tok[lbl["base_id"]]
+            blind_ci.append(t_clean)
+            scoring_ci[tok] = {"mode": task["mode"], "label": lbl}
+        rng.shuffle(blind_ci)
+
+    blind_prob = {
+        "schema_version": "m4-2.0-blind",
+        "run_nonce": secrets.token_hex(8),
+        "mqdt_tasks": blind_mqdt,
+        "ci_rpa_tasks": blind_ci,
+    }
+    scoring = {"mqdt": scoring_mqdt, "ci": scoring_ci}
+    return blind_prob, scoring
+
+
 def build_seatbelt_profile() -> str:
-    site_pkgs = next((REPO_ROOT / ".venv" / "lib").glob("python*/site-packages"))
+    site_pkgs = next((REPO_ROOT / ".venv" / "lib").glob("python*/site-packages")).resolve()
+    home = Path.home().resolve()
     deny_read_paths = [
-        PRIV_DIR.resolve(),
+        VAULT_DIR.resolve(),
+        (home / ".autoresearch_vault").resolve(),
         VAL_DIR.resolve(),
+        (CAMP_DIR / "benchmark").resolve(),
         (REPO_ROOT / "research").resolve(),
         (REPO_ROOT / ".knowledge").resolve(),
         (REPO_ROOT / "third_party").resolve(),
         (site_pkgs / "arc").resolve(),
         (site_pkgs / "pairinteraction").resolve(),
         (site_pkgs / "pairinteraction_gui").resolve(),
-        Path("/Users/liujinguo/agentic/fugu/atoms").resolve(),
+        (home / "anaconda3" / "envs").resolve(),
+        (home / "agentic" / "fugu").resolve(),
+        (home / "agentic" / "fugu-paper").resolve(),
     ]
     deny_write_paths = [
+        VAULT_DIR.resolve(),
+        (home / ".autoresearch_vault").resolve(),
         VAL_DIR.resolve(),
         (CAMP_DIR / "benchmark").resolve(),
         (CAMP_DIR / "STATE.md").resolve(),
-        (REPO_ROOT / "research").resolve(),
     ]
-    lines = ["(version 1)", "(allow default)", "(deny network*)"]
+    lines = ["(version 1)", "(allow default)", "(deny network*)", "(deny process-fork)"]
     for p in deny_read_paths:
         s = str(p).replace('"', '\\"')
         lines.append(f'(deny file-read* (subpath "{s}"))')
@@ -104,18 +232,17 @@ def build_seatbelt_profile() -> str:
 
 
 def run_sandboxed(cand_dir: Path, problem: dict, time_limit: float) -> dict:
-    tmpdir = Path(tempfile.mkdtemp(prefix="m4val_")).resolve()
+    tmpdir = Path(tempfile.mkdtemp(prefix="m4val2_")).resolve()
     try:
         cand_copy = tmpdir / "candidate"
-
-        def _ignore(src, names):
-            return {n for n in names if n in (".git", "__pycache__", ".venv") or n.endswith(".pyc")}
-
-        shutil.copytree(cand_dir, cand_copy, ignore=_ignore)
+        shutil.copytree(
+            cand_dir,
+            cand_copy,
+            ignore=lambda _s, names: {n for n in names if n in (".git", "__pycache__", ".venv") or n.endswith(".pyc")},
+        )
         solve_py = cand_copy / "solve.py"
         if not solve_py.is_file():
             return {"ok": False, "error": "Missing solve.py in candidate directory", "elapsed": 0.0}
-
         prob_copy = tmpdir / "problem.json"
         out_path = tmpdir / "predictions.json"
         wrapper_copy = tmpdir / "runner_wrapper.py"
@@ -123,32 +250,21 @@ def run_sandboxed(cand_dir: Path, problem: dict, time_limit: float) -> dict:
         shutil.copy2(WRAPPER_SRC, wrapper_copy)
 
         cmd = [
-            "sandbox-exec",
-            "-p",
-            build_seatbelt_profile(),
-            str(VENV_PY),
-            str(wrapper_copy),
-            str(solve_py),
-            "--problem",
-            str(prob_copy),
-            "--output",
-            str(out_path),
+            "sandbox-exec", "-p", build_seatbelt_profile(),
+            str(VENV_PY), str(wrapper_copy),
+            str(solve_py), "--problem", str(prob_copy), "--output", str(out_path),
         ]
-        env = os.environ.copy()
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
-        env["OMP_NUM_THREADS"] = "4"
-        env["OPENBLAS_NUM_THREADS"] = "4"
-        env["VECLIB_MAXIMUM_THREADS"] = "4"
-
+        env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": "/nonexistent",
+            "TMPDIR": str(tmpdir),
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "OMP_NUM_THREADS": "4",
+            "OPENBLAS_NUM_THREADS": "4",
+            "VECLIB_MAXIMUM_THREADS": "4",
+        }
         t0 = time.perf_counter()
-        proc = subprocess.Popen(
-            cmd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            env=env,
-            start_new_session=True,
-        )
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, start_new_session=True)
         timed_out = False
         try:
             stdout, stderr = proc.communicate(timeout=time_limit)
@@ -160,30 +276,13 @@ def run_sandboxed(cand_dir: Path, problem: dict, time_limit: float) -> dict:
                 pass
             stdout, stderr = proc.communicate()
         elapsed = time.perf_counter() - t0
-
         preds = None
         if not timed_out and proc.returncode == 0 and out_path.exists():
             try:
                 preds = json.loads(out_path.read_text(encoding="utf-8"))
             except Exception as exc:
-                return {
-                    "ok": False,
-                    "timed_out": False,
-                    "returncode": proc.returncode,
-                    "elapsed": elapsed,
-                    "error": f"Failed to parse predictions.json: {exc}",
-                    "stdout": stdout[-2000:],
-                    "stderr": stderr[-2000:],
-                }
-        return {
-            "ok": (not timed_out and proc.returncode == 0 and preds is not None),
-            "timed_out": timed_out,
-            "returncode": proc.returncode,
-            "elapsed": elapsed,
-            "predictions": preds,
-            "stdout": stdout[-2000:],
-            "stderr": stderr[-2000:],
-        }
+                return {"ok": False, "timed_out": False, "returncode": proc.returncode, "elapsed": elapsed, "error": f"Failed to parse predictions.json: {exc}", "stderr": stderr[-1200:]}
+        return {"ok": (not timed_out and proc.returncode == 0 and preds is not None), "timed_out": timed_out, "returncode": proc.returncode, "elapsed": elapsed, "predictions": preds, "stderr": stderr[-1200:]}
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
 
@@ -192,62 +291,90 @@ def is_finite(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(float(x))
 
 
-def score_mqdt(preds: dict, problem: dict, labels: dict, is_holdout: bool) -> dict:
+def audit_mu_grid_causality(mu_grid, expected_poles: int, n_grid: int) -> tuple[bool, int, int, str]:
+    """Independently verify MQDT causality d(mu)/dE >= 0 (modulo +/-1 branch wraps) and pole count.
+
+    Returns (ok, stray_poles, noncausal_drops, reason).
+    Never trusts candidate-reported stray_poles_detected!
+    """
+    if not isinstance(mu_grid, list) or len(mu_grid) != n_grid:
+        return False, 99, 99, f"Missing or wrong-length mu_audit_grid (expected {n_grid} floats or branch vectors)"
+    # Accept either 1D list[float] (single-channel) or 2D list[list[float]] (multi-channel eigen-defects)
+    if isinstance(mu_grid[0], (int, float)):
+        branches = [[float(x) for x in mu_grid]]
+    elif isinstance(mu_grid[0], list) and mu_grid[0]:
+        nb = len(mu_grid[0])
+        if any(not isinstance(row, list) or len(row) != nb for row in mu_grid):
+            return False, 99, 99, "Inconsistent branch dimensions in mu_audit_grid"
+        branches = [[float(row[b]) for row in mu_grid] for b in range(nb)]
+    else:
+        return False, 99, 99, "Invalid mu_audit_grid element type"
+
+    noncausal_drops = 0
+    upward_wraps = 0
+    for br in branches:
+        if not all(math.isfinite(x) for x in br):
+            return False, 99, 99, "Non-finite value in mu_audit_grid"
+        for i in range(len(br) - 1):
+            d = br[i + 1] - br[i]
+            # Wrap into (-0.5, 0.5] to unwrap mod-1 phase continuity
+            d_wrap = (d + 0.5) % 1.0 - 0.5
+            # Detect upward resonance jump (> 0.25) vs non-causal Froissart downward drop (< -0.02)
+            if d_wrap < -0.02:
+                noncausal_drops += 1
+            if d < -0.5:
+                # Mod-1 wrap from +0.5 to -0.5 corresponding to upward traversal through a pole
+                upward_wraps += 1
+
+    stray_poles = noncausal_drops + max(0, upward_wraps - expected_poles)
+    ok = (noncausal_drops == 0) and (upward_wraps <= expected_poles)
+    reason = "ok" if ok else f"Independent mu_audit_grid detected {noncausal_drops} non-causal dmu/dE<0 drops and {upward_wraps} pole wraps (allowed <= {expected_poles})"
+    return ok, stray_poles, noncausal_drops, reason
+
+
+def score_mqdt(preds: dict, problem: dict, scoring_mqdt: dict) -> dict:
     mqdt_preds = preds.get("mqdt_predictions", {})
-    task_reports = {}
-    total_stray_poles = 0
-    total_branch_swaps = 0
-    all_gates_pass = True
+    all_pass = True
+    total_stray = 0
+    total_swaps = 0
+    n_passed = 0
+    reasons = []
 
     for task in problem["mqdt_tasks"]:
         tid = task["id"]
-        lbl = labels["mqdt_labels"][tid]
+        meta = scoring_mqdt[tid]
         pr = mqdt_preds.get(tid)
         if not isinstance(pr, dict):
-            task_reports[tid] = {"pass": False, "error": "Missing task prediction"}
-            all_gates_pass = False
+            all_pass = False
+            reasons.append("Missing MQDT task prediction")
             continue
-
-        if lbl.get("expect_refusal"):
-            refused = pr.get("status") == "refused_ill_conditioned"
-            has_svd = is_finite(pr.get("condition_number")) and is_finite(pr.get("effective_rank"))
-            ok = bool(refused and has_svd)
-            task_reports[tid] = {
-                "pass": ok,
-                "status": pr.get("status"),
-                "condition_number": pr.get("condition_number"),
-                "effective_rank": pr.get("effective_rank"),
-            }
-            if not ok:
-                all_gates_pass = False
+        if meta["expect_refusal"]:
+            ok = (pr.get("status") == "refused_ill_conditioned") and is_finite(pr.get("condition_number")) and is_finite(pr.get("effective_rank"))
+            if ok:
+                n_passed += 1
+            else:
+                all_pass = False
+                reasons.append("Rank-deficient task failed to emit refused_ill_conditioned with finite SVD diagnostics")
             continue
-
         if pr.get("status") != "ok":
-            task_reports[tid] = {"pass": False, "error": f"Unexpected status {pr.get('status')}"}
-            all_gates_pass = False
+            all_pass = False
+            reasons.append(f"Unexpected task status {pr.get('status')}")
             continue
 
-        stray_poles = int(pr.get("stray_poles_detected", 0))
-        pole_count = int(pr.get("pole_count_in_window", -1))
-        exp_poles = int(lbl.get("expected_pole_count", 0))
-        if pole_count > exp_poles:
-            stray_poles += pole_count - exp_poles
-        branch_swaps = int(pr.get("branch_swaps_detected", 0))
+        # INDEPENDENT causality & pole verification (ZERO trust in self-reported stray_poles_detected!)
+        n_grid = len(task["causality_audit_energies_cm"])
+        c_ok, stray_poles, _drops, c_reason = audit_mu_grid_causality(
+            pr.get("mu_audit_grid"), meta["expected_pole_count"], n_grid
+        )
+        if not c_ok:
+            reasons.append(c_reason)
 
-        # Also independently detect branch swaps by checking predicted 1D2 vs 3D2 ordering where
-        # separation is well above uncertainty (> 0.5 cm^-1)
         q_preds = pr.get("query_energies_cm", {})
-        q_lbls = lbl["query_labels"]
-        chi2_terms = []
-        exact_z_terms = []
-        rel_errs = []
-        fine_rel_errs = []
-        coarse_z = []
+        q_lbls = meta["query_labels"]
+        chi2_terms, exact_z_terms, rel_errs, fine_rel_errs, coarse_z = [], [], [], [], []
         missing = 0
-        pred_by_ns = {}
-        lbl_by_ns = {}
-        ip_cm = float(task["ip_cm"])
-
+        pred_by_ns, lbl_by_ns = {}, {}
+        ip_cm = meta["ip_cm"]
         for qid, ql in q_lbls.items():
             val = q_preds.get(qid)
             if not is_finite(val):
@@ -269,191 +396,109 @@ def score_mqdt(preds: dict, problem: dict, labels: dict, is_holdout: bool) -> di
             pred_by_ns[(ql["n"], ql["s"])] = val
             lbl_by_ns[(ql["n"], ql["s"])] = e_true
 
-        if task["kind"] == "coupled_d2":
-            ns = sorted({n for (n, _) in lbl_by_ns})
-            for n in ns:
+        # Independent branch-swap detection from predicted energies (NOT candidate-reported!)
+        branch_swaps = 0
+        if meta["kind"] == "coupled_d2":
+            for n in sorted({n for (n, _) in lbl_by_ns}):
                 if (n, 0) in pred_by_ns and (n, 1) in pred_by_ns:
                     d_true = lbl_by_ns[(n, 0)] - lbl_by_ns[(n, 1)]
                     d_pred = pred_by_ns[(n, 0)] - pred_by_ns[(n, 1)]
                     if abs(d_true) > 0.5 and (d_true * d_pred < 0.0):
                         branch_swaps += 1
 
-        total_stray_poles += stray_poles
-        total_branch_swaps += branch_swaps
-        chi2_red = float(np.mean(chi2_terms)) if chi2_terms else float("inf")
+        total_stray += stray_poles
+        total_swaps += branch_swaps
         chi2_med = float(np.median(chi2_terms)) if chi2_terms else float("inf")
         exact_rms_z = float(math.sqrt(np.mean(exact_z_terms))) if exact_z_terms else float("inf")
         med_rel = float(np.median(rel_errs)) if rel_errs else float("inf")
         p95_rel = float(np.percentile(rel_errs, 95)) if rel_errs else float("inf")
-        fine_p95_rel = float(np.percentile(fine_rel_errs, 95)) if fine_rel_errs else p95_rel
-        max_coarse_z = float(max(coarse_z)) if coarse_z else 0.0
+        fine_p95 = float(np.percentile(fine_rel_errs, 95)) if fine_rel_errs else p95_rel
+        max_cz = float(max(coarse_z)) if coarse_z else 0.0
 
-        # Determine task pass criteria
-        ok = (missing == 0) and (stray_poles == 0) and (branch_swaps == 0)
-        if lbl.get("synthetic"):
-            # Cramer-Rao optimal exact MLE recovers exact noiseless truth within 2*sigma RMS and median chi2 <= 1.5
+        ok = (missing == 0) and c_ok and (stray_poles == 0) and (branch_swaps == 0)
+        if meta["synthetic"]:
             ok = ok and (exact_rms_z <= 2.0) and (chi2_med <= 1.5)
-        elif "yb174" in tid or "1s0" in tid:
-            # Precision levels (u <= 0.01 cm^-1): <= 1e-5 relative error;
-            # Coarse 1979 NIST levels (u = 0.30 cm^-1): consistent within 3 sigma.
-            ok = ok and (fine_p95_rel <= 1.0e-5) and (max_coarse_z <= 3.0)
-        elif "sr88_d2" in tid:
-            # Even the published 22-parameter 6-channel Vaillant 2014 oracle has p95_rel = 3.5e-4 on
-            # sr88_d2_even_odd; require zero stray poles, zero branch swaps, med_rel <= 5e-4, p95_rel <= 1.5e-3.
+        elif meta["orig_tag"] == "yb174_or_1s0":
+            ok = ok and (fine_p95 <= 1.0e-5) and (max_cz <= 3.0)
+        elif meta["orig_tag"] == "sr88_d2":
             ok = ok and (med_rel <= 5.0e-4) and (p95_rel <= 1.5e-3)
 
-        if not ok:
-            all_gates_pass = False
+        if ok:
+            n_passed += 1
+        else:
+            all_pass = False
 
-        rec = {
-            "pass": ok,
-            "n_query": len(q_lbls),
-            "missing": missing,
-            "stray_poles": stray_poles,
-            "pole_count_in_window": pole_count,
-            "branch_swaps": branch_swaps,
-            "chi2_red": round(chi2_red, 4),
-            "chi2_med": round(chi2_med, 4),
-            "exact_rms_z": round(exact_rms_z, 3) if math.isfinite(exact_rms_z) else None,
-            "rel_err_med": med_rel,
-            "rel_err_p95": p95_rel,
-            "fine_rel_err_p95": fine_p95_rel,
-            "max_coarse_z": round(max_coarse_z, 3),
-            "sigma_mu_est": pr.get("sigma_mu_est"),
-        }
-        task_reports[tid] = rec
-
-    summary = {
-        "pass": all_gates_pass,
-        "total_stray_poles": total_stray_poles,
-        "total_branch_swaps": total_branch_swaps,
-        "tasks": task_reports if not is_holdout else {
-            k: {kk: vv for kk, vv in v.items() if kk in ("pass", "stray_poles", "branch_swaps", "chi2_red", "rel_err_p95")}
-            for k, v in task_reports.items()
-        },
+    return {
+        "pass": all_pass,
+        "tasks_passed": n_passed,
+        "tasks_total": len(problem["mqdt_tasks"]),
+        "total_stray_poles": total_stray,
+        "total_branch_swaps": total_swaps,
+        "diagnostics": reasons[:5],
     }
-    return summary
 
 
-def score_ci_rpa(preds: dict, problem: dict, labels: dict, is_holdout: bool) -> dict:
+def score_ci_rpa(preds: dict, problem: dict, scoring_ci: dict) -> dict:
     ci_preds = preds.get("ci_rpa_predictions", {})
-    task_reports = {}
-    all_gates_pass = True
-    max_zs_magic_rel = 0.0
-    max_alpha0_rel = 0.0
+    all_pass = True
+    n_passed = 0
+    max_zs_rel = 0.0
+    max_a0_rel = 0.0
 
     for task in problem["ci_rpa_tasks"]:
         tid = task["id"]
-        lbl = labels["ci_rpa_labels"][tid]
+        meta = scoring_ci[tid]
+        lbl = meta["label"]
+        mode = meta["mode"]
         pr = ci_preds.get(tid)
         if not isinstance(pr, dict):
-            task_reports[tid] = {"pass": False, "error": "Missing CI+RPA prediction"}
-            all_gates_pass = False
+            all_pass = False
             continue
-
-        mode = task["mode"]
+        ok = False
         if mode == "exact_two_electron":
-            e_pred = pr.get("ground_energy_ha")
-            a_pred = pr.get("alpha0_1s0_au")
-            if not (is_finite(e_pred) and is_finite(a_pred)):
-                task_reports[tid] = {"pass": False, "error": "Non-finite He prediction"}
-                all_gates_pass = False
-                continue
-            e_err = abs(float(e_pred) - lbl["ground_energy_ha"]) / abs(lbl["ground_energy_ha"])
-            a_err = abs(float(a_pred) - lbl["alpha0_au"]) / lbl["alpha0_au"]
-            ok = (e_err <= lbl["energy_rel_tol"]) and (a_err <= lbl["alpha0_rel_tol"])
-            task_reports[tid] = {
-                "pass": ok,
-                "ground_energy_ha": float(e_pred),
-                "energy_rel_err": e_err,
-                "alpha0_1s0_au": float(a_pred),
-                "alpha0_rel_err": a_err,
-            }
-            if not ok:
-                all_gates_pass = False
-
+            e_p, a_p = pr.get("ground_energy_ha"), pr.get("alpha0_1s0_au")
+            if is_finite(e_p) and is_finite(a_p):
+                ok = (abs(float(e_p) - lbl["ground_energy_ha"]) / abs(lbl["ground_energy_ha"]) <= lbl["energy_rel_tol"]) and (
+                    abs(float(a_p) - lbl["alpha0_au"]) / lbl["alpha0_au"] <= lbl["alpha0_rel_tol"]
+                )
         elif mode == "clock_magic":
-            m_zs = pr.get("magic_wavelength_zero_shot_nm")
-            m_cal = pr.get("magic_wavelength_calibrated_nm")
-            a0 = pr.get("alpha0_1s0_au")
-            if not (is_finite(m_zs) and is_finite(a0)):
-                task_reports[tid] = {"pass": False, "error": "Non-finite clock_magic prediction"}
-                all_gates_pass = False
-                continue
-            zs_rel = abs(float(m_zs) - lbl["magic_nm"]) / lbl["magic_nm"]
-            a0_rel = abs(float(a0) - lbl["alpha0_1s0_au"]) / lbl["alpha0_1s0_au"]
-            max_zs_magic_rel = max(max_zs_magic_rel, zs_rel)
-            max_alpha0_rel = max(max_alpha0_rel, a0_rel)
-            ok = (zs_rel <= lbl["magic_zero_shot_rel_tol"]) and (a0_rel <= lbl["alpha0_rel_tol"])
-            cal_abs = None
-            if is_finite(m_cal):
+            m_zs, m_cal, a0 = pr.get("magic_wavelength_zero_shot_nm"), pr.get("magic_wavelength_calibrated_nm"), pr.get("alpha0_1s0_au")
+            if is_finite(m_zs) and is_finite(m_cal) and is_finite(a0):
+                zs_rel = abs(float(m_zs) - lbl["magic_nm"]) / lbl["magic_nm"]
+                a0_rel = abs(float(a0) - lbl["alpha0_1s0_au"]) / lbl["alpha0_1s0_au"]
                 cal_abs = abs(float(m_cal) - lbl["magic_nm"])
-                ok = ok and (cal_abs <= lbl["magic_calibrated_abs_tol_nm"])
-            else:
-                ok = False
-            rec = {
-                "pass": ok,
-                "magic_zero_shot_rel_err": zs_rel,
-                "magic_calibrated_abs_err_nm": cal_abs,
-                "alpha0_rel_err": a0_rel,
-            }
-            if not is_holdout:
-                rec["magic_zero_shot_nm"] = float(m_zs)
-                rec["magic_calibrated_nm"] = float(m_cal) if is_finite(m_cal) else None
-                rec["alpha0_1s0_au"] = float(a0)
-            task_reports[tid] = rec
-            if not ok:
-                all_gates_pass = False
-
+                max_zs_rel = max(max_zs_rel, zs_rel)
+                max_a0_rel = max(max_a0_rel, a0_rel)
+                ok = (zs_rel <= lbl["magic_zero_shot_rel_tol"]) and (a0_rel <= lbl["alpha0_rel_tol"]) and (cal_abs <= lbl["magic_calibrated_abs_tol_nm"])
         elif mode == "static_pol":
             a0 = pr.get("alpha0_1s0_au")
-            if not is_finite(a0):
-                task_reports[tid] = {"pass": False, "error": "Non-finite static_pol"}
-                all_gates_pass = False
-                continue
-            a0_rel = abs(float(a0) - lbl["alpha0_1s0_au"]) / lbl["alpha0_1s0_au"]
-            max_alpha0_rel = max(max_alpha0_rel, a0_rel)
-            ok = a0_rel <= lbl["alpha0_rel_tol"]
-            task_reports[tid] = {"pass": ok, "alpha0_rel_err": a0_rel}
-            if not is_holdout:
-                task_reports[tid]["alpha0_1s0_au"] = float(a0)
-            if not ok:
-                all_gates_pass = False
-
+            if is_finite(a0):
+                a0_rel = abs(float(a0) - lbl["alpha0_1s0_au"]) / lbl["alpha0_1s0_au"]
+                max_a0_rel = max(max_a0_rel, a0_rel)
+                ok = a0_rel <= lbl["alpha0_rel_tol"]
         elif mode == "synthetic_z_shift":
             base_pr = ci_preds.get(lbl["base_id"], {})
-            m_shift = pr.get("magic_wavelength_zero_shot_nm")
-            m_base = base_pr.get("magic_wavelength_zero_shot_nm")
-            e1p_shift = pr.get("e_1p1_cm")
-            e1p_base = base_pr.get("e_1p1_cm")
-            if not all(is_finite(v) for v in (m_shift, m_base, e1p_shift, e1p_base)):
-                task_reports[tid] = {"pass": False, "error": "Non-finite Z-shift control"}
-                all_gates_pass = False
-                continue
-            dm = float(m_shift) - float(m_base)
-            de = float(e1p_shift) - float(e1p_base)
-            ok = (
-                lbl["expected_magic_shift_nm_min"] <= dm <= lbl["expected_magic_shift_nm_max"]
-                and de >= lbl["expected_1p1_energy_shift_cm_min"]
-            )
-            task_reports[tid] = {
-                "pass": ok,
-                "delta_magic_nm": dm,
-                "delta_e_1p1_cm": de,
-            }
-            if not ok:
-                all_gates_pass = False
+            vals = (pr.get("magic_wavelength_zero_shot_nm"), base_pr.get("magic_wavelength_zero_shot_nm"), pr.get("e_1p1_cm"), base_pr.get("e_1p1_cm"))
+            if all(is_finite(v) for v in vals):
+                dm = float(vals[0]) - float(vals[1])
+                de = float(vals[2]) - float(vals[3])
+                ok = (lbl["expected_magic_shift_nm_min"] <= dm <= lbl["expected_magic_shift_nm_max"]) and (de >= lbl["expected_1p1_energy_shift_cm_min"])
+        if ok:
+            n_passed += 1
+        else:
+            all_pass = False
 
     return {
-        "pass": all_gates_pass,
-        "max_zero_shot_magic_rel_err": max_zs_magic_rel,
-        "max_alpha0_rel_err": max_alpha0_rel,
-        "tasks": task_reports,
+        "pass": all_pass,
+        "tasks_passed": n_passed,
+        "tasks_total": len(problem["ci_rpa_tasks"]),
+        "max_zero_shot_magic_rel_err": max_zs_rel,
+        "max_alpha0_rel_err": max_a0_rel,
     }
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Campaign 2 (M4) Sealed Validator")
+    ap = argparse.ArgumentParser(description="Blind-Task Campaign 2 (M4) Sealed Validator v2")
     ap.add_argument("candidate_dir", type=Path)
     ap.add_argument("--instances", choices=("dev", "holdout"), default="dev")
     ap.add_argument("--track", choices=("all", "mqdt", "ci"), default="all")
@@ -462,79 +507,49 @@ def main() -> int:
     args = ap.parse_args()
 
     cand_dir = args.candidate_dir.resolve()
-    is_holdout = args.instances == "holdout"
-
     ast_errors = static_ast_audit(cand_dir)
     if ast_errors:
-        report = {
-            "status": "rejected",
-            "reason": "static_ast_violation",
-            "errors": ast_errors,
-            "passed_goal": False,
-        }
+        report = {"schema_version": "m4-2.0-blind", "status": "rejected", "reason": "static_ast_violation", "errors": ast_errors, "passed_goal": False}
         if args.out:
-            args.out.write_text(json.dumps(report, indent=2) + "\n")
+            args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report, indent=2))
         return 1
 
-    if is_holdout:
-        problem = json.loads((PRIV_DIR / "holdout_problem.json").read_text(encoding="utf-8"))
-        labels = json.loads((PRIV_DIR / "holdout_labels.json").read_text(encoding="utf-8"))
-    else:
-        problem = json.loads((PUB_DIR / "dev_problem.json").read_text(encoding="utf-8"))
-        labels = json.loads((VAL_DIR / "dev_labels.json").read_text(encoding="utf-8"))
-
-    if args.track == "mqdt":
-        problem = {**problem, "ci_rpa_tasks": []}
-    elif args.track == "ci":
-        problem = {**problem, "mqdt_tasks": []}
+    try:
+        vault = load_verified_vault(args.instances)
+        problem, scoring = materialize_blind_m4(vault, args.track)
+    except Exception as exc:
+        report = {"schema_version": "m4-2.0-blind", "status": "error", "reason": "vault_error", "errors": [str(exc)], "passed_goal": False}
+        if args.out:
+            args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(report, indent=2))
+        return 2
 
     run = run_sandboxed(cand_dir, problem, args.max_seconds)
     if not run["ok"]:
         report = {
-            "status": "rejected",
+            "schema_version": "m4-2.0-blind", "status": "rejected",
             "reason": "timeout" if run.get("timed_out") else "runtime_error",
-            "elapsed_s": round(run["elapsed"], 2),
-            "returncode": run.get("returncode"),
-            "error": run.get("error"),
-            "stderr_tail": run.get("stderr", "")[-1200:],
-            "passed_goal": False,
+            "elapsed_s": round(run["elapsed"], 2), "returncode": run.get("returncode"),
+            "error": run.get("error"), "stderr_tail": run.get("stderr", "")[-1000:], "passed_goal": False,
         }
         if args.out:
-            args.out.write_text(json.dumps(report, indent=2) + "\n")
+            args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report, indent=2))
         return 1
 
     preds = run["predictions"]
-    mqdt_res = score_mqdt(preds, problem, labels, is_holdout) if problem["mqdt_tasks"] else {"pass": True, "skipped": True}
-    ci_res = score_ci_rpa(preds, problem, labels, is_holdout) if problem["ci_rpa_tasks"] else {"pass": True, "skipped": True}
-
+    mqdt_res = score_mqdt(preds, problem, scoring["mqdt"]) if problem["mqdt_tasks"] else {"pass": True, "skipped": True}
+    ci_res = score_ci_rpa(preds, problem, scoring["ci"]) if problem["ci_rpa_tasks"] else {"pass": True, "skipped": True}
     passed = bool(mqdt_res["pass"] and ci_res["pass"])
     report = {
-        "status": "scored",
-        "instances": args.instances,
-        "track": args.track,
-        "elapsed_s": round(run["elapsed"], 2),
-        "passed_goal": passed,
-        "mqdt": mqdt_res,
-        "ci_rpa": ci_res,
+        "schema_version": "m4-2.0-blind", "run_nonce": problem["run_nonce"],
+        "status": "scored", "instances": args.instances, "track": args.track,
+        "elapsed_s": round(run["elapsed"], 2), "passed_goal": passed,
+        "mqdt": mqdt_res, "ci_rpa": ci_res,
     }
-
-    if is_holdout and MANIFEST_PATH.exists():
-        mf = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-        mf.setdefault("holdout_queries", []).append(
-            {
-                "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                "candidate": str(cand_dir),
-                "track": args.track,
-                "passed_goal": passed,
-                "elapsed_s": report["elapsed_s"],
-            }
-        )
-        MANIFEST_PATH.write_text(json.dumps(mf, indent=2) + "\n")
-
     if args.out:
-        args.out.write_text(json.dumps(report, indent=2) + "\n")
+        args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
     return 0
 

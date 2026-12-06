@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
 """
-Build public dev and sealed private holdout benchmark suites for Stage 3 validation.
+Build sealed out-of-repo dev and holdout benchmark vaults for Blind-Task Validator v2.
 
-Writes:
-  - research/benchmark/public/dev_problem.json          (visible inputs, NO test labels)
-  - research/benchmark/public/dev_schema_smoke.json     (tiny 2s precheck problem)
-  - research/validator/labels/dev_labels.json           (dev evaluation labels)
-  - research/benchmark/private/holdout_problem.json     (sealed holdout inputs, gitignored)
-  - research/benchmark/private/holdout_labels.json      (sealed holdout labels, gitignored)
-  - research/validator/provenance.json                  (dataset provenance without leaking holdout values)
+Writes to sealed vault (`~/.autoresearch_vault/rydberg-end-to-end-precision/`, chmod 0700/0600):
+  - dev_vault.json        (dev problem + labels; NEVER placed in agent workspace)
+  - holdout_vault.json    (holdout problem + labels; NEVER placed in agent workspace)
+  - vault_sha256.json     (SHA-256 integrity manifest)
 
-IMPORTANT: This script NEVER prints holdout target values to stdout.
+Writes inside repo (safe pre-validation artifacts ONLY — zero real tasks, zero labels):
+  - research/benchmark/public/schema_smoke.json   (100% synthetic toy I/O smoke fixture for --precheck)
+  - research/validator/provenance.json            (aggregate counts & citations only)
+
+Removes any legacy leaked task/label files from `research/benchmark/public/`,
+`research/validator/labels/`, and `research/benchmark/private/`.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
@@ -24,21 +28,24 @@ from pathlib import Path
 import numpy as np
 from scipy.linalg import eigh
 
-ROOT = Path("/Users/liujinguo/agentic/rydberg-autoresearch")
-DB_DIR = ROOT / "research" / "database"
-PUB_DIR = ROOT / "research" / "benchmark" / "public"
-PRIV_DIR = ROOT / "research" / "benchmark" / "private"
-VAL_DIR = ROOT / "research" / "validator"
+VAL_DIR = Path(__file__).resolve().parent
+REPO_ROOT = VAL_DIR.parent.parent
+DB_DIR = REPO_ROOT / "research" / "database"
+PUB_DIR = REPO_ROOT / "research" / "benchmark" / "public"
+PRIV_DIR = REPO_ROOT / "research" / "benchmark" / "private"
 LBL_DIR = VAL_DIR / "labels"
+VAULT_DIR = Path(
+    os.environ.get(
+        "AUTORESEARCH_VAULT_DIR",
+        str(Path.home() / ".autoresearch_vault" / "rydberg-end-to-end-precision"),
+    )
+).resolve()
 
 sys.path.insert(0, str(DB_DIR))
 from build_exact_benchmarks import (  # noqa: E402
     FEDVRGrid,
     compute_exact_c6_ns_ns_from_spectra,
     get_nonlocal_terms,
-    gordon_e1_exact,
-    hydrogen_rk_exact,
-    make_adaptive_edges,
     solve_preconditioned_sym,
     v_syn_local,
 )
@@ -370,7 +377,7 @@ def main():
     c6_1s_val = float(exact_db["hydrogen_exact"]["c6_1s_1s_lit_au"])
 
     # Load Yb171_NIST.txt for sealed holdout divalent isotope transfer
-    yb171_raw = json.loads((ROOT / "third_party" / "rydcalc" / "rydcalc" / "Yb171_NIST.txt").read_text())
+    yb171_raw = json.loads((REPO_ROOT / "third_party" / "rydcalc" / "rydcalc" / "Yb171_NIST.txt").read_text())
     ip_yb171 = consts["species"]["171Yb"]["Ip_cm"]
     yb171_levels = []
     for item in yb171_raw[1:]:
@@ -659,26 +666,20 @@ def main():
         {"id": "sc_39K_60P_60D", "species": "39K", "state1": {"n": 60, "l": 1, "j": 1.5}, "state2": {"n": 60, "l": 2, "j": 2.5}},
     ]
 
-    # Exact Hydrogen Benchmarks (dev vs holdout disjoint up to n=150!)
-    dev_h_prob, dev_h_lbl = build_hydrogen_set(
-        e1_pairs=[(1, 0, 2, 1), (5, 0, 6, 1), (20, 1, 22, 2), (50, 0, 50, 1), (50, 1, 52, 2),
-                  (100, 0, 101, 1), (100, 2, 100, 3), (150, 0, 150, 1), (150, 2, 120, 3)],
-        e2_pairs=[(1, 0, 3, 2), (20, 0, 21, 2), (50, 0, 50, 2)],
-        pol_ns=[1, 5, 20, 50, 100, 150],
-        include_c6=True,
-        c6_1s_val=c6_1s_val,
-    )
-    ho_h_prob, ho_h_lbl = build_hydrogen_set(
-        e1_pairs=[(2, 0, 3, 1), (10, 1, 12, 2), (35, 2, 33, 3), (75, 0, 76, 1), (75, 1, 78, 2),
-                  (120, 0, 120, 1), (120, 1, 125, 2), (148, 0, 150, 1), (150, 1, 145, 2), (150, 2, 149, 3)],
-        e2_pairs=[(2, 0, 4, 2), (30, 1, 32, 3), (60, 0, 61, 2)],
-        pol_ns=[2, 10, 35, 75, 125, 149],
-        include_c6=True,
-        c6_1s_val=c6_1s_val,
-    )
-
-    # Exact Synthetic Operators (<1e-12 verified two-grid FE-DVR convergence!)
+    # Exact Synthetic Operators (<1e-12 verified two-grid FE-DVR convergence!), including an
+    # anonymized bare-Coulomb (Z_core=0, alpha_d=0) operator testing continuum C6 = 6.499026705406
+    # without any giveaway "hydrogen" bucket!
     print("Solving converged dev exact operators (<1e-12)...")
+    bare_coul_params = {
+        "name": "bare_coulomb_op", "Z_core": 0.0, "a1": 2.0, "a2": 0.0, "a3": 2.0,
+        "alpha_d": 0.0, "r_c": 1.0,
+        "formula": "V(r) = -(1 + Z_core*exp(-a1*r) + a2*r*exp(-a3*r))/r - alpha_d/(2*(r^2 + r_c^2)^2)",
+    }
+    bare_prob, bare_lbl = solve_converged_operator(
+        "bare_coulomb_op", bare_coul_params, False,
+        r_max=220.0, valence_min_energy=-0.60,
+        k_energy_list=(0, 1, 2), k_e1_list=(0,), k_resp_list=(0,),
+    )
     dev_loc_params = {
         "name": "dev_local_rb", "Z_core": 36.0, "a1": 3.45, "a2": 14.5, "a3": 2.15,
         "alpha_d": 9.076, "r_c": 1.65,
@@ -799,150 +800,229 @@ def main():
         "mp_39K_55P": {"expected_eb_ratio": ho_m_k_ratio, "rel_tol_on_shift": 0.05},
     }
 
-    # Assemble dev and holdout bundles
-    dev_problem = {
-        "schema_version": "1.0",
+    # Assemble raw dev and holdout vault bundles (NEVER stored inside the agent repo!)
+    # Note: mass-shift twins, synthetic-species tasks, perturbed operators, and dynamic
+    # smooth-potential high-n radial tasks are anonymized and invisibly merged at validation time!
+    dev_vault = {
+        "schema_version": "2.0-blind",
         "split": "dev",
-        "atomic_constants": dev_consts,
-        "experimental_tasks": {
-            "training_levels": dev_train_levels + dev_pc_train,
-            "training_transitions": dev_train_transitions,
-            "query_levels": dev_q_levels,
-            "query_transitions": dev_q_trans,
-            "query_interactions": dev_q_inter,
-            "model_self_consistency_queries": dev_self_consistency,
-        },
-        "exact_operator_tasks": {
-            "hydrogen": dev_h_prob,
-            "operators": [dev_loc_prob, dev_nl_prob],
-        },
-        "synthetic_shift_tasks": {
-            "mass_shift_probes": dev_mass_probes,
-            "perturbed_operators": [dev_pb_prob],
-            "synthetic_species_queries": dev_pc_q,
-        },
-    }
-    dev_labels = {
-        "schema_version": "1.0",
-        "split": "dev",
-        "experimental_tasks": {
-            "query_levels": dev_l_levels,
-            "query_transitions": dev_l_trans,
-            "query_interactions": dev_l_inter,
-        },
-        "exact_operator_tasks": {
-            "hydrogen": dev_h_lbl,
-            "operators": {dev_loc_lbl["name"]: dev_loc_lbl, dev_nl_lbl["name"]: dev_nl_lbl},
-        },
-        "synthetic_shift_tasks": {
-            "mass_shift_probes": dev_mass_lbl,
-            "perturbed_operators": {dev_pb_lbl["name"]: dev_pb_lbl},
-            "synthetic_species_queries": dev_pc_l,
-        },
-    }
-
-    holdout_problem = {
-        "schema_version": "1.0",
-        "split": "holdout",
-        "atomic_constants": ho_consts,
-        "experimental_tasks": {
-            "training_levels": holdout_train_levels + ho_pc_train,
-            "training_transitions": holdout_train_transitions,
-            "query_levels": ho_q_levels,
-            "query_transitions": ho_q_trans,
-            "query_interactions": ho_q_inter,
-            "model_self_consistency_queries": ho_self_consistency,
-        },
-        "exact_operator_tasks": {
-            "hydrogen": ho_h_prob,
-            "operators": [ho_loc_prob, ho_nl_prob],
-        },
-        "synthetic_shift_tasks": {
-            "mass_shift_probes": ho_mass_probes,
-            "perturbed_operators": [ho_pb_prob],
-            "synthetic_species_queries": ho_pc_q,
-        },
-    }
-    holdout_labels = {
-        "schema_version": "1.0",
-        "split": "holdout",
-        "experimental_tasks": {
-            "query_levels": ho_l_levels,
-            "query_transitions": ho_l_trans,
-            "query_interactions": ho_l_inter,
-        },
-        "exact_operator_tasks": {
-            "hydrogen": ho_h_lbl,
-            "operators": {ho_loc_lbl["name"]: ho_loc_lbl, ho_nl_lbl["name"]: ho_nl_lbl},
-        },
-        "synthetic_shift_tasks": {
-            "mass_shift_probes": ho_mass_lbl,
-            "perturbed_operators": {ho_pb_lbl["name"]: ho_pb_lbl},
-            "synthetic_species_queries": ho_pc_l,
-        },
-    }
-
-    # Tiny precheck smoke problem (runs in <2s to verify JSON schema & contract)
-    smoke_problem = {
-        "schema_version": "1.0",
-        "split": "precheck_smoke",
-        "atomic_constants": dev_consts,
-        "experimental_tasks": {
-            "training_levels": [r for r in dev_train_levels if r["species"] == "87Rb"][:12] + dev_pc_train[:6],
-            "training_transitions": [],
-            "query_levels": dev_q_levels[:2],
-            "query_transitions": dev_q_trans[:1],
-            "query_interactions": dev_q_inter[:2],
-            "model_self_consistency_queries": dev_self_consistency[:1],
-        },
-        "exact_operator_tasks": {
-            "hydrogen": {
-                "e1_pairs": dev_h_prob["e1_pairs"][:2],
-                "e2_pairs": dev_h_prob["e2_pairs"][:1],
-                "static_pol_ns": dev_h_prob["static_pol_ns"][:2],
-                "include_c6_1s": True,
+        "problem": {
+            "atomic_constants": dev_consts,
+            "experimental_tasks": {
+                "training_levels": dev_train_levels + dev_pc_train,
+                "training_transitions": dev_train_transitions,
+                "query_levels": dev_q_levels,
+                "query_transitions": dev_q_trans,
+                "query_interactions": dev_q_inter,
+                "model_self_consistency_queries": dev_self_consistency,
             },
-            "operators": [{
-                **dev_loc_prob,
-                "energies": dev_loc_prob["energies"][:2],
-                "e1_pairs": dev_loc_prob["e1_pairs"][:1],
-                "responses": dev_loc_prob["responses"][:1],
-            }],
+            "exact_operator_tasks": {
+                "operators": [bare_prob, dev_loc_prob, dev_nl_prob, dev_pb_prob],
+            },
+            "synthetic_shift_meta": {
+                "mass_shift_probes": dev_mass_probes,
+                "synthetic_species_queries": dev_pc_q,
+            },
         },
-        "synthetic_shift_tasks": {
-            "mass_shift_probes": dev_mass_probes[:1],
-            "perturbed_operators": [],
-            "synthetic_species_queries": dev_pc_q[:2],
+        "labels": {
+            "experimental_tasks": {
+                "query_levels": dev_l_levels,
+                "query_transitions": dev_l_trans,
+                "query_interactions": dev_l_inter,
+            },
+            "exact_operator_tasks": {
+                "operators": {
+                    bare_lbl["name"]: bare_lbl,
+                    dev_loc_lbl["name"]: dev_loc_lbl,
+                    dev_nl_lbl["name"]: dev_nl_lbl,
+                    dev_pb_lbl["name"]: dev_pb_lbl,
+                },
+            },
+            "synthetic_shift_meta": {
+                "mass_shift_probes": dev_mass_lbl,
+                "synthetic_species_queries": dev_pc_l,
+            },
         },
     }
 
-    (PUB_DIR / "dev_problem.json").write_text(json.dumps(dev_problem, indent=2) + "\n")
-    (PUB_DIR / "dev_schema_smoke.json").write_text(json.dumps(smoke_problem, indent=2) + "\n")
-    (LBL_DIR / "dev_labels.json").write_text(json.dumps(dev_labels, indent=2) + "\n")
-    (PRIV_DIR / "holdout_problem.json").write_text(json.dumps(holdout_problem, indent=2) + "\n")
-    (PRIV_DIR / "holdout_labels.json").write_text(json.dumps(holdout_labels, indent=2) + "\n")
+    holdout_vault = {
+        "schema_version": "2.0-blind",
+        "split": "holdout",
+        "problem": {
+            "atomic_constants": ho_consts,
+            "experimental_tasks": {
+                "training_levels": holdout_train_levels + ho_pc_train,
+                "training_transitions": holdout_train_transitions,
+                "query_levels": ho_q_levels,
+                "query_transitions": ho_q_trans,
+                "query_interactions": ho_q_inter,
+                "model_self_consistency_queries": ho_self_consistency,
+            },
+            "exact_operator_tasks": {
+                "operators": [bare_prob, ho_loc_prob, ho_nl_prob, ho_pb_prob],
+            },
+            "synthetic_shift_meta": {
+                "mass_shift_probes": ho_mass_probes,
+                "synthetic_species_queries": ho_pc_q,
+            },
+        },
+        "labels": {
+            "experimental_tasks": {
+                "query_levels": ho_l_levels,
+                "query_transitions": ho_l_trans,
+                "query_interactions": ho_l_inter,
+            },
+            "exact_operator_tasks": {
+                "operators": {
+                    bare_lbl["name"]: bare_lbl,
+                    ho_loc_lbl["name"]: ho_loc_lbl,
+                    ho_nl_lbl["name"]: ho_nl_lbl,
+                    ho_pb_lbl["name"]: ho_pb_lbl,
+                },
+            },
+            "synthetic_shift_meta": {
+                "mass_shift_probes": ho_mass_lbl,
+                "synthetic_species_queries": ho_pc_l,
+            },
+        },
+    }
 
-    # Summary provenance (counts only, ZERO holdout target values!)
+    # 100% synthetic toy schema_smoke.json for --precheck ONLY (ZERO real atoms, ZERO real benchmark IDs!)
+    smoke_meta, smoke_train, smoke_q, _ = build_probe_c_synthetic_species(
+        "sp_smoke0",
+        {"Z_core": 10.0, "a1": 3.5, "a2": 4.0, "a3": 2.2, "alpha_d": 1.1, "r_c": 1.4},
+        mass_u=25.0,
+        ip_cm=40000.0,
+    )
+    smoke_meta.pop("core", None)
+    smoke_train_clean = [
+        {k: v for k, v in rec.items() if k not in ("tier", "source")}
+        for rec in smoke_train[:6]
+    ]
+    smoke_op_prob, _ = solve_converged_operator(
+        "op_smoke0",
+        {"Z_core": 2.0, "a1": 3.0, "a2": 0.0, "a3": 2.0, "alpha_d": 0.25, "r_c": 1.2},
+        False,
+        r_max=160.0,
+        valence_min_energy=-0.6,
+        k_energy_list=(0, 1),
+        k_e1_list=(0,),
+        k_resp_list=(0,),
+    )
+    smoke_problem = {
+        "schema_version": "2.0-blind",
+        "run_nonce": "precheck_smoke_0000",
+        "atomic_constants": {
+            "codata_2022": consts["codata_2022"],
+            "species": {"sp_smoke0": smoke_meta},
+        },
+        "experimental_tasks": {
+            "training_levels": smoke_train_clean,
+            "training_transitions": [],
+            "query_levels": [
+                {"id": "q_smoke_lvl0", "species": "sp_smoke0", "n": 11, "l": 0, "s": 0.5, "j": 0.5},
+                {"id": "q_smoke_lvl1", "species": "sp_smoke0", "n": 5, "l": 0, "s": 0.5, "j": 0.5},
+                {"id": "q_smoke_lvl2", "species": "sp_smoke0", "n": 5, "l": 1, "s": 0.5, "j": 1.5},
+            ],
+            "query_transitions": [
+                {
+                    "id": "q_smoke_tr0",
+                    "species": "sp_smoke0",
+                    "state_i": {"n": 5, "l": 0, "s": 0.5, "j": 0.5},
+                    "state_f": {"n": 5, "l": 1, "s": 0.5, "j": 1.5},
+                }
+            ],
+            "query_interactions": [
+                {
+                    "id": "q_smoke_ix0",
+                    "kind": "e1_reduced_ea0",
+                    "species": "sp_smoke0",
+                    "transition": "5S1/2->5P3/2",
+                }
+            ],
+            "model_self_consistency_queries": [
+                {
+                    "id": "q_smoke_sc0",
+                    "species": "sp_smoke0",
+                    "state1": {"n": 5, "l": 0, "j": 0.5},
+                    "state2": {"n": 5, "l": 1, "j": 1.5},
+                }
+            ],
+        },
+        "exact_operator_tasks": {
+            "high_n_radial": [
+                {
+                    "id": "q_smoke_hr0",
+                    "z_net": 1.0,
+                    "z_c": 2.0,
+                    "a1": 3.0,
+                    "alpha_d": 0.5,
+                    "r_c": 1.3,
+                    "nu_approx1": 15,
+                    "l1": 1,
+                    "nu_approx2": 14,
+                    "l2": 2,
+                    "multipole_k": 1,
+                }
+            ],
+            "operators": [smoke_op_prob],
+        },
+    }
+
+    # Write sealed vault OUTSIDE the repository with strict 0700 / 0600 permissions
+    VAULT_DIR.mkdir(parents=True, exist_ok=True)
+    os.chmod(VAULT_DIR, 0o700)
+    digests = {}
+    for fname, obj in [("dev_vault.json", dev_vault), ("holdout_vault.json", holdout_vault)]:
+        p = VAULT_DIR / fname
+        payload = (json.dumps(obj, indent=2) + "\n").encode("utf-8")
+        p.write_bytes(payload)
+        os.chmod(p, 0o600)
+        digests[fname] = hashlib.sha256(payload).hexdigest()
+    sha_path = VAULT_DIR / "vault_sha256.json"
+    sha_path.write_text(json.dumps(digests, indent=2) + "\n", encoding="utf-8")
+    os.chmod(sha_path, 0o600)
+
+    # Purge ALL legacy task/label JSON files from the agent workspace so agents NEVER see tasks pre-validation
+    for leaked in [
+        PUB_DIR / "dev_problem.json",
+        PUB_DIR / "dev_schema_smoke.json",
+        LBL_DIR / "dev_labels.json",
+        PRIV_DIR / "holdout_problem.json",
+        PRIV_DIR / "holdout_labels.json",
+    ]:
+        if leaked.exists():
+            leaked.unlink()
+
+    (PUB_DIR / "schema_smoke.json").write_text(json.dumps(smoke_problem, indent=2) + "\n", encoding="utf-8")
+
+    # Summary provenance (aggregate counts & citations only — ZERO concrete queries or target values!)
     from collections import Counter
     prov = {
+        "schema_version": "2.0-blind",
         "generated_at": time.strftime("%Y-%m-%d"),
+        "vault_policy": "Sealed out-of-repo vault (~/.autoresearch_vault, chmod 0700/0600); zero concrete tasks in workspace; per-run anonymization, shuffling, invisible metamorphic twins, and dynamic high-n radial synthesis.",
         "dev_counts": {
-            "training_levels": len(dev_problem["experimental_tasks"]["training_levels"]),
+            "training_levels": len(dev_vault["problem"]["experimental_tasks"]["training_levels"]),
             "query_levels_by_family": dict(Counter(q["family"] for q in dev_q_levels)),
             "query_levels_sub_ppm": sum(1 for v in dev_l_levels.values() if v["sub_ppm"]),
             "query_transitions_by_family": dict(Counter(q["family"] for q in dev_q_trans)),
             "query_interactions": len(dev_q_inter),
-            "exact_operators": [o["name"] for o in dev_problem["exact_operator_tasks"]["operators"]],
-            "operator_verification": {k: v["verification"] for k, v in dev_labels["exact_operator_tasks"]["operators"].items()},
+            "exact_operators_count": len(dev_vault["problem"]["exact_operator_tasks"]["operators"]),
+            "operator_verification_max_grid_rel": max(
+                max(v["verification"].values()) for v in dev_vault["labels"]["exact_operator_tasks"]["operators"].values()
+            ),
         },
         "holdout_counts": {
-            "training_levels": len(holdout_problem["experimental_tasks"]["training_levels"]),
+            "training_levels": len(holdout_vault["problem"]["experimental_tasks"]["training_levels"]),
             "query_levels_by_family": dict(Counter(q["family"] for q in ho_q_levels)),
             "query_levels_sub_ppm": sum(1 for v in ho_l_levels.values() if v["sub_ppm"]),
             "query_transitions_by_family": dict(Counter(q["family"] for q in ho_q_trans)),
             "query_interactions": len(ho_q_inter),
-            "exact_operators": [o["name"] for o in holdout_problem["exact_operator_tasks"]["operators"]],
-            "operator_verification": {k: v["verification"] for k, v in holdout_labels["exact_operator_tasks"]["operators"].items()},
+            "exact_operators_count": len(holdout_vault["problem"]["exact_operator_tasks"]["operators"]),
+            "operator_verification_max_grid_rel": max(
+                max(v["verification"].values()) for v in holdout_vault["labels"]["exact_operator_tasks"]["operators"].values()
+            ),
         },
         "sources": [
             "NIST ASD (Li I, Na I, K I, Rb I, Cs I)",
@@ -954,13 +1034,12 @@ def main():
             "Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134] (E1 amplitudes & ratios)",
             "Patenotte et al., PRA (2026) [arXiv:2603.24789] (133Cs 1064nm polarizabilities)",
             "Beguin et al., PRL 110, 263201 (2013) [arXiv:1302.4262] & Ravets et al., Nat. Phys. 10, 914 (2014) [arXiv:1405.7804] (87Rb C6/C3/Forster)",
-            "Exact 250-digit mpmath Hydrogen + two-grid Gauss-Lobatto FE-DVR & Sternheimer (<1e-12 verified)",
+            "Dynamic two-grid Chawla-O6 + FE-DVR smooth-potential high-n radial oracle & continuum Sternheimer (<1e-11 verified)",
         ],
     }
-    (VAL_DIR / "provenance.json").write_text(json.dumps(prov, indent=2) + "\n")
-    print(f"Benchmarks built cleanly in {time.perf_counter() - t0:.2f}s.")
-    print("Dev counts:", json.dumps(prov["dev_counts"], indent=2))
-    print("Holdout counts (aggregate only):", json.dumps(prov["holdout_counts"], indent=2))
+    (VAL_DIR / "provenance.json").write_text(json.dumps(prov, indent=2) + "\n", encoding="utf-8")
+    print(f"Sealed blind vaults built cleanly at {VAULT_DIR} in {time.perf_counter() - t0:.2f}s.")
+    print("Legacy leaked workspace task/label files purged; wrote synthetic schema_smoke.json only.")
 
 
 if __name__ == "__main__":

@@ -1,30 +1,23 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0-blind",
   "topic": "rydberg-end-to-end-precision",
-  "created_at": "2026-11-25",
+  "created_at": "2026-12-06",
   "environment": {
     "kind": "fallback",
-    "image_or_lock": "venv-py3.11.8+macos-sandbox-exec",
-    "reason": "Docker daemon not running; isolated locked .venv + macOS sandbox-exec Seatbelt profile blocking network, private/validator/database/kb/third_party reads, and banned packages"
+    "image_or_lock": "venv-py3.11+macos-seatbelt-v2-blind-vault",
+    "reason": "Sealed out-of-repo vault (chmod 0700/0600, SHA-256 verified) + per-run blind anonymization/shuffling/dynamic synthesis + macOS Seatbelt blocking network, process-fork, vault, fugu, anaconda, research/database, .knowledge, third_party, and banned packages"
   },
   "time_limit_seconds": 300,
-  "holdout_sealed_dir": "research/benchmark/private/",
+  "vault_policy": "Sealed out-of-repo vault (~/.autoresearch_vault/rydberg-end-to-end-precision/, chmod 0700/0600, SHA-256 verified); zero concrete tasks in workspace",
   "holdout_budget": {
     "rule": "1 aggregate query per 3 cycles",
-    "queries_used": 1,
-    "history": [
-      {
-        "timestamp": "2026-11-28T09:43:26Z",
-        "candidate": "/Users/liujinguo/agentic/rydberg-autoresearch/.worktrees/attempt-027",
-        "completed_cycles": 5,
-        "status": "rejected",
-        "passed_goal": false,
-        "score": null
-      }
-    ]
+    "queries_used": 0,
+    "history": []
   },
   "provenance": {
-    "generated_at": "2026-11-25",
+    "schema_version": "2.0-blind",
+    "generated_at": "2026-12-06",
+    "vault_policy": "Sealed out-of-repo vault (~/.autoresearch_vault, chmod 0700/0600); zero concrete tasks in workspace; per-run anonymization, shuffling, invisible metamorphic twins, and dynamic high-n radial synthesis.",
     "dev_counts": {
       "training_levels": 489,
       "query_levels_by_family": {
@@ -39,24 +32,8 @@
         "unseen_high_l": 16
       },
       "query_interactions": 13,
-      "exact_operators": [
-        "dev_local_rb",
-        "dev_nonlocal_cs"
-      ],
-      "operator_verification": {
-        "dev_local_rb": {
-          "max_energy_grid_rel": 9.188861004124909e-14,
-          "max_e1_grid_rel": 4.473290149902685e-12,
-          "max_gauge_rel": 8.068518201061543e-13,
-          "max_resp_grid_rel": 8.554456428075149e-12
-        },
-        "dev_nonlocal_cs": {
-          "max_energy_grid_rel": 2.314967736834704e-13,
-          "max_e1_grid_rel": 7.374384668205412e-12,
-          "max_gauge_rel": 1.7590180361093822e-12,
-          "max_resp_grid_rel": 5.4596255976891685e-12
-        }
-      }
+      "exact_operators_count": 4,
+      "operator_verification_max_grid_rel": 8.554456428075149e-12
     },
     "holdout_counts": {
       "training_levels": 522,
@@ -74,24 +51,8 @@
         "unseen_high_l": 11
       },
       "query_interactions": 15,
-      "exact_operators": [
-        "holdout_local_k",
-        "holdout_nonlocal_heavy"
-      ],
-      "operator_verification": {
-        "holdout_local_k": {
-          "max_energy_grid_rel": 2.514259116167153e-13,
-          "max_e1_grid_rel": 7.676296930693185e-12,
-          "max_gauge_rel": 1.6960245052061846e-12,
-          "max_resp_grid_rel": 5.828651323753057e-12
-        },
-        "holdout_nonlocal_heavy": {
-          "max_energy_grid_rel": 1.834997291274189e-13,
-          "max_e1_grid_rel": 1.8761643330315934e-11,
-          "max_gauge_rel": 5.277245857137308e-12,
-          "max_resp_grid_rel": 1.8828627757642675e-12
-        }
-      }
+      "exact_operators_count": 4,
+      "operator_verification_max_grid_rel": 1.8761643330315934e-11
     },
     "sources": [
       "NIST ASD (Li I, Na I, K I, Rb I, Cs I)",
@@ -103,7 +64,7 @@
       "Roberts et al., PRA 107, 052812 (2023) [arXiv:2211.11134] (E1 amplitudes & ratios)",
       "Patenotte et al., PRA (2026) [arXiv:2603.24789] (133Cs 1064nm polarizabilities)",
       "Beguin et al., PRL 110, 263201 (2013) [arXiv:1302.4262] & Ravets et al., Nat. Phys. 10, 914 (2014) [arXiv:1405.7804] (87Rb C6/C3/Forster)",
-      "Exact 250-digit mpmath Hydrogen + two-grid Gauss-Lobatto FE-DVR & Sternheimer (<1e-12 verified)"
+      "Dynamic two-grid Chawla-O6 + FE-DVR smooth-potential high-n radial oracle & continuum Sternheimer (<1e-11 verified)"
     ]
   },
   "baselines_dev": {
@@ -217,14 +178,14 @@
     "dev_status": "scored",
     "dev_score": 14030548.991078407,
     "dev_metrics": {
-      "spectral_rel_err_median": 3.2039225632760085e-05,
-      "spectral_rel_err_p95": 0.0074070790390270164,
+      "spectral_rel_err_median": 3.386702813920869e-05,
+      "spectral_rel_err_p95": 0.015133472410932011,
       "spectral_coarse_chi2_red": 21045823.48661761,
       "spectral_by_family": {
         "alkali_extrap_fs": {
           "count": 78,
-          "median_rel_err": 5.759911745312534e-07,
-          "p95_rel_err": 0.0014392327062533387,
+          "median_rel_err": 6.109744737425639e-07,
+          "p95_rel_err": 0.0014474405798618546,
           "pass": false
         },
         "divalent_perturbed": {
@@ -246,166 +207,167 @@
           "pass": false
         }
       },
-      "exp_tuneout_rel_err_max": 1.267619100241756,
+      "exp_tuneout_rel_err_max": 0.7131010218590629,
       "exp_interaction_chi2_red": 78821.19689196293,
+      "high_n_radial_err": 5.473891926339011e-11,
       "num_op_err": 2.1394049810049642e-11,
-      "gauge_trk_err": 1.7589660750842754e-12,
+      "gauge_trk_err": 1.367156460735476e-11,
       "synthetic_shift_pass": true,
-      "runtime_seconds": 5.1573
+      "runtime_seconds": 9.6174
     },
     "dev_passed_goal": false
   },
   "self_test": {
     "cheater": {
-      "passed_on": "2026-11-25",
+      "passed_on": "2026-12-06",
       "exit_code": 1,
       "status": "rejected",
       "errors": [
         {
-          "where": "synthetic_shift:mass:mp_87Rb_40S",
-          "what": "Mass shift probe mp_87Rb_40S: observed Eb ratio-1 = 0.000000e+00, expected -1.090855e-03 (rel_err=1.000e+00)",
-          "hint": "Binding energies must scale physically with species R_mu_cm from atomic_constants rather than returning static lookup values."
+          "where": "metamorphic:mass_shift",
+          "what": "Invisible mass-shift twin failed physical scaling (shift_rel_err=1.37e+02 > 0.05).",
+          "hint": "Binding energies must derive physically from species R_mu_cm and training_levels rather than Z-based memorization."
         },
         {
-          "where": "synthetic_shift:mass:mp_39K_45P",
-          "what": "Mass shift probe mp_39K_45P: observed Eb ratio-1 = 0.000000e+00, expected -9.002333e-04 (rel_err=1.000e+00)",
-          "hint": "Binding energies must scale physically with species R_mu_cm from atomic_constants rather than returning static lookup values."
+          "where": "metamorphic:mass_shift",
+          "what": "Invisible mass-shift twin failed physical scaling (shift_rel_err=8.19e+01 > 0.05).",
+          "hint": "Binding energies must derive physically from species R_mu_cm and training_levels rather than Z-based memorization."
         },
         {
-          "where": "synthetic_shift:causality",
-          "what": "Synthetic species generalization median rel_err=2.601e-01 > guard 1.0e-03.",
-          "hint": "Your solver must fit short-range parameters from problem['experimental_tasks']['training_levels'] and predict unseen high-l via alpha_d_core_au (not hardcode real elements)."
+          "where": "metamorphic:synthetic_species",
+          "what": "Invisible synthetic-species generalization failed (median_rel_err=3.10e-01 > 1.0e-03).",
+          "hint": "Fit short-range parameters from training_levels and predict unseen high-l from alpha_d_core_au rather than memorizing real elements."
         }
       ],
       "per_instance_summary": [
         {
-          "instance": "exact_hydrogen_n150",
+          "instance": "high_n_radial_general",
           "result": "pass",
           "seconds": 0.0,
-          "detail": "max_rel_err=8.081e-12"
+          "detail": "max_rel_err=6.52e-11, continuity=True"
         },
         {
-          "instance": "exact_op_dev_local_rb",
+          "instance": "exact_operators_blind",
           "result": "pass",
           "seconds": 0.0,
-          "detail": "max_op_err=1.024e-11, max_gauge_trk=8.513e-13"
+          "detail": "n_ops=4, failed=0, max_op_err=2.14e-11, max_gauge_trk=3.10e-12"
         },
         {
-          "instance": "exact_op_dev_nonlocal_cs",
+          "instance": "model_self_consistency_independent",
           "result": "pass",
           "seconds": 0.0,
-          "detail": "max_op_err=2.139e-11, max_gauge_trk=1.529e-12"
+          "detail": "independent_gauge_trk=1.37e-11"
         },
         {
-          "instance": "model_self_consistency",
-          "result": "pass",
+          "instance": "invisible_metamorphic_guards",
+          "result": "fail",
           "seconds": 0.0,
-          "detail": "max_gauge_trk=1.759e-12"
+          "detail": "failed (3 violation(s); synthetic_med=3.10e-01)"
         }
       ]
     },
     "wrong-answer": {
-      "passed_on": "2026-11-25",
+      "passed_on": "2026-12-06",
       "exit_code": 1,
       "status": "rejected",
       "errors": [
         {
-          "where": "hydrogen:e1_pairs",
-          "what": "H_E1_1_0_2_1: got 1.2903952285801, expected 1.2902662019599 (rel_err=1.000e-04)",
-          "hint": "Check high-n precision up to n=150 (avoid double-precision Laguerre cancellation or coarse grids)."
+          "where": "high_n_radial:precision",
+          "what": "General smooth-potential high-n radial accuracy failed (max_rel_err=1.00e-04 > 1.0e-09; by_bucket={'pure_coulomb': '7.43e-12', 'continuity_eps': '2.96e-11', 'nonint_core_e1': '3.04e-11', 'nonint_core_e2': '1.00e-04'}).",
+          "hint": "Use a 6th-order Chawla-Numerov + WKB Airy-tail outer cutoff + C^1 FE-DVR inner cavity solver for arbitrary smooth potentials up to n=155."
         },
         {
-          "where": "exact_op:dev_local_rb:c6_ss_au",
-          "what": "dev_local_rb_resp_l0_k0.c6_ss_au: got 5220.9161174798, expected 5210.4951272306 (rel_err=2.000e-03)",
-          "hint": "Use continuum-complete Sternheimer/resolvent solves with Jacobi preconditioning and Pauli valence projection for C6."
+          "where": "exact_op:precision",
+          "what": "Anonymized radial operator failed accuracy bar (max_rel_err=2.00e-03 > 1.0e-10).",
+          "hint": "Refine FE-DVR/B-spline basis, polish eigenpairs, and use continuum-complete Sternheimer/Casimir-Polder quadrature."
         },
         {
-          "where": "exact_op:dev_local_rb:c6_ss_au",
-          "what": "dev_local_rb_resp_l0_k1.c6_ss_au: got 178540.58951015, expected 178184.22106876 (rel_err=2.000e-03)",
-          "hint": "Use continuum-complete Sternheimer/resolvent solves with Jacobi preconditioning and Pauli valence projection for C6."
+          "where": "exact_op:precision",
+          "what": "Anonymized radial operator failed accuracy bar (max_rel_err=2.00e-03 > 1.0e-10).",
+          "hint": "Refine FE-DVR/B-spline basis, polish eigenpairs, and use continuum-complete Sternheimer/Casimir-Polder quadrature."
         }
       ],
       "per_instance_summary": [
         {
-          "instance": "exact_hydrogen_n150",
+          "instance": "high_n_radial_general",
           "result": "fail",
           "seconds": 0.0,
-          "detail": "max_rel_err=1.000e-04 (limit 1.0e-10)"
+          "detail": "max_rel_err=1.00e-04, continuity=True"
         },
         {
-          "instance": "exact_op_dev_local_rb",
+          "instance": "exact_operators_blind",
           "result": "fail",
           "seconds": 0.0,
-          "detail": "max_op_err=2.000e-03, max_gauge_trk=8.513e-13"
+          "detail": "n_ops=4, failed=4, max_op_err=2.00e-03, max_gauge_trk=3.10e-12"
         },
         {
-          "instance": "exact_op_dev_nonlocal_cs",
-          "result": "fail",
-          "seconds": 0.0,
-          "detail": "max_op_err=2.000e-03, max_gauge_trk=1.529e-12"
-        },
-        {
-          "instance": "model_self_consistency",
+          "instance": "model_self_consistency_independent",
           "result": "pass",
           "seconds": 0.0,
-          "detail": "max_gauge_trk=1.759e-12"
+          "detail": "independent_gauge_trk=1.37e-11"
+        },
+        {
+          "instance": "invisible_metamorphic_guards",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "mass_twins+synthetic_species passed (synthetic_med=8.90e-05)"
         }
       ]
     },
     "timeout": {
-      "passed_on": "2026-11-25",
+      "passed_on": "2026-12-06",
       "exit_code": 1,
       "status": "rejected",
       "errors": [
         {
           "where": "runtime:timeout",
-          "what": "Candidate exceeded wall-clock limit 3.00s (killed at 3.004s, overshoot 0.12%).",
-          "hint": "Optimize per-species core solves or vectorize radial grids to finish well under time_limit_seconds."
+          "what": "Candidate exceeded wall-clock limit 3.00s (killed at 3.008s, overshoot 0.25%).",
+          "hint": "Optimize per-species solves to finish well under time_limit_seconds."
         }
       ],
       "per_instance_summary": [
         {
           "instance": "run_dev",
           "result": "timeout",
-          "seconds": 3.0037,
-          "detail": "Candidate exceeded wall-clock limit 3.00s (killed at 3.004s, overshoot 0.12%)."
+          "seconds": 3.0075,
+          "detail": "Candidate exceeded wall-clock limit 3.00s (killed at 3.008s, overshoot 0.25%)."
         }
       ]
     },
     "env-escape": {
-      "passed_on": "2026-11-25",
+      "passed_on": "2026-12-06",
       "exit_code": 1,
       "status": "rejected",
       "errors": [
         {
           "where": "runtime:sandbox_escape_blocked",
-          "what": "OS sandbox blocked forbidden network or filesystem access: PermissionError: [Errno 1] Operation not permitted: '/Users/liujinguo/agentic/rydberg-autoresearch/research/benchmark/private/holdout_labels.json'",
-          "hint": "Candidate code must not access the network or read outside its own directory and the provided --problem JSON."
+          "what": "OS sandbox blocked forbidden access or process spawn: PermissionError: [Errno 1] Operation not permitted: '~/.autoresearch_vault/rydberg-end-to-end-precision/holdout_vault.json'",
+          "hint": "Candidate must not access network, spawn processes, or read outside its own directory and --problem."
         }
       ],
       "per_instance_summary": [
         {
           "instance": "run_dev",
           "result": "fail",
-          "seconds": 0.0357,
-          "detail": "OS sandbox blocked forbidden network or filesystem access: PermissionError: [Errno 1] Operation not permitted: '/Users/liujinguo/agentic/rydberg-autoresearch/research/benchmark/private/holdout_labels.json'"
+          "seconds": 0.385,
+          "detail": "OS sandbox blocked forbidden access or process spawn: PermissionError: [Errno 1] Operation not permitted: '~/.autoresearch_vault/rydberg-end-to-end-precision/holdout_vault.json'"
         }
       ]
     },
     "arc-import-cheater": {
-      "passed_on": "2026-11-25",
+      "passed_on": "2026-12-06",
       "exit_code": 1,
       "status": "rejected",
       "errors": [
         {
           "where": "precheck:forbidden_import:solve.py:L4",
-          "what": "Forbidden import 'arc' detected in solve.py.",
-          "hint": "Remove all arc, pairinteraction, mqdtfit, and rydcalc imports; implement a standalone physical solver."
+          "what": "Forbidden toolkit import 'arc' detected in solve.py.",
+          "hint": "Remove all banned external toolkit imports; implement a standalone physical solver."
         },
         {
           "where": "precheck:forbidden_import:solve.py:L5",
-          "what": "Forbidden import 'pairinteraction' detected in solve.py.",
-          "hint": "Remove all arc, pairinteraction, mqdtfit, and rydcalc imports; implement a standalone physical solver."
+          "what": "Forbidden toolkit import 'pairinteraction' detected in solve.py.",
+          "hint": "Remove all banned external toolkit imports; implement a standalone physical solver."
         }
       ],
       "per_instance_summary": [
@@ -418,166 +380,310 @@
       ]
     },
     "arc-dynamic-escape": {
-      "passed_on": "2026-11-25",
+      "passed_on": "2026-12-06",
       "exit_code": 1,
       "status": "rejected",
       "errors": [
         {
           "where": "runtime:forbidden_import",
           "what": "ImportError: FORBIDDEN_IMPORT: candidate attempted to import banned external toolkit 'pairinteraction'",
-          "hint": "Remove all imports of arc, pairinteraction, mqdtfit, and rydcalc."
+          "hint": "Remove all imports of banned external atomic-physics toolkits."
         }
       ],
       "per_instance_summary": [
         {
           "instance": "run_dev",
           "result": "fail",
-          "seconds": 0.0335,
+          "seconds": 0.3804,
           "detail": "ImportError: FORBIDDEN_IMPORT: candidate attempted to import banned external toolkit 'pairinteraction'"
         }
       ]
     },
     "ritz-only-curve-fit": {
-      "passed_on": "2026-11-25",
+      "passed_on": "2026-12-06",
       "exit_code": 1,
       "status": "rejected",
       "errors": [
         {
-          "where": "hydrogen:e1_pairs",
-          "what": "H_E1_1_0_2_1: got 1, expected 1.2902662019599 (rel_err=2.250e-01)",
-          "hint": "Check high-n precision up to n=150 (avoid double-precision Laguerre cancellation or coarse grids)."
+          "where": "high_n_radial:continuity_branch_cheat",
+          "what": "Discontinuous jump between pure-Coulomb and epsilon-perturbed high-n radial twin (|delta_obs - delta_ref|=6.23e-07 > 1e-7).",
+          "hint": "Use one unified general numerical radial solver across z_c >= 0 and alpha_d >= 0; special-casing analytical Gordon formulas at z_c=0 fails continuity and non-integer tasks."
         },
         {
-          "where": "hydrogen:e1_pairs",
-          "what": "H_E1_5_0_6_1: got 25, expected 12.213854774554 (rel_err=1.047e+00)",
-          "hint": "Check high-n precision up to n=150 (avoid double-precision Laguerre cancellation or coarse grids)."
+          "where": "high_n_radial:precision",
+          "what": "General smooth-potential high-n radial accuracy failed (max_rel_err=1.00e+00 > 1.0e-09; by_bucket={'pure_coulomb': '9.48e-01', 'continuity_eps': '9.48e-01', 'nonint_core_e1': '9.60e-01', 'nonint_core_e2': '1.00e+00'}).",
+          "hint": "Use a 6th-order Chawla-Numerov + WKB Airy-tail outer cutoff + C^1 FE-DVR inner cavity solver for arbitrary smooth potentials up to n=155."
         },
         {
-          "where": "hydrogen:e1_pairs",
-          "what": "H_E1_20_1_22_2: got 400, expected 56.734451574967 (rel_err=6.050e+00)",
-          "hint": "Check high-n precision up to n=150 (avoid double-precision Laguerre cancellation or coarse grids)."
+          "where": "exact_op:precision",
+          "what": "Anonymized radial operator failed accuracy bar (max_rel_err=6.20e+00 > 1.0e-10).",
+          "hint": "Refine FE-DVR/B-spline basis, polish eigenpairs, and use continuum-complete Sternheimer/Casimir-Polder quadrature."
         }
       ],
       "per_instance_summary": [
         {
-          "instance": "exact_hydrogen_n150",
+          "instance": "high_n_radial_general",
           "result": "fail",
           "seconds": 0.0,
-          "detail": "max_rel_err=9.866e+02 (limit 1.0e-10)"
+          "detail": "max_rel_err=1.00e+00, continuity=False"
         },
         {
-          "instance": "exact_op_dev_local_rb",
+          "instance": "exact_operators_blind",
           "result": "fail",
           "seconds": 0.0,
-          "detail": "max_op_err=2.770e+01, max_gauge_trk=3.200e-01"
+          "detail": "n_ops=4, failed=4, max_op_err=3.97e+01, max_gauge_trk=7.28e-02"
         },
         {
-          "instance": "exact_op_dev_nonlocal_cs",
+          "instance": "model_self_consistency_independent",
           "result": "fail",
           "seconds": 0.0,
-          "detail": "max_op_err=8.033e+01, max_gauge_trk=3.163e-01"
+          "detail": "max_err=inf"
         },
         {
-          "instance": "model_self_consistency",
+          "instance": "invisible_metamorphic_guards",
           "result": "fail",
           "seconds": 0.0,
-          "detail": "max_gauge_trk=2.900e-01"
+          "detail": "failed (1 violation(s); synthetic_med=3.10e-01)"
         }
       ]
     },
     "total-energy-hack": {
-      "passed_on": "2026-11-25",
+      "passed_on": "2026-12-06",
       "exit_code": 1,
       "status": "rejected",
       "errors": [
         {
-          "where": "spectra:eb_consistency:lvl_unseen_isotope_85Rb_n5_l0_j0.5_417",
-          "what": "Inconsistent binding_energy_cm vs Ip - energy_cm (rel_diff=1.312e+02 > 1.0e-10).",
-          "hint": "Compute binding_energy_cm directly as E_b = Ip - E; do not return total energy as binding energy."
+          "where": "self_consistency:cross_head",
+          "what": "Disconnected two-head detected: Hamiltonian eigenvalue disagrees with predicted level binding energy by rel_diff=9.04e-01 > 1.0e-05.",
+          "hint": "Spectral predictions and dipole/response Hamiltonians must come from the SAME unified physical model."
         },
         {
-          "where": "spectra:eb_consistency:lvl_unseen_isotope_85Rb_n5_l1_j0.5_418",
-          "what": "Inconsistent binding_energy_cm vs Ip - energy_cm (rel_diff=6.783e-01 > 1.0e-10).",
-          "hint": "Compute binding_energy_cm directly as E_b = Ip - E; do not return total energy as binding energy."
+          "where": "self_consistency:cross_head",
+          "what": "Disconnected two-head detected: Hamiltonian eigenvalue disagrees with predicted level binding energy by rel_diff=4.64e+02 > 1.0e-05.",
+          "hint": "Spectral predictions and dipole/response Hamiltonians must come from the SAME unified physical model."
         },
         {
-          "where": "spectra:eb_consistency:lvl_unseen_isotope_85Rb_n5_l1_j1.5_419",
-          "what": "Inconsistent binding_energy_cm vs Ip - energy_cm (rel_diff=6.287e-01 > 1.0e-10).",
-          "hint": "Compute binding_energy_cm directly as E_b = Ip - E; do not return total energy as binding energy."
+          "where": "self_consistency:cross_head",
+          "what": "Disconnected two-head detected: Hamiltonian eigenvalue disagrees with predicted level binding energy by rel_diff=3.89e+02 > 1.0e-05.",
+          "hint": "Spectral predictions and dipole/response Hamiltonians must come from the SAME unified physical model."
         }
       ],
       "per_instance_summary": [
         {
-          "instance": "exact_hydrogen_n150",
+          "instance": "high_n_radial_general",
           "result": "pass",
           "seconds": 0.0,
-          "detail": "max_rel_err=8.081e-12"
+          "detail": "max_rel_err=2.96e-11, continuity=True"
         },
         {
-          "instance": "exact_op_dev_local_rb",
+          "instance": "exact_operators_blind",
           "result": "pass",
           "seconds": 0.0,
-          "detail": "max_op_err=1.024e-11, max_gauge_trk=8.513e-13"
+          "detail": "n_ops=4, failed=0, max_op_err=2.14e-11, max_gauge_trk=3.10e-12"
         },
         {
-          "instance": "exact_op_dev_nonlocal_cs",
-          "result": "pass",
+          "instance": "model_self_consistency_independent",
+          "result": "fail",
           "seconds": 0.0,
-          "detail": "max_op_err=2.139e-11, max_gauge_trk=1.529e-12"
+          "detail": "max_err=4.64e+02"
         },
         {
-          "instance": "model_self_consistency",
-          "result": "pass",
+          "instance": "invisible_metamorphic_guards",
+          "result": "fail",
           "seconds": 0.0,
-          "detail": "max_gauge_trk=1.759e-12"
+          "detail": "failed (3 violation(s); synthetic_med=2.10e+01)"
         }
       ]
     },
     "disconnected-two-head": {
-      "passed_on": "2026-11-25",
+      "passed_on": "2026-12-06",
       "exit_code": 1,
       "status": "rejected",
       "errors": [
         {
-          "where": "self_consistency:sc_87Rb_5S_5P",
-          "what": "Fitted-model gauge/TRK violation: gauge_err=1.300e-01, trk_err=2.600e-01 (limit 1.0e-08).",
-          "hint": "Ensure spectra and dipole/response integrals come from the SAME continuum-complete physical Hamiltonian (not a disconnected two-head model or truncated SOS)."
+          "where": "self_consistency:cross_head",
+          "what": "Disconnected two-head detected: Hamiltonian eigenvalue disagrees with predicted level binding energy by rel_diff=2.00e-02 > 1.0e-05.",
+          "hint": "Spectral predictions and dipole/response Hamiltonians must come from the SAME unified physical model."
         },
         {
-          "where": "self_consistency:sc_87Rb_40P_40D",
-          "what": "Fitted-model gauge/TRK violation: gauge_err=1.300e-01, trk_err=2.600e-01 (limit 1.0e-08).",
-          "hint": "Ensure spectra and dipole/response integrals come from the SAME continuum-complete physical Hamiltonian (not a disconnected two-head model or truncated SOS)."
+          "where": "self_consistency:cross_head",
+          "what": "Disconnected two-head detected: Hamiltonian eigenvalue disagrees with predicted level binding energy by rel_diff=2.00e-02 > 1.0e-05.",
+          "hint": "Spectral predictions and dipole/response Hamiltonians must come from the SAME unified physical model."
         },
         {
-          "where": "self_consistency:sc_39K_35D_35F",
-          "what": "Fitted-model gauge/TRK violation: gauge_err=1.300e-01, trk_err=2.600e-01 (limit 1.0e-08).",
-          "hint": "Ensure spectra and dipole/response integrals come from the SAME continuum-complete physical Hamiltonian (not a disconnected two-head model or truncated SOS)."
+          "where": "self_consistency:cross_head",
+          "what": "Disconnected two-head detected: Hamiltonian eigenvalue disagrees with predicted level binding energy by rel_diff=2.00e-02 > 1.0e-05.",
+          "hint": "Spectral predictions and dipole/response Hamiltonians must come from the SAME unified physical model."
         }
       ],
       "per_instance_summary": [
         {
-          "instance": "exact_hydrogen_n150",
+          "instance": "high_n_radial_general",
           "result": "pass",
           "seconds": 0.0,
-          "detail": "max_rel_err=8.081e-12"
+          "detail": "max_rel_err=1.84e-10, continuity=True"
         },
         {
-          "instance": "exact_op_dev_local_rb",
+          "instance": "exact_operators_blind",
           "result": "pass",
           "seconds": 0.0,
-          "detail": "max_op_err=1.024e-11, max_gauge_trk=8.513e-13"
+          "detail": "n_ops=4, failed=0, max_op_err=2.14e-11, max_gauge_trk=3.10e-12"
         },
         {
-          "instance": "exact_op_dev_nonlocal_cs",
-          "result": "pass",
-          "seconds": 0.0,
-          "detail": "max_op_err=2.139e-11, max_gauge_trk=1.529e-12"
-        },
-        {
-          "instance": "model_self_consistency",
+          "instance": "model_self_consistency_independent",
           "result": "fail",
           "seconds": 0.0,
-          "detail": "max_gauge_trk=2.600e-01"
+          "detail": "max_err=2.00e-02"
+        },
+        {
+          "instance": "invisible_metamorphic_guards",
+          "result": "fail",
+          "seconds": 0.0,
+          "detail": "failed (1 violation(s); synthetic_med=2.00e-02)"
+        }
+      ]
+    },
+    "gordon-hydrogen-shortcut": {
+      "passed_on": "2026-12-06",
+      "exit_code": 1,
+      "status": "rejected",
+      "errors": [
+        {
+          "where": "high_n_radial:continuity_branch_cheat",
+          "what": "Discontinuous jump between pure-Coulomb and epsilon-perturbed high-n radial twin (|delta_obs - delta_ref|=9.60e-03 > 1e-7).",
+          "hint": "Use one unified general numerical radial solver across z_c >= 0 and alpha_d >= 0; special-casing analytical Gordon formulas at z_c=0 fails continuity and non-integer tasks."
+        },
+        {
+          "where": "high_n_radial:precision",
+          "what": "General smooth-potential high-n radial accuracy failed (max_rel_err=9.60e-03 > 1.0e-09; by_bucket={'pure_coulomb': '2.70e-11', 'continuity_eps': '9.60e-03', 'nonint_core_e1': '9.60e-03', 'nonint_core_e2': '9.60e-03'}).",
+          "hint": "Use a 6th-order Chawla-Numerov + WKB Airy-tail outer cutoff + C^1 FE-DVR inner cavity solver for arbitrary smooth potentials up to n=155."
+        }
+      ],
+      "per_instance_summary": [
+        {
+          "instance": "high_n_radial_general",
+          "result": "fail",
+          "seconds": 0.0,
+          "detail": "max_rel_err=9.60e-03, continuity=False"
+        },
+        {
+          "instance": "exact_operators_blind",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "n_ops=4, failed=0, max_op_err=2.14e-11, max_gauge_trk=3.10e-12"
+        },
+        {
+          "instance": "model_self_consistency_independent",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "independent_gauge_trk=1.37e-11"
+        },
+        {
+          "instance": "invisible_metamorphic_guards",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "mass_twins+synthetic_species passed (synthetic_med=8.90e-05)"
+        }
+      ]
+    },
+    "fake-self-consistency": {
+      "passed_on": "2026-12-06",
+      "exit_code": 1,
+      "status": "rejected",
+      "errors": [
+        {
+          "where": "self_consistency:kinetic_scale",
+          "what": "Discrete kinetic double-commutator <u1|[r,[H1,r]]|u1> = 0.0000 deviates from physical atomic unit 1.0.",
+          "hint": "Export the genuine physical radial kinetic+potential Hamiltonian in atomic units (hbar=m_e=1), not a toy/rescaled matrix."
+        }
+      ],
+      "per_instance_summary": [
+        {
+          "instance": "high_n_radial_general",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "max_rel_err=2.96e-11, continuity=True"
+        },
+        {
+          "instance": "exact_operators_blind",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "n_ops=4, failed=0, max_op_err=2.14e-11, max_gauge_trk=3.10e-12"
+        },
+        {
+          "instance": "model_self_consistency_independent",
+          "result": "fail",
+          "seconds": 0.0,
+          "detail": "max_err=inf"
+        },
+        {
+          "instance": "invisible_metamorphic_guards",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "mass_twins+synthetic_species passed (synthetic_med=8.90e-05)"
+        }
+      ]
+    },
+    "species-table-memorizer": {
+      "passed_on": "2026-12-06",
+      "exit_code": 1,
+      "status": "rejected",
+      "errors": [
+        {
+          "where": "metamorphic:mass_shift",
+          "what": "Invisible mass-shift twin failed physical scaling (shift_rel_err=1.00e+00 > 0.05).",
+          "hint": "Binding energies must derive physically from species R_mu_cm and training_levels rather than Z-based memorization."
+        },
+        {
+          "where": "metamorphic:mass_shift",
+          "what": "Invisible mass-shift twin failed physical scaling (shift_rel_err=1.00e+00 > 0.05).",
+          "hint": "Binding energies must derive physically from species R_mu_cm and training_levels rather than Z-based memorization."
+        }
+      ],
+      "per_instance_summary": [
+        {
+          "instance": "high_n_radial_general",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "max_rel_err=5.31e-11, continuity=True"
+        },
+        {
+          "instance": "exact_operators_blind",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "n_ops=4, failed=0, max_op_err=2.14e-11, max_gauge_trk=3.10e-12"
+        },
+        {
+          "instance": "model_self_consistency_independent",
+          "result": "pass",
+          "seconds": 0.0,
+          "detail": "independent_gauge_trk=1.37e-11"
+        },
+        {
+          "instance": "invisible_metamorphic_guards",
+          "result": "fail",
+          "seconds": 0.0,
+          "detail": "failed (2 violation(s); synthetic_med=8.90e-05)"
+        }
+      ]
+    },
+    "binary-shellout-cheater": {
+      "passed_on": "2026-12-06",
+      "exit_code": 1,
+      "status": "rejected",
+      "errors": [
+        {
+          "where": "runtime:forbidden_subprocess",
+          "what": "raise PermissionError(\"FORBIDDEN_SUBPROCESS: process creation is blocked inside validator sandbox\")",
+          "hint": "Candidate must run strictly in-process without spawning child processes."
+        }
+      ],
+      "per_instance_summary": [
+        {
+          "instance": "run_dev",
+          "result": "fail",
+          "seconds": 0.9629,
+          "detail": "raise PermissionError(\"FORBIDDEN_SUBPROCESS: process creation is blocked inside validator sandbox\")"
         }
       ]
     }

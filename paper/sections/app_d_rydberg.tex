@@ -11,18 +11,20 @@ Outside a compact core of radius $r_0$ in a Coulomb field $-Z_{\mathrm{net}}/r$,
 \end{equation}
 where $\mu(E)$ is extracted from the Wronskian ratio at $r_0$ \cite{bloch_1957_une,descouvemont_2010_r}. Evaluating $f$ and $g$ on two Chebyshev panels covering the inner turning region and the intermediate matching zone avoids overflow and achieves $7.5\times 10^{-13}$ relative accuracy on hydrogen ($n = 150$) and $2.8\times 10^{-12}$ on $\mathrm{He}^+$ ($n = 100$).
 
-\subsection{Shared-grid fourth-order Simpson $x = \sqrt{r}$ Numerov integration}
+\subsection{Shared-grid sixth-order Chawla-Numerov and Boole $x = \sqrt{r}$ integration}
 
-To compute Rydberg radial wavefunctions out to $r_{\max} = 2\nu(\nu + 15)/Z_{\mathrm{net}}$ without grid crowding near the origin, we transform to $x = \sqrt{r}$ and $u(r) = \sqrt{x}\,y(x)$ \cite{zimmerman_1979_stark,bhatti_1981_analysis}. The radial Schr\"odinger equation becomes
+To compute Rydberg radial wavefunctions without grid crowding near the origin or tail truncation at high $n$, we transform to $x = \sqrt{r}$ and $u(r) = \sqrt{x}\,y(x)$ \cite{zimmerman_1979_stark,bhatti_1981_analysis}. The radial Schr\"odinger equation becomes
 \begin{equation}
 \frac{d^2 y}{dx^2} = g(x)\,y(x), \qquad g(x) = \frac{4l(l+1) + 3/4}{x^2} - 8 Z_{\mathrm{net}} + 8 x^2 \bigl[V_{\mathrm{pol}}(x^2) - E\bigr],
 \label{eq:numerov_sqrt}
 \end{equation}
-with outer core-polarization potential $V_{\mathrm{pol}}(r) = -\frac{1}{2}\alpha_d^{\mathrm{core}} r^{-4}[1 - \exp(-(r/r_{\mathrm{cp}})^6)]$. Integrating inward from $x_{\max} = \sqrt{r_{\max}}$ with step $h_x$ via the fourth-order Numerov recurrence
+with outer core-polarization potential $V_{\mathrm{pol}}(r) = -\frac{1}{2}\alpha_d^{\mathrm{core}} r^{-4}[1 - \exp(-(r/r_{\mathrm{cp}})^6)]$. Because the fixed outer cutoff $2\nu(\nu + 15)/Z_{\mathrm{net}}$ truncates the exponential tail too early at $n \gtrsim 100$ where the Airy skin depth scales as $\nu^{4/3}$, we set the WKB outer radius $r_{\max} = \max\bigl(2\nu(\nu + 15),\, 2\nu^2 + 34\,\nu^{4/3} + 35\bigr)/Z_{\mathrm{net}}$, keeping tail leakage below $10^{-15}$. Integrating inward from $x_{\max} = \sqrt{r_{\max}}$ with step $h_x$ via the sixth-order compact off-step Chawla-Numerov recurrence \cite{chawla_1979_sixth} evaluates the half-step predictor $\bar{y}_{k\pm 1/2}$ from $g_{k-1}, g_k, g_{k+1}$ and closes the step with weights $(B_1, B_h, B_0) = (\tfrac{1}{60}, \tfrac{4}{15}, \tfrac{13}{30})$:
 \begin{equation}
-\left(1 - \frac{h_x^2}{12} g_{k-1}\right) y_{k-1} = \left(2 + \frac{5 h_x^2}{6} g_k\right) y_k - \left(1 - \frac{h_x^2}{12} g_{k+1}\right) y_{k+1}
+\begin{aligned}
+y_{k-1} - 2 y_k + y_{k+1} &= h_x^2\!\left[B_1(g_{k-1} y_{k-1} + g_{k+1} y_{k+1}) + B_0 g_k y_k + B_h\bigl(g_{k-1/2}\bar{y}_{k-1/2} + g_{k+1/2}\bar{y}_{k+1/2}\bigr)\right],
+\end{aligned}
 \end{equation}
-stops at $r_{\min} = x_{\min}^2$ before the inner divergence wall and normalizes $\int 2 x^2 y(x)^2\,dx = 1$. Anchoring $x_{\min} = \sqrt{\max(r_{\mathrm{in}}/Z_{\mathrm{net}}, 0.15)}$ and snapping $x_{\max}$ to an integer multiple of $h_x$ guarantees that any two Rydberg states share identical grid nodes $x_k$. Radial $E1$ and $E2$ integrals $\int 2 x^4 y_1 y_2\,dx$ and $\int 2 x^6 y_1 y_2\,dx$ then require zero interpolation via composite fourth-order Simpson quadrature, matching exact hydrogenic $\langle 50S | r | 50P \rangle$ to $1.6\times 10^{-8}$.
+eliminating the linear phase drift of fourth-order Numerov across hundreds of radial nodes. Integration stops at the inner turning barrier minimum before exponential divergence and normalizes $\int 2 x^2 y(x)^2\,dx = 1$. Anchoring $x_{\min} = \sqrt{\max(r_{\mathrm{in}}/Z_{\mathrm{net}}, 0.15)}$ and snapping $x_{\max}$ to a multiple of $4 h_x$ guarantees that any two Rydberg states share identical grid nodes $x_k$. Radial $E1$ and $E2$ integrals $\int 2 x^4 y_1 y_2\,dx$ and $\int 2 x^6 y_1 y_2\,dx$ then require zero interpolation via composite sixth-order Boole quadrature, matching exact analytical hydrogenic $\langle 50S_{1/2}\|d\|50P_{3/2}\rangle$ to $1.1\times 10^{-13}$ and $\langle 150D_{5/2}\|d\|120F_{7/2}\rangle$ to $1.5\times 10^{-11}$ with zero analytical shortcuts.
 
 \subsection{Origin of the $C^0$ kink bias and exact $C^1$ FE-DVR bridge-node matching}
 
@@ -79,4 +81,4 @@ For two Rydberg atoms separated by $R$ at angle $\theta$ relative to the quantiz
 V_{\mathrm{int}}(R, \theta) = \frac{V_{dd}(\theta)}{R^3} + \frac{V_{dq + qd}(\theta)}{R^4} + \frac{V_{qq}(\theta)}{R^5},
 \label{eq:multipole_pair}
 \end{equation}
-contracting Wigner-$3j$ angular factors rotated by Wigner $d$-matrices at angle $\theta$ with shared-grid $E1$ and $E2$ integrals. Exact diagonalization at each $R$ tracks the eigenstate maximizing $|\langle \Psi(R) | a_0 b_0 \rangle|^2$, yielding both short-range non-perturbative shifts $V(R,\theta)$ and asymptotic coefficients $C_5$, $C_6$, and $C_8$ under the convention $V(R) = C_p / R^p$.
+contracting Wigner-$3j$ angular factors rotated by Wigner $d$-matrices at angle $\theta$ with shared-grid $E1$ and $E2$ integrals. To prevent basis-truncation leakage without double-counting states already inside the diagonalized active manifold $P$ (capped at $301$ states for order-$5$ runs via a balanced near-resonant selector), out-of-basis pair channels $q \in Q = \mathcal{C} \setminus P$ are folded onto the diagonal of $P$ by second-order Schrieffer-Wolff perturbation theory ($\Delta E_{\mathrm{SW}}(R) = C_6^{(Q)}/R^6 + C_8^{(Q)}/R^8$ strictly over $q \notin P$). Exact diagonalization at each $R$ tracks the eigenstate maximizing $|\langle \Psi(R) | a_0 b_0 \rangle|^2$, yielding both short-range non-perturbative shifts $V(R,\theta)$ and asymptotic coefficients $C_5$, $C_6$, and $C_8$ under the convention $V(R) = C_p / R^p$. For isotropic $S+S$ ground-state dimers, \texttt{fugu} dispatches directly to the continuum-complete Casimir-Polder integral $C_6 = \frac{3}{\pi}\int_0^\infty [\alpha_1(i\xi)]^2\,d\xi$ evaluated via $64$-point mapped Gauss-Legendre quadrature ($\xi = \tan^2 t$) on the FE-DVR + imaginary-frequency RPA workspace, including core polarization and valence-core Pauli blocking $\Delta\alpha_{\mathrm{vc}}(i\xi)$.
