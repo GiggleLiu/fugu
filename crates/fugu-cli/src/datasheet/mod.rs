@@ -2,6 +2,7 @@
 
 pub mod cell;
 pub mod one_valence;
+pub mod polarizability;
 pub mod refs;
 
 #[allow(unused_imports)]

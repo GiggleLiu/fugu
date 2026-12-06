@@ -39,13 +39,13 @@ pub struct TransitionRow {
 }
 
 #[derive(Debug, Clone)]
-struct State {
-    n: usize,
-    l: usize,
-    j: f64,
-    label: String,
+pub(super) struct State {
+    pub(super) n: usize,
+    pub(super) l: usize,
+    pub(super) j: f64,
+    pub(super) label: String,
     /// Calibrated binding energy (cm^-1), used only for ordering.
-    eb_cm: f64,
+    pub(super) eb_cm: f64,
 }
 
 impl State {
@@ -59,7 +59,7 @@ fn label(n: usize, l: usize, j: f64) -> String {
 }
 
 /// All anchored states with `l <= 2`, ordered by `(l, n, j)`.
-fn level_set(atom: &AlkaliAtom) -> Vec<State> {
+pub(super) fn level_set(atom: &AlkaliAtom) -> Vec<State> {
     let Some(qd) = atom.data.quantum_defects.as_ref() else {
         return Vec::new();
     };
@@ -181,7 +181,7 @@ pub fn one_valence_levels(atom: &AlkaliAtom, _refs: &RefTable) -> Vec<LevelRow> 
 }
 
 /// The pairs `(lower, upper, multipole)` the transition table covers.
-fn transition_pairs(states: &[State]) -> Vec<(State, State, &'static str)> {
+pub(super) fn transition_pairs(states: &[State]) -> Vec<(State, State, &'static str)> {
     // Lower-state candidates: the most bound S (ground) and, per j, the most bound P and D.
     let most_bound = |pred: &dyn Fn(&State) -> bool| -> Option<State> {
         states.iter().filter(|s| pred(s)).max_by(|a, b| a.eb_cm.total_cmp(&b.eb_cm)).cloned()
