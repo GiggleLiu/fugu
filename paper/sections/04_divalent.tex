@@ -10,7 +10,7 @@ To trap a divalent clock atom without shifting its $^1S_0 \to {}^3P_0$ frequency
 
 Because the two valence electrons repel strongly and mix $ns^2$ with $np^2$ at the $10\%$ level, the natural baseline is two-electron configuration interaction (CI) outside a frozen doubly charged $V^{N-2}$ core. As the dashed vermilion curve in Fig.~\ref{fig:divalent_gw}(a) shows, bare two-electron CI reproduces coreless $^4\text{He}$ ($+0.05\%$) and light $^9\text{Be}$ ($+0.07\%$), yet systematically overshoots $\alpha_0(^1S_0)$ as the core grows: $+3.3\%$ ($^{24}\text{Mg}$) up to $+11.2\%$ ($^{88}\text{Sr}$), $+14.4\%$ ($^{138}\text{Ba}$), and $+18.0\%$ ($^{174}\text{Yb}$).
 
-\begin{figure*}[t]
+\begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig5_divalent_gw.pdf}
 \caption{Zero-species-parameter two-electron CI+MBPT($GW$)+TDHF-RPA across $Z = 2\text{ to }70$ computed live from \texttt{fugu}.
@@ -35,7 +35,7 @@ Three diagnostics expose the frozen-core ceiling of this two-valence space. Step
 
 Exciting one valence electron of Sr or Yb to $n = 15\text{ to }80$ breaks single-channel Ritz formulas because low-lying ionic core states ($4d$ in $\text{Sr}^+$, $5d$ in $\text{Yb}^+$) send doubly excited perturbers straight across the $5snd$ Rydberg ladder \cite{aymar_1996_multichannel,vaillant_2014_multichannel,peper_2024_spectroscopy}, while odd-mass fermionic isotopes ($^{171}\text{Yb}$ $I = 1/2$, $^{87}\text{Sr}$ $I = 9/2$) add gigahertz core hyperfine splittings that scramble singlet and triplet character above $n \approx 30$ \cite{ding_2018_spectroscopy,peper_2024_spectroscopy,hummel_2024_engineering}. Three linked mechanisms solve this multichannel problem cleanly (Appendix~\ref{app:mqdt}):
 
-\begin{figure*}[t]
+\begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig6_mqdt_hyperfine.pdf}
 \caption{Pole-safe multichannel quantum defect fitting, unitary nuclear-spin frame transformations, high-$L$ ($F\text{--}I$) spectroscopy, and short-range multi-multipole pair breakdown computed live from \texttt{fugu}.
@@ -71,6 +71,42 @@ R_{\mathrm{LR}} &= 2\bigl(\langle r_1^2\rangle^{1/2} + \langle r_2^2\rangle^{1/2
 \end{aligned}
 \label{eq:main_highl_leroy}
 \end{equation}
-matches Kuroda \textit{et al.}'s microwave spectroscopy \cite{kuroda_2025_microwave} (Fig.~\ref{fig:mqdt}(c)) of $^{174}\text{Yb}$ $F/G$ to $0.02\text{ to }0.10\,\mathrm{MHz}$ ($g_J$ within $\pm 0.08\%$, $120\,\mathrm{ms}$) and $^{171}\text{Yb}$ $p\text{--}f$ and $G$ states to $< 1.0\,\mathrm{MHz}$ ($g_F$ within $0.19\%$, $4.4\,\mathrm{ms}$). At tight tweezer spacings ($R \approx 1.4\text{ to }2.5\,\mu\mathrm{m}$), dense order-$5$ ($R^{-3} + R^{-4} + R^{-5}$) pair diagonalization with off-diagonal Zeeman mixing captures strong short-range breakdown in $0.19\text{ to }2.57\,\mathrm{s}$: $^{88}\text{Sr}$ $50\,^1D_2$ shifts $+8.3\%$ from $+404.9$ (order $3$) to $+438.4\,\mathrm{MHz}$ (order $5$) at $1.5\,\mu\mathrm{m}$, $^{171}\text{Yb}$ $53.30\,S$ drops from naive $+833.3\,\mathrm{MHz}$ ($C_6/R^6$) to $+489.2\,\mathrm{MHz}$ at $1.8\,\mu\mathrm{m}$ as target overlap falls to $0.51$ near $R_{\mathrm{LR}} = 0.96\,\mu\mathrm{m}$ (Fig.~\ref{fig:mqdt}(d)), and $54.56\,S$ ($F = 3/2$) flips sign from $+652.5$ to $-476.1\,\mathrm{MHz}$ at $2.2\,\mu\mathrm{m}$ (extensions to $^{173}\text{Yb}$, non-collinear 3D fields, and heteronuclear pairs appear in Table~\ref{tab:benchmarks} and Appendix~\ref{app:mqdt}).
+matches Kuroda \textit{et al.}'s microwave spectroscopy \cite{kuroda_2025_microwave} (Fig.~\ref{fig:mqdt}(c)) of $^{174}\text{Yb}$ $F/G$ to $0.02\text{ to }0.10\,\mathrm{MHz}$ ($g_J$ within $\pm 0.08\%$, $120\,\mathrm{ms}$) and $^{171}\text{Yb}$ $p\text{--}f$ and $G$ states to $< 1.0\,\mathrm{MHz}$ ($g_F$ within $0.19\%$, $4.4\,\mathrm{ms}$). At tight tweezer spacings ($R \approx 1.4\text{ to }2.5\,\mu\mathrm{m}$), dense order-$5$ ($R^{-3} + R^{-4} + R^{-5}$) pair diagonalization with off-diagonal Zeeman mixing captures strong short-range breakdown in $0.19\text{ to }2.57\,\mathrm{s}$: $^{88}\text{Sr}$ $50\,^1D_2$ shifts $+8.3\%$ from $+404.9$ (order $3$) to $+438.4\,\mathrm{MHz}$ (order $5$) at $1.5\,\mu\mathrm{m}$, $^{171}\text{Yb}$ $53.30\,S$ drops from naive $+833.3\,\mathrm{MHz}$ ($C_6/R^6$) to $+489.2\,\mathrm{MHz}$ at $1.8\,\mu\mathrm{m}$ as target overlap falls to $0.51$ near $R_{\mathrm{LR}} = 0.96\,\mu\mathrm{m}$ (Fig.~\ref{fig:mqdt}(d)), and $54.56\,S$ ($F = 3/2$) flips sign from $+652.5$ to $-476.1\,\mathrm{MHz}$ at $2.2\,\mu\mathrm{m}$ (extensions to $^{173}\text{Yb}$, non-collinear 3D fields, and heteronuclear pairs appear in Appendix~\ref{app:mqdt}; Table~\ref{tab:divalent_bench} compiles the full Step 3 quantitative benchmark with explicit uncertainties).
+
+\begin{table*}[tp]
+\centering
+\caption{Quantitative Step 3 benchmarks of \texttt{fugu} across two-electron CI+MBPT($GW$)+RPA optical clocks (top; zero species parameters, $5\text{ to }18\,\mathrm{s}$ per species on an Apple Silicon laptop) and multichannel MQDT, hyperfine recoupling, and fermionic pair interactions (bottom; $< 0.6\,\mathrm{s}$ per query). Uncertainties on \texttt{fugu} entries are the built-in residual-calibrated $1\sigma$ error bars (Sec.~\ref{sec:validation}). For comparison, cluster-scale \texttt{pCI} CI+all-order calculations report $\lambda_{\mathrm{m}} = 813.4\,\mathrm{nm}$ ($^{88}\text{Sr}$) and $754\,\mathrm{nm}$ ($^{174}\text{Yb}$) \cite{safronova_2012_blackbody,safronova_2012_ytterbium}. Notes: $^a$theoretical reference (\cite{mitroy_2010_theory,degenhardt_2005_calcium,safronova_2012_blackbody,safronova_2012_ytterbium,schwerdtfeger_2018_table}); $^b$frozen-$4f^{14}$ two-valence model (upgrading to four-component open-$4f^{14}$ \texttt{-{}-ccsdpt} yields $141.72\,a_0^3$, $+0.51\%$, Sec.~\ref{sec:dcb}). Experimental references: \cite{kulosa_2015_towards,safronova_2012_blackbody,beloy_2012_determination} ($\lambda_{\mathrm{m}}$), \cite{vaillant_2024_addendum,peper_2024_spectroscopy} (MQDT, $g_J$, $^{171}\text{Yb}$ pairs), and \cite{ding_2018_spectroscopy} ($^{87}\text{Sr}$ HFS).}
+\label{tab:divalent_bench}
+\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{6.0pt}
+\begin{tabular}{l c r r r}
+\toprule
+\textbf{Observable} & \textbf{Unit} & \textbf{Reference} & \textbf{\texttt{fugu}} & \textbf{Error} \tabularnewline
+\midrule
+$^4\text{He}$ $1s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $1.38319^a$ & $1.3839 \pm 0.0014$ & \gain{$+0.05\%$} \tabularnewline
+$^9\text{Be}$ $2s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $37.74^a$ & $37.55 \pm 0.56$ & \gain{$-0.51\%$} \tabularnewline
+$^{24}\text{Mg}$ $3s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $71.22^a$ & $71.50 \pm 1.07$ & \gain{$+0.39\%$} \tabularnewline
+$^{40}\text{Ca}$ $4s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $160.8^a$ & $158.86 \pm 2.38$ & $-1.21\%$ \tabularnewline
+$^{88}\text{Sr}$ $5s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $197.2 \pm 0.2^a$ & $200.09 \pm 3.00$ & $+1.47\%$ \tabularnewline
+$^{138}\text{Ba}$ $6s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $273.5^a$ & $275.14 \pm 4.13$ & \gain{$+0.60\%$} \tabularnewline
+$^{174}\text{Yb}$ $6s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $141 \pm 3^a$ & $145.92 \pm 7.30^b$ & $+3.49\%$ \tabularnewline
+$^{226}\text{Ra}$ $7s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $246 \pm 4^a$ & $243.88 \pm 3.66$ & \gain{$-0.86\%$} \tabularnewline
+\addlinespace[3pt]
+$^{24}\text{Mg}$ clock $\lambda_{\mathrm{m}}$ & $\mathrm{nm}$ & $468.46 \pm 0.21$ & $468.22 \pm 4.21$ & \gain{$-0.05\%$} \tabularnewline
+$^{40}\text{Ca}$ clock $\lambda_{\mathrm{m}}$ & $\mathrm{nm}$ & $735.5 \pm 2.0^a$ & $728.85 \pm 6.56$ & \gain{$-0.90\%$} \tabularnewline
+$^{88}\text{Sr}$ clock $\lambda_{\mathrm{m}}$ & $\mathrm{nm}$ & $813.428 \pm 0.001$ & $817.22 \pm 7.36$ & \gain{$+0.47\%$} \tabularnewline
+$^{174}\text{Yb}$ clock $\lambda_{\mathrm{m}}$ & $\mathrm{nm}$ & $759.354 \pm 0.001$ & $756.14 \pm 7.56$ & \gain{$-0.42\%$} \tabularnewline
+\addlinespace[3pt]
+$^{88}\text{Sr}$ $16\,^1D_2$ term & $\mathrm{cm}^{-1}$ & $45362.141 \pm 0.001$ & $45362.137 \pm 0.006$ & \gain{$-0.09\,\mathrm{ppm}$} \tabularnewline
+$^{88}\text{Sr}$ $16\,^3D_2$ term & $\mathrm{cm}^{-1}$ & $45350.524 \pm 0.001$ & $45350.521 \pm 0.006$ & \gain{$-0.06\,\mathrm{ppm}$} \tabularnewline
+$^{174}\text{Yb}$ $26\,^3D_2$ term & $\mathrm{cm}^{-1}$ & $50240.036 \pm 0.002$ & $50240.036 \pm 0.008$ & \gain{$+0.01\,\mathrm{ppm}$} \tabularnewline
+$^{174}\text{Yb}$ $30\,^1D_2$ $g_J$ & $-$ & $1.023 \pm 0.005$ & $1.0235 \pm 0.0100$ & \gain{$+0.05\%$} \tabularnewline
+$^{171}\text{Yb}$ $54.28S$ $C_6(90^\circ)$ & $\mathrm{GHz}\,\mu\mathrm{m}^6$ & $34.0 \pm 3.0$ & $34.63 \pm 2.77$ & \gain{$+1.9\%$} \tabularnewline
+$^{171}\text{Yb}$ $54.56S$ F\"orster $\Delta$ & $\mathrm{MHz}$ & $3.0 \pm 2.0$ & $2.46 \pm 0.50$ & \gain{$-0.26\sigma$} \tabularnewline
+$^{87}\text{Sr}$ $5s50s$ HFS split & $\mathrm{GHz}$ & $1.89 \pm 0.05$ & $1.938 \pm 0.009$ & $+2.5\%$ \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \emph{Where Step 3 stops.} Steps 1 through 3 cover nearly every laboratory observable for cataloged one- and two-valence atoms, yet two major crutches remain: frozen-core ZORA misses $4f^{14}$/$d^{10}$ intruders and heavy-$Z$ Breit/QED without $\lambda_l$ fitting, and both alkali and divalent Rydberg ladders still rely on empirical Ritz and MQDT tables from published optical spectra. Step 4 asks the hardest question: can we discard every empirical table and compute heavy atoms, open-core clocks, and the Ritz and MQDT tables themselves purely from scratch?

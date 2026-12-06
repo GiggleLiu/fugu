@@ -101,4 +101,35 @@ u'_{\mathrm{in}}(r_m^-) &= u'_{\mathrm{out}}(r_m^+) \implies A_{\mathrm{in}} / A
 \end{equation}
 before applying the full nonlocal TDHF-RPA dipole operator eliminates the kink: $^{87}\text{Rb}$ $5P_{3/2} \to 8S_{1/2}$ hits $0.717$ versus $0.710\,e a_0$ ($+1.0\%$ \cite{safronova_2011_critically}), bound-bound lifetimes match \texttt{ARC 3.0} ($n_{\max} = n + 20$) to $-0.03\%$ ($0\,\mathrm{K}$) and $+0.05\%$ to $+0.07\%$ ($300\,\mathrm{K}$) on $^{87}\text{Rb}$ ($62.59$ vs. $62.56\,\mu\mathrm{s}$ at $50S$; $147.03$ vs. $146.92\,\mu\mathrm{s}$ at $70S$), cut the $^{133}\text{Cs}$ $0\,\mathrm{K}$ drift from $+1.85\%$ to $+0.68\%$ to $+0.70\%$, and match Branden \textit{et al.}'s $^{85}\text{Rb}$ $35S\text{--}45S$ measurements \cite{branden_2010_radiative} within $\pm 1.5\sigma$ (inset of Fig.~\ref{fig:rydberg}(b); the $30S$ excess mirrors earlier calculations \cite{beterov_2008_quasiclassical}, and the smaller $0.6\%\text{ to }1.2\%$ continuum BBR photoionization correction is documented in Appendix~\ref{app:rydberg}).
 
-\emph{Where Step 2 stops.} Steps 1 and 2 solve single-valence alkalis and ions across five decades of length, from $1.4\,\mathrm{pm}$ cores to $2.3\,\mu\mathrm{m}$ blockade spheres. Next we add a second outer valence electron, where valence-valence correlation and colliding Rydberg channels change the physics qualitatively.
+\emph{Where Step 2 stops.} Table~\ref{tab:alkali_arc} summarizes the head-to-head precision of Steps 1 and 2 against \texttt{ARC 3.4} \cite{robertson_2020_arc} and primary experimental benchmarks across all thirteen alkali observables. Steps 1 and 2 solve single-valence alkalis and ions across five decades of length, from $1.4\,\mathrm{pm}$ cores to $2.3\,\mu\mathrm{m}$ blockade spheres. Next we add a second outer valence electron, where valence-valence correlation and colliding Rydberg channels change the physics qualitatively.
+
+\begin{table*}[tp]
+\centering
+\caption{Quantitative comparison of \texttt{fugu} (Steps 1 and 2) against \texttt{ARC 3.4} (\texttt{ARC 3.0} family, v3.4.0 \cite{robertson_2020_arc}) and primary reference benchmarks across alkali Rydberg, polarizability, Cooper-minimum dipole, tune-out, and lifetime observables. Uncertainties on \texttt{fugu} entries are the built-in residual-calibrated $1\sigma$ error bars (Sec.~\ref{sec:validation}); all \texttt{fugu} values execute in $4\,\mathrm{ms}$ to $1.8\,\mathrm{s}$ on an Apple Silicon laptop. Notes: $^a$\texttt{PairInteraction v2} order-5 reference \cite{mgerle_2026_pairinteraction} matching B\'eguin \textit{et al.} \cite{bguin_2013_direct}; $^b$\texttt{ARC 3.4} default perturbative $C_6$ omits the $C_5$ quadrupole term; $^c$\texttt{ARC 3.4} default API substitutes tabulated literature matrix elements (evaluating its model-potential Numerov solver directly yields $6.435\,e a_0$ [$+7.64\%$] on $^{87}\text{Rb}$ $5S\text{--}5P_{3/2}$, $0.655\,e a_0$ [$+25.3\%$] on $^{87}\text{Rb}$ $5S\text{--}6P_{3/2}$, and $0.751\,e a_0$ [$+30.8\%$] on $^{133}\text{Cs}$ $6S\text{--}7P_{3/2}$); $^d$\texttt{ARC 3.4} omits ground-state hyperfine splitting and returns a single $J = 1/2$ wavelength; $^e$\texttt{fugu} includes continuum BBR photoionization ($34.57\,\mu\mathrm{s}$ bound-bound only). Experimental references: \cite{allinson_2025_determination} ($^{133}\text{Cs}$ $15G$), \cite{miffre_2005_atom,ekstrom_1995_measurement,gregoire_2015_measurements} ($\alpha_0$), \cite{herold_2012_precision,safronova_2011_critically} ($E1$), \cite{holmgren_2012_measurement,schmidt_2015_precision,leonard_2015_high} ($\lambda_{\mathrm{to}}$), and \cite{branden_2010_radiative} ($\tau_{300\mathrm{K}}$).}
+\label{tab:alkali_arc}
+\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{5.2pt}
+\begin{tabular}{l c r r r r r}
+\toprule
+\textbf{Observable} & \textbf{Unit} & \textbf{Reference} & \textbf{\texttt{ARC 3.4}} & \textbf{\texttt{fugu}} & \textbf{$\Delta_{\mathrm{ARC}}$} & \textbf{$\Delta_{\texttt{fugu}}$} \tabularnewline
+\midrule
+$^{133}\text{Cs}$ $15G_{9/2}$ $E_b$ & $\mathrm{cm}^{-1}$ & $488.1570 \pm 0.0010$ & $488.1632$ & $488.1567 \pm 0.0042$ & \baseerr{$+12.7\,\mathrm{ppm}$} & \gain{$-0.7\,\mathrm{ppm}$} \tabularnewline
+$^{87}\text{Rb}$ $53D_{3/2}$ $V(4\,\mu\mathrm{m})$ & $\mathrm{MHz}$ & $-3.476^a$ & $-3.910^b$ & $-3.568 \pm 0.107$ & \baseerr{$+12.5\%$} & \gain{$+2.6\%$} \tabularnewline
+\addlinespace[3pt]
+$^7\text{Li}$ $2S_{1/2}$ $\alpha_0$ & $a_0^3$ & $164.2 \pm 1.1$ & $166.98^c$ & $164.21 \pm 0.66$ & \baseerr{$+1.70\%$} & \gain{$+0.00\%$} \tabularnewline
+$^{23}\text{Na}$ $3S_{1/2}$ $\alpha_0$ & $a_0^3$ & $162.7 \pm 0.8$ & $163.04^c$ & $163.39 \pm 0.65$ & $+0.21\%$ & $+0.42\%$ \tabularnewline
+$^{39}\text{K}$ $4S_{1/2}$ $\alpha_0$ & $a_0^3$ & $290.0 \pm 0.5$ & $289.06^c$ & $291.82 \pm 1.17$ & $-0.32\%$ & $+0.63\%$ \tabularnewline
+$^{87}\text{Rb}$ $5S_{1/2}$ $\alpha_0$ & $a_0^3$ & $320.1 \pm 0.6$ & $318.77^c$ & $319.68 \pm 1.28$ & $-0.41\%$ & \gain{$-0.13\%$} \tabularnewline
+$^{133}\text{Cs}$ $6S_{1/2}$ $\alpha_0$ & $a_0^3$ & $401.2 \pm 0.7$ & $400.15^c$ & $400.91 \pm 1.61$ & $-0.26\%$ & \gain{$-0.07\%$} \tabularnewline
+\addlinespace[3pt]
+$^{87}\text{Rb}$ $5S\text{--}6P_{3/2}$ $|d|$ & $e a_0$ & $0.5230 \pm 0.0008$ & $0.5410^c$ & $0.5241 \pm 0.0052$ & \baseerr{$+3.44\%$} & \gain{$+0.21\%$} \tabularnewline
+$^{133}\text{Cs}$ $6S\text{--}7P_{3/2}$ $|d|$ & $e a_0$ & $0.5742$ & $0.5856^c$ & $0.5684 \pm 0.0057$ & \baseerr{$+1.99\%$} & \gain{$-1.00\%$} \tabularnewline
+\addlinespace[3pt]
+$^{39}\text{K}$ $4S_{1/2}$ $\lambda_{\mathrm{to}}$ & $\mathrm{nm}$ & $768.971 \pm 0.001$ & $768.9723$ & $768.9705 \pm 0.0020$ & $+1.7\,\mathrm{ppm}$ & \gain{$-0.6\,\mathrm{ppm}$} \tabularnewline
+$^{87}\text{Rb}$ $F{=}1$ $\lambda_{\mathrm{to}}$ & $\mathrm{nm}$ & $790.01858 \pm 0.00009$ & $790.03266^d$ & $790.01745 \pm 0.00200$ & \baseerr{$+17.8\,\mathrm{ppm}$} & \gain{$-1.4\,\mathrm{ppm}$} \tabularnewline
+$^{87}\text{Rb}$ $F{=}2$ $\lambda_{\mathrm{to}}$ & $\mathrm{nm}$ & $790.03239 \pm 0.00003$ & $790.03266^d$ & $790.03168 \pm 0.00200$ & $+0.3\,\mathrm{ppm}$ & \gain{$-0.8\,\mathrm{ppm}$} \tabularnewline
+$^{87}\text{Rb}$ $40S$ $\tau_{300\mathrm{K}}$ & $\mu\mathrm{s}$ & $34.2 \pm 0.9$ & $34.56$ & $34.37 \pm 0.42^e$ & $+1.05\%$ & \gain{$+0.50\%$} \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table*}
