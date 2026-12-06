@@ -165,7 +165,7 @@
         "json_path": "reduced_e1_ea0",
         "abs": true
       },
-      "note": "Steck's 2.537e-29 C·m converted to the standard reduced-matrix-element convention (×√2)."
+      "note": "Derived from the measured 5P₁/₂ lifetime; Steck's value converted to the standard reduced-matrix-element convention."
     },
     {
       "id": "rb87_d2_dipole",
@@ -188,7 +188,7 @@
         "json_path": "reduced_e1_ea0",
         "abs": true
       },
-      "note": "Steck's 3.584e-29 C·m converted to the standard reduced-matrix-element convention (×√2)."
+      "note": "Derived from the measured 5P₃/₂ lifetime; Steck's value converted to the standard reduced-matrix-element convention."
     },
     {
       "id": "rb87_d1_gamma",
@@ -255,7 +255,7 @@
         ],
         "json_path": "candidates.0.c3_ghz_um3"
       },
-      "note": "verify cites the paper's theory value 2.54; the row uses the measured value."
+      "note": "Measured value (the paper's own theory gives 2.54)."
     },
     {
       "id": "rb87_forster_field",
@@ -296,7 +296,7 @@
         ],
         "json_path": "alpha_dc_mhz_per_vcm2"
       },
-      "note": "Value from the paper's fit to measured nS Stark shifts, evaluated at n=70."
+      "note": "From the paper's fit to measured nS Stark shifts, evaluated at n = 70."
     },
     {
       "id": "sr88_1d2_holdout",
@@ -332,7 +332,7 @@
           "18_1D2"
         ]
       },
-      "note": "n_split=12: the catalog's measured anchors stop at n=18, so 3 levels per series are held out (plan asked for >=5; not available)."
+      "note": "fugu fits only measured levels with n ≤ 12 and predicts n = 14–18. The published measurements available here stop at n = 18, so 3 levels per series are held out."
     },
     {
       "id": "sr88_3d2_holdout",
@@ -368,7 +368,7 @@
           "18_3D2"
         ]
       },
-      "note": "Same split as sr88_1d2_holdout."
+      "note": "Same split as the ¹D₂ row."
     },
     {
       "id": "yb174_holdout",
@@ -400,7 +400,7 @@
         "n_split": 24,
         "level_ids": []
       },
-      "note": "n_split=24: train on measured anchors n=12..24, hold out n=26..34 (10 levels)."
+      "note": "fugu fits only measured levels with n ≤ 24 and predicts the 10 levels with n = 26–34."
     },
     {
       "id": "sr88_lifetime_madjarov",
@@ -444,7 +444,7 @@
         ],
         "json_path": "magic_wavelength_nm"
       },
-      "note": "Measured on 87Sr; the isotope difference is far below the displayed precision."
+      "note": "Measured on ⁸⁷Sr; the isotope difference is far below the displayed precision."
     },
     {
       "id": "sr88_magic_ab_initio",
@@ -465,7 +465,7 @@
         ],
         "json_path": "magic_wavelength_nm"
       },
-      "note": "Measured on 87Sr; the isotope difference is far below the displayed precision."
+      "note": "Measured on ⁸⁷Sr; the isotope difference is far below the displayed precision."
     }
   ]
 }

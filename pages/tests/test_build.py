@@ -1,0 +1,63 @@
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BUILD = ROOT / "pages" / "build.py"
+PDF = b"%PDF-1.4\n1 0 obj << /Type /Pages /Count 1 >> endobj\n%%EOF\n"
+
+
+def build(*extra):
+    tmp = Path(tempfile.mkdtemp(prefix="fugu-site-test-"))
+    docs = tmp / "docs"
+    docs.mkdir()
+    for name in ("fugu-manual.pdf", "fugu-tutorial.pdf", "fugu-note.pdf"):
+        (docs / name).write_bytes(PDF)
+    out = tmp / "_site"
+    proc = subprocess.run(
+        [sys.executable, str(BUILD), "--docs-dir", str(docs), "--out", str(out), *extra],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    html = (out / "index.html").read_text(encoding="utf-8") if (out / "index.html").exists() else ""
+    return proc, html
+
+
+class HomeBuildTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.proc, cls.html = build("--no-fugu")
+
+    def test_builds_without_fugu_binary(self):
+        self.assertEqual(self.proc.returncode, 0, self.proc.stderr)
+        self.assertIn("not built", self.html)
+
+    def test_home_has_no_jargon_section(self):
+        self.assertNotIn("Four-Component Ab Initio", self.html)
+        self.assertNotIn("CBS-EA-CCSD(T)", self.html)
+        self.assertNotIn("fugu dcb", self.html)
+
+    def test_home_has_precision_table_before_install(self):
+        self.assertLess(self.html.index('id="precision-heading"'), self.html.index('id="install-heading"'))
+
+    def test_task_cards_after_install(self):
+        self.assertLess(self.html.index('id="install-heading"'), self.html.index('id="tasks-heading"'))
+
+    def test_hero_has_ctas(self):
+        self.assertIn('href="#install-heading"', self.html)
+        self.assertIn('href="catalog/"', self.html)
+
+    def test_hero_has_no_hardcoded_ppm(self):
+        lead = self.html.split('<p class="lead">', 1)[1].split("</p>", 1)[0]
+        self.assertNotIn("ppm", lead)
+
+    def test_missing_snapshot_warns_not_fails(self):
+        proc, html = build("--no-fugu", "--baselines", "/nonexistent/baselines.json")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("warning", proc.stderr.lower())
+        self.assertIn('title="no baseline snapshot"', html)
+
+
+if __name__ == "__main__":
+    unittest.main()

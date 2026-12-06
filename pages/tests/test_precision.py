@@ -105,6 +105,11 @@ class ScoreTest(unittest.TestCase):
         self.assertAlmostEqual(s.dev, 1.1563, places=3)
         self.assertTrue(s.label.startswith("+"))
 
+    def test_small_percent_not_rounded_to_zero(self):
+        s = score(mkrow(ref_value=164.2, dev_unit="%"), {"value": 164.2064}, None)
+        self.assertNotIn("0.00 %", s.label)
+        self.assertIn("+0.0039 %", s.label)
+
     def test_score_none_for_missing_value(self):
         self.assertIsNone(score(mkrow(), {"value": None, "reason": "n/a"}, None))
 

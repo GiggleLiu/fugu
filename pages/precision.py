@@ -169,9 +169,9 @@ def score(row: Row, cell: dict | None, exp_levels: dict | None) -> Score | None:
     rel = (v - row.ref_value) / abs(row.ref_value)
     if row.dev_unit == "ppm":
         dev = rel * 1e6
-        return Score(dev, f"{dev:+.2f} ppm")
+        return Score(dev, f"{dev:+.2f} ppm" if abs(dev) >= 0.1 else f"{dev:+.2g} ppm")
     dev = rel * 100
-    return Score(dev, f"{dev:+.2f} %")
+    return Score(dev, f"{dev:+.2f} %" if abs(dev) >= 0.1 else f"{dev:+.2g} %")
 
 
 def _fmt_value(v: float) -> str:
