@@ -1,0 +1,36 @@
+{
+  "source": "pi",
+  "session_id": "2026-12-02T08-20-14-947Z_01a235d7-09e0-741a-a493-cb96b2898fc0",
+  "topic": "project-setup",
+  "timestamp": "2026-12-02T08:20:14.947Z",
+  "turns": [
+    {
+      "index": 1,
+      "user": "check both this project and ../rydberg-autoresearch , what is the status of the current project?",
+      "assistant": "## fugu (current project)\n\n**Shipped state**\n- Tag `v0.6.0` is released and `main` is at `df6dce0` (PR #12 merged 2026-12-01).\n- Latest CI run on `main` is green (23m, docs + release site).\n- Roadmap M1–M4 (`v0.2`–`v0.5`) and the Tier-1 4c DCB engine (`v0.6.0`) are all marked shipped in `RESEARCH.md`.\n- Only one open issue: **#9 Tier 2–3** (open-shell multireference CI / ab initio R-matrix MQDT), untouched.\n\n**Uncommitted work on `feat/ab-initio-ritz-and-xtc`**\n- The branch has **zero commits**;...",
+      "tags": {
+        "bloom": "understand",
+        "depth": "intermediate/feature-specification",
+        "probe": "none",
+        "presup": "sound",
+        "discourse": "referential",
+        "mechanism": "knowledge-deficit"
+      },
+      "note": null
+    },
+    {
+      "index": 2,
+      "user": "is rydberg-autoresearch still useful?",
+      "assistant": "## Short answer\n\nYes — but as an **evidence archive**, not as a running lab.\n\n## What still pays rent\n\n1. **It is the provenance of your paper's best numbers.** `docs/note/note.typ` cites Campaign 1 sealed-holdout results verbatim: alkali extrapolation 0.22 ppm median / 1.98 ppm p95, unseen F/G at 0.72 / 6.60 ppm. A referee asking \"show the holdout\" needs this repo alive.\n2. **The baseline harness exists nowhere else.** `third_party/` holds ARC, PairInteraction, rydcalc, ampsci (34 MB). Your man...",
+      "tags": {
+        "bloom": "evaluate",
+        "depth": "deep/judgmental",
+        "probe": "none",
+        "presup": "sound",
+        "discourse": "referential",
+        "mechanism": "knowledge-deficit"
+      },
+      "note": null
+    }
+  ]
+}

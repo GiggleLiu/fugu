@@ -1,0 +1,15 @@
+{
+  "source": "claude",
+  "session_id": "3cc35db5-19aa-40de-8669-1182d3ffa537",
+  "topic": "automated",
+  "timestamp": "2026-11-29T10:48:28.988Z",
+  "turns": [
+    {
+      "index": 1,
+      "user": "You are a senior Physical Review X visual editor and scientific-visualization critic reviewing a paper aimed at general first-year physics PhD students (NOT AMO or quantum-chemistry specialists).\n\nRead ALL EIGHT rendered figure images visually using the Read tool:\n- paper/figures/preview/fig1_scales.png\n- paper/figures/preview/fig2_core_ladder.png\n- paper/figures/preview/fig3_traps.png\n- paper/figures/preview/fig4_rydberg.png\n- paper/figures/preview/fig5_divalent_gw.png\n- paper/figures/preview/fig6_mqdt_hyperfine.png\n- paper/figures/preview/fig7_validation.png\n- paper/figures/preview/fig8_walls.png\n\nAlso read the figure captions and surrounding discussion in paper/sections/02_cavity.tex through paper/sections/08_validation.tex. Do NOT edit any files.\n\nFor EACH figure (Fig. 1 through Fig. 8), deliver a ruthless visual and pedagogical critique:\n1. Score (1-10) and one-sentence verdict on whether the figure communicates its takeaway in 5 seconds to a general physicist.\n2. Severity-ranked visual & design defects (HIGH / MED / LOW): text overlap, clipping, cramped labels, legend placement, misleading axes or log scales, ambiguous visual encoding in greyscale/colorblind view, weak data-vs-theory hierarchy, wasted whitespace, or inconsistent styling across figures.\n3. Non-specialist jargon audit: flag every label, symbol, or inset title on the figure that a non-AMO PhD student will not understand on sight.\n4. Caption & text alignment check: flag any striking visual feature on the plot (peaks, kinks, jumps, outliers, shaded bands, insets, missing error bars) that is unexplained or inconsistent with the caption/main text.\n5. Concrete, specific visual fixes (exact layout/label/encoding changes).\n\nEnd with a prioritized Top 10 figure-improvement checklist across all 8 figures. Be brutally honest and inspect every single pixel.",
+      "assistant": "Now the captions and text.\n\nI've read all 8 figures and the captions and text in Secs. 2–8. The full review follows.\n\n**Review setup:** all 8 are scientific plots, judged as PRX two-column `figure*` panels about 7 in wide. The reader is a general physics PhD student, not an AMO specialist. I checked plotted values against the captions and text; the numerical mismatches I found are listed figure by figure.\n\n---\n\n## Fig. 1 — `fig1_scales` (length scales + grid)\n\n**Score: 6/10.** The core idea (one...",
+      "tags": null,
+      "note": "Agent-dispatched review prompt; skipped from human 6-dimension analysis."
+    }
+  ]
+}

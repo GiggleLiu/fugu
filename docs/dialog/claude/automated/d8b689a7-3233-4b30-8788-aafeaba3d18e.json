@@ -1,0 +1,15 @@
+{
+  "source": "claude",
+  "session_id": "d8b689a7-3233-4b30-8788-aafeaba3d18e",
+  "topic": "automated",
+  "timestamp": "2026-11-29T10:48:18.351Z",
+  "turns": [
+    {
+      "index": 1,
+      "user": "You are an adversarial, deeply knowledgeable Physical Review X referee AND a representative reader who is a bright first-year physics PhD student with undergraduate quantum mechanics training and NO background in AMO physics or quantum chemistry.\n\nPerform a ruthless, constructive, location-anchored critical review of the manuscript in paper/main.tex, all files in paper/sections/ (both main text 01_intro.tex through 09_conclusion.tex and Appendices app_a_fedvr.tex through app_g_validation.tex), and paper/popular_summary.md. Cross-check key numerical claims against paper/data/*.json where helpful. Do NOT edit any files.\n\nStructure your critique clearly as Markdown:\n1. Executive verdict (PRX suitability, strongest assets, single biggest vulnerability).\n2. High-level scientific & story critique (claim vs evidence gaps, any remaining confusion of experimental vs numerical precision, overclaiming, missing baselines, unfair comparisons in Table II, or gaps in the three physical walls).\n3. Non-AMO / non-quantum-chemistry readability audit: list EVERY term, notation, or physics jump where a first-year condensed-matter or quantum-info PhD student would get lost, with exact file:line quotes and concrete fixes.\n4. Line-by-line writing & structure findings (ranked HIGH / MED / LOW with file:line, exact offending snippet, problem in one sentence, concrete suggested fix): overlong sentences, repeated explanations (DRY), unsupported assertions, mathematical ambiguities or typos in Appendices A-G, and caption-vs-text mismatches.\n5. Top 8 highest-leverage edits to make this paper genuinely PRX-acceptance ready.\n\nBe genuinely critical and honest. Do not flatter; hunt for real flaws.",
+      "assistant": "Small enough to read in full myself.\n\nNow cross-checking numbers against the data files.\n\n# Referee report: \"How to compute a real atom to high precision\" (fugu, PRX submission)\n\nI read every file in `paper/sections/`, `main.tex` and `popular_summary.md`, and checked numbers against `paper/data/*.json`, the figure script, and the hard-coded references in `crates/`. No files were edited. Each paragraph in the `.tex` files sits on one physical line, so `file:line` below points to a paragraph.\n\n---...",
+      "tags": null,
+      "note": "Agent-dispatched review prompt; skipped from human 6-dimension analysis."
+    }
+  ]
+}

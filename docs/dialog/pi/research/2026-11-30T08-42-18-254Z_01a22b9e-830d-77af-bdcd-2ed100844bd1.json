@@ -1,0 +1,36 @@
+{
+  "source": "pi",
+  "session_id": "2026-11-30T08-42-18-254Z_01a22b9e-830d-77af-bdcd-2ed100844bd1",
+  "topic": "research",
+  "timestamp": "2026-11-30T08:42:18.254Z",
+  "turns": [
+    {
+      "index": 1,
+      "user": "please check my profile (we have a global skill), understand me, then guide me through @fugu-numerical-methods-cheatsheet.typ , goal is to pass the exam. Please confirm with me that I do understand a concept before explaining other concepts with it. When I stuck, please try to find the root cause why I do not understand.",
+      "assistant": "I'll start by reading your profile and the cheatsheet.\n\nRead your profile (`~/.claude/profile/`: `style.md` + `interests.md`) and both files. So:\n\n**Calibration**: numerics, linear algebra, many-body, ODEs = your expert domain → I go dense, no hand-holding, and I quiz first instead of lecturing. Atomic-structure specifics (4c Dirac, MQDT) I'll still compress, but flag if you want derivation.\n\n**Exam**: 18 questions / 100 pts / 3 h. The cheatsheet is one page per part, in dependency order. So we ...",
+      "tags": {
+        "bloom": "create",
+        "depth": "deep/instrumental",
+        "probe": "none",
+        "presup": "sound",
+        "discourse": "indirect-request",
+        "mechanism": "action-coordination"
+      },
+      "note": "Designs a custom mastery-gated tutoring protocol (profile calibration, prerequisite checks, root-cause diagnosis), placing it at bloom:create."
+    },
+    {
+      "index": 2,
+      "user": "I have no context",
+      "assistant": "Fair — the quiz assumed a setup I never wrote down. Here it is.\n\n**Where we are.** `fugu-numerical-methods.typ` = 18-question exam (100 pts, 3 h) testing the *math* of the `fugu` atomic-structure code, in 4 parts. `-cheatsheet.typ` = one page per part, the compressed statements you must be able to reconstruct. Part I (Q1–6, 35 pts) is discretization + linear algebra. I quiz one root idea at a time; you confirm; we move.\n\n**Part I setup (this is all Q1/Q5 assumes).**\n- Split `[0, r_max]` into `N_...",
+      "tags": {
+        "bloom": "understand",
+        "depth": "intermediate/feature-specification",
+        "probe": "clarification",
+        "presup": "sound",
+        "discourse": "clarification-request",
+        "mechanism": "common-ground"
+      },
+      "note": "Flags a common-ground breakdown because the assistant launched into a quiz without framing the exam setup; implicitly requests prerequisite context."
+    }
+  ]
+}

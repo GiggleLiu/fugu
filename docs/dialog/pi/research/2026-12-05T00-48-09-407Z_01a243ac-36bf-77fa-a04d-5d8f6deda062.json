@@ -1,0 +1,92 @@
+{
+  "source": "pi",
+  "session_id": "2026-12-05T00-48-09-407Z_01a243ac-36bf-77fa-a04d-5d8f6deda062",
+  "topic": "research",
+  "timestamp": "2026-12-05T00:48:09.407Z",
+  "turns": [
+    {
+      "index": 1,
+      "user": "what is the precision of line structure obtainined with ab. initio method in this package, how does it compare with ARC?",
+      "assistant": "Assuming \"line structure\" means fine-structure splitting, e.g. \\(np_{1/2}\\)–\\(np_{3/2}\\): fugu has two very different ab initio answers, and neither beats ARC for catalogued alkali lines.\n\n### 1. Fast ZORA ab initio path (`--ab-initio-z`)\n\nThis is the weakest observable. ZORA omits the two-body Breit term and higher relativistic corrections, so the fine-structure splitting is poor for heavy alkalis.\n\n| Species | Experiment FS (cm⁻¹) | ZORA FS (cm⁻¹) | Error |\n|---|---:|---:|---:|\n| ⁷Li | 0.3353 ...",
+      "tags": {
+        "bloom": "analyze",
+        "depth": "intermediate/comparison",
+        "probe": "none",
+        "presup": "ambiguous",
+        "discourse": "referential",
+        "mechanism": "knowledge-deficit"
+      },
+      "note": "'line structure' is ambiguous between fine-structure splitting and spectral-line/transition energies, causing the assistant to assume fine-structure splitting and compare the wrong quantity (clarified in turn 2)."
+    },
+    {
+      "index": 2,
+      "user": "I requested 1o^-6 precision at the beginning.",
+      "assistant": "You are right. Against a \\(10^{-6}\\) spec, the ab initio fine structure does not pass. My previous answer compared the wrong quantity.\n\n### What the \\(10^{-6}\\) gate actually measures\n\nThe repo’s `spectra_alkali_extrap_fs` gate is on **j-resolved level/transition energies**, not on the \\(P_{1/2}\\)–\\(P_{3/2}\\) splitting. Holdout result: median \\(2.24\\times10^{-7}\\), p95 \\(1.98\\times10^{-6}\\). So the \\(10^{-6}\\) target is met by the **calibrated Rydberg–Ritz path**, using measured defects and anch...",
+      "tags": {
+        "bloom": "evaluate",
+        "depth": "deep/expectational",
+        "probe": "assumption-probe",
+        "presup": "sound",
+        "discourse": "referential",
+        "mechanism": "debugging"
+      },
+      "note": "Confronts the discrepancy between the assistant's reported ab initio precision and the project's original 10^-6 specification, prompting the assistant to catch that it evaluated the wrong quantity."
+    },
+    {
+      "index": 3,
+      "user": "if we use measured Rydberg-Ritz path, what is the limitation?",
+      "assistant": "For a \\(10^{-6}\\) requirement, the measured Rydberg–Ritz path has hard limits. It buys precision by interpolating data, not by predicting physics.\n\n### 1. It needs measured anchors and defects\n\nNo data means no \\(10^{-6}\\). The path only works for catalogued species and series with published \\(\\delta_0,\\delta_2,\\delta_4\\) and low-\\(n\\) anchors. Unseen isotopes and species fall back to ab initio, where the error jumps to ppm or worse: \\(^{23}\\)Na was 3.20 ppm median and \\(2.61\\times10^{-5}\\) p95 ...",
+      "tags": {
+        "bloom": "analyze",
+        "depth": "deep/causal-consequent",
+        "probe": "implication",
+        "presup": "sound",
+        "discourse": "referential",
+        "mechanism": "exploration"
+      },
+      "note": null
+    },
+    {
+      "index": 4,
+      "user": "in what percentage, elements have known Ritz values?",
+      "assistant": "Short answer: in fugu, **13 of 118 elements (11%)** have measured Ritz/quantum-defect data. In ARC 3.0 it is **9 of 118 (7.6%)**. For the whole periodic table, simple single-series Ritz defects exist for roughly **20–25%** of elements.\n\n### Package coverage\n\n| Scope | Count | Fraction |\n|---|---:|---:|\n| fugu built-in species | 28 | — |\n| fugu species with Ritz series | 17 | 61% of species |\n| fugu unique elements | 13 | 11% of 118 |\n| ARC 3.0 alkali Ritz elements | 6 | 5% of 118 |\n| ARC 3.0 alk...",
+      "tags": {
+        "bloom": "remember",
+        "depth": "intermediate/quantification",
+        "probe": "none",
+        "presup": "sound",
+        "discourse": "referential",
+        "mechanism": "knowledge-deficit"
+      },
+      "note": null
+    },
+    {
+      "index": 5,
+      "user": "how far are we from the wanted Ritz precision that gives us 10^-6 precision?",
+      "assistant": "For level energies, you are essentially there. For fine-structure splittings, you are 1–3 orders away in Ritz precision, and the last part is an experimental-data wall, not a fitting wall.\n\n### Required Ritz precision\n\nFor a level energy,\n\\[\nE=\\frac{R_\\mu}{\\nu^2},\\qquad \\nu=n-\\delta,\n\\]\nso\n\\[\n\\frac{\\Delta E}{E}=\\frac{2\\,\\Delta\\delta}{\\nu}.\n\\]\nA \\(10^{-6}\\) level energy therefore needs\n\\[\n\\Delta\\delta = 5\\times10^{-7}\\,\\nu.\n\\]\n\n| \\(n\\) | Required \\(\\Delta\\delta\\) for \\(10^{-6}\\) level |\n|---:|---...",
+      "tags": {
+        "bloom": "analyze",
+        "depth": "intermediate/quantification",
+        "probe": "none",
+        "presup": "sound",
+        "discourse": "referential",
+        "mechanism": "knowledge-deficit"
+      },
+      "note": null
+    },
+    {
+      "index": 6,
+      "user": "Can we say, for Akali atoms, now the precision is good enough now?",
+      "assistant": "Conditionally yes. You can say it for **calibrated alkali level energies**. You cannot say it for **alkali atoms as a whole**.\n\n### Where \\(10^{-6}\\) is met\n\n| Alkali observable | Current result | Verdict |\n|---|---|---|\n| Catalogued S/P/D/F level energy | 0.22 ppm median, 1.98 ppm p95 | Yes at median; p95 is \\(2\\times\\) over |\n| Low-\\(n\\) fine-structure splitting | exact measured anchor | Yes |\n| ³⁹K tune-out | 0.59 ppm | Yes |\n| ⁸⁷Rb \\(F=2\\) tune-out | 0.89 ppm | Yes |\n\n### Where it is not met...",
+      "tags": {
+        "bloom": "evaluate",
+        "depth": "deep/judgmental",
+        "probe": "implication",
+        "presup": "sound",
+        "discourse": "confirmation-check",
+        "mechanism": "common-ground"
+      },
+      "note": "Tests whether the preceding precision breakdown justifies a summary claim that alkali precision is sufficient."
+    }
+  ]
+}

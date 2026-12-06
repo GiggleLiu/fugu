@@ -1,0 +1,36 @@
+{
+  "source": "pi",
+  "session_id": "2026-12-06T01-55-48-983Z_01a24910-8476-72b9-9996-d52647f856ef",
+  "topic": "research",
+  "timestamp": "2026-12-06T01:55:48.983Z",
+  "turns": [
+    {
+      "index": 1,
+      "user": "what is BBR-PI",
+      "assistant": "[no response]",
+      "tags": {
+        "bloom": "understand",
+        "depth": "intermediate/definition",
+        "probe": "none",
+        "presup": "sound",
+        "discourse": "referential",
+        "mechanism": "knowledge-deficit"
+      },
+      "note": null
+    },
+    {
+      "index": 2,
+      "user": "in 1 sentence",
+      "assistant": "**BBR-PI** is blackbody-radiation photoionization — the extra decay channel in which a Rydberg atom is directly ionized by the ambient thermal (e.g. 300 K) blackbody field, tracked in this codebase as `rate_bbr_pi_s_inv` and added to τ_tot = 1/(Γ_rad + Γ_BBR + Γ_PI) (see `crates/fugu/src/fields.rs:515`, `compute_bbr_photoionization_rate`).",
+      "tags": {
+        "bloom": "understand",
+        "depth": "intermediate/definition",
+        "probe": "none",
+        "presup": "sound",
+        "discourse": "indirect-request",
+        "mechanism": "conversation-control"
+      },
+      "note": "Elliptical formatting constraint following up on turn 1 ('what is BBR-PI', which received no response), steering the assistant to give a one-sentence definition."
+    }
+  ]
+}

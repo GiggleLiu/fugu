@@ -1,0 +1,15 @@
+{
+  "source": "codex",
+  "session_id": "rollout-2026-11-29T09-35-46-01a22784-cdde-7930-8f4b-23c2738dd5e3",
+  "topic": "automated",
+  "timestamp": "2026-11-29T13:35:46.780Z",
+  "turns": [
+    {
+      "index": 1,
+      "user": "Read crates/fugu/src/fedvr.rs (lines 320-374), crates/fugu/src/core_df.rs (lines 195-278 and 1020-1120), crates/fugu/src/ci_rpa.rs (lines 900-1130), and crates/fugu/src/alkali.rs (lines 1280-1415). We want to close 6 concrete physics/methodology gaps in the paper and solver without introducing any hacks:\n1. Unscaled ab initio (lambda_l = 1) vs D-line-calibrated Sigma_1+RPA ablation in single-valence alkalis/ions.\n2. Strengthening the gamma_0 = 1/2 monopole self-screening ansatz in ci_rpa.rs: check the exact diagrammatic ratio of 2nd-order exchange to 2nd-order direct k=0 monopole self-energy in closed-shell atoms, AND check whether testing unseen heavy divalent clocks (Ra Z=88, plus Zn/Cd/Hg if we add d10 closed cores to constants.rs) is clean and physically sound.\n3. Quantifying finite nuclear size (2-parameter Fermi nucleus vs point nucleus in ZORA) and missing valence-core Pauli blocking delta_alpha_vc in single-valence alkali Sternheimer polarizability.\n4. Adding BBR bound-free photoionization (Gamma_BBR^PI) to 300 K Rydberg lifetimes cleanly (compare direct Coulomb continuum quadrature vs Beterov 2009 Eq. 17/analytic formula).\n5. Empirical 1-sigma/2-sigma calibration audit across all 65 verify benchmarks + tightening the Campaign 1 Sr88 MQDT discussion.\n6. Fixing the p=9 TRK eigenvector polish in fedvr.rs::check_commutator_gauge cleanly.\n\nGive a crisp, concrete, equation-exact engineering & physics recommendation for each of the 6 items, flagging any subtle sign conventions, unit factors, or traps to avoid.",
+      "assistant": "I’ll use the know-you-better and unslop skills, read the requested solver paths, and check the equations against the primary papers.\n\nThe monopole kernel has a decisive detail: \\(\\gamma_0\\) first enters at third order in the bare Coulomb interaction. I also found the saved \\(p=9\\) failure and a clip in the paper’s verification plot. I’ll check what the existing binary and data can quantify directly.\n\nI ran the seven-species static polarizability ablation and checked the bare monopole diagrams on...",
+      "tags": null,
+      "note": "Agent-dispatched review prompt; skipped from human 6-dimension analysis."
+    }
+  ]
+}

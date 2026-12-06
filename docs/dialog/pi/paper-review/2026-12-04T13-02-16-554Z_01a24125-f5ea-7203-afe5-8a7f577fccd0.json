@@ -1,0 +1,22 @@
+{
+  "source": "pi",
+  "session_id": "2026-12-04T13-02-16-554Z_01a24125-f5ea-7203-afe5-8a7f577fccd0",
+  "topic": "paper-review",
+  "timestamp": "2026-12-04T13:02:16.554Z",
+  "turns": [
+    {
+      "index": 1,
+      "user": "highlight the achievements in this paper (check relevant branch), compare precision with ARC",
+      "assistant": "Checked branch `paper` (`f93b75a`, 4 commits ahead of `origin/paper`, based on v0.6.0; `main` has 4 newer feature commits not yet in it). All numbers below are from the manuscript, and I re-ran the cross-checks against the local `v0.6.0` binary.\n\n## Achievements the paper claims (and I could verify)\n\n| Area | Headline result |\n|---|---|\n| Unified pipeline | One pure-Rust binary + bit-identical WASM, zero external DB, covers $Z=1$–88 core → $n\\le150$ Rydberg → pairs |\n| Alkali core/RPA | $\\alpha_...",
+      "tags": {
+        "bloom": "analyze",
+        "depth": "intermediate/comparison",
+        "probe": "none",
+        "presup": "sound",
+        "discourse": "referential",
+        "mechanism": "knowledge-deficit"
+      },
+      "note": null
+    }
+  ]
+}

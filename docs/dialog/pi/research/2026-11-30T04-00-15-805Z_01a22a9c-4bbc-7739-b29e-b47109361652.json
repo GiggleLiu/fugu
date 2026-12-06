@@ -1,0 +1,22 @@
+{
+  "source": "pi",
+  "session_id": "2026-11-30T04-00-15-805Z_01a22a9c-4bbc-7739-b29e-b47109361652",
+  "topic": "research",
+  "timestamp": "2026-11-30T04:00:15.805Z",
+  "turns": [
+    {
+      "index": 1,
+      "user": "what is MQDT?",
+      "assistant": "**MQDT = multichannel quantum defect theory.** It splits an atomic problem at a matching radius `r₀` and solves each half with the tool that fits it.\n\n**The split**\n- Inner region `r < r₀`: the electron sees a complicated ionic core. Channels couple. Compute a short-range reaction matrix `K`.\n- Outer region `r > r₀`: pure Coulomb. Radial functions are known analytically (regular/irregular Coulomb functions `f`, `g`), so each channel carries only a phase, expressed as a quantum defect `μ_i` or an...",
+      "tags": {
+        "bloom": "understand",
+        "depth": "intermediate/definition",
+        "probe": "none",
+        "presup": "sound",
+        "discourse": "referential",
+        "mechanism": "knowledge-deficit"
+      },
+      "note": null
+    }
+  ]
+}
