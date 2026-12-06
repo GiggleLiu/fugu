@@ -19,11 +19,26 @@ Figure~\ref{fig:scales}(a) shows why this separation works so well. Inside a hea
 
 Working strictly in the outer region ($r > r_m$) with published Ritz tables plus Coulomb and core-polarization asymptotics already unlocks the three core Rydberg observables needed for alkali gate design in milliseconds (Appendix~\ref{app:rydberg}):
 
-\emph{1. High-$n$ spectra and unseen high-$l$ levels.} Chebyshev-Seaton $R$-matrix quantization reproduces exact hydrogen at $n = 150$ to $7.5\times 10^{-13}$ and $\mathrm{He}^+$ at $n = 100$ to $2.8\times 10^{-12}$, while non-adiabatic core polarization predicts high-angular-momentum states ($l \ge 4$) without fitted defects, matching $^{133}\text{Cs}$ $15G_{9/2}$ to $0.7\,\mathrm{ppm}$ \cite{allinson_2025_determination}.
+\emph{1. High-$n$ spectra and unseen high-$l$ levels.} Chebyshev-Seaton $R$-matrix quantization couples the Rydberg-Ritz binding energy directly to the smooth core phase shift $\pi\mu(E)$,
+\begin{equation}
+E = -\frac{R_{\mathrm{red}}}{(n - \delta)^2}, \qquad \tan\bigl(\pi\nu(E)\bigr) + \tan\bigl(\pi\mu(E)\bigr) = 0,
+\label{eq:main_seaton}
+\end{equation}
+reproducing exact hydrogen at $n = 150$ to $7.5\times 10^{-13}$ and $\mathrm{He}^+$ at $n = 100$ to $2.8\times 10^{-12}$, while non-adiabatic core polarization predicts high-angular-momentum states ($l \ge 4$) without fitted defects, matching $^{133}\text{Cs}$ $15G_{9/2}$ to $0.7\,\mathrm{ppm}$ \cite{allinson_2025_determination}.
 
-\emph{2. Shared-grid Rydberg transitions.} Integrating inward on the stretched coordinate $x = \sqrt{r}$ via the fourth-order Numerov recurrence \cite{zimmerman_1979_stark,ibali_2016_arc,weber_2016_calculation} and snapping all states onto identical anchored grid points evaluates Rydberg-Rydberg $E1$ and $E2$ integrals by fourth-order Simpson quadrature with zero interpolation error (matching closed-form analytical hydrogen $50S \to 50P_{3/2}$ and $1S \to nP_{3/2}$ dipoles to $4.6\times 10^{-9}\text{ through }9.9\times 10^{-8}$).
+\emph{2. Shared-grid Rydberg transitions.} Integrating inward on the stretched coordinate $x = \sqrt{r}$ via the fourth-order Numerov recurrence \cite{zimmerman_1979_stark,ibali_2016_arc,weber_2016_calculation},
+\begin{equation}
+\frac{d^2 y}{dx^2} = g(x)\,y(x), \qquad x = \sqrt{r}, \quad u(r) = \sqrt{x}\,y(x),
+\label{eq:main_numerov}
+\end{equation}
+and snapping all states onto identical anchored grid points (Fig.~\ref{fig:scales}(c)) evaluates Rydberg-Rydberg $E1$ and $E2$ integrals by fourth-order Simpson quadrature with zero interpolation error (matching closed-form analytical hydrogen $50S \to 50P_{3/2}$ and $1S \to nP_{3/2}$ dipoles to $4.6\times 10^{-9}\text{ through }9.9\times 10^{-8}$).
 
-\emph{3. Non-perturbative order-5 pair blockade curves.} Feeding those shared-grid matrix elements into non-perturbative multipole diagonalization up to order $5$ ($R^{-3}$ dipole-dipole, $R^{-4}$ dipole-quadrupole, and $R^{-5}$ quadrupole-quadrupole) computes full blockade curves $V(R, \theta)$ in $51\text{ to }99\,\mathrm{ms}$, $2.3\times\text{ to }3.1\times$ faster than \texttt{ARC 3.0}'s perturbative $C_6$ routine (Table~\ref{tab:benchmarks} and Fig.~\ref{fig:rydberg}(c)). Homonuclear $^{87}\text{Rb}$ $53D_{3/2}$, $62D_{3/2}$, and $82D_{3/2}$ curves match B\'eguin \textit{et al.} \cite{bguin_2013_direct} and \texttt{PairInteraction v2} \cite{mgerle_2026_pairinteraction}: at $53D_{3/2}$, competing $P+F$ F\"orster channels nearly cancel so $C_6 = -16.6\,\mathrm{GHz}\,\mu\mathrm{m}^6$ sits nearly an order of magnitude below naive $n^{11}$ scaling relative to $62D$'s $-766\,\mathrm{GHz}\,\mu\mathrm{m}^6$, exposing the $C_5 = +0.207\,\mathrm{GHz}\,\mu\mathrm{m}^5$ quadrupole term in the total $4\,\mu\mathrm{m}$ shift of $-3.568$ versus $-3.476\,\mathrm{MHz}$ ($+2.6\%$). Heteronuclear $^{87}\text{Rb}\,68S + {}^{133}\text{Cs}\,71S$ matches $C_6 = -1787.8$ versus $-1788.4\,\mathrm{GHz}\,\mu\mathrm{m}^6$.
+\emph{3. Non-perturbative order-5 pair blockade curves.} Feeding those shared-grid matrix elements into non-perturbative multipole diagonalization up to order $5$,
+\begin{equation}
+V_{\mathrm{int}}(R, \theta) = \frac{V_{dd}(\theta)}{R^3} + \frac{V_{dq+qd}(\theta)}{R^4} + \frac{V_{qq}(\theta)}{R^5},
+\label{eq:main_pair}
+\end{equation}
+computes full blockade curves $V(R, \theta)$ in $51\text{ to }99\,\mathrm{ms}$, $2.3\times\text{ to }3.1\times$ faster than \texttt{ARC 3.0}'s perturbative $C_6$ routine (Table~\ref{tab:benchmarks} and Fig.~\ref{fig:rydberg}(c)). Homonuclear $^{87}\text{Rb}$ $53D_{3/2}$, $62D_{3/2}$, and $82D_{3/2}$ curves match B\'eguin \textit{et al.} \cite{bguin_2013_direct} and \texttt{PairInteraction v2} \cite{mgerle_2026_pairinteraction}: at $53D_{3/2}$, competing $P+F$ F\"orster channels nearly cancel so $C_6 = -16.6\,\mathrm{GHz}\,\mu\mathrm{m}^6$ sits nearly an order of magnitude below naive $n^{11}$ scaling relative to $62D$'s $-766\,\mathrm{GHz}\,\mu\mathrm{m}^6$, exposing the $C_5 = +0.207\,\mathrm{GHz}\,\mu\mathrm{m}^5$ quadrupole term in the total $4\,\mu\mathrm{m}$ shift of $-3.568$ versus $-3.476\,\mathrm{MHz}$ ($+2.6\%$). Heteronuclear $^{87}\text{Rb}\,68S + {}^{133}\text{Cs}\,71S$ matches $C_6 = -1787.8$ versus $-1788.4\,\mathrm{GHz}\,\mu\mathrm{m}^6$.
 
 \begin{table*}[t]
 \centering

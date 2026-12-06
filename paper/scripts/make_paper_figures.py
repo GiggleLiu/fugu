@@ -2386,9 +2386,242 @@ def make_fig9():
     save_fig(fig, "fig9_tier1_dcb")
 
 
+def make_fig10():
+    """Fig. 8 (file fig10_dcb_bloch_mrrpa): Open-core MR-RPA clocks, Bloch EA-CCSD(T)+PP QDT, and 10^-6 boundary."""
+    d = load_json("fig10_dcb_bloch_mrrpa.json")
+    clocks = d["panel_a_open_core_clocks"]
+    bloch = d["panel_b_bloch_qdt"]
+    prec = d["panel_c_precision_boundary"]
+
+    fig, (ax1, ax2, ax3) = plt.subplots(
+        1, 3, figsize=(7.2, 2.75), gridspec_kw={"width_ratios": [1.05, 1.18, 1.15]}
+    )
+
+    # --- Panel (a): Open-core 2v+3p1h/4p1h MR-RPA clock dipole errors ---
+    x = np.arange(len(clocks))
+    w = 0.36
+    frz_err = [100.0 * (c["frozen_d_1p1"] - c["exp_d_1p1"]) / c["exp_d_1p1"] for c in clocks]
+    opn_err = [100.0 * (c["open_d_1p1"] - c["exp_d_1p1"]) / c["exp_d_1p1"] for c in clocks]
+
+    ax1.axhspan(-1.0, 1.0, color=GREEN, alpha=0.11, zorder=0)
+    ax1.axhline(0.0, color=DARK, lw=0.85, zorder=2)
+
+    # Frozen 4c bars (hatched vermilion) and Open-core MR-RPA bars (solid blue; Sr uses solid blue)
+    for i, c in enumerate(clocks):
+        if c["has_open_shell"]:
+            ax1.bar(
+                x[i] - w / 2,
+                frz_err[i],
+                width=w,
+                color="#F4B69C",
+                edgecolor=VERMILION,
+                lw=0.85,
+                hatch="///",
+                zorder=3,
+                label="Frozen-core 4c $2v$" if i == 1 else None,
+            )
+            ax1.bar(
+                x[i] + w / 2,
+                opn_err[i],
+                width=w,
+                color=BLUE,
+                edgecolor=DARK,
+                lw=0.7,
+                zorder=4,
+                label=r"Open-core $2v{+}3p1h/4p1h$" if i == 1 else None,
+            )
+        else:
+            ax1.bar(
+                x[i],
+                opn_err[i],
+                width=w * 1.05,
+                color=GREEN,
+                edgecolor=DARK,
+                lw=0.7,
+                zorder=4,
+                label=r"Closed-$p^6$ 4c $2v$" if i == 0 else None,
+            )
+
+    # Value callouts on key drops
+    ax1.text(0.08, 1.3, "+0.14%", ha="center", va="bottom", fontsize=4.9, fontweight="bold", color=GREEN)
+    ax1.text(1 - w / 2, frz_err[1] + 0.55, "+16.6%", ha="center", va="bottom", fontsize=5.2, fontweight="bold", color=VERMILION)
+    ax1.text(1 + w / 2, opn_err[1] - 0.65, "-3.3%", ha="center", va="top", fontsize=5.2, fontweight="bold", color=BLUE)
+    ax1.text(4 - w / 2, frz_err[4] + 0.55, "+6.0%", ha="center", va="bottom", fontsize=5.2, fontweight="bold", color=VERMILION)
+    ax1.text(4 + w / 2, opn_err[4] - 0.75, "-0.69%", ha="center", va="top", fontsize=5.2, fontweight="bold", color=BLUE)
+    ax1.text(2 + w / 2, -1.9, "-0.50%", ha="center", va="top", fontsize=4.9, color=BLUE)
+    ax1.text(3 + w / 2, +1.5, "+0.49%", ha="center", va="bottom", fontsize=4.9, color=BLUE)
+
+    # Intruder callout on Yb (cleanly below legend, arrow pointing cleanly to Yb bar edge)
+    ax1.annotate(
+        r"$4f^{13}5d6s^2$: 27,100 cm$^{-1}$" + "\n(28% mix)",
+        xy=(1.02, 11.2),
+        xytext=(2.65, 11.2),
+        fontsize=4.9,
+        color=DARK,
+        ha="center",
+        va="center",
+        bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFDF0", edgecolor=ORANGE, lw=0.7),
+        arrowprops=dict(arrowstyle="->", color=ORANGE, lw=0.9),
+    )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([c["label"] for c in clocks], fontsize=6.1)
+    ax1.set_xlim(-0.62, 4.62)
+    ax1.set_ylim(-6.0, 21.8)
+    ax1.set_ylabel(r"$|d(^1S_0\mathrm{-}^1P_1)|$ error vs. expt. (%)")
+    ax1.legend(
+        loc="upper right",
+        fontsize=4.85,
+        frameon=True,
+        facecolor="white",
+        edgecolor="#CCCCCC",
+        framealpha=0.95,
+        handlelength=1.15,
+    )
+    style_ax(ax1)
+    panel_label(ax1, "(a)", x=-0.20, y=1.06)
+
+    # --- Panel (b): Direct threshold Bloch EA-CCSD(T) raw vs +PP ---
+    chs = bloch["channels"]
+    xb = np.arange(len(chs) + 1)
+    ch_labels = [r"$S_{1/2}$", r"$P_{1/2}$", r"$P_{3/2}$", r"$D_{3/2}$", r"$D_{5/2}$", r"$F_{5/2}$", r"$F_{7/2}$", r"Fr $S_{1/2}$"]
+
+    rb_raw = [abs(v) for v in bloch["rb87"]["raw_err"]]
+    rb_pp = [abs(v) for v in bloch["rb87"]["pp_err"]]
+    cs_raw = [abs(v) for v in bloch["cs133"]["raw_err"]]
+    cs_pp = [abs(v) for v in bloch["cs133"]["pp_err"]]
+
+    ax2.axhline(1e-3, color=GREEN, ls="--", lw=0.95, zorder=1)
+    ax2.text(6.35, 1.15e-3, r"$10^{-3}$", fontsize=5.2, color=GREEN, fontweight="bold", ha="right", va="bottom")
+    ax2.axvline(6.5, color="#BDBDBD", ls=":", lw=0.85, zorder=1)
+
+    off = 0.14
+    x7 = np.arange(7)
+    ax2.semilogy(x7 - off, rb_raw, "^", mfc="white", mec=VERMILION, mew=1.0, ms=4.5, zorder=4, label=r"$^{87}\mathrm{Rb}$ raw CC(T)")
+    ax2.semilogy(x7 - off, rb_pp, "o", color=BLUE, mec=DARK, mew=0.5, ms=4.6, zorder=5, label=r"$^{87}\mathrm{Rb}$ +PP (RMS $5.5{\times}10^{-4}$)")
+    ax2.semilogy(x7 + off, cs_raw, "v", mfc="white", mec=ORANGE, mew=1.0, ms=4.5, zorder=4, label=r"$^{133}\mathrm{Cs}$ raw CC(T)")
+    ax2.semilogy(x7 + off, cs_pp, "s", color=GREEN, mec=DARK, mew=0.5, ms=4.2, zorder=5, label=r"$^{133}\mathrm{Cs}$ +PP (RMS $9.8{\times}10^{-4}$)")
+
+    # Fr S1/2 point at x=7
+    ax2.semilogy([7], [abs(bloch["fr223_s12"]["raw_err"])], "^", mfc="white", mec=PURPLE, mew=1.0, ms=4.8, zorder=4)
+    ax2.semilogy([7], [abs(bloch["fr223_s12"]["pp_err"])], "D", color=PURPLE, mec=DARK, mew=0.5, ms=4.5, zorder=5, label=r"$^{223}\mathrm{Fr}\;S_{1/2}$ +PP ($4.1{\times}10^{-4}$)")
+
+    # Arrows showing 3.5x-5.3x pp-cusp collapse on D3/2, D5/2 and Fr S1/2
+    for idx_d in [3, 4]:
+        ax2.annotate(
+            "",
+            xy=(idx_d - off, rb_pp[idx_d] * 1.18),
+            xytext=(idx_d - off, rb_raw[idx_d] * 0.86),
+            arrowprops=dict(arrowstyle="->", color=BLUE, lw=0.95),
+            zorder=3,
+        )
+        ax2.annotate(
+            "",
+            xy=(idx_d + off, cs_pp[idx_d] * 1.18),
+            xytext=(idx_d + off, cs_raw[idx_d] * 0.86),
+            arrowprops=dict(arrowstyle="->", color=GREEN, lw=0.95),
+            zorder=3,
+        )
+    ax2.annotate(
+        "",
+        xy=(7, abs(bloch["fr223_s12"]["pp_err"]) * 1.18),
+        xytext=(7, abs(bloch["fr223_s12"]["raw_err"]) * 0.86),
+        arrowprops=dict(arrowstyle="->", color=PURPLE, lw=0.95),
+        zorder=3,
+    )
+    ax2.annotate(
+        r"$3.5\times\mathrm{to}\;5.3\times$" + "\npp-cusp cut",
+        xy=(4.25, 3.6e-3),
+        xytext=(5.72, 3.8e-3),
+        ha="center",
+        va="center",
+        fontsize=5.0,
+        fontweight="bold",
+        color=VERMILION,
+        bbox=dict(boxstyle="round,pad=0.16", facecolor="white", edgecolor=VERMILION, lw=0.6, alpha=0.95),
+        arrowprops=dict(arrowstyle="->", color=VERMILION, lw=0.8),
+    )
+
+    ax2.set_xticks(xb)
+    ax2.set_xticklabels(ch_labels, fontsize=5.8, rotation=24, ha="right")
+    ax2.set_ylim(2.2e-5, 5.5e-2)
+    ax2.set_ylabel(r"Quantum-defect error $|\Delta\delta_0|$")
+    ax2.legend(
+        loc="upper center",
+        ncol=2,
+        fontsize=4.35,
+        columnspacing=0.55,
+        frameon=True,
+        facecolor="white",
+        edgecolor="#CCCCCC",
+        framealpha=0.95,
+        handlelength=1.0,
+        labelspacing=0.25,
+    )
+    style_ax(ax2)
+    panel_label(ax2, "(b)", x=-0.20, y=1.06)
+
+    # --- Panel (c): 10^-6 precision boundary: Rydberg binding vs optical lines ---
+    n_grid = np.geomspace(10.0, 150.0, 180)
+    cmap_lut = {
+        "VERMILION": VERMILION,
+        "ORANGE": ORANGE,
+        "BLUE": BLUE,
+        "PURPLE": PURPLE,
+        "GREEN": GREEN,
+    }
+
+    # Optical floor band (nuclear radius + 2-loop QED ~ 1e-5 to 1e-4) and actual CBS-EA-CCSD(T) I_s errors
+    ax3.axhspan(1e-5, 1e-4, color="#F2C6C2", alpha=0.35, zorder=0)
+    ax3.text(145.0, 6.2e-5, r"Heavy-$Z$ nuclear/QED" + "\noptical floor", fontsize=4.8, color="#8C2D19", va="center", ha="right")
+
+    # Actual Table V optical I_s horizontal lines for Rb and Fr
+    rb_opt = prec["optical_is_rel"]["87Rb"]
+    fr_opt = prec["optical_is_rel"]["223Fr"]
+    ax3.axhline(fr_opt, color="#8C2D19", ls=":", lw=0.95, zorder=2)
+    ax3.text(145, fr_opt * 1.10, r"$^{223}\mathrm{Fr}$ opt. $I_s$", fontsize=4.8, color="#8C2D19", ha="right", va="bottom")
+    ax3.axhline(rb_opt, color=DARK, ls=":", lw=0.95, zorder=2)
+    ax3.text(145, rb_opt * 1.12, r"$^{87}\mathrm{Rb}$ opt. $I_s$", fontsize=4.8, color=DARK, ha="right", va="bottom")
+
+    # 10^-6 benchmark line and n=70 vertical marker
+    ax3.axhline(1e-6, color=GREEN, ls="--", lw=1.0, zorder=2)
+    ax3.text(145.0, 1.18e-6, r"$10^{-6}$ (1 ppm)", fontsize=5.0, fontweight="bold", color=GREEN, ha="right", va="bottom")
+    ax3.axvline(70.0, color="#9E9E9E", ls=":", lw=0.8, zorder=1)
+    ax3.text(72.5, 1.3e-7, r"$n=70$", fontsize=4.9, color=GREY, ha="left", va="bottom")
+
+    # Sloping 2|Delta delta_0| / (n - delta_0) curves + exact n=70 markers
+    for curve in prec["rydberg_curves"]:
+        col = cmap_lut[curve["color"]]
+        rel_y = 2.0 * curve["abs_dd0"] / (n_grid - curve["d0"])
+        ax3.loglog(n_grid, rel_y, color=col, ls=curve["ls"], lw=1.25, zorder=4, label=curve["label"])
+        ax3.loglog([70.0], [curve["n70_rel"]], "o", color=col, mec=DARK, mew=0.45, ms=3.8, zorder=5)
+
+    ax3.set_xlim(10.0, 150.0)
+    ax3.set_ylim(1.0e-7, 4.8e-3)
+    ax3.set_xticks([10, 20, 40, 70, 100, 150])
+    ax3.get_xaxis().set_major_formatter(mticker.ScalarFormatter())
+    ax3.set_xlabel(r"Principal quantum number $n$")
+    ax3.set_ylabel(r"Pure ab initio fractional error")
+    ax3.legend(
+        loc="lower left",
+        fontsize=4.55,
+        frameon=True,
+        facecolor="white",
+        edgecolor="#CCCCCC",
+        framealpha=0.94,
+        handlelength=1.25,
+        labelspacing=0.22,
+    )
+    style_ax(ax3, grid_axis="both")
+    panel_label(ax3, "(c)", x=-0.20, y=1.06)
+
+    fig.subplots_adjust(left=0.075, right=0.99, top=0.88, bottom=0.18, wspace=0.36)
+    save_fig(fig, "fig10_dcb_bloch_mrrpa")
+
+
 def main():
     configure_style()
-    print("Generating all 9 publication figures from live fugu data...")
+    print("Generating all 10 publication figures from live fugu data...")
     make_fig1()
     make_fig2()
     make_fig3()
@@ -2399,6 +2632,8 @@ def main():
     make_fig8()
     if (DATA_DIR / "fig9_tier1_dcb.json").exists():
         make_fig9()
+    if (DATA_DIR / "fig10_dcb_bloch_mrrpa.json").exists():
+        make_fig10()
     print("Done! All PDFs and 300-DPI PNG previews generated.")
 
 
