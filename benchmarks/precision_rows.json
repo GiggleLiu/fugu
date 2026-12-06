@@ -1,0 +1,471 @@
+{
+  "schema_version": 1,
+  "frozen": "2026-12-06",
+  "policy": "Rows fixed before any ARC/PairInteraction run. Every row stays regardless of outcome.",
+  "rows": [
+    {
+      "id": "rb87_tuneout_f2",
+      "group": "Trapping",
+      "quantity": "⁸⁷Rb 5S₁/₂ F=2 tune-out λ",
+      "ref_value": 790.032388,
+      "ref_unc": 3.2e-05,
+      "unit": "nm",
+      "ref_type": "experiment",
+      "citation": "Leonard et al., PRA 92, 052501 (2015)",
+      "conditions": {},
+      "dev_unit": "ppm",
+      "fugu": {
+        "args": [
+          "tuneout",
+          "87Rb",
+          "--state",
+          "5S1/2_F2"
+        ],
+        "json_path": "wavelength_nm"
+      }
+    },
+    {
+      "id": "rb87_tuneout_f1",
+      "group": "Trapping",
+      "quantity": "⁸⁷Rb 5S₁/₂ F=1 tune-out λ",
+      "ref_value": 790.01858,
+      "ref_unc": 0.00023,
+      "unit": "nm",
+      "ref_type": "experiment",
+      "citation": "Schmidt et al., PRA 93, 022507 (2016)",
+      "conditions": {},
+      "dev_unit": "ppm",
+      "fugu": {
+        "args": [
+          "tuneout",
+          "87Rb",
+          "--state",
+          "5S1/2_F1"
+        ],
+        "json_path": "wavelength_nm"
+      }
+    },
+    {
+      "id": "k39_tuneout",
+      "group": "Trapping",
+      "quantity": "³⁹K 4S₁/₂ tune-out λ",
+      "ref_value": 768.9712,
+      "ref_unc": 0.0015,
+      "unit": "nm",
+      "ref_type": "experiment",
+      "citation": "Holmgren et al., PRA 86, 013401 (2012)",
+      "conditions": {},
+      "dev_unit": "ppm",
+      "fugu": {
+        "args": [
+          "tuneout",
+          "39K"
+        ],
+        "json_path": "wavelength_nm"
+      }
+    },
+    {
+      "id": "li7_alpha0",
+      "group": "Trapping",
+      "quantity": "⁷Li 2S₁/₂ static α₀",
+      "ref_value": 164.2,
+      "ref_unc": 1.1,
+      "unit": "a₀³",
+      "ref_type": "experiment",
+      "citation": "Miffre et al., EPJD 38, 353 (2006)",
+      "conditions": {},
+      "dev_unit": "%",
+      "fugu": {
+        "args": [
+          "pol",
+          "7Li",
+          "2S1/2"
+        ],
+        "json_path": "alpha_scalar_au"
+      }
+    },
+    {
+      "id": "na23_alpha0",
+      "group": "Trapping",
+      "quantity": "²³Na 3S₁/₂ static α₀",
+      "ref_value": 162.7,
+      "ref_unc": 0.8,
+      "unit": "a₀³",
+      "ref_type": "experiment",
+      "citation": "Ekstrom et al., PRA 51, 3883 (1995)",
+      "conditions": {},
+      "dev_unit": "%",
+      "fugu": {
+        "args": [
+          "pol",
+          "23Na",
+          "3S1/2"
+        ],
+        "json_path": "alpha_scalar_au"
+      }
+    },
+    {
+      "id": "rb87_alpha0",
+      "group": "Trapping",
+      "quantity": "⁸⁷Rb 5S₁/₂ static α₀",
+      "ref_value": 319.8,
+      "ref_unc": null,
+      "unit": "a₀³",
+      "ref_type": "experiment",
+      "citation": "Gregoire et al., PRA 92, 052513 (2015)",
+      "conditions": {},
+      "dev_unit": "%",
+      "fugu": {
+        "args": [
+          "pol",
+          "87Rb",
+          "5S1/2"
+        ],
+        "json_path": "alpha_scalar_au"
+      }
+    },
+    {
+      "id": "cs133_alpha0",
+      "group": "Trapping",
+      "quantity": "¹³³Cs 6S₁/₂ static α₀",
+      "ref_value": 400.8,
+      "ref_unc": null,
+      "unit": "a₀³",
+      "ref_type": "experiment",
+      "citation": "Gregoire et al., PRA 92, 052513 (2015)",
+      "conditions": {},
+      "dev_unit": "%",
+      "fugu": {
+        "args": [
+          "pol",
+          "133Cs",
+          "6S1/2"
+        ],
+        "json_path": "alpha_scalar_au"
+      }
+    },
+    {
+      "id": "rb87_d1_dipole",
+      "group": "Cooling",
+      "quantity": "⁸⁷Rb D1 |⟨5S₁/₂‖d‖5P₁/₂⟩|",
+      "ref_value": 4.232,
+      "ref_unc": null,
+      "unit": "e a₀",
+      "ref_type": "experiment",
+      "citation": "Steck, Rubidium 87 D Line Data (from measured lifetime)",
+      "conditions": {},
+      "dev_unit": "%",
+      "fugu": {
+        "args": [
+          "transition",
+          "87Rb",
+          "5S1/2",
+          "5P1/2"
+        ],
+        "json_path": "reduced_e1_ea0",
+        "abs": true
+      },
+      "note": "Steck's 2.537e-29 C·m converted to the standard reduced-matrix-element convention (×√2)."
+    },
+    {
+      "id": "rb87_d2_dipole",
+      "group": "Cooling",
+      "quantity": "⁸⁷Rb D2 |⟨5S₁/₂‖d‖5P₃/₂⟩|",
+      "ref_value": 5.978,
+      "ref_unc": null,
+      "unit": "e a₀",
+      "ref_type": "experiment",
+      "citation": "Steck, Rubidium 87 D Line Data (from measured lifetime)",
+      "conditions": {},
+      "dev_unit": "%",
+      "fugu": {
+        "args": [
+          "transition",
+          "87Rb",
+          "5S1/2",
+          "5P3/2"
+        ],
+        "json_path": "reduced_e1_ea0",
+        "abs": true
+      },
+      "note": "Steck's 3.584e-29 C·m converted to the standard reduced-matrix-element convention (×√2)."
+    },
+    {
+      "id": "rb87_d1_gamma",
+      "group": "Cooling",
+      "quantity": "⁸⁷Rb D1 natural linewidth Γ/2π",
+      "ref_value": 5.75,
+      "ref_unc": 0.0056,
+      "unit": "MHz",
+      "ref_type": "experiment",
+      "citation": "Steck, Rubidium 87 D Line Data",
+      "conditions": {},
+      "dev_unit": "%",
+      "fugu": {
+        "args": [
+          "lifetime",
+          "87Rb",
+          "5P1/2",
+          "--temp",
+          "0"
+        ],
+        "json_path": "rate_radiative_s_inv",
+        "scale": 1.5915494309189535e-07
+      }
+    },
+    {
+      "id": "rb87_d2_gamma",
+      "group": "Cooling",
+      "quantity": "⁸⁷Rb D2 natural linewidth Γ/2π",
+      "ref_value": 6.0666,
+      "ref_unc": 0.0018,
+      "unit": "MHz",
+      "ref_type": "experiment",
+      "citation": "Steck, Rubidium 87 D Line Data",
+      "conditions": {},
+      "dev_unit": "%",
+      "fugu": {
+        "args": [
+          "lifetime",
+          "87Rb",
+          "5P3/2",
+          "--temp",
+          "0"
+        ],
+        "json_path": "rate_radiative_s_inv",
+        "scale": 1.5915494309189535e-07
+      }
+    },
+    {
+      "id": "rb87_c3_ravets",
+      "group": "Rydberg",
+      "quantity": "⁸⁷Rb 59D₃/₂ ↔ 61P₁/₂ 57F₅/₂ Förster C₃",
+      "ref_value": 2.39,
+      "ref_unc": 0.03,
+      "unit": "GHz·μm³",
+      "ref_type": "experiment",
+      "citation": "Ravets et al., Nature Phys. 10, 914 (2014), measured",
+      "conditions": {},
+      "dev_unit": "%",
+      "fugu": {
+        "args": [
+          "forster",
+          "87Rb",
+          "59D3/2"
+        ],
+        "json_path": "candidates.0.c3_ghz_um3"
+      },
+      "note": "verify cites the paper's theory value 2.54; the row uses the measured value."
+    },
+    {
+      "id": "rb87_forster_field",
+      "group": "Rydberg",
+      "quantity": "⁸⁷Rb 59D₃/₂ Förster resonance field",
+      "ref_value": 32.0,
+      "ref_unc": 4.0,
+      "unit": "mV/cm",
+      "ref_type": "experiment",
+      "citation": "Ravets et al., Nature Phys. 10, 914 (2014)",
+      "conditions": {},
+      "dev_unit": "%",
+      "fugu": {
+        "args": [
+          "forster",
+          "87Rb",
+          "59D3/2"
+        ],
+        "json_path": "candidates.0.e_res_mv_cm"
+      }
+    },
+    {
+      "id": "rydberg_dc_pol",
+      "group": "Rydberg",
+      "quantity": "⁸⁷Rb 70S₁/₂ DC scalar polarizability",
+      "ref_value": 532.0,
+      "ref_unc": null,
+      "unit": "MHz/(V/cm)²",
+      "ref_type": "experiment",
+      "citation": "O'Sullivan & Stoicheff, PRA 31, 2718 (1985), measured-Stark fit",
+      "conditions": {},
+      "dev_unit": "%",
+      "fugu": {
+        "args": [
+          "stark",
+          "87Rb",
+          "70S1/2"
+        ],
+        "json_path": "alpha_dc_mhz_per_vcm2"
+      },
+      "note": "Value from the paper's fit to measured nS Stark shifts, evaluated at n=70."
+    },
+    {
+      "id": "sr88_1d2_holdout",
+      "group": "Divalent",
+      "quantity": "⁸⁸Sr 5snd ¹D₂ energies, held out (n=14–18)",
+      "ref_value": null,
+      "ref_unc": null,
+      "unit": "cm⁻¹",
+      "ref_type": "experiment",
+      "citation": "Vaillant, Jones & Potvliege, J. Phys. B 57 (2024), Table III",
+      "conditions": {},
+      "dev_unit": "abs",
+      "fugu": {
+        "args": [
+          "fit-mqdt",
+          "--species",
+          "88Sr",
+          "--series",
+          "1D2,3D2",
+          "--from-anchors",
+          "--train-n-max",
+          "12"
+        ],
+        "json_path": "holdout"
+      },
+      "holdout": {
+        "species": "88Sr",
+        "series": "1D2,3D2",
+        "n_split": 12,
+        "level_ids": [
+          "14_1D2",
+          "16_1D2",
+          "18_1D2"
+        ]
+      },
+      "note": "n_split=12: the catalog's measured anchors stop at n=18, so 3 levels per series are held out (plan asked for >=5; not available)."
+    },
+    {
+      "id": "sr88_3d2_holdout",
+      "group": "Divalent",
+      "quantity": "⁸⁸Sr 5snd ³D₂ energies, held out (n=14–18)",
+      "ref_value": null,
+      "ref_unc": null,
+      "unit": "cm⁻¹",
+      "ref_type": "experiment",
+      "citation": "Vaillant, Jones & Potvliege, J. Phys. B 57 (2024), Table III",
+      "conditions": {},
+      "dev_unit": "abs",
+      "fugu": {
+        "args": [
+          "fit-mqdt",
+          "--species",
+          "88Sr",
+          "--series",
+          "1D2,3D2",
+          "--from-anchors",
+          "--train-n-max",
+          "12"
+        ],
+        "json_path": "holdout"
+      },
+      "holdout": {
+        "species": "88Sr",
+        "series": "1D2,3D2",
+        "n_split": 12,
+        "level_ids": [
+          "14_3D2",
+          "16_3D2",
+          "18_3D2"
+        ]
+      },
+      "note": "Same split as sr88_1d2_holdout."
+    },
+    {
+      "id": "yb174_holdout",
+      "group": "Divalent",
+      "quantity": "¹⁷⁴Yb 6snd ¹D₂/³D₂ energies, held out (n=26–34)",
+      "ref_value": null,
+      "ref_unc": null,
+      "unit": "cm⁻¹",
+      "ref_type": "experiment",
+      "citation": "Peper et al., PRX 15, 011009 (2025)",
+      "conditions": {},
+      "dev_unit": "abs",
+      "fugu": {
+        "args": [
+          "fit-mqdt",
+          "--species",
+          "174Yb",
+          "--series",
+          "1D2,3D2",
+          "--from-anchors",
+          "--train-n-max",
+          "24"
+        ],
+        "json_path": "holdout"
+      },
+      "holdout": {
+        "species": "174Yb",
+        "series": "1D2,3D2",
+        "n_split": 24,
+        "level_ids": []
+      },
+      "note": "n_split=24: train on measured anchors n=12..24, hold out n=26..34 (10 levels)."
+    },
+    {
+      "id": "sr88_lifetime_madjarov",
+      "group": "Divalent",
+      "quantity": "⁸⁸Sr 5s61s ³S₁ Rydberg lifetime (300 K)",
+      "ref_value": 96.5,
+      "ref_unc": null,
+      "unit": "μs",
+      "ref_type": "experiment",
+      "citation": "Madjarov et al., Nature Phys. 16, 857 (2020)",
+      "conditions": {
+        "temperature_K": 300
+      },
+      "dev_unit": "%",
+      "fugu": {
+        "args": [
+          "lifetime",
+          "88Sr",
+          "61_3S1",
+          "--temp",
+          "300"
+        ],
+        "json_path": "tau_total_us"
+      }
+    },
+    {
+      "id": "sr88_magic_empirical",
+      "group": "Clock",
+      "quantity": "⁸⁸Sr ¹S₀–³P₀ clock magic λ (fast model)",
+      "ref_value": 813.428,
+      "ref_unc": null,
+      "unit": "nm",
+      "ref_type": "experiment",
+      "citation": "Ludlow et al., Science 319, 1805 (2008)",
+      "conditions": {},
+      "dev_unit": "ppm",
+      "fugu": {
+        "args": [
+          "tuneout",
+          "88Sr"
+        ],
+        "json_path": "magic_wavelength_nm"
+      },
+      "note": "Measured on 87Sr; the isotope difference is far below the displayed precision."
+    },
+    {
+      "id": "sr88_magic_ab_initio",
+      "group": "Clock",
+      "quantity": "⁸⁸Sr ¹S₀–³P₀ clock magic λ (ab initio CI+RPA)",
+      "ref_value": 813.428,
+      "ref_unc": null,
+      "unit": "nm",
+      "ref_type": "experiment",
+      "citation": "Ludlow et al., Science 319, 1805 (2008)",
+      "conditions": {},
+      "dev_unit": "ppm",
+      "fugu": {
+        "args": [
+          "tuneout",
+          "88Sr",
+          "--ab-initio-ci"
+        ],
+        "json_path": "magic_wavelength_nm"
+      },
+      "note": "Measured on 87Sr; the isotope difference is far below the displayed precision."
+    }
+  ]
+}
