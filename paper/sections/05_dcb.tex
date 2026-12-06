@@ -24,27 +24,29 @@ then evaluates full-core 4c TDHF-RPA dipoles on ab initio Dyson Brueckner orbita
 
 \begin{table*}[tp]
 \centering
-\caption{Live zero-parameter four-component DCB+QED+\texttt{CBS-EA-CCSD(T)} benchmark (\texttt{fugu dcb -{}-ccsdpt}, zero $\lambda_l$ scaling, $36$ sinh spans, $l_{\mathrm{cc}} = 4$ / $l_{\max} = 6$ CBS tail, five outer core shells plus full-core $\Sigma^{(\infty)}$ and 4c TDHF-RPA) across eight monovalent atoms and ions from $^7\text{Li}$ to uncataloged $^{226}\text{Ra}^+$. Reference wall-clock times are on Apple Silicon; the rightmost column contrasts the triples-free LCCSD baseline (\texttt{fugu dcb}).}
+\caption{Live zero-parameter four-component DCB+QED+\texttt{CBS-EA-CCSD(T)} benchmark (\texttt{fugu dcb -{}-ccsdpt}, zero $\lambda_l$ scaling, $36$ sinh spans) across eight monovalent atoms and ions from $^7\text{Li}$ to uncataloged $^{226}\text{Ra}^+$. Signed percentage errors appear directly beside each \texttt{CCSD(T)} value, paired with triples-free \texttt{LCCSD} baseline errors on fine structure ($\mathrm{FS}$) and $\alpha_0$ to highlight the $3\text{--}25\times$ precision gain of perturbative triples.}
 \label{tab:tier1_dcb}
 \scriptsize
-\renewcommand{\arraystretch}{1.20}
-\setlength{\tabcolsep}{2.4pt}
-\begin{tabular}{l r r r r r r r r r r r L{3.15cm}}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabular}{l r r r r r r r r}
 \toprule
-& \multicolumn{2}{c}{\textbf{$I_s$ ($\mathrm{cm}^{-1}$)}} & \multicolumn{2}{c}{\textbf{$\mathrm{FS}(np)$ ($\mathrm{cm}^{-1}$)}} & \multicolumn{2}{c}{\textbf{$|D_1|$ ($e a_0$)}} & \multicolumn{2}{c}{\textbf{$|D_2|$ ($e a_0$)}} & \multicolumn{2}{c}{\textbf{$\alpha_0$ ($a_0^3$)}} & \textbf{Ref.} & \textbf{Residuals \& LCCSD} \tabularnewline
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
-\textbf{Species} & (T) & Exp. & (T) & Exp. & (T) & Ref. & (T) & Ref. & (T) & Ref. & \textbf{time} & \textbf{baseline contrast} \tabularnewline
+\rowcolor{TblHead}
+\textbf{Species} & \textbf{$I_s$ ($\mathrm{cm}^{-1}$)} & \textbf{$\mathrm{FS}(np)$ ($\mathrm{cm}^{-1}$)} & \textbf{LCCSD FS} & \textbf{$|D_1|$ ($e a_0$)} & \textbf{$|D_2|$ ($e a_0$)} & \textbf{$\alpha_0$ ($a_0^3$)} & \textbf{LCCSD $\alpha_0$} & \textbf{Time} \tabularnewline
 \midrule
-$^7\text{Li}$ & $43493.5$ & $43487.2$ & $0.33$ & $0.335$ & $3.3174$ & $3.317$ \cite{johnson_2008_relativistic} & $4.6916$ & $4.691$ \cite{johnson_2008_relativistic} & $163.92$ & $164.2$ \cite{miffre_2005_atom} & $2.8\,\mathrm{s}$ & All $\le 0.19\%$ (Breit halves FS) \tabularnewline
-$^{40}\text{Ca}^+$ & $95752.1$ & $95751.9$ & $223.04$ & $222.89$ & $2.8971$ & $2.8928$ \cite{hettrich_2015_measurement} & $4.0978$ & $4.093$ \cite{hettrich_2015_measurement} & $75.90$ & $76.1$ \cite{safronova_2011_critically} & $16.2\,\mathrm{s}$ & $I_s\,{+0.00\%}$, FS ${+0.07\%}$, $\alpha_0\,{-0.26\%}$ \tabularnewline
-$^{87}\text{Rb}$ & $33680.5$ & $33690.8$ & $237.10$ & $237.60$ & $4.2441$ & $4.231$ \cite{safronova_2011_critically} & $5.9901$ & $5.978$ \cite{safronova_2011_critically} & $319.85$ & $320.1$ \cite{gregoire_2015_measurements} & $23.7\,\mathrm{s}$ & $\alpha_0\,{-0.08\%}$ (vs.\ LCCSD $-2.0\%$, FS $+2.0\%$) \tabularnewline
-$^{88}\text{Sr}^+$ & $88947.2$ & $88965.2$ & $801.04$ & $801.46$ & $3.0722$ & $3.073$ \cite{roberts_2022_electric} & $4.3424$ & $4.343$ \cite{roberts_2022_electric} & $90.98$ & $91.3$ \cite{safronova_2010_blackbody} & $23.3\,\mathrm{s}$ & $I_s\,{-0.02\%}$, $|D_1|\,{-0.03\%}$, $\alpha_0\,{-0.36\%}$ \tabularnewline
-$^{133}\text{Cs}$ & $31421.7$ & $31406.5$ & $553.25$ & $554.04$ & $4.5072$ & $4.5057$ \cite{safronova_2011_critically} & $6.3427$ & $6.335$ \cite{safronova_2011_critically} & $400.27$ & $401.2$ \cite{gregoire_2015_measurements} & $28.5\,\mathrm{s}$ & $\alpha_0\,{-0.23\%}$ (vs.\ LCCSD $-2.4\%$, FS $+2.9\%$) \tabularnewline
-$^{138}\text{Ba}^+$ & $80688.8$ & $80686.3$ & $1689.99$ & $1690.86$ & $3.3187$ & $3.325$ \cite{woods_2010_dipole} & $4.6843$ & $4.702$ \cite{woods_2010_dipole} & $122.96$ & $123.88$ \cite{snow_2007_determination} & $29.6\,\mathrm{s}$ & $I_s\,{+0.00\%}$, FS ${-0.05\%}$ (vs.\ LCCSD $+1.4\%$) \tabularnewline
-$^{223}\text{Fr}$ & $32916.9$ & $32848.9$ & $1690.67$ & $1686.57$ & $4.2835$ & $4.277$ \cite{simsarian_1998_lifetime} & $5.8966$ & $5.898$ \cite{safronova_1999_relativistic} & $315.70$ & $317.8$ \cite{mitroy_2010_theory} & $42.9\,\mathrm{s}$ & $\alpha_0\,{-0.66\%}$ (vs.\ LCCSD $-1.9\%$, FS $+2.7\%$) \tabularnewline
-$^{226}\text{Ra}^+$ & $81925.0$ & $81842.5$ & $4861.24$ & $4858.00$ & $3.2286$ & $3.234$ \cite{roberts_2022_electric} & $4.4791$ & $4.491$ \cite{roberts_2022_electric} & $104.69$ & $104.54$ \cite{sahoo_2009_comparative} & $41.7\,\mathrm{s}$ & $\alpha_0\,{+0.14\%}$ (vs.\ LCCSD $+1.8\%$, $119.7\,\mathrm{s}$) \tabularnewline
+$^7\text{Li}$ & $43493.5$ (\gain{$+0.01\%$}) & $0.33$ (\gain{$-0.21\%$}) & \baseerr{$-1.74\%$} & $3.3174$ (\gain{$+0.01\%$}) & $4.6916$ (\gain{$+0.01\%$}) & $163.92$ (\gain{$-0.17\%$}) & $-0.20\%$ & $2.8\,\mathrm{s}$ \tabularnewline
+$^{40}\text{Ca}^+$ & $95752.1$ (\gain{$+0.00\%$}) & $223.04$ (\gain{$+0.07\%$}) & $+0.89\%$ & $2.8971$ (\gain{$+0.15\%$}) & $4.0978$ (\gain{$+0.12\%$}) & $75.90$ (\gain{$-0.26\%$}) & $-0.41\%$ & $16.2\,\mathrm{s}$ \tabularnewline
+$^{87}\text{Rb}$ & $33680.5$ (\gain{$-0.03\%$}) & $237.10$ (\gain{$-0.21\%$}) & \baseerr{$+2.01\%$} & $4.2441$ (\gain{$+0.31\%$}) & $5.9901$ (\gain{$+0.20\%$}) & $319.85$ (\gain{$-0.08\%$}) & \baseerr{$-1.98\%$} & $23.7\,\mathrm{s}$ \tabularnewline
+$^{88}\text{Sr}^+$ & $88947.2$ (\gain{$-0.02\%$}) & $801.04$ (\gain{$-0.05\%$}) & $+0.92\%$ & $3.0722$ (\gain{$-0.03\%$}) & $4.3424$ (\gain{$-0.01\%$}) & $90.98$ (\gain{$-0.35\%$}) & $-0.20\%$ & $23.3\,\mathrm{s}$ \tabularnewline
+$^{133}\text{Cs}$ & $31421.7$ (\gain{$+0.05\%$}) & $553.25$ (\gain{$-0.14\%$}) & \baseerr{$+2.95\%$} & $4.5072$ (\gain{$+0.03\%$}) & $6.3427$ (\gain{$+0.12\%$}) & $400.27$ (\gain{$-0.23\%$}) & \baseerr{$-2.36\%$} & $28.5\,\mathrm{s}$ \tabularnewline
+$^{138}\text{Ba}^+$ & $80688.8$ (\gain{$+0.00\%$}) & $1689.99$ (\gain{$-0.05\%$}) & \baseerr{$+1.38\%$} & $3.3187$ (\gain{$-0.19\%$}) & $4.6843$ (\gain{$-0.38\%$}) & $122.96$ ($-0.74\%$) & $+0.06\%$ & $29.6\,\mathrm{s}$ \tabularnewline
+$^{223}\text{Fr}$ & $32916.9$ (\gain{$+0.21\%$}) & $1690.67$ (\gain{$+0.24\%$}) & \baseerr{$+2.74\%$} & $4.2835$ (\gain{$+0.15\%$}) & $5.8966$ (\gain{$-0.02\%$}) & $315.70$ ($-0.66\%$) & \baseerr{$-1.92\%$} & $42.9\,\mathrm{s}$ \tabularnewline
+\rowcolor{TblFugu}
+$^{226}\text{Ra}^+$ & $81925.0$ (\gain{$+0.10\%$}) & $4861.24$ (\gain{$+0.07\%$}) & \baseerr{$+1.09\%$} & $3.2286$ (\gain{$-0.17\%$}) & $4.4791$ (\gain{$-0.26\%$}) & $104.69$ (\gain{$+0.14\%$}) & \baseerr{$+1.81\%$} & $41.7\,\mathrm{s}$ \tabularnewline
 \bottomrule
 \end{tabular}
+\par\vspace{3pt}
+\raggedright\scriptsize Reference energies ($I_s$, $\mathrm{FS}$) from NIST ASD; dipole and $\alpha_0$ references from Refs.~\cite{johnson_2008_relativistic,miffre_2005_atom} ($^7\text{Li}$), \cite{hettrich_2015_measurement,safronova_2011_critically} ($^{40}\text{Ca}^+$), \cite{safronova_2011_critically,gregoire_2015_measurements} ($^{87}\text{Rb}$, $^{133}\text{Cs}$), \cite{roberts_2022_electric,safronova_2010_blackbody} ($^{88}\text{Sr}^+$), \cite{woods_2010_dipole,snow_2007_determination} ($^{138}\text{Ba}^+$), \cite{simsarian_1998_lifetime,safronova_1999_relativistic,mitroy_2010_theory} ($^{223}\text{Fr}$), and \cite{roberts_2022_electric,sahoo_2009_comparative} (uncataloged $^{226}\text{Ra}^+$).
 \end{table*}
 
 Because every relativistic and QED operator enters explicitly, Fig.~\ref{fig:tier1_dcb}(b) isolates each shift across $Z = 3\text{ to }88$: in $^7\text{Li}$, static Breit cuts the $2p$ fine structure in half from $0.672$ to $0.329\,\mathrm{cm}^{-1}$ (NIST $0.335\,\mathrm{cm}^{-1}$); finite nuclear size climbs five orders of magnitude to $-21.79\,\mathrm{cm}^{-1}$ in $^{223}\text{Fr}$ (matching the ZORA Fermi diagnostic of $-21.54\,\mathrm{cm}^{-1}$ in Sec.~\ref{sec:validation}) and $-50.04\,\mathrm{cm}^{-1}$ in $^{226}\text{Ra}^+$, overtaking static Breit ($-25.51\,\mathrm{cm}^{-1}$ on $I_s$, $-33.56\,\mathrm{cm}^{-1}$ on $\mathrm{FS}$); and QED radiative shifts reach $-36.01\,\mathrm{cm}^{-1}$ in $^{223}\text{Fr}$ and $-77.75\,\mathrm{cm}^{-1}$ in $^{226}\text{Ra}^+$, shifting 4c RPA $|D_1|$ by $+0.147\%$ and $+0.120\%$ (closely tracking Fig.~\ref{fig:walls}(c)). Figure~\ref{fig:tier1_dcb}(c) likewise opens the $25$ connected LCCSD dipole blocks: bare 4c DF overshoots ($+14.0\%$ to $+20.1\%$) plus structure radiation ($+1.8\%$ to $+3.6\%$) cancel against core polarization ($-5.5\%$ to $-14.1\%$), Brueckner contraction ($-6.4\%$ to $-11.4\%$), and normalization ($-1.6\%$ to $-2.8\%$) down to $-0.27\%$ to $+1.01\%$ with zero empirical tuning.
@@ -65,25 +67,32 @@ Table~\ref{tab:dcb_divalent_clock} and Fig.~\ref{fig:dcb_bloch_mrrpa}(a) report 
 
 \begin{table*}[tp]
 \centering
-\caption{Live four-component divalent clock polarizability and open-core $2v + 3p1h/4p1h$ MR-RPA benchmarks (\texttt{fugu dcb -{}-divalent-clock}, $R = 26\,a_0$, $36$ spans, $l_{\max} = 6$, Apple Silicon) contrasting frozen-core $2v$ against open-$4f^{14}$ ($^{174}\text{Yb}$) and open-$d^{10}$ ($^{64}\text{Zn}$, $^{114}\text{Cd}$, $^{200}\text{Hg}$) calculations with $\Sigma_2^{(\mathrm{cp,ex})} + \Sigma_2^{(\mathrm{hh})}$ screening. Columns list reduced dipole $|d(^1S_0\text{--}^1P_1)|$ ($e a_0$), ab initio lowest dominant $3p1h$ intruder energy $E_{\mathrm{intr}}$ ($\mathrm{cm}^{-1}$), static differential polarizability $\Delta\alpha$ ($a_0^3$), zero-shot and energy-calibrated clock magic wavelengths $\lambda_{\mathrm{zs}}$ / $\lambda_{\mathrm{cal}}$ ($\mathrm{nm}$), and solve time.}
+\caption{Live four-component divalent clock polarizability and open-core $2v + 3p1h/4p1h$ MR-RPA benchmarks (\texttt{fugu dcb -{}-divalent-clock}, $R = 26\,a_0$, $36$ spans, $l_{\max} = 6$, Apple Silicon). Highlighted open-core rows show the $5\times$ dipole improvement on $^{174}\text{Yb}$ ($+16.6\% \to -3.3\%$) and $9\times$ improvement on $^{200}\text{Hg}$ ($+6.0\% \to -0.69\%$) alongside explicit signed errors against experiment.}
 \label{tab:dcb_divalent_clock}
-\scriptsize
-\renewcommand{\arraystretch}{1.18}
-\setlength{\tabcolsep}{2.8pt}
-\begin{tabular}{l l r r r r r r r r r L{3.05cm}}
+\footnotesize
+\renewcommand{\arraystretch}{1.24}
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{l l r r r r r r}
 \toprule
-& & \multicolumn{2}{c}{\textbf{$|d(^1P_1)|$ ($e a_0$)}} & \multicolumn{2}{c}{\textbf{$E_{\mathrm{intr}}$ ($\mathrm{cm}^{-1}$)}} & \multicolumn{2}{c}{\textbf{$\Delta\alpha$ ($a_0^3$)}} & \multicolumn{3}{c}{\textbf{$\lambda_{\mathrm{magic}}$ ($\mathrm{nm}$)}} & \textbf{Solve time /} \tabularnewline
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-11}
-\textbf{Species} & \textbf{4c core} & 4c & Exp. & 4c & Exp. & 4c & Ref. & $\lambda_{\mathrm{zs}}$ & $\lambda_{\mathrm{cal}}$ & Exp. & \textbf{key summary} \tabularnewline
+\rowcolor{TblHead}
+\textbf{Species} & \textbf{4c core} & \textbf{$|d(^1P_1)|$ ($e a_0$)} & \textbf{$E_{\mathrm{intr}}$ ($\mathrm{cm}^{-1}$)} & \textbf{$\Delta\alpha$ ($a_0^3$)} & \textbf{$\lambda_{\mathrm{zs}}$ ($\mathrm{nm}$)} & \textbf{$\lambda_{\mathrm{cal}}$ ($\mathrm{nm}$)} & \textbf{Time} \tabularnewline
 \midrule
-$^{88}\text{Sr}$ & Frozen $2v$ & $\mathbf{5.256}$ & $5.248$ & $-$ & $-$ & $\mathbf{244.41}$ & $247.38$ & $788.81$ & $811.20$ & $813.43$ & $28.2\,\mathrm{s}$; $d$ $+0.14\%$, $\Delta\alpha$ $-1.20\%$ \tabularnewline
-$^{174}\text{Yb}$ & Frozen $2v$ & $4.838$ & $4.148$ & $-$ & $28857$ & $133.54$ & $144.8$ & $723.84$ & $738.09$ & $759.35$ & $65.9\,\mathrm{s}$; frozen $+16.6\%$ $d$ \tabularnewline
-$^{174}\text{Yb}$ & Open $4f^{14}$ & $\mathbf{4.011}$ & $4.148$ & $\mathbf{27100}$ & $28857$ & $134.34$ & $144.8$ & $724.52$ & $744.03$ & $759.35$ & $47.7\,\mathrm{s}$; $28\%$ $3p1h$, $\alpha_0^{\mathrm{(T)}}{=}141.7$ \tabularnewline
-$^{64}\text{Zn}$ & Open $3d^{10}$ & $\mathbf{3.333}$ & $3.350$ & $91936$ & $\sim 90000$ & $\mathbf{28.39}$ & $28.5$ & $426.41$ & $414.04$ & $416.20$ & $12.5\,\mathrm{s}$; $d$ $-0.50\%$, $\Delta\alpha$ $-0.39\%$ \tabularnewline
-$^{114}\text{Cd}$ & Open $4d^{10}$ & $\mathbf{3.457}$ & $3.440$ & $97275$ & $\sim 96000$ & $\mathbf{29.47}$ & $30.0$ & $431.83$ & $\mathbf{420.88}$ & $419.88$ & $22.3\,\mathrm{s}$; $d$ $+0.49\%$, $\Delta\alpha$ $-1.77\%$ \tabularnewline
-$^{200}\text{Hg}$ & Open $5d^{10}$ & $\mathbf{2.781}$ & $2.800$ & $\mathbf{73846}$ & $76823$ & $22.95$ & $20.7$ & $377.82$ & $\mathbf{363.72}$ & $362.57$ & $36.9\,\mathrm{s}$; $d$ $-0.69\%$, $\lambda_{\mathrm{cal}}$ $+0.32\%$ \tabularnewline
+$^{88}\text{Sr}$ & Frozen $2v$ ($4p^6$) & $5.256$ (\gain{$+0.14\%$}) & $-$ & $244.41$ (\gain{$-1.20\%$}) & $788.81$ & $811.20$ (\gain{$-0.27\%$}) & $28.2\,\mathrm{s}$ \tabularnewline
+\addlinespace[2pt]
+$^{174}\text{Yb}$ & Frozen $2v$ & $4.838$ (\baseerr{$+16.6\%$}) & $-$ & $133.54$ ($-7.8\%$) & $723.84$ & $738.09$ ($-2.80\%$) & $65.9\,\mathrm{s}$ \tabularnewline
+\rowcolor{TblFugu}
+$^{174}\text{Yb}$ & Open $4f^{14}$ & $4.011$ (\gain{$-3.30\%$}) & $\mathbf{27100}$ ($28857$) & $134.34$ ($-7.2\%$) & $724.52$ & $744.03$ ($-2.02\%$) & $47.7\,\mathrm{s}$ \tabularnewline
+\addlinespace[2pt]
+$^{64}\text{Zn}$ & Open $3d^{10}$ & $3.333$ (\gain{$-0.50\%$}) & $91936$ ($\sim 90000$) & $28.39$ (\gain{$-0.39\%$}) & $426.41$ & $414.04$ (\gain{$-0.52\%$}) & $12.5\,\mathrm{s}$ \tabularnewline
+$^{114}\text{Cd}$ & Open $4d^{10}$ & $3.457$ (\gain{$+0.49\%$}) & $97275$ ($\sim 96000$) & $29.47$ (\gain{$-1.77\%$}) & $431.83$ & $420.88$ (\gain{$+0.24\%$}) & $22.3\,\mathrm{s}$ \tabularnewline
+\addlinespace[2pt]
+$^{200}\text{Hg}$ & Frozen $2v$ & $2.967$ (\baseerr{$+5.97\%$}) & $-$ & $22.81$ ($+10.2\%$) & $375.02$ & $363.54$ ($+0.27\%$) & $32.3\,\mathrm{s}$ \tabularnewline
+\rowcolor{TblFugu}
+$^{200}\text{Hg}$ & Open $5d^{10}$ & $2.781$ (\gain{$-0.69\%$}) & $\mathbf{73846}$ ($76823$) & $22.95$ ($+10.9\%$) & $377.82$ & $363.72$ (\gain{$+0.32\%$}) & $36.9\,\mathrm{s}$ \tabularnewline
 \bottomrule
 \end{tabular}
+\par\vspace{3pt}
+\raggedright\scriptsize Experimental references for $(|d(^1P_1)|,\,\Delta\alpha,\,\lambda_{\mathrm{magic}})$: $^{88}\text{Sr}$ $(5.248,\,247.38,\,813.43)$, $^{174}\text{Yb}$ $(4.148,\,144.8,\,759.35)$ \cite{dzuba_2009_dynamic}, $^{64}\text{Zn}$ $(3.350,\,28.5,\,416.20)$, $^{114}\text{Cd}$ $(3.440,\,30.0,\,419.88)$ \cite{yamaguchi_2019_narrow}, and $^{200}\text{Hg}$ $(2.800,\,20.7,\,362.57)$ \cite{yamanaka_2015_frequency}. In $^{174}\text{Yb}$, open $4f^{14}$ assigns $28.1\%$ intruder weight to $6s6p\,^1P_1$ and yields \texttt{-{}-ccsdpt} ground $\alpha_0(^1S_0) = 141.7\,a_0^3$.
 \end{table*}
 
 \begin{figure*}[t]

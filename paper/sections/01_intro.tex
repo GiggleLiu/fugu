@@ -5,20 +5,25 @@ In undergraduate quantum mechanics, the hydrogen atom is solved in half a page a
 
 \begin{table*}[t]
 \centering
-\caption{Precision-driven four-step ladder of the paper, pairing each experimental accuracy target with the error of the naive baseline, the physical method introduced, the achieved precision gain, and the self-contained appendix.}
+\caption{Precision-driven four-step ladder of the paper, pairing each experimental accuracy target with the baseline error, the physical fix introduced, the precision gain achieved, and the self-contained appendix.}
 \label{tab:roadmap}
 \footnotesize
-\renewcommand{\arraystretch}{1.18}
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{L{2.25cm} L{2.45cm} L{3.35cm} L{3.55cm} L{3.55cm} C{0.92cm}}
+\renewcommand{\arraystretch}{1.26}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{L{2.35cm} L{2.45cm} L{3.35cm} L{3.45cm} L{3.55cm} C{0.85cm}}
 \toprule
-\textbf{Step / Section} & \textbf{Precision target} & \textbf{Baseline error / failure} & \textbf{Physical fix in \texttt{fugu}} & \textbf{Achieved precision} & \textbf{App.} \tabularnewline
+\rowcolor{TblHead}
+\textbf{Step / Section} & \textbf{Precision target} & \textbf{Baseline miss} & \textbf{Physical fix} & \textbf{Achieved precision} & \textbf{App.} \tabularnewline
 \midrule
-Step 1 (Sec.~\ref{sec:rydberg}): Alkali Ritz & $\sim 1\,\mathrm{ppm}$ high-$n/l$ $E$; $1\text{--}3\%$ blockade $V(R)$ & Box crowding; pert.\ $C_6$ misses F\"orster / $C_5$ & Chebyshev-Seaton $R$-matrix, shared-grid Numerov, order-5 pair diag. & $7.5\times 10^{-13}$ H, $0.7\,\mathrm{ppm}$ Cs $15G$, $+2.6\%$ Rb $53D$ (Ritz input) & \ref{app:rydberg}, \ref{app:mqdt} \tabularnewline
-Step 2 (Sec.~\ref{sec:core_step}): Relativistic core & $0.5\text{--}1\%$ $\alpha_0, E1$; $\sim 1\,\mathrm{ppm}$ $\lambda_{\mathrm{to}}$; $\sim 1\%$ $\tau$ & Bare DF $+62\%$; Cooper $+27.6\%$; $\lambda_{\mathrm{to}}$ $-15\,\mathrm{ppm}$; $|\alpha_v|$ $10^5\times$; $C^0$ $\tau$ $-3.5\%$ & Graded FE-DVR, ZORA, $\Sigma_1$ + exch.\ RPA, Sternheimer, sum-rule sub., $C^1$ bridge & $\le 0.63\%$ $\alpha_0$, $+0.21\%$ Cooper, $0.6\text{--}1.4\,\mathrm{ppm}$ $\lambda_{\mathrm{to}}$, $-0.03\text{ to }+0.70\%$ $\tau$ & \ref{app:fedvr}--\ref{app:rydberg} \tabularnewline
-Step 3 (Sec.~\ref{sec:divalent_step}): Two valence $e^-$ & $\sim 1\%$ zero-shot $\lambda_{\mathrm{m}}$; ppm MQDT; $1\text{--}3\%$ short-$R$ pair & Bare CI $+18\%$ / $-12\%$ $\lambda_{\mathrm{m}}$; $\gamma_0{=}1$ $-2.4\%$; tangent MQDT collapses $200{,}000\times$ & Dual-Sturmian CI+$GW$ ($\gamma_0{=}1/2$), cotangent MQDT, $LS\to jj\to FJ$, order-5 pairs & $\le 1.5\%$ $\alpha_0$ (to $^{226}\text{Ra}$), $\le 0.90\%$ $\lambda_{\mathrm{m}}$, $6.1\,\mathrm{ppm}$ holdout, $< 1\,\mathrm{MHz}$ $F/G$ & \ref{app:ci_gw}, \ref{app:mqdt} \tabularnewline
-Step 4 (Sec.~\ref{sec:dcb}): 4c Ab Initio & Sub-$1\%$ heavy 1e/2e \& $10^{-6}\text{--}10^{-5}$ zero-fit Rydberg $E_b$ & ZORA FS $-29\%$; LCCSD $\alpha_0$ $-2.4\%$; frozen Yb $d$ $+16.6\%$; raw CC $D$ $+0.0045$ & Shabaev DKB 4c DCB+QED, \texttt{CBS-EA-CCSD(T)}, open-core MR-RPA, Bloch \texttt{CC(T)+PP} & $\le 0.24\%$ $I_s$/FS, $-3.3\%$ Yb / $\le 0.7\%$ Gr.-12 $d$, $4\times 10^{-7}\text{--}3\times 10^{-5}$ $E_b$ ($Z,A,q$ only) & \ref{app:dcb} \tabularnewline
-Audit (Sec.~\ref{sec:validation}): Validation & Honest $1\sigma$ coverage \& physical error floors & Overfitting \& cancellation hide omitted QED / intruders & Three-tier holdout, residual $z$-scores, SVD / intruder / QED budgets & $50/51$ inside $\pm 1\sigma$ ($\mathrm{rms}\,z{=}0.45$), explicit error floors & \ref{app:validation} \tabularnewline
+Step 1 (Sec.~\ref{sec:rydberg})\newline Alkali Ritz & $\sim 1\,\mathrm{ppm}$ high-$n/l$;\newline $1\text{--}3\%$ blockade & Pert.\ $C_6$ misses F\"orster cancellation & Seaton $R$-matrix, shared Numerov, order-5 pair & \gain{$0.7\,\mathrm{ppm}$} Cs $15G$;\newline \gain{$+2.6\%$} Rb $53D$ & \ref{app:rydberg}, \ref{app:mqdt} \tabularnewline
+\addlinespace[3pt]
+Step 2 (Sec.~\ref{sec:core_step})\newline Relativistic core & $0.5\text{--}1\%$ $\alpha_0, E1$;\newline $1\,\mathrm{ppm}$ $\lambda_{\mathrm{to}}$; $1\%$ $\tau$ & DF \baseerr{$+62\%$}; Cooper \baseerr{$+27.6\%$};\newline $\lambda_{\mathrm{to}}$ \baseerr{$-15\,\mathrm{ppm}$}; $C^0$ \baseerr{$-3.5\%$} & FE-DVR + ZORA, $\Sigma_1$ + exch.\ RPA, Sternheimer, $C^1$ seam & \gain{$\le 0.63\%$} $\alpha_0$; \gain{$+0.21\%$} Cooper;\newline \gain{$0.6\text{--}1.4\,\mathrm{ppm}$} $\lambda_{\mathrm{to}}$; \gain{$\le 0.7\%$} $\tau$ & \ref{app:fedvr}--\ref{app:rydberg} \tabularnewline
+\addlinespace[3pt]
+Step 3 (Sec.~\ref{sec:divalent_step})\newline Two valence $e^-$ & $1\%$ clock $\lambda_{\mathrm{m}}$;\newline ppm MQDT; short-$R$ & Bare CI \baseerr{$+18\%$}/\baseerr{$-12\%$};\newline tangent MQDT \baseerr{$200{,}000\times$} & CI+$GW$ ($\gamma_0{=}1/2$), cotangent MQDT, $LS{\to}jj{\to}FJ$ & \gain{$\le 0.90\%$} $\lambda_{\mathrm{m}}$; \gain{$6.1\,\mathrm{ppm}$} MQDT;\newline \gain{$<1\,\mathrm{MHz}$} $F/G$; \gain{$+0.21\sigma$} $C_6$ & \ref{app:ci_gw}, \ref{app:mqdt} \tabularnewline
+\addlinespace[3pt]
+Step 4 (Sec.~\ref{sec:dcb})\newline 4c Ab Initio & Sub-$1\%$ heavy 1e/2e;\newline $10^{-6}\text{--}10^{-5}$ zero-fit $E_b$ & LCCSD \baseerr{$2\text{--}3\%$}; frozen Yb \baseerr{$+16.6\%$}; raw CC \baseerr{$+0.0045$} & 4c DKB DCB+QED, \texttt{CCSD(T)}, open-core MR-RPA, Bloch \texttt{+PP} & \gain{$\le 0.24\%$} $I_s$/FS; \gain{$-3.3\%$} Yb;\newline \gain{$4{\times}10^{-7}\text{--}3{\times}10^{-5}$} $E_b$ ($Z,A,q$) & \ref{app:dcb} \tabularnewline
+\addlinespace[3pt]
+Audit (Sec.~\ref{sec:validation})\newline Validation & Calibrated $1\sigma$ bars \& error floors & Overfitting \& fortuitous QED cancellation & Sealed holdouts, $z$-score audit, SVD / QED budgets & \gain{$50/51$} inside $\pm 1\sigma$ ($\mathrm{rms}\,z{=}0.45$);\newline explicit error floors & \ref{app:validation} \tabularnewline
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -31,65 +36,69 @@ Because of this multiscale tension, existing atomic-structure software splits in
 
 \begin{table*}[t]
 \centering
-\caption{Capability and trade-off map comparing \texttt{fugu} against established relativistic atomic-structure codes and Rydberg toolkits, including explicit limitations and planned additions.}
+\caption{Capability comparison between \texttt{fugu} and established relativistic atomic-structure codes (top) and Rydberg toolkits (middle). Highlighted bottom row shows how \texttt{fugu} bridges ab initio core precision and high-$n$ Rydberg physics in one codebase.}
 \label{tab:comparison}
 \footnotesize
-\renewcommand{\arraystretch}{1.14}
-\setlength{\tabcolsep}{3.0pt}
-\begin{tabular}{L{1.70cm} L{1.62cm} L{1.95cm} L{2.05cm} L{1.65cm} L{2.05cm} L{1.85cm} L{3.10cm}}
+\renewcommand{\arraystretch}{1.24}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{L{1.85cm} L{2.50cm} L{2.10cm} L{2.05cm} L{2.10cm} L{2.15cm} L{3.10cm}}
 \toprule
-\textbf{Code / suite} & \textbf{Spatial basis} & \textbf{Relativity / nucleus} & \textbf{Core corr.} & \textbf{High-$n$ bridge} & \textbf{2e / MQDT} & \textbf{Pair blockade} & \textbf{Key advantages / planned additions} \tabularnewline
+\rowcolor{TblHead}
+\textbf{Code / suite} & \textbf{Relativity \& core} & \textbf{High-$n$ bridge} & \textbf{2e clocks} & \textbf{MQDT / HFS} & \textbf{Pair blockade} & \textbf{Primary trade-off} \tabularnewline
 \midrule
-\texttt{pCI} \cite{cheung_2024_pci} & Cavity B-spline & 4c Dirac + Breit, finite nuc. & CI + all-order & Cavity only & 2e to $m$e CI & None & Gold-standard ab initio accuracy; no Rydberg \tabularnewline
-\texttt{AMBiT} \cite{kahl_2018_ambit} & Finite-diff / B-sp. & 4c Dirac + Breit + QED & CI + MBPT & Cavity only & General CI & None & Open-shell heavy atoms; no Rydberg \tabularnewline
-\texttt{ampsci} \cite{roberts_2022_electric} & Finite-diff / B-sp. & 4c Dirac + Breit + QED & $\Sigma^{(\infty)}$ + RPA + SR & Cavity only & 1e focus & None & Sub-0.1\% heavy alkalis; no 2e/Rydberg \tabularnewline
-\texttt{GRASP2018} \cite{fischer_2019_grasp} & Finite-diff grid & 4c MCDHF + Breit & Multiconfig. & Cavity only & General CI & None & General open shells; heavy compute \tabularnewline
-\texttt{BSR} \cite{zatsarinny_2006_bsr} & B-spline R-matrix & Breit-Pauli / Dirac & Close-coupling & R-matrix cont. & Ab initio & None & Exact scattering $K(E)$; specialist setup \tabularnewline
+\texttt{pCI} \cite{cheung_2024_pci} & 4c DCB + CI+all-order & Cavity only & 2e to $m$e CI & $-$ & $-$ & Gold-standard core; no Rydberg \tabularnewline
+\texttt{AMBiT} \cite{kahl_2018_ambit} & 4c DCB+QED, CI+MBPT & Cavity only & General CI & $-$ & $-$ & Open-shell atoms; no Rydberg \tabularnewline
+\texttt{ampsci} \cite{roberts_2022_electric} & 4c DCB+QED, $\Sigma^{(\infty)}$+RPA & Cavity only & $-$ (1e focus) & $-$ & $-$ & Sub-$0.1\%$ alkalis; no 2e/Rydberg \tabularnewline
+\texttt{GRASP2018} \cite{fischer_2019_grasp} & 4c MCDHF + Breit & Cavity only & General CI & $-$ & $-$ & General open shells; heavy compute \tabularnewline
+\texttt{BSR} \cite{zatsarinny_2006_bsr} & Breit-Pauli / Dirac $R$-mat. & Continuum & Close-coupling & Ab initio $K(E)$ & $-$ & Exact scattering; specialist setup \tabularnewline
 \midrule
-\texttt{ARC 3.0} \cite{robertson_2020_arc} & $x=\sqrt{r}$ Numerov & Empirical $V_l(r)$ & Parametric & Hard cutoff & Single-$e^-$ $LS$ (no MQDT/$F\text{--}H$) & $C_6$ + Stark (no $B^2$ pair) & Fast 1e Rydberg; weak on Cooper, 2e, short-$R$ \tabularnewline
-\texttt{PairInt v2} \cite{mgerle_2026_pairinteraction} & $x=\sqrt{r}$ Numerov & Empirical / MQDT & Parametric & Hard cutoff & Fano MQDT (SQLite DB) & Full order-5 + Green's tens. & Fast C++ pair/surface physics; external MQDT DB, no ab initio core \tabularnewline
-\texttt{mqdtfit} \cite{potvliege_2024_mqdtfit} & Analytical MQDT & Empirical $K(E)$ & Implicit & Exact Seaton & Multi-ch.\ fit & None & Dedicated MQDT fitting only \tabularnewline
+\texttt{ARC 3.0} \cite{robertson_2020_arc} & Empirical $V_l(r)$ & Hard cutoff & $-$ & $-$ (1e $LS$) & Pert.\ $C_6$ + Stark & Fast 1e Rydberg; weak on Cooper/2e \tabularnewline
+\texttt{PairInt v2} \cite{mgerle_2026_pairinteraction} & Empirical / MQDT DB & Hard cutoff & $-$ & Fano (SQLite) & Order-5 + surface & Fast pair physics; no ab initio core \tabularnewline
+\texttt{mqdtfit} \cite{potvliege_2024_mqdtfit} & Implicit $K(E)$ & Exact Seaton & $-$ & Multi-ch.\ fit & $-$ & Dedicated MQDT fitting only \tabularnewline
 \midrule
-\textbf{\texttt{fugu}} & Graded FE-DVR + Shabaev DKB B-spline & ZORA (fast) + 4c DCB+QED, Fermi nuc.\ (\texttt{dcb}) & $\Sigma_1$+RPA / $GW$ + 4c LCCSD, \texttt{CCSD(T)} \& $\Sigma_1^{(\infty)}$+$\Sigma_2^{(\mathrm{RPA})}$ & $C^1$ bridge + 4c Bloch \texttt{CC(T)+PP} + BBR PI & 2e CI+$GW$, 4c open-$4f$/$d^{10}$ $2v{+}3p1h/4p1h$ MR-RPA, 4c Bloch-MQDT, pole-safe fit & Order-5 + 3D $(\mathbf{E},\mathbf{B},\hat{R})$ + hetero.\ + Casimir-Polder + Green's-fn.\ dimers & \textbf{Now:} one zero-DB native + WASM binary uniting 4c \texttt{CCSD(T)} cores, direct Bloch \texttt{EA-CCSD(T)+PP} QDT, open-core MR-RPA clocks, Bloch-MQDT, $F\text{--}H$/$^{173}\text{Yb}$ MQDT, 3D/surface/hetero.\ pairs, Green's-fn.\ dimers \& $1\sigma$ bars. \textbf{Next:} open-$4f^k$ lanthanides (Er, Dy). \tabularnewline
+\rowcolor{TblFugu}
+\textbf{\texttt{fugu}} & ZORA (ms) + 4c DCB+QED \texttt{CCSD(T)} & $C^1$ seam + 4c Bloch \texttt{CC(T)+PP} & CI+$GW$ + 4c open-$4f/d^{10}$ MR-RPA & Pole-safe fit, $LS{\to}jj{\to}FJ$, 4c Bloch-MQDT & Order-5, 3D, hetero., surface, dimers & \textbf{Unites} 4c core precision and high-$n$ Rydberg/MQDT (zero DB); \emph{next:} open-$4f^k$ Er/Dy. \tabularnewline
 \bottomrule
 \end{tabular}
 \end{table*}
 
-This paper develops a precision-driven walkthrough of atomic simulation alongside the open-source Rust solver \texttt{fugu} (which compiles to both a native binary and a browser WebAssembly module with zero external database downloads). We organize the paper as a four-step ladder matched directly to the experimental precision bars above (Table~\ref{tab:roadmap}): Step 1 (Sec.~\ref{sec:rydberg}) starts from a published alkali Ritz table to test how accurately outer-region methods meet the ppm Rydberg-energy and $1\text{--}3\%$ blockade bars; Step 2 (Sec.~\ref{sec:core_step}) resolves the relativistic closed core to close bare mean-field, Cooper-minimum, tune-out, tweezer, and $C^0$-stitching errors down to $0.2\text{--}0.7\%$ and $\sim 1\,\mathrm{ppm}$; Step 3 (Sec.~\ref{sec:divalent_step}) adds a second valence electron to hit $\le 0.90\%$ zero-shot clock magic wavelengths, ppm out-of-sample MQDT fits, and accurate short-range divalent blockade; and Step 4 (Sec.~\ref{sec:dcb}) removes every empirical energy level and defect table altogether, quantifying how far four-component DCB-QED pushes monovalent accuracy ($\le 0.24\%$), open-core clock accuracy ($3\text{--}9\times$ tighter), and pure ab initio Rydberg binding ($10^{-6}\text{--}10^{-5}$) before hitting the nuclear-radius and two-loop QED floor on optical lines. Within each rung, we run the simpler baseline, measure how far it misses the required precision bar, add only the physical mechanism forced by that gap (anchored by a key equation and figure), and record where the next accuracy ceiling appears before auditing the full ladder in Sec.~\ref{sec:validation} (specialized extensions to surface Casimir-Polder shifts, Rydberg molecules, direct BBR photoionization, and 3D/heteronuclear pairs appear in Appendices~\ref{app:rydberg} and \ref{app:mqdt}). Table~\ref{tab:benchmarks} previews the resulting precision record across nineteen benchmark observables alongside prior baselines (\texttt{ARC 3.0}, bare models) and specialized literature codes.
+This paper develops a precision-driven walkthrough of atomic simulation alongside the open-source Rust solver \texttt{fugu} (which compiles to both a native binary and a browser WebAssembly module with zero external database downloads). We organize the paper as a four-step ladder matched directly to the experimental precision bars above (Table~\ref{tab:roadmap}): Step 1 (Sec.~\ref{sec:rydberg}) starts from a published alkali Ritz table to test how accurately outer-region methods meet the ppm Rydberg-energy and $1\text{--}3\%$ blockade bars; Step 2 (Sec.~\ref{sec:core_step}) resolves the relativistic closed core to close bare mean-field, Cooper-minimum, tune-out, tweezer, and $C^0$-stitching errors down to $0.2\text{--}0.7\%$ and $\sim 1\,\mathrm{ppm}$; Step 3 (Sec.~\ref{sec:divalent_step}) adds a second valence electron to hit $\le 0.90\%$ zero-shot clock magic wavelengths, ppm out-of-sample MQDT fits, and accurate short-range divalent blockade; and Step 4 (Sec.~\ref{sec:dcb}) removes every empirical energy level and defect table altogether, quantifying how far four-component DCB-QED pushes monovalent accuracy ($\le 0.24\%$), open-core clock accuracy ($3\text{--}9\times$ tighter), and pure ab initio Rydberg binding ($10^{-6}\text{--}10^{-5}$) before hitting the nuclear-radius and two-loop QED floor on optical lines. Within each rung, we run the simpler baseline, measure how far it misses the required precision bar, add only the physical mechanism forced by that gap (anchored by a key equation and figure), and record where the next accuracy ceiling appears before auditing the full ladder in Sec.~\ref{sec:validation} (specialized extensions to surface Casimir-Polder shifts, Rydberg molecules, direct BBR photoionization, and 3D/heteronuclear pairs appear in Appendices~\ref{app:rydberg} and \ref{app:mqdt}). Table~\ref{tab:benchmarks} previews the resulting precision improvements across twelve flagship observables spanning all four steps, placing baseline errors directly beside \texttt{fugu}'s achieved precision.
 
-\begin{table*}[p]
+\begin{table*}[t]
 \centering
-\caption{Quantitative accuracy and reference wall-clock runtime benchmark across nineteen physical observables derived and validated in this paper, comparing \texttt{fugu} (native Rust release binary on Apple Silicon) against prior open baselines (\texttt{ARC 3.0} or bare models) and specialized literature or code benchmarks where available. References are marked as experiment (Expt.) or theory/code benchmark (Th.).}
+\caption{Flagship precision-improvement benchmarks across Steps 1--4 of \texttt{fugu} (Apple Silicon release binary), contrasting naive or prior-code baseline errors directly against \texttt{fugu}'s achieved accuracy. Specialized extensions (planar Casimir-Polder, Rydberg dimers, BBR photoionization, $^{173}\text{Yb}$, and 3D/heteronuclear pairs) appear in Appendices~\ref{app:rydberg} and \ref{app:mqdt}.}
 \label{tab:benchmarks}
-\scriptsize
-\renewcommand{\arraystretch}{1.01}
-\setlength{\tabcolsep}{2.6pt}
-\begin{tabular}{L{2.55cm} L{2.75cm} L{2.55cm} L{2.35cm} L{4.10cm} L{2.25cm}}
+\footnotesize
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{L{3.15cm} L{2.85cm} L{3.60cm} L{4.55cm} r}
 \toprule
-\textbf{Physical quantity} & \textbf{Reference (Expt./Th.)} & \textbf{Prior open baseline} & \textbf{Specialized lit./code} & \textbf{\texttt{fugu} result (error)} & \textbf{Ref.\ runtime} \tabularnewline
+\rowcolor{TblHead}
+\textbf{Observable} & \textbf{Reference} & \textbf{Baseline error} & \textbf{\texttt{fugu} value \& precision} & \textbf{Time} \tabularnewline
 \midrule
-$^{87}\text{Rb}$ static $\alpha_0$ & $320.1(6)\,a_0^3$ (Expt. \cite{gregoire_2015_measurements}) & Bare DF: $475.2$ ($+48.5\%$); \texttt{ARC}: $318.8$ ($-0.41\%$) & CCSD: $318.5$ ($-0.5\%$, ab initio \cite{safronova_2011_critically}) & $\mathbf{319.68\,a_0^3}$ ($-0.13\%$, $-0.7\sigma$) & $34\,\mathrm{ms}$ \tabularnewline
-$^{87}\text{Rb}$ $5S\text{--}6P_{3/2}$ Cooper $E1$ & $0.5230(8)\,e a_0$ (Expt. \cite{herold_2012_precision}) & \texttt{ARC 3.0}: $0.5410$ ($+3.44\%$); bare $\Sigma_1$: $0.667$ ($+27.6\%$) & All-order: $0.523$ ($<0.2\%$ \cite{safronova_2011_critically}) & $\mathbf{0.5241\,e a_0}$ ($+0.21\%$, $16\times$ closer than \texttt{ARC}) & $35\,\mathrm{ms}$ \tabularnewline
-$^{87}\text{Rb}$ $F=2$ tune-out $\lambda_{\mathrm{to}}$ & $790.03239(3)\,\mathrm{nm}$ (Expt. \cite{leonard_2015_high}) & No recoil: $-7.1\,\mathrm{ppm}$; no core: $-5.4\,\mathrm{ppm}$; \texttt{ARC}: N/A & All-order: $790.032\,\mathrm{nm}$ ($\sim 0.5\,\mathrm{ppm}$ \cite{leonard_2015_high}) & $\mathbf{790.0317\,\mathrm{nm}}$ ($-0.82\,\mathrm{ppm}$ of $\lambda_{\mathrm{to}}$) & $1.76\,\mathrm{s}$ ($7.95\,\mathrm{s}$ cold) \tabularnewline
-$^{87}\text{Rb}$ $40S$ $300\,\mathrm{K}$ lifetime & $34.2(9)\,\mu\mathrm{s}$ (Expt. \cite{branden_2010_radiative}); $34.56$ (\texttt{ARC}) & $C^0$ splice: $33.89\,\mu\mathrm{s}$ ($-1.9\%$ vs.\ \texttt{ARC}) & Beterov quasiclass.: $34.6\,\mu\mathrm{s}$ \cite{beterov_2008_quasiclassical} & $\mathbf{34.37\,\mu\mathrm{s}}$ ($+0.19\sigma$, w/ PI); $34.57$ (bb) & $90\,\mathrm{ms}$ \tabularnewline
-$^{87}\text{Rb}$ $70S$ pair $C_6$ & $-862.7\,\mathrm{GHz}\,\mu\mathrm{m}^6$ (Th., \texttt{ARC 3.0}) & \texttt{ARC 3.0} pert.\ $C_6$: $-862.7$ & \texttt{PairInt v2} non-pert. \cite{mgerle_2026_pairinteraction} & $\mathbf{-862.6\,\mathrm{GHz}\,\mu\mathrm{m}^6}$ ($0.01\%$, 10-pt curve) & $57\,\mathrm{ms}$ \tabularnewline
-$^{87}\text{Rb}$ $53D_{3/2}$ ord.-5 $V(4\,\mu\mathrm{m})$ & $-3.476\,\mathrm{MHz}$ (Th., \texttt{PairInt v2}) & \texttt{ARC 3.0} pert.\ $C_6$: $16.01\,\mathrm{GHz}\,\mu\mathrm{m}^6$ & \texttt{PairInt v2} order-5 \cite{mgerle_2026_pairinteraction} & $\mathbf{-3.568\,\mathrm{MHz}}$ ($+2.6\%$, $C_5=+0.207$) & $121\,\mathrm{ms}$ \tabularnewline
-\midrule
-$^{88}\text{Sr}$ $^1S_0\text{--}^3P_0$ magic $\lambda_{\mathrm{m}}$ & $813.428\,\mathrm{nm}$ (Expt. \cite{safronova_2012_blackbody}) & Bare 2e CI: $713.9\,\mathrm{nm}$ ($-12.2\%$); \texttt{ARC}: N/A & CI+all-order: $813.4\,\mathrm{nm}$ (exp.\ $E$ \cite{safronova_2012_blackbody}) & $\mathbf{817.2\,\mathrm{nm}}$ ($+0.47\%$, $Z$ only) / $814.4$ ($811.2$ 4c) & $10.5\,\mathrm{s}$ cold ($30\,\mathrm{s}$ 4c) \tabularnewline
-$^{174}\text{Yb}$ unseen magic $\lambda_{\mathrm{m}}$ & $759.354\,\mathrm{nm}$ (Expt. \cite{beloy_2012_determination}) & $GW$ ($\gamma_0=1$): $751.1\,\mathrm{nm}$ ($-1.09\%$); \texttt{ARC}: N/A & CI+MBPT: $789\,\mathrm{nm}$; CI+all-ord.: $754\,\mathrm{nm}$ \cite{safronova_2012_ytterbium} & $\mathbf{756.1\,\mathrm{nm}}$ ($-0.42\%$, zero species params) & $17.8\,\mathrm{s}$ cold \tabularnewline
-$^{88}\text{Sr}$ / $^{174}\text{Yb}$ clock $\Delta\alpha$ & $247.379(7)$ / $145.726(3)\,a_0^3$ (Expt. \cite{middelmann_2012_high,sherman_2011_high}) & \texttt{ARC}: N/A (single valence) & CI+all-order: $247.5$ / $152\,a_0^3$ \cite{safronova_2012_blackbody,safronova_2012_ytterbium} & $\mathbf{244.41}$ ($-1.2\%$, 4c) / $\mathbf{144.9\,a_0^3}$ ($-0.6\%$, $GW$; $134.3$ 4c MR-RPA) & $30.4\,\mathrm{s}$ (4c) / $17.8\,\mathrm{s}$ \tabularnewline
-$^{88}\text{Sr}$ $^{1,3}D_2$ MQDT fit & $58$ levels (Expt. \cite{vaillant_2024_addendum}) & Unconstrained 6-ch: $200{,}000\times$ collapse & \texttt{mqdtfit} manual \cite{potvliege_2024_mqdtfit} & $\mathbf{0/10}$ stray poles, $0/10$ swaps, SVD guard & $193\,\mathrm{ms}$ (CV) \tabularnewline
-\midrule
-$^{174}\text{Yb}$ $40\,^1F_3$ \& $40\,^\pm G_4$ ($g_J$) & $50369.911346\,\mathrm{cm}^{-1}$; $g_J{=}1.0174, 1.0327$ (Expt. \cite{kuroda_2025_microwave}) & \texttt{ARC 3.0}: N/A (no $F/G/H$ or MQDT) & Kuroda MQDT + core-pol \cite{kuroda_2025_microwave} & $\mathbf{-0.03\,\mathrm{MHz}}$ ($0.0004\,\mathrm{ppm}$); $g_J{=}1.0182, 1.0319$ ($\pm 0.08\%$) & $120\,\mathrm{ms}$ \tabularnewline
-$^{171}\text{Yb}$ $p\text{--}f$ ($F{=}\frac{3}{2}$) \& $G$ & $\nu{=}42.929476$ ($g_F{=}0.854$); $34.974\,G$ (Expt. \cite{kuroda_2025_microwave}) & \texttt{ARC 3.0}: N/A (no odd-$A$ MQDT) & \texttt{PairInt v2} + Kuroda MQDT DB \cite{kuroda_2025_microwave} & $\mathbf{<1.1\,\mathrm{MHz}}$ ($0.003\,\mathrm{ppm}$); $g_F{=}0.8556$ ($+0.19\%$) & $4.4\,\mathrm{ms}$ \tabularnewline
-$^{88}\text{Sr}$ $50\,^1D_2$ ord.-5 pair & Short-$R$ $1.5\,\mu\mathrm{m}$ ($R_{\mathrm{LR}}{=}0.76\,\mu\mathrm{m}$) & Order-3 only: $+404.9\,\mathrm{MHz}$ ($-7.6\%$) & Dense multi-multipole (Th.) & $\mathbf{+438.4\,\mathrm{MHz}}$ ($+8.3\%$ $R^{-4}/R^{-5}$; $C_5{=}+0.220$) & $189\,\mathrm{ms}$ (10-pt) \tabularnewline
-$^{171}\text{Yb}$ $54.28/53.30$ ($F{=}\frac{1}{2}$) & $C_6(90^\circ){=}+34.0(3.0)\,\mathrm{GHz}\,\mu\mathrm{m}^6$ (Expt. \cite{peper_2024_spectroscopy}) & Naive $C_6/R^6$: $+833\,\mathrm{MHz}$ at $1.8\,\mu\mathrm{m}$ (fails) & \texttt{PairInt v2} + external MQDT \cite{peper_2024_spectroscopy} & $C_6{=}\mathbf{+34.63}$ ($+0.21\sigma$); $53.30$ $V(1.8\,\mu\mathrm{m}){=}\mathbf{+489\,\mathrm{MHz}}$ (ord.\ 5) & $0.56\text{--}0.89\,\mathrm{s}$ ($^{87}\text{Sr}$ $2.57\,\mathrm{s}$) \tabularnewline
-$^{87}\text{Rb}$ planar Casimir-Polder & H($1s$) PEC exact; $\text{SiO}_2$/Au (Th. \cite{buhmann_2012_dispersion,lach_2010_multipole}) & \texttt{ARC}: N/A; non-ret.\ $-C_3/z^3$ fails $>0.2\,\mu\mathrm{m}$ & Lifshitz / Wylie-Sipe QED \cite{wylie_1984_quantum} & $\text{SiO}_2$: $C_3{=}\mathbf{0.877}$, $C_4{=}\mathbf{0.121}$; Au: $C_3{=}\mathbf{1.942}$, $C_4{=}\mathbf{0.270}$ ($p_{\mathrm{eff}}{\to}4.00$) & $260\,\mathrm{ms}$ (25-pt) \tabularnewline
-$^{87}\text{Rb}$ $35S$/$36S$ \& $^{88}\text{Sr}$ dimers & $-23.4\,\mathrm{MHz}$ ($35S$ outer, Expt. \cite{bendkowsky_2009_observation}); $^{88}\text{Sr}$ \cite{desalvo_2015_ultralong} & Finite-basis UV inner-well artifact ($-41.1\,\mathrm{MHz}$) & Reg.\ Coulomb Green's fn. \cite{khuskivadze_2002_adiabatic,fey_2015_comparative} & $\mathbf{-26.0}$ / $\mathbf{-21.4\,\mathrm{MHz}}$ ($35S/36S$); $^{88}\text{Sr}$ $\mathbf{-50.0\,\mathrm{MHz}}$; tril.\ $3397\,\mathrm{D}$ & $50\text{--}133\,\mathrm{ms}$ (180-pt) \tabularnewline
-\midrule
-$^{174}\text{Yb}$ / $^{200}\text{Hg}$ 4c open-core & Yb $d{=}4.148$, $E_{\mathrm{intr}}{=}28857$; Hg $d{=}2.80$, $\lambda_{\mathrm{m}}{=}362.57$ \cite{dzuba_2009_dynamic,yamanaka_2015_frequency} & Frozen 4c: Yb $d{=}4.84$ ($+16.6\%$); Hg $d{=}2.97$ ($+6.0\%$) & 16e CI+MBPT \cite{dzuba_2009_dynamic,safronova_2012_ytterbium} & Yb $d{=}\mathbf{4.011}$ ($-3.3\%$), $E_{\mathrm{intr}}{=}\mathbf{27100}$; Hg $d{=}\mathbf{2.781}$ ($-0.7\%$), $\lambda_{\mathrm{cal}}{=}\mathbf{363.72\,\mathrm{nm}}$ & $39\text{--}51\,\mathrm{s}$ (\texttt{dcb}) \tabularnewline
-$^{226}\text{Ra}^+$ 4c \texttt{CCSD(T)} $I$/$\alpha_0$ & $81842.5\,\mathrm{cm}^{-1}$ (Expt.); $104.54\,a_0^3$ (Th. \cite{sahoo_2009_comparative}) & Bare DF: $75785$ ($-7.4\%$); LCCSD: $106.43$ ($+1.8\%$) & RCC / Pal: $106.22$ \cite{pal_2009_calculation}; Roberts $D_1$ \cite{roberts_2022_electric} & $\mathbf{81925.0}$ ($+0.10\%$) / $\mathbf{104.69\,a_0^3}$ ($+0.14\%$, $|D_1|{-}0.17\%$, zero fit) & $21.5\,\mathrm{s}$ (\texttt{dcb}) \tabularnewline
-$^{87}\text{Rb}$ / $^{133}\text{Cs}$ / $^{88}\text{Sr}$ 4c Bloch & Rb/Cs $S\text{--}F$ Ritz; Fr $S_{1/2}$ \cite{mack_2011_measurement,arnold_1990_optical}; Sr $\mu{=}{+}0.2689$ \cite{vaillant_2024_addendum} & \texttt{ARC} / \texttt{PairInt}: empirical Ritz / MQDT DB & BSR / $R$-matrix \cite{aymar_1996_multichannel,zatsarinny_2006_bsr} & Rb RMS $\Delta\delta_0{=}\mathbf{0.00055}$ (Cs $\mathbf{0.00098}$, Fr $70S$ $+9.9\,\mathrm{MHz}$); Sr $\mu{=}\mathbf{{+}0.2683}$ (zero fit) & $55\text{--}203\,\mathrm{s}$ / $11.3\,\mathrm{s}$ \tabularnewline
+\rowcolor{TblGroup}
+\multicolumn{5}{l}{\textit{Step 1: Alkali Rydberg physics from a published Ritz table (Sec.~\ref{sec:rydberg})}} \tabularnewline
+$^{133}\text{Cs}$ $15G_{9/2}$ (unseen $l$) & Expt.\ \cite{allinson_2025_determination} & No fitted Ritz defect & Non-adiabatic pol.: \gain{$0.7\,\mathrm{ppm}$} & $4\,\mathrm{ms}$ \tabularnewline
+$^{87}\text{Rb}$ $53D_{3/2}$ $V(4\,\mu\mathrm{m})$ & $-3.476\,\mathrm{MHz}$ (\texttt{PairInt} \cite{mgerle_2026_pairinteraction}) & Pert.\ $C_6$ misses $C_5$ & $-3.568\,\mathrm{MHz}$ (\gain{$+2.6\%$}, ord.\ 5) & $121\,\mathrm{ms}$ \tabularnewline
+\addlinespace[2pt]
+\rowcolor{TblGroup}
+\multicolumn{5}{l}{\textit{Step 2: Relativistic closed core, optical traps, and $C^1$-stitched lifetimes (Sec.~\ref{sec:core_step})}} \tabularnewline
+$^{87}\text{Rb}$ static $\alpha_0$ & $320.1(6)\,a_0^3$ \cite{gregoire_2015_measurements} & Bare DF \baseerr{$+48.5\%$} (\texttt{ARC} $-0.41\%$) & $319.68\,a_0^3$ (\gain{$-0.13\%$}, $-0.7\sigma$) & $34\,\mathrm{ms}$ \tabularnewline
+$^{87}\text{Rb}$ $5S\text{--}6P_{3/2}$ Cooper $E1$ & $0.5230(8)\,e a_0$ \cite{herold_2012_precision} & $\Sigma_1$ only \baseerr{$+27.6\%$}; \texttt{ARC} \baseerr{$+3.44\%$} & $0.5241\,e a_0$ (\gain{$+0.21\%$}, $16\times$ vs.\ \texttt{ARC}) & $35\,\mathrm{ms}$ \tabularnewline
+$^{87}\text{Rb}$ $F{=}2$ tune-out $\lambda_{\mathrm{to}}$ & $790.03239(3)\,\mathrm{nm}$ \cite{leonard_2015_high} & No recoil \baseerr{$-7.1\,\mathrm{ppm}$}; no core \baseerr{$-5.4$} & $790.0317\,\mathrm{nm}$ (\gain{$-0.82\,\mathrm{ppm}$}) & $1.8\,\mathrm{s}$ \tabularnewline
+$^{87}\text{Rb}$ / $^{133}\text{Cs}$ $50S$ lifetime & \texttt{ARC 3.0} / Expt.\ \cite{branden_2010_radiative} & $C^0$ kink \baseerr{$-3.5\%$}; cutoff \baseerr{$+1.85\%$} & $C^1$ seam: \gain{$-0.03\%$} / \gain{$+0.70\%$} ($40S$ $+0.19\sigma$) & $90\,\mathrm{ms}$ \tabularnewline
+\addlinespace[2pt]
+\rowcolor{TblGroup}
+\multicolumn{5}{l}{\textit{Step 3: Two valence electrons: optical clocks, MQDT, and short-range pairs (Sec.~\ref{sec:divalent_step})}} \tabularnewline
+$^{88}\text{Sr}$ / $^{174}\text{Yb}$ clock $\lambda_{\mathrm{m}}$ ($Z$ only) & $813.43$ / $759.35\,\mathrm{nm}$ \cite{safronova_2012_blackbody,beloy_2012_determination} & Bare CI \baseerr{$-12.2\%$}; $\gamma_0{=}1$ \baseerr{$-1.09\%$} & $817.2$ (\gain{$+0.47\%$}) / $756.1\,\mathrm{nm}$ (\gain{$-0.42\%$}) & $11\text{--}18\,\mathrm{s}$ \tabularnewline
+$^{88}\text{Sr}$ / $^{174}\text{Yb}$ MQDT fit & Expt.\ \cite{vaillant_2024_addendum,peper_2024_spectroscopy} & Unconstr.\ 6-ch: \baseerr{$200{,}000\times$} collapse & \gain{$0/10$} stray poles (\gain{$6.1\,\mathrm{ppm}$} holdout) & $193\,\mathrm{ms}$ \tabularnewline
+$^{171}\text{Yb}$ blockade \& $F/G$ & $34(3)$ \cite{peper_2024_spectroscopy}; Kuroda \cite{kuroda_2025_microwave} & Naive $C_6$: \baseerr{$+833\,\mathrm{MHz}$} at $1.8\,\mu\mathrm{m}$ & $34.63$ (\gain{$+0.21\sigma$}); $489\,\mathrm{MHz}$; $F/G$ \gain{$<1\,\mathrm{MHz}$} & $0.6\,\mathrm{s}$ \tabularnewline
+\addlinespace[2pt]
+\rowcolor{TblGroup}
+\multicolumn{5}{l}{\textit{Step 4: Pure first-principles four-component DCB-QED from $(Z, A, q)$ alone (Sec.~\ref{sec:dcb})}} \tabularnewline
+$^{226}\text{Ra}^+$ zero-fit $I_s$ / $\alpha_0$ & $81842.5$; $104.54$ \cite{sahoo_2009_comparative} & Bare DF \baseerr{$-7.4\%$}; LCCSD \baseerr{$+1.8\%$} & $81925.0$ (\gain{$+0.10\%$}) / $104.69$ (\gain{$+0.14\%$}) & $41.7\,\mathrm{s}$ \tabularnewline
+$^{174}\text{Yb}$ / $^{200}\text{Hg}$ open-core $d$ & $4.148$ / $2.800\,e a_0$ \cite{dzuba_2009_dynamic} & Frozen 4c \baseerr{$+16.6\%$} / \baseerr{$+6.0\%$} & $4.011$ (\gain{$-3.3\%$}, $5\times$) / $2.781$ (\gain{$-0.69\%$}, $9\times$) & $37\text{--}48\,\mathrm{s}$ \tabularnewline
+$^{87}\text{Rb}$ / $^{133}\text{Cs}$ / $^{223}\text{Fr}$ Bloch & Expt.\ Ritz \cite{mack_2011_measurement,arnold_1990_optical} & Raw CC $D$ \baseerr{$+0.0045$}; Fr \baseerr{$-42.6\,\mathrm{MHz}$} & RMS \gain{$0.00055$} / \gain{$0.00098$}; Fr \gain{$+9.9\,\mathrm{MHz}$} & $145\text{--}203\,\mathrm{s}$ \tabularnewline
 \bottomrule
 \end{tabular}
 \end{table*}
