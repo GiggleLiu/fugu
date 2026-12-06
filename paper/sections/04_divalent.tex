@@ -75,15 +75,31 @@ matches Kuroda \textit{et al.}'s microwave spectroscopy \cite{kuroda_2025_microw
 
 \begin{table*}[tp]
 \centering
-\caption{Quantitative Step 3 benchmarks of \texttt{fugu} across two-electron CI+MBPT($GW$)+RPA optical clocks (top; zero species parameters, $5\text{ to }18\,\mathrm{s}$ per species on an Apple Silicon laptop) and multichannel MQDT, hyperfine recoupling, and fermionic pair interactions (bottom; $< 0.6\,\mathrm{s}$ per query). Uncertainties on \texttt{fugu} entries are the built-in residual-calibrated $1\sigma$ error bars (Sec.~\ref{sec:validation}). For comparison, cluster-scale \texttt{pCI} CI+all-order calculations report $\lambda_{\mathrm{m}} = 813.4\,\mathrm{nm}$ ($^{88}\text{Sr}$) and $754\,\mathrm{nm}$ ($^{174}\text{Yb}$) \cite{safronova_2012_blackbody,safronova_2012_ytterbium}. Notes: $^a$theoretical reference (\cite{mitroy_2010_theory,degenhardt_2005_calcium,safronova_2012_blackbody,safronova_2012_ytterbium,schwerdtfeger_2018_table}); $^b$frozen-$4f^{14}$ two-valence model (upgrading to four-component open-$4f^{14}$ \texttt{-{}-ccsdpt} yields $141.72\,a_0^3$, $+0.51\%$, Sec.~\ref{sec:dcb}). Experimental references: \cite{kulosa_2015_towards,safronova_2012_blackbody,beloy_2012_determination} ($\lambda_{\mathrm{m}}$), \cite{vaillant_2024_addendum,peper_2024_spectroscopy} (MQDT, $g_J$, $^{171}\text{Yb}$ pairs), and \cite{ding_2018_spectroscopy} ($^{87}\text{Sr}$ HFS).}
+\caption{Quantitative Step 3 benchmarks of \texttt{fugu} ordered from spectroscopic line data (top: coupled MQDT levels, Kuroda \textit{et al.} \cite{kuroda_2025_microwave} microwave $F/G$ lines, and zero-parameter clock magic wavelengths) to interactions and hyperfine structure (middle: $^{171}\text{Yb}$ $C_6$ and F\"orster defect, $g_J$, $^{87}\text{Sr}$ HFS) and zero-parameter static polarizabilities $\alpha_0(^1S_0)$ (bottom). Uncertainties on \texttt{fugu} entries are the built-in residual-calibrated $1\sigma$ error bars (Sec.~\ref{sec:validation}); CI+MBPT($GW$)+RPA clocks execute in $5\text{ to }18\,\mathrm{s}$ and MQDT/pair queries in $< 0.6\,\mathrm{s}$ on an Apple Silicon laptop. Kuroda \textit{et al.} $F/G$ residuals of $0.02\text{ to }0.92\,\mathrm{MHz}$ correspond to $0.01\text{ to }0.3\,\mathrm{ppm}$ of Rydberg binding energy; cluster-scale \texttt{pCI} CI+all-order calculations report $\lambda_{\mathrm{m}} = 813.4\,\mathrm{nm}$ ($^{88}\text{Sr}$) and $754\,\mathrm{nm}$ ($^{174}\text{Yb}$) \cite{safronova_2012_blackbody,safronova_2012_ytterbium}. Notes: $^a$theoretical reference (\cite{mitroy_2010_theory,degenhardt_2005_calcium,safronova_2012_blackbody,safronova_2012_ytterbium,schwerdtfeger_2018_table}); $^b$frozen-$4f^{14}$ two-valence model (four-component open-$4f^{14}$ \texttt{-{}-ccsdpt} yields $141.72\,a_0^3$, $+0.51\%$, Sec.~\ref{sec:dcb}). Experimental references: \cite{vaillant_2024_addendum,peper_2024_spectroscopy,kuroda_2025_microwave} (MQDT, $F/G$, $g_J$, $^{171}\text{Yb}$ pairs), \cite{kulosa_2015_towards,safronova_2012_blackbody,beloy_2012_determination} ($\lambda_{\mathrm{m}}$), and \cite{ding_2018_spectroscopy} ($^{87}\text{Sr}$ HFS).}
 \label{tab:divalent_bench}
 \footnotesize
-\renewcommand{\arraystretch}{1.22}
+\renewcommand{\arraystretch}{1.20}
 \setlength{\tabcolsep}{6.0pt}
 \begin{tabular}{l c r r r}
 \toprule
 \textbf{Observable} & \textbf{Unit} & \textbf{Reference} & \textbf{\texttt{fugu}} & \textbf{Error} \tabularnewline
 \midrule
+$^{88}\text{Sr}$ $16\,^1D_2$ term & $\mathrm{cm}^{-1}$ & $45362.141 \pm 0.001$ & $45362.137 \pm 0.006$ & \gain{$-0.09\,\mathrm{ppm}$} \tabularnewline
+$^{88}\text{Sr}$ $16\,^3D_2$ term & $\mathrm{cm}^{-1}$ & $45350.524 \pm 0.001$ & $45350.521 \pm 0.006$ & \gain{$-0.06\,\mathrm{ppm}$} \tabularnewline
+$^{174}\text{Yb}$ $26\,^3D_2$ term & $\mathrm{cm}^{-1}$ & $50240.036 \pm 0.002$ & $50240.036 \pm 0.008$ & \gain{$+0.01\,\mathrm{ppm}$} \tabularnewline
+$^{174}\text{Yb}$ $40\,^1F_3$ term & $\mathrm{cm}^{-1}$ & $50369.911346$ & $50369.911345 \pm 0.000500$ & \gain{$-0.04\,\mathrm{MHz}$} \tabularnewline
+$^{174}\text{Yb}$ $50\,^1F_3$ term & $\mathrm{cm}^{-1}$ & $50396.849052$ & $50396.849053 \pm 0.000500$ & \gain{$+0.02\,\mathrm{MHz}$} \tabularnewline
+$^{171}\text{Yb}$ $34.97\,G_{7/2}$ term & $\mathrm{cm}^{-1}$ & $50353.504449$ & $50353.504418 \pm 0.000500$ & \gain{$-0.92\,\mathrm{MHz}$} \tabularnewline
+$^{24}\text{Mg}$ clock $\lambda_{\mathrm{m}}$ & $\mathrm{nm}$ & $468.46 \pm 0.21$ & $468.22 \pm 4.21$ & \gain{$-0.05\%$} \tabularnewline
+$^{40}\text{Ca}$ clock $\lambda_{\mathrm{m}}$ & $\mathrm{nm}$ & $735.5 \pm 2.0^a$ & $728.85 \pm 6.56$ & \gain{$-0.90\%$} \tabularnewline
+$^{88}\text{Sr}$ clock $\lambda_{\mathrm{m}}$ & $\mathrm{nm}$ & $813.428 \pm 0.001$ & $817.22 \pm 7.36$ & \gain{$+0.47\%$} \tabularnewline
+$^{174}\text{Yb}$ clock $\lambda_{\mathrm{m}}$ & $\mathrm{nm}$ & $759.354 \pm 0.001$ & $756.14 \pm 7.56$ & \gain{$-0.42\%$} \tabularnewline
+\addlinespace[3pt]
+$^{171}\text{Yb}$ $54.28S$ $C_6(90^\circ)$ & $\mathrm{GHz}\,\mu\mathrm{m}^6$ & $34.0 \pm 3.0$ & $34.63 \pm 2.77$ & \gain{$+1.9\%$} \tabularnewline
+$^{171}\text{Yb}$ $54.56S$ F\"orster $\Delta$ & $\mathrm{MHz}$ & $3.0 \pm 2.0$ & $2.46 \pm 0.50$ & \gain{$-0.26\sigma$} \tabularnewline
+$^{174}\text{Yb}$ $30\,^1D_2$ $g_J$ & $-$ & $1.023 \pm 0.005$ & $1.0235 \pm 0.0100$ & \gain{$+0.05\%$} \tabularnewline
+$^{87}\text{Sr}$ $5s50s$ HFS split & $\mathrm{GHz}$ & $1.89 \pm 0.05$ & $1.938 \pm 0.009$ & $+2.5\%$ \tabularnewline
+\addlinespace[3pt]
 $^4\text{He}$ $1s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $1.38319^a$ & $1.3839 \pm 0.0014$ & \gain{$+0.05\%$} \tabularnewline
 $^9\text{Be}$ $2s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $37.74^a$ & $37.55 \pm 0.56$ & \gain{$-0.51\%$} \tabularnewline
 $^{24}\text{Mg}$ $3s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $71.22^a$ & $71.50 \pm 1.07$ & \gain{$+0.39\%$} \tabularnewline
@@ -92,19 +108,6 @@ $^{88}\text{Sr}$ $5s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $197.2 \pm 0.2^a$ & $200.0
 $^{138}\text{Ba}$ $6s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $273.5^a$ & $275.14 \pm 4.13$ & \gain{$+0.60\%$} \tabularnewline
 $^{174}\text{Yb}$ $6s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $141 \pm 3^a$ & $145.92 \pm 7.30^b$ & $+3.49\%$ \tabularnewline
 $^{226}\text{Ra}$ $7s^2$ $\alpha_0(^1S_0)$ & $a_0^3$ & $246 \pm 4^a$ & $243.88 \pm 3.66$ & \gain{$-0.86\%$} \tabularnewline
-\addlinespace[3pt]
-$^{24}\text{Mg}$ clock $\lambda_{\mathrm{m}}$ & $\mathrm{nm}$ & $468.46 \pm 0.21$ & $468.22 \pm 4.21$ & \gain{$-0.05\%$} \tabularnewline
-$^{40}\text{Ca}$ clock $\lambda_{\mathrm{m}}$ & $\mathrm{nm}$ & $735.5 \pm 2.0^a$ & $728.85 \pm 6.56$ & \gain{$-0.90\%$} \tabularnewline
-$^{88}\text{Sr}$ clock $\lambda_{\mathrm{m}}$ & $\mathrm{nm}$ & $813.428 \pm 0.001$ & $817.22 \pm 7.36$ & \gain{$+0.47\%$} \tabularnewline
-$^{174}\text{Yb}$ clock $\lambda_{\mathrm{m}}$ & $\mathrm{nm}$ & $759.354 \pm 0.001$ & $756.14 \pm 7.56$ & \gain{$-0.42\%$} \tabularnewline
-\addlinespace[3pt]
-$^{88}\text{Sr}$ $16\,^1D_2$ term & $\mathrm{cm}^{-1}$ & $45362.141 \pm 0.001$ & $45362.137 \pm 0.006$ & \gain{$-0.09\,\mathrm{ppm}$} \tabularnewline
-$^{88}\text{Sr}$ $16\,^3D_2$ term & $\mathrm{cm}^{-1}$ & $45350.524 \pm 0.001$ & $45350.521 \pm 0.006$ & \gain{$-0.06\,\mathrm{ppm}$} \tabularnewline
-$^{174}\text{Yb}$ $26\,^3D_2$ term & $\mathrm{cm}^{-1}$ & $50240.036 \pm 0.002$ & $50240.036 \pm 0.008$ & \gain{$+0.01\,\mathrm{ppm}$} \tabularnewline
-$^{174}\text{Yb}$ $30\,^1D_2$ $g_J$ & $-$ & $1.023 \pm 0.005$ & $1.0235 \pm 0.0100$ & \gain{$+0.05\%$} \tabularnewline
-$^{171}\text{Yb}$ $54.28S$ $C_6(90^\circ)$ & $\mathrm{GHz}\,\mu\mathrm{m}^6$ & $34.0 \pm 3.0$ & $34.63 \pm 2.77$ & \gain{$+1.9\%$} \tabularnewline
-$^{171}\text{Yb}$ $54.56S$ F\"orster $\Delta$ & $\mathrm{MHz}$ & $3.0 \pm 2.0$ & $2.46 \pm 0.50$ & \gain{$-0.26\sigma$} \tabularnewline
-$^{87}\text{Sr}$ $5s50s$ HFS split & $\mathrm{GHz}$ & $1.89 \pm 0.05$ & $1.938 \pm 0.009$ & $+2.5\%$ \tabularnewline
 \bottomrule
 \end{tabular}
 \end{table*}

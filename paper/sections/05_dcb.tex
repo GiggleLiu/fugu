@@ -115,7 +115,7 @@ On $^7\text{Li}$ ($17\text{ to }23\,\mathrm{s}$), \texttt{-{}-direct-cc} matches
 
 \subsection{The $10^{-6}$ precision boundary: Rydberg binding versus optical lines}
 
-These pure ab initio Ritz benchmarks draw a sharp physical line on what first-principles atomic structure can and cannot deliver at $10^{-6}$ precision (Fig.~\ref{fig:dcb_bloch_mrrpa}(c)):
+These pure ab initio Ritz benchmarks draw a sharp physical line on what first-principles atomic structure can and cannot deliver at $10^{-6}$ precision (Table~\ref{tab:bloch_lines} and Fig.~\ref{fig:dcb_bloch_mrrpa}(c)):
 \begin{equation}
 \begin{aligned}
 \frac{|\Delta E_b|}{|E_b|} &\approx \frac{2|\Delta\delta_0|}{n - \delta_0} \xrightarrow{\,n=70\,} 4\times 10^{-7}\text{ to }3\times 10^{-5}, \\
@@ -123,6 +123,33 @@ These pure ab initio Ritz benchmarks draw a sharp physical line on what first-pr
 \end{aligned}
 \label{eq:main_precision_wall}
 \end{equation}
+
+\begin{table*}[tp]
+\centering
+\caption{Pure first-principles line-data precision from $(Z, A, q)$ alone via four-component Dirac-Bloch \texttt{EA-CCSD(T)+PP} (\texttt{fugu dcb -{}-bloch-qdt -{}-direct-cc}, $l_{\mathrm{cc}} = 4$, $145\text{ to }203\,\mathrm{s}$ on an Apple Silicon laptop; zero empirical levels or defect tables). Comparing high-$n$ Rydberg binding precision $|\Delta E_b|/E_b$ at $n = 70$ directly against ground-to-Rydberg optical frequency precision $|\Delta\nu_{\mathrm{opt}}|/\nu_{\mathrm{opt}} \approx |\Delta I_s|/I_s$ (Table~\ref{tab:tier1_dcb}) makes the $10^{-6}$ boundary of Eq.~\eqref{eq:main_precision_wall} explicit. Experimental defects from Mack \textit{et al.} \cite{mack_2011_measurement}, NIST/Weber-Sansonetti, and Arnold \textit{et al.} \cite{arnold_1990_optical}. Note: $^a$converged $l_{\mathrm{cc}} = 5$ run ($444\,\mathrm{s}$).}
+\label{tab:bloch_lines}
+\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{6.0pt}
+\begin{tabular}{l r r r r r}
+\toprule
+\textbf{State} & \textbf{Expt.\ $\delta_0$} & \textbf{\texttt{fugu} $\delta_0$} & \textbf{$|\Delta E_b|$ ($\mathrm{MHz}$)} & \textbf{$|\Delta E_b|/E_b$} & \textbf{$|\Delta\nu_{\mathrm{opt}}|/\nu_{\mathrm{opt}}$} \tabularnewline
+\midrule
+$^{87}\text{Rb}$ $70S_{1/2}$ & $3.13118$ & $3.13076$ & $9.3$ & $1.3\times 10^{-5}$ & $3.1\times 10^{-4}$ \tabularnewline
+$^{87}\text{Rb}$ $70P_{1/2}$ & $2.65489$ & $2.65463$ & $5.5$ & $7.6\times 10^{-6}$ & $3.1\times 10^{-4}$ \tabularnewline
+$^{87}\text{Rb}$ $70P_{1/2}^a$ & $2.65489$ & $2.65487$ & $0.29$ & \gain{$4.0\times 10^{-7}$} & $3.1\times 10^{-4}$ \tabularnewline
+$^{87}\text{Rb}$ $70P_{3/2}^a$ & $2.64167$ & $2.64165$ & $0.46$ & \gain{$6.3\times 10^{-7}$} & $3.1\times 10^{-4}$ \tabularnewline
+$^{87}\text{Rb}$ $70D_{3/2}$ & $1.34809$ & $1.34733$ & $15.6$ & $2.2\times 10^{-5}$ & $3.1\times 10^{-4}$ \tabularnewline
+$^{87}\text{Rb}$ $70F_{7/2}$ & $0.01654$ & $0.01645$ & $1.8$ & \gain{$2.7\times 10^{-6}$} & $3.1\times 10^{-4}$ \tabularnewline
+\addlinespace[3pt]
+$^{133}\text{Cs}$ $70S_{1/2}$ & $4.04935$ & $4.04788$ & $33.8$ & $4.5\times 10^{-5}$ & $4.8\times 10^{-4}$ \tabularnewline
+$^{133}\text{Cs}$ $70D_{3/2}$ & $2.47546$ & $2.47460$ & $18.3$ & $2.5\times 10^{-5}$ & $4.8\times 10^{-4}$ \tabularnewline
+$^{133}\text{Cs}$ $70F_{7/2}$ & $0.03357$ & $0.03353$ & $0.62$ & \gain{$9.2\times 10^{-7}$} & $4.8\times 10^{-4}$ \tabularnewline
+\addlinespace[3pt]
+$^{223}\text{Fr}$ $70S_{1/2}$ & $5.07067$ & $5.07026$ & $9.9$ & $1.3\times 10^{-5}$ & $2.1\times 10^{-3}$ \tabularnewline
+\bottomrule
+\end{tabular}
+\end{table*}
 For high-$n$ Rydberg binding energies $E_b = -R_{\mathrm{red}}/(n - \delta)^2$ and Rydberg-Rydberg microwave transitions, the $2/(n - \delta_0)$ lever arm converts $|\Delta\delta_0| \sim 10^{-4}\text{ to }10^{-3}$ directly into $4\times 10^{-7}\text{ to }3\times 10^{-5}$ ($0.3\text{ to }22\,\mathrm{MHz}$ at $n = 70$) from $(Z, A, q)$ alone, supplying reliable laser search guides and MHz microwave transitions for uncataloged heavy species. By contrast, optical ground-to-Rydberg excitation frequencies $\nu_{\mathrm{opt}} = I_{\mathrm{ground}} - E_b(n) \sim 10^{15}\,\mathrm{Hz}$ inherit the ground ionization-energy residual $|\Delta I_s| / I_s \sim 10^{-4}\text{ to }10^{-3}$ (Table~\ref{tab:tier1_dcb}), hitting a physical floor near $10^{-5}$ in heavy atoms set by nuclear charge-radius uncertainty ($\sim 1\text{ to }5\,\mathrm{GHz}$ in $^{223}\text{Fr}$ and $^{226}\text{Ra}^+$), two-loop QED, and core triple/quadruple excitations. Achieving $10^{-6}$ or sub-MHz absolute optical line frequencies therefore still requires experimental spectroscopic anchors.
 
 Together, Steps 1 through 3 and Step 4 complement each other directly: whenever published spectra exist, calibrated Ritz and MQDT tables plus the millisecond ZORA-plus-Rydberg pipeline deliver sub-MHz optical and Rydberg precision; whenever an element, isotope, or charge state is uncataloged, \texttt{fugu dcb} generates the missing tables from scratch and resolves nuclear, Breit, QED, recoil, triples, \texttt{pp}-cusp, and open-core intruder budgets cleanly.
