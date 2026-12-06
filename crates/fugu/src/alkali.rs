@@ -771,7 +771,7 @@ impl AlkaliAtom {
         let z_net = self.data.z_net_f();
         let ad = self.core.alpha_d_rpa_0.max(self.data.alpha_d_core_au.value);
         let h_step = 0.012 / z_net.sqrt();
-        let r_in = if ad > 0.0 { 0.5 * ad.cbrt().clamp(0.6, 2.0) } else { 0.16 };
+        let r_in = if ad > 0.0 { 0.5 * ad.cbrt().clamp(0.6, 2.0) } else { 1.0e-5 };
         let (xs, ys) = integrate_rydberg_wf_sqrt_znet(nu, l, ad, r_in, h_step, z_net);
         let x0 = xs[0];
 
@@ -1288,6 +1288,134 @@ impl AlkaliAtom {
         }
 
         (alpha_val + alpha_core, alpha_core)
+    }
+
+    /// Continuum-complete ground-state dynamic polarizability at imaginary frequency `alpha_0(i * xi)`
+    /// in `a0^3`, summing the complete FE-DVR bound + discretized-continuum eigenspectrum with
+    /// pre-solved imaginary-frequency core RPA screening `(alpha_core, dv_rpa, rpa_u)`.
+    fn ground_imag_pol_with_rpa(
+        &self,
+        xi_au: f64,
+        alpha_core: f64,
+        dv_rpa: &[f64],
+        rpa_u: &[crate::core_df::RpaResponseChannel],
+    ) -> (f64, f64) {
+        let n_grid = self.grid.n();
+        let n_core_s = crate::constants::core_shells_by_l_znet(
+            self.data.atomic_number(),
+            self.data.z_net.max(1),
+            0,
+        );
+        // Bare-nucleus hydrogen uses exact infinite-mass Hartree units; calibrated alkalis use R_mu units.
+        let mass_scale =
+            if self.core.orbitals.is_empty() { 1.0 } else { HA_TO_CM / self.data.hartree_mu_cm() };
+        let xi_mu = xi_au * mass_scale;
+        let xi2 = xi_mu * xi_mu;
+
+        let (ev_s, v_s) = &self.low_spec[&(0, -1)];
+        let e0 = ev_s[n_core_s];
+        let psi0_slice = crate::linalg::mat_col_as_slice(v_s, n_core_s);
+
+        let mut alpha_val = 0.0;
+        for (jp, kap) in [(0.5f64, 1i32), (1.5f64, -2i32)] {
+            let (ev_p, v_p) = &self.low_spec[&(1, kap)];
+            let mut rhs_proj = apply_rpa_dipole_to_vec(
+                1,
+                jp,
+                0,
+                0.5,
+                psi0_slice,
+                &self.grid,
+                &self.g_k,
+                &self.core.orbitals,
+                dv_rpa,
+                rpa_u,
+            );
+            for oc in self.core.orbitals.iter().filter(|o| o.l == 1 && o.kappa == kap) {
+                let mut dot = 0.0;
+                for i in 0..n_grid {
+                    dot += oc.psi[i] * rhs_proj[i];
+                }
+                for i in 0..n_grid {
+                    rhs_proj[i] -= dot * oc.psi[i];
+                }
+            }
+            let n_core_p = self.core.orbitals.iter().filter(|o| o.l == 1 && o.kappa == kap).count();
+            let proj = crate::linalg::matvec_tr(v_p, &rhs_proj);
+            // Exact real part of (1/6) * [1/(de - i xi) + 1/(de + i xi)] = (1/3) * de / (de^2 + xi^2)
+            for (m, &em) in ev_p.iter().enumerate().skip(n_core_p) {
+                let de = em - e0;
+                if de <= 1.0e-12 {
+                    continue;
+                }
+                let dm = proj[m];
+                alpha_val += (1.0 / 3.0) * de * (dm * dm) / (de * de + xi2);
+            }
+            // Subtract exact valence-core Pauli-blocking counterterm delta_alpha_vc(i * xi)
+            // for core p -> valence s excitations blocked by the occupied valence s electron.
+            if n_core_p > 0 {
+                let zero_dv = vec![0.0; n_grid];
+                let d_bare_vec = apply_rpa_dipole_to_vec(
+                    1,
+                    jp,
+                    0,
+                    0.5,
+                    psi0_slice,
+                    &self.grid,
+                    &self.g_k,
+                    &self.core.orbitals,
+                    &zero_dv,
+                    &[],
+                );
+                let d_rpa_vec = apply_rpa_dipole_to_vec(
+                    1,
+                    jp,
+                    0,
+                    0.5,
+                    psi0_slice,
+                    &self.grid,
+                    &self.g_k,
+                    &self.core.orbitals,
+                    dv_rpa,
+                    rpa_u,
+                );
+                for oc in self.core.orbitals.iter().filter(|o| o.l == 1 && o.kappa == kap) {
+                    let de = e0 - oc.energy_au;
+                    let denom = de * de + xi2;
+                    if denom <= 1.0e-12 {
+                        continue;
+                    }
+                    let oc_v = crate::linalg::col_from_slice(&oc.psi);
+                    let db = crate::linalg::dot(oc_v.as_ref(), d_bare_vec.as_ref());
+                    let dr = crate::linalg::dot(oc_v.as_ref(), d_rpa_vec.as_ref());
+                    alpha_val -= (1.0 / 3.0) * de * db * dr / denom;
+                }
+            }
+        }
+        (alpha_val + alpha_core, alpha_core)
+    }
+
+    /// Continuum-complete ground-state dynamic polarizability `alpha_0(i * xi)` at imaginary
+    /// frequency `i * xi_au` in `a0^3`, including exact relativistic `j`-subshell RPA core response.
+    pub fn ground_imag_pol_au(&self, xi_au: f64) -> (f64, f64) {
+        if xi_au.abs() < 1.0e-12 {
+            self.ground_imag_pol_with_rpa(
+                0.0,
+                self.core.alpha_d_rpa_0,
+                &self.core.dv_rpa_0,
+                &self.core.rpa_u_0,
+            )
+        } else {
+            let ws = crate::core_df::RelRpaWorkspace::new(
+                self.data.atomic_number(),
+                &self.grid,
+                &self.g_k,
+                &self.core.v_dir,
+                &self.core.orbitals,
+            );
+            let (alpha_core, _, dv_rpa, rpa_u) = ws.solve_imag_freq(xi_au, None);
+            self.ground_imag_pol_with_rpa(xi_au, alpha_core, &dv_rpa, &rpa_u)
+        }
     }
 
     /// Continuum-complete ground-state dynamic polarizability `alpha_0(omega)` in `a0^3`
@@ -2411,7 +2539,7 @@ impl AlkaliAtom {
         let z_net = self.data.z_net_f();
         let ad = self.core.alpha_d_rpa_0.max(self.data.alpha_d_core_au.value);
         let h_step = 0.012 / z_net.sqrt();
-        let r_in = if ad > 0.0 { 0.5 * ad.cbrt().clamp(0.6, 2.0) } else { 0.16 };
+        let r_in = if ad > 0.0 { 0.5 * ad.cbrt().clamp(0.6, 2.0) } else { 1.0e-5 };
         let (xs, ys) = integrate_rydberg_wf_sqrt_znet(nu, l, ad, r_in, h_step, z_net);
         let x0 = xs[0];
 
@@ -2683,6 +2811,73 @@ pub fn ponderomotive_beam_overlaps_znet(
     } else {
         (0.0, 0.0)
     }
+}
+
+/// Continuum-complete ground-state van der Waals dispersion coefficient `C6(A, B)` in atomic units
+/// (`E_h * a0^6`) via exact Casimir-Polder quadrature over imaginary frequencies:
+///
+/// `C6(A, B) = (3 / pi) * int_0^inf alpha_A(i xi) * alpha_B(i xi) d xi`,
+///
+/// evaluating `alpha(i xi)` on the complete FE-DVR bound + discretized-continuum eigenspectrum
+/// coupled to warm-started relativistic `j`-subshell RPA core screening at 64 Gauss-Legendre nodes.
+pub fn compute_ground_c6_au(atom_a: &AlkaliAtom, atom_b: &AlkaliAtom) -> f64 {
+    let same_atom = std::ptr::eq(atom_a, atom_b)
+        || (atom_a.data.species == atom_b.data.species
+            && atom_a.calibrate_brueckner == atom_b.calibrate_brueckner);
+
+    // Rational map xi = xi0 * (1 + t) / (1 - t) on t in [-1, 1], dxi/dt = 2 * xi0 / (1 - t)^2.
+    let (nodes, weights) = gauss_legendre_nodes_weights(64);
+    let xi0 = 0.25_f64;
+
+    let ws_a = crate::core_df::RelRpaWorkspace::new(
+        atom_a.data.atomic_number(),
+        &atom_a.grid,
+        &atom_a.g_k,
+        &atom_a.core.v_dir,
+        &atom_a.core.orbitals,
+    );
+    let ws_b = if same_atom {
+        None
+    } else {
+        Some(crate::core_df::RelRpaWorkspace::new(
+            atom_b.data.atomic_number(),
+            &atom_b.grid,
+            &atom_b.g_k,
+            &atom_b.core.v_dir,
+            &atom_b.core.orbitals,
+        ))
+    };
+
+    let mut warm_a: Option<Vec<crate::core_df::RpaResponseChannel>> = None;
+    let mut warm_b: Option<Vec<crate::core_df::RpaResponseChannel>> = None;
+    let mut integral = 0.0;
+
+    for (&t, &wt) in nodes.iter().zip(weights.iter()) {
+        let one_m_t = 1.0 - t;
+        if one_m_t <= 1.0e-14 {
+            continue;
+        }
+        let xi = xi0 * (1.0 + t) / one_m_t;
+        let jac = 2.0 * xi0 / (one_m_t * one_m_t);
+
+        let (ac_a, _, dv_a, ru_a) = ws_a.solve_imag_freq(xi, warm_a.as_deref());
+        let (alpha_a, _) = atom_a.ground_imag_pol_with_rpa(xi, ac_a, &dv_a, &ru_a);
+        warm_a = Some(ru_a);
+
+        let alpha_b = if same_atom {
+            alpha_a
+        } else {
+            let wb = ws_b.as_ref().unwrap();
+            let (ac_b, _, dv_b, ru_b) = wb.solve_imag_freq(xi, warm_b.as_deref());
+            let (ab, _) = atom_b.ground_imag_pol_with_rpa(xi, ac_b, &dv_b, &ru_b);
+            warm_b = Some(ru_b);
+            ab
+        };
+
+        integral += wt * jac * alpha_a * alpha_b;
+    }
+
+    (3.0 / std::f64::consts::PI) * integral
 }
 
 /// Exact cutoff-free FE-DVR hydrogenic `E2` radial and reduced matrix elements

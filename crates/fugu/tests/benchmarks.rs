@@ -8,9 +8,9 @@ use std::f64::consts::PI;
 use fugu::fedvr::FeDvr;
 use fugu::seaton::SeatonInterpolator;
 use fugu::{
-    clausius_mossotti, compute_lifetime, compute_pair_interaction, compute_resonant_c3,
-    compute_stark_map, compute_two_photon_rabi, compute_zeeman_map, load_atom, AlkaliAtom,
-    DivalentAtom,
+    clausius_mossotti, compute_ground_c6_au, compute_lifetime, compute_pair_interaction,
+    compute_pair_interaction_ext, compute_resonant_c3, compute_stark_map, compute_two_photon_rabi,
+    compute_zeeman_map, load_atom, AlkaliAtom, DivalentAtom, PairConfig,
 };
 
 fn alkali(species: &str) -> AlkaliAtom {
@@ -283,4 +283,67 @@ fn benchmark_pair_interactions_anisotropy_and_forster_c3() {
     let sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
     let c6_sr60 = sr.pair_c6_1s0(60).unwrap();
     assert!(c6_sr60 < -70.0 && c6_sr60 > -110.0, "Sr 60 1S0 C6={c6_sr60}");
+}
+
+#[test]
+fn benchmark_continuum_ground_c6_and_order5_pair() {
+    // 1. Exact continuum Casimir-Polder H(1S)+H(1S) C6 vs Yan et al. (1996): 6.499026705405839 a.u.
+    let h = alkali("1H");
+    let c6_h = compute_ground_c6_au(&h, &h);
+    let c6_h_ref = 6.499_026_705_405_839;
+    let err_h = rel_err(c6_h, c6_h_ref);
+    println!("H(1S)+H(1S) C6 = {c6_h:.12} (ref {c6_h_ref:.12}, rel_err = {err_h:.3e})");
+    assert!(err_h < 1.0e-11, "H(1S) continuum C6={c6_h:.12}, rel_err={err_h:.3e}");
+
+    // 2. Ground-state alkali homonuclear C6 vs Yan (1996) / Derevianko & Porsev (PRA 82, 012516, 2010)
+    for (sp, c6_ref) in [
+        ("7Li", 1393.39_f64),
+        ("23Na", 1556.0_f64),
+        ("39K", 3897.0_f64),
+        ("87Rb", 4691.0_f64),
+        ("133Cs", 6851.0_f64),
+    ] {
+        let a = alkali(sp);
+        let c6 = compute_ground_c6_au(&a, &a);
+        let err = rel_err(c6, c6_ref);
+        println!("{sp:5} ground C6 = {c6:8.2} (ref {c6_ref:6.1}, rel_err = {err:.3e})");
+        assert!(err < 0.015, "{sp} ground C6={c6:.2} vs {c6_ref}");
+    }
+
+    // 3. Order-5 87Rb 53D3/2 V(4 um) with off-diagonal qq fine-structure partners + SW downfolding
+    let rb = alkali("87Rb");
+    let p53 = compute_pair_interaction_ext(&PairConfig {
+        atom1: &rb,
+        state1: (53, 2, 1.5, 1.5),
+        atom2: &rb,
+        state2: (53, 2, 1.5, 1.5),
+        theta_deg: 0.0,
+        e_field_v_cm: 0.0,
+        b_field_gauss: 0.0,
+        multipole_order: 5,
+        r_min_um: 4.0,
+        r_max_um: 8.0,
+        steps: 3,
+        omega_mhz: 2.0,
+        dn_cut: 5,
+    });
+    let v4 = p53.curve[0].energy_shift_mhz;
+    println!(
+        "87Rb 53D3/2 order-5: C6={:.4}, C5={:.5}, V(4um)={:.4} MHz (PairInt ref -3.476, rel_err={:.3e}), basis={}",
+        p53.c6_ghz_um6,
+        p53.c5_ghz_um5,
+        v4,
+        rel_err(v4, -3.476),
+        p53.basis_size
+    );
+    assert!(rel_err(v4, -3.476) < 0.03, "53D3/2 V(4um)={v4}");
+
+    // 4. Honest uncertainty bound on hybrid C^1-matched 1H 1S1/2 -> 10P3/2 vs exact Gordon (0.0805377712914)
+    let d_h10 = h.reduced_e1(1, 0, 0.5, 10, 1, 1.5).abs();
+    let (u_rel_h10, _) = fugu::uncertainty::alkali_e1_rel_unc(&h, 1, 0, 10, 1);
+    let err_h10 = rel_err(d_h10, 0.0805377712914);
+    assert!(
+        err_h10 < u_rel_h10,
+        "1H 1S->10P3/2 rel_err={err_h10:.3e} must be bounded by reported rel_unc={u_rel_h10:.3e}"
+    );
 }

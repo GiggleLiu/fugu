@@ -170,6 +170,7 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let coulomb_only = args.iter().any(|a| a == "--coulomb");
     let paper_json = args.iter().any(|a| a == "--paper-json");
+    let high_precision = args.iter().any(|a| a == "--high-precision");
     let filter = args.iter().find(|a| !a.starts_with("--")).cloned();
 
     // Primary references consistent with Table tab:unscaled_ablation and published literature:
@@ -514,12 +515,24 @@ fn main() {
             let t_cc = Instant::now();
             let mut df_cc_cfg = DcbConfig::standard(c.z, Some(c.mass_a), c.z_net);
             df_cc_cfg.r_max = 45.0 / (c.z_net as f64).powf(0.45);
-            df_cc_cfg.n_spans = 36;
+            df_cc_cfg.n_spans = if high_precision { 48 } else { 36 };
             df_cc_cfg.order_k = 8;
             df_cc_cfg.n_gauss = 9;
-            df_cc_cfg.l_max = 6;
+            df_cc_cfg.l_max = if high_precision { 8 } else { 6 };
             let df_cc = DiracFockAtom::solve(df_cc_cfg);
-            let cc_sum = run_tier1_monovalent_ccsdpt(&df_cc, &Tier1CcsdptConfig::default());
+            let cc_cfg = if high_precision {
+                Tier1CcsdptConfig {
+                    l_cc: 5,
+                    n_virt_cc: 22,
+                    max_outer_shells: 7,
+                    n_virt_full: 36,
+                    n_omega: 18,
+                    core_min_full_au: Some(-100.0),
+                }
+            } else {
+                Tier1CcsdptConfig::default()
+            };
+            let cc_sum = run_tier1_monovalent_ccsdpt(&df_cc, &cc_cfg);
             let dt_cc = t_cc.elapsed().as_secs_f64();
             let is_c = -cc_sum.s_state.e_final_au * HA_TO_CM;
             let ip1_c = -cc_sum.p1_state.e_final_au * HA_TO_CM;
@@ -605,11 +618,13 @@ fn main() {
 
     if paper_json {
         let out_path = Path::new("paper/data/fig9_tier1_dcb.json");
-        let payload = Tier1PaperDatasetJson {
-            basis: "Shabaev DKB B-spline (R=45 a0, 32 sinh spans, k=7, ng=9, l_max=4, n_virt=20, E_core>=-50 Ha)".to_string(),
-            species: records,
-            li_coulomb_control: li_coul_ctrl,
+        let basis = if high_precision {
+            "Shabaev DKB B-spline (LCCSD: R=45 a0, 32 sinh spans, k=7, ng=9, l_max=4, n_virt=20; CBS-EA-CCSD(T): 48 sinh spans, k=8, ng=9, l_max=8, l_cc=5, n_virt_cc=22, max_outer_shells=7, n_virt_full=36, n_omega=18, E_core>=-100 Ha)".to_string()
+        } else {
+            "Shabaev DKB B-spline (R=45 a0, 32 sinh spans, k=7, ng=9, l_max=4, n_virt=20, E_core>=-50 Ha; CBS-EA-CCSD(T): 36 sinh spans, k=8, ng=9, l_max=6)".to_string()
         };
+        let payload =
+            Tier1PaperDatasetJson { basis, species: records, li_coulomb_control: li_coul_ctrl };
         let json = serde_json::to_string_pretty(&payload).expect("serialize Tier-1 paper JSON");
         fs::write(out_path, json).expect("write paper/data/fig9_tier1_dcb.json");
         println!("Wrote {}", out_path.display());

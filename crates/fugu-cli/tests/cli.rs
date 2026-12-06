@@ -176,6 +176,18 @@ fn cli_every_subcommand_emits_valid_json() {
     assert!(pair["c6_ghz_um6"].as_f64().unwrap() > 800.0);
     assert!(pair["uncertainty"]["c6_ghz_um6_unc"].as_f64().unwrap() > 0.0);
 
+    // Azimuthal invariance regression: ground-state isotropic H(1S)+H(1S) dispersion must match at phi=0 and phi=90.
+    let h_phi0 = run_json(&[
+        "pair", "1H", "1S1/2", "--theta", "0", "--phi", "0", "--steps", "2", "--dn", "3",
+    ]);
+    let h_phi90 = run_json(&[
+        "pair", "1H", "1S1/2", "--theta", "0", "--phi", "90", "--steps", "2", "--dn", "3",
+    ]);
+    let c6_p0 = h_phi0["c6_au"].as_f64().unwrap();
+    let c6_p90 = h_phi90["c6_au"].as_f64().unwrap();
+    assert!((c6_p0 - 6.499026705406).abs() / 6.499026705406 < 1.0e-11);
+    assert!((c6_p0 - c6_p90).abs() < 1.0e-12, "phi=0 ({c6_p0}) vs phi=90 ({c6_p90}) mismatch");
+
     let pair_het = run_json(&[
         "pair",
         "87Rb",

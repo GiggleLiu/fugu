@@ -56,8 +56,8 @@ pub mod surface;
 pub mod uncertainty;
 
 pub use alkali::{
-    exact_hydrogen_e2_fedvr, ponderomotive_beam_overlaps, AlkaliAtom, AlkaliLevel,
-    PolarizabilityResult, TuneOutResult, TweezerBeam, TweezerPolarizabilityResult,
+    compute_ground_c6_au, exact_hydrogen_e2_fedvr, ponderomotive_beam_overlaps, AlkaliAtom,
+    AlkaliLevel, PolarizabilityResult, TuneOutResult, TweezerBeam, TweezerPolarizabilityResult,
 };
 pub use atoms::{list_atoms, load_atom, load_atom_file, AtomData};
 pub use ci_rpa::{

@@ -204,7 +204,7 @@ impl SingleAtomManifold {
         let mut target_bare = 0usize;
         for (idx, &(n, l, j)) in bare_keys.iter().enumerate() {
             let e_au = atom.energy_au(n, l, j);
-            let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
+            let nu = atom.level(n, l, j).nu;
             let r2 = rad_cache.radial_rk(nu, l, nu, l, 2).max(0.0);
             if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
                 target_bare = idx;
@@ -2172,6 +2172,7 @@ pub fn compute_pair_3d(
         asymptotic_field_shift_mhz: shift_a_mhz + shift_b_mhz,
         c5_ghz_um5,
         c6_ghz_um6,
+        c6_au: None,
         c8_ghz_um8,
         blockade_radius_um: r_b,
         le_roy_radius_um,

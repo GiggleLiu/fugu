@@ -9,14 +9,14 @@ use std::f64::consts::PI;
 use colmat::{Mat, Scale};
 use serde::{Deserialize, Serialize};
 
-use crate::alkali::AlkaliAtom;
+use crate::alkali::{compute_ground_c6_au, AlkaliAtom};
 use crate::angular::{angular_e1_me, angular_e2_me, multipole_angular_weight};
 use crate::constants::{
     l_letter, A0_UM, C3_AU_TO_GHZ_UM3, C5_AU_TO_GHZ_UM5, C6_AU_TO_GHZ_UM6, C8_AU_TO_GHZ_UM8,
     HA_TO_MHZ,
 };
 use crate::fields::single_atom_dressed_energy_au;
-use crate::numerov::{radial_e1_rydberg_znet, radial_e2_rydberg_znet};
+use crate::numerov::{radial_e1_rydberg_znet, RydbergRadialCache};
 
 /// Dominant pair-coupling Forster channel contributing to `C6`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -137,6 +137,10 @@ pub struct PairInteractionResult {
     #[serde(default)]
     pub c5_ghz_um5: f64,
     pub c6_ghz_um6: f64,
+    /// Positive ground-state Casimir-Polder dispersion `C6` in atomic units (`E_h * a_0^6`)
+    /// when both atoms are in their ground `S` state at zero field.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub c6_au: Option<f64>,
     #[serde(default)]
     pub c8_ghz_um8: f64,
     pub blockade_radius_um: f64,
@@ -260,9 +264,8 @@ fn collect_e1_candidates(
     j0: f64,
     nu0: f64,
     dn_cut: usize,
+    rad_cache: &mut RydbergRadialCache,
 ) -> Vec<(usize, usize, f64, f64, f64)> {
-    let ad = atom.data.alpha_d_core_au.value;
-    let z_net = atom.data.z_net_f();
     let n_lo = n0.saturating_sub(dn_cut).max(atom.data.n_base(0));
     let n_hi = n0 + dn_cut;
     let mut cands = Vec::new();
@@ -278,9 +281,8 @@ fn collect_e1_candidates(
                 continue;
             }
             for np in n_lo.max(atom.data.n_base(lp))..=n_hi {
-                let ep = atom.energy_au(np, lp, jp);
-                let nup = z_net / (-2.0 * ep).max(1.0e-12).sqrt();
-                let rad = radial_e1_rydberg_znet(nu0, l0, nup, lp, ad, z_net);
+                let nup = atom.level(np, lp, jp).nu;
+                let rad = rad_cache.radial_rk(nu0, l0, nup, lp, 1);
                 if rad.abs() > 1.0e-2 {
                     cands.push((np, lp, jp, nup, rad));
                 }
@@ -298,9 +300,8 @@ fn collect_e2_candidates(
     j0: f64,
     nu0: f64,
     dn_cut: usize,
+    rad_cache: &mut RydbergRadialCache,
 ) -> Vec<(usize, usize, f64, f64, f64)> {
-    let ad = atom.data.alpha_d_core_au.value;
-    let z_net = atom.data.z_net_f();
     let n_lo = n0.saturating_sub(dn_cut).max(atom.data.n_base(0));
     let n_hi = n0 + dn_cut;
     let mut cands = Vec::new();
@@ -319,9 +320,8 @@ fn collect_e2_candidates(
                 continue;
             }
             for np in n_lo.max(atom.data.n_base(lp))..=n_hi {
-                let ep = atom.energy_au(np, lp, jp);
-                let nup = z_net / (-2.0 * ep).max(1.0e-12).sqrt();
-                let rad = radial_e2_rydberg_znet(nu0, l0, nup, lp, ad, z_net);
+                let nup = atom.level(np, lp, jp).nu;
+                let rad = rad_cache.radial_rk(nu0, l0, nup, lp, 2);
                 if rad.abs() > 1.0 {
                     cands.push((np, lp, jp, nup, rad));
                 }
@@ -338,13 +338,9 @@ fn pair_multipole_me(
     s2: &PairBasisState,
     k1: usize,
     k2: usize,
-    ad1: f64,
-    ad2: f64,
-    z_net1: f64,
-    z_net2: f64,
     theta_rad: f64,
-    rad_cache1: &mut HashMap<(usize, usize, usize, usize, usize), f64>,
-    rad_cache2: &mut HashMap<(usize, usize, usize, usize, usize), f64>,
+    rad_cache1: &mut RydbergRadialCache,
+    rad_cache2: &mut RydbergRadialCache,
 ) -> f64 {
     let q1 = (s1.key.a.m2 - s2.key.a.m2) / 2;
     let q2 = (s1.key.b.m2 - s2.key.b.m2) / 2;
@@ -404,40 +400,8 @@ fn pair_multipole_me(
         return 0.0;
     }
 
-    let get_rad = |cache: &mut HashMap<(usize, usize, usize, usize, usize), f64>,
-                   n_a: usize,
-                   l_a: usize,
-                   nu_a: f64,
-                   n_b: usize,
-                   l_b: usize,
-                   nu_b: f64,
-                   k: usize,
-                   ad: f64,
-                   z_net: f64|
-     -> f64 {
-        let key = if (n_a, l_a) <= (n_b, l_b) {
-            (n_a, l_a, n_b, l_b, k)
-        } else {
-            (n_b, l_b, n_a, l_a, k)
-        };
-        if let Some(&v) = cache.get(&key) {
-            return v;
-        }
-        let v = if k == 1 {
-            radial_e1_rydberg_znet(nu_a, l_a, nu_b, l_b, ad, z_net)
-        } else {
-            radial_e2_rydberg_znet(nu_a, l_a, nu_b, l_b, ad, z_net)
-        };
-        cache.insert(key, v);
-        v
-    };
-
-    let r1 = get_rad(
-        rad_cache1, s1.key.a.n, s1.key.a.l, s1.nu1, s2.key.a.n, s2.key.a.l, s2.nu1, k1, ad1, z_net1,
-    );
-    let r2 = get_rad(
-        rad_cache2, s1.key.b.n, s1.key.b.l, s1.nu2, s2.key.b.n, s2.key.b.l, s2.nu2, k2, ad2, z_net2,
-    );
+    let r1 = rad_cache1.radial_rk(s1.nu1, s1.key.a.l, s2.nu1, s2.key.a.l, k1);
+    let r2 = rad_cache2.radial_rk(s1.nu2, s1.key.b.l, s2.nu2, s2.key.b.l, k2);
     w_ang * a1 * r1 * a2 * r2
 }
 
@@ -456,8 +420,81 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
 
     let e0a_zero = cfg.atom1.energy_au(n0a, l0a, j0a);
     let e0b_zero = cfg.atom2.energy_au(n0b, l0b, j0b);
-    let nu0a = z_net1 / (-2.0 * e0a_zero).max(1.0e-12).sqrt();
-    let nu0b = z_net2 / (-2.0 * e0b_zero).max(1.0e-12).sqrt();
+    let nu0a = cfg.atom1.level(n0a, l0a, j0a).nu;
+    let nu0b = cfg.atom2.level(n0b, l0b, j0b).nu;
+
+    // Ground-state S+S dispersion: use exact continuum-complete FE-DVR + imaginary-frequency RPA
+    // Casimir-Polder quadrature instead of bound-only Rydberg Numerov summation.
+    let is_ground_s1 = n0a == cfg.atom1.data.n_base(0) && l0a == 0;
+    let is_ground_s2 = n0b == cfg.atom2.data.n_base(0) && l0b == 0;
+    if is_ground_s1
+        && is_ground_s2
+        && cfg.e_field_v_cm.abs() < 1.0e-12
+        && cfg.b_field_gauss.abs() < 1.0e-12
+    {
+        let c6_disp_au = compute_ground_c6_au(cfg.atom1, cfg.atom2);
+        let c6_ghz_um6 = -c6_disp_au * C6_AU_TO_GHZ_UM6;
+        let omega_ghz = (cfg.omega_mhz * 1.0e-3).max(1.0e-12);
+        let blockade_radius_um = (c6_ghz_um6.abs() / omega_ghz).powf(1.0 / 6.0);
+        let r2_a = 0.5 * nu0a * nu0a * (5.0 * nu0a * nu0a + 1.0) / (z_net1 * z_net1);
+        let r2_b = 0.5 * nu0b * nu0b * (5.0 * nu0b * nu0b + 1.0) / (z_net2 * z_net2);
+        let le_roy_radius_um = 2.0 * (r2_a.sqrt() + r2_b.sqrt()) * A0_UM;
+        let n_steps = cfg.steps.max(2);
+        let mut curve = Vec::with_capacity(n_steps);
+        for i in 0..n_steps {
+            let frac = i as f64 / (n_steps - 1) as f64;
+            let r_um = cfg.r_min_um + frac * (cfg.r_max_um - cfg.r_min_um);
+            let e_mhz = c6_ghz_um6 * 1000.0 / r_um.powi(6);
+            curve.push(PairCurvePoint {
+                r_um,
+                energy_shift_mhz: e_mhz,
+                perturbative_c6_mhz: e_mhz,
+                perturbative_total_mhz: e_mhz,
+                target_overlap_sq: 1.0,
+                dominant_admixture: "continuum Casimir-Polder".to_string(),
+                open_channel_fraction: 1.0,
+                nearest_intruder_mhz: None,
+                beyond_le_roy: r_um <= le_roy_radius_um,
+            });
+        }
+        let mut short_range_warnings = Vec::new();
+        if cfg.r_min_um <= le_roy_radius_um {
+            short_range_warnings.push(format!(
+                "r_min ({:.3} um) <= Le Roy radius R_LR ({:.3} um): electronic overlap invalidates multipole expansion",
+                cfg.r_min_um, le_roy_radius_um
+            ));
+        }
+        return PairInteractionResult {
+            species: cfg.atom1.data.species.clone(),
+            state: fmt_state(n0a, l0a, j0a),
+            mj: mj0a,
+            species2: cfg.atom2.data.species.clone(),
+            state2: fmt_state(n0b, l0b, j0b),
+            mj2: mj0b,
+            theta_deg: cfg.theta_deg,
+            phi_deg: None,
+            e_field_v_cm: 0.0,
+            b_field_gauss: 0.0,
+            e_vec_v_cm: None,
+            b_vec_gauss: None,
+            multipole_order: order,
+            single_atom_shift_a_mhz: 0.0,
+            single_atom_shift_b_mhz: 0.0,
+            asymptotic_field_shift_mhz: 0.0,
+            c5_ghz_um5: 0.0,
+            c6_ghz_um6,
+            c6_au: Some(c6_disp_au),
+            c8_ghz_um8: 0.0,
+            blockade_radius_um,
+            le_roy_radius_um,
+            omega_mhz: cfg.omega_mhz,
+            basis_size: cfg.atom1.grid.r.len(),
+            top_forster_channels: Vec::new(),
+            curve,
+            spaghetti_spectrum: Vec::new(),
+            short_range_warnings,
+        };
+    }
 
     let key0a = SingleStateKey::new(n0a, l0a, j0a, mj0a);
     let key0b = SingleStateKey::new(n0b, l0b, j0b, mj0b);
@@ -472,8 +509,13 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
     let shift_b_mhz = (e0b - e0b_zero) * HA_TO_MHZ;
     let asymp_shift_mhz = shift_a_mhz + shift_b_mhz;
 
-    let cands1_e1 = collect_e1_candidates(cfg.atom1, n0a, l0a, j0a, nu0a, cfg.dn_cut);
-    let cands2_e1 = collect_e1_candidates(cfg.atom2, n0b, l0b, j0b, nu0b, cfg.dn_cut);
+    let mut rad_cache_a = RydbergRadialCache::new(ad1, z_net1);
+    let mut rad_cache_b = RydbergRadialCache::new(ad2, z_net2);
+
+    let cands1_e1 =
+        collect_e1_candidates(cfg.atom1, n0a, l0a, j0a, nu0a, cfg.dn_cut, &mut rad_cache_a);
+    let cands2_e1 =
+        collect_e1_candidates(cfg.atom2, n0b, l0b, j0b, nu0b, cfg.dn_cut, &mut rad_cache_b);
 
     // 1. Dipole-dipole C6 and top Forster channels
     let mut c6_au = 0.0;
@@ -574,27 +616,47 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
     // 2. Higher multipoles: dipole-quadrupole C8 (order >= 4) and quadrupole-quadrupole C5 (order >= 5)
     let mut c5_au = 0.0;
     let mut c8_au = 0.0;
-    let mut extra_mp_candidates: BTreeMap<PairBasisKey, (f64, PairBasisState)> = BTreeMap::new();
+    let mut extra_mp_candidates: BTreeMap<PairBasisKey, (f64, PairBasisState, f64)> =
+        BTreeMap::new();
 
     if order >= 4 {
-        let cands1_e2 = collect_e2_candidates(cfg.atom1, n0a, l0a, j0a, nu0a, cfg.dn_cut.min(4));
-        let cands2_e2 = collect_e2_candidates(cfg.atom2, n0b, l0b, j0b, nu0b, cfg.dn_cut.min(4));
+        let cands1_e2 = collect_e2_candidates(
+            cfg.atom1,
+            n0a,
+            l0a,
+            j0a,
+            nu0a,
+            cfg.dn_cut.min(4),
+            &mut rad_cache_a,
+        );
+        let cands2_e2 = collect_e2_candidates(
+            cfg.atom2,
+            n0b,
+            l0b,
+            j0b,
+            nu0b,
+            cfg.dn_cut.min(4),
+            &mut rad_cache_b,
+        );
 
         // First-order diagonal quadrupole-quadrupole C5 for j >= 1
         if order >= 5 {
             let a2_a = angular_e2_me(l0a, j0a, mj0a, l0a, j0a, mj0a, 0);
             let a2_b = angular_e2_me(l0b, j0b, mj0b, l0b, j0b, mj0b, 0);
             if a2_a.abs() > 1.0e-12 && a2_b.abs() > 1.0e-12 {
-                let r2_a = radial_e2_rydberg_znet(nu0a, l0a, nu0a, l0a, ad1, z_net1);
-                let r2_b = radial_e2_rydberg_znet(nu0b, l0b, nu0b, l0b, ad2, z_net2);
+                let r2_a = rad_cache_a.radial_rk(nu0a, l0a, nu0a, l0a, 2);
+                let r2_b = rad_cache_b.radial_rk(nu0b, l0b, nu0b, l0b, 2);
                 let w22 = multipole_angular_weight(2, 2, 0, 0, theta_rad);
                 c5_au = w22 * a2_a * r2_a * a2_b * r2_b;
             }
         }
 
-        // Helper to accumulate dipole-quadrupole (1,2) and (2,1) couplings into C8 and basis
-        let mut add_dq = |k1: usize,
+        // Helper to accumulate dipole-quadrupole (1,2) and (2,1) couplings into C8 and basis,
+        // and off-diagonal quadrupole-quadrupole (2,2) couplings (including same-n fine-structure
+        // and magnetic-sublevel partners) into the order-5 basis.
+        let mut add_mp = |k1: usize,
                           k2: usize,
+                          accum_c8: bool,
                           list1: &[(usize, usize, f64, f64, f64)],
                           list2: &[(usize, usize, f64, f64, f64)]| {
             let q1_lim = k1 as i32;
@@ -631,8 +693,8 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
                             if a2.abs() < 1.0e-12 {
                                 continue;
                             }
-                            let v_dq = w_ang * a1 * r1 * a2 * r2;
-                            let v2 = v_dq * v_dq;
+                            let v_mp = w_ang * a1 * r1 * a2 * r2;
+                            let v2 = v_mp * v_mp;
                             if v2 < 1.0e-16 {
                                 continue;
                             }
@@ -657,23 +719,103 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
                                 cfg.b_field_gauss,
                             );
                             let defect_au = (e1 + e2) - (e0a + e0b);
-                            if defect_au.abs() < 1.0e-12 {
-                                continue;
-                            }
-                            c8_au += -v2 / defect_au;
-                            let weight = v2 / defect_au.abs().max(1.0e-10);
-                            extra_mp_candidates.entry(pk).or_insert((
-                                weight,
-                                PairBasisState { key: pk, nu1, nu2, defect_au },
-                            ));
+                            let c8_term = if accum_c8 && defect_au.abs() >= 1.0e-12 {
+                                -v2 / defect_au
+                            } else {
+                                0.0
+                            };
+                            c8_au += c8_term;
+                            // Scale qq weight relative to typical R ~ 10^5 a0 so near-degenerate
+                            // fine-structure/Zeeman partners (e.g. 53D3/2 + 53D5/2) enter the basis.
+                            let r_ref_inv2 = if k1 == 2 && k2 == 2 { 1.0e-10 } else { 1.0 };
+                            let weight = (v2 * r_ref_inv2) / defect_au.abs().max(1.0e-10);
+                            extra_mp_candidates
+                                .entry(pk)
+                                .and_modify(|e| {
+                                    e.0 += weight;
+                                    e.2 += c8_term;
+                                })
+                                .or_insert((
+                                    weight,
+                                    PairBasisState { key: pk, nu1, nu2, defect_au },
+                                    c8_term,
+                                ));
                         }
                     }
                 }
             }
         };
 
-        add_dq(1, 2, &cands1_e1, &cands2_e2);
-        add_dq(2, 1, &cands1_e2, &cands2_e1);
+        add_mp(1, 2, true, &cands1_e1, &cands2_e2);
+        add_mp(2, 1, true, &cands1_e2, &cands2_e1);
+        if order >= 5 {
+            // Add a balanced near-resonant single-atom product manifold (including fine-structure
+            // partners like 53D5/2 + 53D3/2 AND their own dipole-coupled F7/2/P3/2 channels) so
+            // order-5 qq and 2-step dd couplings are never one-sidedly truncated.
+            let conserve_m = theta_rad.sin().abs() < 1.0e-9;
+            let m_tot2 = key0a.m2 + key0b.m2;
+            let collect_near =
+                |atom: &AlkaliAtom, n0: usize, l0: usize| -> Vec<(SingleStateKey, f64)> {
+                    let n_lo = n0.saturating_sub(3).max(atom.data.n_base(0));
+                    let n_hi = n0 + 3;
+                    let l_hi = (l0 + 2).min(5);
+                    let mut out = Vec::new();
+                    for l in 0..=l_hi {
+                        let js: Vec<f64> =
+                            if l == 0 { vec![0.5] } else { vec![l as f64 - 0.5, l as f64 + 0.5] };
+                        for j in js {
+                            let j2 = (2.0 * j).round() as i32;
+                            for n in n_lo.max(atom.data.n_base(l))..=n_hi {
+                                let nu = atom.level(n, l, j).nu;
+                                let mut m2 = -j2;
+                                while m2 <= j2 {
+                                    out.push((SingleStateKey { n, l, j2, m2 }, nu));
+                                    m2 += 2;
+                                }
+                            }
+                        }
+                    }
+                    out
+                };
+            let s1_near = collect_near(cfg.atom1, n0a, l0a);
+            let s2_near = collect_near(cfg.atom2, n0b, l0b);
+            // Cutoff 8 GHz captures all near-resonant D/P/F/S/G manifolds symmetrically
+            let de_max_au = 8_000.0 / HA_TO_MHZ;
+            for &(ka, nua) in &s1_near {
+                let ea = dressed_energy_cached(
+                    &mut e_cache1,
+                    cfg.atom1,
+                    ka,
+                    cfg.e_field_v_cm,
+                    cfg.b_field_gauss,
+                );
+                for &(kb, nub) in &s2_near {
+                    if conserve_m && ka.m2 + kb.m2 != m_tot2 {
+                        continue;
+                    }
+                    let pk = PairBasisKey { a: ka, b: kb };
+                    if pk.a == key0a && pk.b == key0b {
+                        continue;
+                    }
+                    let eb = dressed_energy_cached(
+                        &mut e_cache2,
+                        cfg.atom2,
+                        kb,
+                        cfg.e_field_v_cm,
+                        cfg.b_field_gauss,
+                    );
+                    let defect_au = (ea + eb) - (e0a + e0b);
+                    if defect_au.abs() <= de_max_au {
+                        let w = 1.0 / defect_au.abs().max(1.0e-10);
+                        extra_mp_candidates.entry(pk).or_insert((
+                            w,
+                            PairBasisState { key: pk, nu1: nua, nu2: nub, defect_au },
+                            0.0,
+                        ));
+                    }
+                }
+            }
+        }
     }
 
     let c5_ghz_um5 = c5_au * C5_AU_TO_GHZ_UM5;
@@ -689,10 +831,11 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
     let top_forster_channels: Vec<ForsterChannel> =
         channel_scores.into_iter().take(8).map(|(_, c)| c).collect();
 
-    // 3. Assemble non-perturbative pair basis: target (index 0) + top dipole states (+ top multipole states)
+    // 3. Finalize the explicit P-space basis FIRST (target + top dipole states + order-4/5
+    //    multipole and fine-structure partner states), then downfold strictly Q = candidates \ P
+    //    via exact second-order Schrieffer-Wolff perturbation theory with zero P/Q double-counting.
     let mut dd_vec: Vec<(f64, PairBasisState, f64)> = dd_candidates.into_values().collect();
     dd_vec.sort_by(|a, b| b.0.total_cmp(&a.0));
-    dd_vec.truncate(70);
 
     let target_state = PairBasisState {
         key: PairBasisKey { a: key0a, b: key0b },
@@ -701,31 +844,48 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
         defect_au: 0.0,
     };
 
-    let mut basis: Vec<PairBasisState> = Vec::with_capacity(1 + dd_vec.len() + 25);
+    let mut basis: Vec<PairBasisState> = Vec::with_capacity(1 + dd_vec.len().min(120) + 60);
     let mut in_basis: BTreeMap<PairBasisKey, usize> = BTreeMap::new();
     in_basis.insert(target_state.key, 0);
     basis.push(target_state);
 
-    for (_, ps, _) in &dd_vec {
+    for (_, ps, _) in dd_vec.iter().take(120) {
         if let std::collections::btree_map::Entry::Vacant(e) = in_basis.entry(ps.key) {
             e.insert(basis.len());
             basis.push(ps.clone());
         }
     }
 
+    let mut mp_vec: Vec<(f64, PairBasisState, f64)> = Vec::new();
     if order >= 4 {
-        let mut mp_vec: Vec<(f64, PairBasisState)> = extra_mp_candidates.into_values().collect();
+        mp_vec = extra_mp_candidates.into_values().collect();
         mp_vec.sort_by(|a, b| b.0.total_cmp(&a.0));
         let mut added = 0usize;
-        for (_, ps) in mp_vec {
-            if added >= 25 {
+        let mp_cap = if order >= 5 { 180 } else { 60 };
+        for (_, ps, _) in &mp_vec {
+            if added >= mp_cap {
                 break;
             }
             if let std::collections::btree_map::Entry::Vacant(e) = in_basis.entry(ps.key) {
                 e.insert(basis.len());
-                basis.push(ps);
+                basis.push(ps.clone());
                 added += 1;
             }
+        }
+    }
+
+    // Now compute exact disjoint Q-space second-order Schrieffer-Wolff remainders strictly over
+    // candidate states NOT admitted into the final P-space `in_basis`.
+    let mut c6_sw_rem_au = 0.0;
+    for (_, ps, v_dd) in &dd_vec {
+        if !in_basis.contains_key(&ps.key) && ps.defect_au.abs() >= 1.0e-11 {
+            c6_sw_rem_au += -(v_dd * v_dd) / ps.defect_au;
+        }
+    }
+    let mut c8_sw_rem_au = 0.0;
+    for (_, ps, c8_term) in &mp_vec {
+        if !in_basis.contains_key(&ps.key) {
+            c8_sw_rem_au += *c8_term;
         }
     }
 
@@ -733,9 +893,6 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
     let mut m_dd = Mat::<f64>::zeros(dim, dim);
     let mut m_dq = Mat::<f64>::zeros(dim, dim);
     let mut m_qq = Mat::<f64>::zeros(dim, dim);
-
-    let mut rad_cache1: HashMap<(usize, usize, usize, usize, usize), f64> = HashMap::new();
-    let mut rad_cache2: HashMap<(usize, usize, usize, usize, usize), f64> = HashMap::new();
 
     for i in 0..dim {
         // Diagonal quadrupole-quadrupole (first-order R^-5) on all basis states when order >= 5
@@ -745,13 +902,9 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
                 &basis[i],
                 2,
                 2,
-                ad1,
-                ad2,
-                z_net1,
-                z_net2,
                 theta_rad,
-                &mut rad_cache1,
-                &mut rad_cache2,
+                &mut rad_cache_a,
+                &mut rad_cache_b,
             );
             m_qq[(i, i)] = v_qq_diag;
         }
@@ -761,13 +914,9 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
                 &basis[j],
                 1,
                 1,
-                ad1,
-                ad2,
-                z_net1,
-                z_net2,
                 theta_rad,
-                &mut rad_cache1,
-                &mut rad_cache2,
+                &mut rad_cache_a,
+                &mut rad_cache_b,
             );
             if v_dd.abs() > 1.0e-14 {
                 m_dd[(i, j)] = v_dd;
@@ -779,26 +928,18 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
                     &basis[j],
                     1,
                     2,
-                    ad1,
-                    ad2,
-                    z_net1,
-                    z_net2,
                     theta_rad,
-                    &mut rad_cache1,
-                    &mut rad_cache2,
+                    &mut rad_cache_a,
+                    &mut rad_cache_b,
                 );
                 let v_21 = pair_multipole_me(
                     &basis[i],
                     &basis[j],
                     2,
                     1,
-                    ad1,
-                    ad2,
-                    z_net1,
-                    z_net2,
                     theta_rad,
-                    &mut rad_cache1,
-                    &mut rad_cache2,
+                    &mut rad_cache_a,
+                    &mut rad_cache_b,
                 );
                 let v_dq = v_12 + v_21;
                 if v_dq.abs() > 1.0e-14 {
@@ -812,13 +953,9 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
                     &basis[j],
                     2,
                     2,
-                    ad1,
-                    ad2,
-                    z_net1,
-                    z_net2,
                     theta_rad,
-                    &mut rad_cache1,
-                    &mut rad_cache2,
+                    &mut rad_cache_a,
+                    &mut rad_cache_b,
                 );
                 if v_qq.abs() > 1.0e-14 {
                     m_qq[(i, j)] = v_qq;
@@ -829,8 +966,8 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
     }
 
     // Exact Le Roy radius R_LR = 2 * (sqrt(<r_A^2>) + sqrt(<r_B^2>)) in micrometers.
-    let r2_a = radial_e2_rydberg_znet(nu0a, l0a, nu0a, l0a, ad1, z_net1).max(0.0);
-    let r2_b = radial_e2_rydberg_znet(nu0b, l0b, nu0b, l0b, ad2, z_net2).max(0.0);
+    let r2_a = rad_cache_a.radial_rk(nu0a, l0a, nu0a, l0a, 2).max(0.0);
+    let r2_b = rad_cache_b.radial_rk(nu0b, l0b, nu0b, l0b, 2).max(0.0);
     let le_roy_radius_um = 2.0 * (r2_a.sqrt() + r2_b.sqrt()) * A0_UM;
 
     // 4. Evaluate non-perturbative pair potential curve V(R, theta) across r_min_um..=r_max_um
@@ -854,6 +991,13 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
         }
         for (idx, ps) in basis.iter().enumerate().skip(1) {
             h[(idx, idx)] += ps.defect_au;
+        }
+        // Second-order Schrieffer-Wolff downfolding of omitted dipole/multipole channels
+        let inv_r6 = inv_r3 * inv_r3;
+        h[(0, 0)] += c6_sw_rem_au * inv_r6;
+        if order >= 4 {
+            let inv_r8 = inv_r6 / (r_au * r_au);
+            h[(0, 0)] += c8_sw_rem_au * inv_r8;
         }
 
         let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
@@ -952,6 +1096,7 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
         asymptotic_field_shift_mhz: asymp_shift_mhz,
         c5_ghz_um5,
         c6_ghz_um6,
+        c6_au: None,
         c8_ghz_um8,
         blockade_radius_um,
         le_roy_radius_um,
@@ -1017,11 +1162,15 @@ pub fn scan_forster_resonances(
 
     let e0a = atom1.energy_au(n0a, l0a, j0a);
     let e0b = atom2.energy_au(n0b, l0b, j0b);
-    let nu0a = atom1.data.z_net_f() / (-2.0 * e0a).max(1.0e-12).sqrt();
-    let nu0b = atom2.data.z_net_f() / (-2.0 * e0b).max(1.0e-12).sqrt();
+    let nu0a = atom1.level(n0a, l0a, j0a).nu;
+    let nu0b = atom2.level(n0b, l0b, j0b).nu;
 
-    let cands1 = collect_e1_candidates(atom1, n0a, l0a, j0a, nu0a, dn_cut);
-    let cands2 = collect_e1_candidates(atom2, n0b, l0b, j0b, nu0b, dn_cut);
+    let mut rad_cache1 =
+        RydbergRadialCache::new(atom1.data.alpha_d_core_au.value, atom1.data.z_net_f());
+    let mut rad_cache2 =
+        RydbergRadialCache::new(atom2.data.alpha_d_core_au.value, atom2.data.z_net_f());
+    let cands1 = collect_e1_candidates(atom1, n0a, l0a, j0a, nu0a, dn_cut, &mut rad_cache1);
+    let cands2 = collect_e1_candidates(atom2, n0b, l0b, j0b, nu0b, dn_cut, &mut rad_cache2);
 
     let same_pair = atom1.data.species == atom2.data.species
         && n0a == n0b

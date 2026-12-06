@@ -2709,9 +2709,21 @@ fn main() -> Result<()> {
             } else {
                 data1.clone()
             };
+            let sp2_parsed =
+                if let Some(ref s2_str) = state2 { StateSpec::parse(s2_str)? } else { sp1.clone() };
+            let is_isotropic_ground_ss = data1.is_one_valence()
+                && data2.is_one_valence()
+                && sp1.n == data1.n_base(0)
+                && sp1.l == 0
+                && sp2_parsed.n == data2.n_base(0)
+                && sp2_parsed.l == 0
+                && geom_3d.e_mag_v_cm() < 1.0e-12
+                && geom_3d.b_mag_gauss() < 1.0e-12
+                && surf_geom.is_none();
             let is_hetero_species = data1.species != data2.species;
-            let use_pair_3d = is_non_collinear
-                || (is_hetero_species && (!data1.is_one_valence() || !data2.is_one_valence()));
+            let use_pair_3d = !is_isotropic_ground_ss
+                && (is_non_collinear
+                    || (is_hetero_species && (!data1.is_one_valence() || !data2.is_one_valence())));
 
             if use_pair_3d {
                 let sp2 = if let Some(ref s2_str) = state2 {
@@ -2822,6 +2834,14 @@ fn main() -> Result<()> {
                             "  first-order C₅   {:+.4} ± {:.4} GHz·μm⁵",
                             res.c5_ghz_um5,
                             unc.c5_ghz_um5_unc.unwrap_or(0.0)
+                        );
+                    }
+                    if let Some(c6_au) = res.c6_au {
+                        println!(
+                            "  ground-state C₆  {:.6} ± {:.6} E_h·a₀⁶   ({:.2}%)",
+                            c6_au,
+                            c6_au * unc.c6_rel_unc,
+                            100.0 * unc.c6_rel_unc
                         );
                     }
                     println!(
@@ -2956,6 +2976,14 @@ fn main() -> Result<()> {
                             "  first-order C₅   {:+.4} ± {:.4} GHz·μm⁵",
                             res.c5_ghz_um5,
                             unc.c5_ghz_um5_unc.unwrap_or(0.0)
+                        );
+                    }
+                    if let Some(c6_au) = res.c6_au {
+                        println!(
+                            "  ground-state C₆  {:.6} ± {:.6} E_h·a₀⁶   ({:.2}%)",
+                            c6_au,
+                            c6_au * unc.c6_rel_unc,
+                            100.0 * unc.c6_rel_unc
                         );
                     }
                     println!(
@@ -3102,6 +3130,14 @@ fn main() -> Result<()> {
                             "  first-order C₅   {:+.4} ± {:.4} GHz·μm⁵",
                             res.c5_ghz_um5,
                             unc.c5_ghz_um5_unc.unwrap_or(0.0)
+                        );
+                    }
+                    if let Some(c6_au) = res.c6_au {
+                        println!(
+                            "  ground-state C₆  {:.6} ± {:.6} E_h·a₀⁶   ({:.2}%)",
+                            c6_au,
+                            c6_au * unc.c6_rel_unc,
+                            100.0 * unc.c6_rel_unc
                         );
                     }
                     println!(

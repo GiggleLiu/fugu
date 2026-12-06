@@ -471,9 +471,13 @@ impl<'a> RelRpaWorkspace<'a> {
 
     /// Solve coupled core TDHF-RPA at optical frequency `omega_au`, optionally warm-starting
     /// from an initial response vector slice `u_init` (e.g. from static or nearby frequency).
-    pub fn solve_omega(
+    /// Solve the coupled relativistic `j`-subshell RPA dipole response at squared frequency `w2`
+    /// (`w2 = +omega^2` for real optical frequency, `w2 = -xi^2` for imaginary frequency `i * xi`).
+    ///
+    /// Pass `u_init` from a nearby frequency to warm-start the iterative solver in 1-4 iterations.
+    pub fn solve_w2(
         &self,
-        omega_au: f64,
+        w2: f64,
         u_init: Option<&[RpaResponseChannel]>,
     ) -> (f64, f64, Vec<f64>, Vec<RpaResponseChannel>) {
         let n = self.n;
@@ -496,7 +500,6 @@ impl<'a> RelRpaWorkspace<'a> {
             }
         }
 
-        let w2 = omega_au * omega_au;
         let mut rhs_all: Vec<Col<f64>> = vec![Col::zeros(n); n_pairs];
         let mut prod = Col::<f64>::zeros(n);
         let mut drho1 = Col::<f64>::zeros(n);
@@ -616,6 +619,24 @@ impl<'a> RelRpaWorkspace<'a> {
             .collect();
 
         (alpha_d, beta_core, crate::linalg::col_as_slice(&dv_dir_vec).to_vec(), rpa_channels)
+    }
+
+    /// Solve the coupled relativistic `j`-subshell RPA dipole response at real frequency `omega_au`.
+    pub fn solve_omega(
+        &self,
+        omega_au: f64,
+        u_init: Option<&[RpaResponseChannel]>,
+    ) -> (f64, f64, Vec<f64>, Vec<RpaResponseChannel>) {
+        self.solve_w2(omega_au * omega_au, u_init)
+    }
+
+    /// Solve the coupled relativistic `j`-subshell RPA dipole response at imaginary frequency `i * xi_au`.
+    pub fn solve_imag_freq(
+        &self,
+        xi_au: f64,
+        u_init: Option<&[RpaResponseChannel]>,
+    ) -> (f64, f64, Vec<f64>, Vec<RpaResponseChannel>) {
+        self.solve_w2(-(xi_au * xi_au), u_init)
     }
 }
 

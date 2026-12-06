@@ -3,12 +3,24 @@
 
 use std::collections::HashMap;
 
-/// Integrate the Rydberg radial wavefunction `u(r)` on `x = sqrt(r)` inward for asymptotic core
-/// charge `z_net` (`1.0` neutral, `2.0` singly charged ion) via 4th-order Numerov.
+/// Exact WKB Airy-tail outer cutoff `r_max` (in `a0`) so `|u(r_max)| < 1e-17` for all `nu >= 1`.
 ///
-/// The grid uses exact uniform spacing `hx` anchored at `x_min = sqrt(max(r_in / z_net, 0.15))`,
-/// so any two states integrated with the same `(r_in, hx, z_net)` share identical grid points
-/// `xs[i]` with zero interpolation error.
+/// Beyond the outer classical turning point `r_out = 2 nu^2 / z_net`, the classically forbidden
+/// momentum scales as `p(r) ~ (z_net / nu^2) * sqrt(dr / 2)`, giving a WKB decay exponent
+/// `(sqrt(2)/3) * (z_net * dr / nu^(4/3))^(3/2)`. Requiring that exponent `>= 40` sets the
+/// Airy-tail pad `dr >= 24 nu^(4/3) / z_net` alongside the small-`nu` exponential pad `45 nu / z_net`.
+#[inline]
+fn rydberg_r_max(nu: f64, z_net: f64) -> f64 {
+    ((2.0 * nu * nu + 24.0 * nu.powf(4.0 / 3.0) + 45.0 * nu) / z_net).max(80.0 / z_net)
+}
+
+/// Integrate the Rydberg radial wavefunction `u(r)` on `x = sqrt(r)` inward for asymptotic core
+/// charge `z_net` (`1.0` neutral, `2.0` singly charged ion) via 6th-order symmetric Chawla-Numerov.
+///
+/// The grid uses exact uniform spacing `hx` anchored at `x_min = sqrt(max(r_in / z_net, r_floor))`
+/// with step count snapped to a multiple of 4, so any two states integrated with the same
+/// `(r_in, hx, z_net)` share identical grid points `xs[i]` with zero interpolation error and exact
+/// 6th-order composite Boole quadrature.
 ///
 /// Returns `(xs, y)` where `r = x^2`, `u(r) = sqrt(x) * y(x)`, normalized such that
 /// `int_0^inf |u(r)|^2 dr = int 2 x^2 y(x)^2 dx = 1`, with the outermost lobe positive.
@@ -20,23 +32,35 @@ pub fn integrate_rydberg_wf_sqrt_znet(
     h: f64,
     z_net: f64,
 ) -> (Vec<f64>, Vec<f64>) {
+    // Exact 6th-order symmetric Chawla-Numerov coefficients (O(h^8) local, O(h^6) global):
+    //   y_{i+1} - 2 y_i + y_{i-1} = h^2 [b1 (f_{i+1} + f_{i-1}) + b0 f_i + bh (f_{i+1/2} + f_{i-1/2})]
+    // with symmetric O(h^5) half-step predictors:
+    //   y_{i+1/2} = (y_i + y_{i+1})/2 + h^2 (fd1 f_{i+1} + fd0 f_i + fdm f_{i-1}).
+    const B1: f64 = 1.0 / 60.0;
+    const BH: f64 = 4.0 / 15.0;
+    const B0: f64 = 13.0 / 30.0;
+    const FD1: f64 = -19.0 / 384.0;
+    const FD0: f64 = -17.0 / 192.0;
+    const FDM: f64 = 5.0 / 384.0;
+
     let e_au = -0.5 * z_net * z_net / (nu * nu);
-    let r_max = ((2.0 * nu * (nu + 15.0)) / z_net).max(80.0 / z_net);
+    let r_max = rydberg_r_max(nu, z_net);
     let x_max_raw = r_max.sqrt();
     let r_floor = if alpha_d == 0.0 { 1.0e-5 } else { 0.15 };
     let x_min = (r_in / z_net).max(r_floor).sqrt();
-    // Snap x_max to an integer multiple of `h` above `x_min` so two states share identical nodes!
-    let n_steps = ((x_max_raw - x_min) / h).ceil().max(40.0) as usize;
+    // Snap n_steps to a multiple of 4 above x_min so two states share identical nodes and exact Boole panels.
+    let raw_steps = ((x_max_raw - x_min) / h).ceil().max(40.0) as usize;
+    let n_steps = raw_steps.div_ceil(4) * 4;
     let hx = h;
-    let h2_12 = (hx * hx) / 12.0;
+    let h2 = hx * hx;
 
     let mut xs = Vec::with_capacity(n_steps + 1);
     let mut g = Vec::with_capacity(n_steps + 1);
+    let mut gh = Vec::with_capacity(n_steps);
     let ll_term = 4.0 * (l * (l + 1)) as f64 + 0.75;
     let rc = if alpha_d > 0.0 { alpha_d.cbrt().max(1.0) } else { 1.0 };
 
-    for i in 0..=n_steps {
-        let x = x_min + hx * (i as f64);
+    let eval_g = |x: f64| -> f64 {
         let r = x * x;
         let v_pol = if alpha_d > 0.0 {
             let cut = 1.0 - (-(r / rc).powi(6)).exp();
@@ -44,9 +68,16 @@ pub fn integrate_rydberg_wf_sqrt_znet(
         } else {
             0.0
         };
-        let gi = ll_term / (x * x) - 8.0 * z_net + 8.0 * r * (v_pol - e_au);
+        ll_term / r - 8.0 * z_net + 8.0 * r * (v_pol - e_au)
+    };
+
+    for i in 0..=n_steps {
+        let x = x_min + hx * (i as f64);
         xs.push(x);
-        g.push(gi);
+        g.push(eval_g(x));
+        if i < n_steps {
+            gh.push(eval_g(x + 0.5 * hx));
+        }
     }
 
     let mut y = vec![0.0; n_steps + 1];
@@ -58,11 +89,25 @@ pub fn integrate_rydberg_wf_sqrt_znet(
     let x_turn_in = r_turn_in.max(r_in / z_net).sqrt();
     let mut peak_abs = 0.0f64;
     let mut stop_idx = 0usize;
+    let mut in_barrier_decay = false;
 
     for i in (1..n_steps).rev() {
-        let c_m = 1.0 - h2_12 * g[i - 1];
-        let c_0 = 2.0 + 10.0 * h2_12 * g[i];
-        let c_p = 1.0 - h2_12 * g[i + 1];
+        let gp = g[i + 1];
+        let g0 = g[i];
+        let gm = g[i - 1];
+        let ghp = gh[i];
+        let ghm = gh[i - 1];
+
+        let c_m = 1.0 - h2 * (B1 * gm + BH * (ghp * (h2 * FDM * gm) + ghm * (0.5 + h2 * FD1 * gm)));
+        if xs[i - 1] < x_turn_in && c_m <= 0.1 {
+            stop_idx = i;
+            for v in y.iter_mut().take(stop_idx) {
+                *v = 0.0;
+            }
+            break;
+        }
+        let c_0 = 2.0 + h2 * (B0 * g0 + BH * (ghp + ghm) * (0.5 + h2 * FD0 * g0));
+        let c_p = 1.0 - h2 * (B1 * gp + BH * (ghp * (0.5 + h2 * FD1 * gp) + ghm * (h2 * FDM * gp)));
         let mut yn = (c_0 * y[i] - c_p * y[i + 1]) / c_m;
 
         // Rescale to avoid floating-point overflow
@@ -78,18 +123,37 @@ pub fn integrate_rydberg_wf_sqrt_znet(
         y[i - 1] = yn;
         if xs[i - 1] > x_turn_in {
             peak_abs = peak_abs.max(yn.abs());
-        } else if peak_abs > 0.0 && yn.abs() > 1.2 * peak_abs && g[i - 1] > 0.0 {
-            // Stop at inner classically forbidden divergence (standard Coulomb-approximation cutoff)
-            stop_idx = i;
-            for v in y.iter_mut().take(stop_idx) {
-                *v = 0.0;
+        } else if gm > 0.0 {
+            // Inside the classically forbidden centrifugal barrier (g > 0), stop at the first
+            // turnaround (local minimum of |y|) or barrier zero-crossing before the irregular r^-l
+            // solution grows exponentially.
+            if in_barrier_decay && (yn.abs() > y[i].abs() || yn * y[i] < 0.0) {
+                stop_idx = i;
+                for v in y.iter_mut().take(stop_idx) {
+                    *v = 0.0;
+                }
+                break;
             }
-            break;
+            if yn.abs() < y[i].abs() {
+                in_barrier_decay = true;
+            } else if peak_abs > 0.0 && yn.abs() > 1.2 * peak_abs {
+                stop_idx = i;
+                for v in y.iter_mut().take(stop_idx) {
+                    *v = 0.0;
+                }
+                break;
+            }
         }
     }
 
-    // 4th-order Simpson normalization: int u(r)^2 dr = int 2 * x^2 * y(x)^2 dx = 1
-    let norm2 = simpson_integral(stop_idx, n_steps, hx, |i| 2.0 * xs[i] * xs[i] * y[i] * y[i]);
+    // 6th-order composite Boole normalization: int u(r)^2 dr = int 2 * x^2 * y(x)^2 dx = 1
+    let norm2 = boole_integral(0, n_steps, hx, |i| {
+        if i < stop_idx {
+            0.0
+        } else {
+            2.0 * xs[i] * xs[i] * y[i] * y[i]
+        }
+    });
     let inv_norm = if norm2 > 0.0 { 1.0 / norm2.sqrt() } else { 1.0 };
 
     // Fix sign so outermost significant lobe is positive
@@ -107,6 +171,34 @@ pub fn integrate_rydberg_wf_sqrt_znet(
         *v *= fac;
     }
     (xs, y)
+}
+
+/// Composite 6th-order Boole's rule on `[i0..=i1]` (falling back to Simpson on any 1-3 step tail).
+#[inline]
+fn boole_integral(i0: usize, i1: usize, h: f64, f: impl Fn(usize) -> f64) -> f64 {
+    if i1 <= i0 {
+        return 0.0;
+    }
+    let m = i1 - i0;
+    let m4 = (m / 4) * 4;
+    let mut tot = 0.0;
+    if m4 > 0 {
+        let mut p = i0;
+        let p_end = i0 + m4;
+        let mut s = 7.0 * (f(i0) + f(p_end));
+        while p < p_end {
+            s += 32.0 * f(p + 1) + 12.0 * f(p + 2) + 32.0 * f(p + 3);
+            p += 4;
+            if p < p_end {
+                s += 14.0 * f(p);
+            }
+        }
+        tot += s * (2.0 * h / 45.0);
+    }
+    if i0 + m4 < i1 {
+        tot += simpson_integral(i0 + m4, i1, h, f);
+    }
+    tot
 }
 
 /// Composite Simpson's rule (with trapezoidal end-panel if interval count is odd) on `[i0..=i1]`.
@@ -157,7 +249,7 @@ pub fn radial_rk_rydberg_znet(
     alpha_d: f64,
     z_net: f64,
 ) -> f64 {
-    let r_in = if alpha_d > 0.0 { 0.5 * alpha_d.cbrt().clamp(0.6, 2.0) } else { 0.16 };
+    let r_in = if alpha_d > 0.0 { 0.5 * alpha_d.cbrt().clamp(0.6, 2.0) } else { 1.0e-5 };
     let h = 0.012 / z_net.sqrt();
     let (x1, y1) = integrate_rydberg_wf_sqrt_znet(nu1, l1, alpha_d, r_in, h, z_net);
     let (x2, y2) = integrate_rydberg_wf_sqrt_znet(nu2, l2, alpha_d, r_in, h, z_net);
@@ -167,7 +259,7 @@ pub fn radial_rk_rydberg_znet(
         return 0.0;
     }
     let rc = if alpha_d > 0.0 { alpha_d.cbrt().max(1.0) } else { 1.0 };
-    simpson_integral(0, n_common - 1, h, |i| {
+    boole_integral(0, n_common - 1, h, |i| {
         let ya = y1[i];
         let yb = y2[i];
         if ya == 0.0 || yb == 0.0 {
@@ -209,7 +301,7 @@ pub struct RydbergRadialCache {
 impl RydbergRadialCache {
     /// Create a new single-orbital Numerov cache for `(alpha_d, z_net)`.
     pub fn new(alpha_d: f64, z_net: f64) -> Self {
-        let r_in = if alpha_d > 0.0 { 0.5 * alpha_d.cbrt().clamp(0.6, 2.0) } else { 0.16 };
+        let r_in = if alpha_d > 0.0 { 0.5 * alpha_d.cbrt().clamp(0.6, 2.0) } else { 1.0e-5 };
         let h = 0.012 / z_net.sqrt();
         let rc = if alpha_d > 0.0 { alpha_d.cbrt().max(1.0) } else { 1.0 };
         let r_floor = if alpha_d == 0.0 { 1.0e-5 } else { 0.15 };
@@ -290,44 +382,37 @@ impl RydbergRadialCache {
         } else {
             let i1 = n_common - 1;
             let op = &self.op_grid[k];
-            let m = i1;
-            if m == 1 {
-                0.5 * self.h * (op[0] * y1[0] * y2[0] + op[1] * y1[1] * y2[1])
-            } else {
-                let m_even = if m.is_multiple_of(2) { m } else { m - 1 };
-                let i_end = m_even;
-                let start = (*s1).max(*s2);
-                let mut s = if start == 0 { op[0] * y1[0] * y2[0] } else { 0.0 };
-                if i_end >= start {
-                    s += op[i_end] * y1[i_end] * y2[i_end];
-                }
-                let loop_lo = start.max(1);
-                if loop_lo < i_end {
-                    let mut idx = loop_lo;
-                    if idx.is_multiple_of(2) {
-                        s += 2.0 * op[idx] * y1[idx] * y2[idx];
-                        idx += 1;
+            let start = (*s1).max(*s2);
+            let m4 = (i1 / 4) * 4;
+            let mut tot = 0.0;
+            if m4 > 0 {
+                // Skip leading Boole panels that are identically zero before `start`.
+                let mut p = (start / 4) * 4;
+                let p_end = m4;
+                if p < p_end {
+                    let mut s = 0.0;
+                    if p == 0 {
+                        s += 7.0 * op[0] * y1[0] * y2[0];
+                    } else {
+                        s += 14.0 * op[p] * y1[p] * y2[p];
                     }
-                    let mut s_odd = 0.0_f64;
-                    let mut s_even = 0.0_f64;
-                    while idx + 1 < i_end {
-                        s_odd += op[idx] * y1[idx] * y2[idx];
-                        s_even += op[idx + 1] * y1[idx + 1] * y2[idx + 1];
-                        idx += 2;
+                    s += 7.0 * op[p_end] * y1[p_end] * y2[p_end];
+                    while p < p_end {
+                        s += 32.0 * op[p + 1] * y1[p + 1] * y2[p + 1]
+                            + 12.0 * op[p + 2] * y1[p + 2] * y2[p + 2]
+                            + 32.0 * op[p + 3] * y1[p + 3] * y2[p + 3];
+                        p += 4;
+                        if p < p_end {
+                            s += 14.0 * op[p] * y1[p] * y2[p];
+                        }
                     }
-                    if idx < i_end {
-                        s_odd += op[idx] * y1[idx] * y2[idx];
-                    }
-                    s += 4.0 * s_odd + 2.0 * s_even;
+                    tot += s * (2.0 * self.h / 45.0);
                 }
-                let mut tot = s * (self.h / 3.0);
-                if i_end < i1 {
-                    tot += 0.5
-                        * self.h
-                        * (op[i_end] * y1[i_end] * y2[i_end] + op[i1] * y1[i1] * y2[i1]);
-                }
-                tot
             }
+            if m4 < i1 {
+                tot += simpson_integral(m4, i1, self.h, |i| op[i] * y1[i] * y2[i]);
+            }
+            tot
         };
         self.rad_cache.insert(rkey, val);
         val
@@ -444,14 +529,21 @@ pub fn outer_logderiv_numerov_znet(
     alpha_q_eff: f64,
     z_net: f64,
 ) -> f64 {
+    const B1: f64 = 1.0 / 60.0;
+    const BH: f64 = 4.0 / 15.0;
+    const B0: f64 = 13.0 / 30.0;
+    const FD1: f64 = -19.0 / 384.0;
+    const FD0: f64 = -17.0 / 192.0;
+    const FDM: f64 = 5.0 / 384.0;
+
     let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
-    let r_max = ((2.0 * nu * (nu + 15.0) + 40.0) / z_net).max(r0 + 80.0 / z_net);
+    let r_max = rydberg_r_max(nu, z_net).max(r0 + 80.0 / z_net);
     let x0 = r0.sqrt();
     let x_max = r_max.sqrt();
     let hx_target = 0.012 / z_net.sqrt();
     let n = ((x_max - x0) / hx_target).ceil().max(60.0) as usize;
     let hx = (x_max - x0) / (n as f64);
-    let h2_12 = (hx * hx) / 12.0;
+    let h2 = hx * hx;
     let ll_term = 4.0 * (l * (l + 1)) as f64 + 0.75;
 
     let eval_g = |x: f64| -> f64 {
@@ -467,12 +559,16 @@ pub fn outer_logderiv_numerov_znet(
     let mut y_hist = [0.0; 5];
     let mut gp = eval_g(x_max);
     let mut gc = eval_g(x_max - hx);
+    let mut ghp = eval_g(x_max - 0.5 * hx);
 
     for i in (1..n).rev() {
         let xm = x0 + hx * ((i - 1) as f64);
         let gm = eval_g(xm);
-        let mut yn =
-            ((2.0 + 10.0 * h2_12 * gc) * yc - (1.0 - h2_12 * gp) * yp) / (1.0 - h2_12 * gm);
+        let ghm = eval_g(xm + 0.5 * hx);
+        let c_m = 1.0 - h2 * (B1 * gm + BH * (ghp * (h2 * FDM * gm) + ghm * (0.5 + h2 * FD1 * gm)));
+        let c_0 = 2.0 + h2 * (B0 * gc + BH * (ghp + ghm) * (0.5 + h2 * FD0 * gc));
+        let c_p = 1.0 - h2 * (B1 * gp + BH * (ghp * (0.5 + h2 * FD1 * gp) + ghm * (h2 * FDM * gp)));
+        let mut yn = (c_0 * yc - c_p * yp) / c_m;
         let ay = yn.abs();
         if ay > 1.0e100 {
             yn *= 1.0e-100;
@@ -491,6 +587,7 @@ pub fn outer_logderiv_numerov_znet(
         yc = yn;
         gp = gc;
         gc = gm;
+        ghp = ghm;
     }
 
     let dy_dx0 = (-25.0 * y_hist[0] + 48.0 * y_hist[1] - 36.0 * y_hist[2] + 16.0 * y_hist[3]
@@ -727,5 +824,35 @@ mod tests {
             rel < 1.5e-3,
             "H 1s->ep threshold dipole^2 mismatch: got={got:.6}, exact={exact:.6}, rel={rel:.4e}"
         );
+    }
+
+    #[test]
+    fn chawla_o6_numerov_matches_exact_hydrogen_e1_to_n150() {
+        // Exact 250-digit analytical Gordon formula targets up to n=150 (including cancelled 150D->120F).
+        let cases: [(f64, usize, f64, usize, f64); 9] = [
+            (1.0, 0, 2.0, 1, 1.290_266_201_959_863_4),
+            (5.0, 0, 6.0, 1, 12.213_854_774_553_93),
+            (20.0, 1, 22.0, 2, 56.734_451_574_967_444),
+            (50.0, 0, 50.0, 1, 3_749.249_924_984_996),
+            (50.0, 1, 52.0, 2, 309.140_921_639_063_9),
+            (100.0, 0, 101.0, 1, 3_328.267_986_793_752_2),
+            (100.0, 2, 100.0, 3, 14_993.248_480_566_177),
+            (150.0, 0, 150.0, 1, 33_749.249_991_666_48),
+            (150.0, 2, 120.0, 3, 22.782_406_939_009_984),
+        ];
+        let mut cache = RydbergRadialCache::new(0.0, 1.0);
+        for &(n1, l1, n2, l2, exact) in &cases {
+            let direct = radial_e1_rydberg_znet(n1, l1, n2, l2, 0.0, 1.0).abs();
+            let cached = cache.radial_rk(n1, l1, n2, l2, 1).abs();
+            let rel = (direct - exact).abs() / exact;
+            assert!(
+                rel < 5.0e-11,
+                "H ({n1},{l1})->({n2},{l2}) E1 rel_err={rel:.3e} (got={direct:.12}, exact={exact:.12})"
+            );
+            assert!(
+                (direct - cached).abs() / exact < 1.0e-14,
+                "RydbergRadialCache mismatch on ({n1},{l1})->({n2},{l2}): direct={direct:.12}, cached={cached:.12}"
+            );
+        }
     }
 }

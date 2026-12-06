@@ -2312,6 +2312,7 @@ impl DivalentAtom {
             asymptotic_field_shift_mhz: shift_a_mhz + shift_b_mhz,
             c5_ghz_um5,
             c6_ghz_um6,
+            c6_au: None,
             c8_ghz_um8,
             blockade_radius_um: r_b,
             le_roy_radius_um,

@@ -1156,12 +1156,9 @@ pub fn compute_ab_initio_ritz_table_direct_bloch_cc(
         }
         GauntSpace::build(&df_bloch, cs_cc, 1.0e-11, Some(&mask))
     });
-    let mass_amu_sms = cfg.include_sms.then(|| {
-        mass_number.map(f64::from).unwrap_or_else(|| {
-            // Fallback nominal mass number from Z when `mass_number` is unspecified
-            (2.0 * z as f64).max(1.0)
-        })
-    });
+    let mass_amu_sms = cfg
+        .include_sms
+        .then(|| mass_number.unwrap_or_else(|| crate::dcb::nucleus::default_mass_number(z)) as f64);
 
     let mut ground_energies_au = BTreeMap::new();
     for &kap in kappas {

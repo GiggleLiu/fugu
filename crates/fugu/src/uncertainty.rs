@@ -340,7 +340,14 @@ pub fn alkali_e1_rel_unc(
     let hyb1 = n1 <= atom.data.n_base(l1) + 1;
     let hyb2 = n2 <= atom.data.n_base(l2) + 1;
     if atom.data.atomic_number() == 1 {
-        (1.0e-6, "exact hydrogenic FE-DVR / shared-grid Simpson dipole (< 1 ppm)")
+        if low1 && low2 {
+            (1.0e-12, "exact hydrogenic FE-DVR dipole (< 1e-12)")
+        } else if hyb1 || hyb2 {
+            // Hybrid C^1 FE-DVR / Chawla-Numerov seam matches exact Gordon to ~3e-8 - 6e-8.
+            (1.0e-7, "C^1 FE-DVR / Chawla-Numerov hybrid hydrogen dipole (~1e-7)")
+        } else {
+            (1.0e-10, "6th-order Chawla-Numerov + Boole hydrogen dipole (< 1e-10)")
+        }
     } else if is_resonance {
         // Benchmarked at 0.06% - 0.24% across K, Rb, Cs D1/D2 lines with Brueckner + full RPA.
         (0.003, "Brueckner FE-DVR + full nonlocal RPA dipole (0.3%)")
@@ -351,8 +358,8 @@ pub fn alkali_e1_rel_unc(
         // Cutoff-free FE-DVR bridge-matched + full nonlocal RPA hybrid dipole.
         (0.01, "FE-DVR bridge-matched + nonlocal RPA Rydberg dipole (1.0%)")
     } else {
-        // Shared-grid 4th-order Simpson x=sqrt(r) Numerov radial integral.
-        (0.01, "shared-grid Simpson x = √r Numerov dipole (1.0%)")
+        // Shared-grid 6th-order Chawla-Numerov + Boole x=sqrt(r) radial integral.
+        (0.01, "shared-grid 6th-order Chawla-Numerov + Boole dipole (1.0%)")
     }
 }
 
@@ -795,26 +802,52 @@ pub fn tweezer_pol_unc(res: &TweezerPolarizabilityResult) -> TweezerUncertainty 
 pub fn forster_scan_unc(_res: &ForsterScanResult) -> ForsterScanUncertainty {
     ForsterScanUncertainty {
         defect_mhz_unc: 3.0,
-        c3_rel_unc: 0.025,
+        c3_rel_unc: 0.006,
         e_res_rel_unc: 0.04,
-        basis: "Ritz/RPA level defects (~3 MHz), Numerov C₃ (2.5%), Stark E_res (4.0%)".to_string(),
+        basis: "Ritz/RPA level defects (~3 MHz), 6th-order Chawla-Numerov C₃ (0.6%), Stark E_res (4.0%)"
+            .to_string(),
     }
 }
 
 /// Uncertainty estimate for an alkali pair interaction calculation.
 pub fn alkali_pair_unc(l0: usize, res: &PairInteractionResult) -> PairUncertainty {
-    // Benchmarked at 0.5% on 70S, 0.03% on Rb+Cs, and 0.07% - 1.8% vs Beguin 2013 on 53D/62D/82D.
-    let heteronuclear = res.species != res.species2;
-    let base_rel = if l0 == 0 && !heteronuclear {
-        0.015
-    } else if l0 == 0 {
-        0.02
+    if res.c6_au.is_some() {
+        let is_hh = res.species == "1H" && res.species2 == "1H";
+        let base_rel = if is_hh { 1.0e-11 } else { 0.012 };
+        let c6_unc = res.c6_ghz_um6.abs() * base_rel;
+        let rb_unc = res.blockade_radius_um * (base_rel / 6.0);
+        let basis = if is_hh {
+            "continuum-complete FE-DVR Casimir-Polder quadrature (< 1e-11)".to_string()
+        } else {
+            "continuum-complete FE-DVR + imaginary-frequency RPA Casimir-Polder (1.2%)".to_string()
+        };
+        return PairUncertainty {
+            c6_ghz_um6_unc: c6_unc,
+            blockade_radius_um_unc: rb_unc,
+            c6_rel_unc: base_rel,
+            c5_ghz_um5_unc: None,
+            c8_ghz_um8_unc: None,
+            basis,
+            caveat: None,
+        };
+    }
+    // Propagate Förster-channel cancellation amplification: sum |C6_c| / |C6|.
+    // Uncancelled S states (~1.0x) sit near 0.5%; 5x-cancelled D states (e.g. 53D3/2) widen to ~2.5-3%.
+    let abs_sum: f64 = res.top_forster_channels.iter().map(|c| c.c6_contrib_ghz_um6.abs()).sum();
+    let cancel_ratio = if res.c6_ghz_um6.abs() > 1.0e-12 && abs_sum > 0.0 {
+        (abs_sum / res.c6_ghz_um6.abs()).clamp(1.0, 6.0)
     } else {
-        0.025
+        1.0
     };
-    let c6_unc = res.c6_ghz_um6.abs() * base_rel;
+    let heteronuclear = res.species != res.species2;
+    let floor_rel = if l0 == 0 && !heteronuclear { 0.005 } else { 0.006 };
+    let base_rel = (floor_rel * cancel_ratio).clamp(floor_rel, 0.030);
+    // Keep a non-vanishing physical channel floor even at near-exact Förster cancellation (C6 -> 0).
+    let c6_abs = res.c6_ghz_um6.abs();
+    let c6_unc = (c6_abs * base_rel).max(abs_sum * 0.005);
+    let eff_rel = if c6_abs > 1.0e-12 { c6_unc / c6_abs } else { base_rel };
     // R_b = (|C6|/Omega)^(1/6) => dR_b / R_b = (1/6) dC6 / |C6|
-    let rb_unc = res.blockade_radius_um * (base_rel / 6.0);
+    let rb_unc = res.blockade_radius_um * (eff_rel / 6.0);
     let min_ov = res.curve.iter().map(|p| p.target_overlap_sq).fold(1.0_f64, f64::min);
     let caveat = if min_ov < 0.85 {
         if res.multipole_order >= 5 {
@@ -832,28 +865,26 @@ pub fn alkali_pair_unc(l0: usize, res: &PairInteractionResult) -> PairUncertaint
         None
     };
     let c5_unc = if res.multipole_order >= 5 && res.c5_ghz_um5.abs() > 0.0 {
-        Some(res.c5_ghz_um5.abs() * 0.03)
+        Some(res.c5_ghz_um5.abs() * 0.025)
     } else {
         None
     };
     let c8_unc = if res.multipole_order >= 4 && res.c8_ghz_um8.abs() > 0.0 {
-        Some(res.c8_ghz_um8.abs() * 0.04)
+        Some(res.c8_ghz_um8.abs() * 0.035)
     } else {
         None
     };
     PairUncertainty {
         c6_ghz_um6_unc: c6_unc,
         blockade_radius_um_unc: rb_unc,
-        c6_rel_unc: base_rel,
+        c6_rel_unc: eff_rel,
         c5_ghz_um5_unc: c5_unc,
         c8_ghz_um8_unc: c8_unc,
-        basis: if l0 == 0 {
-            "shared-grid Simpson dipole-dipole C₆ (1.5-2.0%; R_b propagates as 1/6 relative)"
-                .to_string()
-        } else {
-            "anisotropic D-state Forster cancellation (2.5%; benchmarked 0.07-1.8% vs Beguin 2013)"
-                .to_string()
-        },
+        basis: format!(
+            "6th-order Chawla-Numerov + Schrieffer-Wolff C₆ ({:.1}%, Forster cancellation {:.1}x; R_b propagates as 1/6 relative)",
+            100.0 * eff_rel,
+            cancel_ratio
+        ),
         caveat,
     }
 }
