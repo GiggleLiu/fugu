@@ -19,6 +19,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+
+from pages.precision import fugu_value, load_rows, precision_warnings, render_precision_table  # noqa: E402
 
 DEFAULT_BASE_URL = "https://giggleliu.github.io/fugu"
 
@@ -34,19 +37,19 @@ DOCS = [
         "fugu-manual.pdf",
         "Reference",
         "Command-line manual",
-        "Every subcommand, flag, unit, JSON schema, Rust library API, and live 65-case conformance scorecard.",
+        "Every command, flag, unit and JSON output, the Rust library API, and the live conformance scorecard.",
     ),
     (
         "fugu-tutorial.pdf",
         "Tutorial",
         "fugu by example",
-        "Worked Rydberg array and trapped-ion workflows from optical tweezers and blockade gates to 88Sr parity, 171Yb FJ MQDT, 40Ca+/88Sr+ ions, fit-mqdt, and ab initio two-electron CI+RPA.",
+        "Worked lab workflows: optical tweezers and magic wavelengths, Rydberg blockade gates, alkaline-earth and Yb Rydberg series, and trapped-ion qubits.",
     ),
     (
         "fugu-note.pdf",
         "Physics note",
         "Algorithms and validation",
-        "FE-DVR, ZORA/4c DCB-QED, focal CBS-EA-CCSD(T), direct threshold Bloch EA-CCSD(T)+PP QDT, divalent Bloch-MQDT, open-core 2v+3p1h/4p1h MR-RPA clocks, pole-safe MQDT, and holdout validation.",
+        "How fugu computes each quantity, the methods behind it, and how every result is validated against experiment.",
     ),
 ]
 
@@ -61,6 +64,52 @@ OPEN_ICON = (
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
     '<path d="M5.5 3.5h7v7M12.5 3.5L3.5 12.5"/></svg>'
 )
+
+
+TASK_CARDS = [
+    ("Optical trap: tune-out wavelength", ["tuneout", "87Rb", "--state", "5S1/2_F2"]),
+    ("Blockade: Rydberg pair C\u2086", ["pair", "87Rb", "70S1/2"]),
+    ("Rydberg lifetime at 300 K", ["lifetime", "87Rb", "70S1/2"]),
+    ("Clock magic wavelength", ["tuneout", "88Sr"]),
+]
+
+TASK_OUTPUT_LINES = 12
+
+
+def render_task_cards(fugu_bin: Path | None) -> str:
+    cards = []
+    for title, args in TASK_CARDS:
+        cmd = "fugu " + " ".join(args)
+        out_html = '<p class="task-empty">Output captured at release build.</p>'
+        if fugu_bin is not None:
+            try:
+                out = subprocess.run(
+                    [str(fugu_bin), *args], cwd=ROOT, check=True, capture_output=True, text=True, timeout=900
+                ).stdout
+                lines = [ln.rstrip() for ln in out.splitlines() if ln.strip()][:TASK_OUTPUT_LINES]
+                out_html = f'<pre class="task-out">{html.escape(chr(10).join(lines))}</pre>'
+            except Exception as exc:  # keep the site buildable
+                print(f"warning: task card '{cmd}' failed: {exc}", file=sys.stderr)
+        cards.append(
+            f'<article class="task-card"><h3>{html.escape(title)}</h3>'
+            f'<pre class="task-cmd">$ {html.escape(cmd)}</pre>{out_html}</article>'
+        )
+    return (
+        '<section aria-labelledby="tasks-heading">\n'
+        '      <div class="section-head"><h2 id="tasks-heading">What you can compute</h2></div>\n'
+        f'      <div class="task-grid">{"".join(cards)}</div>\n'
+        "    </section>"
+    )
+
+
+def load_snapshot(path: Path) -> dict | None:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        print(f"warning: baseline snapshot {path} not found; ARC/PairInteraction columns show n/a", file=sys.stderr)
+    except json.JSONDecodeError as exc:
+        print(f"warning: baseline snapshot {path} unreadable ({exc}); columns show n/a", file=sys.stderr)
+    return None
 
 
 def read_version() -> str:
@@ -232,6 +281,24 @@ def render_page(
     )
 
 
+CATALOG_CSV_KINDS = ("levels", "transitions", "polarizability", "rydberg")
+
+
+def missing_catalog_csvs(cat_out: Path) -> list[str]:
+    """Data-sheet CSVs named by catalog.json that catalog-export did not write into `cat_out`."""
+    try:
+        species = json.loads((cat_out / "catalog.json").read_text(encoding="utf-8")).get("species", [])
+    except (OSError, json.JSONDecodeError):
+        return ["catalog.json"]
+    missing = []
+    for sp in species:
+        stem = Path(sp.get("file", "")).stem
+        for name in [f"{stem}.json"] + [f"{stem}-{k}.csv" for k in CATALOG_CSV_KINDS]:
+            if not (cat_out / name).is_file():
+                missing.append(name)
+    return missing
+
+
 def resolve_fugu_bin(
     explicit_bin: Path | None, releases_dir: Path | None
 ) -> tuple[Path | None, tempfile.TemporaryDirectory[str] | None]:
@@ -278,6 +345,9 @@ def main() -> int:
     parser.add_argument("--require-releases", action="store_true", help="Fail if any target archive is missing")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="Public base URL of the GitHub Pages site")
     parser.add_argument("--out", type=Path, default=ROOT / "_site", help="Output directory")
+    parser.add_argument("--baselines", type=Path, default=ROOT / "benchmarks" / "baselines.json", help="ARC/PairInteraction snapshot")
+    parser.add_argument("--rows", type=Path, default=ROOT / "benchmarks" / "precision_rows.json", help="Precision comparison rows")
+    parser.add_argument("--no-fugu", action="store_true", help="Skip running fugu (fast local preview)")
     args = parser.parse_args()
 
     base_url = args.base_url.rstrip("/")
@@ -402,6 +472,22 @@ def main() -> int:
 
     base_tpl = (PAGES_DIR / "template.html").read_text(encoding="utf-8")
 
+    fugu_bin, tmp_dir = (None, None) if args.no_fugu else resolve_fugu_bin(args.fugu_bin, args.releases_dir)
+    if fugu_bin is None and args.require_releases:
+        print("error: could not locate runnable fugu binary", file=sys.stderr)
+        return 1
+    rows = load_rows(args.rows)
+    fugu_cells = None if fugu_bin is None else {r.id: fugu_value(r, fugu_bin) for r in rows}
+    snapshot = load_snapshot(args.baselines)
+    warnings_list = precision_warnings(rows, fugu_cells, snapshot)
+    for w in warnings_list:
+        print(f"warning: precision table: {w}", file=sys.stderr)
+    if args.require_releases and any(": fugu" in w for w in warnings_list):
+        print("error: fugu failed on precision rows in a release build", file=sys.stderr)
+        return 1
+    precision_html = render_precision_table(rows, fugu_cells, snapshot, fugu_version=version, commit=commit)
+    task_cards_html = render_task_cards(fugu_bin)
+
     home_styles, home_content, home_scripts = parse_fragment(PAGES_DIR / "home.html")
     home_content = (
         home_content.replace("__BASE_URL__", html.escape(base_url))
@@ -409,15 +495,15 @@ def main() -> int:
         .replace("__LINUX_DOWNLOADS__", render_download_items(by_os["linux"]))
         .replace("__WINDOWS_DOWNLOADS__", render_download_items(by_os["windows"]))
         .replace("__DOC_CARDS__", render_doc_cards(docs_info))
+        .replace("__PRECISION_TABLE__", precision_html)
+        .replace("__TASK_CARDS__", task_cards_html)
     )
     home_lead = (
-        "Pure-Rust atomic structure library, CLI, and browser WebAssembly engine for neutral-atom, "
-        "trapped-ion, and optical-clock physics. Unites millisecond calibrated alkali, trapped-ion, "
-        "high-L divalent MQDT, order-5 blockade, planar Casimir-Polder, and Green's-function Rydberg "
-        "dimer solvers with a zero-fit four-component DCB-QED engine (<code>fugu dcb</code>: focal "
-        "<code>CBS-EA-CCSD(T)</code>, direct threshold Bloch <code>EA-CCSD(T)+PP</code> QDT, "
-        "divalent Bloch-MQDT, and open-core <code>2v+3p1h/4p1h</code> MR-RPA clocks) in one "
-        "self-contained binary."
+        "Precision atomic structure for 28 atoms and ions, in one binary: trap and magic "
+        "wavelengths, polarizabilities, linewidths, Rydberg interactions and lifetimes, benchmarked "
+        "against experiment side by side with ARC and PairInteraction."
+        '<span class="hero-ctas"><a class="primary" href="#install-heading">Install</a>'
+        '<a href="catalog/">Browse the catalog</a></span>'
     )
     page = render_page(
         base_tpl,
@@ -446,15 +532,17 @@ def main() -> int:
         cat_out.mkdir(parents=True, exist_ok=True)
         cat_styles, cat_content, cat_scripts = parse_fragment(cat_frag)
         cat_lead = (
-            "Reproducible, 1&sigma; uncertainty-annotated AMO atomic properties catalog across all "
-            "28 built-in isotopes and trapped ions: laser cooling, dynamic polarizabilities, "
-            "optical-tweezer coherence, Raman and Rydberg pulse budgets, F&ouml;rster landscapes, "
-            "JSON/CSV exports, and live in-browser <code>fugu</code> WebAssembly calculators."
+            "Atomic-property data sheets for all 28 built-in atoms and ions: levels, transitions, "
+            "polarizabilities, magic and tune-out wavelengths, and Rydberg series. Every number is "
+            "fugu's own result, with its 1&sigma; uncertainty where fugu has one and an <em>ab initio</em> or "
+            "<em>semi-empirical</em> tag; a cited measurement appears in brackets only where it is "
+            "more accurate. Download each sheet as CSV or JSON with the <code>fugu</code> command "
+            "behind every row, or run the in-browser WebAssembly calculator."
         )
         cat_page = render_page(
             base_tpl,
-            title=f"fugu v{version} · AMO Atomic Properties Catalog",
-            description="Interactive AMO atomic properties catalog across 28 isotopes with 1-sigma uncertainties, CSV/JSON exports, and live browser WebAssembly calculators.",
+            title=f"fugu v{version} · AMO atomic-property data sheets",
+            description="Atomic-property data sheets for 28 atoms and ions with 1-sigma uncertainties, method tags, cited references, CSV/JSON downloads, and a live WebAssembly calculator.",
             lead_html=cat_lead,
             asset_prefix="../",
             home_href="../",
@@ -480,7 +568,6 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 1
-        fugu_bin, tmp_dir = resolve_fugu_bin(args.fugu_bin, args.releases_dir)
         try:
             if fugu_bin is not None:
                 subprocess.run(
@@ -488,12 +575,12 @@ def main() -> int:
                     cwd=ROOT,
                     check=True,
                 )
-            elif args.require_releases:
-                print(
-                    "error: could not locate runnable fugu binary to export _site/catalog/catalog.json",
-                    file=sys.stderr,
-                )
-                return 1
+                missing_csv = missing_catalog_csvs(cat_out)
+                for name in missing_csv:
+                    print(f"warning: catalog-export did not write {name}", file=sys.stderr)
+                if missing_csv and args.require_releases:
+                    print("error: catalog data sheets incomplete", file=sys.stderr)
+                    return 1
         finally:
             if tmp_dir is not None:
                 tmp_dir.cleanup()

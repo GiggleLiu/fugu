@@ -1,0 +1,64 @@
+{
+  "87Rb": {
+    "tuneout.5S1/2_F2.wavelength_nm": {
+      "value": 790.032388,
+      "unc": 3.2e-05,
+      "citation": "Leonard et al., PRA 92, 052501 (2015)"
+    },
+    "tuneout.5S1/2_F1.wavelength_nm": {
+      "value": 790.01858,
+      "unc": 0.00023,
+      "citation": "Schmidt et al., PRA 93, 022507 (2016)"
+    },
+    "pol.5S1/2.alpha_scalar_au@static": {
+      "value": 319.8,
+      "unc": null,
+      "citation": "Gregoire et al., PRA 92, 052513 (2015)"
+    },
+    "transitions.5S1/2-5P1/2.reduced_e1_ea0": {
+      "value": 4.232,
+      "unc": null,
+      "citation": "Steck, Rubidium 87 D Line Data (from measured lifetime)"
+    },
+    "transitions.5S1/2-5P3/2.reduced_e1_ea0": {
+      "value": 5.978,
+      "unc": null,
+      "citation": "Steck, Rubidium 87 D Line Data (from measured lifetime)"
+    }
+  },
+  "39K": {
+    "tuneout.4S1/2.wavelength_nm": {
+      "value": 768.9712,
+      "unc": 0.0015,
+      "citation": "Holmgren et al., PRA 86, 013401 (2012)"
+    }
+  },
+  "7Li": {
+    "pol.2S1/2.alpha_scalar_au@static": {
+      "value": 164.2,
+      "unc": 1.1,
+      "citation": "Miffre et al., EPJD 38, 353 (2006)"
+    }
+  },
+  "23Na": {
+    "pol.3S1/2.alpha_scalar_au@static": {
+      "value": 162.7,
+      "unc": 0.8,
+      "citation": "Ekstrom et al., PRA 51, 3883 (1995)"
+    }
+  },
+  "133Cs": {
+    "pol.6S1/2.alpha_scalar_au@static": {
+      "value": 400.8,
+      "unc": null,
+      "citation": "Gregoire et al., PRA 92, 052513 (2015)"
+    }
+  },
+  "88Sr": {
+    "clock.1S0-3P0.magic_wavelength_nm": {
+      "value": 813.428,
+      "unc": null,
+      "citation": "Ludlow et al., Science 319, 1805 (2008)"
+    }
+  }
+}

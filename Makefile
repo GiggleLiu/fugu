@@ -1,6 +1,6 @@
 # fugu: build, test, and documentation. Run from the repository root.
 .PHONY: help build install uninstall test fmt fmt-check clippy check \
-        manual tutorial note docs pages wasm catalog clean
+        manual tutorial note docs pages wasm catalog clean compare-baselines pages-test
 
 DOCS_OUT := docs/build
 PYTHON ?= python3
@@ -29,7 +29,10 @@ fmt-check:
 clippy:
 	cargo clippy --workspace --all-targets -- -D warnings
 
-check: fmt-check clippy test  ## fmt, clippy, and tests
+check: fmt-check clippy test pages-test  ## fmt, clippy, Rust tests, and site tests
+
+pages-test:  ## Run the release-site Python tests (precision table, baselines, catalog plot)
+	$(PYTHON) -m unittest discover -s pages/tests -t .
 
 manual: build  ## Build docs/build/fugu-manual.pdf from live CLI reference and benchmarks
 	@mkdir -p $(DOCS_OUT) target/manual
@@ -55,9 +58,14 @@ pages: docs  ## Assemble the single-page release site and PDFs into _site/
 wasm:  ## Build zero-dependency browser WebAssembly calculator module
 	cargo build --release --target wasm32-unknown-unknown -p fugu-wasm
 
-catalog: build wasm  ## Assemble unified site and 27-species AMO Catalog + WASM into _site/
+catalog: build wasm  ## Assemble unified site and 28-species atomic-property data-sheet catalog + WASM into _site/
 	$(PYTHON) pages/build.py --docs-dir $(DOCS_OUT) --out _site
 
 clean:
 	cargo clean
 	rm -rf $(DOCS_OUT) target/manual _site
+
+compare-baselines:  ## Regenerate benchmarks/baselines.json from pinned ARC/PairInteraction (needs network; isolated venv)
+	$(PYTHON) -m venv target/baselines-venv
+	target/baselines-venv/bin/pip install -q -r tools/baselines-requirements.txt
+	target/baselines-venv/bin/python tools/compare_baselines.py --rows benchmarks/precision_rows.json --out benchmarks/baselines.json

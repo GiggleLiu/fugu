@@ -2068,6 +2068,55 @@ pub fn build_builtin_mqdt_fit_input(data: &AtomData, series: &str) -> Result<Mqd
     })
 }
 
+/// Build a coupled `1D2,3D2` fit problem whose training set is the catalog's
+/// measured anchor energies (e.g. Vaillant 2024 for 88Sr, Peper 2025 for 174Yb)
+/// rather than levels evaluated from the shipped MQDT model.
+pub fn build_anchor_mqdt_fit_input(data: &AtomData, series: &str) -> Result<MqdtFitInput> {
+    let mut fit_in = build_builtin_mqdt_fit_input(data, series)?;
+    if fit_in.kind != MqdtFitKind::CoupledD2 {
+        anyhow::bail!("--from-anchors supports only the coupled 1D2,3D2 series");
+    }
+    let cd = data.mqdt.as_ref().and_then(|m| m.coupled_d2.as_ref()).ok_or_else(|| {
+        anyhow::anyhow!("species {} has no coupled 1D2/3D2 anchors", data.species)
+    })?;
+    let mut train = Vec::new();
+    for (s, anchors) in [(0usize, &cd.anchors_1d2), (1usize, &cd.anchors_3d2)] {
+        for a in anchors.iter() {
+            let n = a[0].round() as usize;
+            train.push(MqdtLevelPoint {
+                id: format!("{}_{}D2", n, 2 * s + 1),
+                n,
+                s,
+                energy_cm: a[1],
+                uncertainty_cm: if n <= 11 { 0.05 } else { 0.002 },
+            });
+        }
+    }
+    train.sort_by(|a, b| a.energy_cm.total_cmp(&b.energy_cm));
+    if let Some(first) = train.first() {
+        let nu_lo = (fit_in.r_mu_cm / (fit_in.ip_cm - first.energy_cm).max(1.0)).sqrt() - 0.8;
+        fit_in.nu_window[0] = nu_lo.max(3.5);
+    }
+    if let Some(n_max) = train.iter().map(|t| t.n).max() {
+        fit_in.nu_window[1] = fit_in.nu_window[1].max(n_max as f64 + 2.0);
+    }
+    fit_in.train_levels = train;
+    fit_in.query_levels.clear();
+    Ok(fit_in)
+}
+
+/// Move training levels with `n > n_max` into the query set. Returns the
+/// held-out levels so their measured energies can score the predictions.
+pub fn split_train_n_max(fit_in: &mut MqdtFitInput, n_max: usize) -> Vec<MqdtLevelPoint> {
+    let (keep, held): (Vec<_>, Vec<_>) =
+        fit_in.train_levels.drain(..).partition(|lv| lv.n <= n_max);
+    fit_in.train_levels = keep;
+    for lv in &held {
+        fit_in.query_levels.push(MqdtQueryPoint { id: lv.id.clone(), n: lv.n, s: lv.s });
+    }
+    held
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -1,0 +1,1003 @@
+{
+ "class": "divalent",
+ "header": {
+  "I": 0.5,
+  "Z": 70,
+  "core_file": null,
+  "mass": 170.9363315,
+  "z_net": 1
+ },
+ "levels": [
+  {
+   "cells": [],
+   "omitted": [
+    {
+     "quantity": "energy_cm",
+     "reason": "input value (NIST); no ab initio mode"
+    },
+    {
+     "quantity": "lifetime_us",
+     "reason": "no E1 radiative decay channel to a lower state"
+    },
+    {
+     "quantity": "lande_gj",
+     "reason": "no Lande g_J for state"
+    }
+   ],
+   "state": "6_1S0"
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu tuneout 171Yb --ab-initio-ci --zero-shot --json",
+     "json_path": "e_3p0_cm",
+     "key": "levels.6_3P0.energy_cm",
+     "method": "ab_initio",
+     "reference": {
+      "citation": "NIST ASD",
+      "unc": 0.01,
+      "value": 17288.439
+     },
+     "unc": null,
+     "unit": "cm-1",
+     "value": 17191.715486689336
+    }
+   ],
+   "omitted": [
+    {
+     "quantity": "lifetime_us",
+     "reason": "no E1 radiative decay channel to a lower state"
+    },
+    {
+     "quantity": "lande_gj",
+     "reason": "no Lande g_J for state"
+    }
+   ],
+   "state": "6_3P0"
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu lifetime 171Yb 6_3P1 --temp 0 --json",
+     "json_path": "tau_radiative_us",
+     "key": "levels.6_3P1.lifetime_us",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.051542945273223166,
+     "unit": "us",
+     "value": 0.8590490878870528
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu level 171Yb 6_3P1 --json",
+     "json_path": "lande_gj",
+     "key": "levels.6_3P1.lande_gj",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": null,
+     "unit": "1",
+     "value": 1.50115965218128
+    }
+   ],
+   "omitted": [
+    {
+     "quantity": "energy_cm",
+     "reason": "input value (NIST); no ab initio mode"
+    }
+   ],
+   "state": "6_3P1"
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu level 171Yb 6_3P2 --json",
+     "json_path": "lande_gj",
+     "key": "levels.6_3P2.lande_gj",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": null,
+     "unit": "1",
+     "value": 1.50115965218128
+    }
+   ],
+   "omitted": [
+    {
+     "quantity": "energy_cm",
+     "reason": "input value (NIST); no ab initio mode"
+    },
+    {
+     "quantity": "lifetime_us",
+     "reason": "no E1 radiative decay channel to a lower state"
+    }
+   ],
+   "state": "6_3P2"
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu lifetime 171Yb 5_3D1 --temp 0 --json",
+     "json_path": "tau_radiative_us",
+     "key": "levels.5_3D1.lifetime_us",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.019700422174482618,
+     "unit": "us",
+     "value": 0.3283403695747103
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu level 171Yb 5_3D1 --json",
+     "json_path": "lande_gj",
+     "key": "levels.5_3D1.lande_gj",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": null,
+     "unit": "1",
+     "value": 0.49884034781872
+    }
+   ],
+   "omitted": [
+    {
+     "quantity": "energy_cm",
+     "reason": "input value (NIST); no ab initio mode"
+    }
+   ],
+   "state": "5_3D1"
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu lifetime 171Yb 5_3D2 --temp 0 --json",
+     "json_path": "tau_radiative_us",
+     "key": "levels.5_3D2.lifetime_us",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.01735594073454649,
+     "unit": "us",
+     "value": 0.28926567890910815
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu level 171Yb 5_3D2 --json",
+     "json_path": "lande_gj",
+     "key": "levels.5_3D2.lande_gj",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": null,
+     "unit": "1",
+     "value": 1.16705321739376
+    }
+   ],
+   "omitted": [
+    {
+     "quantity": "energy_cm",
+     "reason": "input value (NIST); no ab initio mode"
+    }
+   ],
+   "state": "5_3D2"
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu tuneout 171Yb --ab-initio-ci --zero-shot --json",
+     "json_path": "e_1p1_cm",
+     "key": "levels.6_1P1.energy_cm",
+     "method": "ab_initio",
+     "reference": {
+      "citation": "NIST ASD",
+      "unc": 0.01,
+      "value": 25068.222
+     },
+     "unc": null,
+     "unit": "cm-1",
+     "value": 25584.223370508866
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu lifetime 171Yb 6_1P1 --temp 0 --json",
+     "json_path": "tau_radiative_us",
+     "key": "levels.6_1P1.lifetime_us",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.000327761375344625,
+     "unit": "us",
+     "value": 0.005462689589077084
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu level 171Yb 6_1P1 --json",
+     "json_path": "lande_gj",
+     "key": "levels.6_1P1.lande_gj",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": null,
+     "unit": "1",
+     "value": 1.0
+    }
+   ],
+   "omitted": [],
+   "state": "6_1P1"
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu lifetime 171Yb 5_3D3 --temp 0 --json",
+     "json_path": "tau_radiative_us",
+     "key": "levels.5_3D3.lifetime_us",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.034280692802960824,
+     "unit": "us",
+     "value": 0.5713448800493471
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu level 171Yb 5_3D3 --json",
+     "json_path": "lande_gj",
+     "key": "levels.5_3D3.lande_gj",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": null,
+     "unit": "1",
+     "value": 1.33410643478752
+    }
+   ],
+   "omitted": [
+    {
+     "quantity": "energy_cm",
+     "reason": "input value (NIST); no ab initio mode"
+    }
+   ],
+   "state": "5_3D3"
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu lifetime 171Yb 5_1D2 --temp 0 --json",
+     "json_path": "tau_radiative_us",
+     "key": "levels.5_1D2.lifetime_us",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.16102989556025019,
+     "unit": "us",
+     "value": 2.6838315926708365
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu level 171Yb 5_1D2 --json",
+     "json_path": "lande_gj",
+     "key": "levels.5_1D2.lande_gj",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": null,
+     "unit": "1",
+     "value": 1.0
+    }
+   ],
+   "omitted": [
+    {
+     "quantity": "energy_cm",
+     "reason": "input value (NIST); no ab initio mode"
+    }
+   ],
+   "state": "5_1D2"
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu lifetime 171Yb 7_3S1 --temp 0 --json",
+     "json_path": "tau_radiative_us",
+     "key": "levels.7_3S1.lifetime_us",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.0013014906327262637,
+     "unit": "us",
+     "value": 0.02169151054543773
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu level 171Yb 7_3S1 --json",
+     "json_path": "lande_gj",
+     "key": "levels.7_3S1.lande_gj",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": null,
+     "unit": "1",
+     "value": 2.00231930436256
+    }
+   ],
+   "omitted": [
+    {
+     "quantity": "energy_cm",
+     "reason": "input value (NIST); no ab initio mode"
+    }
+   ],
+   "state": "7_3S1"
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu lifetime 171Yb 7_1S0 --temp 0 --json",
+     "json_path": "tau_radiative_us",
+     "key": "levels.7_1S0.lifetime_us",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.002189850035261944,
+     "unit": "us",
+     "value": 0.03649750058769907
+    }
+   ],
+   "omitted": [
+    {
+     "quantity": "energy_cm",
+     "reason": "input value (NIST); no ab initio mode"
+    },
+    {
+     "quantity": "lande_gj",
+     "reason": "no Lande g_J for state"
+    }
+   ],
+   "state": "7_1S0"
+  }
+ ],
+ "pair_curve": [
+  {
+   "energy_shift_mhz": -0.797461995585279,
+   "r_um": 3.5
+  },
+  {
+   "energy_shift_mhz": -0.2320331130340081,
+   "r_um": 4.3
+  },
+  {
+   "energy_shift_mhz": -0.0833687622020347,
+   "r_um": 5.1
+  }
+ ],
+ "polarizability": {
+  "cells": [
+   {
+    "bracket": false,
+    "cmd": "fugu pol 171Yb 6_1S0 --wavelength 0 --json",
+    "json_path": "alpha_scalar_au",
+    "key": "pol.6_1S0.alpha_scalar_au@static",
+    "method": "ab_initio",
+    "reference": null,
+    "unc": 7.296602422125028,
+    "unit": "a0^3",
+    "value": 145.91950634441235
+   },
+   {
+    "bracket": false,
+    "cmd": "fugu pol 171Yb 6_1S0 --wavelength 813 --json",
+    "json_path": "alpha_scalar_au",
+    "key": "pol.6_1S0.alpha_scalar_au@813",
+    "method": "ab_initio",
+    "reference": null,
+    "unc": 9.423295764430081,
+    "unit": "a0^3",
+    "value": 188.4562039168332
+   },
+   {
+    "bracket": false,
+    "cmd": "fugu pol 171Yb 6_1S0 --wavelength 1064 --json",
+    "json_path": "alpha_scalar_au",
+    "key": "pol.6_1S0.alpha_scalar_au@1064",
+    "method": "ab_initio",
+    "reference": null,
+    "unc": 8.390918924493814,
+    "unit": "a0^3",
+    "value": 167.80747220593017
+   },
+   {
+    "bracket": false,
+    "cmd": "fugu pol 171Yb 6_3P0 --wavelength 0 --json",
+    "json_path": "alpha_scalar_au",
+    "key": "pol.6_3P0.alpha_scalar_au@static",
+    "method": "ab_initio",
+    "reference": null,
+    "unc": 14.53957501985561,
+    "unit": "a0^3",
+    "value": 290.78520642271224
+   },
+   {
+    "bracket": false,
+    "cmd": "fugu pol 171Yb 6_3P0 --wavelength 813 --json",
+    "json_path": "alpha_scalar_au",
+    "key": "pol.6_3P0.alpha_scalar_au@813",
+    "method": "ab_initio",
+    "reference": null,
+    "unc": 5.249707193694853,
+    "unit": "a0^3",
+    "value": 104.97671084058726
+   },
+   {
+    "bracket": false,
+    "cmd": "fugu pol 171Yb 6_3P0 --wavelength 1064 --json",
+    "json_path": "alpha_scalar_au",
+    "key": "pol.6_3P0.alpha_scalar_au@1064",
+    "method": "ab_initio",
+    "reference": null,
+    "unc": 17.082629359971573,
+    "unit": "a0^3",
+    "value": -341.6472302114577
+   },
+   {
+    "bracket": false,
+    "cmd": "fugu tuneout 171Yb --ab-initio-ci --zero-shot --json",
+    "json_path": "magic_wavelength_nm",
+    "key": "clock.1S0-3P0.magic_wavelength_nm",
+    "method": "ab_initio",
+    "reference": null,
+    "unc": 7.561418774222156,
+    "unit": "nm",
+    "value": 756.1418774222157
+   }
+  ],
+  "curve": [
+   {
+    "alpha_scalar_au": 344.8770273795344,
+    "sigma": 17.244116710125475,
+    "wavelength_nm": 500.0
+   },
+   {
+    "alpha_scalar_au": 260.70486552266453,
+    "sigma": 13.035594284306521,
+    "wavelength_nm": 600.0
+   },
+   {
+    "alpha_scalar_au": 210.96120771713214,
+    "sigma": 10.548494157022878,
+    "wavelength_nm": 700.0
+   },
+   {
+    "alpha_scalar_au": 190.3293350128657,
+    "sigma": 9.516947540738444,
+    "wavelength_nm": 800.0
+   },
+   {
+    "alpha_scalar_au": 178.66506536194842,
+    "sigma": 8.933765445154782,
+    "wavelength_nm": 900.0
+   },
+   {
+    "alpha_scalar_au": 171.24992633087953,
+    "sigma": 8.563030669564222,
+    "wavelength_nm": 1000.0
+   },
+   {
+    "alpha_scalar_au": 166.18391071366136,
+    "sigma": 8.30974617706725,
+    "wavelength_nm": 1100.0
+   },
+   {
+    "alpha_scalar_au": 162.54438499884844,
+    "sigma": 8.12778221987419,
+    "wavelength_nm": 1200.0
+   },
+   {
+    "alpha_scalar_au": 159.82969383483666,
+    "sigma": 7.992057222981602,
+    "wavelength_nm": 1300.0
+   },
+   {
+    "alpha_scalar_au": 157.7446656962819,
+    "sigma": 7.887813383070601,
+    "wavelength_nm": 1400.0
+   },
+   {
+    "alpha_scalar_au": 156.10503590584952,
+    "sigma": 7.805837986083541,
+    "wavelength_nm": 1500.0
+   },
+   {
+    "alpha_scalar_au": 154.79031904451946,
+    "sigma": 7.740107121469873,
+    "wavelength_nm": 1600.0
+   }
+  ],
+  "markers": [
+   {
+    "kind": "magic",
+    "wavelength_nm": 756.1418774222157
+   }
+  ],
+  "omitted": []
+ },
+ "rydberg": [
+  {
+   "intermediate": "n/a",
+   "rows": [
+    {
+     "cells": [
+      {
+       "bracket": false,
+       "cmd": "fugu level 171Yb 30_F1/2 --json",
+       "json_path": "binding_energy_cm",
+       "key": "rydberg.S_F=1/2.30.binding_energy_cm",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": 0.00013342563807926082,
+       "unit": "cm-1",
+       "value": 117.81499704415182
+      },
+      {
+       "bracket": false,
+       "cmd": "fugu level 171Yb 30_F1/2 --json",
+       "json_path": "nu",
+       "key": "rydberg.S_F=1/2.30.nu",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": null,
+       "unit": "",
+       "value": 30.51941333513814
+      },
+      {
+       "bracket": false,
+       "cmd": "fugu pair 171Yb 30_F1/2 --r-min 8 --r-max 8 --steps 1 --dn 3 --json",
+       "json_path": "c6_ghz_um6",
+       "key": "rydberg.S_F=1/2.30.c6_ghz_um6",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": 0.000608730362174502,
+       "unit": "GHz um6",
+       "value": -0.007609129527181274
+      }
+     ],
+     "n": 30,
+     "omitted": [
+      {
+       "quantity": "tau_0k_us",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "tau_300k_us",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "reduced_e1_ea0",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "alpha_static_au",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      }
+     ]
+    },
+    {
+     "cells": [
+      {
+       "bracket": false,
+       "cmd": "fugu level 171Yb 65_F1/2 --json",
+       "json_path": "binding_energy_cm",
+       "key": "rydberg.S_F=1/2.65.binding_energy_cm",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": 0.00013342563807926082,
+       "unit": "cm-1",
+       "value": 25.918290952533425
+      },
+      {
+       "bracket": false,
+       "cmd": "fugu level 171Yb 65_F1/2 --json",
+       "json_path": "nu",
+       "key": "rydberg.S_F=1/2.65.nu",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": null,
+       "unit": "",
+       "value": 65.06887363120941
+      },
+      {
+       "bracket": false,
+       "cmd": "fugu pair 171Yb 65_F1/2 --r-min 8 --r-max 8 --steps 1 --dn 3 --json",
+       "json_path": "c6_ghz_um6",
+       "key": "rydberg.S_F=1/2.65.c6_ghz_um6",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": 13.712427887699725,
+       "unit": "GHz um6",
+       "value": 171.40534859624657
+      }
+     ],
+     "n": 65,
+     "omitted": [
+      {
+       "quantity": "tau_0k_us",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "tau_300k_us",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "reduced_e1_ea0",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "alpha_static_au",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      }
+     ]
+    },
+    {
+     "cells": [
+      {
+       "bracket": false,
+       "cmd": "fugu level 171Yb 100_F1/2 --json",
+       "json_path": "binding_energy_cm",
+       "key": "rydberg.S_F=1/2.100.binding_energy_cm",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": 0.00013342563807926082,
+       "unit": "cm-1",
+       "value": 10.853567568890867
+      },
+      {
+       "bracket": false,
+       "cmd": "fugu level 171Yb 100_F1/2 --json",
+       "json_path": "nu",
+       "key": "rydberg.S_F=1/2.100.nu",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": null,
+       "unit": "",
+       "value": 100.55188401105781
+      },
+      {
+       "bracket": false,
+       "cmd": "fugu pair 171Yb 100_F1/2 --r-min 8 --r-max 8 --steps 1 --dn 3 --json",
+       "json_path": "c6_ghz_um6",
+       "key": "rydberg.S_F=1/2.100.c6_ghz_um6",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": 27491.478797933232,
+       "unit": "GHz um6",
+       "value": 343643.4849741654
+      }
+     ],
+     "n": 100,
+     "omitted": [
+      {
+       "quantity": "tau_0k_us",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "tau_300k_us",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "reduced_e1_ea0",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "alpha_static_au",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      }
+     ]
+    }
+   ],
+   "series": "S_F=1/2"
+  },
+  {
+   "intermediate": "n/a",
+   "rows": [
+    {
+     "cells": [
+      {
+       "bracket": false,
+       "cmd": "fugu level 171Yb 30_F3/2 --json",
+       "json_path": "binding_energy_cm",
+       "key": "rydberg.S_F=3/2.30.binding_energy_cm",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": 0.00013342563807926082,
+       "unit": "cm-1",
+       "value": 117.47844941399671
+      },
+      {
+       "bracket": false,
+       "cmd": "fugu level 171Yb 30_F3/2 --json",
+       "json_path": "nu",
+       "key": "rydberg.S_F=3/2.30.nu",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": null,
+       "unit": "",
+       "value": 30.563097477390215
+      },
+      {
+       "bracket": false,
+       "cmd": "fugu pair 171Yb 30_F3/2 --r-min 8 --r-max 8 --steps 1 --dn 3 --json",
+       "json_path": "c6_ghz_um6",
+       "key": "rydberg.S_F=3/2.30.c6_ghz_um6",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": 2.042542968997695,
+       "unit": "GHz um6",
+       "value": 25.53178711247119
+      }
+     ],
+     "n": 30,
+     "omitted": [
+      {
+       "quantity": "tau_0k_us",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "tau_300k_us",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "reduced_e1_ea0",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "alpha_static_au",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      }
+     ]
+    },
+    {
+     "cells": [
+      {
+       "bracket": false,
+       "cmd": "fugu level 171Yb 65_F3/2 --json",
+       "json_path": "binding_energy_cm",
+       "key": "rydberg.S_F=3/2.65.binding_energy_cm",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": 0.00013342563807926082,
+       "unit": "cm-1",
+       "value": 25.530534620811522
+      },
+      {
+       "bracket": false,
+       "cmd": "fugu level 171Yb 65_F3/2 --json",
+       "json_path": "nu",
+       "key": "rydberg.S_F=3/2.65.nu",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": null,
+       "unit": "",
+       "value": 65.56114274245425
+      },
+      {
+       "bracket": false,
+       "cmd": "fugu pair 171Yb 65_F3/2 --r-min 8 --r-max 8 --steps 1 --dn 3 --json",
+       "json_path": "c6_ghz_um6",
+       "key": "rydberg.S_F=3/2.65.c6_ghz_um6",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": 362.56147278474884,
+       "unit": "GHz um6",
+       "value": 4532.0184098093605
+      }
+     ],
+     "n": 65,
+     "omitted": [
+      {
+       "quantity": "tau_0k_us",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "tau_300k_us",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "reduced_e1_ea0",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "alpha_static_au",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      }
+     ]
+    },
+    {
+     "cells": [
+      {
+       "bracket": false,
+       "cmd": "fugu level 171Yb 100_F3/2 --json",
+       "json_path": "binding_energy_cm",
+       "key": "rydberg.S_F=3/2.100.binding_energy_cm",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": 0.00013342563807926082,
+       "unit": "cm-1",
+       "value": 10.851539011877321
+      },
+      {
+       "bracket": false,
+       "cmd": "fugu level 171Yb 100_F3/2 --json",
+       "json_path": "nu",
+       "key": "rydberg.S_F=3/2.100.nu",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": null,
+       "unit": "",
+       "value": 100.56128201891434
+      },
+      {
+       "bracket": false,
+       "cmd": "fugu pair 171Yb 100_F3/2 --r-min 8 --r-max 8 --steps 1 --dn 3 --json",
+       "json_path": "c6_ghz_um6",
+       "key": "rydberg.S_F=3/2.100.c6_ghz_um6",
+       "method": "semi_empirical",
+       "reference": null,
+       "unc": 3465.290904330872,
+       "unit": "GHz um6",
+       "value": -43316.1363041359
+      }
+     ],
+     "n": 100,
+     "omitted": [
+      {
+       "quantity": "tau_0k_us",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "tau_300k_us",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "reduced_e1_ea0",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      },
+      {
+       "quantity": "alpha_static_au",
+       "reason": "no hyperfine-resolved FJ lifetime, dipole or polarizability path in fugu"
+      }
+     ]
+    }
+   ],
+   "series": "S_F=3/2"
+  }
+ ],
+ "species": "171Yb",
+ "transitions": [
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu tuneout 171Yb --ab-initio-ci --zero-shot --json",
+     "json_path": "d_1s0_1p1_au",
+     "key": "transitions.6_1S0-6_1P1.reduced_e1_ea0",
+     "method": "ab_initio",
+     "reference": null,
+     "unc": null,
+     "unit": "e a0",
+     "value": 4.828057104838424
+    }
+   ],
+   "lower": "6_1S0",
+   "multipole": "e1",
+   "upper": "6_1P1",
+   "wavelength_nm": 390.8658807101832
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu tuneout 171Yb --ab-initio-ci --zero-shot --json",
+     "json_path": "",
+     "key": "transitions.6_3P0-CI_J1_0.reduced_e1_ea0",
+     "method": "ab_initio",
+     "reference": null,
+     "unc": null,
+     "unit": "e a0",
+     "value": 3.01231564411853
+    }
+   ],
+   "lower": "6_3P0",
+   "multipole": "e1",
+   "upper": "CI_J1_0",
+   "wavelength_nm": 1222.3131188090017
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu tuneout 171Yb --ab-initio-ci --zero-shot --json",
+     "json_path": "",
+     "key": "transitions.6_3P0-CI_J1_4.reduced_e1_ea0",
+     "method": "ab_initio",
+     "reference": null,
+     "unc": null,
+     "unit": "e a0",
+     "value": 2.8753509693569828
+    }
+   ],
+   "lower": "6_3P0",
+   "multipole": "e1",
+   "upper": "CI_J1_4",
+   "wavelength_nm": 365.5436251740766
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu tuneout 171Yb --ab-initio-ci --zero-shot --json",
+     "json_path": "",
+     "key": "transitions.6_3P0-CI_J1_1.reduced_e1_ea0",
+     "method": "ab_initio",
+     "reference": null,
+     "unc": null,
+     "unit": "e a0",
+     "value": 1.9912688350009269
+    }
+   ],
+   "lower": "6_3P0",
+   "multipole": "e1",
+   "upper": "CI_J1_1",
+   "wavelength_nm": 669.7652619058996
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu tuneout 171Yb --ab-initio-ci --zero-shot --json",
+     "json_path": "",
+     "key": "transitions.6_3P0-CI_J1_2.reduced_e1_ea0",
+     "method": "ab_initio",
+     "reference": null,
+     "unc": null,
+     "unit": "e a0",
+     "value": 1.7662136896299487
+    }
+   ],
+   "lower": "6_3P0",
+   "multipole": "e1",
+   "upper": "CI_J1_2",
+   "wavelength_nm": 451.0612411773717
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu tuneout 171Yb --ab-initio-ci --zero-shot --json",
+     "json_path": "",
+     "key": "transitions.6_3P0-CI_J1_7.reduced_e1_ea0",
+     "method": "ab_initio",
+     "reference": null,
+     "unc": null,
+     "unit": "e a0",
+     "value": 1.136592959547512
+    }
+   ],
+   "lower": "6_3P0",
+   "multipole": "e1",
+   "upper": "CI_J1_7",
+   "wavelength_nm": 296.92273868872724
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu tuneout 171Yb --ab-initio-ci --zero-shot --json",
+     "json_path": "",
+     "key": "transitions.6_3P0-CI_J1_11.reduced_e1_ea0",
+     "method": "ab_initio",
+     "reference": null,
+     "unc": null,
+     "unit": "e a0",
+     "value": 0.8985495581723454
+    }
+   ],
+   "lower": "6_3P0",
+   "multipole": "e1",
+   "upper": "CI_J1_11",
+   "wavelength_nm": 233.70929618171058
+  }
+ ]
+}

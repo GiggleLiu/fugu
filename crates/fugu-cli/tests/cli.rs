@@ -365,69 +365,231 @@ fn cli_every_subcommand_emits_valid_json() {
     assert!(ver.as_array().unwrap().iter().all(|c| c["pass"].as_bool() == Some(true)));
 }
 
-#[test]
-fn cli_catalog_export_emits_pulse_forster_and_uncertainties() {
-    let out_dir = std::env::temp_dir().join(format!("fugu-catalog-test-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&out_dir);
+fn export_dir(tag: &str, species: &str, n_step: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("fugu-catalog-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
     let summary = run_json(&[
         "catalog-export",
         "--species",
-        "87Rb,88Sr",
+        species,
+        "--n-step",
+        n_step,
         "--out-dir",
-        out_dir.to_str().unwrap(),
+        dir.to_str().unwrap(),
     ]);
-    assert_eq!(summary["species_count"].as_u64(), Some(2));
+    assert_eq!(summary["species_count"].as_u64(), Some(species.split(',').count() as u64));
+    dir
+}
 
-    let bundle_raw =
-        std::fs::read_to_string(out_dir.join("catalog.json")).expect("read catalog.json");
-    let bundle: Value = serde_json::from_str(&bundle_raw).expect("parse catalog.json");
-    let species = bundle["species"].as_array().expect("species array");
-    assert_eq!(species.len(), 2);
+fn read_json(path: &std::path::Path) -> Value {
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
 
-    let rb = &species[0];
-    assert_eq!(rb["species"], "87Rb");
-    assert!(rb["cooling_uncertainty"]["gamma_rel_unc"].as_f64().unwrap() > 0.0);
-    assert!(rb["cooling_uncertainty"]["wavelength_nm_unc"].as_f64().unwrap() > 0.0);
-    assert!(rb["static_polarizability_uncertainty"]["alpha_scalar_au_unc"].as_f64().unwrap() > 0.0);
-    assert!(rb["tune_out_uncertainty"]["wavelength_nm_unc"].as_f64().unwrap() > 0.0);
-    assert!(rb["coherence_uncertainty"]["t1_raman_rel_unc"].as_f64().unwrap() > 0.0);
-    assert!(rb["breit_rabi_uncertainty"]["clock_shift_rel_unc"].as_f64().unwrap() > 0.0);
-    assert!(rb["raman_gate_uncertainty"]["omega_rabi_rel_unc"].as_f64().unwrap() > 0.0);
+/// Minimal RFC 4180 parser (quoted fields, doubled quotes, CRLF or LF rows).
+fn parse_csv(text: &str) -> Vec<Vec<String>> {
+    let (mut rows, mut row, mut field) = (Vec::new(), Vec::new(), String::new());
+    let mut chars = text.chars().peekable();
+    let mut quoted = false;
+    while let Some(c) = chars.next() {
+        match (quoted, c) {
+            (true, '"') if chars.peek() == Some(&'"') => {
+                field.push('"');
+                chars.next();
+            }
+            (true, '"') => quoted = false,
+            (true, _) => field.push(c),
+            (false, '"') => quoted = true,
+            (false, ',') => row.push(std::mem::take(&mut field)),
+            (false, '\r') => {}
+            (false, '\n') => {
+                row.push(std::mem::take(&mut field));
+                rows.push(std::mem::take(&mut row));
+            }
+            (false, _) => field.push(c),
+        }
+    }
+    rows
+}
 
-    let ryd = &rb["rydberg_70s"];
-    assert!(ryd["level_uncertainty"]["binding_energy_cm_unc"].as_f64().unwrap() > 0.0);
-    assert!(ryd["lifetime_300k_uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0);
-    assert!(ryd["lifetime_4k_uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0);
-    assert!(ryd["pair_uncertainty"]["c6_ghz_um6_unc"].as_f64().unwrap() > 0.0);
-    assert_eq!(ryd["pair_curve"].as_array().unwrap().len(), 13);
-    assert!(ryd["top_forster_channels"][0]["c6_contrib_ghz_um6"].as_f64().unwrap().is_finite());
-    assert!(ryd["two_photon_rabi_uncertainty"]["omega_eff_mhz_unc"].as_f64().unwrap() > 0.0);
-    assert!(ryd["forster_resonances_59d"]["candidates"][0]["defect_zero_field_mhz"]
-        .as_f64()
+fn collect_keys(v: &Value, out: &mut Vec<String>) {
+    match v {
+        Value::Object(m) => {
+            if let Some(k) = m.get("key").and_then(Value::as_str) {
+                out.push(k.to_string());
+            }
+            m.values().for_each(|x| collect_keys(x, out));
+        }
+        Value::Array(a) => a.iter().for_each(|x| collect_keys(x, out)),
+        _ => {}
+    }
+}
+
+#[test]
+fn catalog_export_writes_datasheet_v1() {
+    let dir = export_dir("v1", "87Rb,88Sr,40Ca+", "10");
+    let bundle = read_json(&dir.join("catalog.json"));
+    assert_eq!(bundle["schema"], "datasheet-v1");
+    assert!(bundle["commit"].as_str().is_some_and(|c| !c.is_empty()));
+    assert!(bundle["generated"].as_str().is_some_and(|c| c.ends_with('Z')));
+    let sp = bundle["species"].as_array().unwrap();
+    assert_eq!(sp.len(), 3);
+    assert_eq!(sp[0]["ground_alpha0"]["unit"], "a0^3");
+
+    for name in ["87Rb", "88Sr", "40Cap"] {
+        let sheet = read_json(&dir.join(format!("{name}.json")));
+        for k in ["header", "levels", "transitions", "polarizability", "rydberg", "pair_curve"] {
+            assert!(sheet.get(k).is_some(), "{name} missing {k}");
+        }
+        let mut keys = Vec::new();
+        collect_keys(&sheet, &mut keys);
+        assert!(!keys.is_empty());
+        for k in &keys {
+            for bad in ["coherence", "raman", "cooling", "breit_rabi"] {
+                assert!(!k.contains(bad), "{name}: key {k} contains {bad}");
+            }
+        }
+        for suffix in ["levels", "transitions", "polarizability", "rydberg"] {
+            assert!(dir.join(format!("{name}-{suffix}.csv")).is_file(), "{name}-{suffix}.csv");
+        }
+    }
+    let ca = read_json(&dir.join("40Cap.json"));
+    assert!(ca["rydberg"].as_array().unwrap().is_empty());
+    assert!(!read_json(&dir.join("87Rb.json"))["rydberg"].as_array().unwrap().is_empty());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn catalog_records_why_empty_sections_are_empty() {
+    let dir = export_dir("empty", "1H,87Rb,40Ca+", "35");
+    let h = read_json(&dir.join("1H.json"));
+    assert!(h["levels"].as_array().unwrap().is_empty());
+    let why = &h["section_omitted"];
+    assert!(why["levels"].as_str().unwrap().contains("no quantum-defect data"), "{why}");
+    assert!(why["transitions"].as_str().is_some_and(|s| !s.is_empty()), "{why}");
+    assert!(why["rydberg"].as_str().is_some_and(|s| !s.is_empty()), "{why}");
+    // Populated sections and ions (no Rydberg section by design) record nothing.
+    assert!(read_json(&dir.join("87Rb.json"))["section_omitted"].as_object().unwrap().is_empty());
+    let ca = read_json(&dir.join("40Cap.json"));
+    assert!(ca["section_omitted"].get("rydberg").is_none());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn catalog_csv_quotes_commas() {
+    let dir = export_dir("csv", "87Rb", "10");
+    let sheet = read_json(&dir.join("87Rb.json"));
+    let cell = sheet["polarizability"]["cells"]
+        .as_array()
         .unwrap()
-        .is_finite());
-    assert!(ryd["forster_uncertainty"]["defect_mhz_unc"].as_f64().unwrap() > 0.0);
-    assert_eq!(ryd["rydberg_series"].as_array().unwrap().len(), 7);
-    assert!(rb["core_file"].as_str().unwrap().starts_with("cores/core_v2_z37"));
-    assert!(out_dir.join(rb["core_file"].as_str().unwrap()).is_file());
+        .iter()
+        .find(|c| c["reference"]["citation"].as_str().is_some_and(|s| s.contains(',')))
+        .expect("a polarizability cell whose citation has a comma");
+    let key = cell["key"].as_str().unwrap();
+    let citation = cell["reference"]["citation"].as_str().unwrap();
 
-    let sr = &species[1];
-    assert_eq!(sr["species"], "88Sr");
-    assert_eq!(sr["cooling"]["transitions"].as_array().unwrap().len(), 2);
-    assert!(sr["cooling_uncertainty"]["gamma_rel_unc"].as_f64().unwrap() > 0.0);
-    assert!(sr["clock_magic"]["uncertainty"]["wavelength_nm_unc"].as_f64().unwrap() > 0.0);
-    assert!(sr["clock_coherence_magic"]["t1_clock_3p0_raman_s"].as_f64().unwrap() > 0.001);
-    assert!(sr["rydberg_60_pair"]["pair_uncertainty"]["c6_ghz_um6_unc"].as_f64().unwrap() > 0.0);
-    assert!(sr["rydberg_two_photon_uncertainty"]["omega_eff_mhz_unc"].as_f64().unwrap() > 0.0);
-    assert_eq!(sr["rydberg_series"].as_array().unwrap().len(), 6);
-    assert!(
-        sr["rydberg_60_3s1_lifetime_300k_uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0
+    let rows = parse_csv(&std::fs::read_to_string(dir.join("87Rb-polarizability.csv")).unwrap());
+    assert_eq!(
+        rows[0].join(","),
+        "key,label,value,unc,unit,method,reference_value,reference_unc,citation,bracket,cmd,\
+         json_path,omitted_reason"
     );
-    assert!(
-        sr["rydberg_60_1s0_level_uncertainty"]["binding_energy_cm_unc"].as_f64().unwrap() > 0.0
-    );
+    assert!(rows.iter().all(|r| r.len() == 13), "ragged CSV row");
+    let row = rows.iter().find(|r| r[0] == key).expect("row for the cell");
+    assert_eq!(row[8], citation);
+    let _ = std::fs::remove_dir_all(&dir);
+}
 
-    let _ = std::fs::remove_dir_all(&out_dir);
+#[test]
+fn catalog_csv_carries_json_path_and_omitted_rows() {
+    let dir = export_dir("csvpath", "87Rb", "10");
+    let sheet = read_json(&dir.join("87Rb.json"));
+
+    let tr = parse_csv(&std::fs::read_to_string(dir.join("87Rb-transitions.csv")).unwrap());
+    let col = |name: &str| tr[0].iter().position(|h| h == name).unwrap();
+    let (kc, jc, oc) = (col("key"), col("json_path"), col("omitted_reason"));
+    let width = tr[0].len();
+    let find = |suffix: &str| tr.iter().skip(1).find(|r| r[kc].ends_with(suffix)).unwrap();
+    // A command-printed quantity names its JSON path; a derived one leaves it empty.
+    assert_eq!(find(".reduced_e1_ea0")[jc], "reduced_e1_ea0");
+    assert_eq!(find(".linewidth_mhz")[jc], "");
+    assert!(tr.iter().skip(1).all(|r| r.len() == width && r[oc].is_empty()));
+
+    // Every JSON cell round-trips its json_path through the CSV.
+    let mut cells = Vec::new();
+    for c in sheet["transitions"].as_array().unwrap() {
+        cells.extend(c["cells"].as_array().unwrap().iter());
+    }
+    for c in cells {
+        let row = tr.iter().find(|r| r[kc] == c["key"].as_str().unwrap()).unwrap();
+        assert_eq!(row[jc], c["json_path"].as_str().unwrap());
+    }
+
+    // Omitted quantities become value-less rows with a reason.
+    let lv = parse_csv(&std::fs::read_to_string(dir.join("87Rb-levels.csv")).unwrap());
+    let om = lv.iter().skip(1).find(|r| r[0] == "levels.5S1/2.lifetime_us").expect("omitted row");
+    assert!(om[2].is_empty() && om[10].is_empty() && !om[12].is_empty(), "{om:?}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Collect every cell with a non-empty `json_path` under `v`.
+fn collect_cells<'a>(v: &'a Value, out: &mut Vec<&'a Value>) {
+    match v {
+        Value::Object(m) => {
+            if m.contains_key("key") && m.get("json_path").is_some_and(|p| p != "") {
+                out.push(v);
+            } else {
+                m.values().for_each(|x| collect_cells(x, out));
+            }
+        }
+        Value::Array(a) => a.iter().for_each(|x| collect_cells(x, out)),
+        _ => {}
+    }
+}
+
+fn lookup<'a>(v: &'a Value, path: &str) -> Option<&'a Value> {
+    path.split('.').try_fold(v, |cur, seg| match seg.parse::<usize>() {
+        Ok(i) if cur.is_array() => cur.get(i),
+        _ => cur.get(seg),
+    })
+}
+
+#[test]
+fn catalog_cells_reproduce_via_cli() {
+    let dir = export_dir("repro", "87Rb,88Sr", "10");
+    let mut picked: Vec<Value> = Vec::new();
+    for name in ["87Rb", "88Sr"] {
+        let sheet = read_json(&dir.join(format!("{name}.json")));
+        let mut cells = Vec::new();
+        collect_cells(&sheet, &mut cells);
+        // Deterministic, evenly spread sample of at most 6 cells per species.
+        let step = cells.len().div_ceil(6).max(1);
+        picked.extend(cells.iter().step_by(step).map(|c| (*c).clone()));
+        if name == "88Sr" {
+            // A reviewer flagged this one: the sheet and `fugu pol` must solve the same CI problem.
+            let key = "pol.5_1S0.alpha_scalar_au@1064";
+            let c = cells.iter().find(|c| c["key"] == key).expect("88Sr 1064 nm alpha");
+            if !picked.iter().any(|p| p["key"] == key && p["cmd"] == c["cmd"]) {
+                picked.push((*c).clone());
+            }
+        }
+    }
+    assert!(picked.len() >= 10 && picked.len() <= 13, "{} cells", picked.len());
+    for c in &picked {
+        let cmd = c["cmd"].as_str().unwrap();
+        let args: Vec<&str> = cmd.split(' ').skip(1).filter(|a| *a != "--json").collect();
+        let out = run_json(&args);
+        let path = c["json_path"].as_str().unwrap();
+        let got = lookup(&out, path)
+            .and_then(Value::as_f64)
+            .unwrap_or_else(|| panic!("{cmd}: no number at {path}"));
+        let want = c["value"].as_f64().unwrap();
+        assert!(
+            (got - want).abs() <= 1e-9 * want.abs().max(1.0),
+            "{} via `{cmd}`: sheet {want} vs CLI {got}",
+            c["key"]
+        );
+    }
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]
@@ -548,4 +710,80 @@ fn cli_dcb_ccsdpt_and_bloch_contracts() {
     assert_eq!(lv_li["method"].as_str(), Some("ab_initio_4c_bloch_qdt"));
     let qd = lv_li["quantum_defect"].as_f64().unwrap();
     assert!((qd - 0.3995).abs() < 0.015, "7Li --ab-initio-dcb 70S1/2 qd={qd}");
+}
+
+#[test]
+fn fit_mqdt_train_n_max_reports_holdout() {
+    let base =
+        run_json(&["fit-mqdt", "--species", "88Sr", "--series", "1D2,3D2", "--from-anchors"]);
+    let held = run_json(&[
+        "fit-mqdt",
+        "--species",
+        "88Sr",
+        "--series",
+        "1D2,3D2",
+        "--from-anchors",
+        "--train-n-max",
+        "12",
+    ]);
+    let holdout = held["holdout"].as_array().expect("holdout array");
+    assert!(!holdout.is_empty());
+    for h in holdout {
+        assert!(h["n"].as_u64().unwrap() > 12);
+        let exp = h["exp_cm"].as_f64().unwrap();
+        let pred = h["pred_cm"].as_f64().unwrap();
+        assert!((h["resid_cm"].as_f64().unwrap() - (pred - exp)).abs() < 1e-9);
+    }
+    assert!(held["n_train"].as_u64().unwrap() < base["n_train"].as_u64().unwrap());
+    let rms = held["holdout_rms_cm"].as_f64().unwrap();
+    let want = (holdout.iter().map(|h| h["resid_cm"].as_f64().unwrap().powi(2)).sum::<f64>()
+        / holdout.len() as f64)
+        .sqrt();
+    assert!(rms.is_finite() && (rms - want).abs() < 1e-9);
+}
+
+#[test]
+fn fit_mqdt_from_anchors_trains_on_measured_levels() {
+    // 88Sr catalog anchors: 7 measured 1D2 + 7 measured 3D2 levels (n = 8..18)
+    let v = run_json(&["fit-mqdt", "--species", "88Sr", "--series", "1D2,3D2", "--from-anchors"]);
+    assert_eq!(v["n_train"].as_u64().unwrap(), 14);
+}
+
+#[test]
+fn fit_mqdt_without_flag_has_no_holdout_key() {
+    let v = run_json(&["fit-mqdt", "--species", "88Sr", "--series", "1D2,3D2"]);
+    assert!(v.get("holdout").is_none());
+    assert!(v.get("holdout_rms_cm").is_none());
+}
+
+#[test]
+fn fit_mqdt_holdout_lists_every_held_out_level_even_if_unpredicted() {
+    // n <= 5 leaves no training levels: the fit refuses, but all 14 measured
+    // anchors must still be listed as held out, with pred_cm = null.
+    let v = run_json(&[
+        "fit-mqdt",
+        "--species",
+        "88Sr",
+        "--series",
+        "1D2,3D2",
+        "--from-anchors",
+        "--train-n-max",
+        "5",
+    ]);
+    let holdout = v["holdout"].as_array().expect("holdout array");
+    assert_eq!(holdout.len(), 14);
+    assert!(holdout.iter().all(|h| h["pred_cm"].is_null() && h["resid_cm"].is_null()));
+    assert_eq!(v["holdout_missing"].as_u64().unwrap(), 14);
+    assert!(v["holdout_rms_cm"].is_null());
+}
+
+#[test]
+fn cli_level_ab_initio_is_not_the_calibrated_anchor() {
+    let cal = run_json(&["level", "87Rb", "5P3/2"]);
+    let ab = run_json(&["level", "87Rb", "5P3/2", "--ab-initio"]);
+    assert_eq!(ab["method"], "ab_initio_zora_dfcp");
+    let diff = (ab["binding_energy_cm"].as_f64().unwrap()
+        - cal["binding_energy_cm"].as_f64().unwrap())
+    .abs();
+    assert!(diff > 1.0, "--ab-initio echoes the calibrated anchor (diff {diff})");
 }

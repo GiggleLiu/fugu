@@ -116,9 +116,9 @@ pub use molecule::{
     MoleculePecPoint, RydbergMoleculeResult, ScatteringParams, VibrationalBoundState, EA0_TO_DEBYE,
 };
 pub use mqdt_fit::{
-    assign_and_predict_queries, asymptotic_mu_ref, build_builtin_mqdt_fit_input,
-    fit_mqdt_pole_safe, MqdtBoundRoot, MqdtFitInput, MqdtFitKind, MqdtFitResult, MqdtLevelPoint,
-    MqdtQueryPoint, PoleSafeMqdtModel,
+    assign_and_predict_queries, asymptotic_mu_ref, build_anchor_mqdt_fit_input,
+    build_builtin_mqdt_fit_input, fit_mqdt_pole_safe, MqdtBoundRoot, MqdtFitInput, MqdtFitKind,
+    MqdtFitResult, MqdtLevelPoint, MqdtQueryPoint, PoleSafeMqdtModel,
 };
 pub use pair::{
     compute_pair_interaction, compute_pair_interaction_ext, compute_resonant_c3,

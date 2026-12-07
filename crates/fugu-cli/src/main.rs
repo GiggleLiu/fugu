@@ -5,7 +5,6 @@ use std::path::PathBuf;
 
 use anyhow::{bail, ensure, Result};
 use clap::{CommandFactory, Parser, Subcommand};
-use rayon::prelude::*;
 use serde::Serialize;
 
 use fugu::angular::u_ls_to_fj_matrix;
@@ -14,27 +13,30 @@ use fugu::core_df::default_cache_dir;
 use fugu::fedvr::FeDvr;
 use fugu::seaton::SeatonInterpolator;
 use fugu::uncertainty::{
-    alkali_e1_rel_unc, alkali_level_unc, alkali_pair_unc, alkali_tuneout_unc, ci_rpa_magic_unc,
-    ci_rpa_pol_unc, divalent_level_unc, divalent_lifetime_unc, divalent_magic_unc,
-    divalent_pair_ext_unc, divalent_rabi_unc, divalent_single_photon_drive_unc, forster_scan_unc,
-    hyperfine_level_unc, lifetime_unc, mqdt_fit_unc, polarizability_unc, rabi_unc,
-    single_photon_drive_unc, stark_unc, tweezer_pol_unc, zeeman_unc,
+    alkali_level_unc, alkali_pair_unc, alkali_tuneout_unc, ci_rpa_magic_unc, ci_rpa_pol_unc,
+    divalent_level_unc, divalent_lifetime_unc, divalent_magic_unc, divalent_pair_ext_unc,
+    divalent_rabi_unc, divalent_single_photon_drive_unc, forster_scan_unc, hyperfine_level_unc,
+    lifetime_unc, mqdt_fit_unc, polarizability_unc, rabi_unc, single_photon_drive_unc, stark_unc,
+    tweezer_pol_unc, zeeman_unc,
 };
 use fugu::{
-    build_builtin_mqdt_fit_input, clausius_mossotti, compute_ab_initio_ritz_table_bloch_qdt,
-    compute_ab_initio_ritz_table_direct_bloch_cc, compute_breit_rabi, compute_cooling_properties,
-    compute_dcb_ccsdpt_imag_pol_and_c6, compute_hyperfine_tweezer_coherence, compute_lifetime,
-    compute_pair_interaction, compute_pair_interaction_ext, compute_raman_gate,
-    compute_resonant_c3, compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi,
-    compute_zeeman_map, exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom,
-    load_atom_file, run_tier1_monovalent_ccsdpt_with_rpa, run_tier1_monovalent_with_rpa,
-    scan_forster_resonances, solve_divalent_ci_rpa_cached, solve_divalent_clock_4c,
-    validate_closed_core, AlkaliAtom, BlochQdtCbsConfig, BreitMode, DcbConfig, DiracFockAtom,
-    DirectBlochCcConfig, DivalentAtom, DivalentBlochMqdtWorkspace, DivalentCiConfig,
-    DivalentClock4cConfig, DivalentPairConfig, HyperfineMqdtAtom, HyperfinePairConfig, LccsdConfig,
-    MqdtFitInput, NuclearModel, PairConfig, QedConfig, QedModel, Rpa4cSolution, SigmaInfConfig,
-    SigmaInfEngine, StateSpec, Tier1CcsdptConfig, TweezerBeam,
+    build_anchor_mqdt_fit_input, build_builtin_mqdt_fit_input, clausius_mossotti,
+    compute_ab_initio_ritz_table_bloch_qdt, compute_ab_initio_ritz_table_direct_bloch_cc,
+    compute_breit_rabi, compute_cooling_properties, compute_dcb_ccsdpt_imag_pol_and_c6,
+    compute_hyperfine_tweezer_coherence, compute_lifetime, compute_pair_interaction,
+    compute_pair_interaction_ext, compute_raman_gate, compute_resonant_c3,
+    compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi, compute_zeeman_map,
+    exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom, load_atom_file,
+    run_tier1_monovalent_ccsdpt_with_rpa, run_tier1_monovalent_with_rpa, scan_forster_resonances,
+    solve_divalent_ci_rpa_cached, solve_divalent_clock_4c, validate_closed_core, AlkaliAtom,
+    BlochQdtCbsConfig, BreitMode, DcbConfig, DiracFockAtom, DirectBlochCcConfig, DivalentAtom,
+    DivalentBlochMqdtWorkspace, DivalentCiConfig, DivalentClock4cConfig, DivalentPairConfig,
+    HyperfineMqdtAtom, HyperfinePairConfig, LccsdConfig, MqdtFitInput, NuclearModel, PairConfig,
+    QedConfig, QedModel, Rpa4cSolution, SigmaInfConfig, SigmaInfEngine, StateSpec,
+    Tier1CcsdptConfig, TweezerBeam,
 };
+
+mod datasheet;
 
 const CONTRACT_VERSION: &str = "0.6.0";
 
@@ -207,6 +209,9 @@ enum Commands {
         /// Comma-separated list of species to export, or "all" for all 28 built-in isotopes
         #[arg(long, default_value = "all")]
         species: String,
+        /// Step in principal quantum number n for the Rydberg series tables (n = 30..=100)
+        #[arg(long, default_value_t = 1)]
+        n_step: usize,
     },
     /// Compute dynamic polarizability, finite-waist ponderomotive tweezer shift, and vapor dielectric constant
     Pol {
@@ -432,6 +437,12 @@ enum Commands {
         /// Cross-validation scheme: structural leave-block-out (`structural`)
         #[arg(long, default_value = "structural")]
         cv_split: String,
+        /// Train on the catalog's measured anchor energies instead of model-evaluated levels (coupled 1D2,3D2 only)
+        #[arg(long)]
+        from_anchors: bool,
+        /// Hold out levels with n > N from the fit and report their prediction residuals
+        #[arg(long)]
+        train_n_max: Option<usize>,
     },
     /// Run built-in numerical and literature physics verification checks
     Verify {
@@ -802,7 +813,9 @@ fn main() -> Result<()> {
             let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
             let sp = StateSpec::parse(&state_str)?;
             if data.is_one_valence() {
-                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+                // `--ab-initio` uses the unscaled solver: the calibrated one fits its low-n
+                // eigenvalues to the measured anchors and would just echo them.
+                let atom = AlkaliAtom::new_with_options(data, cache.as_deref(), !*ab_initio)?;
                 let lv = if *ab_initio {
                     atom.level_ab_initio_dfcp(sp.n, sp.l, sp.j)
                 } else {
@@ -1585,10 +1598,7 @@ fn main() -> Result<()> {
                 println!("  diff light shift   {:+.3} kHz", res.diff_light_shift_khz);
             }
         }
-        Commands::CatalogExport { out_dir, species } => {
-            std::fs::create_dir_all(out_dir)?;
-            let cores_dir = out_dir.join("cores");
-            std::fs::create_dir_all(&cores_dir)?;
+        Commands::CatalogExport { out_dir, species, n_step } => {
             let sp_list: Vec<String> = if species.trim().eq_ignore_ascii_case("all") {
                 list_atoms()?.into_iter().map(|a| a.species).collect()
             } else {
@@ -1599,434 +1609,19 @@ fn main() -> Result<()> {
                     .map(|s| s.to_string())
                     .collect()
             };
-            let entries: Vec<serde_json::Value> = sp_list
-                .par_iter()
-                .map(|sp_name| -> Result<serde_json::Value> {
-                let data = load_atom(sp_name)?;
-                let mut record = serde_json::Map::new();
-                record.insert("species".into(), serde_json::json!(data.species));
-                record.insert("class".into(), serde_json::json!(data.atom_class));
-                record.insert("atomic_number".into(), serde_json::json!(data.atomic_number()));
-                record.insert("mass_amu".into(), serde_json::json!(data.mass_amu.value));
-                record
-                    .insert("nuclear_spin_i".into(), serde_json::json!(data.nuclear_spin_i.value));
-                record.insert("z_net".into(), serde_json::json!(data.z_net));
-                record.insert(
-                    "ground_hfs_ghz".into(),
-                    serde_json::json!(data.ground_hfs_ghz.as_ref().map(|v| v.value)),
-                );
-
-                if data.is_one_valence() {
-                    let atom = AlkaliAtom::new_with_cache(data.clone(), cache.as_deref())?;
-                    let z_net = atom.data.z_net.max(1);
-                    let core_fname = if z_net == 1 {
-                        format!(
-                            "core_v2_z{}_n{}_r{:.0}.json",
-                            atom.data.atomic_number(),
-                            atom.grid.n(),
-                            atom.grid.r_max
-                        )
-                    } else {
-                        format!(
-                            "core_v2_z{}_zn{}_n{}_r{:.0}.json",
-                            atom.data.atomic_number(),
-                            z_net,
-                            atom.grid.n(),
-                            atom.grid.r_max
-                        )
-                    };
-                    let core_out = cores_dir.join(&core_fname);
-                    if !core_out.exists() {
-                        let compact = serde_json::to_string(&atom.core)?;
-                        let tmp_path = cores_dir.join(format!("{core_fname}.{}.tmp", sp_name.replace('+', "p")));
-                        std::fs::write(&tmp_path, compact)?;
-                        let _ = std::fs::rename(&tmp_path, &core_out);
-                    }
-                    record.insert("core_file".into(), serde_json::json!(format!("cores/{core_fname}")));
-                    let n_s = atom.data.n_base(0);
-                    let n_p = atom.data.n_base(1);
-                    let ground_label = format!("{n_s}S1/2");
-                    record.insert("ground_state".into(), serde_json::json!(ground_label));
-                    let cooling = compute_cooling_properties(&atom);
-                    let (d_rel_unc, d_basis) = alkali_e1_rel_unc(&atom, n_s, 0, n_p, 1);
-                    let lv_g = atom.level(n_s, 0, 0.5);
-                    let lv_p = atom.level(n_p, 1, 1.5);
-                    let ug = alkali_level_unc(&atom.data, &lv_g);
-                    let up = alkali_level_unc(&atom.data, &lv_p);
-                    let d2_freq_unc_ghz =
-                        ug.binding_energy_ghz_unc.hypot(up.binding_energy_ghz_unc);
-                    let d2_wl_nm =
-                        cooling.transitions.first().map(|t| t.wavelength_vac_nm).unwrap_or(780.0);
-                    let d2_freq_ghz = 299_792_458.0 / d2_wl_nm;
-                    let d2_wl_unc_nm = d2_wl_nm * (d2_freq_unc_ghz / d2_freq_ghz);
-                    record.insert("cooling".into(), serde_json::to_value(&cooling)?);
-                    record.insert(
-                        "cooling_uncertainty".into(),
-                        serde_json::json!({
-                            "wavelength_nm_unc": d2_wl_unc_nm,
-                            "gamma_rel_unc": 2.0 * d_rel_unc,
-                            "i_sat_rel_unc": 2.0 * d_rel_unc,
-                            "t_doppler_rel_unc": 2.0 * d_rel_unc,
-                            "basis": format!("NIST/Steck calibrated line wavelengths + 2x E1 propagation from {d_basis}"),
-                        }),
-                    );
-                    let pol_static = atom.polarizability(n_s, 0, 0.5, None, 0.0);
-                    record
-                        .insert("static_polarizability".into(), serde_json::to_value(&pol_static)?);
-                    record.insert(
-                        "static_polarizability_uncertainty".into(),
-                        serde_json::to_value(polarizability_unc(n_s, &pol_static))?,
-                    );
-                    if let Ok(to) = atom.find_tune_out_nm(None) {
-                        record.insert("tune_out".into(), serde_json::to_value(&to)?);
-                        record.insert(
-                            "tune_out_uncertainty".into(),
-                            serde_json::to_value(alkali_tuneout_unc(&atom.data, &to))?,
-                        );
-                    }
-                    let mut pol_curve = Vec::new();
-                    for wl in (500..=1600).step_by(100) {
-                        let p = atom.polarizability(n_s, 0, 0.5, None, wl as f64);
-                        if p.alpha_scalar_au.is_finite() && p.alpha_scalar_au.abs() < 2.0e4 {
-                            pol_curve.push(serde_json::json!({
-                                "wavelength_nm": wl,
-                                "alpha_scalar_au": p.alpha_scalar_au,
-                            }));
-                        }
-                    }
-                    record.insert("pol_curve".into(), serde_json::Value::Array(pol_curve));
-
-                    if atom.data.nuclear_spin_i.value > 0.0
-                        && atom.data.ground_hfs_ghz.as_ref().map(|v| v.value).unwrap_or(0.0) > 0.0
-                    {
-                        if let Ok(c852) = compute_hyperfine_tweezer_coherence(
-                            &atom,
-                            852.0,
-                            1.0,
-                            Some(20.0),
-                            Some(3.0),
-                            Some(1.0),
-                        ) {
-                            record.insert("coherence_852nm".into(), serde_json::to_value(&c852)?);
-                        }
-                        if let Ok(c1064) = compute_hyperfine_tweezer_coherence(
-                            &atom,
-                            1064.0,
-                            1.0,
-                            Some(20.0),
-                            Some(3.0),
-                            Some(1.0),
-                        ) {
-                            record.insert("coherence_1064nm".into(), serde_json::to_value(&c1064)?);
-                        }
-                        record.insert(
-                            "coherence_uncertainty".into(),
-                            serde_json::json!({
-                                "t1_raman_rel_unc": 4.0 * d_rel_unc,
-                                "eta_rel_unc": 0.015,
-                                "beta_zeeman_rel_unc": 0.001,
-                                "basis": format!("Kramers-Heisenberg 4x E1 propagation from {d_basis}, 1.5% D1/D2 differential shift balance, exact Breit-Rabi beta_Z (0.1%)"),
-                            }),
-                        );
-                        if let Ok(br) = compute_breit_rabi(&atom, 0.0, 100.0, 11) {
-                            record.insert("breit_rabi".into(), serde_json::to_value(&br)?);
-                            record.insert(
-                                "breit_rabi_uncertainty".into(),
-                                serde_json::json!({
-                                    "clock_shift_rel_unc": 0.001,
-                                    "basis": "exact analytic Breit-Rabi eigenvalue formula with NIST/Steck g_J, g_I, and ground HFS (< 0.1%)",
-                                }),
-                            );
-                        }
-                        if let Ok(rg) = compute_raman_gate(&atom, -50.0, 5.0, 20.0) {
-                            record.insert("raman_gate".into(), serde_json::to_value(&rg)?);
-                            record.insert(
-                                "raman_gate_uncertainty".into(),
-                                serde_json::json!({
-                                    "omega_rabi_rel_unc": 2.0 * d_rel_unc,
-                                    "scatter_rel_unc": 4.0 * d_rel_unc,
-                                    "basis": format!("2x E1 propagation on Omega_R and 4x E1 propagation on Kramers-Heisenberg Raman scatter from {d_basis}"),
-                                }),
-                            );
-                        }
-                    }
-                    if atom.data.z_net <= 1 {
-                        let lv70 = atom.level(70, 0, 0.5);
-                        let lf300 = compute_lifetime(&atom, 70, 0, 0.5, 300.0);
-                        let lf4 = compute_lifetime(&atom, 70, 0, 0.5, 4.0);
-                        let pair = compute_pair_interaction(
-                            &atom, 70, 0, 0.5, 0.5, 0.0, 3.5, 11.5, 13, 2.0, 5,
-                        );
-                        let n_p_inter = n_p + 1;
-                        let rabi = compute_two_photon_rabi(
-                            &atom,
-                            (n_s, 0, 0.5),
-                            (n_p_inter, 1, 1.5),
-                            (70, 0, 0.5),
-                            500.0,
-                            5.0,
-                            20.0,
-                            50.0,
-                            20.0,
-                        );
-                        let forster = scan_forster_resonances(
-                            &atom,
-                            (59, 2, 1.5, 1.5),
-                            &atom,
-                            (59, 2, 1.5, 1.5),
-                            0.0,
-                            200.0,
-                            3,
-                            2.0,
-                            5,
-                        );
-                        let lv70_unc = alkali_level_unc(&atom.data, &lv70);
-                        let lf300_unc = lifetime_unc(&atom, 70, 0, &lf300);
-                        let lf4_unc = lifetime_unc(&atom, 70, 0, &lf4);
-                        let pair_unc = alkali_pair_unc(0, &pair);
-                        let rabi_u = rabi_unc(&atom, (n_s, 0), (n_p_inter, 1), (70, 0), &rabi);
-                        let forster_u = forster_scan_unc(&forster);
-                        let mut series_rows = Vec::new();
-                        for n_ser in [30usize, 40, 50, 60, 70, 80, 90] {
-                            let lv_s = atom.level(n_ser, 0, 0.5);
-                            let lf_s = compute_lifetime(&atom, n_ser, 0, 0.5, 300.0);
-                            let p_s = compute_pair_interaction(
-                                &atom, n_ser, 0, 0.5, 0.5, 0.0, 8.0, 8.0, 1, 2.0, 3,
-                            );
-                            series_rows.push(serde_json::json!({
-                                "n": n_ser,
-                                "state": format!("{n_ser}S1/2"),
-                                "binding_energy_cm": lv_s.binding_energy_cm,
-                                "nu": lv_s.nu,
-                                "tau_300k_us": lf_s.tau_total_us,
-                                "c6_ghz_um6": p_s.c6_ghz_um6,
-                                "rb_um_2mhz": p_s.blockade_radius_um,
-                            }));
-                        }
-                        record.insert(
-                            "rydberg_70s".into(),
-                            serde_json::json!({
-                                "level": lv70,
-                                "level_uncertainty": lv70_unc,
-                                "lifetime_300k": lf300,
-                                "lifetime_300k_uncertainty": lf300_unc,
-                                "lifetime_4k": lf4,
-                                "lifetime_4k_uncertainty": lf4_unc,
-                                "c6_ghz_um6": pair.c6_ghz_um6,
-                                "blockade_radius_um_at_2mhz": pair.blockade_radius_um,
-                                "pair_uncertainty": pair_unc,
-                                "top_forster_channels": pair.top_forster_channels,
-                                "pair_curve": pair.curve,
-                                "two_photon_rabi": rabi,
-                                "two_photon_rabi_uncertainty": rabi_u,
-                                "forster_resonances_59d": forster,
-                                "forster_uncertainty": forster_u,
-                                "rydberg_series": series_rows,
-                            }),
-                        );
-                    }
-                } else {
-                    let atom = DivalentAtom::new(data.clone())?;
-                    let ng = atom.ground_n();
-                    record.insert("ground_state".into(), serde_json::json!(format!("{ng}_1S0")));
-                    if let Ok(cool) = atom.compute_cooling_properties() {
-                        record.insert("cooling".into(), serde_json::to_value(&cool)?);
-                        record.insert(
-                            "cooling_uncertainty".into(),
-                            serde_json::json!({
-                                "wavelength_nm_unc": 0.001,
-                                "gamma_rel_unc": 0.04,
-                                "i_sat_rel_unc": 0.04,
-                                "t_doppler_rel_unc": 0.04,
-                                "basis": "NIST ASD transition energies + tabulated CI+all-order resonance E1 dipoles (2% dipole -> 4% linewidth/I_sat)",
-                            }),
-                        );
-                    }
-                    if let Ok((a1_0, a3_0)) = atom.dynamic_polarizability_clock_au(0.0) {
-                        record.insert(
-                            "static_polarizability".into(),
-                            serde_json::json!({
-                                "alpha_scalar_au": a1_0,
-                                "alpha_3p0_au": a3_0,
-                                "method": "tabulated_ci_all_order",
-                            }),
-                        );
-                        record.insert(
-                            "static_polarizability_uncertainty".into(),
-                            serde_json::json!({
-                                "alpha_scalar_au_unc": a1_0.abs() * 0.015,
-                                "rel_unc": 0.015,
-                                "basis": "Safronova 2013 / Beloy 2012 tabulated CI+all-order dipole sums (1.5%)",
-                            }),
-                        );
-                        let mut pol_curve = Vec::new();
-                        for wl in (500..=1600).step_by(50) {
-                            if let Ok((a1, a3)) = atom.dynamic_polarizability_clock_au(wl as f64) {
-                                if a1.is_finite() && a1.abs() < 2.0e4 {
-                                    pol_curve.push(serde_json::json!({
-                                        "wavelength_nm": wl,
-                                        "alpha_scalar_au": a1,
-                                        "alpha_3p0_au": if a3.is_finite() && a3.abs() < 2.0e4 { Some(a3) } else { None },
-                                    }));
-                                }
-                            }
-                        }
-                        record.insert("pol_curve".into(), serde_json::Value::Array(pol_curve));
-                    }
-                    if let Ok((wl, note)) = atom.clock_magic_wavelength_nm() {
-                        record.insert(
-                            "clock_magic".into(),
-                            serde_json::json!({
-                                "wavelength_nm": wl,
-                                "method": note,
-                                "uncertainty": divalent_magic_unc(),
-                            }),
-                        );
-                        if let Ok(cmag) =
-                            atom.compute_clock_tweezer_coherence(wl, 1.0, Some(1.0), Some(1.0))
-                        {
-                            record.insert(
-                                "clock_coherence_magic".into(),
-                                serde_json::to_value(&cmag)?,
-                            );
-                        }
-                        if let Ok(c1064) =
-                            atom.compute_clock_tweezer_coherence(1064.0, 1.0, Some(1.0), Some(1.0))
-                        {
-                            record.insert(
-                                "clock_coherence_1064nm".into(),
-                                serde_json::to_value(&c1064)?,
-                            );
-                        }
-                        record.insert(
-                            "clock_coherence_uncertainty".into(),
-                            serde_json::json!({
-                                "magic_slope_rel_unc": 0.04,
-                                "t1_raman_rel_unc": 0.08,
-                                "zeeman_rel_unc": 0.01,
-                                "basis": "Safronova 2013 / Beloy 2012 dipole sums (4% magic slope, 8% 3P0 Kramers-Heisenberg Raman T1) + Boyd 2007 / Lemke 2009 Zeeman (1%)",
-                            }),
-                        );
-                    }
-                    if let Ok(lf300) = atom.compute_lifetime(60, 0, 1, 1.0, 300.0) {
-                        record.insert(
-                            "rydberg_60_3s1_lifetime_300k".into(),
-                            serde_json::to_value(&lf300)?,
-                        );
-                        record.insert(
-                            "rydberg_60_3s1_lifetime_300k_uncertainty".into(),
-                            serde_json::to_value(divalent_lifetime_unc(&lf300))?,
-                        );
-                    }
-                    if let Ok(lf4) = atom.compute_lifetime(60, 0, 1, 1.0, 4.0) {
-                        record.insert(
-                            "rydberg_60_3s1_lifetime_4k".into(),
-                            serde_json::to_value(&lf4)?,
-                        );
-                    }
-                    if let Ok(lv60) = atom.level(60, 0, 0, 0.0) {
-                        record.insert("rydberg_60_1s0_level".into(), serde_json::to_value(&lv60)?);
-                        record.insert(
-                            "rydberg_60_1s0_level_uncertainty".into(),
-                            serde_json::to_value(divalent_level_unc(&atom.data, &lv60))?,
-                        );
-                    }
-                    if let Ok(dpair) = atom.compute_pair_interaction(
-                        (60, 0, 0, 0.0, 0.0),
-                        0.0,
-                        0.0,
-                        3.5,
-                        11.5,
-                        11,
-                        2.0,
-                        4,
-                    ) {
-                        let dpair_unc = divalent_pair_ext_unc(&dpair, false);
-                        record.insert(
-                            "rydberg_60_pair".into(),
-                            serde_json::json!({
-                                "c6_ghz_um6": dpair.c6_ghz_um6,
-                                "blockade_radius_um_at_2mhz": dpair.blockade_radius_um,
-                                "top_forster_channels": dpair.top_forster_channels,
-                                "pair_curve": dpair.curve,
-                                "pair_uncertainty": dpair_unc,
-                            }),
-                        );
-                    }
-                    if let Ok(drabi) = atom.compute_two_photon_rabi(
-                        (ng, 0, 0, 0.0),
-                        (ng, 1, 1, 1.0),
-                        (60, 0, 1, 1.0),
-                        50.0,
-                        5.0,
-                        20.0,
-                        50.0,
-                        20.0,
-                    ) {
-                        let drabi_unc = divalent_rabi_unc(&drabi);
-                        record.insert("rydberg_two_photon".into(), serde_json::to_value(&drabi)?);
-                        record.insert(
-                            "rydberg_two_photon_uncertainty".into(),
-                            serde_json::to_value(&drabi_unc)?,
-                        );
-                    }
-                    let mut d_series = Vec::new();
-                    for n_ser in [30usize, 40, 50, 60, 70, 80] {
-                        if let Ok(lv_s) = atom.level(n_ser, 0, 0, 0.0) {
-                            let lf_t = atom
-                                .compute_lifetime(n_ser, 0, 1, 1.0, 300.0)
-                                .ok()
-                                .map(|l| l.tau_total_us);
-                            let d2_admix = atom
-                                .level(n_ser, 2, 0, 2.0)
-                                .ok()
-                                .map(|d| (1.0 - d.open_channel_fraction).clamp(0.0, 1.0));
-                            d_series.push(serde_json::json!({
-                                "n": n_ser,
-                                "state": format!("{n_ser}_1S0"),
-                                "binding_energy_cm": lv_s.binding_energy_cm,
-                                "nu": lv_s.nu,
-                                "open_channel_fraction": lv_s.open_channel_fraction,
-                                "d2_perturber_admixture": d2_admix,
-                                "tau_300k_us": lf_t,
-                            }));
-                        }
-                    }
-                    if !d_series.is_empty() {
-                        record
-                            .insert("rydberg_series".into(), serde_json::Value::Array(d_series));
-                    }
-                }
-
-                let file_name = format!("{}.json", sp_name.replace('+', "p"));
-                let sp_path = out_dir.join(&file_name);
-                let val = serde_json::Value::Object(record);
-                std::fs::write(&sp_path, serde_json::to_string_pretty(&val)?)?;
-                Ok(val)
-                })
-                .collect::<Result<Vec<_>>>()?;
-            let bundle = serde_json::json!({
-                "fugu_version": CONTRACT_VERSION,
-                "species_count": entries.len(),
-                "species": entries,
-            });
-            let index_path = out_dir.join("catalog.json");
-            std::fs::write(&index_path, serde_json::to_string_pretty(&bundle)?)?;
+            let (index_path, count) =
+                datasheet::export::export(out_dir, &sp_list, *n_step, cache.as_deref())?;
             if cli.json {
                 println!(
                     "{}",
                     serde_json::json!({
                         "out_dir": out_dir,
                         "catalog_json": index_path,
-                        "species_count": bundle["species_count"],
+                        "species_count": count,
                     })
                 );
             } else {
-                println!(
-                    "Exported {} species to {}",
-                    bundle["species_count"],
-                    index_path.display()
-                );
+                println!("Exported {} species to {}", count, index_path.display());
             }
         }
         Commands::Pol { species, state, wavelength, density, waist_um, beam, mj, power_mw } => {
@@ -3345,29 +2940,78 @@ fn main() -> Result<()> {
                 println!("  est. 1σ: {}", unc.basis);
             }
         }
-        Commands::FitMqdt { species, series, input, cv_split } => {
+        Commands::FitMqdt { species, series, input, cv_split, from_anchors, train_n_max } => {
             if !cv_split.eq_ignore_ascii_case("structural") {
                 bail!("unsupported --cv-split '{}'; expected 'structural'", cv_split);
             }
-            let fit_in: MqdtFitInput = if let Some(ref path) = input {
+            let mut fit_in: MqdtFitInput = if let Some(ref path) = input {
+                if *from_anchors {
+                    bail!("--from-anchors cannot be combined with --input");
+                }
                 let raw = std::fs::read_to_string(path)?;
                 serde_json::from_str(&raw)?
             } else {
                 let data = load_species(&cli, Some(species.as_str()))?;
-                build_builtin_mqdt_fit_input(&data, series)?
+                if *from_anchors {
+                    build_anchor_mqdt_fit_input(&data, series)?
+                } else {
+                    build_builtin_mqdt_fit_input(&data, series)?
+                }
             };
+            let held = train_n_max.map(|n| fugu::mqdt_fit::split_train_n_max(&mut fit_in, n));
             let res = fit_mqdt_pole_safe(&fit_in);
             let unc = mqdt_fit_unc(&res);
+            #[derive(Serialize)]
+            struct HoldoutLevel {
+                id: String,
+                n: usize,
+                exp_cm: f64,
+                pred_cm: Option<f64>,
+                resid_cm: Option<f64>,
+            }
+            let holdout: Option<Vec<HoldoutLevel>> = held.as_ref().map(|lvls| {
+                lvls.iter()
+                    .map(|lv| {
+                        let pred = res.query_energies_cm.get(&lv.id).copied();
+                        HoldoutLevel {
+                            id: lv.id.clone(),
+                            n: lv.n,
+                            exp_cm: lv.energy_cm,
+                            pred_cm: pred,
+                            resid_cm: pred.map(|p| p - lv.energy_cm),
+                        }
+                    })
+                    .collect()
+            });
+            let holdout_missing =
+                holdout.as_ref().map(|h| h.iter().filter(|x| x.pred_cm.is_none()).count());
+            let holdout_rms_cm = holdout.as_ref().map(|h| {
+                let r: Vec<f64> = h.iter().filter_map(|x| x.resid_cm).collect();
+                (!r.is_empty())
+                    .then(|| (r.iter().map(|x| x * x).sum::<f64>() / r.len() as f64).sqrt())
+            });
             if cli.json {
                 #[derive(Serialize)]
                 struct FitWrap {
                     #[serde(flatten)]
                     result: fugu::MqdtFitResult,
                     uncertainty: fugu::uncertainty::MqdtFitUncertainty,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    holdout: Option<Vec<HoldoutLevel>>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    holdout_missing: Option<usize>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    holdout_rms_cm: Option<Option<f64>>,
                 }
                 println!(
                     "{}",
-                    serde_json::to_string_pretty(&FitWrap { result: res, uncertainty: unc })?
+                    serde_json::to_string_pretty(&FitWrap {
+                        result: res,
+                        uncertainty: unc,
+                        holdout,
+                        holdout_missing,
+                        holdout_rms_cm,
+                    })?
                 );
             } else {
                 println!(

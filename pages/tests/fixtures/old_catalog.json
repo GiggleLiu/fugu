@@ -1,0 +1,29 @@
+{
+ "species": [
+  {
+   "species": "87Rb",
+   "class": "alkali",
+   "atomic_number": 37,
+   "mass_amu": 86.909,
+   "nuclear_spin_i": 1.5,
+   "cooling": {
+    "cycling_transition": "5S1/2 F=2 -> 5P3/2 F'=3",
+    "transitions": [
+     {
+      "label": "D2",
+      "wavelength_vac_nm": 780.24
+     }
+    ]
+   },
+   "static_polarizability": {
+    "alpha_scalar_au": 319.2
+   },
+   "tune_out": {
+    "wavelength_nm": 790.03
+   },
+   "rydberg_70s": {
+    "c6_ghz_um6": 862.0
+   }
+  }
+ ]
+}

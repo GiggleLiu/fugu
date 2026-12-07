@@ -76,7 +76,7 @@
       flex-wrap: wrap;
       gap: 4px;
       border-bottom: 1px solid var(--rule);
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
 
     .wtab-btn {
@@ -98,6 +98,7 @@
     .wtab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
 
     .card {
       background: var(--surface);
@@ -109,25 +110,66 @@
     }
 
     .card h3 {
-      margin: 0 0 11px;
+      margin: 0 0 4px;
       font-family: var(--serif);
       font-size: 16px;
       font-weight: 600;
       color: var(--ink);
     }
 
+    .method-note { margin: 0 0 12px; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+
+    .legend {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      line-height: 1.6;
+    }
+
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--rule-soft); }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
     th {
       color: var(--ink-3);
       font-weight: 600;
       font-size: 11.5px;
       letter-spacing: 0.02em;
+      background: var(--surface);
     }
+    th .unit { font-weight: 500; }
+    th .tag { margin-left: 4px; }
     th.sortable { cursor: pointer; user-select: none; }
     th.sortable:hover { color: var(--accent); }
     tr.clickable:hover { background: var(--accent-soft); cursor: pointer; }
-    .num { font-family: var(--mono); font-size: 12.5px; }
+    td.rowlabel { white-space: nowrap; font-weight: 600; color: var(--ink); }
+    td.sub-l { white-space: nowrap; color: var(--ink-3); font-family: var(--mono); font-size: 12px; }
+    td.row-omitted { color: var(--ink-3); font-size: 12px; font-style: italic; }
+    .num, .val { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+    .val { color: var(--ink); }
+
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 0 5px;
+      border-radius: 4px;
+      line-height: 16px;
+      white-space: nowrap;
+      vertical-align: 1px;
+    }
+    .tag.ab { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+    .tag.se { background: var(--surface-sunken); color: var(--ink-2); border: 1px solid var(--rule); }
+    .na { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+    .ref { display: block; font-size: 11.5px; color: var(--amber); margin-top: 2px; max-width: 46ch; white-space: normal; }
+    .omit { color: var(--ink-3); cursor: help; border-bottom: 1px dotted var(--ink-3); }
+    td.cmp { white-space: nowrap; }
+    .sub { font-size: 11px; color: var(--ink-3); margin-left: 4px; white-space: nowrap; }
+
+    .scroll { max-height: 440px; overflow: auto; border: 1px solid var(--rule-soft); border-radius: 8px; }
+    .scroll th { position: sticky; top: 0; z-index: 1; box-shadow: inset 0 -1px 0 var(--rule); }
+
+    .notes { margin: 10px 0 0; padding: 0 0 0 18px; font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+    .notes strong { color: var(--ink-2); font-weight: 600; }
 
     .btn-sm {
       appearance: none;
@@ -148,11 +190,15 @@
       transition: border-color 140ms ease, background 140ms ease;
     }
 
+    .btn-sm svg { width: 13px; height: 13px; }
+
     .btn-sm:hover {
       border-color: var(--accent-border);
       background: var(--accent-soft);
       text-decoration: none;
     }
+
+    .btn-sm.is-copied { color: var(--ink); border-color: var(--accent); }
 
     .btn-primary {
       appearance: none;
@@ -172,19 +218,17 @@
     .btn-primary:disabled { opacity: 0.55; cursor: wait; }
 
     .empty { color: var(--ink-2); font-size: 13.5px; margin: 0; }
+    svg.plot { width: 100%; height: auto; display: block; max-width: 640px; }
 
-    .prec {
-      margin: 12px 0 0;
-      font-size: 12px;
-      color: var(--ink-3);
-      border-top: 1px dashed var(--rule);
-      padding-top: 8px;
-      line-height: 1.5;
-    }
-
-    .prec strong { color: var(--ink-2); }
-    .pm { color: var(--ink-3); font-size: 0.85em; }
-    svg.plot { width: 100%; height: 210px; display: block; }
+    .cmd-group { border-top: 1px solid var(--rule-soft); padding: 10px 0 4px; }
+    .cmd-group-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+    .cmd-group-head h4 { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .cmd-group details summary { cursor: pointer; font-size: 12.5px; color: var(--accent); font-weight: 600; margin: 4px 0 8px; }
+    .cmd-row { display: grid; grid-template-columns: minmax(110px, max-content) 1fr; gap: 4px 12px; align-items: start; margin-bottom: 6px; }
+    .cmd-row .rowlabel { font-size: 12.5px; font-weight: 600; padding-top: 10px; }
+    .cmd-stack { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .cmd-stack .terminal { padding: 6px 8px 6px 12px; }
+    .cmd-stack .terminal pre { font-size: 12px; }
 
     .form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 14px; }
     .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-3); font-weight: 550; }
@@ -200,7 +244,6 @@
     }
 
     .status-line { font-size: 13px; color: var(--ink-2); margin: 6px 0 12px; }
-    .cmd-stack { display: flex; flex-direction: column; gap: 8px; }
     .raw-json {
       margin: 8px 0 0;
       padding: 12px 14px;
@@ -214,14 +257,14 @@
       line-height: 1.45;
     }
 <!--__CONTENT__-->
-    <section aria-label="AMO Atomic Properties Catalog">
+    <section aria-label="AMO atomic-property data sheets">
       <div class="toolbar">
         <div class="segmented" id="class-filters" role="group" aria-label="Filter by species class">
-          <button class="tab is-active" type="button" data-cls="all">All (28)</button>
-          <button class="tab" type="button" data-cls="alkali">Alkali (11)</button>
-          <button class="tab" type="button" data-cls="divalent">Alkaline-Earth (11)</button>
-          <button class="tab" type="button" data-cls="ion">Trapped Ion (6)</button>
-          <button class="tab" type="button" id="compare-toggle" data-cls="compare">Compare All 28</button>
+          <button class="tab is-active" type="button" data-cls="all">All</button>
+          <button class="tab" type="button" data-cls="alkali">Alkali</button>
+          <button class="tab" type="button" data-cls="divalent">Alkaline-earth &amp; Yb</button>
+          <button class="tab" type="button" data-cls="ion">Trapped ion</button>
+          <button class="tab" type="button" id="compare-toggle" data-cls="compare">Compare all</button>
         </div>
         <input id="species-search" class="search-box" type="search" placeholder="Filter species (e.g. Sr, 87Rb)...">
       </div>
@@ -230,94 +273,569 @@
       <div id="meta-strip" class="meta-strip">Loading catalog.json...</div>
 
       <div class="workflow-tabs" id="main-tabs">
-        <button class="wtab-btn active" type="button" data-tab="cooling">1. Cooling &amp; Trapping</button>
-        <button class="wtab-btn" type="button" data-tab="qubit">2. Qubit &amp; Pulse Design</button>
-        <button class="wtab-btn" type="button" data-tab="rydberg">3. Rydberg &amp; Gates</button>
-        <button class="wtab-btn" type="button" data-tab="export">4. JSON, CSV &amp; CLI</button>
-        <button class="wtab-btn" type="button" data-tab="wasm">5. Live WASM Calculator</button>
+        <button class="wtab-btn active" type="button" data-tab="levels">Levels</button>
+        <button class="wtab-btn" type="button" data-tab="transitions">Transitions</button>
+        <button class="wtab-btn" type="button" data-tab="polarizability">Polarizability</button>
+        <button class="wtab-btn" type="button" data-tab="rydberg">Rydberg series</button>
+        <button class="wtab-btn" type="button" data-tab="downloads">Downloads &amp; CLI</button>
+        <button class="wtab-btn" type="button" data-tab="wasm">Live calculator</button>
       </div>
 
       <div id="content"></div>
     </section>
 <!--__SCRIPTS__-->
   <script>
-const fmt = (v, d = 3) => (v === null || v === undefined || !Number.isFinite(v)) ? "—" : Number(v).toFixed(d);
-const fmtExp = (v) => (v === null || v === undefined || !Number.isFinite(v)) ? "—" : Number(v).toExponential(2);
-const fmtPm = (v, u, d = 3) => {
-  if (v === null || v === undefined || !Number.isFinite(v)) return "—";
-  if (u === null || u === undefined || !Number.isFinite(u)) return Number(v).toFixed(d);
-  const uNum = Math.abs(Number(u));
-  const uStr = (uNum > 0 && Number(uNum.toFixed(d)) === 0) ? uNum.toExponential(1) : uNum.toFixed(d);
-  return `${Number(v).toFixed(d)} <span class="pm">&plusmn; ${uStr}</span>`;
-};
-const fmtPct = (v, rel, d = 2) => {
-  if (v === null || v === undefined || !Number.isFinite(v)) return "—";
-  if (rel === null || rel === undefined || !Number.isFinite(rel)) return Number(v).toFixed(d);
-  const absU = Math.abs(v) * Math.abs(rel);
-  const uStr = (absU > 0 && Number(absU.toFixed(d)) === 0) ? absU.toExponential(1) : absU.toFixed(d);
-  return `${Number(v).toFixed(d)} <span class="pm">&plusmn; ${uStr}</span>`;
-};
-const fmtRelTag = (rel) => (rel !== null && rel !== undefined && Number.isFinite(rel))
-  ? ` <span class="pm">(&plusmn;${(100 * Math.abs(rel)).toFixed(1)}%)</span>`
-  : "";
-const precNote = (u) => (u && u.basis)
-  ? `<p class="prec"><strong>1&sigma; precision:</strong> ${u.basis}${u.caveat ? ` <em>(${u.caveat})</em>` : ""}</p>`
-  : "";
-
+// BEGIN datasheet-render
+// Pure string renderers for the datasheet-v1 bundle; pages/tests run this block under Node.
+const SUPPORTED_SCHEMA = "datasheet-v1";
+const EMPTY_STATE = "This catalog was built by an older fugu (no datasheet-v1 schema). Rebuild the site with the current fugu catalog-export to see the data sheets.";
 const COPY_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5"/></svg>';
 
-let catalog = null;
-let activeSpecies = "87Rb";
-let activeTab = "cooling";
-let activeClass = "all";
-let searchQuery = "";
-let compareMode = false;
-let compareSort = { key: "atomic_number", asc: true };
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-function renderLinePlot(points, xKey, yKey, xLabel, yLabel, yKey2 = null, legend = null) {
+/** Error message if `data` is not a datasheet-v1 catalog.json, else null. */
+function catalogError(data) {
+  if (!data || data.schema !== SUPPORTED_SCHEMA || !Array.isArray(data.species)) return EMPTY_STATE;
+  return null;
+}
+
+const SUPERSCRIPT = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
+const pow10Str = e => "×10" + String(e).split("").map(ch => SUPERSCRIPT[ch]).join("");
+
+function decadeOf(x) {
+  let p = Math.floor(Math.log10(x));
+  if (10 ** (p + 1) <= x) p += 1;
+  if (10 ** p > x) p -= 1;
+  return p;
+}
+
+const sciExponent = v => {
+  const a = Math.abs(v);
+  return (a >= 1e6 || (a > 0 && a < 1e-3)) ? decadeOf(a) : 0;
+};
+
+const dropNegZero = s => (/^-[0.]+$/.test(s) ? s.slice(1) : s);
+
+/** Plain value without an uncertainty: six significant figures. */
+function fmtPlain(v) {
+  if (!Number.isFinite(v)) return "—";
+  const e = sciExponent(v);
+  if (e !== 0) return `${Number((v / 10 ** e).toPrecision(4))}${pow10Str(e)}`;
+  return dropNegZero(String(Number(v.toPrecision(6))));
+}
+
+/**
+ * Value with 1σ in parenthesis notation: 319.7(1.3), 813.4280(5), 3.63(2)×10⁷.
+ * The uncertainty keeps two significant digits when its leading digit is 1 (unless the second is 0), one otherwise.
+ */
+function fmtValueUnc(v, u) {
+  if (!Number.isFinite(v)) return "—";
+  if (!(Number.isFinite(u) && u > 0)) return fmtPlain(v);
+  const e = sciExponent(v);
+  const sv = v / 10 ** e;
+  let su = u / 10 ** e;
+  let nd = su / 10 ** decadeOf(su) < 2 ? 2 : 1;
+  if (nd === 2 && Number(su.toPrecision(2)) === Number(su.toPrecision(1))) nd = 1; // 1.0 -> (1), not (10)
+  su = Number(su.toPrecision(nd));
+  const dec = nd - 1 - decadeOf(su);
+  let val, unc;
+  if (dec >= 0) {
+    const d = Math.min(dec, 20);
+    val = sv.toFixed(d);
+    unc = (su >= 1 && d > 0) ? su.toFixed(d) : String(Math.round(su * 10 ** d));
+  } else {
+    const step = 10 ** -dec;
+    val = (Math.round(sv / step) * step).toFixed(0);
+    unc = (Math.round(su / step) * step).toFixed(0);
+  }
+  return `${dropNegZero(val)}(${unc})${e !== 0 ? pow10Str(e) : ""}`;
+}
+
+const UNIT_HTML = {
+  "cm-1": "cm⁻¹", "us": "μs", "e a0": "ea₀", "e a0^2": "ea₀²", "a0^3": "a₀³",
+  "GHz um6": "GHz·μm⁶", "s-1": "s⁻¹", "MHz": "MHz", "nm": "nm", "1": "", "": "",
+};
+const unitHtml = u => (u in UNIT_HTML ? UNIT_HTML[u] : esc(u ?? ""));
+
+function methodTag(method) {
+  if (method === "ab_initio") return '<span class="tag ab">ab initio</span>';
+  if (method === "semi_empirical") return '<span class="tag se">semi-empirical</span>';
+  return "";
+}
+
+const hasSigma = c => Number.isFinite(c.unc) && c.unc > 0;
+
+/**
+ * One data cell: value(σ), method tag, and [ref(σ); citation] only when the export set `bracket`
+ * (a cited value more accurate than fugu's). A reference without a bracket stays in the JSON/CSV.
+ * opts.tag / opts.na = false drop the tag / "σ n/a" (when a table header already says it).
+ */
+function renderCell(cell, opts = {}) {
+  if (!cell) return renderOmitted("");
+  // json_path names where the command prints the value; empty means the value is derived from that output.
+  const hint = cell.json_path ? cell.cmd : `derived from the output of: ${cell.cmd}`;
+  const title = cell.cmd ? ` title="${esc(hint)}"` : "";
+  let h = `<span class="val"${title}>${fmtValueUnc(cell.value, cell.unc)}</span>`;
+  if (opts.unit && unitHtml(cell.unit)) h += ` ${unitHtml(cell.unit)}`;
+  if (!hasSigma(cell) && opts.na !== false) h += ' <span class="na">σ n/a</span>';
+  if (opts.tag !== false) {
+    const t = methodTag(cell.method);
+    if (t) h += " " + t;
+  }
+  const ref = cell.reference;
+  if (cell.bracket && ref && hasSigma(cell)) {
+    h += ` <span class="ref">[${fmtValueUnc(ref.value, ref.unc)}; ${esc(ref.citation)}]</span>`;
+  }
+  return h;
+}
+
+function renderOmitted(reason) {
+  return reason ? `<span class="omit" title="${esc(reason)}">—</span>` : '<span class="omit">—</span>';
+}
+
+/** "5P3/2" -> 5P<sub>3/2</sub>, "5_3P0" -> 5 <sup>3</sup>P<sub>0</sub>, otherwise escaped as-is. */
+function prettyState(s) {
+  const str = String(s ?? "");
+  let m = /^(\d+)_(\d)([SPDFGH])(\d+)$/.exec(str);
+  if (m) return `${m[1]}&thinsp;<sup>${m[2]}</sup>${m[3]}<sub>${m[4]}</sub>`;
+  m = /^(\d+)([SPDFGH])(\d+\/2)(.*)$/.exec(str);
+  if (m) return `${m[1]}${m[2]}<sub>${m[3]}</sub>${esc(m[4].replace(/^_/, " "))}`;
+  m = /^CI_J(\d+)_(\d+)$/.exec(str);
+  if (m) return `CI J=${m[1]} #${m[2]}`;
+  return esc(str);
+}
+
+function prettySeries(s) {
+  const str = String(s ?? "");
+  let m = /^([SPDFG])(\d+\/2)$/.exec(str);
+  if (m) return `n${m[1]}<sub>${m[2]}</sub>`;
+  m = /^(\d)([SPDFG])(\d+)$/.exec(str);
+  if (m) return `n&thinsp;<sup>${m[1]}</sup>${m[2]}<sub>${m[3]}</sub>`;
+  m = /^([SPDFG])_F=(.+)$/.exec(str);
+  if (m) return `n${m[1]}, F=${esc(m[2])}`;
+  return esc(str);
+}
+
+const QTY_LABEL = {
+  binding_energy_cm: "Binding energy",
+  energy_cm: "Excitation energy",
+  lifetime_us: "Radiative lifetime",
+  lande_gj: "g<sub>J</sub>",
+  reduced_e1_ea0: "⟨‖d‖⟩",
+  einstein_a_s_inv: "Einstein A",
+  linewidth_mhz: "Γ/2π",
+  branching_ratio: "Branching ratio",
+  reduced_e2_ea02: "⟨‖Q‖⟩",
+  quantum_defect: "δ",
+  nu: "ν",
+  tau_0k_us: "τ (0 K)",
+  tau_300k_us: "τ (300 K)",
+  c6_ghz_um6: "C<sub>6</sub>",
+  alpha_static_au: "α<sub>0</sub>(0)",
+};
+const QTY_ORDER = Object.keys(QTY_LABEL);
+const lastSegment = k => String(k).split(".").pop();
+const uniq = xs => [...new Set(xs.filter(Boolean))];
+
+/**
+ * Table of rows {label, cells, omitted, extra}. colOf maps a cell key or omitted quantity to a column id.
+ * Columns no row computes are dropped and their reasons listed under the table; rows with no cells
+ * show their reasons inline, so nothing disappears silently. A column whose cells share one method
+ * (or all lack σ) carries the tag / "σ n/a" once in its header instead of in every cell (opts.hoist = false
+ * keeps them per cell).
+ */
+function dataTable(rows, opts = {}) {
+  const colOf = opts.colOf || lastSegment;
+  const cols = new Map();
+  const addCol = id => { if (!cols.has(id)) cols.set(id, { id, unit: null, cells: [], reasons: [] }); return cols.get(id); };
+  const body = rows.map(r => {
+    const map = {};
+    for (const c of r.cells || []) {
+      const col = addCol(colOf(c.key));
+      if (col.unit === null) col.unit = c.unit;
+      col.cells.push(c);
+      map[col.id] = { cell: c };
+    }
+    for (const o of r.omitted || []) {
+      const col = addCol(colOf(o.quantity));
+      col.reasons.push(o.reason);
+      if (!map[col.id]) map[col.id] = { reason: o.reason };
+    }
+    return { r, map, empty: !(r.cells || []).length, reasons: uniq((r.omitted || []).map(o => o.reason)) };
+  });
+  let ids = [...cols.keys()];
+  ids = opts.order ? opts.order(ids) : ids.sort((a, b) => {
+    const ia = QTY_ORDER.indexOf(a), ib = QTY_ORDER.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  const shown = ids.filter(id => cols.get(id).cells.length > 0);
+  const dropped = ids.filter(id => cols.get(id).cells.length === 0);
+  const headOf = opts.headOf || (id => QTY_LABEL[id] || esc(id));
+  const hoist = {};
+  for (const id of shown) {
+    const cs = cols.get(id).cells;
+    const methods = uniq(cs.map(c => c.method));
+    hoist[id] = {
+      tag: opts.hoist !== false && methods.length === 1 ? methods[0] : null,
+      na: opts.hoist !== false && cs.every(c => !hasSigma(c)),
+    };
+  }
+  const extra = opts.extra || [];
+  const th = [`<th>${opts.head || ""}</th>`, ...extra.map(x => `<th>${x.head}</th>`), ...shown.map(id => {
+    const u = unitHtml(cols.get(id).unit);
+    const h = hoist[id];
+    return `<th>${headOf(id)}${u ? ` <span class="unit">(${u})</span>` : ""}${h.tag ? " " + methodTag(h.tag) : ""}${h.na ? ' <span class="na">σ n/a</span>' : ""}</th>`;
+  })].join("");
+  const tr = body.map(({ r, map, empty, reasons }) => {
+    const lead = `<td class="rowlabel">${r.label}</td>` + extra.map(x => `<td class="sub-l">${x.cell(r)}</td>`).join("");
+    if (empty && shown.length) {
+      return `<tr>${lead}<td class="row-omitted" colspan="${shown.length}">not computed: ${esc(reasons.join("; ") || "no data")}</td></tr>`;
+    }
+    const tds = shown.map(id => {
+      const e = map[id];
+      if (e && e.cell) return `<td>${renderCell(e.cell, { tag: hoist[id].tag ? false : undefined, na: hoist[id].na ? false : undefined })}</td>`;
+      return `<td>${renderOmitted(e ? e.reason : "")}</td>`;
+    }).join("");
+    return `<tr>${lead}${tds}</tr>`;
+  }).join("");
+  const notes = dropped.map(id => `<li><strong>${headOf(id)}</strong> not computed: ${esc(uniq(cols.get(id).reasons).join("; "))}</li>`);
+  const table = `<table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>`;
+  return (opts.scroll ? `<div class="scroll">${table}</div>` : table)
+    + (notes.length ? `<ul class="notes">${notes.join("")}</ul>` : "");
+}
+
+const card = (title, note, inner, cls = "") =>
+  `<div class="card ${cls}"><h3>${title}</h3>${note ? `<p class="method-note">${note}</p>` : ""}${inner}</div>`;
+const emptyP = msg => `<p class="empty">${msg}</p>`;
+const sectionNotes = omitted => (omitted && omitted.length)
+  ? `<ul class="notes">${omitted.map(o => `<li><strong>${esc(o.quantity)}</strong> not computed: ${esc(o.reason)}</li>`).join("")}</ul>`
+  : "";
+
+/** The export's recorded reason a whole section is empty ("section_omitted" is absent in older exports). */
+const sectionReason = (sp, sec) => {
+  const why = sp.section_omitted && sp.section_omitted[sec];
+  return why ? ` ${esc(why)}.` : "";
+};
+
+function renderLevels(sp) {
+  if (!sp.levels.length) return card("Levels", "", emptyP(`No levels exported for ${esc(sp.species)}.${sectionReason(sp, "levels")}`));
+  const rows = sp.levels.map(r => ({ label: prettyState(r.state), cells: r.cells, omitted: r.omitted }));
+  return card("Levels",
+    "Energies from fugu's ab initio solver (single-valence Dirac–Fock + core polarization; zero-shot CI+RPA for two-electron atoms). Lifetimes are E1 sums over fugu's matrix elements.",
+    dataTable(rows, { head: "State" }));
+}
+
+const transLabel = t => `${prettyState(t.lower)} → ${prettyState(t.upper)}`;
+
+function renderTransitions(sp) {
+  if (!sp.transitions.length) return card("Transitions", "", emptyP(`No transitions exported for ${esc(sp.species)}.${sectionReason(sp, "transitions")}`));
+  const groups = [["e1", "Electric-dipole (E1) lines"], ["e2", "Electric-quadrupole (E2) lines"]];
+  const other = uniq(sp.transitions.map(t => t.multipole)).filter(m => m !== "e1" && m !== "e2");
+  for (const m of other) groups.push([m, `${esc(String(m).toUpperCase())} lines`]);
+  return '<div class="stack">' + groups.map(([m, title]) => {
+    const ts = sp.transitions.filter(t => t.multipole === m);
+    if (!ts.length) return "";
+    const rows = ts.map(t => ({ label: transLabel(t), cells: t.cells, omitted: t.omitted, t }));
+    return card(title,
+      "Reduced matrix elements from fugu's wavefunctions; A, Γ and branching follow from them. λ is the vacuum wavelength of the line, for identification.",
+      dataTable(rows, {
+        head: "Line",
+        extra: [{ head: "λ<sub>vac</sub> (nm)", cell: r => (Number.isFinite(r.t.wavelength_nm) ? Number(r.t.wavelength_nm).toFixed(2) : "—") }],
+      }));
+  }).join("") + "</div>";
+}
+
+const POL_RE = /^pol\.(.+)\.(alpha_scalar_au|alpha_tensor_au)@(.+)$/;
+
+function polColHead(id) {
+  const [kind, wl] = id.split("@");
+  const sym = kind === "alpha_tensor_au" ? "α<sub>2</sub>" : "α<sub>0</sub>";
+  return `${sym} ${wl === "static" ? "static" : `${esc(wl)} nm`}`;
+}
+
+function polColOrder(ids) {
+  const rank = id => {
+    const [kind, wl] = id.split("@");
+    const w = wl === "static" ? 0 : Number(wl) || 1e9;
+    return (kind === "alpha_tensor_au" ? 1e10 : 0) + w;
+  };
+  return ids.sort((a, b) => rank(a) - rank(b));
+}
+
+function wavelengthLabel(key) {
+  const parts = String(key).split(".");
+  if (parts[0] === "tuneout") return `Tune-out, ${prettyState(parts[1])}`;
+  if (parts[0] === "clock") return `Magic, ${esc(parts[1].replace("-", "–"))} clock`;
+  return esc(key);
+}
+
+/** Markers closer than 1% of the plotted range share one label so text does not pile up. */
+function mergedMarkers(markers, curve) {
+  const xs = curve.map(p => p.wavelength_nm).filter(Number.isFinite);
+  const span = xs.length ? Math.max(...xs) - Math.min(...xs) : 0;
+  const out = [];
+  for (const m of [...markers].sort((a, b) => a.wavelength_nm - b.wavelength_nm)) {
+    const label = m.kind === "magic" ? "magic" : m.kind === "tune_out" ? "tune-out" : esc(m.kind);
+    const prev = out[out.length - 1];
+    if (prev && Math.abs(m.wavelength_nm - prev.x) < 0.01 * span) continue;
+    out.push({ x: m.wavelength_nm, label });
+  }
+  return out;
+}
+
+function renderPolarizability(sp) {
+  const pol = sp.polarizability || {};
+  const cells = pol.cells || [];
+  const omitted = pol.omitted || [];
+  const states = [];
+  const byState = {};
+  const stateRow = s => {
+    if (!byState[s]) { byState[s] = { label: prettyState(s), cells: [], omitted: [] }; states.push(s); }
+    return byState[s];
+  };
+  const wlCells = [];
+  for (const c of cells) {
+    const m = POL_RE.exec(c.key);
+    if (m) stateRow(m[1]).cells.push(c); else wlCells.push(c);
+  }
+  const sectionOmitted = [];
+  for (const o of omitted) {
+    const m = POL_RE.exec(o.quantity);
+    if (m) stateRow(m[1]).omitted.push(o); else sectionOmitted.push(o);
+  }
+  const parts = [];
+  const colOf = k => { const m = POL_RE.exec(k); return m ? `${m[2]}@${m[3]}` : k; };
+  if (states.length) {
+    parts.push(card("Static and dynamic polarizability",
+      "Sum-over-states with fugu's matrix elements (alkali, ion) or zero-shot CI+RPA (¹S₀ and ³P₀ of two-electron atoms). Columns are trap wavelengths.",
+      dataTable(states.map(s => byState[s]), { head: "State", colOf, headOf: polColHead, order: polColOrder })));
+  }
+  if (wlCells.length) {
+    const rows = wlCells.map(c => ({ label: wavelengthLabel(c.key), cells: [c], omitted: [] }));
+    parts.push(card("Magic and tune-out wavelengths", "Zero crossings of α(λ) (tune-out) or of the clock-state difference (magic).",
+      dataTable(rows, { head: "", colOf: () => "wavelength_nm", headOf: () => "λ" })));
+  }
+  const curve = (pol.curve || []).filter(p => Number.isFinite(p.wavelength_nm));
+  if (curve.length > 1) {
+    const markers = mergedMarkers(pol.markers || [], curve);
+    parts.push(card("Ground-state α<sub>0</sub>(λ)", "Dashed lines mark the tune-out or magic wavelengths above.",
+      renderLinePlot(curve, "wavelength_nm", "alpha_scalar_au", "Wavelength (nm)", "α₀ (a₀³)", null, null, { yClip: "auto", height: 320, markers })));
+  }
+  if (!parts.length || sectionOmitted.length) {
+    parts.push(card("Not computed", "", (parts.length ? "" : emptyP(`No polarizability data for ${esc(sp.species)}.`)) + sectionNotes(sectionOmitted)));
+  }
+  return `<div class="stack">${parts.join("")}</div>`;
+}
+
+function renderRydberg(sp) {
+  const tables = sp.rydberg || [];
+  const zNet = sp.header ? sp.header.z_net : null;
+  if (!tables.length) {
+    return card("Rydberg states", "", emptyP(zNet > 1
+      ? "Ions get levels, transitions and polarizability only; this catalog has no Rydberg tables for them."
+      : `No Rydberg tables exported for ${esc(sp.species)}.${sectionReason(sp, "rydberg")}`));
+  }
+  const parts = tables.map(t => {
+    const rows = (t.rows || []).map(r => ({ label: String(r.n), cells: r.cells, omitted: r.omitted }));
+    const inter = t.intermediate && t.intermediate !== "n/a" ? prettyState(t.intermediate) : null;
+    const headOf = id => (id === "reduced_e1_ea0" && inter ? `⟨${inter}‖d‖n⟩` : (QTY_LABEL[id] || esc(id)));
+    // Hyperfine F series: the row number is a root index, not a principal quantum number; ν is the effective one.
+    const hf = /_F=/.test(String(t.series));
+    return card(`${prettySeries(t.series)} Rydberg series`,
+      `Semi-empirical: energies from measured quantum defects or MQDT fits.${inter ? ` Dipole to ${inter}.` : ""} C₆ from the pair-state sum.`
+        + (hf ? " Rows are numbered by root index; ν is the effective principal quantum number of that root." : ""),
+      dataTable(rows, { head: hf ? "index" : "n", headOf, scroll: true }));
+  });
+  const curve = (sp.pair_curve || []).filter(p => Number.isFinite(p.r_um) && Number.isFinite(p.energy_shift_mhz));
+  if (curve.length > 1) {
+    const st = sp.class === "divalent" ? "60&thinsp;<sup>1</sup>S<sub>0</sub>" : "70S<sub>1/2</sub>";
+    parts.push(card(`Pair potential V(R), ${st} + ${st}`, "Pair-state diagonalization at zero field; the curve the blockade radius is read from.",
+      renderLinePlot(curve, "r_um", "energy_shift_mhz", "R (μm)", "V(R)/h (MHz)")));
+  }
+  return `<div class="stack">${parts.join("")}</div>`;
+}
+
+const fileStem = sp => String(sp.species).replace(/\+/g, "p");
+const CSV_KINDS = [["levels", "Levels"], ["transitions", "Transitions"], ["polarizability", "Polarizability"], ["rydberg", "Rydberg series"]];
+
+/** Command groups for the Downloads tab: one per table, one entry per row with its unique commands. */
+function commandGroups(sp) {
+  const rowCmds = (label, cells) => ({ label, cmds: uniq((cells || []).map(c => c.cmd)) });
+  const groups = [
+    ["Levels", sp.levels.map(r => rowCmds(prettyState(r.state), r.cells))],
+    ["Transitions", sp.transitions.map(t => rowCmds(transLabel(t), t.cells))],
+    ["Polarizability", ((sp.polarizability || {}).cells || []).map(c => rowCmds(esc(c.key.replace(/^pol\./, "")), [c]))],
+    ...(sp.rydberg || []).map(t => [`Rydberg ${prettySeries(t.series)}`, (t.rows || []).map(r => rowCmds(`n = ${r.n}`, r.cells))]),
+  ];
+  return groups.map(([title, rows]) => [title, rows.filter(r => r.cmds.length)]).filter(([, rows]) => rows.length);
+}
+
+const copyBtn = (text, label = "Copy") =>
+  `<button class="copy-btn" type="button" data-cmd="${esc(text)}">${COPY_SVG}<span>${label}</span></button>`;
+
+function renderDownloads(sp, meta = {}) {
+  const stem = fileStem(sp);
+  // an ion's Rydberg CSV is header-only, so it gets no link
+  const kinds = CSV_KINDS.filter(([k]) => k !== "rydberg" || (sp.rydberg || []).length);
+  const links = kinds.map(([k, label]) =>
+    `<a class="btn-sm" href="${stem}-${k}.csv" download>${label} CSV</a>`).join("")
+    + `<a class="btn-sm" href="${stem}.json" download>${esc(stem)}.json</a>`
+    + '<a class="btn-sm" href="catalog.json" download>catalog.json (all species)</a>';
+  const stamp = meta.fugu_version ? ` Built by fugu ${esc(meta.fugu_version)} (${esc(meta.commit || "unknown")}).` : "";
+  const groups = commandGroups(sp).map(([title, rows]) => {
+    const all = uniq(rows.flatMap(r => r.cmds));
+    const list = rows.map(r => `<div class="cmd-row"><span class="rowlabel">${r.label}</span><div class="cmd-stack">${r.cmds.map(c =>
+      `<div class="terminal"><span class="prompt" aria-hidden="true">$</span><pre>${esc(c)}</pre>${copyBtn(c)}</div>`).join("")}</div></div>`).join("");
+    return `<div class="cmd-group"><div class="cmd-group-head"><h4>${title}</h4>`
+      + `<button class="btn-sm" type="button" data-cmd="${esc(all.join("\n"))}">${COPY_SVG}<span>Copy all ${all.length} commands</span></button></div>`
+      + `<details><summary>Show ${rows.length} rows</summary>${list}</details></div>`;
+  }).join("");
+  return `<div class="stack">${card("Download the data sheet",
+    `One CSV per section plus the full JSON. Each row has the fugu command in <code>cmd</code>. Where <code>json_path</code> is set, that command prints the value at that path; where it is empty the value is derived from the command's output, not printed by it. A <code>reference_value</code> / <code>citation</code> pair is given where a cited value exists, and quantities fugu did not compute appear as rows with an <code>omitted_reason</code>.${stamp}`,
+    `<div>${links}</div>`)}${card("Reproduce with the fugu CLI", "The commands behind each table, deduplicated per row.", groups || emptyP("No commands."))}</div>`;
+}
+
+const LEGEND = '<p class="legend"><span class="val">value(σ)</span>: fugu\'s own result, 1σ in the last digits. '
+  + `${methodTag("ab_initio")} no measured input; ${methodTag("semi_empirical")} uses measured energies, quantum defects or MQDT fits. `
+  + '<span class="ref" style="display:inline">[ref(σ); citation]</span> a cited value, shown only when its σ is smaller than fugu\'s. '
+  + '<span class="na">σ n/a</span>: no uncertainty model. <span class="omit">—</span>: not computed (hover for the reason).</p>';
+
+/** All data panels for one species JSON (datasheet-v1); old or malformed input gives the empty state. */
+function renderSpecies(sp, meta = {}) {
+  if (!sp || !Array.isArray(sp.levels) || !Array.isArray(sp.transitions) || !sp.polarizability || !Array.isArray(sp.rydberg)) {
+    return emptyP(EMPTY_STATE);
+  }
+  const panel = (id, html) => `<div class="panel" data-panel="${id}">${html}</div>`;
+  return LEGEND
+    + panel("levels", renderLevels(sp))
+    + panel("transitions", renderTransitions(sp))
+    + panel("polarizability", renderPolarizability(sp))
+    + panel("rydberg", renderRydberg(sp))
+    + panel("downloads", renderDownloads(sp, meta));
+}
+
+const COMPARE_COLS = [
+  ["species", "Species"],
+  ["class", "Class"],
+  ["atomic_number", "Z"],
+  ["ground_alpha0", "Ground α₀(0) <span class=\"unit\">(a₀³)</span>"],
+  ["tuneout_or_magic", "Tune-out / magic λ <span class=\"unit\">(nm)</span>"],
+  ["principal_dipole", "Principal-line ⟨‖d‖⟩ <span class=\"unit\">(ea₀)</span>"],
+  ["lowest_p_lifetime", "Lowest-P lifetime <span class=\"unit\">(μs)</span>"],
+  ["c6_rydberg", "C₆, 70S<sub>1/2</sub> / 60&thinsp;¹S₀ <span class=\"unit\">(GHz·μm⁶)</span>"],
+];
+
+const compareSortValue = (r, k) => {
+  const v = r[k];
+  if (v && typeof v === "object") return Number.isFinite(v.value) ? v.value : null;
+  return v ?? null;
+};
+
+function sortCompareRows(rows, sort) {
+  const { key, asc } = sort;
+  return [...rows].sort((a, b) => {
+    const va = compareSortValue(a, key), vb = compareSortValue(b, key);
+    if (va === null && vb === null) return 0;
+    if (va === null) return 1;
+    if (vb === null) return -1;
+    if (typeof va === "string") return asc ? va.localeCompare(vb) : vb.localeCompare(va);
+    return asc ? va - vb : vb - va;
+  });
+}
+
+function compareCell(item, k) {
+  if (!item) return renderOmitted("not computed for this species");
+  let note = "";
+  const state = String(item.key || "").split(".")[1];
+  if (k === "tuneout_or_magic") note = String(item.key).startsWith("clock.") ? "magic" : `tune-out ${prettyState(state)}`;
+  if (k === "lowest_p_lifetime" && state) note = prettyState(state);
+  return `<span title="${esc(item.key)}">${renderCell(item)}</span>${note ? `<span class="sub">${note}</span>` : ""}`;
+}
+
+/** Cross-species table from catalog.json summaries. */
+function renderCompare(rows, sort = { key: "atomic_number", asc: true }) {
+  const sorted = sortCompareRows(rows, sort);
+  const thead = COMPARE_COLS.map(([k, lbl]) => {
+    const arrow = sort.key === k ? (sort.asc ? " ▲" : " ▼") : "";
+    return `<th class="sortable" data-sort="${k}">${lbl}${arrow}</th>`;
+  }).join("");
+  const tbody = sorted.map(r => `<tr class="clickable" data-sp="${esc(r.species)}">`
+    + `<td class="rowlabel">${esc(r.species)}</td><td>${esc(r.class)}</td><td class="num">${esc(r.atomic_number)}</td>`
+    + COMPARE_COLS.slice(3).map(([k]) => `<td class="cmp">${compareCell(r[k], k)}</td>`).join("")
+    + "</tr>").join("");
+  return `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
+}
+
+function renderLinePlot(points, xKey, yKey, xLabel, yLabel, yKey2 = null, legend = null, opts = {}) {
   if (!points || points.length < 2) return '<p class="empty">No curve data available.</p>';
-  const W = 480, H = 210, pad = { l: 56, r: 16, t: 18, b: 32 };
+  const W = 480, H = opts.height || 210, pad = { l: 56, r: 16, t: 18, b: 32 };
   const xs = points.map(p => p[xKey]).filter(Number.isFinite);
   const ys = points.map(p => p[yKey]).filter(Number.isFinite);
   const ys2 = yKey2 ? points.map(p => p[yKey2]).filter(Number.isFinite) : [];
   if (xs.length < 2 || ys.length < 2) return '<p class="empty">No finite curve points.</p>';
   const xmin = Math.min(...xs), xmax = Math.max(...xs);
-  const allY = [...ys, ...ys2, 0];
-  const ymin = Math.min(...allY), ymax = Math.max(...allY);
-  const sx = x => pad.l + (x - xmin) / (xmax - xmin || 1) * (W - pad.l - pad.r);
-  const sy = y => H - pad.b - (y - ymin) / (ymax - ymin || 1) * (H - pad.t - pad.b);
-  const path1 = points.filter(p => Number.isFinite(p[xKey]) && Number.isFinite(p[yKey]))
-    .map((p, i) => `${i ? "L" : "M"}${sx(p[xKey]).toFixed(1)},${sy(p[yKey]).toFixed(1)}`).join(" ");
-  let path2 = "";
-  if (yKey2 && ys2.length >= 2) {
-    path2 = points.filter(p => Number.isFinite(p[xKey]) && Number.isFinite(p[yKey2]))
-      .map((p, i) => `${i ? "L" : "M"}${sx(p[xKey]).toFixed(1)},${sy(p[yKey2]).toFixed(1)}`).join(" ");
+  let ymin, ymax;
+  if (opts.yClip === "auto") {
+    // resonances: take the 5th-95th percentile and pad 20% so poles do not flatten the curve
+    const sorted = [...ys, ...ys2].sort((u, v) => u - v);
+    const q = f => sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(f * (sorted.length - 1))))];
+    const lo = q(0.05), hi = q(0.95), span = (hi - lo) || Math.abs(hi) || 1;
+    ymin = lo - 0.2 * span; ymax = hi + 0.2 * span;
+  } else {
+    const allY = [...ys, ...ys2, 0];
+    ymin = Math.min(...allY); ymax = Math.max(...allY);
   }
-  const y0 = sy(0);
+  const sx = x => pad.l + (x - xmin) / (xmax - xmin || 1) * (W - pad.l - pad.r);
+  const sy = y => H - pad.b - (Math.min(ymax, Math.max(ymin, y)) - ymin) / (ymax - ymin || 1) * (H - pad.t - pad.b);
+  const edge = y => (y >= ymax ? 1 : y <= ymin ? -1 : 0);
+  const buildPath = key => {
+    let d = "", prev = null;
+    for (const p of points) {
+      const x = p[xKey], y = p[key];
+      if (!Number.isFinite(x) || !Number.isFinite(y)) { prev = null; continue; }
+      const e = edge(y);
+      const jump = prev !== null && prev * e === -1; // crossed a pole: clipped at opposite edges
+      d += `${d === "" || prev === null || jump ? "M" : "L"}${sx(x).toFixed(1)},${sy(y).toFixed(1)} `;
+      prev = e;
+    }
+    return d.trim();
+  };
+  const path1 = buildPath(yKey);
+  const path2 = yKey2 && ys2.length >= 2 ? buildPath(yKey2) : "";
+  const y0 = ymin <= 0 && 0 <= ymax ? sy(0) : null;
+  const markers = (opts.markers || []).filter(m => Number.isFinite(m.x) && m.x >= xmin && m.x <= xmax)
+    .map(m => `<g class="plot-marker"><line x1="${sx(m.x).toFixed(1)}" y1="${pad.t}" x2="${sx(m.x).toFixed(1)}" y2="${H - pad.b}" stroke="var(--amber)" stroke-dasharray="2,3"/>
+      <text x="${(sx(m.x) + 3).toFixed(1)}" y="${pad.t + 22}" font-size="10" fill="var(--amber)">${m.label}</text></g>`).join("");
   return `<svg class="plot" viewBox="0 0 ${W} ${H}">
-    <line x1="${pad.l}" y1="${y0}" x2="${W - pad.r}" y2="${y0}" stroke="var(--rule)" stroke-dasharray="3,3"/>
+    ${y0 !== null ? `<line x1="${pad.l}" y1="${y0}" x2="${W - pad.r}" y2="${y0}" stroke="var(--rule)" stroke-dasharray="3,3"/>` : ""}
     <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="var(--ink-3)"/>
     <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="var(--ink-3)"/>
+    ${markers}
     <path d="${path1}" fill="none" stroke="var(--accent)" stroke-width="2"/>
     ${path2 ? `<path d="${path2}" fill="none" stroke="var(--amber)" stroke-width="1.8" stroke-dasharray="5,3"/>` : ""}
     <text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--ink-3)">${xLabel}</text>
     <text x="14" y="${H / 2}" text-anchor="middle" font-size="11" fill="var(--ink-3)" transform="rotate(-90 14 ${H / 2})">${yLabel}</text>
     <text x="${pad.l + 4}" y="${pad.t + 10}" font-size="10" fill="var(--ink-3)">${ymax.toFixed(0)}</text>
     <text x="${pad.l + 4}" y="${H - pad.b - 4}" font-size="10" fill="var(--ink-3)">${ymin.toFixed(0)}</text>
+    <text x="${pad.l}" y="${H - pad.b + 12}" text-anchor="start" font-size="10" fill="var(--ink-3)">${Number(xmin.toPrecision(4))}</text>
+    <text x="${W - pad.r}" y="${H - pad.b + 12}" text-anchor="end" font-size="10" fill="var(--ink-3)">${Number(xmax.toPrecision(4))}</text>
     ${legend ? `<text x="${W - pad.r - 4}" y="${pad.t + 10}" text-anchor="end" font-size="10" fill="var(--ink-3)">${legend}</text>` : ""}
   </svg>`;
 }
+// END datasheet-render
 
-function downloadCsv(filename, headers, rows) {
-  const esc = v => (v === null || v === undefined) ? "" : String(v).includes(",") ? `"${String(v).replace(/"/g, '""')}"` : String(v);
-  const lines = [headers.join(","), ...rows.map(r => r.map(esc).join(","))];
-  const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
+let catalog = null;
+let activeSpecies = "87Rb";
+let activeTab = "levels";
+let activeClass = "all";
+let searchQuery = "";
+let compareMode = false;
+let compareSort = { key: "atomic_number", asc: true };
+const sheetCache = new Map();
+let renderToken = 0;
+
+const contentEl = () => document.getElementById("content");
+const summaryOf = name => catalog.species.find(s => s.species === name) || catalog.species[0];
 
 function copyText(btn, text) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -334,90 +852,41 @@ function copyText(btn, text) {
   }
 }
 
-function getCompareRow(s) {
-  const t0 = s.cooling && s.cooling.transitions && s.cooling.transitions[0];
-  const ryd = s.rydberg_70s || s.rydberg_60_pair;
-  const tau = (s.rydberg_70s && s.rydberg_70s.lifetime_300k && s.rydberg_70s.lifetime_300k.tau_total_us)
-    || (s.rydberg_60_3s1_lifetime_300k && s.rydberg_60_3s1_lifetime_300k.tau_total_us) || null;
-  const magicOrTo = (s.clock_magic && s.clock_magic.wavelength_nm) || (s.tune_out && s.tune_out.wavelength_nm) || null;
-  const t1 = (s.coherence_1064nm && s.coherence_1064nm.t1_raman_hyperfine_s)
-    || (s.clock_coherence_magic && s.clock_coherence_magic.t1_clock_3p0_raman_s) || null;
-  return {
-    species: s.species,
-    class: s.class,
-    atomic_number: s.atomic_number,
-    cool_wl: t0 ? t0.wavelength_vac_nm : null,
-    gamma_mhz: t0 ? t0.gamma_mhz : null,
-    t_doppler_uk: t0 ? t0.t_doppler_uk : null,
-    alpha0: s.static_polarizability ? s.static_polarizability.alpha_scalar_au : null,
-    magic_to: magicOrTo,
-    t1_s: t1,
-    c6: ryd ? ryd.c6_ghz_um6 : null,
-    rb: ryd ? ryd.blockade_radius_um_at_2mhz : null,
-    tau_300k: tau,
+function wireCopyButtons(root) {
+  root.querySelectorAll("[data-cmd]").forEach(btn => {
+    btn.onclick = () => copyText(btn, btn.dataset.cmd);
+  });
+}
+
+function downloadCsv(filename, headers, rows) {
+  const q = v => {
+    const s = (v === null || v === undefined) ? "" : String(v);
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
+  const lines = [headers.join(","), ...rows.map(r => r.map(q).join(","))];
+  const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 function renderCompareView() {
-  const el = document.getElementById("content");
-  const rows = catalog.species
-    .filter(s => (!searchQuery || s.species.toLowerCase().includes(searchQuery) || s.class.toLowerCase().includes(searchQuery)))
-    .map(getCompareRow);
-  const { key, asc } = compareSort;
-  rows.sort((a, b) => {
-    const va = a[key], vb = b[key];
-    if (va === null && vb === null) return 0;
-    if (va === null) return 1;
-    if (vb === null) return -1;
-    if (typeof va === "string") return asc ? va.localeCompare(vb) : vb.localeCompare(va);
-    return asc ? (va - vb) : (vb - va);
-  });
-  const cols = [
-    ["species", "Species"],
-    ["class", "Class"],
-    ["atomic_number", "Z"],
-    ["cool_wl", "Cool λ [nm]"],
-    ["gamma_mhz", "Γ/2π [MHz]"],
-    ["t_doppler_uk", "T_D [μK]"],
-    ["alpha0", "α₀(0) [a₀³]"],
-    ["magic_to", "Magic / Tune-out [nm]"],
-    ["t1_s", "T₁ (1 mK) [s]"],
-    ["c6", "C₆ [GHz·μm⁶]"],
-    ["rb", "R_b [μm]"],
-    ["tau_300k", "τ₃₀₀K [μs]"],
-  ];
-  const thead = cols.map(([k, lbl]) => {
-    const arrow = compareSort.key === k ? (compareSort.asc ? " ▲" : " ▼") : "";
-    return `<th class="sortable" data-sort="${k}">${lbl}${arrow}</th>`;
-  }).join("");
-  const tbody = rows.map(r => `
-    <tr class="clickable" data-sp="${r.species}">
-      <td><strong>${r.species}</strong></td>
-      <td>${r.class}</td>
-      <td class="num">${r.atomic_number}</td>
-      <td class="num">${fmt(r.cool_wl, 2)}</td>
-      <td class="num">${fmt(r.gamma_mhz, 2)}</td>
-      <td class="num">${fmt(r.t_doppler_uk, 1)}</td>
-      <td class="num">${fmt(r.alpha0, 1)}</td>
-      <td class="num">${fmt(r.magic_to, 2)}</td>
-      <td class="num">${r.t1_s === null ? "—" : (r.t1_s >= 10 ? fmt(r.t1_s, 1) : fmt(r.t1_s, 3))}</td>
-      <td class="num">${fmt(r.c6, 1)}</td>
-      <td class="num">${fmt(r.rb, 2)}</td>
-      <td class="num">${fmt(r.tau_300k, 1)}</td>
-    </tr>`).join("");
+  const el = contentEl();
+  const rows = catalog.species.filter(s => !searchQuery || s.species.toLowerCase().includes(searchQuery) || s.class.toLowerCase().includes(searchQuery));
   el.innerHTML = `<div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.65rem;">
-      <h3 style="margin:0;">Cross-Species Comparison (${rows.length} isotopes · click header to sort, row to inspect)</h3>
-      <button class="btn-sm" id="export-compare-csv" type="button">Download Comparison CSV</button>
+      <h3 style="margin:0;">Cross-species comparison (${rows.length} species · click a header to sort, a row to open)</h3>
+      <button class="btn-sm" id="export-compare-csv" type="button">Download comparison CSV</button>
     </div>
-    <table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>
-    <p class="prec"><strong>Notes:</strong> Rydberg C₆, R_b (2 MHz), and τ₃₀₀K show 70S₁/₂ for neutral alkalis and 60 ¹S₀ / 60 ³S₁ for divalents. T₁ at 1 mK shows hyperfine Raman T₁ at 1064 nm (alkalis/hyperfine ions) or ³P₀ Raman T₁ at λ_magic (Sr/Yb).</p>
+    ${LEGEND}
+    ${renderCompare(rows, compareSort)}
   </div>`;
   el.querySelectorAll("th.sortable").forEach(th => {
     th.onclick = () => {
       const k = th.dataset.sort;
-      if (compareSort.key === k) compareSort.asc = !compareSort.asc;
-      else compareSort = { key: k, asc: true };
+      compareSort = compareSort.key === k ? { key: k, asc: !compareSort.asc } : { key: k, asc: true };
       renderCompareView();
     };
   });
@@ -430,11 +899,11 @@ function renderCompareView() {
     };
   });
   document.getElementById("export-compare-csv").onclick = () => {
-    downloadCsv(
-      "fugu-species-comparison.csv",
-      cols.map(c => c[0]),
-      rows.map(r => cols.map(([k]) => r[k]))
-    );
+    const quantities = COMPARE_COLS.slice(3).map(c => c[0]);
+    const headers = ["species", "class", "atomic_number", ...quantities.flatMap(k => [`${k}_key`, k, `${k}_unc`, `${k}_unit`, `${k}_method`])];
+    const data = sortCompareRows(rows, compareSort).map(r => [r.species, r.class, r.atomic_number,
+      ...quantities.flatMap(k => { const v = r[k]; return v ? [v.key, v.value, v.unc, v.unit, v.method] : ["", "", "", "", ""]; })]);
+    downloadCsv("fugu-species-comparison.csv", headers, data);
   };
 }
 
@@ -454,12 +923,10 @@ async function ensureWasm() {
           try {
             mod = await WebAssembly.instantiateStreaming(resp.clone());
           } catch (_) {
-            const buf = await resp.arrayBuffer();
-            mod = await WebAssembly.instantiate(buf);
+            mod = await WebAssembly.instantiate(await resp.arrayBuffer());
           }
         } else {
-          const buf = await resp.arrayBuffer();
-          mod = await WebAssembly.instantiate(buf);
+          mod = await WebAssembly.instantiate(await resp.arrayBuffer());
         }
       } catch (err) {
         wasmLoading = null;
@@ -484,80 +951,56 @@ function callWasmRaw(reqObj) {
   return JSON.parse(outStr);
 }
 
-async function ensureSpeciesCoreInWasm(sp, statusEl) {
+async function ensureSpeciesCoreInWasm(sm, statusEl) {
   await ensureWasm();
-  if (!sp.core_file || loadedCores.has(sp.species)) return;
-  if (statusEl) statusEl.textContent = `Fetching precomputed relativistic core (${sp.core_file}) for ${sp.species}...`;
-  const resp = await fetch(sp.core_file);
+  if (!sm.core_file || loadedCores.has(sm.species)) return;
+  if (statusEl) statusEl.textContent = `Fetching precomputed relativistic core (${sm.core_file}) for ${sm.species}...`;
+  const resp = await fetch(sm.core_file);
   if (resp.ok) {
-    const coreJson = await resp.text();
-    const res = callWasmRaw({ op: "load_core", species: sp.species, core_json: coreJson });
-    if (res.ok) loadedCores.add(sp.species);
+    const res = callWasmRaw({ op: "load_core", species: sm.species, core_json: await resp.text() });
+    if (res.ok) loadedCores.add(sm.species);
   }
 }
 
-function renderWasmTab(sp) {
-  const el = document.getElementById("content");
-  const isAlk = sp.class === "alkali" || sp.class === "ion";
-  const isClk = !!sp.clock_magic;
-  const defaultWl = sp.clock_magic ? sp.clock_magic.wavelength_nm.toFixed(3) : "1064";
+/** Live calculator: atom-property ops only (pol, rydberg_state, pair). */
+function renderWasmTab(sm, el) {
+  const isAlk = sm.class === "alkali" || sm.class === "ion";
+  const neutral = sm.z_net <= 1;
+  const tm = sm.tuneout_or_magic;
+  const defaultWl = tm && Number.isFinite(tm.value) && sm.class === "divalent" ? tm.value.toFixed(3) : "1064";
   const defaultN = isAlk ? "70" : "60";
-
   el.innerHTML = `<div class="card">
-    <h3>Live Browser WebAssembly Calculator for <strong>${sp.species}</strong> (runs locally via <code>fugu_wasm.wasm</code>)</h3>
+    <h3>Live calculator for ${esc(sm.species)}</h3>
+    <p class="method-note">Runs fugu compiled to WebAssembly in your browser (<code>fugu_wasm.wasm</code>); nothing is sent to a server.</p>
     <div class="form-row">
       <div class="field">
         <label for="wasm-op">Calculation</label>
         <select id="wasm-op">
-          ${(sp.coherence_1064nm || isClk) ? '<option value="coherence">Custom Tweezer Coherence</option>' : ""}
-          ${(isAlk || isClk) ? '<option value="pol">Dynamic Polarizability α₀(λ)</option>' : ""}
-          ${sp.raman_gate ? '<option value="raman_gate">Two-Photon Raman Gate</option>' : ""}
-          ${sp.breit_rabi ? '<option value="breit_rabi">Breit-Rabi Zeeman Scan</option>' : ""}
-          ${(sp.z_net <= 1) ? '<option value="rydberg_state">Rydberg State &amp; Lifetime</option>' : ""}
-          ${(sp.z_net <= 1) ? '<option value="pair">Pair Potential V(R) &amp; Blockade</option>' : ""}
-          ${(sp.z_net <= 1) ? '<option value="two_photon">Two-Photon Rydberg Pulse</option>' : ""}
+          <option value="pol">Dynamic polarizability α₀(λ)</option>
+          ${neutral ? '<option value="rydberg_state">Rydberg level &amp; lifetime</option>' : ""}
+          ${neutral ? '<option value="pair">Pair potential V(R) &amp; C₆</option>' : ""}
         </select>
       </div>
       <div id="wasm-inputs" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;"></div>
       <button id="wasm-run" class="btn-primary" type="button">Run in WASM</button>
     </div>
-    <div id="wasm-status" class="status-line">Ready. Precomputed relativistic cores load lazily (~100 ms) on first calculation.</div>
+    <div id="wasm-status" class="status-line">Ready. Precomputed relativistic cores load on first use.</div>
     <div id="wasm-output"></div>
   </div>`;
-
-  const opSel = document.getElementById("wasm-op");
-  const inputsDiv = document.getElementById("wasm-inputs");
-  const statusEl = document.getElementById("wasm-status");
-  const outEl = document.getElementById("wasm-output");
-  const runBtn = document.getElementById("wasm-run");
+  const opSel = el.querySelector("#wasm-op");
+  const inputsDiv = el.querySelector("#wasm-inputs");
+  const statusEl = el.querySelector("#wasm-status");
+  const outEl = el.querySelector("#wasm-output");
+  const runBtn = el.querySelector("#wasm-run");
 
   function renderInputs() {
     const op = opSel.value;
-    if (op === "coherence") {
-      inputsDiv.innerHTML = `
-        <div class="field"><label>λ [nm]</label><input id="in-wl" type="number" step="0.01" value="${defaultWl}"></div>
-        <div class="field"><label>Trap U₀ [mK]</label><input id="in-u0" type="number" step="0.1" value="1.0"></div>
-        ${isAlk ? `<div class="field"><label>T_atom [μK]</label><input id="in-temp" type="number" step="1" value="20"></div>
-        <div class="field"><label>B [G]</label><input id="in-b" type="number" step="0.5" value="3.0"></div>
-        <div class="field"><label>δB [mG]</label><input id="in-db" type="number" step="0.5" value="1.0"></div>`
-        : `<div class="field"><label>δλ [pm]</label><input id="in-dl" type="number" step="0.1" value="1.0"></div>
-        <div class="field"><label>B [G]</label><input id="in-b" type="number" step="0.5" value="1.0"></div>`}`;
-    } else if (op === "pol") {
+    if (op === "pol") {
       inputsDiv.innerHTML = `<div class="field"><label>Wavelength λ [nm] (0 = DC)</label><input id="in-wl" type="number" step="1" value="${defaultWl}"></div>`;
-    } else if (op === "raman_gate") {
-      inputsDiv.innerHTML = `
-        <div class="field"><label>Δ_D1 [GHz]</label><input id="in-det" type="number" step="5" value="-50"></div>
-        <div class="field"><label>Power/beam [mW]</label><input id="in-p" type="number" step="0.5" value="5"></div>
-        <div class="field"><label>Waist w₀ [μm]</label><input id="in-w" type="number" step="1" value="20"></div>`;
-    } else if (op === "breit_rabi") {
-      inputsDiv.innerHTML = `
-        <div class="field"><label>B_min [G]</label><input id="in-bmin" type="number" value="0"></div>
-        <div class="field"><label>B_max [G]</label><input id="in-bmax" type="number" value="200"></div>
-        <div class="field"><label>Steps</label><input id="in-steps" type="number" value="21"></div>`;
     } else if (op === "rydberg_state") {
       inputsDiv.innerHTML = `
         <div class="field"><label>n</label><input id="in-n" type="number" min="15" max="120" value="${defaultN}"></div>
-        ${isAlk ? `<div class="field"><label>l (0=S,1=P,2=D)</label><input id="in-l" type="number" min="0" max="3" value="0"></div>` : ""}
+        ${isAlk ? '<div class="field"><label>l (0=S, 1=P, 2=D)</label><input id="in-l" type="number" min="0" max="3" value="0"></div>' : ""}
         <div class="field"><label>T_BBR [K]</label><input id="in-tk" type="number" value="300"></div>`;
     } else if (op === "pair") {
       inputsDiv.innerHTML = `
@@ -565,12 +1008,6 @@ function renderWasmTab(sp) {
         <div class="field"><label>R_min [μm]</label><input id="in-rmin" type="number" step="0.5" value="3.5"></div>
         <div class="field"><label>R_max [μm]</label><input id="in-rmax" type="number" step="0.5" value="11.5"></div>
         <div class="field"><label>Ω/2π [MHz]</label><input id="in-om" type="number" step="0.5" value="2.0"></div>`;
-    } else if (op === "two_photon") {
-      inputsDiv.innerHTML = `
-        <div class="field"><label>n</label><input id="in-n" type="number" min="30" max="100" value="${defaultN}"></div>
-        <div class="field"><label>Δ [MHz]</label><input id="in-det" type="number" step="10" value="${isAlk ? 500 : 50}"></div>
-        <div class="field"><label>P₁ [mW]</label><input id="in-p1" type="number" value="5"></div>
-        <div class="field"><label>P₂ [mW]</label><input id="in-p2" type="number" value="50"></div>`;
     }
   }
   opSel.onchange = renderInputs;
@@ -581,33 +1018,20 @@ function renderWasmTab(sp) {
     const tStart = performance.now();
     try {
       statusEl.textContent = "Initializing WebAssembly module...";
-      await ensureSpeciesCoreInWasm(sp, statusEl);
+      await ensureSpeciesCoreInWasm(sm, statusEl);
       const op = opSel.value;
-      const num = id => Number(document.getElementById(id).value);
-      let req = { op, species: sp.species };
-      if (op === "coherence") {
+      const num = id => Number(el.querySelector(`#${id}`).value);
+      const req = { op, species: sm.species };
+      if (op === "pol") {
         req.wavelength_nm = num("in-wl");
-        req.trap_depth_mk = num("in-u0");
-        req.b_field_g = num("in-b");
-        if (isAlk) { req.temp_uk = num("in-temp"); req.delta_b_mg = num("in-db"); }
-        else { req.delta_lambda_pm = num("in-dl"); }
-      } else if (op === "pol") {
-        req.wavelength_nm = num("in-wl");
-      } else if (op === "raman_gate") {
-        req.detuning_ghz = num("in-det"); req.power_mw = num("in-p"); req.waist_um = num("in-w");
-      } else if (op === "breit_rabi") {
-        req.b_min = num("in-bmin"); req.b_max = num("in-bmax"); req.steps = Math.round(num("in-steps"));
       } else if (op === "rydberg_state") {
         req.n = Math.round(num("in-n"));
         req.l = isAlk ? Math.round(num("in-l")) : 0;
         req.j = req.l + 0.5;
         req.temp_k = num("in-tk");
       } else if (op === "pair") {
-        req.n = Math.round(num("in-n")); req.l = 0; req.j = 0.5;
+        req.n = Math.round(num("in-n")); req.l = 0; req.j = isAlk ? 0.5 : 0.0;
         req.r_min = num("in-rmin"); req.r_max = num("in-rmax"); req.steps = 11; req.omega_mhz = num("in-om");
-      } else if (op === "two_photon") {
-        req.n = Math.round(num("in-n")); req.detuning_mhz = num("in-det");
-        req.p1_mw = num("in-p1"); req.w1_um = 20; req.p2_mw = num("in-p2"); req.w2_um = 20;
       }
       statusEl.textContent = `Running ${op} in browser WASM...`;
       await new Promise(r => setTimeout(r, 15));
@@ -616,24 +1040,22 @@ function renderWasmTab(sp) {
       if (!res.ok) {
         statusEl.textContent = `Error (${dt} ms): ${res.error}`;
         outEl.innerHTML = "";
-      } else {
-        statusEl.textContent = `Completed ${op} locally in ${dt} ms (zero backend).`;
-        let extra = "";
-        if (op === "pair" && res.result && res.result.curve) {
-          const r = res.result, u = res.uncertainty || {};
-          extra = `<div class="grid" style="margin-bottom:14px;">
-            <div class="card"><h3>Live Pair Summary</h3><table><tbody>
-              <tr><td>State</td><td class="num">${r.state}</td></tr>
-              <tr><td>Asymptotic C₆</td><td class="num">${fmtPm(r.c6_ghz_um6, u.c6_ghz_um6_unc, 2)} GHz&middot;&mu;m⁶</td></tr>
-              <tr><td>Blockade R_b (${fmt(r.omega_mhz, 1)} MHz)</td><td class="num">${fmtPm(r.blockade_radius_um, u.blockade_radius_um_unc, 2)} &mu;m</td></tr>
-            </tbody></table>${precNote(u)}</div>
-            <div class="card"><h3>Live V(R) [MHz]</h3>${renderLinePlot(r.curve, "r_um", "energy_shift_mhz", "R (μm)", "V(R)/h (MHz)")}</div>
-          </div>`;
-        } else if (op === "breit_rabi" && res.result && res.result.points) {
-          extra = `<div class="card" style="margin-bottom:14px;"><h3>Live Breit-Rabi Clock Shift</h3>${renderLinePlot(res.result.points, "b_field_gauss", "clock_shift_khz", "B (G)", "Δν (kHz)")}</div>`;
-        }
-        outEl.innerHTML = `${extra}<details open><summary style="cursor:pointer;font-size:13px;color:var(--accent);font-weight:600;">Raw JSON Output</summary><pre class="raw-json">${JSON.stringify(res, null, 2)}</pre></details>`;
+        return;
       }
+      statusEl.textContent = `Completed ${op} locally in ${dt} ms.`;
+      let extra = "";
+      if (op === "pair" && res.result && res.result.curve) {
+        const r = res.result, u = res.uncertainty || {};
+        extra = `<div class="grid" style="margin-bottom:14px;">
+          <div class="card"><h3>Pair summary</h3><table><tbody>
+            <tr><td>State</td><td class="num">${esc(r.state)}</td></tr>
+            <tr><td>C₆ (GHz·μm⁶)</td><td class="num">${fmtValueUnc(r.c6_ghz_um6, u.c6_ghz_um6_unc)}</td></tr>
+            <tr><td>Blockade R_b at ${fmtPlain(r.omega_mhz)} MHz (μm)</td><td class="num">${fmtValueUnc(r.blockade_radius_um, u.blockade_radius_um_unc)}</td></tr>
+          </tbody></table></div>
+          <div class="card"><h3>V(R) (MHz)</h3>${renderLinePlot(r.curve, "r_um", "energy_shift_mhz", "R (μm)", "V(R)/h (MHz)")}</div>
+        </div>`;
+      }
+      outEl.innerHTML = `${extra}<details open><summary style="cursor:pointer;font-size:13px;color:var(--accent);font-weight:600;">Raw JSON output</summary><pre class="raw-json">${esc(JSON.stringify(res, null, 2))}</pre></details>`;
     } catch (err) {
       statusEl.textContent = `WASM failed: ${err.message}`;
     } finally {
@@ -642,305 +1064,58 @@ function renderWasmTab(sp) {
   };
 }
 
-function renderTab(sp) {
-  if (compareMode) { renderCompareView(); return; }
-  if (activeTab === "wasm") { renderWasmTab(sp); return; }
-  const el = document.getElementById("content");
-  if (activeTab === "cooling") {
-    let html = '<div class="grid">';
-    if (sp.cooling) {
-      const cu = sp.cooling_uncertainty || {};
-      const rows = sp.cooling.transitions.map(t => `
-        <tr>
-          <td><strong>${t.label}</strong> (${t.lower_state}&rarr;${t.upper_state})</td>
-          <td class="num">${fmtPm(t.wavelength_vac_nm, cu.wavelength_nm_unc, 3)}</td>
-          <td class="num">${t.gamma_mhz < 0.05 ? fmtPct(t.gamma_mhz * 1000, cu.gamma_rel_unc, 2) + " kHz" : fmtPct(t.gamma_mhz, cu.gamma_rel_unc, 3) + " MHz"}</td>
-          <td class="num">${t.i_sat_mw_cm2 < 0.05 ? fmtExp(t.i_sat_mw_cm2) : fmtPct(t.i_sat_mw_cm2, cu.i_sat_rel_unc, 3)}</td>
-          <td class="num">${fmt(t.v_recoil_mm_s, 3)}</td>
-          <td class="num">${t.t_doppler_uk < 1.0 ? fmtPct(t.t_doppler_uk, cu.t_doppler_rel_unc, 3) : fmtPct(t.t_doppler_uk, cu.t_doppler_rel_unc, 1)}</td>
-          <td class="num">${t.a_max_km_s2 < 1.0 ? fmtPct(t.a_max_km_s2, cu.gamma_rel_unc, 3) : fmtPct(t.a_max_km_s2, cu.gamma_rel_unc, 1)}</td>
-        </tr>`).join("");
-      html += `<div class="card" style="grid-column: 1 / -1;">
-        <h3>Laser Cooling &amp; MOT Parameters</h3>
-        <p style="margin:0 0 8px;font-size:13px;color:var(--ink-2);">Cycling transition: <strong>${sp.cooling.cycling_transition}</strong></p>
-        <table><thead><tr><th>Line</th><th>&lambda; [nm]</th><th>&Gamma;/2&pi;</th><th>I<sub>sat</sub> [mW/cm&sup2;]</th><th>v<sub>rec</sub> [mm/s]</th><th>T<sub>D</sub> [&mu;K]</th><th>a<sub>max</sub> [10&sup3; m/s&sup2;]</th></tr></thead>
-        <tbody>${rows}</tbody></table>${precNote(cu)}</div>`;
-    }
-    const pu = sp.static_polarizability_uncertainty || {};
-    const tou = sp.tune_out_uncertainty || {};
-    const mgu = (sp.clock_magic && sp.clock_magic.uncertainty) || {};
-    html += `<div class="card"><h3>Optical Trapping &amp; Magic / Tune-Out</h3><table><tbody>
-      <tr><td>Static &alpha;<sub>0</sub>(0)</td><td class="num">${sp.static_polarizability ? fmtPm(sp.static_polarizability.alpha_scalar_au, pu.alpha_scalar_au_unc, 2) + " a₀³" : "—"}</td></tr>
-      ${sp.static_polarizability && Number.isFinite(sp.static_polarizability.alpha_3p0_au) ? `<tr><td>Static &alpha;(³P₀)</td><td class="num">${fmt(sp.static_polarizability.alpha_3p0_au, 2)} a₀³</td></tr>` : ""}
-      <tr><td>Tune-out &lambda;</td><td class="num">${sp.tune_out ? fmtPm(sp.tune_out.wavelength_nm, tou.wavelength_nm_unc, 4) + " nm" : "—"}</td></tr>
-      <tr><td>Clock magic &lambda;</td><td class="num">${sp.clock_magic ? fmtPm(sp.clock_magic.wavelength_nm, mgu.wavelength_nm_unc, 3) + " nm" : "—"}</td></tr>
-    </tbody></table>${precNote(pu.basis ? pu : mgu)}${tou.basis ? precNote(tou) : ""}</div>`;
-    const has3p0 = sp.pol_curve && sp.pol_curve.some(p => Number.isFinite(p.alpha_3p0_au));
-    html += `<div class="card"><h3>Dynamic Polarizability &alpha;<sub>0</sub>(&lambda;)</h3>${renderLinePlot(sp.pol_curve, "wavelength_nm", "alpha_scalar_au", "Wavelength (nm)", "α₀ (a₀³)", has3p0 ? "alpha_3p0_au" : null, has3p0 ? "solid: ¹S₀ · dashed: ³P₀" : null)}${precNote(pu)}</div>`;
-    html += "</div>";
-    el.innerHTML = html;
-  } else if (activeTab === "qubit") {
-    let html = '<div class="grid">';
-    if (sp.coherence_852nm || sp.coherence_1064nm) {
-      const cu = sp.coherence_uncertainty || {};
-      const rows = [sp.coherence_852nm, sp.coherence_1064nm].filter(Boolean).map(c => `
-        <tr>
-          <td class="num">${fmt(c.wavelength_nm, 0)} nm</td>
-          <td class="num">${fmtExp(c.eta_diff_light_shift)}${fmtRelTag(cu.eta_rel_unc)}</td>
-          <td class="num">${fmt(c.gamma_rayleigh_s_inv, 2)} s⁻¹</td>
-          <td class="num">${fmtPct(c.t1_raman_total_s, cu.t1_raman_rel_unc, 1)} s / ${fmtPct(c.t1_raman_hyperfine_s, cu.t1_raman_rel_unc, 1)} s</td>
-          <td class="num">${fmtPct(c.t2_star_thermal_ms, cu.eta_rel_unc, 2)} ms</td>
-          <td class="num">${fmtPct(c.beta_zeeman_hz_per_g2, cu.beta_zeeman_rel_unc, 2)} Hz/G²</td>
-        </tr>`).join("");
-      html += `<div class="card" style="grid-column: 1 / -1;">
-        <h3>Hyperfine Tweezer Coherence Ceiling (U<sub>0</sub> = 1 mK, T<sub>atom</sub> = 20 &mu;K)</h3>
-        <table><thead><tr><th>Trap &lambda;</th><th>Diff. shift &eta;</th><th>&Gamma;<sub>Ray</sub></th><th>T<sub>1</sub> (spin / HFS)</th><th>Thermal T<sub>2</sub>*</th><th>Quad Zeeman &beta;<sub>Z</sub></th></tr></thead>
-        <tbody>${rows}</tbody></table>${precNote(cu)}</div>`;
-    }
-    if (sp.clock_coherence_magic || sp.clock_coherence_1064nm) {
-      const cu = sp.clock_coherence_uncertainty || {};
-      const rows = [sp.clock_coherence_magic, sp.clock_coherence_1064nm].filter(Boolean).map(c => `
-        <tr>
-          <td class="num">${fmt(c.wavelength_nm, 2)} nm</td>
-          <td class="num">${fmt(c.alpha_1s0_au, 1)} / ${fmt(c.alpha_3p0_au, 1)} a₀³</td>
-          <td class="num">${fmtPct(c.magic_slope_hz_per_mk_pm, cu.magic_slope_rel_unc, 1)} Hz/(mK&middot;pm)</td>
-          <td class="num">${fmt(c.gamma_rayleigh_1s0_s_inv, 2)} / ${fmt(c.gamma_rayleigh_3p0_s_inv, 2)} s⁻¹</td>
-          <td class="num">${fmtPct(c.t1_clock_3p0_raman_s, cu.t1_raman_rel_unc, 3)} s</td>
-          <td class="num">${fmt(c.nuclear_zeeman_hz_per_g, 1)} Hz/G &middot; ${fmt(c.clock_quad_zeeman_hz_per_g2, 3)} Hz/G²</td>
-        </tr>`).join("");
-      html += `<div class="card" style="grid-column: 1 / -1;">
-        <h3>Optical-Clock (¹S₀&ndash;³P₀) &amp; Nuclear-Spin Tweezer Coherence (U<sub>0</sub> = 1 mK)</h3>
-        <table><thead><tr><th>Trap &lambda;</th><th>&alpha;(¹S₀ / ³P₀)</th><th>Magic slope &part;&Delta;&nu;/&part;&lambda;</th><th>&Gamma;<sub>Ray</sub> (¹S₀/³P₀)</th><th>³P₀ Raman T<sub>1</sub></th><th>Zeeman (nuc &middot; quad)</th></tr></thead>
-        <tbody>${rows}</tbody></table>${precNote(cu)}</div>`;
-    }
-    if (sp.raman_gate) {
-      const r = sp.raman_gate;
-      const ru = sp.raman_gate_uncertainty || {};
-      html += `<div class="card"><h3>Two-Photon Raman Gate (&Delta;<sub>D1</sub> = ${fmt(r.detuning_from_d1_ghz, 0)} GHz, 5 mW, 20 &mu;m)</h3><table><tbody>
-        <tr><td>Wavelength</td><td class="num">${fmt(r.wavelength_nm, 3)} nm</td></tr>
-        <tr><td>Rabi &Omega;<sub>R</sub>/2&pi;</td><td class="num">${fmtPct(r.omega_rabi_khz, ru.omega_rabi_rel_unc, 2)} kHz (t<sub>&pi;</sub> = ${fmt(r.pi_pulse_us, 2)} &mu;s)</td></tr>
-        <tr><td>Total scatter / &pi;-pulse</td><td class="num">${fmtExp(r.scatter_error_per_pi)}${fmtRelTag(ru.scatter_rel_unc)}</td></tr>
-        <tr><td>Raman error / &pi;-pulse</td><td class="num">${fmtExp(r.raman_error_per_pi)}${fmtRelTag(ru.scatter_rel_unc)}</td></tr>
-        <tr><td>Diff. AC Stark shift</td><td class="num">${fmt(r.diff_light_shift_khz, 3)} kHz</td></tr>
-      </tbody></table>${precNote(ru)}</div>`;
-    }
-    if (sp.breit_rabi) {
-      html += `<div class="card"><h3>Breit-Rabi Clock Shift &Delta;&nu;(B)</h3>${renderLinePlot(sp.breit_rabi.points, "b_field_gauss", "clock_shift_khz", "Magnetic field B (G)", "Clock shift (kHz)")}${precNote(sp.breit_rabi_uncertainty)}</div>`;
-    }
-    if (!sp.coherence_852nm && !sp.coherence_1064nm && !sp.clock_coherence_magic && !sp.raman_gate) {
-      html += `<div class="card"><p class="empty">Zero nuclear spin (I = 0) and no tabulated optical-clock polarizability sum for ${sp.species}. Run <code>fugu tuneout ${sp.species} --ab-initio-ci</code> for first-principles two-electron CI+RPA magic wavelengths, or open Tab 5 for live WASM queries.</p></div>`;
-    }
-    html += "</div>";
-    el.innerHTML = html;
-  } else if (activeTab === "rydberg") {
-    let html = '<div class="grid">';
-    if (sp.rydberg_70s) {
-      const r = sp.rydberg_70s;
-      const lu = r.level_uncertainty || {};
-      const lf300u = r.lifetime_300k_uncertainty || {};
-      const lf4u = r.lifetime_4k_uncertainty || {};
-      const pu = r.pair_uncertainty || {};
-      html += `<div class="card"><h3>Representative Rydberg State: 70S1/2</h3><table><tbody>
-        <tr><td>Binding energy</td><td class="num">${fmtPm(r.level.binding_energy_cm, lu.binding_energy_cm_unc, 4)} cm⁻¹ (&nu; = ${fmt(r.level.nu, 4)})</td></tr>
-        <tr><td>Lifetime (300 K)</td><td class="num">${fmtPm(r.lifetime_300k.tau_total_us, lf300u.tau_total_us_unc, 1)} &mu;s</td></tr>
-        <tr><td>Lifetime (4 K)</td><td class="num">${fmtPm(r.lifetime_4k.tau_total_us, lf4u.tau_total_us_unc, 1)} &mu;s</td></tr>
-        <tr><td>Radiative &tau;<sub>0</sub></td><td class="num">${fmtPm(r.lifetime_300k.tau_radiative_us, lf300u.tau_radiative_us_unc, 1)} &mu;s</td></tr>
-        <tr><td>Asymptotic C<sub>6</sub></td><td class="num">${fmtPm(r.c6_ghz_um6, pu.c6_ghz_um6_unc, 2)} GHz&middot;&mu;m⁶</td></tr>
-        <tr><td>Blockade R<sub>b</sub> (2 MHz)</td><td class="num">${fmtPm(r.blockade_radius_um_at_2mhz, pu.blockade_radius_um_unc, 2)} &mu;m</td></tr>
-      </tbody></table>${precNote(pu)}</div>`;
-      if (r.two_photon_rabi) {
-        const rb = r.two_photon_rabi;
-        const rbu = r.two_photon_rabi_uncertainty || {};
-        html += `<div class="card"><h3>Two-Photon Rydberg Pulse (${rb.ground_state} &rarr; ${rb.intermediate_state} &rarr; ${rb.rydberg_state})</h3><table><tbody>
-          <tr><td>Legs &lambda;<sub>1</sub> / &lambda;<sub>2</sub></td><td class="num">${fmt(rb.wavelength1_nm, 2)} nm / ${fmt(rb.wavelength2_nm, 2)} nm</td></tr>
-          <tr><td>Dipoles d<sub>1</sub> / d<sub>2</sub></td><td class="num">${fmt(rb.d1_reduced_ea0, 3)} / ${fmt(rb.d2_reduced_ea0, 4)} ea₀</td></tr>
-          <tr><td>&Omega;<sub>eff</sub> / 2&pi; (&Delta;=500 MHz)</td><td class="num">${fmtPm(rb.omega_eff_mhz, rbu.omega_eff_mhz_unc, 3)} MHz (t<sub>&pi;</sub> = ${fmtPm(rb.pi_pulse_us, rbu.pi_pulse_us_unc, 3)} &mu;s)</td></tr>
-          <tr><td>Inter. scatter / &pi;-pulse</td><td class="num">${fmtExp(rb.scatter_prob_per_pi)}${Number.isFinite(rbu.scatter_prob_unc) ? ` <span class="pm">&plusmn; ${fmtExp(rbu.scatter_prob_unc)}</span>` : ""}</td></tr>
-          <tr><td>Light shifts (g / r)</td><td class="num">${fmt(rb.light_shift_ground_mhz, 3)} / ${fmt(rb.light_shift_rydberg_mhz, 3)} MHz</td></tr>
-        </tbody></table>${precNote(rbu)}</div>`;
-      }
-      if (r.pair_curve && r.pair_curve.length > 1) {
-        html += `<div class="card"><h3>Non-Perturbative Pair Potential V(R) [MHz]</h3>${renderLinePlot(r.pair_curve, "r_um", "energy_shift_mhz", "Interatomic separation R (μm)", "V(R)/h (MHz)")}${precNote(pu)}</div>`;
-        html += `<div class="card"><h3>Bare-State Overlap |&langle;70S,70S|&Psi;(R)&rangle;|&sup2;</h3>${renderLinePlot(r.pair_curve, "r_um", "target_overlap_sq", "Interatomic separation R (μm)", "Overlap²")}</div>`;
-      }
-      if (r.top_forster_channels && r.top_forster_channels.length > 0) {
-        const fu = r.forster_uncertainty || {};
-        const frows = r.top_forster_channels.slice(0, 5).map(ch => `
-          <tr>
-            <td class="num">${ch.state_a} + ${ch.state_b}</td>
-            <td class="num">${fmtPm(ch.defect_mhz, fu.defect_mhz_unc, 1)}</td>
-            <td class="num">${fmtPct(ch.c3_ghz_um3, fu.c3_rel_unc, 3)}</td>
-            <td class="num">${fmtPct(ch.c6_contrib_ghz_um6, pu.c6_rel_unc, 2)}</td>
-          </tr>`).join("");
-        html += `<div class="card" style="grid-column: 1 / -1;">
-          <h3>F&ouml;rster Energy Landscape: Dominant Channels for |70S1/2, 70S1/2&rangle;</h3>
-          <table><thead><tr><th>Pair channel</th><th>Defect &Delta; [MHz]</th><th>C<sub>3</sub> [GHz&middot;&mu;m&sup3;]</th><th>C<sub>6</sub><sup>(k)</sup> [GHz&middot;&mu;m⁶]</th></tr></thead>
-          <tbody>${frows}</tbody></table>${precNote(fu)}</div>`;
-      }
-      if (r.forster_resonances_59d && r.forster_resonances_59d.candidates && r.forster_resonances_59d.candidates.length > 0) {
-        const fu = r.forster_uncertainty || {};
-        const rrows = r.forster_resonances_59d.candidates.slice(0, 5).map(c => `
-          <tr>
-            <td class="num">${c.state_a} + ${c.state_b}</td>
-            <td class="num">${fmtPm(c.defect_zero_field_mhz, fu.defect_mhz_unc, 2)}</td>
-            <td class="num">${fmtPct(c.c3_ghz_um3, fu.c3_rel_unc, 3)}</td>
-            <td class="num">${c.e_res_mv_cm !== null && c.e_res_mv_cm !== undefined ? fmtPct(c.e_res_mv_cm, fu.e_res_rel_unc, 2) + " mV/cm" : "—"}</td>
-          </tr>`).join("");
-        html += `<div class="card" style="grid-column: 1 / -1;">
-          <h3>Electric-Field-Tunable F&ouml;rster Resonances (|59D3/2, 59D3/2&rangle;)</h3>
-          <table><thead><tr><th>Resonant pair channel</th><th>Zero-field &Delta; [MHz]</th><th>C<sub>3</sub> [GHz&middot;&mu;m&sup3;]</th><th>Tuning field E<sub>res</sub></th></tr></thead>
-          <tbody>${rrows}</tbody></table>${precNote(fu)}</div>`;
-      }
-      if (r.rydberg_series && r.rydberg_series.length > 0) {
-        const srows = r.rydberg_series.map(s => `
-          <tr>
-            <td class="num"><strong>${s.state}</strong></td>
-            <td class="num">${fmt(s.binding_energy_cm, 4)}</td>
-            <td class="num">${fmt(s.nu, 4)}</td>
-            <td class="num">${fmt(s.tau_300k_us, 1)}</td>
-            <td class="num">${fmt(s.c6_ghz_um6, 2)}</td>
-            <td class="num">${fmt(s.rb_um_2mhz, 2)}</td>
-          </tr>`).join("");
-        html += `<div class="card" style="grid-column: 1 / -1;">
-          <h3>Rydberg n-Series Scaling (nS1/2, n = 30&ndash;90)</h3>
-          <table><thead><tr><th>State</th><th>E<sub>bind</sub> [cm⁻¹]</th><th>&nu;</th><th>&tau;<sub>300K</sub> [&mu;s]</th><th>C<sub>6</sub> [GHz&middot;&mu;m⁶]</th><th>R<sub>b</sub> (2 MHz) [&mu;m]</th></tr></thead>
-          <tbody>${srows}</tbody></table></div>`;
-      }
-    } else if (sp.rydberg_60_3s1_lifetime_300k || sp.rydberg_60_1s0_level) {
-      const lvu = sp.rydberg_60_1s0_level_uncertainty || {};
-      const lfu = sp.rydberg_60_3s1_lifetime_300k_uncertainty || {};
-      const dp = sp.rydberg_60_pair;
-      const dpu = (dp && dp.pair_uncertainty) || {};
-      html += `<div class="card"><h3>Divalent Rydberg Reference (n = 60)</h3><table><tbody>
-        ${sp.rydberg_60_1s0_level ? `<tr><td>60 ¹S₀ binding energy</td><td class="num">${fmtPm(sp.rydberg_60_1s0_level.binding_energy_cm, lvu.binding_energy_cm_unc, 4)} cm⁻¹ (&nu; = ${fmt(sp.rydberg_60_1s0_level.nu, 4)})</td></tr>` : ""}
-        ${sp.rydberg_60_3s1_lifetime_300k ? `<tr><td>60 ³S₁ lifetime (300 K)</td><td class="num">${fmtPm(sp.rydberg_60_3s1_lifetime_300k.tau_total_us, lfu.tau_total_us_unc, 1)} &mu;s</td></tr>` : ""}
-        ${sp.rydberg_60_3s1_lifetime_4k ? `<tr><td>60 ³S₁ lifetime (4 K)</td><td class="num">${fmt(sp.rydberg_60_3s1_lifetime_4k.tau_total_us, 1)} &mu;s</td></tr>` : ""}
-        ${dp ? `<tr><td>60 ¹S₀ asymptotic C₆</td><td class="num">${fmtPm(dp.c6_ghz_um6, dpu.c6_ghz_um6_unc, 2)} GHz&middot;&mu;m⁶</td></tr>` : ""}
-        ${dp ? `<tr><td>Blockade R_b (2 MHz)</td><td class="num">${fmtPm(dp.blockade_radius_um_at_2mhz, dpu.blockade_radius_um_unc, 2)} &mu;m</td></tr>` : ""}
-      </tbody></table>${precNote(lvu.basis ? lvu : lfu)}</div>`;
-      if (sp.rydberg_two_photon) {
-        const rb = sp.rydberg_two_photon;
-        const rbu = sp.rydberg_two_photon_uncertainty || {};
-        html += `<div class="card"><h3>Two-Photon Rydberg Pulse (${rb.ground_state} &rarr; ${rb.intermediate_state} &rarr; ${rb.rydberg_state})</h3><table><tbody>
-          <tr><td>Legs &lambda;<sub>1</sub> / &lambda;<sub>2</sub></td><td class="num">${fmt(rb.wavelength1_nm, 2)} nm / ${fmt(rb.wavelength2_nm, 2)} nm</td></tr>
-          <tr><td>Dipoles d<sub>1</sub> / d<sub>2</sub></td><td class="num">${fmt(rb.d1_reduced_ea0, 3)} / ${fmt(rb.d2_reduced_ea0, 4)} ea₀</td></tr>
-          <tr><td>&Omega;<sub>eff</sub> / 2&pi; (&Delta;=50 MHz)</td><td class="num">${fmtPm(rb.omega_eff_mhz, rbu.omega_eff_mhz_unc, 3)} MHz (t<sub>&pi;</sub> = ${fmtPm(rb.pi_pulse_us, rbu.pi_pulse_us_unc, 3)} &mu;s)</td></tr>
-          <tr><td>Inter. scatter / &pi;-pulse</td><td class="num">${fmtExp(rb.scatter_prob_per_pi)}${Number.isFinite(rbu.scatter_prob_unc) ? ` <span class="pm">&plusmn; ${fmtExp(rbu.scatter_prob_unc)}</span>` : ""}</td></tr>
-        </tbody></table>${precNote(rbu)}</div>`;
-      }
-      if (dp && dp.pair_curve && dp.pair_curve.length > 1) {
-        html += `<div class="card"><h3>Divalent Pair Potential V(R) [MHz] (60 ¹S₀)</h3>${renderLinePlot(dp.pair_curve, "r_um", "energy_shift_mhz", "Interatomic separation R (μm)", "V(R)/h (MHz)")}${precNote(dpu)}</div>`;
-        html += `<div class="card"><h3>Bare-State Overlap |&langle;60¹S₀,60¹S₀|&Psi;(R)&rangle;|&sup2;</h3>${renderLinePlot(dp.pair_curve, "r_um", "target_overlap_sq", "Interatomic separation R (μm)", "Overlap²")}</div>`;
-      }
-      if (sp.rydberg_series && sp.rydberg_series.length > 0) {
-        const srows = sp.rydberg_series.map(s => `
-          <tr>
-            <td class="num"><strong>${s.state}</strong></td>
-            <td class="num">${fmt(s.binding_energy_cm, 4)}</td>
-            <td class="num">${fmt(s.nu, 4)}</td>
-            <td class="num">${fmt(s.open_channel_fraction, 4)}</td>
-            <td class="num">${s.d2_perturber_admixture !== null && s.d2_perturber_admixture !== undefined ? (100 * s.d2_perturber_admixture).toFixed(2) + "%" : "—"}</td>
-            <td class="num">${fmt(s.tau_300k_us, 1)}</td>
-          </tr>`).join("");
-        html += `<div class="card" style="grid-column: 1 / -1;">
-          <h3>Divalent MQDT n-Series Scaling (n = 30&ndash;80)</h3>
-          <table><thead><tr><th>State</th><th>E<sub>bind</sub> [cm⁻¹]</th><th>&nu;</th><th>¹S₀ |Z<sub>o</sub>|²</th><th>¹D₂ perturber 1&minus;|Z<sub>o</sub>|²</th><th>³S₁ &tau;<sub>300K</sub> [&mu;s]</th></tr></thead>
-          <tbody>${srows}</tbody></table></div>`;
-      }
-    } else {
-      html += `<div class="card"><p class="empty">Singly charged ion (Z<sub>net</sub> = 2). Run <code>fugu level ${sp.species} &lt;state&gt;</code> or <code>fugu transition ${sp.species} ...</code> for optical/quadrupole clock transitions.</p></div>`;
-    }
-    html += "</div>";
-    el.innerHTML = html;
-  } else {
-    const file = `${sp.species.replace("+", "p")}.json`;
-    const rb = (sp.rydberg_70s && sp.rydberg_70s.two_photon_rabi) || sp.rydberg_two_photon;
-    const cmds = [
-      `fugu atom show ${sp.species}`,
-      sp.cooling ? `fugu cooling ${sp.species}` : null,
-      sp.coherence_1064nm ? `fugu coherence ${sp.species} --wavelength 1064 --trap-depth-mk 1.0 --temp-uk 20 --b-field-g 3.0 --delta-b-mg 1.0` : null,
-      sp.clock_coherence_magic ? `fugu coherence ${sp.species} --wavelength ${sp.clock_magic.wavelength_nm.toFixed(3)} --trap-depth-mk 1.0 --b-field-g 1.0` : null,
-      sp.breit_rabi ? `fugu breit-rabi ${sp.species} --b-min 0 --b-max 100 --steps 11` : null,
-      sp.raman_gate ? `fugu raman-gate ${sp.species} --detuning-ghz -50 --power-mw 5 --waist-um 20` : null,
-      sp.rydberg_70s ? `fugu lifetime ${sp.species} 70S1/2 --temp 300` : null,
-      rb ? `fugu rabi ${sp.species} --ground ${rb.ground_state} --inter ${rb.intermediate_state} --rydberg ${rb.rydberg_state} --detuning-mhz ${rb.detuning_mhz}` : null,
-      sp.rydberg_70s ? `fugu pair ${sp.species} 70S1/2 --r-min 3.5 --r-max 11.5 --steps 13` : null,
-      sp.rydberg_70s ? `fugu forster ${sp.species} 59D3/2 --max-defect-mhz 200` : null,
-      sp.rydberg_60_pair ? `fugu pair ${sp.species} 60_1S0 --r-min 3.5 --r-max 11.5 --steps 11` : null,
-      sp.clock_magic ? `fugu tuneout ${sp.species}` : null,
-      (sp.class === "alkali" && sp.atomic_number >= 3) ? `fugu dcb --z ${sp.atomic_number} --mass-number ${Math.round(sp.mass_amu)} --ccsdpt` : null,
-      (sp.class === "alkali" && sp.atomic_number >= 3) ? `fugu dcb --z ${sp.atomic_number} --mass-number ${Math.round(sp.mass_amu)} --bloch-qdt --direct-cc` : null,
-      (sp.class === "ion" && sp.atomic_number >= 4) ? `fugu dcb --z ${sp.atomic_number} --mass-number ${Math.round(sp.mass_amu)} --ion-charge 1 --ccsdpt` : null,
-      (sp.class === "divalent" && sp.atomic_number >= 12) ? `fugu dcb --z ${sp.atomic_number} --mass-number ${Math.round(sp.mass_amu)} --divalent-clock` : null,
-    ].filter(Boolean);
-    const hasPol = sp.pol_curve && sp.pol_curve.length > 0;
-    const pairCurve = (sp.rydberg_70s && sp.rydberg_70s.pair_curve) || (sp.rydberg_60_pair && sp.rydberg_60_pair.pair_curve);
-    const series = (sp.rydberg_70s && sp.rydberg_70s.rydberg_series) || sp.rydberg_series;
-    const forsterCh = (sp.rydberg_70s && sp.rydberg_70s.top_forster_channels) || (sp.rydberg_60_pair && sp.rydberg_60_pair.top_forster_channels);
-
-    el.innerHTML = `<div class="card">
-      <h3>Download Machine-Readable JSON &amp; CSV</h3>
-      <div>
-        <a class="btn-sm" href="${file}" download="${file}">Download ${file}</a>
-        <a class="btn-sm" href="catalog.json" download="catalog.json">Download full catalog.json (${catalog.species.length} species)</a>
-        ${hasPol ? '<button class="btn-sm" type="button" id="csv-pol">pol_curve.csv</button>' : ""}
-        ${sp.breit_rabi ? '<button class="btn-sm" type="button" id="csv-br">breit_rabi.csv</button>' : ""}
-        ${pairCurve ? '<button class="btn-sm" type="button" id="csv-pair">pair_curve.csv</button>' : ""}
-        ${forsterCh && forsterCh.length ? '<button class="btn-sm" type="button" id="csv-forster">forster_channels.csv</button>' : ""}
-        ${series && series.length ? '<button class="btn-sm" type="button" id="csv-series">rydberg_series.csv</button>' : ""}
-      </div>
-      <h3 style="margin-top:16px;">Reproduce Every Number with <code>fugu</code> CLI</h3>
-      <div class="cmd-stack">
-        ${cmds.map((c, idx) => `<div class="terminal"><span class="prompt" aria-hidden="true">$</span><pre>${c}</pre><button class="copy-btn" type="button" data-copy="${idx}">${COPY_SVG}<span>Copy</span></button></div>`).join("")}
-      </div>
-    </div>`;
-
-    el.querySelectorAll("[data-copy]").forEach(btn => {
-      btn.onclick = () => copyText(btn, cmds[Number(btn.dataset.copy)]);
-    });
-    const base = sp.species.replace("+", "p");
-    if (hasPol) {
-      document.getElementById("csv-pol").onclick = () => downloadCsv(
-        `${base}-pol_curve.csv`,
-        ["wavelength_nm", "alpha_scalar_au", "alpha_3p0_au"],
-        sp.pol_curve.map(p => [p.wavelength_nm, p.alpha_scalar_au, p.alpha_3p0_au ?? ""])
-      );
-    }
-    if (sp.breit_rabi) {
-      document.getElementById("csv-br").onclick = () => downloadCsv(
-        `${base}-breit_rabi.csv`,
-        ["b_field_gauss", "clock_shift_khz", "clock_df_db_hz_per_g"],
-        sp.breit_rabi.points.map(p => [p.b_field_gauss, p.clock_shift_khz, p.clock_df_db_hz_per_g])
-      );
-    }
-    if (pairCurve) {
-      document.getElementById("csv-pair").onclick = () => downloadCsv(
-        `${base}-pair_curve.csv`,
-        ["r_um", "energy_shift_mhz", "perturbative_c6_mhz", "target_overlap_sq", "dominant_admixture"],
-        pairCurve.map(p => [p.r_um, p.energy_shift_mhz, p.perturbative_c6_mhz, p.target_overlap_sq, p.dominant_admixture])
-      );
-    }
-    if (forsterCh && forsterCh.length) {
-      document.getElementById("csv-forster").onclick = () => downloadCsv(
-        `${base}-forster_channels.csv`,
-        ["state_a", "state_b", "defect_mhz", "c3_ghz_um3", "c6_contrib_ghz_um6"],
-        forsterCh.map(c => [c.state_a, c.state_b, c.defect_mhz, c.c3_ghz_um3, c.c6_contrib_ghz_um6])
-      );
-    }
-    if (series && series.length) {
-      document.getElementById("csv-series").onclick = () => downloadCsv(
-        `${base}-rydberg_series.csv`,
-        Object.keys(series[0]),
-        series.map(r => Object.keys(series[0]).map(k => r[k]))
-      );
-    }
+function applyTab(sm, sheet) {
+  const el = contentEl();
+  const ionNoRydberg = sheet && Array.isArray(sheet.rydberg) && sheet.rydberg.length === 0 && sm.z_net > 1;
+  const rydBtn = document.querySelector('.wtab-btn[data-tab="rydberg"]');
+  rydBtn.style.display = ionNoRydberg ? "none" : "";
+  if (ionNoRydberg && activeTab === "rydberg") activeTab = "levels";
+  document.querySelectorAll(".wtab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+  el.querySelectorAll(".panel").forEach(p => { p.hidden = p.dataset.panel !== activeTab; });
+  const legend = el.querySelector(".legend");
+  if (legend) legend.hidden = activeTab === "wasm" || activeTab === "downloads";
+  const wasmPanel = el.querySelector('[data-panel="wasm"]');
+  if (wasmPanel && activeTab === "wasm" && !wasmPanel.dataset.ready) {
+    renderWasmTab(sm, wasmPanel);
+    wasmPanel.dataset.ready = "1";
   }
 }
 
+async function loadSheet(sm) {
+  if (sheetCache.has(sm.species)) return sheetCache.get(sm.species);
+  const resp = await fetch(sm.file);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} fetching ${sm.file}`);
+  const sheet = await resp.json();
+  sheetCache.set(sm.species, sheet);
+  return sheet;
+}
+
+async function renderSpeciesView(sm) {
+  const token = ++renderToken;
+  const el = contentEl();
+  if (!sheetCache.has(sm.species)) el.innerHTML = `<p class="empty">Loading ${esc(sm.file)}...</p>`;
+  let sheet;
+  try {
+    sheet = await loadSheet(sm);
+  } catch (err) {
+    if (token === renderToken) el.innerHTML = `<p class="empty">Failed to load ${esc(sm.file)}: ${esc(err.message)}</p>`;
+    return;
+  }
+  if (token !== renderToken) return;
+  el.innerHTML = renderSpecies(sheet, catalog) + '<div class="panel" data-panel="wasm"></div>';
+  wireCopyButtons(el);
+  applyTab(sm, sheet);
+}
+
 function renderAll() {
+  const counts = { all: catalog.species.length };
+  for (const s of catalog.species) counts[s.class] = (counts[s.class] || 0) + 1;
   document.querySelectorAll("#class-filters .tab").forEach(btn => {
-    const isComp = btn.dataset.cls === "compare";
-    btn.classList.toggle("is-active", compareMode ? isComp : (!isComp && btn.dataset.cls === activeClass));
+    const cls = btn.dataset.cls;
+    const isComp = cls === "compare";
+    btn.classList.toggle("is-active", compareMode ? isComp : (!isComp && cls === activeClass));
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.textContent = isComp ? btn.dataset.label : `${btn.dataset.label} (${counts[cls] || 0})`;
   });
   document.getElementById("main-tabs").style.display = compareMode ? "none" : "flex";
   document.getElementById("species-bar").style.display = compareMode ? "none" : "flex";
@@ -953,27 +1128,35 @@ function renderAll() {
   if (!compareMode && filtered.length > 0 && !filtered.some(s => s.species === activeSpecies)) {
     activeSpecies = filtered[0].species;
   }
-
   const bar = document.getElementById("species-bar");
   bar.innerHTML = filtered.map(s =>
-    `<button class="sp-btn ${s.species === activeSpecies ? "active" : ""}" type="button" data-sp="${s.species}">${s.species}</button>`
+    `<button class="sp-btn ${s.species === activeSpecies ? "active" : ""}" type="button" data-sp="${esc(s.species)}">${esc(s.species)}</button>`
   ).join("");
   bar.querySelectorAll(".sp-btn").forEach(btn => {
     btn.onclick = () => { activeSpecies = btn.dataset.sp; renderAll(); };
   });
 
-  const sp = catalog.species.find(s => s.species === activeSpecies) || catalog.species[0];
-  document.getElementById("meta-strip").innerHTML = compareMode
-    ? `<span><strong>All ${catalog.species.length} built-in isotopes</strong></span><span>1&sigma; calibrated precision</span>`
-    : `
-      <span><strong>${sp.species}</strong> (${sp.class})</span>
-      <span>Z = ${sp.atomic_number}</span>
-      <span>mass = ${fmt(sp.mass_amu, 4)} u</span>
-      <span>I = ${fmt(sp.nuclear_spin_i, 1)}</span>
-      <span>ground = ${sp.ground_state || "—"}</span>
-      ${sp.ground_hfs_ghz ? `<span>&Delta;&nu;<sub>HFS</sub> = ${fmt(sp.ground_hfs_ghz, 6)} GHz</span>` : ""}
-    `;
-  renderTab(sp);
+  const stamp = `<span>fugu ${esc(catalog.fugu_version)} (${esc(catalog.commit)})</span><span>generated ${esc(String(catalog.generated || "").slice(0, 10))}</span>`;
+  if (compareMode) {
+    document.getElementById("meta-strip").innerHTML = `<span><strong>${catalog.species.length} species</strong></span>${stamp}`;
+    renderCompareView();
+    return;
+  }
+  const sm = summaryOf(activeSpecies);
+  document.getElementById("meta-strip").innerHTML = `
+    <span><strong>${esc(sm.species)}</strong> (${esc(sm.class)})</span>
+    <span>Z = ${esc(sm.atomic_number)}</span>
+    <span>mass = ${fmtPlain(sm.mass_amu)} u</span>
+    <span>I = ${fmtPlain(sm.nuclear_spin_i)}</span>
+    ${stamp}`;
+  renderSpeciesView(sm);
+}
+
+function showEmptyState(msg) {
+  document.getElementById("meta-strip").textContent = msg;
+  document.getElementById("main-tabs").style.display = "none";
+  document.getElementById("species-bar").style.display = "none";
+  contentEl().innerHTML = `<div class="card"><p class="empty">${esc(msg)}</p></div>`;
 }
 
 document.querySelectorAll("#class-filters .tab").forEach(btn => {
@@ -995,15 +1178,20 @@ document.getElementById("species-search").oninput = (e) => {
 
 document.querySelectorAll(".wtab-btn").forEach(btn => {
   btn.onclick = () => {
-    document.querySelectorAll(".wtab-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
     activeTab = btn.dataset.tab;
-    if (catalog) renderTab(catalog.species.find(s => s.species === activeSpecies) || catalog.species[0]);
+    if (!catalog) return;
+    const sm = summaryOf(activeSpecies);
+    applyTab(sm, sheetCache.get(sm.species));
   };
 });
 
 fetch("catalog.json")
   .then(r => r.json())
-  .then(data => { catalog = data; renderAll(); })
-  .catch(err => { document.getElementById("meta-strip").textContent = "Failed to load catalog.json: " + err; });
+  .then(data => {
+    const err = catalogError(data);
+    if (err) { showEmptyState(err); return; }
+    catalog = data;
+    renderAll();
+  })
+  .catch(err => { showEmptyState("Failed to load catalog.json: " + err); });
   </script>

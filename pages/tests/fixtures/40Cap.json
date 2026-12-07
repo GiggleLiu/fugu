@@ -1,0 +1,673 @@
+{
+ "class": "ion",
+ "header": {
+  "I": 0.0,
+  "Z": 20,
+  "core_file": "cores/core_v2_z20_zn2_n175_r55.json",
+  "mass": 39.962590863,
+  "z_net": 2
+ },
+ "levels": [
+  {
+   "cells": [
+    {
+     "bracket": true,
+     "cmd": "fugu level 40Ca+ 4S1/2 --ab-initio --json",
+     "json_path": "binding_energy_cm",
+     "key": "levels.4S1/2.binding_energy_cm",
+     "method": "ab_initio",
+     "reference": {
+      "citation": "NIST ASD Ca II",
+      "unc": 0.05,
+      "value": 95751.87
+     },
+     "unc": 960.7784438542451,
+     "unit": "cm-1",
+     "value": 96077.84438542451
+    }
+   ],
+   "omitted": [
+    {
+     "quantity": "lifetime_us",
+     "reason": "no E1 radiative decay channel to a lower state"
+    }
+   ],
+   "state": "4S1/2"
+  },
+  {
+   "cells": [
+    {
+     "bracket": true,
+     "cmd": "fugu level 40Ca+ 4P1/2 --ab-initio --json",
+     "json_path": "binding_energy_cm",
+     "key": "levels.4P1/2.binding_energy_cm",
+     "method": "ab_initio",
+     "reference": {
+      "citation": "NIST ASD Ca II",
+      "unc": 0.05,
+      "value": 70560.36
+     },
+     "unc": 706.7067942677039,
+     "unit": "cm-1",
+     "value": 70670.6794267704
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu lifetime 40Ca+ 4P1/2 --temp 0 --json",
+     "json_path": "tau_radiative_us",
+     "key": "levels.4P1/2.lifetime_us",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 4.118006573867212e-05,
+     "unit": "us",
+     "value": 0.006863344289778686
+    }
+   ],
+   "omitted": [],
+   "state": "4P1/2"
+  },
+  {
+   "cells": [
+    {
+     "bracket": true,
+     "cmd": "fugu level 40Ca+ 4P3/2 --ab-initio --json",
+     "json_path": "binding_energy_cm",
+     "key": "levels.4P3/2.binding_energy_cm",
+     "method": "ab_initio",
+     "reference": {
+      "citation": "NIST ASD Ca II",
+      "unc": 0.05,
+      "value": 70337.47
+     },
+     "unc": 704.3406648971658,
+     "unit": "cm-1",
+     "value": 70434.06648971657
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu lifetime 40Ca+ 4P3/2 --temp 0 --json",
+     "json_path": "tau_radiative_us",
+     "key": "levels.4P3/2.lifetime_us",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 4.00471973965879e-05,
+     "unit": "us",
+     "value": 0.006674532899431316
+    }
+   ],
+   "omitted": [],
+   "state": "4P3/2"
+  },
+  {
+   "cells": [
+    {
+     "bracket": true,
+     "cmd": "fugu level 40Ca+ 3D3/2 --ab-initio --json",
+     "json_path": "binding_energy_cm",
+     "key": "levels.3D3/2.binding_energy_cm",
+     "method": "ab_initio",
+     "reference": {
+      "citation": "NIST ASD Ca II",
+      "unc": 0.05,
+      "value": 82101.68
+     },
+     "unc": 816.9400215572572,
+     "unit": "cm-1",
+     "value": 81694.00215572571
+    }
+   ],
+   "omitted": [
+    {
+     "quantity": "lifetime_us",
+     "reason": "no E1 radiative decay channel to a lower state"
+    }
+   ],
+   "state": "3D3/2"
+  },
+  {
+   "cells": [
+    {
+     "bracket": true,
+     "cmd": "fugu level 40Ca+ 3D5/2 --ab-initio --json",
+     "json_path": "binding_energy_cm",
+     "key": "levels.3D5/2.binding_energy_cm",
+     "method": "ab_initio",
+     "reference": {
+      "citation": "NIST ASD Ca II",
+      "unc": 0.05,
+      "value": 82040.99
+     },
+     "unc": 816.1419583070445,
+     "unit": "cm-1",
+     "value": 81614.19583070446
+    }
+   ],
+   "omitted": [
+    {
+     "quantity": "lifetime_us",
+     "reason": "no E1 radiative decay channel to a lower state"
+    }
+   ],
+   "state": "3D5/2"
+  }
+ ],
+ "pair_curve": [],
+ "polarizability": {
+  "cells": [
+   {
+    "bracket": false,
+    "cmd": "fugu pol 40Ca+ 4S1/2 --wavelength 0 --json",
+    "json_path": "alpha_scalar_au",
+    "key": "pol.4S1/2.alpha_scalar_au@static",
+    "method": "semi_empirical",
+    "reference": null,
+    "unc": 0.3062913851662825,
+    "unit": "a0^3",
+    "value": 76.29586443356408
+   },
+   {
+    "bracket": false,
+    "cmd": "fugu pol 40Ca+ 4S1/2 --wavelength 532 --json",
+    "json_path": "alpha_scalar_au",
+    "key": "pol.4S1/2.alpha_scalar_au@532",
+    "method": "semi_empirical",
+    "reference": null,
+    "unc": 0.6620970865400895,
+    "unit": "a0^3",
+    "value": 165.39558763533893
+   },
+   {
+    "bracket": false,
+    "cmd": "fugu pol 40Ca+ 4S1/2 --wavelength 780 --json",
+    "json_path": "alpha_scalar_au",
+    "key": "pol.4S1/2.alpha_scalar_au@780",
+    "method": "semi_empirical",
+    "reference": null,
+    "unc": 0.40622901557002455,
+    "unit": "a0^3",
+    "value": 101.34802192161143
+   },
+   {
+    "bracket": false,
+    "cmd": "fugu pol 40Ca+ 4S1/2 --wavelength 813 --json",
+    "json_path": "alpha_scalar_au",
+    "key": "pol.4S1/2.alpha_scalar_au@813",
+    "method": "semi_empirical",
+    "reference": null,
+    "unc": 0.39582442304097554,
+    "unit": "a0^3",
+    "value": 98.74140749587463
+   },
+   {
+    "bracket": false,
+    "cmd": "fugu pol 40Ca+ 4S1/2 --wavelength 852 --json",
+    "json_path": "alpha_scalar_au",
+    "key": "pol.4S1/2.alpha_scalar_au@852",
+    "method": "semi_empirical",
+    "reference": null,
+    "unc": 0.3856221181400162,
+    "unit": "a0^3",
+    "value": 96.1851863991933
+   },
+   {
+    "bracket": false,
+    "cmd": "fugu pol 40Ca+ 4S1/2 --wavelength 1064 --json",
+    "json_path": "alpha_scalar_au",
+    "key": "pol.4S1/2.alpha_scalar_au@1064",
+    "method": "semi_empirical",
+    "reference": null,
+    "unc": 0.3526066793158389,
+    "unit": "a0^3",
+    "value": 87.9108337014938
+   },
+   {
+    "bracket": false,
+    "cmd": "fugu pol 40Ca+ 4P3/2 --wavelength 0 --json",
+    "json_path": "alpha_scalar_au",
+    "key": "pol.4P3/2.alpha_scalar_au@static",
+    "method": "semi_empirical",
+    "reference": null,
+    "unc": 0.2250055207445592,
+    "unit": "a0^3",
+    "value": 37.249166513078904
+   },
+   {
+    "bracket": false,
+    "cmd": "fugu pol 40Ca+ 4P3/2 --wavelength 0 --json",
+    "json_path": "alpha_tensor_au",
+    "key": "pol.4P3/2.alpha_tensor_au@static",
+    "method": "semi_empirical",
+    "reference": null,
+    "unc": null,
+    "unit": "a0^3",
+    "value": -6.959059959177321
+   },
+   {
+    "bracket": false,
+    "cmd": "fugu tuneout 40Ca+ --json",
+    "json_path": "wavelength_nm",
+    "key": "tuneout.4S1/2.wavelength_nm",
+    "method": "semi_empirical",
+    "reference": null,
+    "unc": 0.002,
+    "unit": "nm",
+    "value": 395.7961565714477
+   }
+  ],
+  "curve": [
+   {
+    "alpha_scalar_au": 196.62444130798903,
+    "sigma": 0.7869311245426193,
+    "wavelength_nm": 500.0
+   },
+   {
+    "alpha_scalar_au": 131.81429246707415,
+    "sigma": 0.527902109261731,
+    "wavelength_nm": 600.0
+   },
+   {
+    "alpha_scalar_au": 110.22172371750148,
+    "sigma": 0.4416570594200035,
+    "wavelength_nm": 700.0
+   },
+   {
+    "alpha_scalar_au": 99.71330009388018,
+    "sigma": 0.3997037087630677,
+    "wavelength_nm": 800.0
+   },
+   {
+    "alpha_scalar_au": 93.62875778903732,
+    "sigma": 0.37542020262391856,
+    "wavelength_nm": 900.0
+   },
+   {
+    "alpha_scalar_au": 89.72810127077422,
+    "sigma": 0.3598564680911903,
+    "wavelength_nm": 1000.0
+   },
+   {
+    "alpha_scalar_au": 87.0525730218647,
+    "sigma": 0.3491830188649316,
+    "wavelength_nm": 1100.0
+   },
+   {
+    "alpha_scalar_au": 85.12618094293131,
+    "sigma": 0.3414991883415776,
+    "wavelength_nm": 1200.0
+   },
+   {
+    "alpha_scalar_au": 83.68735395205604,
+    "sigma": 0.3357607596957504,
+    "wavelength_nm": 1300.0
+   },
+   {
+    "alpha_scalar_au": 82.58126844221383,
+    "sigma": 0.3313497873774812,
+    "wavelength_nm": 1400.0
+   },
+   {
+    "alpha_scalar_au": 81.71091939123289,
+    "sigma": 0.32787916204700146,
+    "wavelength_nm": 1500.0
+   },
+   {
+    "alpha_scalar_au": 81.0127244764507,
+    "sigma": 0.3250951875111321,
+    "wavelength_nm": 1600.0
+   }
+  ],
+  "markers": [
+   {
+    "kind": "tune_out",
+    "wavelength_nm": 395.7961565714477
+   }
+  ],
+  "omitted": []
+ },
+ "rydberg": [],
+ "species": "40Ca+",
+ "transitions": [
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 4S1/2 4P1/2 --multipole e1 --json",
+     "json_path": "reduced_e1_ea0",
+     "key": "transitions.4S1/2-4P1/2.reduced_e1_ea0",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.008698556760475798,
+     "unit": "e a0",
+     "value": 2.8995189201585996
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 4S1/2 4P1/2 --multipole e1 --json",
+     "json_path": "einstein_a_s_inv",
+     "key": "transitions.4S1/2-4P1/2.einstein_a_s_inv",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 816963.0030326274,
+     "unit": "s-1",
+     "value": 136160500.5054379
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 4S1/2 4P1/2 --multipole e1 --json",
+     "json_path": "",
+     "key": "transitions.4S1/2-4P1/2.linewidth_mhz",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.13002370025584173,
+     "unit": "MHz",
+     "value": 21.670616709306955
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 4S1/2 4P1/2 --multipole e1 --json",
+     "json_path": "",
+     "key": "transitions.4S1/2-4P1/2.branching_ratio",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": null,
+     "unit": "1",
+     "value": 0.9345163936374052
+    }
+   ],
+   "lower": "4S1/2",
+   "multipole": "e1",
+   "upper": "4P1/2",
+   "wavelength_nm": 396.95913424800665
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 4S1/2 4P3/2 --multipole e1 --json",
+     "json_path": "reduced_e1_ea0",
+     "key": "transitions.4S1/2-4P3/2.reduced_e1_ea0",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.01230363236449945,
+     "unit": "e a0",
+     "value": -4.101210788166483
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 4S1/2 4P3/2 --multipole e1 --json",
+     "json_path": "einstein_a_s_inv",
+     "key": "transitions.4S1/2-4P3/2.einstein_a_s_inv",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 839115.3476030832,
+     "unit": "s-1",
+     "value": 139852557.9338472
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 4S1/2 4P3/2 --multipole e1 --json",
+     "json_path": "",
+     "key": "transitions.4S1/2-4P3/2.linewidth_mhz",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.1335493553953047,
+     "unit": "MHz",
+     "value": 22.258225899217443
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 4S1/2 4P3/2 --multipole e1 --json",
+     "json_path": "",
+     "key": "transitions.4S1/2-4P3/2.branching_ratio",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": null,
+     "unit": "1",
+     "value": 0.9334504989990872
+    }
+   ],
+   "lower": "4S1/2",
+   "multipole": "e1",
+   "upper": "4P3/2",
+   "wavelength_nm": 393.47771342231187
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 3D3/2 4P1/2 --multipole e1 --json",
+     "json_path": "reduced_e1_ea0",
+     "key": "transitions.3D3/2-4P1/2.reduced_e1_ea0",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.02475123398753673,
+     "unit": "e a0",
+     "value": 2.475123398753673
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 3D3/2 4P1/2 --multipole e1 --json",
+     "json_path": "einstein_a_s_inv",
+     "key": "transitions.3D3/2-4P1/2.einstein_a_s_inv",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 190821.27778470062,
+     "unit": "s-1",
+     "value": 9541063.88923503
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 3D3/2 4P1/2 --multipole e1 --json",
+     "json_path": "",
+     "key": "transitions.3D3/2-4P1/2.linewidth_mhz",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.030370149606546777,
+     "unit": "MHz",
+     "value": 1.5185074803273388
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 3D3/2 4P1/2 --multipole e1 --json",
+     "json_path": "",
+     "key": "transitions.3D3/2-4P1/2.branching_ratio",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": null,
+     "unit": "1",
+     "value": 0.06548360636259484
+    }
+   ],
+   "lower": "3D3/2",
+   "multipole": "e1",
+   "upper": "4P1/2",
+   "wavelength_nm": 866.4520176201684
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 3D3/2 4P3/2 --multipole e1 --json",
+     "json_path": "reduced_e1_ea0",
+     "key": "transitions.3D3/2-4P3/2.reduced_e1_ea0",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.011044908505505404,
+     "unit": "e a0",
+     "value": 1.1044908505505404
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 3D3/2 4P3/2 --multipole e1 --json",
+     "json_path": "einstein_a_s_inv",
+     "key": "transitions.3D3/2-4P3/2.einstein_a_s_inv",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 20120.98302932096,
+     "unit": "s-1",
+     "value": 1006049.151466048
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 3D3/2 4P3/2 --multipole e1 --json",
+     "json_path": "",
+     "key": "transitions.3D3/2-4P3/2.linewidth_mhz",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.003202353908984569,
+     "unit": "MHz",
+     "value": 0.16011769544922844
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 3D3/2 4P3/2 --multipole e1 --json",
+     "json_path": "",
+     "key": "transitions.3D3/2-4P3/2.branching_ratio",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": null,
+     "unit": "1",
+     "value": 0.0067149081599050964
+    }
+   ],
+   "lower": "3D3/2",
+   "multipole": "e1",
+   "upper": "4P3/2",
+   "wavelength_nm": 850.035829010193
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 3D5/2 4P3/2 --multipole e1 --json",
+     "json_path": "reduced_e1_ea0",
+     "key": "transitions.3D5/2-4P3/2.reduced_e1_ea0",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.03322673396184458,
+     "unit": "e a0",
+     "value": 3.3226733961844577
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 3D5/2 4P3/2 --multipole e1 --json",
+     "json_path": "einstein_a_s_inv",
+     "key": "transitions.3D5/2-4P3/2.einstein_a_s_inv",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 179292.22536637998,
+     "unit": "s-1",
+     "value": 8964611.268318998
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 3D5/2 4P3/2 --multipole e1 --json",
+     "json_path": "",
+     "key": "transitions.3D5/2-4P3/2.linewidth_mhz",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.028535243925005477,
+     "unit": "MHz",
+     "value": 1.4267621962502737
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 3D5/2 4P3/2 --multipole e1 --json",
+     "json_path": "",
+     "key": "transitions.3D5/2-4P3/2.branching_ratio",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": null,
+     "unit": "1",
+     "value": 0.05983459284100781
+    }
+   ],
+   "lower": "3D5/2",
+   "multipole": "e1",
+   "upper": "4P3/2",
+   "wavelength_nm": 854.4437912696347
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 4S1/2 3D3/2 --multipole e2 --json",
+     "json_path": "reduced_e2_ea02",
+     "key": "transitions.4S1/2-3D3/2.reduced_e2_ea02",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.08056136512244504,
+     "unit": "e a0^2",
+     "value": -8.056136512244503
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 4S1/2 3D3/2 --multipole e2 --json",
+     "json_path": "einstein_a_s_inv",
+     "key": "transitions.4S1/2-3D3/2.einstein_a_s_inv",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.01722327624283211,
+     "unit": "s-1",
+     "value": 0.8611638121416055
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 4S1/2 3D3/2 --multipole e2 --json",
+     "json_path": "",
+     "key": "transitions.4S1/2-3D3/2.linewidth_mhz",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 2.7411695502839374e-09,
+     "unit": "MHz",
+     "value": 1.3705847751419687e-07
+    }
+   ],
+   "lower": "4S1/2",
+   "multipole": "e2",
+   "upper": "3D3/2",
+   "wavelength_nm": 732.5905353698374
+  },
+  {
+   "cells": [
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 4S1/2 3D5/2 --multipole e2 --json",
+     "json_path": "reduced_e2_ea02",
+     "key": "transitions.4S1/2-3D5/2.reduced_e2_ea02",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.09891702642193152,
+     "unit": "e a0^2",
+     "value": 9.891702642193152
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 4S1/2 3D5/2 --multipole e2 --json",
+     "json_path": "einstein_a_s_inv",
+     "key": "transitions.4S1/2-3D5/2.einstein_a_s_inv",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 0.01769889473770877,
+     "unit": "s-1",
+     "value": 0.8849447368854384
+    },
+    {
+     "bracket": false,
+     "cmd": "fugu transition 40Ca+ 4S1/2 3D5/2 --multipole e2 --json",
+     "json_path": "",
+     "key": "transitions.4S1/2-3D5/2.linewidth_mhz",
+     "method": "semi_empirical",
+     "reference": null,
+     "unc": 2.8168665847694846e-09,
+     "unit": "MHz",
+     "value": 1.4084332923847423e-07
+    }
+   ],
+   "lower": "4S1/2",
+   "multipole": "e2",
+   "upper": "3D5/2",
+   "wavelength_nm": 729.347788034029
+  }
+ ]
+}
