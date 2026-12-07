@@ -14,7 +14,7 @@ use fugu::uncertainty::{
 use fugu::{compute_lifetime, compute_single_photon_drive, AlkaliAtom, LifetimeResult, StateSpec};
 
 use super::cell::{classify_method, Cell, Method};
-use super::refs::RefTable;
+use super::refs::{citation_problem, RefTable};
 
 /// One state of the level table with all its cells.
 #[derive(Debug, Clone)]
@@ -79,13 +79,14 @@ pub(super) fn level_set(atom: &AlkaliAtom) -> Vec<State> {
     out
 }
 
-fn anchor_source(atom: &AlkaliAtom, state: &State) -> String {
+/// The anchor's source tag, if it passes the same citation checks as `RefTable` entries.
+fn anchor_source(atom: &AlkaliAtom, state: &State) -> Option<String> {
     atom.data
         .quantum_defects
         .as_ref()
         .and_then(|qd| qd.low_n_anchors.get(&state.label))
         .map(|(_, tag)| tag.clone())
-        .unwrap_or_default()
+        .filter(|tag| citation_problem(tag).is_none())
 }
 
 /// Level rows (binding energy, T = 0 radiative lifetime) for every anchored `l <= 2` state.
@@ -117,11 +118,13 @@ pub fn one_valence_levels(
                         let unc = alkali_level_unc(&atom.data, &lv).binding_energy_cm_unc;
                         let cal = atom.level(st.n, st.l, st.j);
                         let ref_unc = alkali_level_unc(&atom.data, &cal).binding_energy_cm_unc;
-                        let reference = super::cell::Reference {
-                            value: cal.binding_energy_cm,
-                            unc: Some(ref_unc),
-                            citation: anchor_source(atom, &st),
-                        };
+                        let reference = anchor_source(atom, &st).map(|citation| {
+                            super::cell::Reference {
+                                value: cal.binding_energy_cm,
+                                unc: Some(ref_unc),
+                                citation,
+                            }
+                        });
                         cells.push(
                             Cell {
                                 key: format!("levels.{}.binding_energy_cm", st.label),
@@ -137,7 +140,7 @@ pub fn one_valence_levels(
                                 reference: None,
                                 bracket: false,
                             }
-                            .with_reference(Some(reference)),
+                            .with_reference(reference),
                         );
                     }
                     _ => omitted.push((
@@ -361,6 +364,19 @@ mod tests {
         assert!(!r.citation.is_empty());
         assert!(e.cmd.contains("--ab-initio"));
         assert_eq!(e.key, "levels.5P3/2.binding_energy_cm");
+    }
+
+    #[test]
+    fn anchor_source_rejects_empty_and_circular_tags() {
+        let mut data = fugu::load_atom("87Rb").unwrap();
+        let qd = data.quantum_defects.as_mut().unwrap();
+        qd.low_n_anchors.get_mut("5P3/2").unwrap().1 = "ARC 3.10".into();
+        qd.low_n_anchors.get_mut("5S1/2").unwrap().1 = " ".into();
+        let atom = AlkaliAtom::new_with_cache(data, default_cache_dir().as_deref()).unwrap();
+        let st = |n, l, j: f64| State { n, l, j, label: label(n, l, j), eb_cm: 0.0 };
+        assert_eq!(anchor_source(&atom, &st(5, 1, 1.5)), None);
+        assert_eq!(anchor_source(&atom, &st(5, 0, 0.5)), None);
+        assert!(anchor_source(&atom, &st(5, 1, 0.5)).is_some());
     }
 
     #[test]

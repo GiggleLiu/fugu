@@ -27,6 +27,17 @@ fn is_circular(citation: &str) -> bool {
     ["ARC", "PairInteraction"].iter().any(|w| contains_word(citation, w))
 }
 
+/// Why a citation is unusable (empty or circular), or `None` if it may be attached.
+pub fn citation_problem(citation: &str) -> Option<&'static str> {
+    if citation.trim().is_empty() {
+        Some("reference has no citation")
+    } else if is_circular(citation) {
+        Some("circular citation rejected")
+    } else {
+        None
+    }
+}
+
 impl RefTable {
     #[cfg(test)]
     pub fn load(path: &Path) -> Result<RefTable> {
@@ -45,11 +56,8 @@ impl RefTable {
         let map: HashMap<String, HashMap<String, Reference>> = serde_json::from_str(text)?;
         for (species, rows) in &map {
             for (key, r) in rows {
-                if r.citation.trim().is_empty() {
-                    bail!("{species}/{key}: reference has no citation");
-                }
-                if is_circular(&r.citation) {
-                    bail!("{species}/{key}: circular citation rejected: {}", r.citation);
+                if let Some(why) = citation_problem(&r.citation) {
+                    bail!("{species}/{key}: {why}: {}", r.citation);
                 }
             }
         }
@@ -74,6 +82,14 @@ mod tests {
         for c in ["ARC 3.10 table", "see pairinteraction docs", "PairInteraction"] {
             assert!(RefTable::parse(&one(c)).is_err(), "{c}");
         }
+    }
+
+    #[test]
+    fn citation_problem_flags_empty_and_circular() {
+        assert!(citation_problem("").is_some());
+        assert!(citation_problem("  ").is_some());
+        assert!(citation_problem("ARC").is_some());
+        assert!(citation_problem("NIST ASD").is_none());
     }
 
     #[test]
