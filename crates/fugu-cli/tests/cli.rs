@@ -840,3 +840,20 @@ fn cli_ritz_generator_round_trip_works() {
     assert_eq!(lv_mode["method"], "ab_initio_4c_bloch_qdt");
     assert!((lv_mode["quantum_defect"].as_f64().unwrap() - 0.3995).abs() < 0.01);
 }
+
+#[test]
+fn cli_pair_forster_and_tuneout_provenance_contracts() {
+    // 1. Unified `pair --forster` flag works cleanly:
+    let f_out = run_json(&["pair", "87Rb", "59D3/2", "--forster", "--max-defect-mhz", "200"]);
+    assert_eq!(f_out["species1"], "87Rb");
+    assert!(!f_out["candidates"].as_array().unwrap().is_empty());
+
+    // 2. Clock tuneout provenance clearly distinguishes PublishedReference vs SpectrumFree CI+RPA:
+    let sr_ref = run_json(&["tuneout", "88Sr"]);
+    assert_eq!(sr_ref["provenance"]["input_mode"], "published_reference");
+    assert_eq!(sr_ref["provenance"]["uses_empirical_amplitudes"], true);
+
+    let rb_to = run_json(&["tuneout", "87Rb", "--state", "5S1/2_F2"]);
+    assert_eq!(rb_to["provenance"]["input_mode"], "measured_assisted");
+    assert_eq!(rb_to["provenance"]["uses_empirical_amplitudes"], false);
+}

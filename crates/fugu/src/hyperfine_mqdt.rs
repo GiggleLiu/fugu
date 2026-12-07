@@ -29,8 +29,8 @@ use crate::angular::{
 use crate::atoms::AtomData;
 use crate::constants::{
     l_letter, A0_UM, ALPHA_FS, B_AU_GAUSS, C3_AU_TO_GHZ_UM3, C5_AU_TO_GHZ_UM5, C6_AU_TO_GHZ_UM6,
-    C8_AU_TO_GHZ_UM8, CM_TO_GHZ, E_AU_V_PER_CM, HA_TO_CM, HA_TO_MHZ, MU_B_MHZ_PER_G,
-    POL_AU_TO_MHZ_PER_VCM2,
+    C8_AU_TO_GHZ_UM8, CM_TO_GHZ, C_AU, E_AU_V_PER_CM, HA_TO_CM, HA_TO_GHZ, HA_TO_MHZ,
+    MU_B_MHZ_PER_G, POL_AU_TO_MHZ_PER_VCM2, TIME_AU_S,
 };
 use crate::fields::{StarkPoint, StarkResult, ZeemanPoint, ZeemanResult};
 use crate::numerov::{radial_e1_rydberg, radial_e2_rydberg, RydbergRadialCache};
@@ -1688,6 +1688,125 @@ impl HyperfineMqdtAtom {
             }
         }
         tot
+    }
+
+    /// Hyperfine-resolved multichannel E1 line strength `S(1 <-> 2) = |<lv1 || d || lv2>|^2` (`e^2 a0^2`).
+    pub fn line_strength_e1_fj(&self, lv1: &HyperfineMqdtLevel, lv2: &HyperfineMqdtLevel) -> f64 {
+        let d = self.reduced_e1_fj(lv1, lv2);
+        d * d
+    }
+
+    /// Hyperfine-resolved multichannel Einstein `A_E1` spontaneous decay rate (`s^-1`) from the
+    /// upper state of `(lv1, lv2)`.
+    pub fn einstein_a_e1_fj(&self, lv1: &HyperfineMqdtLevel, lv2: &HyperfineMqdtLevel) -> f64 {
+        let e1 = lv1.energy_au();
+        let e2 = lv2.energy_au();
+        let omega = (e1 - e2).abs();
+        if omega < 1.0e-10 {
+            return 0.0;
+        }
+        let f_upper = if e1 >= e2 { lv1.f } else { lv2.f };
+        let s = self.line_strength_e1_fj(lv1, lv2);
+        4.0 * omega.powi(3) * s / (3.0 * C_AU.powi(3) * (2.0 * f_upper + 1.0) * TIME_AU_S)
+    }
+
+    /// Hyperfine-resolved multichannel radiative and BBR lifetime (`T >= 0 K`) for an odd-isotope
+    /// divalent Rydberg state (`171Yb`, `173Yb`, `87Sr`), summing `FJ` E1 transition strengths
+    /// over all dipole-coupled open-channel manifolds (`l' = l +- 1`, `|F' - F| <= 1`).
+    pub fn compute_lifetime(
+        &self,
+        lv0: &HyperfineMqdtLevel,
+        temperature_k: f64,
+    ) -> Result<crate::fields::LifetimeResult> {
+        let e0 = lv0.energy_au();
+        let pref_a = 4.0 / (3.0 * C_AU.powi(3) * (2.0 * lv0.f + 1.0) * TIME_AU_S);
+        let nu_lo = 2.2_f64;
+        let nu_hi = lv0.nu + 12.0;
+
+        let mut rate_rad = 0.0_f64;
+        let mut rate_bbr = 0.0_f64;
+        let mut channels: Vec<crate::fields::DecayChannel> = Vec::new();
+
+        for dl in [-1i32, 1i32] {
+            let lp_i = lv0.l as i32 + dl;
+            if !(0..=4).contains(&lp_i) {
+                continue;
+            }
+            let lp = lp_i as usize;
+            for fp in self.allowed_f_for_l(lp) {
+                if (fp - lv0.f).abs() > 1.0 + 1.0e-9 || (fp + lv0.f) < 1.0 - 1.0e-9 {
+                    continue;
+                }
+                let Ok(cands) = self.series_nu(lp, fp, nu_lo, nu_hi) else {
+                    continue;
+                };
+                for lv_p in &cands {
+                    let ep = lv_p.energy_au();
+                    let omega = (e0 - ep).abs();
+                    if omega < 1.0e-10 {
+                        continue;
+                    }
+                    let d = self.reduced_e1_fj(lv0, lv_p);
+                    if d.abs() < 1.0e-9 {
+                        continue;
+                    }
+                    let a_rate = pref_a * omega.powi(3) * d * d;
+                    if ep < e0 {
+                        rate_rad += a_rate;
+                        if a_rate > 10.0 {
+                            channels.push(crate::fields::DecayChannel {
+                                final_state: lv_p.display_label(),
+                                frequency_ghz: omega * HA_TO_GHZ,
+                                rate_s_inv: a_rate,
+                                kind: "spontaneous".to_string(),
+                            });
+                        }
+                    }
+                    if temperature_k > 0.0 {
+                        let x = omega / (crate::constants::KB_AU_PER_K * temperature_k);
+                        if x < 50.0 {
+                            let n_bar = 1.0 / (x.exp() - 1.0);
+                            let bbr_r = a_rate * n_bar;
+                            rate_bbr += bbr_r;
+                            if bbr_r > 10.0 {
+                                channels.push(crate::fields::DecayChannel {
+                                    final_state: lv_p.display_label(),
+                                    frequency_ghz: omega * HA_TO_GHZ,
+                                    rate_s_inv: bbr_r,
+                                    kind: if ep > e0 {
+                                        "bbr_absorb".to_string()
+                                    } else {
+                                        "bbr_stim_emit".to_string()
+                                    },
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        channels.sort_by(|a, b| b.rate_s_inv.total_cmp(&a.rate_s_inv));
+        channels.truncate(10);
+
+        let rate_tot = rate_rad + rate_bbr;
+        let tau_rad_us = if rate_rad > 0.0 { 1.0e6 / rate_rad } else { f64::INFINITY };
+        let tau_bbr_us = if rate_bbr > 0.0 { 1.0e6 / rate_bbr } else { f64::INFINITY };
+        let tau_tot_us = if rate_tot > 0.0 { 1.0e6 / rate_tot } else { f64::INFINITY };
+
+        Ok(crate::fields::LifetimeResult {
+            species: self.data.species.clone(),
+            state: lv0.display_label(),
+            temperature_k,
+            tau_radiative_us: tau_rad_us,
+            tau_bbr_us,
+            tau_total_us: tau_tot_us,
+            rate_radiative_s_inv: rate_rad,
+            rate_bbr_s_inv: rate_bbr,
+            rate_bbr_pi_s_inv: 0.0,
+            tau_total_with_pi_us: tau_tot_us,
+            top_channels: channels,
+        })
     }
 
     /// Allowed `F'` values for `(l', F')` states of this isotope.
@@ -3349,6 +3468,8 @@ impl HyperfineMqdtAtom {
             curve,
             spaghetti_spectrum,
             short_range_warnings,
+            truncation_est_c6_ghz_um6: None,
+            truncation_est_rel: None,
         })
     }
 

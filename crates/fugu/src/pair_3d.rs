@@ -145,6 +145,8 @@ pub struct SingleAtomManifold {
     pub d1_red: Vec<f64>,
     /// Reduced E2 tensor `<u || r^2 C^(2) || v>` (`n_bare x n_bare`, row-major).
     pub d2_red: Vec<f64>,
+    /// Reduced E3 octupole tensor `<u || r^3 C^(3) || v>` (`n_bare x n_bare`, row-major) for order-5 `(1,3)+(3,1)`.
+    pub d3_red: Vec<f64>,
     /// Reduced paramagnetic moment `<u || mu^(1) || v>` (`n_bare x n_bare`, row-major).
     pub mu_red: Vec<f64>,
     /// Isotropic scalar radial `<u | r^2 | v>_iso` (`n_bare x n_bare`, row-major) for diamagnetic term.
@@ -166,7 +168,7 @@ impl SingleAtomManifold {
         }
         let ad = atom.data.alpha_d_core_au.value;
         let z_net = atom.data.z_net_f();
-        let l_cap = l_max.max(l0 + 2);
+        let l_cap = if need_d2 { l_max.max(l0 + 3) } else { l_max.max(l0 + 2) };
         let n_lo = n0.saturating_sub(dn).max(4);
         let n_hi = n0 + dn;
 
@@ -209,6 +211,7 @@ impl SingleAtomManifold {
         let n_bare = bare.len();
         let mut d1_red = vec![0.0_f64; n_bare * n_bare];
         let mut d2_red = vec![0.0_f64; n_bare * n_bare];
+        let mut d3_red = vec![0.0_f64; n_bare * n_bare];
         let mut mu_red = vec![0.0_f64; n_bare * n_bare];
         let mut r2_iso = vec![0.0_f64; n_bare * n_bare];
 
@@ -239,7 +242,23 @@ impl SingleAtomManifold {
                         d1_red[u * n_bare + v] = val;
                         d1_red[v * n_bare + u] = sgn_uv * val;
                     }
-                } else if dl == 0 || dl == 2 {
+                }
+                if need_d2
+                    && (dl == 1 || dl == 3)
+                    && dj <= 3.0 + 1.0e-9
+                    && (lu.ang_mom + lv.ang_mom) >= 3.0 - 1.0e-9
+                    && (lu.l + lv.l) >= 3
+                    && (lu.nu - lv.nu).abs() <= 4.5
+                {
+                    let ang3 = ck_j(lu.l, lu.ang_mom, lv.l, lv.ang_mom, 3);
+                    if ang3.abs() > 1.0e-12 {
+                        let r3 = rad_cache.radial_rk(lu.nu, lu.l, lv.nu, lv.l, 3);
+                        let val = ang3 * r3;
+                        d3_red[u * n_bare + v] = val;
+                        d3_red[v * n_bare + u] = sgn_uv * val;
+                    }
+                }
+                if dl == 0 || dl == 2 {
                     let dnu_uv = (lu.nu - lv.nu).abs();
                     if dl == 0 && dj <= 1.0 + 1.0e-9 && dnu_uv <= 3.5 {
                         let m_ang = mu_red_lsj(lu.l, 0.5, lu.ang_mom, lv.ang_mom);
@@ -279,6 +298,7 @@ impl SingleAtomManifold {
             bare,
             d1_red,
             d2_red,
+            d3_red,
             mu_red,
             r2_iso,
         })
@@ -300,7 +320,7 @@ impl SingleAtomManifold {
         let dnu = (dn.max(2) as f64) + 0.6;
         let nu_lo = (lv0.nu - dnu).max(8.0);
         let nu_hi = lv0.nu + dnu;
-        let l_cap = l_max.max(l0 + 2);
+        let l_cap = if need_d2 { l_max.max(l0 + 3) } else { l_max.max(l0 + 2) };
         let n_lo = n0.saturating_sub(dn + 2).max(6);
         let n_hi = n0 + dn + 3;
 
@@ -349,6 +369,7 @@ impl SingleAtomManifold {
 
         let mut d1_red = vec![0.0_f64; n_bare * n_bare];
         let mut d2_red = vec![0.0_f64; n_bare * n_bare];
+        let mut d3_red = vec![0.0_f64; n_bare * n_bare];
         let mut mu_red = vec![0.0_f64; n_bare * n_bare];
         let mut r2_iso = vec![0.0_f64; n_bare * n_bare];
 
@@ -387,7 +408,28 @@ impl SingleAtomManifold {
                         d1_red[u * n_bare + v] = val;
                         d1_red[v * n_bare + u] = sgn_uv * val;
                     }
-                } else if dl == 0 || dl == 2 {
+                }
+                if need_d2
+                    && (dl == 1 || dl == 3)
+                    && dj <= 3.0 + 1.0e-9
+                    && (lu.j + lv.j) >= 3.0 - 1.0e-9
+                    && (lu.l + lv.l) >= 3
+                    && (lu.nu - lv.nu).abs() <= 4.5
+                {
+                    let ang3 = lu.ls_singlet_amp
+                        * lv.ls_singlet_amp
+                        * ck_lsj(lu.l, 0.0, lu.j, lv.l, lv.j, 3)
+                        + lu.ls_triplet_amp
+                            * lv.ls_triplet_amp
+                            * ck_lsj(lu.l, 1.0, lu.j, lv.l, lv.j, 3);
+                    if ang3.abs() > 1.0e-12 {
+                        let r3 = rad_cache.radial_rk(lu.nu, lu.l, lv.nu, lv.l, 3);
+                        let val = ang3 * r3;
+                        d3_red[u * n_bare + v] = val;
+                        d3_red[v * n_bare + u] = sgn_uv * val;
+                    }
+                }
+                if dl == 0 || dl == 2 {
                     let dnu_uv = (lu.nu - lv.nu).abs();
                     if dl == 0 && dj <= 1.0 + 1.0e-9 && dnu_uv <= 3.5 {
                         let m_ang = lu.ls_singlet_amp
@@ -442,6 +484,7 @@ impl SingleAtomManifold {
             bare,
             d1_red,
             d2_red,
+            d3_red,
             mu_red,
             r2_iso,
         })
@@ -512,6 +555,7 @@ impl SingleAtomManifold {
         let mut bare = Vec::with_capacity(n_bare);
         let mut d1_red = vec![0.0_f64; n_bare * n_bare];
         let mut d2_red = vec![0.0_f64; n_bare * n_bare];
+        let mut d3_red = vec![0.0_f64; n_bare * n_bare];
         let mut mu_red = vec![0.0_f64; n_bare * n_bare];
         let mut r2_iso = vec![0.0_f64; n_bare * n_bare];
 
@@ -646,7 +690,53 @@ impl SingleAtomManifold {
                         d1_red[u * n_bare + v] = tot1;
                         d1_red[v * n_bare + u] = sgn_uv * tot1;
                     }
-                } else if !odd_parity {
+                }
+                if odd_parity
+                    && need_d2
+                    && df <= 3.0 + 1.0e-9
+                    && (lu.f + lv.f) >= 3.0 - 1.0e-9
+                    && (lu.nu - lv.nu).abs() <= 4.5
+                {
+                    let mut tot3 = 0.0;
+                    for ch1 in &lu.open_channels {
+                        let a1 = lu.channel_amps[ch1.idx];
+                        if a1.abs() < 1.0e-10 {
+                            continue;
+                        }
+                        for ch2 in &lv.open_channels {
+                            let dl = ch1.lr.abs_diff(ch2.lr);
+                            if (ch1.fc - ch2.fc).abs() > 1.0e-9
+                                || (dl != 1 && dl != 3)
+                                || (ch1.lr + ch2.lr < 3)
+                            {
+                                continue;
+                            }
+                            let a2 = lv.channel_amps[ch2.idx];
+                            if a2.abs() < 1.0e-10 {
+                                continue;
+                            }
+                            let ang = ck_fj(
+                                ch1.fc, ch1.lr, ch1.jr, lu.f, ch2.fc, ch2.lr, ch2.jr, lv.f, 3,
+                            );
+                            if ang.abs() < 1.0e-12 {
+                                continue;
+                            }
+                            let rad = rad_cache.radial_rk(
+                                lu.channel_nus[ch1.idx],
+                                ch1.lr,
+                                lv.channel_nus[ch2.idx],
+                                ch2.lr,
+                                3,
+                            );
+                            tot3 += a1 * a2 * ang * rad;
+                        }
+                    }
+                    if tot3.abs() > 1.0e-9 {
+                        d3_red[u * n_bare + v] = tot3;
+                        d3_red[v * n_bare + u] = sgn_uv * tot3;
+                    }
+                }
+                if !odd_parity {
                     let dnu_uv = (lu.nu - lv.nu).abs();
                     if df <= 1.0 + 1.0e-9 && dnu_uv <= 3.0 {
                         let mut m_uv = 0.0;
@@ -770,6 +860,7 @@ impl SingleAtomManifold {
             bare,
             d1_red,
             d2_red,
+            d3_red,
             mu_red,
             r2_iso,
         })
@@ -889,6 +980,8 @@ struct DressedManifold3D {
     t1: [Mat<c64>; 3],
     /// `t2[q + 2]` for `q in -2..=2` (`n_dressed x n_dressed`, empty when `order < 4`).
     t2: Vec<Mat<c64>>,
+    /// `t3[q + 3]` for `q in -3..=3` (`n_dressed x n_dressed`, empty when `order < 5`).
+    t3: Vec<Mat<c64>>,
     /// Eigenvectors in the `(u, m)` basis (used for single-atom dipole/magnetic moment expectations).
     evecs: Mat<c64>,
     /// `(u, m2)` index map for the single-atom `(u, m)` basis.
@@ -942,6 +1035,7 @@ fn dress_single_atom_3d(
     manifold: &SingleAtomManifold,
     geom: &FieldGeometry3D,
     need_t2: bool,
+    need_t3: bool,
 ) -> DressedManifold3D {
     let n_bare = manifold.bare.len();
     let e_ref_au = manifold.bare[manifold.target_bare].energy_au;
@@ -1264,6 +1358,19 @@ fn dress_single_atom_3d(
         Vec::new()
     };
 
+    let t3 = if need_t3 {
+        let t3_0 = transform_tk(&manifold.d3_red, 3, 0);
+        let t3_p1 = transform_tk(&manifold.d3_red, 3, 1);
+        let t3_m1 = signed_adjoint(&t3_p1, -1.0);
+        let t3_p2 = transform_tk(&manifold.d3_red, 3, 2);
+        let t3_m2 = signed_adjoint(&t3_p2, 1.0);
+        let t3_p3 = transform_tk(&manifold.d3_red, 3, 3);
+        let t3_m3 = signed_adjoint(&t3_p3, -1.0);
+        vec![t3_m3, t3_m2, t3_m1, t3_0, t3_p1, t3_p2, t3_p3]
+    } else {
+        Vec::new()
+    };
+
     DressedManifold3D {
         energies_au,
         dom_bare,
@@ -1273,6 +1380,7 @@ fn dress_single_atom_3d(
         target_overlap_sq,
         t1,
         t2,
+        t3,
         evecs,
         um_basis,
     }
@@ -1294,7 +1402,7 @@ pub fn solve_single_atom_3d(
         phi_deg: 0.0,
         quantization_axis,
     };
-    let dr = dress_single_atom_3d(manifold, &geom, false);
+    let dr = dress_single_atom_3d(manifold, &geom, false, false);
     let e0 = manifold.bare[manifold.target_bare].energy_au;
     let idx = dr.target_dressed;
     let shift_mhz = (dr.energies_au[idx] - e0) * HA_TO_MHZ;
@@ -1432,17 +1540,18 @@ pub fn compute_pair_3d(
 ) -> Result<PairInteractionResult> {
     let order = cfg.multipole_order.clamp(3, 5);
     let need_t2 = order >= 4;
+    let need_t3 = order >= 5;
     let max_basis = cfg.max_basis.clamp(40, 800);
     let theta_rad = cfg.geometry.theta_deg * PI / 180.0;
     let phi_rad = cfg.geometry.phi_deg * PI / 180.0;
 
     // 1. Dress both single atoms in full 3D (E, B)
-    let dr_a = dress_single_atom_3d(manifold_a, &cfg.geometry, need_t2);
+    let dr_a = dress_single_atom_3d(manifold_a, &cfg.geometry, need_t2, need_t3);
     let same_manifold = std::ptr::eq(manifold_a, manifold_b);
     let dr_b_owned = if same_manifold {
         None
     } else {
-        Some(dress_single_atom_3d(manifold_b, &cfg.geometry, need_t2))
+        Some(dress_single_atom_3d(manifold_b, &cfg.geometry, need_t2, need_t3))
     };
     let dr_b = dr_b_owned.as_ref().unwrap_or(&dr_a);
 
@@ -1465,6 +1574,8 @@ pub fn compute_pair_3d(
     let mut w12 = [[c64::new(0.0, 0.0); 5]; 3];
     let mut w21 = [[c64::new(0.0, 0.0); 3]; 5];
     let mut w22 = [[c64::new(0.0, 0.0); 5]; 5];
+    let mut w13 = [[c64::new(0.0, 0.0); 7]; 3];
+    let mut w31 = [[c64::new(0.0, 0.0); 3]; 7];
     if order >= 4 {
         for q1 in -1i32..=1 {
             for q2 in -2i32..=2 {
@@ -1484,6 +1595,18 @@ pub fn compute_pair_3d(
             for q2 in -2i32..=2 {
                 w22[(q1 + 2) as usize][(q2 + 2) as usize] =
                     multipole_weight_3d(2, 2, q1, q2, theta_rad, phi_rad);
+            }
+        }
+        for q1 in -1i32..=1 {
+            for q2 in -3i32..=3 {
+                w13[(q1 + 1) as usize][(q2 + 3) as usize] =
+                    multipole_weight_3d(1, 3, q1, q2, theta_rad, phi_rad);
+            }
+        }
+        for q1 in -3i32..=3 {
+            for q2 in -1i32..=1 {
+                w31[(q1 + 3) as usize][(q2 + 1) as usize] =
+                    multipole_weight_3d(3, 1, q1, q2, theta_rad, phi_rad);
             }
         }
     }
@@ -1565,6 +1688,45 @@ pub fn compute_pair_3d(
         }
         acc
     };
+    let eval_v13_plus_31 = |ga: usize, gb: usize, gc: usize, gd: usize| -> c64 {
+        if !need_t3 {
+            return c64::new(0.0, 0.0);
+        }
+        let mut acc = c64::new(0.0, 0.0);
+        for (q1i, w_row) in w13.iter().enumerate() {
+            let m1 = dr_a.t1[q1i][(ga, gc)];
+            if m1.re.abs() < 1.0e-13 && m1.im.abs() < 1.0e-13 {
+                continue;
+            }
+            for (q2i, &w) in w_row.iter().enumerate() {
+                if w.re == 0.0 && w.im == 0.0 {
+                    continue;
+                }
+                let m2 = dr_b.t3[q2i][(gb, gd)];
+                if m2.re.abs() < 1.0e-13 && m2.im.abs() < 1.0e-13 {
+                    continue;
+                }
+                acc += w * m1 * m2;
+            }
+        }
+        for (q1i, w_row) in w31.iter().enumerate() {
+            let m1 = dr_a.t3[q1i][(ga, gc)];
+            if m1.re.abs() < 1.0e-13 && m1.im.abs() < 1.0e-13 {
+                continue;
+            }
+            for (q2i, &w) in w_row.iter().enumerate() {
+                if w.re == 0.0 && w.im == 0.0 {
+                    continue;
+                }
+                let m2 = dr_b.t1[q2i][(gb, gd)];
+                if m2.re.abs() < 1.0e-13 && m2.im.abs() < 1.0e-13 {
+                    continue;
+                }
+                acc += w * m1 * m2;
+            }
+        }
+        acc
+    };
 
     // 2. Pre-truncation asymptotic C5, C6, C8, top Forster channels, and Tier A candidates
     let active_a_t1: Vec<usize> = (0..na)
@@ -1595,11 +1757,29 @@ pub fn compute_pair_3d(
     } else {
         Vec::new()
     };
+    let active_a_t3: Vec<usize> = if need_t3 {
+        (0..na)
+            .filter(|&ga| {
+                (0..7).any(|q| dr_a.t3[q][(ta, ga)].re.hypot(dr_a.t3[q][(ta, ga)].im) > 1.0e-4)
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let active_b_t3: Vec<usize> = if need_t3 {
+        (0..nb)
+            .filter(|&gb| {
+                (0..7).any(|q| dr_b.t3[q][(tb, gb)].re.hypot(dr_b.t3[q][(tb, gb)].im) > 1.0e-4)
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
 
     let c5_au = if order >= 5 { eval_v22(ta, tb, ta, tb).re } else { 0.0 };
     let mut c6_au = 0.0_f64;
     let mut c8_au = 0.0_f64;
-    let mut tier_a_dd: Vec<(f64, usize, usize)> = Vec::new();
+    let mut tier_a_dd: Vec<(f64, usize, usize, f64)> = Vec::new();
     let mut tier_a_mp: Vec<(f64, usize, usize)> = Vec::new();
     let mut forster_acc: BTreeMap<(usize, usize), (f64, f64)> = BTreeMap::new();
 
@@ -1613,18 +1793,20 @@ pub fn compute_pair_3d(
                 continue;
             }
             let de = (ea + dr_b.energies_au[gb]) - e_pair_0;
-            if de.abs() > 1.0e-12 {
-                c6_au -= v2 / de;
+            let c6_term = if de.abs() > 1.0e-12 { -v2 / de } else { 0.0 };
+            c6_au += c6_term;
+            if need_t3 && de.abs() > 1.0e-12 {
+                let v_do = eval_v13_plus_31(ta, tb, ga, gb);
+                let cross = v_dd.re * v_do.re + v_dd.im * v_do.im;
+                c8_au -= 2.0 * cross / de;
             }
             let bb = dr_b.dom_bare[gb];
             let entry = forster_acc.entry((ba, bb)).or_insert((0.0, 0.0));
             entry.0 += v2;
-            if de.abs() > 1.0e-12 {
-                entry.1 -= v2 / de;
-            }
+            entry.1 += c6_term;
             if (ga, gb) != (ta, tb) {
                 let score = v2 / de.abs().max(1.0e-8);
-                tier_a_dd.push((score, ga, gb));
+                tier_a_dd.push((score, ga, gb, c6_term));
             }
         }
     }
@@ -1670,6 +1852,27 @@ pub fn compute_pair_3d(
                     tier_a_mp.push((v2 / de.abs().max(1.0e-8), ga, gb));
                 }
             }
+            let mut seen_do: HashMap<(usize, usize), ()> = HashMap::new();
+            let mut scan_do = |la: &[usize], lb: &[usize]| {
+                for &ga in la {
+                    let ea = dr_a.energies_au[ga];
+                    for &gb in lb {
+                        if (ga, gb) == (ta, tb) || seen_do.contains_key(&(ga, gb)) {
+                            continue;
+                        }
+                        seen_do.insert((ga, gb), ());
+                        let v_do = eval_v13_plus_31(ta, tb, ga, gb);
+                        let v2 = v_do.re * v_do.re + v_do.im * v_do.im;
+                        if v2 < 1.0e-16 {
+                            continue;
+                        }
+                        let de = (ea + dr_b.energies_au[gb]) - e_pair_0;
+                        tier_a_mp.push((v2 / de.abs().max(1.0e-8), ga, gb));
+                    }
+                }
+            };
+            scan_do(&active_a_t1, &active_b_t3);
+            scan_do(&active_a_t3, &active_b_t1);
         }
     }
 
@@ -1720,7 +1923,7 @@ pub fn compute_pair_3d(
     let cap_a_mp = if order >= 4 { ((max_basis as f64) * 0.14).round() as usize } else { 0 };
     tier_a_dd.sort_by(|x, y| y.0.total_cmp(&x.0));
     let mut last_score_a_dd: Option<f64> = None;
-    for &(sc, ga, gb) in &tier_a_dd {
+    for &(sc, ga, gb, _) in &tier_a_dd {
         if basis_pairs.len() > cap_a_dd && !last_score_a_dd.is_some_and(|ls| scores_tied(sc, ls)) {
             break;
         }
@@ -1858,7 +2061,14 @@ pub fn compute_pair_3d(
         }
     }
 
-    // 4. Assemble FULL dense complex Hermitian M_dd, M_dq (order >= 4), M_qq (order >= 5)
+    // Discarded-space (Q = candidates \ P) second-order C6 truncation estimate
+    let c6_q_rem_au: f64 = tier_a_dd
+        .iter()
+        .filter(|&&(_, ga, gb, _)| !in_basis.contains_key(&(ga, gb)))
+        .map(|&(_, _, _, c6_part)| c6_part)
+        .sum();
+
+    // 4. Assemble FULL dense complex Hermitian M_dd, M_dq (order >= 4), M_r5 = M_qq + M_do (order >= 5)
     let dim = basis_pairs.len();
     let pair_defects: Vec<f64> = basis_pairs
         .iter()
@@ -1888,9 +2098,9 @@ pub fn compute_pair_3d(
             }
         }
         if order >= 5 {
-            let v_qq_ii = eval_v22(a, b, a, b);
-            if v_qq_ii.re.abs() > 1.0e-14 {
-                m_qq[(i, i)] = c64::new(v_qq_ii.re, 0.0);
+            let v_r5_ii = eval_v22(a, b, a, b) + eval_v13_plus_31(a, b, a, b);
+            if v_r5_ii.re.abs() > 1.0e-14 {
+                m_qq[(i, i)] = c64::new(v_r5_ii.re, 0.0);
             }
         }
         for j in (i + 1)..dim {
@@ -1908,10 +2118,10 @@ pub fn compute_pair_3d(
                 }
             }
             if order >= 5 {
-                let v_qq = eval_v22(a, b, c, d);
-                if v_qq.re.abs() > 1.0e-14 || v_qq.im.abs() > 1.0e-14 {
-                    m_qq[(i, j)] = v_qq;
-                    m_qq[(j, i)] = c64::new(v_qq.re, -v_qq.im);
+                let v_r5 = eval_v22(a, b, c, d) + eval_v13_plus_31(a, b, c, d);
+                if v_r5.re.abs() > 1.0e-14 || v_r5.im.abs() > 1.0e-14 {
+                    m_qq[(i, j)] = v_r5;
+                    m_qq[(j, i)] = c64::new(v_r5.re, -v_r5.im);
                 }
             }
         }
@@ -2137,5 +2347,11 @@ pub fn compute_pair_3d(
         curve,
         spaghetti_spectrum,
         short_range_warnings,
+        truncation_est_c6_ghz_um6: Some(c6_q_rem_au.abs() * C6_AU_TO_GHZ_UM6),
+        truncation_est_rel: Some(if c6_au.abs() > 1.0e-12 {
+            c6_q_rem_au.abs() / c6_au.abs()
+        } else {
+            0.0
+        }),
     })
 }

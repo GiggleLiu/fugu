@@ -39,7 +39,7 @@
     outputs: [Frequency in GHz, vacuum wavelength in nm, reduced `E1`/`E2` matrix element, maximum Zeeman coupling, Einstein $A$, and optional single-photon Rabi budget.],
   ),
   "lifetime": (
-    purpose: [Sum spontaneous Einstein $A$ decay rates to all lower levels and Planck-weighted blackbody-radiation transition rates at arbitrary temperature $T$ for both alkali and divalent species, reporting radiative lifetime $tau_0$, BBR lifetime $tau_"BBR"$, total lifetime $tau_"tot"$, and the 10 dominant channels.],
+    purpose: [Sum spontaneous Einstein $A$ decay rates (including E2 quadrupole and fine-structure M1 channels for metastable states) and Planck-weighted blackbody-radiation transition rates at arbitrary temperature $T$ for alkali, ion, divalent, and hyperfine-resolved odd-isotope species. By default `tau_total_us` reports the bound-bound lifetime (spontaneous + BBR bound-bound transitions), while `tau_total_with_pi_us` and `rate_bbr_pi_s_inv` separately report direct bound-free BBR photoionization.],
     outputs: [Lifetimes in microseconds, rates in s#super[-1], and ranked decay/BBR channel list.],
   ),
   "pol": (

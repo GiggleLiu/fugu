@@ -164,6 +164,12 @@ pub struct PairInteractionResult {
     /// Diagnostic warnings for short-range breakdown (Le Roy overlap, blockade intruders, perturber leakage).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub short_range_warnings: Vec<String>,
+    /// Second-order discarded-space (`Q = candidates \ P`) basis-truncation estimate on `|C6|` (`GHz * um^6`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub truncation_est_c6_ghz_um6: Option<f64>,
+    /// Relative second-order discarded-space basis-truncation estimate `|delta C6_Q| / |C6|`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub truncation_est_rel: Option<f64>,
 }
 
 /// Configuration for a generalized two-atom alkali interaction calculation.
@@ -517,6 +523,8 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
             curve,
             spaghetti_spectrum: Vec::new(),
             short_range_warnings,
+            truncation_est_c6_ghz_um6: None,
+            truncation_est_rel: None,
         };
     }
 
@@ -1299,6 +1307,12 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
         curve,
         spaghetti_spectrum,
         short_range_warnings,
+        truncation_est_c6_ghz_um6: Some(c6_sw_rem_au.abs() * C6_AU_TO_GHZ_UM6),
+        truncation_est_rel: Some(if c6_au.abs() > 1.0e-12 {
+            c6_sw_rem_au.abs() / c6_au.abs()
+        } else {
+            0.0
+        }),
     }
 }
 

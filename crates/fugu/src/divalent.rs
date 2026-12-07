@@ -2405,6 +2405,8 @@ impl DivalentAtom {
             curve,
             spaghetti_spectrum,
             short_range_warnings,
+            truncation_est_c6_ghz_um6: None,
+            truncation_est_rel: None,
         })
     }
 

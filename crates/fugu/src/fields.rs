@@ -67,6 +67,11 @@ pub struct DecayChannel {
 }
 
 /// Radiative and finite-temperature blackbody-radiation lifetime budget.
+///
+/// By convention, `tau_total_us = 1e6 / (rate_radiative_s_inv + rate_bbr_s_inv)` reports the
+/// bound-bound lifetime (spontaneous E1/E2/M1 + BBR bound-bound transitions), while
+/// `tau_total_with_pi_us = 1e6 / (rate_radiative_s_inv + rate_bbr_s_inv + rate_bbr_pi_s_inv)`
+/// additionally includes direct bound-free BBR photoionization (`rate_bbr_pi_s_inv`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LifetimeResult {
     pub species: String,
@@ -74,6 +79,8 @@ pub struct LifetimeResult {
     pub temperature_k: f64,
     pub tau_radiative_us: f64,
     pub tau_bbr_us: f64,
+    /// Bound-bound total lifetime (`us`): `1e6 / (rate_radiative_s_inv + rate_bbr_s_inv)`.
+    /// Does not include bound-free BBR photoionization (see `tau_total_with_pi_us`).
     pub tau_total_us: f64,
     pub rate_radiative_s_inv: f64,
     pub rate_bbr_s_inv: f64,
@@ -604,6 +611,82 @@ pub fn compute_lifetime(
                                 },
                             });
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    // Include spontaneous E2 quadrupole and same-(n,l) fine-structure M1 decay channels when
+    // E1 decay is forbidden or weak (e.g. metastable 40Ca+ 3D, 88Sr+ 4D, 138Ba+ 5D ion clock states).
+    if rate_rad < 100.0 && l0 >= 1 {
+        for dl in [-2i32, 0i32, 2i32] {
+            let lp_i = l0 as i32 + dl;
+            if lp_i < 0 {
+                continue;
+            }
+            let lp = lp_i as usize;
+            if l0 + lp < 2 {
+                continue;
+            }
+            let n_min_e2 = atom.data.n_base(lp);
+            let n_max_e2 = n0 + 2;
+            let js: Vec<f64> =
+                if lp == 0 { vec![0.5] } else { vec![lp as f64 - 0.5, lp as f64 + 0.5] };
+            for jp in js {
+                if (jp - j0).abs() > 2.0 + 1.0e-9 || (jp + j0) < 2.0 - 1.0e-9 {
+                    continue;
+                }
+                if ck_j(l0, j0, lp, jp, 2).abs() < 1.0e-12 {
+                    continue;
+                }
+                for np in n_min_e2..=n_max_e2 {
+                    if np == n0 && lp == l0 && (jp - j0).abs() < 1.0e-9 {
+                        continue;
+                    }
+                    let ep = atom.energy_au(np, lp, jp);
+                    if ep >= e0 - 1.0e-10 {
+                        continue;
+                    }
+                    let a_e2 = atom.einstein_a_e2(n0, l0, j0, np, lp, jp);
+                    if a_e2 > 0.0 && a_e2.is_finite() {
+                        rate_rad += a_e2;
+                        if a_e2 > 1.0e-6 {
+                            let lbl =
+                                format!("{}{}{}/2", np, l_letter(lp), (2.0 * jp).round() as i32);
+                            channels.push(DecayChannel {
+                                final_state: lbl,
+                                frequency_ghz: (e0 - ep) * HA_TO_GHZ,
+                                rate_s_inv: a_e2,
+                                kind: "spontaneous_e2".to_string(),
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        // Fine-structure M1 decay (n0, l0, j0 = l0 + 1/2) -> (n0, l0, jp = l0 - 1/2):
+        // A_M1 = omega^3 / (3 * c^5 * (2*j0 + 1) * TIME_AU_S) * (g_s - 1)^2 * l*(l+1)/(2l+1)
+        if l0 >= 1 && (j0 - (l0 as f64 + 0.5)).abs() < 1.0e-6 {
+            let jp = l0 as f64 - 0.5;
+            let ep = atom.energy_au(n0, l0, jp);
+            if ep < e0 - 1.0e-10 {
+                let omega = e0 - ep;
+                let gs_minus_1 = 2.00231930436256 - 1.0;
+                let lf = l0 as f64;
+                let s_m1 = gs_minus_1 * gs_minus_1 * lf * (lf + 1.0) / (2.0 * lf + 1.0);
+                let a_m1 =
+                    omega.powi(3) * s_m1 / (3.0 * C_AU.powi(5) * (2.0 * j0 + 1.0) * TIME_AU_S);
+                if a_m1 > 0.0 && a_m1.is_finite() {
+                    rate_rad += a_m1;
+                    if a_m1 > 1.0e-7 {
+                        let lbl = format!("{}{}{}/2", n0, l_letter(l0), (2.0 * jp).round() as i32);
+                        channels.push(DecayChannel {
+                            final_state: lbl,
+                            frequency_ghz: omega * HA_TO_GHZ,
+                            rate_s_inv: a_m1,
+                            kind: "spontaneous_m1".to_string(),
+                        });
                     }
                 }
             }

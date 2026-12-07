@@ -323,6 +323,12 @@ enum Commands {
         /// Principal quantum number basis window ±dn
         #[arg(long, default_value_t = 5)]
         dn: usize,
+        /// Run a near-resonant Forster channel scan instead of a pair potential curve (unified entry point)
+        #[arg(long)]
+        forster: bool,
+        /// Maximum zero-field Forster defect window |Delta_0| in MHz (used with --forster)
+        #[arg(long, default_value_t = 500.0)]
+        max_defect_mhz: f64,
     },
     /// Scan near-resonant Forster pair channels and solve electric tuning fields E_res
     Forster {
@@ -1266,6 +1272,12 @@ fn main() -> Result<()> {
                 let res = compute_lifetime(&atom, sp.n, sp.l, sp.j, *temp);
                 let unc = lifetime_unc(&atom, sp.n, sp.l, &res);
                 (res, unc)
+            } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
+                let hf = HyperfineMqdtAtom::new(data)?;
+                let lv = hf.find_level(sp.l, sp.f.unwrap(), sp.nu_target, sp.n)?;
+                let res = hf.compute_lifetime(&lv, *temp)?;
+                let unc = divalent_lifetime_unc(&res);
+                (res, unc)
             } else {
                 let atom = DivalentAtom::new(data)?;
                 let res = atom.compute_lifetime(sp.n, sp.l, sp.s.round() as usize, sp.j, *temp)?;
@@ -1305,11 +1317,17 @@ fn main() -> Result<()> {
                     );
                 }
                 println!(
-                    "  total lifetime   {:.2} ± {:.2} μs   ({:.1}%)",
+                    "  total lifetime   {:.2} ± {:.2} μs   ({:.1}%, bound-bound; excludes BBR PI)",
                     res.tau_total_us,
                     unc.tau_total_us_unc,
                     100.0 * unc.rel_unc
                 );
+                if res.rate_bbr_pi_s_inv > 0.0 {
+                    println!(
+                        "  incl. BBR PI     {:.2} μs   (Γ_PI = {:.1} s⁻¹)",
+                        res.tau_total_with_pi_us, res.rate_bbr_pi_s_inv
+                    );
+                }
                 println!("  est. 1σ          {}", unc.basis);
                 println!("\nDominant channels");
                 println!(
@@ -1676,8 +1694,26 @@ fn main() -> Result<()> {
                     e_3p0_cm: Option<f64>,
                     gamma_lf: f64,
                     source: String,
+                    provenance: fugu::provenance::CalculationProvenance,
                     uncertainty: fugu::uncertainty::TuneOutUncertainty,
                 }
+                let ci_prov = if has_cal {
+                    let src_kind = if cli.atom_file.is_some() {
+                        fugu::provenance::ElectronicDataSource::SuppliedExternal
+                    } else {
+                        fugu::provenance::ElectronicDataSource::EmbeddedCatalog
+                    };
+                    fugu::provenance::CalculationProvenance::measured_assisted(
+                        src_kind,
+                        format!("Z={}, species={}", data.atomic_number(), data.species),
+                        Some("two-electron CI+MBPT(GW)+TDHF-RPA with measured NIST low-n energies (zero dipole tables)".to_string()),
+                    )
+                } else {
+                    fugu::provenance::CalculationProvenance::pure_ab_initio(
+                        format!("Z={}, species={}", data.atomic_number(), data.species),
+                        Some("zero-shot two-electron CI+MBPT(GW)+TDHF-RPA".to_string()),
+                    )
+                };
                 let out = CiMagicOut {
                     species: data.species.clone(),
                     transition: "1S0 - 3P0 clock".to_string(),
@@ -1696,6 +1732,7 @@ fn main() -> Result<()> {
                     } else {
                         "zero-shot first-principles two-electron CI+MBPT(GW)+TDHF-RPA (zero empirical inputs)".to_string()
                     },
+                    provenance: ci_prov,
                     uncertainty: unc,
                 };
                 if cli.json {
@@ -1742,16 +1779,38 @@ fn main() -> Result<()> {
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 let res = atom.find_tune_out_nm(f_opt)?;
                 let unc = alkali_tuneout_unc(&atom.data, &res);
+                let to_prov = if cli.ab_initio_z.is_some() {
+                    fugu::provenance::CalculationProvenance::pure_ab_initio(
+                        format!("Z={}, species={}", atom.data.atomic_number(), atom.data.species),
+                        Some("ab initio Sternheimer + RPA tune-out".to_string()),
+                    )
+                } else {
+                    let src_kind = if cli.atom_file.is_some() {
+                        fugu::provenance::ElectronicDataSource::SuppliedExternal
+                    } else {
+                        fugu::provenance::ElectronicDataSource::EmbeddedCatalog
+                    };
+                    fugu::provenance::CalculationProvenance::measured_assisted(
+                        src_kind,
+                        format!("Z={}, species={}", atom.data.atomic_number(), atom.data.species),
+                        Some("energy-calibrated FE-DVR Sternheimer + RPA tune-out".to_string()),
+                    )
+                };
                 if cli.json {
                     #[derive(Serialize)]
                     struct ToWrap {
                         #[serde(flatten)]
                         result: fugu::TuneOutResult,
+                        provenance: fugu::provenance::CalculationProvenance,
                         uncertainty: fugu::uncertainty::TuneOutUncertainty,
                     }
                     println!(
                         "{}",
-                        serde_json::to_string_pretty(&ToWrap { result: res, uncertainty: unc })?
+                        serde_json::to_string_pretty(&ToWrap {
+                            result: res,
+                            provenance: to_prov,
+                            uncertainty: unc,
+                        })?
                     );
                 } else {
                     println!("Tune-out wavelength {} {}", res.species, res.state);
@@ -1771,12 +1830,14 @@ fn main() -> Result<()> {
                 let atom = DivalentAtom::new(data)?;
                 let (wl, src) = atom.clock_magic_wavelength_nm()?;
                 let unc = divalent_magic_unc();
+                let magic_prov = atom.provenance_for_clock_magic_reference(src);
                 #[derive(Serialize)]
                 struct MagicOut {
                     species: String,
                     transition: String,
                     magic_wavelength_nm: f64,
                     source: String,
+                    provenance: fugu::provenance::CalculationProvenance,
                     uncertainty: fugu::uncertainty::TuneOutUncertainty,
                 }
                 let out = MagicOut {
@@ -1784,6 +1845,7 @@ fn main() -> Result<()> {
                     transition: "1S0 - 3P0 clock".to_string(),
                     magic_wavelength_nm: wl,
                     source: src.to_string(),
+                    provenance: magic_prov,
                     uncertainty: unc,
                 };
                 if cli.json {
@@ -1958,7 +2020,105 @@ fn main() -> Result<()> {
             multipole_order,
             omega_mhz,
             dn,
+            forster,
+            max_defect_mhz,
         } => {
+            if *forster {
+                let (data1, state_str) =
+                    resolve_species_and_state(&cli, species, state.as_deref())?;
+                let sp1 = StateSpec::parse(&state_str)?;
+                let res = if data1.is_one_valence() {
+                    let sp2 = if let Some(ref s2_str) = state2 {
+                        StateSpec::parse(s2_str)?
+                    } else {
+                        sp1.clone()
+                    };
+                    let mj1_v = mj.unwrap_or(sp1.j);
+                    let mj2_v = mj2.unwrap_or_else(|| {
+                        if species2.is_none() && state2.is_none() {
+                            mj1_v
+                        } else {
+                            sp2.j
+                        }
+                    });
+                    let atom1 = AlkaliAtom::new_with_cache(data1, cache.as_deref())?;
+                    let atom2_owned = if let Some(ref sp2_name) = species2 {
+                        if sp2_name != &atom1.data.species {
+                            let d2 = load_atom(sp2_name)?;
+                            if !d2.is_one_valence() {
+                                bail!(
+                                    "heteronuclear Forster scan requires an alkali or ion --species2"
+                                );
+                            }
+                            Some(AlkaliAtom::new_with_cache(d2, cache.as_deref())?)
+                        } else {
+                            None
+                        }
+                    } else {
+                        None
+                    };
+                    let atom2 = atom2_owned.as_ref().unwrap_or(&atom1);
+                    scan_forster_resonances(
+                        &atom1,
+                        (sp1.n, sp1.l, sp1.j, mj1_v),
+                        atom2,
+                        (sp2.n, sp2.l, sp2.j, mj2_v),
+                        *theta,
+                        *max_defect_mhz,
+                        *dn,
+                        2.0,
+                        15,
+                    )
+                } else if sp1.f.is_some() && data1.nuclear_spin_i.value > 0.0 {
+                    let hf = HyperfineMqdtAtom::new(data1)?;
+                    let lv = hf.find_level(sp1.l, sp1.f.unwrap(), sp1.nu_target, sp1.n)?;
+                    let mf_v = mj.unwrap_or(lv.f);
+                    hf.scan_forster_resonances(&lv, mf_v, *theta, *max_defect_mhz, *dn, 15)?
+                } else {
+                    let atom = DivalentAtom::new(data1)?;
+                    let mj_v = mj.unwrap_or(sp1.j);
+                    atom.scan_forster_resonances(
+                        (sp1.n, sp1.l, sp1.s.round() as usize, sp1.j, mj_v),
+                        *theta,
+                        *max_defect_mhz,
+                        *dn,
+                        15,
+                    )?
+                };
+                let unc = forster_scan_unc(&res);
+                if cli.json {
+                    #[derive(Serialize)]
+                    struct ForsterWrap {
+                        #[serde(flatten)]
+                        result: fugu::ForsterScanResult,
+                        uncertainty: fugu::uncertainty::ForsterScanUncertainty,
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&ForsterWrap {
+                            result: res,
+                            uncertainty: unc,
+                        })?
+                    );
+                } else {
+                    println!(
+                        "Forster resonance scan |{} {}, {} {}⟩  (|Δ| ≤ {:.0} MHz, θ = {:.1}°)",
+                        res.species1,
+                        res.state1,
+                        res.species2,
+                        res.state2,
+                        res.max_defect_mhz,
+                        res.theta_deg
+                    );
+                    for c in &res.candidates {
+                        println!(
+                            "  {:<10} {:<10}  Δ = {:>+9.2} MHz  C₃ = {:>9.4} GHz·μm³  C₆ = {:>+10.2} GHz·μm⁶",
+                            c.state_a, c.state_b, c.defect_zero_field_mhz, c.c3_ghz_um3, c.c6_contrib_ghz_um6
+                        );
+                    }
+                }
+                return Ok(());
+            }
             let parse_vec3 = |raw: &Option<String>,
                               z_fallback: f64,
                               name: &str|
