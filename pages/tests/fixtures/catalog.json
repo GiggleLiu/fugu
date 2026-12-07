@@ -1,0 +1,203 @@
+{
+ "commit": "41d2333",
+ "fugu_version": "0.6.0",
+ "generated": "2026-12-07T00:59:16Z",
+ "schema": "datasheet-v1",
+ "species": [
+  {
+   "atomic_number": 37,
+   "c6_rydberg": {
+    "key": "rydberg.S1/2.70.c6_ghz_um6",
+    "method": "semi_empirical",
+    "unc": 12.939048814532507,
+    "unit": "GHz um6",
+    "value": 862.6032543021671
+   },
+   "class": "alkali",
+   "core_file": "cores/core_v2_z37_n175_r55.json",
+   "file": "87Rb.json",
+   "ground_alpha0": {
+    "key": "pol.5S1/2.alpha_scalar_au@static",
+    "method": "semi_empirical",
+    "unc": 1.280767068992856,
+    "unit": "a0^3",
+    "value": 319.67676573067916
+   },
+   "lowest_p_lifetime": {
+    "key": "levels.5P1/2.lifetime_us",
+    "method": "semi_empirical",
+    "unc": 0.00016543655254169063,
+    "unit": "us",
+    "value": 0.027572758756948437
+   },
+   "mass_amu": 86.909180531,
+   "nuclear_spin_i": 1.5,
+   "principal_dipole": {
+    "key": "transitions.5S1/2-5P3/2.reduced_e1_ea0",
+    "method": "semi_empirical",
+    "unc": 0.017956062692027576,
+    "unit": "e a0",
+    "value": -5.985354230675858
+   },
+   "species": "87Rb",
+   "tuneout_or_magic": {
+    "key": "tuneout.5S1/2.wavelength_nm",
+    "method": "semi_empirical",
+    "unc": 0.002,
+    "unit": "nm",
+    "value": 790.0263457984353
+   },
+   "z_net": 1
+  },
+  {
+   "atomic_number": 38,
+   "c6_rydberg": {
+    "key": "rydberg.1S0.60.c6_ghz_um6",
+    "method": "semi_empirical",
+    "unc": 5.258619381234638,
+    "unit": "GHz um6",
+    "value": -87.64365635391064
+   },
+   "class": "divalent",
+   "core_file": null,
+   "file": "88Sr.json",
+   "ground_alpha0": {
+    "key": "pol.5_1S0.alpha_scalar_au@static",
+    "method": "ab_initio",
+    "unc": 3.0026800250158323,
+    "unit": "a0^3",
+    "value": 200.09424662652924
+   },
+   "lowest_p_lifetime": {
+    "key": "levels.5_3P1.lifetime_us",
+    "method": "semi_empirical",
+    "unc": 1.1662678807064657,
+    "unit": "us",
+    "value": 19.43779801177443
+   },
+   "mass_amu": 87.9056125,
+   "nuclear_spin_i": 0.0,
+   "principal_dipole": {
+    "key": "transitions.5_1S0-5_1P1.reduced_e1_ea0",
+    "method": "ab_initio",
+    "unc": null,
+    "unit": "e a0",
+    "value": 5.269895805989488
+   },
+   "species": "88Sr",
+   "tuneout_or_magic": {
+    "key": "clock.1S0-3P0.magic_wavelength_nm",
+    "method": "ab_initio",
+    "unc": 7.35500216186711,
+    "unit": "nm",
+    "value": 817.2224624296789
+   },
+   "z_net": 1
+  },
+  {
+   "atomic_number": 20,
+   "c6_rydberg": null,
+   "class": "ion",
+   "core_file": "cores/core_v2_z20_zn2_n175_r55.json",
+   "file": "40Cap.json",
+   "ground_alpha0": {
+    "key": "pol.4S1/2.alpha_scalar_au@static",
+    "method": "semi_empirical",
+    "unc": 0.3062913851662825,
+    "unit": "a0^3",
+    "value": 76.29586443356408
+   },
+   "lowest_p_lifetime": {
+    "key": "levels.4P1/2.lifetime_us",
+    "method": "semi_empirical",
+    "unc": 4.118006573867212e-05,
+    "unit": "us",
+    "value": 0.006863344289778686
+   },
+   "mass_amu": 39.962590863,
+   "nuclear_spin_i": 0.0,
+   "principal_dipole": {
+    "key": "transitions.4S1/2-4P3/2.reduced_e1_ea0",
+    "method": "semi_empirical",
+    "unc": 0.01230363236449945,
+    "unit": "e a0",
+    "value": -4.101210788166483
+   },
+   "species": "40Ca+",
+   "tuneout_or_magic": {
+    "key": "tuneout.4S1/2.wavelength_nm",
+    "method": "semi_empirical",
+    "unc": 0.002,
+    "unit": "nm",
+    "value": 395.7961565714477
+   },
+   "z_net": 2
+  },
+  {
+   "atomic_number": 70,
+   "c6_rydberg": null,
+   "class": "divalent",
+   "core_file": null,
+   "file": "171Yb.json",
+   "ground_alpha0": {
+    "key": "pol.6_1S0.alpha_scalar_au@static",
+    "method": "ab_initio",
+    "unc": 7.296602422125028,
+    "unit": "a0^3",
+    "value": 145.91950634441235
+   },
+   "lowest_p_lifetime": {
+    "key": "levels.6_3P1.lifetime_us",
+    "method": "semi_empirical",
+    "unc": 0.051542945273223166,
+    "unit": "us",
+    "value": 0.8590490878870528
+   },
+   "mass_amu": 170.9363315,
+   "nuclear_spin_i": 0.5,
+   "principal_dipole": {
+    "key": "transitions.6_1S0-6_1P1.reduced_e1_ea0",
+    "method": "ab_initio",
+    "unc": null,
+    "unit": "e a0",
+    "value": 4.828057104838424
+   },
+   "species": "171Yb",
+   "tuneout_or_magic": {
+    "key": "clock.1S0-3P0.magic_wavelength_nm",
+    "method": "ab_initio",
+    "unc": 7.561418774222156,
+    "unit": "nm",
+    "value": 756.1418774222157
+   },
+   "z_net": 1
+  },
+  {
+   "atomic_number": 56,
+   "c6_rydberg": {
+    "key": "rydberg.1S0.60.c6_ghz_um6",
+    "method": "semi_empirical",
+    "unc": 3.936151453621129,
+    "unit": "GHz um6",
+    "value": 65.60252422701882
+   },
+   "class": "divalent",
+   "core_file": null,
+   "file": "138Ba.json",
+   "ground_alpha0": null,
+   "lowest_p_lifetime": {
+    "key": "levels.6_3P0.lifetime_us",
+    "method": "semi_empirical",
+    "unc": 0.10528754937200156,
+    "unit": "us",
+    "value": 1.7547924895333595
+   },
+   "mass_amu": 137.905247,
+   "nuclear_spin_i": 0.0,
+   "principal_dipole": null,
+   "species": "138Ba",
+   "tuneout_or_magic": null,
+   "z_net": 1
+  }
+ ]
+}

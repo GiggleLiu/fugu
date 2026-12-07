@@ -281,6 +281,24 @@ def render_page(
     )
 
 
+CATALOG_CSV_KINDS = ("levels", "transitions", "polarizability", "rydberg")
+
+
+def missing_catalog_csvs(cat_out: Path) -> list[str]:
+    """Data-sheet CSVs named by catalog.json that catalog-export did not write into `cat_out`."""
+    try:
+        species = json.loads((cat_out / "catalog.json").read_text(encoding="utf-8")).get("species", [])
+    except (OSError, json.JSONDecodeError):
+        return ["catalog.json"]
+    missing = []
+    for sp in species:
+        stem = Path(sp.get("file", "")).stem
+        for name in [f"{stem}.json"] + [f"{stem}-{k}.csv" for k in CATALOG_CSV_KINDS]:
+            if not (cat_out / name).is_file():
+                missing.append(name)
+    return missing
+
+
 def resolve_fugu_bin(
     explicit_bin: Path | None, releases_dir: Path | None
 ) -> tuple[Path | None, tempfile.TemporaryDirectory[str] | None]:
@@ -514,15 +532,17 @@ def main() -> int:
         cat_out.mkdir(parents=True, exist_ok=True)
         cat_styles, cat_content, cat_scripts = parse_fragment(cat_frag)
         cat_lead = (
-            "Reproducible, 1&sigma; uncertainty-annotated AMO atomic properties catalog across all "
-            "28 built-in isotopes and trapped ions: laser cooling, dynamic polarizabilities, "
-            "optical-tweezer coherence, Raman and Rydberg pulse budgets, F&ouml;rster landscapes, "
-            "JSON/CSV exports, and live in-browser <code>fugu</code> WebAssembly calculators."
+            "Atomic-property data sheets for all 28 built-in atoms and ions: levels, transitions, "
+            "polarizabilities, magic and tune-out wavelengths, and Rydberg series. Every number is "
+            "fugu's own result, with its 1&sigma; uncertainty where fugu has one and an <em>ab initio</em> or "
+            "<em>semi-empirical</em> tag; a cited measurement appears in brackets only where it is "
+            "more accurate. Download each sheet as CSV or JSON with the <code>fugu</code> command "
+            "behind every row, or run the in-browser WebAssembly calculator."
         )
         cat_page = render_page(
             base_tpl,
-            title=f"fugu v{version} · AMO Atomic Properties Catalog",
-            description="Interactive AMO atomic properties catalog across 28 isotopes with 1-sigma uncertainties, CSV/JSON exports, and live browser WebAssembly calculators.",
+            title=f"fugu v{version} · AMO atomic-property data sheets",
+            description="Atomic-property data sheets for 28 atoms and ions with 1-sigma uncertainties, method tags, cited references, CSV/JSON downloads, and a live WebAssembly calculator.",
             lead_html=cat_lead,
             asset_prefix="../",
             home_href="../",
@@ -555,6 +575,12 @@ def main() -> int:
                     cwd=ROOT,
                     check=True,
                 )
+                missing_csv = missing_catalog_csvs(cat_out)
+                for name in missing_csv:
+                    print(f"warning: catalog-export did not write {name}", file=sys.stderr)
+                if missing_csv and args.require_releases:
+                    print("error: catalog data sheets incomplete", file=sys.stderr)
+                    return 1
         finally:
             if tmp_dir is not None:
                 tmp_dir.cleanup()

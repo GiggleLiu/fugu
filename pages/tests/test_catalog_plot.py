@@ -49,6 +49,11 @@ class PlotTest(unittest.TestCase):
         self.assertIn('class="plot-marker"', svg)
         self.assertIn("tune-out", svg)
 
+    def test_x_range_labelled(self):
+        svg = run_plot([{"x": 500, "y": 1}, {"x": 1600, "y": 4}], {})
+        self.assertIn(">500</text>", svg)
+        self.assertIn(">1600</text>", svg)
+
     def test_default_call_unchanged_height(self):
         svg = run_plot([{"x": 1, "y": 1}, {"x": 2, "y": 4}], {})
         self.assertIn('viewBox="0 0 480 210"', svg)
