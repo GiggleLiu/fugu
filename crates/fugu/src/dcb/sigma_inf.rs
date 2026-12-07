@@ -30,7 +30,7 @@ use crate::dcb::all_order::{
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa, DiracSpinor};
 use crate::dcb::dirac_fock::DiracFockAtom;
 use crate::dcb::nucleus::gauss_legendre_nodes_weights;
-use crate::dcb::rpa4c::Rpa4cSolution;
+use crate::dcb::rpa4c::{Rpa4cSolution, Rpa4cWorkspace};
 
 /// Configuration for the all-order Feynman correlation potential `Sigma^(inf)(E)`.
 #[derive(Debug, Clone)]
@@ -1498,17 +1498,21 @@ impl SigmaInfEngine {
         })
     }
 
-    /// Solve the all-order Dyson Brueckner orbital `(F_kappa + lambda * Sigma^(inf)_kappa(e_target)) psi = e_target psi`
-    /// for valence state `val_order` in channel `kappa`, adjusting the dimensionless scalar `lambda`
-    /// iteratively until the eigenenergy matches the pure ab initio target `e_target_au` (e.g. from
-    /// focal nonlinear `CBS-EA-CCSD(T)`). Returns `(spinor, lambda)`.
-    pub fn solve_brueckner_state_to_target(
+    /// Solve the all-order Dyson Brueckner Hamiltonian `(F_kappa + lambda * Sigma^(inf)_kappa(e_target))`
+    /// in channel `kappa`, adjusting the dimensionless scalar `lambda` iteratively until eigenvalue
+    /// `val_order` matches `e_target_au`, and return ALL `n_b` orthonormal Brueckner spinors in that
+    /// channel together with `lambda`.
+    ///
+    /// Because the `n_b` eigenvectors form an orthogonal rotation of `df.spectrum[kappa][n_occ..n_occ+n_b]`,
+    /// the returned spinors are mutually orthonormal and strictly orthogonal to both core orbitals
+    /// `0..n_occ` and higher continuum orbitals `n_occ+n_b..`.
+    pub fn solve_brueckner_spectrum_to_target(
         &self,
         df: &DiracFockAtom,
         kappa: i32,
         val_order: usize,
         e_target_au: f64,
-    ) -> Option<(DiracSpinor, f64)> {
+    ) -> Option<(Vec<DiracSpinor>, f64)> {
         let virt_list = self.cs.virt_by_kap.get(&kappa)?;
         let n_b = virt_list.len().min(self.cfg.n_brueckner_orbs);
         if val_order >= n_b {
@@ -1520,8 +1524,9 @@ impl SigmaInfEngine {
         let e0 = ov.energy_au;
 
         let mut lam = 1.0_f64;
-        let mut coeffs = vec![0.0; n_b];
-        coeffs[val_order] = 1.0;
+        let mut eig_vals =
+            orb_ids.iter().map(|&id| self.cs.orbs[id].energy_au).collect::<Vec<f64>>();
+        let mut eig_vecs = Mat::<f64>::identity(n_b, n_b);
 
         if !df.core_orbitals.is_empty() {
             let sig_raw = self.sigma_total_matrix(orb_ids, e_target_au);
@@ -1536,12 +1541,10 @@ impl SigmaInfEngine {
                     }
                     h_br[(i, i)] += self.cs.orbs[orb_ids[i]].energy_au;
                 }
-                let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h_br);
-                let e_cur = eig_vals[val_order];
-                let sign = if eig_vecs[(val_order, val_order)] >= 0.0 { 1.0 } else { -1.0 };
-                for (i, c) in coeffs.iter_mut().enumerate().take(n_b) {
-                    *c = sign * eig_vecs[(i, val_order)];
-                }
+                let (ev, evec) = crate::linalg::symmetric_eigen(&h_br);
+                let e_cur = ev[val_order];
+                eig_vals = ev;
+                eig_vecs = evec;
                 let de_cur = e_cur - e0;
                 if (e_cur - e_target_au).abs() < 1.0e-7 || de_cur.abs() < 1.0e-9 {
                     break;
@@ -1553,39 +1556,60 @@ impl SigmaInfEngine {
         let nq = df.grid.n_quad();
         let n_occ = *df.n_core_by_kappa.get(&kappa).unwrap_or(&0);
         let spec = &df.spectrum[&kappa];
-        let mut p = vec![0.0; nq];
-        let mut q = vec![0.0; nq];
-        let mut dp_plus = vec![0.0; nq];
-        let mut dq_minus = vec![0.0; nq];
         let dkb_dim = spec[n_occ].coeffs.len();
-        let mut dkb_coeffs = vec![0.0; dkb_dim];
-        for i in 0..n_b {
-            let c = coeffs[i];
-            let sp = &spec[n_occ + i];
-            for iq in 0..nq {
-                p[iq] += c * sp.p[iq];
-                q[iq] += c * sp.q[iq];
-                dp_plus[iq] += c * sp.dp_plus[iq];
-                dq_minus[iq] += c * sp.dq_minus[iq];
-            }
-            for k in 0..dkb_dim {
-                dkb_coeffs[k] += c * sp.coeffs[k];
-            }
-        }
 
-        let spinor = DiracSpinor {
-            n: ov.n,
-            kappa,
-            l: ov.l,
-            j: ov.j,
-            energy_au: e_target_au,
-            p,
-            q,
-            dp_plus,
-            dq_minus,
-            coeffs: dkb_coeffs,
-        };
-        Some((spinor, lam))
+        let mut out = Vec::with_capacity(n_b);
+        for col in 0..n_b {
+            let sign = if eig_vecs[(col, col)] >= 0.0 { 1.0 } else { -1.0 };
+            let mut p = vec![0.0; nq];
+            let mut q = vec![0.0; nq];
+            let mut dp_plus = vec![0.0; nq];
+            let mut dq_minus = vec![0.0; nq];
+            let mut dkb_coeffs = vec![0.0; dkb_dim];
+            for i in 0..n_b {
+                let c = sign * eig_vecs[(i, col)];
+                let sp = &spec[n_occ + i];
+                for iq in 0..nq {
+                    p[iq] += c * sp.p[iq];
+                    q[iq] += c * sp.q[iq];
+                    dp_plus[iq] += c * sp.dp_plus[iq];
+                    dq_minus[iq] += c * sp.dq_minus[iq];
+                }
+                for k in 0..dkb_dim {
+                    dkb_coeffs[k] += c * sp.coeffs[k];
+                }
+            }
+            let ob = &self.cs.orbs[orb_ids[col]];
+            out.push(DiracSpinor {
+                n: ob.n,
+                kappa,
+                l: ob.l,
+                j: ob.j,
+                energy_au: if col == val_order { e_target_au } else { eig_vals[col] },
+                p,
+                q,
+                dp_plus,
+                dq_minus,
+                coeffs: dkb_coeffs,
+            });
+        }
+        Some((out, lam))
+    }
+
+    /// Solve the all-order Dyson Brueckner orbital `(F_kappa + lambda * Sigma^(inf)_kappa(e_target)) psi = e_target psi`
+    /// for valence state `val_order` in channel `kappa`, adjusting the dimensionless scalar `lambda`
+    /// iteratively until the eigenenergy matches the pure ab initio target `e_target_au` (e.g. from
+    /// focal nonlinear `CBS-EA-CCSD(T)`). Returns `(spinor, lambda)`.
+    pub fn solve_brueckner_state_to_target(
+        &self,
+        df: &DiracFockAtom,
+        kappa: i32,
+        val_order: usize,
+        e_target_au: f64,
+    ) -> Option<(DiracSpinor, f64)> {
+        let (mut spec, lam) =
+            self.solve_brueckner_spectrum_to_target(df, kappa, val_order, e_target_au)?;
+        Some((spec.swap_remove(val_order), lam))
     }
 
     /// Solve only the sorted Brueckner eigenvalues in channel `kappa` at a fixed energy `energy_au`
@@ -2526,6 +2550,57 @@ pub struct Tier1CcsdptSummary {
     pub ccsd_converged: bool,
 }
 
+/// Dynamic imaginary-frequency electric-dipole polarizability curve `alpha_1(i * xi)` and
+/// homonuclear ground-state van der Waals coefficient `C6(A, A)` (`E_h a0^6`) evaluated on the
+/// pure ab initio four-component `DCB + QED + CBS-EA-CCSD(T)` + warm-started 4c TDHF-RPA engine.
+#[derive(Debug, Clone, Serialize)]
+pub struct DcbImagPolCurve {
+    pub z: u32,
+    pub z_net: u32,
+    /// Number of Gauss-Legendre imaginary-frequency quadrature nodes.
+    pub n_quad: usize,
+    /// Rational frequency-mapping scale `xi0` (`Ha`) in `xi(t) = xi0 * (1 + t) / (1 - t)`.
+    pub xi0_au: f64,
+    /// Imaginary-frequency quadrature nodes `xi_k` (`Ha`).
+    pub xi_nodes: Vec<f64>,
+    /// Quadrature weights including the rational Jacobian `w_k * dxi/dt` (`Ha`).
+    pub weights_jac: Vec<f64>,
+    /// Total scalar dynamic polarizability `alpha(i * xi_k)` (`a0^3`).
+    pub alpha_imag_au: Vec<f64>,
+    /// Closed-core 4c TDHF-RPA dynamic polarizability `alpha_core(i * xi_k)` (`a0^3`).
+    pub alpha_core_imag_au: Vec<f64>,
+    /// Static `xi = 0` scalar ground polarizability (`a0^3`), matching `alpha0_ccsdpt_au`.
+    pub alpha0_au: f64,
+    /// Homonuclear Casimir-Polder dispersion coefficient `C6(A, A) = (3/pi) int alpha^2 dxi` (`E_h a0^6`).
+    pub c6_homo_au: f64,
+    /// True if every imaginary-frequency 4c TDHF-RPA node converged.
+    pub all_rpa_converged: bool,
+}
+
+/// Evaluate homonuclear or heteronuclear ground-state van der Waals `C6(A, B)` (`E_h a0^6`)
+/// from two matched four-component imaginary-frequency polarizability curves via Casimir-Polder
+/// quadrature `C6(A, B) = (3 / pi) * sum_k w_k * J_k * alpha_A(i xi_k) * alpha_B(i xi_k)`.
+pub fn c6_from_imag_curves_au(a: &DcbImagPolCurve, b: &DcbImagPolCurve) -> f64 {
+    assert_eq!(
+        a.n_quad, b.n_quad,
+        "c6_from_imag_curves_au requires matched quadrature node counts ({} vs {})",
+        a.n_quad, b.n_quad
+    );
+    assert!(
+        (a.xi0_au - b.xi0_au).abs() < 1.0e-12,
+        "c6_from_imag_curves_au requires matched xi0 scales ({} vs {})",
+        a.xi0_au,
+        b.xi0_au
+    );
+    let integral: f64 = a
+        .weights_jac
+        .iter()
+        .zip(a.alpha_imag_au.iter().zip(b.alpha_imag_au.iter()))
+        .map(|(&wj, (&aa, &ab))| wj * aa * ab)
+        .sum();
+    (3.0 / PI) * integral
+}
+
 /// Run the complete pure ab initio 4c focal nonlinear `CBS-EA-CCSD(T)` + all-order Brueckner +
 /// full-core 4c TDHF-RPA monovalent calculation (`ns, np1/2, np3/2` energies, `D1, D2`, `alpha_0`).
 pub fn run_tier1_monovalent_ccsdpt(
@@ -2536,12 +2611,27 @@ pub fn run_tier1_monovalent_ccsdpt(
     run_tier1_monovalent_ccsdpt_with_rpa(df, &rpa0, cfg)
 }
 
+struct CcsdptBruecknerBundle {
+    summary: Tier1CcsdptSummary,
+    br_s: DiracSpinor,
+    br_p1_spec: Vec<DiracSpinor>,
+    br_p3_spec: Vec<DiracSpinor>,
+}
+
 /// Same as [`run_tier1_monovalent_ccsdpt`], reusing a precomputed static dipole `Rpa4cSolution` (`L = 1, omega = 0`).
 pub fn run_tier1_monovalent_ccsdpt_with_rpa(
     df: &DiracFockAtom,
     rpa0: &Rpa4cSolution,
     cfg: &Tier1CcsdptConfig,
 ) -> Tier1CcsdptSummary {
+    run_tier1_monovalent_ccsdpt_internal(df, rpa0, cfg).summary
+}
+
+fn run_tier1_monovalent_ccsdpt_internal(
+    df: &DiracFockAtom,
+    rpa0: &Rpa4cSolution,
+    cfg: &Tier1CcsdptConfig,
+) -> CcsdptBruecknerBundle {
     assert_eq!(rpa0.rank_l, 1, "run_tier1_monovalent_ccsdpt_with_rpa requires L=1 RPA");
     assert!(
         rpa0.omega_au.abs() < 1.0e-12,
@@ -2569,69 +2659,84 @@ pub fn run_tier1_monovalent_ccsdpt_with_rpa(
         iterations: 0,
     };
 
-    let (s_state, p1_state, p3_state, br_s, br_p1, br_p3, lam_s, lam_p1, lam_p3, ccsd_converged) =
-        if df.core_orbitals.is_empty() {
-            (
-                bare_state(vs_df),
-                bare_state(vp1_df),
-                bare_state(vp3_df),
-                vs_df.clone(),
-                vp1_df.clone(),
-                vp3_df.clone(),
-                1.0,
-                1.0,
-                1.0,
-                true,
-            )
-        } else {
-            let l_full = df.cfg.l_max;
-            let scfg_full = SigmaInfConfig {
-                l_max: l_full,
-                n_virt_per_kappa: cfg.n_virt_full.min(df.grid.n_spans * 2),
-                n_omega: cfg.n_omega,
-                core_min_energy_au: cfg.core_min_full_au,
-                kernel_rank_tol: 1.0e-10,
-                n_brueckner_orbs: 16,
-                extrapolate_l_max: false,
-                ..SigmaInfConfig::default()
-            };
-            let eng_full = SigmaInfEngine::build(df, scfg_full);
-            let mut cbs_map = solve_cbs_ccsdpt_states_with_eng(
-                df,
-                &eng_full,
-                &[(-1, 0), (1, 0), (-2, 0)],
-                cfg.l_cc.min(l_full),
-                cfg.n_virt_cc,
-                cfg.max_outer_shells,
-            );
-            let s_st = cbs_map.remove(&(-1, 0)).expect("missing CBS-CCSD(T) s1/2 state");
-            let p1_st = cbs_map.remove(&(1, 0)).expect("missing CBS-CCSD(T) p1/2 state");
-            let p3_st = cbs_map.remove(&(-2, 0)).expect("missing CBS-CCSD(T) p3/2 state");
-
-            let (br_s, lam_s) = eng_full
-                .solve_brueckner_state_to_target(df, -1, 0, s_st.e_final_au)
-                .expect("missing Brueckner s1/2");
-            let (br_p1, lam_p1) = eng_full
-                .solve_brueckner_state_to_target(df, 1, 0, p1_st.e_final_au)
-                .expect("missing Brueckner p1/2");
-            let (br_p3, lam_p3) = eng_full
-                .solve_brueckner_state_to_target(df, -2, 0, p3_st.e_final_au)
-                .expect("missing Brueckner p3/2");
-            let conv = s_st.iterations < 24 && p1_st.iterations < 24 && p3_st.iterations < 24;
-            (s_st, p1_st, p3_st, br_s, br_p1, br_p3, lam_s, lam_p1, lam_p3, conv)
+    let (
+        s_state,
+        p1_state,
+        p3_state,
+        br_s,
+        br_p1_spec,
+        br_p3_spec,
+        lam_s,
+        lam_p1,
+        lam_p3,
+        ccsd_converged,
+    ) = if df.core_orbitals.is_empty() {
+        let p1_all = df.spectrum.get(&1).cloned().unwrap_or_default();
+        let p3_all = df.spectrum.get(&-2).cloned().unwrap_or_default();
+        (
+            bare_state(vs_df),
+            bare_state(vp1_df),
+            bare_state(vp3_df),
+            vs_df.clone(),
+            p1_all,
+            p3_all,
+            1.0,
+            1.0,
+            1.0,
+            true,
+        )
+    } else {
+        let l_full = df.cfg.l_max;
+        let scfg_full = SigmaInfConfig {
+            l_max: l_full,
+            n_virt_per_kappa: cfg.n_virt_full.min(df.grid.n_spans * 2),
+            n_omega: cfg.n_omega,
+            core_min_energy_au: cfg.core_min_full_au,
+            kernel_rank_tol: 1.0e-10,
+            n_brueckner_orbs: 16,
+            extrapolate_l_max: false,
+            ..SigmaInfConfig::default()
         };
+        let eng_full = SigmaInfEngine::build(df, scfg_full);
+        let mut cbs_map = solve_cbs_ccsdpt_states_with_eng(
+            df,
+            &eng_full,
+            &[(-1, 0), (1, 0), (-2, 0)],
+            cfg.l_cc.min(l_full),
+            cfg.n_virt_cc,
+            cfg.max_outer_shells,
+        );
+        let s_st = cbs_map.remove(&(-1, 0)).expect("missing CBS-CCSD(T) s1/2 state");
+        let p1_st = cbs_map.remove(&(1, 0)).expect("missing CBS-CCSD(T) p1/2 state");
+        let p3_st = cbs_map.remove(&(-2, 0)).expect("missing CBS-CCSD(T) p3/2 state");
+
+        let (br_s, lam_s) = eng_full
+            .solve_brueckner_state_to_target(df, -1, 0, s_st.e_final_au)
+            .expect("missing Brueckner s1/2");
+        let (br_p1_spec, lam_p1) = eng_full
+            .solve_brueckner_spectrum_to_target(df, 1, 0, p1_st.e_final_au)
+            .expect("missing Brueckner p1/2 spectrum");
+        let (br_p3_spec, lam_p3) = eng_full
+            .solve_brueckner_spectrum_to_target(df, -2, 0, p3_st.e_final_au)
+            .expect("missing Brueckner p3/2 spectrum");
+        let conv = s_st.iterations < 24 && p1_st.iterations < 24 && p3_st.iterations < 24;
+        (s_st, p1_st, p3_st, br_s, br_p1_spec, br_p3_spec, lam_s, lam_p1, lam_p3, conv)
+    };
+
+    let br_p1 = &br_p1_spec[0];
+    let br_p3 = &br_p3_spec[0];
 
     let d1 = CcsdptDipoleBreakdown {
         z_df: df.reduced_e1_df(vp1_df, vs_df),
         z_rpa_df: rpa0.reduced_matrix_element(df, vp1_df, vs_df),
-        z_bo_bare: df.reduced_e1_df(&br_p1, &br_s),
-        d_ccsdpt_au: rpa0.reduced_matrix_element(df, &br_p1, &br_s),
+        z_bo_bare: df.reduced_e1_df(br_p1, &br_s),
+        d_ccsdpt_au: rpa0.reduced_matrix_element(df, br_p1, &br_s),
     };
     let d2 = CcsdptDipoleBreakdown {
         z_df: df.reduced_e1_df(vp3_df, vs_df),
         z_rpa_df: rpa0.reduced_matrix_element(df, vp3_df, vs_df),
-        z_bo_bare: df.reduced_e1_df(&br_p3, &br_s),
-        d_ccsdpt_au: rpa0.reduced_matrix_element(df, &br_p3, &br_s),
+        z_bo_bare: df.reduced_e1_df(br_p3, &br_s),
+        d_ccsdpt_au: rpa0.reduced_matrix_element(df, br_p3, &br_s),
     };
 
     let pref = 1.0 / 3.0;
@@ -2641,7 +2746,8 @@ pub fn run_tier1_monovalent_ccsdpt_with_rpa(
 
     let main_p_n = [(1, vp1_df.n), (-2, vp3_df.n)];
     let mut alpha_tail_au = 0.0;
-    for &kap in &[1, -2] {
+    for &(kap, jp) in &[(1i32, 0.5f64), (-2i32, 1.5f64)] {
+        let (eff_p, eff_q) = rpa0.apply_to_spinor(df, 1, jp, vs_df);
         let n_occ = *df.n_core_by_kappa.get(&kap).unwrap_or(&0);
         if let Some(spec) = df.spectrum.get(&kap) {
             for m in spec.iter().skip(n_occ) {
@@ -2652,16 +2758,18 @@ pub fn run_tier1_monovalent_ccsdpt_with_rpa(
                 if de <= 1.0e-8 {
                     continue;
                 }
-                alpha_tail_au +=
-                    pref * df.reduced_e1_df(m, vs_df) * rpa0.reduced_matrix_element(df, m, vs_df)
-                        / de;
+                let mut d_rpa = 0.0;
+                for iq in 0..df.grid.n_quad() {
+                    d_rpa += df.grid.w[iq] * (m.p[iq] * eff_p[iq] + m.q[iq] * eff_q[iq]);
+                }
+                alpha_tail_au += pref * df.reduced_e1_df(m, vs_df) * d_rpa / de;
             }
         }
     }
     let delta_alpha_vc_au = rpa0.delta_alpha_vc_au(df, vs_df);
     let alpha0_ccsdpt_au = alpha_main + alpha_tail_au + rpa0.alpha_core_au + delta_alpha_vc_au;
 
-    Tier1CcsdptSummary {
+    let summary = Tier1CcsdptSummary {
         z: df.cfg.z,
         z_net: df.cfg.z_net,
         s_state,
@@ -2677,7 +2785,142 @@ pub fn run_tier1_monovalent_ccsdpt_with_rpa(
         alpha_tail_au,
         alpha0_ccsdpt_au,
         ccsd_converged,
+    };
+    CcsdptBruecknerBundle { summary, br_s, br_p1_spec, br_p3_spec }
+}
+
+/// Run pure ab initio 4c `DCB + QED + CBS-EA-CCSD(T)` + warm-started 4c imaginary-frequency
+/// TDHF-RPA to compute both [`Tier1CcsdptSummary`] and the full dynamic polarizability curve
+/// `alpha(i * xi)` plus homonuclear ground-state dispersion coefficient `C6(A, A)` (`E_h a0^6`).
+///
+/// Uses `n_quad` Gauss-Legendre nodes (`48` recommended; clamped to `>= 16`) on the standard
+/// rational mapping `xi(t) = xi0 * (1 + t) / (1 - t)` with `xi0 = 0.25 Ha`.
+/// Both principal transitions and excited/continuum `p` tail transitions are evaluated in the
+/// correlated orthonormal Brueckner basis (`br_s`, `{br_p[0..n_b]} U {df_virt[n_b..]}`) using
+/// Dalgarno-interchange double-dressed dynamic 4c RPA matrix elements `|<n || d_RPA(i*xi) || br_s>|^2`,
+/// paired with the matching double-dressed valence-core Pauli-blocking counterterm.
+pub fn compute_dcb_ccsdpt_imag_pol_and_c6(
+    df: &DiracFockAtom,
+    cfg: &Tier1CcsdptConfig,
+    n_quad: usize,
+) -> (Tier1CcsdptSummary, DcbImagPolCurve) {
+    let n_quad = n_quad.max(16);
+    let xi0_au = 0.25_f64;
+    let ws = Rpa4cWorkspace::new(df, 1);
+    let rpa0 = ws.solve_imag(0.0, None);
+    let CcsdptBruecknerBundle { summary, br_s, br_p1_spec, br_p3_spec } =
+        run_tier1_monovalent_ccsdpt_internal(df, &rpa0, cfg);
+
+    let nq = df.grid.n_quad();
+    let pref = 1.0 / 3.0;
+    let e_s = summary.s_state.e_final_au;
+
+    // Complete orthonormal p1/2 and p3/2 spectra:
+    //   br_p_spec[0]        = principal CBS-EA-CCSD(T) Brueckner state (p1/2 or p3/2)
+    //   br_p_spec[1..n_b]   = excited/continuum Brueckner p states
+    //   df.spectrum[n_occ+n_b..] = orthogonal high-energy DF continuum states
+    // Core p orbitals are strictly orthogonal to br_s (which lives in the virtual span).
+    let channel_specs: [(i32, f64, &[DiracSpinor]); 2] =
+        [(1, 0.5, &br_p1_spec), (-2, 1.5, &br_p3_spec)];
+    let mut val_p_states: [Vec<(&DiracSpinor, f64)>; 2] = [Vec::new(), Vec::new()];
+    let mut core_p_states: [Vec<(&DiracSpinor, f64)>; 2] = [Vec::new(), Vec::new()];
+
+    for (slot, &(kap, _jp, br_spec)) in channel_specs.iter().enumerate() {
+        for m in br_spec {
+            let de = m.energy_au - e_s;
+            if de > 1.0e-8 {
+                val_p_states[slot].push((m, de));
+            }
+        }
+        let n_occ = *df.n_core_by_kappa.get(&kap).unwrap_or(&0);
+        let n_b = br_spec.len();
+        if let Some(spec) = df.spectrum.get(&kap) {
+            for m in spec.iter().skip(n_occ + n_b) {
+                let de = m.energy_au - e_s;
+                if de > 1.0e-8 {
+                    val_p_states[slot].push((m, de));
+                }
+            }
+        }
+        for oc in df.core_orbitals.iter().filter(|c| c.kappa == kap) {
+            let de = e_s - oc.energy_au;
+            if de.abs() > 1.0e-8 {
+                core_p_states[slot].push((oc, de));
+            }
+        }
     }
+
+    let (nodes, weights) = gauss_legendre_nodes_weights(n_quad);
+    let mut xi_nodes = Vec::with_capacity(n_quad);
+    let mut weights_jac = Vec::with_capacity(n_quad);
+    let mut alpha_imag_au = Vec::with_capacity(n_quad);
+    let mut alpha_core_imag_au = Vec::with_capacity(n_quad);
+    let mut all_rpa_converged = rpa0.converged;
+
+    let dot_spinor = |v: &DiracSpinor, eff_p: &[f64], eff_q: &[f64]| -> f64 {
+        let mut s = 0.0;
+        for iq in 0..nq {
+            s += df.grid.w[iq] * (v.p[iq] * eff_p[iq] + v.q[iq] * eff_q[iq]);
+        }
+        s
+    };
+
+    // Evaluate static limit alpha(i * 0) on the exact same double-dressed Brueckner basis
+    // so alpha0_au matches lim_{xi->0} alpha(i*xi) continuously.
+    let eval_alpha_at_rpa = |rpa: &Rpa4cSolution, xi2: f64| -> f64 {
+        let mut alpha_val = 0.0;
+        let mut delta_vc = 0.0;
+        for (slot, &(_kap, jp, _)) in channel_specs.iter().enumerate() {
+            let (eff_p, eff_q) = rpa.apply_to_spinor(df, 1, jp, &br_s);
+            for &(m, de) in &val_p_states[slot] {
+                let d_rpa = dot_spinor(m, &eff_p, &eff_q);
+                alpha_val += pref * de * (d_rpa * d_rpa) / (de * de + xi2);
+            }
+            for &(oc, de) in &core_p_states[slot] {
+                let d_rpa = dot_spinor(oc, &eff_p, &eff_q);
+                delta_vc -= pref * de * (d_rpa * d_rpa) / (de * de + xi2);
+            }
+        }
+        alpha_val + rpa.alpha_core_au + delta_vc
+    };
+    let alpha0_curve = eval_alpha_at_rpa(&rpa0, 0.0);
+    let mut warm: Option<Rpa4cSolution> = Some(rpa0);
+
+    for (&t, &wt) in nodes.iter().zip(weights.iter()) {
+        let one_m_t = 1.0 - t;
+        let xi = xi0_au * (1.0 + t) / one_m_t;
+        let jac = 2.0 * xi0_au / (one_m_t * one_m_t);
+        let xi2 = xi * xi;
+
+        let rpa_xi = ws.solve_imag(xi, warm.as_ref());
+        all_rpa_converged &= rpa_xi.converged;
+        let alpha_tot = eval_alpha_at_rpa(&rpa_xi, xi2);
+
+        xi_nodes.push(xi);
+        weights_jac.push(wt * jac);
+        alpha_imag_au.push(alpha_tot);
+        alpha_core_imag_au.push(rpa_xi.alpha_core_au);
+        warm = Some(rpa_xi);
+    }
+
+    let integral: f64 =
+        weights_jac.iter().zip(alpha_imag_au.iter()).map(|(&wj, &a)| wj * a * a).sum();
+    let c6_homo_au = (3.0 / PI) * integral;
+
+    let curve = DcbImagPolCurve {
+        z: df.cfg.z,
+        z_net: df.cfg.z_net,
+        n_quad,
+        xi0_au,
+        xi_nodes,
+        weights_jac,
+        alpha_imag_au,
+        alpha_core_imag_au,
+        alpha0_au: alpha0_curve,
+        c6_homo_au,
+        all_rpa_converged,
+    };
+    (summary, curve)
 }
 
 /// Assemble the SPD polarization matrix `M_k(i*Omega) = (1/(2k+1)) sum_{a, m} [2*Delta / (Delta^2 + Omega^2)] b_{am} b_{am}^T`.

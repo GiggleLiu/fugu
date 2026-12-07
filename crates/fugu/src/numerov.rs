@@ -280,8 +280,8 @@ pub fn radial_rk_rydberg_znet(
 /// Reusable single-orbital Numerov wavefunction cache for fast Rydberg radial integrals.
 ///
 /// Integrates each unique `(nu, l)` wavefunction **once** on the shared uniform `x = sqrt(r)`
-/// grid anchored at `x_min`, then evaluates `<nu1 l1 | r^k | nu2 l2>` (`k = 0, 1, 2`) via a
-/// zero-allocation Simpson inner product matching [`radial_rk_rydberg_znet`] to machine precision.
+/// grid anchored at `x_min`, then evaluates `<nu1 l1 | r^k | nu2 l2>` (`k = 0, 1, 2, 3`) via a
+/// zero-allocation Boole inner product matching [`radial_rk_rydberg_znet`] to machine precision.
 #[derive(Debug, Clone)]
 pub struct RydbergRadialCache {
     alpha_d: f64,
@@ -290,8 +290,8 @@ pub struct RydbergRadialCache {
     h: f64,
     rc: f64,
     x_min: f64,
-    /// Precomputed `2 * r * op_k(r)` on the shared grid for `k = 0, 1, 2`.
-    op_grid: [Vec<f64>; 3],
+    /// Precomputed `2 * r * op_k(r)` on the shared grid for `k = 0, 1, 2, 3`.
+    op_grid: [Vec<f64>; 4],
     /// Cached normalized `y(x)` wavefunctions and first nonzero index `stop_idx` by `(nu_e7, l)`.
     wfs: HashMap<(i64, usize), (Vec<f64>, usize)>,
     /// Cached scalar radial integrals by `(min_orb, max_orb, k)`.
@@ -313,7 +313,7 @@ impl RydbergRadialCache {
             h,
             rc,
             x_min,
-            op_grid: [Vec::new(), Vec::new(), Vec::new()],
+            op_grid: [Vec::new(), Vec::new(), Vec::new(), Vec::new()],
             wfs: HashMap::with_capacity(512),
             rad_cache: HashMap::with_capacity(8192),
         }
@@ -324,7 +324,7 @@ impl RydbergRadialCache {
         if cur >= len {
             return;
         }
-        for k in 0..3 {
+        for k in 0..4 {
             self.op_grid[k].reserve(len - cur);
         }
         for i in cur..len {
@@ -338,9 +338,11 @@ impl RydbergRadialCache {
                 2.0 * r * r
             };
             let op2 = 2.0 * r * r * r;
+            let op3 = op2 * r;
             self.op_grid[0].push(op0);
             self.op_grid[1].push(op1);
             self.op_grid[2].push(op2);
+            self.op_grid[3].push(op3);
         }
     }
 
@@ -357,10 +359,10 @@ impl RydbergRadialCache {
         key
     }
 
-    /// Evaluate `<nu1 l1 | r^k | nu2 l2>` (`k = 0`: overlap, `1`: E1, `2`: E2) using cached
+    /// Evaluate `<nu1 l1 | r^k | nu2 l2>` (`k = 0`: overlap, `1`: E1, `2`: E2, `3`: E3) using cached
     /// single-orbital wavefunctions.
     pub fn radial_rk(&mut self, nu1: f64, l1: usize, nu2: f64, l2: usize, k: usize) -> f64 {
-        debug_assert!(k <= 2);
+        debug_assert!(k <= 3);
         let k1 = (nu1 * 1.0e7).round() as i64;
         let k2 = (nu2 * 1.0e7).round() as i64;
         let rkey = if (k1, l1) <= (k2, l2) {

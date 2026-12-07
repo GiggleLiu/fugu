@@ -271,7 +271,8 @@ fn target_m1_issue_2_external_field_and_heteronuclear_pair_gate() {
         dn_cut: 5,
     });
     assert!(p53_m5.c5_ghz_um5 > 0.15 && p53_m5.c5_ghz_um5 < 0.25);
-    assert!(p53_m5.c8_ghz_um8 < -2.0 && p53_m5.c8_ghz_um8 > -5.0);
+    // Complete order-5 C8 = C8^(dq) + C8^(dd-do) (~ -0.65 GHz um^8); order-4 dq-only is ~ -3.0 GHz um^8
+    assert!(p53_m5.c8_ghz_um8 < -0.2 && p53_m5.c8_ghz_um8 > -5.0);
     // At R = 4.0 um, matches PairInteraction v2 order-5 (-3.476 MHz) within 5%
     assert!(rel_err(p53_m5.curve[0].energy_shift_mhz, -3.476) < 0.05);
     // Negative control: at R = 20 um, C8/R^8 is negligible (< 0.1% of C6/R^6)

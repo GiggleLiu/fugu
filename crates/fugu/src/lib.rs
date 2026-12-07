@@ -83,18 +83,19 @@ pub use dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
 pub use dcb::mqdt_bloch::{
     AbInitioDivalentLevel, BlochMqdtEval, BlochMqdtSector, DivalentBlochMqdtWorkspace, MqdtChannel,
 };
-pub use dcb::nucleus::NuclearModel;
+pub use dcb::nucleus::{default_r_rms_fm, default_r_rms_unc_fm, NuclearModel};
 pub use dcb::qed::{QedConfig, QedModel};
 pub use dcb::ritz_qdt::{
     compute_ab_initio_ritz_table_bloch_qdt, compute_ab_initio_ritz_table_direct_bloch_cc,
     AbInitioRitzSeries, AbInitioRitzTable, BlochQdtCbsConfig, DirectBlochCcConfig,
 };
-pub use dcb::rpa4c::Rpa4cSolution;
+pub use dcb::rpa4c::{Rpa4cSolution, Rpa4cWorkspace};
 pub use dcb::sigma_inf::{
+    c6_from_imag_curves_au, compute_dcb_ccsdpt_imag_pol_and_c6,
     compute_divalent_ion_ccsdpt_lambdas, run_tier1_monovalent_ccsdpt,
     run_tier1_monovalent_ccsdpt_with_rpa, solve_cbs_ccsdpt_channels, solve_cbs_ccsdpt_states,
-    CbsSdptState, CcsdptDipoleBreakdown, SigmaInfConfig, SigmaInfEngine, Tier1CcsdptConfig,
-    Tier1CcsdptSummary,
+    CbsSdptState, CcsdptDipoleBreakdown, DcbImagPolCurve, SigmaInfConfig, SigmaInfEngine,
+    Tier1CcsdptConfig, Tier1CcsdptSummary,
 };
 pub use divalent::{DivalentAtom, DivalentCoherenceResult, DivalentLevel, DivalentPairConfig};
 pub use fields::{

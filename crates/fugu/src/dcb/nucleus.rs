@@ -31,7 +31,8 @@ pub enum NuclearModel {
     },
 }
 
-/// Experimental nuclear rms charge radius `r_rms` in fm from Angeli & Marinova (2013),
+/// Experimental nuclear rms charge radius `r_rms` in fm from Angeli & Marinova (2013)
+/// (At. Data Nucl. Data Tables 99, 69-95; IAEA NDS published 2013 column),
 /// falling back to the standard empirical formula `0.836 A^{1/3} + 0.57 fm` when unlisted.
 pub fn default_r_rms_fm(z: u32, mass_number_a: Option<u32>) -> f64 {
     match (z, mass_number_a) {
@@ -49,24 +50,64 @@ pub fn default_r_rms_fm(z: u32, mass_number_a: Option<u32>) -> f64 {
         (30, None | Some(64)) => 3.9283,
         (37, Some(85)) => 4.2036,
         (37, None | Some(87)) => 4.1989,
-        (38, None | Some(87) | Some(88)) => 4.2240,
+        (38, Some(87)) => 4.2249,
+        (38, None | Some(88)) => 4.2240,
         (48, None | Some(114)) => 4.6087,
         (55, None | Some(133)) => 4.8041,
-        (56, Some(137)) => 4.8278,
+        (56, Some(137)) => 4.8314,
         (56, None | Some(138)) => 4.8378,
         (70, Some(171)) => 5.2906,
+        (70, Some(173)) => 5.3046,
         (70, None | Some(174)) => 5.3108,
         (79, None | Some(197)) => 5.4371,
-        (80, None | Some(200)) => 5.4474,
-        (87, Some(210)) => 5.561,
-        (87, Some(221)) => 5.659,
-        (87, None | Some(223)) => 5.5915,
-        (88, None | Some(226)) => 5.6708,
+        (80, None | Some(200)) => 5.4551,
+        (87, Some(210)) => 5.5818,
+        (87, Some(221)) => 5.6790,
+        (87, None | Some(223)) => 5.6951,
+        (88, None | Some(226)) => 5.7211,
         (92, None | Some(238)) => 5.8571,
         _ => {
             let a = mass_number_a.unwrap_or_else(|| default_mass_number(z)) as f64;
             0.836 * a.cbrt() + 0.57
         }
+    }
+}
+
+/// Published 1-sigma experimental uncertainty on `r_rms` in fm from Angeli & Marinova (2013)
+/// for isotopes tabulated in [`default_r_rms_fm`], or `None` when using the empirical fallback.
+pub fn default_r_rms_unc_fm(z: u32, mass_number_a: Option<u32>) -> Option<f64> {
+    match (z, mass_number_a) {
+        (1, None | Some(1)) => Some(0.0086),
+        (2, None | Some(4)) => Some(0.0028),
+        (3, Some(6)) => Some(0.0390),
+        (3, None | Some(7)) => Some(0.0420),
+        (4, None | Some(9)) => Some(0.0120),
+        (11, None | Some(23)) => Some(0.0021),
+        (12, None | Some(24)) => Some(0.0016),
+        (19, Some(40)) => Some(0.0028),
+        (19, Some(41)) => Some(0.0055),
+        (19, None | Some(39)) => Some(0.0019),
+        (20, None | Some(40)) => Some(0.0019),
+        (30, None | Some(64)) => Some(0.0015),
+        (37, Some(85)) => Some(0.0024),
+        (37, None | Some(87)) => Some(0.0021),
+        (38, Some(87)) => Some(0.0019),
+        (38, None | Some(88)) => Some(0.0018),
+        (48, None | Some(114)) => Some(0.0023),
+        (55, None | Some(133)) => Some(0.0046),
+        (56, Some(137)) => Some(0.0047),
+        (56, None | Some(138)) => Some(0.0046),
+        (70, Some(171)) => Some(0.0057),
+        (70, Some(173)) => Some(0.0059),
+        (70, None | Some(174)) => Some(0.0060),
+        (79, None | Some(197)) => Some(0.0038),
+        (80, None | Some(200)) => Some(0.0031),
+        (87, Some(210)) => Some(0.0176),
+        (87, Some(221)) => Some(0.0177),
+        (87, None | Some(223)) => Some(0.0178),
+        (88, None | Some(226)) => Some(0.0288),
+        (92, None | Some(238)) => Some(0.0033),
+        _ => None,
     }
 }
 
@@ -476,6 +517,12 @@ mod tests {
 
         // Tabulated dominant isotope vs explicit unlisted isotope fallback (48Ca, 135Cs)
         assert!((default_r_rms_fm(20, Some(40)) - 3.4776).abs() < 1.0e-12);
+        assert!((default_r_rms_fm(80, Some(200)) - 5.4551).abs() < 1.0e-12);
+        assert!((default_r_rms_fm(87, Some(223)) - 5.6951).abs() < 1.0e-12);
+        assert!((default_r_rms_fm(88, Some(226)) - 5.7211).abs() < 1.0e-12);
+        assert_eq!(default_r_rms_unc_fm(87, Some(223)), Some(0.0178));
+        assert_eq!(default_r_rms_unc_fm(88, Some(226)), Some(0.0288));
+        assert_eq!(default_r_rms_unc_fm(20, Some(48)), None);
         let ca48 = default_r_rms_fm(20, Some(48));
         let ca48_expected = 0.836 * 48.0_f64.cbrt() + 0.57;
         assert!((ca48 - ca48_expected).abs() < 1.0e-12);

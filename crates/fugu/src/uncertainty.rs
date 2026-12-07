@@ -831,17 +831,20 @@ pub fn alkali_pair_unc(l0: usize, res: &PairInteractionResult) -> PairUncertaint
             caveat: None,
         };
     }
-    // Propagate Förster-channel cancellation amplification: sum |C6_c| / |C6|.
-    // Uncancelled S states (~1.0x) sit near 0.5%; 5x-cancelled D states (e.g. 53D3/2) widen to ~2.5-3%.
+    // Propagate Förster-channel cancellation amplification: kappa = sum_k |C_{6,k}| / |C_6|.
+    // Uncancelled S states (kappa ~ 1) sit near 0.5%; heavily cancelled D states (e.g. 53D3/2)
+    // scale linearly with kappa without artificial truncation.
     let abs_sum: f64 = res.top_forster_channels.iter().map(|c| c.c6_contrib_ghz_um6.abs()).sum();
-    let cancel_ratio = if res.c6_ghz_um6.abs() > 1.0e-12 && abs_sum > 0.0 {
-        (abs_sum / res.c6_ghz_um6.abs()).clamp(1.0, 6.0)
+    let cancel_ratio = if res.forster_cancellation_factor >= 1.0 {
+        res.forster_cancellation_factor
+    } else if res.c6_ghz_um6.abs() > 1.0e-12 && abs_sum > 0.0 {
+        (abs_sum / res.c6_ghz_um6.abs()).max(1.0)
     } else {
         1.0
     };
     let heteronuclear = res.species != res.species2;
     let floor_rel = if l0 == 0 && !heteronuclear { 0.005 } else { 0.006 };
-    let base_rel = (floor_rel * cancel_ratio).clamp(floor_rel, 0.030);
+    let base_rel = (floor_rel * cancel_ratio).max(floor_rel);
     // Keep a non-vanishing physical channel floor even at near-exact Förster cancellation (C6 -> 0).
     let c6_abs = res.c6_ghz_um6.abs();
     let c6_unc = (c6_abs * base_rel).max(abs_sum * 0.005);
@@ -849,21 +852,26 @@ pub fn alkali_pair_unc(l0: usize, res: &PairInteractionResult) -> PairUncertaint
     // R_b = (|C6|/Omega)^(1/6) => dR_b / R_b = (1/6) dC6 / |C6|
     let rb_unc = res.blockade_radius_um * (eff_rel / 6.0);
     let min_ov = res.curve.iter().map(|p| p.target_overlap_sq).fold(1.0_f64, f64::min);
-    let caveat = if min_ov < 0.85 {
+    let mut caveats = Vec::new();
+    if cancel_ratio > 3.0 {
+        caveats.push(format!(
+            "strong Forster channel cancellation (kappa={cancel_ratio:.1}x amplifies defect/field/cutoff sensitivity)"
+        ));
+    }
+    if min_ov < 0.85 {
         if res.multipole_order >= 5 {
-            Some(format!(
+            caveats.push(format!(
                 "short-range mixing (min overlap {:.3}); {}-state basis omits Le Roy overlap",
                 min_ov, res.basis_size
-            ))
+            ));
         } else {
-            Some(format!(
+            caveats.push(format!(
                 "short-range mixing (min overlap {:.3}); {}-state dipole basis omits C₅/C₈",
                 min_ov, res.basis_size
-            ))
+            ));
         }
-    } else {
-        None
-    };
+    }
+    let caveat = if caveats.is_empty() { None } else { Some(caveats.join("; ")) };
     let c5_unc = if res.multipole_order >= 5 && res.c5_ghz_um5.abs() > 0.0 {
         Some(res.c5_ghz_um5.abs() * 0.025)
     } else {

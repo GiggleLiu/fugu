@@ -3333,6 +3333,14 @@ impl HyperfineMqdtAtom {
             c6_ghz_um6,
             c6_au: None,
             c8_ghz_um8,
+            forster_cancellation_factor: {
+                let abs_sum: f64 = top_forster.iter().map(|c| c.c6_contrib_ghz_um6.abs()).sum();
+                if c6_ghz_um6.abs() > 1.0e-12 && abs_sum > 0.0 {
+                    (abs_sum / c6_ghz_um6.abs()).max(1.0)
+                } else {
+                    1.0
+                }
+            },
             blockade_radius_um: r_b,
             le_roy_radius_um,
             omega_mhz: cfg.omega_mhz,

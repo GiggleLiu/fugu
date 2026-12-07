@@ -203,7 +203,8 @@ fn cli_every_subcommand_emits_valid_json() {
 
     let pair_m5 = run_json(&["pair", "87Rb", "53D3/2", "--multipole-order", "5", "--steps", "3"]);
     assert!(pair_m5["c5_ghz_um5"].as_f64().unwrap() > 0.15);
-    assert!(pair_m5["c8_ghz_um8"].as_f64().unwrap() < -2.0);
+    // Complete order-5 C8 = C8^(dq) + C8^(dd-do) includes coherent dipole-octupole interference (~ -0.65 GHz um^8)
+    assert!(pair_m5["c8_ghz_um8"].as_f64().unwrap() < -0.2);
     assert!(pair_m5["uncertainty"]["c5_ghz_um5_unc"].as_f64().unwrap() > 0.0);
 
     let forster = run_json(&["forster", "87Rb", "59D3/2", "--max-defect-mhz", "100"]);
