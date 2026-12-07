@@ -114,18 +114,17 @@ Tune-out wavelengths locate exact zero crossings where a ground-state atom feels
 #out("tuneout_rb87")
 #out("tuneout_sr88")
 
-= Coherence budgets and two-photon excitation design
+= Lifetimes, E2 couplings, and microwave transitions
 
-Two-qubit gate fidelity in a Rydberg array depends directly on the ratio of coherent gate speed to spontaneous and blackbody-radiation decay. Below we compare the `87Rb` `70S1/2` lifetime at room temperature `300 K` against a cryogenic `4 K` environment, showing how blackbody transitions to neighboring `69P` and `70P` states cut the room-temperature lifetime nearly in half.
+Two-qubit gate fidelity in a Rydberg array depends directly on the ratio of coherent drive speed to spontaneous and blackbody-radiation decay. Below we compare the `87Rb` `70S1/2` lifetime at room temperature `300 K` against a cryogenic `4 K` environment, showing how blackbody transitions to neighboring `69P` and `70P` states cut the room-temperature lifetime nearly in half.
 
 #out("lifetime_rb70s_300k")
 #out("lifetime_rb70s_4k")
 
-Next we evaluate electric-quadrupole `E2` coupling on `5S1/2 <-> 4D5/2`, microwave single-photon Rabi drive on `70S1/2 <-> 70P3/2` at `1 V/m`, and a standard `5S1/2 -> 6P3/2 -> 70S1/2` two-photon excitation ladder with a `420 nm` lower leg of `5 mW` and a `1013 nm` upper leg of `50 mW`, both focused to `20` $mu$m waists at `500 MHz` detuning.
+Next we evaluate electric-quadrupole `E2` coupling on `5S1/2 <-> 4D5/2` and microwave single-photon Rabi drive on `70S1/2 <-> 70P3/2` at `1 V/m`:
 
 #out("trans_rb_e2")
 #out("trans_rb_mw")
-#out("rabi_rb70s")
 
 = External DC electric and magnetic fields
 
@@ -160,7 +159,7 @@ To locate electric-field-tunable Forster resonances, inspect dual-species `87Rb 
 
 = Perturbed alkaline-earth Rydberg atoms and nuclear-spin hyperfine arrays
 
-Strontium and ytterbium atoms have two valence electrons, so doubly excited core states such as `4d6s` and `4d^2 3P2` in `88Sr` cut directly through the singly excited `5s nd` Rydberg ladders and produce sharp avoided crossings. `fugu series` solves the coupled 6-channel Lu-Fano MQDT determinant across the crossing and prints the open-channel normalization $|Z_o|^2$ alongside each perturbed level. Channel-weighted MQDT dipoles unlock full divalent workflow parity: `300 K` radiative plus blackbody lifetimes, perturbed Lande $g_J$ Zeeman shifts across avoided crossings, DC Stark maps, two-photon excitation ladders, and non-perturbative pair potential curves $V(R, theta)$.
+Strontium and ytterbium atoms have two valence electrons, so doubly excited core states such as `4d6s` and `4d^2 3P2` in `88Sr` cut directly through the singly excited `5s nd` Rydberg ladders and produce sharp avoided crossings. `fugu series` solves the coupled 6-channel Lu-Fano MQDT determinant across the crossing and prints the open-channel normalization $|Z_o|^2$ alongside each perturbed level. Channel-weighted MQDT dipoles unlock full divalent workflow parity: `300 K` radiative plus blackbody lifetimes, perturbed Lande $g_J$ Zeeman shifts across avoided crossings, DC Stark maps, and non-perturbative pair potential curves $V(R, theta)$.
 
 #out("series_sr_1d2")
 #out("series_sr_3d2")
@@ -198,41 +197,3 @@ For two-electron clock magic wavelengths and divalent static or dynamic polariza
 #out("tuneout_mg24_ci")
 #out("tuneout_sr88_ci")
 #out("pol_mg24_static")
-
-= Estimating qubit $T_1$, $T_2^*$, and $T_2$ against experiments
-
-Real neutral-atom coherence times combine *atomic-physics sensitivities* (which `fugu` computes from first principles) with *apparatus noise* (atom temperature $T_"atom"$, optical trap depth $U_0$, magnetic-field noise $delta B$, and stray electric field $delta E$). `fugu coherence` evaluates the three atomic primitives for an alkali hyperfine clock qubit $|F_"lo", 0 chevron.r <-> |F_"up", 0 chevron.r$ held in a linearly polarized tweezer:
-
-- *Tweezer-limited $T_1$ (Kramers-Heisenberg Raman scattering):* Elastic Rayleigh scattering preserves the hyperfine state, whereas inelastic spin-flip Raman scattering is suppressed by $(Delta_"FS" / Delta)^2$ (plus counter-rotating terms). Its exact rate sets the fundamental tweezer $T_1 = 1 / Gamma_"Ram"$.
-- *Thermal dephasing $T_2^*$ (differential hyperfine light shift):* Solving the FE-DVR Sternheimer equation at $E_0 + Delta E_F$ for both hyperfine manifolds gives the dimensionless differential shift ratio $eta = (alpha_(F_"up") - alpha_(F_"lo")) / alpha_0$. Thermal motion across the trap depth broadens the clock transition and gives $T_2^* = 0.97 ℏ / (|eta| k_B T_"atom")$ (Kuhr et al., PRA 72, 023406 (2005)), which spin echo ($T_2$) refocuses to the $T_1$ or noise floor.
-- *Magnetic dephasing $T_2^*$ (Breit-Rabi quadratic Zeeman):* On a clock transition ($m_F = 0$), linear Zeeman shifts vanish and $Delta nu(B) = beta_Z B^2$ with $beta_Z = (g_s mu_B / h)^2 / (2 Delta nu_"HFS")$, yielding $T_2^* = 1 / (2 pi dot 2 beta_Z B delta B)$.
-
-Below we run `fugu coherence` on `87Rb` at `852 nm` vs. `1064 nm` and on `133Cs` at `1064 nm` (`U_0 = 1 mK`, `T_atom = 20 uK`, `B = 3 G`, `delta B = 1 mG`):
-
-#out("coherence_rb87_852")
-#out("coherence_rb87_1064")
-#out("coherence_cs133_1064")
-
-The live outputs immediately explain three classic experimental observations across neutral-atom platforms:
-
-1. *Why moving `87Rb` tweezers from `852 nm` to `1064 nm` boosts $T_1$ by nearly two orders of magnitude:* At `U_0 = 1 mK`, Raman spin-flip $T_1$ jumps from `3.3 s` (`13.3 s` hyperfine-changing) at `852 nm` to `298 s` (`1193 s` hyperfine-changing) at `1064 nm`, while thermal $T_2^*$ lengthens from `1.65 ms` to `6.18 ms`. This matches the `~4 s` $T_1$ and `~4 ms` $T_2^*$ (with spin-echo $T_2 > 1$ s) reported for `87Rb` in `852 nm` tweezers at `T_atom ~ 10 uK` (Bluvstein et al., Nature 604, 451 (2022)).
-2. *Why `133Cs` in `1064 nm` tweezers has ~30x shorter Raman $T_1$ than `87Rb` at the same wavelength:* Cesium has a `2.3x` larger fine-structure splitting (`16.6 THz` vs. `7.1 THz`) and sits closer to its `852/894 nm` D lines, giving `T1_spin = 10.8 s` (`T1_hfs = 28.8 s`) and `T2*_thermal = 2.78 ms` at `1 mK, 20 uK`, matching Kuhr et al. (PRA 72, 023406 (2005)) and Wang et al. (PRL 117, 123201 (2016)).
-3. *Rydberg and optical/nuclear-spin qubits:* Combining `fugu lifetime` (`87Rb 70S1/2`: `146 us` at `300 K` vs. `369 us` at `4 K`) with `fugu stark` (`alpha_DC` gives stray-field dephasing $T_2^* = 1 / (2 pi alpha_"DC" E_0 delta E)$) explains why Rydberg coherence is limited to tens of microseconds at room temperature, whereas `88Sr`/`171Yb` clock and nuclear-spin qubits (`fugu tuneout 88Sr`: magic `813.4 nm`, $J = 0$ suppressing vector/tensor light shifts) reach multi-second $T_1$ and $T_2$.
-
-#block(breakable: false)[
-#table(
-  columns: (2.7cm, 2.5cm, 3.6cm, 3.6cm, 3.6cm),
-  inset: 5pt,
-  stroke: 0.4pt + luma(180),
-  fill: (_, row) => if row == 0 { pale } else { white },
-  [*Qubit / trap*], [*Limiting physics*], [*`fugu` prediction*], [*Published experiment*], [*Reference*],
-  [`87Rb` HFS, `852 nm`, `1 mK`], [Raman $T_1$, thermal $T_2^*$], [$T_1 = 3.3$–$13.3$ s; $T_2^* = 1.7$–$3.3$ ms (`20`–`10 uK`)], [$T_1 approx 4$ s; $T_2^* approx 4$ ms; $T_2^("echo") > 1$ s], [Bluvstein et al., Nature 604 (2022)],
-  [`133Cs` HFS, `1064 nm`, `1 mK`], [Raman $T_1$, thermal $T_2^*$], [$T_1 = 10.8$–$28.8$ s; $T_2^* = 2.8$ ms (`20 uK`)], [$T_1 approx 10$–$30$ s; $T_2^* approx 2$–$5$ ms], [Kuhr et al., PRA 72 (2005)],
-  [`87Rb` `70S1/2`, `300 K`], [Spont. + BBR $T_1$, Stark $T_2^*$], [$T_1 = 146$ $mu$s (`300 K`), `369 us` (`4 K`)], [$T_1 approx 140$–$150$ $mu$s; $T_2^* approx 10$–$30$ $mu$s], [Levine / Bluvstein (Harvard)],
-  [`88Sr` `1S0-3P0`, `813.4 nm`], [Magic wavelength, $J = 0$], [Magic $lambda = 813.4$ nm ($eta -> 0$)], [Multi-second optical/nuclear $T_1, T_2$], [Norcia / Ye / Thompson],
-)
-]
-
-#callout[
-  *Atomic ceiling vs. apparatus floor:* `fugu coherence` evaluates the fundamental atomic-physics limit for pure linear $pi$ polarization at trap depth $U_0$. Real tweezer experiments routinely measure $T_1 < T_1^("fugu")$ and $T_2 < T_2^("fugu")$ because of UHV background-gas collisions (`5`–`20 s` trap lifetime), focal polarization ellipticity in high-NA (`0.5`–`0.65`) tweezers (which induces fictitious magnetic fields and extra Raman scattering), and laser-intensity or magnetic-field noise. Comparing measured coherence against `fugu`'s ceiling separates intrinsic atomic limits from hardware imperfections.
-]

@@ -27,10 +27,6 @@ COMMANDS = [
     ("lifetime_rb70s_4k", ["lifetime", "87Rb", "70S1/2", "--temp", "4"]),
     ("trans_rb_e2", ["transition", "87Rb", "5S1/2", "4D5/2", "--multipole", "e2"]),
     ("trans_rb_mw", ["transition", "87Rb", "70S1/2", "70P3/2", "--e-field-v-m", "1.0"]),
-    ("rabi_rb70s", [
-        "rabi", "87Rb", "--ground", "5S1/2", "--inter", "6P3/2", "--rydberg", "70S1/2",
-        "--detuning-mhz", "500", "--p1-mw", "5", "--w1-um", "20", "--p2-mw", "50", "--w2-um", "20",
-    ]),
     ("stark_rb70s", ["stark", "87Rb", "70S1/2", "--e-min", "0", "--e-max", "0.6", "--steps", "13"]),
     ("zeeman_rb70s", ["zeeman", "87Rb", "70S1/2", "--b-min", "0", "--b-max", "100", "--steps", "11"]),
     ("forster_rb59d", ["forster", "87Rb", "59D3/2", "--max-defect-mhz", "150"]),
@@ -55,18 +51,6 @@ COMMANDS = [
     ("tuneout_mg24_ci", ["tuneout", "24Mg", "--ab-initio-ci"]),
     ("tuneout_sr88_ci", ["tuneout", "88Sr", "--ab-initio-ci"]),
     ("pol_mg24_static", ["pol", "24Mg", "3_1S0", "--wavelength", "0"]),
-    ("coherence_rb87_852", [
-        "coherence", "87Rb", "--wavelength", "852", "--trap-depth-mk", "1.0",
-        "--temp-uk", "20", "--b-field-g", "3.0", "--delta-b-mg", "1.0",
-    ]),
-    ("coherence_rb87_1064", [
-        "coherence", "87Rb", "--wavelength", "1064", "--trap-depth-mk", "1.0",
-        "--temp-uk", "20", "--b-field-g", "3.0", "--delta-b-mg", "1.0",
-    ]),
-    ("coherence_cs133_1064", [
-        "coherence", "133Cs", "--wavelength", "1064", "--trap-depth-mk", "1.0",
-        "--temp-uk", "20", "--b-field-g", "3.0", "--delta-b-mg", "1.0",
-    ]),
 ]
 
 def capture_one(item: tuple[str, list[str]]) -> tuple[str, object]:
