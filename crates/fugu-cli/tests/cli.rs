@@ -9,6 +9,10 @@ fn fugu_bin() -> Command {
     Command::new(env!("CARGO_BIN_EXE_fugu"))
 }
 
+fn run_raw(args: &[&str]) -> std::process::Output {
+    fugu_bin().args(args).output().expect("failed to execute fugu")
+}
+
 fn run_json(args: &[&str]) -> Value {
     let out = fugu_bin().arg("--json").args(args).output().expect("failed to execute fugu");
     assert!(
@@ -786,4 +790,33 @@ fn cli_level_ab_initio_is_not_the_calibrated_anchor() {
         - cal["binding_energy_cm"].as_f64().unwrap())
     .abs();
     assert!(diff > 1.0, "--ab-initio echoes the calibrated anchor (diff {diff})");
+}
+
+#[test]
+fn cli_removed_commands_are_rejected() {
+    for args in [&["molecule", "87Rb", "35S1/2"][..], &["surface", "87Rb"][..]] {
+        let out = run_raw(args);
+        assert!(!out.status.success(), "removed command {args:?} unexpectedly succeeded");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(
+            stderr.contains("unrecognized subcommand"),
+            "removed command {args:?} should fail with unrecognized subcommand, got:\n{stderr}"
+        );
+    }
+}
+
+#[test]
+fn cli_pair_rejects_surface_flags() {
+    for args in [
+        &["pair", "87Rb", "70S1/2", "--steps", "2", "--surface-z-um", "5"][..],
+        &["pair", "87Rb", "70S1/2", "--steps", "2", "--surface-material", "gold"][..],
+    ] {
+        let out = run_raw(args);
+        assert!(!out.status.success(), "pair with retired surface flag {args:?} succeeded");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(
+            stderr.contains("unexpected argument"),
+            "pair with retired surface flag {args:?} should fail with unexpected argument, got:\n{stderr}"
+        );
+    }
 }

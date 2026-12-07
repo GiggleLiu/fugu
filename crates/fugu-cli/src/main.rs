@@ -383,12 +383,6 @@ enum Commands {
         /// Principal quantum number basis window ±dn
         #[arg(long, default_value_t = 5)]
         dn: usize,
-        /// Optional distance z in um above a planar dielectric/metallic surface (enables image Green's tensor)
-        #[arg(long)]
-        surface_z_um: Option<f64>,
-        /// Planar surface material (pec, gold, silica, sapphire, sin, or eps=<val>)
-        #[arg(long, default_value = "pec")]
-        surface_material: String,
     },
     /// Scan near-resonant Forster pair channels and solve electric tuning fields E_res
     Forster {
@@ -519,57 +513,6 @@ enum Commands {
         /// Run pure ab initio 4c divalent Dirac-Bloch R-matrix MQDT across all 8 (J, parity) sectors
         #[arg(long, conflicts_with_all = ["divalent_clock", "bloch_qdt", "df_only"])]
         bloch_mqdt: bool,
-    },
-    /// Compute sub-Le-Roy (R <= R_LR) Fermi-Omont s/p-wave Rydberg-molecule & trilobite PECs and vibrational states
-    Molecule {
-        /// Rydberg atom isotope name (e.g. 87Rb, 133Cs, 88Sr, 174Yb)
-        species: String,
-        /// Target Rydberg state (e.g. 35S1/2, 36S1/2, 30_1S0, 35_1S0)
-        state: String,
-        /// Optional ground-state perturber species (defaults to <species>)
-        #[arg(long)]
-        perturber: Option<String>,
-        /// Optional override for zero-energy s-wave scattering length a_s(0) in a0
-        #[arg(long, allow_hyphen_values = true)]
-        a_s0: Option<f64>,
-        /// Disable Omont p-wave gradient term (s-wave only ablation)
-        #[arg(long)]
-        no_p_wave: bool,
-        /// Minimum internuclear distance in a0 (auto-selected from 0.35 nu^2 if omitted)
-        #[arg(long)]
-        r_min_a0: Option<f64>,
-        /// Maximum internuclear distance in a0 (auto-selected from 2.45 nu^2 if omitted)
-        #[arg(long)]
-        r_max_a0: Option<f64>,
-        /// Number of uniform internuclear grid points
-        #[arg(long, default_value_t = 180)]
-        steps: usize,
-        /// Principal quantum number window +-dn for low-L states
-        #[arg(long, default_value_t = 1)]
-        dn: usize,
-        /// Disable exact regularized Coulomb Green's-function root solver (finite-basis ablation)
-        #[arg(long)]
-        no_greens_function: bool,
-    },
-    /// Compute planar atom-surface retarded QED Casimir-Polder potential U_CP(z) and C3/C4 coefficients
-    Surface {
-        /// Isotope name (e.g. 87Rb, 133Cs, 88Sr, 174Yb)
-        species: String,
-        /// Substrate material (pec, gold, silica, sapphire, sin, or eps=<val>)
-        #[arg(long, default_value = "silica")]
-        material: String,
-        /// Optional divalent clock state ("1S0" or "3P0"; defaults to ground state)
-        #[arg(long, default_value = "ground")]
-        state: String,
-        /// Minimum atom-surface distance in um
-        #[arg(long, default_value_t = 0.05)]
-        z_min: f64,
-        /// Maximum atom-surface distance in um
-        #[arg(long, default_value_t = 10.0)]
-        z_max: f64,
-        /// Number of logarithmically spaced distance points
-        #[arg(long, default_value_t = 25)]
-        steps: usize,
     },
     /// Emit machine-readable CLI contract metadata for manual generation
     Reference,
@@ -2258,8 +2201,6 @@ fn main() -> Result<()> {
             multipole_order,
             omega_mhz,
             dn,
-            surface_z_um,
-            surface_material,
         } => {
             let parse_vec3 = |raw: &Option<String>,
                               z_fallback: f64,
@@ -2280,25 +2221,17 @@ fn main() -> Result<()> {
             };
             let e_v3 = parse_vec3(e_vec, *e_field, "--e-vec")?;
             let b_v3 = parse_vec3(b_vec, *b_field, "--b-vec")?;
-            let surf_geom = if let Some(z_um) = surface_z_um {
-                let mat = fugu::SurfaceMaterial::parse(surface_material)?;
-                Some(fugu::PlanarSurfaceGeometry::horizontal(*z_um, mat.beta_static()))
-            } else {
-                None
-            };
             let geom_3d = fugu::FieldGeometry3D {
                 e_vec_v_cm: e_v3,
                 b_vec_gauss: b_v3,
                 theta_deg: *theta,
                 phi_deg: *phi,
                 quantization_axis: None,
-                surface: surf_geom,
             };
-            // Under collinear fields (E || z, B || z, no surface breaking azimuth), SO(2)
-            // cylindrical symmetry makes the pair spectrum strictly invariant under arbitrary phi,
-            // so dispatching to the collinear order-5 solver preserves exact azimuthal invariance
-            // (including at the poles theta = 0, 180 deg where phi is unobservable).
-            let is_non_collinear = !geom_3d.is_collinear_fields() || surf_geom.is_some();
+            // Under collinear fields (E || z, B || z), SO(2) cylindrical symmetry makes the pair
+            // spectrum strictly invariant under arbitrary phi, so dispatching to the collinear
+            // order-5 solver preserves exact azimuthal invariance (including at theta = 0, 180 deg).
+            let is_non_collinear = !geom_3d.is_collinear_fields();
 
             let (data1, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
             let sp1 = StateSpec::parse(&state_str)?;
@@ -2320,8 +2253,7 @@ fn main() -> Result<()> {
                 && sp2_parsed.n == data2.n_base(0)
                 && sp2_parsed.l == 0
                 && geom_3d.e_mag_v_cm() < 1.0e-12
-                && geom_3d.b_mag_gauss() < 1.0e-12
-                && surf_geom.is_none();
+                && geom_3d.b_mag_gauss() < 1.0e-12;
             let is_hetero_species = data1.species != data2.species;
             let use_pair_3d = !is_isotropic_ground_ss
                 && (is_non_collinear
@@ -2334,7 +2266,7 @@ fn main() -> Result<()> {
                     sp1.clone()
                 };
                 let order = (*multipole_order).clamp(3, 5);
-                let need_d2 = order >= 4 || geom_3d.b_mag_gauss() > 1.0e-12 || surf_geom.is_some();
+                let need_d2 = order >= 4 || geom_3d.b_mag_gauss() > 1.0e-12;
                 let build_manifold = |data: &fugu::AtomData,
                                       sp: &StateSpec,
                                       m_opt: Option<f64>|
@@ -4944,134 +4876,6 @@ fn main() -> Result<()> {
                     out.lccsd_time_s,
                     out.df_time_s + out.lccsd_time_s
                 );
-            }
-        }
-        Commands::Molecule {
-            species,
-            state,
-            perturber,
-            a_s0,
-            no_p_wave,
-            r_min_a0,
-            r_max_a0,
-            steps,
-            dn,
-            no_greens_function,
-        } => {
-            let data = load_atom(species)?;
-            let pert_name = perturber.as_deref().unwrap_or(&data.species);
-            let pert_data = load_atom(pert_name)?;
-            let mut scatt = fugu::ScatteringParams::for_species(pert_name)?;
-            if let Some(a0) = a_s0 {
-                scatt.a_s0_au = *a0;
-            }
-            let mut cfg = fugu::MoleculeConfig::new(scatt);
-            cfg.include_p_wave = !*no_p_wave;
-            cfg.r_min_a0 = *r_min_a0;
-            cfg.r_max_a0 = *r_max_a0;
-            cfg.steps = *steps;
-            cfg.dn = *dn;
-            cfg.use_greens_function = !*no_greens_function;
-
-            let sp = StateSpec::parse(state)?;
-            let res = if data.is_one_valence() {
-                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-                fugu::compute_alkali_rydberg_molecule(
-                    &atom,
-                    (sp.n, sp.l, sp.j),
-                    pert_data.mass_amu.value,
-                    &cfg,
-                )?
-            } else {
-                let atom = DivalentAtom::new(data)?;
-                fugu::compute_divalent_rydberg_molecule(
-                    &atom,
-                    (sp.n, sp.l, sp.s.round() as usize, sp.j),
-                    pert_data.mass_amu.value,
-                    &cfg,
-                )?
-            };
-            if cli.json {
-                println!("{}", serde_json::to_string_pretty(&res)?);
-            } else {
-                println!(
-                    "Sub-Le-Roy Fermi-Omont Rydberg Molecule {}({}) + {}(ground)",
-                    res.rydberg_species, res.state, res.perturber_species
-                );
-                println!("──────────────────────────────────────────────────────────────────────");
-                println!(
-                    "  nu_eff             {:.4}   (outer turning point {:.0} a0 = {:.3} um; R_LR = {:.3} um)",
-                    res.nu_eff, res.outer_turning_point_a0, res.outer_turning_point_um, res.le_roy_radius_um
-                );
-                println!(
-                    "  scattering         a_s(0) = {:.2} a0, alpha_0 = {:.1} a0^3, p-wave = {}",
-                    res.scattering.a_s0_au, res.scattering.alpha_pert_au, res.include_p_wave
-                );
-                println!(
-                    "  target well        {:+.3} MHz at R = {:.1} a0   (basis = {})",
-                    res.target_well_depth_mhz, res.target_well_r_a0, res.basis_size
-                );
-                println!(
-                    "  trilobite well     {:+.3} GHz   (max permanent dipole = {:.1} Debye)",
-                    res.trilobite_well_depth_ghz, res.trilobite_max_dipole_debye
-                );
-                if !res.vibrational_states.is_empty() {
-                    println!("\nBound vibrational states");
-                    println!(
-                        "  {:>4}  {:>14}  {:>12}  {:>12}",
-                        "v", "E_v [MHz]", "<R> [a0]", "rms [a0]"
-                    );
-                    for vb in &res.vibrational_states {
-                        println!(
-                            "  {:>4}  {:>+14.3}  {:>12.1}  {:>12.1}",
-                            vb.v, vb.binding_energy_mhz, vb.mean_r_a0, vb.rms_width_a0
-                        );
-                    }
-                }
-            }
-        }
-        Commands::Surface { species, material, state, z_min, z_max, steps } => {
-            let data = load_atom(species)?;
-            let mat = fugu::SurfaceMaterial::parse(material)?;
-            let res = if data.is_one_valence() {
-                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-                fugu::compute_alkali_ground_surface_cp(&atom, mat, *z_min, *z_max, *steps)?
-            } else {
-                let atom = DivalentAtom::new(data)?;
-                let is_3p0 =
-                    state.eq_ignore_ascii_case("3p0") || state.eq_ignore_ascii_case("clock");
-                fugu::compute_divalent_clock_surface_cp(&atom, is_3p0, mat, *z_min, *z_max, *steps)?
-            };
-            if cli.json {
-                println!("{}", serde_json::to_string_pretty(&res)?);
-            } else {
-                println!(
-                    "Planar Casimir-Polder Potential {}({}) above {}",
-                    res.species, res.state, res.material
-                );
-                println!("──────────────────────────────────────────────────────────────────────");
-                println!(
-                    "  static alpha_0     {:.2} a0^3   (crossover z = C4/C3 = {:.3} um)",
-                    res.alpha0_au, res.crossover_um
-                );
-                println!(
-                    "  non-retarded C3    {:.4} kHz um^3   ({:.4} E_h a0^3)",
-                    res.c3_khz_um3, res.c3_au
-                );
-                println!(
-                    "  retarded C4        {:.5} kHz um^4   ({:.2} E_h a0^4)",
-                    res.c4_khz_um4, res.c4_au
-                );
-                println!(
-                    "\n  {:>9}  {:>14}  {:>14}  {:>14}  {:>7}",
-                    "z [um]", "U_CP [kHz]", "-C3/z^3 [kHz]", "-C4/z^4 [kHz]", "p_eff"
-                );
-                for pt in &res.curve {
-                    println!(
-                        "  {:>9.4}  {:>+14.4}  {:>+14.4}  {:>+14.4}  {:>7.2}",
-                        pt.z_um, pt.u_cp_khz, pt.u_vdw_khz, pt.u_ret_khz, pt.eff_exponent
-                    );
-                }
             }
         }
     }

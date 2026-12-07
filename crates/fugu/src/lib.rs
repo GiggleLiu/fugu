@@ -46,13 +46,11 @@ pub mod fedvr;
 pub mod fields;
 pub mod hyperfine_mqdt;
 pub(crate) mod linalg;
-pub mod molecule;
 pub mod mqdt_fit;
 pub mod numerov;
 pub mod pair;
 pub mod pair_3d;
 pub mod seaton;
-pub mod surface;
 pub mod uncertainty;
 
 pub use alkali::{
@@ -112,11 +110,6 @@ pub use hyperfine_mqdt::{
     core_polarization_mu_poly, core_polarization_quantum_defect, hydrogenic_fs_mu_shift,
     HyperfineMqdtAtom, HyperfineMqdtLevel, HyperfinePairConfig,
 };
-pub use molecule::{
-    compute_alkali_rydberg_molecule, compute_divalent_rydberg_molecule,
-    eval_regularized_atomic_green, eval_regularized_coulomb_green, MoleculeConfig,
-    MoleculePecPoint, RydbergMoleculeResult, ScatteringParams, VibrationalBoundState, EA0_TO_DEBYE,
-};
 pub use mqdt_fit::{
     assign_and_predict_queries, asymptotic_mu_ref, build_anchor_mqdt_fit_input,
     build_builtin_mqdt_fit_input, fit_mqdt_pole_safe, MqdtBoundRoot, MqdtFitInput, MqdtFitKind,
@@ -128,13 +121,6 @@ pub use pair::{
     PairInteractionResult, PairSpectrumPoint,
 };
 pub use pair_3d::{
-    compute_pair_3d, solve_single_atom_3d, solve_single_atom_3d_with_surface, BareAtomLevel,
-    DressedSingle3DState, FieldGeometry3D, Pair3DConfig, SingleAtom3DResult, SingleAtomManifold,
-};
-pub use surface::{
-    compute_alkali_ground_surface_cp, compute_c3_c4_au, compute_casimir_polder_curve,
-    compute_divalent_clock_surface_cp, eval_alpha_imag_freq, eval_casimir_polder_au,
-    image_dipole_spherical_weights, rydberg_s_surface_shift_mhz, CasimirPolderPoint,
-    CasimirPolderResult, DipoleOscillator, PlanarSurfaceGeometry, SurfaceMaterial,
-    C3_AU_TO_KHZ_UM3, C4_AU_TO_KHZ_UM4,
+    compute_pair_3d, solve_single_atom_3d, BareAtomLevel, DressedSingle3DState, FieldGeometry3D,
+    Pair3DConfig, SingleAtom3DResult, SingleAtomManifold,
 };
