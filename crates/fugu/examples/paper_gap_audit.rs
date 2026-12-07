@@ -526,7 +526,7 @@ fn main() -> Result<()> {
 
     // Angeli & Marinova (2013) ADNDT 99, 69 RMS charge radii (fm)
     let fns_specs: [(&str, u32, f64); 3] =
-        [("87Rb", 37, 4.1989), ("133Cs", 55, 4.8041), ("223Fr", 87, 5.5915)];
+        [("87Rb", 37, 4.1989), ("133Cs", 55, 4.8041), ("223Fr", 87, 5.6951)];
     let mut fns_rows = Vec::new();
     for (sp, z, r_rms) in fns_specs {
         let v_pt: Vec<f64> = nuc_grid.r.iter().map(|&r| -(z as f64) / r).collect();

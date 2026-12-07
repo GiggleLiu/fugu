@@ -2,15 +2,15 @@
   "tuneout_ablation": [
     {
       "label": "39K 4S1/2",
-      "ref_nm": 768.971,
+      "ref_nm": 768.9712,
       "ref_unc_nm": 0.0015,
       "ref_cite": "Holmgren 2012",
       "full_nm": 768.9705434621844,
       "inf_mass_nm": 768.9597169260136,
       "bound_only_nm": 768.970536818094,
-      "full_ppm": -0.5936996526270881,
-      "inf_mass_ppm": -14.672951237978243,
-      "bound_only_ppm": -0.6023398879240495
+      "full_ppm": -0.8537872621628749,
+      "inf_mass_ppm": -14.933035185672967,
+      "bound_only_ppm": -0.8624274952126169
     },
     {
       "label": "87Rb F=1",
@@ -27,7 +27,7 @@
     {
       "label": "87Rb F=2",
       "ref_nm": 790.032326,
-      "ref_unc_nm": 0.000032,
+      "ref_unc_nm": 3.2e-05,
       "ref_cite": "Leonard 2015/2017",
       "full_nm": 790.0316819852432,
       "inf_mass_nm": 790.026695192634,

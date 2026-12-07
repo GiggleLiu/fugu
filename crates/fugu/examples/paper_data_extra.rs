@@ -310,7 +310,8 @@ fn main() -> Result<()> {
         serde_json::to_string_pretty(&coop_data)?,
     )?;
 
-    // 5. Fig 4b experimental Rydberg lifetime anchor: Branden et al. (2010, J. Phys. B 43, 015002, Table 5)
+    // 5. Fig 4b experimental Rydberg lifetime anchor: Branden et al. (2010, J. Phys. B 43, 015002, Table 2)
+    //    All 18 consecutive 85Rb nS_1/2 measurements (n = 28..45) at 300 K using the 85Rb isotope.
     #[derive(Serialize)]
     struct BrandenRow {
         n: usize,
@@ -321,23 +322,36 @@ fn main() -> Result<()> {
         rel_err_pct: f64,
         z_score: f64,
     }
-    let branden_specs: [(usize, f64, f64); 6] = [
+    let rb85 = AlkaliAtom::new_with_cache(load_atom("85Rb")?, None)?;
+    let branden_specs: [(usize, f64, f64); 18] = [
+        (28, 15.2, 0.7),
+        (29, 14.9, 0.8),
         (30, 18.9, 0.8),
+        (31, 17.9, 0.8),
+        (32, 18.1, 0.5),
+        (33, 20.1, 0.8),
+        (34, 23.8, 1.7),
         (35, 24.4, 1.0),
+        (36, 25.7, 1.4),
+        (37, 26.8, 1.0),
+        (38, 28.6, 1.1),
+        (39, 34.3, 1.5),
         (40, 34.2, 0.9),
+        (41, 38.1, 2.1),
         (42, 40.9, 1.2),
         (43, 40.1, 1.6),
+        (44, 47.0, 1.7),
         (45, 50.8, 2.4),
     ];
     let mut branden_rows = Vec::new();
     for (n, expt, unc) in branden_specs {
-        let lt = compute_lifetime(&rb87, n, 0, 0.5, 300.0);
+        let lt = compute_lifetime(&rb85, n, 0, 0.5, 300.0);
         let t300 = lt.tau_total_us;
         let t0 = lt.tau_radiative_us;
         let rel = 100.0 * (t300 - expt) / expt;
         let z = (t300 - expt) / unc;
         println!(
-            "  Branden 2010 Rb {n}S 300K: fugu={t300:5.2} us vs expt={expt:5.2}({:.1}) us ({rel:+.1}%, z={z:+.2} sigma)",
+            "  Branden 2010 85Rb {n}S 300K: fugu={t300:5.2} us vs expt={expt:5.2}({:.1}) us ({rel:+.1}%, z={z:+.2} sigma)",
             unc
         );
         branden_rows.push(BrandenRow {

@@ -1021,7 +1021,7 @@ def make_fig3():
 
     for i, val in enumerate(full_ppm):
         ax1.text(i + w, 0.55, f"{val:+.2f}", ha="center", va="bottom", fontsize=6.4, color=BLUE, fontweight="bold")
-    ax1.text(0 - w, -11.5, "−14.7", ha="center", va="center", fontsize=6.0, color="white", fontweight="bold", rotation=90)
+    ax1.text(0 - w, -11.5, f"−{abs(inf_ppm[0]):.1f}", ha="center", va="center", fontsize=6.0, color="white", fontweight="bold", rotation=90)
     ax1.text(1 - w, inf_ppm[1] - 0.65, f"{inf_ppm[1]:.1f}", ha="center", va="top", fontsize=6.0, color=VERMILION, fontweight="bold")
     ax1.text(2 - w, inf_ppm[2] - 0.65, f"{inf_ppm[2]:.1f}", ha="center", va="top", fontsize=6.0, color=VERMILION, fontweight="bold")
 
@@ -1047,7 +1047,7 @@ def make_fig3():
     ns = [r["naive_scalar_au"] for r in pat]
     ps = [r["patenotte_scalar_au"] for r in pat]
     nv = [abs(r["naive_vector_au"]) for r in pat]
-    pv = [max(abs(r["patenotte_vector_au"]), 1e-4) for r in pat]
+    pv = [abs(r["patenotte_vector_au"]) for r in pat]
 
     # Thick translucent green reference band + crisp dashed line so BOTH ref and blue curve are unmistakable
     ax2.axhline(d["patenotte_ref_70s_au"], color=GREEN, lw=4.0, alpha=0.25, zorder=1)
@@ -1069,11 +1069,11 @@ def make_fig3():
     ax_in.set_xticks([2, 10, 20])
     ax_in.set_yticks([1e-3, 1e0, 1e3])
     ax_in.tick_params(labelsize=5.9, length=2.4, pad=1.3)
-    ax_in.set_ylim(2e-4, 6e4)
+    ax_in.set_ylim(5e-5, 6e4)
     ax_in.text(11.5, 4.5, r"Spurious $>10^5\times$ error", fontsize=5.8, color=VERMILION, ha="center", fontweight="bold")
     v_exp = int(np.floor(np.log10(pv[-1])))
     v_man = pv[-1] / (10.0 ** v_exp)
-    ax_in.text(12.2, 4.0e-3, rf"True: ${v_man:.1f}\times 10^{{{v_exp}}}\,a_0^3$", fontsize=5.5, color=BLUE, ha="center", fontweight="bold")
+    ax_in.text(12.2, 4.0e-3, r"Suppressed ($<3\times 10^{-3}\,a_0^3$)", fontsize=5.2, color=BLUE, ha="center", fontweight="bold")
     ax_in.spines["top"].set_visible(False)
     ax_in.spines["right"].set_visible(False)
     ax_in.patch.set_facecolor("#FAFAFA")
@@ -1251,24 +1251,24 @@ def make_fig4():
     )
     style_ax(ax2)
 
-    # Compact inset in open lower-left, completely clear of left spine and right legend!
-    ax2_in = ax2.inset_axes([0.115, 0.17, 0.33, 0.34])
-    b_sub = [r for r in branden if r["n"] >= 35]
+    # Compact inset in open lower-left, showing ALL 18 Branden Table 2 85Rb 300 K states (28S..45S)
+    ax2_in = ax2.inset_axes([0.16, 0.17, 0.30, 0.34])
+    b_sub = branden
     bn = [r["n"] for r in b_sub]
     ax2_in.errorbar(
         bn,
         [r["tau300_expt_us"] for r in b_sub],
         yerr=[r["tau300_expt_unc_us"] for r in b_sub],
         fmt="ko",
-        ms=2.6,
-        lw=0.85,
-        capsize=1.6,
+        ms=1.8,
+        lw=0.72,
+        capsize=1.1,
     )
-    ax2_in.plot(bn, [r["tau300_fugu_us"] for r in b_sub], "-", color=BLUE, lw=1.25)
-    ax2_in.set_title(r"Expt. Rb 300 K ($\mu$s)", fontsize=5.1, pad=1.2)
-    ax2_in.set_xticks([35, 40, 45])
-    ax2_in.set_yticks([25, 40, 55])
-    ax2_in.tick_params(labelsize=5.0, length=1.6, pad=0.8)
+    ax2_in.plot(bn, [r["tau300_fugu_us"] for r in b_sub], "-", color=BLUE, lw=1.15)
+    ax2_in.set_title(r"$^{85}$Rb 300 K (18 states)", fontsize=4.5, pad=1.2)
+    ax2_in.set_xticks([28, 36, 44])
+    ax2_in.set_yticks([15, 35, 55])
+    ax2_in.tick_params(labelsize=4.8, length=1.6, pad=0.8)
     ax2_in.spines["top"].set_visible(False)
     ax2_in.spines["right"].set_visible(False)
     ax2_in.patch.set_facecolor("#FAFAFA")
@@ -1824,33 +1824,46 @@ def make_fig7():
     ax1_chi = fig.add_subplot(gs_a[1])
     ax2 = fig.add_subplot(outer[1])
 
-    # Panel (a-top): 5 dimensionless relative-error tasks (Dev vs Sealed Holdout)
+    # Panel (a-top): Dimensionless relative-error tasks (Dev vs Sealed Holdout, INCLUDING Campaign 2 failures!)
     tasks = [
-        ("Exact operators &\n" + r"$^1\mathrm{H}$ ($n=150$)", c1_dev["num_op_err"], c1_ho["num_op_err"]),
-        ("Alkali extrap. &\nfine structure", c1_dev["spectral_by_family"]["alkali_extrap_fs"]["median_rel_err"], c1_ho["spectral_by_family"]["alkali_extrap_fs"]["median_rel_err"]),
-        (r"Unseen high-$\ell$" + "\n(no fit)", c1_dev["spectral_by_family"]["unseen_high_l"]["median_rel_err"], c1_ho["spectral_by_family"]["unseen_high_l"]["median_rel_err"]),
-        ("Divalent CI+GW\n" + r"$\alpha_0$ (Mg,Sr $\to$ Be,Ba)", 0.0147, max(c2_ho["ci_rpa"]["tasks"]["be9_static"]["alpha0_rel_err"], c2_ho["ci_rpa"]["tasks"]["ba138_static"]["alpha0_rel_err"])),
-        (r"Pole-safe MQDT" + "\n" + r"$^{174}\mathrm{Yb}\;D_2$ (95th pct)", 2.14e-6, c2_ho["mqdt"]["tasks"]["yb174_d2_extrap_holdout"]["rel_err_p95"]),
+        ("Exact operators &\n" + r"$^1\mathrm{H}$ ($n=150$)", c1_dev["num_op_err"], c1_ho["num_op_err"], BLUE),
+        ("Alkali extrap. &\nfine structure", c1_dev["spectral_by_family"]["alkali_extrap_fs"]["median_rel_err"], c1_ho["spectral_by_family"]["alkali_extrap_fs"]["median_rel_err"], BLUE),
+        (r"Unseen high-$\ell$" + "\n(no fit)", c1_dev["spectral_by_family"]["unseen_high_l"]["median_rel_err"], c1_ho["spectral_by_family"]["unseen_high_l"]["median_rel_err"], BLUE),
+        ("C2 CI+GW " + r"$\alpha_0$" + "\n(Be,Ba pass)", 0.0147, max(c2_ho["ci_rpa"]["tasks"]["be9_static"]["alpha0_rel_err"], c2_ho["ci_rpa"]["tasks"]["ba138_static"]["alpha0_rel_err"]), BLUE),
+        ("C2 CI+GW " + r"$^{174}\mathrm{Yb}$" + "\n" + r"$\alpha_0$ (FAIL)", None, c2_ho["ci_rpa"]["tasks"]["yb174_clock"]["alpha0_rel_err"], VERMILION),
+        (r"C2 MQDT $^{174}\mathrm{Yb}$" + "\n" + r"$D_2$ p95 (pass)", 2.14e-6, c2_ho["mqdt"]["tasks"]["yb174_d2_extrap_holdout"]["rel_err_p95"], BLUE),
+        (r"C2 MQDT $^{88}\mathrm{Sr}$" + "\n" + r"$D_2$ extrap. (FAIL)", None, c2_ho["mqdt"]["tasks"]["sr88_d2_extrap_holdout"]["rel_err_p95"], VERMILION),
+        (r"C2 MQDT $^{88}\mathrm{Sr}$" + "\nstride-3 (FAIL)", None, c2_ho["mqdt"]["tasks"]["sr88_d2_stride3_holdout"]["rel_err_p95"], VERMILION),
     ]
 
     y = np.arange(len(tasks))
-    for i, (lbl, v_dev, v_ho) in enumerate(tasks):
-        ax1.plot([v_dev, v_ho], [i, i], color=BLUE, lw=1.9, alpha=0.80, zorder=2)
-        ax1.plot(v_dev, i, "o", color=BLUE, ms=5.8, zorder=4, label="Development split" if i == 0 else None)
-        ax1.plot(v_ho, i, "s", color=BLUE, mfc="white", ms=5.8, mew=1.5, zorder=5, label="Sealed holdout" if i == 0 else None)
+    shown_dev = False
+    shown_pass = False
+    shown_fail = False
+    for i, (lbl, v_dev, v_ho, col) in enumerate(tasks):
+        if v_dev is not None:
+            ax1.plot([v_dev, v_ho], [i, i], color=col, lw=1.7, alpha=0.80, zorder=2)
+            ax1.plot(v_dev, i, "o", color=col, ms=5.0, zorder=4, label="Development split" if not shown_dev else None)
+            shown_dev = True
+        if col == VERMILION:
+            ax1.plot(v_ho, i, "X", color=VERMILION, ms=5.8, zorder=5, label="Holdout (FAIL)" if not shown_fail else None)
+            shown_fail = True
+        else:
+            ax1.plot(v_ho, i, "s", color=col, mfc="white", ms=5.2, mew=1.4, zorder=5, label="Holdout (pass)" if not shown_pass else None)
+            shown_pass = True
 
     ax1.axvline(1e-6, color=GREEN, ls=":", lw=1.0, alpha=0.85)
     # Place "1 ppm" cleanly to the LEFT of the line, far clear of upper-right legend!
-    ax1.text(5.5e-7, 0.45, "1 ppm", fontsize=6.4, color=GREEN, fontweight="bold", ha="right")
+    ax1.text(5.5e-7, 0.55, "1 ppm", fontsize=6.0, color=GREEN, fontweight="bold", ha="right")
 
     ax1.set_xscale("log")
-    ax1.set_xlim(1e-12, 0.25)
-    ax1.set_ylim(-0.55, 4.65)
+    ax1.set_xlim(1e-12, 0.28)
+    ax1.set_ylim(-0.6, len(tasks) - 0.35)
     ax1.set_yticks(y)
-    ax1.set_yticklabels([t[0] for t in tasks], fontsize=6.7)
+    ax1.set_yticklabels([t[0] for t in tasks], fontsize=5.8)
     ax1.invert_yaxis()
-    ax1.set_xlabel("Relative error (dimensionless)", fontsize=8.0, labelpad=2)
-    ax1.legend(loc="upper right", fontsize=6.0, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
+    ax1.set_xlabel("Relative residual (dimensionless)", fontsize=7.8, labelpad=2)
+    ax1.legend(loc="lower left", fontsize=5.3, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
     style_ax(ax1, grid_axis="x")
     panel_label(ax1, "(a)", x=-0.38, y=1.06)
 
@@ -1901,6 +1914,8 @@ def make_fig7():
         for r, jit in zip(pts, jitter):
             if r["ref_kind"] == "expt":
                 ax2.plot(r["z"], idx + jit, "o", color=dom_colors[idx], ms=4.7, alpha=0.92, mec="white", mew=0.45, zorder=4)
+            elif r["ref_kind"] == "tabulated":
+                ax2.plot(r["z"], idx + jit, "^", color=dom_colors[idx], ms=5.0, alpha=0.95, mec=DARK, mew=0.65, zorder=5)
             else:
                 ax2.plot(r["z"], idx + jit, "s", color=dom_colors[idx], mfc="white", ms=4.4, mew=1.15, zorder=4)
         if pts:
@@ -1922,14 +1937,15 @@ def make_fig7():
     n1 = sum(1 for r in srows if abs(r["z"]) <= 1.0)
     n2 = sum(1 for r in srows if abs(r["z"]) <= 2.0)
     rms_z = float(np.sqrt(np.mean([r["z"] ** 2 for r in srows])))
-    ax2.plot([], [], "o", color=DARK, ms=4.4, label=f"Expt. ref. ({counts['scalar_expt']})")
-    ax2.plot([], [], "s", color=DARK, mfc="white", ms=4.2, mew=1.1, label=f"Theory ref. ({counts['scalar_theory']})")
+    ax2.plot([], [], "o", color=DARK, ms=4.4, label=f"Expt./model ({counts['scalar_expt']})")
+    ax2.plot([], [], "^", color=DARK, ms=4.6, label=f"Tab. input ({counts.get('scalar_tabulated', 4)})")
+    ax2.plot([], [], "s", color=DARK, mfc="white", ms=4.2, mew=1.1, label=f"Theory/code ({counts['scalar_theory']})")
     ax2.legend(loc="upper left", bbox_to_anchor=(0.01, 0.99), fontsize=5.5, frameon=True, facecolor="white", edgecolor=BORDER, framealpha=0.95)
     ax2.text(
         0.50,
         0.025,
-        f"65/65 PASS (9 exact, 5 struct., 51 scalar)\n"
-        f"{n1}/51 in ±1σ ({100*n1/len(srows):.0f}%), {n2}/51 in ±2σ; rms z = {rms_z:.2f} (~2× conservative)",
+        f"65/65 CLI suite (9 exact, 5 struct., 51 scalar)\n"
+        f"{n1}/51 in ±1σ ({100*n1/len(srows):.0f}%), {n2}/51 in ±2σ; rms z = {rms_z:.2f} (heuristic widths)",
         transform=ax2.transAxes,
         fontsize=5.4,
         color=DARK,
@@ -2398,7 +2414,7 @@ def make_fig10():
                 edgecolor=DARK,
                 lw=0.7,
                 zorder=4,
-                label=r"Open-core $2v{+}3p1h/4p1h$" if i == 1 else None,
+                label=r"Open-core $2v{+}3p1h$" if i == 1 else None,
             )
         else:
             ax1.bar(
@@ -2437,7 +2453,7 @@ def make_fig10():
     ax1.set_xticks(x)
     ax1.set_xticklabels([c["label"] for c in clocks], fontsize=6.1)
     ax1.set_xlim(-0.62, 4.62)
-    ax1.set_ylim(-6.0, 21.8)
+    ax1.set_ylim(-6.0, 23.2)
     ax1.set_ylabel(r"$|d(^1S_0\mathrm{-}^1P_1)|$ error vs. expt. (%)")
     ax1.legend(
         loc="upper right",
@@ -2474,7 +2490,7 @@ def make_fig10():
 
     # Fr S1/2 point at x=7
     ax2.semilogy([7], [abs(bloch["fr223_s12"]["raw_err"])], "^", mfc="white", mec=PURPLE, mew=1.0, ms=4.8, zorder=4)
-    ax2.semilogy([7], [abs(bloch["fr223_s12"]["pp_err"])], "D", color=PURPLE, mec=DARK, mew=0.5, ms=4.5, zorder=5, label=r"$^{223}\mathrm{Fr}\;S_{1/2}$ +PP ($4.1{\times}10^{-4}$)")
+    ax2.semilogy([7], [abs(bloch["fr223_s12"]["pp_err"])], "D", color=PURPLE, mec=DARK, mew=0.5, ms=4.5, zorder=5, label=r"$^{223}\mathrm{Fr}\;S_{1/2}$ +PP ($4.2{\times}10^{-4}$)")
 
     # Arrows showing 3.5x-5.3x pp-cusp collapse on D3/2, D5/2 and Fr S1/2
     for idx_d in [3, 4]:
@@ -2541,9 +2557,9 @@ def make_fig10():
         "GREEN": GREEN,
     }
 
-    # Optical floor band (nuclear radius + 2-loop QED ~ 1e-5 to 1e-4) and actual CBS-EA-CCSD(T) I_s errors
-    limit_band(ax3, 1e-5, 1e-4, alpha=0.45)
-    ax3.text(145.0, 6.2e-5, r"Heavy-$Z$ nuclear/QED" + "\noptical floor", fontsize=4.8, color="#8C2D19", va="center", ha="right")
+    # Propagated heavy-Z nuclear charge-radius uncertainty band (4.0 ppm in 223Fr, 5.1 ppm in 226Ra+)
+    limit_band(ax3, 4.0e-6, 5.13e-6, alpha=0.55)
+    ax3.text(11.0, 3.55e-6, r"Fr/Ra$^+$ $r_{\mathrm{rms}}$ unc. ($4\text{–}5\,\mathrm{ppm}$)", fontsize=4.5, color="#8C2D19", va="top", ha="left")
 
     # Actual Table V optical I_s horizontal lines for Rb and Fr
     rb_opt = prec["optical_is_rel"]["87Rb"]

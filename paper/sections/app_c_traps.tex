@@ -33,21 +33,21 @@ For a Rydberg state $|0\rangle = |n l j\rangle$ in a $1064\,\mathrm{nm}$ tweezer
 \end{align}
 suffers severe truncation error because the leading $O(\omega^{-2})$ scalar sum and $O(\omega^{-1})$ vector sum rely on exact cancellation across all bound and continuum states \cite{topcu_2013_dynamic,patenotte_2026_absence}.
 
-We remove both truncation artifacts algebraically using two exact operator identities: the Thomas-Reiche-Kuhn sum rule $\frac{2}{3(2j+1)}\sum_k \Delta E_k |d_{0k}|^2 = 1$ for one valence electron, and the vanishing commutator $[r_a, r_b] = 0$, which forces $\sum_k s_k |d_{0k}|^2 = 0$ identically. Applying
+We remove the leading truncation artifacts using the local one-electron Thomas-Reiche-Kuhn sum rule $\frac{2}{3(2j+1)}\sum_k \Delta E_k |d_{0k}|^2 = 1$ (valid asymptotically for a high-$n$ outer Rydberg electron outside a compact core, up to $O(\nu^{-3})$ nonlocal exchange/core-penetration corrections) and the vanishing commutator $[r_a, r_b] = 0$, which forces $\sum_k s_k |d_{0k}|^2 = 0$. Applying
 \begin{align}
 \frac{\Delta E_k}{\Delta E_k^2 - \omega^2} &= -\frac{\Delta E_k}{\omega^2} + \frac{\Delta E_k^3}{\omega^2(\Delta E_k^2 - \omega^2)}, \\
 \frac{-\omega}{\Delta E_k^2 - \omega^2} &= \frac{1}{\omega} - \frac{\Delta E_k^2}{\omega(\Delta E_k^2 - \omega^2)}
 \end{align}
-yields rapidly convergent $O(\omega^{-4})$ scalar and $O(\omega^{-3})$ vector sums anchored to the exact free-electron ponderomotive limit $-1/\omega^2$:
+yields rapidly convergent $O(\omega^{-4})$ scalar and $O(\omega^{-3})$ vector sums anchored to the free-electron ponderomotive limit $-1/\omega^2$:
 \begin{align}
 \alpha_0(\omega) &= -\frac{1}{\omega^2} + \alpha_1^{\mathrm{core}}(0) + \frac{2}{3(2j+1)}\sum_k \frac{\Delta E_k^3 \, |d_{0k}|^2}{\omega^2(\Delta E_k^2 - \omega^2)}, \label{eq:pat_scalar} \\
 \alpha_v(\omega) &= -\sum_k s_k \frac{\Delta E_k^2 \, |d_{0k}|^2}{\omega(\Delta E_k^2 - \omega^2)}. \label{eq:pat_vector}
 \end{align}
-Because the numerators carry extra factors of $\Delta E_k^2 \sim n^{-6}$, Eqs.~\eqref{eq:pat_scalar} and \eqref{eq:pat_vector} converge to five significant digits already at $\Delta n = 2$.
+Because the numerators carry extra factors of $\Delta E_k^2 \sim n^{-6}$, the scalar polarizability Eq.~\eqref{eq:pat_scalar} stabilizes to six digits already at $\Delta n = 2$ ($-536.2441\,a_0^3$). For the tiny vector polarizability Eq.~\eqref{eq:pat_vector}, the subtraction suppresses the spurious $2.1\times 10^4\,a_0^3$ truncation blowup by more than six orders of magnitude down to $|\alpha_v| < 3\times 10^{-3}\,a_0^3$, though the small residual remainder still drifts and flips sign across finite windows ($-2.55\times 10^{-3}$ at $\Delta n = 2$, $-1.72\times 10^{-4}$ at $\Delta n = 14$, $+4.38\times 10^{-4}\,a_0^3$ at $\Delta n = 22$) because of the omitted bound-continuum tail.
 
 \subsection{Three-dimensional paraxial ponderomotive tweezer averaging}
 
-When the Rydberg outer turning-point radius $2n^2 a_0$ approaches the laser waist $w_0$, the valence electron samples a spatially varying intensity $I(\mathbf{r}_{\mathrm{atom}} + \mathbf{r}_e)$ while the compact ionic core remains at $\mathbf{r}_{\mathrm{atom}}$ \cite{wilson_2019_trapping}. For a paraxial beam of waist $w_0$, Rayleigh range $z_R = \pi w_0^2 / \lambda$, and spot size $w(z) = w_0 \sqrt{1 + (z/z_R)^2}$, the normalized intensity profiles $f(\rho, z) = I(\rho, z)/I_{\mathrm{peak}}$ for a fundamental Gaussian ($\mathrm{TEM}_{00}$) beam and a hollow Laguerre-Gaussian doughnut ($\mathrm{LG}_{01}$) beam are
+When the Rydberg outer turning-point radius $2n^2 a_0$ approaches the laser waist $w_0$, the valence electron samples a spatially varying intensity $I(\mathbf{r}_{\mathrm{atom}} + \mathbf{r}_e)$ while the compact ionic core remains at $\mathbf{r}_{\mathrm{atom}}$ \cite{wilson_2019_trapping}. Within the paraxial scalar-beam approximation of waist $w_0$, Rayleigh range $z_R = \pi w_0^2 / \lambda$, and spot size $w(z) = w_0 \sqrt{1 + (z/z_R)^2}$ (noting that at tight waists such as $w_0 = 0.8\,\mu\mathrm{m}$ and $\lambda = 1.064\,\mu\mathrm{m}$, the paraxial parameter $\lambda/(\pi w_0) \approx 0.42$ implies non-paraxial vector-field corrections should be assessed for hardware trap designs, and radial dark-center barriers alone do not guarantee full 3D axial confinement without evaluating the axial potential and Hessian), the normalized intensity profiles $f(\rho, z) = I(\rho, z)/I_{\mathrm{peak}}$ for a fundamental Gaussian ($\mathrm{TEM}_{00}$) beam and a hollow Laguerre-Gaussian doughnut ($\mathrm{LG}_{01}$) beam are
 \begin{align}
 f_{\mathrm{Gauss}}(\rho, z) &= \frac{w_0^2}{w(z)^2} \exp\!\left(-\frac{2\rho^2}{w(z)^2}\right), \\
 f_{\mathrm{LG}_{01}}(\rho, z) &= e\,\frac{w_0^2}{w(z)^2}\left(\frac{2\rho^2}{w(z)^2}\right)\exp\!\left(-\frac{2\rho^2}{w(z)^2}\right),

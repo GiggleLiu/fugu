@@ -4,8 +4,9 @@
     "exact_invariants": 9,
     "structural_refusal": 5,
     "scalar_total": 51,
-    "scalar_expt": 31,
-    "scalar_theory": 20
+    "scalar_expt": 27,
+    "scalar_theory": 20,
+    "scalar_tabulated": 4
   },
   "scalar_rows": [
     {
@@ -24,22 +25,22 @@
       "name": "87Rb F=2 tune-out",
       "ref_kind": "expt",
       "domain": "Traps",
-      "pred": 790.0317,
-      "ref": 790.03239,
+      "pred": 790.03168,
+      "ref": 790.032326,
       "u_pred": 0.002,
-      "u_ref": 3e-05,
-      "z": -0.34496119402999365
+      "u_ref": 3.2e-05,
+      "z": -0.32295866391666866
     },
     {
       "id": 5,
       "name": "87Rb 70S C6",
       "ref_kind": "theory",
       "domain": "Pair",
-      "pred": 862.6,
-      "ref": 862.65,
-      "u_pred": 12.94,
+      "pred": 862.60166,
+      "ref": 862.64,
+      "u_pred": 4.52743,
       "u_ref": 0.0,
-      "z": -0.003863987635236053
+      "z": -0.008468380516087119
     },
     {
       "id": 6,
@@ -55,7 +56,7 @@
     {
       "id": 7,
       "name": "87Rb 70S E_bind",
-      "ref_kind": "expt",
+      "ref_kind": "tabulated",
       "domain": "Rydberg",
       "pred": 24.5417,
       "ref": 24.5417,
@@ -244,16 +245,16 @@
       "name": "39K 4S1/2 tune-out",
       "ref_kind": "expt",
       "domain": "Traps",
-      "pred": 768.9705,
-      "ref": 768.971,
+      "pred": 768.97054,
+      "ref": 768.9712,
       "u_pred": 0.002,
-      "u_ref": 0.001,
-      "z": -0.22360679774469136
+      "u_ref": 0.0015,
+      "z": -0.26399999997011037
     },
     {
       "id": 25,
       "name": "88Sr clock magic (tab)",
-      "ref_kind": "expt",
+      "ref_kind": "tabulated",
       "domain": "Divalent",
       "pred": 813.4225,
       "ref": 813.428,
@@ -264,7 +265,7 @@
     {
       "id": 26,
       "name": "174Yb clock magic (tab)",
-      "ref_kind": "expt",
+      "ref_kind": "tabulated",
       "domain": "Divalent",
       "pred": 759.3534,
       "ref": 759.354,
@@ -330,7 +331,7 @@
     {
       "id": 33,
       "name": "87Rb 5S-6P3/2 ladder nm",
-      "ref_kind": "expt",
+      "ref_kind": "tabulated",
       "domain": "Rydberg",
       "pred": 420.299,
       "ref": 420.298,
@@ -431,11 +432,11 @@
       "name": "87Rb 53D3/2 order-5 V(4um)",
       "ref_kind": "theory",
       "domain": "Pair",
-      "pred": -3.561,
+      "pred": -3.54855,
       "ref": -3.476,
-      "u_pred": 0.108,
+      "u_pred": 0.132,
       "u_ref": 0.0,
-      "z": -0.7870370370370368
+      "z": -0.549621212121213
     },
     {
       "id": 47,
