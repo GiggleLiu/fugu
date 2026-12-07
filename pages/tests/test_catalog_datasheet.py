@@ -109,6 +109,19 @@ class RenderSpeciesTest(unittest.TestCase):
         out = run_js("renderSpecies(sp)", sp=fixture("138Ba.json"))
         self.assertIn("zero-shot CI+RPA unavailable: no clock magic crossing bracketed", out)
 
+    def test_hyperfine_series_shows_index_and_nu_not_defect(self):
+        out = run_js("renderRydberg(sp)", sp=fixture("171Yb.json"))
+        self.assertIn("<th>index</th>", out)
+        self.assertIn("ν", out)
+        self.assertIn("30.519", out)
+        self.assertNotIn("δ", out)
+        self.assertNotIn("<th>n</th>", out)
+
+    def test_even_series_keeps_n_and_defect(self):
+        out = run_js("renderRydberg(sp)", sp=fixture("88Sr.json"))
+        self.assertIn("<th>n</th>", out)
+        self.assertIn("δ", out)
+
     def test_old_schema_renders_empty_state(self):
         empty = run_js("EMPTY_STATE")
         self.assertTrue(empty)

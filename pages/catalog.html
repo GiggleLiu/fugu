@@ -425,6 +425,7 @@ const QTY_LABEL = {
   branching_ratio: "Branching ratio",
   reduced_e2_ea02: "⟨‖Q‖⟩",
   quantum_defect: "δ",
+  nu: "ν",
   tau_0k_us: "τ (0 K)",
   tau_300k_us: "τ (300 K)",
   c6_ghz_um6: "C<sub>6</sub>",
@@ -630,9 +631,12 @@ function renderRydberg(sp) {
     const rows = (t.rows || []).map(r => ({ label: String(r.n), cells: r.cells, omitted: r.omitted }));
     const inter = t.intermediate && t.intermediate !== "n/a" ? prettyState(t.intermediate) : null;
     const headOf = id => (id === "reduced_e1_ea0" && inter ? `⟨${inter}‖d‖n⟩` : (QTY_LABEL[id] || esc(id)));
+    // Hyperfine F series: the row number is a root index, not a principal quantum number; ν is the effective one.
+    const hf = /_F=/.test(String(t.series));
     return card(`${prettySeries(t.series)} Rydberg series`,
-      `Semi-empirical: energies from measured quantum defects or MQDT fits.${inter ? ` Dipole to ${inter}.` : ""} C₆ from the pair-state sum.`,
-      dataTable(rows, { head: "n", headOf, scroll: true }));
+      `Semi-empirical: energies from measured quantum defects or MQDT fits.${inter ? ` Dipole to ${inter}.` : ""} C₆ from the pair-state sum.`
+        + (hf ? " Rows are numbered by root index; ν is the effective principal quantum number of that root." : ""),
+      dataTable(rows, { head: hf ? "index" : "n", headOf, scroll: true }));
   });
   const curve = (sp.pair_curve || []).filter(p => Number.isFinite(p.r_um) && Number.isFinite(p.energy_shift_mhz));
   if (curve.length > 1) {

@@ -282,7 +282,7 @@ fn hyperfine_row(hf: &HyperfineMqdtAtom, series: &str, f: f64, n: usize) -> Seri
     let lv = match hf.find_level(0, f, None, n) {
         Ok(lv) => lv,
         Err(e) => {
-            for q in ["binding_energy_cm", "quantum_defect", "c6_ghz_um6"] {
+            for q in ["binding_energy_cm", "nu", "c6_ghz_um6"] {
                 row.skip(q, &format!("level unavailable: {e}"));
             }
             return row.finish();
@@ -296,14 +296,9 @@ fn hyperfine_row(hf: &HyperfineMqdtAtom, series: &str, f: f64, n: usize) -> Seri
         "binding_energy_cm",
         Ok((lv.binding_energy_cm, Some(lu.binding_energy_cm_unc))),
     );
-    // Effective quantum defect n - nu; no command prints it.
-    row.put(
-        "quantum_defect",
-        "",
-        format!("fugu level {sp} {lab} --json"),
-        "",
-        Ok((n as f64 - lv.nu, None)),
-    );
+    // `n` is a root index of the F series, not a principal quantum number, so the row carries
+    // the effective principal quantum number nu that `fugu level` prints, not a defect n - nu.
+    row.put("nu", "", format!("fugu level {sp} {lab} --json"), "nu", Ok((lv.nu, None)));
     let mut cfg =
         HyperfinePairConfig::homonuclear(&lv, -lv.f, 0.0, 0.0, PAIR_R_UM, PAIR_R_UM, 1, 2.0);
     cfg.dn = PAIR_DN;
@@ -524,6 +519,18 @@ mod tests {
         assert!(t.iter().all(|t| t.series.contains("F=") && t.intermediate == "n/a"));
         let c = cell(&t, "S_F=1/2", 65, "c6_ghz_um6");
         assert!(c.cmd.contains("65_F1/2"));
+        // The F-series `n` is a root index, so the row carries nu (printed by `fugu level`), not
+        // a meaningless n - nu defect.
+        let nu = cell(&t, "S_F=1/2", 65, "nu");
+        assert_eq!(nu.json_path, "nu");
+        assert!(nu.cmd.starts_with("fugu level 171Yb 65_F1/2"));
+        assert!(nu.value > 20.0 && nu.value < 100.0);
+        for tab in &t {
+            for row in &tab.rows {
+                assert!(row.cells.iter().all(|c| !c.key.ends_with(".quantum_defect")));
+                assert!(row.omitted.iter().all(|(q, _)| q != "quantum_defect"));
+            }
+        }
     }
 
     #[test]
