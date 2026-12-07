@@ -134,6 +134,20 @@ class RenderSpeciesTest(unittest.TestCase):
         self.assertIn("<th>n</th>", out)
         self.assertIn("δ", out)
 
+    def test_empty_sections_show_their_recorded_reason(self):
+        sp = dict(fixture("87Rb.json"), levels=[], transitions=[], rydberg=[], section_omitted={
+            "levels": "no low-lying level set: species has no quantum-defect data",
+            "transitions": "no transitions: the low-lying level set is empty",
+            "rydberg": "no Rydberg series: they are built on the low-lying level set, which is empty",
+        })
+        out = run_js("renderSpecies(sp)", sp=sp)
+        for why in sp["section_omitted"].values():
+            self.assertIn(why, out)
+
+    def test_ion_rydberg_message_unchanged_without_reason(self):
+        out = run_js("renderSpecies(sp)", sp=fixture("40Cap.json"))
+        self.assertIn("Ions get levels", out)
+
     def test_old_schema_renders_empty_state(self):
         empty = run_js("EMPTY_STATE")
         self.assertTrue(empty)

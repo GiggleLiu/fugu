@@ -398,6 +398,22 @@ fn catalog_export_writes_datasheet_v1() {
 }
 
 #[test]
+fn catalog_records_why_empty_sections_are_empty() {
+    let dir = export_dir("empty", "1H,87Rb,40Ca+", "35");
+    let h = read_json(&dir.join("1H.json"));
+    assert!(h["levels"].as_array().unwrap().is_empty());
+    let why = &h["section_omitted"];
+    assert!(why["levels"].as_str().unwrap().contains("no quantum-defect data"), "{why}");
+    assert!(why["transitions"].as_str().is_some_and(|s| !s.is_empty()), "{why}");
+    assert!(why["rydberg"].as_str().is_some_and(|s| !s.is_empty()), "{why}");
+    // Populated sections and ions (no Rydberg section by design) record nothing.
+    assert!(read_json(&dir.join("87Rb.json"))["section_omitted"].as_object().unwrap().is_empty());
+    let ca = read_json(&dir.join("40Cap.json"));
+    assert!(ca["section_omitted"].get("rydberg").is_none());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn catalog_csv_quotes_commas() {
     let dir = export_dir("csv", "87Rb", "10");
     let sheet = read_json(&dir.join("87Rb.json"));

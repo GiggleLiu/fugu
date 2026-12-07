@@ -118,13 +118,12 @@ pub fn one_valence_levels(
                         let unc = alkali_level_unc(&atom.data, &lv).binding_energy_cm_unc;
                         let cal = atom.level(st.n, st.l, st.j);
                         let ref_unc = alkali_level_unc(&atom.data, &cal).binding_energy_cm_unc;
-                        let reference = anchor_source(atom, &st).map(|citation| {
-                            super::cell::Reference {
+                        let reference =
+                            anchor_source(atom, &st).map(|citation| super::cell::Reference {
                                 value: cal.binding_energy_cm,
                                 unc: Some(ref_unc),
                                 citation,
-                            }
-                        });
+                            });
                         cells.push(
                             Cell {
                                 key: format!("levels.{}.binding_energy_cm", st.label),

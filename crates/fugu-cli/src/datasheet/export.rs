@@ -46,6 +46,8 @@ struct Sheet {
     pol: PolSection,
     rydberg: Vec<SeriesTable>,
     pair_curve: Vec<(f64, f64)>,
+    /// `(section, reason)` for every section that came out empty (ions have no Rydberg section).
+    section_omitted: Vec<(&'static str, String)>,
     /// File name (under `cores/`) of the relativistic core, for the WASM calculator.
     core_file: Option<String>,
 }
@@ -127,6 +129,9 @@ impl Sheet {
             },
             "rydberg": rydberg,
             "pair_curve": pair,
+            "section_omitted": self.section_omitted.iter()
+                .map(|(sec, why)| (sec.to_string(), json!(why)))
+                .collect::<serde_json::Map<_, _>>(),
         }))
     }
 
@@ -153,9 +158,7 @@ impl Sheet {
     fn pol_cells(&self) -> Vec<Flat<'_>> {
         let mut v: Vec<Flat<'_>> =
             self.pol.cells.iter().map(|c| Flat::cell(c.key.clone(), c)).collect();
-        v.extend(
-            self.pol.omitted.iter().map(|(q, why)| Flat::omitted(q.clone(), q.clone(), why)),
-        );
+        v.extend(self.pol.omitted.iter().map(|(q, why)| Flat::omitted(q.clone(), q.clone(), why)));
         v
     }
 
@@ -271,6 +274,53 @@ fn csv(rows: &[Flat<'_>]) -> String {
     out
 }
 
+/// Why each empty section is empty, so the page never shows a bare empty table.
+fn empty_section_reasons(
+    data: &AtomData,
+    levels: &[LevelRow],
+    transitions: &[TransitionRow],
+    rydberg: &[SeriesTable],
+) -> Vec<(&'static str, String)> {
+    let cause = if data.is_one_valence() {
+        data.quantum_defects
+            .as_ref()
+            .is_none_or(|q| q.low_n_anchors.is_empty())
+            .then_some("species has no quantum-defect data")
+    } else {
+        data.mqdt
+            .as_ref()
+            .is_none_or(|m| m.low_n_levels_cm.is_empty())
+            .then_some("species has no MQDT level table")
+    };
+    let mut out = Vec::new();
+    if levels.is_empty() {
+        out.push((
+            "levels",
+            match cause {
+                Some(c) => format!("no low-lying level set: {c}"),
+                None => "no levels could be computed".to_string(),
+            },
+        ));
+    }
+    if transitions.is_empty() {
+        let why = match (levels.is_empty(), data.is_one_valence()) {
+            (true, _) => "no transitions: the low-lying level set is empty",
+            (false, true) => "no transitions: no allowed E1/E2 pair among the level set",
+            (false, false) => "no transitions: they come from zero-shot CI+RPA, which is unavailable for this species",
+        };
+        out.push(("transitions", why.to_string()));
+    }
+    if rydberg.is_empty() && data.z_net <= 1 {
+        let why = if levels.is_empty() {
+            "no Rydberg series: they are built on the low-lying level set, which is empty"
+        } else {
+            "no Rydberg series could be computed"
+        };
+        out.push(("rydberg", why.to_string()));
+    }
+    out
+}
+
 fn build(
     name: &str,
     refs: &RefTable,
@@ -294,7 +344,8 @@ fn build(
     };
     let rydberg = rydberg_series(&data, cache, n_step)?;
     let pair_curve = representative_pair_curve(&data, cache);
-    Ok(Sheet { data, levels, transitions, pol, rydberg, pair_curve, core_file })
+    let section_omitted = empty_section_reasons(&data, &levels, &transitions, &rydberg);
+    Ok(Sheet { data, levels, transitions, pol, rydberg, pair_curve, section_omitted, core_file })
 }
 
 /// Write the solved core once per (Z, charge, grid) for the WASM calculator; returns its file name.

@@ -511,8 +511,14 @@ const sectionNotes = omitted => (omitted && omitted.length)
   ? `<ul class="notes">${omitted.map(o => `<li><strong>${esc(o.quantity)}</strong> not computed: ${esc(o.reason)}</li>`).join("")}</ul>`
   : "";
 
+/** The export's recorded reason a whole section is empty ("section_omitted" is absent in older exports). */
+const sectionReason = (sp, sec) => {
+  const why = sp.section_omitted && sp.section_omitted[sec];
+  return why ? ` ${esc(why)}.` : "";
+};
+
 function renderLevels(sp) {
-  if (!sp.levels.length) return card("Levels", "", emptyP(`No levels exported for ${esc(sp.species)}.`));
+  if (!sp.levels.length) return card("Levels", "", emptyP(`No levels exported for ${esc(sp.species)}.${sectionReason(sp, "levels")}`));
   const rows = sp.levels.map(r => ({ label: prettyState(r.state), cells: r.cells, omitted: r.omitted }));
   return card("Levels",
     "Energies from fugu's ab initio solver (single-valence Dirac–Fock + core polarization; zero-shot CI+RPA for two-electron atoms). Lifetimes are E1 sums over fugu's matrix elements.",
@@ -522,7 +528,7 @@ function renderLevels(sp) {
 const transLabel = t => `${prettyState(t.lower)} → ${prettyState(t.upper)}`;
 
 function renderTransitions(sp) {
-  if (!sp.transitions.length) return card("Transitions", "", emptyP(`No transitions exported for ${esc(sp.species)}.`));
+  if (!sp.transitions.length) return card("Transitions", "", emptyP(`No transitions exported for ${esc(sp.species)}.${sectionReason(sp, "transitions")}`));
   const groups = [["e1", "Electric-dipole (E1) lines"], ["e2", "Electric-quadrupole (E2) lines"]];
   const other = uniq(sp.transitions.map(t => t.multipole)).filter(m => m !== "e1" && m !== "e2");
   for (const m of other) groups.push([m, `${esc(String(m).toUpperCase())} lines`]);
@@ -627,7 +633,7 @@ function renderRydberg(sp) {
   if (!tables.length) {
     return card("Rydberg states", "", emptyP(zNet > 1
       ? "Ions get levels, transitions and polarizability only; this catalog has no Rydberg tables for them."
-      : `No Rydberg tables exported for ${esc(sp.species)}.`));
+      : `No Rydberg tables exported for ${esc(sp.species)}.${sectionReason(sp, "rydberg")}`));
   }
   const parts = tables.map(t => {
     const rows = (t.rows || []).map(r => ({ label: String(r.n), cells: r.cells, omitted: r.omitted }));
