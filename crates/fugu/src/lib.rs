@@ -99,13 +99,14 @@ pub use dcb::ritz_qdt::{
 };
 pub use dcb::rpa4c::{Rpa4cSolution, Rpa4cWorkspace};
 pub use dcb::sigma_inf::{
-    c6_from_imag_curves_au, compute_dcb_ccsdpt_imag_pol_and_c6,
+    c6_from_imag_curves_au, compute_dcb_ccsdpt_imag_pol_and_c6, compute_dcb_convergence_ladder,
     compute_divalent_ion_ccsdpt_lambdas, compute_nuclear_radius_sensitivity,
-    run_tier1_monovalent_ccsdpt, run_tier1_monovalent_ccsdpt_with_rpa, solve_cbs_ccsdpt_channels,
-    solve_cbs_ccsdpt_states, try_run_tier1_monovalent_ccsdpt,
-    try_run_tier1_monovalent_ccsdpt_with_rpa, CbsSdptState, CcsdptDipoleBreakdown, DcbImagPolCurve,
-    EnergyMatched4cInput, EnergyMatched4cMonovalent, EnergyMatched4cPol, NuclearRadiusSensitivity,
-    SigmaInfConfig, SigmaInfEngine, Tier1CcsdptConfig, Tier1CcsdptSummary,
+    default_dcb_ladder_steps, run_tier1_monovalent_ccsdpt, run_tier1_monovalent_ccsdpt_with_rpa,
+    solve_cbs_ccsdpt_channels, solve_cbs_ccsdpt_states, try_run_tier1_monovalent_ccsdpt,
+    try_run_tier1_monovalent_ccsdpt_with_rpa, CbsSdptState, CcsdptDipoleBreakdown,
+    ConvergenceLadderStep, DcbConvergenceLadder, DcbImagPolCurve, EnergyMatched4cInput,
+    EnergyMatched4cMonovalent, EnergyMatched4cPol, NuclearRadiusSensitivity, SigmaInfConfig,
+    SigmaInfEngine, Tier1CcsdptConfig, Tier1CcsdptSummary,
 };
 pub use divalent::{DivalentAtom, DivalentLevel, DivalentPairConfig};
 pub use fields::{
@@ -137,4 +138,9 @@ pub use provenance::{CalculationProvenance, ElectronicDataSource, InputMode};
 pub use solve::{
     execute_solve_problem, HyperfinePolicy, ProblemSpecies, SelfEnergyModel, SolveMode,
     SolveOutput, SolveProblem, SolveTask, SolveTaskResult, TrainingLevel,
+};
+pub use uncertainty::{
+    compute_stratified_coverage, propagate_ritz_level_sigma, CoverageRecord,
+    ModelDiscrepancyStatus, PoleProximityStatus, ReferenceClass, StratumCoverage,
+    UncertaintyComponents,
 };

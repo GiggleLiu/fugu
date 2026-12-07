@@ -3662,6 +3662,118 @@ impl EnergyMatched4cMonovalent {
     }
 }
 
+/// One step `(l_cc, n_virt_cc, r_max_bohr)` on a 4c DCB numerical convergence ladder (Phase 6.1).
+#[derive(Debug, Clone, Serialize)]
+pub struct ConvergenceLadderStep {
+    pub l_cc: usize,
+    pub n_virt_cc: usize,
+    pub r_max_bohr: f64,
+    pub i_s_cm: f64,
+    pub d1_au: f64,
+    pub d2_au: f64,
+    pub alpha0_au: f64,
+    pub converged: bool,
+}
+
+/// Multi-step numerical convergence ladder for a four-component DCB+QED+CBS-EA-CCSD(T) solve.
+///
+/// Spreads report basis/truncation sensitivity ONLY (`uncertainty_kind =
+/// "numerical_truncation_sensitivity"`) and carry `ModelDiscrepancyUnquantified` so missing
+/// physics (such as omitted full iterative triples or QED self-energy higher orders) is never
+/// conflated with numerical discretization spread.
+#[derive(Debug, Clone, Serialize)]
+pub struct DcbConvergenceLadder {
+    pub z: u32,
+    pub z_net: u32,
+    pub uncertainty_kind: String,
+    pub model_discrepancy_status: crate::uncertainty::ModelDiscrepancyStatus,
+    pub steps: Vec<ConvergenceLadderStep>,
+    pub i_s_spread_cm: f64,
+    pub i_s_last_step_cm: f64,
+    pub d1_spread_au: f64,
+    pub d2_spread_au: f64,
+    pub alpha0_spread_au: f64,
+    pub nuclear_radius_sensitivity: Option<NuclearRadiusSensitivity>,
+}
+
+/// Default three-step `(l_cc, n_virt_cc, r_max_bohr)` ladder for fast numerical sensitivity checks.
+pub fn default_dcb_ladder_steps() -> Vec<(usize, usize, f64)> {
+    vec![(3, 14, 40.0), (4, 18, 45.0), (5, 22, 50.0)]
+}
+
+/// Evaluate a 4c DCB numerical convergence ladder over successive `(l_cc, n_virt_cc, r_max_bohr)`
+/// configurations in one call, explicitly labeling the spread as numerical/truncation sensitivity.
+pub fn compute_dcb_convergence_ladder(
+    z: u32,
+    mass_number_a: Option<u32>,
+    z_net: u32,
+    ladder_steps: &[(usize, usize, f64)],
+) -> Result<DcbConvergenceLadder> {
+    anyhow::ensure!(
+        ladder_steps.len() >= 2,
+        "convergence ladder requires at least 2 (l_cc, n_virt_cc, r_max) steps"
+    );
+    let mut steps = Vec::with_capacity(ladder_steps.len());
+    let mut last_df: Option<DiracFockAtom> = None;
+
+    for &(l_cc, n_virt_cc, r_max) in ladder_steps {
+        let mut dcb_cfg = crate::dcb::dirac_fock::DcbConfig::standard(z, mass_number_a, z_net);
+        dcb_cfg.r_max = r_max;
+        dcb_cfg.n_spans = if r_max <= 42.0 {
+            30
+        } else if r_max <= 47.0 {
+            34
+        } else {
+            38
+        };
+        dcb_cfg.order_k = 8;
+        dcb_cfg.n_gauss = 9;
+        dcb_cfg.l_max = l_cc + 1;
+        let df = DiracFockAtom::solve(dcb_cfg);
+        let ccsd_cfg = Tier1CcsdptConfig { l_cc, n_virt_cc, ..Tier1CcsdptConfig::default() };
+        let sum = try_run_tier1_monovalent_ccsdpt(&df, &ccsd_cfg)?;
+        steps.push(ConvergenceLadderStep {
+            l_cc,
+            n_virt_cc,
+            r_max_bohr: r_max,
+            i_s_cm: -sum.s_state.e_final_au * HA_TO_CM,
+            d1_au: sum.d1.d_ccsdpt_au.abs(),
+            d2_au: sum.d2.d_ccsdpt_au.abs(),
+            alpha0_au: sum.alpha0_ccsdpt_au,
+            converged: sum.scf_converged && sum.rpa_converged && sum.ccsd_converged,
+        });
+        last_df = Some(df);
+    }
+
+    let spread = |vals: &[f64]| -> f64 {
+        let lo = vals.iter().copied().fold(f64::INFINITY, f64::min);
+        let hi = vals.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        (hi - lo).max(0.0)
+    };
+    let is_vals: Vec<f64> = steps.iter().map(|s| s.i_s_cm).collect();
+    let d1_vals: Vec<f64> = steps.iter().map(|s| s.d1_au).collect();
+    let d2_vals: Vec<f64> = steps.iter().map(|s| s.d2_au).collect();
+    let a0_vals: Vec<f64> = steps.iter().map(|s| s.alpha0_au).collect();
+    let n = steps.len();
+    let i_s_last_step_cm = (steps[n - 1].i_s_cm - steps[n - 2].i_s_cm).abs();
+    let nuc = last_df.as_ref().and_then(|df| compute_nuclear_radius_sensitivity(df, mass_number_a));
+
+    Ok(DcbConvergenceLadder {
+        z,
+        z_net,
+        uncertainty_kind: "numerical_truncation_sensitivity".to_string(),
+        model_discrepancy_status:
+            crate::uncertainty::ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
+        steps,
+        i_s_spread_cm: spread(&is_vals),
+        i_s_last_step_cm,
+        d1_spread_au: spread(&d1_vals),
+        d2_spread_au: spread(&d2_vals),
+        alpha0_spread_au: spread(&a0_vals),
+        nuclear_radius_sensitivity: nuc,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

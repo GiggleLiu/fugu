@@ -3880,37 +3880,149 @@ fn main() -> Result<()> {
                 });
             }
 
+            #[derive(Serialize)]
+            struct VerifiedCheckRow {
+                command: String,
+                name: String,
+                measured: String,
+                reference: String,
+                tolerance: String,
+                ref_class: fugu::ReferenceClass,
+                pass: bool,
+            }
+            let classify_verify_reference =
+                |cmd: &str, name: &str, reference: &str| -> fugu::ReferenceClass {
+                    let r = reference.to_ascii_lowercase();
+                    let n = name.to_ascii_lowercase();
+                    if r.contains("exact")
+                        || r.contains("unitarity")
+                        || r.contains("refused")
+                        || r.contains("invariance")
+                        || r.contains("parity")
+                        || r.contains("analytical")
+                        || r.contains("2× single")
+                        || r.contains("zero-shot")
+                        || n.contains("exact")
+                        || n.contains("unitarity")
+                        || cmd == "seaton"
+                    {
+                        fugu::ReferenceClass::ExactIdentity
+                    } else if r.contains("arc")
+                        || r.contains(" th ")
+                        || r.contains(" th(")
+                        || r.contains("pairint")
+                        || r.contains("safronova")
+                        || r.contains("peper")
+                        || r.contains("kuroda")
+                        || r.contains("mqdt")
+                        || r.contains("patenotte")
+                        || r.contains("theory")
+                        || r.contains("vaillant")
+                        || r.contains("johnson")
+                        || r.contains("drake")
+                        || r.contains("mitroy")
+                        || r.contains("beterov")
+                        || r.contains("sibalic")
+                        || r.contains("beloy")
+                        || r.contains("derevianko")
+                        || r.contains("porsev")
+                        || r.contains("lehec")
+                        || r.contains("ci")
+                        || r.contains("rpa")
+                        || r.contains("match")
+                        || r.contains("bottle")
+                        || n.contains("4he")
+                        || n.contains("fit")
+                    {
+                        fugu::ReferenceClass::Theoretical
+                    } else {
+                        fugu::ReferenceClass::Experimental
+                    }
+                };
+            let rows: Vec<VerifiedCheckRow> = items
+                .into_iter()
+                .map(|it| {
+                    let ref_class = classify_verify_reference(&it.command, &it.name, &it.reference);
+                    VerifiedCheckRow {
+                        command: it.command,
+                        name: it.name,
+                        measured: it.measured,
+                        reference: it.reference,
+                        tolerance: it.tolerance,
+                        ref_class,
+                        pass: it.pass,
+                    }
+                })
+                .collect();
+
             if cli.json {
-                println!("{}", serde_json::to_string_pretty(&items)?);
+                println!("{}", serde_json::to_string_pretty(&rows)?);
             } else {
-                let n_pass = items.iter().filter(|i| i.pass).count();
+                let n_pass = rows.iter().filter(|i| i.pass).count();
                 println!(
                     "Built-in physics verification ({}/{}, {})",
                     n_pass,
-                    items.len(),
+                    rows.len(),
                     if *all {
                         "full user-case suite"
                     } else {
                         "core suite; pass --all for full suite"
                     }
                 );
-                println!("────────────────────────────────────────────────────────────────────────────────────────────");
+                println!("────────────────────────────────────────────────────────────────────────────────────────────────────────");
                 println!(
-                    "  {:<10} {:<29} {:<20} {:<32} {:<6}",
-                    "command", "check", "measured", "reference", "status"
+                    "  {:<10} {:<29} {:<20} {:<32} {:<14} {:<6}",
+                    "command", "check", "measured", "reference", "ref_class", "status"
                 );
-                for it in &items {
+                for it in &rows {
+                    let cls_lbl = match it.ref_class {
+                        fugu::ReferenceClass::Experimental => "experimental",
+                        fugu::ReferenceClass::Theoretical => "theoretical",
+                        fugu::ReferenceClass::ExactIdentity => "exact_identity",
+                    };
                     println!(
-                        "  {:<10} {:<29} {:<20} {:<32} {:<6}",
+                        "  {:<10} {:<29} {:<20} {:<32} {:<14} {:<6}",
                         it.command,
                         it.name,
                         it.measured,
                         it.reference,
+                        cls_lbl,
                         if it.pass { "PASS" } else { "FAIL" }
                     );
                 }
+                let mut exp_p = 0usize;
+                let mut exp_n = 0usize;
+                let mut th_p = 0usize;
+                let mut th_n = 0usize;
+                let mut id_p = 0usize;
+                let mut id_n = 0usize;
+                for it in &rows {
+                    match it.ref_class {
+                        fugu::ReferenceClass::Experimental => {
+                            exp_n += 1;
+                            if it.pass {
+                                exp_p += 1;
+                            }
+                        }
+                        fugu::ReferenceClass::Theoretical => {
+                            th_n += 1;
+                            if it.pass {
+                                th_p += 1;
+                            }
+                        }
+                        fugu::ReferenceClass::ExactIdentity => {
+                            id_n += 1;
+                            if it.pass {
+                                id_p += 1;
+                            }
+                        }
+                    }
+                }
+                println!(
+                    "Stratified pass rates: experimental {exp_p}/{exp_n}, theoretical {th_p}/{th_n}, exact_identity {id_p}/{id_n}"
+                );
             }
-            if items.iter().any(|it| !it.pass) {
+            if rows.iter().any(|it| !it.pass) {
                 std::process::exit(1);
             }
         }

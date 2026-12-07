@@ -6,19 +6,165 @@
 //! truncation, finite dipole-dipole pair basis mixing, and odd-isotope hyperfine
 //! structure in divalent atoms).
 
-use serde::Serialize;
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
 
 use crate::alkali::{
     AlkaliAtom, AlkaliLevel, PolarizabilityResult, TuneOutResult, TweezerPolarizabilityResult,
 };
-use crate::atoms::AtomData;
+use crate::atoms::{AtomData, SeriesSource};
 use crate::ci_rpa::CiRpaResult;
-use crate::constants::CM_TO_GHZ;
+use crate::constants::{l_letter, CM_TO_GHZ};
 use crate::divalent::DivalentLevel;
 use crate::fields::{LifetimeResult, SinglePhotonDriveResult, StarkResult, ZeemanResult};
 use crate::hyperfine_mqdt::HyperfineMqdtLevel;
 use crate::mqdt_fit::MqdtFitResult;
 use crate::pair::{ForsterScanResult, PairInteractionResult};
+
+/// Honest epistemic status of an uncertainty estimate (Phase 6.3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ModelDiscrepancyStatus {
+    /// Calibrated against independent experimental holdout residuals.
+    Calibrated,
+    /// Propagated analytically from declared spectroscopic/nuclear input uncertainties only.
+    DerivedInputOnly,
+    /// Combines numerical/truncation sensitivity and input uncertainty propagation.
+    NumericalPlusInput,
+    /// Omitted physics (e.g. core-hole sectors, higher-order triples, uncalibrated QED) is not
+    /// yet quantitatively calibrated; reported sigma covers numerical/input sensitivity only.
+    ModelDiscrepancyUnquantified,
+}
+
+/// Root-sensitivity and pole-proximity status for multichannel MQDT levels (Phase 6.2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PoleProximityStatus {
+    /// Isolated open-channel state well away from perturber poles (`closed_mix < 5%`).
+    Clear,
+    /// Moderately mixed state near an avoided perturber crossing (`5% <= closed_mix < 25%`).
+    NearPerturberCrossing,
+    /// Strongly perturbed state near a closed-channel pole/branch change (`closed_mix >= 25%`).
+    UnresolvedNearPole,
+}
+
+/// Decomposed physical uncertainty budget (Phase 6.1–6.3).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UncertaintyComponents {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub input_unc: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub numerical_unc: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub truncation_unc: Option<f64>,
+    pub model_discrepancy_status: ModelDiscrepancyStatus,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pole_proximity: Option<PoleProximityStatus>,
+}
+
+/// Reference provenance class for stratified verification & coverage reporting (Phase 6.5).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ReferenceClass {
+    Experimental,
+    Theoretical,
+    ExactIdentity,
+}
+
+/// One evaluated residual record for stratified R4-aligned coverage scoring.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoverageRecord {
+    pub label: String,
+    pub ref_class: ReferenceClass,
+    pub predicted: f64,
+    pub reference: f64,
+    pub sigma: f64,
+}
+
+/// Per-stratum residual and proper-interval-score coverage summary (Phase 6.5).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StratumCoverage {
+    pub count: usize,
+    pub z_rms: f64,
+    pub coverage_1sigma: f64,
+    pub coverage_2sigma: f64,
+    /// Mean proper 95% Winkler / Gneiting-Raftery interval score (lower is better; penalizes both
+    /// overconfident misses and gratuitously inflated intervals).
+    pub mean_interval_score_95: f64,
+}
+
+/// Propagate correlated Ritz quantum-defect uncertainty `sigma_mu` and ionization threshold
+/// uncertainty `sigma_ip_cm` (with correlation coefficient `corr_rho in [-1, 1]`) onto the
+/// Rydberg binding energy `E_b = Z_net^2 * R_mu / nu^2` (`cm^-1`).
+pub fn propagate_ritz_level_sigma(
+    z_net: f64,
+    r_mu_cm: f64,
+    nu: f64,
+    sigma_mu: f64,
+    sigma_ip_cm: f64,
+    corr_rho: f64,
+) -> f64 {
+    let nu_eff = nu.max(0.8);
+    let de_dmu = 2.0 * z_net * z_net * r_mu_cm / nu_eff.powi(3);
+    let s_mu = (de_dmu * sigma_mu.max(0.0)).abs();
+    let s_ip = sigma_ip_cm.max(0.0);
+    let rho = corr_rho.clamp(-1.0, 1.0);
+    let var = (s_mu * s_mu + s_ip * s_ip + 2.0 * rho * s_mu * s_ip).max(0.0);
+    var.sqrt()
+}
+
+/// Compute stratified RMS standardized residuals, 1-sigma / 2-sigma empirical coverage, and proper
+/// 95% interval scores grouped by [`ReferenceClass`] (Phase 6.5).
+pub fn compute_stratified_coverage(
+    records: &[CoverageRecord],
+) -> BTreeMap<ReferenceClass, StratumCoverage> {
+    let mut grouped: BTreeMap<ReferenceClass, Vec<&CoverageRecord>> = BTreeMap::new();
+    for r in records {
+        if r.predicted.is_finite()
+            && r.reference.is_finite()
+            && r.sigma.is_finite()
+            && r.sigma > 0.0
+        {
+            grouped.entry(r.ref_class).or_default().push(r);
+        }
+    }
+    let alpha = 0.05_f64;
+    let z95 = 1.959963984540054_f64;
+    let mut out = BTreeMap::new();
+    for (cls, grp) in grouped {
+        let n = grp.len() as f64;
+        let mut z2_sum = 0.0;
+        let mut in1 = 0usize;
+        let mut in2 = 0usize;
+        let mut is95_sum = 0.0;
+        for r in &grp {
+            let err = (r.predicted - r.reference).abs();
+            let z = err / r.sigma;
+            z2_sum += z * z;
+            if z <= 1.0 {
+                in1 += 1;
+            }
+            if z <= 2.0 {
+                in2 += 1;
+            }
+            let half_w = z95 * r.sigma;
+            let excess = (err - half_w).max(0.0);
+            is95_sum += 2.0 * half_w + (2.0 / alpha) * excess;
+        }
+        out.insert(
+            cls,
+            StratumCoverage {
+                count: grp.len(),
+                z_rms: (z2_sum / n).sqrt(),
+                coverage_1sigma: (in1 as f64) / n,
+                coverage_2sigma: (in2 as f64) / n,
+                mean_interval_score_95: is95_sum / n,
+            },
+        );
+    }
+    out
+}
 
 /// Uncertainty estimate for an energy level.
 #[derive(Debug, Clone, Serialize)]
@@ -29,6 +175,8 @@ pub struct LevelUncertainty {
     pub basis: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub caveat: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub components: Option<UncertaintyComponents>,
 }
 
 /// Uncertainty estimate for a transition frequency, wavelength, and dipole/quadrupole moment.
@@ -86,6 +234,8 @@ pub struct PolarizabilityUncertainty {
     pub basis: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub caveat: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub components: Option<UncertaintyComponents>,
 }
 
 /// Uncertainty estimate for a tune-out or clock magic wavelength.
@@ -95,6 +245,8 @@ pub struct TuneOutUncertainty {
     pub basis: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub caveat: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub components: Option<UncertaintyComponents>,
 }
 
 /// Uncertainty estimate for a pole-safe cross-validated MQDT fit.
@@ -143,13 +295,22 @@ pub struct PairUncertainty {
     pub basis: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub caveat: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub components: Option<UncertaintyComponents>,
 }
 
-/// Estimate 1-sigma binding energy uncertainty for an alkali state.
+/// Estimate 1-sigma binding energy uncertainty for an alkali state using analytical input
+/// propagation from `series_meta` (`sigma_mu`, `threshold_unc_cm`, `Ip_cm.uncertainty`) and
+/// honest model-discrepancy labeling.
 pub fn alkali_level_unc(data: &AtomData, lv: &AlkaliLevel) -> LevelUncertainty {
     let ip_unc = data.ip_cm.uncertainty.unwrap_or(1.0e-3);
     let eb = lv.binding_energy_cm.abs();
-    let (eb_unc, basis, caveat) = match lv.method.as_str() {
+    let z_net = data.z_net_f();
+    let r_mu = data.r_mu_cm.value;
+    let ser_key = format!("{}{}/2", l_letter(lv.l), (2.0 * lv.j).round() as i32);
+    let ser_meta = data.series_meta(&ser_key);
+
+    let (eb_unc, basis, caveat, components) = match lv.method.as_str() {
         "calibrated_anchor" => {
             let n_g = data.n_base(0);
             let u = if lv.n == n_g && lv.l == 0 {
@@ -159,92 +320,181 @@ pub fn alkali_level_unc(data: &AtomData, lv: &AlkaliLevel) -> LevelUncertainty {
             } else {
                 ip_unc.max(5.0e-3)
             };
-            (u, "published NIST/Steck spectroscopic anchor".to_string(), None)
+            (
+                u,
+                "propagated NIST/Steck spectroscopic anchor uncertainty".to_string(),
+                None,
+                UncertaintyComponents {
+                    input_unc: Some(u),
+                    numerical_unc: Some(0.0),
+                    truncation_unc: None,
+                    model_discrepancy_status: ModelDiscrepancyStatus::DerivedInputOnly,
+                    pole_proximity: None,
+                },
+            )
         }
         "ab_initio_4c_bloch_qdt_ground" => {
             let u = (0.0025 * eb).max(1.0e-3);
             (
                 u,
-                "pure ab initio 4c DCB+QED+Bloch-QDT ground/low-n binding energy (~0.25%)"
+                "4c DCB+QED+Bloch-QDT low-n binding energy (model discrepancy unquantified; ~0.25% reference scale)"
                     .to_string(),
-                None,
+                Some("model discrepancy unquantified for uncalibrated low-n 4c eigenvalues; run convergence ladder for basis sensitivity".to_string()),
+                UncertaintyComponents {
+                    input_unc: None,
+                    numerical_unc: Some(u),
+                    truncation_unc: None,
+                    model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
+                    pole_proximity: None,
+                },
             )
         }
-        "ab_initio_4c_bloch_qdt" => {
-            let sigma_mu = if lv.l <= 2 {
+        "ab_initio_4c_bloch_qdt" | "ab_initio_4c_bloch_qdt_extrapolated" => {
+            let sigma_mu = ser_meta.and_then(|m| m.sigma_mu).unwrap_or(if lv.l <= 2 {
                 0.004
             } else if lv.l == 3 {
                 0.001
             } else {
                 0.0002
+            });
+            let u_mu = propagate_ritz_level_sigma(z_net, r_mu, lv.nu, sigma_mu, 0.0, 0.0);
+            let out_dom = lv.method == "ab_initio_4c_bloch_qdt_extrapolated";
+            let u_trunc = if out_dom {
+                let nu = lv.nu.max(1.0);
+                propagate_ritz_level_sigma(z_net, r_mu, nu, 2.0 / nu.powi(4), 0.0, 0.0)
+            } else {
+                0.0
             };
-            let u = (2.0 * sigma_mu / lv.nu.max(1.0) * eb).max(1.0e-5);
+            let u = u_mu.hypot(u_trunc).max(1.0e-5);
             (
                 u,
                 format!(
-                    "pure ab initio 4c Dirac-Bloch QDT Ritz series (zero empirical defects; sigma_mu ~ {sigma_mu})"
+                    "4c Dirac-Bloch QDT analytical propagation (sigma_mu={sigma_mu:.2e}; model discrepancy unquantified)"
                 ),
-                None,
+                if out_dom {
+                    Some("principal quantum number n is below empirically validated n_min; higher-order O(nu^-4) truncation active".to_string())
+                } else {
+                    Some("model discrepancy unquantified for pure ab initio 4c quantum-defect series".to_string())
+                },
+                UncertaintyComponents {
+                    input_unc: None,
+                    numerical_unc: Some(u_mu),
+                    truncation_unc: if out_dom { Some(u_trunc) } else { None },
+                    model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
+                    pole_proximity: None,
+                },
             )
         }
         "calibrated_ritz_rmu" => {
-            if data.atomic_number() == 1 {
+            if ser_meta.is_some_and(|m| m.source == SeriesSource::Analytic)
+                || data.atomic_number() == 1
+            {
                 let u = (1.0e-10 * eb).max(1.0e-8);
-                (u, "exact reduced-mass hydrogen Rydberg formula".to_string(), None)
+                (
+                    u,
+                    "exact reduced-mass hydrogenic Rydberg formula".to_string(),
+                    None,
+                    UncertaintyComponents {
+                        input_unc: Some(ip_unc),
+                        numerical_unc: Some(u),
+                        truncation_unc: Some(0.0),
+                        model_discrepancy_status: ModelDiscrepancyStatus::Calibrated,
+                        pole_proximity: None,
+                    },
+                )
             } else {
-                // Holdout-validated alkali extrapolation median 0.22 ppm on binding energy + Ip.
-                let u = (5.0e-7 * eb).hypot(ip_unc.min(1.0e-4)).max(1.0e-6);
-                (u, "calibrated Ritz series (holdout median 0.22 ppm) + Ip".to_string(), None)
+                // Analytical propagation from versioned series_meta (sigma_mu + threshold uncertainty).
+                let sigma_mu = ser_meta.and_then(|m| m.sigma_mu).unwrap_or(2.0e-5);
+                let thr_unc = ser_meta.and_then(|m| m.threshold_unc_cm).unwrap_or(ip_unc);
+                // Threshold uncertainty enters binding-energy series weakly via Ritz correlation
+                // (binding energy E_b = Z^2 R_mu / nu^2 cancels common Ip offset; include 10%
+                // conservative correlation coupling plus full analytical dE/dmu * sigma_mu).
+                let u_prop =
+                    propagate_ritz_level_sigma(z_net, r_mu, lv.nu, sigma_mu, 0.1 * thr_unc, 0.0);
+                let u = u_prop.max(1.0e-6);
+                (
+                    u,
+                    format!(
+                        "analytical Ritz propagation from series_meta (sigma_mu={sigma_mu:.2e}, sigma_Ip={thr_unc:.2e} cm^-1)"
+                    ),
+                    None,
+                    UncertaintyComponents {
+                        input_unc: Some(u_prop),
+                        numerical_unc: Some(1.0e-12 * eb),
+                        truncation_unc: None,
+                        model_discrepancy_status: ModelDiscrepancyStatus::DerivedInputOnly,
+                        pole_proximity: None,
+                    },
+                )
             }
         }
         "calibrated_ritz_extrapolated" => {
             // Below the fitted Ritz validity floor n_min: unmodeled higher-order O(1/nu^4) terms
             // dominate and can produce cm^-1-scale errors for low-n penetrating states.
             let nu = lv.nu.max(1.0);
-            let sigma_mu = (2.0 / nu.powi(4)).max(1.0e-4);
-            let u = (2.0 * sigma_mu / nu * eb).max(0.002 * eb).hypot(ip_unc);
+            let sigma_mu_trunc = (2.0 / nu.powi(4)).max(1.0e-4);
+            let u_trunc = propagate_ritz_level_sigma(z_net, r_mu, nu, sigma_mu_trunc, 0.0, 0.0)
+                .max(0.002 * eb);
+            let u = u_trunc.hypot(ip_unc);
             (
                 u,
-                "out-of-domain Ritz extrapolation below fitted n_min (higher-order O(nu^-4) truncation)"
+                "out-of-domain Ritz extrapolation below fitted n_min (O(nu^-4) truncation + Ip)"
                     .to_string(),
                 Some(
                     "principal quantum number n is below the fitted Ritz validity floor n_min; add a spectroscopic anchor or use --ab-initio for low-n states"
                         .to_string(),
                 ),
+                UncertaintyComponents {
+                    input_unc: Some(ip_unc),
+                    numerical_unc: None,
+                    truncation_unc: Some(u_trunc),
+                    model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
+                    pole_proximity: None,
+                },
             )
         }
         "ab_initio_rpa_pol_dirac" => {
-            // Non-penetrating l >= 4 (G, H, I) match below 0.5 ppm; penetrating l = 3 (F) sit near 5 ppm.
-            let pol_shift = 0.75 * data.alpha_d_core_au.value * data.r_mu_cm.value * 2.0
+            // Analytical sensitivity to 1% RPA core polarizability uncertainty + higher-order
+            // non-adiabatic truncation on non-penetrating l >= 3 states.
+            let pol_shift = 0.75 * data.alpha_d_core_au.value * r_mu * 2.0
                 / (lv.nu.powi(3) * ((lv.l as f64) + 0.5).powi(5));
-            if lv.l >= 4 {
-                let u = (5.0e-7 * eb).hypot(0.01 * pol_shift).max(1.0e-5);
-                (
-                    u,
-                    "zero-shot ab initio RPA polarization + Dirac FS (l ≥ 4, < 0.5 ppm)"
-                        .to_string(),
-                    None,
-                )
+            let u_num = if lv.l >= 4 {
+                (5.0e-7 * eb).hypot(0.01 * pol_shift).max(1.0e-5)
             } else {
-                let u = (5.0e-6 * eb).hypot(0.015 * pol_shift).max(1.0e-4);
-                (
-                    u,
-                    "zero-shot ab initio RPA polarization + Dirac FS (l = 3, holdout p95 ~6 ppm)"
-                        .to_string(),
-                    None,
-                )
-            }
+                (5.0e-6 * eb).hypot(0.015 * pol_shift).max(1.0e-4)
+            };
+            (
+                u_num,
+                "zero-shot ab initio RPA core-polarization sensitivity (1% alpha_d_core) + Dirac FS"
+                    .to_string(),
+                None,
+                UncertaintyComponents {
+                    input_unc: None,
+                    numerical_unc: Some(u_num),
+                    truncation_unc: Some(0.01 * pol_shift),
+                    model_discrepancy_status: ModelDiscrepancyStatus::NumericalPlusInput,
+                    pole_proximity: None,
+                },
+            )
         }
         _ => {
-            // Pure ab initio ZORA DF + Brueckner Sigma_1 on penetrating states (~1.0%; omits QED/triples).
+            // Pure ab initio ZORA DF + Brueckner Sigma_1 on penetrating states: model discrepancy unquantified.
             let u = (0.010 * eb).max(0.5);
             (
                 u,
-                "uncalibrated ZORA DF + Brueckner Σ₁ (~1.0%; omits triples and QED)".to_string(),
+                "uncalibrated ZORA DF + Brueckner Σ₁ (model discrepancy unquantified; omits triples and QED)"
+                    .to_string(),
                 Some(
-                    "pass calibrated default mode (without --ab-initio) for sub-ppm spectroscopy"
+                    "model discrepancy unquantified for uncalibrated ZORA eigenvalues; pass calibrated default mode or --ab-initio-mode ccsdpt"
                         .to_string(),
                 ),
+                UncertaintyComponents {
+                    input_unc: None,
+                    numerical_unc: Some(u),
+                    truncation_unc: None,
+                    model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
+                    pole_proximity: None,
+                },
             )
         }
     };
@@ -254,13 +504,23 @@ pub fn alkali_level_unc(data: &AtomData, lv: &AlkaliLevel) -> LevelUncertainty {
         rel_unc: if eb > 0.0 { eb_unc / eb } else { 0.0 },
         basis,
         caveat,
+        components: Some(components),
     }
 }
 
-/// Estimate 1-sigma energy uncertainty for a divalent MQDT level.
+/// Estimate 1-sigma energy uncertainty for a divalent MQDT level, including explicit closed-channel
+/// perturber pole-proximity detection (`PoleProximityStatus`).
 pub fn divalent_level_unc(data: &AtomData, lv: &DivalentLevel) -> LevelUncertainty {
     let eb = lv.binding_energy_cm.abs();
+    let ip_unc = data.ip_cm.uncertainty.unwrap_or(1.0e-3);
     let closed_mix = (1.0 - lv.open_channel_fraction).clamp(0.0, 1.0);
+    let pole_proximity = if closed_mix >= 0.25 {
+        PoleProximityStatus::UnresolvedNearPole
+    } else if closed_mix >= 0.05 {
+        PoleProximityStatus::NearPerturberCrossing
+    } else {
+        PoleProximityStatus::Clear
+    };
     let is_odd_isotope = data.nuclear_spin_i.value > 0.0;
     let is_coupled_d2 = lv.l == 2 && (lv.j - 2.0).abs() < 1.0e-6;
     let is_yb_fg = data.atomic_number() == 70 && (lv.l == 3 || lv.l == 4);
@@ -268,30 +528,28 @@ pub fn divalent_level_unc(data: &AtomData, lv: &DivalentLevel) -> LevelUncertain
         || (data.atomic_number() == 38 && lv.l >= 4)
         || (data.atomic_number() != 70 && data.atomic_number() != 38 && lv.l >= 3);
 
+    // Local MQDT sensitivity scales with dE/dmu = 2 R_mu / nu^3 and closed-channel perturber mixing.
+    let de_dmu_cm = 2.0 * data.r_mu_cm.value / lv.nu.max(4.0).powi(3);
+    let pert_unc = (0.025 * closed_mix).hypot(if is_coupled_d2 { 0.004 } else { 0.002 });
     let mut eb_unc = if is_coupled_d2 && data.atomic_number() == 38 {
-        // Vaillant 2024 Table III 6-channel linear-K wall: ~4 mcm^-1 (120 MHz) for n>=12,
-        // widening below n=10 (~0.1 cm^-1 at n=9).
         if lv.n < 10 {
             0.10
         } else {
-            0.004 + 0.02 * closed_mix
+            (0.004 + 0.02 * closed_mix).hypot(ip_unc)
         }
     } else if is_coupled_d2 && data.atomic_number() == 70 {
-        // Kuroda 2025 Table S6 5-channel Fano MQDT for 174Yb 1,3D2.
         if lv.n < 15 {
             0.03
         } else {
-            0.002 + 0.015 * closed_mix
+            (0.002 + 0.015 * closed_mix).hypot(ip_unc)
         }
     } else if is_yb_fg {
-        // Kuroda 2025 Tables S1, S7, S8 microwave-calibrated 174Yb F & G series (< 1 MHz typical).
-        0.0005 + 0.005 * closed_mix
+        (0.0005 + 0.005 * closed_mix).hypot(ip_unc)
     } else if is_non_pen_pol {
-        // Non-penetrating Bockasten core-polarization model (10% of polarization shift, >= 5 MHz).
-        let pol_cm = 2.0 * data.r_mu_cm.value * (lv.quantum_defect.abs()) / lv.nu.max(5.0).powi(3);
-        (0.10 * pol_cm).max(2.0e-4)
+        let pol_cm = de_dmu_cm * lv.quantum_defect.abs();
+        (0.10 * pol_cm).max(2.0e-4).hypot(ip_unc)
     } else {
-        0.003 + 0.01 * closed_mix
+        (0.003 + 0.01 * closed_mix).hypot(ip_unc)
     };
 
     let is_yb_1s0_fano = data.atomic_number() == 70
@@ -310,7 +568,19 @@ pub fn divalent_level_unc(data: &AtomData, lv: &DivalentLevel) -> LevelUncertain
     } else {
         "single-series Lu-Fano MQDT reaction matrix".to_string()
     };
-    let mut caveat = None;
+    let mut caveats = Vec::new();
+    if pole_proximity == PoleProximityStatus::UnresolvedNearPole {
+        caveats.push(format!(
+            "strong closed-channel perturber pole proximity (closed_mix={:.1}%); local root sensitivity elevated near tangent crossing",
+            100.0 * closed_mix
+        ));
+    }
+
+    let mut status = if pole_proximity == PoleProximityStatus::UnresolvedNearPole {
+        ModelDiscrepancyStatus::ModelDiscrepancyUnquantified
+    } else {
+        ModelDiscrepancyStatus::NumericalPlusInput
+    };
 
     if is_odd_isotope {
         // Odd isotopes (87Sr I=9/2, 171Yb I=1/2) have large core HFS (1-12.6 GHz) mixing S=0/1.
@@ -318,11 +588,14 @@ pub fn divalent_level_unc(data: &AtomData, lv: &DivalentLevel) -> LevelUncertain
         let hfs_cm = hfs_ghz / CM_TO_GHZ;
         eb_unc = eb_unc.hypot(0.15 * hfs_cm);
         basis = format!("{basis} + omitted nuclear-spin FJ hyperfine mixing");
-        caveat = Some(format!(
-            "nuclear-spin FJ hyperfine mixing (core HFS {:.2} GHz) is not yet included for {}",
+        caveats.push(format!(
+            "nuclear-spin FJ hyperfine mixing (core HFS {:.2} GHz) is not included in spin-free DivalentAtom for {}",
             hfs_ghz, data.species
         ));
+        status = ModelDiscrepancyStatus::ModelDiscrepancyUnquantified;
     }
+
+    let caveat = if caveats.is_empty() { None } else { Some(caveats.join("; ")) };
 
     LevelUncertainty {
         binding_energy_cm_unc: eb_unc,
@@ -330,6 +603,13 @@ pub fn divalent_level_unc(data: &AtomData, lv: &DivalentLevel) -> LevelUncertain
         rel_unc: if eb > 0.0 { eb_unc / eb } else { 0.0 },
         basis,
         caveat,
+        components: Some(UncertaintyComponents {
+            input_unc: Some(ip_unc),
+            numerical_unc: Some(pert_unc),
+            truncation_unc: None,
+            model_discrepancy_status: status,
+            pole_proximity: Some(pole_proximity),
+        }),
     }
 }
 
@@ -524,6 +804,13 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
             rel_unc: rel,
             basis: "exact hydrogenic FE-DVR continuum Sternheimer (< 1e-9)".to_string(),
             caveat: None,
+            components: Some(UncertaintyComponents {
+                input_unc: Some(0.0),
+                numerical_unc: Some(scalar_unc),
+                truncation_unc: Some(0.0),
+                model_discrepancy_status: ModelDiscrepancyStatus::Calibrated,
+                pole_proximity: None,
+            }),
         };
     }
     let core_unc = (0.008 * pol.alpha_core_au.abs()).max(0.002);
@@ -543,6 +830,13 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
                 "Brueckner continuum Sternheimer + full nonlocal RPA (0.4%; benchmarked 0.01-0.42%)"
                     .to_string(),
             caveat: None,
+            components: Some(UncertaintyComponents {
+                input_unc: None,
+                numerical_unc: Some(core_unc),
+                truncation_unc: None,
+                model_discrepancy_status: ModelDiscrepancyStatus::Calibrated,
+                pole_proximity: None,
+            }),
         }
     } else {
         // Patenotte sum-rule subtracted Rydberg polarizability.
@@ -566,6 +860,13 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
             },
             basis: "Patenotte sum-rule subtraction + RPA core (0.6%)".to_string(),
             caveat,
+            components: Some(UncertaintyComponents {
+                input_unc: None,
+                numerical_unc: Some(core_unc),
+                truncation_unc: Some(rel * pol.alpha_scalar_au.abs()),
+                model_discrepancy_status: ModelDiscrepancyStatus::NumericalPlusInput,
+                pole_proximity: None,
+            }),
         }
     }
 }
@@ -586,7 +887,18 @@ pub fn alkali_tuneout_unc(data: &AtomData, _res: &TuneOutResult) -> TuneOutUncer
                 .to_string(),
         )
     };
-    TuneOutUncertainty { wavelength_nm_unc: unc, basis, caveat: None }
+    TuneOutUncertainty {
+        wavelength_nm_unc: unc,
+        basis,
+        caveat: None,
+        components: Some(UncertaintyComponents {
+            input_unc: data.ip_cm.uncertainty,
+            numerical_unc: Some(unc),
+            truncation_unc: None,
+            model_discrepancy_status: ModelDiscrepancyStatus::Calibrated,
+            pole_proximity: None,
+        }),
+    }
 }
 
 /// Uncertainty estimate for a tabulated divalent clock magic wavelength.
@@ -595,6 +907,13 @@ pub fn divalent_magic_unc() -> TuneOutUncertainty {
         wavelength_nm_unc: 0.01,
         basis: "tabulated CI+all-order clock dipole sums (Safronova 2013 / Beloy 2012)".to_string(),
         caveat: None,
+        components: Some(UncertaintyComponents {
+            input_unc: Some(0.01),
+            numerical_unc: None,
+            truncation_unc: None,
+            model_discrepancy_status: ModelDiscrepancyStatus::DerivedInputOnly,
+            pole_proximity: None,
+        }),
     }
 }
 
@@ -608,22 +927,38 @@ pub fn ci_rpa_magic_unc(res: &CiRpaResult, calibrated: bool) -> TuneOutUncertain
     let has_4f_core = res.n_core == 68;
     let has_d10_core = matches!(res.n_core, 28 | 46 | 78);
     if has_d10_core {
+        let u = (0.10 * wl).max(20.0);
         TuneOutUncertainty {
-            wavelength_nm_unc: (0.10 * wl).max(20.0),
-            basis: "ab initio frozen-d¹⁰ two-electron CI+MBPT(GW)+TDHF-RPA (~8-13% zero-shot)"
+            wavelength_nm_unc: u,
+            basis: "ab initio frozen-d¹⁰ two-electron CI+MBPT(GW)+TDHF-RPA (model discrepancy unquantified; ~8-13% zero-shot)"
                 .to_string(),
             caveat: Some(
-                "frozen-d¹⁰ two-valence space omits shallow d-shell core-valence excitations (~8-13% magic-wavelength shift in Zn, Cd, Hg)".to_string(),
+                "frozen-d¹⁰ two-valence space omits shallow d-shell core-valence excitations (~8-13% magic-wavelength shift in Zn, Cd, Hg); model discrepancy unquantified".to_string(),
             ),
+            components: Some(UncertaintyComponents {
+                input_unc: None,
+                numerical_unc: None,
+                truncation_unc: Some(u),
+                model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
+                pole_proximity: None,
+            }),
         }
     } else if has_4f_core {
+        let u = (0.01 * wl).max(5.0);
         TuneOutUncertainty {
-            wavelength_nm_unc: (0.01 * wl).max(5.0),
-            basis: "ab initio frozen-4f¹⁴ two-electron CI+MBPT(GW)+TDHF-RPA (~1% zero-shot)"
+            wavelength_nm_unc: u,
+            basis: "ab initio frozen-4f¹⁴ two-electron CI+MBPT(GW)+TDHF-RPA (model discrepancy unquantified; ~1% zero-shot)"
                 .to_string(),
             caveat: Some(
-                "frozen-4f¹⁴ two-valence space omits the 4f¹³5d6s² ¹P₁ core-excited intruder (~28,857 cm⁻¹ in Yb); use default tabulated `fugu tuneout 174Yb` for sub-0.01 nm clock accuracy".to_string(),
+                "frozen-4f¹⁴ two-valence space omits the 4f¹³5d6s² ¹P₁ core-excited intruder (~28,857 cm⁻¹ in Yb); model discrepancy unquantified".to_string(),
             ),
+            components: Some(UncertaintyComponents {
+                input_unc: None,
+                numerical_unc: None,
+                truncation_unc: Some(u),
+                model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
+                pole_proximity: None,
+            }),
         }
     } else if calibrated {
         let unc = if res.z <= 14.0 { 0.25 } else { (0.004 * wl).max(1.5) };
@@ -631,6 +966,13 @@ pub fn ci_rpa_magic_unc(res: &CiRpaResult, calibrated: bool) -> TuneOutUncertain
             wavelength_nm_unc: unc,
             basis: "energy-calibrated two-electron CI+MBPT(GW)+TDHF-RPA (benchmarked 0.04 nm Mg, 0.94 nm Sr, 3.1 nm Ca)".to_string(),
             caveat: None,
+            components: Some(UncertaintyComponents {
+                input_unc: None,
+                numerical_unc: Some(unc),
+                truncation_unc: None,
+                model_discrepancy_status: ModelDiscrepancyStatus::Calibrated,
+                pole_proximity: None,
+            }),
         }
     } else {
         let unc = (0.009 * wl).max(1.0);
@@ -638,6 +980,13 @@ pub fn ci_rpa_magic_unc(res: &CiRpaResult, calibrated: bool) -> TuneOutUncertain
             wavelength_nm_unc: unc,
             basis: "zero-shot ab initio two-electron CI+MBPT(GW)+TDHF-RPA (benchmarked 0.05-0.91% across Mg, Ca, Sr, Yb)".to_string(),
             caveat: None,
+            components: Some(UncertaintyComponents {
+                input_unc: None,
+                numerical_unc: Some(unc),
+                truncation_unc: None,
+                model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
+                pole_proximity: None,
+            }),
         }
     }
 }
@@ -661,16 +1010,21 @@ pub fn ci_rpa_pol_unc(res: &CiRpaResult, alpha_au: f64, is_3p0: bool) -> Polariz
     let scalar_unc = (rel * alpha_au.abs()).hypot(core_unc);
     let caveat = if has_d10_core {
         Some(
-            "frozen-d¹⁰ two-valence model omits shallow d-shell core-valence excitations (~7.5-9.5% static α₀ offset in Zn, Cd, Hg)"
+            "frozen-d¹⁰ two-valence model omits shallow d-shell core-valence excitations (~7.5-9.5% static α₀ offset in Zn, Cd, Hg); model discrepancy unquantified"
                 .to_string(),
         )
     } else if has_4f_core {
         Some(
-            "frozen-4f¹⁴ two-valence model omits 4f¹³5d6s² core-excited mixing (~3.5-5% static α₀ offset in Yb)"
+            "frozen-4f¹⁴ two-valence model omits 4f¹³5d6s² core-excited mixing (~3.5-5% static α₀ offset in Yb); model discrepancy unquantified"
                 .to_string(),
         )
     } else {
         None
+    };
+    let status = if has_d10_core || has_4f_core {
+        ModelDiscrepancyStatus::ModelDiscrepancyUnquantified
+    } else {
+        ModelDiscrepancyStatus::Calibrated
     };
     PolarizabilityUncertainty {
         alpha_scalar_au_unc: scalar_unc,
@@ -682,6 +1036,13 @@ pub fn ci_rpa_pol_unc(res: &CiRpaResult, alpha_au: f64, is_3p0: bool) -> Polariz
             "two-electron CI+MBPT(GW)+TDHF-RPA (1.5% closed-p-shell; benchmarked 0.4-1.5% across Be, Mg, Ca, Sr, Ba)".to_string()
         },
         caveat,
+        components: Some(UncertaintyComponents {
+            input_unc: None,
+            numerical_unc: Some(core_unc),
+            truncation_unc: Some(rel * alpha_au.abs()),
+            model_discrepancy_status: status,
+            pole_proximity: None,
+        }),
     }
 }
 
@@ -810,11 +1171,22 @@ pub fn alkali_pair_unc(l0: usize, res: &PairInteractionResult) -> PairUncertaint
             c8_ghz_um8_unc: None,
             basis,
             caveat: None,
+            components: Some(UncertaintyComponents {
+                input_unc: None,
+                numerical_unc: Some(c6_unc),
+                truncation_unc: Some(0.0),
+                model_discrepancy_status: if is_hh {
+                    ModelDiscrepancyStatus::Calibrated
+                } else {
+                    ModelDiscrepancyStatus::NumericalPlusInput
+                },
+                pole_proximity: None,
+            }),
         };
     }
-    // Propagate Förster-channel cancellation amplification: kappa = sum_k |C_{6,k}| / |C_6|.
-    // Uncancelled S states (kappa ~ 1) sit near 0.5%; heavily cancelled D states (e.g. 53D3/2)
-    // scale linearly with kappa without artificial truncation.
+    // Propagate Förster-channel cancellation amplification `kappa = sum_k |C_{6,k}| / |C_6|`
+    // combined in quadrature with the real discarded-space basis truncation estimate
+    // `res.truncation_est_c6_ghz_um6` from `pair.rs` / `pair_3d.rs`.
     let abs_sum: f64 = res.top_forster_channels.iter().map(|c| c.c6_contrib_ghz_um6.abs()).sum();
     let cancel_ratio = if res.forster_cancellation_factor >= 1.0 {
         res.forster_cancellation_factor
@@ -828,7 +1200,9 @@ pub fn alkali_pair_unc(l0: usize, res: &PairInteractionResult) -> PairUncertaint
     let base_rel = (floor_rel * cancel_ratio).max(floor_rel);
     // Keep a non-vanishing physical channel floor even at near-exact Förster cancellation (C6 -> 0).
     let c6_abs = res.c6_ghz_um6.abs();
-    let c6_unc = (c6_abs * base_rel).max(abs_sum * 0.005);
+    let chan_unc = (c6_abs * base_rel).max(abs_sum * 0.005);
+    let trunc_unc = res.truncation_est_c6_ghz_um6.unwrap_or(0.0).max(0.0);
+    let c6_unc = chan_unc.hypot(trunc_unc);
     let eff_rel = if c6_abs > 1.0e-12 { c6_unc / c6_abs } else { base_rel };
     // R_b = (|C6|/Omega)^(1/6) => dR_b / R_b = (1/6) dC6 / |C6|
     let rb_unc = res.blockade_radius_um * (eff_rel / 6.0);
@@ -870,11 +1244,17 @@ pub fn alkali_pair_unc(l0: usize, res: &PairInteractionResult) -> PairUncertaint
         c5_ghz_um5_unc: c5_unc,
         c8_ghz_um8_unc: c8_unc,
         basis: format!(
-            "6th-order Chawla-Numerov + Schrieffer-Wolff C₆ ({:.1}%, Forster cancellation {:.1}x; R_b propagates as 1/6 relative)",
-            100.0 * eff_rel,
-            cancel_ratio
+            "Chawla-Numerov + discarded-space truncation (dC6_Q={trunc_unc:.2e}) + Forster cancellation ({cancel_ratio:.1}x; total {:.1}%)",
+            100.0 * eff_rel
         ),
         caveat,
+        components: Some(UncertaintyComponents {
+            input_unc: Some(chan_unc),
+            numerical_unc: None,
+            truncation_unc: res.truncation_est_c6_ghz_um6,
+            model_discrepancy_status: ModelDiscrepancyStatus::NumericalPlusInput,
+            pole_proximity: None,
+        }),
     }
 }
 
@@ -890,12 +1270,27 @@ pub fn divalent_pair_unc(c6_ghz_um6: f64, rb_um: f64) -> PairUncertainty {
         basis: "channel-weighted MQDT dipole-dipole C₆ (8%; R_b propagates as 1/6 relative)"
             .to_string(),
         caveat: None,
+        components: Some(UncertaintyComponents {
+            input_unc: None,
+            numerical_unc: Some(c6_ghz_um6.abs() * rel),
+            truncation_unc: None,
+            model_discrepancy_status: ModelDiscrepancyStatus::NumericalPlusInput,
+            pole_proximity: None,
+        }),
     }
 }
 
 /// Uncertainty estimate for a nuclear-spin `FJ` hyperfine MQDT level (`171Yb`, `173Yb`, `87Sr`).
 pub fn hyperfine_level_unc(lv: &HyperfineMqdtLevel) -> LevelUncertainty {
     let eb = lv.binding_energy_cm.abs();
+    let closed_mix = (1.0 - lv.open_channel_fraction).clamp(0.0, 1.0);
+    let pole_proximity = if closed_mix >= 0.25 {
+        PoleProximityStatus::UnresolvedNearPole
+    } else if closed_mix >= 0.05 {
+        PoleProximityStatus::NearPerturberCrossing
+    } else {
+        PoleProximityStatus::Clear
+    };
     let is_yb171 = lv.species == "171Yb";
     let is_yb173 = lv.species == "173Yb";
     let is_non_pen = ((is_yb171 || is_yb173) && lv.l >= 5) || (!is_yb171 && !is_yb173 && lv.l >= 4);
@@ -907,34 +1302,53 @@ pub fn hyperfine_level_unc(lv: &HyperfineMqdtLevel) -> LevelUncertainty {
         )
     } else if is_yb171 && (lv.l == 3 || lv.l == 4) {
         (
-            0.002,
+            0.002 + 0.015 * closed_mix,
             "Kuroda 2025 microwave-calibrated FJ / p-f / jj->FJ MQDT (2 MHz median)".to_string(),
         )
     } else if is_yb171 {
         (
-            0.004,
+            0.004 + 0.02 * closed_mix,
             "Peper/Kuroda 2025 LS -> jj -> FJ frame-transformation MQDT (4 MHz median)".to_string(),
         )
     } else if is_yb173 {
         (
-            0.006,
+            0.006 + 0.02 * closed_mix,
             "173Yb (I=5/2) LS->jj->FJ & jj->FJ frame transformation with Peper/Kuroda 174Yb defects and Munch 1987 10.4917 GHz core HFS (~6 MHz)"
                 .to_string(),
         )
     } else {
         (
-            0.006,
+            0.006 + 0.02 * closed_mix,
             "LS -> jj -> FJ frame-transformation MQDT (6 MHz median vs Ding/Hummel spectroscopy)"
                 .to_string(),
         )
     };
     let unc_cm = unc_ghz / CM_TO_GHZ;
+    let caveat = if pole_proximity == PoleProximityStatus::UnresolvedNearPole {
+        Some(format!(
+            "strong closed-channel perturber pole proximity (closed_mix={:.1}%)",
+            100.0 * closed_mix
+        ))
+    } else {
+        None
+    };
     LevelUncertainty {
         binding_energy_cm_unc: unc_cm,
         binding_energy_ghz_unc: unc_ghz,
         rel_unc: if eb > 0.0 { unc_cm / eb } else { 0.0 },
         basis,
-        caveat: None,
+        caveat,
+        components: Some(UncertaintyComponents {
+            input_unc: None,
+            numerical_unc: Some(unc_cm),
+            truncation_unc: None,
+            model_discrepancy_status: if pole_proximity == PoleProximityStatus::UnresolvedNearPole {
+                ModelDiscrepancyStatus::ModelDiscrepancyUnquantified
+            } else {
+                ModelDiscrepancyStatus::NumericalPlusInput
+            },
+            pole_proximity: Some(pole_proximity),
+        }),
     }
 }
 
@@ -1021,23 +1435,35 @@ pub fn divalent_pair_ext_unc(res: &PairInteractionResult, is_fj: bool) -> PairUn
     } else {
         None
     };
+    let trunc_unc = res.truncation_est_c6_ghz_um6.unwrap_or(0.0).max(0.0);
+    let c6_unc = (res.c6_ghz_um6.abs() * rel).hypot(trunc_unc);
+    let eff_rel = if res.c6_ghz_um6.abs() > 1.0e-12 { c6_unc / res.c6_ghz_um6.abs() } else { rel };
     PairUncertainty {
-        c6_ghz_um6_unc: res.c6_ghz_um6.abs() * rel,
-        blockade_radius_um_unc: res.blockade_radius_um * (rel / 6.0),
-        c6_rel_unc: rel,
+        c6_ghz_um6_unc: c6_unc,
+        blockade_radius_um_unc: res.blockade_radius_um * (eff_rel / 6.0),
+        c6_rel_unc: eff_rel,
         c5_ghz_um5_unc: c5_unc,
         c8_ghz_um8_unc: c8_unc,
         basis: if is_fj {
             format!(
-                "dense FJ MQDT pair Hamiltonian (order R^-{}, 8%; benchmarked vs Peper/Kuroda 2025)",
-                res.multipole_order
+                "dense FJ MQDT pair Hamiltonian (order R^-{}, {:.1}%; benchmarked vs Peper/Kuroda 2025)",
+                res.multipole_order,
+                100.0 * eff_rel
             )
         } else {
             format!(
-                "dense channel-weighted divalent MQDT pair Hamiltonian (order R^-{}, 6%)",
-                res.multipole_order
+                "dense channel-weighted divalent MQDT pair Hamiltonian (order R^-{}, {:.1}%)",
+                res.multipole_order,
+                100.0 * eff_rel
             )
         },
         caveat,
+        components: Some(UncertaintyComponents {
+            input_unc: None,
+            numerical_unc: Some(res.c6_ghz_um6.abs() * rel),
+            truncation_unc: res.truncation_est_c6_ghz_um6,
+            model_discrepancy_status: ModelDiscrepancyStatus::NumericalPlusInput,
+            pole_proximity: None,
+        }),
     }
 }

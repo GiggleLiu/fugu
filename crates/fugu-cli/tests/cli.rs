@@ -856,4 +856,18 @@ fn cli_pair_forster_and_tuneout_provenance_contracts() {
     let rb_to = run_json(&["tuneout", "87Rb", "--state", "5S1/2_F2"]);
     assert_eq!(rb_to["provenance"]["input_mode"], "measured_assisted");
     assert_eq!(rb_to["provenance"]["uses_empirical_amplitudes"], false);
+
+    // 3. Phase 6 stratified verify ref_class + derived uncertainty components:
+    let ver = run_json(&["verify"]);
+    let arr = ver.as_array().unwrap();
+    assert!(!arr.is_empty());
+    for row in arr {
+        let rc = row["ref_class"].as_str().unwrap();
+        assert!(
+            matches!(rc, "experimental" | "theoretical" | "exact_identity"),
+            "unexpected ref_class={rc}"
+        );
+    }
+    let lv = run_json(&["level", "87Rb", "60S1/2"]);
+    assert_eq!(lv["uncertainty"]["components"]["model_discrepancy_status"], "derived_input_only");
 }
