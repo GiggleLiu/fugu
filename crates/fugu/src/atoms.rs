@@ -29,7 +29,51 @@ pub enum RitzConvention {
     FixedNMinusDelta0,
 }
 
-/// Published Ritz quantum-defect series and low-`n` calibration anchors for an alkali atom.
+/// Current schema version for `atoms/*.json` records (`1` = legacy, `2` = versioned `series_meta`).
+pub const ATOM_SCHEMA_VERSION: u32 = 2;
+
+fn default_schema_version_v1() -> u32 {
+    1
+}
+
+/// Origin class of a quantum-defect or MQDT series.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SeriesSource {
+    /// Fitted to published experimental spectroscopy.
+    #[default]
+    Measured,
+    /// Computed ab initio from the four-component Dirac-Bloch QDT engine.
+    Computed,
+    /// Exact analytical formula (e.g. bare-nucleus Dirac-Coulomb `1H`).
+    Analytic,
+    /// Coupled multichannel MQDT model (isolated single-channel Ritz invalid near perturbers).
+    Multichannel,
+}
+
+/// Versioned provenance and validity metadata for one Ritz quantum-defect series.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SeriesMeta {
+    pub source: SeriesSource,
+    #[serde(default)]
+    pub convention: RitzConvention,
+    /// Estimated 1-sigma quantum-defect uncertainty `sigma_mu` (dimensionless).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sigma_mu: Option<f64>,
+    /// Empirically or spectroscopically validated minimum principal quantum number `n_min`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub n_min: Option<usize>,
+    /// Ionization threshold (`cm^-1`) used when fitting or computing this series.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub threshold_cm: Option<f64>,
+    /// Ionization threshold 1-sigma uncertainty (`cm^-1`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub threshold_unc_cm: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub citation: Option<String>,
+}
+
+/// Published or computed Ritz quantum-defect series and low-`n` calibration anchors for an alkali atom or ion.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QuantumDefectTable {
     pub source: String,
@@ -39,6 +83,9 @@ pub struct QuantumDefectTable {
     /// outside its fitted domain.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub n_min_by_series: BTreeMap<String, usize>,
+    /// Per-series versioned metadata (`source`, `convention`, `sigma_mu`, `n_min`, threshold provenance).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub series_meta: BTreeMap<String, SeriesMeta>,
     pub series: BTreeMap<String, Vec<f64>>,
     #[serde(default)]
     pub low_n_anchors: BTreeMap<String, (f64, String)>,
@@ -91,6 +138,9 @@ fn default_z_net() -> u32 {
 /// Complete provenance-backed atomic record for one isotope or ion.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AtomData {
+    /// Atom file schema version (`1` = legacy external JSON, `2` = versioned `series_meta`).
+    #[serde(default = "default_schema_version_v1")]
+    pub schema_version: u32,
     pub species: String,
     #[serde(rename = "class")]
     pub atom_class: String,
@@ -153,6 +203,7 @@ impl AtomData {
         };
         let suffix = if charge == 1 { "+" } else { "" };
         Ok(Self {
+            schema_version: ATOM_SCHEMA_VERSION,
             species: format!("Z{z}{suffix}(ab-initio)"),
             atom_class: if charge == 1 { "ion".to_string() } else { "alkali".to_string() },
             z: Quantity {
@@ -237,13 +288,13 @@ impl AtomData {
         } else {
             None
         };
-        let tab = crate::dcb::ritz_qdt::compute_ab_initio_ritz_table_bloch_qdt(
+        let tab = crate::dcb::ritz_qdt::try_compute_ab_initio_ritz_table_bloch_qdt(
             z,
             mass_number,
             z_net,
             &kappas,
             cbs,
-        );
+        )?;
         let rmu_scale = atom.r_mu_cm.value / crate::constants::R_INF_CM;
         let ha_mu_cm = crate::constants::HA_TO_CM * rmu_scale;
         let tag = if use_ccsdpt {
@@ -268,10 +319,6 @@ impl AtomData {
             uncertainty: None,
         };
 
-        let mut series = BTreeMap::new();
-        for (lbl, ser) in &tab.series {
-            series.insert(lbl.clone(), ser.ritz.to_vec());
-        }
         let mut low_n_anchors = BTreeMap::new();
         for (ch_lbl, &(n0, e_au)) in &tab.ground_energies_au {
             let eb_cm = -e_au * ha_mu_cm;
@@ -287,14 +334,96 @@ impl AtomData {
                 }
             }
         }
+        let mut series = BTreeMap::new();
+        let mut n_min_by_series = BTreeMap::new();
+        let mut series_meta = BTreeMap::new();
+        for (lbl, ser) in &tab.series {
+            series.insert(lbl.clone(), ser.ritz.to_vec());
+            n_min_by_series.insert(lbl.clone(), ser.validated_n_min);
+            series_meta.insert(
+                lbl.clone(),
+                SeriesMeta {
+                    source: SeriesSource::Computed,
+                    convention: RitzConvention::IterativeNStar,
+                    sigma_mu: Some(ser.fit_rms_mu.max(5.0e-4)),
+                    n_min: Some(ser.validated_n_min),
+                    threshold_cm: Some(atom.ip_cm.value),
+                    threshold_unc_cm: atom.ip_cm.uncertainty,
+                    citation: Some(tag.to_string()),
+                },
+            );
+        }
+        atom.schema_version = ATOM_SCHEMA_VERSION;
         atom.quantum_defects = Some(QuantumDefectTable {
             source: tag.to_string(),
             convention: RitzConvention::IterativeNStar,
-            n_min_by_series: BTreeMap::new(),
+            n_min_by_series,
+            series_meta,
             series,
             low_n_anchors,
         });
         Ok(atom)
+    }
+
+    /// Upgrade a legacy `schema_version == 1` atom record in place by synthesizing missing
+    /// `series_meta` entries from table-level `source`, `convention`, and `n_min_by_series`.
+    pub fn migrate_in_place(&mut self) {
+        let ip_val = self.ip_cm.value;
+        let ip_unc = self.ip_cm.uncertainty;
+        if let Some(qd) = self.quantum_defects.as_mut() {
+            let src_lower = qd.source.to_lowercase();
+            let inferred_source = if self.z.value.round() as u32 == 1 && self.z_net == 1 {
+                SeriesSource::Analytic
+            } else if src_lower.contains("ab initio") || src_lower.contains("bloch-qdt") {
+                SeriesSource::Computed
+            } else {
+                SeriesSource::Measured
+            };
+            for key in qd.series.keys() {
+                if let Some(meta) = qd.series_meta.get(key) {
+                    if let Some(nm) = meta.n_min {
+                        qd.n_min_by_series.entry(key.clone()).or_insert(nm);
+                    }
+                    continue;
+                }
+                let n_min = qd.n_min_by_series.get(key).copied();
+                qd.series_meta.insert(
+                    key.clone(),
+                    SeriesMeta {
+                        source: inferred_source,
+                        convention: qd.convention,
+                        sigma_mu: match inferred_source {
+                            SeriesSource::Analytic => Some(0.0),
+                            SeriesSource::Computed => Some(1.0e-3),
+                            SeriesSource::Measured => Some(1.0e-5),
+                            SeriesSource::Multichannel => None,
+                        },
+                        n_min,
+                        threshold_cm: Some(ip_val),
+                        threshold_unc_cm: ip_unc,
+                        citation: Some(qd.source.clone()),
+                    },
+                );
+            }
+        }
+        if self.schema_version < ATOM_SCHEMA_VERSION {
+            self.schema_version = ATOM_SCHEMA_VERSION;
+        }
+    }
+
+    /// Return versioned metadata for Ritz series `series_key` (e.g. `"S1/2"`), if present.
+    pub fn series_meta(&self, series_key: &str) -> Option<&SeriesMeta> {
+        self.quantum_defects.as_ref()?.series_meta.get(series_key)
+    }
+
+    /// Return the minimum valid principal quantum number `n_min` for `series_key`, checking
+    /// versioned `series_meta` first and falling back to legacy `n_min_by_series`.
+    pub fn n_min_for_series(&self, series_key: &str) -> Option<usize> {
+        let qd = self.quantum_defects.as_ref()?;
+        qd.series_meta
+            .get(series_key)
+            .and_then(|m| m.n_min)
+            .or_else(|| qd.n_min_by_series.get(series_key).copied())
     }
 
     /// Atomic number as integer.
@@ -382,8 +511,9 @@ const EMBEDDED_ATOMS: &[(&str, &str)] = &[];
 pub fn list_atoms() -> Result<Vec<AtomData>> {
     let mut out = Vec::with_capacity(EMBEDDED_ATOMS.len());
     for &(name, raw) in EMBEDDED_ATOMS {
-        let rec: AtomData =
+        let mut rec: AtomData =
             serde_json::from_str(raw).with_context(|| format!("failed parsing embedded {name}"))?;
+        rec.migrate_in_place();
         out.push(rec);
     }
     Ok(out)
@@ -399,17 +529,22 @@ pub fn load_atom(species: &str) -> Result<AtomData> {
     let q = species.trim();
     for &(name, raw) in EMBEDDED_ATOMS {
         if name.eq_ignore_ascii_case(q) {
-            return serde_json::from_str(raw)
-                .with_context(|| format!("failed parsing embedded {name}"));
+            let mut rec: AtomData = serde_json::from_str(raw)
+                .with_context(|| format!("failed parsing embedded {name}"))?;
+            rec.migrate_in_place();
+            return Ok(rec);
         }
     }
     let avail: Vec<&str> = EMBEDDED_ATOMS.iter().map(|&(k, _)| k).collect();
     bail!("unknown species '{species}'; available built-in isotopes: {}", avail.join(", "))
 }
 
-/// Load an isotope record from a user-supplied JSON file on disk.
+/// Load an isotope record from a user-supplied JSON file on disk (auto-migrating v1 records).
 pub fn load_atom_file(path: &Path) -> Result<AtomData> {
     let raw = std::fs::read_to_string(path)
         .with_context(|| format!("cannot read atom file {}", path.display()))?;
-    serde_json::from_str(&raw).with_context(|| format!("invalid atom JSON in {}", path.display()))
+    let mut rec: AtomData = serde_json::from_str(&raw)
+        .with_context(|| format!("invalid atom JSON in {}", path.display()))?;
+    rec.migrate_in_place();
+    Ok(rec)
 }

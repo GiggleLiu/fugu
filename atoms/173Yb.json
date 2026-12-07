@@ -1,4 +1,5 @@
 {
+  "schema_version": 2,
   "species": "173Yb",
   "class": "divalent",
   "Z": {
@@ -754,5 +755,6 @@
         ]
       ]
     }
-  }
+  },
+  "z_net": 1
 }

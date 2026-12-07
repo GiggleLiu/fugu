@@ -1,4 +1,5 @@
 {
+  "schema_version": 2,
   "species": "40Ca+",
   "class": "ion",
   "Z": {
@@ -41,6 +42,74 @@
   },
   "quantum_defects": {
     "source": "Feldker et al. / Andrijauskas et al. & NIST ASD Ca II",
+    "convention": "iterative_n_star",
+    "n_min_by_series": {
+      "F5/2": 8,
+      "F7/2": 8
+    },
+    "series_meta": {
+      "D3/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0005,
+        "n_min": 7,
+        "threshold_cm": 95751.87,
+        "citation": "Feldker et al. / Andrijauskas et al. & NIST ASD Ca II",
+        "threshold_unc_cm": 0.05
+      },
+      "D5/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0005,
+        "n_min": 7,
+        "threshold_cm": 95751.87,
+        "citation": "Feldker et al. / Andrijauskas et al. & NIST ASD Ca II",
+        "threshold_unc_cm": 0.05
+      },
+      "F5/2": {
+        "source": "computed",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0005,
+        "n_min": 8,
+        "threshold_cm": 95636.116356,
+        "citation": "4c DKB DCB+QED+Bloch-QDT+Sigma^(inf) (certified zero-fit; fugu ritz)"
+      },
+      "F7/2": {
+        "source": "computed",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0005,
+        "n_min": 8,
+        "threshold_cm": 95636.116356,
+        "citation": "4c DKB DCB+QED+Bloch-QDT+Sigma^(inf) (certified zero-fit; fugu ritz)"
+      },
+      "P1/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0005,
+        "n_min": 8,
+        "threshold_cm": 95751.87,
+        "citation": "Feldker et al. / Andrijauskas et al. & NIST ASD Ca II",
+        "threshold_unc_cm": 0.05
+      },
+      "P3/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0005,
+        "n_min": 8,
+        "threshold_cm": 95751.87,
+        "citation": "Feldker et al. / Andrijauskas et al. & NIST ASD Ca II",
+        "threshold_unc_cm": 0.05
+      },
+      "S1/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0002,
+        "n_min": 8,
+        "threshold_cm": 95751.87,
+        "citation": "Feldker et al. / Andrijauskas et al. & NIST ASD Ca II",
+        "threshold_unc_cm": 0.05
+      }
+    },
     "series": {
       "S1/2": [
         1.802995,
@@ -61,6 +130,16 @@
       "D5/2": [
         0.626888,
         -0.05
+      ],
+      "F5/2": [
+        0.02951805,
+        -0.18339676,
+        0.13850563
+      ],
+      "F7/2": [
+        0.02927006,
+        -0.18240282,
+        0.10893378
       ]
     },
     "low_n_anchors": {

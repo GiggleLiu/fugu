@@ -1,4 +1,5 @@
 {
+  "schema_version": 2,
   "species": "1H",
   "class": "alkali",
   "Z": {
@@ -46,6 +47,72 @@
   },
   "quantum_defects": {
     "source": "Exact reduced-mass hydrogenic Rydberg formula (zero quantum defects)",
+    "convention": "iterative_n_star",
+    "series_meta": {
+      "D3/2": {
+        "source": "analytic",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0,
+        "n_min": 3,
+        "threshold_cm": 109678.77174307,
+        "citation": "Exact reduced-mass hydrogenic Rydberg formula (zero quantum defects)",
+        "threshold_unc_cm": 1e-08
+      },
+      "D5/2": {
+        "source": "analytic",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0,
+        "n_min": 3,
+        "threshold_cm": 109678.77174307,
+        "citation": "Exact reduced-mass hydrogenic Rydberg formula (zero quantum defects)",
+        "threshold_unc_cm": 1e-08
+      },
+      "F5/2": {
+        "source": "analytic",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0,
+        "n_min": 4,
+        "threshold_cm": 109678.77174307,
+        "citation": "Exact reduced-mass hydrogenic Rydberg formula (zero quantum defects)",
+        "threshold_unc_cm": 1e-08
+      },
+      "F7/2": {
+        "source": "analytic",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0,
+        "n_min": 4,
+        "threshold_cm": 109678.77174307,
+        "citation": "Exact reduced-mass hydrogenic Rydberg formula (zero quantum defects)",
+        "threshold_unc_cm": 1e-08
+      },
+      "P1/2": {
+        "source": "analytic",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0,
+        "n_min": 2,
+        "threshold_cm": 109678.77174307,
+        "citation": "Exact reduced-mass hydrogenic Rydberg formula (zero quantum defects)",
+        "threshold_unc_cm": 1e-08
+      },
+      "P3/2": {
+        "source": "analytic",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0,
+        "n_min": 2,
+        "threshold_cm": 109678.77174307,
+        "citation": "Exact reduced-mass hydrogenic Rydberg formula (zero quantum defects)",
+        "threshold_unc_cm": 1e-08
+      },
+      "S1/2": {
+        "source": "analytic",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0,
+        "n_min": 1,
+        "threshold_cm": 109678.77174307,
+        "citation": "Exact reduced-mass hydrogenic Rydberg formula (zero quantum defects)",
+        "threshold_unc_cm": 1e-08
+      }
+    },
     "series": {
       "S1/2": [
         0.0,

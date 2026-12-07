@@ -1,4 +1,5 @@
 {
+  "schema_version": 2,
   "species": "23Na",
   "class": "alkali",
   "Z": {
@@ -45,6 +46,72 @@
   },
   "quantum_defects": {
     "source": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+    "convention": "iterative_n_star",
+    "series_meta": {
+      "D3/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 5e-05,
+        "n_min": 6,
+        "threshold_cm": 41449.451,
+        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+        "threshold_unc_cm": 0.002
+      },
+      "D5/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 5e-05,
+        "n_min": 6,
+        "threshold_cm": 41449.451,
+        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+        "threshold_unc_cm": 0.002
+      },
+      "F5/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0001,
+        "n_min": 5,
+        "threshold_cm": 41449.451,
+        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+        "threshold_unc_cm": 0.002
+      },
+      "F7/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0001,
+        "n_min": 5,
+        "threshold_cm": 41449.451,
+        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+        "threshold_unc_cm": 0.002
+      },
+      "P1/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 2e-05,
+        "n_min": 7,
+        "threshold_cm": 41449.451,
+        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+        "threshold_unc_cm": 0.002
+      },
+      "P3/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 2e-05,
+        "n_min": 7,
+        "threshold_cm": 41449.451,
+        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+        "threshold_unc_cm": 0.002
+      },
+      "S1/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 2e-05,
+        "n_min": 7,
+        "threshold_cm": 41449.451,
+        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+        "threshold_unc_cm": 0.002
+      }
+    },
     "series": {
       "S1/2": [
         1.347964,
@@ -108,5 +175,6 @@
         "NIST ASD"
       ]
     }
-  }
+  },
+  "z_net": 1
 }

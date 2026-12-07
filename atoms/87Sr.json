@@ -1,4 +1,5 @@
 {
+  "schema_version": 2,
   "species": "87Sr",
   "class": "divalent",
   "Z": {
@@ -662,5 +663,6 @@
         ]
       ]
     }
-  }
+  },
+  "z_net": 1
 }

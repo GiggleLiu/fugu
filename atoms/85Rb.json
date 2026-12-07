@@ -1,4 +1,5 @@
 {
+  "schema_version": 2,
   "species": "85Rb",
   "class": "alkali",
   "Z": {
@@ -54,6 +55,71 @@
       "D5/2": 19,
       "F5/2": 12,
       "F7/2": 12
+    },
+    "series_meta": {
+      "D3/2": {
+        "source": "measured",
+        "convention": "fixed_n_minus_delta0",
+        "sigma_mu": 2e-06,
+        "n_min": 19,
+        "threshold_cm": 33690.7989,
+        "citation": "Li et al., PRA 67, 052502 (2003); Mack et al., PRA 83, 052515 (2011) Table I; Han et al., PRA 74, 054502 (2006)",
+        "threshold_unc_cm": 0.0002
+      },
+      "D5/2": {
+        "source": "measured",
+        "convention": "fixed_n_minus_delta0",
+        "sigma_mu": 2e-06,
+        "n_min": 19,
+        "threshold_cm": 33690.7989,
+        "citation": "Li et al., PRA 67, 052502 (2003); Mack et al., PRA 83, 052515 (2011) Table I; Han et al., PRA 74, 054502 (2006)",
+        "threshold_unc_cm": 0.0002
+      },
+      "F5/2": {
+        "source": "measured",
+        "convention": "fixed_n_minus_delta0",
+        "sigma_mu": 5e-06,
+        "n_min": 12,
+        "threshold_cm": 33690.7989,
+        "citation": "Li et al., PRA 67, 052502 (2003); Mack et al., PRA 83, 052515 (2011) Table I; Han et al., PRA 74, 054502 (2006)",
+        "threshold_unc_cm": 0.0002
+      },
+      "F7/2": {
+        "source": "measured",
+        "convention": "fixed_n_minus_delta0",
+        "sigma_mu": 5e-06,
+        "n_min": 12,
+        "threshold_cm": 33690.7989,
+        "citation": "Li et al., PRA 67, 052502 (2003); Mack et al., PRA 83, 052515 (2011) Table I; Han et al., PRA 74, 054502 (2006)",
+        "threshold_unc_cm": 0.0002
+      },
+      "P1/2": {
+        "source": "measured",
+        "convention": "fixed_n_minus_delta0",
+        "sigma_mu": 5e-06,
+        "n_min": 15,
+        "threshold_cm": 33690.7989,
+        "citation": "Li et al., PRA 67, 052502 (2003); Mack et al., PRA 83, 052515 (2011) Table I; Han et al., PRA 74, 054502 (2006)",
+        "threshold_unc_cm": 0.0002
+      },
+      "P3/2": {
+        "source": "measured",
+        "convention": "fixed_n_minus_delta0",
+        "sigma_mu": 5e-06,
+        "n_min": 15,
+        "threshold_cm": 33690.7989,
+        "citation": "Li et al., PRA 67, 052502 (2003); Mack et al., PRA 83, 052515 (2011) Table I; Han et al., PRA 74, 054502 (2006)",
+        "threshold_unc_cm": 0.0002
+      },
+      "S1/2": {
+        "source": "measured",
+        "convention": "fixed_n_minus_delta0",
+        "sigma_mu": 2e-06,
+        "n_min": 19,
+        "threshold_cm": 33690.7989,
+        "citation": "Li et al., PRA 67, 052502 (2003); Mack et al., PRA 83, 052515 (2011) Table I; Han et al., PRA 74, 054502 (2006)",
+        "threshold_unc_cm": 0.0002
+      }
     },
     "series": {
       "S1/2": [
@@ -182,5 +248,6 @@
         "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
       ]
     }
-  }
+  },
+  "z_net": 1
 }

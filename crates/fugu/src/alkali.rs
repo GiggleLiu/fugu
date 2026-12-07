@@ -651,8 +651,13 @@ impl AlkaliAtom {
                         nu
                     }
                 };
+                let is_computed_series = is_dcb
+                    || self
+                        .data
+                        .series_meta(&ser_key)
+                        .is_some_and(|m| m.source == crate::atoms::SeriesSource::Computed);
                 let out_of_domain =
-                    !is_dcb && qd.n_min_by_series.get(&ser_key).is_some_and(|&n_min| n < n_min);
+                    self.data.n_min_for_series(&ser_key).is_some_and(|n_min| n < n_min);
                 let eb_cm = z2 * rmu / (nu * nu);
                 return AlkaliLevel {
                     species: self.data.species.clone(),
@@ -664,8 +669,12 @@ impl AlkaliAtom {
                     binding_energy_ghz: eb_cm * CM_TO_GHZ,
                     nu,
                     quantum_defect: (n as f64) - nu,
-                    method: if is_dcb {
-                        "ab_initio_4c_bloch_qdt".to_string()
+                    method: if is_computed_series {
+                        if out_of_domain {
+                            "ab_initio_4c_bloch_qdt_extrapolated".to_string()
+                        } else {
+                            "ab_initio_4c_bloch_qdt".to_string()
+                        }
                     } else if out_of_domain {
                         "calibrated_ritz_extrapolated".to_string()
                     } else {

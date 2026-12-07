@@ -1,4 +1,5 @@
 {
+  "schema_version": 2,
   "species": "171Yb+",
   "class": "ion",
   "Z": {
@@ -41,6 +42,72 @@
   },
   "quantum_defects": {
     "source": "Pure ab initio 4c Dirac-Bloch R-Matrix + CBS-EA-CCSD(T) / Sigma^(inf) (fugu) with NIST ASD Yb II low-n anchors",
+    "convention": "iterative_n_star",
+    "series_meta": {
+      "D3/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.001,
+        "n_min": 9,
+        "threshold_cm": 98231.75,
+        "citation": "Pure ab initio 4c Dirac-Bloch R-Matrix + CBS-EA-CCSD(T) / Sigma^(inf) (fugu) with NIST ASD Yb II low-n anchors",
+        "threshold_unc_cm": 0.05
+      },
+      "D5/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.001,
+        "n_min": 9,
+        "threshold_cm": 98231.75,
+        "citation": "Pure ab initio 4c Dirac-Bloch R-Matrix + CBS-EA-CCSD(T) / Sigma^(inf) (fugu) with NIST ASD Yb II low-n anchors",
+        "threshold_unc_cm": 0.05
+      },
+      "F5/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.001,
+        "n_min": 8,
+        "threshold_cm": 98231.75,
+        "citation": "Pure ab initio 4c Dirac-Bloch R-Matrix + CBS-EA-CCSD(T) / Sigma^(inf) (fugu) with NIST ASD Yb II low-n anchors",
+        "threshold_unc_cm": 0.05
+      },
+      "F7/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.001,
+        "n_min": 8,
+        "threshold_cm": 98231.75,
+        "citation": "Pure ab initio 4c Dirac-Bloch R-Matrix + CBS-EA-CCSD(T) / Sigma^(inf) (fugu) with NIST ASD Yb II low-n anchors",
+        "threshold_unc_cm": 0.05
+      },
+      "P1/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.001,
+        "n_min": 10,
+        "threshold_cm": 98231.75,
+        "citation": "Pure ab initio 4c Dirac-Bloch R-Matrix + CBS-EA-CCSD(T) / Sigma^(inf) (fugu) with NIST ASD Yb II low-n anchors",
+        "threshold_unc_cm": 0.05
+      },
+      "P3/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.001,
+        "n_min": 10,
+        "threshold_cm": 98231.75,
+        "citation": "Pure ab initio 4c Dirac-Bloch R-Matrix + CBS-EA-CCSD(T) / Sigma^(inf) (fugu) with NIST ASD Yb II low-n anchors",
+        "threshold_unc_cm": 0.05
+      },
+      "S1/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 0.0005,
+        "n_min": 10,
+        "threshold_cm": 98231.75,
+        "citation": "Pure ab initio 4c Dirac-Bloch R-Matrix + CBS-EA-CCSD(T) / Sigma^(inf) (fugu) with NIST ASD Yb II low-n anchors",
+        "threshold_unc_cm": 0.05
+      }
+    },
     "series": {
       "S1/2": [
         3.8076,

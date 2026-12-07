@@ -450,6 +450,30 @@ enum Commands {
         #[arg(long, conflicts_with_all = ["divalent_clock", "bloch_qdt", "df_only"])]
         bloch_mqdt: bool,
     },
+    /// Generate a certified pure ab initio 4c Dirac-Bloch Ritz table (`schema_version = 2` AtomData JSON)
+    Ritz {
+        /// Nuclear charge Z (e.g. 3=Li, 11=Na, 20=Ca+, 37=Rb, 55=Cs, 87=Fr)
+        #[arg(long)]
+        z: u32,
+        /// Optional isotope mass number A for Fermi nuclear radius and reduced mass
+        #[arg(long)]
+        mass_number: Option<u32>,
+        /// Optional exact nuclear mass in atomic mass units (defaults to mass_number or standard atomic weight)
+        #[arg(long)]
+        mass: Option<f64>,
+        /// Ionic charge (0 for neutral alkali Z_net=1; 1 for singly charged ion Z_net=2)
+        #[arg(long, default_value_t = 0)]
+        ion_charge: u32,
+        /// Certified 4c QDT generator tier: `bloch-qdt` (fast Sigma^(inf)), `ccsdpt` (CBS-EA-CCSD(T)), or `direct-cc`
+        #[arg(long, default_value = "bloch-qdt")]
+        method: String,
+        /// Optional maximum coupled-cluster angular momentum `l_cc` for `direct-cc` (default 4)
+        #[arg(long)]
+        l_cc: Option<usize>,
+        /// Optional output file path for writing a standalone `--atom-file`-compatible JSON record
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
     /// Execute a native JSON problem file in spectrum-free or measured-assisted mode (data-free safe)
     Solve {
         /// Path to the JSON SolveProblem file
@@ -4581,6 +4605,151 @@ fn main() -> Result<()> {
                     out.lccsd_time_s,
                     out.df_time_s + out.lccsd_time_s
                 );
+            }
+        }
+        Commands::Ritz { z, mass_number, mass, ion_charge, method, l_cc, out } => {
+            let z_net = ion_charge + 1;
+            let mass_amu = mass.unwrap_or_else(|| {
+                mass_number.map(|a| a as f64).unwrap_or_else(|| default_mass_for_z(*z))
+            });
+            let mut atom = fugu::AtomData::ab_initio(*z, mass_amu, *ion_charge)?;
+            let kappas = [-1i32, 1, -2, 2, -3, 3, -4, 4, -5];
+            let (tab, tag) = match method.to_ascii_lowercase().as_str() {
+                "bloch-qdt" => (
+                    fugu::try_compute_ab_initio_ritz_table_bloch_qdt(
+                        *z,
+                        *mass_number,
+                        z_net,
+                        &kappas,
+                        None,
+                    )?,
+                    "4c DKB DCB+QED+Bloch-QDT+Sigma^(inf) (certified zero-fit)",
+                ),
+                "ccsdpt" => (
+                    fugu::try_compute_ab_initio_ritz_table_bloch_qdt(
+                        *z,
+                        *mass_number,
+                        z_net,
+                        &kappas,
+                        Some(BlochQdtCbsConfig::default()),
+                    )?,
+                    "4c DKB DCB+QED+Bloch-QDT+CBS-EA-CCSD(T) (certified zero-fit)",
+                ),
+                "direct-cc" => {
+                    let mut cfg = DirectBlochCcConfig::default();
+                    if let Some(lc) = l_cc {
+                        cfg.l_cc = *lc;
+                    }
+                    (
+                        fugu::try_compute_ab_initio_ritz_table_direct_bloch_cc(
+                            *z,
+                            *mass_number,
+                            z_net,
+                            &kappas,
+                            &cfg,
+                        )?,
+                        "4c DKB Direct Threshold Bloch EA-CCSD(T)+PP (certified zero-fit)",
+                    )
+                }
+                other => {
+                    bail!("unknown --method '{other}'; expected bloch-qdt, ccsdpt, or direct-cc")
+                }
+            };
+            let rmu_scale = atom.r_mu_cm.value / fugu::constants::R_INF_CM;
+            let ha_mu_cm = HA_TO_CM * rmu_scale;
+            let suffix = if *ion_charge == 1 { "+" } else { "" };
+            atom.species = format!("Z{z}{suffix}(ritz-{method})");
+            atom.alpha_d_core_au = fugu::atoms::Quantity {
+                value: tab.alpha_d_core_au,
+                unit: "a0^3".to_string(),
+                source: "4c DKB TDHF-RPA".to_string(),
+                uncertainty: None,
+            };
+            atom.alpha_q_core_au = fugu::atoms::Quantity {
+                value: tab.alpha_q_core_au,
+                unit: "a0^5".to_string(),
+                source: "4c DKB TDHF-RPA".to_string(),
+                uncertainty: None,
+            };
+            let mut low_n_anchors = std::collections::BTreeMap::new();
+            for (ch_lbl, &(n0, e_au)) in &tab.ground_energies_au {
+                let eb_cm = -e_au * ha_mu_cm;
+                if eb_cm > 0.0 && eb_cm.is_finite() {
+                    low_n_anchors.insert(format!("{n0}{ch_lbl}"), (eb_cm, tag.to_string()));
+                    if ch_lbl == "S1/2" {
+                        atom.ip_cm = fugu::atoms::Quantity {
+                            value: eb_cm,
+                            unit: "cm^-1".to_string(),
+                            source: tag.to_string(),
+                            uncertainty: None,
+                        };
+                    }
+                }
+            }
+            let mut series = std::collections::BTreeMap::new();
+            let mut n_min_by_series = std::collections::BTreeMap::new();
+            let mut series_meta = std::collections::BTreeMap::new();
+            for (lbl, ser) in &tab.series {
+                series.insert(lbl.clone(), ser.ritz.to_vec());
+                n_min_by_series.insert(lbl.clone(), ser.validated_n_min);
+                series_meta.insert(
+                    lbl.clone(),
+                    fugu::SeriesMeta {
+                        source: fugu::SeriesSource::Computed,
+                        convention: fugu::atoms::RitzConvention::IterativeNStar,
+                        sigma_mu: Some(ser.fit_rms_mu.max(5.0e-4)),
+                        n_min: Some(ser.validated_n_min),
+                        threshold_cm: Some(atom.ip_cm.value),
+                        threshold_unc_cm: atom.ip_cm.uncertainty,
+                        citation: Some(tag.to_string()),
+                    },
+                );
+            }
+            atom.schema_version = fugu::ATOM_SCHEMA_VERSION;
+            atom.quantum_defects = Some(fugu::atoms::QuantumDefectTable {
+                source: tag.to_string(),
+                convention: fugu::atoms::RitzConvention::IterativeNStar,
+                n_min_by_series,
+                series_meta,
+                series,
+                low_n_anchors,
+            });
+            if let Some(out_path) = out {
+                if let Some(parent) = out_path.parent() {
+                    if !parent.as_os_str().is_empty() {
+                        std::fs::create_dir_all(parent)?;
+                    }
+                }
+                std::fs::write(out_path, format!("{}\n", serde_json::to_string_pretty(&atom)?))?;
+            }
+            if cli.json {
+                println!("{}", serde_json::to_string_pretty(&atom)?);
+            } else {
+                println!(
+                    "Certified 4c Ritz Table {}  (Z={}, Z_net={}, method={}, schema v{})",
+                    atom.species, z, z_net, method, atom.schema_version
+                );
+                println!("──────────────────────────────────────────────────────────────────────");
+                println!(
+                    "  core RPA           alpha_d = {:.4} a0^3,  alpha_q = {:.4} a0^5",
+                    tab.alpha_d_core_au, tab.alpha_q_core_au
+                );
+                println!("  Ip (S1/2)          {:.3} cm^-1", atom.ip_cm.value);
+                println!(
+                    "  {:<6} {:>11} {:>11} {:>11} {:>7} {:>10}",
+                    "series", "delta_0", "delta_2", "delta_4", "n_min", "fit_rms"
+                );
+                for ser in tab.series.values() {
+                    println!(
+                        "  {:<6} {:>+11.6} {:>+11.5} {:>+11.4} {:>7} {:>10.2e}",
+                        ser.label,
+                        ser.ritz[0],
+                        ser.ritz[1],
+                        ser.ritz[2],
+                        ser.validated_n_min,
+                        ser.fit_rms_mu
+                    );
+                }
             }
         }
         Commands::Solve { problem, output } => {

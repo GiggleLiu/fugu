@@ -339,12 +339,27 @@ fn build_atom_data_from_problem(
                 }
                 let mut series = BTreeMap::new();
                 let mut n_min_by_series = BTreeMap::new();
+                let mut series_meta = BTreeMap::new();
                 for (sk, lvs) in &grouped {
                     if let Some((coeffs, n_min, rms_mu)) =
                         fit_external_ritz_series(lvs, atom.z_net_f(), atom.r_mu_cm.value)
                     {
                         series.insert(sk.clone(), coeffs);
                         n_min_by_series.insert(sk.clone(), n_min);
+                        series_meta.insert(
+                            sk.clone(),
+                            crate::atoms::SeriesMeta {
+                                source: crate::atoms::SeriesSource::Measured,
+                                convention: RitzConvention::IterativeNStar,
+                                sigma_mu: Some(rms_mu),
+                                n_min: Some(n_min),
+                                threshold_cm: Some(atom.ip_cm.value),
+                                threshold_unc_cm: atom.ip_cm.uncertainty,
+                                citation: Some(
+                                    "fitted from problem_file training_levels".to_string(),
+                                ),
+                            },
+                        );
                         fit_rms_by_series.insert(sk.clone(), rms_mu);
                     }
                 }
@@ -352,6 +367,7 @@ fn build_atom_data_from_problem(
                     source: "fitted from problem_file training_levels".to_string(),
                     convention: RitzConvention::IterativeNStar,
                     n_min_by_series,
+                    series_meta,
                     series,
                     low_n_anchors: anchors,
                 });

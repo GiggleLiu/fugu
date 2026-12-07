@@ -1,4 +1,5 @@
 {
+  "schema_version": 2,
   "species": "6Li",
   "class": "alkali",
   "Z": {
@@ -45,6 +46,72 @@
   },
   "quantum_defects": {
     "source": "Goy et al., PRA 33, 3538 (1986); Bushaw et al., PRA 75, 052503 (2007)",
+    "convention": "iterative_n_star",
+    "series_meta": {
+      "D3/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 5e-05,
+        "n_min": 5,
+        "threshold_cm": 43487.1142,
+        "citation": "Goy et al., PRA 33, 3538 (1986); Bushaw et al., PRA 75, 052503 (2007)",
+        "threshold_unc_cm": 4e-05
+      },
+      "D5/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 5e-05,
+        "n_min": 5,
+        "threshold_cm": 43487.1142,
+        "citation": "Goy et al., PRA 33, 3538 (1986); Bushaw et al., PRA 75, 052503 (2007)",
+        "threshold_unc_cm": 4e-05
+      },
+      "F5/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 5e-05,
+        "n_min": 5,
+        "threshold_cm": 43487.1142,
+        "citation": "Goy et al., PRA 33, 3538 (1986); Bushaw et al., PRA 75, 052503 (2007)",
+        "threshold_unc_cm": 4e-05
+      },
+      "F7/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 5e-05,
+        "n_min": 5,
+        "threshold_cm": 43487.1142,
+        "citation": "Goy et al., PRA 33, 3538 (1986); Bushaw et al., PRA 75, 052503 (2007)",
+        "threshold_unc_cm": 4e-05
+      },
+      "P1/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 1e-05,
+        "n_min": 6,
+        "threshold_cm": 43487.1142,
+        "citation": "Goy et al., PRA 33, 3538 (1986); Bushaw et al., PRA 75, 052503 (2007)",
+        "threshold_unc_cm": 4e-05
+      },
+      "P3/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 1e-05,
+        "n_min": 6,
+        "threshold_cm": 43487.1142,
+        "citation": "Goy et al., PRA 33, 3538 (1986); Bushaw et al., PRA 75, 052503 (2007)",
+        "threshold_unc_cm": 4e-05
+      },
+      "S1/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 1e-05,
+        "n_min": 6,
+        "threshold_cm": 43487.1142,
+        "citation": "Goy et al., PRA 33, 3538 (1986); Bushaw et al., PRA 75, 052503 (2007)",
+        "threshold_unc_cm": 4e-05
+      }
+    },
     "series": {
       "S1/2": [
         0.3995101,
@@ -116,5 +183,6 @@
         "NIST ASD"
       ]
     }
-  }
+  },
+  "z_net": 1
 }

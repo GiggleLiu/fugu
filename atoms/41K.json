@@ -1,4 +1,5 @@
 {
+  "schema_version": 2,
   "species": "41K",
   "class": "alkali",
   "Z": {
@@ -45,6 +46,72 @@
   },
   "quantum_defects": {
     "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
+    "convention": "iterative_n_star",
+    "series_meta": {
+      "D3/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 5e-06,
+        "n_min": 7,
+        "threshold_cm": 35009.814,
+        "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
+        "threshold_unc_cm": 0.0007
+      },
+      "D5/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 5e-06,
+        "n_min": 7,
+        "threshold_cm": 35009.814,
+        "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
+        "threshold_unc_cm": 0.0007
+      },
+      "F5/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 2e-05,
+        "n_min": 6,
+        "threshold_cm": 35009.814,
+        "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
+        "threshold_unc_cm": 0.0007
+      },
+      "F7/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 2e-05,
+        "n_min": 6,
+        "threshold_cm": 35009.814,
+        "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
+        "threshold_unc_cm": 0.0007
+      },
+      "P1/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 5e-06,
+        "n_min": 8,
+        "threshold_cm": 35009.814,
+        "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
+        "threshold_unc_cm": 0.0007
+      },
+      "P3/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 5e-06,
+        "n_min": 8,
+        "threshold_cm": 35009.814,
+        "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
+        "threshold_unc_cm": 0.0007
+      },
+      "S1/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 5e-06,
+        "n_min": 8,
+        "threshold_cm": 35009.814,
+        "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
+        "threshold_unc_cm": 0.0007
+      }
+    },
     "series": {
       "S1/2": [
         2.1801985,
@@ -116,5 +183,6 @@
         "NIST ASD"
       ]
     }
-  }
+  },
+  "z_net": 1
 }

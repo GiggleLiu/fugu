@@ -1,4 +1,5 @@
 {
+  "schema_version": 2,
   "species": "133Cs",
   "class": "alkali",
   "Z": {
@@ -45,6 +46,72 @@
   },
   "quantum_defects": {
     "source": "Deiglmayr et al., PRA 93, 013424 (2016); Weber & Sansonetti, PRA 35, 4650 (1987); Allinson et al. (2025)",
+    "convention": "iterative_n_star",
+    "series_meta": {
+      "D3/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 2e-06,
+        "n_min": 9,
+        "threshold_cm": 31406.4677325,
+        "citation": "Deiglmayr et al., PRA 93, 013424 (2016); Weber & Sansonetti, PRA 35, 4650 (1987); Allinson et al. (2025)",
+        "threshold_unc_cm": 1.4e-06
+      },
+      "D5/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 2e-06,
+        "n_min": 9,
+        "threshold_cm": 31406.4677325,
+        "citation": "Deiglmayr et al., PRA 93, 013424 (2016); Weber & Sansonetti, PRA 35, 4650 (1987); Allinson et al. (2025)",
+        "threshold_unc_cm": 1.4e-06
+      },
+      "F5/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 1e-05,
+        "n_min": 8,
+        "threshold_cm": 31406.4677325,
+        "citation": "Deiglmayr et al., PRA 93, 013424 (2016); Weber & Sansonetti, PRA 35, 4650 (1987); Allinson et al. (2025)",
+        "threshold_unc_cm": 1.4e-06
+      },
+      "F7/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 1e-05,
+        "n_min": 8,
+        "threshold_cm": 31406.4677325,
+        "citation": "Deiglmayr et al., PRA 93, 013424 (2016); Weber & Sansonetti, PRA 35, 4650 (1987); Allinson et al. (2025)",
+        "threshold_unc_cm": 1.4e-06
+      },
+      "P1/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 2e-06,
+        "n_min": 10,
+        "threshold_cm": 31406.4677325,
+        "citation": "Deiglmayr et al., PRA 93, 013424 (2016); Weber & Sansonetti, PRA 35, 4650 (1987); Allinson et al. (2025)",
+        "threshold_unc_cm": 1.4e-06
+      },
+      "P3/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 2e-06,
+        "n_min": 10,
+        "threshold_cm": 31406.4677325,
+        "citation": "Deiglmayr et al., PRA 93, 013424 (2016); Weber & Sansonetti, PRA 35, 4650 (1987); Allinson et al. (2025)",
+        "threshold_unc_cm": 1.4e-06
+      },
+      "S1/2": {
+        "source": "measured",
+        "convention": "iterative_n_star",
+        "sigma_mu": 2e-06,
+        "n_min": 10,
+        "threshold_cm": 31406.4677325,
+        "citation": "Deiglmayr et al., PRA 93, 013424 (2016); Weber & Sansonetti, PRA 35, 4650 (1987); Allinson et al. (2025)",
+        "threshold_unc_cm": 1.4e-06
+      }
+    },
     "series": {
       "S1/2": [
         4.0493532,
@@ -116,5 +183,6 @@
         "NIST ASD"
       ]
     }
-  }
+  },
+  "z_net": 1
 }

@@ -59,7 +59,10 @@ pub use alkali::{
     compute_ground_c6_au, exact_hydrogen_e2_fedvr, ponderomotive_beam_overlaps, AlkaliAtom,
     AlkaliLevel, PolarizabilityResult, TuneOutResult, TweezerBeam, TweezerPolarizabilityResult,
 };
-pub use atoms::{list_atoms, load_atom, load_atom_file, AtomData, HAS_EMBEDDED_DATA};
+pub use atoms::{
+    list_atoms, load_atom, load_atom_file, AtomData, RitzConvention, SeriesMeta, SeriesSource,
+    ATOM_SCHEMA_VERSION, HAS_EMBEDDED_DATA,
+};
 pub use ci_rpa::{
     solve_divalent_ci_rpa, solve_divalent_ci_rpa_ablation, solve_divalent_ci_rpa_cached,
     CiOscillator, CiRpaResult, CiRpaTransition,
@@ -87,6 +90,7 @@ pub use dcb::nucleus::{default_r_rms_fm, default_r_rms_unc_fm, NuclearModel};
 pub use dcb::qed::{QedConfig, QedModel};
 pub use dcb::ritz_qdt::{
     compute_ab_initio_ritz_table_bloch_qdt, compute_ab_initio_ritz_table_direct_bloch_cc,
+    try_compute_ab_initio_ritz_table_bloch_qdt, try_compute_ab_initio_ritz_table_direct_bloch_cc,
     AbInitioRitzSeries, AbInitioRitzTable, BlochQdtCbsConfig, DirectBlochCcConfig,
 };
 pub use dcb::rpa4c::{Rpa4cSolution, Rpa4cWorkspace};

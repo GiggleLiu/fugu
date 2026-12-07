@@ -794,3 +794,35 @@ fn cli_solve_conformance_fixture_works() {
     assert!((v["results"][0]["values"]["quantum_defect"].as_f64().unwrap() - 0.3995).abs() < 0.015);
     assert!((v["results"][1]["values"]["i_s_ccsdpt_cm"].as_f64().unwrap() - 43487.15).abs() < 50.0);
 }
+
+#[test]
+fn cli_ritz_generator_round_trip_works() {
+    let out_path = std::env::temp_dir().join(format!("fugu-ritz-li7-{}.json", std::process::id()));
+    let _ = std::fs::remove_file(&out_path);
+    let out = run_raw(&[
+        "ritz",
+        "--z",
+        "3",
+        "--mass-number",
+        "7",
+        "--method",
+        "bloch-qdt",
+        "--out",
+        out_path.to_str().unwrap(),
+    ]);
+    assert!(
+        out.status.success(),
+        "fugu ritz failed:\nstdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let v: Value = serde_json::from_str(&std::fs::read_to_string(&out_path).unwrap()).unwrap();
+    assert_eq!(v["schema_version"], 2);
+    assert_eq!(v["quantum_defects"]["series_meta"]["S1/2"]["source"], "computed");
+
+    // Round-trip generated AtomData JSON through `--atom-file` into `level`.
+    let lv = run_json(&["--atom-file", out_path.to_str().unwrap(), "level", "7Li", "30S1/2"]);
+    let _ = std::fs::remove_file(&out_path);
+    assert_eq!(lv["method"], "ab_initio_4c_bloch_qdt");
+    assert!((lv["quantum_defect"].as_f64().unwrap() - 0.3995).abs() < 0.01);
+}
