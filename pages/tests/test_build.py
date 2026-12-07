@@ -79,6 +79,12 @@ class WorkflowCacheTest(unittest.TestCase):
         self.assertIn("~/.cache/fugu", site)
         self.assertLess(site.index("actions/cache@v4"), site.index("pages/build.py"))
 
+    def test_cache_key_covers_all_solver_sources(self):
+        text = (ROOT / ".github" / "workflows" / "pages.yml").read_text()
+        key = [l for l in text.splitlines() if "fugu-cache-" in l][0]
+        self.assertIn("crates/fugu/src/**", key)
+        self.assertIn("atoms/**", key)
+
 
 if __name__ == "__main__":
     unittest.main()
