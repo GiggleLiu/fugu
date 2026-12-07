@@ -825,4 +825,18 @@ fn cli_ritz_generator_round_trip_works() {
     let _ = std::fs::remove_file(&out_path);
     assert_eq!(lv["method"], "ab_initio_4c_bloch_qdt");
     assert!((lv["quantum_defect"].as_f64().unwrap() - 0.3995).abs() < 0.01);
+
+    // Verify unified `--ab-initio-mode dcb` flag produces identical 4c Bloch-QDT route:
+    let lv_mode = run_json(&[
+        "--ab-initio-z",
+        "3",
+        "--mass",
+        "7.016003",
+        "--ab-initio-mode",
+        "dcb",
+        "level",
+        "30S1/2",
+    ]);
+    assert_eq!(lv_mode["method"], "ab_initio_4c_bloch_qdt");
+    assert!((lv_mode["quantum_defect"].as_f64().unwrap() - 0.3995).abs() < 0.01);
 }

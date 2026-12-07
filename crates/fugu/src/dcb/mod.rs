@@ -4,6 +4,7 @@
 pub mod all_order;
 pub mod breit;
 pub mod bspline;
+pub mod cache;
 pub mod ci_mbpt;
 pub mod dirac_fock;
 pub mod mqdt_bloch;

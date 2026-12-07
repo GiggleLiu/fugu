@@ -63,11 +63,15 @@ struct Cli {
     #[arg(long, global = true)]
     ab_initio_z: Option<u32>,
 
-    /// Upgrade --ab-initio-z to pure 4-component DCB+QED+Dirac-Bloch QDT (zero empirical defect tables)
+    /// Ab initio solver method for --ab-initio-z: `zora` (default), `dcb` (4c Bloch-QDT), or `ccsdpt` (4c CBS-EA-CCSD(T))
+    #[arg(long, global = true, value_parser = ["zora", "dcb", "ccsdpt"])]
+    ab_initio_mode: Option<String>,
+
+    /// Alias for `--ab-initio-mode dcb` (4-component DCB+QED+Dirac-Bloch QDT)
     #[arg(long, global = true)]
     ab_initio_dcb: bool,
 
-    /// Upgrade --ab-initio-z to pure 4c DCB+QED+Dirac-Bloch QDT calibrated ab initio with CBS-EA-CCSD(T)
+    /// Alias for `--ab-initio-mode ccsdpt` (4c DCB+QED+Dirac-Bloch QDT calibrated ab initio with CBS-EA-CCSD(T))
     #[arg(long, global = true)]
     ab_initio_ccsdpt: bool,
 
@@ -583,11 +587,23 @@ fn default_mass_for_z(z: u32) -> f64 {
 fn load_species(cli: &Cli, species: Option<&str>) -> Result<fugu::AtomData> {
     if let Some(z) = cli.ab_initio_z {
         let m = cli.mass.unwrap_or_else(|| default_mass_for_z(z));
-        if cli.ab_initio_dcb || cli.ab_initio_ccsdpt {
-            let a_est = Some(m.round().max(1.0) as u32);
-            fugu::AtomData::ab_initio_dcb(z, a_est, m, cli.charge, cli.ab_initio_ccsdpt)
-        } else {
-            fugu::AtomData::ab_initio(z, m, cli.charge)
+        let mode = match cli.ab_initio_mode.as_deref() {
+            Some(explicit) => explicit,
+            None if cli.ab_initio_ccsdpt => "ccsdpt",
+            None if cli.ab_initio_dcb => "dcb",
+            None => "zora",
+        };
+        match mode {
+            "dcb" => {
+                let a_est = Some(m.round().max(1.0) as u32);
+                fugu::AtomData::ab_initio_dcb(z, a_est, m, cli.charge, false)
+            }
+            "ccsdpt" => {
+                let a_est = Some(m.round().max(1.0) as u32);
+                fugu::AtomData::ab_initio_dcb(z, a_est, m, cli.charge, true)
+            }
+            "zora" => fugu::AtomData::ab_initio(z, m, cli.charge),
+            other => bail!("unsupported --ab-initio-mode '{other}' (use zora, dcb, or ccsdpt)"),
         }
     } else if let Some(ref path) = cli.atom_file {
         load_atom_file(path)

@@ -77,6 +77,10 @@ pub use dcb::all_order::{
     T4CoreCache, Tier1MonovalentSummary,
 };
 pub use dcb::breit::BreitMode;
+pub use dcb::cache::{
+    DcbCacheKey, DcbCacheRecord, DcbCacheStore, PoleEntry, PoleSpectrumCache,
+    DCB_CACHE_SCHEMA_VERSION,
+};
 pub use dcb::ci_mbpt::{
     solve_divalent_clock_4c, solve_sector_1o_with_open_core, CiSectorSolution, CiValenceOrbital,
     DivalentCiConfig, DivalentCiSpace, DivalentClock4cConfig, DivalentClock4cResult,
@@ -100,8 +104,8 @@ pub use dcb::sigma_inf::{
     run_tier1_monovalent_ccsdpt, run_tier1_monovalent_ccsdpt_with_rpa, solve_cbs_ccsdpt_channels,
     solve_cbs_ccsdpt_states, try_run_tier1_monovalent_ccsdpt,
     try_run_tier1_monovalent_ccsdpt_with_rpa, CbsSdptState, CcsdptDipoleBreakdown, DcbImagPolCurve,
-    NuclearRadiusSensitivity, SigmaInfConfig, SigmaInfEngine, Tier1CcsdptConfig,
-    Tier1CcsdptSummary,
+    EnergyMatched4cInput, EnergyMatched4cMonovalent, EnergyMatched4cPol, NuclearRadiusSensitivity,
+    SigmaInfConfig, SigmaInfEngine, Tier1CcsdptConfig, Tier1CcsdptSummary,
 };
 pub use divalent::{DivalentAtom, DivalentLevel, DivalentPairConfig};
 pub use fields::{

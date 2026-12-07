@@ -3262,6 +3262,406 @@ fn screen_response_matrix(m_mat: &Mat<f64>) -> Mat<f64> {
     crate::linalg::symmetrize(&w)
 }
 
+/// Measured low-`n` binding-energy inputs (negative Hartree) for the energy-matched 4c
+/// Brueckner + dynamic 4c TDHF-RPA monovalent route (Phase 5.1).
+#[derive(Debug, Clone, Serialize)]
+pub struct EnergyMatched4cInput {
+    pub e_s_au: f64,
+    pub e_p1_au: f64,
+    pub e_p3_au: f64,
+    pub source_label: String,
+}
+
+/// Real-frequency 4c dynamic polarizability evaluation from [`EnergyMatched4cMonovalent`].
+#[derive(Debug, Clone, Serialize)]
+pub struct EnergyMatched4cPol {
+    pub wavelength_nm: f64,
+    pub omega_au: f64,
+    pub alpha_scalar_au: f64,
+    pub alpha_vector_au: f64,
+    pub alpha_core_au: f64,
+    pub delta_alpha_vc_au: f64,
+    pub rpa_converged: bool,
+    pub provenance: crate::provenance::CalculationProvenance,
+}
+
+/// Energy-matched four-component DCB+QED + scaled Brueckner `Sigma^(inf)` + dynamic 4c TDHF-RPA
+/// monovalent atom representation (Phase 5.1).
+///
+/// Explicitly carries [`crate::provenance::CalculationProvenance`] tagging `MeasuredAssisted`
+/// whenever measured low-`n` binding energies are supplied.
+#[derive(Debug, Clone)]
+pub struct EnergyMatched4cMonovalent {
+    pub z: u32,
+    pub z_net: u32,
+    pub e_s_au: f64,
+    pub e_p1_au: f64,
+    pub e_p3_au: f64,
+    pub lambda_s: f64,
+    pub lambda_p1: f64,
+    pub lambda_p3: f64,
+    pub d1_rpa_au: f64,
+    pub d2_rpa_au: f64,
+    pub alpha_core_0_au: f64,
+    pub alpha_core_w2_au: f64,
+    pub delta_alpha_vc_0_au: f64,
+    pub alpha0_au: f64,
+    pub br_s: DiracSpinor,
+    pub br_p1_spec: Vec<DiracSpinor>,
+    pub br_p3_spec: Vec<DiracSpinor>,
+    pub provenance: crate::provenance::CalculationProvenance,
+}
+
+impl EnergyMatched4cMonovalent {
+    /// Build an energy-matched 4c Brueckner + 4c TDHF-RPA monovalent model from a converged
+    /// [`DiracFockAtom`] and explicit measured `(E_s, E_p1, E_p3)` energies (negative Hartree).
+    pub fn build(
+        df: &DiracFockAtom,
+        sigma_cfg: &SigmaInfConfig,
+        input: EnergyMatched4cInput,
+    ) -> Result<Self> {
+        anyhow::ensure!(df.scf_converged, "4c Dirac-Fock SCF did not converge for Z={}", df.cfg.z);
+        anyhow::ensure!(
+            input.e_s_au < 0.0 && input.e_p1_au > input.e_s_au && input.e_p3_au > input.e_s_au,
+            "invalid measured energies (E_s={}, E_p1={}, E_p3={})",
+            input.e_s_au,
+            input.e_p1_au,
+            input.e_p3_au
+        );
+        let eng = SigmaInfEngine::build(df, sigma_cfg.clone());
+        let (br_s, lambda_s) = eng
+            .solve_brueckner_state_to_target(df, -1, 0, input.e_s_au)
+            .ok_or_else(|| anyhow::anyhow!("4c Brueckner s1/2 solve failed for Z={}", df.cfg.z))?;
+        let (br_p1_spec, lambda_p1) = eng
+            .solve_brueckner_spectrum_to_target(df, 1, 0, input.e_p1_au)
+            .ok_or_else(|| anyhow::anyhow!("4c Brueckner p1/2 solve failed for Z={}", df.cfg.z))?;
+        let (br_p3_spec, lambda_p3) = eng
+            .solve_brueckner_spectrum_to_target(df, -2, 0, input.e_p3_au)
+            .ok_or_else(|| anyhow::anyhow!("4c Brueckner p3/2 solve failed for Z={}", df.cfg.z))?;
+
+        let ws = Rpa4cWorkspace::new(df, 1);
+        let rpa0 = ws.solve_real(0.0, None);
+        anyhow::ensure!(rpa0.converged, "static 4c RPA failed to converge for Z={}", df.cfg.z);
+        let w_d1 = input.e_p1_au - input.e_s_au;
+        let w_d2 = input.e_p3_au - input.e_s_au;
+        let rpa_d1 = ws.solve_real(w_d1, Some(&rpa0));
+        anyhow::ensure!(rpa_d1.converged, "4c RPA at D1 frequency failed to converge");
+        let rpa_d2 = ws.solve_real(w_d2, Some(&rpa_d1));
+        anyhow::ensure!(rpa_d2.converged, "4c RPA at D2 frequency failed to converge");
+
+        let d1_rpa_au = rpa_d1.reduced_matrix_element(df, &br_p1_spec[0], &br_s);
+        let d2_rpa_au = rpa_d2.reduced_matrix_element(df, &br_p3_spec[0], &br_s);
+
+        let w_ref = 0.05_f64.min(0.8 * w_d1).max(0.01);
+        let rpa_ref = ws.solve_real(w_ref, Some(&rpa0));
+        let alpha_core_w2_au = if rpa_ref.converged {
+            (rpa_ref.alpha_core_au - rpa0.alpha_core_au) / (w_ref * w_ref)
+        } else {
+            0.0
+        };
+
+        let provenance = crate::provenance::CalculationProvenance::measured_assisted(
+            crate::provenance::ElectronicDataSource::SuppliedExternal,
+            format!("Z={}, z_net={}", df.cfg.z, df.cfg.z_net),
+            Some(format!(
+                "energy-matched 4c DCB+QED+scaled Sigma^(inf) (lam_s={lambda_s:.4}, lam_p1={lambda_p1:.4}, lam_p3={lambda_p3:.4}; {})",
+                input.source_label
+            )),
+        );
+
+        let mut model = Self {
+            z: df.cfg.z,
+            z_net: df.cfg.z_net,
+            e_s_au: input.e_s_au,
+            e_p1_au: input.e_p1_au,
+            e_p3_au: input.e_p3_au,
+            lambda_s,
+            lambda_p1,
+            lambda_p3,
+            d1_rpa_au,
+            d2_rpa_au,
+            alpha_core_0_au: rpa0.alpha_core_au,
+            alpha_core_w2_au,
+            delta_alpha_vc_0_au: 0.0,
+            alpha0_au: 0.0,
+            br_s,
+            br_p1_spec,
+            br_p3_spec,
+            provenance,
+        };
+        let (pol0, _) = model.eval_real_frequency(df, &ws, 0.0, 0.0, Some(&rpa0))?;
+        model.alpha0_au = pol0.alpha_scalar_au;
+        model.delta_alpha_vc_0_au = pol0.delta_alpha_vc_au;
+        Ok(model)
+    }
+
+    /// Evaluate exact full-exchange real-frequency dynamic scalar and vector polarizability
+    /// `(alpha_0(omega), alpha_v(omega))` using coupled 4c TDHF-RPA (`solve_real`) on the
+    /// complete orthonormal Brueckner + DF continuum spectrum + Pauli-blocking counterterm.
+    pub fn eval_real_frequency(
+        &self,
+        df: &DiracFockAtom,
+        ws: &Rpa4cWorkspace,
+        omega_au: f64,
+        de_hfs_au: f64,
+        warm: Option<&Rpa4cSolution>,
+    ) -> Result<(EnergyMatched4cPol, Rpa4cSolution)> {
+        anyhow::ensure!(
+            omega_au.is_finite() && omega_au >= 0.0,
+            "omega_au must be finite and >= 0, got {omega_au}"
+        );
+        let rpa = ws.solve_real(omega_au, warm);
+        anyhow::ensure!(
+            rpa.converged,
+            "real-frequency 4c RPA failed to converge at omega={omega_au:.6} Ha (res={:.3e})",
+            rpa.final_residual
+        );
+
+        let nq = df.grid.n_quad();
+        let dot_spinor = |v: &DiracSpinor, eff_p: &[f64], eff_q: &[f64]| -> f64 {
+            let mut s = 0.0;
+            for iq in 0..nq {
+                s += df.grid.w[iq] * (v.p[iq] * eff_p[iq] + v.q[iq] * eff_q[iq]);
+            }
+            s
+        };
+
+        let e_s = self.e_s_au + de_hfs_au;
+        let w2 = omega_au * omega_au;
+        let pref = 1.0 / 3.0;
+        let mut alpha_val = 0.0_f64;
+        let mut alpha_vec = 0.0_f64;
+        let mut delta_vc = 0.0_f64;
+
+        let channel_specs: [(i32, f64, &[DiracSpinor]); 2] =
+            [(1, 0.5, &self.br_p1_spec), (-2, 1.5, &self.br_p3_spec)];
+
+        for &(kap, jp, br_spec) in &channel_specs {
+            let ((ep, eq), (op, oq)) = rpa.apply_to_spinor_even_odd(df, 1, jp, &self.br_s);
+            let c_vec = if (jp - 0.5).abs() < 0.1 { -1.0 / 3.0 } else { 1.0 / 6.0 };
+
+            let mut accumulate_val = |m: &DiracSpinor| -> Result<()> {
+                let de = m.energy_au - e_s;
+                if de <= 1.0e-8 {
+                    return Ok(());
+                }
+                if (de - omega_au).abs() < 1.0e-6 {
+                    bail!(
+                        "real-frequency 4c RPA pole proximity: omega={omega_au:.8} Ha near transition de={de:.8} Ha"
+                    );
+                }
+                let dp = dot_spinor(m, &ep, &eq);
+                let dm = dot_spinor(m, &op, &oq);
+                let denom = de * de - w2;
+                let s_num = de * (dp * dp + dm * dm) + 2.0 * omega_au * dp * dm;
+                alpha_val += pref * s_num / denom;
+                if omega_au > 0.0 {
+                    let v_num = omega_au * (dp * dp + dm * dm) + 2.0 * de * dp * dm;
+                    alpha_vec += c_vec * v_num / denom;
+                }
+                Ok(())
+            };
+
+            for m in br_spec {
+                accumulate_val(m)?;
+            }
+            let n_occ = *df.n_core_by_kappa.get(&kap).unwrap_or(&0);
+            let n_b = br_spec.len();
+            if let Some(spec) = df.spectrum.get(&kap) {
+                for m in spec.iter().skip(n_occ + n_b) {
+                    accumulate_val(m)?;
+                }
+            }
+            for oc in df.core_orbitals.iter().filter(|c| c.kappa == kap) {
+                let de = e_s - oc.energy_au;
+                if de <= 1.0e-8 {
+                    continue;
+                }
+                let dp = dot_spinor(oc, &ep, &eq);
+                let dm = dot_spinor(oc, &op, &oq);
+                let denom = de * de - w2;
+                let s_num = de * (dp * dp + dm * dm) - 2.0 * omega_au * dp * dm;
+                delta_vc -= pref * s_num / denom;
+                if omega_au > 0.0 {
+                    let v_num = omega_au * (dp * dp + dm * dm) - 2.0 * de * dp * dm;
+                    alpha_vec -= c_vec * v_num / denom;
+                }
+            }
+        }
+
+        let pol = EnergyMatched4cPol {
+            wavelength_nm: if omega_au > 0.0 {
+                crate::constants::omega_au_to_wavelength_nm(omega_au)
+            } else {
+                0.0
+            },
+            omega_au,
+            alpha_scalar_au: alpha_val + rpa.alpha_core_au + delta_vc,
+            alpha_vector_au: alpha_vec,
+            alpha_core_au: rpa.alpha_core_au,
+            delta_alpha_vc_au: delta_vc,
+            rpa_converged: rpa.converged,
+            provenance: self.provenance.clone(),
+        };
+        Ok((pol, rpa))
+    }
+
+    /// Pole-safe tune-out wavelength finder between D1 and D2 using warm-started exact real-frequency 4c RPA.
+    pub fn find_tune_out_nm(
+        &self,
+        df: &DiracFockAtom,
+        ws: &Rpa4cWorkspace,
+        de_hfs_au: f64,
+    ) -> Result<f64> {
+        let w1 = (self.e_p1_au - (self.e_s_au + de_hfs_au))
+            .min(self.e_p3_au - (self.e_s_au + de_hfs_au));
+        let w2 = (self.e_p1_au - (self.e_s_au + de_hfs_au))
+            .max(self.e_p3_au - (self.e_s_au + de_hfs_au));
+        let span = w2 - w1;
+        anyhow::ensure!(span > 1.0e-7, "D1-D2 splitting too small ({span:.3e} Ha)");
+        let mut lo = w1 + 0.02 * span;
+        let mut hi = w2 - 0.02 * span;
+        let (p_lo, mut warm) = self.eval_real_frequency(df, ws, lo, de_hfs_au, None)?;
+        let (p_hi, warm_hi) = self.eval_real_frequency(df, ws, hi, de_hfs_au, Some(&warm))?;
+        warm = warm_hi;
+        let mut f_lo = p_lo.alpha_scalar_au;
+        let mut f_hi = p_hi.alpha_scalar_au;
+        anyhow::ensure!(
+            f_lo * f_hi <= 0.0,
+            "4c tune-out bracket failed: alpha({lo:.6})={f_lo:.3}, alpha({hi:.6})={f_hi:.3}"
+        );
+        for _ in 0..48 {
+            let mid = 0.5 * (lo + hi);
+            let (p_mid, warm_next) =
+                self.eval_real_frequency(df, ws, mid, de_hfs_au, Some(&warm))?;
+            warm = warm_next;
+            let f_mid = p_mid.alpha_scalar_au;
+            if f_mid.abs() < 1.0e-6 || (hi - lo).abs() < 1.0e-11 {
+                return Ok(crate::constants::omega_au_to_wavelength_nm(mid));
+            }
+            if f_lo * f_mid <= 0.0 {
+                hi = mid;
+                f_hi = f_mid;
+            } else {
+                lo = mid;
+                f_lo = f_mid;
+            }
+        }
+        let _ = f_hi;
+        Ok(crate::constants::omega_au_to_wavelength_nm(0.5 * (lo + hi)))
+    }
+
+    /// Export a compact, versioned [`crate::dcb::cache::DcbCacheRecord`] for fast cached
+    /// wavelength/tune-out sweeps (Phase 5.3).
+    pub fn to_cache_record(
+        &self,
+        df: &DiracFockAtom,
+        key: &crate::dcb::cache::DcbCacheKey,
+    ) -> Result<crate::dcb::cache::DcbCacheRecord> {
+        let ws = Rpa4cWorkspace::new(df, 1);
+        let rpa0 = ws.solve_real(0.0, None);
+        anyhow::ensure!(rpa0.converged, "static 4c RPA failed when building cache record");
+        let nq = df.grid.n_quad();
+        let dot_spinor = |v: &DiracSpinor, eff_p: &[f64], eff_q: &[f64]| -> f64 {
+            let mut s = 0.0;
+            for iq in 0..nq {
+                s += df.grid.w[iq] * (v.p[iq] * eff_p[iq] + v.q[iq] * eff_q[iq]);
+            }
+            s
+        };
+
+        let mut poles = Vec::new();
+        let channel_specs: [(i32, f64, &[DiracSpinor], f64); 2] = [
+            (1, 0.5, &self.br_p1_spec, self.d1_rpa_au),
+            (-2, 1.5, &self.br_p3_spec, self.d2_rpa_au),
+        ];
+        for &(kap, jp, br_spec, d_main) in &channel_specs {
+            let (ep, eq) = rpa0.apply_to_spinor(df, 1, jp, &self.br_s);
+            for (idx, m) in br_spec.iter().enumerate() {
+                let de = m.energy_au - self.e_s_au;
+                if de <= 1.0e-8 {
+                    continue;
+                }
+                let d_rpa = if idx == 0 { d_main } else { dot_spinor(m, &ep, &eq) };
+                if d_rpa.abs() > 1.0e-12 {
+                    poles.push(crate::dcb::cache::PoleEntry {
+                        jp,
+                        de_au: de,
+                        d_rpa_au: d_rpa,
+                        is_core: false,
+                    });
+                }
+            }
+            let n_occ = *df.n_core_by_kappa.get(&kap).unwrap_or(&0);
+            let n_b = br_spec.len();
+            if let Some(spec) = df.spectrum.get(&kap) {
+                for m in spec.iter().skip(n_occ + n_b) {
+                    let de = m.energy_au - self.e_s_au;
+                    if de <= 1.0e-8 {
+                        continue;
+                    }
+                    let d_rpa = dot_spinor(m, &ep, &eq);
+                    if d_rpa.abs() > 1.0e-9 {
+                        poles.push(crate::dcb::cache::PoleEntry {
+                            jp,
+                            de_au: de,
+                            d_rpa_au: d_rpa,
+                            is_core: false,
+                        });
+                    }
+                }
+            }
+            for oc in df.core_orbitals.iter().filter(|c| c.kappa == kap) {
+                let de = self.e_s_au - oc.energy_au;
+                if de <= 1.0e-8 {
+                    continue;
+                }
+                let d_rpa = dot_spinor(oc, &ep, &eq);
+                if d_rpa.abs() > 1.0e-12 {
+                    poles.push(crate::dcb::cache::PoleEntry {
+                        jp,
+                        de_au: de,
+                        d_rpa_au: d_rpa,
+                        is_core: true,
+                    });
+                }
+            }
+        }
+        let d1_omega_au = self.e_p1_au - self.e_s_au;
+        let d2_omega_au = self.e_p3_au - self.e_s_au;
+        let valid_omega_max_au = (0.5 * (d1_omega_au + d2_omega_au)).max(0.05) * 3.0;
+        let pole_spectrum = crate::dcb::cache::PoleSpectrumCache {
+            e_s_au: self.e_s_au,
+            d1_omega_au,
+            d2_omega_au,
+            alpha_core_0_au: self.alpha_core_0_au,
+            alpha_core_w2_au: self.alpha_core_w2_au,
+            valid_omega_max_au,
+            poles,
+        };
+        Ok(crate::dcb::cache::DcbCacheRecord {
+            schema_version: crate::dcb::cache::DCB_CACHE_SCHEMA_VERSION,
+            solver_version: key.solver_version.clone(),
+            input_hash: key.hash_hex(),
+            z: self.z,
+            z_net: self.z_net,
+            basis_summary: format!(
+                "DKB n_spans={}, r_max={:.1} a0, l_max={}, {:?}, {:?}",
+                df.cfg.n_spans, df.cfg.r_max, df.cfg.l_max, df.cfg.breit_mode, df.cfg.qed.model
+            ),
+            valid_domain: format!("real optical omega in [0, {valid_omega_max_au:.4}] Ha"),
+            provenance: self.provenance.clone(),
+            lambda_s: self.lambda_s,
+            lambda_p1: self.lambda_p1,
+            lambda_p3: self.lambda_p3,
+            d1_rpa_au: self.d1_rpa_au,
+            d2_rpa_au: self.d2_rpa_au,
+            alpha0_au: self.alpha0_au,
+            pole_spectrum,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
