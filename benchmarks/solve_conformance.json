@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "mode": "spectrum_free",
+  "hyperfine_policy": "electronic_factors_only",
+  "species": {
+    "sp_alpha": {
+      "z": 3,
+      "mass_amu": 7.016003437,
+      "mass_number": 7,
+      "charge": 0,
+      "valence_electrons": 1,
+      "self_energy_model": "bloch_qdt"
+    }
+  },
+  "tasks": [
+    {
+      "kind": "level",
+      "id": "alpha_30s",
+      "species": "sp_alpha",
+      "n": 30,
+      "l": 0,
+      "j": 0.5
+    },
+    {
+      "kind": "ionization4c",
+      "id": "alpha_ip",
+      "species": "sp_alpha"
+    }
+  ]
+}

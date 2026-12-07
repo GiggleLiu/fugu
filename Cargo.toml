@@ -11,7 +11,7 @@ repository = "https://github.com/GiggleLiu/fugu"
 publish = false
 
 [workspace.dependencies]
-fugu = { path = "crates/fugu" }
+fugu = { path = "crates/fugu", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1" }
 colmat = { version = "0.34", default-features = false, features = ["std", "linalg"] }

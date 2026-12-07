@@ -450,6 +450,15 @@ enum Commands {
         #[arg(long, conflicts_with_all = ["divalent_clock", "bloch_qdt", "df_only"])]
         bloch_mqdt: bool,
     },
+    /// Execute a native JSON problem file in spectrum-free or measured-assisted mode (data-free safe)
+    Solve {
+        /// Path to the JSON SolveProblem file
+        #[arg(long)]
+        problem: PathBuf,
+        /// Optional output path for SolveOutput JSON (prints to stdout if omitted)
+        #[arg(long)]
+        output: Option<PathBuf>,
+    },
     /// Emit machine-readable CLI contract metadata for manual generation
     Reference,
 }
@@ -4572,6 +4581,26 @@ fn main() -> Result<()> {
                     out.lccsd_time_s,
                     out.df_time_s + out.lccsd_time_s
                 );
+            }
+        }
+        Commands::Solve { problem, output } => {
+            let raw = std::fs::read_to_string(problem).map_err(|e| {
+                anyhow::anyhow!("cannot read problem file {}: {e}", problem.display())
+            })?;
+            let prob: fugu::SolveProblem = serde_json::from_str(&raw).map_err(|e| {
+                anyhow::anyhow!("invalid SolveProblem JSON in {}: {e}", problem.display())
+            })?;
+            let out = fugu::execute_solve_problem(&prob)?;
+            let serialized = serde_json::to_string_pretty(&out)?;
+            if let Some(out_path) = output {
+                if let Some(parent) = out_path.parent() {
+                    if !parent.as_os_str().is_empty() {
+                        std::fs::create_dir_all(parent)?;
+                    }
+                }
+                std::fs::write(out_path, format!("{serialized}\n"))?;
+            } else {
+                println!("{serialized}");
             }
         }
     }

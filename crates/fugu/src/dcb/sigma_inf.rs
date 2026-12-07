@@ -1615,24 +1615,6 @@ impl SigmaInfEngine {
             self.solve_brueckner_spectrum_to_target(df, kappa, val_order, e_target_au)?;
         Some((spec.swap_remove(val_order), lam))
     }
-
-    /// Solve only the sorted Brueckner eigenvalues in channel `kappa` at a fixed energy `energy_au`
-    /// using precomputed multipole screening factors `fk_table` (fast path for Ritz extraction).
-    pub fn solve_brueckner_eigenvalues_at_energy(
-        &self,
-        kappa: i32,
-        energy_au: f64,
-        fk_table: &[f64],
-    ) -> Option<Vec<f64>> {
-        let virt_list = self.cs.virt_by_kap.get(&kappa)?;
-        let n_b = virt_list.len().min(self.cfg.n_brueckner_orbs);
-        let orb_ids = &virt_list[..n_b];
-        let mut h_br = self.sigma_total_matrix_with_fk(orb_ids, energy_au, fk_table);
-        for i in 0..n_b {
-            h_br[(i, i)] += self.cs.orbs[orb_ids[i]].energy_au;
-        }
-        Some(crate::linalg::symmetric_eigenvalues(&h_br))
-    }
 }
 
 /// Build the hole-particle-dressed virtual spectrum (`H_virt + Q V_hp^(a) Q`) for one core shell `a`.

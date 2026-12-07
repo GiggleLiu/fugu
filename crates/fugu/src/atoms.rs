@@ -338,6 +338,11 @@ impl AtomData {
     }
 }
 
+/// True when the built-in `atoms/*.json` catalog and embedded literature reference tables
+/// were compiled into this binary (`feature = "embedded-data"`).
+pub const HAS_EMBEDDED_DATA: bool = cfg!(feature = "embedded-data");
+
+#[cfg(feature = "embedded-data")]
 const EMBEDDED_ATOMS: &[(&str, &str)] = &[
     ("1H", include_str!("../../../atoms/1H.json")),
     ("6Li", include_str!("../../../atoms/6Li.json")),
@@ -369,7 +374,11 @@ const EMBEDDED_ATOMS: &[(&str, &str)] = &[
     ("171Yb+", include_str!("../../../atoms/171Yb+.json")),
 ];
 
+#[cfg(not(feature = "embedded-data"))]
+const EMBEDDED_ATOMS: &[(&str, &str)] = &[];
+
 /// Return the list of all built-in isotope records in canonical order.
+/// Returns an empty list in data-free builds (`--no-default-features`).
 pub fn list_atoms() -> Result<Vec<AtomData>> {
     let mut out = Vec::with_capacity(EMBEDDED_ATOMS.len());
     for &(name, raw) in EMBEDDED_ATOMS {
@@ -382,6 +391,11 @@ pub fn list_atoms() -> Result<Vec<AtomData>> {
 
 /// Load a built-in isotope by species name (case-insensitive match, e.g. `87Rb` or `87rb`).
 pub fn load_atom(species: &str) -> Result<AtomData> {
+    if !HAS_EMBEDDED_DATA {
+        bail!(
+            "embedded atom catalog is disabled in this data-free build (feature `embedded-data` off); cannot load built-in species '{species}'. Provide --atom-file <path>, --ab-initio-z <Z>, or `fugu solve --problem <json>`"
+        );
+    }
     let q = species.trim();
     for &(name, raw) in EMBEDDED_ATOMS {
         if name.eq_ignore_ascii_case(q) {

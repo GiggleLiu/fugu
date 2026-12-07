@@ -100,12 +100,6 @@ pub fn channel_label(kappa: i32) -> String {
     }
 }
 
-/// Compute pure ab initio 4c RPA static multipole core polarizability (`rank_l = 1` -> `alpha_d`,
-/// `rank_l = 2` -> `alpha_q`) for a closed-shell `DiracFockAtom`.
-pub fn core_polarizability_rpa4c(df: &DiracFockAtom, rank_l: usize) -> f64 {
-    Rpa4cSolution::solve(df, rank_l, 0.0).alpha_core_au
-}
-
 fn fit_poly(xs: &[f64], ys: &[f64], max_deg: usize) -> [f64; 3] {
     let n = xs.len();
     assert!(n >= 1 && n == ys.len());

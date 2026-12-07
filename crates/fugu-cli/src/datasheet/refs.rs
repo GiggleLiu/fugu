@@ -4,7 +4,9 @@ use std::collections::HashMap;
 #[cfg(test)]
 use std::path::Path;
 
-use anyhow::{bail, Context, Result};
+use anyhow::Result;
+#[cfg(any(test, feature = "embedded-data"))]
+use anyhow::{bail, Context};
 
 use super::cell::Reference;
 
@@ -47,11 +49,20 @@ impl RefTable {
     }
 
     /// The table compiled into the binary, so an installed `fugu` needs no repository checkout.
+    /// In data-free builds (`--no-default-features`), returns an empty table.
     pub fn embedded() -> Result<RefTable> {
-        Self::parse(include_str!("../../../../atoms/refs/catalog_refs.json"))
-            .context("parsing embedded catalog_refs.json")
+        #[cfg(feature = "embedded-data")]
+        {
+            Self::parse(include_str!("../../../../atoms/refs/catalog_refs.json"))
+                .context("parsing embedded catalog_refs.json")
+        }
+        #[cfg(not(feature = "embedded-data"))]
+        {
+            Ok(RefTable { map: HashMap::new() })
+        }
     }
 
+    #[cfg(any(test, feature = "embedded-data"))]
     fn parse(text: &str) -> Result<RefTable> {
         let map: HashMap<String, HashMap<String, Reference>> = serde_json::from_str(text)?;
         for (species, rows) in &map {

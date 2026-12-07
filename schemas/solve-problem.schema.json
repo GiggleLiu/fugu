@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://giggleliu.github.io/fugu/schemas/solve-problem.schema.json",
+  "title": "fugu SolveProblem v1",
+  "description": "Native problem-file input contract for `fugu solve --problem <json> --output <json>` supporting spectrum-free and measured-assisted evaluation.",
+  "type": "object",
+  "required": ["species", "tasks"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1, "default": 1 },
+    "mode": {
+      "type": "string",
+      "enum": ["spectrum_free", "measured_assisted"],
+      "default": "spectrum_free"
+    },
+    "hyperfine_policy": {
+      "type": "string",
+      "enum": ["electronic_factors_only", "absolute_with_nuclear_moments"],
+      "default": "electronic_factors_only"
+    },
+    "species": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["z", "mass_amu"],
+        "properties": {
+          "z": { "type": "integer", "minimum": 1, "maximum": 118 },
+          "mass_amu": { "type": "number", "exclusiveMinimum": 0.5 },
+          "mass_number": { "type": ["integer", "null"], "minimum": 1 },
+          "charge": { "type": "integer", "minimum": 0, "maximum": 1, "default": 0 },
+          "valence_electrons": { "type": "integer", "enum": [1, 2], "default": 1 },
+          "nuclear_radius_fm": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+          "nuclear_radius_unc_fm": { "type": ["number", "null"], "minimum": 0 },
+          "nuclear_spin_i": { "type": ["number", "null"], "minimum": 0 },
+          "nuclear_mu_n": { "type": ["number", "null"] },
+          "nuclear_q_barn": { "type": ["number", "null"] },
+          "ip_cm": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+          "self_energy_model": {
+            "type": "string",
+            "enum": ["bloch_qdt", "ccsdpt4c", "zora_brueckner"],
+            "default": "bloch_qdt"
+          },
+          "training_levels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["n", "l", "j", "binding_energy_cm"],
+              "properties": {
+                "n": { "type": "integer", "minimum": 1 },
+                "l": { "type": "integer", "minimum": 0 },
+                "s": { "type": ["integer", "null"] },
+                "j": { "type": "number", "minimum": 0 },
+                "binding_energy_cm": { "type": "number", "exclusiveMinimum": 0 },
+                "uncertainty_cm": { "type": ["number", "null"], "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "id", "species"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["level", "transition", "polarizability", "tune_out", "ionization4c"]
+          },
+          "id": { "type": "string" },
+          "species": { "type": "string" }
+        }
+      }
+    }
+  }
+}

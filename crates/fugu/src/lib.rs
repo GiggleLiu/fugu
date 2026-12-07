@@ -50,14 +50,16 @@ pub mod mqdt_fit;
 pub mod numerov;
 pub mod pair;
 pub mod pair_3d;
+pub mod provenance;
 pub mod seaton;
+pub mod solve;
 pub mod uncertainty;
 
 pub use alkali::{
     compute_ground_c6_au, exact_hydrogen_e2_fedvr, ponderomotive_beam_overlaps, AlkaliAtom,
     AlkaliLevel, PolarizabilityResult, TuneOutResult, TweezerBeam, TweezerPolarizabilityResult,
 };
-pub use atoms::{list_atoms, load_atom, load_atom_file, AtomData};
+pub use atoms::{list_atoms, load_atom, load_atom_file, AtomData, HAS_EMBEDDED_DATA};
 pub use ci_rpa::{
     solve_divalent_ci_rpa, solve_divalent_ci_rpa_ablation, solve_divalent_ci_rpa_cached,
     CiOscillator, CiRpaResult, CiRpaTransition,
@@ -122,4 +124,9 @@ pub use pair::{
 pub use pair_3d::{
     compute_pair_3d, solve_single_atom_3d, BareAtomLevel, DressedSingle3DState, FieldGeometry3D,
     Pair3DConfig, SingleAtom3DResult, SingleAtomManifold,
+};
+pub use provenance::{CalculationProvenance, ElectronicDataSource, InputMode};
+pub use solve::{
+    execute_solve_problem, HyperfinePolicy, ProblemSpecies, SelfEnergyModel, SolveMode,
+    SolveOutput, SolveProblem, SolveTask, SolveTaskResult, TrainingLevel,
 };
