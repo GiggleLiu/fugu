@@ -523,20 +523,13 @@ fn target_m2_divalent_parity_and_fj_hyperfine_gate() {
         "88Sr 61 3S1 Stark shift={:.4} vs -0.5*alpha*E^2={quad_pred:.4}",
         st_pt.energy_shift_mhz
     );
-    let tp_sr = sr
-        .compute_two_photon_rabi(
-            (5, 0, 0, 0.0),
-            (5, 1, 1, 1.0),
-            (61, 0, 1, 1.0),
-            50.0,
-            5.0,
-            20.0,
-            50.0,
-            20.0,
-        )
-        .unwrap();
-    assert!((tp_sr.wavelength1_nm - 689.449).abs() < 0.02);
-    assert!((tp_sr.wavelength2_nm - 318.52).abs() < 0.1);
+    let lv_5s = sr.level(5, 0, 0, 0.0).unwrap();
+    let lv_3p1 = sr.level(5, 1, 1, 1.0).unwrap();
+    let lv_61s = sr.level(61, 0, 1, 1.0).unwrap();
+    let tr1_sr = sr.compute_single_photon_drive(&lv_5s, &lv_3p1, "e1", None);
+    let tr2_sr = sr.compute_single_photon_drive(&lv_3p1, &lv_61s, "e1", None);
+    assert!((tr1_sr.wavelength_nm - 689.449).abs() < 0.02);
+    assert!((tr2_sr.wavelength_nm - 318.52).abs() < 0.1);
 
     // === Issue #6: Nuclear-spin FJ hyperfine frame transformations (171Yb & 87Sr) ===
     // 4. Exact unitarity U^T U = I < 1e-13 across I = 1/2 (171Yb) and I = 9/2 (87Sr)

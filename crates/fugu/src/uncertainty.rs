@@ -15,9 +15,7 @@ use crate::atoms::AtomData;
 use crate::ci_rpa::CiRpaResult;
 use crate::constants::CM_TO_GHZ;
 use crate::divalent::DivalentLevel;
-use crate::fields::{
-    LifetimeResult, SinglePhotonDriveResult, StarkResult, TwoPhotonResult, ZeemanResult,
-};
+use crate::fields::{LifetimeResult, SinglePhotonDriveResult, StarkResult, ZeemanResult};
 use crate::hyperfine_mqdt::HyperfineMqdtLevel;
 use crate::mqdt_fit::MqdtFitResult;
 use crate::pair::{ForsterScanResult, PairInteractionResult};
@@ -130,17 +128,6 @@ pub struct ZeemanUncertainty {
     pub basis: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub caveat: Option<String>,
-}
-
-/// Uncertainty estimate for a two-photon Rydberg excitation budget.
-#[derive(Debug, Clone, Serialize)]
-pub struct RabiUncertainty {
-    pub omega1_mhz_unc: f64,
-    pub omega2_mhz_unc: f64,
-    pub omega_eff_mhz_unc: f64,
-    pub pi_pulse_us_unc: f64,
-    pub scatter_prob_unc: f64,
-    pub basis: String,
 }
 
 /// Uncertainty estimate for a two-atom Rydberg pair interaction calculation.
@@ -768,34 +755,6 @@ pub fn zeeman_unc(res: &ZeemanResult) -> ZeemanUncertainty {
     }
 }
 
-/// Propagated uncertainty estimate for a two-photon Rydberg excitation ladder.
-pub fn rabi_unc(
-    atom: &AlkaliAtom,
-    g: (usize, usize),
-    e: (usize, usize),
-    r: (usize, usize),
-    res: &TwoPhotonResult,
-) -> RabiUncertainty {
-    let (r1, _) = alkali_e1_rel_unc(atom, g.0, g.1, e.0, e.1);
-    let (r2, _) = alkali_e1_rel_unc(atom, e.0, e.1, r.0, r.1);
-    let reff = r1.hypot(r2);
-    // Scatter/pi scales as Gamma_e * (Omega_1 / Omega_2) or (Omega_1^2 / Omega_eff) -> ~ sqrt((2*r1)^2 + r2^2 + r_gamma^2).
-    let r_gamma = 0.025;
-    let r_scat = (2.0 * r1).hypot(r2).hypot(r_gamma);
-    RabiUncertainty {
-        omega1_mhz_unc: res.omega1_mhz.abs() * r1,
-        omega2_mhz_unc: res.omega2_mhz.abs() * r2,
-        omega_eff_mhz_unc: res.omega_eff_mhz.abs() * reff,
-        pi_pulse_us_unc: res.pi_pulse_us.abs() * reff,
-        scatter_prob_unc: res.scatter_prob_per_pi.abs() * r_scat,
-        basis: format!(
-            "quadrature of leg dipoles (leg1 {:.1}%, leg2 {:.1}%) + intermediate linewidth",
-            100.0 * r1,
-            100.0 * r2
-        ),
-    }
-}
-
 /// Uncertainty estimate for finite-waist ponderomotive optical tweezer polarizability.
 pub fn tweezer_pol_unc(res: &TweezerPolarizabilityResult) -> TweezerUncertainty {
     let rel: f64 = 0.015;
@@ -1035,22 +994,6 @@ pub fn divalent_lifetime_unc(res: &LifetimeResult) -> LifetimeUncertainty {
         tau_total_us_unc: res.tau_total_us * rel_tot,
         rel_unc: rel_tot,
         basis: "MQDT channel-weighted E1 dipoles + low-n valence decay channels (5-6%)".to_string(),
-    }
-}
-
-/// Uncertainty estimate for a divalent channel-weighted two-photon excitation ladder.
-pub fn divalent_rabi_unc(res: &TwoPhotonResult) -> RabiUncertainty {
-    let r1 = 0.02_f64;
-    let r2 = 0.05_f64;
-    let reff = r1.hypot(r2);
-    let r_scat = (2.0 * r1).hypot(r2).hypot(0.05_f64);
-    RabiUncertainty {
-        omega1_mhz_unc: res.omega1_mhz.abs() * r1,
-        omega2_mhz_unc: res.omega2_mhz.abs() * r2,
-        omega_eff_mhz_unc: res.omega_eff_mhz.abs() * reff,
-        pi_pulse_us_unc: res.pi_pulse_us.abs() * reff,
-        scatter_prob_unc: res.scatter_prob_per_pi.abs() * r_scat,
-        basis: "benchmarked resonance leg1 (2%) + MQDT channel-weighted leg2 (5%)".to_string(),
     }
 }
 

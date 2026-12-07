@@ -68,25 +68,6 @@ fn cli_every_subcommand_emits_valid_json() {
     assert!(lf["tau_total_us"].as_f64().unwrap() > 140.0);
     assert!(lf["uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0);
 
-    let coh = run_json(&[
-        "coherence",
-        "87Rb",
-        "--wavelength",
-        "1064",
-        "--trap-depth-mk",
-        "1.0",
-        "--temp-uk",
-        "20",
-        "--b-field-g",
-        "3.0",
-        "--delta-b-mg",
-        "1.0",
-    ]);
-    assert!((coh["beta_zeeman_hz_per_g2"].as_f64().unwrap() - 575.15).abs() < 1.0);
-    assert!(coh["t1_raman_hyperfine_s"].as_f64().unwrap() > 100.0);
-    assert!(coh["t2_star_thermal_ms"].as_f64().unwrap() > 1.0);
-    assert!(coh["t2_star_zeeman_ms"].as_f64().unwrap() > 10.0);
-
     let cool = run_json(&["cooling", "87Rb"]);
     assert!((cool["transitions"][0]["gamma_mhz"].as_f64().unwrap() - 6.065).abs() < 0.2);
 
@@ -99,27 +80,9 @@ fn cli_every_subcommand_emits_valid_json() {
         (cool_sr["transitions"][1]["wavelength_vac_nm"].as_f64().unwrap() - 689.449).abs() < 0.05
     );
 
-    let coh_sr = run_json(&[
-        "coherence",
-        "87Sr",
-        "--wavelength",
-        "813.423",
-        "--trap-depth-mk",
-        "1.0",
-        "--b-field-g",
-        "1.0",
-    ]);
-    assert!(coh_sr["magic_slope_hz_per_mk_pm"].as_f64().unwrap().abs() > 40.0);
-    assert!(coh_sr["t1_clock_3p0_raman_s"].as_f64().unwrap() > 0.001);
-    assert!((coh_sr["nuclear_zeeman_hz_per_g"].as_f64().unwrap() - (-184.4)).abs() < 1.0);
-
     let br = run_json(&["breit-rabi", "87Rb", "--b-min", "0", "--b-max", "10", "--steps", "3"]);
     assert_eq!(br["points"].as_array().unwrap().len(), 3);
     assert!((br["points"][2]["clock_shift_khz"].as_f64().unwrap() - 57.5).abs() < 0.5);
-
-    let rg = run_json(&["raman-gate", "87Rb", "--detuning-ghz", "-50"]);
-    assert!(rg["omega_rabi_khz"].as_f64().unwrap() > 100.0);
-    assert!(rg["raman_error_per_pi"].as_f64().unwrap() < 1.0e-3);
 
     let pol = run_json(&["pol", "87Rb", "5S1/2", "--wavelength", "0", "--density", "1e18"]);
     assert!(pol["alpha_scalar_au"].as_f64().unwrap() > 315.0);
@@ -160,21 +123,6 @@ fn cli_every_subcommand_emits_valid_json() {
         run_json(&["zeeman", "87Rb", "70S1/2", "--b-min", "0", "--b-max", "50", "--steps", "3"]);
     assert_eq!(zm["points"].as_array().unwrap().len(), 3);
     assert!(zm["uncertainty"]["max_linear_mhz_unc"].as_f64().unwrap() > 0.0);
-
-    let rabi = run_json(&[
-        "rabi",
-        "87Rb",
-        "--ground",
-        "5S1/2",
-        "--inter",
-        "6P3/2",
-        "--rydberg",
-        "70S1/2",
-        "--detuning-mhz",
-        "500",
-    ]);
-    assert!((rabi["wavelength1_nm"].as_f64().unwrap() - 420.30).abs() < 0.05);
-    assert!(rabi["uncertainty"]["omega_eff_mhz_unc"].as_f64().unwrap() > 0.0);
 
     let pair = run_json(&["pair", "87Rb", "70S1/2", "--steps", "3"]);
     assert!(pair["c6_ghz_um6"].as_f64().unwrap() > 800.0);
@@ -281,20 +229,10 @@ fn cli_every_subcommand_emits_valid_json() {
     let a_sr61 = sr_st["alpha_dc_mhz_per_vcm2"].as_f64().unwrap();
     assert!(a_sr61 > 125.0 && a_sr61 < 180.0, "88Sr 61_3S1 alpha_dc={a_sr61}");
 
-    let sr_rabi = run_json(&[
-        "rabi",
-        "88Sr",
-        "--ground",
-        "5_1S0",
-        "--inter",
-        "5_3P1",
-        "--rydberg",
-        "61_3S1",
-        "--detuning-mhz",
-        "50",
-    ]);
-    assert!((sr_rabi["wavelength1_nm"].as_f64().unwrap() - 689.45).abs() < 0.05);
-    assert!((sr_rabi["wavelength2_nm"].as_f64().unwrap() - 318.52).abs() < 0.15);
+    let sr_tr1 = run_json(&["transition", "88Sr", "5_1S0", "5_3P1"]);
+    assert!((sr_tr1["wavelength_nm"].as_f64().unwrap() - 689.45).abs() < 0.05);
+    let sr_tr2 = run_json(&["transition", "88Sr", "5_3P1", "61_3S1"]);
+    assert!((sr_tr2["wavelength_nm"].as_f64().unwrap() - 318.52).abs() < 0.15);
 
     let yb_fj_lv = run_json(&["level", "171Yb", "54.28_S_F1/2"]);
     assert!((yb_fj_lv["nu"].as_f64().unwrap() - 54.284).abs() < 0.02);
@@ -794,7 +732,13 @@ fn cli_level_ab_initio_is_not_the_calibrated_anchor() {
 
 #[test]
 fn cli_removed_commands_are_rejected() {
-    for args in [&["molecule", "87Rb", "35S1/2"][..], &["surface", "87Rb"][..]] {
+    for args in [
+        &["molecule", "87Rb", "35S1/2"][..],
+        &["surface", "87Rb"][..],
+        &["coherence", "87Rb"][..],
+        &["raman-gate", "87Rb"][..],
+        &["rabi", "87Rb", "--ground", "5S1/2", "--inter", "6P3/2", "--rydberg", "70S1/2"][..],
+    ] {
         let out = run_raw(args);
         assert!(!out.status.success(), "removed command {args:?} unexpectedly succeeded");
         let stderr = String::from_utf8_lossy(&out.stderr);

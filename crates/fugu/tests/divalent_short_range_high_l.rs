@@ -535,7 +535,7 @@ fn test_yb173_i5_2_hyperfine_mqdt_high_l_and_pair() {
     assert!(!g40.is_empty(), "173Yb 6sng F=9/2 series must resolve levels");
     assert!(!h40.is_empty(), "173Yb 6snh F=11/2 core-pol series must resolve levels");
 
-    // 5. Dense order-5 short-range pair interaction and clock coherence on 173Yb
+    // 5. Dense order-5 short-range pair interaction on 173Yb
     let lv_pair = yb173.find_level(0, 2.5, Some(54.3), 54).unwrap();
     let mut cfg = HyperfinePairConfig::homonuclear(&lv_pair, 2.5, 90.0, 5.0, 2.0, 6.0, 6, 2.0);
     cfg.dn = 3;
@@ -547,11 +547,6 @@ fn test_yb173_i5_2_hyperfine_mqdt_high_l_and_pair() {
     assert!(pair.c6_ghz_um6.is_finite() && pair.c6_ghz_um6.abs() > 0.5);
     assert!(pair.le_roy_radius_um > 0.7 && pair.le_roy_radius_um < 2.0);
     assert_eq!(pair.curve.len(), 6);
-
-    let div = DivalentAtom::new(data).unwrap();
-    let coh = div.compute_clock_tweezer_coherence(759.354, 0.1, Some(1.0), Some(1.0)).unwrap();
-    assert!((coh.nuclear_zeeman_hz_per_g - (-207.4)).abs() < 1.0e-6);
-    assert!((coh.clock_linear_zeeman_hz_per_g - 113.0).abs() < 1.0e-6);
 }
 
 #[test]

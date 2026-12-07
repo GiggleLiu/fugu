@@ -200,12 +200,20 @@ jobs:
                 return JSON.parse(new TextDecoder().decode(new Uint8Array(w.memory.buffer, outPtr, outLen)));
               };
               const a = call({ op: "list_atoms" });
-              const c = call({ op: "coherence", species: "87Sr", wavelength_nm: 813.423, trap_depth_mk: 1.0, b_field_g: 1.0 });
-              if (!a.ok || a.species.length !== 28 || !c.ok || !(c.result.t1_clock_3p0_raman_s > 0.001)) {
-                console.error("WASM smoke failed:", a, c);
+              const p = call({ op: "pol", species: "87Sr", wavelength_nm: 813.427 });
+              const r = call({ op: "rydberg_state", species: "174Yb", n: 50, l: 0, j: 0.0, temp_k: 300.0 });
+              const badOp = call({ op: "coherence", species: "87Sr" });
+              const badSurf = call({ op: "pair", species: "87Rb", n: 70, l: 0, j: 0.5, steps: 3, surface_z_um: 5.0 });
+              if (
+                !a.ok || a.species.length !== 28 ||
+                !p.ok || !(p.result.alpha_scalar_au > 200.0) || Math.abs(p.result.alpha_scalar_au - p.result.alpha_3p0_au) >= 2.0 ||
+                !r.ok || Math.abs(r.level.energy_cm - 50390.58279) >= 0.005 ||
+                badOp.ok !== false || badSurf.ok !== false
+              ) {
+                console.error("WASM smoke failed:", { a, p, r, badOp, badSurf });
                 process.exit(1);
               }
-              console.log("WASM smoke OK: 28 isotopes, 87Sr T1_3P0 =", c.result.t1_clock_3p0_raman_s.toFixed(4), "s");
+              console.log("WASM smoke OK: 28 isotopes, 87Sr alpha(813.427 nm) =", p.result.alpha_scalar_au.toFixed(2), "a0^3, 174Yb 50_1S0 =", r.level.energy_cm.toFixed(5), "cm^-1");
             });
           '
       - name: Upload WASM artifact

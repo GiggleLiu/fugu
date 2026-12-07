@@ -5,7 +5,7 @@ use fugu::fedvr::FeDvr;
 use fugu::numerov::RydbergRadialCache;
 use fugu::seaton::SeatonInterpolator;
 use fugu::{
-    compute_lifetime, compute_pair_interaction, compute_stark_map, compute_two_photon_rabi,
+    compute_lifetime, compute_pair_interaction, compute_single_photon_drive, compute_stark_map,
     compute_zeeman_map, list_atoms, load_atom, AlkaliAtom, DivalentAtom, StateSpec,
 };
 
@@ -128,19 +128,12 @@ fn rb87_physics_benchmarks() {
     let zm = compute_zeeman_map(&rb, 70, 0, 0.5, 0.5, 0.0, 20.0, 5, 1);
     assert!((zm.lande_gj - 2.0023).abs() < 1.0e-3);
 
-    // Two-photon excitation 5S1/2 -> 6P3/2 -> 70S1/2
-    let tp = compute_two_photon_rabi(
-        &rb,
-        (5, 0, 0.5),
-        (6, 1, 1.5),
-        (70, 0, 0.5),
-        500.0,
-        5.0,
-        20.0,
-        50.0,
-        20.0,
-    );
-    assert!(tp.omega_eff_mhz > 0.1 && tp.omega_eff_mhz < 50.0);
+    // Single-photon E1 excitation legs 5S1/2 -> 6P3/2 -> 70S1/2
+    let leg1 = compute_single_photon_drive(&rb, (5, 0, 0.5), (6, 1, 1.5), "e1", None);
+    let leg2 = compute_single_photon_drive(&rb, (6, 1, 1.5), (70, 0, 0.5), "e1", None);
+    assert!((leg1.wavelength_nm - 420.298).abs() < 0.02);
+    assert!((leg2.wavelength_nm - 1012.79).abs() < 0.05);
+    assert!(leg1.reduced_me_au.abs() > 0.5 && leg2.reduced_me_au.abs() > 0.01);
 }
 
 #[test]

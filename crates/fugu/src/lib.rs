@@ -97,14 +97,13 @@ pub use dcb::sigma_inf::{
     NuclearRadiusSensitivity, SigmaInfConfig, SigmaInfEngine, Tier1CcsdptConfig,
     Tier1CcsdptSummary,
 };
-pub use divalent::{DivalentAtom, DivalentCoherenceResult, DivalentLevel, DivalentPairConfig};
+pub use divalent::{DivalentAtom, DivalentLevel, DivalentPairConfig};
 pub use fields::{
-    clausius_mossotti, compute_breit_rabi, compute_cooling_properties,
-    compute_hyperfine_tweezer_coherence, compute_lifetime, compute_raman_gate,
-    compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi, compute_zeeman_map,
+    clausius_mossotti, compute_breit_rabi, compute_cooling_properties, compute_lifetime,
+    compute_single_photon_drive, compute_stark_map, compute_zeeman_map,
     single_atom_dressed_energy_au, BreitRabiLevel, BreitRabiPoint, BreitRabiResult, CoolingResult,
-    CoolingTransition, DielectricEstimate, LifetimeResult, RamanGateResult,
-    SinglePhotonDriveResult, StarkResult, TweezerCoherenceResult, TwoPhotonResult, ZeemanResult,
+    CoolingTransition, DielectricEstimate, LifetimeResult, SinglePhotonDriveResult, StarkResult,
+    ZeemanResult,
 };
 pub use hyperfine_mqdt::{
     core_polarization_mu_poly, core_polarization_quantum_defect, hydrogenic_fs_mu_shift,

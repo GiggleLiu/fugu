@@ -9,8 +9,8 @@ use fugu::fedvr::FeDvr;
 use fugu::seaton::SeatonInterpolator;
 use fugu::{
     clausius_mossotti, compute_ground_c6_au, compute_lifetime, compute_pair_interaction,
-    compute_pair_interaction_ext, compute_resonant_c3, compute_stark_map, compute_two_photon_rabi,
-    compute_zeeman_map, load_atom, AlkaliAtom, DivalentAtom, PairConfig,
+    compute_pair_interaction_ext, compute_resonant_c3, compute_single_photon_drive,
+    compute_stark_map, compute_zeeman_map, load_atom, AlkaliAtom, DivalentAtom, PairConfig,
 };
 
 fn alkali(species: &str) -> AlkaliAtom {
@@ -222,38 +222,23 @@ fn benchmark_lifetimes_stark_zeeman_and_rabi() {
     assert!(rel_err(pt100.linear_shift_mhz, 140.125) < 0.002);
     assert!(rel_err(pt100.diamagnetic_shift_mhz, 49.596) < 0.005);
 
-    // Two-photon excitation ladders (420 + 1013 nm and 780 + 480 nm)
-    let tp_blue = compute_two_photon_rabi(
-        &rb,
-        (5, 0, 0.5),
-        (6, 1, 1.5),
-        (70, 0, 0.5),
-        500.0,
-        5.0,
-        20.0,
-        50.0,
-        20.0,
-    );
-    assert!((tp_blue.wavelength1_nm - 420.298).abs() < 0.02);
-    assert!((tp_blue.wavelength2_nm - 1012.79).abs() < 0.05);
-    assert!(rel_err(tp_blue.inter_gamma_mhz, 1.42) < 0.05);
-    let expected_eff = tp_blue.omega1_mhz * tp_blue.omega2_mhz / (2.0 * 500.0);
-    assert!(rel_err(tp_blue.omega_eff_mhz, expected_eff) < 1.0e-12);
+    // Two-photon excitation ladder legs (420 + 1013 nm and 780 + 480 nm) and intermediate linewidths
+    let tr_5s_6p = compute_single_photon_drive(&rb, (5, 0, 0.5), (6, 1, 1.5), "e1", None);
+    let tr_6p_70s = compute_single_photon_drive(&rb, (6, 1, 1.5), (70, 0, 0.5), "e1", None);
+    assert!((tr_5s_6p.wavelength_nm - 420.298).abs() < 0.02);
+    assert!((tr_6p_70s.wavelength_nm - 1012.79).abs() < 0.05);
+    assert!(tr_5s_6p.reduced_me_au.abs() > 0.5 && tr_6p_70s.reduced_me_au.abs() > 0.01);
+    let gamma_6p_mhz =
+        compute_lifetime(&rb, 6, 1, 1.5, 0.0).rate_radiative_s_inv / (2.0 * PI * 1.0e6);
+    assert!(rel_err(gamma_6p_mhz, 1.42) < 0.05, "87Rb 6P3/2 Gamma={gamma_6p_mhz} MHz");
 
-    let tp_red = compute_two_photon_rabi(
-        &rb,
-        (5, 0, 0.5),
-        (5, 1, 1.5),
-        (70, 0, 0.5),
-        1000.0,
-        1.0,
-        30.0,
-        100.0,
-        30.0,
-    );
-    assert!((tp_red.wavelength1_nm - 780.241).abs() < 0.02);
-    assert!((tp_red.wavelength2_nm - 479.62).abs() < 0.05);
-    assert!(rel_err(tp_red.inter_gamma_mhz, 6.065) < 0.015);
+    let tr_5s_5p = compute_single_photon_drive(&rb, (5, 0, 0.5), (5, 1, 1.5), "e1", None);
+    let tr_5p_70s = compute_single_photon_drive(&rb, (5, 1, 1.5), (70, 0, 0.5), "e1", None);
+    assert!((tr_5s_5p.wavelength_nm - 780.241).abs() < 0.02);
+    assert!((tr_5p_70s.wavelength_nm - 479.62).abs() < 0.05);
+    let gamma_5p_mhz =
+        compute_lifetime(&rb, 5, 1, 1.5, 0.0).rate_radiative_s_inv / (2.0 * PI * 1.0e6);
+    assert!(rel_err(gamma_5p_mhz, 6.065) < 0.015, "87Rb 5P3/2 Gamma={gamma_5p_mhz} MHz");
 }
 
 #[test]

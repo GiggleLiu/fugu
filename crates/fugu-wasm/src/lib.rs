@@ -13,14 +13,12 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use fugu::uncertainty::{
-    alkali_e1_rel_unc, alkali_level_unc, alkali_pair_unc, divalent_level_unc,
-    divalent_lifetime_unc, divalent_pair_ext_unc, divalent_rabi_unc, lifetime_unc,
-    polarizability_unc, rabi_unc,
+    alkali_level_unc, alkali_pair_unc, divalent_level_unc, divalent_lifetime_unc,
+    divalent_pair_ext_unc, lifetime_unc, polarizability_unc,
 };
 use fugu::{
-    compute_breit_rabi, compute_hyperfine_tweezer_coherence, compute_lifetime,
-    compute_pair_interaction_ext, compute_raman_gate, compute_two_photon_rabi, list_atoms,
-    load_atom, AlkaliAtom, DivalentAtom, DivalentPairConfig, PairConfig,
+    compute_breit_rabi, compute_lifetime, compute_pair_interaction_ext, list_atoms, load_atom,
+    AlkaliAtom, DivalentAtom, DivalentPairConfig, PairConfig,
 };
 
 thread_local! {
@@ -74,30 +72,11 @@ enum Request {
         species: String,
         wavelength_nm: f64,
     },
-    Coherence {
-        species: String,
-        wavelength_nm: f64,
-        trap_depth_mk: f64,
-        #[serde(default)]
-        temp_uk: Option<f64>,
-        #[serde(default)]
-        b_field_g: Option<f64>,
-        #[serde(default)]
-        delta_b_mg: Option<f64>,
-        #[serde(default)]
-        delta_lambda_pm: Option<f64>,
-    },
     BreitRabi {
         species: String,
         b_min: f64,
         b_max: f64,
         steps: usize,
-    },
-    RamanGate {
-        species: String,
-        detuning_ghz: f64,
-        power_mw: f64,
-        waist_um: f64,
     },
     RydbergState {
         species: String,
@@ -151,20 +130,6 @@ enum Request {
         #[serde(default = "default_omega_mhz")]
         omega_mhz: f64,
     },
-    TwoPhoton {
-        species: String,
-        n: usize,
-        #[serde(default = "default_detuning_mhz")]
-        detuning_mhz: f64,
-        #[serde(default = "default_p1")]
-        p1_mw: f64,
-        #[serde(default = "default_waist")]
-        w1_um: f64,
-        #[serde(default = "default_p2")]
-        p2_mw: f64,
-        #[serde(default = "default_waist")]
-        w2_um: f64,
-    },
 }
 
 fn default_j() -> f64 {
@@ -187,18 +152,6 @@ fn default_steps() -> usize {
 }
 fn default_omega_mhz() -> f64 {
     2.0
-}
-fn default_detuning_mhz() -> f64 {
-    500.0
-}
-fn default_p1() -> f64 {
-    5.0
-}
-fn default_p2() -> f64 {
-    50.0
-}
-fn default_waist() -> f64 {
-    20.0
 }
 
 fn dispatch(req: Request) -> Result<Value> {
@@ -263,63 +216,6 @@ fn dispatch(req: Request) -> Result<Value> {
                 })
             }
         }
-        Request::Coherence {
-            species,
-            wavelength_nm,
-            trap_depth_mk,
-            temp_uk,
-            b_field_g,
-            delta_b_mg,
-            delta_lambda_pm,
-        } => {
-            let data = load_atom(&species)?;
-            if data.is_one_valence() {
-                with_alkali(&species, |atom| {
-                    let n_s = atom.data.n_base(0);
-                    let n_p = atom.data.n_base(1);
-                    let (d_rel, d_basis) = alkali_e1_rel_unc(atom, n_s, 0, n_p, 1);
-                    let res = compute_hyperfine_tweezer_coherence(
-                        atom,
-                        wavelength_nm,
-                        trap_depth_mk,
-                        temp_uk,
-                        b_field_g,
-                        delta_b_mg,
-                    )?;
-                    Ok(json!({
-                        "ok": true,
-                        "kind": "alkali",
-                        "result": res,
-                        "uncertainty": {
-                            "t1_raman_rel_unc": 4.0 * d_rel,
-                            "eta_rel_unc": 0.015,
-                            "beta_zeeman_rel_unc": 0.001,
-                            "basis": format!("Kramers-Heisenberg 4x E1 propagation from {d_basis} + 1.5% diff-shift balance + exact Breit-Rabi (0.1%)"),
-                        },
-                    }))
-                })
-            } else {
-                with_divalent(&species, |atom| {
-                    let res = atom.compute_clock_tweezer_coherence(
-                        wavelength_nm,
-                        trap_depth_mk,
-                        delta_lambda_pm.or(Some(1.0)),
-                        b_field_g,
-                    )?;
-                    Ok(json!({
-                        "ok": true,
-                        "kind": "divalent",
-                        "result": res,
-                        "uncertainty": {
-                            "magic_slope_rel_unc": 0.04,
-                            "t1_raman_rel_unc": 0.08,
-                            "zeeman_rel_unc": 0.01,
-                            "basis": "Safronova 2013 / Beloy 2012 dipole sums (4% magic slope, 8% 3P0 Raman T1) + Boyd 2007 Zeeman (1%)",
-                        },
-                    }))
-                })
-            }
-        }
         Request::BreitRabi { species, b_min, b_max, steps } => with_alkali(&species, |atom| {
             let res = compute_breit_rabi(atom, b_min, b_max, steps.clamp(2, 101))?;
             Ok(json!({
@@ -331,23 +227,6 @@ fn dispatch(req: Request) -> Result<Value> {
                 },
             }))
         }),
-        Request::RamanGate { species, detuning_ghz, power_mw, waist_um } => {
-            with_alkali(&species, |atom| {
-                let n_s = atom.data.n_base(0);
-                let n_p = atom.data.n_base(1);
-                let (d_rel, d_basis) = alkali_e1_rel_unc(atom, n_s, 0, n_p, 1);
-                let res = compute_raman_gate(atom, detuning_ghz, power_mw, waist_um)?;
-                Ok(json!({
-                    "ok": true,
-                    "result": res,
-                    "uncertainty": {
-                        "omega_rabi_rel_unc": 2.0 * d_rel,
-                        "scatter_rel_unc": 4.0 * d_rel,
-                        "basis": format!("2x E1 propagation on Omega_R and 4x E1 propagation on Raman scatter from {d_basis}"),
-                    },
-                }))
-            })
-        }
         Request::RydbergState { species, n, l, j, temp_k } => {
             let data = load_atom(&species)?;
             if data.is_one_valence() {
@@ -529,54 +408,6 @@ fn dispatch(req: Request) -> Result<Value> {
                 })
             }
         }
-        Request::TwoPhoton { species, n, detuning_mhz, p1_mw, w1_um, p2_mw, w2_um } => {
-            let data = load_atom(&species)?;
-            if data.is_one_valence() {
-                with_alkali(&species, |atom| {
-                    let n_s = atom.data.n_base(0);
-                    let n_p_inter = atom.data.n_base(1) + 1;
-                    let res = compute_two_photon_rabi(
-                        atom,
-                        (n_s, 0, 0.5),
-                        (n_p_inter, 1, 1.5),
-                        (n, 0, 0.5),
-                        detuning_mhz,
-                        p1_mw,
-                        w1_um,
-                        p2_mw,
-                        w2_um,
-                    );
-                    let unc = rabi_unc(atom, (n_s, 0), (n_p_inter, 1), (n, 0), &res);
-                    Ok(json!({
-                        "ok": true,
-                        "kind": "alkali",
-                        "result": res,
-                        "uncertainty": unc,
-                    }))
-                })
-            } else {
-                with_divalent(&species, |atom| {
-                    let ng = atom.ground_n();
-                    let res = atom.compute_two_photon_rabi(
-                        (ng, 0, 0, 0.0),
-                        (ng, 1, 1, 1.0),
-                        (n, 0, 1, 1.0),
-                        detuning_mhz,
-                        p1_mw,
-                        w1_um,
-                        p2_mw,
-                        w2_um,
-                    )?;
-                    let unc = divalent_rabi_unc(&res);
-                    Ok(json!({
-                        "ok": true,
-                        "kind": "divalent",
-                        "result": res,
-                        "uncertainty": unc,
-                    }))
-                })
-            }
-        }
     }
 }
 
@@ -655,19 +486,34 @@ mod tests {
         assert!(pol["result"]["alpha_scalar_au"].as_f64().unwrap() > 600.0);
         assert!(pol["uncertainty"]["alpha_scalar_au_unc"].as_f64().unwrap() > 0.0);
 
-        let coh_rb: Value = serde_json::from_str(&eval_json(
-            r#"{"op":"coherence","species":"87Rb","wavelength_nm":1064.0,"trap_depth_mk":1.0,"temp_uk":20.0,"b_field_g":3.0,"delta_b_mg":1.0}"#,
+        let pol_sr: Value = serde_json::from_str(&eval_json(
+            r#"{"op":"pol","species":"87Sr","wavelength_nm":813.427}"#,
         ))
         .unwrap();
-        assert_eq!(coh_rb["ok"], true);
-        assert!(coh_rb["result"]["t1_raman_hyperfine_s"].as_f64().unwrap() > 100.0);
+        assert_eq!(pol_sr["ok"], true);
+        let a1 = pol_sr["result"]["alpha_scalar_au"].as_f64().unwrap();
+        let a3 = pol_sr["result"]["alpha_3p0_au"].as_f64().unwrap();
+        assert!(a1 > 200.0 && (a1 - a3).abs() < 2.0, "Sr magic pol: a1={a1}, a3={a3}");
 
-        let coh_sr: Value = serde_json::from_str(&eval_json(
-            r#"{"op":"coherence","species":"87Sr","wavelength_nm":813.423,"trap_depth_mk":1.0,"b_field_g":1.0}"#,
+        let br: Value = serde_json::from_str(&eval_json(
+            r#"{"op":"breit_rabi","species":"87Rb","b_min":0.0,"b_max":10.0,"steps":3}"#,
         ))
         .unwrap();
-        assert_eq!(coh_sr["ok"], true);
-        assert!(coh_sr["result"]["t1_clock_3p0_raman_s"].as_f64().unwrap() > 0.001);
+        assert_eq!(br["ok"], true);
+        assert!(
+            (br["result"]["points"][2]["clock_shift_khz"].as_f64().unwrap() - 57.5).abs() < 0.5
+        );
+
+        let ryd_yb: Value = serde_json::from_str(&eval_json(
+            r#"{"op":"rydberg_state","species":"174Yb","n":50,"l":0,"j":0.0,"temp_k":300.0}"#,
+        ))
+        .unwrap();
+        assert_eq!(ryd_yb["ok"], true);
+        assert!(
+            (ryd_yb["level"]["energy_cm"].as_f64().unwrap() - 50390.58279).abs() < 0.005,
+            "174Yb 50_1S0 E={}",
+            ryd_yb["level"]["energy_cm"]
+        );
 
         let pair: Value = serde_json::from_str(&eval_json(
             r#"{"op":"pair","species":"87Rb","n":70,"l":0,"j":0.5,"r_min":4.0,"r_max":10.0,"steps":5,"omega_mhz":2.0}"#,
@@ -687,7 +533,7 @@ mod tests {
 
     #[test]
     fn removed_ops_return_the_unknown_op_error() {
-        for op in ["molecule", "surface"] {
+        for op in ["molecule", "surface", "coherence", "raman_gate", "two_photon"] {
             let v: Value =
                 serde_json::from_str(&eval_json(&format!(r#"{{"op":"{op}","species":"87Rb"}}"#)))
                     .unwrap();

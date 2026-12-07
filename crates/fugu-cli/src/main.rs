@@ -15,19 +15,18 @@ use fugu::seaton::SeatonInterpolator;
 use fugu::uncertainty::{
     alkali_level_unc, alkali_pair_unc, alkali_tuneout_unc, ci_rpa_magic_unc, ci_rpa_pol_unc,
     divalent_level_unc, divalent_lifetime_unc, divalent_magic_unc, divalent_pair_ext_unc,
-    divalent_rabi_unc, divalent_single_photon_drive_unc, forster_scan_unc, hyperfine_level_unc,
-    lifetime_unc, mqdt_fit_unc, polarizability_unc, rabi_unc, single_photon_drive_unc, stark_unc,
-    tweezer_pol_unc, zeeman_unc,
+    divalent_single_photon_drive_unc, forster_scan_unc, hyperfine_level_unc, lifetime_unc,
+    mqdt_fit_unc, polarizability_unc, single_photon_drive_unc, stark_unc, tweezer_pol_unc,
+    zeeman_unc,
 };
 use fugu::{
     build_anchor_mqdt_fit_input, build_builtin_mqdt_fit_input, clausius_mossotti,
     compute_ab_initio_ritz_table_bloch_qdt, compute_ab_initio_ritz_table_direct_bloch_cc,
     compute_breit_rabi, compute_cooling_properties, compute_dcb_ccsdpt_imag_pol_and_c6,
-    compute_hyperfine_tweezer_coherence, compute_lifetime, compute_nuclear_radius_sensitivity,
-    compute_pair_interaction, compute_pair_interaction_ext, compute_raman_gate,
-    compute_resonant_c3, compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi,
-    compute_zeeman_map, exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom,
-    load_atom_file, run_tier1_monovalent_with_rpa, scan_forster_resonances,
+    compute_lifetime, compute_nuclear_radius_sensitivity, compute_pair_interaction,
+    compute_pair_interaction_ext, compute_resonant_c3, compute_single_photon_drive,
+    compute_stark_map, compute_zeeman_map, exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms,
+    load_atom, load_atom_file, run_tier1_monovalent_with_rpa, scan_forster_resonances,
     solve_divalent_ci_rpa_cached, solve_divalent_clock_4c, try_run_tier1_monovalent_ccsdpt,
     try_run_tier1_monovalent_ccsdpt_with_rpa, validate_closed_core, AlkaliAtom, BlochQdtCbsConfig,
     BreitMode, DcbConfig, DiracFockAtom, DirectBlochCcConfig, DivalentAtom,
@@ -149,26 +148,6 @@ enum Commands {
         #[arg(long, default_value_t = 300.0)]
         temp: f64,
     },
-    /// Compute alkali hyperfine clock-qubit tweezer coherence primitives (Rayleigh/Raman T1, differential light shift, Breit-Rabi Zeeman, thermal/magnetic T2*)
-    Coherence {
-        /// Alkali isotope name with hyperfine clock states (e.g. 87Rb, 133Cs, 39K, 23Na, 7Li)
-        species: String,
-        /// Optical tweezer vacuum wavelength in nm (e.g. 852 or 1064)
-        #[arg(long, default_value_t = 1064.0)]
-        wavelength: f64,
-        /// Optical tweezer trap depth U_0 / k_B in mK
-        #[arg(long, default_value_t = 1.0)]
-        trap_depth_mk: f64,
-        /// Optional atom temperature in uK for Kuhr thermal differential-light-shift T2*
-        #[arg(long)]
-        temp_uk: Option<f64>,
-        /// Optional bias magnetic field in Gauss for quadratic Zeeman dephasing
-        #[arg(long)]
-        b_field_g: Option<f64>,
-        /// Optional RMS magnetic-field noise in mG (requires --b-field-g)
-        #[arg(long)]
-        delta_b_mg: Option<f64>,
-    },
     /// Compute laser-cooling and MOT parameters (wavelength, linewidth, I_sat, v_rec, T_D, T_r, a_max)
     Cooling {
         /// Isotope or ion name (e.g. 87Rb, 133Cs, 88Sr, 171Yb, 40Ca+)
@@ -187,20 +166,6 @@ enum Commands {
         /// Number of magnetic-field grid points
         #[arg(long, default_value_t = 11)]
         steps: usize,
-    },
-    /// Compute two-photon ground-state Raman single-qubit gate budget (Rabi rate, Ozeri scattering per pi-pulse, light shift)
-    RamanGate {
-        /// Alkali isotope name (e.g. 87Rb, 133Cs)
-        species: String,
-        /// Detuning from the D1 line in GHz (negative = red detuned)
-        #[arg(long, default_value_t = -50.0, allow_hyphen_values = true)]
-        detuning_ghz: f64,
-        /// Optical power per Raman beam in mW
-        #[arg(long, default_value_t = 5.0)]
-        power_mw: f64,
-        /// 1/e^2 beam waist in um
-        #[arg(long, default_value_t = 20.0)]
-        waist_um: f64,
     },
     /// Export a versioned static JSON bundle for the AMO Atomic Properties web catalog
     CatalogExport {
@@ -299,35 +264,6 @@ enum Commands {
         /// Principal quantum number basis window ±dn
         #[arg(long, default_value_t = 1)]
         dn: usize,
-    },
-    /// Compute two-photon Rydberg excitation Rabi frequency, scattering, and light shifts
-    Rabi {
-        /// Isotope name (optional when --ab-initio-z is set)
-        species: Option<String>,
-        /// Ground state (e.g. 5S1/2 or 5_1S0)
-        #[arg(long)]
-        ground: String,
-        /// Intermediate state (e.g. 6P3/2 or 5_3P1)
-        #[arg(long)]
-        inter: String,
-        /// Target Rydberg state (e.g. 70S1/2 or 61_3S1)
-        #[arg(long)]
-        rydberg: String,
-        /// Intermediate-state detuning in MHz
-        #[arg(long, default_value_t = 500.0, allow_hyphen_values = true)]
-        detuning_mhz: f64,
-        /// Lower-leg beam power in mW
-        #[arg(long, default_value_t = 5.0)]
-        p1_mw: f64,
-        /// Lower-leg 1/e^2 beam waist in um
-        #[arg(long, default_value_t = 20.0)]
-        w1_um: f64,
-        /// Upper-leg beam power in mW
-        #[arg(long, default_value_t = 50.0)]
-        p2_mw: f64,
-        /// Upper-leg 1/e^2 beam waist in um
-        #[arg(long, default_value_t = 20.0)]
-        w2_um: f64,
     },
     /// Compute asymptotic C5/C6/C8, blockade radius, Forster channels, and V(R, theta) with optional (E, B) fields
     Pair {
@@ -441,7 +377,7 @@ enum Commands {
     },
     /// Run built-in numerical and literature physics verification checks
     Verify {
-        /// Run the full 63-case user-workflow benchmark suite across all commands and species
+        /// Run the full 69-case user-workflow benchmark suite across all commands and species
         #[arg(long)]
         all: bool,
     },
@@ -1339,116 +1275,6 @@ fn main() -> Result<()> {
                 }
             }
         }
-        Commands::Coherence {
-            species,
-            wavelength,
-            trap_depth_mk,
-            temp_uk,
-            b_field_g,
-            delta_b_mg,
-        } => {
-            let data = load_species(&cli, Some(species.as_str()))?;
-            if !data.is_one_valence() {
-                let atom = DivalentAtom::new(data)?;
-                let res = atom.compute_clock_tweezer_coherence(
-                    *wavelength,
-                    *trap_depth_mk,
-                    Some(1.0),
-                    *b_field_g,
-                )?;
-                if cli.json {
-                    println!("{}", serde_json::to_string_pretty(&res)?);
-                } else {
-                    println!(
-                        "Clock / Nuclear Tweezer Coherence {} ({}-{})  (λ = {:.2} nm, U₀ = {:.2} mK)",
-                        res.species, res.ground_state, res.clock_state, res.wavelength_nm, res.trap_depth_mk
-                    );
-                    println!(
-                        "──────────────────────────────────────────────────────────────────────"
-                    );
-                    println!(
-                        "  polarizabilities   α(1S0) = {:.2} a₀³,  α(3P0) = {:.2} a₀³",
-                        res.alpha_1s0_au, res.alpha_3p0_au
-                    );
-                    println!(
-                        "  magic wavelength   {:.3} nm  (slope = {:+.2} Hz/(mK·pm))",
-                        res.magic_wavelength_nm, res.magic_slope_hz_per_mk_pm
-                    );
-                    println!(
-                        "  diff clock shift   η = {:+.3e}  (δν = {:+.1} Hz at trap center)",
-                        res.eta_clock_diff_shift, res.diff_clock_shift_hz
-                    );
-                    println!(
-                        "  Rayleigh Γ (1S0/3P0) {:.3} / {:.3} s⁻¹",
-                        res.gamma_rayleigh_1s0_s_inv, res.gamma_rayleigh_3p0_s_inv
-                    );
-                    println!(
-                        "  3P0 Raman Γ / T1   {:.3} s⁻¹  (T1_3P0 = {:.3} s)",
-                        res.gamma_raman_3p0_s_inv, res.t1_clock_3p0_raman_s
-                    );
-                    println!(
-                        "  Zeeman (nuc / clk) {:+.1} Hz/G  |  linear {:+.1} Hz/G  |  quad {:+.3} Hz/G²",
-                        res.nuclear_zeeman_hz_per_g,
-                        res.clock_linear_zeeman_hz_per_g,
-                        res.clock_quad_zeeman_hz_per_g2
-                    );
-                }
-                return Ok(());
-            }
-            let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-            let res = compute_hyperfine_tweezer_coherence(
-                &atom,
-                *wavelength,
-                *trap_depth_mk,
-                *temp_uk,
-                *b_field_g,
-                *delta_b_mg,
-            )?;
-            if cli.json {
-                println!("{}", serde_json::to_string_pretty(&res)?);
-            } else {
-                println!(
-                    "Tweezer Coherence {} {}  (λ = {:.1} nm, U₀ = {:.2} mK)",
-                    res.species, res.ground_state, res.wavelength_nm, res.trap_depth_mk
-                );
-                println!("──────────────────────────────────────────────────────────────────────");
-                println!(
-                    "  nuclear spin I     {:.1}  (Δν_HFS = {:.6} GHz)",
-                    res.nuclear_spin_i, res.hfs_ghz
-                );
-                println!("  scalar α₀(ω)       {:.2} a₀³", res.alpha_scalar_au);
-                println!(
-                    "  diff shift η       {:+.3e}  (δν_diff = {:+.1} Hz at trap center)",
-                    res.eta_diff_light_shift, res.diff_light_shift_hz
-                );
-                println!("  Rayleigh Γ_Ray     {:.4} s⁻¹", res.gamma_rayleigh_s_inv);
-                println!(
-                    "  Raman Γ_Ram (tot)  {:.4e} s⁻¹  (T1_spin = {:.2} s)",
-                    res.gamma_raman_total_s_inv, res.t1_raman_total_s
-                );
-                println!(
-                    "  Raman Γ_Ram (ΔF≠0) {:.4e} s⁻¹  (T1_hfs  = {:.2} s, branch = {:.3})",
-                    res.gamma_raman_hyperfine_s_inv,
-                    res.t1_raman_hyperfine_s,
-                    res.raman_hyperfine_branching
-                );
-                println!("  quad Zeeman β_Z    {:.2} Hz / G²", res.beta_zeeman_hz_per_g2);
-                if let (Some(t_uk), Some(t2_ms)) = (res.atom_temp_uk, res.t2_star_thermal_ms) {
-                    println!(
-                        "  thermal T2*        {:.2} ms  (at T_atom = {:.1} μK, Kuhr formula)",
-                        t2_ms, t_uk
-                    );
-                }
-                if let (Some(b_g), Some(db_mg), Some(t2_b)) =
-                    (res.b_field_gauss, res.delta_b_mg, res.t2_star_zeeman_ms)
-                {
-                    println!(
-                        "  Zeeman T2*         {:.2} ms  (at B = {:.2} G, δB = {:.2} mG)",
-                        t2_b, b_g, db_mg
-                    );
-                }
-            }
-        }
         Commands::Cooling { species } => {
             let data = load_species(&cli, Some(species.as_str()))?;
             let res = if data.is_one_valence() {
@@ -1511,35 +1337,6 @@ fn main() -> Result<()> {
                         p.b_field_gauss, p.clock_shift_khz, p.clock_df_db_hz_per_g
                     );
                 }
-            }
-        }
-        Commands::RamanGate { species, detuning_ghz, power_mw, waist_um } => {
-            let data = load_species(&cli, Some(species.as_str()))?;
-            if !data.is_one_valence() {
-                bail!(
-                    "`fugu raman-gate` currently supports alkali hyperfine clock qubits (got {})",
-                    data.species
-                );
-            }
-            let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-            let res = compute_raman_gate(&atom, *detuning_ghz, *power_mw, *waist_um)?;
-            if cli.json {
-                println!("{}", serde_json::to_string_pretty(&res)?);
-            } else {
-                println!(
-                    "Raman Gate {} {}  (Δ_D1 = {:+.1} GHz, λ = {:.3} nm, P = {:.2} mW/beam, w₀ = {:.1} μm)",
-                    res.species, res.ground_state, res.detuning_from_d1_ghz, res.wavelength_nm, res.power_per_beam_mw, res.waist_um
-                );
-                println!("──────────────────────────────────────────────────────────────────────");
-                println!(
-                    "  Rabi Ω_R / 2π      {:.2} kHz  (t_π = {:.2} μs)",
-                    res.omega_rabi_khz, res.pi_pulse_us
-                );
-                println!(
-                    "  scatter / π-pulse  {:.3e}  (Raman-only = {:.3e})",
-                    res.scatter_error_per_pi, res.raman_error_per_pi
-                );
-                println!("  diff light shift   {:+.3} kHz", res.diff_light_shift_khz);
             }
         }
         Commands::CatalogExport { out_dir, species, n_step } => {
@@ -2091,95 +1888,6 @@ fn main() -> Result<()> {
                         pt.overlap_sq
                     );
                 }
-            }
-        }
-        Commands::Rabi {
-            species,
-            ground,
-            inter,
-            rydberg,
-            detuning_mhz,
-            p1_mw,
-            w1_um,
-            p2_mw,
-            w2_um,
-        } => {
-            let data = load_species(&cli, species.as_deref())?;
-            let sg = StateSpec::parse(ground)?;
-            let se = StateSpec::parse(inter)?;
-            let sr = StateSpec::parse(rydberg)?;
-            let (res, unc) = if data.is_one_valence() {
-                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-                let res = compute_two_photon_rabi(
-                    &atom,
-                    (sg.n, sg.l, sg.j),
-                    (se.n, se.l, se.j),
-                    (sr.n, sr.l, sr.j),
-                    *detuning_mhz,
-                    *p1_mw,
-                    *w1_um,
-                    *p2_mw,
-                    *w2_um,
-                );
-                let unc = rabi_unc(&atom, (sg.n, sg.l), (se.n, se.l), (sr.n, sr.l), &res);
-                (res, unc)
-            } else {
-                let atom = DivalentAtom::new(data)?;
-                let res = atom.compute_two_photon_rabi(
-                    (sg.n, sg.l, sg.s.round() as usize, sg.j),
-                    (se.n, se.l, se.s.round() as usize, se.j),
-                    (sr.n, sr.l, sr.s.round() as usize, sr.j),
-                    *detuning_mhz,
-                    *p1_mw,
-                    *w1_um,
-                    *p2_mw,
-                    *w2_um,
-                )?;
-                let unc = divalent_rabi_unc(&res);
-                (res, unc)
-            };
-            if cli.json {
-                #[derive(Serialize)]
-                struct RabiWrap {
-                    #[serde(flatten)]
-                    result: fugu::TwoPhotonResult,
-                    uncertainty: fugu::uncertainty::RabiUncertainty,
-                }
-                println!(
-                    "{}",
-                    serde_json::to_string_pretty(&RabiWrap { result: res, uncertainty: unc })?
-                );
-            } else {
-                println!(
-                    "Two-photon excitation {}  {} → {} → {}",
-                    res.species, res.ground_state, res.intermediate_state, res.rydberg_state
-                );
-                println!("──────────────────────────────────────────────────────────────────────");
-                println!(
-                    "  leg 1            {:.4} nm   ⟨‖d‖⟩ = {:.4} e a₀   Ω₁/2π = {:.3} ± {:.3} MHz",
-                    res.wavelength1_nm, res.d1_reduced_ea0, res.omega1_mhz, unc.omega1_mhz_unc
-                );
-                println!(
-                    "  leg 2            {:.4} nm   ⟨‖d‖⟩ = {:.5} e a₀   Ω₂/2π = {:.3} ± {:.3} MHz",
-                    res.wavelength2_nm, res.d2_reduced_ea0, res.omega2_mhz, unc.omega2_mhz_unc
-                );
-                println!(
-                    "  detuning Δ       {:.1} MHz  (inter Γ/2π = {:.3} MHz)",
-                    res.detuning_mhz, res.inter_gamma_mhz
-                );
-                println!(
-                    "  effective Ω      {:.4} ± {:.4} MHz  (π-pulse = {:.4} ± {:.4} μs)",
-                    res.omega_eff_mhz, unc.omega_eff_mhz_unc, res.pi_pulse_us, unc.pi_pulse_us_unc
-                );
-                println!(
-                    "  scatter / π      {:.3e} ± {:.2e}",
-                    res.scatter_prob_per_pi, unc.scatter_prob_unc
-                );
-                println!(
-                    "  light shifts     ground {:+.4} MHz, Rydberg {:+.4} MHz",
-                    res.light_shift_ground_mhz, res.light_shift_rydberg_mhz
-                );
-                println!("  est. 1σ          {}", unc.basis);
             }
         }
         Commands::Pair {
@@ -3352,28 +3060,16 @@ fn main() -> Result<()> {
                     tolerance: "< 0.5%".into(),
                     pass: rel_err(dia100, 49.596) < 0.005,
                 });
-                let tp_blue = compute_two_photon_rabi(
-                    &rb,
-                    (5, 0, 0.5),
-                    (6, 1, 1.5),
-                    (70, 0, 0.5),
-                    500.0,
-                    5.0,
-                    20.0,
-                    50.0,
-                    20.0,
-                );
+                let leg1 = compute_single_photon_drive(&rb, (5, 0, 0.5), (6, 1, 1.5), "e1", None);
+                let leg2 = compute_single_photon_drive(&rb, (6, 1, 1.5), (70, 0, 0.5), "e1", None);
                 items.push(CheckItem {
-                    command: "rabi".into(),
-                    name: "87Rb 5S-6P₃/₂-70S ladder".into(),
-                    measured: format!(
-                        "{:.3} / {:.2} nm",
-                        tp_blue.wavelength1_nm, tp_blue.wavelength2_nm
-                    ),
+                    command: "transition".into(),
+                    name: "87Rb 5S-6P₃/₂ / 6P₃/₂-70S λ".into(),
+                    measured: format!("{:.3} / {:.2} nm", leg1.wavelength_nm, leg2.wavelength_nm),
                     reference: "420.298 / 1012.79 nm (NIST)".into(),
-                    tolerance: "± 0.05 nm".into(),
-                    pass: (tp_blue.wavelength1_nm - 420.298).abs() < 0.02
-                        && (tp_blue.wavelength2_nm - 1012.79).abs() < 0.05,
+                    tolerance: "±0.02 / ±0.05 nm".into(),
+                    pass: (leg1.wavelength_nm - 420.298).abs() < 0.02
+                        && (leg2.wavelength_nm - 1012.79).abs() < 0.05,
                 });
 
                 // Pair interactions: Beguin 2013 D-states, Ravets 2014 Forster C3, Sr 60 1S0
