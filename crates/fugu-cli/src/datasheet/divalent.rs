@@ -131,10 +131,11 @@ pub fn divalent_sections(
             )),
             None => omitted.push((
                 "energy_cm".to_string(),
-                if ci.is_some() {
-                    "input value (NIST); no ab initio mode".to_string()
-                } else {
+                // Only the two clock-relevant states ever get a CI energy.
+                if ci.is_none() && (label == &p1 || label == &p0) {
                     "zero-shot CI+RPA unavailable".to_string()
+                } else {
+                    "input value (NIST); no ab initio mode".to_string()
                 },
             )),
         }
@@ -374,6 +375,21 @@ mod tests {
         assert!(c.unc.is_some_and(f64::is_finite) && c.value.is_finite());
         assert!(pol_cell(yb(), "pol.6_3P0.alpha_scalar_au@813").is_some());
         assert!(yb().1.iter().any(|t| t.lower == "6_1S0" && t.upper == "6_1P1"));
+    }
+
+    #[test]
+    fn ba_energy_reasons_blame_ci_only_for_clock_states() {
+        let o = ba();
+        if o.2.cells.is_empty() {
+            let reason = |state: &str| {
+                let row = o.0.iter().find(|r| r.state == state).unwrap();
+                row.omitted.iter().find(|(q, _)| q == "energy_cm").unwrap().1.clone()
+            };
+            assert!(reason("6_1P1").contains("CI+RPA unavailable"));
+            assert!(reason("6_3P0").contains("CI+RPA unavailable"));
+            let other = o.0.iter().find(|r| r.state != "6_1P1" && r.state != "6_3P0").unwrap();
+            assert_eq!(reason(&other.state), "input value (NIST); no ab initio mode");
+        }
     }
 
     #[test]
