@@ -413,11 +413,44 @@ fn catalog_csv_quotes_commas() {
     let rows = parse_csv(&std::fs::read_to_string(dir.join("87Rb-polarizability.csv")).unwrap());
     assert_eq!(
         rows[0].join(","),
-        "key,label,value,unc,unit,method,reference_value,reference_unc,citation,bracket,cmd"
+        "key,label,value,unc,unit,method,reference_value,reference_unc,citation,bracket,cmd,\
+         json_path,omitted_reason"
     );
-    assert!(rows.iter().all(|r| r.len() == 11), "ragged CSV row");
+    assert!(rows.iter().all(|r| r.len() == 13), "ragged CSV row");
     let row = rows.iter().find(|r| r[0] == key).expect("row for the cell");
     assert_eq!(row[8], citation);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn catalog_csv_carries_json_path_and_omitted_rows() {
+    let dir = export_dir("csvpath", "87Rb", "10");
+    let sheet = read_json(&dir.join("87Rb.json"));
+
+    let tr = parse_csv(&std::fs::read_to_string(dir.join("87Rb-transitions.csv")).unwrap());
+    let col = |name: &str| tr[0].iter().position(|h| h == name).unwrap();
+    let (kc, jc, oc) = (col("key"), col("json_path"), col("omitted_reason"));
+    let width = tr[0].len();
+    let find = |suffix: &str| tr.iter().skip(1).find(|r| r[kc].ends_with(suffix)).unwrap();
+    // A command-printed quantity names its JSON path; a derived one leaves it empty.
+    assert_eq!(find(".reduced_e1_ea0")[jc], "reduced_e1_ea0");
+    assert_eq!(find(".linewidth_mhz")[jc], "");
+    assert!(tr.iter().skip(1).all(|r| r.len() == width && r[oc].is_empty()));
+
+    // Every JSON cell round-trips its json_path through the CSV.
+    let mut cells = Vec::new();
+    for c in sheet["transitions"].as_array().unwrap() {
+        cells.extend(c["cells"].as_array().unwrap().iter());
+    }
+    for c in cells {
+        let row = tr.iter().find(|r| r[kc] == c["key"].as_str().unwrap()).unwrap();
+        assert_eq!(row[jc], c["json_path"].as_str().unwrap());
+    }
+
+    // Omitted quantities become value-less rows with a reason.
+    let lv = parse_csv(&std::fs::read_to_string(dir.join("87Rb-levels.csv")).unwrap());
+    let om = lv.iter().skip(1).find(|r| r[0] == "levels.5S1/2.lifetime_us").expect("omitted row");
+    assert!(om[2].is_empty() && om[10].is_empty() && !om[12].is_empty(), "{om:?}");
     let _ = std::fs::remove_dir_all(&dir);
 }
 

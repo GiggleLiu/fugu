@@ -15,13 +15,27 @@ use super::polarizability::{one_valence_pol, PolSection};
 use super::refs::RefTable;
 use super::rydberg::{representative_pair_curve, rydberg_series, SeriesTable};
 
-const CSV_HEADER: &str =
-    "key,label,value,unc,unit,method,reference_value,reference_unc,citation,bracket,cmd";
+/// `json_path` is empty for values derived from a command's output rather than printed by it;
+/// `omitted_reason` is set (and the value fields empty) for quantities fugu did not compute.
+const CSV_HEADER: &str = "key,label,value,unc,unit,method,reference_value,reference_unc,\
+                          citation,bracket,cmd,json_path,omitted_reason";
 
-/// A table cell with the row label it appears under.
+/// One CSV line: a computed cell, or an omitted quantity with its reason.
 struct Flat<'a> {
     label: String,
-    cell: &'a Cell,
+    key: String,
+    cell: Option<&'a Cell>,
+    reason: &'a str,
+}
+
+impl<'a> Flat<'a> {
+    fn cell(label: String, cell: &'a Cell) -> Flat<'a> {
+        Flat { label, key: cell.key.clone(), cell: Some(cell), reason: "" }
+    }
+
+    fn omitted(label: String, key: String, reason: &'a str) -> Flat<'a> {
+        Flat { label, key, cell: None, reason }
+    }
 }
 
 /// Everything one species contributes to the bundle.
@@ -119,7 +133,10 @@ impl Sheet {
     fn level_cells(&self) -> Vec<Flat<'_>> {
         let mut v = Vec::new();
         for r in &self.levels {
-            v.extend(r.cells.iter().map(|c| Flat { label: r.state.clone(), cell: c }));
+            v.extend(r.cells.iter().map(|c| Flat::cell(r.state.clone(), c)));
+            v.extend(r.omitted.iter().map(|(q, why)| {
+                Flat::omitted(r.state.clone(), format!("levels.{}.{q}", r.state), why)
+            }));
         }
         v
     }
@@ -128,13 +145,18 @@ impl Sheet {
         let mut v = Vec::new();
         for t in &self.transitions {
             let label = format!("{} -> {} ({})", t.lower, t.upper, t.multipole);
-            v.extend(t.cells.iter().map(|c| Flat { label: label.clone(), cell: c }));
+            v.extend(t.cells.iter().map(|c| Flat::cell(label.clone(), c)));
         }
         v
     }
 
     fn pol_cells(&self) -> Vec<Flat<'_>> {
-        self.pol.cells.iter().map(|c| Flat { label: c.key.clone(), cell: c }).collect()
+        let mut v: Vec<Flat<'_>> =
+            self.pol.cells.iter().map(|c| Flat::cell(c.key.clone(), c)).collect();
+        v.extend(
+            self.pol.omitted.iter().map(|(q, why)| Flat::omitted(q.clone(), q.clone(), why)),
+        );
+        v
     }
 
     fn rydberg_cells(&self) -> Vec<Flat<'_>> {
@@ -142,7 +164,10 @@ impl Sheet {
         for t in &self.rydberg {
             for r in &t.rows {
                 let label = format!("{} n={}", t.series, r.n);
-                v.extend(r.cells.iter().map(|c| Flat { label: label.clone(), cell: c }));
+                v.extend(r.cells.iter().map(|c| Flat::cell(label.clone(), c)));
+                v.extend(r.omitted.iter().map(|(q, why)| {
+                    Flat::omitted(label.clone(), format!("rydberg.{}.{}.{q}", t.series, r.n), why)
+                }));
             }
         }
         v
@@ -155,7 +180,7 @@ impl Sheet {
             .chain(self.transition_cells())
             .chain(self.pol_cells())
             .chain(self.rydberg_cells())
-            .map(|f| f.cell)
+            .filter_map(|f| f.cell)
             .collect();
         let pick = |pred: &dyn Fn(&Cell) -> bool| -> Value {
             all.iter().find(|c| pred(c)).map_or(Value::Null, |c| {
@@ -206,28 +231,41 @@ fn num(x: Option<f64>) -> String {
 fn csv(rows: &[Flat<'_>]) -> String {
     let mut out = String::from(CSV_HEADER);
     out.push_str("\r\n");
-    for Flat { label, cell: c } in rows {
-        let method = serde_json::to_value(c.method)
-            .ok()
-            .and_then(|v| v.as_str().map(str::to_string))
-            .unwrap_or_default();
-        let (rv, ru, cit) = match &c.reference {
-            Some(r) => (num(Some(r.value)), num(r.unc), r.citation.clone()),
-            None => Default::default(),
+    for Flat { label, key, cell, reason } in rows {
+        let fields: Vec<String> = match cell {
+            Some(c) => {
+                let method = serde_json::to_value(c.method)
+                    .ok()
+                    .and_then(|v| v.as_str().map(str::to_string))
+                    .unwrap_or_default();
+                let (rv, ru, cit) = match &c.reference {
+                    Some(r) => (num(Some(r.value)), num(r.unc), r.citation.clone()),
+                    None => Default::default(),
+                };
+                vec![
+                    csv_field(key),
+                    csv_field(label),
+                    num(Some(c.value)),
+                    num(c.unc),
+                    csv_field(&c.unit),
+                    method,
+                    rv,
+                    ru,
+                    csv_field(&cit),
+                    c.bracket.to_string(),
+                    csv_field(&c.cmd),
+                    csv_field(&c.json_path),
+                    String::new(),
+                ]
+            }
+            None => {
+                let mut f = vec![String::new(); 13];
+                f[0] = csv_field(key);
+                f[1] = csv_field(label);
+                f[12] = csv_field(reason);
+                f
+            }
         };
-        let fields = [
-            csv_field(&c.key),
-            csv_field(label),
-            num(Some(c.value)),
-            num(c.unc),
-            csv_field(&c.unit),
-            method,
-            rv,
-            ru,
-            csv_field(&cit),
-            c.bracket.to_string(),
-            csv_field(&c.cmd),
-        ];
         let _ = write!(out, "{}\r\n", fields.join(","));
     }
     out

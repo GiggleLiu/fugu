@@ -75,6 +75,18 @@ class RenderCellTest(unittest.TestCase):
             with self.subTest(v=v):
                 self.assertEqual(run_js("fmtValueUnc(v, u)", v=v, u=u), want)
 
+    def test_hover_title_distinguishes_printed_and_derived_values(self):
+        printed = run_js("renderCell(cell)", cell=LUDLOW)
+        self.assertIn('title="fugu tuneout 88Sr --ab-initio-ci --zero-shot --json"', printed)
+        derived = run_js("renderCell(cell)", cell=dict(LUDLOW, json_path=""))
+        self.assertIn("derived from the output of: fugu tuneout 88Sr", derived)
+
+    def test_downloads_card_does_not_overclaim_reproducibility(self):
+        out = run_js("renderDownloads(sp)", sp=fixture("87Rb.json"))
+        self.assertIn("json_path", out)
+        self.assertIn("derived", out)
+        self.assertNotIn("Every CSV row has a <code>cmd</code> column", out)
+
     def test_omitted_quantity_is_dash_with_reason_title(self):
         out = run_js("renderOmitted('no MQDT channel')")
         self.assertIn("—", out)

@@ -372,7 +372,9 @@ const hasSigma = c => Number.isFinite(c.unc) && c.unc > 0;
  */
 function renderCell(cell, opts = {}) {
   if (!cell) return renderOmitted("");
-  const title = cell.cmd ? ` title="${esc(cell.cmd)}"` : "";
+  // json_path names where the command prints the value; empty means the value is derived from that output.
+  const hint = cell.json_path ? cell.cmd : `derived from the output of: ${cell.cmd}`;
+  const title = cell.cmd ? ` title="${esc(hint)}"` : "";
   let h = `<span class="val"${title}>${fmtValueUnc(cell.value, cell.unc)}</span>`;
   if (opts.unit && unitHtml(cell.unit)) h += ` ${unitHtml(cell.unit)}`;
   if (!hasSigma(cell) && opts.na !== false) h += ' <span class="na">σ n/a</span>';
@@ -683,7 +685,7 @@ function renderDownloads(sp, meta = {}) {
       + `<details><summary>Show ${rows.length} rows</summary>${list}</details></div>`;
   }).join("");
   return `<div class="stack">${card("Download the data sheet",
-    `One CSV per section plus the full JSON. Every CSV row has a <code>cmd</code> column with the fugu command that reproduces it, and a <code>reference_value</code> / <code>citation</code> pair where a cited value exists.${stamp}`,
+    `One CSV per section plus the full JSON. Each row has the fugu command in <code>cmd</code>. Where <code>json_path</code> is set, that command prints the value at that path; where it is empty the value is derived from the command's output, not printed by it. A <code>reference_value</code> / <code>citation</code> pair is given where a cited value exists, and quantities fugu did not compute appear as rows with an <code>omitted_reason</code>.${stamp}`,
     `<div>${links}</div>`)}${card("Reproduce with the fugu CLI", "The commands behind each table, deduplicated per row.", groups || emptyP("No commands."))}</div>`;
 }
 
