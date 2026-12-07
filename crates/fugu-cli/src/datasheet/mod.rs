@@ -5,6 +5,7 @@ pub mod divalent;
 pub mod one_valence;
 pub mod polarizability;
 pub mod refs;
+pub mod rydberg;
 
 #[allow(unused_imports)]
 pub use cell::{classify_method, Cell, Method, Reference};
