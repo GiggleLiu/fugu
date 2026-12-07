@@ -5,6 +5,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::f64::consts::PI;
+use std::path::Path;
 
 use fugu::constants::l_letter;
 use fugu::uncertainty::{
@@ -17,7 +18,6 @@ use super::refs::RefTable;
 
 /// One state of the level table with all its cells.
 #[derive(Debug, Clone)]
-#[allow(dead_code)]
 pub struct LevelRow {
     pub state: String,
     pub cells: Vec<Cell>,
@@ -27,7 +27,6 @@ pub struct LevelRow {
 
 /// One transition of the transition table with all its cells.
 #[derive(Debug, Clone)]
-#[allow(dead_code)]
 pub struct TransitionRow {
     pub lower: String,
     pub upper: String,
@@ -95,23 +94,22 @@ fn anchor_source(atom: &AlkaliAtom, state: &State) -> String {
 /// solver. The calibrated solver is not used for it because its low-n eigenvalues are fitted to
 /// the measured anchors (an input echo); `fugu level --ab-initio` uses the same unscaled solver. The calibrated value
 /// is attached as the cited bracket reference.
-#[allow(dead_code)]
-pub fn one_valence_levels(atom: &AlkaliAtom, _refs: &RefTable) -> Vec<LevelRow> {
+pub fn one_valence_levels(
+    atom: &AlkaliAtom,
+    _refs: &RefTable,
+    cache: Option<&Path>,
+) -> Vec<LevelRow> {
     let species = atom.data.species.clone();
-    let unscaled = AlkaliAtom::new_unscaled(atom.data.clone());
+    let unscaled = AlkaliAtom::new_with_options(atom.data.clone(), cache, false);
     let mut rows = Vec::new();
     for st in level_set(atom) {
         let mut cells = Vec::new();
         let mut omitted = Vec::new();
 
         // Binding energy: ab initio primary, calibrated NIST/anchor value as bracket reference.
-        let ab = unscaled
-            .as_ref()
-            .ok()
-            .map(|u| u.level_ab_initio_dfcp(st.n, st.l, st.j))
-            .filter(|lv| lv.binding_energy_cm.is_finite() && lv.binding_energy_cm > 0.0);
+        let ab = unscaled.as_ref().map(|u| u.level_ab_initio_dfcp(st.n, st.l, st.j));
         match ab {
-            Some(lv) => {
+            Ok(lv) if lv.binding_energy_cm.is_finite() && lv.binding_energy_cm > 0.0 => {
                 // `classify_method` covers `ab_initio_*`; anything else (e.g. a fallback to a
                 // calibrated branch) is not a pure ab initio value and is omitted.
                 match classify_method(&lv.method) {
@@ -148,9 +146,13 @@ pub fn one_valence_levels(atom: &AlkaliAtom, _refs: &RefTable) -> Vec<LevelRow> 
                     )),
                 }
             }
-            None => omitted.push((
+            Ok(_) => omitted.push((
                 "binding_energy_cm".to_string(),
                 "ab initio solver: no bound state".to_string(),
+            )),
+            Err(e) => omitted.push((
+                "binding_energy_cm".to_string(),
+                format!("ab initio solver unavailable: {e}"),
             )),
         }
 
@@ -226,7 +228,6 @@ pub(super) fn transition_pairs(states: &[State]) -> Vec<(State, State, &'static 
 }
 
 /// Transition rows (matrix element, Einstein A, linewidth, branching ratio).
-#[allow(dead_code)]
 pub fn one_valence_transitions(atom: &AlkaliAtom, refs: &RefTable) -> Vec<TransitionRow> {
     let species = atom.data.species.clone();
     let states = level_set(atom);
@@ -331,7 +332,7 @@ mod tests {
             .map(|(k, (v, _))| (k.clone(), *v))
             .collect();
         Fixture {
-            levels: one_valence_levels(&atom, &refs),
+            levels: one_valence_levels(&atom, &refs, cache.as_deref()),
             transitions: one_valence_transitions(&atom, &refs),
             anchors,
             p32_calibrated: atom.level(5, 1, 1.5).binding_energy_cm,

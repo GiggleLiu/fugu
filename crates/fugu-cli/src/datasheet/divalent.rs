@@ -65,7 +65,6 @@ fn cell(
     .with_reference(reference)
 }
 
-#[allow(dead_code)]
 pub fn divalent_sections(
     data: &AtomData,
     cache: Option<&Path>,
@@ -230,19 +229,33 @@ pub fn divalent_sections(
     // Polarizabilities of the two clock states.
     let pol_cmd =
         |state: &str, wl: u32| format!("fugu pol {species} {state} --wavelength {wl} --json");
+    // `fugu pol` solves the ground state with `compute_magic = false` and the clock state with
+    // `true`; use the same solve for each so the cell reproduces the printed number.
+    let ci_ground = match solve_divalent_ci_rpa_cached(data.z.value, false, None, cache) {
+        Ok(c) => Some(c),
+        Err(e) => {
+            pol.omitted.push((format!("pol.{ground}"), format!("ground-state CI+RPA failed: {e}")));
+            None
+        }
+    };
     for (state, is_3p0) in [(&ground, false), (&p0, true)] {
+        let solve = match (is_3p0, ci_ground.as_ref()) {
+            (true, _) => &ci,
+            (false, Some(g)) => g,
+            (false, None) => continue,
+        };
         let mut wls: Vec<Option<u32>> = vec![None];
         wls.extend(LASER_NM.map(Some));
         for w in wls {
             let wl = w.unwrap_or(0);
             let tag = w.map_or("static".to_string(), |v| v.to_string());
-            let a = ci.dynamic_pol_au(is_3p0, wl as f64);
+            let a = solve.dynamic_pol_au(is_3p0, wl as f64);
             let key = format!("pol.{state}.alpha_scalar_au@{tag}");
             if !a.is_finite() {
                 pol.omitted.push((key, "non-finite result".into()));
                 continue;
             }
-            let unc = ci_rpa_pol_unc(&ci, a, is_3p0).alpha_scalar_au_unc;
+            let unc = ci_rpa_pol_unc(solve, a, is_3p0).alpha_scalar_au_unc;
             pol.cells.push(cell(
                 key.clone(),
                 a,
@@ -275,9 +288,10 @@ pub fn divalent_sections(
 
     // alpha(lambda) of the ground state on the shared 500-1600 nm grid.
     for wl in (500..=1600).step_by(100) {
-        let a = ci.dynamic_pol_au(false, wl as f64);
+        let Some(g) = ci_ground.as_ref() else { break };
+        let a = g.dynamic_pol_au(false, wl as f64);
         if a.is_finite() && a.abs() < 2.0e4 {
-            pol.curve.push((wl as f64, a, Some(ci_rpa_pol_unc(&ci, a, false).alpha_scalar_au_unc)));
+            pol.curve.push((wl as f64, a, Some(ci_rpa_pol_unc(g, a, false).alpha_scalar_au_unc)));
         }
     }
     Ok((level_rows, transitions, pol))
@@ -317,6 +331,14 @@ mod tests {
 
     fn pol_cell<'a>(o: &'a Out, key: &str) -> Option<&'a Cell> {
         o.2.cells.iter().find(|c| c.key == key)
+    }
+
+    #[test]
+    fn ground_state_cells_use_the_ground_state_solve_like_fugu_pol() {
+        let cache = default_cache_dir();
+        let g = solve_divalent_ci_rpa_cached(38.0, false, None, cache.as_deref()).unwrap();
+        let c = pol_cell(sr(), "pol.5_1S0.alpha_scalar_au@1064").unwrap();
+        assert_eq!(c.value, g.dynamic_pol_au(false, 1064.0));
     }
 
     #[test]

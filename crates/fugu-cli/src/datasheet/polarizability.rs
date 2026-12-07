@@ -17,7 +17,6 @@ const RESONANCE_EXCLUSION_NM: f64 = 2.0;
 
 /// A wavelength worth marking on the alpha(lambda) plot.
 #[derive(Debug, Clone, PartialEq)]
-#[allow(dead_code)]
 pub struct Marker {
     /// `"tune_out"` or `"magic"`.
     pub kind: &'static str,
@@ -25,7 +24,6 @@ pub struct Marker {
 }
 
 #[derive(Debug, Clone)]
-#[allow(dead_code)]
 pub struct PolSection {
     pub cells: Vec<Cell>,
     /// `(wavelength_nm, alpha_scalar_au, sigma)` of the ground state.
@@ -54,7 +52,6 @@ fn resonances_nm(atom: &AlkaliAtom) -> Vec<f64> {
         .collect()
 }
 
-#[allow(dead_code)]
 pub fn one_valence_pol(atom: &AlkaliAtom, refs: &RefTable) -> PolSection {
     let species = atom.data.species.clone();
     let (n_s, n_p) = (atom.data.n_base(0), atom.data.n_base(1));

@@ -441,7 +441,6 @@ pub fn rydberg_series(
 
 /// The representative pair-interaction curve `(R [um], V [MHz])` of the existing catalog export:
 /// 70S1/2 for alkalis, 60 1S0 for divalents. Empty when the species has none (ions, failures).
-#[allow(dead_code)]
 pub fn representative_pair_curve(data: &AtomData, cache: Option<&Path>) -> Vec<(f64, f64)> {
     let curve = || -> Result<Vec<(f64, f64)>> {
         if data.is_one_valence() {

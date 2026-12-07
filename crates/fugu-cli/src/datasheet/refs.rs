@@ -1,6 +1,7 @@
 //! Cited reference values keyed by species and row key (`atoms/refs/catalog_refs.json`).
 
 use std::collections::HashMap;
+#[cfg(test)]
 use std::path::Path;
 
 use anyhow::{bail, Context, Result};
@@ -27,10 +28,17 @@ fn is_circular(citation: &str) -> bool {
 }
 
 impl RefTable {
+    #[cfg(test)]
     pub fn load(path: &Path) -> Result<RefTable> {
         let text =
             std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
         Self::parse(&text).with_context(|| format!("parsing {}", path.display()))
+    }
+
+    /// The table compiled into the binary, so an installed `fugu` needs no repository checkout.
+    pub fn embedded() -> Result<RefTable> {
+        Self::parse(include_str!("../../../../atoms/refs/catalog_refs.json"))
+            .context("parsing embedded catalog_refs.json")
     }
 
     fn parse(text: &str) -> Result<RefTable> {
