@@ -241,7 +241,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/fugu
-          key: fugu-cache-${{ hashFiles('crates/fugu/src/ci_rpa.rs', 'crates/fugu/src/core_df.rs', 'atoms/*.json') }}
+          key: fugu-cache-${{ hashFiles('crates/fugu/src/**', 'atoms/**') }}
       - name: Configure Pages
         if: github.event_name != 'pull_request'
         id: pages
