@@ -528,6 +528,7 @@ fn main() {
                     n_virt_full: 36,
                     n_omega: 18,
                     core_min_full_au: Some(-100.0),
+                    ..Tier1CcsdptConfig::default()
                 }
             } else {
                 Tier1CcsdptConfig::default()

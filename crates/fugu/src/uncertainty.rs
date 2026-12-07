@@ -307,8 +307,14 @@ pub fn divalent_level_unc(data: &AtomData, lv: &DivalentLevel) -> LevelUncertain
         0.003 + 0.01 * closed_mix
     };
 
+    let is_yb_1s0_fano = data.atomic_number() == 70
+        && lv.l == 0
+        && lv.s == 0
+        && lv.closed_channel_fractions.len() == 5;
     let mut basis = if is_yb_fg {
         "Kuroda 2025 microwave-calibrated Fano MQDT (174Yb F/G, sub-MHz to few MHz)".to_string()
+    } else if is_yb_1s0_fano {
+        "Peper 2025 Table S1 6-channel Fano MQDT model (174Yb 6sns 1S0)".to_string()
     } else if is_non_pen_pol {
         "adiabatic core-polarization + hydrogenic fine-structure non-penetrating model (~10% of defect)"
             .to_string()

@@ -8,7 +8,8 @@ use fugu::constants::{CM_TO_GHZ, HA_TO_CM};
 use fugu::{
     c6_from_imag_curves_au, compute_ab_initio_ritz_table_bloch_qdt,
     compute_ab_initio_ritz_table_direct_bloch_cc, compute_dcb_ccsdpt_imag_pol_and_c6,
-    default_r_rms_fm, default_r_rms_unc_fm, run_tier1_monovalent_ccsdpt, BreitMode, DcbConfig,
+    compute_nuclear_radius_sensitivity, default_r_rms_fm, default_r_rms_unc_fm, residual_converged,
+    run_tier1_monovalent_ccsdpt, try_run_tier1_monovalent_ccsdpt, BreitMode, DcbConfig,
     DiracFockAtom, DirectBlochCcConfig, DivalentBlochMqdtWorkspace, DivalentCiConfig, NuclearModel,
     QedConfig, QedModel, SigmaInfConfig, SigmaInfEngine, Tier1CcsdptConfig,
 };
@@ -61,6 +62,119 @@ fn ccsdpt_7li_pure_ab_initio_accuracy() {
     assert!(
         (c6_li - 1394.05).abs() / 1394.05 < 0.005,
         "7Li 4c CCSD(T)+RPA C6={c6_li:.2} (ref 1394.05 finite-mass / 1393.39 inf-mass)"
+    );
+}
+
+#[test]
+fn ccsdpt_23na_multi_shell_core_default_accuracy() {
+    // Default-run multi-shell closed-[Ne] core representative (1s, 2s, 2p1/2, 2p3/2 core + Breit + QED).
+    let mut dcfg = DcbConfig::standard(11, Some(23), 1);
+    dcfg.r_max = 45.0;
+    dcfg.n_spans = 32;
+    dcfg.order_k = 8;
+    dcfg.n_gauss = 9;
+    dcfg.l_max = 6;
+    let df = DiracFockAtom::solve(dcfg);
+    let res = try_run_tier1_monovalent_ccsdpt(&df, &Tier1CcsdptConfig::default())
+        .expect("23Na 4c DCB+CCSD(T) must converge");
+
+    assert!(res.scf_converged && res.rpa_converged && res.ccsd_converged);
+    let i_s = -res.s_state.e_final_au * HA_TO_CM;
+    let fs = (res.p3_state.e_final_au - res.p1_state.e_final_au) * HA_TO_CM;
+    let d1 = res.d1.d_ccsdpt_au.abs();
+    let d2 = res.d2.d_ccsdpt_au.abs();
+    let a0 = res.alpha0_ccsdpt_au;
+
+    assert!((i_s - 41449.45).abs() / 41449.45 < 0.0035, "23Na I_s={i_s:.2} cm^-1 (ref 41449.45)");
+    assert!((fs - 17.196).abs() < 0.5, "23Na FS={fs:.4} cm^-1 (ref 17.196)");
+    assert!((d1 - 3.5246).abs() / 3.5246 < 0.006, "23Na D1={d1:.5} (ref 3.5246)");
+    assert!((d2 - 4.9838).abs() / 4.9838 < 0.006, "23Na D2={d2:.5} (ref 4.9838)");
+    assert!((a0 - 162.7).abs() / 162.7 < 0.01, "23Na alpha0={a0:.3} (ref 162.7)");
+}
+
+#[test]
+fn dcb_convergence_errors_and_nuclear_radius_sensitivity() {
+    // 1. Non-finite residual checks (NaN/Inf must never pass as converged).
+    assert!(!residual_converged(f64::NAN, 1.0e-5));
+    assert!(!residual_converged(f64::INFINITY, 1.0e-5));
+    assert!(residual_converged(1.0e-5, 1.0e-5));
+
+    // 2. Forced iteration failure (max_cc_iters = 1) returns Err rather than silent output,
+    //    and converging on the exact final permitted iteration returns Ok (no `< max` off-by-one).
+    let mut dcfg = DcbConfig::standard(3, Some(7), 1);
+    dcfg.r_max = 45.0;
+    dcfg.n_spans = 24;
+    dcfg.order_k = 7;
+    dcfg.n_gauss = 9;
+    dcfg.l_max = 4;
+    let df = DiracFockAtom::solve(dcfg);
+
+    let fail_cfg = Tier1CcsdptConfig {
+        l_cc: 3,
+        n_virt_cc: 10,
+        n_virt_full: 14,
+        n_omega: 8,
+        max_cc_iters: 1,
+        cc_tol: 1.0e-12,
+        ..Tier1CcsdptConfig::default()
+    };
+    let err = try_run_tier1_monovalent_ccsdpt(&df, &fail_cfg)
+        .expect_err("max_cc_iters=1 with tol=1e-12 must return Err");
+    let msg = format!("{err}");
+    assert!(
+        msg.contains("failed to converge"),
+        "expected convergence diagnostic error, got: {msg}"
+    );
+
+    let base_cfg = Tier1CcsdptConfig {
+        l_cc: 3,
+        n_virt_cc: 10,
+        n_virt_full: 14,
+        n_omega: 8,
+        max_cc_iters: 24,
+        cc_tol: 1.0e-5,
+        ..Tier1CcsdptConfig::default()
+    };
+    let ok_base = try_run_tier1_monovalent_ccsdpt(&df, &base_cfg).unwrap();
+    let exact_limit = ok_base
+        .core_cc_iterations
+        .max(ok_base.s_state.iterations)
+        .max(ok_base.p1_state.iterations)
+        .max(ok_base.p3_state.iterations)
+        .max(1);
+    let exact_cfg = Tier1CcsdptConfig { max_cc_iters: exact_limit, ..base_cfg };
+    let ok_exact = try_run_tier1_monovalent_ccsdpt(&df, &exact_cfg)
+        .expect("converging on the exact final permitted iteration must succeed");
+    assert!(ok_exact.ccsd_converged);
+
+    // 3. Production nuclear-radius sensitivity: tabulated 87Rb returns Some with negative dI_s/dr_rms,
+    //    while unlisted isotope (37, Some(99)) and point nucleus return None.
+    let mut rb_cfg = DcbConfig::standard(37, Some(87), 1);
+    rb_cfg.r_max = 40.0;
+    rb_cfg.n_spans = 24;
+    rb_cfg.order_k = 7;
+    rb_cfg.n_gauss = 9;
+    rb_cfg.l_max = 3;
+    let df_rb = DiracFockAtom::solve(rb_cfg.clone());
+    let sens = compute_nuclear_radius_sensitivity(&df_rb, Some(87))
+        .expect("87Rb must return AM2013 nuclear-radius sensitivity");
+    assert!((sens.r_rms_unc_fm - 0.0021).abs() < 1.0e-9);
+    assert!(
+        sens.di_s_cm < 0.0 && sens.sigma_i_s_cm > 1.0e-5 && sens.sigma_i_s_cm < 0.1,
+        "87Rb nuclear-radius shift dI_s = {:+.6} cm^-1",
+        sens.di_s_cm
+    );
+    assert!(
+        compute_nuclear_radius_sensitivity(&df_rb, Some(99)).is_none(),
+        "unlisted isotope must return None"
+    );
+
+    let mut pt_cfg = rb_cfg;
+    pt_cfg.nuclear = NuclearModel::Point;
+    let df_pt = DiracFockAtom::solve(pt_cfg);
+    assert!(
+        compute_nuclear_radius_sensitivity(&df_pt, Some(87)).is_none(),
+        "point nucleus must return None"
     );
 }
 

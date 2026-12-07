@@ -37,6 +37,26 @@ fn phase_f(x: f64) -> f64 {
     phase_int(x.round() as i32)
 }
 
+/// True iff a solver residual is finite and meets the requested convergence tolerance.
+///
+/// Using this check avoids both the `iterations < max_iters` off-by-one bug (converging on the
+/// final permitted iteration) and IEEE-754 `f64::max` silently dropping `NaN`.
+#[inline]
+pub fn residual_converged(residual: f64, tol: f64) -> bool {
+    residual.is_finite() && tol.is_finite() && residual <= tol
+}
+
+#[inline]
+fn nan_propagating_max(cur: f64, val: f64) -> f64 {
+    if !cur.is_finite() || !val.is_finite() {
+        f64::NAN
+    } else if val > cur {
+        val
+    } else {
+        cur
+    }
+}
+
 /// Configuration for the relativistic LCCSD all-order solver.
 #[derive(Debug, Clone)]
 pub struct LccsdConfig {
@@ -2790,9 +2810,9 @@ fn solve_valence_impl(
             .collect();
 
         let ns1 = s1.len();
-        let mut max_diff = de_diff;
+        let mut max_diff = if de_diff.is_finite() { de_diff } else { f64::NAN };
         for im in 0..nv {
-            max_diff = max_diff.max((s1_new[im] - s1[im]).abs());
+            max_diff = nan_propagating_max(max_diff, (s1_new[im] - s1[im]).abs());
         }
         let mut x_old = Vec::with_capacity(ns1 + total_active_s2);
         let mut x_new = Vec::with_capacity(ns1 + total_active_s2);
@@ -2802,10 +2822,14 @@ fn solve_valence_impl(
             for &(blk_idx, s2_idx) in &val_active_masks[*ia] {
                 let old_val = s2.data[s2_idx];
                 let new_val = blk[blk_idx];
-                max_diff = max_diff.max((new_val - old_val).abs());
+                max_diff = nan_propagating_max(max_diff, (new_val - old_val).abs());
                 x_old.push(old_val);
                 x_new.push(new_val);
             }
+        }
+        if !max_diff.is_finite() {
+            final_res = max_diff;
+            break;
         }
         let x_next = diis.extrapolate(&x_old, &x_new, cfg.mixing);
         s1.copy_from_slice(&x_next[..ns1]);
@@ -2819,7 +2843,7 @@ fn solve_valence_impl(
 
         s2_tilde = build_val_s2_tilde(cs, v_idx, &s2);
         final_res = max_diff;
-        if max_diff < cfg.tol {
+        if residual_converged(max_diff, cfg.tol) {
             break;
         }
     }
@@ -4110,10 +4134,14 @@ pub fn solve_ccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> CcsdCore {
 
         let mut max_diff = 0.0_f64;
         for i in 0..t1.len() {
-            max_diff = max_diff.max((t1_new[i] - t1[i]).abs());
+            max_diff = nan_propagating_max(max_diff, (t1_new[i] - t1[i]).abs());
         }
         for i in 0..t2.data.len() {
-            max_diff = max_diff.max((t2_new.data[i] - t2.data[i]).abs());
+            max_diff = nan_propagating_max(max_diff, (t2_new.data[i] - t2.data[i]).abs());
+        }
+        if !max_diff.is_finite() {
+            final_res = max_diff;
+            break;
         }
         let mut x_old = Vec::with_capacity(t1.len() + t2.data.len());
         x_old.extend_from_slice(&t1);
@@ -4128,7 +4156,7 @@ pub fn solve_ccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> CcsdCore {
 
         t2_tilde = build_core_t2_tilde(cs, &t2);
         final_res = max_diff;
-        if max_diff < cfg.tol {
+        if residual_converged(max_diff, cfg.tol) {
             break;
         }
     }
@@ -4929,9 +4957,9 @@ fn solve_ccsd_valence_impl(
             .collect();
 
         let ns1 = s1.len();
-        let mut max_diff = de_diff;
+        let mut max_diff = if de_diff.is_finite() { de_diff } else { f64::NAN };
         for im in 0..nv {
-            max_diff = max_diff.max((s1_new[im] - s1[im]).abs());
+            max_diff = nan_propagating_max(max_diff, (s1_new[im] - s1[im]).abs());
         }
         let mut x_old = Vec::with_capacity(ns1 + total_active_s2);
         let mut x_new = Vec::with_capacity(ns1 + total_active_s2);
@@ -4941,10 +4969,14 @@ fn solve_ccsd_valence_impl(
             for &(blk_idx, s2_idx) in &val_active_masks[*ia] {
                 let old_val = s2.data[s2_idx];
                 let new_val = blk[blk_idx];
-                max_diff = max_diff.max((new_val - old_val).abs());
+                max_diff = nan_propagating_max(max_diff, (new_val - old_val).abs());
                 x_old.push(old_val);
                 x_new.push(new_val);
             }
+        }
+        if !max_diff.is_finite() {
+            final_res = max_diff;
+            break;
         }
         let x_next = diis.extrapolate(&x_old, &x_new, cfg.mixing);
         s1.copy_from_slice(&x_next[..ns1]);
@@ -4958,7 +4990,7 @@ fn solve_ccsd_valence_impl(
 
         s2_tilde = build_val_s2_tilde(cs, v_idx, &s2);
         final_res = max_diff;
-        if max_diff < cfg.tol {
+        if residual_converged(max_diff, cfg.tol) {
             break;
         }
     }
@@ -10878,10 +10910,12 @@ pub fn run_tier1_monovalent_with_rpa(
 
     let dvc = rpa0.delta_alpha_vc_au(df, vs_df);
     let alpha0_sd_au = alpha_main + alpha_tail + rpa0.alpha_core_au + dvc;
-    let lccsd_converged = core.final_residual < cfg.tol
-        && val_s.final_residual < cfg.tol
-        && val_p1.final_residual < cfg.tol
-        && val_p3.final_residual < cfg.tol;
+    let lccsd_converged = df.scf_converged
+        && rpa0.converged
+        && residual_converged(core.final_residual, cfg.tol)
+        && residual_converged(val_s.final_residual, cfg.tol)
+        && residual_converged(val_p1.final_residual, cfg.tol)
+        && residual_converged(val_p3.final_residual, cfg.tol);
 
     Tier1MonovalentSummary {
         z: df.cfg.z,

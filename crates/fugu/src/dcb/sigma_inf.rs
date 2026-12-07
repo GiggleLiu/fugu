@@ -18,18 +18,22 @@ use std::collections::BTreeMap;
 use std::f64::consts::PI;
 
 use crate::par::*;
+use anyhow::{bail, Result};
 use colmat::{Mat, Scale};
 use serde::Serialize;
 
 use crate::angular::{c_rel_exchange, wigner6j};
+use crate::constants::HA_TO_CM;
 use crate::dcb::all_order::{
     eval_b33_core_relaxation, eval_ea_ccsd_t4_cached, eval_ea_ccsd_t_block,
-    outer_core_energy_cutoff, solve_ccsd_core, solve_ccsd_valence, CoulombSpace, LccsdConfig,
-    T4CoreCache,
+    outer_core_energy_cutoff, residual_converged, solve_ccsd_core, solve_ccsd_valence,
+    CoulombSpace, LccsdConfig, T4CoreCache,
 };
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa, DiracSpinor};
 use crate::dcb::dirac_fock::DiracFockAtom;
-use crate::dcb::nucleus::gauss_legendre_nodes_weights;
+use crate::dcb::nucleus::{
+    default_r_rms_unc_fm, gauss_legendre_nodes_weights, NuclearModel, DEFAULT_FERMI_SKIN_FM,
+};
 use crate::dcb::rpa4c::{Rpa4cSolution, Rpa4cWorkspace};
 
 /// Configuration for the all-order Feynman correlation potential `Sigma^(inf)(E)`.
@@ -2237,6 +2241,8 @@ pub struct CbsSdptState {
     pub de_cbs_tail_au: f64,
     pub e_final_au: f64,
     pub iterations: usize,
+    pub final_residual: f64,
+    pub converged: bool,
 }
 
 /// Solve pure ab initio focal nonlinear `CBS-EA-CCSD(T)` binding energies for arbitrary
@@ -2282,6 +2288,33 @@ pub fn solve_cbs_ccsdpt_states_with_eng(
     n_virt_cc: usize,
     max_outer_shells: usize,
 ) -> BTreeMap<(i32, usize), CbsSdptState> {
+    let (_, _, _, map) = solve_cbs_ccsdpt_states_detailed(
+        df,
+        eng_full,
+        states,
+        l_cc,
+        n_virt_cc,
+        max_outer_shells,
+        24,
+        1.0e-5,
+        false,
+    )
+    .expect("solve_cbs_ccsdpt_states_with_eng non-strict mode should not error");
+    map
+}
+
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn solve_cbs_ccsdpt_states_detailed(
+    df: &DiracFockAtom,
+    eng_full: &SigmaInfEngine,
+    states: &[(i32, usize)],
+    l_cc: usize,
+    n_virt_cc: usize,
+    max_outer_shells: usize,
+    max_cc_iters: usize,
+    cc_tol: f64,
+    strict_missing: bool,
+) -> Result<(usize, f64, bool, BTreeMap<(i32, usize), CbsSdptState>)> {
     let l_full = eng_full.cfg.l_max;
     let cs_full = &eng_full.cs;
 
@@ -2292,13 +2325,16 @@ pub fn solve_cbs_ccsdpt_states_with_eng(
         n_virt_per_kappa: n_virt_cc,
         k_max: 2 * l_eff,
         kernel_rank_tol: 1.0e-10,
-        max_iters: 24,
-        tol: 1.0e-5,
+        max_iters: max_cc_iters,
+        tol: cc_tol,
         mixing: 0.60,
         core_min_energy_au: core_cut,
     };
     let cs_cc = CoulombSpace::build(df, &lcc_cc_cfg);
     let core_cc = solve_ccsd_core(&cs_cc, &lcc_cc_cfg);
+    let core_iters = core_cc.core.iterations;
+    let core_res = core_cc.core.final_residual;
+    let core_conv = residual_converged(core_res, cc_tol);
     // Keep 3rd-order `pT` and 4th-order `T4 + T_blk` strictly balanced on the exact same virtual space!
     let t4_cache = T4CoreCache::build(&cs_cc, &core_cc.core);
 
@@ -2319,12 +2355,24 @@ pub fn solve_cbs_ccsdpt_states_with_eng(
         de_t_blk: f64,
         de_extrap: f64,
         iterations: usize,
+        final_residual: f64,
+        converged: bool,
     }
-    let preps: Vec<ValPrep> = states
+    let mut resolved_targets = Vec::with_capacity(states.len());
+    for &(kap, ord) in states {
+        let v_full = cs_full.virt_by_kap.get(&kap).and_then(|v| v.get(ord)).copied();
+        let v_cc = cs_cc.virt_by_kap.get(&kap).and_then(|v| v.get(ord)).copied();
+        match (v_full, v_cc) {
+            (Some(vf), Some(vc)) => resolved_targets.push((kap, ord, vf, vc)),
+            _ if strict_missing => {
+                bail!("missing active valence orbital (kappa={kap}, ord={ord}) in CBS-EA-CCSD(T) space");
+            }
+            _ => {}
+        }
+    }
+    let preps: Vec<ValPrep> = resolved_targets
         .par_iter()
-        .filter_map(|&(kap, ord)| {
-            let v_full = *cs_full.virt_by_kap.get(&kap)?.get(ord)?;
-            let v_cc = *cs_cc.virt_by_kap.get(&kap)?.get(ord)?;
+        .map(|&(kap, ord, v_full, v_cc)| {
             let ov = &cs_full.orbs[v_full];
             let e0 = ov.energy_au;
             let val = solve_ccsd_valence(&cs_cc, &core_cc, v_cc, &lcc_cc_cfg);
@@ -2332,7 +2380,9 @@ pub fn solve_cbs_ccsdpt_states_with_eng(
             let (t4_proj, t4_var) = eval_ea_ccsd_t4_cached(&cs_cc, &t4_cache, &val);
             let t_blk = eval_ea_ccsd_t_block(&cs_cc, &t4_cache, v_cc);
             let de_extrap = high_l_extrapolation_shift_cs(cs_full, v_full, e0, l_full);
-            Some(ValPrep {
+            let val_conv =
+                residual_converged(val.final_residual, cc_tol) && val.delta_e_au.is_finite();
+            ValPrep {
                 kap,
                 ord,
                 v_full,
@@ -2349,7 +2399,9 @@ pub fn solve_cbs_ccsdpt_states_with_eng(
                 de_t_blk: t_blk,
                 de_extrap,
                 iterations: val.iterations,
-            })
+                final_residual: val.final_residual,
+                converged: val_conv,
+            }
         })
         .collect();
 
@@ -2391,12 +2443,14 @@ pub fn solve_cbs_ccsdpt_states_with_eng(
                     de_cbs_tail_au: de_tail,
                     e_final_au: e_final,
                     iterations: p.iterations,
+                    final_residual: p.final_residual,
+                    converged: p.converged && e_final.is_finite(),
                 },
             )
         })
         .collect();
 
-    entries.into_iter().collect()
+    Ok((core_iters, core_res, core_conv, entries.into_iter().collect()))
 }
 
 /// Solve pure ab initio focal nonlinear `CBS-CCSDvT` binding energies for the lowest valence state
@@ -2487,6 +2541,10 @@ pub struct Tier1CcsdptConfig {
     pub n_omega: usize,
     /// Optional deep-core energy floor for the full-core `Sigma^(inf)` CBS tail (default `Some(-80.0)`).
     pub core_min_full_au: Option<f64>,
+    /// Maximum core/valence `EA-CCSD` iterations (default `24`).
+    pub max_cc_iters: usize,
+    /// Convergence tolerance for core/valence `EA-CCSD` residuals (default `1e-5`).
+    pub cc_tol: f64,
 }
 
 impl Default for Tier1CcsdptConfig {
@@ -2498,8 +2556,72 @@ impl Default for Tier1CcsdptConfig {
             n_virt_full: 30,
             n_omega: 14,
             core_min_full_au: Some(-80.0),
+            max_cc_iters: 24,
+            cc_tol: 1.0e-5,
         }
     }
+}
+
+/// Matched-grid 1-sigma nuclear rms charge-radius energy sensitivity from IAEA AM2013
+/// (`default_r_rms_unc_fm`), evaluated by centered finite difference at `r_rms +- sigma_r`.
+#[derive(Debug, Clone, Serialize)]
+pub struct NuclearRadiusSensitivity {
+    pub r_rms_fm: f64,
+    pub r_rms_unc_fm: f64,
+    /// Signed shift in `I(ns1/2)` (`cm^-1`) for `+1 sigma` increase in `r_rms` (negative for `s` states).
+    pub di_s_cm: f64,
+    /// Signed shift in `FS(np3/2 - np1/2)` (`cm^-1`) for `+1 sigma` increase in `r_rms`.
+    pub dfs_p_cm: f64,
+    /// Magnitude `|di_s_cm|` (`cm^-1`) for uncertainty propagation.
+    pub sigma_i_s_cm: f64,
+    /// Magnitude `|dfs_p_cm|` (`cm^-1`) for uncertainty propagation.
+    pub sigma_fs_p_cm: f64,
+}
+
+/// Compute matched-grid centered-difference nuclear charge-radius energy sensitivity for the lowest
+/// valence `ns1/2` ionization energy and `np` fine structure, using `default_r_rms_unc_fm`.
+///
+/// Returns `None` for point-nucleus calculations or isotopes absent from the AM2013 uncertainty table.
+pub fn compute_nuclear_radius_sensitivity(
+    df: &DiracFockAtom,
+    mass_number_a: Option<u32>,
+) -> Option<NuclearRadiusSensitivity> {
+    let r_rms_fm = match df.cfg.nuclear {
+        NuclearModel::Point => return None,
+        NuclearModel::Fermi { r_rms_fm, .. } => r_rms_fm,
+    };
+    let r_unc = default_r_rms_unc_fm(df.cfg.z, mass_number_a)?;
+    if !(r_unc > 0.0 && r_rms_fm > r_unc) {
+        return None;
+    }
+    let a_fm = DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln());
+    let eval = |r_fm: f64| -> Option<(f64, f64)> {
+        let mut cfg = df.cfg.clone();
+        cfg.nuclear = NuclearModel::fermi_with_diffuseness(df.cfg.z, r_fm, a_fm);
+        let atom = DiracFockAtom::solve_on_grid(cfg, df.grid.clone());
+        if !atom.scf_converged {
+            return None;
+        }
+        let es = atom.lowest_valence(0, 0.5)?.energy_au;
+        let ep1 = atom.lowest_valence(1, 0.5)?.energy_au;
+        let ep3 = atom.lowest_valence(1, 1.5)?.energy_au;
+        Some((-es * HA_TO_CM, (ep3 - ep1) * HA_TO_CM))
+    };
+    let (i_p, fs_p) = eval(r_rms_fm + r_unc)?;
+    let (i_m, fs_m) = eval(r_rms_fm - r_unc)?;
+    let di_s_cm = 0.5 * (i_p - i_m);
+    let dfs_p_cm = 0.5 * (fs_p - fs_m);
+    if !(di_s_cm.is_finite() && dfs_p_cm.is_finite()) {
+        return None;
+    }
+    Some(NuclearRadiusSensitivity {
+        r_rms_fm,
+        r_rms_unc_fm: r_unc,
+        di_s_cm,
+        dfs_p_cm,
+        sigma_i_s_cm: di_s_cm.abs(),
+        sigma_fs_p_cm: dfs_p_cm.abs(),
+    })
 }
 
 /// Decomposition of a principal reduced electric-dipole amplitude under pure ab initio
@@ -2546,7 +2668,13 @@ pub struct Tier1CcsdptSummary {
     pub alpha_tail_au: f64,
     /// Total ab initio static ground polarizability `alpha_0` (`a0^3`).
     pub alpha0_ccsdpt_au: f64,
-    /// True if all `EA-CCSD` core and valence solves converged within iteration budget.
+    /// Closed-core `CCSD` iterations and final residual.
+    pub core_cc_iterations: usize,
+    pub core_cc_residual: f64,
+    /// Stage convergence flags (`SCF`, static `4c RPA`, and overall `ccsd_converged`).
+    pub scf_converged: bool,
+    pub rpa_converged: bool,
+    /// True iff `SCF`, static `RPA`, closed-core `CCSD`, and all three valence `EA-CCSD` solves converged with finite residuals.
     pub ccsd_converged: bool,
 }
 
@@ -2611,6 +2739,17 @@ pub fn run_tier1_monovalent_ccsdpt(
     run_tier1_monovalent_ccsdpt_with_rpa(df, &rpa0, cfg)
 }
 
+/// Fallible version of [`run_tier1_monovalent_ccsdpt`] that returns `Err` whenever Dirac-Fock SCF,
+/// static 4c TDHF-RPA, closed-core CCSD, any valence `EA-CCSD` state, or Brueckner matching fails
+/// to converge or produces a non-finite residual/observable.
+pub fn try_run_tier1_monovalent_ccsdpt(
+    df: &DiracFockAtom,
+    cfg: &Tier1CcsdptConfig,
+) -> Result<Tier1CcsdptSummary> {
+    let rpa0 = Rpa4cSolution::solve(df, 1, 0.0);
+    try_run_tier1_monovalent_ccsdpt_with_rpa(df, &rpa0, cfg)
+}
+
 struct CcsdptBruecknerBundle {
     summary: Tier1CcsdptSummary,
     br_s: DiracSpinor,
@@ -2624,23 +2763,54 @@ pub fn run_tier1_monovalent_ccsdpt_with_rpa(
     rpa0: &Rpa4cSolution,
     cfg: &Tier1CcsdptConfig,
 ) -> Tier1CcsdptSummary {
-    run_tier1_monovalent_ccsdpt_internal(df, rpa0, cfg).summary
+    run_tier1_monovalent_ccsdpt_internal(df, rpa0, cfg, false)
+        .expect("run_tier1_monovalent_ccsdpt_with_rpa failed on missing valence orbitals")
+        .summary
+}
+
+/// Fallible version of [`run_tier1_monovalent_ccsdpt_with_rpa`] returning `Err` on any SCF, RPA,
+/// core CCSD, valence `EA-CCSD`, or Brueckner convergence failure.
+pub fn try_run_tier1_monovalent_ccsdpt_with_rpa(
+    df: &DiracFockAtom,
+    rpa0: &Rpa4cSolution,
+    cfg: &Tier1CcsdptConfig,
+) -> Result<Tier1CcsdptSummary> {
+    Ok(run_tier1_monovalent_ccsdpt_internal(df, rpa0, cfg, true)?.summary)
 }
 
 fn run_tier1_monovalent_ccsdpt_internal(
     df: &DiracFockAtom,
     rpa0: &Rpa4cSolution,
     cfg: &Tier1CcsdptConfig,
-) -> CcsdptBruecknerBundle {
-    assert_eq!(rpa0.rank_l, 1, "run_tier1_monovalent_ccsdpt_with_rpa requires L=1 RPA");
-    assert!(
-        rpa0.omega_au.abs() < 1.0e-12,
-        "run_tier1_monovalent_ccsdpt_with_rpa requires static omega=0 RPA"
-    );
+    strict_convergence: bool,
+) -> Result<CcsdptBruecknerBundle> {
+    if rpa0.rank_l != 1 || rpa0.omega_au.abs() >= 1.0e-12 {
+        bail!(
+            "run_tier1_monovalent_ccsdpt_with_rpa requires static L=1 omega=0 RPA (got L={}, omega={})",
+            rpa0.rank_l,
+            rpa0.omega_au
+        );
+    }
+    if strict_convergence && !df.scf_converged {
+        bail!("4c Dirac-Fock SCF failed to converge (Z={}, iters={})", df.cfg.z, df.scf_iterations);
+    }
+    if strict_convergence && !rpa0.converged {
+        bail!(
+            "4c static dipole TDHF-RPA failed to converge (Z={}, iters={})",
+            df.cfg.z,
+            rpa0.iterations
+        );
+    }
 
-    let vs_df = df.lowest_valence(0, 0.5).expect("missing valence s1/2");
-    let vp1_df = df.lowest_valence(1, 0.5).expect("missing valence p1/2");
-    let vp3_df = df.lowest_valence(1, 1.5).expect("missing valence p3/2");
+    let vs_df = df
+        .lowest_valence(0, 0.5)
+        .ok_or_else(|| anyhow::anyhow!("missing valence s1/2 orbital (Z={})", df.cfg.z))?;
+    let vp1_df = df
+        .lowest_valence(1, 0.5)
+        .ok_or_else(|| anyhow::anyhow!("missing valence p1/2 orbital (Z={})", df.cfg.z))?;
+    let vp3_df = df
+        .lowest_valence(1, 1.5)
+        .ok_or_else(|| anyhow::anyhow!("missing valence p3/2 orbital (Z={})", df.cfg.z))?;
 
     let bare_state = |sp: &DiracSpinor| CbsSdptState {
         n: sp.n,
@@ -2657,6 +2827,8 @@ fn run_tier1_monovalent_ccsdpt_internal(
         de_cbs_tail_au: 0.0,
         e_final_au: sp.energy_au,
         iterations: 0,
+        final_residual: 0.0,
+        converged: true,
     };
 
     let (
@@ -2669,6 +2841,8 @@ fn run_tier1_monovalent_ccsdpt_internal(
         lam_s,
         lam_p1,
         lam_p3,
+        core_cc_iterations,
+        core_cc_residual,
         ccsd_converged,
     ) = if df.core_orbitals.is_empty() {
         let p1_all = df.spectrum.get(&1).cloned().unwrap_or_default();
@@ -2683,7 +2857,9 @@ fn run_tier1_monovalent_ccsdpt_internal(
             1.0,
             1.0,
             1.0,
-            true,
+            0usize,
+            0.0_f64,
+            df.scf_converged && rpa0.converged,
         )
     } else {
         let l_full = df.cfg.l_max;
@@ -2698,29 +2874,71 @@ fn run_tier1_monovalent_ccsdpt_internal(
             ..SigmaInfConfig::default()
         };
         let eng_full = SigmaInfEngine::build(df, scfg_full);
-        let mut cbs_map = solve_cbs_ccsdpt_states_with_eng(
+        let (core_iters, core_res, core_conv, mut cbs_map) = solve_cbs_ccsdpt_states_detailed(
             df,
             &eng_full,
             &[(-1, 0), (1, 0), (-2, 0)],
             cfg.l_cc.min(l_full),
             cfg.n_virt_cc,
             cfg.max_outer_shells,
-        );
-        let s_st = cbs_map.remove(&(-1, 0)).expect("missing CBS-CCSD(T) s1/2 state");
-        let p1_st = cbs_map.remove(&(1, 0)).expect("missing CBS-CCSD(T) p1/2 state");
-        let p3_st = cbs_map.remove(&(-2, 0)).expect("missing CBS-CCSD(T) p3/2 state");
+            cfg.max_cc_iters,
+            cfg.cc_tol,
+            true,
+        )?;
+        let s_st = cbs_map
+            .remove(&(-1, 0))
+            .ok_or_else(|| anyhow::anyhow!("missing CBS-CCSD(T) s1/2 state"))?;
+        let p1_st = cbs_map
+            .remove(&(1, 0))
+            .ok_or_else(|| anyhow::anyhow!("missing CBS-CCSD(T) p1/2 state"))?;
+        let p3_st = cbs_map
+            .remove(&(-2, 0))
+            .ok_or_else(|| anyhow::anyhow!("missing CBS-CCSD(T) p3/2 state"))?;
+
+        if strict_convergence {
+            if !core_conv {
+                bail!(
+                    "closed-core CCSD failed to converge (Z={}, iters={}/{}, residual={:.3e}, tol={:.1e})",
+                    df.cfg.z,
+                    core_iters,
+                    cfg.max_cc_iters,
+                    core_res,
+                    cfg.cc_tol
+                );
+            }
+            for (lbl, st) in [("s1/2", &s_st), ("p1/2", &p1_st), ("p3/2", &p3_st)] {
+                if !st.converged {
+                    bail!(
+                        "valence EA-CCSD failed to converge for {lbl} (Z={}, iters={}/{}, residual={:.3e}, tol={:.1e})",
+                        df.cfg.z,
+                        st.iterations,
+                        cfg.max_cc_iters,
+                        st.final_residual,
+                        cfg.cc_tol
+                    );
+                }
+            }
+        }
 
         let (br_s, lam_s) = eng_full
             .solve_brueckner_state_to_target(df, -1, 0, s_st.e_final_au)
-            .expect("missing Brueckner s1/2");
+            .ok_or_else(|| anyhow::anyhow!("failed to solve Brueckner s1/2 state"))?;
         let (br_p1_spec, lam_p1) = eng_full
             .solve_brueckner_spectrum_to_target(df, 1, 0, p1_st.e_final_au)
-            .expect("missing Brueckner p1/2 spectrum");
+            .ok_or_else(|| anyhow::anyhow!("failed to solve Brueckner p1/2 spectrum"))?;
         let (br_p3_spec, lam_p3) = eng_full
             .solve_brueckner_spectrum_to_target(df, -2, 0, p3_st.e_final_au)
-            .expect("missing Brueckner p3/2 spectrum");
-        let conv = s_st.iterations < 24 && p1_st.iterations < 24 && p3_st.iterations < 24;
-        (s_st, p1_st, p3_st, br_s, br_p1_spec, br_p3_spec, lam_s, lam_p1, lam_p3, conv)
+            .ok_or_else(|| anyhow::anyhow!("failed to solve Brueckner p3/2 spectrum"))?;
+        let conv = df.scf_converged
+            && rpa0.converged
+            && core_conv
+            && s_st.converged
+            && p1_st.converged
+            && p3_st.converged;
+        (
+            s_st, p1_st, p3_st, br_s, br_p1_spec, br_p3_spec, lam_s, lam_p1, lam_p3, core_iters,
+            core_res, conv,
+        )
     };
 
     let br_p1 = &br_p1_spec[0];
@@ -2784,9 +3002,20 @@ fn run_tier1_monovalent_ccsdpt_internal(
         delta_alpha_vc_au,
         alpha_tail_au,
         alpha0_ccsdpt_au,
+        core_cc_iterations,
+        core_cc_residual,
+        scf_converged: df.scf_converged,
+        rpa_converged: rpa0.converged,
         ccsd_converged,
     };
-    CcsdptBruecknerBundle { summary, br_s, br_p1_spec, br_p3_spec }
+    if strict_convergence
+        && !(summary.alpha0_ccsdpt_au.is_finite()
+            && summary.d1.d_ccsdpt_au.is_finite()
+            && summary.d2.d_ccsdpt_au.is_finite())
+    {
+        bail!("non-finite observable produced by 4c CBS-EA-CCSD(T) solver (Z={})", df.cfg.z);
+    }
+    Ok(CcsdptBruecknerBundle { summary, br_s, br_p1_spec, br_p3_spec })
 }
 
 /// Run pure ab initio 4c `DCB + QED + CBS-EA-CCSD(T)` + warm-started 4c imaginary-frequency
@@ -2809,7 +3038,8 @@ pub fn compute_dcb_ccsdpt_imag_pol_and_c6(
     let ws = Rpa4cWorkspace::new(df, 1);
     let rpa0 = ws.solve_imag(0.0, None);
     let CcsdptBruecknerBundle { summary, br_s, br_p1_spec, br_p3_spec } =
-        run_tier1_monovalent_ccsdpt_internal(df, &rpa0, cfg);
+        run_tier1_monovalent_ccsdpt_internal(df, &rpa0, cfg, false)
+            .expect("compute_dcb_ccsdpt_imag_pol_and_c6 failed on missing valence orbitals");
 
     let nq = df.grid.n_quad();
     let pref = 1.0 / 3.0;

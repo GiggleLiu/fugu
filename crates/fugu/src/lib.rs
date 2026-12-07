@@ -67,7 +67,7 @@ pub use ci_rpa::{
 pub use colmat::{Col, Mat};
 pub use constants::StateSpec;
 pub use dcb::all_order::{
-    eval_ea_ccsdt1b_feedback, lccsd_reduced_e1, run_tier1_monovalent,
+    eval_ea_ccsdt1b_feedback, lccsd_reduced_e1, residual_converged, run_tier1_monovalent,
     run_tier1_monovalent_with_rpa, solve_bloch_rmatrix_cc_response_batch, solve_ccsd_core,
     solve_ccsd_valence, solve_lccsd_core, solve_lccsd_valence, BlochCcResponse, CcsdCore,
     CoulombSpace, EaCcsdt1bFeedback, LccsdConfig, LccsdCore, LccsdDipoleResult, LccsdValence,
@@ -92,10 +92,12 @@ pub use dcb::ritz_qdt::{
 pub use dcb::rpa4c::{Rpa4cSolution, Rpa4cWorkspace};
 pub use dcb::sigma_inf::{
     c6_from_imag_curves_au, compute_dcb_ccsdpt_imag_pol_and_c6,
-    compute_divalent_ion_ccsdpt_lambdas, run_tier1_monovalent_ccsdpt,
-    run_tier1_monovalent_ccsdpt_with_rpa, solve_cbs_ccsdpt_channels, solve_cbs_ccsdpt_states,
-    CbsSdptState, CcsdptDipoleBreakdown, DcbImagPolCurve, SigmaInfConfig, SigmaInfEngine,
-    Tier1CcsdptConfig, Tier1CcsdptSummary,
+    compute_divalent_ion_ccsdpt_lambdas, compute_nuclear_radius_sensitivity,
+    run_tier1_monovalent_ccsdpt, run_tier1_monovalent_ccsdpt_with_rpa, solve_cbs_ccsdpt_channels,
+    solve_cbs_ccsdpt_states, try_run_tier1_monovalent_ccsdpt,
+    try_run_tier1_monovalent_ccsdpt_with_rpa, CbsSdptState, CcsdptDipoleBreakdown, DcbImagPolCurve,
+    NuclearRadiusSensitivity, SigmaInfConfig, SigmaInfEngine, Tier1CcsdptConfig,
+    Tier1CcsdptSummary,
 };
 pub use divalent::{DivalentAtom, DivalentCoherenceResult, DivalentLevel, DivalentPairConfig};
 pub use fields::{

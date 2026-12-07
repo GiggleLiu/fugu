@@ -23,17 +23,18 @@ use fugu::{
     build_anchor_mqdt_fit_input, build_builtin_mqdt_fit_input, clausius_mossotti,
     compute_ab_initio_ritz_table_bloch_qdt, compute_ab_initio_ritz_table_direct_bloch_cc,
     compute_breit_rabi, compute_cooling_properties, compute_dcb_ccsdpt_imag_pol_and_c6,
-    compute_hyperfine_tweezer_coherence, compute_lifetime, compute_pair_interaction,
-    compute_pair_interaction_ext, compute_raman_gate, compute_resonant_c3,
-    compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi, compute_zeeman_map,
-    exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom, load_atom_file,
-    run_tier1_monovalent_ccsdpt_with_rpa, run_tier1_monovalent_with_rpa, scan_forster_resonances,
-    solve_divalent_ci_rpa_cached, solve_divalent_clock_4c, validate_closed_core, AlkaliAtom,
-    BlochQdtCbsConfig, BreitMode, DcbConfig, DiracFockAtom, DirectBlochCcConfig, DivalentAtom,
+    compute_hyperfine_tweezer_coherence, compute_lifetime, compute_nuclear_radius_sensitivity,
+    compute_pair_interaction, compute_pair_interaction_ext, compute_raman_gate,
+    compute_resonant_c3, compute_single_photon_drive, compute_stark_map, compute_two_photon_rabi,
+    compute_zeeman_map, exact_hydrogen_e2_fedvr, fit_mqdt_pole_safe, list_atoms, load_atom,
+    load_atom_file, run_tier1_monovalent_with_rpa, scan_forster_resonances,
+    solve_divalent_ci_rpa_cached, solve_divalent_clock_4c, try_run_tier1_monovalent_ccsdpt,
+    try_run_tier1_monovalent_ccsdpt_with_rpa, validate_closed_core, AlkaliAtom, BlochQdtCbsConfig,
+    BreitMode, DcbConfig, DiracFockAtom, DirectBlochCcConfig, DivalentAtom,
     DivalentBlochMqdtWorkspace, DivalentCiConfig, DivalentClock4cConfig, DivalentPairConfig,
-    HyperfineMqdtAtom, HyperfinePairConfig, LccsdConfig, MqdtFitInput, NuclearModel, PairConfig,
-    QedConfig, QedModel, Rpa4cSolution, SigmaInfConfig, SigmaInfEngine, StateSpec,
-    Tier1CcsdptConfig, TweezerBeam,
+    HyperfineMqdtAtom, HyperfinePairConfig, LccsdConfig, MqdtFitInput, NuclearModel,
+    NuclearRadiusSensitivity, PairConfig, QedConfig, QedModel, Rpa4cSolution, SigmaInfConfig,
+    SigmaInfEngine, StateSpec, Tier1CcsdptConfig, TweezerBeam,
 };
 
 mod datasheet;
@@ -3992,6 +3993,54 @@ fn main() -> Result<()> {
                         && (sr_cal - 813.428).abs() < 2.0
                         && rel_err(sr_ci.alpha0_1s0_au, 197.2) < 0.02,
                 });
+
+                // Pure ab initio four-component DCB + QED + CBS-EA-CCSD(T) + 4c RPA checks on 7Li
+                // (shared reference values and tolerances with crates/fugu/tests/dcb_ccsdpt_and_bloch.rs).
+                let mut dcb_li_cfg = DcbConfig::standard(3, Some(7), 1);
+                dcb_li_cfg.r_max = 45.0;
+                dcb_li_cfg.n_spans = 32;
+                dcb_li_cfg.order_k = 8;
+                dcb_li_cfg.n_gauss = 9;
+                dcb_li_cfg.l_max = 6;
+                let df_li = DiracFockAtom::solve(dcb_li_cfg);
+                let dcb_li =
+                    try_run_tier1_monovalent_ccsdpt(&df_li, &Tier1CcsdptConfig::default())?;
+                let li_i_s = -dcb_li.s_state.e_final_au * HA_TO_CM;
+                let li_d1 = dcb_li.d1.d_ccsdpt_au.abs();
+                let li_d2 = dcb_li.d2.d_ccsdpt_au.abs();
+                let li_a0 = dcb_li.alpha0_ccsdpt_au;
+                items.push(CheckItem {
+                    command: "dcb".into(),
+                    name: "7Li 4c DCB+CCSD(T) I(2S₁/₂)".into(),
+                    measured: format!("{li_i_s:.2} cm⁻¹"),
+                    reference: "43487.2 cm⁻¹ (NIST expt)".into(),
+                    tolerance: "< 0.2%".into(),
+                    pass: dcb_li.ccsd_converged && rel_err(li_i_s, 43487.2) < 0.002,
+                });
+                items.push(CheckItem {
+                    command: "dcb".into(),
+                    name: "7Li 4c DCB+CCSD(T) |D₁|".into(),
+                    measured: format!("{li_d1:.4} e a₀"),
+                    reference: "3.317 e a₀ (McAlexander expt)".into(),
+                    tolerance: "< 0.2%".into(),
+                    pass: dcb_li.ccsd_converged && rel_err(li_d1, 3.317) < 0.002,
+                });
+                items.push(CheckItem {
+                    command: "dcb".into(),
+                    name: "7Li 4c DCB+CCSD(T) |D₂|".into(),
+                    measured: format!("{li_d2:.4} e a₀"),
+                    reference: "4.691 e a₀ (McAlexander expt)".into(),
+                    tolerance: "< 0.2%".into(),
+                    pass: dcb_li.ccsd_converged && rel_err(li_d2, 4.691) < 0.002,
+                });
+                items.push(CheckItem {
+                    command: "dcb".into(),
+                    name: "7Li 4c DCB+CCSD(T)+RPA α₀".into(),
+                    measured: format!("{li_a0:.2} a₀³"),
+                    reference: "164.2 a₀³ (Miffre 2006 expt)".into(),
+                    tolerance: "< 0.5%".into(),
+                    pass: dcb_li.ccsd_converged && rel_err(li_a0, 164.2) < 0.005,
+                });
             }
 
             if cli.json {
@@ -4503,13 +4552,22 @@ fn main() -> Result<()> {
                 let t1 = std::time::Instant::now();
                 let (sum, rpa_conv, c6_ground_au) = if *c6 {
                     let (s, curve) = compute_dcb_ccsdpt_imag_pol_and_c6(&df, &cc_cfg, 48);
+                    ensure!(
+                        s.ccsd_converged && curve.all_rpa_converged,
+                        "4c DCB CBS-EA-CCSD(T)+C6 failed to converge (Z={}, scf={}, ccsd={}, imag_rpa={})",
+                        z,
+                        s.scf_converged,
+                        s.ccsd_converged,
+                        curve.all_rpa_converged
+                    );
                     (s, curve.all_rpa_converged, Some(curve.c6_homo_au))
                 } else {
                     let rpa0 = Rpa4cSolution::solve(&df, 1, 0.0);
-                    let s = run_tier1_monovalent_ccsdpt_with_rpa(&df, &rpa0, &cc_cfg);
+                    let s = try_run_tier1_monovalent_ccsdpt_with_rpa(&df, &rpa0, &cc_cfg)?;
                     (s, rpa0.converged, None)
                 };
                 let cc_s = t1.elapsed().as_secs_f64();
+                let nuc_sens = compute_nuclear_radius_sensitivity(&df, *mass_number);
                 let method_str = format!(
                     "4c-DKB-{ham_tag}{qed_tag}+CBS-EA-CCSD(T)+Brueckner+4c-RPA (zero empirical data)"
                 );
@@ -4531,6 +4589,8 @@ fn main() -> Result<()> {
                     scf_converged: bool,
                     rpa_converged: bool,
                     ccsd_converged: bool,
+                    core_cc_iterations: usize,
+                    core_cc_residual: f64,
                     i_s_df_cm: f64,
                     i_p1_df_cm: f64,
                     i_p3_df_cm: f64,
@@ -4550,6 +4610,7 @@ fn main() -> Result<()> {
                     alpha0_ccsdpt_au: f64,
                     #[serde(skip_serializing_if = "Option::is_none")]
                     c6_ground_au: Option<f64>,
+                    nuclear_radius_sensitivity: Option<NuclearRadiusSensitivity>,
                     s_state: fugu::CbsSdptState,
                     p1_state: fugu::CbsSdptState,
                     p3_state: fugu::CbsSdptState,
@@ -4579,6 +4640,8 @@ fn main() -> Result<()> {
                     scf_converged: df.scf_converged,
                     rpa_converged: rpa_conv,
                     ccsd_converged: sum.ccsd_converged,
+                    core_cc_iterations: sum.core_cc_iterations,
+                    core_cc_residual: sum.core_cc_residual,
                     i_s_df_cm: i_s_df,
                     i_p1_df_cm: i_p1_df,
                     i_p3_df_cm: i_p3_df,
@@ -4597,6 +4660,7 @@ fn main() -> Result<()> {
                     alpha_tail_au: sum.alpha_tail_au,
                     alpha0_ccsdpt_au: sum.alpha0_ccsdpt_au,
                     c6_ground_au,
+                    nuclear_radius_sensitivity: nuc_sens,
                     s_state: sum.s_state,
                     p1_state: sum.p1_state,
                     p3_state: sum.p3_state,
@@ -4650,6 +4714,16 @@ fn main() -> Result<()> {
                     println!("  alpha_0 (CCSD(T))  {:.2} a0^3", out.alpha0_ccsdpt_au);
                     if let Some(c6_val) = out.c6_ground_au {
                         println!("  C6_ground (4c RPA) {:.2} E_h a0^6", c6_val);
+                    }
+                    if let Some(ref ns) = out.nuclear_radius_sensitivity {
+                        println!(
+                            "  nuclear r_rms 1σ   ±{:.4} fm  =>  dI(ns) = {:+.4} cm^-1,  dFS = {:+.4} cm^-1",
+                            ns.r_rms_unc_fm, ns.di_s_cm, ns.dfs_p_cm
+                        );
+                    } else {
+                        println!(
+                            "  nuclear r_rms 1σ   unavailable (unlisted isotope or point nucleus)"
+                        );
                     }
                     println!(
                         "  wall time          DF={:.2}s, CBS-EA-CCSD(T)+BO+RPA={:.2}s, total={:.2}s",
@@ -4721,6 +4795,8 @@ fn main() -> Result<()> {
             let vp3_df =
                 df.lowest_valence(1, 1.5).ok_or_else(|| anyhow::anyhow!("missing valence p3/2"))?;
             let rpa0 = Rpa4cSolution::solve(&df, 1, 0.0);
+            ensure!(df.scf_converged, "4c Dirac-Fock SCF failed to converge (Z={z})");
+            ensure!(rpa0.converged, "4c static dipole TDHF-RPA failed to converge (Z={z})");
             let d1_rpa = rpa0.reduced_matrix_element(&df, vp1_df, vs_df).abs();
             let d2_rpa = rpa0.reduced_matrix_element(&df, vp3_df, vs_df).abs();
             let dvc_rpa = rpa0.delta_alpha_vc_au(&df, vs_df);
@@ -4740,6 +4816,14 @@ fn main() -> Result<()> {
                 };
                 let t1 = std::time::Instant::now();
                 let s = run_tier1_monovalent_with_rpa(&df, &rpa0, &lcc_cfg);
+                ensure!(
+                    s.lccsd_converged,
+                    "4c DCB LCCSD failed to converge (Z={z}, core_res={:.3e}, s_res={:.3e}, p1_res={:.3e}, p3_res={:.3e})",
+                    s.core_residual,
+                    s.s_residual,
+                    s.p1_residual,
+                    s.p3_residual
+                );
                 (t1.elapsed().as_secs_f64(), Some(s))
             };
 
