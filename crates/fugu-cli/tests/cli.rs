@@ -207,6 +207,54 @@ fn cli_every_subcommand_emits_valid_json() {
     assert!(pair_m5["c8_ghz_um8"].as_f64().unwrap() < -0.2);
     assert!(pair_m5["uncertainty"]["c5_ghz_um5_unc"].as_f64().unwrap() > 0.0);
 
+    // Polar azimuthal invariance regression: identical physical geometry at theta=0, phi=0 vs phi=90
+    // must dispatch identically and agree to machine precision on 87Rb 53D3/2 order-5 V(4 um).
+    let d53_p0 = run_json(&[
+        "pair",
+        "87Rb",
+        "53D3/2",
+        "--theta",
+        "0",
+        "--phi",
+        "0",
+        "--multipole-order",
+        "5",
+        "--dn",
+        "5",
+        "--r-min",
+        "4",
+        "--r-max",
+        "4",
+        "--steps",
+        "1",
+    ]);
+    let d53_p90 = run_json(&[
+        "pair",
+        "87Rb",
+        "53D3/2",
+        "--theta",
+        "0",
+        "--phi",
+        "90",
+        "--multipole-order",
+        "5",
+        "--dn",
+        "5",
+        "--r-min",
+        "4",
+        "--r-max",
+        "4",
+        "--steps",
+        "1",
+    ]);
+    let v_p0 = d53_p0["curve"][0]["energy_shift_mhz"].as_f64().unwrap();
+    let v_p90 = d53_p90["curve"][0]["energy_shift_mhz"].as_f64().unwrap();
+    assert!(
+        (v_p0 - v_p90).abs() < 1.0e-12,
+        "polar azimuthal invariance broken on 53D3/2: phi=0 ({v_p0}) vs phi=90 ({v_p90})"
+    );
+    assert_eq!(d53_p0["basis_size"], d53_p90["basis_size"]);
+
     let forster = run_json(&["forster", "87Rb", "59D3/2", "--max-defect-mhz", "100"]);
     assert!((forster["candidates"][0]["e_res_mv_cm"].as_f64().unwrap() - 32.0).abs() <= 4.0);
     assert!(forster["uncertainty"]["defect_mhz_unc"].as_f64().unwrap() > 0.0);

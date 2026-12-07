@@ -1677,6 +1677,7 @@ mod tests {
             }
         }
         let de_max = 1_500.0 / HA_TO_MHZ;
+        let de_odd_max = 25_000.0 / HA_TO_MHZ;
         let mut full_basis = vec![PairBasisState {
             key: PairBasisKey { a: key0, b: key0 },
             nu1: nu0,
@@ -1684,13 +1685,22 @@ mod tests {
             defect_au: 0.0,
         }];
         let mut sym_basis = full_basis.clone();
+        let mut n_odd_pairs = 0usize;
         for &(ka, nua, ea) in &singles {
             for &(kb, nub, eb) in &singles {
-                if ka.m2 + kb.m2 != 6 || (ka == key0 && kb == key0) {
+                if ka > kb || ka.m2 + kb.m2 != 6 || (ka == key0 && kb == key0) {
                     continue;
                 }
                 let def = (ea + eb) - 2.0 * e0;
-                if def.abs() <= de_max {
+                let is_odd_parity = !(ka.l + kb.l).is_multiple_of(2);
+                // Explicitly include symmetric partner pairs (ka,kb) & (kb,ka) with odd l_A + l_B
+                // so V_{1,2}+V_{2,1} is nonzero and the (-1)^{l_A+l_B} inversion-exchange sign is tested.
+                let keep = if is_odd_parity {
+                    def.abs() <= de_odd_max && (ka.n == 53 || kb.n == 53) && n_odd_pairs < 16
+                } else {
+                    def.abs() <= de_max
+                };
+                if keep {
                     let ps = PairBasisState {
                         key: PairBasisKey { a: ka, b: kb },
                         nu1: nua,
@@ -1698,16 +1708,47 @@ mod tests {
                         defect_au: def,
                     };
                     full_basis.push(ps.clone());
-                    if ka <= kb {
-                        sym_basis.push(ps);
+                    sym_basis.push(ps);
+                    if ka != kb {
+                        full_basis.push(PairBasisState {
+                            key: PairBasisKey { a: kb, b: ka },
+                            nu1: nub,
+                            nu2: nua,
+                            defect_au: def,
+                        });
+                    }
+                    if is_odd_parity {
+                        n_odd_pairs += 1;
                     }
                 }
             }
         }
+        assert!(
+            n_odd_pairs >= 8,
+            "expected odd l_A+l_B pairs to test V_12+V_21, got {n_odd_pairs}"
+        );
         let r_au = 4.0 / A0_UM;
         let inv_r3 = 1.0 / r_au.powi(3);
         let inv_r4 = inv_r3 / r_au;
         let inv_r5 = inv_r4 / r_au;
+
+        // Verify V_{1,2} + V_{2,1} is genuinely nonzero between target (53D, 53D) and odd-parity states
+        let max_v12_odd = full_basis
+            .iter()
+            .skip(1)
+            .filter(|s| !(s.key.a.l + s.key.b.l).is_multiple_of(2))
+            .map(|s| {
+                (pair_multipole_me(&full_basis[0], s, 1, 2, 0.0, &mut rad_a, &mut rad_b)
+                    + pair_multipole_me(&full_basis[0], s, 2, 1, 0.0, &mut rad_a, &mut rad_b))
+                .abs()
+                    * inv_r4
+                    * HA_TO_MHZ
+            })
+            .fold(0.0_f64, f64::max);
+        assert!(
+            max_v12_odd > 0.1,
+            "expected nonzero dipole-quadrupole coupling (>0.1 MHz) on odd-parity pairs, got {max_v12_odd}"
+        );
 
         for &theta_deg in &[0.0_f64, 37.0_f64] {
             let th = theta_deg * PI / 180.0;

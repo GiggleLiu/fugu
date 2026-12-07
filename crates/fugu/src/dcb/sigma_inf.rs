@@ -2865,20 +2865,31 @@ pub fn compute_dcb_ccsdpt_imag_pol_and_c6(
         s
     };
 
-    // Evaluate static limit alpha(i * 0) on the exact same double-dressed Brueckner basis
-    // so alpha0_au matches lim_{xi->0} alpha(i*xi) continuously.
-    let eval_alpha_at_rpa = |rpa: &Rpa4cSolution, xi2: f64| -> f64 {
+    // Evaluate static and imaginary-frequency polarizability on the exact same double-dressed
+    // orthonormal Brueckner basis with full-exchange 4c TDHF-RPA (`d_eff(+i*xi) = d_+ + i*d_-`),
+    // so `alpha0_au == lim_{xi->0} alpha(i*xi)` continuously:
+    //   Re[ (d_+ + i d_-)^2 / (de - i*xi) ] = [ de (d_+^2 - d_-^2) - 2 xi d_+ d_- ] / (de^2 + xi^2)
+    // For Pauli-blocked core states (`e_c < e_s`, `de = e_s - e_c > 0`), `Delta_{cs} = -de`, so:
+    //   Re[ (d_+ + i d_-)^2 / (-de - i*xi) ] = -[ de (d_+^2 - d_-^2) + 2 xi d_+ d_- ] / (de^2 + xi^2)
+    let eval_alpha_at_rpa = |rpa: &Rpa4cSolution, xi: f64| -> f64 {
+        let xi2 = xi * xi;
         let mut alpha_val = 0.0;
         let mut delta_vc = 0.0;
         for (slot, &(_kap, jp, _)) in channel_specs.iter().enumerate() {
-            let (eff_p, eff_q) = rpa.apply_to_spinor(df, 1, jp, &br_s);
+            let ((ep, eq), (op, oq)) = rpa.apply_to_spinor_even_odd(df, 1, jp, &br_s);
             for &(m, de) in &val_p_states[slot] {
-                let d_rpa = dot_spinor(m, &eff_p, &eff_q);
-                alpha_val += pref * de * (d_rpa * d_rpa) / (de * de + xi2);
+                let d_plus = dot_spinor(m, &ep, &eq);
+                let d_odd = dot_spinor(m, &op, &oq);
+                alpha_val += pref
+                    * (de * (d_plus * d_plus - d_odd * d_odd) - 2.0 * xi * d_plus * d_odd)
+                    / (de * de + xi2);
             }
             for &(oc, de) in &core_p_states[slot] {
-                let d_rpa = dot_spinor(oc, &eff_p, &eff_q);
-                delta_vc -= pref * de * (d_rpa * d_rpa) / (de * de + xi2);
+                let d_plus = dot_spinor(oc, &ep, &eq);
+                let d_odd = dot_spinor(oc, &op, &oq);
+                delta_vc -= pref
+                    * (de * (d_plus * d_plus - d_odd * d_odd) + 2.0 * xi * d_plus * d_odd)
+                    / (de * de + xi2);
             }
         }
         alpha_val + rpa.alpha_core_au + delta_vc
@@ -2890,11 +2901,10 @@ pub fn compute_dcb_ccsdpt_imag_pol_and_c6(
         let one_m_t = 1.0 - t;
         let xi = xi0_au * (1.0 + t) / one_m_t;
         let jac = 2.0 * xi0_au / (one_m_t * one_m_t);
-        let xi2 = xi * xi;
 
         let rpa_xi = ws.solve_imag(xi, warm.as_ref());
         all_rpa_converged &= rpa_xi.converged;
-        let alpha_tot = eval_alpha_at_rpa(&rpa_xi, xi2);
+        let alpha_tot = eval_alpha_at_rpa(&rpa_xi, xi);
 
         xi_nodes.push(xi);
         weights_jac.push(wt * jac);

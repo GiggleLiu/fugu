@@ -46,6 +46,7 @@ pub fn default_r_rms_fm(z: u32, mass_number_a: Option<u32>) -> f64 {
         (19, Some(40)) => 3.4381,
         (19, Some(41)) => 3.4518,
         (19, None | Some(39)) => 3.4349,
+        (20, Some(48)) => 3.4771,
         (20, None | Some(40)) => 3.4776,
         (30, None | Some(64)) => 3.9283,
         (37, Some(85)) => 4.2036,
@@ -62,6 +63,7 @@ pub fn default_r_rms_fm(z: u32, mass_number_a: Option<u32>) -> f64 {
         (79, None | Some(197)) => 5.4371,
         (80, None | Some(200)) => 5.4551,
         (87, Some(210)) => 5.5818,
+        (87, Some(212)) => 5.5915,
         (87, Some(221)) => 5.6790,
         (87, None | Some(223)) => 5.6951,
         (88, None | Some(226)) => 5.7211,
@@ -87,6 +89,7 @@ pub fn default_r_rms_unc_fm(z: u32, mass_number_a: Option<u32>) -> Option<f64> {
         (19, Some(40)) => Some(0.0028),
         (19, Some(41)) => Some(0.0055),
         (19, None | Some(39)) => Some(0.0019),
+        (20, Some(48)) => Some(0.0020),
         (20, None | Some(40)) => Some(0.0019),
         (30, None | Some(64)) => Some(0.0015),
         (37, Some(85)) => Some(0.0024),
@@ -103,6 +106,7 @@ pub fn default_r_rms_unc_fm(z: u32, mass_number_a: Option<u32>) -> Option<f64> {
         (79, None | Some(197)) => Some(0.0038),
         (80, None | Some(200)) => Some(0.0031),
         (87, Some(210)) => Some(0.0176),
+        (87, Some(212)) => Some(0.0177),
         (87, Some(221)) => Some(0.0177),
         (87, None | Some(223)) => Some(0.0178),
         (88, None | Some(226)) => Some(0.0288),
@@ -515,17 +519,20 @@ mod tests {
         };
         assert!((r_u - 5.8569).abs() < 2.0e-3, "explicit U-238 r_rms={r_u}");
 
-        // Tabulated dominant isotope vs explicit unlisted isotope fallback (48Ca, 135Cs)
+        // Tabulated dominant & reference isotopes vs explicit unlisted isotope fallback (135Cs)
         assert!((default_r_rms_fm(20, Some(40)) - 3.4776).abs() < 1.0e-12);
+        assert!((default_r_rms_fm(20, Some(48)) - 3.4771).abs() < 1.0e-12);
         assert!((default_r_rms_fm(80, Some(200)) - 5.4551).abs() < 1.0e-12);
+        assert!((default_r_rms_fm(87, Some(212)) - 5.5915).abs() < 1.0e-12);
         assert!((default_r_rms_fm(87, Some(223)) - 5.6951).abs() < 1.0e-12);
         assert!((default_r_rms_fm(88, Some(226)) - 5.7211).abs() < 1.0e-12);
+        assert_eq!(default_r_rms_unc_fm(20, Some(48)), Some(0.0020));
+        assert_eq!(default_r_rms_unc_fm(87, Some(212)), Some(0.0177));
         assert_eq!(default_r_rms_unc_fm(87, Some(223)), Some(0.0178));
         assert_eq!(default_r_rms_unc_fm(88, Some(226)), Some(0.0288));
-        assert_eq!(default_r_rms_unc_fm(20, Some(48)), None);
-        let ca48 = default_r_rms_fm(20, Some(48));
-        let ca48_expected = 0.836 * 48.0_f64.cbrt() + 0.57;
-        assert!((ca48 - ca48_expected).abs() < 1.0e-12);
-        assert!((ca48 - 3.4776).abs() > 0.1);
+        assert_eq!(default_r_rms_unc_fm(55, Some(135)), None);
+        let cs135 = default_r_rms_fm(55, Some(135));
+        let cs135_expected = 0.836 * 135.0_f64.cbrt() + 0.57;
+        assert!((cs135 - cs135_expected).abs() < 1.0e-12);
     }
 }

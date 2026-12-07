@@ -37,15 +37,30 @@ fn ccsdpt_7li_pure_ab_initio_accuracy() {
     assert!((d2 - 4.691).abs() / 4.691 < 0.002, "7Li D2={d2:.5}");
     assert!((a0 - 164.2).abs() / 164.2 < 0.005, "7Li alpha0={a0:.3}");
 
-    // Pure ab initio 4c imaginary-frequency Casimir-Polder C6 on 7Li vs Yan 1996 (1393.39 +- 0.16)
+    // Pure ab initio 4c imaginary-frequency Casimir-Polder C6 on 7Li vs Yan 1996 (inf-mass 1393.39)
+    // and Tang et al. 2009 (finite-mass 7Li 1394.05 +- 0.05)
     let (res_c6, curve_li) =
         compute_dcb_ccsdpt_imag_pol_and_c6(&df, &Tier1CcsdptConfig::default(), 48);
     assert!(curve_li.all_rpa_converged, "7Li imag RPA failed to converge");
     assert!((res_c6.alpha0_ccsdpt_au - a0).abs() < 1.0e-10);
+    // Static limit alpha(i*xi -> 0) must approach curve.alpha0_au smoothly, and curve.alpha0_au
+    // (Brueckner double-dressed tail) must stay consistent with summary.alpha0_ccsdpt_au (DF tail)
+    assert!(
+        (curve_li.alpha_imag_au[0] - curve_li.alpha0_au).abs() / curve_li.alpha0_au < 1.0e-3,
+        "7Li alpha(i*xi_0)={} vs curve.alpha0_au={}",
+        curve_li.alpha_imag_au[0],
+        curve_li.alpha0_au
+    );
+    assert!(
+        (curve_li.alpha0_au - a0).abs() / a0 < 0.01,
+        "7Li Brueckner vs DF tail static alpha0 mismatch: {} vs {}",
+        curve_li.alpha0_au,
+        a0
+    );
     let c6_li = curve_li.c6_homo_au;
     assert!(
-        (c6_li - 1393.39).abs() / 1393.39 < 0.005,
-        "7Li 4c CCSD(T)+RPA C6={c6_li:.2} (ref 1393.39 +- 0.16)"
+        (c6_li - 1394.05).abs() / 1394.05 < 0.005,
+        "7Li 4c CCSD(T)+RPA C6={c6_li:.2} (ref 1394.05 finite-mass / 1393.39 inf-mass)"
     );
 }
 
@@ -241,10 +256,10 @@ fn benchmark_8_atom_table_v_ccsdpt() {
 #[test]
 #[ignore]
 fn benchmark_6_alkali_4c_ccsdpt_ground_c6() {
-    // Primary references: Yan et al. (1996) for 7Li (1393.39 +- 0.16),
-    // Derevianko, Porsev & Babb (ADNDT 96, 323, 2010 Table 1) for Na-Fr + Rb-Cs.
+    // Primary references: Yan et al. (1996) inf-mass Li (1393.39 +- 0.16) / Tang et al. (2009)
+    // finite-mass 7Li (1394.05 +- 0.05), Derevianko, Porsev & Babb (ADNDT 96, 323, 2010) for Na-Fr + Rb-Cs.
     let species = [
-        ("7Li", 3u32, 7u32, 1393.39_f64, 0.16_f64),
+        ("7Li", 3u32, 7u32, 1394.05_f64, 0.05_f64),
         ("23Na", 11, 23, 1556.0, 4.0),
         ("39K", 19, 39, 3897.0, 15.0),
         ("87Rb", 37, 87, 4690.0, 23.0),
@@ -254,10 +269,10 @@ fn benchmark_6_alkali_4c_ccsdpt_ground_c6() {
     let cfg = Tier1CcsdptConfig::default();
     let mut curves = std::collections::BTreeMap::new();
     eprintln!(
-        "\n{:6} | {:>9} | {:>11} | {:>12} | {:>9} | {:>6}",
-        "Atom", "alpha0", "C6 (4c)", "Ref (unc)", "rel_err", "time"
+        "\n{:6} | {:>9} | {:>9} | {:>11} | {:>12} | {:>9} | {:>6}",
+        "Atom", "a0(sum)", "a0(crv)", "C6 (4c)", "Ref (unc)", "rel_err", "time"
     );
-    eprintln!("{}", "-".repeat(68));
+    eprintln!("{}", "-".repeat(80));
     for &(name, z, a, ref_c6, ref_unc) in &species {
         let t0 = std::time::Instant::now();
         let mut dcfg = DcbConfig::standard(z, Some(a), 1);
@@ -271,9 +286,10 @@ fn benchmark_6_alkali_4c_ccsdpt_ground_c6() {
         let dt = t0.elapsed().as_secs_f64();
         let rel = (curve.c6_homo_au - ref_c6) / ref_c6;
         eprintln!(
-            "{:6} | {:9.2} | {:11.2} | {:6.1}({:4.1}) | {:+8.3}% | {:5.1}s",
+            "{:6} | {:9.3} | {:9.3} | {:11.3} | {:6.2}({:4.2}) | {:+8.3}% | {:5.1}s",
             name,
             sum.alpha0_ccsdpt_au,
+            curve.alpha0_au,
             curve.c6_homo_au,
             ref_c6,
             ref_unc,
@@ -286,10 +302,26 @@ fn benchmark_6_alkali_4c_ccsdpt_ground_c6() {
     let c6_rb_cs = c6_from_imag_curves_au(&curves["87Rb"], &curves["133Cs"]);
     let rel_het = (c6_rb_cs - 5663.0) / 5663.0;
     eprintln!(
-        "Rb-Cs  |       --- | {:11.2} | 5663.0(34.0) | {:+8.3}% |    ---",
+        "Rb-Cs  |       --- |       --- | {:11.3} | 5663.0(34.0) | {:+8.3}% |    ---",
         c6_rb_cs,
         100.0 * rel_het
     );
+    // Check 48-span radial sensitivity on 7Li and 223Fr
+    for &(name, z, a, ref_c6) in &[("7Li", 3u32, 7u32, 1394.05_f64), ("223Fr", 87, 223, 5256.0)] {
+        let mut dcfg = DcbConfig::standard(z, Some(a), 1);
+        dcfg.r_max = 45.0;
+        dcfg.n_spans = 48;
+        dcfg.order_k = 8;
+        dcfg.n_gauss = 9;
+        dcfg.l_max = 6;
+        let df = DiracFockAtom::solve(dcfg);
+        let (sum, curve) = compute_dcb_ccsdpt_imag_pol_and_c6(&df, &cfg, 48);
+        let rel = 100.0 * (curve.c6_homo_au - ref_c6) / ref_c6;
+        eprintln!(
+            "[48-span {name}] a0(sum)={:.3} a0(crv)={:.3} C6={:.3} ({rel:+.3}% vs {ref_c6:.2})",
+            sum.alpha0_ccsdpt_au, curve.alpha0_au, curve.c6_homo_au
+        );
+    }
 }
 
 #[test]
@@ -335,6 +367,12 @@ fn audit_nuclear_radius_sensitivity_fr_ra_and_bloch() {
         cfg_fdc.qed_in_scf = false;
         let (i_fdc, fs_fdc) = energies(&DiracFockAtom::solve_on_grid(cfg_fdc, grid.clone()));
 
+        let mut cfg_gaunt = base.clone();
+        cfg_gaunt.breit_mode = BreitMode::GauntOnly;
+        cfg_gaunt.qed = QedConfig::none();
+        cfg_gaunt.qed_in_scf = false;
+        let (i_gaunt, fs_gaunt) = energies(&DiracFockAtom::solve_on_grid(cfg_gaunt, grid.clone()));
+
         let mut cfg_br = base.clone();
         cfg_br.qed = QedConfig::none();
         cfg_br.qed_in_scf = false;
@@ -345,6 +383,9 @@ fn audit_nuclear_radius_sensitivity_fr_ra_and_bloch() {
         let mut cfg_gb = base.clone();
         cfg_gb.qed.model = QedModel::GingesBerengut2016;
         let (i_gb, fs_gb) = energies(&DiracFockAtom::solve_on_grid(cfg_gb, grid.clone()));
+        eprintln!(
+            "RAW {name}: i_pt={i_pt:.6} i_fdc={i_fdc:.6} i_gaunt={i_gaunt:.6} i_br={i_br:.6} i_fg={i_fg:.6} i_gb={i_gb:.6} | fs_pt={fs_pt:.6} fs_fdc={fs_fdc:.6} fs_gaunt={fs_gaunt:.6} fs_br={fs_br:.6} fs_fg={fs_fg:.6} fs_gb={fs_gb:.6}"
+        );
 
         // Centered finite difference at r_rms +- r_unc (both DF and correlated Sigma^(inf)!)
         let a_fm = 2.3 / (4.0 * 3.0_f64.ln());

@@ -2698,8 +2698,11 @@ fn main() -> Result<()> {
                 quantization_axis: None,
                 surface: surf_geom,
             };
-            let is_non_collinear =
-                !geom_3d.is_collinear_fields() || phi.abs() > 1.0e-12 || surf_geom.is_some();
+            // Under collinear fields (E || z, B || z, no surface breaking azimuth), SO(2)
+            // cylindrical symmetry makes the pair spectrum strictly invariant under arbitrary phi,
+            // so dispatching to the collinear order-5 solver preserves exact azimuthal invariance
+            // (including at the poles theta = 0, 180 deg where phi is unobservable).
+            let is_non_collinear = !geom_3d.is_collinear_fields() || surf_geom.is_some();
 
             let (data1, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
             let sp1 = StateSpec::parse(&state_str)?;
@@ -3493,9 +3496,9 @@ fn main() -> Result<()> {
                 command: "tuneout".into(),
                 name: "87Rb 5S₁/₂ F=2 tune-out".into(),
                 measured: format!("{to_rb_f2:.4} nm"),
-                reference: "790.0324 nm (Leonard 2015)".into(),
+                reference: "790.0323 nm (Leonard 2015 err.)".into(),
                 tolerance: "± 0.005 nm".into(),
-                pass: (to_rb_f2 - 790.032388).abs() < 0.005,
+                pass: (to_rb_f2 - 790.032326).abs() < 0.005,
             });
             let p70 = compute_pair_interaction(&rb, 70, 0, 0.5, 0.5, 0.0, 6.0, 12.0, 4, 2.0, 5);
             items.push(CheckItem {
@@ -3689,9 +3692,9 @@ fn main() -> Result<()> {
                     command: "tuneout".into(),
                     name: "39K 4S₁/₂ tune-out".into(),
                     measured: format!("{to_k:.4} nm"),
-                    reference: "768.971 nm (Holmgren 2012)".into(),
+                    reference: "768.9712 nm (Holmgren 2012)".into(),
                     tolerance: "± 0.005 nm".into(),
-                    pass: (to_k - 768.971).abs() < 0.005,
+                    pass: (to_k - 768.9712).abs() < 0.005,
                 });
                 let (magic_sr, _) = sr.clock_magic_wavelength_nm()?;
                 items.push(CheckItem {

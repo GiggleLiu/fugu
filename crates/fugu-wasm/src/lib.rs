@@ -486,8 +486,7 @@ fn dispatch(req: Request) -> Result<Value> {
             };
             let sp2_name = species2.as_deref().unwrap_or(&species);
             let is_hetero = sp2_name != species || n2.is_some() || l2.is_some();
-            let is_non_collinear =
-                !geom.is_collinear_fields() || phi_deg.abs() > 1.0e-12 || surf_geom.is_some();
+            let is_non_collinear = !geom.is_collinear_fields() || surf_geom.is_some();
             if is_hetero || is_non_collinear {
                 let data2 = load_atom(sp2_name)?;
                 let need_d2 = order >= 4 || geom.b_mag_gauss() > 1.0e-12 || surf_geom.is_some();

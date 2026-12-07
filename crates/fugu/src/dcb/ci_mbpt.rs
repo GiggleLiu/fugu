@@ -4348,6 +4348,7 @@ mod tests {
         let rpa_bare = Rpa4cSolution {
             rank_l: 1,
             omega_au: 0.0,
+            is_imag: false,
             alpha_core_au: 0.0,
             beta_core_au: 0.0,
             dv_dir: vec![0.0; df.grid.n_quad()],
@@ -4846,8 +4847,16 @@ mod tests {
         let inv_amb_id = crate::linalg::lu_solve_mat(&amb, &Mat::<f64>::identity(n_ph, n_ph))
             .expect("invert A-B");
 
-        for &omega in &[0.0_f64, 0.25_f64] {
-            let w2 = omega * omega;
+        let rpa_ws = crate::dcb::rpa4c::Rpa4cWorkspace::new(&df, 1);
+        for &(is_imag, freq) in &[
+            (false, 0.0_f64),
+            (false, 0.25_f64),
+            (false, 0.50_f64),
+            (true, 0.25_f64),
+            (true, 0.50_f64),
+            (true, 1.00_f64),
+        ] {
+            let w2 = if is_imag { -(freq * freq) } else { freq * freq };
             let alpha_mr: f64 = rpa_eig
                 .omega_au
                 .iter()
@@ -4861,21 +4870,100 @@ mod tests {
             let exact_err = (alpha_mr - alpha_exact).abs() / alpha_exact.abs();
             assert!(
                 exact_err < 1.0e-12,
-                "MR-RPA linear-response identity mismatch at w={omega}: {alpha_mr:.15} vs {alpha_exact:.15} (rel={exact_err:.2e})"
+                "MR-RPA linear-response identity mismatch at is_imag={is_imag} freq={freq}: {alpha_mr:.15} vs {alpha_exact:.15} (rel={exact_err:.2e})"
             );
-            if omega == 0.0 {
-                let alpha_tdhf = Rpa4cSolution::solve(&df, 1, 0.0).alpha_core_au;
-                let rel_err = (alpha_mr - alpha_tdhf).abs() / alpha_tdhf.abs();
-                eprintln!(
-                    "[24Mg2+ MR-RPA vs 4c TDHF-RPA w=0.00] MR-RPA={alpha_mr:.12} TDHF={alpha_tdhf:.12} rel_err={rel_err:.2e}"
-                );
-                assert!(rel_err < 1.0e-7, "MR-RPA vs TDHF-RPA static mismatch: {rel_err:.2e}");
+
+            let rpa_sol = if is_imag {
+                rpa_ws.solve_imag(freq, None)
             } else {
-                eprintln!(
-                    "[24Mg2+ MR-RPA exact linear response w={omega:.2}] MR-RPA={alpha_mr:.12} exact={alpha_exact:.12} rel_err={exact_err:.2e}"
-                );
-            }
+                Rpa4cSolution::solve(&df, 1, freq)
+            };
+            assert!(
+                rpa_sol.converged,
+                "4c TDHF-RPA did not converge at is_imag={is_imag} freq={freq}"
+            );
+            let alpha_tdhf = rpa_sol.alpha_core_au;
+            let rel_err = (alpha_mr - alpha_tdhf).abs() / alpha_exact.abs();
+            let tag = if is_imag { format!("i*{freq:.2}") } else { format!("{freq:.2}") };
+            eprintln!(
+                "[24Mg2+ MR-RPA vs 4c TDHF-RPA w={tag}] MR-RPA={alpha_mr:.12} TDHF={alpha_tdhf:.12} rel_err={rel_err:.2e}"
+            );
+            assert!(
+                rel_err < 1.0e-7,
+                "MR-RPA vs 4c TDHF-RPA mismatch at w={tag}: {alpha_mr:.12} vs {alpha_tdhf:.12} (rel={rel_err:.2e})"
+            );
         }
+
+        // Also check BOTH the frequency-even `d_+` and frequency-odd `d_-` dressed dipole operators
+        // against the exact full-matrix `(A, B)` core response at real `w = 0.50` on core->virtual
+        // transition `ph_pairs[0] = (p1, c1)`:
+        //   u_+ = -[(A+B) - w^2 (A-B)^{-1}]^{-1} d,   v = w (A-B)^{-1} u_+
+        //   d_+ = d + ((A - D) + B) u_+,              d_- = ((A - D) - B) v
+        let freq_chk = 0.50_f64;
+        let w2_chk = freq_chk * freq_chk;
+        let eff_chk = &apb - Scale(w2_chk) * &inv_amb_id;
+        let u_plus_mat = Scale(-1.0) * crate::linalg::lu_solve_vec(&eff_chk, &d_vec).unwrap();
+        let v_mat = Scale(freq_chk) * crate::linalg::lu_solve_vec(&amb, &u_plus_mat).unwrap();
+        let rpa_chk_w = Rpa4cSolution::solve(&df, 1, freq_chk);
+
+        // 1. Exact core->virtual check against full `(A, B)` matrices for `ph_pairs`
+        for idx_chk in [0usize, n_ph / 2, n_ph - 1] {
+            let (p1, c1, df1) = ph_pairs[idx_chk];
+            let vp_sp = &spinors[p1];
+            let vc_sp = &df.core_orbitals[df1];
+            let ((ep, eq), (op, oq)) =
+                rpa_chk_w.apply_to_spinor_even_odd(&df, vp_sp.l, vp_sp.j, vc_sp);
+            let mut d_even_4c = 0.0;
+            let mut d_odd_4c = 0.0;
+            for iq in 0..df.grid.n_quad() {
+                d_even_4c += df.grid.w[iq] * (vp_sp.p[iq] * ep[iq] + vp_sp.q[iq] * eq[iq]);
+                d_odd_4c += df.grid.w[iq] * (vp_sp.p[iq] * op[iq] + vp_sp.q[iq] * oq[iq]);
+            }
+            let de_i = ci.orbs[p1].energy_au - eng.cs.orbs[c1].energy_au;
+            let mut d_even_mat = d_vec[idx_chk];
+            let mut d_odd_mat = 0.0;
+            for j in 0..n_ph {
+                let va = a_mat[(idx_chk, j)] - if idx_chk == j { de_i } else { 0.0 };
+                let vb = b_mat[(idx_chk, j)];
+                d_even_mat += (va + vb) * u_plus_mat[j];
+                d_odd_mat += (va - vb) * v_mat[j];
+            }
+            eprintln!(
+                "[24Mg2+ ph[{idx_chk}] d_RPA(w=0.50)] d_+ 4c={d_even_4c:.12} mat={d_even_mat:.12} | d_- 4c={d_odd_4c:.12} mat={d_odd_mat:.12}"
+            );
+            assert!(
+                (d_even_4c - d_even_mat).abs() < 1.0e-7,
+                "d_+ mismatch vs full-matrix oracle at ph[{idx_chk}]: {d_even_4c} vs {d_even_mat}"
+            );
+            assert!(
+                (d_odd_4c - d_odd_mat).abs() < 1.0e-7,
+                "d_- mismatch vs full-matrix oracle at ph[{idx_chk}]: {d_odd_4c} vs {d_odd_mat}"
+            );
+        }
+
+        // 2. Check exact Hermiticity of `d_+` and anti-Hermiticity of `d_-` on valence `3p1/2-3s1/2`
+        let vs_id = ci.target_orbital(-1).unwrap().id;
+        let vp_id = ci.target_orbital(1).unwrap().id;
+        let vs_sp = &spinors[vs_id];
+        let vp_sp = &spinors[vp_id];
+        let ((ep, eq), (op, oq)) = rpa_chk_w.apply_to_spinor_even_odd(&df, vp_sp.l, vp_sp.j, vs_sp);
+        let ((ep2, eq2), (op2, oq2)) =
+            rpa_chk_w.apply_to_spinor_even_odd(&df, vs_sp.l, vs_sp.j, vp_sp);
+        let (mut d_e1, mut d_o1, mut d_e2, mut d_o2) = (0.0, 0.0, 0.0, 0.0);
+        for iq in 0..df.grid.n_quad() {
+            d_e1 += df.grid.w[iq] * (vp_sp.p[iq] * ep[iq] + vp_sp.q[iq] * eq[iq]);
+            d_o1 += df.grid.w[iq] * (vp_sp.p[iq] * op[iq] + vp_sp.q[iq] * oq[iq]);
+            d_e2 += df.grid.w[iq] * (vs_sp.p[iq] * ep2[iq] + vs_sp.q[iq] * eq2[iq]);
+            d_o2 += df.grid.w[iq] * (vs_sp.p[iq] * op2[iq] + vs_sp.q[iq] * oq2[iq]);
+        }
+        assert!(
+            (d_e1 - d_e2).abs() < 1.0e-10,
+            "d_+ Hermiticity failed for 3p1/2-3s1/2: {d_e1} vs {d_e2}"
+        );
+        assert!(
+            (d_o1 + d_o2).abs() < 1.0e-10,
+            "d_- anti-Hermiticity failed for 3p1/2-3s1/2: {d_o1} vs {d_o2}"
+        );
     }
 
     #[test]
@@ -4927,6 +5015,7 @@ mod tests {
         let rpa_bare = Rpa4cSolution {
             rank_l: 1,
             omega_au: 0.0,
+            is_imag: false,
             alpha_core_au: 0.0,
             beta_core_au: 0.0,
             dv_dir: vec![0.0; nq],
