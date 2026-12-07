@@ -71,5 +71,14 @@ class SnapshotMismatchTest(unittest.TestCase):
         self.assertIn("zombie_row: stale", proc.stderr)
 
 
+class WorkflowCacheTest(unittest.TestCase):
+    def test_site_job_caches_fugu_cores(self):
+        text = (ROOT / ".github" / "workflows" / "pages.yml").read_text()
+        site = text.split("\n  site:\n", 1)[1].split("\n  deploy:\n", 1)[0]
+        self.assertIn("actions/cache@v4", site)
+        self.assertIn("~/.cache/fugu", site)
+        self.assertLess(site.index("actions/cache@v4"), site.index("pages/build.py"))
+
+
 if __name__ == "__main__":
     unittest.main()

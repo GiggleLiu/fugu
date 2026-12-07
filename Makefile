@@ -58,7 +58,7 @@ pages: docs  ## Assemble the single-page release site and PDFs into _site/
 wasm:  ## Build zero-dependency browser WebAssembly calculator module
 	cargo build --release --target wasm32-unknown-unknown -p fugu-wasm
 
-catalog: build wasm  ## Assemble unified site and 27-species AMO Catalog + WASM into _site/
+catalog: build wasm  ## Assemble unified site and 28-species atomic-property data-sheet catalog + WASM into _site/
 	$(PYTHON) pages/build.py --docs-dir $(DOCS_OUT) --out _site
 
 clean:
