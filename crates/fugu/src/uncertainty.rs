@@ -210,6 +210,22 @@ pub fn alkali_level_unc(data: &AtomData, lv: &AlkaliLevel) -> LevelUncertainty {
                 (u, "calibrated Ritz series (holdout median 0.22 ppm) + Ip".to_string(), None)
             }
         }
+        "calibrated_ritz_extrapolated" => {
+            // Below the fitted Ritz validity floor n_min: unmodeled higher-order O(1/nu^4) terms
+            // dominate and can produce cm^-1-scale errors for low-n penetrating states.
+            let nu = lv.nu.max(1.0);
+            let sigma_mu = (2.0 / nu.powi(4)).max(1.0e-4);
+            let u = (2.0 * sigma_mu / nu * eb).max(0.002 * eb).hypot(ip_unc);
+            (
+                u,
+                "out-of-domain Ritz extrapolation below fitted n_min (higher-order O(nu^-4) truncation)"
+                    .to_string(),
+                Some(
+                    "principal quantum number n is below the fitted Ritz validity floor n_min; add a spectroscopic anchor or use --ab-initio for low-n states"
+                        .to_string(),
+                ),
+            )
+        }
         "ab_initio_rpa_pol_dirac" => {
             // Non-penetrating l >= 4 (G, H, I) match below 0.5 ppm; penetrating l = 3 (F) sit near 5 ppm.
             let pol_shift = 0.75 * data.alpha_d_core_au.value * data.r_mu_cm.value * 2.0

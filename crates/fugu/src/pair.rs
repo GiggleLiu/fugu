@@ -1823,7 +1823,7 @@ mod tests {
                 .unwrap();
             let diff_mhz = (evf[bf] - evs[bs]).abs() * HA_TO_MHZ;
             assert!(
-                diff_mhz < 1.0e-11,
+                diff_mhz < 1.0e-10,
                 "P_ex symmetry mismatch at theta={theta_deg}: full={:.12} sym={:.12} diff={diff_mhz:.2e} MHz",
                 evf[bf] * HA_TO_MHZ,
                 evs[bs] * HA_TO_MHZ

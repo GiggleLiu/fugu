@@ -1,9 +1,9 @@
 {
   "87Rb": {
     "tuneout.5S1/2_F2.wavelength_nm": {
-      "value": 790.032388,
+      "value": 790.032326,
       "unc": 3.2e-05,
-      "citation": "Leonard et al., PRA 92, 052501 (2015)"
+      "citation": "Leonard et al., PRA 92, 052501 (2015); Erratum PRA 95, 059901 (2017)"
     },
     "tuneout.5S1/2_F1.wavelength_nm": {
       "value": 790.01858,

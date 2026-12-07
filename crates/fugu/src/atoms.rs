@@ -16,10 +16,29 @@ pub struct Quantity {
     pub uncertainty: Option<f64>,
 }
 
+/// Evaluation convention for a Ritz quantum-defect series
+/// `delta(n) = d0 + d2 / denom^2 + d4 / denom^4`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RitzConvention {
+    /// Self-consistent fixed-point iteration with `denom = n - delta(n)`.
+    #[default]
+    IterativeNStar,
+    /// Explicit denominator `denom = n - d0` (e.g. Mack et al., PRA 83, 052515 (2011), Eq. 2;
+    /// Li et al., PRA 67, 052502 (2003)).
+    FixedNMinusDelta0,
+}
+
 /// Published Ritz quantum-defect series and low-`n` calibration anchors for an alkali atom.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QuantumDefectTable {
     pub source: String,
+    #[serde(default)]
+    pub convention: RitzConvention,
+    /// Minimum principal quantum number `n_min` per `(l, j)` series below which the Ritz fit is
+    /// outside its fitted domain.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub n_min_by_series: BTreeMap<String, usize>,
     pub series: BTreeMap<String, Vec<f64>>,
     #[serde(default)]
     pub low_n_anchors: BTreeMap<String, (f64, String)>,
@@ -268,8 +287,13 @@ impl AtomData {
                 }
             }
         }
-        atom.quantum_defects =
-            Some(QuantumDefectTable { source: tag.to_string(), series, low_n_anchors });
+        atom.quantum_defects = Some(QuantumDefectTable {
+            source: tag.to_string(),
+            convention: RitzConvention::IterativeNStar,
+            n_min_by_series: BTreeMap::new(),
+            series,
+            low_n_anchors,
+        });
         Ok(atom)
     }
 

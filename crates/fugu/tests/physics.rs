@@ -103,12 +103,12 @@ fn rb87_physics_benchmarks() {
     let lv70 = rb.level(70, 0, 0.5);
     assert!((lv70.nu - 66.8688).abs() < 1.0e-3);
 
-    // Ground-state static polarizability (exp 319.8 a.u.) and F=2 tune-out wavelength (790.0324 nm, Leonard 2015)
+    // Ground-state static polarizability (exp 319.8 a.u.) and F=2 tune-out wavelength (790.032326 nm, Leonard 2015 erratum)
     let pol0 = rb.polarizability(5, 0, 0.5, None, 0.0);
     assert!((pol0.alpha_scalar_au - 319.8).abs() < 2.0, "87Rb alpha0 = {}", pol0.alpha_scalar_au);
     let to = rb.find_tune_out_nm(Some(2.0)).unwrap();
     assert!(
-        (to.wavelength_nm - 790.032388).abs() < 0.005,
+        (to.wavelength_nm - 790.032326).abs() < 0.005,
         "87Rb F=2 tuneout = {}",
         to.wavelength_nm
     );
@@ -163,4 +163,73 @@ fn sr88_and_yb174_mqdt_benchmarks() {
     assert!(lv_yb.binding_energy_cm > 100.0 && lv_yb.binding_energy_cm < 200.0);
     let (magic_yb, _) = yb.clock_magic_wavelength_nm().unwrap();
     assert!((magic_yb - 759.354).abs() < 0.05, "Yb magic = {magic_yb}");
+}
+
+#[test]
+fn rb87_and_rb85_low_n_anchors_convention_and_out_of_domain_ritz() {
+    let rb87_data = load_atom("87Rb").unwrap();
+    let rb85_data = load_atom("85Rb").unwrap();
+    let rb87 = AlkaliAtom::new_with_cache(rb87_data.clone(), None).unwrap();
+    let rb85 = AlkaliAtom::new_with_cache(rb85_data.clone(), None).unwrap();
+
+    // 1. 87Rb 7S1/2 against Sansonetti (2006) JPCRD 35, 301 (term 26311.437 -> Eb = 7379.3678 cm^-1).
+    let lv7s = rb87.level(7, 0, 0.5);
+    assert_eq!(lv7s.method, "calibrated_anchor");
+    assert!(
+        (lv7s.binding_energy_cm - 7379.3678).abs() < 0.01,
+        "87Rb 7S1/2 Eb = {:.4} cm^-1 (ref 7379.3678)",
+        lv7s.binding_energy_cm
+    );
+
+    // 2. 87Rb vs 85Rb carry distinct Mack (2011) / Li (2003) Table I quantum defects.
+    let qd87 = rb87_data.quantum_defects.as_ref().unwrap();
+    let qd85 = rb85_data.quantum_defects.as_ref().unwrap();
+    assert_ne!(qd87.series["S1/2"], qd85.series["S1/2"]);
+    assert_ne!(qd87.series["D3/2"], qd85.series["D3/2"]);
+    assert_ne!(qd87.series["D5/2"], qd85.series["D5/2"]);
+
+    // 3. Mack Eq. (2) fixed (n - delta_0) evaluation at n=60S1/2 agrees with Mack 2011 (< 1 MHz).
+    let lv60_87 = rb87.level(60, 0, 0.5);
+    let lv60_85 = rb85.level(60, 0, 0.5);
+    assert_eq!(lv60_87.method, "calibrated_ritz_rmu");
+    assert_eq!(lv60_85.method, "calibrated_ritz_rmu");
+    assert!(
+        (lv60_87.quantum_defect - (3.1311807 + 0.1787 / (60.0 - 3.1311807_f64).powi(2))).abs()
+            < 1.0e-12
+    );
+    assert!(
+        (lv60_85.quantum_defect - (3.1311804 + 0.1784 / (60.0 - 3.1311804_f64).powi(2))).abs()
+            < 1.0e-12
+    );
+
+    // 4. Unanchored state below n_min=19 is flagged calibrated_ritz_extrapolated with honest sigma & caveat.
+    let lv14 = rb87.level(14, 0, 0.5);
+    assert_eq!(lv14.method, "calibrated_ritz_extrapolated");
+    let unc14 = fugu::uncertainty::alkali_level_unc(&rb87_data, &lv14);
+    assert!(unc14.caveat.is_some(), "out-of-domain Ritz must attach a caveat");
+    assert!(
+        unc14.binding_energy_cm_unc > 0.05,
+        "out-of-domain Ritz sigma must not claim 0.22 ppm: got {}",
+        unc14.binding_energy_cm_unc
+    );
+
+    // 5. Even if an external atom file omits the 7S1/2 anchor, Mack Eq. (2) extrapolates to ~7376.99
+    //    (not 7346.32) and the out-of-domain sigma covers the 2.38 cm^-1 truncation error.
+    let mut no_anchor = rb87_data.clone();
+    no_anchor.quantum_defects.as_mut().unwrap().low_n_anchors.remove("7S1/2");
+    let rb_no_anc = AlkaliAtom::new_with_cache(no_anchor.clone(), None).unwrap();
+    let lv7_ext = rb_no_anc.level(7, 0, 0.5);
+    assert_eq!(lv7_ext.method, "calibrated_ritz_extrapolated");
+    assert!(
+        (lv7_ext.binding_energy_cm - 7376.99).abs() < 0.05,
+        "7S ext={}",
+        lv7_ext.binding_energy_cm
+    );
+    let unc7_ext = fugu::uncertainty::alkali_level_unc(&no_anchor, &lv7_ext);
+    assert!(
+        unc7_ext.binding_energy_cm_unc > (7379.3678 - lv7_ext.binding_energy_cm).abs(),
+        "out-of-domain 7S sigma {} must cover truncation miss {}",
+        unc7_ext.binding_energy_cm_unc,
+        (7379.3678 - lv7_ext.binding_energy_cm).abs()
+    );
 }

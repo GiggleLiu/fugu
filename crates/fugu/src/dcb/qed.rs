@@ -112,9 +112,9 @@ pub fn fg_a_coeff(z: u32, l: usize, model: QedModel) -> f64 {
     match model {
         QedModel::FlambaumGinges2005 => a_sp,
         QedModel::GingesBerengut2016 => match l {
+            // Ginges & Berengut (2016) PRA 93, 052509 [arXiv:1603.09116] Eq. (7):
+            // A_l(Z) = a_sp for l = 0, 1; A_d(Z) = 0 for l = 2; 0 for l > 2.
             0 | 1 => a_sp,
-            // Ginges & Berengut (2016) PRA 93, 052509 Eq. (11) d-wave fit
-            2 => a_sp - 0.5,
             _ => 0.0,
         },
     }
@@ -123,16 +123,16 @@ pub fn fg_a_coeff(z: u32, l: usize, model: QedModel) -> f64 {
 /// Flambaum-Ginges `B(Z)` low-frequency electric scaling coefficient.
 pub fn fg_b_coeff(z: u32, l: usize, model: QedModel) -> f64 {
     let za = (z as f64) * ALPHA_FS;
-    let b_base = 0.074 + 0.35 * za;
+    let b_sp = 0.074 + 0.35 * za;
     match model {
-        QedModel::FlambaumGinges2005 => b_base,
-        QedModel::GingesBerengut2016 => {
-            if l <= 2 {
-                b_base
-            } else {
-                0.0
-            }
-        }
+        QedModel::FlambaumGinges2005 => b_sp,
+        QedModel::GingesBerengut2016 => match l {
+            // Ginges & Berengut (2016) PRA 93, 052509 [arXiv:1603.09116] Eq. (7):
+            // B_l(Z) = 0.074 + 0.35*Z*alpha (l=0,1); 0.056 + 0.050*Z*alpha + 0.195*(Z*alpha)^2 (l=2).
+            0 | 1 => b_sp,
+            2 => 0.056 + 0.050 * za + 0.195 * za * za,
+            _ => 0.0,
+        },
     }
 }
 
@@ -636,14 +636,42 @@ mod tests {
         let wk_u = wichmann_kroll_point_au(92, 1.0e-3);
         assert!(wk_cs > 0.0 && wk_u > wk_cs, "WK potential: Cs={wk_cs:.3e} U={wk_u:.3e}");
 
-        // 2. Ginges-Berengut (2016): A(d) = A(s,p) - 0.5 and V_elec = 0 for l >= 3
-        let a_s = fg_a_coeff(55, 0, QedModel::GingesBerengut2016);
-        let a_d = fg_a_coeff(55, 2, QedModel::GingesBerengut2016);
-        let a_f = fg_a_coeff(55, 3, QedModel::GingesBerengut2016);
-        assert!((a_d - (a_s - 0.5)).abs() < 1.0e-14);
-        assert_eq!(a_f, 0.0);
-        assert!(fg_b_coeff(55, 2, QedModel::GingesBerengut2016) > 0.0);
+        // 2. Ginges-Berengut (2016) Eq. (7): A_d = 0, B_d = 0.056 + 0.050*Za + 0.195*(Za)^2, and 0 for l >= 3
+        let za_cs = 55.0 * ALPHA_FS;
+        assert_eq!(fg_a_coeff(55, 2, QedModel::GingesBerengut2016), 0.0);
+        assert_eq!(fg_a_coeff(55, 3, QedModel::GingesBerengut2016), 0.0);
+        assert!(
+            (fg_b_coeff(55, 2, QedModel::GingesBerengut2016)
+                - (0.056 + 0.050 * za_cs + 0.195 * za_cs * za_cs))
+                .abs()
+                < 1.0e-14
+        );
         assert_eq!(fg_b_coeff(55, 3, QedModel::GingesBerengut2016), 0.0);
+
+        // 2b. Hydrogenic Z=11 (Na^10+) 3d3/2 and 3d5/2 F(Z*alpha) self-energy values against
+        //     Ginges & Berengut (2016) PRA 93, 052509 Table I (FGRP: -0.0416 and +0.0419).
+        let tiny_na = NuclearModel::fermi_with_diffuseness(11, 0.02, 0.004);
+        let grid_na = BSplineGrid::new_sinh(8.0, 56, 8, 12, 0.3 * tiny_na.radius_scale_bohr());
+        let qed_se_gb = QedConfig::self_energy_only(QedModel::GingesBerengut2016, false);
+        let pot_na = QedPotentialsOnGrid::build(11, NuclearModel::Point, qed_se_gb, &grid_na);
+        let scale_3d = (ALPHA_FS / PI) * (11.0 * ALPHA_FS).powi(4) * (C_AU * C_AU) / 27.0;
+        let eval_f_3d = |kappa: i32| -> f64 {
+            let (basis, states) = solve_one_electron_dirac(11, tiny_na, kappa, &grid_na);
+            let h_qed = pot_na.build_channel_matrix(&grid_na, &basis);
+            let c = crate::linalg::col_from_slice(&states[0].coeffs);
+            let de = crate::linalg::dot(c.as_ref(), crate::linalg::matvec(&h_qed, &c).as_ref());
+            de / scale_3d
+        };
+        let f_3d3 = eval_f_3d(2);
+        let f_3d5 = eval_f_3d(-3);
+        assert!(
+            (f_3d3 - (-0.0416)).abs() < 2.0e-3,
+            "Z=11 3d3/2 GB2016 F = {f_3d3:.6} (published Table I FGRP: -0.0416)"
+        );
+        assert!(
+            (f_3d5 - 0.0419).abs() < 2.0e-3,
+            "Z=11 3d5/2 GB2016 F = {f_3d5:.6} (published Table I FGRP: +0.0419)"
+        );
 
         // 3. Magnetic form factor has correct sign and finite-nucleus GB2016 grid build works
         let nuc = NuclearModel::standard_fermi(55, Some(133));

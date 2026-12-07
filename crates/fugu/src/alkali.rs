@@ -631,16 +631,28 @@ impl AlkaliAtom {
                 let d0 = *coefs.first().unwrap_or(&0.0);
                 let d2 = *coefs.get(1).unwrap_or(&0.0);
                 let d4 = *coefs.get(2).unwrap_or(&0.0);
-                let mut nu = ((n as f64) - d0).max(0.8);
-                for _ in 0..16 {
-                    let mu = d0 + d2 / (nu * nu) + d4 / (nu.powi(4));
-                    let nu_next = ((n as f64) - mu).max(0.8);
-                    if (nu_next - nu).abs() < 1.0e-13 {
-                        nu = nu_next;
-                        break;
+                let nu = match qd.convention {
+                    crate::atoms::RitzConvention::FixedNMinusDelta0 => {
+                        let base = ((n as f64) - d0).max(0.8);
+                        let mu = d0 + d2 / (base * base) + d4 / base.powi(4);
+                        ((n as f64) - mu).max(0.8)
                     }
-                    nu = nu_next;
-                }
+                    crate::atoms::RitzConvention::IterativeNStar => {
+                        let mut nu = ((n as f64) - d0).max(0.8);
+                        for _ in 0..16 {
+                            let mu = d0 + d2 / (nu * nu) + d4 / (nu.powi(4));
+                            let nu_next = ((n as f64) - mu).max(0.8);
+                            if (nu_next - nu).abs() < 1.0e-13 {
+                                nu = nu_next;
+                                break;
+                            }
+                            nu = nu_next;
+                        }
+                        nu
+                    }
+                };
+                let out_of_domain =
+                    !is_dcb && qd.n_min_by_series.get(&ser_key).is_some_and(|&n_min| n < n_min);
                 let eb_cm = z2 * rmu / (nu * nu);
                 return AlkaliLevel {
                     species: self.data.species.clone(),
@@ -654,6 +666,8 @@ impl AlkaliAtom {
                     quantum_defect: (n as f64) - nu,
                     method: if is_dcb {
                         "ab_initio_4c_bloch_qdt".to_string()
+                    } else if out_of_domain {
+                        "calibrated_ritz_extrapolated".to_string()
                     } else {
                         "calibrated_ritz_rmu".to_string()
                     },

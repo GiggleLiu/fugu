@@ -7,11 +7,11 @@
       "id": "rb87_tuneout_f2",
       "group": "Trapping",
       "quantity": "⁸⁷Rb 5S₁/₂ F=2 tune-out λ",
-      "ref_value": 790.032388,
+      "ref_value": 790.032326,
       "ref_unc": 3.2e-05,
       "unit": "nm",
       "ref_type": "experiment",
-      "citation": "Leonard et al., PRA 92, 052501 (2015)",
+      "citation": "Leonard et al., PRA 92, 052501 (2015); Erratum PRA 95, 059901 (2017)",
       "conditions": {},
       "dev_unit": "ppm",
       "fugu": {

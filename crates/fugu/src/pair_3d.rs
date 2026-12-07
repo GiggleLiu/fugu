@@ -1754,40 +1754,49 @@ pub fn compute_pair_3d(
     // 3. Build 3-tier physics-guided pair basis (Tier A 1-hop + Tier B intruders + Tier C 2-hop)
     let mut basis_pairs: Vec<(usize, usize)> = Vec::with_capacity(max_basis);
     let mut in_basis: HashMap<(usize, usize), usize> = HashMap::with_capacity(max_basis * 2);
-    let insert_pair = |pairs: &mut Vec<(usize, usize)>,
-                       seen: &mut HashMap<(usize, usize), usize>,
-                       a: usize,
-                       b: usize,
-                       cap: usize| {
-        if seen.contains_key(&(a, b)) || pairs.len() >= cap {
+    let insert_pair_unbounded = |pairs: &mut Vec<(usize, usize)>,
+                                 seen: &mut HashMap<(usize, usize), usize>,
+                                 a: usize,
+                                 b: usize| {
+        if seen.contains_key(&(a, b)) {
             return false;
         }
         seen.insert((a, b), pairs.len());
         pairs.push((a, b));
         true
     };
+    let scores_tied =
+        |s1: f64, s2: f64| -> bool { (s1 - s2).abs() <= 1.0e-11 * s1.abs().max(s2.abs()).max(1.0) };
 
     // Index 0 is ALWAYS target pair (ta, tb)
     in_basis.insert((ta, tb), 0);
     basis_pairs.push((ta, tb));
 
+    // Preserve complete degenerate score clusters across every tier cap so truncation is invariant
+    // under exact (A, B) <-> (B, A) species swap and SO(3) frame rotations.
     let cap_a_dd = ((max_basis as f64) * 0.50).round() as usize;
     let cap_a_mp = if order >= 4 { ((max_basis as f64) * 0.14).round() as usize } else { 0 };
     tier_a_dd.sort_by(|x, y| y.0.total_cmp(&x.0));
-    for &(_, ga, gb) in &tier_a_dd {
-        if basis_pairs.len() > cap_a_dd {
+    let mut last_score_a_dd: Option<f64> = None;
+    for &(sc, ga, gb) in &tier_a_dd {
+        if basis_pairs.len() > cap_a_dd && !last_score_a_dd.is_some_and(|ls| scores_tied(sc, ls)) {
             break;
         }
-        insert_pair(&mut basis_pairs, &mut in_basis, ga, gb, 1 + cap_a_dd);
+        if insert_pair_unbounded(&mut basis_pairs, &mut in_basis, ga, gb) {
+            last_score_a_dd = Some(sc);
+        }
     }
     if order >= 4 {
         tier_a_mp.sort_by(|x, y| y.0.total_cmp(&x.0));
         let lim = basis_pairs.len() + cap_a_mp;
-        for &(_, ga, gb) in &tier_a_mp {
-            if basis_pairs.len() >= lim {
+        let mut last_score_a_mp: Option<f64> = None;
+        for &(sc, ga, gb) in &tier_a_mp {
+            if basis_pairs.len() >= lim && !last_score_a_mp.is_some_and(|ls| scores_tied(sc, ls)) {
                 break;
             }
-            insert_pair(&mut basis_pairs, &mut in_basis, ga, gb, lim);
+            if insert_pair_unbounded(&mut basis_pairs, &mut in_basis, ga, gb) {
+                last_score_a_mp = Some(sc);
+            }
         }
     }
 
@@ -1822,13 +1831,15 @@ pub fn compute_pair_3d(
     tier_b_cands.sort_by(|x, y| y.0.total_cmp(&x.0));
     let cap_b_end =
         (basis_pairs.len() + ((max_basis as f64) * 0.22).round() as usize).min(max_basis);
-    let mut tier_b_added: Vec<(usize, usize)> = Vec::new();
-    for &(_, ga, gb) in &tier_b_cands {
-        if basis_pairs.len() >= cap_b_end {
+    let mut tier_b_added: Vec<(f64, usize, usize)> = Vec::new();
+    let mut last_score_b: Option<f64> = None;
+    for &(sc, ga, gb) in &tier_b_cands {
+        if basis_pairs.len() >= cap_b_end && !last_score_b.is_some_and(|ls| scores_tied(sc, ls)) {
             break;
         }
-        if insert_pair(&mut basis_pairs, &mut in_basis, ga, gb, cap_b_end) {
-            tier_b_added.push((ga, gb));
+        if insert_pair_unbounded(&mut basis_pairs, &mut in_basis, ga, gb) {
+            tier_b_added.push((sc, ga, gb));
+            last_score_b = Some(sc);
         }
     }
 
@@ -1848,13 +1859,31 @@ pub fn compute_pair_3d(
                 })
                 .collect();
             row.sort_by(|x, y| y.0.total_cmp(&x.0));
-            row.truncate(10);
+            let lim = 10usize.min(row.len());
+            let mut keep = lim;
+            if lim > 0 {
+                let bound = row[lim - 1].0;
+                while keep < row.len() && scores_tied(row[keep].0, bound) {
+                    keep += 1;
+                }
+            }
+            row.truncate(keep);
             row.into_iter().map(|(_, g)| g).collect()
         };
         let mut cache_a: HashMap<usize, Vec<usize>> = HashMap::new();
         let mut cache_b: HashMap<usize, Vec<usize>> = HashMap::new();
         let mut tier_c_cands: Vec<(f64, usize, usize)> = Vec::new();
-        for &(ba, bb) in tier_b_added.iter().take(28) {
+        let b_seed_lim = 28usize.min(tier_b_added.len());
+        let mut b_seed_count = b_seed_lim;
+        if b_seed_lim > 0 {
+            let bound = tier_b_added[b_seed_lim - 1].0;
+            while b_seed_count < tier_b_added.len()
+                && scores_tied(tier_b_added[b_seed_count].0, bound)
+            {
+                b_seed_count += 1;
+            }
+        }
+        for &(_, ba, bb) in tier_b_added.iter().take(b_seed_count) {
             let e_b = dr_a.energies_au[ba] + dr_b.energies_au[bb];
             let pa = cache_a.entry(ba).or_insert_with(|| top_t1_partners(&dr_a, ba)).clone();
             let pb = cache_b.entry(bb).or_insert_with(|| top_t1_partners(dr_b, bb)).clone();
@@ -1875,11 +1904,15 @@ pub fn compute_pair_3d(
             }
         }
         tier_c_cands.sort_by(|x, y| y.0.total_cmp(&x.0));
-        for &(_, ga, gb) in &tier_c_cands {
-            if basis_pairs.len() >= max_basis {
+        let mut last_score_c: Option<f64> = None;
+        for &(sc, ga, gb) in &tier_c_cands {
+            if basis_pairs.len() >= max_basis && !last_score_c.is_some_and(|ls| scores_tied(sc, ls))
+            {
                 break;
             }
-            insert_pair(&mut basis_pairs, &mut in_basis, ga, gb, max_basis);
+            if insert_pair_unbounded(&mut basis_pairs, &mut in_basis, ga, gb) {
+                last_score_c = Some(sc);
+            }
         }
     }
 

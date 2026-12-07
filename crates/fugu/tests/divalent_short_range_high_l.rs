@@ -553,3 +553,64 @@ fn test_yb173_i5_2_hyperfine_mqdt_high_l_and_pair() {
     assert!((coh.nuclear_zeeman_hz_per_g - (-207.4)).abs() < 1.0e-6);
     assert!((coh.clock_linear_zeeman_hz_per_g - 113.0).abs() < 1.0e-6);
 }
+
+#[test]
+fn yb174_1s0_uses_six_channel_fano_mqdt_across_series() {
+    // Peper et al., PRX 15, 011009 (2025) Table S11 & Lehec et al. (2018) Table VIII measured 174Yb 6sns 1S0.
+    let yb = DivalentAtom::new(load_atom("174Yb").unwrap()).unwrap();
+    let refs = [
+        (30usize, 50277.32224_f64),
+        (40, 50357.09389),
+        (50, 50390.58279),
+        (60, 50407.72959),
+        (70, 50417.66546),
+        (80, 50423.93220),
+    ];
+    for (n, e_ref) in refs {
+        let lv = yb.level(n, 0, 0, 0.0).unwrap();
+        let diff_cm = (lv.energy_cm - e_ref).abs();
+        assert!(
+            diff_cm < 0.005,
+            "174Yb {n}_1S0 E={:.6} cm^-1 vs Peper/Lehec {e_ref:.6} (diff={diff_cm:.6} cm^-1)",
+            lv.energy_cm
+        );
+        assert!(
+            lv.open_channel_fraction > 0.90 && lv.open_channel_fraction <= 1.0001,
+            "174Yb {n}_1S0 open fraction = {}",
+            lv.open_channel_fraction
+        );
+        assert_eq!(
+            lv.closed_channel_fractions.len(),
+            5,
+            "6-channel 1S0 model must expose 5 closed-channel weights"
+        );
+        let weight_sum = lv.open_channel_fraction + lv.closed_channel_fractions.iter().sum::<f64>();
+        assert!(
+            (weight_sum - 1.0).abs() < 1.0e-6,
+            "174Yb {n}_1S0 channel weight sum = {weight_sum}"
+        );
+    }
+
+    // Specific 50_1S0 quantum defect check (Lehec Table VIII: 4.275615 vs old broken 4.63575).
+    let lv50 = yb.level(50, 0, 0, 0.0).unwrap();
+    assert!(
+        (lv50.quantum_defect - 4.275615).abs() < 0.002,
+        "174Yb 50_1S0 defect = {:.6} (ref 4.275615)",
+        lv50.quantum_defect
+    );
+
+    // On-demand high-n root above pre-solved window (n=95) converges smoothly toward the series limit.
+    let lv95 = yb.level(95, 0, 0, 0.0).unwrap();
+    assert!(
+        (lv95.quantum_defect - 4.276).abs() < 0.005,
+        "174Yb 95_1S0 defect = {:.6}",
+        lv95.quantum_defect
+    );
+    assert!(lv95.energy_cm > 50423.93220 && lv95.energy_cm < yb.data.ip_cm.value);
+
+    // Low-lying valence anchors 6_1S0 and 7_1S0 remain exact NIST anchors.
+    let lv6 = yb.level(6, 0, 0, 0.0).unwrap();
+    let lv7 = yb.level(7, 0, 0, 0.0).unwrap();
+    assert!(lv6.energy_cm.abs() < 1.0e-6);
+    assert!((lv7.energy_cm - 34350.65).abs() < 0.01);
+}

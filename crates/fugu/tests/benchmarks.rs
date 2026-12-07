@@ -158,7 +158,7 @@ fn benchmark_e1_dipoles_polarizabilities_and_tuneouts() {
 
     // Tune-out and clock magic wavelengths
     assert!((k39.find_tune_out_nm(None).unwrap().wavelength_nm - 768.971).abs() < 0.005);
-    assert!((rb.find_tune_out_nm(Some(2.0)).unwrap().wavelength_nm - 790.032388).abs() < 0.005);
+    assert!((rb.find_tune_out_nm(Some(2.0)).unwrap().wavelength_nm - 790.032326).abs() < 0.005);
     assert!((rb.find_tune_out_nm(Some(1.0)).unwrap().wavelength_nm - 790.01858).abs() < 0.005);
     assert!((cs.find_tune_out_nm(Some(4.0)).unwrap().wavelength_nm - 880.25).abs() < 0.05);
     // Cooper-minimum 87Rb 5S1/2 -> 6P3/2 dipole (Herold 2012: 0.5230 +/- 0.0008 e a0)

@@ -44,12 +44,22 @@
     "source": "Steck, Rubidium 87 D Line Data"
   },
   "quantum_defects": {
-    "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221]; Li et al., PRA 67, 052502 (2003)",
+    "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221]; Li et al., PRA 67, 052502 (2003); Han et al., PRA 74, 054502 (2006)",
+    "convention": "fixed_n_minus_delta0",
+    "n_min_by_series": {
+      "S1/2": 19,
+      "P1/2": 15,
+      "P3/2": 15,
+      "D3/2": 19,
+      "D5/2": 19,
+      "F5/2": 12,
+      "F7/2": 12
+    },
     "series": {
       "S1/2": [
         3.1311807,
         0.1787,
-        -1.8
+        0.0
       ],
       "P1/2": [
         2.6548849,
@@ -62,13 +72,13 @@
         0.0
       ],
       "D3/2": [
-        1.34809171,
-        -0.60286,
+        1.3480948,
+        -0.6054,
         0.0
       ],
       "D5/2": [
-        1.34646572,
-        -0.596,
+        1.3464622,
+        -0.594,
         0.0
       ],
       "F5/2": [
@@ -113,6 +123,62 @@
       ],
       "4D5/2": [
         14335.6018,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "5D3/2": [
+        7990.2688,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "5D5/2": [
+        7987.3068,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "7S1/2": [
+        7379.3678,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "7P1/2": [
+        5855.7848,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "7P3/2": [
+        5820.6948,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "6D3/2": [
+        5003.6778,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "6D5/2": [
+        5001.4148,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "8S1/2": [
+        4643.9888,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "8P1/2": [
+        3855.8648,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "8P3/2": [
+        3837.0148,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "7D3/2": [
+        3410.6918,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "7D5/2": [
+        3409.1848,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "9S1/2": [
+        3191.7738,
+        "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
+      ],
+      "10S1/2": [
+        2328.4738,
         "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
       ]
     }

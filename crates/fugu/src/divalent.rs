@@ -106,6 +106,7 @@ impl DivalentLevel {
 pub struct DivalentAtom {
     pub data: AtomData,
     single_ladders: BTreeMap<(usize, usize, i32), BTreeMap<usize, DivalentLevel>>,
+    s0_singlet: BTreeMap<usize, DivalentLevel>,
     d2_singlet: BTreeMap<usize, DivalentLevel>,
     d2_triplet: BTreeMap<usize, DivalentLevel>,
     p1_singlet: BTreeMap<usize, DivalentLevel>,
@@ -163,8 +164,10 @@ impl DivalentAtom {
             (BTreeMap::new(), BTreeMap::new())
         };
 
-        // For Yb (Z = 70), enrich coupled 1P1/3P1, 1D2/3D2, 1F3/3F3, and jj-coupled +-G4 with
-        // Peper 2025 (Tables S2-S3) and Kuroda 2025 (Tables S6-S8) Fano MQDT channel vectors.
+        // For Yb (Z = 70), enrich 6sns 1S0 (Peper 2025 Table S1 6-channel model) and coupled
+        // 1P1/3P1, 1D2/3D2, 1F3/3F3, and jj-coupled +-G4 with Peper 2025 (Tables S1-S3) and
+        // Kuroda 2025 (Tables S6-S8) Fano MQDT channel vectors.
+        let mut s0_singlet = BTreeMap::new();
         let mut p1_singlet = BTreeMap::new();
         let mut p1_triplet = BTreeMap::new();
         let mut f3_singlet = BTreeMap::new();
@@ -172,6 +175,44 @@ impl DivalentAtom {
         let mut g4_plus = BTreeMap::new();
         let mut g4_minus = BTreeMap::new();
         if data.atomic_number() == 70 {
+            if let Some(s0_model) = build_yb174_fano_model(rmu, 0, 0, 0.0) {
+                let s0_roots = s0_model.solve_range(&data.species, 11.4, 86.0, 0.005);
+                for lv in s0_roots {
+                    let a_s0 = project_fano_alpha(&s0_model, &lv.channel_amps, 0);
+                    let zo2 = a_s0 * a_s0;
+                    if zo2 < 0.35 {
+                        continue;
+                    }
+                    let n_est = (lv.nu + 4.275).round() as usize;
+                    if n_est < 16 {
+                        continue;
+                    }
+                    let eb_cm = s0_model.e_ref_cm - lv.energy_cm;
+                    let closed: Vec<f64> = lv.channel_amps.iter().skip(1).map(|a| a * a).collect();
+                    let dl = DivalentLevel {
+                        n: n_est,
+                        l: 0,
+                        s: 0,
+                        j: 0.0,
+                        energy_cm: ip - eb_cm,
+                        binding_energy_cm: eb_cm,
+                        nu: lv.nu,
+                        quantum_defect: (n_est as f64) - lv.nu,
+                        open_channel_fraction: zo2,
+                        closed_channel_fractions: closed,
+                        ls_singlet_amp: a_s0,
+                        ls_triplet_amp: 0.0,
+                        lande_gj: 0.0,
+                    };
+                    // If a perturber falls in the same integer-n bin, keep the root with larger open fraction.
+                    let replace = s0_singlet
+                        .get(&n_est)
+                        .is_none_or(|prev: &DivalentLevel| zo2 > prev.open_channel_fraction);
+                    if replace {
+                        s0_singlet.insert(n_est, dl);
+                    }
+                }
+            }
             if let Some(p1_model) = build_yb174_fano_model(rmu, 1, 0, 1.0) {
                 let p1_roots = p1_model.solve_range(&data.species, 12.0, 78.0, 0.005);
                 let mut by_n: BTreeMap<
@@ -370,6 +411,7 @@ impl DivalentAtom {
         Ok(Self {
             data,
             single_ladders,
+            s0_singlet,
             d2_singlet,
             d2_triplet,
             p1_singlet,
@@ -383,6 +425,53 @@ impl DivalentAtom {
 
     /// Predict a divalent bound level `(n, l, s, j)` with exact channel-mixing amplitudes and Lande `g_J`.
     pub fn level(&self, n: usize, l: usize, s: usize, j: f64) -> Result<DivalentLevel> {
+        // Check 6-channel 174Yb 6sns 1S0 (Peper 2025 Table S1) first
+        if l == 0 && s == 0 && j.abs() < 1.0e-6 {
+            if let Some(lv) = self.s0_singlet.get(&n) {
+                return Ok(lv.clone());
+            }
+            if self.data.atomic_number() == 70 && n >= 16 {
+                if let Some(s0_model) = build_yb174_fano_model(self.data.r_mu_cm.value, 0, 0, 0.0) {
+                    let nu_est = (n as f64) - 4.275;
+                    let roots = s0_model.solve_range(
+                        &self.data.species,
+                        (nu_est - 0.45).max(11.4),
+                        nu_est + 0.45,
+                        0.005,
+                    );
+                    if let Some((zo2, a_s0, lv)) = roots
+                        .into_iter()
+                        .map(|lv| {
+                            let a_s0 = project_fano_alpha(&s0_model, &lv.channel_amps, 0);
+                            (a_s0 * a_s0, a_s0, lv)
+                        })
+                        .filter(|(zo2, _, lv)| {
+                            *zo2 >= 0.35 && (lv.nu + 4.275).round() as usize == n
+                        })
+                        .max_by(|a, b| a.0.total_cmp(&b.0))
+                    {
+                        let eb_cm = s0_model.e_ref_cm - lv.energy_cm;
+                        let closed: Vec<f64> =
+                            lv.channel_amps.iter().skip(1).map(|a| a * a).collect();
+                        return Ok(DivalentLevel {
+                            n,
+                            l: 0,
+                            s: 0,
+                            j: 0.0,
+                            energy_cm: self.data.ip_cm.value - eb_cm,
+                            binding_energy_cm: eb_cm,
+                            nu: lv.nu,
+                            quantum_defect: (n as f64) - lv.nu,
+                            open_channel_fraction: zo2,
+                            closed_channel_fractions: closed,
+                            ls_singlet_amp: a_s0,
+                            ls_triplet_amp: 0.0,
+                            lande_gj: 0.0,
+                        });
+                    }
+                }
+            }
+        }
         // Check coupled 1D2 / 3D2 first
         if l == 2 && (j - 2.0).abs() < 1.0e-6 {
             let map = if s == 0 { &self.d2_singlet } else { &self.d2_triplet };
