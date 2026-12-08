@@ -13,6 +13,7 @@ use crate::dcb::slater_oracle::{apply, dot, exponential, Oracle, State, Term};
 use crate::linalg::{lu_solve_vec, matmul, matmul_tr_a, symmetric_eigen};
 
 mod finite_field;
+mod triples;
 
 fn close(actual: f64, expected: f64, tolerance: f64, quantity: &str) {
     assert!(
@@ -520,6 +521,21 @@ fn check_atom(z: u32, mass: u32, fno_radial_test: bool) {
         eprintln!("Z={z} CCSD alpha={alpha:.14}, determinant finite fields {coarse:.14}, {fine:.14}, EOM pole sum {sum:.14}");
         close(coarse, fine, 1e-9, "finite-field step convergence");
         close(alpha, fine, 1e-9, "finite-field CCSD static polarizability");
+    }
+    if !fno_radial_test {
+        if z == 12 {
+            // Keep every occupied m component of 2p and 3s. One 3p1/2 and one
+            // 4s1/2 virtual shell give 73 even and 72 odd M=0 determinants,
+            // including quadruples in the exponentials before SDT projection.
+            df.spectrum.remove(&-2);
+            let compact = CoulombSpace::build(&df, &cfg);
+            let compact_cc = solve_ccsd_core(&compact, &cfg);
+            let compact_oracle = Oracle::new(&compact, &compact_cc);
+            assert_eq!((compact_oracle.core.len(), compact_oracle.virtuals.len()), (8, 4));
+            triples::check(z, &compact, &compact_cc, &compact_oracle);
+        } else {
+            triples::check(z, &cs, &cc, &o);
+        }
     }
 }
 

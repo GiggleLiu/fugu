@@ -32,6 +32,7 @@
 mod core_action;
 mod response;
 mod spectrum;
+pub mod spherical;
 mod wick;
 pub use response::*;
 pub use spectrum::*;
@@ -98,6 +99,27 @@ impl Spins {
             }
         }
         Ok(Self { ids, occupied, radial_position, k_max, angular })
+    }
+
+    fn dressed_one_body(&self, o: &Mat<f64>, cluster: &Cluster) -> Kernel {
+        let s = self;
+        assert_eq!((o.nrows(), o.ncols()), (s.ids.len(), s.ids.len()));
+        let mut bare = Kernel::new(s.ids.len());
+        for (p, &(_, mp)) in s.ids.iter().enumerate() {
+            for (q, &(_, mq)) in s.ids.iter().enumerate() {
+                let v = o[(p, q)];
+                if v == 0.0 {
+                    continue;
+                }
+                assert_eq!(mp, mq, "one_body requires an axial (q=0) operator");
+                let (op, phase) = ordered(&[(p as u16, true), (q as u16, false)], &s.occupied);
+                bare.insert(op, phase * v);
+                if p == q && s.occupied[p] {
+                    bare.add(Normal::default(), v);
+                }
+            }
+        }
+        dress(bare, cluster, 2)
     }
 
     fn four(&self, ids: [u16; 4], mut reduced: impl FnMut(usize) -> f64) -> f64 {
@@ -179,6 +201,19 @@ impl Configuration {
     }
 }
 
+#[derive(Clone, Copy)]
+struct MagneticState<'a> {
+    left: &'a [f64],
+    right: &'a [f64],
+    z: &'a [f64],
+}
+
+impl<'a> From<&'a EaState> for MagneticState<'a> {
+    fn from(s: &'a EaState) -> Self {
+        Self { left: &s.left, right: &s.right, z: &s.z }
+    }
+}
+
 struct Basis {
     allowed: Arc<HashSet<Word>>,
     core: Vec<Configuration>,
@@ -249,7 +284,7 @@ impl Basis {
         kernel: &Kernel,
         direction: &Cluster,
         lambda: &[f64],
-        state: Option<&EaState>,
+        state: Option<MagneticState<'_>>,
     ) -> (f64, f64) {
         let mut weights = HashMap::new();
         weights.insert(Normal::default(), [1.0, 0.0]);
@@ -260,7 +295,7 @@ impl Basis {
             }
         }
         if let Some(st) = state {
-            self.ea_weights(&st.left, &st.right, |op, w| {
+            self.ea_weights(st.left, st.right, |op, w| {
                 weights.entry(op).or_insert([0.0; 2])[1] += w
             });
         }
@@ -292,6 +327,54 @@ impl Basis {
     }
 }
 
+// Common normal-ordered BCH coefficients before choosing angular coordinates.
+fn dressed_hamiltonian(
+    cs: &CoulombSpace,
+    cc: &CcsdCore,
+) -> Result<(Spins, Basis, Cluster, Kernel), String> {
+    let (nc, nv) = (cs.core_indices.len(), cs.virt_indices.len());
+    let t2 = &cc.core.t2;
+    if cc.core.t1.len() != nc * nv
+        || t2.n_h1 != nc
+        || t2.n_h2 != nc
+        || t2.n_v != nv
+        || t2.k_max != cs.k_max
+    {
+        return Err("CCSD core amplitudes do not match the supplied orbital space".into());
+    }
+    let s = Spins::new(cs)?;
+    let basis = Basis::new(&s);
+    let pos = |p: u16| s.radial_position[usize::from(p)];
+    let kap = |p: u16| cs.orbs[s.ids[usize::from(p)].0].kappa;
+    let t2 =
+        |a, b, i, j| s.four([a, b, i, j], |k| cc.core.t2.get(k, pos(i), pos(j), pos(a), pos(b)));
+    let cluster = Cluster::new(
+        s.ids.len(),
+        basis.core[1..].iter().map(|b| {
+            // CoulombSpace orders core radial functions before virtuals.
+            let (op, t) = match *b.word.ids() {
+                [i, a] => {
+                    let t = if kap(a) == kap(i) {
+                        cc.core.t1[pos(i) * cs.virt_indices.len() + pos(a)]
+                    } else {
+                        0.0
+                    };
+                    (ordered(&[(a, true), (i, false)], &s.occupied), t)
+                }
+                [i, j, a, b] => (
+                    ordered(&[(a, true), (b, true), (j, false), (i, false)], &s.occupied),
+                    t2(a, b, i, j) - t2(a, b, j, i),
+                ),
+                _ => unreachable!(),
+            };
+            (op.0.c, op.1 * t)
+        }),
+        &basis.allowed,
+    );
+    let hbar = dress(s.hamiltonian(cs), &cluster, 4);
+    Ok((s, basis, cluster, hbar))
+}
+
 /// Projected magnetic-substate Hamiltonian with M=0 for the core and M=1/2 for attachment.
 /// Dense response matrices are intended for active spaces that fit in memory.
 pub struct AxialSpace<'a> {
@@ -310,52 +393,12 @@ impl<'a> AxialSpace<'a> {
     /// Expand the supplied spherical nonlinear amplitudes. Retains all magnetic
     /// substates of every active subshell in the supplied canonical or FNO basis.
     pub fn new(cs: &'a CoulombSpace, cc: &CcsdCore) -> Result<Self, String> {
-        let (nc, nv) = (cs.core_indices.len(), cs.virt_indices.len());
-        let t2 = &cc.core.t2;
-        if cc.core.t1.len() != nc * nv
-            || t2.n_h1 != nc
-            || t2.n_h2 != nc
-            || t2.n_v != nv
-            || t2.k_max != cs.k_max
-        {
-            return Err("CCSD core amplitudes do not match the supplied orbital space".into());
-        }
-        let s = Spins::new(cs)?;
-        let basis = Basis::new(&s);
-        let pos = |p: u16| s.radial_position[usize::from(p)];
-        let kap = |p: u16| cs.orbs[s.ids[usize::from(p)].0].kappa;
-        let t2 = |a, b, i, j| {
-            s.four([a, b, i, j], |k| cc.core.t2.get(k, pos(i), pos(j), pos(a), pos(b)))
-        };
-        let cluster = Cluster::new(
-            s.ids.len(),
-            basis.core[1..].iter().map(|b| {
-                // CoulombSpace orders core radial functions before virtuals.
-                let (op, t) = match *b.word.ids() {
-                    [i, a] => {
-                        let t = if kap(a) == kap(i) {
-                            cc.core.t1[pos(i) * cs.virt_indices.len() + pos(a)]
-                        } else {
-                            0.0
-                        };
-                        (ordered(&[(a, true), (i, false)], &s.occupied), t)
-                    }
-                    [i, j, a, b] => (
-                        ordered(&[(a, true), (b, true), (j, false), (i, false)], &s.occupied),
-                        t2(a, b, i, j) - t2(a, b, j, i),
-                    ),
-                    _ => unreachable!(),
-                };
-                (op.0.c, op.1 * t)
-            }),
-            &basis.allowed,
-        );
+        let (s, basis, cluster, hbar) = dressed_hamiltonian(cs, cc)?;
         let axes = Cluster::new(
             s.ids.len(),
             basis.core[1..].iter().map(|b| (b.word, b.phase)),
             &basis.allowed,
         );
-        let hbar = dress(s.hamiltonian(cs), &cluster, 4);
         Ok(Self {
             id: SpaceId::default(),
             cs,
@@ -511,23 +554,7 @@ impl<'a> AxialSpace<'a> {
     /// Similarity transform of a q=0 spin-orbital one-body operator, including its active-core trace.
     pub fn one_body(&self, o: &Mat<f64>) -> AxialProperty<'_> {
         let s = &self.spins;
-        assert_eq!((o.nrows(), o.ncols()), (s.ids.len(), s.ids.len()));
-        let mut bare = Kernel::new(s.ids.len());
-        for (p, &(_, mp)) in s.ids.iter().enumerate() {
-            for (q, &(_, mq)) in s.ids.iter().enumerate() {
-                let v = o[(p, q)];
-                if v == 0.0 {
-                    continue;
-                }
-                assert_eq!(mp, mq, "one_body requires an axial (q=0) operator");
-                let (op, phase) = ordered(&[(p as u16, true), (q as u16, false)], &s.occupied);
-                bare.insert(op, phase * v);
-                if p == q && s.occupied[p] {
-                    bare.add(Normal::default(), v);
-                }
-            }
-        }
-        let obar = dress(bare, &self.cluster, 2);
+        let obar = s.dressed_one_body(o, &self.cluster);
         let core_column = self
             .basis
             .core
@@ -640,7 +667,12 @@ impl Derivatives for AxialSpace<'_> {
         }
         let n = self.spins.ids.len();
         let first = commutator(&self.hbar, &self.basis.direction(n, x));
-        self.basis.derivative_expectations(&first, &self.basis.direction(n, y), lambda, state)
+        self.basis.derivative_expectations(
+            &first,
+            &self.basis.direction(n, y),
+            lambda,
+            state.map(Into::into),
+        )
     }
 
     fn ea_gradient(&self, l: &[f64], r: &[f64]) -> Vec<f64> {
@@ -687,7 +719,7 @@ impl Property for AxialProperty<'_> {
             &self.obar,
             &self.basis.direction(self.n, x),
             lambda,
-            state,
+            state.map(Into::into),
         )
     }
     fn derivative(&self, x: &[f64]) -> Blocks {

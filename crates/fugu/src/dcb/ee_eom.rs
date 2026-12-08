@@ -10,14 +10,18 @@ mod basis;
 #[cfg(test)]
 mod benchmarks;
 mod curvature;
+mod fno_basis;
 #[cfg(test)]
 mod oracle;
 mod response;
 mod solver;
+mod triples;
 
 use action::EeAction;
 use basis::CoupledBasis;
+pub use fno_basis::build_neutral_fno_space;
 pub use response::{EePolarizabilities, EeResponse};
+pub use triples::EeTriples;
 
 /// An excitation energy and its unit-norm right eigenvector.
 #[derive(Debug, Clone)]

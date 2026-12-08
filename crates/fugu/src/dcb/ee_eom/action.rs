@@ -19,7 +19,7 @@ pub(super) use integrals::SpinIntegrals;
 use pairs::{Channel, Component, Vertices};
 
 pub(super) struct EeAction<'a> {
-    v: SpinIntegrals<'a>,
+    pub(super) v: SpinIntegrals<'a>,
     w: Vertices,
     traces: [traces::TraceSpace; 2],
     ph: Vec<Vec<Component>>,

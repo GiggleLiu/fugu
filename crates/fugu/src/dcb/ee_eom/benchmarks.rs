@@ -7,8 +7,10 @@
 //! and FUGU_EE_ENERGIES_ONLY=1 omits the response solve for timing runs.
 //! FUGU_EE_RESPONSE_ONLY=1 computes the static response without solving for excited roots.
 //! FUGU_EE_TIMING=1 also measures one application of the sector Jacobian.
+//! FUGU_EE_TRIPLES=1 evaluates both triples shifts for each reported root.
+//! FUGU_EE_MP2_ONLY=1 selects the original ground-state-only FNO control.
 
-use super::{EeResponse, EeSector};
+use super::{build_neutral_fno_space, EeResponse, EeRightRoot, EeSector};
 use crate::constants::HA_TO_CM;
 use crate::dcb::all_order::{solve_ccsd_core, CoulombSpace, LccsdConfig};
 use crate::dcb::dirac_fock::{DcbConfig, DiracFockAtom};
@@ -50,15 +52,27 @@ fn select_outer_shells(df: &mut DiracFockAtom, count: usize) -> Vec<(usize, usiz
 #[test]
 #[ignore = "live neutral EE-EOM-CCSD clock spectra and response; choose a basis with FUGU_EE_*"]
 fn clock_spectra() -> Result<()> {
+    clock_points(false)
+}
+
+#[test]
+#[ignore = "live triples moments on the eight neutral clock atoms"]
+fn clock_triples() -> Result<()> {
+    clock_points(true)
+}
+
+fn clock_points(triples_default: bool) -> Result<()> {
     let only_z = setting("FUGU_EE_Z", 0)?;
-    let n_fno = setting("FUGU_EE_FNO", 3)?;
-    let l_max = setting("FUGU_EE_L_MAX", 2)?;
-    let n_shells = setting("FUGU_EE_SHELLS", 4)?;
-    let root_count = setting("FUGU_EE_ROOTS", 5)?;
-    let only_j = setting("FUGU_EE_J", usize::MAX)?;
+    let n_fno = setting("FUGU_EE_FNO", if triples_default { 1 } else { 3 })?;
+    let l_max = setting("FUGU_EE_L_MAX", if triples_default { 1 } else { 2 })?;
+    let n_shells = setting("FUGU_EE_SHELLS", if triples_default { 2 } else { 4 })?;
+    let root_count = setting("FUGU_EE_ROOTS", if triples_default { 2 } else { 5 })?;
+    let only_j = setting("FUGU_EE_J", if triples_default { 1 } else { usize::MAX })?;
+    let with_triples = setting("FUGU_EE_TRIPLES", usize::from(triples_default))? != 0;
     let energies_only = setting("FUGU_EE_ENERGIES_ONLY", 0)? != 0;
     let response_only = setting("FUGU_EE_RESPONSE_ONLY", 0)? != 0;
     let timing = setting("FUGU_EE_TIMING", 0)? != 0;
+    let mp2_only = setting("FUGU_EE_MP2_ONLY", 0)? != 0;
     ensure!(!(energies_only && response_only), "select energies only or response only");
     ensure!(only_j <= 2 || only_j == usize::MAX);
     ensure!(n_fno >= 1 && l_max >= 1 && n_shells >= 1 && root_count >= 2);
@@ -84,8 +98,7 @@ fn clock_spectra() -> Result<()> {
         let l_occ = active.iter().map(|nl| nl.1).max().unwrap();
         let k_max = 2 * l_max.max(l_occ);
         let n_full = 24.max(n_fno);
-        // Select the FNOs from the closed-shell MP2 one-body density of the
-        // active occupied electrons. Keep the full Coulomb multipoles of f holes.
+        // Keep the full Coulomb multipoles of active f holes even in a small virtual space.
         let full_cfg = LccsdConfig {
             l_max,
             n_virt_per_kappa: n_full,
@@ -96,16 +109,20 @@ fn clock_spectra() -> Result<()> {
             ..Default::default()
         };
         let full = CoulombSpace::build(&df, &full_cfg);
-        let fno = FnoConfig {
-            l_max,
-            n_virt_full_per_kappa: n_full,
-            n_virt_keep_per_kappa: n_fno,
-            core_weight: 1.0,
-            valence_weight: 0.0,
-            compute_fno_mp2_diagnostics: false,
-            ..Default::default()
+        let cs = if mp2_only {
+            let control = FnoConfig {
+                l_max,
+                n_virt_keep_per_kappa: n_fno,
+                core_weight: 1.0,
+                valence_weight: 0.0,
+                kernel_rank_tol: full_cfg.kernel_rank_tol,
+                compute_fno_mp2_diagnostics: false,
+                ..Default::default()
+            };
+            build_fno_coulomb_space_with_multipoles(&df, &full, &control, k_max).cs_fno
+        } else {
+            build_neutral_fno_space(&df, &full, &full_cfg, n_fno)
         };
-        let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, k_max).cs_fno;
         drop(full);
         if timing {
             eprintln!(
@@ -117,7 +134,7 @@ fn clock_spectra() -> Result<()> {
         eprintln!(
             "EE_SPACE {}",
             json!({"z":z,"a":a,"active":active,"l_max":l_max,"n_fno":n_fno,
-            "full_virtuals_per_kappa":n_full,"ccsd_residual":core.core.final_residual,
+            "mp2_only":mp2_only,"full_virtuals_per_kappa":n_full,"ccsd_residual":core.core.final_residual,
             "ccsd_iterations":core.core.iterations,"setup_seconds":start.elapsed().as_secs_f64()})
         );
         ensure!(
@@ -162,19 +179,7 @@ fn clock_spectra() -> Result<()> {
                 );
             }
             let nroots = root_count.min(sector.dimension());
-            let roots = if let Some(response) = response.as_ref().filter(|_| j == 1) {
-                sector
-                    .solve(nroots, 1e-9)?
-                    .into_iter()
-                    .map(|r| {
-                        let dipole = Some(response.transition(&r)?);
-                        Ok((r.state, dipole))
-                    })
-                    .collect::<Result<Vec<_>>>()?
-            } else {
-                sector.solve_right(nroots, 1e-9)?.into_iter().map(|r| (r, None)).collect()
-            };
-            for (index, (r, dipole)) in roots.iter().enumerate() {
+            let print_root = |index: usize, r: &EeRightRoot, dipole: Option<f64>| {
                 let mut components = sector.single_weights(r);
                 components.sort_by(|a, b| b.2.total_cmp(&a.2));
                 // The first semicanonical p spinor in each κ channel defines
@@ -204,6 +209,33 @@ fn clock_spectra() -> Result<()> {
                     "singles_weight":r.singles_weight,"valence_np_weight":valence_np_weight,
                     "reduced_d_au":dipole,"components":weights})
                 );
+            };
+            let dipole = response.as_ref().filter(|_| j == 1);
+            if with_triples || dipole.is_some() {
+                let roots = sector.solve(nroots, 1e-9)?;
+                for (index, root) in roots.iter().enumerate() {
+                    print_root(index, root, dipole.map(|op| op.transition(root)).transpose()?);
+                }
+                if with_triples {
+                    for (index, root) in roots.iter().enumerate() {
+                        let then = Instant::now();
+                        let corr = sector.triples(root)?;
+                        eprintln!(
+                            "EE_TRIPLES {}",
+                            json!({"z":z,"j":j,"index":index,"ccsd_cm":root.omega*HA_TO_CM,
+                                "star_shift_cm":corr.delta_star*HA_TO_CM,
+                                "ground_t3_shift_cm":corr.delta_t3*HA_TO_CM,
+                                "star_cm":(root.omega+corr.delta_star)*HA_TO_CM,
+                                "combined_cm":(root.omega+corr.delta_star+corr.delta_t3)*HA_TO_CM,
+                                "excited_triples":corr.n_excited_triples,"ground_triples":corr.n_ground_triples,
+                                "seconds":then.elapsed().as_secs_f64(),"elapsed_seconds":start.elapsed().as_secs_f64()})
+                        );
+                    }
+                }
+            } else {
+                for (index, root) in sector.solve_right(nroots, 1e-9)?.iter().enumerate() {
+                    print_root(index, root, None);
+                }
             }
         }
         if let Some(response) = response {
@@ -213,6 +245,7 @@ fn clock_spectra() -> Result<()> {
                 json!({"z":z,"alpha0_au":alpha.ccsd,"alpha_eom_au":alpha.eom,"elapsed_seconds":start.elapsed().as_secs_f64()})
             );
         }
+        eprintln!("EE_DONE {}", json!({"z":z,"wall_seconds":start.elapsed().as_secs_f64()}));
     }
     Ok(())
 }

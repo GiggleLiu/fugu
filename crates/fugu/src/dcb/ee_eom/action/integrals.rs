@@ -14,7 +14,7 @@ pub(super) fn phase(n: f64) -> f64 {
 
 pub(in crate::dcb::ee_eom) struct SpinIntegrals<'a> {
     pub(super) cs: &'a CoulombSpace,
-    pub(super) core: &'a CcsdCore,
+    pub(in crate::dcb::ee_eom) core: &'a CcsdCore,
     pub(super) spins: Vec<SpinOrb>,
     pub(super) pos: Vec<usize>,
     pub(super) no: usize,
