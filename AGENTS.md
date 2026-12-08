@@ -30,6 +30,13 @@
 - Keep machine-specific paths out of committed files and Makefiles.
 - The precision table's rows are fixed in `benchmarks/precision_rows.json`; never add, drop, or change a row because of its results. ARC and PairInteraction are used only by `tools/compare_baselines.py`, never by fugu.
 
+## Physics and design taste
+
+- Priority order: correctness and precision first, then performance, then simplicity.
+- Use one unified, systematically improvable many-body method rather than Chimera algorithms that glue unrelated approximations together (such as mixing CI, separate self-energies, Schur double-counting counterterms, separate TDHF-RPA, and empirical scaling). If making one component more accurate degrades the final answer, treat that as a symptom of fragile error cancellation in a Chimera, not a reason to add another patch.
+- Do not cherry-pick methods. Never sweep a matrix of hybrid variants or scaling combinations and select whichever happens to hit a benchmark. One physical prescription must apply uniformly across species with zero species-specific branching.
+- Keep wavefunctions and properties mathematically consistent: compute observables via exact response or analytic derivatives (biorthogonal Hellmann-Feynman expectation values verified against finite-field or bitmask oracles) rather than feeding nonlinear amplitudes into mismatched linearized functionals.
+
 ## Catalog (atomic-property data sheets)
 
 - `fugu catalog-export` writes one `datasheet-v1` JSON plus four CSVs per species (code in `crates/fugu-cli/src/datasheet/`); `--n-step` (default 1) sets the Rydberg-table n spacing. `pages/catalog.html` renders the JSON. Cores and CI solutions are cached in `$FUGU_CACHE_DIR` or `~/.cache/fugu`, which the Pages `site` job caches.
