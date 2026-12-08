@@ -13,7 +13,7 @@
       "dfcp_bare": 165.48856748359563,
       "brueckner_bare": 165.51302232724044,
       "brueckner_dir_rpa": 164.2161923108675,
-      "full_rpa": 164.20642775844763
+      "full_rpa": 164.20642775846164
     },
     {
       "species": "23Na",
@@ -28,7 +28,7 @@
       "dfcp_bare": 167.36548887289598,
       "brueckner_bare": 167.62975085291336,
       "brueckner_dir_rpa": 163.25309409220145,
-      "full_rpa": 163.3907216973304
+      "full_rpa": 163.35808454786087
     },
     {
       "species": "39K",
@@ -43,7 +43,7 @@
       "dfcp_bare": 315.7653217958123,
       "brueckner_bare": 315.87419142218477,
       "brueckner_dir_rpa": 290.79777710340323,
-      "full_rpa": 291.8226310717774
+      "full_rpa": 291.60696265303676
     },
     {
       "species": "87Rb",
@@ -58,7 +58,7 @@
       "dfcp_bare": 355.3808643318644,
       "brueckner_bare": 355.3352480624135,
       "brueckner_dir_rpa": 317.965246157779,
-      "full_rpa": 319.6767657310411
+      "full_rpa": 319.2315309875079
     },
     {
       "species": "133Cs",
@@ -73,7 +73,7 @@
       "dfcp_bare": 461.549801415714,
       "brueckner_bare": 460.7173260248849,
       "brueckner_dir_rpa": 397.88382381358457,
-      "full_rpa": 400.9129303386976
+      "full_rpa": 400.0659789320179
     },
     {
       "species": "40Ca+",
@@ -88,7 +88,7 @@
       "dfcp_bare": 86.00966450216924,
       "brueckner_bare": 86.21802896439188,
       "brueckner_dir_rpa": 75.81341614810523,
-      "full_rpa": 76.2958644335891
+      "full_rpa": 76.16257888052395
     },
     {
       "species": "88Sr+",
@@ -103,7 +103,7 @@
       "dfcp_bare": 106.76564973935761,
       "brueckner_bare": 106.93590914362812,
       "brueckner_dir_rpa": 90.62033730174934,
-      "full_rpa": 91.44604963275691
+      "full_rpa": 91.15381682359498
     }
   ],
   "trans_ablation": [

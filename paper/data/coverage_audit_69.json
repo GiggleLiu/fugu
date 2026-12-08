@@ -1,13 +1,103 @@
 {
   "counts": {
-    "total": 65,
+    "total": 69,
+    "verify_ref_classes": {
+      "experimental": 28,
+      "theoretical": 30,
+      "exact_identity": 11
+    },
     "exact_invariants": 9,
     "structural_refusal": 5,
+    "step4_dcb_unquantified_discrepancy": 4,
     "scalar_total": 51,
     "scalar_expt": 27,
     "scalar_theory": 20,
     "scalar_tabulated": 4
   },
+  "summary": {
+    "all": {
+      "n": 51,
+      "n1": 50,
+      "n2": 51,
+      "mean_z": 0.0634956720820549,
+      "rms_z": 0.4299760394859974,
+      "max_abs_z": 1.265465138271556,
+      "max_name": "39K static alpha0",
+      "max_z": 1.265465138271556
+    },
+    "expt": {
+      "n": 27,
+      "n1": 26,
+      "n2": 27,
+      "mean_z": 0.0803838167389143,
+      "rms_z": 0.5385894172303655,
+      "max_abs_z": 1.265465138271556,
+      "max_name": "39K static alpha0",
+      "max_z": 1.265465138271556
+    },
+    "tabulated": {
+      "n": 4,
+      "n1": 4,
+      "n2": 4,
+      "mean_z": -0.03993977263617991,
+      "rms_z": 0.3546368942031988,
+      "max_abs_z": 0.547270454613865,
+      "max_name": "88Sr clock magic (tab)",
+      "max_z": -0.547270454613865
+    },
+    "theory": {
+      "n": 20,
+      "n1": 20,
+      "n2": 20,
+      "mean_z": 0.061383765738941685,
+      "rms_z": 0.2338438244530094,
+      "max_abs_z": 0.5130428499168932,
+      "max_name": "4He 2e CI static alpha0",
+      "max_z": 0.5130428499168932
+    }
+  },
+  "step4_dcb_checks": [
+    {
+      "id": 66,
+      "name": "7Li 4c DCB+CCSD(T) I(2S\u2081/\u2082)",
+      "ref_class": "experimental",
+      "measured": "43492.98 cm\u207b\u00b9",
+      "reference": "43487.2 cm\u207b\u00b9 (NIST expt)",
+      "tolerance": "< 0.2%",
+      "pass": true,
+      "model_discrepancy_status": "model_discrepancy_unquantified"
+    },
+    {
+      "id": 67,
+      "name": "7Li 4c DCB+CCSD(T) |D\u2081|",
+      "ref_class": "experimental",
+      "measured": "3.3175 e a\u2080",
+      "reference": "3.317 e a\u2080 (McAlexander expt)",
+      "tolerance": "< 0.2%",
+      "pass": true,
+      "model_discrepancy_status": "model_discrepancy_unquantified"
+    },
+    {
+      "id": 68,
+      "name": "7Li 4c DCB+CCSD(T) |D\u2082|",
+      "ref_class": "experimental",
+      "measured": "4.6917 e a\u2080",
+      "reference": "4.691 e a\u2080 (McAlexander expt)",
+      "tolerance": "< 0.2%",
+      "pass": true,
+      "model_discrepancy_status": "model_discrepancy_unquantified"
+    },
+    {
+      "id": 69,
+      "name": "7Li 4c DCB+CCSD(T)+RPA \u03b1\u2080",
+      "ref_class": "experimental",
+      "measured": "163.93 a\u2080\u00b3",
+      "reference": "164.2 a\u2080\u00b3 (Miffre 2006 expt)",
+      "tolerance": "< 0.5%",
+      "pass": true,
+      "model_discrepancy_status": "model_discrepancy_unquantified"
+    }
+  ],
   "scalar_rows": [
     {
       "id": 3,
@@ -18,29 +108,32 @@
       "ref": 9.076,
       "u_pred": 0.072612,
       "u_ref": 0.005,
-      "z": 0.0068696469391705635
+      "z": 0.0068696469391705635,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 4,
       "name": "87Rb F=2 tune-out",
       "ref_kind": "expt",
       "domain": "Traps",
-      "pred": 790.03168,
+      "pred": 790.0315047457236,
       "ref": 790.032326,
       "u_pred": 0.002,
       "u_ref": 3.2e-05,
-      "z": -0.32295866391666866
+      "z": -0.41057458801001734,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 5,
       "name": "87Rb 70S C6",
       "ref_kind": "theory",
       "domain": "Pair",
-      "pred": 862.60166,
+      "pred": 862.6058044414016,
       "ref": 862.64,
       "u_pred": 4.52743,
       "u_ref": 0.0,
-      "z": -0.008468380516087119
+      "z": -0.007552973452579585,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 6,
@@ -51,7 +144,8 @@
       "ref": 45362.1413,
       "u_pred": 0.006,
       "u_ref": 0.001,
-      "z": -0.6411560510401701
+      "z": -0.6411560510401701,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 7,
@@ -62,7 +156,8 @@
       "ref": 24.5417,
       "u_pred": 0.0001,
       "u_ref": 0.0001,
-      "z": 0.0
+      "z": 0.0,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 8,
@@ -73,7 +168,8 @@
       "ref": 487.87308,
       "u_pred": 0.00154,
       "u_ref": 0.0001,
-      "z": 0.60262693325004
+      "z": 0.60262693325004,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 9,
@@ -84,7 +180,8 @@
       "ref": 45350.5239,
       "u_pred": 0.006,
       "u_ref": 0.001,
-      "z": -0.4274373669613934
+      "z": -0.4274373669613934,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 10,
@@ -95,7 +192,8 @@
       "ref": 50240.03578,
       "u_pred": 0.008,
       "u_ref": 0.0001,
-      "z": 0.07749394588312689
+      "z": 0.07749394588312689,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 11,
@@ -106,7 +204,8 @@
       "ref": 4.231,
       "u_pred": 0.012723300000000002,
       "u_ref": 0.003,
-      "z": 0.7726321105970997
+      "z": 0.7726321105970997,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 12,
@@ -117,7 +216,8 @@
       "ref": 5.978,
       "u_pred": 0.0179562,
       "u_ref": 0.004,
-      "z": 0.40225404959055083
+      "z": 0.40225404959055083,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 13,
@@ -128,7 +228,8 @@
       "ref": 0.523,
       "u_pred": 0.005241,
       "u_ref": 0.0008,
-      "z": 0.20748040495351597
+      "z": 0.20748040495351597,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 14,
@@ -139,7 +240,8 @@
       "ref": 5.807,
       "u_pred": 0.0174588,
       "u_ref": 0.007,
-      "z": 0.6698625201826284
+      "z": 0.6698625201826284,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 15,
@@ -150,7 +252,8 @@
       "ref": 6.335,
       "u_pred": 0.0190158,
       "u_ref": 0.005,
-      "z": 0.18309277669745713
+      "z": 0.18309277669745713,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 16,
@@ -161,7 +264,8 @@
       "ref": 15.73,
       "u_pred": 0.126496,
       "u_ref": 0.09,
-      "z": 0.5281948671486958
+      "z": 0.5281948671486958,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 17,
@@ -172,51 +276,56 @@
       "ref": 164.2,
       "u_pred": 0.6568400000000001,
       "u_ref": 1.1,
-      "z": 0.007805265033180712
+      "z": 0.007805265033180712,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 18,
       "name": "23Na static alpha0",
       "ref_kind": "expt",
       "domain": "Core",
-      "pred": 163.39,
+      "pred": 163.35808454786087,
       "ref": 162.7,
       "u_pred": 0.6535599999999999,
       "u_ref": 0.8,
-      "z": 0.6679412333412279
+      "z": 0.6370460935376847,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 19,
       "name": "39K static alpha0",
       "ref_kind": "expt",
       "domain": "Core",
-      "pred": 291.82,
+      "pred": 291.60696265303676,
       "ref": 290.0,
       "u_pred": 1.16728,
       "u_ref": 0.5,
-      "z": 1.4332296692159265
+      "z": 1.265465138271556,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 20,
       "name": "87Rb static alpha0",
       "ref_kind": "expt",
       "domain": "Core",
-      "pred": 319.68,
+      "pred": 319.2315309875079,
       "ref": 320.1,
       "u_pred": 1.27872,
       "u_ref": 0.6,
-      "z": -0.2973474734614658
+      "z": -0.6148501586764351,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 21,
       "name": "133Cs static alpha0",
       "ref_kind": "expt",
       "domain": "Core",
-      "pred": 400.91,
+      "pred": 400.0659789320179,
       "ref": 401.2,
       "u_pred": 1.6036400000000002,
       "u_ref": 0.7,
-      "z": -0.16573698309879406
+      "z": -0.648100795096018,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 22,
@@ -227,29 +336,32 @@
       "ref": -536.245,
       "u_pred": 3.21744,
       "u_ref": 0.0,
-      "z": 0.00031080610671103525
+      "z": 0.00031080610671103525,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 23,
       "name": "87Rb F=1 tune-out",
       "ref_kind": "expt",
       "domain": "Traps",
-      "pred": 790.0175,
+      "pred": 790.0172750418125,
       "ref": 790.01858,
       "u_pred": 0.002,
       "u_ref": 0.00023,
-      "z": -0.5364642815121463
+      "z": -0.6482069041662798,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 24,
       "name": "39K 4S1/2 tune-out",
       "ref_kind": "expt",
       "domain": "Traps",
-      "pred": 768.97054,
+      "pred": 768.9705383649034,
       "ref": 768.9712,
       "u_pred": 0.002,
       "u_ref": 0.0015,
-      "z": -0.26399999997011037
+      "z": -0.2646540386194829,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 25,
@@ -260,7 +372,8 @@
       "ref": 813.428,
       "u_pred": 0.01,
       "u_ref": 0.001,
-      "z": -0.547270454613865
+      "z": -0.547270454613865,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 26,
@@ -271,7 +384,8 @@
       "ref": 759.354,
       "u_pred": 0.01,
       "u_ref": 0.001,
-      "z": -0.05970223142023739
+      "z": -0.05970223142023739,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 27,
@@ -282,7 +396,8 @@
       "ref": 6.065,
       "u_pred": 0.03648,
       "u_ref": 0.009,
-      "z": 0.39921435273269373
+      "z": 0.39921435273269373,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 28,
@@ -293,29 +408,32 @@
       "ref": 5.222,
       "u_pred": 0.031386,
       "u_ref": 0.006,
-      "z": 0.28165172326226184
+      "z": 0.28165172326226184,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 29,
       "name": "87Rb 50S tau (300K)",
       "ref_kind": "theory",
       "domain": "Rydberg",
-      "pred": 62.59,
+      "pred": 62.57568436531346,
       "ref": 62.43,
       "u_pred": 0.87626,
       "u_ref": 0.0,
-      "z": 0.18259420719878083
+      "z": 0.16625700741042265,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 30,
       "name": "87Rb 70S tau (300K)",
       "ref_kind": "theory",
       "domain": "Rydberg",
-      "pred": 147.03,
+      "pred": 147.0083166860808,
       "ref": 146.51,
       "u_pred": 2.20545,
       "u_ref": 0.0,
-      "z": 0.23577954612437835
+      "z": 0.22594785013526156,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 31,
@@ -326,7 +444,8 @@
       "ref": 532.0,
       "u_pred": 7.8723,
       "u_ref": 5.0,
-      "z": -0.7698958010753861
+      "z": -0.7698958010753861,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 33,
@@ -337,40 +456,44 @@
       "ref": 420.298,
       "u_pred": 0.002,
       "u_ref": 0.001,
-      "z": 0.4472135954893827
+      "z": 0.4472135954893827,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 34,
       "name": "87Rb 53D3/2 |C6|",
       "ref_kind": "theory",
       "domain": "Pair",
-      "pred": 16.58,
+      "pred": 16.50366436644963,
       "ref": 16.9,
       "u_pred": 0.5,
       "u_ref": 1.7,
-      "z": -0.18058644735459228
+      "z": -0.22366513757153902,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 35,
       "name": "87Rb 62D3/2 |C6|",
       "ref_kind": "theory",
       "domain": "Pair",
-      "pred": 766.5,
+      "pred": 764.9507729094447,
       "ref": 766.0,
       "u_pred": 4.6,
       "u_ref": 15.0,
-      "z": 0.03186847360652452
+      "z": -0.06687453168522363,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 36,
       "name": "87Rb 82D3/2 |C6|",
       "ref_kind": "theory",
       "domain": "Pair",
-      "pred": 8864.0,
+      "pred": 8860.438218618225,
       "ref": 8870.0,
       "u_pred": 53.0,
       "u_ref": 150.0,
-      "z": -0.0377149692080843
+      "z": -0.06010371506468147,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 37,
@@ -381,7 +504,8 @@
       "ref": 2.54,
       "u_pred": 0.063625,
       "u_ref": 0.0,
-      "z": 0.07858546168958574
+      "z": 0.07858546168958574,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 40,
@@ -392,29 +516,32 @@
       "ref": 40.37,
       "u_pred": 0.40496000000000004,
       "u_ref": 0.25,
-      "z": 0.2647546124551347
+      "z": 0.2647546124551347,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 42,
       "name": "87Rb 59D3/2 Forster E_res",
       "ref_kind": "expt",
       "domain": "Pair",
-      "pred": 29.33,
+      "pred": 29.608459472656257,
       "ref": 32.0,
       "u_pred": 1.1748,
       "u_ref": 4.0,
-      "z": -0.6404488324089835
+      "z": -0.573655182919874,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 44,
       "name": "87Rb 77S + 133Cs 81S C6",
       "ref_kind": "theory",
       "domain": "Pair",
-      "pred": 105636.0,
+      "pred": 105683.98717643811,
       "ref": 105900.0,
       "u_pred": 656.0,
       "u_ref": 0.0,
-      "z": -0.4024390243902439
+      "z": -0.3292878407955646,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 45,
@@ -425,18 +552,20 @@
       "ref": 2870.4,
       "u_pred": 44.93,
       "u_ref": 0.6,
-      "z": 0.02692838022419267
+      "z": 0.02692838022419267,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 46,
       "name": "87Rb 53D3/2 order-5 V(4um)",
       "ref_kind": "theory",
       "domain": "Pair",
-      "pred": -3.54855,
+      "pred": -3.528739571781173,
       "ref": -3.476,
       "u_pred": 0.132,
       "u_ref": 0.0,
-      "z": -0.549621212121213
+      "z": -0.39954221046343136,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 47,
@@ -447,7 +576,8 @@
       "ref": 96.5,
       "u_pred": 5.40045,
       "u_ref": 0.0,
-      "z": 0.2555342610338019
+      "z": 0.2555342610338019,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 48,
@@ -458,7 +588,8 @@
       "ref": 1.05,
       "u_pred": 0.02,
       "u_ref": 0.05,
-      "z": -0.03528211425364009
+      "z": -0.03528211425364009,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 49,
@@ -469,7 +600,8 @@
       "ref": 1677.7,
       "u_pred": 84.91000000000001,
       "u_ref": 0.0,
-      "z": 0.24143210458132136
+      "z": 0.24143210458132136,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 50,
@@ -480,7 +612,8 @@
       "ref": 1.023,
       "u_pred": 0.01,
       "u_ref": 0.0,
-      "z": 0.0500000000000167
+      "z": 0.0500000000000167,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 52,
@@ -491,7 +624,8 @@
       "ref": 34.0,
       "u_pred": 2.77,
       "u_ref": 0.0,
-      "z": 0.23104693140794244
+      "z": 0.23104693140794244,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 53,
@@ -502,7 +636,8 @@
       "ref": 3.0,
       "u_pred": 3.0,
       "u_ref": 1.5,
-      "z": 0.3667151483099656
+      "z": 0.3667151483099656,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 54,
@@ -513,29 +648,32 @@
       "ref": 1.88,
       "u_pred": 0.0085,
       "u_ref": 0.09,
-      "z": 0.6415893874516725
+      "z": 0.6415893874516725,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 57,
       "name": "40Ca+ static alpha0",
       "ref_kind": "theory",
       "domain": "Core",
-      "pred": 76.3,
+      "pred": 76.16257888052395,
       "ref": 76.1,
       "u_pred": 0.30519999999999997,
       "u_ref": 0.5,
-      "z": 0.34142071473294516
+      "z": 0.10682863057838507,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 58,
       "name": "88Sr+ static alpha0",
       "ref_kind": "theory",
       "domain": "Core",
-      "pred": 91.45,
+      "pred": 91.15381682359498,
       "ref": 91.3,
       "u_pred": 0.3658,
       "u_ref": 0.9,
-      "z": 0.1544006252228245
+      "z": -0.15047182555994854,
+      "verify_ref_class": "theoretical"
     },
     {
       "id": 63,
@@ -546,7 +684,8 @@
       "ref": 1.38319,
       "u_pred": 0.0013839,
       "u_ref": 0.0,
-      "z": 0.5130428499168932
+      "z": 0.5130428499168932,
+      "verify_ref_class": "exact_identity"
     },
     {
       "id": 64,
@@ -557,7 +696,8 @@
       "ref": 468.46,
       "u_pred": 4.21398,
       "u_ref": 0.21,
-      "z": -0.056882695490202625
+      "z": -0.056882695490202625,
+      "verify_ref_class": "experimental"
     },
     {
       "id": 65,
@@ -568,7 +708,8 @@
       "ref": 813.428,
       "u_pred": 7.354979999999999,
       "u_ref": 0.001,
-      "z": 0.5155690382504173
+      "z": 0.5155690382504173,
+      "verify_ref_class": "experimental"
     }
   ]
 }

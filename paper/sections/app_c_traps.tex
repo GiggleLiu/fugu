@@ -17,12 +17,12 @@ where $\Delta E_{\mathrm{HFS}}(F) = \frac{1}{2} A_{\mathrm{HFS}}\bigl[F(F+1) - I
 \bigl(H_{P_{j_p}} - E_0(F) \pm \omega_{\mathrm{red}}\bigr) |\psi_{j_p}^{\pm}\rangle = |b_{j_p}(\omega)\rangle
 \label{eq:sternheimer}
 \end{equation}
-via dense LU factorization. Summing both $j_p$ channels and adding the frequency-dependent relativistic core polarizability from Appendix~\ref{app:rpa} yields
+via dense LU factorization. Summing both $j_p$ channels and adding both the frequency-dependent relativistic core polarizability from Appendix~\ref{app:rpa} and the real-frequency core-valence Pauli-blocking counterterm $\Delta\alpha_{\mathrm{vc}}^{\mathrm{RPA}}(\omega)$ from Eq.~\eqref{eq:delta_alpha_vc} yields
 \begin{equation}
-\alpha_0(\omega) = \alpha_1^{\mathrm{core}}(\omega) + \frac{1}{6}\sum_{j_p \in \{1/2, 3/2\}} \Bigl(\langle b_{j_p} | \psi_{j_p}^{+} \rangle + \langle b_{j_p} | \psi_{j_p}^{-} \rangle\Bigr),
+\alpha_0(\omega) = \alpha_1^{\mathrm{core}}(\omega) + \Delta\alpha_{\mathrm{vc}}^{\mathrm{RPA}}(\omega) + \frac{1}{6}\sum_{j_p \in \{1/2, 3/2\}} \Bigl(\langle b_{j_p} | \psi_{j_p}^{+} \rangle + \langle b_{j_p} | \psi_{j_p}^{-} \rangle\Bigr),
 \label{eq:alpha_sternheimer}
 \end{equation}
-where $1/6 = 1/[3(2j_0 + 1)]$ accounts for spherical averaging over $j_0 = 1/2$. Note that Eq.~\eqref{eq:alpha_sternheimer} omits the small core-valence Pauli-blocking counterterm $\Delta\alpha_{\mathrm{vc}}$, evaluated directly in Eq.~\eqref{eq:delta_alpha_vc} and Table~\ref{tab:unscaled_ablation} ($-0.445\,a_0^3$ in $^{87}\text{Rb}$, $-0.847\,a_0^3$ in $^{133}\text{Cs}$, and $-1.653\,a_0^3$ in $^{223}\text{Fr}$; included explicitly inside divalent CI+$GW$ in Appendix~\ref{app:ci_gw}), which forms part of our sub-percent alkali residual budget. Tune-out wavelengths solve $\alpha_0(\omega_{\mathrm{to}}) = 0$ between $D_1$ and $D_2$ via $45$-step bisection to $10^{-12}$ fractional tolerance.
+where $1/6 = 1/[3(2j_0 + 1)]$ accounts for spherical averaging over $j_0 = 1/2$, and taking the antisymmetric frequency combination $\langle b_{j_p} | \psi_{j_p}^{-} \rangle - \langle b_{j_p} | \psi_{j_p}^{+} \rangle$ weighted by the $j_p = 1/2, 3/2$ Wigner $6j$ factors yields the non-zero ground-state circular-light vector polarizability $\alpha_v(\omega)$ ($-14.675\,a_0^3$ for $^{87}\text{Rb}$ $5S_{1/2}$ at $1064\,\mathrm{nm}$, matching four-component $-14.70\,a_0^3$ to $0.17\%$). Table~\ref{tab:unscaled_ablation} tabulates the static $\Delta\alpha_{\mathrm{vc}}^{\mathrm{RPA}}(0)$ shifts explicitly ($-0.445\,a_0^3$ in $^{87}\text{Rb}$, $-0.847\,a_0^3$ in $^{133}\text{Cs}$, and $-1.653\,a_0^3$ in $^{223}\text{Fr}$). Tune-out wavelengths solve $\alpha_0(\omega_{\mathrm{to}}) = 0$ between $D_1$ and $D_2$ via $45$-step bisection to $10^{-12}$ fractional tolerance.
 
 \subsection{Patenotte high-frequency sum-rule subtraction for Rydberg states}
 

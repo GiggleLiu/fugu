@@ -1882,8 +1882,8 @@ def make_fig7():
     ax1_chi.set_xlabel(r"Reduced $\chi^2_{\mathrm{red}}$ (separate scale)", fontsize=8.0, labelpad=2)
     style_ax(ax1_chi, grid_axis="x")
 
-    # Panel (b): Exhaustive, UNCLIPPED empirical z-score coverage audit across all 65 checks!
-    cov = load_json("coverage_audit_65.json")
+    # Panel (b): Exhaustive, UNCLIPPED empirical z-score coverage audit across all 69 checks!
+    cov = load_json("coverage_audit_69.json")
     srows = cov["scalar_rows"]
     counts = cov["counts"]
 
@@ -1922,11 +1922,11 @@ def make_fig7():
             med = float(np.median([r["z"] for r in pts]))
             ax2.plot([med, med], [idx - 0.28, idx + 0.28], color=DARK, lw=1.7, zorder=5)
 
-    # Annotate the sole |z|>1 point (39K static alpha0: z = +1.43) cleanly
+    # Annotate the sole |z|>1 point (39K static alpha0: z = +1.27) cleanly
     ax2.annotate(
-        r"$^{39}\mathrm{K}\;\alpha_0$ ($+1.43\sigma$)",
-        xy=(1.43, 0.05),
-        xytext=(1.12, 1.15),
+        r"$^{39}\mathrm{K}\;\alpha_0$ ($+1.27\sigma$)",
+        xy=(1.27, 0.05),
+        xytext=(1.08, 1.15),
         fontsize=5.8,
         color=BLUE,
         fontweight="bold",
@@ -1944,14 +1944,14 @@ def make_fig7():
     ax2.text(
         0.50,
         0.025,
-        f"65/65 CLI suite (9 exact, 5 struct., 51 scalar)\n"
-        f"{n1}/51 in ±1σ ({100*n1/len(srows):.0f}%), {n2}/51 in ±2σ; rms z = {rms_z:.2f} (heuristic widths)",
+        f"69/69 CLI (9 exact, 5 struct., 4 DCB, 51 scalar)\n"
+        f"{n1}/51 in ±1σ ({100*n1/len(srows):.0f}%), {n2}/51 in ±2σ; rms z = {rms_z:.2f} (allowances)",
         transform=ax2.transAxes,
-        fontsize=5.4,
+        fontsize=4.95,
         color=DARK,
         ha="center",
         va="bottom",
-        bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor=GREEN, lw=0.8, alpha=0.96),
+        bbox=dict(boxstyle="round,pad=0.20", facecolor="white", edgecolor=GREEN, lw=0.8, alpha=0.96),
     )
 
     ax2.set_xlim(-2.25, 2.25)
@@ -1960,11 +1960,11 @@ def make_fig7():
     ax2.set_yticks(np.arange(len(dom_order)))
     ax2.set_yticklabels(dom_labels, fontsize=6.9)
     ax2.invert_yaxis()
-    ax2.set_xlabel(r"Standardized residual $z_i = (\hat{y}_i - y_i)/\sqrt{u_{\mathrm{pred}}^2 + u_{\mathrm{ref}}^2}$")
+    ax2.set_xlabel(r"Standardized residual $z_i = (\hat{y}_i - y_i)/\sqrt{u_{\mathrm{pred}}^2 + u_{\mathrm{ref}}^2}$", fontsize=7.6)
     style_ax(ax2, grid_axis="x")
     panel_label(ax2, "(b)", x=-0.30, y=1.04)
 
-    fig.subplots_adjust(left=0.19, right=0.985, top=0.90, bottom=0.16, wspace=0.48)
+    fig.subplots_adjust(left=0.19, right=0.965, top=0.90, bottom=0.16, wspace=0.48)
     save_fig(fig, "fig7_validation")
 
 
