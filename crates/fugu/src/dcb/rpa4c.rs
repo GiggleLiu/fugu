@@ -6,10 +6,12 @@ mod gaunt;
 
 use std::collections::BTreeMap;
 
+use anyhow::{ensure, Result};
 use colmat::{Col, Mat};
 
 use crate::angular::{ck_j, wigner6j};
-use crate::dcb::bspline::{kappa_from_lj, DiracSpinor};
+use crate::dcb::all_order::CoulombSpace;
+use crate::dcb::bspline::{j_from_kappa, kappa_from_lj, l_from_kappa, DiracSpinor};
 use crate::dcb::dirac_fock::DiracFockAtom;
 use crate::par::*;
 
@@ -70,6 +72,57 @@ impl Rpa4cSolution {
     /// inside the no-pair positive-energy virtual subspace of `df`.
     pub fn solve(df: &DiracFockAtom, rank_l: usize, omega_au: f64) -> Self {
         Self::solve_excluding_active(df, rank_l, omega_au, &[], &BTreeMap::new())
+    }
+
+    /// Solve E1 TDHF in the occupied and virtual spaces of a CC calculation.
+    /// Virtual energies and both radial components come directly from `cs`,
+    /// including the rotated semicanonical FNOs. Core labels in the returned
+    /// channels address the original `df`, for use by `reduced_matrix_element`.
+    pub fn solve_active_e1(
+        df: &DiracFockAtom,
+        cs: &CoulombSpace,
+        omega_au: f64,
+        residual_gaunt: bool,
+    ) -> Result<Self> {
+        ensure!(omega_au.is_finite(), "nonfinite active E1 frequency");
+        let mut core_ids = Vec::with_capacity(cs.core_indices.len());
+        for &id in &cs.core_indices {
+            let c = &cs.orbs[id];
+            let core_id = df
+                .core_orbitals
+                .iter()
+                .position(|d| {
+                    d.n == c.n
+                        && d.kappa == c.kappa
+                        && d.energy_au == c.energy_au
+                        && d.p == c.p
+                        && d.q == c.q
+                })
+                .ok_or_else(|| {
+                    anyhow::anyhow!("active core orbital {id} absent from DF reference")
+                })?;
+            core_ids.push(core_id);
+        }
+        core_ids.sort_unstable();
+        let mut virtuals = BTreeMap::<_, Vec<_>>::new();
+        let nq = df.grid.n_quad();
+        for &id in &cs.virt_indices {
+            let v = &cs.orbs[id];
+            ensure!(v.p.len() == nq && v.q.len() == nq, "active virtual {id} on different grid");
+            virtuals.entry(v.kappa).or_default().push(RpaVirtual {
+                energy_au: v.energy_au,
+                p: &v.p,
+                q: &v.q,
+            });
+        }
+        let mut ws =
+            Rpa4cWorkspace::with_orbitals(df, 1, df.grid.r.clone(), false, &core_ids, virtuals);
+        if residual_gaunt {
+            ws.enable_gaunt();
+        }
+        let solution = ws.solve_real(omega_au, None);
+        ensure!(solution.converged, "active-space E1 TDHF failed to converge");
+        Ok(solution)
     }
 
     /// Solve coupled 4-component TDHF-RPA while excluding excitations from core shells `(n, l)`
@@ -1089,6 +1142,12 @@ struct Rpa4cPairMeta {
 
 type Rpa4cYPairCouplings = Vec<(usize, Vec<(usize, f64)>)>;
 
+struct RpaVirtual<'a> {
+    energy_au: f64,
+    p: &'a [f64],
+    q: &'a [f64],
+}
+
 /// Reusable precomputed workspace for multi-frequency (real `omega` or imaginary `i * xi`)
 /// four-component relativistic TDHF-RPA solves on a converged [`DiracFockAtom`].
 ///
@@ -1100,7 +1159,7 @@ pub struct Rpa4cWorkspace<'a> {
     gaunt: Option<Vec<Vec<gaunt::Coupling>>>,
     df: &'a DiracFockAtom,
     rank_l: usize,
-    virt_by_kap: BTreeMap<i32, Vec<&'a DiracSpinor>>,
+    virt_by_kap: BTreeMap<i32, Vec<RpaVirtual<'a>>>,
     pairs: Vec<Rpa4cPairMeta>,
     radial_field: Vec<f64>,
     magnetic: bool,
@@ -1128,32 +1187,40 @@ impl<'a> Rpa4cWorkspace<'a> {
         radial_field: Vec<f64>,
         magnetic: bool,
     ) -> Self {
+        let virt_by_kap = df
+            .spectrum
+            .iter()
+            .map(|(&kap, spec)| {
+                let occupied = df.n_core_by_kappa.get(&kap).copied().unwrap_or(0);
+                let virtuals = spec
+                    .iter()
+                    .skip(occupied)
+                    .map(|v| RpaVirtual { energy_au: v.energy_au, p: &v.p, q: &v.q })
+                    .collect();
+                (kap, virtuals)
+            })
+            .collect();
+        let core_ids: Vec<usize> = (0..df.core_orbitals.len()).collect();
+        Self::with_orbitals(df, rank_l, radial_field, magnetic, &core_ids, virt_by_kap)
+    }
+
+    fn with_orbitals(
+        df: &'a DiracFockAtom,
+        rank_l: usize,
+        radial_field: Vec<f64>,
+        magnetic: bool,
+        core_ids: &[usize],
+        virt_by_kap: BTreeMap<i32, Vec<RpaVirtual<'a>>>,
+    ) -> Self {
         let nq = df.grid.n_quad();
-        if df.core_orbitals.is_empty() {
-            return Self {
-                gaunt: None,
-                df,
-                rank_l,
-                virt_by_kap: BTreeMap::new(),
-                pairs: Vec::new(),
-                radial_field,
-                magnetic,
-                x_kernels: Vec::new(),
-                y_couplings: Vec::new(),
-            };
-        }
-
-        let mut virt_by_kap: BTreeMap<i32, Vec<&'a DiracSpinor>> = BTreeMap::new();
-        for (&kap, spec) in &df.spectrum {
-            let n_occ = *df.n_core_by_kappa.get(&kap).unwrap_or(&0);
-            virt_by_kap.insert(kap, spec.iter().skip(n_occ).collect());
-        }
-
         let mut pairs: Vec<Rpa4cPairMeta> = Vec::new();
-        for (core_idx, core) in df.core_orbitals.iter().enumerate() {
+        for &core_idx in core_ids {
+            let core = &df.core_orbitals[core_idx];
             for (&kap, virtuals) in &virt_by_kap {
-                let Some(first) = virtuals.first() else { continue };
-                let (lp, jp) = (first.l, first.j);
+                if virtuals.is_empty() {
+                    continue;
+                }
+                let (lp, jp) = (l_from_kappa(kap), j_from_kappa(kap));
                 let c_l = if magnetic {
                     super::hyperfine::m1_angular(kap, core.kappa)
                 } else {
@@ -1170,11 +1237,10 @@ impl<'a> Rpa4cWorkspace<'a> {
 
         let n_pairs = pairs.len();
         let k_max_g = df.g_w.len() - 1;
-        let n_core = df.core_orbitals.len();
         let mut yk_core_cache: BTreeMap<(usize, usize, usize), Vec<f64>> = BTreeMap::new();
-        for a in 0..n_core {
+        for (pos, &a) in core_ids.iter().enumerate() {
             let oa = &df.core_orbitals[a];
-            for b in a..n_core {
+            for &b in &core_ids[pos..] {
                 let ob = &df.core_orbitals[b];
                 let k_lo = oa.l.abs_diff(ob.l);
                 let k_hi = (oa.l + ob.l).min(k_max_g);
@@ -1300,11 +1366,18 @@ impl<'a> Rpa4cWorkspace<'a> {
     /// Include the residual two-body Gaunt interaction on the supplied reference.
     pub fn new_with_gaunt(df: &'a DiracFockAtom, rank_l: usize) -> Self {
         let mut ws = Self::new(df, rank_l);
-        ws.gaunt = Some(
-            ws.pairs
+        ws.enable_gaunt();
+        ws
+    }
+
+    fn enable_gaunt(&mut self) {
+        let df = self.df;
+        let rank_l = self.rank_l;
+        self.gaunt = Some(
+            self.pairs
                 .par_iter()
                 .map(|i| {
-                    ws.pairs
+                    self.pairs
                         .iter()
                         .map(|u| {
                             gaunt::Coupling::new(
@@ -1324,7 +1397,6 @@ impl<'a> Rpa4cWorkspace<'a> {
                 })
                 .collect(),
         );
-        ws
     }
 
     /// Solve exact coupled full-exchange 4c TDHF-RPA for squared frequency `w2`

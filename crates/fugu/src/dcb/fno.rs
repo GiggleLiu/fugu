@@ -446,8 +446,7 @@ pub fn compute_mp2_virtual_rdm_core_subset(
 ) -> (BTreeMap<i32, Mat<f64>>, f64) {
     let layout = VirtLayout::from_cs(cs, l_max);
     let nc = core_ids.len();
-    let max_l_present = cs.orbs.iter().map(|o| o.l).max().unwrap_or(0);
-    let k_coul_max = (2 * max_l_present).min(cs.k_max);
+    let k_coul_max = cs.max_coulomb_multipole();
 
     // Precompute B^(k)_{m, a} (`rk x n_virt`) per active core orbital `a`.
     let b_core: Vec<Vec<Mat<f64>>> = core_ids
@@ -518,8 +517,7 @@ pub fn compute_mp2_virtual_rdm_valence_subset(
     l_max: usize,
 ) -> (BTreeMap<i32, Mat<f64>>, f64) {
     let layout = VirtLayout::from_cs(cs, l_max);
-    let max_l_present = cs.orbs.iter().map(|o| o.l).max().unwrap_or(0);
-    let k_coul_max = (2 * max_l_present).min(cs.k_max);
+    let k_coul_max = cs.max_coulomb_multipole();
     let inv_2jv1 = 1.0 / (2.0 * cs.orbs[v_idx].j + 1.0);
 
     let b_v: Vec<Mat<f64>> = (0..=k_coul_max).map(|k| build_b_vh(cs, &layout, k, v_idx)).collect();
@@ -588,6 +586,17 @@ pub fn build_fno_coulomb_space_from_full(
     df: &DiracFockAtom,
     cs_full: &CoulombSpace,
     cfg: &FnoConfig,
+) -> FnoBasisResult {
+    build_fno_coulomb_space_with_multipoles(df, cs_full, cfg, 2 * cfg.l_max)
+}
+
+/// Project the supplied bare multipoles onto the retained natural orbitals.
+/// An occupied high-l shell can couple through k > 2 l_max(virtual).
+pub(crate) fn build_fno_coulomb_space_with_multipoles(
+    df: &DiracFockAtom,
+    cs_full: &CoulombSpace,
+    cfg: &FnoConfig,
+    max_coulomb_multipole: usize,
 ) -> FnoBasisResult {
     let core_ids: Vec<usize> = cs_full
         .core_indices
@@ -700,24 +709,15 @@ pub fn build_fno_coulomb_space_from_full(
         let n_frozen = cfg.frozen_valence_by_kappa.get(&kap).copied().unwrap_or(0).min(n_full);
         let n_keep_total = cfg.n_virt_keep_per_kappa.max(n_frozen).min(n_full);
 
-        // Emit frozen canonical valence orbitals verbatim at positions `0..n_frozen`.
-        for &oid in &full_ids[..n_frozen] {
-            let ov = &cs_full.orbs[oid];
-            let idx = orbs.len();
-            virt_indices.push(idx);
-            virt_by_kap.entry(kap).or_default().push(idx);
-            orbs.push(ActiveOrb {
-                idx,
-                n: ov.n,
-                l: ov.l,
-                j: ov.j,
-                kappa: ov.kappa,
-                energy_au: ov.energy_au,
-                is_core: false,
-                p: ov.p.clone(),
-                q: ov.q.clone(),
-            });
-        }
+        let mut append_canonical = |ids: &[usize]| {
+            for &id in ids {
+                let idx = orbs.len();
+                virt_indices.push(idx);
+                virt_by_kap.entry(kap).or_default().push(idx);
+                orbs.push(ActiveOrb { idx, ..cs_full.orbs[id].clone() });
+            }
+        };
+        append_canonical(&full_ids[..n_frozen]);
 
         let core_rdm_trace = d_core_map.get(&kap).map(mat_trace).unwrap_or(0.0);
         let valence_rdm_trace = if n_val_used > 0 {
@@ -803,6 +803,31 @@ pub fn build_fno_coulomb_space_from_full(
         let retained_trace_fraction =
             if tot_sec_tr > 1.0e-30 { kept_sec_tr / tot_sec_tr } else { 1.0 };
 
+        channels.insert(
+            kap,
+            FnoChannelReport {
+                kappa: kap,
+                l,
+                j,
+                n_full,
+                n_frozen,
+                n_kept_secondary: n_kept_sec,
+                n_kept_total: n_frozen + n_kept_sec,
+                secondary_eigenvalues,
+                retained_trace_fraction,
+                core_rdm_trace,
+                valence_rdm_trace,
+            },
+        );
+
+        // A full-rank secondary projector is the identity. The canonical Fock
+        // eigenvectors are already semicanonical; diagonalizing them again mixes
+        // roundoff from the high-energy continuum into the low-energy orbitals.
+        if n_kept_sec == n_sec {
+            append_canonical(&full_ids[n_frozen..]);
+            continue;
+        }
+
         // Retain top `n_kept_sec` natural orbitals `U_keep` (`n_sec x n_kept_sec`) and
         // semi-canonicalize the projected canonical Fock matrix `F_tilde = U_keep^T diag(eps) U_keep`.
         let mut u_keep = Mat::<f64>::zeros(n_sec, n_kept_sec);
@@ -862,23 +887,6 @@ pub fn build_fno_coulomb_space_from_full(
                 q: crate::linalg::mat_col_as_slice(&q_fno, col_idx).to_vec(),
             });
         }
-
-        channels.insert(
-            kap,
-            FnoChannelReport {
-                kappa: kap,
-                l,
-                j,
-                n_full,
-                n_frozen,
-                n_kept_secondary: n_kept_sec,
-                n_kept_total: n_frozen + n_kept_sec,
-                secondary_eigenvalues,
-                retained_trace_fraction,
-                core_rdm_trace,
-                valence_rdm_trace,
-            },
-        );
     }
 
     let cs_fno = CoulombSpace::build_from_parts(
@@ -888,7 +896,7 @@ pub fn build_fno_coulomb_space_from_full(
         virt_indices,
         core_by_kap,
         virt_by_kap,
-        2 * cfg.l_max,
+        max_coulomb_multipole,
         cfg.kernel_rank_tol,
     );
 

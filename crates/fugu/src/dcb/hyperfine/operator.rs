@@ -114,12 +114,19 @@ pub fn reduced_m1(
         return 0.0;
     }
     let field = radial_weights(df, model);
-    angular
-        * field
-            .iter()
-            .enumerate()
-            .map(|(i, f)| df.grid.w[i] * f * (a.p[i] * b.q[i] + a.q[i] * b.p[i]))
-            .sum::<f64>()
+    angular * radial_integral(df, &field, (&a.p, &a.q), (&b.p, &b.q))
+}
+
+/// Radial part of the M1 tensor for a fixed magnetization field on the DF grid.
+pub(super) fn radial_integral(
+    df: &DiracFockAtom,
+    field: &[f64],
+    a: (&[f64], &[f64]),
+    b: (&[f64], &[f64]),
+) -> f64 {
+    let (pa, qa) = a;
+    let (pb, qb) = b;
+    field.iter().enumerate().map(|(i, f)| df.grid.w[i] * f * (pa[i] * qb[i] + qa[i] * pb[i])).sum()
 }
 
 /// Convert the diagonal electronic tensor to the signed A/h in MHz for

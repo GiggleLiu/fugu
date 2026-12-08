@@ -82,11 +82,15 @@ pub use dcb::cache::{
     DCB_CACHE_SCHEMA_VERSION,
 };
 pub use dcb::ci_mbpt::{
-    solve_divalent_clock_4c, solve_sector_1o_with_open_core, CiSectorSolution, CiValenceOrbital,
-    DivalentCiConfig, DivalentCiSpace, DivalentClock4cConfig, DivalentClock4cResult,
-    OpenCore3p1hCsf,
+    solve_divalent_clock_4c, solve_sector_1o_with_open_core, try_solve_divalent_clock_4c,
+    CiSectorSolution, CiValenceOrbital, DivalentCiConfig, DivalentCiSpace, DivalentClock4cConfig,
+    DivalentClock4cResult, OpenCore3p1hCsf,
 };
 pub use dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
+pub use dcb::ip_ccsd::{
+    solve_cbs_ip_ccsd_core_holes, solve_ip_eom_ccsd, CbsIpHoleConfig, CbsIpHoleState, IpHoleState,
+    IpPairAmplitude,
+};
 pub use dcb::mqdt_bloch::{
     AbInitioDivalentLevel, BlochMqdtEval, BlochMqdtSector, DivalentBlochMqdtWorkspace, MqdtChannel,
 };

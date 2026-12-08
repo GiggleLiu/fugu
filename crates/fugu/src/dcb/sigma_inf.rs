@@ -1448,42 +1448,7 @@ impl SigmaInfEngine {
         let de_l_extrap = self.high_l_extrapolation_shift(v_idx, e_curr);
         let e_final = e_curr + de_l_extrap;
 
-        // Reconstruct converged Brueckner spinor `(P, Q)` on `df.grid`
-        let nq = df.grid.n_quad();
-        let n_occ = *df.n_core_by_kappa.get(&kappa).unwrap_or(&0);
-        let spec = &df.spectrum[&kappa];
-        let mut p = vec![0.0; nq];
-        let mut q = vec![0.0; nq];
-        let mut dp_plus = vec![0.0; nq];
-        let mut dq_minus = vec![0.0; nq];
-        let dkb_dim = spec[n_occ].coeffs.len();
-        let mut dkb_coeffs = vec![0.0; dkb_dim];
-        for i in 0..n_b {
-            let c = coeffs[i];
-            let sp = &spec[n_occ + i];
-            for iq in 0..nq {
-                p[iq] += c * sp.p[iq];
-                q[iq] += c * sp.q[iq];
-                dp_plus[iq] += c * sp.dp_plus[iq];
-                dq_minus[iq] += c * sp.dq_minus[iq];
-            }
-            for k in 0..dkb_dim {
-                dkb_coeffs[k] += c * sp.coeffs[k];
-            }
-        }
-
-        let spinor = DiracSpinor {
-            n: ov.n,
-            kappa,
-            l: ov.l,
-            j: ov.j,
-            energy_au: e_final,
-            p,
-            q,
-            dp_plus,
-            dq_minus,
-            coeffs: dkb_coeffs,
-        };
+        let spinor = self.expand_brueckner_spinor(df, orb_ids, &coeffs, val_order, e_final);
 
         Some(BruecknerState {
             n: ov.n,
@@ -1507,9 +1472,7 @@ impl SigmaInfEngine {
     /// `val_order` matches `e_target_au`, and return ALL `n_b` orthonormal Brueckner spinors in that
     /// channel together with `lambda`.
     ///
-    /// Because the `n_b` eigenvectors form an orthogonal rotation of `df.spectrum[kappa][n_occ..n_occ+n_b]`,
-    /// the returned spinors are mutually orthonormal and strictly orthogonal to both core orbitals
-    /// `0..n_occ` and higher continuum orbitals `n_occ+n_b..`.
+    /// The spinors remain in the span of the selected Coulomb-space virtuals.
     pub fn solve_brueckner_spectrum_to_target(
         &self,
         df: &DiracFockAtom,
@@ -1517,6 +1480,19 @@ impl SigmaInfEngine {
         val_order: usize,
         e_target_au: f64,
     ) -> Option<(Vec<DiracSpinor>, f64)> {
+        let (spec, scale, _) = self.matched_spectrum(df, kappa, val_order, e_target_au)?;
+        Some((spec, scale))
+    }
+
+    /// Also return the actual Dyson eigenvalue defect before assigning the
+    /// spectroscopic pole energy. A truncated basis can saturate the scale.
+    fn matched_spectrum(
+        &self,
+        df: &DiracFockAtom,
+        kappa: i32,
+        val_order: usize,
+        e_target_au: f64,
+    ) -> Option<(Vec<DiracSpinor>, f64, f64)> {
         let virt_list = self.cs.virt_by_kap.get(&kappa)?;
         let n_b = virt_list.len().min(self.cfg.n_brueckner_orbs);
         if val_order >= n_b {
@@ -1537,7 +1513,7 @@ impl SigmaInfEngine {
             if sig_raw[(val_order, val_order)].abs() > 1.0e-9 {
                 lam = ((e_target_au - e0) / sig_raw[(val_order, val_order)]).clamp(0.5, 1.5);
             }
-            for _ in 0..8 {
+            for iteration in 0..8 {
                 let mut h_br = sig_raw.clone();
                 for i in 0..n_b {
                     for j in 0..n_b {
@@ -1550,54 +1526,90 @@ impl SigmaInfEngine {
                 eig_vals = ev;
                 eig_vecs = evec;
                 let de_cur = e_cur - e0;
-                if (e_cur - e_target_au).abs() < 1.0e-7 || de_cur.abs() < 1.0e-9 {
+                if (e_cur - e_target_au).abs() < 1.0e-7 || de_cur.abs() < 1.0e-9 || iteration == 7 {
                     break;
                 }
                 lam = (lam * (e_target_au - e0) / de_cur).clamp(0.5, 1.5);
             }
         }
 
-        let nq = df.grid.n_quad();
-        let n_occ = *df.n_core_by_kappa.get(&kappa).unwrap_or(&0);
-        let spec = &df.spectrum[&kappa];
-        let dkb_dim = spec[n_occ].coeffs.len();
-
         let mut out = Vec::with_capacity(n_b);
         for col in 0..n_b {
             let sign = if eig_vecs[(col, col)] >= 0.0 { 1.0 } else { -1.0 };
-            let mut p = vec![0.0; nq];
-            let mut q = vec![0.0; nq];
-            let mut dp_plus = vec![0.0; nq];
-            let mut dq_minus = vec![0.0; nq];
-            let mut dkb_coeffs = vec![0.0; dkb_dim];
-            for i in 0..n_b {
-                let c = sign * eig_vecs[(i, col)];
-                let sp = &spec[n_occ + i];
-                for iq in 0..nq {
-                    p[iq] += c * sp.p[iq];
-                    q[iq] += c * sp.q[iq];
-                    dp_plus[iq] += c * sp.dp_plus[iq];
-                    dq_minus[iq] += c * sp.dq_minus[iq];
-                }
-                for k in 0..dkb_dim {
-                    dkb_coeffs[k] += c * sp.coeffs[k];
-                }
-            }
-            let ob = &self.cs.orbs[orb_ids[col]];
-            out.push(DiracSpinor {
-                n: ob.n,
-                kappa,
-                l: ob.l,
-                j: ob.j,
-                energy_au: if col == val_order { e_target_au } else { eig_vals[col] },
-                p,
-                q,
-                dp_plus,
-                dq_minus,
-                coeffs: dkb_coeffs,
-            });
+            let coeffs: Vec<_> = (0..n_b).map(|i| sign * eig_vecs[(i, col)]).collect();
+            let energy = if col == val_order { e_target_au } else { eig_vals[col] };
+            out.push(self.expand_brueckner_spinor(df, orb_ids, &coeffs, col, energy));
         }
-        Some((out, lam))
+        Some((out, lam, eig_vals[val_order] - e_target_au))
+    }
+
+    pub(super) fn checked_principal_spectrum(
+        &self,
+        df: &DiracFockAtom,
+        kappa: i32,
+        target: f64,
+    ) -> Result<(Vec<DiracSpinor>, f64)> {
+        let (spec, scale, defect) = self
+            .matched_spectrum(df, kappa, 0, target)
+            .ok_or_else(|| anyhow::anyhow!("missing principal κ={kappa}"))?;
+        anyhow::ensure!(
+            defect.abs() < 1e-7,
+            "Brueckner energy match failed for κ={kappa}: λ={scale}, E−target={defect:e} Ha"
+        );
+        Ok((spec, scale))
+    }
+
+    /// The Dyson eigenvector is expressed in the orbitals of `self.cs`, including
+    /// semi-canonical FNOs. Their ordinal indices need not label DF eigenstates.
+    fn expand_brueckner_spinor(
+        &self,
+        df: &DiracFockAtom,
+        ids: &[usize],
+        amplitudes: &[f64],
+        order: usize,
+        energy_au: f64,
+    ) -> DiracSpinor {
+        let reference = &self.cs.orbs[ids[order]];
+        let spectrum = &df.spectrum[&reference.kappa];
+        let n_occ = df.n_core_by_kappa.get(&reference.kappa).copied().unwrap_or(0);
+        let virtuals = &spectrum[n_occ..];
+        let nq = df.grid.n_quad();
+        let mut p = vec![0.; nq];
+        let mut q = vec![0.; nq];
+        for (&id, &a) in ids.iter().zip(amplitudes) {
+            let orbital = &self.cs.orbs[id];
+            for j in 0..nq {
+                p[j] += a * orbital.p[j];
+                q[j] += a * orbital.q[j];
+            }
+        }
+        // Recover derivatives and DKB coefficients from the same radial vector.
+        let mut dp_plus = vec![0.; nq];
+        let mut dq_minus = vec![0.; nq];
+        let mut coeffs = vec![0.; virtuals[0].coeffs.len()];
+        for sp in virtuals {
+            let overlap: f64 =
+                (0..nq).map(|j| df.grid.w[j] * (sp.p[j] * p[j] + sp.q[j] * q[j])).sum();
+            for j in 0..nq {
+                dp_plus[j] += overlap * sp.dp_plus[j];
+                dq_minus[j] += overlap * sp.dq_minus[j];
+            }
+            for (c, v) in coeffs.iter_mut().zip(&sp.coeffs) {
+                *c += overlap * v;
+            }
+        }
+        DiracSpinor {
+            n: reference.n,
+            kappa: reference.kappa,
+            l: reference.l,
+            j: reference.j,
+            energy_au,
+            p,
+            q,
+            dp_plus,
+            dq_minus,
+            coeffs,
+        }
     }
 
     /// Solve the all-order Dyson Brueckner orbital `(F_kappa + lambda * Sigma^(inf)_kappa(e_target)) psi = e_target psi`
@@ -3383,15 +3395,18 @@ impl EnergyMatched4cMonovalent {
             input.e_p3_au
         );
         let eng = SigmaInfEngine::build(df, sigma_cfg.clone());
-        let (br_s, lambda_s) = eng
-            .solve_brueckner_state_to_target(df, -1, 0, input.e_s_au)
-            .ok_or_else(|| anyhow::anyhow!("4c Brueckner s1/2 solve failed for Z={}", df.cfg.z))?;
-        let (br_p1_spec, lambda_p1) = eng
-            .solve_brueckner_spectrum_to_target(df, 1, 0, input.e_p1_au)
-            .ok_or_else(|| anyhow::anyhow!("4c Brueckner p1/2 solve failed for Z={}", df.cfg.z))?;
-        let (br_p3_spec, lambda_p3) = eng
-            .solve_brueckner_spectrum_to_target(df, -2, 0, input.e_p3_au)
-            .ok_or_else(|| anyhow::anyhow!("4c Brueckner p3/2 solve failed for Z={}", df.cfg.z))?;
+        Self::build_from_engine(df, &eng, input)
+    }
+
+    pub(super) fn build_from_engine(
+        df: &DiracFockAtom,
+        eng: &SigmaInfEngine,
+        input: EnergyMatched4cInput,
+    ) -> Result<Self> {
+        let (mut br_s_spec, lambda_s) = eng.checked_principal_spectrum(df, -1, input.e_s_au)?;
+        let br_s = br_s_spec.swap_remove(0);
+        let (br_p1_spec, lambda_p1) = eng.checked_principal_spectrum(df, 1, input.e_p1_au)?;
+        let (br_p3_spec, lambda_p3) = eng.checked_principal_spectrum(df, -2, input.e_p3_au)?;
 
         let ws = Rpa4cWorkspace::new(df, 1);
         let rpa0 = ws.solve_real(0.0, None);

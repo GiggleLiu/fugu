@@ -9,6 +9,7 @@ pub mod ci_mbpt;
 pub mod dirac_fock;
 pub mod fno;
 pub mod hyperfine;
+pub mod ip_ccsd;
 pub mod mqdt_bloch;
 pub mod nucleus;
 pub mod qed;

@@ -21,8 +21,8 @@ use crate::dcb::qed::{QedConfig, QedPotentialsOnGrid};
 pub struct DcbConfig {
     /// Nuclear charge `Z`.
     pub z: u32,
-    /// Asymptotic net core charge `z_net` (`1` for neutral alkalis, `2` for singly charged ions
-    /// or `V^{N-2}` divalent cores).
+    /// Asymptotic net core charge. Use zero for a neutral closed-shell reference,
+    /// one for an alkali core, or two for a divalent atom’s doubly charged core.
     pub z_net: u32,
     /// Spherical nuclear charge model (two-parameter Fermi or point).
     pub nuclear: NuclearModel,
@@ -128,20 +128,17 @@ pub fn validate_closed_core(z: u32, z_net: u32) -> Result<Vec<(usize, usize, f64
     if z == 0 {
         return Err("nuclear charge Z must be >= 1".to_string());
     }
-    if z_net == 0 {
-        return Err("net asymptotic charge Z_net must be >= 1".to_string());
-    }
     if z < z_net {
         return Err(format!(
             "nuclear charge Z={z} is smaller than Z_net={z_net} (ion_charge={})",
-            z_net - 1
+            i64::from(z_net) - 1
         ));
     }
     let n_core = z - z_net;
     if !VALID_CLOSED_CORE_ELECTRONS.contains(&n_core) {
         let mut msg = format!(
             "Z={z} with Z_net={z_net} (ion_charge={}) leaves {n_core} core electrons, which is not a supported closed-shell core (supported core electron counts: {VALID_CLOSED_CORE_ELECTRONS:?})",
-            z_net - 1
+            i64::from(z_net) - 1
         );
         if n_core > 0 && VALID_CLOSED_CORE_ELECTRONS.contains(&(n_core - 1)) {
             msg.push_str(&format!(
@@ -960,6 +957,12 @@ mod tests {
                 assert!((b1_p3 - 19.0).abs() < 4.0, "Fr 7p3/2 B^(1) = {b1_p3:+.2} cm^-1 (ref +19)");
             }
         }
+    }
+
+    #[test]
+    fn neutral_helium_closed_shell_reference() {
+        assert_eq!(validate_closed_core(2, 0).unwrap(), [(1, 0, 0.5, -1)]);
+        assert!(validate_closed_core(3, 0).is_err());
     }
 
     #[test]

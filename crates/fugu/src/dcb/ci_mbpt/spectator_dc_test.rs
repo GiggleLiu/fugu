@@ -63,7 +63,7 @@ fn mg24_correlated_pair_static_schur_counterterm() {
             ..DivalentCiConfig::default()
         },
     );
-    let ws = OpenCoreWorkspace::build(&df, &eng, &ci, &[(2, 0), (2, 1)]).unwrap();
+    let ws = OpenCoreWorkspace::build(&df, &eng, &ci, &[(2, 0), (2, 1)], None).unwrap();
     let e0 = ci.solve_sector(0, 0).energies_au[0];
     let parents = [-1, 1, -2].map(|kap| ci.target_orbital(kap).unwrap().id);
     let (rows, q, h, b) = assemble_sector_1o_open_core_ab(&eng, &ci, &ws, &parents, None);

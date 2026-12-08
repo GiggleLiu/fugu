@@ -235,3 +235,182 @@ fn isotope_hyperfine_benchmark() {
     }
     assert!(failed_levels.is_empty(), "failed convergence or sign: {failed_levels:?}");
 }
+
+#[test]
+fn lithium_composite_hyperfine_uses_the_fno_tail_once() {
+    use super::compute_hfs_a_4c_ccsd;
+    use crate::dcb::all_order::LccsdConfig;
+
+    let mut cfg = DcbConfig::standard(3, Some(7), 1);
+    cfg.r_max = 35.0;
+    cfg.n_spans = 30;
+    cfg.order_k = 8;
+    cfg.n_gauss = 9;
+    cfg.l_max = 3;
+    let df = DiracFockAtom::solve(cfg);
+    let full = SigmaInfEngine::build(
+        &df,
+        SigmaInfConfig {
+            l_max: 3,
+            n_virt_per_kappa: 19,
+            n_brueckner_orbs: 16,
+            n_omega: 12,
+            extrapolate_l_max: false,
+            ..Default::default()
+        },
+    );
+    let cc = LccsdConfig { l_max: 2, n_virt_per_kappa: 9, k_max: 4, ..Default::default() };
+    let values = compute_hfs_a_4c_ccsd(
+        &df,
+        &full,
+        &[(-1, 0)],
+        &cc,
+        1.5,
+        3.256427,
+        UniformBall::from_nuclear_model(&df.cfg.nuclear),
+    )
+    .unwrap();
+    let a = &values[0];
+    let tail = a.full.a_brueckner_rpa_znorm_mhz - a.active.a_brueckner_rpa_znorm_mhz;
+    assert_eq!(a.core_shells, 1);
+    // A triples correction applied only to the reported energy cannot change
+    // the bare-to-valence-single M1 block.
+    assert!((a.sdpt.tensor.blocks[0][3] - a.lccsd.tensor.blocks[0][3]).abs() > 1e-12);
+    assert!(tail.abs() > 0.01);
+    for method in [&a.lccsd, &a.sdpt, &a.ccsd] {
+        assert!((method.cbs_mhz - method.fno_mhz - tail).abs() < 1e-10);
+    }
+    eprintln!(
+        "Li compact CCSD: FNO={:.6} tail={tail:+.6} CBS={:.6} MHz",
+        a.ccsd.fno_mhz, a.ccsd.cbs_mhz
+    );
+    assert!((a.ccsd.cbs_mhz / 401.752 - 1.0).abs() < 0.01);
+}
+
+fn composite_full_atom(atom: &Isotope) -> (DiracFockAtom, SigmaInfEngine) {
+    let mut cfg = DcbConfig::standard(atom.z, Some(atom.mass), atom.net_core_charge);
+    cfg.r_max = 45.0;
+    cfg.n_spans = 36;
+    cfg.order_k = 8;
+    cfg.n_gauss = 10;
+    cfg.l_max = 5;
+    let df = DiracFockAtom::solve(cfg);
+    let all_virtuals = df
+        .spectrum
+        .iter()
+        .map(|(k, orbitals)| orbitals.len() - df.n_core_by_kappa.get(k).copied().unwrap_or(0))
+        .max()
+        .unwrap();
+    let full = SigmaInfEngine::build(
+        &df,
+        SigmaInfConfig {
+            l_max: 5,
+            // Both the self-energy sums and the Dyson external legs span
+            // every positive-energy DF virtual in these partial waves.
+            n_virt_per_kappa: all_virtuals,
+            n_brueckner_orbs: all_virtuals,
+            n_omega: 16,
+            core_min_energy_au: None,
+            extrapolate_l_max: false,
+            ..Default::default()
+        },
+    );
+    (df, full)
+}
+
+fn run_composite(
+    atom: &Isotope,
+    df: &DiracFockAtom,
+    full: &SigmaInfEngine,
+    space: &str,
+    states: &[(i32, usize)],
+    cfg: &crate::dcb::all_order::LccsdConfig,
+) -> anyhow::Result<()> {
+    use super::compute_hfs_a_4c_ccsd;
+    let results = compute_hfs_a_4c_ccsd(
+        df,
+        full,
+        states,
+        cfg,
+        atom.spin,
+        atom.moment_nm,
+        UniformBall::from_nuclear_model(&df.cfg.nuclear),
+    )?;
+    for level in &results {
+        let &(label, _, experiment) =
+            atom.levels.iter().find(|&&(_, k, _)| k == level.kappa).unwrap();
+        let f = &level.full;
+        let a = &level.active;
+        eprintln!("HFS {space} {} {label} cores={} virtuals={} cut={:.5} exp={experiment:.5} DF={:.6} full={:.6} active={:.6} full_RPA={:.6} active_RPA={:.6} LCCSD={:.6} SDpT={:.6} CCSD={:.6}",
+            atom.species, level.core_shells, level.virtual_shells, cfg.core_min_energy_au.unwrap_or(f64::NEG_INFINITY),
+            f.a_df_mhz, f.a_brueckner_rpa_znorm_mhz, a.a_brueckner_rpa_znorm_mhz,
+            f.a_rpa_mhz, a.a_rpa_mhz, level.lccsd.cbs_mhz, level.sdpt.cbs_mhz, level.ccsd.cbs_mhz);
+        for (method, r) in [("LCCSD", &level.lccsd), ("SDpT", &level.sdpt), ("CCSD", &level.ccsd)] {
+            eprintln!("HFSmethod {space} {} {label} {method} fno={:.6} cbs={:.6} err={:+.5} sr={:+.6} Nfac={:.9} core_res={:.3e} val_res={:.3e}", atom.species, r.fno_mhz, r.cbs_mhz,
+                100.0*(r.cbs_mhz/experiment - 1.0), r.sr.total_mhz(), r.tensor.norm_factor, r.core_residual, r.valence_residual);
+        }
+        for (order, sr) in [("V2", &level.sr_second_order), ("CCSD", &level.ccsd.sr)] {
+            eprintln!("HFSsr {space} {} {label} {order} S2p={:+.6} S2h={:+.6} T2p={:+.6} T2h={:+.6} sum={:+.6}", atom.species,
+                sr.s2_particle_mhz, sr.s2_hole_mhz, sr.t2_particle_mhz, sr.t2_hole_mhz, sr.total_mhz());
+        }
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "heavy 11-level CBS-CCSD hyperfine benchmark"]
+fn isotope_cbs_ccsd_hyperfine_benchmark() {
+    use crate::dcb::all_order::{outer_core_energy_cutoff, LccsdConfig};
+    let mut failures = Vec::new();
+    for atom in ISOTOPES {
+        let (df, full) = composite_full_atom(atom);
+        let states: Vec<_> = atom.levels.iter().map(|&(_, k, _)| (k, 0)).collect();
+        let cfg = LccsdConfig {
+            l_max: 4,
+            k_max: 8,
+            n_virt_per_kappa: 12,
+            max_iters: 80,
+            tol: 1e-7,
+            core_min_energy_au: outer_core_energy_cutoff(&df, 5),
+            ..Default::default()
+        };
+        if let Err(err) = run_composite(atom, &df, &full, "main", &states, &cfg) {
+            eprintln!("HFS {} failed: {err}", atom.species);
+            failures.push(format!("{}: {err}", atom.species));
+        }
+    }
+    assert!(failures.is_empty(), "{failures:?}");
+}
+
+#[test]
+#[ignore = "core-shell convergence of sodium and rubidium hyperfine constants"]
+fn cbs_hyperfine_core_shell_convergence() {
+    use crate::dcb::all_order::{outer_core_energy_cutoff, LccsdConfig};
+    for atom in ISOTOPES.iter().filter(|a| a.z == 11 || a.z == 37) {
+        let (df, full) = composite_full_atom(atom);
+        let states: Vec<_> = atom.levels.iter().map(|&(_, k, _)| (k, 0)).collect();
+        // Sodium has only four occupied relativistic subshells; include a
+        // three-subshell case to remove its 1s shell explicitly.
+        let mut cuts = vec![
+            ("five", outer_core_energy_cutoff(&df, 5)),
+            ("eight", outer_core_energy_cutoff(&df, 8)),
+            ("minus60", Some(-60.0)),
+            ("all", None),
+        ];
+        if atom.z == 11 {
+            cuts = vec![("three", outer_core_energy_cutoff(&df, 3)), ("all", None)];
+        }
+        for (name, cut) in cuts {
+            let cfg = LccsdConfig {
+                l_max: 3,
+                k_max: 6,
+                n_virt_per_kappa: 8,
+                core_min_energy_au: cut,
+                max_iters: 80,
+                tol: 1e-7,
+                ..Default::default()
+            };
+            run_composite(atom, &df, &full, name, &states, &cfg).unwrap();
+        }
+    }
+}

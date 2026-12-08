@@ -1,8 +1,18 @@
 //! Four-component magnetic-dipole hyperfine constants for a single valence electron.
 
+mod active_response;
+mod ccsd;
+mod composite;
 mod operator;
+pub use active_response::compute_hfs_a_active;
+pub use ccsd::{m1_ccsd_blocks, reduced_m1_matrix, M1CcsdBlocks};
+pub use composite::{
+    compute_hfs_a_4c_ccsd, CbsHyperfineLevel, CbsHyperfineMethod, StructureRadiation,
+};
 pub use operator::{a_mhz, reduced_m1, NuclearMagnetizationModel, UniformBall};
 
+#[cfg(test)]
+pub(super) mod ccsd_oracle;
 #[cfg(test)]
 mod oracle;
 

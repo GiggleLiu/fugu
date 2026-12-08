@@ -28,7 +28,7 @@ fn phase(n: i32) -> f64 {
 
 /// <Ω_a|C^k_q|Ω_b>, summing the two Pauli spin components at fixed m_a and m_b.
 /// For spin_flip, sum the ↑↓ and ↓↑ orbital integrals, each with its own q.
-fn spin_angular(ka: i32, ma2: i32, kb: i32, mb2: i32, k: usize, spin_flip: bool) -> f64 {
+pub(super) fn spin_angular(ka: i32, ma2: i32, kb: i32, mb2: i32, k: usize, spin_flip: bool) -> f64 {
     let (la, lb) = (l_from_kappa(ka), l_from_kappa(kb));
     let gaunt_scale = (((2 * la + 1) * (2 * lb + 1)) as f64).sqrt()
         * wigner3j(la as f64, k as f64, lb as f64, 0.0, 0.0, 0.0);

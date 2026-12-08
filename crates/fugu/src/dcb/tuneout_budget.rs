@@ -6,7 +6,7 @@ use anyhow::{ensure, Result};
 
 use super::bspline::DiracSpinor;
 use super::dirac_fock::DiracFockAtom;
-use super::rpa4c::Rpa4cWorkspace;
+use super::rpa4c::{Rpa4cSolution, Rpa4cWorkspace};
 use super::sigma_inf::{EnergyMatched4cMonovalent, SigmaInfEngine};
 use crate::angular::wigner6j;
 use crate::constants::omega_au_to_wavelength_nm;
@@ -188,6 +188,16 @@ impl EnergyMatched4cMonovalent {
         ws: &Rpa4cWorkspace,
         opts: &TuneOutOptions,
     ) -> Result<TuneOutRow> {
+        self.tune_out_with_principal(df, ws, opts, |_, _| {})
+    }
+
+    fn tune_out_with_principal(
+        &self,
+        df: &DiracFockAtom,
+        ws: &Rpa4cWorkspace,
+        opts: &TuneOutOptions,
+        mut update: impl FnMut(&Rpa4cSolution, &mut [DipolePole; 2]),
+    ) -> Result<TuneOutRow> {
         ensure!(
             ws.is_dipole_for(df),
             "tune-out requires an E1 workspace on the supplied DF reference"
@@ -219,9 +229,10 @@ impl EnergyMatched4cMonovalent {
         for _ in 0..48 {
             let (pol, rpa, terms) =
                 self.resolved_real_frequency(df, ws, w, opts.ground_shift_au, warm.as_ref())?;
-            warm = Some(rpa);
             let mut principal_alpha_au = [0.; 2];
             let mut principal = terms.principal;
+            update(&rpa, &mut principal);
+            warm = Some(rpa);
             let mut slope = 0.;
             for (k, pole) in principal.iter_mut().enumerate() {
                 pole.even_au = pole.even_au * (1. + opts.norm_delta[k]) + opts.vertex_au[k];
@@ -411,7 +422,7 @@ pub(crate) mod tests {
         TuneOutOptions { ground_shift_au, ..Default::default() }
     }
 
-    fn resolved_options(m: &Measurement, f: Option<usize>) -> TuneOutOptions {
+    pub(super) fn resolved_options(m: &Measurement, f: Option<usize>) -> TuneOutOptions {
         TuneOutOptions {
             excited_hfs: f.map(|f| ExcitedHyperfine {
                 nuclear_spin: m.nuclear_spin,
@@ -670,3 +681,14 @@ pub(crate) mod tests {
 mod cc_diagnostics;
 #[cfg(test)]
 mod sensitivity;
+
+pub mod cbs_ccsd_dipole;
+
+#[cfg(test)]
+mod active_rpa_tests;
+
+#[cfg(test)]
+mod fno_dipoles;
+
+#[cfg(test)]
+mod dynamic_cc_tests;

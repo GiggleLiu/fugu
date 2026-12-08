@@ -13,6 +13,11 @@
 //! Every angular phase and symmetry factor is verified to `< 1e-11` against a direct,
 //! zero-angular-reduction spin-orbital Wick-contraction LCCSD oracle in unit tests.
 
+mod principal_dipoles;
+pub use principal_dipoles::{
+    principal_cc_dipoles, visit_principal_cc_dipoles, PrincipalCcDipoles, PrincipalCcMethod,
+};
+
 use std::collections::BTreeMap;
 
 use crate::par::*;
@@ -689,6 +694,12 @@ impl CoulombSpace {
     pub fn rank(&self, k: usize) -> usize {
         self.ranks.get(k).copied().unwrap_or(0)
     }
+
+    /// Highest bare Coulomb multipole in this space. Exchange recoupling can
+    /// produce amplitudes up to the separate, larger `k_max`.
+    pub(crate) fn max_coulomb_multipole(&self) -> usize {
+        self.b_tensors.len().saturating_sub(1)
+    }
 }
 
 /// Dense storage for reduced doubles `rho_k(m, n, h1, h2)` indexed by `(k, h1_pos, h2_pos, m_pos, n_pos)`.
@@ -739,9 +750,9 @@ pub(crate) struct PhBlock {
     /// Active `(i_core, i_virt)` pairs matching `|j_v - j_c| <= k <= j_v + j_c` and `(l_v + l_c) % 2 == parity`.
     rows: Vec<(usize, usize)>,
     /// Lookup `row_of[i_core * nv + i_virt] -> compact index` (`usize::MAX` if inactive).
-    row_of: Vec<usize>,
+    pub(super) row_of: Vec<usize>,
     /// Compact `n_act x n_act` PH matrix `(-1)^{j_c+j_r+k+1}/(2k+1) * X_tilde_k(m, c; a, r)`.
-    mat: Mat<f64>,
+    pub(super) mat: Mat<f64>,
 }
 
 /// Converged core LCCSD amplitudes `T = T_1 + T_2`.
@@ -1648,10 +1659,17 @@ impl DiisMixer {
 /// least-bound closed core subshells (e.g. `4s, 4p, 3d` on Rb/Sr+; `5s, 5p, 4d` on Cs/Ba+;
 /// `6s, 6p, 5d` on Fr/Ra+). Returns `None` when the atom has `<= max_outer_shells` core subshells.
 pub fn outer_core_energy_cutoff(df: &DiracFockAtom, max_outer_shells: usize) -> Option<f64> {
-    if df.core_orbitals.len() <= max_outer_shells || max_outer_shells == 0 {
+    outer_core_cutoff_from_energies(df.core_orbitals.iter().map(|o| o.energy_au), max_outer_shells)
+}
+
+pub(crate) fn outer_core_cutoff_from_energies(
+    energies: impl ExactSizeIterator<Item = f64>,
+    max_outer_shells: usize,
+) -> Option<f64> {
+    if energies.len() <= max_outer_shells || max_outer_shells == 0 {
         return None;
     }
-    let mut energies: Vec<f64> = df.core_orbitals.iter().map(|o| o.energy_au).collect();
+    let mut energies: Vec<f64> = energies.collect();
     // Sort descending (least bound first)
     energies.sort_by(|a, b| b.total_cmp(a));
     // Place cutoff strictly between the last retained outer shell and the first frozen deep shell,
@@ -3116,7 +3134,7 @@ impl T1CoulombFactors {
     }
 
     #[inline]
-    fn x_k(&self, k: usize, p: usize, q: usize, r: usize, s: usize) -> f64 {
+    pub(super) fn x_k(&self, k: usize, p: usize, q: usize, r: usize, s: usize) -> f64 {
         let (Some(bpr), Some(bqs)) = (self.b_factor(k, p, r), self.b_factor(k, q, s)) else {
             return 0.0;
         };
@@ -3127,7 +3145,7 @@ impl T1CoulombFactors {
         phase_int(k as i32) * dot
     }
 
-    fn x_tilde_k(
+    pub(super) fn x_tilde_k(
         &self,
         cs: &CoulombSpace,
         k: usize,
@@ -4245,7 +4263,7 @@ pub fn solve_ccsd_valence(
     v_idx: usize,
     cfg: &LccsdConfig,
 ) -> LccsdValence {
-    solve_ccsd_valence_impl(cs, core, v_idx, cfg, false)
+    solve_ccsd_valence_impl(cs, core, v_idx, cfg, false, None)
 }
 
 /// Solve the self-consistent nonlinear relativistic `CCSDvT` (`CCSDpT`) valence equations:
@@ -4259,7 +4277,7 @@ pub fn solve_ccsdpt_valence(
     v_idx: usize,
     cfg: &LccsdConfig,
 ) -> LccsdValence {
-    solve_ccsd_valence_impl(cs, core, v_idx, cfg, true)
+    solve_ccsd_valence_impl(cs, core, v_idx, cfg, true, None)
 }
 
 fn solve_ccsd_valence_impl(
@@ -4268,6 +4286,7 @@ fn solve_ccsd_valence_impl(
     v_idx: usize,
     cfg: &LccsdConfig,
     include_pt_in_s1: bool,
+    frozen_triples: Option<(&LccsdValence, &[f64])>,
 ) -> LccsdValence {
     let core = &cc_core.core;
     let hbar = &cc_core.hbar;
@@ -4597,8 +4616,12 @@ fn solve_ccsd_valence_impl(
         .collect();
     let total_active_s2: usize = val_active_masks.iter().map(Vec::len).sum();
 
+    if let Some((base, _)) = frozen_triples {
+        s1.clone_from(&base.s1);
+        s2.clone_from(&base.s2);
+    }
     let mut s2_tilde = build_val_s2_tilde(cs, v_idx, &s2);
-    let mut delta_e = 0.0_f64;
+    let mut delta_e = frozen_triples.map_or(0.0, |(base, _)| base.delta_e_au);
     let mut delta_e_sd_out = 0.0_f64;
     let mut final_res = 1.0_f64;
     let mut iters_done = 0usize;
@@ -4723,6 +4746,11 @@ fn solve_ccsd_valence_impl(
                 for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
                     rhs_s1_eff[pm] += rhs_pt[loc_m];
                 }
+            }
+        }
+        if let Some((_, source)) = frozen_triples {
+            for (rhs, correction) in rhs_s1_eff.iter_mut().zip(source) {
+                *rhs += correction;
             }
         }
         let delta_e_new = rhs_s1_eff[v_pos];
@@ -10115,14 +10143,50 @@ pub struct LccsdDipoleResult {
     pub d_sd_au: f64,
 }
 
+/// Spatial parity of a Hermitian spherical tensor of rank one.
+#[derive(Clone, Copy)]
+pub(super) enum OperatorParity {
+    Even,
+    Odd,
+}
+
+impl OperatorParity {
+    fn allows(self, l_a: usize, j_a: f64, l_b: usize, j_b: f64) -> bool {
+        let parity = match self {
+            Self::Even => 0,
+            Self::Odd => 1,
+        };
+        (l_a + l_b) % 2 == parity && (j_a - j_b).abs() <= 1.0 && j_a + j_b >= 1.0
+    }
+}
+
+#[derive(Default)]
+pub(super) struct RankOneBlocks {
+    pub blocks: [[f64; 5]; 5],
+    pub valence_particle: f64,
+    pub valence_hole: f64,
+    pub core_particle: f64,
+    pub core_hole: f64,
+}
+
 /// Evaluate all 5x5 operator blocks `<X_w | D | Y_v>_{val,conn}` for `X, Y in {1, T1, T2, S1, S2}`
-/// in spherical-tensor reduced form.
-fn lccsd_reduced_e1_blocks(
+/// in spherical-tensor reduced form. Both diagonal and transition elements use
+/// the reduced Hermiticity phase (−1)^(j_w−j_v). For w=v the disconnected
+/// core expectation of a rank-one tensor vanishes in the closed-shell J=0
+/// state. The disconnected core norm times z_vv is excluded in (1,1) and
+/// (2,2), while their connected Pauli-blocking terms retain m=v.
+pub(super) fn linked_rank_one_blocks(
     cs: &CoulombSpace,
+    reduced: &[f64],
+    parity: OperatorParity,
     core: &LccsdCore,
     val_w: &LccsdValence,
     val_v: &LccsdValence,
-) -> ([[f64; 5]; 5], f64) {
+) -> RankOneBlocks {
+    let n_orb = cs.orbs.len();
+    assert_eq!(reduced.len(), n_orb * n_orb);
+    let z = |p, q| reduced[p * n_orb + q];
+    let mut result = RankOneBlocks::default();
     let mut blk = [[0.0_f64; 5]; 5];
     let w = val_w.v_idx;
     let v = val_v.v_idx;
@@ -10133,9 +10197,9 @@ fn lccsd_reduced_e1_blocks(
     let nc = cs.core_indices.len();
     let nv = cs.virt_indices.len();
 
-    let z_df = cs.z_e1(w, v);
-    if ck_j(ow.l, jw, ov.l, jv, 1).abs() < 1.0e-15 {
-        return (blk, 0.0);
+    let z_df = z(w, v);
+    if !parity.allows(ow.l, jw, ov.l, jv) {
+        return result;
     }
     blk[0][0] = z_df;
 
@@ -10146,14 +10210,14 @@ fn lccsd_reduced_e1_blocks(
         for im in 0..nv {
             let m = cs.virt_indices[im];
             let jm = cs.orbs[m].j;
-            let z_am = cs.z_e1(a, m);
+            let z_am = z(a, m);
             if z_am != 0.0 {
                 let s_v = val_v.s2_tilde.get(1, 0, ia, val_w.v_pos, im);
                 if s_v != 0.0 {
                     blk[0][4] += phase_f(ja + jm) * z_am * s_v / 3.0;
                 }
             }
-            let z_ma = cs.z_e1(m, a);
+            let z_ma = z(m, a);
             if z_ma != 0.0 {
                 let s_w = val_w.s2_tilde.get(1, 0, ia, val_v.v_pos, im);
                 if s_w != 0.0 {
@@ -10168,11 +10232,11 @@ fn lccsd_reduced_e1_blocks(
         let a = cs.core_indices[ia];
         let twa = core.t1[ia * nv + val_w.v_pos];
         if twa != 0.0 {
-            blk[0][1] -= cs.z_e1(a, v) * twa;
+            blk[0][1] -= z(a, v) * twa;
         }
         let tva = core.t1[ia * nv + val_v.v_pos];
         if tva != 0.0 {
-            blk[1][0] -= tva * cs.z_e1(w, a);
+            blk[1][0] -= tva * z(w, a);
         }
     }
 
@@ -10181,11 +10245,11 @@ fn lccsd_reduced_e1_blocks(
         let m = cs.virt_indices[im];
         let smv = val_v.s1[im];
         if smv != 0.0 {
-            blk[0][3] += cs.z_e1(w, m) * smv;
+            blk[0][3] += z(w, m) * smv;
         }
         let smw = val_w.s1[im];
         if smw != 0.0 {
-            blk[3][0] += smw * cs.z_e1(m, v);
+            blk[3][0] += smw * z(m, v);
         }
     }
 
@@ -10201,7 +10265,7 @@ fn lccsd_reduced_e1_blocks(
             if snv == 0.0 {
                 continue;
             }
-            blk[3][3] += smw * cs.z_e1(m, cs.virt_indices[in_]) * snv;
+            blk[3][3] += smw * z(m, cs.virt_indices[in_]) * snv;
         }
     }
 
@@ -10217,13 +10281,13 @@ fn lccsd_reduced_e1_blocks(
                 let b = cs.core_indices[ib];
                 let twb = core.t1[ib * nv + val_w.v_pos];
                 if twb != 0.0 {
-                    blk[1][1] += tva * cs.z_e1(b, a) * twb;
+                    blk[1][1] += tva * z(b, a) * twb;
                 }
             }
             for im in 0..nv {
                 let tma = core.t1[ia * nv + im];
                 if tma != 0.0 {
-                    blk[1][1] -= tva * cs.z_e1(w, cs.virt_indices[im]) * tma;
+                    blk[1][1] -= tva * z(w, cs.virt_indices[im]) * tma;
                 }
             }
         }
@@ -10232,7 +10296,7 @@ fn lccsd_reduced_e1_blocks(
             for im in 0..nv {
                 let tma = core.t1[ia * nv + im];
                 if tma != 0.0 {
-                    blk[1][1] -= tma * cs.z_e1(cs.virt_indices[im], v) * twa;
+                    blk[1][1] -= tma * z(cs.virt_indices[im], v) * twa;
                 }
             }
         }
@@ -10241,8 +10305,8 @@ fn lccsd_reduced_e1_blocks(
     // 1-3 and 3-1: <T1|D|S1> + <S1|D|T1>
     for ia in 0..nc {
         let a = cs.core_indices[ia];
-        let z_wa = cs.z_e1(w, a);
-        let z_av = cs.z_e1(a, v);
+        let z_wa = z(w, a);
+        let z_av = z(a, v);
         for im in 0..nv {
             let tma = core.t1[ia * nv + im];
             if tma == 0.0 {
@@ -10264,8 +10328,8 @@ fn lccsd_reduced_e1_blocks(
         for im in 0..nv {
             let m = cs.virt_indices[im];
             let jm = cs.orbs[m].j;
-            let z_am = cs.z_e1(a, m);
-            let z_ma = cs.z_e1(m, a);
+            let z_am = z(a, m);
+            let z_ma = z(m, a);
             if z_am != 0.0 {
                 let ph = phase_f(ja + jm) / 3.0;
                 for (in_, &snw) in val_w.s1.iter().enumerate().take(nv) {
@@ -10310,24 +10374,24 @@ fn lccsd_reduced_e1_blocks(
                     if cs.orbs[n].kappa == ov.kappa {
                         let s0 = val_v.s2_tilde.get(0, 0, ia, in_, im);
                         if s0 != 0.0 {
-                            blk[1][4] += fac_v * tma * cs.z_e1(w, n) * s0;
+                            blk[1][4] += fac_v * tma * z(w, n) * s0;
                         }
                     }
                     if cs.orbs[n].kappa == ow.kappa {
                         let s0 = val_w.s2_tilde.get(0, 0, ia, in_, im);
                         if s0 != 0.0 {
-                            blk[4][1] += fac_w * s0 * cs.z_e1(n, v) * tma;
+                            blk[4][1] += fac_w * s0 * z(n, v) * tma;
                         }
                     }
                     // Case B: D on T1's virtual line (k = 1)
-                    let z_mn = cs.z_e1(m, n);
+                    let z_mn = z(m, n);
                     if z_mn != 0.0 {
                         let sv = val_v.s2_tilde.get(1, 0, ia, val_w.v_pos, in_);
                         if sv != 0.0 {
                             blk[1][4] += phase_f(ja + jn) * tma * z_mn * sv / 3.0;
                         }
                     }
-                    let z_nm = cs.z_e1(n, m);
+                    let z_nm = z(n, m);
                     if z_nm != 0.0 {
                         let sw = val_w.s2_tilde.get(1, 0, ia, val_v.v_pos, in_);
                         if sw != 0.0 {
@@ -10342,14 +10406,14 @@ fn lccsd_reduced_e1_blocks(
                 if tmb == 0.0 {
                     continue;
                 }
-                let z_ab = cs.z_e1(a, b);
+                let z_ab = z(a, b);
                 if z_ab != 0.0 {
                     let sv = val_v.s2_tilde.get(1, 0, ia, val_w.v_pos, im);
                     if sv != 0.0 {
                         blk[1][4] -= phase_f(ja + jm) * tmb * z_ab * sv / 3.0;
                     }
                 }
-                let z_ba = cs.z_e1(b, a);
+                let z_ba = z(b, a);
                 if z_ba != 0.0 {
                     let sw = val_w.s2_tilde.get(1, 0, ia, val_v.v_pos, im);
                     if sw != 0.0 {
@@ -10364,8 +10428,8 @@ fn lccsd_reduced_e1_blocks(
     for ia in 0..nc {
         let a = cs.core_indices[ia];
         let ja = cs.orbs[a].j;
-        let z_wa = cs.z_e1(w, a);
-        let z_av = cs.z_e1(a, v);
+        let z_wa = z(w, a);
+        let z_av = z(a, v);
         for ic in 0..nc {
             let c = cs.core_indices[ic];
             let jc = cs.orbs[c].j;
@@ -10392,7 +10456,7 @@ fn lccsd_reduced_e1_blocks(
             if twc != 0.0 {
                 for im in 0..nv {
                     let m = cs.virt_indices[im];
-                    let z_ma = cs.z_e1(m, a);
+                    let z_ma = z(m, a);
                     if z_ma != 0.0 {
                         let t1_val = core.t2_tilde.get(1, ic, ia, val_v.v_pos, im);
                         if t1_val != 0.0 {
@@ -10406,7 +10470,7 @@ fn lccsd_reduced_e1_blocks(
                 for im in 0..nv {
                     let m = cs.virt_indices[im];
                     let jm = cs.orbs[m].j;
-                    let z_am = cs.z_e1(a, m);
+                    let z_am = z(a, m);
                     if z_am != 0.0 {
                         let t1_val = core.t2_tilde.get(1, ic, ia, val_w.v_pos, im);
                         if t1_val != 0.0 {
@@ -10427,7 +10491,7 @@ fn lccsd_reduced_e1_blocks(
         for &kn in &kappas {
             let jn = j_from_kappa(kn);
             let ln = l_from_kappa(kn);
-            if ck_j(lm, jm, ln, jn, 1).abs() < 1.0e-15 {
+            if !parity.allows(lm, jm, ln, jn) {
                 continue;
             }
             let vn = &cs.virt_pos_by_kap[&kn];
@@ -10444,7 +10508,7 @@ fn lccsd_reduced_e1_blocks(
             }
             for &(pm, m) in vm {
                 for &(pn, n) in vn {
-                    let z_mn = cs.z_e1(m, n);
+                    let z_mn = z(m, n);
                     if z_mn == 0.0 {
                         continue;
                     }
@@ -10462,7 +10526,7 @@ fn lccsd_reduced_e1_blocks(
                         }
                         acc += fac * dot;
                     }
-                    blk[4][4] += z_mn * acc;
+                    result.valence_particle += z_mn * acc;
                 }
             }
         }
@@ -10497,7 +10561,7 @@ fn lccsd_reduced_e1_blocks(
                 let par_wb = (ow.l + cs.orbs[b].l) % 2;
                 for &ia in &a_list {
                     let a = cs.core_indices[ia];
-                    let z_ab = cs.z_e1(a, b);
+                    let z_ab = z(a, b);
                     if z_ab == 0.0 {
                         continue;
                     }
@@ -10552,7 +10616,7 @@ fn lccsd_reduced_e1_blocks(
                             }
                         }
                     }
-                    blk[4][4] += ang_fac * sum_mn;
+                    result.valence_hole += ang_fac * sum_mn;
                 }
             }
         }
@@ -10562,8 +10626,8 @@ fn lccsd_reduced_e1_blocks(
     for ia in 0..nc {
         for ib in 0..nc {
             let b = cs.core_indices[ib];
-            let z_wb = cs.z_e1(w, b);
-            let z_bv = cs.z_e1(b, v);
+            let z_wb = z(w, b);
+            let z_bv = z(b, v);
             if z_wb != 0.0 && cs.orbs[b].kappa == ov.kappa {
                 let mut acc = 0.0;
                 for im in 0..nv {
@@ -10602,8 +10666,8 @@ fn lccsd_reduced_e1_blocks(
                 let r = cs.virt_indices[ir];
                 let jr = cs.orbs[r].j;
                 let jb = cs.orbs[b].j;
-                let z_rb = cs.z_e1(r, b);
-                let z_br = cs.z_e1(b, r);
+                let z_rb = z(r, b);
+                let z_br = z(b, r);
                 if z_rb != 0.0 {
                     for in_ in 0..nv {
                         let tt = core.t2_tilde.get(1, ib, ia, ir, in_);
@@ -10638,7 +10702,7 @@ fn lccsd_reduced_e1_blocks(
     for im in 0..nv {
         let m = cs.virt_indices[im];
         if cs.orbs[m].kappa == ow.kappa {
-            let z_mv = cs.z_e1(m, v);
+            let z_mv = z(m, v);
             if z_mv != 0.0 {
                 let mut acc = 0.0;
                 for ia in 0..nc {
@@ -10660,7 +10724,7 @@ fn lccsd_reduced_e1_blocks(
             }
         }
         if cs.orbs[m].kappa == ov.kappa {
-            let z_wm = cs.z_e1(w, m);
+            let z_wm = z(w, m);
             if z_wm != 0.0 {
                 let mut acc = 0.0;
                 for ia in 0..nc {
@@ -10682,7 +10746,6 @@ fn lccsd_reduced_e1_blocks(
             }
         }
     }
-    let core_double_external = blk[2][2];
     //   (ii) Hole-line T2^dagger D T2:
     for ib in 0..nc {
         for im in 0..nv {
@@ -10691,7 +10754,7 @@ fn lccsd_reduced_e1_blocks(
                 let ja = cs.orbs[a].j;
                 for ic in 0..nc {
                     let c = cs.core_indices[ic];
-                    let z_ac = cs.z_e1(a, c);
+                    let z_ac = z(a, c);
                     if z_ac == 0.0 {
                         continue;
                     }
@@ -10709,7 +10772,7 @@ fn lccsd_reduced_e1_blocks(
                         if w6 != 0.0 {
                             let fac =
                                 phase_f(jv + ja + (k as f64) + 1.0) * w6 / ((2 * k + 1) as f64);
-                            blk[2][2] += fac * z_ac * tw * tv;
+                            result.core_hole += fac * z_ac * tw * tv;
                         }
                     }
                 }
@@ -10732,7 +10795,7 @@ fn lccsd_reduced_e1_blocks(
                 let par_vm = (ov.l + cs.orbs[m].l) % 2;
                 for in_ in 0..nv {
                     let n = cs.virt_indices[in_];
-                    let z_mn = cs.z_e1(m, n);
+                    let z_mn = z(m, n);
                     if z_mn == 0.0 {
                         continue;
                     }
@@ -10781,13 +10844,26 @@ fn lccsd_reduced_e1_blocks(
                             sum_ab += tv_j * tw_j;
                         }
                     }
-                    blk[2][2] += ang_fac * sum_ab;
+                    result.core_particle += ang_fac * sum_ab;
                 }
             }
         }
     }
 
-    (blk, blk[2][2] - core_double_external)
+    blk[4][4] = result.valence_particle + result.valence_hole;
+    blk[2][2] += result.core_hole + result.core_particle;
+    result.blocks = blk;
+    result
+}
+
+fn lccsd_reduced_e1_blocks(
+    cs: &CoulombSpace,
+    core: &LccsdCore,
+    val_w: &LccsdValence,
+    val_v: &LccsdValence,
+) -> ([[f64; 5]; 5], f64) {
+    let result = linked_rank_one_blocks(cs, &cs.z_e1, OperatorParity::Odd, core, val_w, val_v);
+    (result.blocks, result.core_particle + result.core_hole)
 }
 
 /// Evaluate the complete linked relativistic LCCSD reduced electric-dipole matrix element
@@ -11096,7 +11172,7 @@ pub fn run_tier1_monovalent_with_rpa(
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use crate::angular::wigner3j;
     use crate::dcb::dirac_fock::DcbConfig;
@@ -11142,6 +11218,68 @@ mod tests {
         assert!(error.contains("CCSD core failed after 1 iterations"), "{error}");
     }
 
+    /// Slater determinant matrix element of the one-electron operator in the supplied m basis.
+    pub(in crate::dcb) fn fock_one_body(
+        n_so: usize,
+        operator: &[f64],
+        st_w: &BTreeMap<u32, f64>,
+        st_v: &BTreeMap<u32, f64>,
+    ) -> f64 {
+        let mut acc = 0.0;
+        for (&det_v, &cv) in st_v {
+            for p in 0..n_so {
+                for q in 0..n_so {
+                    let d_pq = operator[p * n_so + q];
+                    if d_pq == 0.0 {
+                        continue;
+                    }
+                    let bq = 1u32 << q;
+                    if (det_v & bq) == 0 {
+                        continue;
+                    }
+                    let mut m = det_v;
+                    let mut sg = if (m & (bq - 1)).count_ones() % 2 == 1 { -1.0 } else { 1.0 };
+                    m &= !bq;
+                    let bp = 1u32 << p;
+                    if (m & bp) != 0 {
+                        continue;
+                    }
+                    if (m & (bp - 1)).count_ones() % 2 == 1 {
+                        sg = -sg;
+                    }
+                    m |= bp;
+                    if let Some(&cw) = st_w.get(&m) {
+                        acc += cw * sg * d_pq * cv;
+                    }
+                }
+            }
+        }
+        acc
+    }
+
+    #[derive(PartialEq)]
+    enum OracleTensor {
+        ElectricDipole,
+        MagneticHyperfine,
+    }
+
+    pub(in crate::dcb) fn verify_m1_fock_space_oracle(
+        label: &str,
+        z: u32,
+        mass: u32,
+        n_virt: usize,
+    ) {
+        verify_fock_space_oracle(
+            label,
+            z,
+            Some(mass),
+            1,
+            n_virt,
+            2,
+            OracleTensor::MagneticHyperfine,
+        );
+    }
+
     fn verify_fock_space_oracle(
         label_atom: &str,
         z: u32,
@@ -11149,6 +11287,7 @@ mod tests {
         l_max: usize,
         n_virt_per_kappa: usize,
         k_max: usize,
+        tensor: OracleTensor,
     ) {
         let mut df_cfg = DcbConfig::coulomb_only(z, mass_number, 1);
         df_cfg.l_max = l_max;
@@ -11175,8 +11314,6 @@ mod tests {
         let val_s = solve_lccsd_valence(&cs, &core, idx_s, &lcc_cfg);
         let val_p1 = solve_lccsd_valence(&cs, &core, idx_p1, &lcc_cfg);
         let val_p3 = solve_lccsd_valence(&cs, &core, idx_p3, &lcc_cfg);
-        let d_p1_s = lccsd_reduced_e1(&cs, &core, &val_p1, &val_s);
-        let d_p3_s = lccsd_reduced_e1(&cs, &core, &val_p3, &val_s);
 
         // --- Build exact unreduced spin-orbital space (all magnetic substates m_2 = 2*m) ---
         struct SpinOrb {
@@ -11203,6 +11340,7 @@ mod tests {
             }
         }
         let n_so = so.len();
+        assert!(n_so <= u32::BITS as usize, "Fock-space oracle exceeds bitmask width");
 
         // Exact unreduced g_{ab, cd} and gbar_{ab, cd} = g_{ab, cd} - g_{ab, dc}
         let g_unred = |a: usize, b: usize, c: usize, d: usize| -> f64 {
@@ -11258,30 +11396,6 @@ mod tests {
                         gbar[g_idx(a, b, c, d)] = g_unred(a, b, c, d) - g_unred(a, b, d, c);
                     }
                 }
-            }
-        }
-
-        // Exact unreduced dipole d_{pq} = <p | r C_{1, 0} | q>
-        let mut dip = vec![0.0; n_so * n_so];
-        for p in 0..n_so {
-            for q in 0..n_so {
-                if so[p].m2 != so[q].m2 {
-                    continue;
-                }
-                let z = cs.z_e1(so[p].rad, so[q].rad);
-                if z == 0.0 {
-                    continue;
-                }
-                let w3 = wigner3j(
-                    so[p].j,
-                    1.0,
-                    so[q].j,
-                    -0.5 * (so[p].m2 as f64),
-                    0.0,
-                    0.5 * (so[q].m2 as f64),
-                );
-                let ph = phase_f(so[p].j - 0.5 * (so[p].m2 as f64));
-                dip[p * n_so + q] = ph * w3 * z;
             }
         }
 
@@ -11618,7 +11732,10 @@ mod tests {
         //    <Psi_w | D | Psi_v> / sqrt(<Psi_w|Psi_w><Psi_v|Psi_v>) directly in Fock space (bitmask)!
         //    WAIT: because n_so <= 32 (here n_so = 26!), EVERY Slater determinant fits in ONE `u32` bitmask!
         //    That means ZERO hand-derived Wick formulas in the oracle: LITERAL FOCK-SPACE MATRIX ELEMENT!!
-        let build_fock_parts = |iv: usize, s1_v: &[f64], s2_v: &[f64]| -> [BTreeMap<u32, f64>; 5] {
+        let build_fock_parts = |iv: Option<usize>,
+                                s1_v: &[f64],
+                                s2_v: &[f64]|
+         -> [BTreeMap<u32, f64>; 5] {
             let s2_idx = |m: usize, n: usize, a: usize| (m * nv_so + n) * nc_so + a;
             let mut core_mask: u32 = 0;
             for &c in &so_core {
@@ -11653,8 +11770,10 @@ mod tests {
                     Some((m, sign))
                 };
 
-            let v_orb = so_virt[iv];
-            let (phi_v, ph_v) = apply_op(core_mask, &[v_orb], &[]).unwrap();
+            let (phi_v, ph_v) = match iv {
+                Some(iv) => apply_op(core_mask, &[so_virt[iv]], &[]).unwrap(),
+                None => (core_mask, 1.0),
+            };
             let mut parts: [BTreeMap<u32, f64>; 5] = Default::default();
             *parts[0].entry(phi_v).or_insert(0.0) += ph_v;
 
@@ -11688,6 +11807,8 @@ mod tests {
                     }
                 }
             }
+            let Some(iv) = iv else { return parts };
+            let v_orb = so_virt[iv];
             // S_{1v} = sum_{m != v} s_m^v a_m^\dagger a_v
             for im in 0..nv_so {
                 let c = s1_v[im];
@@ -11734,42 +11855,48 @@ mod tests {
             n_core_vac += 0.25 * c * c;
         }
 
-        let fock_eval_d = |st_w: &BTreeMap<u32, f64>, st_v: &BTreeMap<u32, f64>| -> f64 {
-            let mut acc = 0.0;
-            for (&det_v, &cv) in st_v {
-                for p in 0..n_so {
-                    for q in 0..n_so {
-                        let d_pq = dip[p * n_so + q];
-                        if d_pq == 0.0 {
-                            continue;
-                        }
-                        let bq = 1u32 << q;
-                        if (det_v & bq) == 0 {
-                            continue;
-                        }
-                        let mut m = det_v;
-                        let mut sg = if (m & (bq - 1)).count_ones() % 2 == 1 { -1.0 } else { 1.0 };
-                        m &= !bq;
-                        let bp = 1u32 << p;
-                        if (m & bp) != 0 {
-                            continue;
-                        }
-                        if (m & (bp - 1)).count_ones() % 2 == 1 {
-                            sg = -sg;
-                        }
-                        m |= bp;
-                        if let Some(&cw) = st_w.get(&m) {
-                            acc += cw * sg * d_pq * cv;
-                        }
-                    }
+        let parts_s = build_fock_parts(Some(iv_s), &s1_s, &s2_s);
+        let parts_p1 = build_fock_parts(Some(iv_p1), &s1_p1, &s2_p1);
+        let parts_p3 = build_fock_parts(Some(iv_p3), &s1_p3, &s2_p3);
+        if tensor == OracleTensor::MagneticHyperfine {
+            use crate::dcb::hyperfine::ccsd_oracle::{check_m1_blocks, FockValence};
+            let core_parts = build_fock_parts(None, &[], &[]);
+            let magnetic_orbitals: Vec<_> = so.iter().map(|o| (o.rad, o.m2)).collect();
+            let states = [
+                FockValence { spin_orbital: so_virt[iv_s], amplitudes: &val_s, parts: &parts_s },
+                FockValence { spin_orbital: so_virt[iv_p1], amplitudes: &val_p1, parts: &parts_p1 },
+                FockValence { spin_orbital: so_virt[iv_p3], amplitudes: &val_p3, parts: &parts_p3 },
+            ];
+            check_m1_blocks(label_atom, &df, &cs, &core, &magnetic_orbitals, &core_parts, &states);
+            return;
+        }
+        let d_p1_s = lccsd_reduced_e1(&cs, &core, &val_p1, &val_s);
+        let d_p3_s = lccsd_reduced_e1(&cs, &core, &val_p3, &val_s);
+        // Exact unreduced dipole d_{pq} = <p | r C_{1, 0} | q>
+        let mut dip = vec![0.0; n_so * n_so];
+        for p in 0..n_so {
+            for q in 0..n_so {
+                if so[p].m2 != so[q].m2 {
+                    continue;
                 }
+                let z = cs.z_e1(so[p].rad, so[q].rad);
+                if z == 0.0 {
+                    continue;
+                }
+                let w3 = wigner3j(
+                    so[p].j,
+                    1.0,
+                    so[q].j,
+                    -0.5 * (so[p].m2 as f64),
+                    0.0,
+                    0.5 * (so[q].m2 as f64),
+                );
+                let ph = phase_f(so[p].j - 0.5 * (so[p].m2 as f64));
+                dip[p * n_so + q] = ph * w3 * z;
             }
-            acc
-        };
+        }
 
-        let parts_s = build_fock_parts(iv_s, &s1_s, &s2_s);
-        let parts_p1 = build_fock_parts(iv_p1, &s1_p1, &s2_p1);
-        let parts_p3 = build_fock_parts(iv_p3, &s1_p3, &s2_p3);
+        let fock_eval_d = |w: &_, v: &_| fock_one_body(n_so, &dip, w, v);
         let st_s = merge_parts(&parts_s);
         let st_p1 = merge_parts(&parts_p1);
         let st_p3 = merge_parts(&parts_p3);
@@ -12210,9 +12337,17 @@ mod tests {
     /// projection to `< 1e-11` on Li (`s/p` and `s/p/d`) AND Na (`1s/2s/2p` multi-shell core).
     #[test]
     fn spherical_tensor_lccsd_matches_exact_spin_orbital_oracle_to_1e_11() {
-        verify_fock_space_oracle("7Li(sp)", 3, Some(7), 1, 3, 2);
-        verify_fock_space_oracle("7Li(spd)", 3, Some(7), 2, 1, 4);
-        verify_fock_space_oracle("23Na(1s2s2p-core)", 11, Some(23), 1, 2, 2);
+        verify_fock_space_oracle("7Li(sp)", 3, Some(7), 1, 3, 2, OracleTensor::ElectricDipole);
+        verify_fock_space_oracle("7Li(spd)", 3, Some(7), 2, 1, 4, OracleTensor::ElectricDipole);
+        verify_fock_space_oracle(
+            "23Na(1s2s2p-core)",
+            11,
+            Some(23),
+            1,
+            2,
+            2,
+            OracleTensor::ElectricDipole,
+        );
     }
 
     /// End-to-end pure ab initio Tier-1 benchmark (Fermi nucleus, full static Breit, FG2005 QED,

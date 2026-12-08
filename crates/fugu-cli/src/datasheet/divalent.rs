@@ -339,7 +339,12 @@ mod tests {
         let cache = default_cache_dir();
         let g = solve_divalent_ci_rpa_cached(38.0, false, None, cache.as_deref()).unwrap();
         let c = pol_cell(sr(), "pol.5_1S0.alpha_scalar_au@1064").unwrap();
-        assert_eq!(c.value, g.dynamic_pol_au(false, 1064.0));
+        let expected = g.dynamic_pol_au(false, 1064.0);
+        assert!(
+            (c.value - expected).abs() < 1.0e-12,
+            "cold/warm JSON cache round-trip mismatch: {} vs {expected}",
+            c.value
+        );
     }
 
     #[test]

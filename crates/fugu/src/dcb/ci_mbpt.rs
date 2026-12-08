@@ -30,6 +30,7 @@ use crate::angular::{ck_j, clebsch_gordan, wigner6j};
 use crate::constants::HA_TO_CM;
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa, DiracSpinor};
 use crate::dcb::dirac_fock::{all_kappas_up_to_l, DiracFockAtom};
+use crate::dcb::ip_ccsd::{solve_cbs_ip_ccsd_core_holes, CbsIpHoleConfig, CbsIpHoleState};
 use crate::dcb::rpa4c::Rpa4cSolution;
 use crate::dcb::sigma_inf::SigmaInfEngine;
 
@@ -1356,6 +1357,9 @@ pub struct DivalentClock4cConfig {
     /// s, p and d orbital of each kappa and every other diagonal pair with |C_vv| >= 0.01
     /// in the ground-state CI. The default uses only the lowest s orbital.
     pub correlate_open_core_spectator: bool,
+    /// Replace the open-core quasihole energies in both dipole sectors with CBS-IP-CCSD.
+    /// The default uses the existing core-hole self-energy.
+    pub use_ip_ccsd_core_holes: bool,
     /// Apply Brueckner self-energy derivative renormalization `Z = (I - dSigma_1/dE)^{-1/2}`
     /// to single-particle 4c RPA electric-dipole matrix elements (`true` default).
     pub include_brueckner_z_norm: bool,
@@ -1384,6 +1388,7 @@ impl Default for DivalentClock4cConfig {
             },
             open_core_shells: Vec::new(),
             correlate_open_core_spectator: false,
+            use_ip_ccsd_core_holes: false,
             include_brueckner_z_norm: true,
             use_mr_rpa_open_core: true,
             include_4p1h_in_1e: true,
@@ -2784,12 +2789,54 @@ struct OpenCoreWorkspace {
     ocf: OpenCoreCoulombFactors,
 }
 
+/// Return signed IP quasiholes indexed in the full correlation space. Both spin-orbit
+/// partners of each requested closed subshell must be present in the active core.
+fn clock_ip_core_holes(
+    df: &DiracFockAtom,
+    eng: &SigmaInfEngine,
+    cfg: &DivalentClock4cConfig,
+) -> Result<Option<BTreeMap<usize, CbsIpHoleState>>, String> {
+    if !cfg.use_ip_ccsd_core_holes || cfg.open_core_shells.is_empty() {
+        return Ok(None);
+    }
+    let ids: Vec<_> = eng
+        .cs
+        .core_indices
+        .iter()
+        .copied()
+        .filter(|&id| {
+            let o = &eng.cs.orbs[id];
+            cfg.open_core_shells.contains(&(o.n, o.l))
+        })
+        .collect();
+    for &(n, l) in &cfg.open_core_shells {
+        let count = ids
+            .iter()
+            .filter(|&&id| {
+                let o = &eng.cs.orbs[id];
+                (o.n, o.l) == (n, l)
+            })
+            .count();
+        let expected = if l == 0 { 1 } else { 2 };
+        if count != expected {
+            return Err(format!(
+                "incomplete CBS-IP-CCSD clock shell n={n} l={l} in the active core"
+            ));
+        }
+    }
+    let mut ip = CbsIpHoleConfig::default();
+    ip.l_ip = ip.l_ip.min(eng.cfg.l_max);
+    ip.n_virt_ip = ip.n_virt_ip.min(eng.cfg.n_virt_per_kappa);
+    solve_cbs_ip_ccsd_core_holes(df, eng, &ids, &ip).map(Some)
+}
+
 impl OpenCoreWorkspace {
     fn build(
         df: &DiracFockAtom,
         eng: &SigmaInfEngine,
         ci: &DivalentCiSpace,
         open_core_shells: &[(usize, usize)],
+        ip_holes: Option<&BTreeMap<usize, CbsIpHoleState>>,
     ) -> Option<Self> {
         if open_core_shells.is_empty() {
             return None;
@@ -2812,7 +2859,9 @@ impl OpenCoreWorkspace {
         if open_core_cs_ids.is_empty() {
             return None;
         }
-        let core_hole_energies: BTreeMap<usize, f64> = if ci.cfg.include_sigma1 {
+        let core_hole_energies: BTreeMap<usize, f64> = if let Some(ip_holes) = ip_holes {
+            open_core_cs_ids.iter().map(|&c| (c, ip_holes[&c].e_hole_cbs_au)).collect()
+        } else if ci.cfg.include_sigma1 {
             eng.solve_core_hole_energies(&open_core_cs_ids)
         } else {
             open_core_cs_ids.iter().map(|&cid| (cid, eng.cs.orbs[cid].energy_au)).collect()
@@ -3417,7 +3466,7 @@ pub fn solve_sector_1o_with_open_core(
     ci: &DivalentCiSpace,
     open_core_shells: &[(usize, usize)],
 ) -> (Vec<(usize, usize)>, Vec<OpenCore3p1hCsf>, Vec<f64>, Mat<f64>) {
-    let Some(ws) = OpenCoreWorkspace::build(df, eng, ci, open_core_shells) else {
+    let Some(ws) = OpenCoreWorkspace::build(df, eng, ci, open_core_shells, None) else {
         let sol = ci.solve_sector(1, 1);
         return (sol.csfs, Vec::new(), sol.energies_au, sol.eigvecs);
     };
@@ -3510,19 +3559,40 @@ fn brentq_clock<F: FnMut(f64) -> f64>(mut f: F, mut a: f64, mut b: f64, tol: f64
 /// clock magic wavelength `lambda_magic` using `CI + Sigma_1^(inf) + Sigma_2^(RPA) + 4c RPA`,
 /// with optional open-core `2v + 3p1h` multireference CI (`4f^13 5d 6s^2` in `174Yb`,
 /// `(n-1)d^9 ns^2 np` in Group-12 `Zn`, `Cd`, `Hg`).
+///
+/// Panics if the requested CBS-IP-CCSD correction fails. Use
+/// [`try_solve_divalent_clock_4c`] to handle these errors.
 pub fn solve_divalent_clock_4c(
     df: &DiracFockAtom,
     eng: &SigmaInfEngine,
     cfg: &DivalentClock4cConfig,
 ) -> DivalentClock4cResult {
-    const NM_HA_CONV: f64 = 45.563_352_529_120;
+    try_solve_divalent_clock_4c(df, eng, cfg).expect("divalent clock calculation failed")
+}
+
+/// Solve the four-component clock and propagate errors from the optional IP core-hole model.
+pub fn try_solve_divalent_clock_4c(
+    df: &DiracFockAtom,
+    eng: &SigmaInfEngine,
+    cfg: &DivalentClock4cConfig,
+) -> Result<DivalentClock4cResult, String> {
+    let ip_holes = clock_ip_core_holes(df, eng, cfg)?;
     let ci = DivalentCiSpace::build(df, eng, None, cfg.ci_cfg.clone());
+    let ws = OpenCoreWorkspace::build(df, eng, &ci, &cfg.open_core_shells, ip_holes.as_ref());
+    Ok(solve_clock_with_workspace(df, eng, cfg, &ci, ws.as_ref()))
+}
+
+fn solve_clock_with_workspace(
+    df: &DiracFockAtom,
+    eng: &SigmaInfEngine,
+    cfg: &DivalentClock4cConfig,
+    ci: &DivalentCiSpace,
+    ws_open: Option<&OpenCoreWorkspace>,
+) -> DivalentClock4cResult {
+    const NM_HA_CONV: f64 = 45.563_352_529_120;
     let spinors = ci.brueckner_spinors(df);
-    let z_norm = if cfg.include_brueckner_z_norm {
-        Some(build_brueckner_z_norm(df, eng, &ci))
-    } else {
-        None
-    };
+    let z_norm =
+        if cfg.include_brueckner_z_norm { Some(build_brueckner_z_norm(df, eng, ci)) } else { None };
 
     // Solve `0^+`, `0^-` standard `2v` sectors, plus `1^-` (`2v + 3p1h`) and `1^+` (`2v + 4p1h`)
     // with optional MR-RPA (`2p2h` ground-state correlation `B`-matrix).
@@ -3537,13 +3607,11 @@ pub fn solve_divalent_clock_4c(
     let e_3p0 = p0.energies_au[0];
     let psi_3p0 = p0.eigvecs.col(0).to_owned();
 
-    let ws_open = OpenCoreWorkspace::build(df, eng, &ci, &cfg.open_core_shells);
-
-    let spectator_ids = open_core_spectator_ids(&ci, &s0, cfg.correlate_open_core_spectator);
-    let (csf_1o_2v, csf_1o_3p1h, sol_1o) = if let Some(ws) = &ws_open {
+    let spectator_ids = open_core_spectator_ids(ci, &s0, cfg.correlate_open_core_spectator);
+    let (csf_1o_2v, csf_1o_3p1h, sol_1o) = if let Some(ws) = ws_open {
         let dc_1o = if cfg.use_mr_rpa_open_core { Some(e_1s0) } else { None };
         let (c2, c3, mut h_1o, b_1o) =
-            assemble_sector_1o_open_core_ab(eng, &ci, ws, &spectator_ids, dc_1o);
+            assemble_sector_1o_open_core_ab(eng, ci, ws, &spectator_ids, dc_1o);
         if c3.is_empty() {
             let s1o = ci.solve_sector(1, 1);
             let de: Vec<f64> = s1o.energies_au.iter().map(|&e| e - e_1s0).collect();
@@ -3574,9 +3642,9 @@ pub fn solve_divalent_clock_4c(
     };
 
     let (csf_1e_2v, csf_1e_4p1h, sol_1e) = if cfg.include_4p1h_in_1e {
-        if let (Some(ws), Some(_p0_id)) = (&ws_open, p0_id_opt) {
+        if let (Some(ws), Some(_p0_id)) = (ws_open, p0_id_opt) {
             let dc_1e = if cfg.use_mr_rpa_open_core { Some(e_3p0) } else { None };
-            let (c2, c4, mut h_1e, b_1e) = assemble_sector_1e_open_core_ab(eng, &ci, ws, dc_1e);
+            let (c2, c4, mut h_1e, b_1e) = assemble_sector_1e_open_core_ab(eng, ci, ws, dc_1e);
             if c4.is_empty() {
                 let s1e = ci.solve_sector(1, 0);
                 let de: Vec<f64> = s1e.energies_au.iter().map(|&e| e - e_3p0).collect();
@@ -3744,7 +3812,7 @@ pub fn solve_divalent_clock_4c(
     let d_1s0_csf_0 = build_extended_1o_dipole_vec_4c(
         df,
         &rpa0_1s,
-        &ci,
+        ci,
         &spinors,
         &csf_1o_2v,
         &csf_1o_3p1h,
@@ -3759,7 +3827,7 @@ pub fn solve_divalent_clock_4c(
         build_extended_1e_dipole_vec_4c(
             df,
             rpa0_3p,
-            &ci,
+            ci,
             &spinors,
             &csf_1e_2v,
             &csf_1e_4p1h,
@@ -3840,7 +3908,7 @@ pub fn solve_divalent_clock_4c(
             &build_extended_1o_dipole_vec_4c(
                 df,
                 &rpa_1s,
-                &ci,
+                ci,
                 &spinors,
                 &csf_1o_2v,
                 &csf_1o_3p1h,
@@ -3853,7 +3921,7 @@ pub fn solve_divalent_clock_4c(
             build_extended_1e_dipole_vec_4c(
                 df,
                 rpa_3p,
-                &ci,
+                ci,
                 &spinors,
                 &csf_1e_2v,
                 &csf_1e_4p1h,
@@ -4420,7 +4488,7 @@ mod tests {
         // double-cross elements also receive two one-particle-spectator transfers.
         spectators.push(ci.orbs_by_kap[&-2][1]);
         let s_id = spectators[0];
-        let ws = OpenCoreWorkspace::build(&df, &eng, &ci, open_shells).unwrap();
+        let ws = OpenCoreWorkspace::build(&df, &eng, &ci, open_shells, None).unwrap();
         let (csfs_2v, csfs_3p1h, h_sph, b_sph) =
             assemble_sector_1o_open_core_ab(&eng, &ci, &ws, &spectators, None);
         let n_tot = h_sph.nrows();
@@ -4990,7 +5058,7 @@ mod tests {
         let spinors = ci.brueckner_spinors(&df);
 
         let all_core_shells = vec![(1, 0), (2, 0), (2, 1)];
-        let ws = OpenCoreWorkspace::build(&df, &eng, &ci, &all_core_shells).unwrap();
+        let ws = OpenCoreWorkspace::build(&df, &eng, &ci, &all_core_shells, None).unwrap();
 
         // Enumerate ALL `1^-` core-to-virtual particle-hole pairs `(p, c)` (including `3s`)
         let mut ph_pairs: Vec<(usize, usize, usize)> = Vec::new();
@@ -5216,7 +5284,7 @@ mod tests {
 
         for &(label, open_shell) in &[("2p", (2usize, 1usize)), ("2s", (2usize, 0usize))] {
             let open_shells = vec![open_shell];
-            let ws = OpenCoreWorkspace::build(&df, &eng, &ci, &open_shells).unwrap();
+            let ws = OpenCoreWorkspace::build(&df, &eng, &ci, &open_shells, None).unwrap();
             let (csfs_1o_2v, csfs_1o_3p1h, _h_1o, b_1o) =
                 assemble_sector_1o_open_core_ab(&eng, &ci, &ws, &[s_id], None);
             let (csfs_1e_2v, csfs_1e_4p1h, h_1e, b_1e) =

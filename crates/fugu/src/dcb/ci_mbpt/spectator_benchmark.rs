@@ -3,6 +3,61 @@
 use super::*;
 use crate::dcb::{dirac_fock::DcbConfig, sigma_inf::SigmaInfConfig};
 
+#[test]
+fn cbs_ip_clock_requires_the_requested_shell_in_the_sigma_space() {
+    let mut dcfg = DcbConfig::coulomb_only(12, Some(24), 2);
+    dcfg.n_spans = 12;
+    dcfg.order_k = 5;
+    dcfg.n_gauss = 6;
+    dcfg.l_max = 1;
+    let df = DiracFockAtom::solve(dcfg);
+    let eng = SigmaInfEngine::build(
+        &df,
+        SigmaInfConfig { l_max: 1, n_virt_per_kappa: 3, ..SigmaInfConfig::default() },
+    );
+    let cfg = DivalentClock4cConfig {
+        ci_cfg: DivalentCiConfig { l_ci: 1, n_orb_per_kappa: 2, ..DivalentCiConfig::default() },
+        open_core_shells: vec![(2, 1), (4, 3)],
+        use_ip_ccsd_core_holes: true,
+        ..DivalentClock4cConfig::default()
+    };
+    let error = try_solve_divalent_clock_4c(&df, &eng, &cfg).unwrap_err();
+    assert!(error.contains("n=4 l=3"), "{error}");
+}
+
+#[test]
+fn cbs_ip_clock_uses_the_available_virtual_space() {
+    let mut grid = DcbConfig::coulomb_only(12, Some(24), 2);
+    grid.n_spans = 20;
+    grid.order_k = 6;
+    grid.n_gauss = 7;
+    grid.l_max = 1;
+    let df = DiracFockAtom::solve(grid);
+    let eng = SigmaInfEngine::build(
+        &df,
+        SigmaInfConfig {
+            l_max: 1,
+            n_virt_per_kappa: 4,
+            n_omega: 6,
+            n_brueckner_orbs: 4,
+            ..SigmaInfConfig::default()
+        },
+    );
+    let mut cfg = DivalentClock4cConfig {
+        ci_cfg: DivalentCiConfig { l_ci: 1, n_orb_per_kappa: 3, ..DivalentCiConfig::default() },
+        open_core_shells: vec![(2, 1)],
+        compute_magic: false,
+        ..DivalentClock4cConfig::default()
+    };
+    let baseline = try_solve_divalent_clock_4c(&df, &eng, &cfg).unwrap();
+    cfg.use_ip_ccsd_core_holes = true;
+    let ip = try_solve_divalent_clock_4c(&df, &eng, &cfg).unwrap();
+    assert!(ip.n_csf_3p1h_1o > 0 && ip.n_csf_4p1h_1e > 0);
+    assert!(ip.e_1p1_cm.is_finite() && ip.alpha0_3p0_au.is_finite());
+    assert!((ip.e_1p1_cm - baseline.e_1p1_cm).abs() > 1e-6);
+    assert!((ip.alpha0_3p0_au - baseline.alpha0_3p0_au).abs() > 1e-8);
+}
+
 fn catalog_atom(z: u32, a: u32) -> (DiracFockAtom, SigmaInfEngine) {
     let mut dcfg = DcbConfig::standard(z, Some(a), 2);
     dcfg.r_max = 26.0;
@@ -27,48 +82,81 @@ fn catalog_atom(z: u32, a: u32) -> (DiracFockAtom, SigmaInfEngine) {
     (df, eng)
 }
 
-fn compare_clock(df: &DiracFockAtom, eng: &SigmaInfEngine, shell: (usize, usize)) {
+fn compare_clock(z: u32, a: u32, shell: (usize, usize), ip: bool) {
+    let (df, eng) = catalog_atom(z, a);
+    let mut cfg = DivalentClock4cConfig {
+        open_core_shells: vec![shell],
+        use_ip_ccsd_core_holes: ip,
+        ..DivalentClock4cConfig::default()
+    };
+    if ip {
+        eprintln!("IP space Z={z} {:?}", CbsIpHoleConfig::default());
+    }
+    let ip_holes = clock_ip_core_holes(&df, &eng, &cfg).unwrap();
+    if let Some(states) = &ip_holes {
+        for (&c, h) in states {
+            let o = &eng.cs.orbs[c];
+            eprintln!("HOLE Z={z} n={} kappa={} df={:.10} full_sigma={:.10} small_sigma={:.10} omega_ip={:.10} cbs_ip={:.10} cc_residual={:.3e} ip_residual={:.3e}",
+                o.n, o.kappa, h.e_df_au, h.e_sigma_full_au, h.e_sigma_ip_au,
+                h.omega_ip_au, h.e_hole_cbs_au, h.cc_residual, h.ip_residual_au);
+        }
+    }
+    let ci = DivalentCiSpace::build(&df, &eng, None, cfg.ci_cfg.clone());
+    let ws =
+        OpenCoreWorkspace::build(&df, &eng, &ci, &cfg.open_core_shells, ip_holes.as_ref()).unwrap();
     for correlated in [false, true] {
-        let cfg = DivalentClock4cConfig {
-            open_core_shells: vec![shell],
-            correlate_open_core_spectator: correlated,
-            ..DivalentClock4cConfig::default()
-        };
-        let r = solve_divalent_clock_4c(df, eng, &cfg);
-        eprintln!("CLOCK correlated={correlated} {}", serde_json::to_string(&r).unwrap());
+        cfg.correlate_open_core_spectator = correlated;
+        let r = solve_clock_with_workspace(&df, &eng, &cfg, &ci, Some(&ws));
+        assert!(r.n_csf_3p1h_1o > 0 && r.n_csf_4p1h_1e > 0);
+        eprintln!("CLOCK ip={ip} correlated={correlated} {}", serde_json::to_string(&r).unwrap());
+    }
+    if z == 70 {
+        yb_budget(&eng, &ci, &ws, ip);
     }
 }
 
 #[test]
 #[ignore = "full catalog-grid paired comparison"]
 fn yb174_spectator_clock_and_budget() {
-    let (df, eng) = catalog_atom(70, 174);
-    compare_clock(&df, &eng, (4, 3));
-    yb_budget(&df, &eng);
+    compare_clock(70, 174, (4, 3), false);
 }
 
 #[test]
 #[ignore = "full catalog-grid paired comparison"]
 fn cd114_spectator_clock() {
-    let (df, eng) = catalog_atom(48, 114);
-    compare_clock(&df, &eng, (4, 2));
+    compare_clock(48, 114, (4, 2), false);
 }
 
 #[test]
 #[ignore = "full catalog-grid paired comparison"]
 fn hg200_spectator_clock() {
-    let (df, eng) = catalog_atom(80, 200);
-    compare_clock(&df, &eng, (5, 2));
+    compare_clock(80, 200, (5, 2), false);
 }
 
-fn yb_budget(df: &DiracFockAtom, eng: &SigmaInfEngine) {
-    let ci = DivalentCiSpace::build(df, eng, None, DivalentClock4cConfig::default().ci_cfg);
+#[test]
+#[ignore = "full catalog-grid CBS-IP-CCSD clock and Yb II excitation energies"]
+fn yb174_ip_clock() {
+    compare_clock(70, 174, (4, 3), true);
+}
+
+#[test]
+#[ignore = "full catalog-grid CBS-IP-CCSD clock"]
+fn cd114_ip_clock() {
+    compare_clock(48, 114, (4, 2), true);
+}
+
+#[test]
+#[ignore = "full catalog-grid CBS-IP-CCSD clock"]
+fn hg200_ip_clock() {
+    compare_clock(80, 200, (5, 2), true);
+}
+
+fn yb_budget(eng: &SigmaInfEngine, ci: &DivalentCiSpace, ws: &OpenCoreWorkspace, ip: bool) {
     let s0 = ci.solve_sector(0, 0);
-    let ws = OpenCoreWorkspace::build(df, eng, &ci, &[(4, 3)]).unwrap();
     let s = ci.target_orbital(-1).unwrap().id;
     let pair_ss = 2.0 * ci.orbs[s].energy_au + ci.v_anti_j(s, s, s, s, 0);
     let e0 = s0.energies_au[0];
-    let spectators = open_core_spectator_ids(&ci, &s0, true);
+    let spectators = open_core_spectator_ids(ci, &s0, true);
     for &v in &spectators {
         let rank = s0.csfs.binary_search(&(v, v)).unwrap();
         let o = &ci.orbs[v];
@@ -84,22 +172,33 @@ fn yb_budget(df: &DiracFockAtom, eng: &SigmaInfEngine) {
     // In the v²-only space the one-body hole potential is diagonal in v.
     for &c in &ws.open_core_cs_ids {
         let hole = -ws.core_hole_energies[&c];
-        let mf = ws.ocf.v_pair_mean_field_core(eng, &ci, s, c, c);
+        let mf = ws.ocf.v_pair_mean_field_core(eng, ci, s, c, c);
         let proxy = hole + pair_ss - ci.orbs[s].energy_au;
         let energy_corr_proxy = hole + e0 - ci.orbs[s].energy_au;
         let matrix = Mat::from_fn(spectators.len(), spectators.len(), |i, k| {
             let (v, w) = (spectators[i], spectators[k]);
             let pair = ci.v_anti_j(v, v, w, w, 0);
             if i == k {
-                pair + 2.0 * ci.orbs[v].energy_au - ws.ocf.v_pair_mean_field_core(eng, &ci, v, c, c)
+                pair + 2.0 * ci.orbs[v].energy_au - ws.ocf.v_pair_mean_field_core(eng, ci, v, c, c)
             } else {
                 pair
             }
         });
         let (eig, _) = crate::linalg::symmetric_eigen(&matrix);
-        eprintln!("ION j={:.1} eps_df={:.10} eps_hole={:.10} mf_ss={mf:.10} no_mf_ss_cm={:.6} no_mf_e0_cm={:.6} with_mf_ss_cm={:.6} with_mf_pair_ci_cm={:.6}",
-            eng.cs.orbs[c].j,eng.cs.orbs[c].energy_au,-hole,proxy*HA_TO_CM,energy_corr_proxy*HA_TO_CM,
-            (proxy-mf)*HA_TO_CM,(eig[0]+hole-ci.orbs[s].energy_au)*HA_TO_CM);
+        let frozen_cm = (proxy - mf) * HA_TO_CM;
+        let paired_cm = (eig[0] + hole - ci.orbs[s].energy_au) * HA_TO_CM;
+        // NIST ASD, Yb II 4f^13 6s^2 (2F°), relative to the 4f^14 6s ground state.
+        let reference_cm = match eng.cs.orbs[c].kappa {
+            -4 => 21_418.75,
+            3 => 31_568.08,
+            kappa => panic!("unexpected 4f hole kappa {kappa}"),
+        };
+        eprintln!("ION ip={ip} j={:.1} eps_df={:.10} eps_hole={:.10} mf_ss={mf:.10} no_mf_ss_cm={:.6} no_mf_e0_cm={:.6} with_mf_ss_cm={frozen_cm:.6} with_mf_pair_ci_cm={paired_cm:.6} reference_cm={reference_cm:.2} err_ss_cm={:.6} err_pair_ci_cm={:.6}",
+            eng.cs.orbs[c].j, eng.cs.orbs[c].energy_au, -hole, proxy * HA_TO_CM, energy_corr_proxy * HA_TO_CM,
+            frozen_cm - reference_cm, paired_cm - reference_cm);
+    }
+    if ip {
+        return;
     }
 
     let p = ci.target_orbital(-3).unwrap().id; // NIST 5d5/2
@@ -118,15 +217,15 @@ fn yb_budget(df: &DiracFockAtom, eng: &SigmaInfEngine) {
         ph += fk;
         eprintln!("PH F{k}={fk:.10} cm={:.6}", fk * HA_TO_CM);
     }
-    assert!((ph - ws.ocf.v_ph_j(eng, &ci, p, c, p, c, 1)).abs() < 1.0e-12);
-    let mf_p = ws.ocf.v_pair_mean_field_val(&ci, s, p, p);
-    let mf_c = ws.ocf.v_pair_mean_field_core(eng, &ci, s, c, c);
+    assert!((ph - ws.ocf.v_ph_j(eng, ci, p, c, p, c, 1)).abs() < 1.0e-12);
+    let mf_p = ws.ocf.v_pair_mean_field_val(ci, s, p, p);
+    let mf_c = ws.ocf.v_pair_mean_field_core(eng, ci, s, c, c);
     let diag = pair_ss - e0 + ci.orbs[p].energy_au - ws.core_hole_energies[&c] + ph + mf_p - mf_c;
     eprintln!("NEUTRAL e_d={:.10} ph={ph:.10} mf_p={mf_p:.10} mf_c={mf_c:.10} diagonal_ha={diag:.10} diagonal_cm={:.6}",ci.orbs[p].energy_au,diag*HA_TO_CM);
 
     for correlated in [false, true] {
-        let ids = open_core_spectator_ids(&ci, &s0, correlated);
-        let (two, three, mut a, b) = assemble_sector_1o_open_core_ab(eng, &ci, &ws, &ids, Some(e0));
+        let ids = open_core_spectator_ids(ci, &s0, correlated);
+        let (two, three, mut a, b) = assemble_sector_1o_open_core_ab(eng, ci, ws, &ids, Some(e0));
         for i in 0..a.nrows() {
             a[(i, i)] -= e0;
         }
