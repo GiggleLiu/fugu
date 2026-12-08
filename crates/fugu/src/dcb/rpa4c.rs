@@ -2,6 +2,8 @@
 //! for electric-dipole (`L = 1`) and electric-quadrupole (`L = 2`) external fields,
 //! evaluated on the converged DKB Dirac-Fock spectrum (no-pair electron subspace).
 
+mod gaunt;
+
 use std::collections::BTreeMap;
 
 use colmat::{Col, Mat};
@@ -40,6 +42,8 @@ pub struct Rpa4cChannel {
 /// at real frequency `omega_au` (`is_imag = false`) or imaginary frequency `i * omega_au` (`is_imag = true`).
 #[derive(Debug, Clone)]
 pub struct Rpa4cSolution {
+    /// Include the residual two-body Gaunt current in the response and induced vertex.
+    pub residual_gaunt: bool,
     pub rank_l: usize,
     pub omega_au: f64,
     /// `true` if solved at imaginary frequency `omega = i * omega_au` (`w^2 = -omega_au^2`).
@@ -99,6 +103,7 @@ impl Rpa4cSolution {
         let nq = df.grid.n_quad();
         if df.core_orbitals.is_empty() {
             return Self {
+                residual_gaunt: false,
                 rank_l,
                 omega_au,
                 is_imag: false,
@@ -668,6 +673,7 @@ impl Rpa4cSolution {
             .collect();
 
         Self {
+            residual_gaunt: false,
             rank_l,
             omega_au,
             is_imag: false,
@@ -695,6 +701,9 @@ impl Rpa4cSolution {
         j1: f64,
         v2: &DiracSpinor,
     ) -> (Vec<f64>, Vec<f64>) {
+        if self.residual_gaunt {
+            return self.apply_components(df, l1, j1, v2, false).0;
+        }
         let nq = df.grid.n_quad();
         let mut eff_p = vec![0.0; nq];
         let mut eff_q = vec![0.0; nq];
@@ -702,17 +711,28 @@ impl Rpa4cSolution {
         if c_l.abs() < 1.0e-14 {
             return (eff_p, eff_q);
         }
-        let k_max_g = df.g_w.len() - 1;
-
         for iq in 0..nq {
             let r_pow = df.grid.r[iq].powi(self.rank_l as i32);
             let f = c_l * (r_pow + self.dv_dir[iq]);
             eff_p[iq] = f * v2.p[iq];
             eff_q[iq] = f * v2.q[iq];
         }
-        if self.channels.is_empty() {
-            return (eff_p, eff_q);
-        }
+        self.add_static_exchange(df, l1, j1, v2, &mut eff_p, &mut eff_q);
+        (eff_p, eff_q)
+    }
+
+    /// Exchange from the Hermitian density response, for either electric or magnetic parity.
+    pub(super) fn add_static_exchange(
+        &self,
+        df: &DiracFockAtom,
+        l1: usize,
+        j1: f64,
+        v2: &DiracSpinor,
+        eff_p: &mut [f64],
+        eff_q: &mut [f64],
+    ) {
+        let nq = df.grid.n_quad();
+        let k_max_g = df.g_w.len() - 1;
 
         // Cache Coulomb potentials `Y^k(ob, v2)` once per `(core_idx, k)` across all channels `ch`
         let mut yk_b2_cache: BTreeMap<(usize, usize), Vec<f64>> = BTreeMap::new();
@@ -777,7 +797,6 @@ impl Rpa4cSolution {
                 }
             }
         }
-        (eff_p, eff_q)
     }
 
     /// Apply both the frequency-even Hermitian part `d_+ = d + dV_dir - K_X[u_+] - K_Y[u_+]`
@@ -791,6 +810,17 @@ impl Rpa4cSolution {
         j1: f64,
         v2: &DiracSpinor,
     ) -> EvenOddSpinorVec {
+        self.apply_components(df, l1, j1, v2, self.omega_au.abs() > 1.0e-15)
+    }
+
+    fn apply_components(
+        &self,
+        df: &DiracFockAtom,
+        l1: usize,
+        j1: f64,
+        v2: &DiracSpinor,
+        has_odd: bool,
+    ) -> EvenOddSpinorVec {
         let nq = df.grid.n_quad();
         let mut even_p = vec![0.0; nq];
         let mut even_q = vec![0.0; nq];
@@ -801,7 +831,6 @@ impl Rpa4cSolution {
             return ((even_p, even_q), (odd_p, odd_q));
         }
         let k_max_g = df.g_w.len() - 1;
-        let has_odd = self.omega_au.abs() > 1.0e-15;
 
         for iq in 0..nq {
             let r_pow = df.grid.r[iq].powi(self.rank_l as i32);
@@ -816,6 +845,37 @@ impl Rpa4cSolution {
         let mut yk_b2_cache: BTreeMap<(usize, usize), Vec<f64>> = BTreeMap::new();
         for ch in &self.channels {
             let ob = &df.core_orbitals[ch.core_idx];
+            if self.residual_gaunt {
+                let kernel = gaunt::Coupling::new(
+                    self.rank_l,
+                    kappa_from_lj(l1, j1),
+                    v2.kappa,
+                    ch.kappa_p,
+                    ob.kappa,
+                );
+                kernel.add(
+                    &df.grid,
+                    (&v2.p, &v2.q),
+                    (&ob.p, &ob.q),
+                    (&ch.u_p, &ch.u_q),
+                    false,
+                    1.0,
+                    &mut even_p,
+                    &mut even_q,
+                );
+                if has_odd {
+                    kernel.add(
+                        &df.grid,
+                        (&v2.p, &v2.q),
+                        (&ob.p, &ob.q),
+                        (&ch.v_p, &ch.v_q),
+                        true,
+                        1.0,
+                        &mut odd_p,
+                        &mut odd_q,
+                    );
+                }
+            }
             // Direct-order X block: enters both d_+ (-K_X[u_+]) and d_- (-K_X[v]) with minus sign
             let kx_lo = l1.abs_diff(ch.lp).max(v2.l.abs_diff(ob.l));
             let kx_hi = (l1 + ch.lp).min(v2.l + ob.l).min(k_max_g);
@@ -1037,11 +1097,13 @@ type Rpa4cYPairCouplings = Vec<(usize, Vec<(usize, f64)>)>;
 /// warm-started frequency sweeps (e.g., 48-64 Gauss-Legendre imaginary-frequency Casimir-Polder
 /// quadrature nodes for ab initio ground-state `C6`).
 pub struct Rpa4cWorkspace<'a> {
+    gaunt: Option<Vec<Vec<gaunt::Coupling>>>,
     df: &'a DiracFockAtom,
     rank_l: usize,
     virt_by_kap: BTreeMap<i32, Vec<&'a DiracSpinor>>,
     pairs: Vec<Rpa4cPairMeta>,
-    r_pow: Vec<f64>,
+    radial_field: Vec<f64>,
+    magnetic: bool,
     x_kernels: Vec<Vec<(usize, Vec<f64>)>>,
     y_couplings: Vec<Rpa4cYPairCouplings>,
 }
@@ -1051,15 +1113,31 @@ impl<'a> Rpa4cWorkspace<'a> {
     /// `rank_l` (`1` = E1 dipole, `2` = E2 quadrupole).
     pub fn new(df: &'a DiracFockAtom, rank_l: usize) -> Self {
         assert!(rank_l == 1 || rank_l == 2, "Only L=1 (E1) and L=2 (E2) RPA supported");
+        let field = df.grid.r.iter().map(|&r| r.powi(rank_l as i32)).collect();
+        Self::with_field(df, rank_l, field, false)
+    }
+
+    /// Static, parity-even M1 response driven by F(r)/r².
+    pub(super) fn solve_m1(df: &'a DiracFockAtom, field: Vec<f64>) -> Rpa4cSolution {
+        Self::with_field(df, 1, field, true).solve_real(0.0, None)
+    }
+
+    fn with_field(
+        df: &'a DiracFockAtom,
+        rank_l: usize,
+        radial_field: Vec<f64>,
+        magnetic: bool,
+    ) -> Self {
         let nq = df.grid.n_quad();
-        let r_pow: Vec<f64> = df.grid.r.iter().map(|&r| r.powi(rank_l as i32)).collect();
         if df.core_orbitals.is_empty() {
             return Self {
+                gaunt: None,
                 df,
                 rank_l,
                 virt_by_kap: BTreeMap::new(),
                 pairs: Vec::new(),
-                r_pow,
+                radial_field,
+                magnetic,
                 x_kernels: Vec::new(),
                 y_couplings: Vec::new(),
             };
@@ -1072,29 +1150,23 @@ impl<'a> Rpa4cWorkspace<'a> {
         }
 
         let mut pairs: Vec<Rpa4cPairMeta> = Vec::new();
-        let l_max_avail =
-            df.spectrum.keys().map(|&k| crate::dcb::bspline::l_from_kappa(k)).max().unwrap_or(0);
-        for (oi, oa) in df.core_orbitals.iter().enumerate() {
-            let l_lo = oa.l.saturating_sub(rank_l);
-            let l_hi = (oa.l + rank_l).min(l_max_avail);
-            for lp in l_lo..=l_hi {
-                if !(oa.l + lp + rank_l).is_multiple_of(2) {
-                    continue;
-                }
-                let jps: Vec<f64> =
-                    if lp == 0 { vec![0.5] } else { vec![lp as f64 - 0.5, lp as f64 + 0.5] };
-                for jp in jps {
-                    let kap = kappa_from_lj(lp, jp);
-                    if !virt_by_kap.contains_key(&kap) {
-                        continue;
-                    }
-                    let c_l = ck_j(lp, jp, oa.l, oa.j, rank_l);
-                    if c_l.abs() > 1.0e-14 {
-                        pairs.push(Rpa4cPairMeta { core_idx: oi, lp, jp, kap, c_l });
-                    }
+        for (core_idx, core) in df.core_orbitals.iter().enumerate() {
+            for (&kap, virtuals) in &virt_by_kap {
+                let Some(first) = virtuals.first() else { continue };
+                let (lp, jp) = (first.l, first.j);
+                let c_l = if magnetic {
+                    super::hyperfine::m1_angular(kap, core.kappa)
+                } else {
+                    ck_j(lp, jp, core.l, core.j, rank_l)
+                };
+                if c_l.abs() > 1.0e-14 {
+                    pairs.push(Rpa4cPairMeta { core_idx, lp, jp, kap, c_l });
                 }
             }
         }
+
+        // Preserve (core, l', j') ordering for electric warm starts from Rpa4cSolution.
+        pairs.sort_by_key(|pc| (pc.core_idx, pc.lp, pc.kap.unsigned_abs()));
 
         let n_pairs = pairs.len();
         let k_max_g = df.g_w.len() - 1;
@@ -1208,7 +1280,51 @@ impl<'a> Rpa4cWorkspace<'a> {
             })
             .collect();
 
-        Self { df, rank_l, virt_by_kap, pairs, r_pow, x_kernels, y_couplings }
+        Self {
+            gaunt: None,
+            df,
+            rank_l,
+            virt_by_kap,
+            pairs,
+            radial_field,
+            magnetic,
+            x_kernels,
+            y_couplings,
+        }
+    }
+
+    pub(super) fn is_dipole_for(&self, df: &DiracFockAtom) -> bool {
+        !self.magnetic && self.rank_l == 1 && std::ptr::eq(self.df, df)
+    }
+
+    /// Include the residual two-body Gaunt interaction on the supplied reference.
+    pub fn new_with_gaunt(df: &'a DiracFockAtom, rank_l: usize) -> Self {
+        let mut ws = Self::new(df, rank_l);
+        ws.gaunt = Some(
+            ws.pairs
+                .par_iter()
+                .map(|i| {
+                    ws.pairs
+                        .iter()
+                        .map(|u| {
+                            gaunt::Coupling::new(
+                                rank_l,
+                                i.kap,
+                                df.core_orbitals[i.core_idx].kappa,
+                                u.kap,
+                                df.core_orbitals[u.core_idx].kappa,
+                            )
+                            .cache_exchange_x(
+                                &df.grid,
+                                &df.core_orbitals[i.core_idx],
+                                &df.core_orbitals[u.core_idx],
+                            )
+                        })
+                        .collect()
+                })
+                .collect(),
+        );
+        ws
     }
 
     /// Solve exact coupled full-exchange 4c TDHF-RPA for squared frequency `w2`
@@ -1229,6 +1345,7 @@ impl<'a> Rpa4cWorkspace<'a> {
         let has_freq = sigma > 1.0e-15;
         if n_pairs == 0 {
             return Rpa4cSolution {
+                residual_gaunt: self.gaunt.is_some(),
                 rank_l,
                 omega_au: omega_label,
                 is_imag,
@@ -1347,11 +1464,12 @@ impl<'a> Rpa4cWorkspace<'a> {
         let mut diis_u: Vec<RpaState> = Vec::with_capacity(diis_max);
         let mut diis_r: Vec<RpaState> = Vec::with_capacity(diis_max);
 
+        let tolerance = if self.magnetic { 1.0e-13 } else { 1.0e-10 };
         for iter in 0..70 {
             iterations = iter + 1;
             let include_ex = iter > 0 || has_warm;
             let mut drho = vec![0.0; nq];
-            if include_ex {
+            if include_ex && !self.magnetic {
                 for (idx, pc) in self.pairs.iter().enumerate() {
                     let oa = &df.core_orbitals[pc.core_idx];
                     for iq in 0..nq {
@@ -1359,7 +1477,7 @@ impl<'a> Rpa4cWorkspace<'a> {
                     }
                 }
             }
-            let dv_dir: Vec<f64> = if include_ex {
+            let dv_dir: Vec<f64> = if include_ex && !self.magnetic {
                 df.grid
                     .coulomb_potential_l(rank_l, &drho)
                     .into_iter()
@@ -1378,10 +1496,11 @@ impl<'a> Rpa4cWorkspace<'a> {
                     let mut rhs_uq = vec![0.0; nq];
                     let mut rhs_vp = vec![0.0; nq];
                     let mut rhs_vq = vec![0.0; nq];
+                    let (p, q) = if self.magnetic { (&oa.q, &oa.p) } else { (&oa.p, &oa.q) };
                     for iq in 0..nq {
-                        let f = -pc.c_l * (self.r_pow[iq] + dv_dir[iq]);
-                        rhs_up[iq] = f * oa.p[iq];
-                        rhs_uq[iq] = f * oa.q[iq];
+                        let f = -pc.c_l * (self.radial_field[iq] + dv_dir[iq]);
+                        rhs_up[iq] = f * p[iq];
+                        rhs_uq[iq] = f * q[iq];
                     }
                     if include_ex {
                         for (idx2, xk) in &self.x_kernels[idx] {
@@ -1430,6 +1549,33 @@ impl<'a> Rpa4cWorkspace<'a> {
                                         rhs_vq[iq] -= f * ob.q[iq];
                                     }
                                 }
+                            }
+                        }
+                    }
+                    if let Some(kernels) = self.gaunt.as_ref().filter(|_| include_ex) {
+                        for (j, kernel) in kernels[idx].iter().enumerate() {
+                            let b = &df.core_orbitals[self.pairs[j].core_idx];
+                            kernel.add(
+                                &df.grid,
+                                (&oa.p, &oa.q),
+                                (&b.p, &b.q),
+                                (&u_p[j], &u_q[j]),
+                                false,
+                                -1.0,
+                                &mut rhs_up,
+                                &mut rhs_uq,
+                            );
+                            if has_freq {
+                                kernel.add(
+                                    &df.grid,
+                                    (&oa.p, &oa.q),
+                                    (&b.p, &b.q),
+                                    (&v_p[j], &v_q[j]),
+                                    true,
+                                    -1.0,
+                                    &mut rhs_vp,
+                                    &mut rhs_vq,
+                                );
                             }
                         }
                     }
@@ -1497,7 +1643,7 @@ impl<'a> Rpa4cWorkspace<'a> {
             }
 
             final_residual = max_du;
-            if (has_warm || iter >= 2) && max_du < 1.0e-10 {
+            if (has_warm || iter >= 2) && max_du < tolerance {
                 u_p = raw_up;
                 u_q = raw_uq;
                 v_p = raw_vp;
@@ -1601,26 +1747,31 @@ impl<'a> Rpa4cWorkspace<'a> {
             }
         }
 
-        let mut drho = vec![0.0; nq];
-        let mut beta_core = 0.0;
-        for (idx, pc) in self.pairs.iter().enumerate() {
-            let oa = &df.core_orbitals[pc.core_idx];
-            for iq in 0..nq {
-                drho[iq] += pc.c_l * (oa.p[iq] * u_p[idx][iq] + oa.q[iq] * u_q[idx][iq]);
-                beta_core += (1.0 / 3.0)
-                    * df.grid.w[iq]
-                    * (u_p[idx][iq] * u_p[idx][iq] + u_q[idx][iq] * u_q[idx][iq]);
+        let (dv_dir, alpha_core, beta_core) = if self.magnetic {
+            (vec![0.0; nq], 0.0, 0.0)
+        } else {
+            let mut drho = vec![0.0; nq];
+            let mut beta_core = 0.0;
+            for (idx, pc) in self.pairs.iter().enumerate() {
+                let oa = &df.core_orbitals[pc.core_idx];
+                for iq in 0..nq {
+                    drho[iq] += pc.c_l * (oa.p[iq] * u_p[idx][iq] + oa.q[iq] * u_q[idx][iq]);
+                    beta_core += (1.0 / 3.0)
+                        * df.grid.w[iq]
+                        * (u_p[idx][iq] * u_p[idx][iq] + u_q[idx][iq] * u_q[idx][iq]);
+                }
             }
-        }
-        let phi_dir = df.grid.coulomb_potential_l(rank_l, &drho);
-        let dv_dir: Vec<f64> = phi_dir.iter().map(|&v| two_over_2l1 * v).collect();
-        let alpha_core: f64 = df
-            .grid
-            .w
-            .iter()
-            .zip(self.r_pow.iter().zip(drho.iter()))
-            .map(|(&w, (&rp, &dr))| -two_over_2l1 * w * rp * dr)
-            .sum();
+            let phi_dir = df.grid.coulomb_potential_l(rank_l, &drho);
+            let dv_dir = phi_dir.iter().map(|&v| two_over_2l1 * v).collect();
+            let alpha_core: f64 = df
+                .grid
+                .w
+                .iter()
+                .zip(self.radial_field.iter().zip(drho.iter()))
+                .map(|(&w, (&rp, &dr))| -two_over_2l1 * w * rp * dr)
+                .sum();
+            (dv_dir, alpha_core, beta_core)
+        };
 
         let channels = self
             .pairs
@@ -1639,6 +1790,7 @@ impl<'a> Rpa4cWorkspace<'a> {
             .collect();
 
         Rpa4cSolution {
+            residual_gaunt: self.gaunt.is_some(),
             rank_l,
             omega_au: omega_label,
             is_imag,

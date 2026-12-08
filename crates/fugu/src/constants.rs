@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 pub const C_AU: f64 = 137.035_999_084;
 /// Fine-structure constant.
 pub const ALPHA_FS: f64 = 1.0 / C_AU;
+/// Electron-to-proton mass ratio, CODATA 2018 (nuclear magneton / Bohr magneton).
+pub const M_E_OVER_M_P: f64 = 5.446_170_214_87e-4;
 /// Infinite-mass Rydberg constant in cm^-1.
 pub const R_INF_CM: f64 = 109_737.315_681_60;
 /// Hartree energy in cm^-1 (`2 * R_inf`).

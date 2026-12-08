@@ -724,7 +724,7 @@ pub fn gaunt_reduced_spinor_ang(kap_a: i32, kap_b: i32, l: usize, lam: usize) ->
 /// `spinor_phase_sl(kap_a) * spinor_phase_sl(kap_c)` locks `GauntSpace` and Shabaev recoil
 /// operators to the exact same 4-spinor phase convention as `CoulombSpace`!
 #[inline]
-fn spinor_phase_sl(kappa: i32) -> f64 {
+pub(super) fn spinor_phase_sl(kappa: i32) -> f64 {
     if kappa < 0 {
         1.0
     } else {

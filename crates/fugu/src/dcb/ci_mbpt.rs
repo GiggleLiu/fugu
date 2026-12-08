@@ -26,7 +26,7 @@ use crate::par::*;
 use colmat::{Col, Mat, Scale};
 use serde::{Deserialize, Serialize};
 
-use crate::angular::{ck_j, wigner6j};
+use crate::angular::{ck_j, clebsch_gordan, wigner6j};
 use crate::constants::HA_TO_CM;
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa, DiracSpinor};
 use crate::dcb::dirac_fock::{all_kappas_up_to_l, DiracFockAtom};
@@ -1352,6 +1352,10 @@ pub struct DivalentClock4cConfig {
     /// `174Yb`, `vec![(3, 2)]` for `64Zn`, `vec![(4, 2)]` for `114Cd`, `vec![(5, 2)]` for `200Hg`,
     /// or `vec![]` for standard frozen-core `88Sr`/`40Ca`/`24Mg`).
     pub open_core_shells: Vec<(usize, usize)>,
+    /// Include leading scalar valence pairs in the odd open-core sector. Retains the lowest
+    /// s, p and d orbital of each kappa and every other diagonal pair with |C_vv| >= 0.01
+    /// in the ground-state CI. The default uses only the lowest s orbital.
+    pub correlate_open_core_spectator: bool,
     /// Apply Brueckner self-energy derivative renormalization `Z = (I - dSigma_1/dE)^{-1/2}`
     /// to single-particle 4c RPA electric-dipole matrix elements (`true` default).
     pub include_brueckner_z_norm: bool,
@@ -1379,6 +1383,7 @@ impl Default for DivalentClock4cConfig {
                 ..DivalentCiConfig::default()
             },
             open_core_shells: Vec::new(),
+            correlate_open_core_spectator: false,
             include_brueckner_z_norm: true,
             use_mr_rpa_open_core: true,
             include_4p1h_in_1e: true,
@@ -1406,7 +1411,7 @@ impl DivalentClock4cConfig {
     }
 }
 
-/// One core-hole particle-hole `3p1h` CSF `|(p c^{-1})_{J=1^-} (ns^2)_{J=0^+}; J=1^->`
+/// One core-hole particle-hole `3p1h` CSF `|(p c^{-1})_{J=1^-} (v^2)_{J=0^+}; J=1^->`
 /// coupled directly into the `J = 1^-` multireference CI sector.
 #[derive(Debug, Clone, Copy)]
 pub struct OpenCore3p1hCsf {
@@ -1416,6 +1421,8 @@ pub struct OpenCore3p1hCsf {
     pub core_df_idx: usize,
     /// Index of active excited particle `p` inside `ci.orbs`.
     pub p_ci_idx: usize,
+    /// Paired valence orbital in the odd sector, or the s orbital of the even-sector sp pair.
+    pub spec_pair_orb_id: usize,
     pub core_n: usize,
     pub core_l: usize,
     pub core_j: f64,
@@ -1693,53 +1700,6 @@ impl OpenCoreCoulombFactors {
         self.b_cc.get(k)?.get(c1 * self.n_open + c2)?.as_ref()
     }
 
-    /// Closed-`s^2` (`l_s = 0, j_s = 1/2`) Hartree-Fock mean-field potential `<u | V_{s^2} | w>`
-    /// between two orbitals `u, w` of identical `kappa` (`l_u = l_w = l, j_u = j_w = j`).
-    ///
-    /// Exact formula: `2 R^0(u s; w s) - (1/(2l+1)) R^l(u s; s w)`.
-    fn v_s2_mean_field_val(&self, ci: &DivalentCiSpace, s_id: usize, u: usize, w: usize) -> f64 {
-        let ou = &ci.orbs[u];
-        let ow = &ci.orbs[w];
-        if ou.kappa != ow.kappa {
-            return 0.0;
-        }
-        // Direct k=0: C_0(u, w) = sqrt(2j+1), C_0(s, s) = sqrt(2) => B_0(u,w).B_0(s,s) = sqrt(2*(2j+1)) R^0
-        let d0 = Self::dot_opt(self.b_vv(0, u, w), self.b_vv(0, s_id, s_id));
-        let dir = (2.0 / (2.0 * ou.j + 1.0)).sqrt() * d0;
-        // Exchange k=l: B_l(u, s).B_l(s, w) = C_l(u,s) C_l(s,w) R^l = (-1)^{j_u - 1/2} C_l(u,s)^2 R^l
-        // and C_l(u, s)^2 = (2j_u + 1)/(2l + 1), while exchange coef = -1/(2l + 1) = -C_l(u,s)^2 / (2j_u + 1)
-        let k_ex = ou.l;
-        let dex = Self::dot_opt(self.b_vv(k_ex, u, s_id), self.b_vv(k_ex, s_id, w));
-        let ph_ex = phase_f(ou.j - 0.5);
-        let ex = -(ph_ex / (2.0 * ou.j + 1.0)) * dex;
-        dir + ex
-    }
-
-    /// Closed-`s^2` Hartree-Fock mean-field potential `<c1 | V_{s^2} | c2>` between two core orbitals
-    /// `c1, c2` of identical `kappa`.
-    fn v_s2_mean_field_core(
-        &self,
-        eng: &SigmaInfEngine,
-        s_id: usize,
-        c1_cs: usize,
-        c2_cs: usize,
-    ) -> f64 {
-        let oc1 = &eng.cs.orbs[c1_cs];
-        let oc2 = &eng.cs.orbs[c2_cs];
-        if oc1.kappa != oc2.kappa {
-            return 0.0;
-        }
-        let l1 = self.core_loc_by_cs[&c1_cs];
-        let l2 = self.core_loc_by_cs[&c2_cs];
-        let d0 = Self::dot_opt(self.b_cc(0, l1, l2), self.b_vv(0, s_id, s_id));
-        let dir = (2.0 / (2.0 * oc1.j + 1.0)).sqrt() * d0;
-        let k_ex = oc1.l;
-        let dex = Self::dot_opt(self.b_cv(k_ex, l1, s_id), self.b_vc(k_ex, s_id, l2));
-        let ph_ex = phase_f(oc1.j - 0.5);
-        let ex = -(ph_ex / (2.0 * oc1.j + 1.0)) * dex;
-        dir + ex
-    }
-
     /// Exact particle-hole interaction `<(p' c'^{-1}) J | V | (p c^{-1}) J>` (`3p1h <-> 3p1h`).
     #[allow(clippy::too_many_arguments)]
     fn v_ph_j(
@@ -1791,7 +1751,7 @@ impl OpenCoreCoulombFactors {
         dir + ex
     }
 
-    /// Exact coupling `<(a b) J |_A V | (p c^{-1})_J (s^2)_0; J>` (`2v <-> 3p1h`).
+    /// Exact coupling `<(a b) J |_A V | (p c^{-1})_J (v^2)_0; J>` (`2v <-> 3p1h`).
     #[allow(clippy::too_many_arguments)]
     fn v_2v_3p1h_j(
         &self,
@@ -1801,78 +1761,72 @@ impl OpenCoreCoulombFactors {
         b: usize,
         p: usize,
         c_cs: usize,
-        s_id: usize,
+        v: usize,
         j_tot: usize,
     ) -> f64 {
         let oa = &ci.orbs[a];
         let op = &ci.orbs[p];
         let oc = &eng.cs.orbs[c_cs];
-        let os = &ci.orbs[s_id];
+        let ov = &ci.orbs[v];
         let c_loc = self.core_loc_by_cs[&c_cs];
         let jf = j_tot as f64;
         let eta_ab = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
 
         let mut total = 0.0;
 
-        // Contribution 1: spectator `s` (when `a == s_id` or `b == s_id`).
-        // Reorder `(a, b) -> (s, b_act)` with exact fermion permutation sign `sig_sb`:
-        //   if `a == s`: `sig_sb = +1`, `b_act = b`
-        //   if `b == s`: `sig_sb = -(-1)^{j_a + j_s - J}`, `b_act = a`
-        let eval_spec_s = |b_act: usize, sig_sb: f64| -> f64 {
+        // Removing one electron from the normalized (v²)₀ pair gives the
+        // time-reversed partner with amplitude sqrt(2 / (2j_v + 1)).
+        let pair_amplitude = (2.0 / (2.0 * ov.j + 1.0)).sqrt();
+        let eval_spec_v = |b_act: usize, sig_vb: f64| -> f64 {
             let ob_act = &ci.orbs[b_act];
-            let ph_sb = phase_f(os.j + ob_act.j - jf);
+            let ph_vb = phase_f(ov.j + ob_act.j - jf);
             let dir = if j_tot <= self.k_coul_max {
-                Self::dot_opt(self.b_vv(j_tot, b_act, s_id), self.b_vc(j_tot, p, c_loc))
+                Self::dot_opt(self.b_vv(j_tot, b_act, v), self.b_vc(j_tot, p, c_loc))
                     / ((2 * j_tot + 1) as f64)
             } else {
                 0.0
             };
-            let k_lo = ob_act.l.abs_diff(op.l).max(oc.l.abs_diff(os.l));
-            let k_hi = (ob_act.l + op.l).min(oc.l + os.l).min(self.k_coul_max);
+            let k_lo = ob_act.l.abs_diff(op.l).max(oc.l.abs_diff(ov.l));
+            let k_hi = (ob_act.l + op.l).min(oc.l + ov.l).min(self.k_coul_max);
             let mut ex = 0.0;
             for k in k_lo..=k_hi {
-                if !(ob_act.l + op.l + k).is_multiple_of(2) || !(oc.l + os.l + k).is_multiple_of(2)
+                if !(ob_act.l + op.l + k).is_multiple_of(2) || !(oc.l + ov.l + k).is_multiple_of(2)
                 {
                     continue;
                 }
-                let w6 = wigner6j(ob_act.j, os.j, jf, oc.j, op.j, k as f64);
+                let w6 = wigner6j(ob_act.j, ov.j, jf, oc.j, op.j, k as f64);
                 if w6 == 0.0 {
                     continue;
                 }
-                let dot = Self::dot_opt(self.b_vv(k, b_act, p), self.b_cv(k, c_loc, s_id));
+                let dot = Self::dot_opt(self.b_vv(k, b_act, p), self.b_cv(k, c_loc, v));
                 let ph_k = if k.is_multiple_of(2) { 1.0 } else { -1.0 };
                 ex -= ph_k * phase_f(op.j + oc.j + jf) * w6 * dot;
             }
-            -sig_sb * ph_sb * (dir + ex)
+            -sig_vb * ph_vb * (dir + ex)
         };
 
-        if a == s_id {
-            total += eval_spec_s(b, 1.0);
+        if a == v {
+            total += eval_spec_v(b, 1.0);
         }
-        if b == s_id && a != b {
-            total += eval_spec_s(a, -phase_f(oa.j + os.j - jf));
+        if b == v && a != b {
+            total += eval_spec_v(a, -phase_f(oa.j + ov.j - jf));
         }
 
-        // Contribution 2: spectator `p` (when `a == p` or `b == p` and other orbital `b_act` has `kappa == kappa_c`).
-        // Connects `(b_act, c)_{J=0} <-> (s, s)_{J=0}` via `R^{l_c}(b_act, c; s, s)`:
+        // With p unchanged, transfer (v²)₀ to (b_act,c)₀. Coupling to
+        // zero requires j_b = j_c, and parity requires l_b = l_c.
         let eval_spec_p = |b_act: usize, sig_pb: f64| -> f64 {
             let ob_act = &ci.orbs[b_act];
             if ob_act.kappa != oc.kappa {
                 return 0.0;
             }
-            // Exact `J=0` pair transfer `<(b_act, c) J=0 | V | (s^2) J=0>` =
-            // `(-1)^{j_c + 1/2} {j_c j_c 0; 1/2 1/2 l_c} (B_{l_c}(b_act, s) . B_{l_c}(c, s))`
-            // Wait: `B_{l_c}(b_act, s) . B_{l_c}(c, s)` has `c` first and `s` second (`b_cv`),
-            // and `|(s^2) 0>` has normalization `1/sqrt(2)` while direct+exchange double it -> `sqrt(2)`!
-            let k = oc.l;
-            if k > self.k_coul_max {
-                return 0.0;
+            let mut transfer = 0.0;
+            for k in oc.l.abs_diff(ov.l)..=(oc.l + ov.l).min(self.k_coul_max) {
+                if (oc.l + ov.l + k).is_multiple_of(2) {
+                    let dot = Self::dot_opt(self.b_vv(k, b_act, v), self.b_cv(k, c_loc, v));
+                    transfer += phase_f(k as f64) * dot;
+                }
             }
-            let dot = Self::dot_opt(self.b_vv(k, b_act, s_id), self.b_cv(k, c_loc, s_id));
-            // Exact reduction from second quantization + 3j orthogonality:
-            //   `\sum_{m_s = \pm 1/2} (j_c k 1/2; -m_b, m_b - m_s, m_s)^2 = 1 / (2 j_c + 1)`,
-            //   total phase `-(-1)^k` (direct and exchange add constructively with identical sign).
-            -phase_f(k as f64) * sig_pb * dot / (2.0 * oc.j + 1.0)
+            -sig_pb * transfer / (2.0 * oc.j + 1.0)
         };
 
         if a == p {
@@ -1882,15 +1836,12 @@ impl OpenCoreCoulombFactors {
             total += eval_spec_p(a, -phase_f(oa.j + op.j - jf));
         }
 
-        eta_ab * total
+        eta_ab * pair_amplitude * total
     }
 
-    /// Closed `j = 1/2` subshell (`q_id` with `j_q = 1/2`, either `ns_{1/2}` or `np_{1/2}`)
-    /// spherical Hartree-Fock mean-field potential `<u | V_{q^2} | w>` between valence orbitals `u, w`
-    /// of identical `kappa`.
-    ///
-    /// Exact formula: `2 R^0(u q; w q) - sum_k [(-1)^{j_u - 1/2} / (2 j_u + 1)] (B_k(u, q) . B_k(q, w))`.
-    fn v_jhalf_mean_field_val(&self, ci: &DivalentCiSpace, q_id: usize, u: usize, w: usize) -> f64 {
+    /// Mean field of a normalized scalar pair. Each magnetic substate has occupation
+    /// 2/(2j_q+1), including partially filled subshells with j_q > 1/2.
+    fn v_pair_mean_field_val(&self, ci: &DivalentCiSpace, q_id: usize, u: usize, w: usize) -> f64 {
         let ou = &ci.orbs[u];
         let ow = &ci.orbs[w];
         let oq = &ci.orbs[q_id];
@@ -1898,24 +1849,26 @@ impl OpenCoreCoulombFactors {
             return 0.0;
         }
         let d0 = Self::dot_opt(self.b_vv(0, u, w), self.b_vv(0, q_id, q_id));
-        let dir = (2.0 / (2.0 * ou.j + 1.0)).sqrt() * d0;
+        let gq = 2.0 * oq.j + 1.0;
+        let gu = 2.0 * ou.j + 1.0;
+        let dir = 2.0 * d0 / (gq * gu).sqrt();
         let k_lo = ou.l.abs_diff(oq.l);
         let k_hi = (ou.l + oq.l).min(self.k_coul_max);
-        let ph_ex = phase_f(ou.j - 0.5);
+        let ph_ex = phase_f(ou.j - oq.j);
         let mut ex = 0.0;
         for k in k_lo..=k_hi {
             if !(ou.l + oq.l + k).is_multiple_of(2) {
                 continue;
             }
             let dex = Self::dot_opt(self.b_vv(k, u, q_id), self.b_vv(k, q_id, w));
-            ex -= (ph_ex / (2.0 * ou.j + 1.0)) * dex;
+            ex -= 2.0 * ph_ex * dex / (gq * gu);
         }
         dir + ex
     }
 
-    /// Closed `j = 1/2` subshell spherical Hartree-Fock mean-field potential `<c1 | V_{q^2} | c2>`
+    /// Scalar-pair mean-field potential `<c1 | V_{q^2} | c2>`
     /// between core orbitals `c1, c2` of identical `kappa`.
-    fn v_jhalf_mean_field_core(
+    fn v_pair_mean_field_core(
         &self,
         eng: &SigmaInfEngine,
         ci: &DivalentCiSpace,
@@ -1932,17 +1885,19 @@ impl OpenCoreCoulombFactors {
         let l1 = self.core_loc_by_cs[&c1_cs];
         let l2 = self.core_loc_by_cs[&c2_cs];
         let d0 = Self::dot_opt(self.b_cc(0, l1, l2), self.b_vv(0, q_id, q_id));
-        let dir = (2.0 / (2.0 * oc1.j + 1.0)).sqrt() * d0;
+        let gq = 2.0 * oq.j + 1.0;
+        let gu = 2.0 * oc1.j + 1.0;
+        let dir = 2.0 * d0 / (gq * gu).sqrt();
         let k_lo = oc1.l.abs_diff(oq.l);
         let k_hi = (oc1.l + oq.l).min(self.k_coul_max);
-        let ph_ex = phase_f(oc1.j - 0.5);
+        let ph_ex = phase_f(oc1.j - oq.j);
         let mut ex = 0.0;
         for k in k_lo..=k_hi {
             if !(oc1.l + oq.l + k).is_multiple_of(2) {
                 continue;
             }
             let dex = Self::dot_opt(self.b_cv(k, l1, q_id), self.b_vc(k, q_id, l2));
-            ex -= (ph_ex / (2.0 * oc1.j + 1.0)) * dex;
+            ex -= 2.0 * ph_ex * dex / (gq * gu);
         }
         dir + ex
     }
@@ -1995,8 +1950,8 @@ impl OpenCoreCoulombFactors {
     }
 
     /// Exact RPA backward coupling `B_{2v, 3p}` between a `2v` excitation `|(a, b) J>`
-    /// (when `a == s` or `b == s`, representing `b_act s^{-1}` out of `(s^2)_{0^+}`) and
-    /// a `3p1h` core excitation `|(p c^{-1})_J (s^2)_0; J>`.
+    /// (when `a == v` or `b == v`, representing `b_act v^{-1}` out of `(v^2)_{0^+}`) and
+    /// a `3p1h` core excitation `|(p c^{-1})_J (v^2)_0; J>`.
     #[allow(clippy::too_many_arguments)]
     fn b_2v_3p1h_j(
         &self,
@@ -2006,53 +1961,54 @@ impl OpenCoreCoulombFactors {
         b: usize,
         p: usize,
         c_cs: usize,
-        s_id: usize,
+        v: usize,
         j_tot: usize,
     ) -> f64 {
         let oa = &ci.orbs[a];
         let op = &ci.orbs[p];
         let oc = &eng.cs.orbs[c_cs];
-        let os = &ci.orbs[s_id];
+        let ov = &ci.orbs[v];
         let c_loc = self.core_loc_by_cs[&c_cs];
         let jf = j_tot as f64;
         let eta_ab = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
 
-        let eval_spec_s = |b_act: usize, sig_sb: f64| -> f64 {
+        let eval_spec_v = |b_act: usize, sig_vb: f64| -> f64 {
             let ob_act = &ci.orbs[b_act];
-            let ph_sb = phase_f(os.j + ob_act.j - jf);
+            let ph_vb = phase_f(ov.j + ob_act.j - jf);
             let dir = if j_tot <= self.k_coul_max {
-                Self::dot_opt(self.b_vv(j_tot, b_act, s_id), self.b_vc(j_tot, p, c_loc))
+                Self::dot_opt(self.b_vv(j_tot, b_act, v), self.b_vc(j_tot, p, c_loc))
                     / ((2 * j_tot + 1) as f64)
             } else {
                 0.0
             };
-            let k_lo = ob_act.l.abs_diff(oc.l).max(op.l.abs_diff(os.l));
-            let k_hi = (ob_act.l + oc.l).min(op.l + os.l).min(self.k_coul_max);
+            let k_lo = ob_act.l.abs_diff(oc.l).max(op.l.abs_diff(ov.l));
+            let k_hi = (ob_act.l + oc.l).min(op.l + ov.l).min(self.k_coul_max);
             let mut ex = 0.0;
             for k in k_lo..=k_hi {
-                if !(ob_act.l + oc.l + k).is_multiple_of(2) || !(op.l + os.l + k).is_multiple_of(2)
+                if !(ob_act.l + oc.l + k).is_multiple_of(2) || !(op.l + ov.l + k).is_multiple_of(2)
                 {
                     continue;
                 }
-                let w6 = wigner6j(ob_act.j, jf, os.j, op.j, k as f64, oc.j);
+                let w6 = wigner6j(ob_act.j, jf, ov.j, op.j, k as f64, oc.j);
                 if w6 == 0.0 {
                     continue;
                 }
-                let dot = Self::dot_opt(self.b_vc(k, b_act, c_loc), self.b_vv(k, p, s_id));
+                let dot = Self::dot_opt(self.b_vc(k, b_act, c_loc), self.b_vv(k, p, v));
                 let ph = if (k + j_tot + 1).is_multiple_of(2) { 1.0 } else { -1.0 };
                 ex -= ph * w6 * dot;
             }
-            -sig_sb * ph_sb * (dir + ex)
+            -sig_vb * ph_vb * (dir + ex)
         };
 
         let mut total = 0.0;
-        if a == s_id {
-            total += eval_spec_s(b, 1.0);
+        if a == v {
+            total += eval_spec_v(b, 1.0);
         }
-        if b == s_id && a != b {
-            total += eval_spec_s(a, -phase_f(oa.j + os.j - jf));
+        if b == v && a != b {
+            total += eval_spec_v(a, -phase_f(oa.j + ov.j - jf));
         }
-        eta_ab * total
+        let pair_amplitude = (2.0 / (2.0 * ov.j + 1.0)).sqrt();
+        eta_ab * pair_amplitude * total
     }
 
     /// Exact `2v <-> 4p1h` coupling `<(a b) J |_A V | (p c^{-1})_J (s p_0)_{0^-}; J>` (`J = 1^+`),
@@ -2613,7 +2569,6 @@ fn build_extended_1o_dipole_vec_4c(
     csfs_0e: &[(usize, usize)],
     psi_1s0: &Col<f64>,
     d1: &Mat<f64>,
-    s_id: usize,
 ) -> Col<f64> {
     let v_2v = build_two_elec_dipole_vec_4c(&ci.orbs, csfs_1o_2v, csfs_0e, psi_1s0, d1);
     let n_2v = csfs_1o_2v.len();
@@ -2625,31 +2580,42 @@ fn build_extended_1o_dipole_vec_4c(
     if n_3p == 0 {
         return out;
     }
-    // Amplitude of the closed `|(s^2) 0^+>` CSF inside `psi_1s0`
-    let c_s2 = csfs_0e.binary_search(&(s_id, s_id)).map(|idx| psi_1s0[idx]).unwrap_or(0.0);
-    if c_s2.abs() < 1.0e-14 {
-        return out;
-    }
-    // Direct core-to-virtual E1 dipole `<(p c^{-1})_1 (s^2)_0 || D^(1) || Psi_1S0>`:
-    //   - From `|(s^2) 0^+>`: `+C_{s,s} * <p || d_RPA || c>`
-    //   - From `|(s, p) 0^+>` (when `kappa_p == kappa_s = -1`, e.g. `2p -> 4s` in Mg):
-    //     `- (1 / sqrt(2)) * C_{s,p} * <s || d_RPA || c>`
+    // The action on a core spinor depends only on the target kappa. Each
+    // spectator and radial excitation of that channel shares the result.
+    let channels: std::collections::BTreeSet<_> =
+        csfs_1o_3p1h.iter().map(|csf| (csf.core_df_idx, spinors[csf.p_ci_idx].kappa)).collect();
+    let core_dipoles: BTreeMap<_, _> = channels
+        .into_par_iter()
+        .map(|(c, kappa)| {
+            let eff = rpa.apply_to_spinor(
+                df,
+                l_from_kappa(kappa),
+                j_from_kappa(kappa),
+                &df.core_orbitals[c],
+            );
+            ((c, kappa), eff)
+        })
+        .collect();
+    // Either D excites c to p on top of v², or it excites c to v on
+    // (v,p)₀. In the latter contraction both initial and final pair
+    // coefficients enter, giving -sqrt(2)/(2j_v+1).
     let d_pc: Vec<f64> = csfs_1o_3p1h
         .par_iter()
         .map(|csf| {
-            let oc = &df.core_orbitals[csf.core_df_idx];
-            let op = &spinors[csf.p_ci_idx];
-            let mut val = c_s2 * rpa.reduced_matrix_element(df, op, oc);
-            if op.kappa == -1 && csf.p_ci_idx != s_id {
-                let (lo, hi) =
-                    if s_id < csf.p_ci_idx { (s_id, csf.p_ci_idx) } else { (csf.p_ci_idx, s_id) };
-                if let Ok(idx_sp) = csfs_0e.binary_search(&(lo, hi)) {
-                    let c_sp = psi_1s0[idx_sp];
-                    if c_sp.abs() > 1.0e-14 {
-                        val -= std::f64::consts::FRAC_1_SQRT_2
-                            * c_sp
-                            * rpa.reduced_matrix_element(df, &spinors[s_id], oc);
-                    }
+            let v = csf.spec_pair_orb_id;
+            let p = csf.p_ci_idx;
+            let (eff_p, eff_q) = &core_dipoles[&(csf.core_df_idx, spinors[p].kappa)];
+            let dipole = |orb: &DiracSpinor| -> f64 {
+                (0..df.grid.n_quad())
+                    .map(|i| df.grid.w[i] * (orb.p[i] * eff_p[i] + orb.q[i] * eff_q[i]))
+                    .sum()
+            };
+            let c_vv = csfs_0e.binary_search(&(v, v)).map(|i| psi_1s0[i]).unwrap_or(0.0);
+            let mut val = c_vv * dipole(&spinors[p]);
+            if spinors[p].kappa == spinors[v].kappa {
+                if let Ok(i) = csfs_0e.binary_search(&(v.min(p), v.max(p))) {
+                    val -= psi_1s0[i] * 2.0_f64.sqrt() / (2.0 * ci.orbs[v].j + 1.0)
+                        * dipole(&spinors[v]);
                 }
             }
             val
@@ -2867,6 +2833,67 @@ impl OpenCoreWorkspace {
         Some(Self { open_core_cs_ids, open_core_df_map, core_hole_energies, ocf })
     }
 
+    /// Different pair parents can share a particle with the other side's pair.
+    /// A single shared electron leaves a scalar pair transfer. Two shared electrons
+    /// also leave an interacting particle and hole, recoupled over their rank K.
+    fn crossed_pair_coupling(
+        &self,
+        eng: &SigmaInfEngine,
+        ci: &DivalentCiSpace,
+        left: OpenCore3p1hCsf,
+        right: OpenCore3p1hCsf,
+    ) -> f64 {
+        let (p, c, v) = (left.p_ci_idx, left.core_cs_idx, left.spec_pair_orb_id);
+        let (q, d, w) = (right.p_ci_idx, right.core_cs_idx, right.spec_pair_orb_id);
+        let ov = &ci.orbs[v];
+        let ow = &ci.orbs[w];
+        let gv = 2.0 * ov.j + 1.0;
+        let gw = 2.0 * ow.j + 1.0;
+        let mut val = 0.0;
+        if c == d {
+            if p == w && ci.orbs[q].kappa == ow.kappa {
+                val -= 2.0_f64.sqrt() / gw * ci.v_anti_j(v, v, q, w, 0);
+            }
+            if q == v && ci.orbs[p].kappa == ov.kappa {
+                val -= 2.0_f64.sqrt() / gv * ci.v_anti_j(w, w, p, v, 0);
+            }
+        }
+        if p != w || q != v {
+            return val;
+        }
+
+        // At M=0 the original unpaired magnetic labels equal their hole labels.
+        // Contract those two particles with the opposite pairs. This exchanges the
+        // order of the common electrons once. The residual particles have -m2, -m1.
+        let jc = eng.cs.orbs[c].j;
+        let jd = eng.cs.orbs[d].j;
+        let k_lo = (ov.j - jc).abs().max((ow.j - jd).abs()) as usize;
+        let k_hi = (ov.j + jc).min(ow.j + jd) as usize;
+        for k in k_lo..=k_hi {
+            let vph = self.ocf.v_ph_j(eng, ci, v, c, w, d, k);
+            if vph == 0.0 {
+                continue;
+            }
+            let rank = k as f64;
+            let m1_max = (2.0 * ow.j.min(jc)) as i32;
+            let m2_max = (2.0 * ov.j.min(jd)) as i32;
+            for m1_2 in (-m1_max..=m1_max).step_by(2) {
+                let m1 = 0.5 * f64::from(m1_2);
+                let cg1 = clebsch_gordan(ow.j, m1, jc, -m1, 1.0, 0.0);
+                for m2_2 in (-m2_max..=m2_max).step_by(2) {
+                    let m2 = 0.5 * f64::from(m2_2);
+                    let m = -m1 - m2;
+                    let cg2 = clebsch_gordan(ov.j, m2, jd, -m2, 1.0, 0.0);
+                    let left_k = clebsch_gordan(ov.j, -m2, jc, -m1, rank, m);
+                    let right_k = clebsch_gordan(ow.j, -m1, jd, -m2, rank, m);
+                    let pair_amplitudes = 2.0 * phase_f(ov.j - m2 + ow.j - m1) / (gv * gw).sqrt();
+                    val -= cg1 * cg2 * left_k * right_k * pair_amplitudes * vph;
+                }
+            }
+        }
+        val
+    }
+
     fn v_2v_anti_j1(&self, ci: &DivalentCiSpace, a: usize, b: usize, c: usize, d: usize) -> f64 {
         let v_dir = |ia: usize, ib: usize, ic: usize, id: usize| -> f64 {
             let oa = &ci.orbs[ia];
@@ -2911,50 +2938,64 @@ impl OpenCoreWorkspace {
     }
 }
 
+fn open_core_spectator_ids(
+    ci: &DivalentCiSpace,
+    s0: &CiSectorSolution,
+    correlate: bool,
+) -> Vec<usize> {
+    if !correlate {
+        return vec![ci.target_orbital(-1).expect("missing lowest s1/2 orbital").id];
+    }
+    s0.csfs
+        .iter()
+        .enumerate()
+        .filter_map(|(i, &(v, w))| {
+            let o = &ci.orbs[v];
+            (v == w && ((o.ord == 0 && o.l <= 2) || s0.eigvecs[(i, 0)].abs() >= 0.01)).then_some(v)
+        })
+        .collect()
+}
+
 /// Assemble the `J = 1^-` multireference `2v + 3p1h` Hamiltonian `H` and MR-RPA backward
 /// (`2p2h` ground-state correlation) coupling matrix `B`.
 ///
-/// When `dc_ref_energy_au` is `Some(e_ref)` (and `ci.cfg.include_sigma1` is enabled), adds the
-/// exact static 1-body `Sigma_1` double-counting counterterm from both `(A + B)` and `(A - B)`
-/// Schur complements of the `3p1h` block:
-/// `0.5 * (P^T P_{33}^{-1} P - P_dir^T P_{33}^{-1} P_dir) + 0.5 * M^T M_{33}^{-1} M`
-/// across all `2v` CSFs (canceling 100% of exchange `Sigma_1` and `spec_p` double-counting),
-/// plus `+(3 / (2 j_b + 1)) * 0.5 * (P_dir^T P_{33}^{-1} P_dir)` on same-`kappa` `|(s, b)_{1^-}>`
-/// pairs (restoring exact `+(1/3) Delta G^1 I` parity with `0^-` `^3P_0` on both `^3P_1` and `^1P_1`)
-/// while preserving full non-perturbative `3p1h` intruder mixing and MR-RPA dipole screening.
+/// For a Sigma_1 calculation with a reference energy, evaluate the static Schur
+/// correction using the full pair-mixed (A33 ± B33 - E_ref) resolvents. The direct
+/// rank-one vertex retains interference between pair parents. Its scalar one-body
+/// trace connects equal spectators and equal active kappa.
 #[allow(clippy::type_complexity)]
 fn assemble_sector_1o_open_core_ab(
     eng: &SigmaInfEngine,
     ci: &DivalentCiSpace,
     ws: &OpenCoreWorkspace,
+    spectator_ids: &[usize],
     dc_ref_energy_au: Option<f64>,
 ) -> (Vec<(usize, usize)>, Vec<OpenCore3p1hCsf>, Mat<f64>, Mat<f64>) {
     let csfs_2v = ci.enumerate_csfs(1, 1);
     let n_2v = csfs_2v.len();
-    let s_id = ci.target_orbital(-1).expect("missing lowest s1/2 valence orbital").id;
 
     let mut csfs_3p1h: Vec<OpenCore3p1hCsf> = Vec::new();
     for &cid in &ws.open_core_cs_ids {
         let oc = &eng.cs.orbs[cid];
         let df_idx = ws.open_core_df_map[&cid];
         for op in &ci.orbs {
-            if op.id == s_id {
-                continue;
-            }
             if (oc.l + op.l) % 2 != 1 {
                 continue;
             }
             if (oc.j - op.j).abs() > 1.0 + 1.0e-9 || oc.j + op.j < 1.0 - 1.0e-9 {
                 continue;
             }
-            csfs_3p1h.push(OpenCore3p1hCsf {
-                core_cs_idx: cid,
-                core_df_idx: df_idx,
-                p_ci_idx: op.id,
-                core_n: oc.n,
-                core_l: oc.l,
-                core_j: oc.j,
-            });
+            for &v in spectator_ids.iter().filter(|&&v| v != op.id) {
+                csfs_3p1h.push(OpenCore3p1hCsf {
+                    core_cs_idx: cid,
+                    core_df_idx: df_idx,
+                    p_ci_idx: op.id,
+                    spec_pair_orb_id: v,
+                    core_n: oc.n,
+                    core_l: oc.l,
+                    core_j: oc.j,
+                });
+            }
         }
     }
     let n_3p = csfs_3p1h.len();
@@ -2991,10 +3032,26 @@ fn assemble_sector_1o_open_core_ab(
             csfs_3p1h
                 .iter()
                 .map(|csf| {
-                    let va =
-                        ws.ocf.v_2v_3p1h_j(eng, ci, a, b, csf.p_ci_idx, csf.core_cs_idx, s_id, 1);
-                    let vb =
-                        ws.ocf.b_2v_3p1h_j(eng, ci, a, b, csf.p_ci_idx, csf.core_cs_idx, s_id, 1);
+                    let va = ws.ocf.v_2v_3p1h_j(
+                        eng,
+                        ci,
+                        a,
+                        b,
+                        csf.p_ci_idx,
+                        csf.core_cs_idx,
+                        csf.spec_pair_orb_id,
+                        1,
+                    );
+                    let vb = ws.ocf.b_2v_3p1h_j(
+                        eng,
+                        ci,
+                        a,
+                        b,
+                        csf.p_ci_idx,
+                        csf.core_cs_idx,
+                        csf.spec_pair_orb_id,
+                        1,
+                    );
                     (va, vb)
                 })
                 .collect()
@@ -3010,46 +3067,44 @@ fn assemble_sector_1o_open_core_ab(
     }
 
     // 3. `3p1h-3p1h` forward (`H`) and backward (`B`) blocks
-    let e_s = ci.orbs[s_id].energy_au;
-    let v_ss_0 = ci.v_anti_j(s_id, s_id, s_id, s_id, 0);
-    for i in 0..n_3p {
-        let ci_1 = csfs_3p1h[i];
-        let p1 = ci_1.p_ci_idx;
-        let c1 = ci_1.core_cs_idx;
-        for j in i..n_3p {
-            let ci_2 = csfs_3p1h[j];
-            let p2 = ci_2.p_ci_idx;
-            let c2 = ci_2.core_cs_idx;
-            let mut val = ws.ocf.v_ph_j(eng, ci, p1, c1, p2, c2, 1);
-            if i == j {
-                val += 2.0 * e_s + ci.orbs[p1].energy_au - ws.core_hole_energies[&c1] + v_ss_0;
-            }
-            if c1 == c2 {
-                val += ws.ocf.v_s2_mean_field_val(ci, s_id, p1, p2);
-            }
-            if p1 == p2 {
-                val -= ws.ocf.v_s2_mean_field_core(eng, s_id, c2, c1);
+    // Pair energies and transfers use the same scalar two-valence Hamiltonian as the ground state.
+    let pair_v: BTreeMap<_, _> = spectator_ids
+        .iter()
+        .flat_map(|&v| spectator_ids.iter().map(move |&w| ((v, w), ci.v_anti_j(v, v, w, w, 0))))
+        .collect();
+    for (i, &left) in csfs_3p1h.iter().enumerate() {
+        let (p, c, v) = (left.p_ci_idx, left.core_cs_idx, left.spec_pair_orb_id);
+        for (j, &right) in csfs_3p1h.iter().enumerate().skip(i) {
+            let (q, d, w) = (right.p_ci_idx, right.core_cs_idx, right.spec_pair_orb_id);
+            let (mut val, mut back) = (0.0, 0.0);
+            if v == w {
+                val = ws.ocf.v_ph_j(eng, ci, p, c, q, d, 1);
+                back = ws.ocf.b_ph_j(eng, ci, p, c, q, d, 1);
+                if i == j {
+                    val += 2.0 * ci.orbs[v].energy_au + ci.orbs[p].energy_au
+                        - ws.core_hole_energies[&c]
+                        + pair_v[&(v, v)];
+                }
+                if c == d {
+                    val += ws.ocf.v_pair_mean_field_val(ci, v, p, q);
+                }
+                if p == q {
+                    val -= ws.ocf.v_pair_mean_field_core(eng, ci, v, d, c);
+                }
+            } else if p == q && c == d {
+                val = pair_v[&(v, w)];
+            } else if p == w || q == v {
+                val = ws.crossed_pair_coupling(eng, ci, left, right);
             }
             h_mat[(n_2v + i, n_2v + j)] = val;
             h_mat[(n_2v + j, n_2v + i)] = val;
-
-            let bval = ws.ocf.b_ph_j(eng, ci, p1, c1, p2, c2, 1);
-            b_mat[(n_2v + i, n_2v + j)] = bval;
-            b_mat[(n_2v + j, n_2v + i)] = bval;
+            b_mat[(n_2v + i, n_2v + j)] = back;
+            b_mat[(n_2v + j, n_2v + i)] = back;
         }
     }
 
-    // 4. Exact static `Sigma_1` double-counting counterterm on `2v-2v` from both `(A + B)` and
-    //    `(A - B)` MR-RPA Schur complements:
-    //    - `(A - B)` has zero direct `k = 1` dipole coupling (`A_dir - B_dir = 0`), so
-    //      `+0.5 * M^T (A_{33} - B_{33})^{-1} M` cancels 100% of exchange `(A - B)` double-counting.
-    //    - `(A + B)` splits into `P = P_dir + P_ex`, so
-    //      `+0.5 * (P^T (A_{33} + B_{33})^{-1} P - P_dir^T (A_{33} + B_{33})^{-1} P_dir)`
-    //      cancels 100% of exchange and cross double-counting while leaving physical `k = 1`
-    //      dipole screening (`-(2/3) Delta G^1 |1P1><1P1|`) intact.
-    //    - Adding `+(3 / (2 j_b + 1)) * 0.5 * (P_dir^T (A_{33} + B_{33})^{-1} P_dir)` on
-    //      same-`kappa` `|(s, b)_{1^-}>` pairs restores the exact `+(1/3) Delta G^1 I` shift so
-    //      `^3P_1` and `^1P_1` match `0^-` `^3P_0` exactly in the non-resonant limit.
+    // 4. With P=A32+B32, M=A32-B32, direct vertex D and resolvents R±, add
+    // (PᵀR+P + MᵀR-M - DᵀR+D)/2, then restore the common-spectator one-body trace.
     if let Some(e_ref) = dc_ref_energy_au {
         if ci.cfg.include_sigma1 && n_3p > 0 {
             let mut p33 = Mat::<f64>::zeros(n_3p, n_3p);
@@ -3067,36 +3122,36 @@ fn assemble_sector_1o_open_core_ab(
             let mut p_mat = Mat::<f64>::zeros(n_3p, n_2v);
             let mut m_mat = Mat::<f64>::zeros(n_3p, n_2v);
             let mut p_dir = Mat::<f64>::zeros(n_3p, n_2v);
-            let os = &ci.orbs[s_id];
-            let mut sb_info: Vec<Option<(i32, f64)>> = vec![None; n_2v];
+            // Keep the direct vertices separately for tracing the repeated spectator
+            // in the scalar one-body part. A two-valence CSF can have either leg in
+            // the spectator set. The full direct response includes interference.
+            let mut direct_columns = BTreeMap::<(usize, i32), Vec<usize>>::new();
             for (i, &(a, b)) in csfs_2v.iter().enumerate() {
-                for q in 0..n_3p {
+                for (v, active) in [(a, b), (b, a)] {
+                    if spectator_ids.contains(&v) {
+                        direct_columns.entry((v, ci.orbs[active].kappa)).or_default().push(i);
+                    }
+                }
+                for (q, csf) in csfs_3p1h.iter().enumerate() {
                     let va = h_mat[(i, n_2v + q)];
                     let vb = b_mat[(i, n_2v + q)];
                     p_mat[(q, i)] = va + vb;
                     m_mat[(q, i)] = va - vb;
-                }
-                let sb_opt = if a == s_id {
-                    Some((b, 1.0))
-                } else if b == s_id {
-                    Some((a, -phase_f(ci.orbs[a].j + os.j - 1.0)))
-                } else {
-                    None
-                };
-                if let Some((b_act, sig_sb)) = sb_opt {
-                    let ob = &ci.orbs[b_act];
-                    sb_info[i] = Some((ob.kappa, ob.j));
-                    let pref_dir = -2.0 * sig_sb * phase_f(os.j + ob.j - 1.0) / 3.0;
-                    if let Some(b_bs) = ws.ocf.b_vv(1, b_act, s_id) {
-                        for (q, csf) in csfs_3p1h.iter().enumerate() {
-                            let c_loc = ws.ocf.core_loc_by_cs[&csf.core_cs_idx];
-                            if let Some(b_pc) = ws.ocf.b_vc(1, csf.p_ci_idx, c_loc) {
-                                let dot: f64 =
-                                    b_bs.iter().zip(b_pc.iter()).map(|(&x, &y)| x * y).sum();
-                                p_dir[(q, i)] = pref_dir * dot;
-                            }
-                        }
-                    }
+                    let v = csf.spec_pair_orb_id;
+                    let (active, phase) = if a == v {
+                        (b, -phase_f(ci.orbs[a].j + ci.orbs[b].j - 1.0))
+                    } else if b == v {
+                        (a, 1.0)
+                    } else {
+                        continue;
+                    };
+                    let c_loc = ws.ocf.core_loc_by_cs[&csf.core_cs_idx];
+                    let dot = OpenCoreCoulombFactors::dot_opt(
+                        ws.ocf.b_vv(1, active, v),
+                        ws.ocf.b_vc(1, csf.p_ci_idx, c_loc),
+                    );
+                    let pair_norm = (2.0 / (2.0 * ci.orbs[v].j + 1.0)).sqrt();
+                    p_dir[(q, i)] = 2.0 * phase * pair_norm * dot / 3.0;
                 }
             }
             let lu_p = crate::linalg::LuFactor::new(&p33);
@@ -3109,15 +3164,34 @@ fn assemble_sector_1o_open_core_ab(
                 let sm = crate::linalg::matmul_tr_a(&m_mat, &xm);
                 for i in 0..n_2v {
                     for j in i..n_2v {
-                        let mut dc = 0.5 * (sp[(i, j)] - sd[(i, j)] + sm[(i, j)]);
-                        if let (Some((ki, ji)), Some((kj, _))) = (sb_info[i], sb_info[j]) {
-                            if ki == kj {
-                                dc += (0.5 * 3.0 / (2.0 * ji + 1.0)) * sd[(i, j)];
-                            }
-                        }
+                        let dc = 0.5 * (sp[(i, j)] - sd[(i, j)] + sm[(i, j)]);
                         h_mat[(i, j)] += dc;
                         if i != j {
                             h_mat[(j, i)] += dc;
+                        }
+                    }
+                }
+                // Magnetic trace of the J=1 projector over a common spectator
+                // gives 3/(2j_active+1) on the active subshell. Project both external
+                // vertices onto that spectator, retaining the *full* mixed resolvent.
+                for ((v, kappa), cols) in direct_columns {
+                    let d = Mat::from_fn(n_3p, cols.len(), |q, j| {
+                        if csfs_3p1h[q].spec_pair_orb_id == v {
+                            p_dir[(q, cols[j])]
+                        } else {
+                            0.0
+                        }
+                    });
+                    let x = lu_p.solve_mat(&d).expect("same nonsingular open-core resolvent");
+                    let traced = crate::linalg::matmul_tr_a(&d, &x);
+                    let factor = 1.5 / (2.0 * j_from_kappa(kappa) + 1.0);
+                    for (ii, &i) in cols.iter().enumerate() {
+                        for (jj, &j) in cols.iter().enumerate().skip(ii) {
+                            let dc = factor * traced[(ii, jj)];
+                            h_mat[(i, j)] += dc;
+                            if i != j {
+                                h_mat[(j, i)] += dc;
+                            }
                         }
                     }
                 }
@@ -3162,6 +3236,7 @@ fn assemble_sector_1e_open_core_ab(
                 continue;
             }
             csfs_4p1h.push(OpenCore3p1hCsf {
+                spec_pair_orb_id: s_id,
                 core_cs_idx: cid,
                 core_df_idx: df_idx,
                 p_ci_idx: op.id,
@@ -3262,13 +3337,13 @@ fn assemble_sector_1e_open_core_ab(
             }
             if c1 == c2 {
                 val += 0.5
-                    * (ws.ocf.v_jhalf_mean_field_val(ci, s_id, p1, p2)
-                        + ws.ocf.v_jhalf_mean_field_val(ci, p0_id, p1, p2));
+                    * (ws.ocf.v_pair_mean_field_val(ci, s_id, p1, p2)
+                        + ws.ocf.v_pair_mean_field_val(ci, p0_id, p1, p2));
             }
             if p1 == p2 {
                 val -= 0.5
-                    * (ws.ocf.v_jhalf_mean_field_core(eng, ci, s_id, c2, c1)
-                        + ws.ocf.v_jhalf_mean_field_core(eng, ci, p0_id, c2, c1));
+                    * (ws.ocf.v_pair_mean_field_core(eng, ci, s_id, c2, c1)
+                        + ws.ocf.v_pair_mean_field_core(eng, ci, p0_id, c2, c1));
             }
             h_mat[(n_2v + i, n_2v + j)] = val;
             h_mat[(n_2v + j, n_2v + i)] = val;
@@ -3346,7 +3421,13 @@ pub fn solve_sector_1o_with_open_core(
         let sol = ci.solve_sector(1, 1);
         return (sol.csfs, Vec::new(), sol.energies_au, sol.eigvecs);
     };
-    let (csfs_2v, csfs_3p1h, h_mat, _b_mat) = assemble_sector_1o_open_core_ab(eng, ci, &ws, None);
+    let (csfs_2v, csfs_3p1h, h_mat, _b_mat) = assemble_sector_1o_open_core_ab(
+        eng,
+        ci,
+        &ws,
+        &[ci.target_orbital(-1).expect("missing lowest s1/2 orbital").id],
+        None,
+    );
     if csfs_3p1h.is_empty() {
         let sol = ci.solve_sector(1, 1);
         return (sol.csfs, Vec::new(), sol.energies_au, sol.eigvecs);
@@ -3458,9 +3539,11 @@ pub fn solve_divalent_clock_4c(
 
     let ws_open = OpenCoreWorkspace::build(df, eng, &ci, &cfg.open_core_shells);
 
+    let spectator_ids = open_core_spectator_ids(&ci, &s0, cfg.correlate_open_core_spectator);
     let (csf_1o_2v, csf_1o_3p1h, sol_1o) = if let Some(ws) = &ws_open {
         let dc_1o = if cfg.use_mr_rpa_open_core { Some(e_1s0) } else { None };
-        let (c2, c3, mut h_1o, b_1o) = assemble_sector_1o_open_core_ab(eng, &ci, ws, dc_1o);
+        let (c2, c3, mut h_1o, b_1o) =
+            assemble_sector_1o_open_core_ab(eng, &ci, ws, &spectator_ids, dc_1o);
         if c3.is_empty() {
             let s1o = ci.solve_sector(1, 1);
             let de: Vec<f64> = s1o.energies_au.iter().map(|&e| e - e_1s0).collect();
@@ -3534,8 +3617,8 @@ pub fn solve_divalent_clock_4c(
     };
 
     // Non-double-counted 4c TDHF-RPA setup:
-    // - `^1S_0 -> 1^-` excludes `0..n_active[kap]` for `open_core_shells` (all represented in `3p1h`,
-    //   with `s_id` Pauli-blocked by `s^2`).
+    // - `^1S_0 -> 1^-` handles the active particle range explicitly for each
+    //   retained parent, omitting the triply occupied configurations p=v.
     // - `^3P_0 -> 1^+` with `4p1h` excludes `0..n_active[kap]` EXCEPT keeping `p0_id` (`ord = 0` on
     //   `kap = +1`) in RPA because `p0_id` is omitted from `4p1h`; when `open_core_shells` do not
     //   E1-couple to `l = 1` (e.g. `174Yb 4f^14`), `rpa_3p` is identical to `rpa_1s` and reused!
@@ -3621,15 +3704,20 @@ pub fn solve_divalent_clock_4c(
 
     let (rpa0_1s, rpa0_3p_opt) = solve_rpa_pair_at(0.0);
     let rpa0_3p = rpa0_3p_opt.as_ref().unwrap_or(&rpa0_1s);
-    // Exact full-core static polarizability (for `alpha_core_0_au` reporting AND spectator
-    // completeness `(1 - c_ref^2) * (alpha_core_full - alpha_core_excl)` for non-reference `2v`
-    // valence configurations in `^1S_0` and `^3P_0`).
+    // The static completeness estimate weights the removed core response by the
+    // ground-state CI probability outside the explicit spectator parents.
     let alpha_core_full_0 = if has_open_core && has_4p1h {
         Rpa4cSolution::solve(df, 1, 0.0).alpha_core_au
     } else {
         rpa0_3p.alpha_core_au
     };
-    let c_s2 = s0.csfs.binary_search(&(s_id, s_id)).map(|idx| psi_1s0[idx]).unwrap_or(0.0);
+    let pair_weight: f64 = spectator_ids
+        .iter()
+        .map(|&v| {
+            let idx = s0.csfs.binary_search(&(v, v)).expect("scalar pair missing from CI");
+            psi_1s0[idx].powi(2)
+        })
+        .sum();
     let c_sp0 = if let Some(p0_id) = p0_id_opt {
         let (lo, hi) = if s_id < p0_id { (s_id, p0_id) } else { (p0_id, s_id) };
         p0.csfs.binary_search(&(lo, hi)).map(|idx| psi_3p0[idx]).unwrap_or(0.0)
@@ -3637,7 +3725,7 @@ pub fn solve_divalent_clock_4c(
         0.0
     };
     let spec_comp_1s0 = if has_open_core {
-        (1.0 - c_s2 * c_s2).max(0.0) * (alpha_core_full_0 - rpa0_1s.alpha_core_au).max(0.0)
+        (1.0 - pair_weight).max(0.0) * (alpha_core_full_0 - rpa0_1s.alpha_core_au).max(0.0)
     } else {
         0.0
     };
@@ -3663,7 +3751,6 @@ pub fn solve_divalent_clock_4c(
         &s0.csfs,
         &psi_1s0,
         &d1_0_1s,
-        s_id,
     );
     let dvec_1s0_0 = crate::linalg::matvec_tr(&sol_1o.x_plus_y, &d_1s0_csf_0);
     let de_1o = sol_1o.omega_au.clone();
@@ -3760,7 +3847,6 @@ pub fn solve_divalent_clock_4c(
                 &s0.csfs,
                 &psi_1s0,
                 &d1_1s,
-                s_id,
             ),
         );
         let d_3p_csf = if has_4p1h {
@@ -3970,6 +4056,11 @@ pub fn solve_divalent_clock_4c(
         magic_wavelength_cal_nm: magic_cal,
     }
 }
+
+#[cfg(test)]
+mod spectator_benchmark;
+#[cfg(test)]
+mod spectator_dc_test;
 
 #[cfg(test)]
 mod tests {
@@ -4287,11 +4378,9 @@ mod tests {
 
     #[test]
     fn open_core_3p1h_matches_literal_bitmask_fock_space_oracle() {
-        // Exact bitmask Slater-determinant Fock-space oracle on `24Mg` (`[Ne]` core with open `2p^6`
-        // shell + active `3s, 4s, 3p, 4p, 3d, 4d` orbitals = 42 spin-orbitals in `u64` bitmask):
-        // verifies EVERY SINGLE `2v-2v`, `2v-3p1h`, `3p1h-3p1h` Hamiltonian matrix element AND
-        // BOTH `0+ -> 2v` and `0+ -> 3p1h` E1 dipole matrix elements (including exact relative
-        // interference sign!) to `< 1e-12`!
+        // Bare Mg with open 2s and 2p, two active radial functions per kappa, and the
+        // lowest s1/2, p1/2, p3/2, d3/2, d5/2 pair spectators. Work at fixed M in
+        // spin orbitals; the oracle uses only fermion signs, CGs and bare radial integrals.
         use crate::angular::{clebsch_gordan, wigner3j};
 
         let mut dcfg = DcbConfig::coulomb_only(12, Some(24), 2);
@@ -4326,26 +4415,53 @@ mod tests {
 
         // Build spherical-tensor Hamiltonian & E1 dipole vector from `ci_mbpt`
         let s0 = ci.solve_sector(0, 0);
-        let (csfs_2v, csfs_3p1h, ev_1o, vec_1o) =
-            solve_sector_1o_with_open_core(&df, &eng, &ci, open_shells);
-        assert!(!csfs_3p1h.is_empty(), "must generate 3p1h CSFs from 2p -> 3s/3d");
+        let mut spectators = [-1, 1, -2, 2, -3].map(|k| ci.target_orbital(k).unwrap().id).to_vec();
+        // The selection can retain two radial orbitals with the same kappa. Such
+        // double-cross elements also receive two one-particle-spectator transfers.
+        spectators.push(ci.orbs_by_kap[&-2][1]);
+        let s_id = spectators[0];
+        let ws = OpenCoreWorkspace::build(&df, &eng, &ci, open_shells).unwrap();
+        let (csfs_2v, csfs_3p1h, h_sph, b_sph) =
+            assemble_sector_1o_open_core_ab(&eng, &ci, &ws, &spectators, None);
+        let n_tot = h_sph.nrows();
+        assert!(csfs_3p1h.iter().any(|q| q.p_ci_idx == s_id));
+        for &v in &spectators {
+            assert!(csfs_3p1h.iter().any(|q| q.spec_pair_orb_id == v));
+        }
+        assert!(csfs_3p1h.iter().all(|q| q.spec_pair_orb_id != q.p_ci_idx));
 
-        // Reconstruct `H_sph = V * diag(E) * V^T`
-        let n_tot = csfs_2v.len() + csfs_3p1h.len();
-        let mut h_sph = Mat::<f64>::zeros(n_tot, n_tot);
-        for k in 0..n_tot {
-            let ek = ev_1o[k];
-            for i in 0..n_tot {
-                let vik = vec_1o[(i, k)] * ek;
-                for j in 0..n_tot {
-                    h_sph[(i, j)] += vik * vec_1o[(j, k)];
-                }
+        // The public single-spectator solver must still diagonalize the s² submatrix.
+        let (legacy_2v, legacy_q, energies, vecs) =
+            solve_sector_1o_with_open_core(&df, &eng, &ci, open_shells);
+        assert_eq!(legacy_2v, csfs_2v);
+        let indices: Vec<_> = (0..csfs_2v.len())
+            .chain(legacy_q.iter().map(|old| {
+                csfs_2v.len()
+                    + csfs_3p1h
+                        .iter()
+                        .position(|q| {
+                            q.spec_pair_orb_id == s_id
+                                && q.p_ci_idx == old.p_ci_idx
+                                && q.core_cs_idx == old.core_cs_idx
+                        })
+                        .unwrap()
+            }))
+            .collect();
+        for (i, &ii) in indices.iter().enumerate() {
+            for (j, &jj) in indices.iter().enumerate().skip(i) {
+                let h_old: f64 = energies
+                    .iter()
+                    .enumerate()
+                    .map(|(k, ek)| vecs[(i, k)] * ek * vecs[(j, k)])
+                    .sum();
+                assert!((h_old - h_sph[(ii, jj)]).abs() < 1.0e-11);
             }
         }
 
-        // Bare (no RPA) dipole matrix & extended 1^- dipole vector from `|(3s^2) 0+>`
+        // Bare E1 from the full, correlated valence CI ground state.
         let spinors = ci.brueckner_spinors(&df);
         let rpa_bare = Rpa4cSolution {
+            residual_gaunt: false,
             rank_l: 1,
             omega_au: 0.0,
             is_imag: false,
@@ -4371,12 +4487,6 @@ mod tests {
         assert!(max_d_cache < 1.0e-12, "Rpa4cValenceDipoleCache mismatch: {max_d_cache:.3e}");
 
         let d1_bare = build_4c_dipole_matrix(&df, &rpa_bare, &spinors, None);
-        let s_id = ci.target_orbital(-1).unwrap().id;
-        let psi_1s0 = s0.eigvecs.col(0).to_owned();
-        let d_sph = build_extended_1o_dipole_vec_4c(
-            &df, &rpa_bare, &ci, &spinors, &csfs_2v, &csfs_3p1h, &s0.csfs, &psi_1s0, &d1_bare, s_id,
-        );
-
         // --- Literal bitmask Fock-space oracle ---
         // Spin-orbitals: open core (`2p1/2, 2p3/2`) followed by all `ci.orbs` (bare DHF since sigma1=false)
         struct So {
@@ -4578,64 +4688,68 @@ mod tests {
 
         // Build literal determinant expansions for ALL `J = 1, M = 0` CSFs (`2v` + `3p1h`)
         type DetVec = BTreeMap<u64, f64>;
-        let mut det_csfs: Vec<DetVec> = Vec::with_capacity(n_tot);
-        for &(a, b) in &csfs_2v {
-            let oa = &ci.orbs[a];
-            let ob = &ci.orbs[b];
+        let pair = |a: usize, b: usize, j: f64, m: f64| -> DetVec {
+            let (oa, ob) = (&ci.orbs[a], &ci.orbs[b]);
             let ca = eng.cs.virt_by_kap[&oa.kappa][oa.ord];
             let cb = eng.cs.virt_by_kap[&ob.kappa][ob.ord];
             let eta = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
             let mut state = DetVec::new();
-            let two_ja = (2.0 * oa.j).round() as i32;
-            let mut ma2 = -two_ja;
-            while ma2 <= two_ja {
-                let ma = 0.5 * (ma2 as f64);
-                let mb = -ma;
-                let cg = clebsch_gordan(oa.j, ma, ob.j, mb, 1.0, 0.0);
-                if cg.abs() > 1.0e-15 {
-                    let ib = find_so(cb, mb);
-                    let ia = find_so(ca, ma);
-                    if let Some((s1, m1)) = create(core_mask, ib) {
-                        if let Some((s2, m2)) = create(m1, ia) {
-                            *state.entry(m2).or_insert(0.0) += eta * cg * s1 * s2;
-                        }
-                    }
+            let ja2 = (2.0 * oa.j) as i32;
+            for ma2 in (-ja2..=ja2).step_by(2) {
+                let ma = f64::from(ma2) / 2.0;
+                let mb = m - ma;
+                if mb.abs() > ob.j {
+                    continue;
                 }
-                ma2 += 2;
+                let cg = clebsch_gordan(oa.j, ma, ob.j, mb, j, m);
+                let (s1, m1) = create(core_mask, find_so(cb, mb)).unwrap();
+                if let Some((s2, d)) = create(m1, find_so(ca, ma)) {
+                    *state.entry(d).or_default() += eta * cg * s1 * s2;
+                }
             }
-            det_csfs.push(state);
-        }
-        // `S^+ |0> = a^+_{s,+1/2} a^+_{s,-1/2} |core_mask>`
-        let s_cs = eng.cs.virt_by_kap[&-1][ci.orbs[s_id].ord];
-        let s_plus = find_so(s_cs, 0.5);
-        let s_minus = find_so(s_cs, -0.5);
-        let (sg1, m_s1) = create(core_mask, s_minus).unwrap();
-        let (sg2, s2_mask) = create(m_s1, s_plus).unwrap();
-        let s2_sign = sg1 * sg2;
-        for csf in &csfs_3p1h {
-            let op = &ci.orbs[csf.p_ci_idx];
-            let oc = &eng.cs.orbs[csf.core_cs_idx];
+            state
+        };
+        let apply_ph = |base: &DetVec, q: &OpenCore3p1hCsf, m: f64| -> DetVec {
+            let op = &ci.orbs[q.p_ci_idx];
+            let oc = &eng.cs.orbs[q.core_cs_idx];
             let cp = eng.cs.virt_by_kap[&op.kappa][op.ord];
-            let mut state = DetVec::new();
-            let two_jc = (2.0 * oc.j).round() as i32;
-            let mut mc2 = -two_jc;
-            while mc2 <= two_jc {
-                let mc = 0.5 * (mc2 as f64);
-                let mp = mc; // mp - mc = M = 0
-                let cg = clebsch_gordan(op.j, mp, oc.j, -mc, 1.0, 0.0);
-                if cg.abs() > 1.0e-15 {
-                    let ic = find_so(csf.core_cs_idx, mc);
-                    let ip = find_so(cp, mp);
-                    if let Some((s1, m1)) = annihilate(s2_mask, ic) {
-                        if let Some((s2, m2)) = create(m1, ip) {
-                            let amp = cg * phase_f(oc.j - mc) * s2_sign * s1 * s2;
-                            *state.entry(m2).or_insert(0.0) += amp;
+            let mut out = DetVec::new();
+            let jc2 = (2.0 * oc.j) as i32;
+            for mc2 in (-jc2..=jc2).step_by(2) {
+                let mc = f64::from(mc2) / 2.0;
+                let mp = mc + m;
+                if mp.abs() > op.j {
+                    continue;
+                }
+                let coef = clebsch_gordan(op.j, mp, oc.j, -mc, 1.0, m) * phase_f(oc.j - mc);
+                let c = find_so(q.core_cs_idx, mc);
+                let p = find_so(cp, mp);
+                for (&det, &amp) in base {
+                    if let Some((s1, m1)) = annihilate(det, c) {
+                        if let Some((s2, d)) = create(m1, p) {
+                            *out.entry(d).or_default() += amp * coef * s1 * s2;
                         }
                     }
                 }
-                mc2 += 2;
             }
-            det_csfs.push(state);
+            out
+        };
+        let det_pairs: BTreeMap<_, _> =
+            spectators.iter().map(|&v| (v, pair(v, v, 0.0, 0.0))).collect();
+        let det_csfs: Vec<_> = csfs_2v
+            .iter()
+            .map(|&(a, b)| pair(a, b, 1.0, 0.0))
+            .chain(csfs_3p1h.iter().map(|q| apply_ph(&det_pairs[&q.spec_pair_orb_id], q, 0.0)))
+            .collect();
+
+        // Direct products with distinct occupations must form an orthonormal basis.
+        for (i, bra) in det_csfs.iter().enumerate() {
+            for (j, ket) in det_csfs.iter().enumerate().skip(i) {
+                let overlap: f64 =
+                    bra.iter().map(|(d, amp)| amp * ket.get(d).unwrap_or(&0.0)).sum();
+                let expected = if i == j { 1.0 } else { 0.0 };
+                assert!((overlap - expected).abs() < 1.0e-13);
+            }
         }
 
         // Verify ALL `n_tot x n_tot` Hamiltonian matrix elements (`2v-2v`, `2v-3p1h`, `3p1h-3p1h`)!
@@ -4643,6 +4757,8 @@ mod tests {
         let mut max_2v3p = 0.0_f64;
         let mut max_3p3p = 0.0_f64;
         let n_2v = csfs_2v.len();
+        // Count nonzero Slater–Condon contractions so dropping a class of test CSFs fails.
+        let (mut hops, mut single_cross, mut double_cross, mut cross_holes) = (0, 0, 0, 0);
         for i in 0..n_tot {
             for j in i..n_tot {
                 let mut h_bit = 0.0;
@@ -4653,6 +4769,7 @@ mod tests {
                     }
                 }
                 let err = (h_sph[(i, j)] - h_bit).abs();
+                assert!(err.is_finite());
                 if i < n_2v && j < n_2v {
                     max_2v2v = max_2v2v.max(err);
                 } else if i < n_2v && j >= n_2v {
@@ -4670,84 +4787,154 @@ mod tests {
                             csfs_3p1h[i - n_2v], csfs_3p1h[j - n_2v], h_sph[(i, j)], h_bit
                         );
                     }
+                    let left = &csfs_3p1h[i - n_2v];
+                    let right = &csfs_3p1h[j - n_2v];
+                    if h_bit.abs() > 1.0e-10 && left.spec_pair_orb_id != right.spec_pair_orb_id {
+                        let n_cross = usize::from(left.p_ci_idx == right.spec_pair_orb_id)
+                            + usize::from(right.p_ci_idx == left.spec_pair_orb_id);
+                        if (n_cross == 1 && single_cross == 0)
+                            || (n_cross == 2 && double_cross == 0)
+                        {
+                            eprintln!(
+                                "Mg crossed A33 ({i},{j}), shared labels={n_cross}: determinant={h_bit:+.9e} Ha, error={err:.2e}"
+                            );
+                        }
+                        match n_cross {
+                            0 if left.p_ci_idx == right.p_ci_idx => hops += 1,
+                            1 => single_cross += 1,
+                            2 => double_cross += 1,
+                            _ => {}
+                        }
+                        if n_cross != 0 && left.core_cs_idx != right.core_cs_idx {
+                            cross_holes += 1;
+                        }
+                    }
                     max_3p3p = max_3p3p.max(err);
                 }
             }
         }
 
-        // Build literal bitmask `|Psi_1S0; J=0, M=0>` and verify BOTH `0+ -> 2v` and `0+ -> 3p1h` E1 dipoles!
-        let mut det_1s0 = DetVec::new();
-        for (idx, &(a, b)) in s0.csfs.iter().enumerate() {
-            let coef = psi_1s0[idx];
-            if coef.abs() < 1.0e-15 {
-                continue;
-            }
-            let oa = &ci.orbs[a];
-            let ob = &ci.orbs[b];
-            let ca = eng.cs.virt_by_kap[&oa.kappa][oa.ord];
-            let cb = eng.cs.virt_by_kap[&ob.kappa][ob.ord];
-            let eta = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
-            let two_ja = (2.0 * oa.j).round() as i32;
-            let mut ma2 = -two_ja;
-            while ma2 <= two_ja {
-                let ma = 0.5 * (ma2 as f64);
-                let mb = -ma;
-                let cg = clebsch_gordan(oa.j, ma, ob.j, mb, 0.0, 0.0);
-                if cg.abs() > 1.0e-15 {
-                    let ib = find_so(cb, mb);
-                    let ia = find_so(ca, ma);
-                    if let Some((s1, m1)) = create(core_mask, ib) {
-                        if let Some((s2, m2)) = create(m1, ia) {
-                            *det_1s0.entry(m2).or_insert(0.0) += coef * eta * cg * s1 * s2;
-                        }
+        assert!(hops > 0 && single_cross > 0 && double_cross > 0 && cross_holes > 0,
+            "hops={hops}, single_cross={single_cross}, double_cross={double_cross}, cross_holes={cross_holes}");
+
+        // Backward elements annihilate a pair of excitations. Only exact double
+        // substitutions contribute between these determinants. Summing their three
+        // magnetic components checks the convention independently of the 6j reduction.
+        let overlap_v = |bra: &DetVec, ket: &DetVec| -> f64 {
+            let mut sum = 0.0;
+            for (&d1, &amp1) in bra {
+                for (&d2, &amp2) in ket {
+                    if (d1 ^ d2).count_ones() == 4 {
+                        sum += amp1 * amp2 * slater_h(d1, d2);
                     }
                 }
-                ma2 += 2;
+            }
+            sum
+        };
+        let mut max_b23 = 0.0_f64;
+        let mut max_b33 = 0.0_f64;
+        for (j, q) in csfs_3p1h.iter().enumerate() {
+            let base = &det_pairs[&q.spec_pair_orb_id];
+            for (i, &(a, b)) in csfs_2v.iter().enumerate() {
+                let mut b_bit = 0.0;
+                for m in [-1.0, 0.0, 1.0] {
+                    let excited = apply_ph(&pair(a, b, 1.0, m), q, -m);
+                    b_bit += phase_f(m) * overlap_v(base, &excited) / 3.0;
+                }
+                let err = (b_bit - b_sph[(i, n_2v + j)]).abs();
+                assert!(err.is_finite());
+                if err > 1.0e-11 {
+                    eprintln!(
+                        "B23 ({a},{b}) {q:?}: bit={b_bit:.12e}, sph={:.12e}",
+                        b_sph[(i, n_2v + j)]
+                    );
+                }
+                max_b23 = max_b23.max(err);
+            }
+            for (i, r) in csfs_3p1h.iter().enumerate().take(j + 1) {
+                let mut b_bit = 0.0;
+                for m in [-1.0, 0.0, 1.0] {
+                    let excited = apply_ph(&apply_ph(base, q, -m), r, m);
+                    b_bit +=
+                        phase_f(m) * overlap_v(&det_pairs[&r.spec_pair_orb_id], &excited) / 3.0;
+                }
+                let err = (b_bit - b_sph[(n_2v + i, n_2v + j)]).abs();
+                assert!(err.is_finite());
+                max_b33 = max_b33.max(err);
             }
         }
-        // `<J=1, M=0 | D_0 | J=0, M=0> = (1/sqrt(3)) <J=1 || D^(1) || J=0>`
-        let mut max_d_2v = 0.0_f64;
-        let mut max_d_3p = 0.0_f64;
-        for i in 0..n_tot {
-            let mut d0_bit = 0.0;
-            for (&d1, &c1) in &det_csfs[i] {
-                for (&d2, &c2) in &det_1s0 {
-                    let diff = d1 ^ d2;
-                    if diff.count_ones() == 2 {
-                        let p = (d1 & !d2).trailing_zeros() as usize;
-                        let q = (d2 & !d1).trailing_zeros() as usize;
-                        let (s1, m1) = annihilate(d2, q).unwrap();
-                        let (s2, m2) = create(m1, p).unwrap();
-                        assert_eq!(m2, d1);
-                        d0_bit += c1 * c2 * s1 * s2 * d0_so(p, q);
-                    }
-                }
-            }
-            let d_red_bit = 3.0_f64.sqrt() * d0_bit;
-            let err = (d_sph[i] - d_red_bit).abs();
-            if i < n_2v {
-                if err > 1.0e-10 {
-                    eprintln!(
-                        "  MISMATCH E1 2v ({i}) {:?}: sph={:+.12e} bit={:+.12e}",
-                        csfs_2v[i], d_sph[i], d_red_bit
-                    );
-                }
-                max_d_2v = max_d_2v.max(err);
-            } else {
-                if err > 1.0e-10 {
-                    eprintln!(
-                        "  MISMATCH E1 3p1h ({i}) {:?}: sph={:+.12e} bit={:+.12e}",
-                        csfs_3p1h[i - n_2v],
-                        d_sph[i],
-                        d_red_bit
-                    );
-                }
-                max_d_3p = max_d_3p.max(err);
+        for i in 0..n_2v {
+            for j in 0..n_2v {
+                assert_eq!(b_sph[(i, j)], 0.0);
             }
         }
 
+        // Test each initial 0+ CSF separately, then the physical superposition. A
+        // pure (3p3/2,4p3/2) pair isolates the exchange E1 path with C_vv = 0.
+        let mut max_d_2v = 0.0_f64;
+        let mut max_d_3p = 0.0_f64;
+        let mut exchange_only = 0;
+        for src in 0..=s0.csfs.len() {
+            let mut psi = s0.eigvecs.col(0).to_owned();
+            if src < s0.csfs.len() {
+                psi = Col::<f64>::zeros(s0.csfs.len());
+                psi[src] = 1.0;
+            }
+            let d_sph = build_extended_1o_dipole_vec_4c(
+                &df, &rpa_bare, &ci, &spinors, &csfs_2v, &csfs_3p1h, &s0.csfs, &psi, &d1_bare,
+            );
+            let mut det_1s0 = DetVec::new();
+            for (idx, &(a, b)) in s0.csfs.iter().enumerate() {
+                if psi[idx] != 0.0 {
+                    for (d, amp) in pair(a, b, 0.0, 0.0) {
+                        *det_1s0.entry(d).or_default() += psi[idx] * amp;
+                    }
+                }
+            }
+            for (i, state) in det_csfs.iter().enumerate() {
+                let mut d0_bit = 0.0;
+                for (&d1, &c1) in state {
+                    for (&d2, &c2) in &det_1s0 {
+                        if (d1 ^ d2).count_ones() == 2 {
+                            let p = (d1 & !d2).trailing_zeros() as usize;
+                            let q = (d2 & !d1).trailing_zeros() as usize;
+                            let (s1, m1) = annihilate(d2, q).unwrap();
+                            let (s2, m2) = create(m1, p).unwrap();
+                            assert_eq!(m2, d1);
+                            d0_bit += c1 * c2 * s1 * s2 * d0_so(p, q);
+                        }
+                    }
+                }
+                let d_red_bit = 3.0_f64.sqrt() * d0_bit;
+                let err = (d_sph[i] - d_red_bit).abs();
+                assert!(err.is_finite());
+                if i < n_2v {
+                    max_d_2v = max_d_2v.max(err);
+                } else {
+                    if err > 1.0e-11 {
+                        eprintln!(
+                            "E1 src={src} Q={:?}: reduced={:.12e} bit={d_red_bit:.12e}",
+                            csfs_3p1h[i - n_2v],
+                            d_sph[i]
+                        );
+                    }
+                    max_d_3p = max_d_3p.max(err);
+                    if let Some(&(a, b)) = s0.csfs.get(src) {
+                        if a != b && ci.orbs[a].kappa == -2 && d_red_bit.abs() > 1.0e-10 {
+                            exchange_only += 1;
+                        }
+                    }
+                }
+            }
+        }
+        assert!(exchange_only > 0, "missing p3/2 exchange E1 test case");
+
         eprintln!(
-            "[24Mg open-2p 2v+3p1h bitmask oracle] max_2v2v={max_2v2v:.2e} max_2v3p={max_2v3p:.2e} max_3p3p={max_3p3p:.2e} | max_d_2v={max_d_2v:.2e} max_d_3p={max_d_3p:.2e}"
+            "[24Mg 2s,2p correlated spectator oracle, {n_tot} CSFs; hops={hops}, single_cross={single_cross}, double_cross={double_cross}, cross_holes={cross_holes}; B23={max_b23:.2e}, B33={max_b33:.2e}] max_2v2v={max_2v2v:.2e} max_2v3p={max_2v3p:.2e} max_3p3p={max_3p3p:.2e} | max_d_2v={max_d_2v:.2e} max_d_3p={max_d_3p:.2e}"
+        );
+        assert!(
+            max_b23 < 1.0e-11 && max_b33 < 1.0e-11,
+            "backward couplings: B23={max_b23:.2e}, B33={max_b33:.2e}"
         );
         assert!(max_2v2v < 1.0e-11, "2v-2v mismatch: {max_2v2v:.2e}");
         assert!(max_2v3p < 1.0e-11, "2v-3p1h mismatch: {max_2v3p:.2e}");
@@ -5013,6 +5200,7 @@ mod tests {
 
         let nq = df.grid.n_quad();
         let rpa_bare = Rpa4cSolution {
+            residual_gaunt: false,
             rank_l: 1,
             omega_au: 0.0,
             is_imag: false,
@@ -5030,7 +5218,7 @@ mod tests {
             let open_shells = vec![open_shell];
             let ws = OpenCoreWorkspace::build(&df, &eng, &ci, &open_shells).unwrap();
             let (csfs_1o_2v, csfs_1o_3p1h, _h_1o, b_1o) =
-                assemble_sector_1o_open_core_ab(&eng, &ci, &ws, None);
+                assemble_sector_1o_open_core_ab(&eng, &ci, &ws, &[s_id], None);
             let (csfs_1e_2v, csfs_1e_4p1h, h_1e, b_1e) =
                 assemble_sector_1e_open_core_ab(&eng, &ci, &ws, None);
             let d_1e_sph = build_extended_1e_dipole_vec_4c(

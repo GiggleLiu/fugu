@@ -2280,8 +2280,34 @@ pub fn solve_cbs_ccsdpt_states_with_eng(
         24,
         1.0e-5,
         false,
+        None,
     )
     .expect("solve_cbs_ccsdpt_states_with_eng non-strict mode should not error");
+    map
+}
+
+/// Solve pure ab initio focal nonlinear `CBS-EA-CCSD(T)` binding energies using semi-canonical
+/// MP2 Frozen Natural Orbitals (FNO) per `kappa` constructed directly from `eng_full.cs`.
+pub fn solve_cbs_ccsdpt_states_fno_with_eng(
+    df: &DiracFockAtom,
+    eng_full: &SigmaInfEngine,
+    states: &[(i32, usize)],
+    fno_cfg: &crate::dcb::fno::FnoConfig,
+    max_outer_shells: usize,
+) -> BTreeMap<(i32, usize), CbsSdptState> {
+    let (_, _, _, map) = solve_cbs_ccsdpt_states_detailed(
+        df,
+        eng_full,
+        states,
+        fno_cfg.l_max,
+        fno_cfg.n_virt_keep_per_kappa,
+        max_outer_shells,
+        24,
+        1.0e-5,
+        false,
+        Some(fno_cfg),
+    )
+    .expect("solve_cbs_ccsdpt_states_fno_with_eng non-strict mode should not error");
     map
 }
 
@@ -2296,6 +2322,7 @@ fn solve_cbs_ccsdpt_states_detailed(
     max_cc_iters: usize,
     cc_tol: f64,
     strict_missing: bool,
+    fno_cfg: Option<&crate::dcb::fno::FnoConfig>,
 ) -> Result<(usize, f64, bool, BTreeMap<(i32, usize), CbsSdptState>)> {
     let l_full = eng_full.cfg.l_max;
     let cs_full = &eng_full.cs;
@@ -2312,7 +2339,17 @@ fn solve_cbs_ccsdpt_states_detailed(
         mixing: 0.60,
         core_min_energy_au: core_cut,
     };
-    let cs_cc = CoulombSpace::build(df, &lcc_cc_cfg);
+    let cs_cc = if let Some(fc) = fno_cfg {
+        let mut fc_eff = fc.clone();
+        fc_eff.l_max = l_eff;
+        fc_eff.compute_fno_mp2_diagnostics = false;
+        if fc_eff.core_min_energy_au.is_none() {
+            fc_eff.core_min_energy_au = core_cut;
+        }
+        crate::dcb::fno::build_fno_coulomb_space_from_full(df, cs_full, &fc_eff).cs_fno
+    } else {
+        CoulombSpace::build(df, &lcc_cc_cfg)
+    };
     let core_cc = solve_ccsd_core(&cs_cc, &lcc_cc_cfg);
     let core_iters = core_cc.core.iterations;
     let core_res = core_cc.core.final_residual;
@@ -2527,6 +2564,9 @@ pub struct Tier1CcsdptConfig {
     pub max_cc_iters: usize,
     /// Convergence tolerance for core/valence `EA-CCSD` residuals (default `1e-5`).
     pub cc_tol: f64,
+    /// Use semi-canonical MP2 Frozen Natural Orbitals (FNO) per `kappa` for the `EA-CCSD(T)`
+    /// correlation space (built directly from the full `Sigma^(inf)` orbital space).
+    pub use_fno: bool,
 }
 
 impl Default for Tier1CcsdptConfig {
@@ -2540,6 +2580,7 @@ impl Default for Tier1CcsdptConfig {
             core_min_full_au: Some(-80.0),
             max_cc_iters: 24,
             cc_tol: 1.0e-5,
+            use_fno: false,
         }
     }
 }
@@ -2856,16 +2897,29 @@ fn run_tier1_monovalent_ccsdpt_internal(
             ..SigmaInfConfig::default()
         };
         let eng_full = SigmaInfEngine::build(df, scfg_full);
+        let target_states = [(-1, 0), (1, 0), (-2, 0)];
+        let fno_cfg = if cfg.use_fno {
+            let core_cut = outer_core_energy_cutoff(df, cfg.max_outer_shells);
+            Some(crate::dcb::fno::FnoConfig::for_valence_states(
+                &target_states,
+                cfg.l_cc.min(l_full),
+                cfg.n_virt_cc,
+                core_cut,
+            ))
+        } else {
+            None
+        };
         let (core_iters, core_res, core_conv, mut cbs_map) = solve_cbs_ccsdpt_states_detailed(
             df,
             &eng_full,
-            &[(-1, 0), (1, 0), (-2, 0)],
+            &target_states,
             cfg.l_cc.min(l_full),
             cfg.n_virt_cc,
             cfg.max_outer_shells,
             cfg.max_cc_iters,
             cfg.cc_tol,
             true,
+            fno_cfg.as_ref(),
         )?;
         let s_st = cbs_map
             .remove(&(-1, 0))
@@ -3406,6 +3460,20 @@ impl EnergyMatched4cMonovalent {
         de_hfs_au: f64,
         warm: Option<&Rpa4cSolution>,
     ) -> Result<(EnergyMatched4cPol, Rpa4cSolution)> {
+        let (pol, rpa, _) = self.resolved_real_frequency(df, ws, omega_au, de_hfs_au, warm)?;
+        Ok((pol, rpa))
+    }
+
+    pub(super) fn resolved_real_frequency(
+        &self,
+        df: &DiracFockAtom,
+        ws: &Rpa4cWorkspace,
+        omega_au: f64,
+        de_hfs_au: f64,
+        warm: Option<&Rpa4cSolution>,
+    ) -> Result<(EnergyMatched4cPol, Rpa4cSolution, super::tuneout_budget::PoleTerms)> {
+        use super::tuneout_budget::{DipolePole, PoleTerms};
+        let mut terms = PoleTerms::default();
         anyhow::ensure!(
             omega_au.is_finite() && omega_au >= 0.0,
             "omega_au must be finite and >= 0, got {omega_au}"
@@ -3436,11 +3504,11 @@ impl EnergyMatched4cMonovalent {
         let channel_specs: [(i32, f64, &[DiracSpinor]); 2] =
             [(1, 0.5, &self.br_p1_spec), (-2, 1.5, &self.br_p3_spec)];
 
-        for &(kap, jp, br_spec) in &channel_specs {
+        for (line, &(kap, jp, br_spec)) in channel_specs.iter().enumerate() {
             let ((ep, eq), (op, oq)) = rpa.apply_to_spinor_even_odd(df, 1, jp, &self.br_s);
             let c_vec = if (jp - 0.5).abs() < 0.1 { -1.0 / 3.0 } else { 1.0 / 6.0 };
 
-            let mut accumulate_val = |m: &DiracSpinor| -> Result<()> {
+            let mut accumulate_val = |m: &DiracSpinor, ordinal: usize| -> Result<()> {
                 let de = m.energy_au - e_s;
                 if de <= 1.0e-8 {
                     return Ok(());
@@ -3453,8 +3521,14 @@ impl EnergyMatched4cMonovalent {
                 let dp = dot_spinor(m, &ep, &eq);
                 let dm = dot_spinor(m, &op, &oq);
                 let denom = de * de - w2;
-                let s_num = de * (dp * dp + dm * dm) + 2.0 * omega_au * dp * dm;
-                alpha_val += pref * s_num / denom;
+                let pole = DipolePole { gap_au: de, even_au: dp, odd_au: dm };
+                let scalar = pref * (de * (dp * dp + dm * dm) + 2.0 * omega_au * dp * dm) / denom;
+                alpha_val += scalar;
+                match ordinal {
+                    0 => terms.principal[line] = pole,
+                    1 => terms.next[line] = Some(pole),
+                    _ => terms.higher_alpha_au += scalar,
+                }
                 if omega_au > 0.0 {
                     let v_num = omega_au * (dp * dp + dm * dm) + 2.0 * de * dp * dm;
                     alpha_vec += c_vec * v_num / denom;
@@ -3462,14 +3536,14 @@ impl EnergyMatched4cMonovalent {
                 Ok(())
             };
 
-            for m in br_spec {
-                accumulate_val(m)?;
+            for (ord, m) in br_spec.iter().enumerate() {
+                accumulate_val(m, ord)?;
             }
             let n_occ = *df.n_core_by_kappa.get(&kap).unwrap_or(&0);
             let n_b = br_spec.len();
             if let Some(spec) = df.spectrum.get(&kap) {
-                for m in spec.iter().skip(n_occ + n_b) {
-                    accumulate_val(m)?;
+                for (ord, m) in spec.iter().skip(n_occ).enumerate().skip(n_b) {
+                    accumulate_val(m, ord)?;
                 }
             }
             for oc in df.core_orbitals.iter().filter(|c| c.kappa == kap) {
@@ -3503,7 +3577,7 @@ impl EnergyMatched4cMonovalent {
             rpa_converged: rpa.converged,
             provenance: self.provenance.clone(),
         };
-        Ok((pol, rpa))
+        Ok((pol, rpa, terms))
     }
 
     /// Pole-safe tune-out wavelength finder between D1 and D2 using warm-started exact real-frequency 4c RPA.

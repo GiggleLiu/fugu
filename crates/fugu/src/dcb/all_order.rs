@@ -196,6 +196,31 @@ impl CoulombSpace {
             }
         }
 
+        Self::build_from_parts(
+            df,
+            orbs,
+            core_indices,
+            virt_indices,
+            core_by_kap,
+            virt_by_kap,
+            cfg.k_max,
+            cfg.kernel_rank_tol,
+        )
+    }
+
+    /// Build a `CoulombSpace` from a pre-assembled set of orthonormal active spinors (canonical or
+    /// semi-canonical natural orbitals).
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn build_from_parts(
+        df: &DiracFockAtom,
+        orbs: Vec<ActiveOrb>,
+        core_indices: Vec<usize>,
+        virt_indices: Vec<usize>,
+        core_by_kap: BTreeMap<i32, Vec<usize>>,
+        virt_by_kap: BTreeMap<i32, Vec<usize>>,
+        k_max_cfg: usize,
+        kernel_rank_tol: f64,
+    ) -> Self {
         let n_orb = orbs.len();
         let nq = df.grid.n_quad();
         let max_l_present = orbs.iter().map(|o| o.l).max().unwrap_or(0);
@@ -203,7 +228,7 @@ impl CoulombSpace {
         // Direct Coulomb multipoles stop at 2 * l_max (parity forbids k = 2*l_max + 1),
         // whereas antisymmetrized/exchange tensors (`t2_tilde`, `s2_tilde`, `x_tilde_k`)
         // populate odd ranks up to `2 * j_max = 2 * l_max + 1`.
-        let k_max_coul = cfg.k_max.min(2 * max_l_present);
+        let k_max_coul = k_max_cfg.min(2 * max_l_present);
         let k_max = max_j2_present.max(k_max_coul);
 
         // Low-rank eigendecomposition of symmetric weighted Coulomb kernels G_w[k] = L_k L_k^T
@@ -218,7 +243,7 @@ impl CoulombSpace {
                 };
                 let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&gk);
                 let lam_max = eig_vals.iter().copied().fold(0.0_f64, f64::max);
-                let cut = lam_max * cfg.kernel_rank_tol;
+                let cut = lam_max * kernel_rank_tol;
                 let mut kept: Vec<(f64, usize)> = eig_vals
                     .iter()
                     .enumerate()
@@ -357,7 +382,7 @@ impl CoulombSpace {
                 let g_raw = crate::linalg::matmul_tr_a(l_mat, &sr_l);
                 let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&g_raw);
                 let lam_max = eig_vals.iter().copied().fold(0.0_f64, f64::max);
-                let cut = lam_max * (cfg.kernel_rank_tol * 1.0e-2);
+                let cut = lam_max * (kernel_rank_tol * 1.0e-2);
                 let mut kept: Vec<(f64, usize)> = eig_vals
                     .iter()
                     .enumerate()
@@ -513,7 +538,7 @@ impl CoulombSpace {
                 let g_vv = crate::linalg::matmul_tr_b(&b_vv_norm, &b_vv_norm);
                 let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&g_vv);
                 let lam_max = eig_vals.iter().copied().fold(0.0_f64, f64::max);
-                let cut = lam_max * (cfg.kernel_rank_tol * 1.0e-2);
+                let cut = lam_max * (kernel_rank_tol * 1.0e-2);
                 let mut kept: Vec<(f64, usize)> = eig_vals
                     .iter()
                     .enumerate()
@@ -10070,6 +10095,10 @@ pub fn eval_ea_ccsd_t_block_reff(
 /// Breakdown of the exact linked LCCSD reduced electric-dipole matrix element `<w || D^{SD} || v>`.
 #[derive(Debug, Clone)]
 pub struct LccsdDipoleResult {
+    /// Linked signed numerator blocks. Rows and columns follow [1,T1,T2,S1,S2].
+    pub blocks: [[f64; 5]; 5],
+    /// Internal particle/hole E1 contractions of the linked T2† D T2 block.
+    pub core_double_internal: f64,
     /// Bare Dirac-Fock reduced E1 matrix element `<w || r C^(1) || v>`.
     pub z_df: f64,
     /// All-order core polarization (RPA-like `Z^(a)`) contribution.
@@ -10093,7 +10122,7 @@ fn lccsd_reduced_e1_blocks(
     core: &LccsdCore,
     val_w: &LccsdValence,
     val_v: &LccsdValence,
-) -> [[f64; 5]; 5] {
+) -> ([[f64; 5]; 5], f64) {
     let mut blk = [[0.0_f64; 5]; 5];
     let w = val_w.v_idx;
     let v = val_v.v_idx;
@@ -10106,7 +10135,7 @@ fn lccsd_reduced_e1_blocks(
 
     let z_df = cs.z_e1(w, v);
     if ck_j(ow.l, jw, ov.l, jv, 1).abs() < 1.0e-15 {
-        return blk;
+        return (blk, 0.0);
     }
     blk[0][0] = z_df;
 
@@ -10653,6 +10682,7 @@ fn lccsd_reduced_e1_blocks(
             }
         }
     }
+    let core_double_external = blk[2][2];
     //   (ii) Hole-line T2^dagger D T2:
     for ib in 0..nc {
         for im in 0..nv {
@@ -10757,7 +10787,7 @@ fn lccsd_reduced_e1_blocks(
         }
     }
 
-    blk
+    (blk, blk[2][2] - core_double_external)
 }
 
 /// Evaluate the complete linked relativistic LCCSD reduced electric-dipole matrix element
@@ -10773,7 +10803,7 @@ pub fn lccsd_reduced_e1(
     val_w: &LccsdValence,
     val_v: &LccsdValence,
 ) -> LccsdDipoleResult {
-    let blk = lccsd_reduced_e1_blocks(cs, core, val_w, val_v);
+    let (blk, core_double_internal) = lccsd_reduced_e1_blocks(cs, core, val_w, val_v);
     let z_df = blk[0][0];
     let z_a = blk[0][4] + blk[4][0] + blk[0][1] + blk[1][0];
     let z_c = blk[0][3] + blk[3][0];
@@ -10788,6 +10818,8 @@ pub fn lccsd_reduced_e1(
     let d_sd_au = numerator * norm_factor;
 
     LccsdDipoleResult {
+        blocks: blk,
+        core_double_internal,
         z_df,
         z_core_pol: z_a,
         z_brueckner: z_c,
@@ -10796,6 +10828,126 @@ pub fn lccsd_reduced_e1(
         norm_factor,
         d_sd_au,
     }
+}
+
+/// Signed corrections in the same orbital phase convention as `<p_j || D || s>`.
+#[derive(Debug, Clone)]
+pub struct CcsdVertexLine {
+    pub z_df: f64,
+    /// Internal particle- and hole-line E1 insertions between pairs of valence or core doubles, normalized.
+    pub z_sr: f64,
+    /// Additional linked normalization of the common vertex beyond the singles orbital norm.
+    pub z_n: f64,
+    /// Ratio of full linked to external-singles normalization factors, minus one.
+    pub differential_norm: f64,
+    /// Normalized mixed/core terms whose topologies require further separation.
+    pub unresolved: f64,
+    /// CC representation of common BO and core-polarization terms, with singles normalization.
+    pub common: f64,
+    pub full: LccsdDipoleResult,
+}
+
+fn partition_vertex(full: LccsdDipoleResult, w: &[f64], v: &[f64]) -> CcsdVertexLine {
+    let singles_norm = |s: &[f64]| 1.0 + s.iter().map(|x| x * x).sum::<f64>();
+    let orbital_factor = (singles_norm(w) * singles_norm(v)).sqrt().recip();
+    let b = &full.blocks;
+    // Keep the linear core response and its external-singles cross terms together.
+    // The CC amplitudes are not identical to a frequency-dependent TDHF response.
+    let common_raw = full.z_df
+        + full.z_core_pol
+        + full.z_brueckner
+        + b[3][3]
+        + b[3][4]
+        + b[4][3]
+        + b[1][3]
+        + b[3][1];
+    let common = orbital_factor * common_raw;
+    let differential_norm = full.norm_factor / orbital_factor - 1.0;
+    let sr_raw = b[4][4] + full.core_double_internal;
+    let z_sr = full.norm_factor * sr_raw;
+    let unresolved = full.norm_factor * (full.numerator - common_raw - sr_raw);
+    CcsdVertexLine {
+        z_df: full.z_df,
+        z_sr,
+        z_n: common * differential_norm,
+        differential_norm,
+        unresolved,
+        common,
+        full,
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct PrincipalCcsdVertex {
+    /// Principal lines in D1, D2 order.
+    pub lines: [CcsdVertexLine; 2],
+    /// Core, ns, np1/2 and np3/2 iterations and final residuals.
+    pub convergence: [(usize, f64); 4],
+    /// Linked N for ns, np1/2, np3/2; full factor is reported on each line.
+    pub linked_norms: [f64; 3],
+    /// Sum of squared valence singles for ns, np1/2, np3/2.
+    pub singles_norms: [f64; 3],
+}
+
+/// Evaluate the SD matrix-element functional with nonlinear CCSD amplitudes.
+/// The caller supplies the DF Hamiltonian and active-space/convergence configuration.
+pub fn principal_ccsd_vertex(
+    df: &DiracFockAtom,
+    cfg: &LccsdConfig,
+) -> Result<PrincipalCcsdVertex, String> {
+    if !df.scf_converged {
+        return Err("DF failed to converge".into());
+    }
+    if cfg.l_max < 1
+        || cfg.l_max > df.cfg.l_max
+        || cfg.k_max < 1
+        || cfg.n_virt_per_kappa == 0
+        || cfg.max_iters == 0
+        || !(cfg.mixing > 0.0 && cfg.mixing <= 1.0)
+        || !(cfg.kernel_rank_tol > 0.0 && cfg.kernel_rank_tol < 1.0)
+        || !(cfg.tol > 0.0 && cfg.tol.is_finite())
+    {
+        return Err("invalid CC space, iteration limit or tolerance".into());
+    }
+    let cs = CoulombSpace::build(df, cfg);
+    let get =
+        |kap| cs.lowest_valence_idx(kap).ok_or_else(|| format!("missing principal kappa={kap}"));
+    let indices = [get(-1)?, get(1)?, get(-2)?];
+    let core = solve_ccsd_core(&cs, cfg);
+    let check = |label: &str, iterations: usize, residual: f64| {
+        if residual_converged(residual, cfg.tol) {
+            Ok((iterations, residual))
+        } else {
+            Err(format!("CCSD {label} failed after {iterations} iterations, residual={residual:e}, tolerance={:e}",cfg.tol))
+        }
+    };
+    let c = check("core", core.core.iterations, core.core.final_residual)?;
+    let [s, p1, p3] = indices.map(|i| solve_ccsd_valence(&cs, &core, i, cfg));
+    let convergence = [
+        c,
+        check("s", s.iterations, s.final_residual)?,
+        check("p1", p1.iterations, p1.final_residual)?,
+        check("p3", p3.iterations, p3.final_residual)?,
+    ];
+    let linked_norms = [s.norm_n_v, p1.norm_n_v, p3.norm_n_v];
+    if linked_norms.iter().any(|n| !n.is_finite() || *n <= -1.0) {
+        return Err(format!("invalid CCSD linked norms {linked_norms:?}"));
+    }
+    let lines = [&p1, &p3]
+        .map(|p| partition_vertex(lccsd_reduced_e1(&cs, &core.core, p, &s), &p.s1, &s.s1));
+    if lines.iter().any(|l| {
+        ![l.z_df, l.z_sr, l.z_n, l.common, l.unresolved, l.differential_norm, l.full.d_sd_au]
+            .iter()
+            .all(|x| x.is_finite())
+    }) {
+        return Err("non-finite CCSD E1 vertex or normalization".into());
+    }
+    Ok(PrincipalCcsdVertex {
+        lines,
+        convergence,
+        linked_norms,
+        singles_norms: [&s, &p1, &p3].map(|q| q.s1.iter().map(|x| x * x).sum()),
+    })
 }
 
 /// Complete ab initio Tier-1 single-valence summary (DF + Breit + QED + LCCSD + RPA).
@@ -10948,6 +11100,47 @@ mod tests {
     use super::*;
     use crate::angular::wigner3j;
     use crate::dcb::dirac_fock::DcbConfig;
+
+    #[test]
+    fn ccsd_vertex_singles_only_has_no_residual_correction() {
+        let mut blocks = [[0.; 5]; 5];
+        blocks[0][0] = -3.;
+        blocks[3][3] = 0.5;
+        blocks[3][4] = -0.25;
+        let factor = 1. / (1.25_f64 * 1.0625).sqrt();
+        let full = LccsdDipoleResult {
+            blocks,
+            core_double_internal: 0.,
+            z_df: -3.,
+            z_core_pol: 0.,
+            z_brueckner: 0.,
+            z_higher_and_sr: 0.25,
+            numerator: -2.75,
+            norm_factor: factor,
+            d_sd_au: -2.75 * factor,
+        };
+        let line = partition_vertex(full, &[0.5], &[-0.25]);
+        assert_eq!([line.z_sr, line.z_n, line.unresolved], [0.; 3]);
+        assert_eq!(line.common, line.full.d_sd_au);
+    }
+
+    #[test]
+    fn ccsd_vertex_rejects_unconverged_core() {
+        let mut dc = DcbConfig::coulomb_only(3, Some(7), 1);
+        dc.n_spans = 20;
+        dc.l_max = 1;
+        let df = DiracFockAtom::solve(dc);
+        let cfg = LccsdConfig {
+            l_max: 1,
+            k_max: 2,
+            n_virt_per_kappa: 3,
+            max_iters: 1,
+            tol: 1e-14,
+            ..LccsdConfig::default()
+        };
+        let error = principal_ccsd_vertex(&df, &cfg).unwrap_err();
+        assert!(error.contains("CCSD core failed after 1 iterations"), "{error}");
+    }
 
     fn verify_fock_space_oracle(
         label_atom: &str,
@@ -11604,7 +11797,7 @@ mod tests {
             ("2p1/2-2s", iv_p1, &val_p1, &parts_p1, &st_p1, &d_p1_s),
             ("2p3/2-2s", iv_p3, &val_p3, &parts_p3, &st_p3, &d_p3_s),
         ] {
-            let sph_blk = lccsd_reduced_e1_blocks(&cs, &core, val_w, &val_s);
+            let (sph_blk, _) = lccsd_reduced_e1_blocks(&cs, &core, val_w, &val_s);
             let raw_fock = fock_eval_d(st_w, &st_s);
             let w_so = so_virt[iv_w];
             let v_so = so_virt[iv_s];
