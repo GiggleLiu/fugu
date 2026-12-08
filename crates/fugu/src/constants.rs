@@ -171,10 +171,16 @@ pub fn core_config_for_z(z: u32) -> Vec<(usize, usize)> {
     core_config_for_electrons(z.saturating_sub(1) as usize)
 }
 
-/// Closed-shell ionic core configuration for atomic number `z` and asymptotic core charge `z_net`
-/// (`z_net = 1` for neutral atoms, `z_net = 2` for singly charged alkali-like ions).
+/// Closed-shell configuration at asymptotic charge `z_net`. A neutral `V^N`
+/// reference has `z_net = 0`. A monovalent calculation uses the residual ion
+/// (`1` for an alkali atom and `2` for an alkali-like cation).
 pub fn core_config_for_z_net(z: u32, z_net: u32) -> Vec<(usize, usize)> {
-    core_config_for_electrons(z.saturating_sub(z_net) as usize)
+    let mut shells = core_config_for_electrons(z.saturating_sub(z_net) as usize);
+    if z_net == 0 {
+        // List neutral subshells in spectroscopic (n, l) order.
+        shells.sort_unstable();
+    }
+    shells
 }
 
 /// Number of occupied core shells with angular momentum `l` for atomic number `z` (`z_net = 1`).

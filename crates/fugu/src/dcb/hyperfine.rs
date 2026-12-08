@@ -17,7 +17,7 @@ pub(super) mod ccsd_oracle;
 mod oracle;
 
 #[cfg(test)]
-mod benchmarks;
+pub(super) mod benchmarks;
 
 use super::bspline::DiracSpinor;
 use super::dirac_fock::DiracFockAtom;

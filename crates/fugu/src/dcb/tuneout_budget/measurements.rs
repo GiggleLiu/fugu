@@ -1,23 +1,23 @@
 //! Spectroscopy inputs and independent tune-out references for the budget tests.
 
-pub(super) struct Measurement {
-    pub(super) species: &'static str,
-    pub(super) ground_n: usize,
-    pub(super) ionization_cm: f64,
+pub(in crate::dcb) struct Measurement {
+    pub(in crate::dcb) species: &'static str,
+    pub(in crate::dcb) ground_n: usize,
+    pub(in crate::dcb) ionization_cm: f64,
     /// Excitation wavenumbers from the ground hyperfine centroid, in ascending J order.
-    pub(super) d_cm: [f64; 2],
-    pub(super) next_p_cm: [f64; 2],
-    pub(super) nuclear_spin: f64,
-    pub(super) ground_hfs_ghz: f64,
-    pub(super) d_hfs_a_ghz: [f64; 2],
-    pub(super) d_hfs_b_ghz: [f64; 2],
-    pub(super) wavelength_nm: f64,
-    pub(super) sigma_nm: f64,
+    pub(in crate::dcb) d_cm: [f64; 2],
+    pub(in crate::dcb) next_p_cm: [f64; 2],
+    pub(in crate::dcb) nuclear_spin: f64,
+    pub(in crate::dcb) ground_hfs_ghz: f64,
+    pub(in crate::dcb) d_hfs_a_ghz: [f64; 2],
+    pub(in crate::dcb) d_hfs_b_ghz: [f64; 2],
+    pub(in crate::dcb) wavelength_nm: f64,
+    pub(in crate::dcb) sigma_nm: f64,
     /// Ground F for a resolved scalar measurement. The potassium reference uses a beam.
-    pub(super) f: Option<usize>,
+    pub(in crate::dcb) f: Option<usize>,
 }
 
-pub(super) fn measurements() -> [Measurement; 3] {
+pub(in crate::dcb) fn measurements() -> [Measurement; 3] {
     const GHZ_PER_INVERSE_CM: f64 = 29.979_245_8;
 
     // The embedded atom records supply the ionization limits, ground hyperfine intervals,

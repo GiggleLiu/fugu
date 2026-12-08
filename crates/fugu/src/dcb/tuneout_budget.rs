@@ -44,7 +44,7 @@ pub struct ExcitedHyperfine {
 }
 
 impl ExcitedHyperfine {
-    fn components(self, j: f64, mut visit: impl FnMut(f64, f64)) {
+    pub(super) fn components(self, j: f64, mut visit: impl FnMut(f64, f64)) {
         let i = self.nuclear_spin;
         let f = self.ground_f;
         let channel = usize::from(j > 1.);
@@ -346,7 +346,7 @@ impl SigmaInfEngine {
 }
 
 #[cfg(test)]
-mod measurements;
+pub(super) mod measurements;
 #[cfg(test)]
 pub(crate) mod tests {
     use super::super::all_order::PrincipalCcsdVertex;

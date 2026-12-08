@@ -61,14 +61,14 @@ fn phase(n: f64) -> f64 {
 
 /// Recoupling coefficient from the library's particle–hole tensor rank k to pair K.
 /// The inverse transform has the additional weight (2K+1)(2k+1).
-struct Recoupling {
+pub(super) struct Recoupling {
     nj: usize,
     nk: usize,
     weights: Vec<f64>,
 }
 
 impl Recoupling {
-    fn new(cs: &CoulombSpace) -> Self {
+    pub(super) fn new(cs: &CoulombSpace) -> Self {
         let nj = cs.orbs.iter().map(|o| o.kappa.unsigned_abs() as usize).max().unwrap_or(1);
         let nk = 2 * nj;
         let mut out = Self { nj, nk, weights: vec![0.0; nj.pow(4) * nk * nk] };
@@ -96,7 +96,7 @@ impl Recoupling {
         (quartet * self.nk + pair) * self.nk
     }
 
-    fn coefficients(&self, cs: &CoulombSpace, ids: [usize; 4], pair: usize) -> &[f64] {
+    pub(super) fn coefficients(&self, cs: &CoulombSpace, ids: [usize; 4], pair: usize) -> &[f64] {
         let base = self.index(ids.map(|id| cs.orbs[id].kappa.unsigned_abs() as usize - 1), pair);
         &self.weights[base..base + self.nk]
     }

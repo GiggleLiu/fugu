@@ -145,6 +145,33 @@ pub struct CoulombSpace {
 }
 
 impl CoulombSpace {
+    /// Identify the Hamiltonian and orbital ordering used to generate amplitudes.
+    /// Rebuilt spaces with identical orbital and Coulomb-factor data have the same key.
+    pub(crate) fn reference_key(&self) -> u64 {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        self.k_max.hash(&mut h);
+        self.core_indices.hash(&mut h);
+        self.virt_indices.hash(&mut h);
+        for o in &self.orbs {
+            (o.n, o.l, o.kappa, o.j.to_bits(), o.energy_au.to_bits(), o.is_core).hash(&mut h);
+            for x in o.p.iter().chain(&o.q) {
+                h.write_u64(x.to_bits());
+            }
+        }
+        for block in &self.b_tensors {
+            for pair in block {
+                pair.as_ref().map(Vec::len).hash(&mut h);
+                if let Some(factors) = pair {
+                    for x in factors {
+                        h.write_u64(x.to_bits());
+                    }
+                }
+            }
+        }
+        h.finish()
+    }
+
     /// Build the active orbital space and low-rank Coulomb factors from a converged `DiracFockAtom`.
     pub fn build(df: &DiracFockAtom, cfg: &LccsdConfig) -> Self {
         let mut orbs = Vec::new();
@@ -786,6 +813,8 @@ pub(crate) struct T1CoulombFactors {
 /// shared across all valence EA-CCSD / `CCSDvT` channels.
 #[derive(Debug, Clone)]
 pub struct CcsdHBar {
+    pub(crate) reference_key: u64,
+    pub(crate) convergence_tolerance: f64,
     /// Core-virt 1-body intermediate $\bar{F}_{ar}$ (`nc * nv`, nonzero only for $\kappa_a = \kappa_r$).
     pub f_ar: Vec<f64>,
     /// Virt-virt 1-body correlation intermediate $\bar{F}_{mr}$ (`nv * nv`, excluding $\varepsilon_m \delta_{mr}$).
@@ -805,6 +834,14 @@ pub struct CcsdCore {
     pub hbar: CcsdHBar,
     /// Exact closed-core CCSD correlation energy `E_corr = <0 | H_N e^T | 0>` (Ha).
     pub e_corr_core_au: f64,
+}
+
+impl CcsdCore {
+    /// Whether the nonlinear amplitude residual met the tolerance used by the solver.
+    pub fn is_converged(&self) -> bool {
+        self.core.iterations > 0
+            && residual_converged(self.core.final_residual, self.hbar.convergence_tolerance)
+    }
 }
 
 /// Converged valence LCCSD amplitudes `S_v = S_{1v} + S_{2v}` and correlation energy `delta_e_v`.
@@ -4249,7 +4286,15 @@ pub fn solve_ccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> CcsdCore {
             iterations: iters_done,
             final_residual: final_res,
         },
-        hbar: CcsdHBar { f_ar, f_mr_bar, f_ca_bar, w_ph_bar, t1_coul },
+        hbar: CcsdHBar {
+            reference_key: cs.reference_key(),
+            convergence_tolerance: cfg.tol,
+            f_ar,
+            f_mr_bar,
+            f_ca_bar,
+            w_ph_bar,
+            t1_coul,
+        },
         e_corr_core_au: e_corr,
     }
 }

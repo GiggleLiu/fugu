@@ -5,8 +5,10 @@ pub mod all_order;
 pub mod breit;
 pub mod bspline;
 pub mod cache;
+pub mod cc_response;
 pub mod ci_mbpt;
 pub mod dirac_fock;
+pub mod ee_eom;
 pub mod fno;
 pub mod hyperfine;
 pub mod ip_ccsd;
@@ -16,4 +18,6 @@ pub mod qed;
 pub mod ritz_qdt;
 pub mod rpa4c;
 pub mod sigma_inf;
+#[cfg(test)]
+mod slater_oracle;
 pub mod tuneout_budget;

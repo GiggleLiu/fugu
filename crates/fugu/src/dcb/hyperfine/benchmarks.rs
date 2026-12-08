@@ -67,18 +67,24 @@ fn lithium_2s_core_response_and_signed_isotope_scaling() {
     assert_eq!(spinless.bohr_weisskopf_rel_shift, 0.0);
 }
 
-struct Isotope {
-    species: &'static str,
-    z: u32,
-    mass: u32,
-    net_core_charge: u32,
-    spin: f64,
-    moment_nm: f64,
+pub(in crate::dcb) struct Isotope {
+    pub(in crate::dcb) species: &'static str,
+    pub(in crate::dcb) z: u32,
+    pub(in crate::dcb) mass: u32,
+    pub(in crate::dcb) net_core_charge: u32,
+    pub(in crate::dcb) spin: f64,
+    pub(in crate::dcb) moment_nm: f64,
     // State label, Dirac kappa, measured A (MHz). All are lowest valence of that kappa.
-    levels: &'static [(&'static str, i32, f64)],
+    pub(in crate::dcb) levels: &'static [(&'static str, i32, f64)],
 }
 
-const ISOTOPES: &[Isotope] = &[
+// Alkali A values: Allegrini, Arimondo & Orozco, J. Phys. Chem. Ref. Data
+// 51, 043102 (2022), doi:10.1063/5.0098061, and Steck's Rb/Cs D-line tables.
+// For J=1/2 the interval has magnitude (I+1/2)|A|. The sign follows the
+// ordering of F levels. Ca: Arbes et al., Z. Phys. D 31, 27 (1994);
+// Sr: Sunaoshi et al., Hyperfine Interact. 78, 241 (1993), 5002.368 MHz;
+// Yb: ground-state microwave standard, arXiv:2309.05323, 12642.8121 MHz.
+pub(in crate::dcb) const ISOTOPES: &[Isotope] = &[
     Isotope {
         species: "7Li",
         z: 3,

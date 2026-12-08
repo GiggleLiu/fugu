@@ -1,4 +1,4 @@
-//! Self-consistent four-component frozen-core Dirac-Coulomb-Breit-QED solver (`V^{N-1}` / `V^{N-2}`)
+//! Self-consistent four-component Dirac-Coulomb-Breit-QED solver (`V^N`, `V^{N-1}`, or `V^{N-2}`)
 //! on the Shabaev DKB B-spline radial basis.
 
 use std::collections::BTreeMap;
@@ -122,7 +122,11 @@ pub struct DiracFockAtom {
 /// Valid closed-shell core electron counts supported by the frozen-core `V^{N-z_net}` DCB solver.
 pub const VALID_CLOSED_CORE_ELECTRONS: &[u32] = &[0, 2, 10, 18, 28, 36, 46, 54, 68, 78, 86];
 
-/// Validate that `(z, z_net)` defines a closed-shell ionic core (`n_core = z - z_net`) and return
+/// Allowed configurations for a neutral `V^N` reference.
+const VALID_NEUTRAL_ELECTRONS: &[u32] =
+    &[2, 4, 10, 12, 18, 20, 28, 30, 36, 38, 46, 48, 54, 56, 68, 70, 78, 80, 86, 88];
+
+/// Validate that `(z, z_net)` defines a closed-shell reference (`n_core = z - z_net`) and return
 /// its occupied Dirac subshells `(n, l, j, kappa)`.
 pub fn validate_closed_core(z: u32, z_net: u32) -> Result<Vec<(usize, usize, f64, i32)>, String> {
     if z == 0 {
@@ -135,7 +139,12 @@ pub fn validate_closed_core(z: u32, z_net: u32) -> Result<Vec<(usize, usize, f64
         ));
     }
     let n_core = z - z_net;
-    if !VALID_CLOSED_CORE_ELECTRONS.contains(&n_core) {
+    if z_net == 0 && !VALID_NEUTRAL_ELECTRONS.contains(&n_core) {
+        return Err(format!(
+            "Z={z} is not a supported neutral closed-shell reference (supported counts: {VALID_NEUTRAL_ELECTRONS:?})"
+        ));
+    }
+    if z_net != 0 && !VALID_CLOSED_CORE_ELECTRONS.contains(&n_core) {
         let mut msg = format!(
             "Z={z} with Z_net={z_net} (ion_charge={}) leaves {n_core} core electrons, which is not a supported closed-shell core (supported core electron counts: {VALID_CLOSED_CORE_ELECTRONS:?})",
             i64::from(z_net) - 1
@@ -963,6 +972,38 @@ mod tests {
     fn neutral_helium_closed_shell_reference() {
         assert_eq!(validate_closed_core(2, 0).unwrap(), [(1, 0, 0.5, -1)]);
         assert!(validate_closed_core(3, 0).is_err());
+    }
+
+    #[test]
+    fn closed_neutral_subshells_and_ionic_contract() {
+        for (z, ns, occupied) in [
+            (4, 2, None),
+            (12, 3, None),
+            (20, 4, None),
+            (30, 4, Some((3, 2))),
+            (38, 5, None),
+            (48, 5, Some((4, 2))),
+            (56, 6, None),
+            (70, 6, Some((4, 3))),
+            (80, 6, Some((5, 2))),
+            (88, 7, None),
+        ] {
+            let shells = validate_closed_core(z, 0).unwrap();
+            let electrons: u32 = shells.iter().map(|&(_, _, _, k)| 2 * k.unsigned_abs()).sum();
+            assert_eq!(electrons, z);
+            assert!(shells.contains(&(ns, 0, 0.5, -1)), "missing {ns}s at Z={z}");
+            if let Some((n, l)) = occupied {
+                assert_eq!(shells.iter().filter(|s| (s.0, s.1) == (n, l)).count(), 2);
+            }
+            assert!(validate_closed_core(z + 1, 1).is_err(), "ionic count {z}");
+        }
+        for z in [2, 10, 18, 28, 36, 46, 54, 68, 78, 86] {
+            assert!(validate_closed_core(z, 0).is_ok(), "Z={z}");
+        }
+        assert!(validate_closed_core(0, 0).is_err());
+        assert!(validate_closed_core(11, 0).is_err());
+        assert!(validate_closed_core(12, 1).is_err());
+        assert!(validate_closed_core(12, 2).is_ok());
     }
 
     #[test]
