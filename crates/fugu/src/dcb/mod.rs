@@ -5,6 +5,7 @@ pub mod all_order;
 pub mod breit;
 pub mod bspline;
 pub mod cache;
+pub mod cc;
 pub mod cc_response;
 pub mod ci_mbpt;
 pub mod dirac_fock;

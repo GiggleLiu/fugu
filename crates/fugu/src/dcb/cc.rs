@@ -1,0 +1,21 @@
+//! Neutral excitations and electric response of a spherical CCSD core.
+
+mod basis;
+mod curvature;
+mod dipole;
+mod ee;
+mod hbar;
+mod ladders;
+mod lambda;
+mod mixed;
+mod rings;
+mod sector_2p2h;
+mod solver;
+mod tensor;
+mod traces;
+pub use ee::{EePolarizabilities, EeResponse, EeRightRoot, EeRoot, EeSector};
+
+#[cfg(test)]
+mod benchmarks;
+#[cfg(test)]
+mod oracle;

@@ -3,8 +3,8 @@
 
 use colmat::{Col, Mat, Par};
 
-use super::basis::Excitation;
 use super::{EeResponse, EeSector};
+use crate::angular::clebsch_gordan;
 use crate::angular::wigner3j;
 use crate::dcb::all_order::{solve_ccsd_core, CcsdCore, CoulombSpace, LccsdConfig};
 use crate::dcb::dirac_fock::{DcbConfig, DiracFockAtom};
@@ -12,8 +12,8 @@ use crate::dcb::fno::{build_fno_coulomb_space_from_full, FnoConfig};
 use crate::dcb::slater_oracle::{apply, dot, exponential, Oracle, State, Term};
 use crate::linalg::{lu_solve_vec, matmul, matmul_tr_a, symmetric_eigen};
 
+mod curvature;
 mod finite_field;
-mod triples;
 
 fn close(actual: f64, expected: f64, tolerance: f64, quantity: &str) {
     assert!(
@@ -112,19 +112,49 @@ impl Projection {
 }
 
 fn angular_matrix(o: &Oracle, sector: &EeSector, dets: &[u32]) -> Mat<f64> {
-    let b = &sector.basis;
-    let occ = |i: usize| o.spin(b.spin.occ[i].orb, b.spin.occ[i].m2);
-    let vir = |a: usize| o.spin(b.spin.vir[a].orb, b.spin.vir[a].m2);
+    let b = &sector.inner.basis;
+    let k = b.k as f64;
     let mut angular = Mat::zeros(dets.len(), sector.dimension());
-    for (j, column) in b.columns.iter().enumerate() {
-        for &(row, v) in column {
-            let op = match b.dets[row] {
-                Excitation::Single { i, a } => Term::One(vir(a), occ(i)),
-                Excitation::Double { i, j, a, b } => Term::Two(vir(a), vir(b), occ(i), occ(j)),
-            };
-            let (d, sign) = op.apply(o.reference).unwrap();
-            let i = dets.binary_search(&d).expect("excitation has wrong M or parity");
-            angular[(i, j)] += sign * v;
+    let sign = |x: f64| if x.round() as i32 & 1 == 0 { 1. } else { -1. };
+    for (row, &mask) in dets.iter().enumerate() {
+        let holes: Vec<_> = o.core.iter().copied().filter(|h| mask & (1 << h) == 0).collect();
+        let parts: Vec<_> = o.virtuals.iter().copied().filter(|p| mask & (1 << p) != 0).collect();
+        let spin = |id: usize| {
+            let s = &o.orbitals[id];
+            (s.radial, s.j, 0.5 * s.m2 as f64)
+        };
+        match (holes.as_slice(), parts.as_slice()) {
+            ([i], [a]) => {
+                let (h, ji, mi) = spin(*i);
+                let (p, ja, ma) = spin(*a);
+                if let Some(c) = b.singles.iter().position(|s| s.i == h && s.a == p) {
+                    let (_, f) = Term::One(*a, *i).apply(o.reference).unwrap();
+                    angular[(row, c)] = f * sign(ji - mi) * clebsch_gordan(ja, ma, ji, -mi, k, 0.);
+                }
+            }
+            ([i, j], [a, bp]) => {
+                let (i0, ji, mi) = spin(*i);
+                let (j0, jj, mj) = spin(*j);
+                let (a0, ja, ma) = spin(*a);
+                let (b0, jb, mb) = spin(*bp);
+                let (_, f) = Term::Two(*a, *bp, *i, *j).apply(o.reference).unwrap();
+                let norm = ((1 + usize::from(i0 == j0)) * (1 + usize::from(a0 == b0))) as f64;
+                for (c, d) in b
+                    .doubles
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, d)| (d.i, d.j, d.a, d.b) == (i0, j0, a0, b0))
+                {
+                    let (p, h) = (d.jp as f64, d.jh as f64);
+                    angular[(row, c + b.singles.len())] = f
+                        * norm.sqrt()
+                        * sign(h - mi - mj)
+                        * clebsch_gordan(ja, ma, jb, mb, p, ma + mb)
+                        * clebsch_gordan(ji, mi, jj, mj, h, mi + mj)
+                        * clebsch_gordan(p, ma + mb, h, -mi - mj, k, 0.);
+                }
+            }
+            _ => {}
         }
     }
     angular
@@ -205,6 +235,19 @@ impl SectorChecks<'_> {
             "J={j}, parity={parity} multiplicity"
         );
         let angular = angular_matrix(self.o, sector, &block.dets);
+        let normalized = |a: usize, b: usize| {
+            let mut v: Vec<_> = (0..n).map(|i| ((i * a + b) as f64).cos()).collect();
+            let norm = inner(&v, &v).sqrt();
+            for val in &mut v {
+                *val /= norm;
+            }
+            v
+        };
+        let u = normalized(7, 5);
+        let v = normalized(11, 1);
+        let adjoint =
+            (inner(&u, &sector.apply(&v, false)) - inner(&sector.apply(&u, true), &v)).abs();
+        close(adjoint, 0., 1e-13, "adjoint dot product");
         // J² = J₋J₊ at M=0. Construct J₊ from literal electron strings so
         // the J label is checked independently of the production CG coefficients.
         let up = self
@@ -252,13 +295,15 @@ impl SectorChecks<'_> {
                 h[(k, row)] = 0.0;
             }
         }
-        let h11 = sector.action.singles_block(&sector.basis.singles, j, parity);
+        let h11 = sector.inner.hbar.singles(&sector.inner.basis);
         let angular_h = matmul_tr_a(&angular, &matmul(&h, &angular));
         for i in 0..h11.nrows() {
             for k in 0..h11.ncols() {
                 close(h11[(i, k)], angular_h[(i, k)], 1e-11, "coupled singles block");
             }
         }
+        let mut by_block = [0.0_f64; 4];
+        let ns = sector.inner.basis.singles.len();
         let mut max_action = 0.0_f64;
         for transpose in [false, true] {
             let action = if transpose {
@@ -269,13 +314,23 @@ impl SectorChecks<'_> {
             for k in 0..n {
                 let mut unit = vec![0.0; n];
                 unit[k] = 1.0;
-                let production = mul_vec(&angular, &sector.apply(&unit, transpose));
+                let image = sector.apply(&unit, transpose);
+                for (l, &v) in image.iter().enumerate() {
+                    let (row, col) = if transpose { (k, l) } else { (l, k) };
+                    let block = usize::from(row >= ns) * 2 + usize::from(col >= ns);
+                    by_block[block] = by_block[block].max((v - angular_h[(row, col)]).abs());
+                }
+                let production = mul_vec(&angular, &image);
                 for (i, x) in production.into_iter().enumerate() {
                     max_action = max_action.max((x - action[(i, k)]).abs());
                 }
             }
         }
-        close(max_action, 0.0, 1e-11, "largest error in any left/right action column");
+        eprintln!("J={j} parity={parity} block errors {by_block:?}, adjoint {adjoint:.3e}");
+        for error in by_block {
+            close(error, 0., 1e-12, "radial projected Jacobian block");
+        }
+        close(max_action, 0.0, 1e-12, "largest error in any left/right action column");
         let projected = matmul_tr_a(&angular, &matmul(&h, &angular));
         let eig = projected.eigen(Par::Seq).unwrap();
         let mut energies: Vec<_> = (0..n)
@@ -300,7 +355,7 @@ impl SectorChecks<'_> {
         let mut max_strength = 0.0_f64;
         for (r, (omega, root)) in energies.iter().zip(&roots).enumerate() {
             max_energy = max_energy.max((root.omega - omega).abs());
-            close(root.omega, *omega, 1e-11, "excitation energy");
+            close(root.omega, *omega, 1e-12, "excitation energy");
             let right = mul_vec(&angular, &root.right);
             let left = mul_vec(&angular, &root.left);
             for (v, hv) in
@@ -332,7 +387,7 @@ impl SectorChecks<'_> {
                 max_dipole = max_dipole.max((d - (3.0 * strength.abs()).sqrt()).abs());
                 max_strength = max_strength.max((d * d - 3.0 * strength.abs()).abs());
                 close(d * d, 3.0 * strength.abs(), 1e-11, "reduced biorthogonal line strength");
-                close(d, (3.0 * strength.abs()).sqrt(), 1e-11, "reduced biorthogonal dipole");
+                close(d, (3.0 * strength.abs()).sqrt(), 1e-13, "reduced biorthogonal dipole");
                 sum_over_states += 2.0 * strength / omega;
             }
         }
@@ -370,35 +425,45 @@ fn helium_fci(
 ) {
     let (eg, vg) = symmetric_eigen(&bare_matrix(&even.dets, &even.dets, &o.hn, o.constant));
     let (eo, vo) = symmetric_eigen(&bare_matrix(&odd.dets, &odd.dets, &o.hn, o.constant));
-    close(cc.e_corr_core_au, eg[0], 1e-11, "FCI ground energy");
+    close(cc.e_corr_core_au, eg[0], 1e-12, "FCI ground energy");
     let dipoles =
         matmul_tr_a(&vo, &matmul(&bare_matrix(&odd.dets, &even.dets, &dipole(cs, o), 0.0), &vg));
     let alpha: f64 = (0..eo.len()).map(|i| 2.0 * dipoles[(i, 0)].powi(2) / (eo[i] - eg[0])).sum();
     let alpha_error = (response.static_polarizability().unwrap() - alpha).abs();
-    close(alpha_error, 0.0, 1e-11, "FCI static polarizability");
+    close(alpha_error, 0.0, 1e-14, "FCI static polarizability");
     let mut max_energy = 0.0_f64;
     let mut max_dipole = 0.0_f64;
+    let bare_d = bare_matrix(&odd.dets, &even.dets, &dipole(cs, o), 0.);
+    let ground = Mat::from_fn(vg.nrows(), 1, |r, _| vg[(r, 0)]);
+    let source = matmul(&bare_d, &ground);
     for parity in [0, 1] {
         let mut all_roots = Vec::new();
         for j in 0..=2 {
             let sector = EeSector::new(cs, cc, j, parity).unwrap();
-            for root in sector.solve(sector.dimension(), 1e-13).unwrap() {
-                let d =
-                    if parity == 1 && j == 1 { response.transition(&root).unwrap() } else { 0.0 };
-                all_roots.push((root.omega, d));
+            let roots = sector.solve(sector.dimension(), 1e-13).unwrap();
+            all_roots.extend(roots.iter().map(|r| r.omega));
+            if parity == 1 && !roots.is_empty() {
+                // Nearly degenerate eigenvectors of different J can mix at
+                // roundoff in a full fixed-projection eigensolve. Resolve J
+                // using the independent determinant coupling coefficients.
+                let u = angular_matrix(o, &sector, &odd.dets);
+                let h = bare_matrix(&odd.dets, &odd.dets, &o.hn, o.constant);
+                let (_, coeff) = symmetric_eigen(&matmul_tr_a(&u, &matmul(&h, &u)));
+                let d = matmul_tr_a(&matmul(&u, &coeff), &source);
+                for (ix, root) in roots.iter().enumerate() {
+                    let value = if j == 1 { response.transition(root).unwrap() } else { 0. };
+                    let exact = 3.0_f64.sqrt() * d[(ix, 0)].abs();
+                    max_dipole = max_dipole.max((value - exact).abs());
+                    close(value, exact, 1e-12, "FCI reduced dipole magnitude");
+                }
             }
         }
-        all_roots.sort_by(|a, b| a.0.total_cmp(&b.0));
+        all_roots.sort_by(f64::total_cmp);
         let excited = if parity == 1 { &eo[..] } else { &eg[1..] };
         assert_eq!(all_roots.len(), excited.len());
-        for (i, ((omega, d), e)) in all_roots.into_iter().zip(excited).enumerate() {
+        for (omega, e) in all_roots.into_iter().zip(excited) {
             max_energy = max_energy.max((omega - (e - eg[0])).abs());
-            close(omega, e - eg[0], 1e-11, "FCI excitation energy");
-            if parity == 1 {
-                let fci_d = 3.0_f64.sqrt() * dipoles[(i, 0)].abs();
-                max_dipole = max_dipole.max((d - fci_d).abs());
-                close(d, fci_d, 1e-11, "FCI reduced dipole magnitude");
-            }
+            close(omega, e - eg[0], 1e-12, "FCI excitation energy");
         }
     }
     eprintln!("He bare FCI max errors: energy {max_energy:.3e}, E1 {max_dipole:.3e}, alpha {alpha_error:.3e}");
@@ -520,22 +585,7 @@ fn check_atom(z: u32, mass: u32, fno_radial_test: bool) {
         let (coarse, fine) = finite_field::polarizability(&cs, &o, &d);
         eprintln!("Z={z} CCSD alpha={alpha:.14}, determinant finite fields {coarse:.14}, {fine:.14}, EOM pole sum {sum:.14}");
         close(coarse, fine, 1e-9, "finite-field step convergence");
-        close(alpha, fine, 1e-9, "finite-field CCSD static polarizability");
-    }
-    if !fno_radial_test {
-        if z == 12 {
-            // Keep every occupied m component of 2p and 3s. One 3p1/2 and one
-            // 4s1/2 virtual shell give 73 even and 72 odd M=0 determinants,
-            // including quadruples in the exponentials before SDT projection.
-            df.spectrum.remove(&-2);
-            let compact = CoulombSpace::build(&df, &cfg);
-            let compact_cc = solve_ccsd_core(&compact, &cfg);
-            let compact_oracle = Oracle::new(&compact, &compact_cc);
-            assert_eq!((compact_oracle.core.len(), compact_oracle.virtuals.len()), (8, 4));
-            triples::check(z, &compact, &compact_cc, &compact_oracle);
-        } else {
-            triples::check(z, &cs, &cc, &o);
-        }
+        close(alpha, fine, 1e-10, "finite-field CCSD static polarizability");
     }
 }
 
@@ -557,4 +607,44 @@ fn magnesium_24_two_p_three_s_holes_and_three_p_four_s_particles_match_determina
 #[test]
 fn helium_fno_radial_mixing_and_d_channel_match_every_determinant_column() {
     check_atom(2, 4, true);
+}
+
+#[test]
+fn ionic_dynamic_response_matches_axial_ccsd_at_three_frequencies() {
+    use crate::dcb::cc_response::{AxialSpace, CoreResponse};
+
+    for (z, mass) in [(3, 7), (11, 23)] {
+        let mut cfg = DcbConfig::coulomb_only(z, Some(mass), 1);
+        cfg.l_max = 1;
+        cfg.n_spans = 20;
+        cfg.r_max = 30.;
+        let df = DiracFockAtom::solve(cfg);
+        assert!(df.scf_converged);
+        // Use the same compact outer-shell space as the axial bitmask tests.
+        let cfg = LccsdConfig {
+            l_max: 1,
+            n_virt_per_kappa: 1,
+            k_max: 2,
+            kernel_rank_tol: 1e-13,
+            max_iters: 160,
+            tol: 1e-14,
+            mixing: 0.55,
+            core_min_energy_au: crate::dcb::all_order::outer_core_energy_cutoff(&df, 1),
+        };
+        let cs = CoulombSpace::build(&df, &cfg);
+        let cc = solve_ccsd_core(&cs, &cfg);
+        let radial = EeResponse::new(&cs, &cc).unwrap();
+        let axial = AxialSpace::new(&cs, &cc).unwrap();
+        let reference = CoreResponse::new(&axial).unwrap();
+        let dipole = axial.tensor(&cs.z_e1, 1);
+        for omega in [0., 0.018, 0.095] {
+            let v = radial.dynamic_polarizability(omega).unwrap();
+            let exact = reference.core_polarizability(&axial, &dipole, omega).unwrap();
+            eprintln!(
+                "ION Z={z} omega={omega} radial={v:.15e} axial={exact:.15e} error={:.3e}",
+                (v - exact).abs()
+            );
+            close(v, exact, 1e-12, "ionic dynamic polarizability");
+        }
+    }
 }

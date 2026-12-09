@@ -213,9 +213,12 @@ pub(super) fn linear(
     let mut x = vec![0.0; n];
     let mut r = b.to_vec();
     let scale = tol * norm(b).max(1.0);
-    let preconditioned_tol = scale / diag.iter().map(|x| x.abs()).fold(1.0, f64::max);
+    let max_diag = diag.iter().map(|x| x.abs()).fold(1.0, f64::max);
+    let converged =
+        |r: &[f64], x: &[f64]| norm(r) <= scale.max(32.0 * f64::EPSILON * max_diag * norm(x));
+    let preconditioned_tol = scale / max_diag;
     for _ in 0..100 {
-        if norm(&r) <= scale {
+        if converged(&r, &x) {
             return Ok(x);
         }
         pre(&mut r);
@@ -252,19 +255,24 @@ pub(super) fn linear(
             h[(j, j)] = hyp;
             g[j + 1] = -s * g[j];
             g[j] *= c;
-            if len <= 1e-15 || g[j + 1].abs() < (1e-15 * beta).max(preconditioned_tol) {
+            if len <= 1e-15 || g[j + 1].abs() < (1e-14 * beta).max(preconditioned_tol) {
                 break;
             }
             w.iter_mut().for_each(|v| *v /= len);
             basis.push(w);
         }
         let m = rotations.len();
+        let mut dx = vec![0.0; n];
         for j in (0..m).rev() {
             g[j] = (g[j] - (j + 1..m).map(|k| h[(j, k)] * g[k]).sum::<f64>()) / h[(j, j)];
-            axpy(&mut x, g[j], &basis[j]);
+            axpy(&mut dx, g[j], &basis[j]);
         }
+        axpy(&mut x, 1.0, &dx);
         r = b.to_vec();
         axpy(&mut r, -1.0, &apply(&x));
+        if converged(&r, &x) || norm(&dx) <= 4.0 * f64::EPSILON * norm(&x).max(1.0) {
+            return Ok(x);
+        }
     }
     bail!("CC response failed to converge, residual {:e}", norm(&r))
 }

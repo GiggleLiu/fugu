@@ -782,6 +782,22 @@ pub(crate) struct PhBlock {
     pub(super) mat: Mat<f64>,
 }
 
+impl PhBlock {
+    /// Active (core radial position, virtual radial position) labels in matrix order.
+    pub(crate) fn rows(&self) -> &[(usize, usize)] {
+        &self.rows
+    }
+
+    /// Index by core position times the number of virtuals plus virtual position.
+    pub(crate) fn row_of(&self) -> &[usize] {
+        &self.row_of
+    }
+
+    pub(crate) fn mat(&self) -> &Mat<f64> {
+        &self.mat
+    }
+}
+
 /// Converged core LCCSD amplitudes `T = T_1 + T_2`.
 #[derive(Debug, Clone)]
 pub struct LccsdCore {
@@ -3053,6 +3069,17 @@ fn solve_valence_impl(
 }
 
 impl T1CoulombFactors {
+    /// Packed virtual factors for the first and second GEMMs of a pair ladder.
+    /// The column pack is (ket, alpha + rank * bra), and the row pack is
+    /// (bra, ket + n_ket * alpha). Both use the full T1-dressed factor rank.
+    pub(crate) fn b_vv_col(&self, k: usize, bra: i32, ket: i32) -> Option<&Mat<f64>> {
+        self.b_vv_col.get(k)?.get(&(bra, ket))
+    }
+
+    pub(crate) fn b_vv_row(&self, k: usize, bra: i32, ket: i32) -> Option<&Mat<f64>> {
+        self.b_vv_row.get(k)?.get(&(bra, ket))
+    }
+
     /// Build $T_1$-transformed low-rank Coulomb factors $\tilde{B}^{(k)}(\tilde{p}_{\text{bra}}, \tilde{q}_{\text{ket}})$
     /// and pre-packed `b_vv_col`/`b_vv_row` blocks for $e^{-T_1} H_N e^{T_1}$.
     fn build(cs: &CoulombSpace, t1: &[f64]) -> Self {
@@ -3166,12 +3193,12 @@ impl T1CoulombFactors {
     }
 
     #[inline]
-    fn b_factor(&self, k: usize, bra: usize, ket: usize) -> Option<&[f64]> {
+    pub(crate) fn b_factor(&self, k: usize, bra: usize, ket: usize) -> Option<&[f64]> {
         self.b_t1.get(k)?[bra * self.n_orb + ket].as_deref()
     }
 
     #[inline]
-    pub(super) fn x_k(&self, k: usize, p: usize, q: usize, r: usize, s: usize) -> f64 {
+    pub(crate) fn x_k(&self, k: usize, p: usize, q: usize, r: usize, s: usize) -> f64 {
         let (Some(bpr), Some(bqs)) = (self.b_factor(k, p, r), self.b_factor(k, q, s)) else {
             return 0.0;
         };
@@ -3182,7 +3209,7 @@ impl T1CoulombFactors {
         phase_int(k as i32) * dot
     }
 
-    pub(super) fn x_tilde_k(
+    pub(crate) fn x_tilde_k(
         &self,
         cs: &CoulombSpace,
         k: usize,

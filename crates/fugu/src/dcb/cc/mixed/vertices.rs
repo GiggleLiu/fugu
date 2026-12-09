@@ -1,0 +1,336 @@
+//! Mixed radial pair vertices of Hbar. Rows with three virtual legs are
+//! evaluated in tiles. The closed particle-hole loop is a matrix product
+//! over the internal (virtual, occupied) pair at fixed multipole.
+
+use super::super::ladders::Ladders;
+use super::{phase, Pair};
+use crate::dcb::all_order::{CcsdCore, CoulombSpace};
+use crate::linalg::{matmul, matmul_add, matmul_tr_a_add, matmul_tr_b};
+use colmat::Mat;
+#[cfg(not(target_arch = "wasm32"))]
+use rayon::prelude::*;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::sync::Arc;
+
+pub(super) struct Channel {
+    pub(super) hh: Vec<Pair>,
+    pub(super) ov: Vec<Pair>,
+    pub(super) vv: Vec<Pair>,
+    hh_index: HashMap<Pair, usize>,
+    ov_index: HashMap<Pair, usize>,
+    vv_index: HashMap<Pair, usize>,
+    pub(super) hh_ov: Mat<f64>,
+    pub(super) ov_hh_tr: Mat<f64>,
+    pub(super) vv_ov: Mat<f64>,
+    pub(super) ov_vv: Mat<f64>,
+}
+
+struct Ring {
+    ph: Vec<Pair>,
+    index: BTreeMap<Pair, usize>,
+    amplitudes: Mat<f64>,
+}
+
+struct RingTile {
+    index: BTreeMap<Pair, usize>,
+    values: Mat<f64>,
+}
+
+pub(in crate::dcb::cc) struct Vertices<'a> {
+    pub(super) cs: &'a CoulombSpace,
+    pub(super) core: &'a CcsdCore,
+    pos: Vec<usize>,
+    ladders: Arc<Ladders<'a>>,
+    rings: Vec<Ring>,
+    pub(super) channels: Vec<Channel>,
+}
+
+fn supports(cs: &CoulombSpace, Pair(p, q): Pair, k: usize, parity: usize) -> bool {
+    let (p, q) = (&cs.orbs[p], &cs.orbs[q]);
+    (p.l + q.l) % 2 == parity && (p.j - q.j).abs() <= k as f64 && k as f64 <= p.j + q.j
+}
+
+impl<'a> Vertices<'a> {
+    pub(in crate::dcb::cc) fn new(
+        cs: &'a CoulombSpace,
+        core: &'a CcsdCore,
+        ladders: Arc<Ladders<'a>>,
+    ) -> Self {
+        let mut pos = vec![0; cs.orbs.len()];
+        for ids in [&cs.core_indices, &cs.virt_indices] {
+            for (j, &id) in ids.iter().enumerate() {
+                pos[id] = j;
+            }
+        }
+        let rings = (0..2 * (cs.k_max + 1))
+            .map(|channel| {
+                let k = channel / 2;
+                let ph: Vec<_> = cs
+                    .virt_indices
+                    .iter()
+                    .flat_map(|&a| cs.core_indices.iter().map(move |&i| Pair(a, i)))
+                    .filter(|&p| supports(cs, p, k, channel % 2))
+                    .collect();
+                let index = ph.iter().copied().enumerate().map(|(n, p)| (p, n)).collect();
+                let amplitudes = Mat::from_fn(ph.len(), ph.len(), |i, j| {
+                    let Pair(f, n) = ph[i];
+                    let Pair(q, s) = ph[j];
+                    core.core.t2_tilde.get(k, pos[s], pos[n], pos[q], pos[f])
+                });
+                Ring { ph, index, amplitudes }
+            })
+            .collect();
+        let mut vertex = Self { cs, core, pos, ladders, rings, channels: Vec::new() };
+        let hh_lines =
+            cs.core_indices.iter().flat_map(|&p| cs.core_indices.iter().map(move |&q| Pair(p, q)));
+        let vv_lines =
+            cs.virt_indices.iter().flat_map(|&p| cs.virt_indices.iter().map(move |&q| Pair(p, q)));
+        let ring_hh = vertex.ring_tile(hh_lines.collect());
+        let ring_vv = vertex.ring_tile(vv_lines.collect());
+        let n_channels = 2 * (cs.k_max + 1);
+        #[cfg(not(target_arch = "wasm32"))]
+        let channels: Vec<_> = (0..n_channels)
+            .into_par_iter()
+            .map(|channel| vertex.channel(channel, &ring_hh, &ring_vv))
+            .collect();
+        #[cfg(target_arch = "wasm32")]
+        let channels: Vec<_> =
+            (0..n_channels).map(|channel| vertex.channel(channel, &ring_hh, &ring_vv)).collect();
+        vertex.channels = channels;
+        vertex
+    }
+
+    fn t(&self, k: usize, Pair(a, b): Pair, Pair(i, j): Pair) -> f64 {
+        self.ladders.t2(k, a, b, i, j)
+    }
+
+    fn g(&self, k: usize, Pair(a, b): Pair, Pair(i, j): Pair) -> f64 {
+        self.ladders.g(k, a, b, i, j)
+    }
+
+    fn f(&self, h: usize, p: usize) -> f64 {
+        if self.cs.orbs[h].kappa != self.cs.orbs[p].kappa {
+            return 0.;
+        }
+        self.core.hbar.f_ar[self.pos[h] * self.cs.virt_indices.len() + self.pos[p]]
+    }
+
+    fn channel(&self, c: usize, ring_hh: &[RingTile], ring_vv: &[RingTile]) -> Channel {
+        let cs = self.cs;
+        let k = c / 2;
+        let same = |ids: &[usize]| -> Vec<Pair> {
+            ids.iter()
+                .enumerate()
+                .flat_map(|(j, &p)| ids[j..].iter().map(move |&q| Pair(p, q)))
+                .filter(|&pair| {
+                    supports(cs, pair, k, c % 2) && (pair.0 != pair.1 || k.is_multiple_of(2))
+                })
+                .collect()
+        };
+        let hh = same(&cs.core_indices);
+        let vv = same(&cs.virt_indices);
+        let ov: Vec<_> = cs
+            .core_indices
+            .iter()
+            .flat_map(|&h| cs.virt_indices.iter().map(move |&p| Pair(h, p)))
+            .filter(|&pair| supports(cs, pair, k, c % 2))
+            .collect();
+        let hh_index = hh.iter().copied().enumerate().map(|(z, p)| (p, z)).collect();
+        let ov_index = ov.iter().copied().enumerate().map(|(z, p)| (p, z)).collect();
+        let vv_index = vv.iter().copied().enumerate().map(|(z, p)| (p, z)).collect();
+        let hh_ov = Mat::from_fn(hh.len(), ov.len(), |i, s| self.g(k, hh[i], ov[s]));
+        let g_ov_vv = Mat::from_fn(vv.len(), ov.len(), |v, s| self.g(k, ov[s], vv[v]));
+        let amp = Mat::from_fn(vv.len(), hh.len(), |p, i| self.t(k, vv[p], hh[i]));
+
+        let mut ov_hh = Mat::from_fn(ov.len(), hh.len(), |s, h| {
+            let Pair(m, b) = ov[s];
+            let Pair(i, j) = hh[h];
+            let exchange = phase(cs.orbs[i].j + cs.orbs[j].j - k as f64);
+            let mut correction =
+                self.ring(ring_hh, k, m, b, i, j) - exchange * self.ring(ring_hh, k, m, b, j, i);
+            for &e in cs.virt_by_kap.get(&cs.orbs[m].kappa).into_iter().flatten() {
+                correction += self.f(m, e) * self.t(k, Pair(e, b), hh[h])
+                    / (Pair(e, b).norm() * hh[h].norm());
+            }
+            self.g(k, ov[s], hh[h]) + hh[h].norm() * correction
+        });
+        matmul_tr_a_add(&mut ov_hh, 1., &g_ov_vv, &amp);
+        let ov_hh_tr = Mat::from_fn(hh.len(), ov.len(), |h, s| ov_hh[(s, h)]);
+
+        let mut vv_ov = Mat::from_fn(vv.len(), ov.len(), |v, s| {
+            let Pair(a, b) = vv[v];
+            let Pair(j, e) = ov[s];
+            let exchange = phase(cs.orbs[a].j + cs.orbs[b].j - k as f64);
+            let ket_exchange = phase(cs.orbs[j].j + cs.orbs[e].j - k as f64);
+            let mut correction = ket_exchange
+                * (exchange * self.ring(ring_vv, k, b, a, e, j)
+                    - self.ring(ring_vv, k, a, b, e, j));
+            for &m in cs.core_by_kap.get(&cs.orbs[e].kappa).into_iter().flatten() {
+                correction -= self.f(m, e) * self.t(k, vv[v], Pair(j, m))
+                    / (vv[v].norm() * Pair(j, m).norm());
+            }
+            self.g(k, vv[v], ov[s]) + vv[v].norm() * correction
+        });
+        matmul_add(&mut vv_ov, 1., &amp, &hh_ov);
+
+        let ov_vv = Mat::from_fn(vv.len(), ov.len(), |v, s| {
+            let Pair(a, b) = vv[v];
+            let Pair(m, e) = ov[s];
+            let exchange = phase(cs.orbs[a].j + cs.orbs[b].j - k as f64);
+            let fa = if b == e { self.f(m, a) } else { 0. };
+            let fb = if a == e { self.f(m, b) } else { 0. };
+            g_ov_vv[(v, s)] + vv[v].norm() * (fa - exchange * fb)
+        });
+        Channel { hh, ov, vv, hh_index, ov_index, vv_index, hh_ov, ov_hh_tr, vv_ov, ov_vv }
+    }
+
+    fn ring_tile(&self, outputs: BTreeSet<Pair>) -> Vec<RingTile> {
+        let cs = self.cs;
+        #[cfg(not(target_arch = "wasm32"))]
+        let iter = self.rings.par_iter().enumerate();
+        #[cfg(target_arch = "wasm32")]
+        let iter = self.rings.iter().enumerate();
+        iter.map(|(channel, ring)| {
+            let k = channel / 2;
+            let rows: Vec<_> =
+                outputs.iter().copied().filter(|&p| supports(cs, p, k, channel % 2)).collect();
+            let index = rows.iter().copied().enumerate().map(|(n, p)| (p, n)).collect();
+            let coul = self.ph_matrix(k, &rows, &ring.ph);
+            RingTile { index, values: matmul(&coul, &ring.amplitudes) }
+        })
+        .collect()
+    }
+
+    /// C[(p,r),(f,n)] contracts the time-reversed single f←n into
+    /// (p n || r f). Each direct product sums over the Coulomb factors
+    /// with one GEMM. Exchange fixes p,n, multiplies B(n,r) by B(p,f)^T,
+    /// and recouples each resulting rectangle to external rank k.
+    pub(super) fn ph_matrix(&self, k: usize, rows: &[Pair], cols: &[Pair]) -> Mat<f64> {
+        let cs = self.cs;
+        let factors = &self.core.hbar.t1_coul;
+        let pack = |l: usize, lines: &[Pair]| {
+            Mat::from_fn(lines.len(), cs.rank(l), |r, alpha| {
+                let Pair(p, q) = lines[r];
+                factors.b_factor(l, p, q).map_or(0., |v| v[alpha])
+            })
+        };
+        let bra = pack(k, rows);
+        let mut ket = pack(k, &cols.iter().map(|&Pair(f, n)| Pair(n, f)).collect::<Vec<_>>());
+        for (j, &Pair(f, n)) in cols.iter().enumerate() {
+            let weight = phase(cs.orbs[n].j - cs.orbs[f].j) / (2 * k + 1) as f64;
+            for alpha in 0..ket.ncols() {
+                ket[(j, alpha)] *= weight;
+            }
+        }
+        let mut out = matmul_tr_b(&bra, &ket);
+        let mut by_p = BTreeMap::<usize, Vec<(usize, usize)>>::new();
+        let mut by_n = BTreeMap::<usize, Vec<(usize, usize)>>::new();
+        for (row, &Pair(p, r)) in rows.iter().enumerate() {
+            by_p.entry(p).or_default().push((row, r));
+        }
+        for (col, &Pair(f, n)) in cols.iter().enumerate() {
+            by_n.entry(n).or_default().push((col, f));
+        }
+        for (&p, rs) in &by_p {
+            for (&n, fs) in &by_n {
+                for l in 0..=cs.max_coulomb_multipole() {
+                    let rn: Vec<_> = rs
+                        .iter()
+                        .copied()
+                        .filter(|&(_, r)| factors.b_factor(l, n, r).is_some())
+                        .collect();
+                    let fp: Vec<_> = fs
+                        .iter()
+                        .copied()
+                        .filter(|&(_, f)| factors.b_factor(l, p, f).is_some())
+                        .collect();
+                    if rn.is_empty() || fp.is_empty() {
+                        continue;
+                    }
+                    let left = pack(l, &rn.iter().map(|&(_, r)| Pair(n, r)).collect::<Vec<_>>());
+                    let right = pack(l, &fp.iter().map(|&(_, f)| Pair(p, f)).collect::<Vec<_>>());
+                    let exchange = matmul_tr_b(&left, &right);
+                    for (a, &(row, r)) in rn.iter().enumerate() {
+                        let sign = phase(cs.orbs[n].j + cs.orbs[r].j);
+                        for (b, &(col, f)) in fp.iter().enumerate() {
+                            let w = self.ladders.coefficients([p, r, f, n], k)[l];
+                            out[(row, col)] += sign * w * exchange[(a, b)];
+                        }
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    fn ring(&self, tiles: &[RingTile], rank: usize, p: usize, q: usize, r: usize, s: usize) -> f64 {
+        let cs = self.cs;
+        let parity = (cs.orbs[p].l + cs.orbs[r].l) % 2;
+        self.ladders
+            .coefficients([p, q, r, s], rank)
+            .iter()
+            .enumerate()
+            .filter(|(_, w)| **w != 0.)
+            .map(|(k, w)| {
+                let c = 2 * k + parity;
+                let tile = &tiles[c];
+                match (tile.index.get(&Pair(p, r)), self.rings[c].index.get(&Pair(q, s))) {
+                    (Some(&x), Some(&y)) => w * tile.values[(x, y)],
+                    _ => 0.,
+                }
+            })
+            .sum()
+    }
+
+    /// Precomputed bare `g(rank, (i, d), (a, b))` for occupied `i`, virtual `d`, and `a <= b` virtual.
+    pub(in crate::dcb::cc) fn g_ov_vv(
+        &self,
+        rank: usize,
+        i: usize,
+        d: usize,
+        a: usize,
+        b: usize,
+    ) -> f64 {
+        let cs = self.cs;
+        let par_ov = (cs.orbs[i].l + cs.orbs[d].l) % 2;
+        if (cs.orbs[a].l + cs.orbs[b].l) % 2 != par_ov {
+            return 0.0;
+        }
+        let Some(ch) = self.channels.get(2 * rank + par_ov) else {
+            return 0.0;
+        };
+        let (Some(&v), Some(&s)) = (ch.vv_index.get(&Pair(a, b)), ch.ov_index.get(&Pair(i, d)))
+        else {
+            return 0.0;
+        };
+        let exchange = phase(cs.orbs[a].j + cs.orbs[b].j - rank as f64);
+        let fa = if b == d { self.f(i, a) } else { 0. };
+        let fb = if a == d { self.f(i, b) } else { 0. };
+        ch.ov_vv[(v, s)] - Pair(a, b).norm() * (fa - exchange * fb)
+    }
+
+    /// Precomputed bare `g(rank, (h0, h1), (p, h2))` for `h0 <= h1` occupied, `p` virtual, `h2` occupied.
+    pub(in crate::dcb::cc) fn g_hh_vo(
+        &self,
+        rank: usize,
+        h0: usize,
+        h1: usize,
+        p: usize,
+        h2: usize,
+    ) -> f64 {
+        let cs = self.cs;
+        let par_hh = (cs.orbs[h0].l + cs.orbs[h1].l) % 2;
+        if (cs.orbs[p].l + cs.orbs[h2].l) % 2 != par_hh {
+            return 0.0;
+        }
+        let Some(ch) = self.channels.get(2 * rank + par_hh) else {
+            return 0.0;
+        };
+        let (Some(&h), Some(&s)) = (ch.hh_index.get(&Pair(h0, h1)), ch.ov_index.get(&Pair(h2, p)))
+        else {
+            return 0.0;
+        };
+        let swap = -phase(cs.orbs[p].j + cs.orbs[h2].j - rank as f64);
+        swap * ch.hh_ov[(h, s)]
+    }
+}
