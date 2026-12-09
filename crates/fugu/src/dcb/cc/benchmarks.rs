@@ -5,7 +5,7 @@
 //! only the response. FUGU_CC_J optionally selects one odd Yb sector.
 
 use super::{EeResponse, EeRightRoot, EeSector};
-use crate::constants::HA_TO_CM;
+use crate::constants::{core_config_for_z_net, HA_TO_CM};
 use crate::dcb::all_order::{solve_ccsd_core, CoulombSpace, LccsdConfig};
 use crate::dcb::bspline::l_from_kappa;
 use crate::dcb::dirac_fock::{DcbConfig, DiracFockAtom};
@@ -43,11 +43,13 @@ impl Point {
         eprintln!("RADIAL_CC {data}");
     }
 
-    fn space(&self) -> Result<(CoulombSpace, LccsdConfig)> {
+    fn space(&self, neutral: bool) -> Result<(CoulombSpace, LccsdConfig)> {
         let yb = self.z == 70;
-        let mut cfg = if yb {
+        let mut cfg = if neutral {
             let mut cfg = DcbConfig::standard(self.z, Some(self.mass), 0);
-            cfg.l_max = self.l.max(3);
+            let occupied_l =
+                core_config_for_z_net(self.z, 0).into_iter().map(|(_, l)| l).max().unwrap_or(0);
+            cfg.l_max = self.l.max(occupied_l);
             cfg.n_spans = 32;
             cfg.r_max = 26.;
             cfg
@@ -69,20 +71,29 @@ impl Point {
         if yb {
             df.core_orbitals.retain(|o| matches!((o.n, o.l), (6, 0) | (4, 3) | (5, 1) | (5, 0)));
         }
+        if neutral && !yb {
+            let ns = df.core_orbitals.iter().filter(|o| o.l == 0).map(|o| o.n).max().unwrap();
+            df.core_orbitals.retain(|o| o.n + 1 >= ns && o.l <= 2);
+        }
         let active: Vec<_> = df.core_orbitals.iter().map(|o| [o.n as i32, o.kappa]).collect();
         let electrons: usize = df.core_orbitals.iter().map(|o| (2. * o.j + 1.) as usize).sum();
-        ensure!(electrons == if yb { 24 } else { self.z as usize - 1 });
+        if yb {
+            ensure!(electrons == 24);
+        } else if !neutral {
+            ensure!(electrons == self.z as usize - 1);
+        }
         self.record(
             "df",
             json!({"active_n_kappa":active,"electrons":electrons,
             "df_residual":df.scf_final_dv}),
         );
 
-        if yb {
-            // Keep all transfer multipoles of the 4f core at low virtual l.
+        if neutral {
+            // Keep all transfer multipoles of the correlated core at low virtual l.
+            let occupied_l = df.core_orbitals.iter().map(|o| o.l).max().unwrap_or(0);
             let cfg = LccsdConfig {
                 l_max: self.l,
-                k_max: 2 * self.l.max(3),
+                k_max: 2 * self.l.max(occupied_l),
                 n_virt_per_kappa: 24.max(self.n),
                 kernel_rank_tol: 1e-12,
                 max_iters: 160,
@@ -200,7 +211,7 @@ fn radial_clock_point() -> Result<()> {
         p.l >= 1 && p.n >= 1 && roots > 0 && solve <= 3 && (only_j <= 2 || only_j == usize::MAX)
     );
     p.record("start", json!({"solve":solve}));
-    let (cs, cfg) = p.space()?;
+    let (cs, cfg) = p.space(z == 70)?;
     p.record(
         "fno",
         json!({"occupied_radials":cs.core_indices.len(),"virtual_radials":cs.virt_indices.len()}),
@@ -268,5 +279,222 @@ fn radial_clock_point() -> Result<()> {
         }
     }
     p.record("done", json!({}));
+    Ok(())
+}
+
+// Neutral levels in cm^-1 in the order 3P0, 3P1, 3P2, 1P1. These comparison
+// values never enter the solve or the root assignment. The Mg, Ca, Sr, Ba
+// and Yb rows are the catalog's NIST levels. He, Be and Hg are NIST Basic
+// Atomic Spectroscopic Data, neutral levels (heliumtable5.htm,
+// berylliumtable5.htm, mercurytable5.htm).
+fn clock_reference(z: u32) -> Result<(u32, [f64; 4])> {
+    Ok(match z {
+        2 => (4, [169087.8309, 169086.8430, 169086.7666, 171134.8970]),
+        4 => (9, [21978.28, 21978.925, 21981.27, 42565.35]),
+        12 => (24, [21850.405, 21870.464, 21911.178, 35051.264]),
+        20 => (40, [15157.901, 15210.063, 15315.943, 23652.304]),
+        38 => (88, [14317.507, 14504.334, 14898.545, 21698.452]),
+        56 => (138, [12266.024, 12636.623, 13514.745, 18060.261]),
+        70 => (174, [17288.439, 17992.007, 19710.388, 25068.222]),
+        80 => (200, [37645.080, 39412.300, 44042.977, 54068.781]),
+        _ => bail!("unsupported neutral clock Z={z}"),
+    })
+}
+
+#[derive(Clone, Copy, Default)]
+struct ClockCharacter {
+    sp: f64,
+    singlet: f64,
+    fd: f64,
+}
+
+fn clock_character(
+    cs: &CoulombSpace,
+    sector: &EeSector<'_>,
+    r: &EeRightRoot,
+    j: usize,
+) -> ClockCharacter {
+    let ns = cs
+        .core_indices
+        .iter()
+        .map(|&i| &cs.orbs[i])
+        .filter(|o| o.l == 0)
+        .map(|o| o.n)
+        .max()
+        .unwrap();
+    let mut c = ClockCharacter::default();
+    let mut bright = 0.;
+    for ((i, a, w), amp) in sector.single_weights(r).into_iter().zip(&r.right) {
+        let (h, p) = (&cs.orbs[i], &cs.orbs[a]);
+        if cs.virt_by_kap[&p.kappa][0] != a {
+            continue;
+        }
+        if (h.n, h.l, p.l) == (ns, 0, 1) {
+            c.sp += w;
+            if j == 1 {
+                // The LS singlet has jj coefficients of magnitude sqrt((2j+1)/6).
+                // The dipole sign fixes the otherwise arbitrary radial orbital phases.
+                let phase = cs.z_e1[a * cs.orbs.len() + i].signum();
+                bright += amp * phase * ((2. * p.j + 1.) / 6.).sqrt();
+            }
+        }
+        if (h.n, h.l, p.l) == (4, 3, 2) {
+            c.fd += w;
+        }
+    }
+    c.singlet = bright * bright;
+    c
+}
+
+// Choose different roots for each configuration by maximizing their joint
+// projection. A strongly mixed root may carry both bright and intruder weight.
+fn ranked_levels(c: &[ClockCharacter], j: usize, yb: bool) -> Vec<(&'static str, usize)> {
+    if j != 1 {
+        let i = (0..c.len()).max_by(|&a, &b| c[a].sp.total_cmp(&c[b].sp)).unwrap();
+        return vec![(if j == 0 { "3P0" } else { "3P2" }, i)];
+    }
+    let mut best = Vec::new();
+    let mut best_weight = -1.;
+    for (i, u) in c.iter().enumerate() {
+        for (k, v) in c.iter().enumerate().filter(|(k, _)| *k != i) {
+            let mut score = (u.sp - u.singlet).max(0.) + v.singlet;
+            let intruder = if yb {
+                let candidate = (0..c.len())
+                    .filter(|&m| m != i && m != k && c[m].fd > 0.5)
+                    .max_by(|&a, &b| c[a].fd.total_cmp(&c[b].fd));
+                if let Some(m) = candidate {
+                    score += c[m].fd;
+                }
+                candidate
+            } else {
+                None
+            };
+            if score > best_weight {
+                best_weight = score;
+                best = vec![("3P1", i), ("1P1", k)];
+                if let Some(m) = intruder {
+                    best.push(("4f13_5d_6s2", m));
+                }
+            }
+        }
+    }
+    best
+}
+
+/// One invocation per timed point. For the compact eight-clock sweep set
+/// FUGU_CC_Z to each of 2,4,12,20,38,56,70,80 at FUGU_CC_NV=4 and
+/// FUGU_CC_L_MAX=2 or 3. Restrict to the clock level with FUGU_CC_J=0.
+/// The Yb four-shell convergence sequence is (l,n)=(2,2),(3,4),(4,6),
+/// (4,8),(4,10). FUGU_CC_TRIPLES=0 records only baseline energies.
+#[test]
+#[ignore = "timed neutral clock energies and connected EE triples"]
+fn radial_ee_triples_clock_point() -> Result<()> {
+    let z = u32::try_from(setting("FUGU_CC_Z", 70)?)?;
+    let (mass, references) = clock_reference(z)?;
+    let p = Point {
+        z,
+        mass,
+        n: setting("FUGU_CC_NV", if z == 70 { 2 } else { 4 })?,
+        l: setting("FUGU_CC_L_MAX", 2)?,
+        started: Instant::now(),
+    };
+    let only_j = setting("FUGU_CC_J", usize::MAX)?;
+    let n_roots = setting("FUGU_CC_ROOTS", 5)?;
+    let triples = setting("FUGU_CC_TRIPLES", 1)?;
+    ensure!(
+        p.l >= 1
+            && p.n >= 1
+            && (only_j <= 2 || only_j == usize::MAX)
+            && n_roots > 0
+            && triples <= 1
+    );
+    p.record("clock_start", json!({"root_count":n_roots,"triples":triples}));
+    let (cs, cfg) = p.space(true)?;
+    p.record(
+        "clock_fno",
+        json!({"occupied_radials":cs.core_indices.len(),
+        "virtual_radials":cs.virt_indices.len()}),
+    );
+    let start = Instant::now();
+    let cc = solve_ccsd_core(&cs, &cfg);
+    p.record(
+        "clock_ccsd",
+        json!({"seconds":start.elapsed().as_secs_f64(),
+        "residual":cc.core.final_residual,"iterations":cc.core.iterations}),
+    );
+    ensure!(cc.is_converged(), "CCSD residual {:e}", cc.core.final_residual);
+    let mut sectors = Vec::new();
+    let mut levels = Vec::new();
+    for j in [1, 0, 2].into_iter().filter(|&j| only_j == usize::MAX || only_j == j) {
+        let sector = match sectors.first() {
+            Some((s, _)) => EeSector::with_symmetry(s, j, 1)?,
+            None => EeSector::new(&cs, &cc, j, 1)?,
+        };
+        let n = n_roots.min(sector.dimension());
+        ensure!(
+            n >= if j == 1 {
+                if z == 70 {
+                    3
+                } else {
+                    2
+                }
+            } else {
+                1
+            },
+            "too few roots for J={j} assignments"
+        );
+        p.record("clock_roots_start", json!({"j":j,"dimension":sector.dimension(),"roots":n}));
+        let start = Instant::now();
+        let roots = sector.solve(n, 1e-9)?;
+        p.record("clock_roots", json!({"j":j,"roots":n,"seconds":start.elapsed().as_secs_f64()}));
+        let mut characters = Vec::new();
+        for (i, r) in roots.iter().enumerate() {
+            let c = clock_character(&cs, &sector, r, j);
+            p.record(
+                "clock_root",
+                json!({"j":j,"root":i,"omega_cm":r.omega*HA_TO_CM,
+                "singles_weight":r.singles_weight,"ns_np_weight":c.sp,
+                "ns_np_singlet_weight":c.singlet,"four_f_five_d_weight":c.fd}),
+            );
+            characters.push(c);
+        }
+        for (label, i) in ranked_levels(&characters, j, z == 70) {
+            let reference = match label {
+                "3P0" => references[0],
+                "3P1" => references[1],
+                "3P2" => references[2],
+                "1P1" => references[3],
+                _ => 28857.,
+            };
+            let c = characters[i];
+            let cm = roots[i].omega * HA_TO_CM;
+            p.record(
+                "clock_baseline",
+                json!({"term":label,"j":j,"root":i,"omega_cm":cm,
+                "reference_cm":reference,"error_cm":cm-reference,"ns_np_weight":c.sp,
+                "ns_np_singlet_weight":c.singlet,"four_f_five_d_weight":c.fd}),
+            );
+            levels.push((label, sectors.len(), i, reference));
+        }
+        sectors.push((sector, roots));
+    }
+    if triples == 1 {
+        levels.sort_by_key(|(label, _, _, _)| *label != "4f13_5d_6s2");
+        for (label, s, i, reference) in levels {
+            let (sector, roots) = &sectors[s];
+            p.record("clock_triples_start", json!({"term":label,"root":i}));
+            let start = Instant::now();
+            let t = sector.triples(&roots[i])?;
+            let cm = (roots[i].omega + t.total) * HA_TO_CM;
+            p.record(
+                "clock_triples",
+                json!({"term":label,"root":i,"seconds":start.elapsed().as_secs_f64(),
+                "star_cm":t.star*HA_TO_CM,"ground_direct_cm":t.ground_direct*HA_TO_CM,
+                "ground_relax_cm":t.ground_relax*HA_TO_CM,"delta_cm":t.total*HA_TO_CM,
+                "omega_cm":cm,"reference_cm":reference,"error_cm":cm-reference}),
+            );
+        }
+    }
+    p.record("clock_done", json!({"point_seconds":p.started.elapsed().as_secs_f64()}));
     Ok(())
 }

@@ -15,6 +15,7 @@ use crate::linalg::{lu_solve_vec, matmul, matmul_tr_a, symmetric_eigen};
 mod curvature;
 mod ea;
 mod finite_field;
+mod triples;
 
 fn close(actual: f64, expected: f64, tolerance: f64, quantity: &str) {
     assert!(

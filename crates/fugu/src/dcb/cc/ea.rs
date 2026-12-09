@@ -1,4 +1,21 @@
 //! Electron attachment on a spherical CCSD reference.
+// Opt-in timing for the ignored single-point benchmark. The test binary emits a
+// start record so a watchdog kill still identifies the unfinished contraction.
+macro_rules! timed {
+    ($name:expr, $operation:expr) => {{
+        #[cfg(test)]
+        let clock = std::env::var_os("FUGU_EA_TIMING").map(|_| {
+            eprintln!("EA_BEGIN {}", $name);
+            std::time::Instant::now()
+        });
+        let value = $operation;
+        #[cfg(test)]
+        if let Some(start) = clock {
+            eprintln!("EA_END {} {:.6}", $name, start.elapsed().as_secs_f64());
+        }
+        value
+    }};
+}
 pub(super) mod hamiltonian;
 mod operator;
 pub use hamiltonian::{EaHamiltonian, EaRoot};
@@ -86,17 +103,23 @@ impl EaHamiltonian<'_> {
                         || (cs.orbs[i / n].l + cs.orbs[i % n].l).is_multiple_of(2)),
             "expected an even rank-one tensor"
         );
-        let fixed = EaRankOne::new(self, self, reduced)?.moment(&root.left, &root.right);
-        let sector = Sector::build(self.hbar.clone(), 1, 0);
-        let scalar = sector.with_symmetry(0, 0)?;
-        let gradient = self.energy_gradient(root, &sector);
-        let z = adjoint(&sector, &gradient)?;
+        let fixed = timed!(
+            "M1 fixed",
+            EaRankOne::new(self, self, reduced)?.moment(&root.left, &root.right)
+        );
+        let sector = timed!("M1 Sector(1,0) build", Sector::build(self.hbar.clone(), 1, 0));
+        let scalar = timed!("M1 Sector(0,0) build", sector.with_symmetry(0, 0)?);
+        let gradient = timed!("M1 ham_products", self.energy_gradient(root, &sector));
+        let z = timed!("M1 Sector(1,0) adjoint", adjoint(&sector, &gradient)?);
         let dressed = dipole::dressed(cs, self.hbar.core, reduced);
-        let (col, _) = dipole::vectors_with(
-            &scalar,
-            &sector,
-            &vec![0.; scalar.basis.diagonal.len()],
-            &dressed,
+        let (col, _) = timed!(
+            "M1 field drive",
+            dipole::vectors_with(
+                &scalar,
+                &sector,
+                &vec![0.; scalar.basis.diagonal.len()],
+                &dressed,
+            )
         );
         let relaxed = fixed + solver::dot(&z, &col) / component(self.kappa, self.kappa);
         Ok(EaMoment { fixed, relaxed, gradient, z })

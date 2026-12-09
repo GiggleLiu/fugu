@@ -62,10 +62,18 @@ impl Shape {
 
 #[derive(Clone)]
 pub(super) struct Row {
-    pub(super) ids: Vec<usize>,
+    pub(super) ids: [usize; 4],
     pub(super) angular: Shape,
     pub(super) weight: f64,
     pub(super) index: usize,
+}
+
+// A reduced vertex carries at most four radial labels. Keep short vertices
+// inline too, since a large mixed vertex contains millions of these rows.
+pub(super) fn radial_ids<const N: usize>(ids: [usize; N]) -> [usize; 4] {
+    let mut slots = [usize::MAX; 4];
+    slots[..N].copy_from_slice(&ids);
+    slots
 }
 
 pub(super) enum Tree {
@@ -97,12 +105,7 @@ impl Tree {
             }
         }
     }
-    fn layout(
-        &self,
-        groups: &[Vec<Group>],
-        ports: &mut Vec<Port>,
-        internal: &mut Vec<(Port, Port)>,
-    ) {
+    fn layout(&self, groups: &[&[Group]], ports: &mut Vec<Port>, internal: &mut Vec<(Port, Port)>) {
         let size = |f: usize| groups[f][0].shells.len();
         match self {
             Self::Factor(f) => ports.extend((0..size(*f)).map(|s| (*f, s))),
@@ -154,7 +157,7 @@ impl Tree {
 
 type Port = (usize, usize);
 type Shell = (i32, bool);
-struct Group<'a> {
+pub(super) struct Group<'a> {
     shape: &'a Shape,
     shells: Vec<Shell>,
     rows: Vec<&'a Row>,
@@ -163,7 +166,7 @@ struct Group<'a> {
     twins: Vec<(usize, usize)>,
 }
 
-fn group(rows: &[Row]) -> Vec<Group<'_>> {
+pub(super) fn group(rows: &[Row]) -> Vec<Group<'_>> {
     let mut blocks = BTreeMap::new();
     for row in rows.iter().filter(|r| r.weight != 0.) {
         let b = blocks.entry(&row.angular).or_insert_with(|| {
@@ -174,7 +177,10 @@ fn group(rows: &[Row]) -> Vec<Group<'_>> {
                 shells,
                 rows: vec![],
                 twins: Vec::new(),
-                domains: vec![BTreeSet::new(); row.ids.len()],
+                domains: vec![
+                    BTreeSet::new();
+                    row.ids.iter().take_while(|&&p| p != usize::MAX).count()
+                ],
             }
         });
         for (d, &i) in b.domains.iter_mut().zip(&row.ids) {
@@ -201,7 +207,7 @@ struct Side {
 impl Side {
     fn new(
         tree: &Tree,
-        groups: &[Vec<Group>],
+        groups: &[&[Group]],
         capacity: &BTreeMap<Shell, usize>,
         links: &mut Vec<(Port, Port)>,
     ) -> Self {
@@ -311,16 +317,16 @@ fn permutations(
 struct Output {
     primary: usize,
     secondary: Option<usize>,
+    offsets: [usize; 2],
     values: Mat<f64>,
 }
 
-fn evaluate(factors: &[&[Row]], bra: &Tree, ket: &Tree, mut output: Output) -> Mat<f64> {
-    let groups: Vec<_> = factors.iter().map(|r| group(r)).collect();
-    if groups.iter().any(Vec::is_empty) {
+fn evaluate(groups: &[&[Group]], bra: &Tree, ket: &Tree, mut output: Output) -> Mat<f64> {
+    if groups.iter().any(|g| g.is_empty()) {
         return output.values;
     }
     let mut shells = BTreeMap::<Shell, BTreeSet<usize>>::new();
-    for g in groups.iter().flatten() {
+    for g in groups.iter().flat_map(|g| g.iter()) {
         for (&s, ids) in g.shells.iter().zip(&g.domains) {
             shells.entry(s).or_default().extend(ids);
         }
@@ -330,8 +336,8 @@ fn evaluate(factors: &[&[Row]], bra: &Tree, ket: &Tree, mut output: Output) -> M
         .map(|(s, ids)| (s, ids.len() * 2 * s.0.unsigned_abs() as usize))
         .collect();
     let mut internal = Vec::new();
-    let left = Side::new(bra, &groups, &capacity, &mut internal);
-    let right = Side::new(ket, &groups, &capacity, &mut internal);
+    let left = Side::new(bra, groups, &capacity, &mut internal);
+    let right = Side::new(ket, groups, &capacity, &mut internal);
     let n = left.ports.len();
     debug_assert_eq!(n, right.ports.len());
     // Keep the same angular partition and summation order on every target.
@@ -356,6 +362,7 @@ fn evaluate(factors: &[&[Row]], bra: &Tree, ket: &Tree, mut output: Output) -> M
         let mut output = Output {
             primary: output.primary,
             secondary: output.secondary,
+            offsets: output.offsets,
             values: Mat::zeros(output.values.nrows(), output.values.ncols()),
         };
         let mut recoupler = Recoupler::worker();
@@ -426,11 +433,23 @@ pub(super) fn contract(
     output: usize,
     len: usize,
 ) -> Vec<f64> {
+    let grouped: Vec<_> = factors.iter().map(|r| group(r)).collect();
+    let blocks: Vec<_> = grouped.iter().map(Vec::as_slice).collect();
+    contract_groups(&blocks, bra, ket, output, len)
+}
+
+pub(super) fn contract_groups(
+    groups: &[&[Group]],
+    bra: &Tree,
+    ket: &Tree,
+    output: usize,
+    len: usize,
+) -> Vec<f64> {
     let matrix = evaluate(
-        factors,
+        groups,
         bra,
         ket,
-        Output { primary: output, secondary: None, values: Mat::zeros(len, 1) },
+        Output { primary: output, secondary: None, offsets: [0; 2], values: Mat::zeros(len, 1) },
     );
     crate::linalg::mat_to_col_vec(&matrix)
 }
@@ -442,13 +461,27 @@ pub(super) fn contract_matrix(
     outputs: [usize; 2],
     dims: [usize; 2],
 ) -> Mat<f64> {
+    let grouped: Vec<_> = factors.iter().map(|r| group(r)).collect();
+    let blocks: Vec<_> = grouped.iter().map(Vec::as_slice).collect();
+    contract_block(&blocks, bra, ket, outputs, [0; 2], dims)
+}
+
+pub(super) fn contract_block(
+    groups: &[&[Group]],
+    bra: &Tree,
+    ket: &Tree,
+    outputs: [usize; 2],
+    offsets: [usize; 2],
+    dims: [usize; 2],
+) -> Mat<f64> {
     evaluate(
-        factors,
+        groups,
         bra,
         ket,
         Output {
             primary: outputs[0],
             secondary: Some(outputs[1]),
+            offsets,
             values: Mat::zeros(dims[0], dims[1]),
         },
     )

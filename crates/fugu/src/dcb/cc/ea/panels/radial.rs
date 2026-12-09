@@ -142,7 +142,8 @@ pub(super) fn accumulate(groups: &[&Group], edges: &[(Port, Port)], factor: f64,
             let entry = |i: usize| if i == f { row } else { groups[i].rows[0] };
             if edges.iter().all(|&((a, i), (b, j))| entry(a).ids[i] == entry(b).ids[j]) {
                 let col = out.secondary.map_or(0, |s| entry(s).index);
-                out.values[(entry(p).index, col)] += fixed * row.weight;
+                out.values[(entry(p).index - out.offsets[0], col - out.offsets[1])] +=
+                    fixed * row.weight;
             }
         }
         return;
@@ -218,7 +219,7 @@ pub(super) fn accumulate(groups: &[&Group], edges: &[(Port, Port)], factor: f64,
                         .fold(factor * row.weight * col.weight, |w, (i, c)| {
                             w * c.data[row.offsets[i] + col.offsets[i]]
                         });
-                    out.values[(row.index, col.index)] += value;
+                    out.values[(row.index - out.offsets[0], col.index - out.offsets[1])] += value;
                 }
             }
         }

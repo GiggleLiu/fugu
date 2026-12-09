@@ -5,7 +5,7 @@
 mod diagrams;
 
 use super::field_products::{core_rows, ea_rows, scalar_rows};
-use super::panels::{self, Row, Shape, Tree};
+use super::panels::{self, group, Group, Row, Shape, Tree};
 use super::{longitudinal, EaHamiltonian};
 use crate::dcb::cc::hbar::RadialHBar;
 use crate::dcb::cc::sector_2p2h::Sector;
@@ -52,46 +52,66 @@ fn mixed_rows(h: &RadialHBar<'_>, hole: bool) -> Vec<Row> {
         (&cs.virt_indices, &cs.core_indices)
     };
     let leaf = |p: usize| Shape::orbital(cs.orbs[p].kappa, cs.orbs[p].is_core);
-    let mut rows = Vec::new();
-    let mut shapes = HashMap::new();
-    for &d in same {
-        let jd = cs.orbs[d].j;
-        for (start, &a) in same.iter().enumerate() {
-            for &b in &same[start..] {
-                let (ja, jb) = (cs.orbs[a].j, cs.orbs[b].j);
-                for &i in other {
-                    if !(cs.orbs[a].l + cs.orbs[b].l + cs.orbs[i].l + cs.orbs[d].l)
-                        .is_multiple_of(2)
-                    {
-                        continue;
-                    }
-                    let ji = cs.orbs[i].j;
-                    let low = (ja - jb).abs().max((jd - ji).abs()) as usize;
-                    let high = ((ja + jb).min(jd + ji) as usize).min(cs.k_max);
-                    for p in (low..=high).filter(|p| a != b || p.is_multiple_of(2)) {
-                        let g = if hole {
-                            h.mixed.g_hh_vo(p, a, b, i, d)
-                        } else {
-                            -h.mixed.g_ov_vv(p, i, d, a, b)
-                        };
-                        if g == 0. {
+    let build = |incoming: &[usize]| {
+        let mut rows = Vec::new();
+        let mut shapes = HashMap::new();
+        for &d in incoming {
+            let jd = cs.orbs[d].j;
+            for (start, &a) in same.iter().enumerate() {
+                for &b in &same[start..] {
+                    let (ja, jb) = (cs.orbs[a].j, cs.orbs[b].j);
+                    for &i in other {
+                        if !(cs.orbs[a].l + cs.orbs[b].l + cs.orbs[i].l + cs.orbs[d].l)
+                            .is_multiple_of(2)
+                        {
                             continue;
                         }
-                        let key = ([a, b, i, d].map(|q| cs.orbs[q].kappa), p);
-                        let angular = shapes.entry(key).or_insert_with(|| {
-                            let pair = Shape::pair(leaf(a), leaf(b), 2 * p as i32);
-                            Shape::pair(pair, leaf(i), (2. * jd) as i32)
-                        });
-                        rows.push(Row {
-                            ids: vec![a, b, i, d],
-                            angular: angular.clone(),
-                            weight: hat(p as f64) / hat(jd) * pair_norm(a, b) * g,
-                            index: rows.len(),
-                        });
+                        let ji = cs.orbs[i].j;
+                        let low = (ja - jb).abs().max((jd - ji).abs()) as usize;
+                        let high = ((ja + jb).min(jd + ji) as usize).min(cs.k_max);
+                        for p in (low..=high).filter(|p| a != b || p.is_multiple_of(2)) {
+                            let g = if hole {
+                                h.mixed.g_hh_vo(p, a, b, i, d)
+                            } else {
+                                -h.mixed.g_ov_vv(p, i, d, a, b)
+                            };
+                            if g == 0. {
+                                continue;
+                            }
+                            let key = ([a, b, i, d].map(|q| cs.orbs[q].kappa), p);
+                            let angular = shapes.entry(key).or_insert_with(|| {
+                                let pair = Shape::pair(leaf(a), leaf(b), 2 * p as i32);
+                                Shape::pair(pair, leaf(i), (2. * jd) as i32)
+                            });
+                            rows.push(Row {
+                                ids: [a, b, i, d],
+                                angular: angular.clone(),
+                                weight: hat(p as f64) / hat(jd) * pair_norm(a, b) * g,
+                                index: rows.len(),
+                            });
+                        }
                     }
                 }
             }
         }
+        rows
+    };
+    // Partition the incoming radial index. Concatenation preserves the same
+    // vertex order for every Rayon pool size and on the serial wasm path.
+    let chunk = same.len().div_ceil(4).max(1);
+    #[cfg(not(target_arch = "wasm32"))]
+    let batches: Vec<_> = {
+        use rayon::prelude::*;
+        same.par_chunks(chunk).map(build).collect()
+    };
+    #[cfg(target_arch = "wasm32")]
+    let batches: Vec<_> = same.chunks(chunk).map(build).collect();
+    let mut rows = Vec::with_capacity(batches.iter().map(Vec::len).sum());
+    for mut batch in batches {
+        for row in &mut batch {
+            row.index += rows.len();
+        }
+        rows.append(&mut batch);
     }
     rows
 }
@@ -172,25 +192,33 @@ impl EaHProduct {
         left: &Rows,
         field: &Rows,
         right: &Rows,
-        mut visit: impl FnMut(&[&[Row]], &Tree, &Tree),
+        mut visit: impl FnMut([&[Group]; 4], Diagram, &Tree, &Tree),
     ) {
         if self.component == 0. {
             return;
         }
         let ket = Tree::pair(Tree::factor(FIELD), Tree::factor(RIGHT), self.out);
+        fn grouped(parts: &Rows) -> [Vec<Group<'_>>; 2] {
+            parts.each_ref().map(|r| group(r))
+        }
+        let left = grouped(left);
+        let field = grouped(field);
+        let right = grouped(right);
+        let scalar = grouped(&self.h.scalar);
+        let mixed = grouped(&self.h.mixed);
         for &d in &self.h.diagrams {
             let (bra, vertex) = match d.vertex {
                 Vertex::Scalar(k) => {
-                    (Tree::pair(Tree::factor(H), Tree::factor(LEFT), self.out), &self.h.scalar[k])
+                    (Tree::pair(Tree::factor(H), Tree::factor(LEFT), self.out), &scalar[k])
                 }
                 Vertex::Replace(slot) => {
-                    (Tree::replace(LEFT, slot, H), &self.h.mixed[usize::from(slot == 2)])
+                    (Tree::replace(LEFT, slot, H), &mixed[usize::from(slot == 2)])
                 }
             };
             let factors =
                 [&left[d.left][..], &field[d.field][..], &right[d.right][..], &vertex[..]];
             if factors.iter().all(|f| !f.is_empty()) {
-                visit(&factors, &bra, &ket);
+                visit(factors, d, &bra, &ket);
             }
         }
     }
@@ -204,8 +232,11 @@ impl EaHProduct {
 
     fn vector(&self, left: &Rows, field: &Rows, out: usize) -> Vec<f64> {
         let mut result = vec![0.; self.dims[out]];
-        self.terms(left, field, &self.ket, |rows, b, k| {
-            let values = panels::contract(rows, b, k, out, result.len());
+        self.terms(left, field, &self.ket, |groups, _d, b, k| {
+            let values = timed!(
+                format_args!("ham panel {_d:?}"),
+                panels::contract_groups(&groups, b, k, out, result.len())
+            );
             for (y, v) in result.iter_mut().zip(values) {
                 *y += self.component * v;
             }
@@ -230,15 +261,29 @@ impl EaHProduct {
 
     fn into_map(self, ea: usize) -> LinearMap {
         let dims = [self.dims[ea], self.dims[FIELD]];
-        // At most 8 MiB of permanent drive coefficients per orientation.
+        // Native frequency scans retain up to 32 MiB per orientation.
+        // Keep the smaller working set in a wasm linear memory.
+        let cache_bytes = if cfg!(target_arch = "wasm32") { 8 << 20 } else { 32 << 20 };
+        #[cfg(test)]
+        if std::env::var_os("FUGU_EA_TIMING").is_some() {
+            eprintln!("EA_MAP {dims:?} cap_bytes={cache_bytes}");
+        }
         // For larger bases, bind X first and contract directly to the EA row.
-        if dims[0].saturating_mul(dims[1]) > 1 << 20 {
+        if dims[0].saturating_mul(dims[1]) > cache_bytes / size_of::<f64>() {
             return LinearMap::Streaming(Box::new(self), ea);
         }
         let mut matrix = Mat::zeros(dims[0], dims[1]);
-        self.terms(&self.left, &self.core, &self.ket, |rows, b, k| {
-            let contribution = panels::contract_matrix(rows, b, k, [ea, FIELD], dims);
-            matrix += contribution * colmat::Scale(self.component);
+        self.terms(&self.left, &self.core, &self.ket, |groups, d, b, k| {
+            let rows = [&self.left[d.left], &self.core[d.field], &self.ket[d.right]];
+            // A diagram occupies a rectangle of singles or doubles on each
+            // open axis. Allocate and reduce only its active rectangle.
+            let outputs = [ea, FIELD];
+            let offsets = outputs.map(|f| rows[f].first().unwrap().index);
+            let shape = outputs.map(|f| rows[f].last().unwrap().index - rows[f][0].index + 1);
+            let contribution = panels::contract_block(&groups, b, k, outputs, offsets, shape);
+            let mut block =
+                matrix.as_mut().submatrix_mut(offsets[0], offsets[1], shape[0], shape[1]);
+            block += contribution * colmat::Scale(self.component);
         });
         LinearMap::Dense(matrix)
     }

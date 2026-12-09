@@ -113,7 +113,12 @@ fn radial_ea_response_point() -> Result<()> {
     };
     let fno = build_fno_coulomb_space(&df, &fno_config(l, nfno, cutoff));
     let cs = &fno.cs_fno;
-    record("fno", json!({"active_core":cs.core_indices.len(),"virtual":cs.virt_indices.len()}));
+    let subshells: Vec<_> =
+        cs.core_indices.iter().map(|&i| (cs.orbs[i].n, cs.orbs[i].kappa)).collect();
+    record(
+        "fno",
+        json!({"active_core":cs.core_indices.len(), "subshells_n_kappa":subshells,"virtual":cs.virt_indices.len()}),
+    );
     let cc = solve_ccsd_core(cs, &cfg);
     record("ccsd", json!({"residual":cc.core.final_residual}));
     ensure!(cc.is_converged(), "CCSD residual {:e}", cc.core.final_residual);

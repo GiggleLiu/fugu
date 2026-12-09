@@ -3,7 +3,7 @@
 //! an intermediate 3p2h ket to the 4p3h Hamiltonian row.
 
 use super::operator::Creation;
-use super::panels::{contract, contract_matrix, Row, Shape, Tree};
+use super::panels::{contract, contract_matrix, radial_ids, Row, Shape, Tree};
 use super::{component, longitudinal, EaHamiltonian};
 use crate::angular::wigner9j;
 use crate::dcb::all_order::CoulombSpace;
@@ -36,7 +36,12 @@ pub(super) fn ea_rows(ea: &EaHamiltonian<'_>, v: &[f64]) -> [Vec<Row>; 2] {
         .iter()
         .enumerate()
         .filter(|(m, _)| v[*m] != 0.)
-        .map(|(m, &p)| Row { ids: vec![p], angular: orbital(cs, p), weight: v[m], index: m })
+        .map(|(m, &p)| Row {
+            ids: radial_ids([p]),
+            angular: orbital(cs, p),
+            weight: v[m],
+            index: m,
+        })
         .collect();
     let pairs = ea
         .pairs
@@ -44,7 +49,7 @@ pub(super) fn ea_rows(ea: &EaHamiltonian<'_>, v: &[f64]) -> [Vec<Row>; 2] {
         .enumerate()
         .filter(|(m, _)| v[n + *m] != 0.)
         .map(|(m, p)| Row {
-            ids: vec![p.a, p.b, p.i],
+            ids: radial_ids([p.a, p.b, p.i]),
             angular: Shape::pair(pair(cs, p.a, p.b, p.jp), orbital(cs, p.i), j),
             weight: pair_norm(p.a, p.b) * v[n + m],
             index: n + m,
@@ -63,7 +68,7 @@ fn basis_rows(cs: &CoulombSpace, b: &Basis, v: &[f64]) -> [Vec<Row>; 2] {
         .enumerate()
         .filter(|(m, _)| v[*m] != 0.)
         .map(|(m, s)| Row {
-            ids: vec![s.a, s.i],
+            ids: radial_ids([s.a, s.i]),
             angular: pair(cs, s.a, s.i, b.k),
             weight: v[m],
             index: m,
@@ -75,7 +80,7 @@ fn basis_rows(cs: &CoulombSpace, b: &Basis, v: &[f64]) -> [Vec<Row>; 2] {
         .enumerate()
         .filter(|(m, _)| v[n + *m] != 0.)
         .map(|(m, d)| Row {
-            ids: vec![d.a, d.b, d.i, d.j],
+            ids: radial_ids([d.a, d.b, d.i, d.j]),
             angular: Shape::pair(pair(cs, d.a, d.b, d.jp), pair(cs, d.i, d.j, d.jh), k),
             weight: -pair_norm(d.a, d.b) * pair_norm(d.i, d.j) * v[n + m],
             index: n + m,
@@ -195,7 +200,12 @@ fn dipole_rows(odd: &Sector<'_>) -> Vec<Row> {
             if value == 0. {
                 return None;
             }
-            Some(Row { ids: vec![s.a, s.i], angular: pair(cs, s.a, s.i, 1), weight: value, index })
+            Some(Row {
+                ids: radial_ids([s.a, s.i]),
+                angular: pair(cs, s.a, s.i, 1),
+                weight: value,
+                index,
+            })
         })
         .collect()
 }

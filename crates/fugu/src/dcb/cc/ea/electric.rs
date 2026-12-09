@@ -91,12 +91,14 @@ impl<'s, 'a> EaElectric<'s, 'a> {
     pub fn new(ground: &'s EaHamiltonian<'a>, root: &'s EaRoot) -> Result<Self> {
         ground.check_root(root)?;
         let h = &ground.hbar;
-        let core = EeResponse::from_hbar(h.clone())?;
-        let vertices = Rc::new(EaHRows::new(h));
-        let gradient =
+        let core = timed!("EE response setup", EeResponse::from_hbar(h.clone())?);
+        let vertices = Rc::new(timed!("EaHRows", EaHRows::new(h)));
+        let gradient = timed!(
+            "scalar ham_products",
             EaHProduct::with_rows(ground, &core.even.inner, ground, &root.right, vertices.clone())
-                .gradient(&root.left);
-        let adjoint = CoreAdjoint::new(&core, gradient)?;
+                .gradient(&root.left)
+        );
+        let adjoint = timed!("CoreAdjoint", CoreAdjoint::new(&core, gradient)?);
         let mut channels = Vec::new();
         let z = &h.cs.z_e1;
         let abs = ground.kappa.abs();
@@ -122,12 +124,20 @@ impl<'s, 'a> EaElectric<'s, 'a> {
                 .map(|v| v * out_factor)
                 .collect();
             let odd = &core.odd.inner;
-            let source_h =
+            let source_h = timed!(
+                "drive ham_products",
                 EaHProduct::with_rows(&sector, odd, ground, &root.right, vertices.clone())
-                    .into_drive();
-            let mixed_h = EaHProduct::with_rows(ground, odd, &sector, &[], vertices.clone())
-                .into_ket(&root.left);
-            let field = FieldProducts::new(ground, &root.left, &sector, odd, &root.right);
+                    .into_drive()
+            );
+            let mixed_h = timed!(
+                "mixed ham_products",
+                EaHProduct::with_rows(ground, odd, &sector, &[], vertices.clone())
+                    .into_ket(&root.left)
+            );
+            let field = timed!(
+                "field_products",
+                FieldProducts::new(ground, &root.left, &sector, odd, &root.right)
+            );
             // A full sum over the substates of the initial shell gives
             // (2Jw+1)/(3(2Jv+1)). Divide out the squared component coupling
             // already present in the two directed longitudinal vertices.
@@ -150,7 +160,7 @@ impl<'s, 'a> EaElectric<'s, 'a> {
     /// Frequency-dependent polarizability including both signs of the real
     /// frequency (Hartree). The response is undefined at an electronic pole.
     pub fn polarizability(&self, omega: f64) -> Result<EaPolarizability> {
-        self.response(omega, |_, _, _, _| {})
+        timed!(format_args!("polarizability {omega:.16}"), self.response(omega, |_, _, _, _| {}))
     }
 
     /// The optional observer reads both signed sources, their solutions,
@@ -158,21 +168,44 @@ impl<'s, 'a> EaElectric<'s, 'a> {
     pub(in crate::dcb::cc) fn response(
         &self,
         omega: f64,
-        mut observe: impl FnMut(&EaHamiltonian<'_>, &[f64], &[f64], [f64; 3]),
+        observe: impl FnMut(&EaHamiltonian<'_>, &[f64], &[f64], [f64; 3]),
     ) -> Result<EaPolarizability> {
+        let [plus, minus] = self.core_directions(omega)?;
+        let core =
+            timed!("core curvature", self.core.polarizability_from_amplitudes(&plus, &minus)?);
+        let total = self.total(omega, plus, minus, observe)?;
+        Ok(EaPolarizability { core, total })
+    }
+
+    fn core_directions(&self, omega: f64) -> Result<[Vec<f64>; 2]> {
         ensure!(omega.is_finite(), "nonfinite EA response frequency");
-        let mut plus = self.core.amplitudes(omega)?;
-        let mut minus = if omega == 0. { plus.clone() } else { self.core.amplitudes(-omega)? };
-        let core = self.core.polarizability_from_amplitudes(&plus, &minus)?;
+        let plus = timed!("Sector(1,1) +omega", self.core.amplitudes(omega)?);
+        let minus = if omega == 0. {
+            plus.clone()
+        } else {
+            timed!("Sector(1,1) -omega", self.core.amplitudes(-omega)?)
+        };
+        Ok([plus, minus])
+    }
+
+    fn total(
+        &self,
+        omega: f64,
+        mut plus: Vec<f64>,
+        mut minus: Vec<f64>,
+        mut observe: impl FnMut(&EaHamiltonian<'_>, &[f64], &[f64], [f64; 3]),
+    ) -> Result<f64> {
         plus.iter_mut().for_each(|v| *v = -*v);
         minus.iter_mut().for_each(|v| *v = -*v);
         let fields = [&plus[..], &minus[..]];
-        let mut second = self.adjoint.second(&self.core, &plus, &minus)?;
+        let mut second =
+            timed!("CoreAdjoint second", self.adjoint.second(&self.core, &plus, &minus)?);
         for channel in &self.channels {
-            second += self.channel_second(channel, &fields, omega, &mut observe)?;
+            second +=
+                timed!("EA channel", self.channel_second(channel, &fields, omega, &mut observe)?);
         }
         ensure!(second.is_finite(), "nonfinite attached-state polarizability");
-        Ok(EaPolarizability { core, total: -second })
+        Ok(-second)
     }
 
     fn channel_second(
@@ -205,13 +238,16 @@ impl<'s, 'a> EaElectric<'s, 'a> {
         for (response, shift) in responses.iter_mut().zip([omega, -omega]) {
             let e = self.root.energy + shift;
             let diag: Vec<_> = w.diagonal.iter().map(|d| d - e).collect();
-            response.driven = solver::linear(&diag, &response.source, 1e-14, |x| {
-                let mut y = w.apply(x);
-                for (v, &u) in y.iter_mut().zip(x) {
-                    *v -= e * u;
-                }
-                y
-            })?;
+            response.driven = timed!(
+                "EA GMRES",
+                solver::linear(&diag, &response.source, 1e-14, |x| {
+                    let mut y = w.apply(x);
+                    for (v, &u) in y.iter_mut().zip(x) {
+                        *v -= e * u;
+                    }
+                    y
+                })?
+            );
         }
         let mut result = 0.;
         for (k, r) in responses.iter().enumerate() {
@@ -233,7 +269,14 @@ impl<'s, 'a> EaElectric<'s, 'a> {
     /// energy gaps are in Hartree. Every iteration uses the full dynamic
     /// polarizability of the same core and attachment root.
     pub fn tune_out(&self, principal_gaps: [f64; 2]) -> Result<EaTuneOut> {
-        interdoublet_zero(principal_gaps, |w| Ok(self.polarizability(w)?.total))
+        interdoublet_zero(principal_gaps, |w| {
+            // The scalar adjoint already contains the ionic contribution to
+            // the total. The separately reported ionic curvature is unused here.
+            timed!(format_args!("polarizability total {w:.16}"), {
+                let [plus, minus] = self.core_directions(w)?;
+                self.total(w, plus, minus, |_, _, _, _| {})
+            })
+        })
     }
 }
 
@@ -274,11 +317,14 @@ fn interdoublet_zero(
             break;
         }
     }
-    let Some((mut lo, mut hi, mut a, mut b, tolerance)) = bracket else {
+    let Some((mut lo, mut hi, mut a, b, tolerance)) = bracket else {
         bail!("full EA polarizability does not bracket a zero between the principal poles")
     };
+    // Interpolate the pole-removed response through the two most recent
+    // evaluations. Keep the sign bracket independently for bisection.
+    let (mut prev, mut curr) = ((lo, a), (hi, b));
     for step in 0..60 {
-        let estimate = lo + (hi - lo) * a / (a - b);
+        let estimate = curr.0 - curr.1 * (curr.0 - prev.0) / (curr.1 - prev.1);
         let w = if step % 5 == 4 || !(lo < estimate && estimate < hi) {
             lo + 0.5 * (hi - lo)
         } else {
@@ -296,12 +342,13 @@ fn interdoublet_zero(
         if w <= lo || w >= hi {
             break;
         }
+        prev = curr;
+        curr = (w, v);
         if a.signum() == v.signum() {
             lo = w;
             a = v;
         } else {
             hi = w;
-            b = v;
         }
     }
     bail!("inter-doublet zero failed the full-response residual check")

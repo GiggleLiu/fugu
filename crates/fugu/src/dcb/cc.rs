@@ -14,9 +14,12 @@ mod sector_2p2h;
 mod solver;
 mod tensor;
 mod traces;
+mod triples;
 pub use ee::{EePolarizabilities, EeResponse, EeRightRoot, EeRoot, EeSector};
 
 #[cfg(test)]
 mod benchmarks;
 #[cfg(test)]
 mod oracle;
+
+pub use triples::EeTriples;
