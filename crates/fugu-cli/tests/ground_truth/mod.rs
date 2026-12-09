@@ -429,7 +429,30 @@ pub fn render_snapshot(element: &str, scores: &[Score]) -> String {
     json
 }
 
-pub fn render_scorecard(ground_truth: &Value, mapping: &Value, scores: &[Score]) -> String {
+fn comparison_deviation(cell: Option<&Value>, row: &ReferenceRow) -> String {
+    let Some(cell) = cell else { return String::new() };
+    let Some(value) = cell.get("value").and_then(Value::as_f64) else { return "n/a".into() };
+    let unit = cell.get("unit");
+    if !unit.is_some_and(|unit| unit.is_null() || unit.is_string())
+        || unit.and_then(Value::as_str) != row.unit.as_deref()
+    {
+        return "n/a".into();
+    }
+    let Some(sigma) = row.sigma.filter(|&sigma| sigma > 0.0) else { return "n/a".into() };
+    let deviation = (value - row.value) / sigma;
+    if deviation.is_finite() {
+        format!("{deviation:.2}")
+    } else {
+        "n/a".into()
+    }
+}
+
+pub fn render_scorecard(
+    ground_truth: &Value,
+    mapping: &Value,
+    scores: &[Score],
+    comparisons: Option<&Value>,
+) -> String {
     let reference = ReferenceFile::deserialize(ground_truth).expect("invalid ground-truth rows");
     let mapping = MappingFile::deserialize(mapping).expect("invalid ground-truth mappings");
     let rows: HashMap<_, _> = reference.rows.iter().map(|row| (row.id.as_str(), row)).collect();
@@ -453,8 +476,8 @@ pub fn render_scorecard(ground_truth: &Value, mapping: &Value, scores: &[Score])
     for (class, mut scores) in classes {
         writeln!(report, "\n## {class}\n").unwrap();
         report.push_str(
-            "| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status |\n\
-             | --- | --- | --- | ---: | ---: | --- | --- |\n",
+            "| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |\n\
+             | --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |\n",
         );
         scores.sort_unstable_by(|a, b| a.id.cmp(&b.id));
         for score in scores {
@@ -482,9 +505,14 @@ pub fn render_scorecard(ground_truth: &Value, mapping: &Value, scores: &[Score])
                 },
             );
             let pull = score.pull.map_or_else(|| "n/a".into(), six_significant_digits);
+            let cells = comparisons.and_then(|doc| doc.get("cells")?.get(&score.id));
+            let comparison =
+                |tool| comparison_deviation(cells.and_then(|cells| cells.get(tool)), row);
+            let arc = comparison("arc");
+            let pairinteraction = comparison("pairinteraction");
             writeln!(
                 report,
-                "| {} | {printed} | {} | {deviation} | {pull} | {} | {} |",
+                "| {} | {printed} | {} | {deviation} | {pull} | {} | {} | {arc} | {pairinteraction} |",
                 score.id,
                 calc.trim_end(),
                 score.basis,

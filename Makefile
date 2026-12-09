@@ -1,7 +1,7 @@
 # fugu: build, test, and documentation. Run from the repository root.
 .PHONY: help build install uninstall test fmt fmt-check clippy check \
         manual tutorial note docs pages wasm catalog clean compare-baselines pages-test \
-        ground-truth ground-truth-report validate-ground-truth
+        ground-truth ground-truth-report validate-ground-truth compare-ground-truth baselines-venv
 
 DOCS_OUT := docs/build
 PYTHON ?= python3
@@ -77,7 +77,12 @@ clean:
 	cargo clean
 	rm -rf $(DOCS_OUT) target/manual _site
 
-compare-baselines:  ## Regenerate benchmarks/baselines.json from pinned ARC/PairInteraction (needs network; isolated venv)
+baselines-venv:
 	$(PYTHON) -m venv target/baselines-venv
 	target/baselines-venv/bin/pip install -q -r tools/baselines-requirements.txt
+
+compare-baselines: baselines-venv  ## Regenerate benchmarks/baselines.json from pinned ARC/PairInteraction (needs network; isolated venv)
 	target/baselines-venv/bin/python tools/compare_baselines.py --rows benchmarks/precision_rows.json --out benchmarks/baselines.json
+
+compare-ground-truth: baselines-venv  ## Generate ARC and PairInteraction comparison cells for every scored element (needs network)
+	target/baselines-venv/bin/python tools/compare_ground_truth.py

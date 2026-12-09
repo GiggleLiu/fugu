@@ -54,6 +54,20 @@ LEVEL_SIGMA = "uncertainty.binding_energy_cm_unc"
 FREQUENCY_SIGMA = "uncertainty.frequency_ghz_unc"
 POL_SIGMA = "uncertainty.alpha_scalar_au_unc"
 
+# Sources that omit n from low-lying ion term symbols. The leading 2 is the
+# multiplicity. Identify n from the configurations in the experiment.
+ION_TERM_N = {
+    ("40Ca+", "arXiv:1309.7033v2"): {"S": 4, "P": 4},  # Wan, cooling transition
+    ("40Ca+", "arXiv:1504.03139v1"): {"D": 3, "P": 4},  # Gebert, Fig. 1 repumper
+    ("40Ca+", "arXiv:1608.07572v1"): {"S": 4, "P": 4},  # Shi, Fig. 1 cooling scheme
+    ("40Ca+", "arXiv:1909.10516v2"): {"S": 4, "P": 4, "D": 3},  # Meir, Fig. 1
+    ("40Ca+", "arXiv:2602.05626v1"): {"S": 4, "D": 3},  # Sokolik, Ca+ clock
+    ("88Sr+", "arXiv:2212.08687v1"): {"S": 5, "D": 4},  # Steinel, 674 nm Sr+ clock
+    ("88Sr+", "arXiv:2507.02603v1"): {"S": 5, "D": 4},  # Lindvall, Sr+ clock
+}
+ION_GROUND = {"Be": "2S1/2", "Mg": "3S1/2", "Ca": "4S1/2",
+              "Sr": "5S1/2", "Ba": "6S1/2", "Yb": "6S1/2"}
+
 
 class Unreviewed(Exception):
     """The row and the CLI output need a convention or state check."""
@@ -76,7 +90,8 @@ def exact_state(label, family, nuclear_spin=0.0):
         match = FINE_STRUCTURE.fullmatch(label) or DOUBLE_LABEL.fullmatch(label)
         if match:
             n, orbital, twice_j = match.groups()
-            if abs(int(twice_j) - 2 * ORBITALS.index(orbital.upper())) == 1:
+            l = ORBITALS.index(orbital.upper())
+            if int(n) > l and abs(int(twice_j) - 2 * l) == 1:
                 return f"{n}{orbital.upper()}{twice_j}/2"
         raise Unreviewed(f"State {label!r} needs an unambiguous fine-structure J and no resolved F")
     match = FJ_STATE.fullmatch(label)
@@ -88,6 +103,7 @@ def exact_state(label, family, nuclear_spin=0.0):
         # Integer-looking targets select the CLI's triplet branch rather than the nearest nu.
         if abs(float(nu) - int(float(nu))) > 1e-6:
             return f"{nu}_{ORBITALS[int(l)]}_F{f}"
+    label = re.sub(r"^\((\d+s(?:2|\d+[spdfghik]))\) ", r"\1 ", label, flags=re.I)
     match = LS_STATE.fullmatch(label)
     if match:
         core, valence, multiplicity, term, j = match.groups()
@@ -106,7 +122,20 @@ def exact_state(label, family, nuclear_spin=0.0):
 def states(row, atom, count):
     if len(row["states"]) != count:
         raise Unreviewed(f"Need {count} explicitly identified state(s) for this output")
-    return [exact_state(label, atom["class"], atom["nuclear_spin_I"]) for label in row["states"]]
+    labels = row["states"]
+    if atom["class"] == "ion" and row["species"] != "9Be+":
+        source = row.get("source", {}).get("identifier")
+        principal = ION_TERM_N.get((row["species"], source), {})
+        labels = []
+        for label in row["states"]:
+            term = re.fullmatch(r"2?([SPDFGHIK])(\d+/2)", label)
+            if term:
+                n = principal.get(term[1])
+                if n is None:
+                    raise Unreviewed(f"Which principal quantum number does the ion term {label!r} denote in this source?")
+                label = f"{n}{term[1]}{term[2]}"
+            labels.append(label)
+    return [exact_state(label, atom["class"], atom["nuclear_spin_I"]) for label in labels]
 
 
 def output(cmd, value, sigma=None):
@@ -131,15 +160,48 @@ def level_energy(row, atom):
     family = atom["class"]
     state, = states(row, atom, 1)
     meta = metadata(row)
+    scale = HZ_PER_WAVENUMBER / checked_scale(row["unit"], FREQUENCY_HZ)
     if family == "divalent":
         if not re.search(r"(?:above|relative to|referenced to) (?:the )?.*ground state|referenced to \d+s2 1s0", meta):
             raise Unreviewed("Does the term value use the isotope's 1S0 ground state as its energy zero?")
         if atom["nuclear_spin_I"] and "_F" not in state and "center of gravity" not in meta:
             raise Unreviewed("Does the odd-isotope LSJ level denote a hyperfine centroid or a resolved F level?")
-    elif "binding energy" not in meta or "ionization limit" not in meta or "positive" not in meta:
-        raise Unreviewed("Does the value use positive binding energy with the ionization limit as zero?")
-    scale = HZ_PER_WAVENUMBER / checked_scale(row["unit"], FREQUENCY_HZ)
+    elif not all(word in meta for word in ("binding energy", "ionization limit", "positive")):
+        ground = ground_level_zero(row, atom)
+        if ground is None or ground == state:
+            raise Unreviewed("Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?")
+        return mapping("level_energy", level_output(row["species"], ground, family), scale,
+                       minus=level_output(row["species"], state, family))
     return mapping("level_energy", level_output(row["species"], state, family), scale)
+
+
+def ground_level_zero(row, atom):
+    """Ground-referenced terms are B_ground − B_level on fugu's positive binding axis."""
+    meta = metadata(row)
+    if atom["class"] == "ion" and not atom["nuclear_spin_I"]:
+        match = re.search(r"from the (\d+s1/2) ground state|centroid frequency above (\d+s1/2)\b", meta)
+        if match:
+            return (match[1] or match[2]).upper()
+        source = row.get("source", {})
+        # Mokhberi, Sec. III and Table II: transition wavenumber plus
+        # the lower 3D term energy, both 3D term energies relative to 4S.
+        if (row["species"] == "40Ca+" and source.get("identifier") == "arXiv:1902.04391v3"
+                and source.get("locator", "").startswith("Table II row ")):
+            return "4S1/2"
+    elif row["species"] == "23Na" and "energy above 3s 2s1/2" in meta:
+        return "3S1/2"  # Sansonetti, Table 2 lists fine-structure terms.
+    elif row["species"] == "39K" and "from the 4s1/2 hyperfine centre of gravity" in meta:
+        return "4S1/2"  # Peper, Table II corrects to the ground-term centroid.
+    return None
+
+
+def hydrogen_codata_centroid(row):
+    """CODATA Tables XI and XVII identify ordinary H intervals between hyperfine centroids."""
+    source = row.get("source", {})
+    if row["species"] != "1H" or source.get("identifier") != "arXiv:2409.03787v1":
+        return False
+    item = re.fullmatch(r"Table XI, item A(\d+)", source.get("locator", ""))
+    return bool(item and int(item[1]) in (6, 7, *range(9, 20), 22, 23, *range(26, 30)))
 
 
 def transition_frequency(row, atom):
@@ -157,6 +219,13 @@ def transition_frequency(row, atom):
     if "initial state printed as" in meta and "caption" in meta:
         raise Unreviewed("The initial state in the table conflicts with the caption. Which state is intended?")
     unit = row["unit"]
+    offset = re.fullmatch(r"MHz, offset from the I2 P\(52\)\(0-15\) a1 line at ([\d.]+)\(\d+\) cm\^-1", unit or "")
+    if family == "divalent" and offset:
+        # Both numbers use the same published iodine fiducial as their zero.
+        return mapping("transition_frequency",
+                       output(["transition", row["species"], first, second], "frequency_ghz",
+                              FREQUENCY_SIGMA), HZ_PER_GHZ / HZ_PER_MHZ,
+                       offset=float(offset[1]) * HZ_PER_WAVENUMBER / HZ_PER_MHZ)
     if unit == "2π THz" and "the number is the transition frequency omega/2π" in meta:
         unit = "THz"
     if "half the frequency" in meta or "each of the two photons" in meta:
@@ -167,15 +236,19 @@ def transition_frequency(row, atom):
         raise Unreviewed("The printed J is assigned to unresolved high-L fine structure")
     signed = ("states listed [i, f]" in meta or "final state lies below initial state" in meta
               or "negative sign: final state lower" in meta)
-    centroid = re.search(r"cent(?:er|re) of (?:gravity|mass)|centroid|hyperfine-free", " ".join(row["states"]).lower() + " " + meta)
+    initial_minus_final = row["species"] == "24Mg" and "nu(1s0->3p0) - nu(1s0->3p1)" in meta
+    centroid = re.search(r"cent(?:ers?|res?) of (?:gravity|mass)|centroid|hyperfine-free|hyperfine-averaged",
+                         " ".join(row["states"]).lower() + " " + meta) or hydrogen_codata_centroid(row)
     if atom["nuclear_spin_I"]:
         if family != "divalent" and not centroid:
             raise Unreviewed("Does the frequency join the hyperfine centres of gravity or specific F components?")
         if family == "divalent" and not centroid and not both_terms_have_j_zero(first, second):
             raise Unreviewed("Does the odd-isotope transition join LSJ centroids or resolved F levels?")
     scale_hz = checked_scale(unit, FREQUENCY_HZ)
-    if signed:
+    if signed or initial_minus_final:
         lhs, rhs = (second, first) if family == "divalent" else (first, second)
+        if initial_minus_final:
+            lhs, rhs = rhs, lhs
         return mapping("transition_frequency", level_output(row["species"], lhs, family),
                        HZ_PER_WAVENUMBER / scale_hz,
                        minus=level_output(row["species"], rhs, family))
@@ -196,16 +269,32 @@ def reduced_e1(row, atom):
     """
     first, second = states(row, atom, 2)
     convention = (row.get("convention") or "").lower()
-    if "steck normalization" in convention:
+    if re.search(r"steck normali[sz]ation", convention):
         raise Unreviewed("Steck's reduced element has an extra 1/sqrt(2J+1) relative to the CLI convention")
     if "sign as printed" in convention:
         raise Unreviewed("The experiment and fugu do not specify a shared wavefunction phase")
-    if not any(x in convention for x in ("(2j+1)", "safronova convention", "|<lj||r||l'j'>|",
-                                         "reduced matrix element, atomic units")):
+    ion_convention = atom["class"] == "ion" and any(x in convention for x in (
+        "wigner-3j convention", "(2j'+1) normalisation", "a = 2.0261e18 |r|^2/(g_k lambda^3)",
+        "absolute value of reduced matrix element <a||r||b>",
+    ))
+    if not ion_convention and not any(x in convention for x in (
+        "(2j+1)", "safronova convention", "|<lj||r||l'j'>|", "reduced matrix element, atomic units",
+    )):
         raise Unreviewed("Does the reduced radial element include the full Wigner–Eckart angular factor?")
     scale = checked_scale(row["unit"], {"a.u.": UNCHANGED, "e a0": UNCHANGED, "a0": UNCHANGED})
     return mapping("reduced_e1", output(["transition", row["species"], first, second],
                    "reduced_e1_ea0", "uncertainty.reduced_e1_ea0_unc"), scale, abs=True)
+
+
+def reduced_e2(row, atom):
+    """Compare |<J||r² C^(2)||J'>| in e a0², with A proportional to |Q|²/(g_upper λ⁵)."""
+    first, second = states(row, atom, 2)
+    if "1.11995e18 |s^e2|^2/(lambda^5 g_k)" not in metadata(row):
+        raise Unreviewed("Does the reported quadrupole element use the electronic Wigner–Eckart convention and the same E2 rate normalization?")
+    scale = checked_scale(row["unit"], {"e a0^2": UNCHANGED})
+    return mapping("reduced_e2", output(
+        ["transition", row["species"], first, second, "--multipole", "e2"],
+        "reduced_e2_ea02", "uncertainty.reduced_e2_ea02_unc"), scale, abs=True)
 
 
 def lifetime(row, atom):
@@ -249,7 +338,11 @@ def ionization_energy(row, atom):
     The comparison audits a catalog input, with its published catalog uncertainty.
     """
     family = atom["class"]
-    if len(row["states"]) != 1:
+    symbol = re.fullmatch(r"\d+([A-Z][a-z]?)\+", row["species"]) if family == "ion" else None
+    explicitly_ground_to_limit = symbol and ION_GROUND.get(symbol[1]) and row["states"] == [
+        ION_GROUND[symbol[1]], f"{symbol[1]}2+ limit",
+    ]
+    if len(row["states"]) != 1 and not explicitly_ground_to_limit:
         raise Unreviewed("Need a single identified initial ground state or first ionization limit")
     label = row["states"][0]
     first_limit = re.fullmatch(r"\d+s 2S1/2 limit \([A-Z][a-z]?\+ ground state\)", label)
@@ -260,7 +353,7 @@ def ionization_energy(row, atom):
     meta = f"{label.lower()} {metadata(row)}"
     if atom["nuclear_spin_I"] and not re.search(r"cent(?:er|re)[ -]of[ -](?:gravity|mass)|centroid", meta):
         raise Unreviewed("Does the ionization limit start from the ground hyperfine centre of gravity?")
-    if not first_limit and not re.search(r"ground|cent(?:er|re)|ionization limit", meta):
+    if not first_limit and not explicitly_ground_to_limit and not re.search(r"ground|cent(?:er|re)|ionization limit", meta):
         raise Unreviewed("Does this threshold start from the ground state and terminate at the first ionic limit?")
     scale = (HZ_PER_WAVENUMBER * PLANCK_J_S / ELEMENTARY_CHARGE_C if row["unit"] == "eV"
              else HZ_PER_WAVENUMBER / checked_scale(row["unit"], FREQUENCY_HZ))
@@ -513,7 +606,7 @@ ONE_VALENCE_RULES = {**COMMON, "tuneout_wavelength": tuneout_wavelength, "quantu
                     "forster_defect": forster_defect, "c6": c6}
 RULES = {
     "alkali": ONE_VALENCE_RULES,
-    "ion": ONE_VALENCE_RULES,
+    "ion": {**ONE_VALENCE_RULES, "reduced_e2": reduced_e2},
     "divalent": {**COMMON, "magic_wavelength": magic_wavelength,
                  "other:magic_frequency": magic_wavelength, "c6": c6},
 }
@@ -658,22 +751,28 @@ def build(database, existing, atoms):
     not_available = dict(existing.get("not_available", {}))
     unreviewed = {}
     for quantity, rows in sorted(pending.items()):
-        reason = unavailable(quantity, [atoms[r["species"]] for r in rows if r["species"] in atoms])
-        if reason:
-            not_available.setdefault(quantity, reason)
-        if quantity in not_available:
+        supported = [atoms[r["species"]] for r in rows if r["species"] in atoms]
+        reason = not_available.get(quantity) or unavailable(quantity, supported)
+        if reason and len(supported) == len(rows):
+            not_available[quantity] = reason
             continue
+        # A quantity-wide entry would overlap the explicit isotope reasons.
+        # Preserve both reasons per row when a quantity spans supported and
+        # unsupported isotopes.
+        not_available.pop(quantity, None)
         for row in sorted(rows, key=lambda r: r["id"]):
             atom = atoms.get(row["species"])
             try:
+                if not atom:
+                    raise Unreviewed(f"Isotope/species {row['species']!r} is unspecified or absent from the fugu catalog")
+                if reason:
+                    raise Unreviewed(reason)
                 if source_needs_clarification(row):
                     raise Unreviewed("The reference note asks which source value is correct before judging")
                 if quantity in ("other:transition_energy", "other:wavenumber_vacuum"):
                     frequency = flagged_frequencies.get(frequency_table_key(row))
                     if frequency:
                         raise Unreviewed(f"The conversion uses flagged frequency {frequency}; which source value is correct?")
-                if not atom:
-                    raise Unreviewed(f"Isotope/species {row['species']!r} is unspecified or absent from the fugu catalog")
                 rule = RULES[atom["class"]].get(quantity)
                 if rule is None:
                     raise Unreviewed(PENDING.get(quantity, f"Need to identify the fugu output and verify its {quantity} convention"))

@@ -1,0 +1,109 @@
+{
+  "element": "Mg+",
+  "scores": [
+    {
+      "id": "mg24+.lifetime.3p3_2.herrmann2009",
+      "row": "mg24+.lifetime.3p3_2.herrmann2009",
+      "class": "radiative_lifetime",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 3.84,
+      "s_ref": 0.1,
+      "calc": 3.83175,
+      "s_calc": 0.0229905,
+      "pull": -0.0803845
+    },
+    {
+      "id": "mg24+.transition_frequency.3p1_2-3p3_2.batteiger2009",
+      "row": "mg24+.transition_frequency.3p1_2-3p3_2.batteiger2009",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 2744590.0,
+      "s_ref": 0.088,
+      "calc": 2745200.0,
+      "s_calc": 2119.85,
+      "pull": 0.286704
+    },
+    {
+      "id": "mg24+.transition_frequency.3s1_2-3p1_2.batteiger2009",
+      "row": "mg24+.transition_frequency.3s1_2-3p1_2.batteiger2009",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 1069340000.0,
+      "s_ref": 0.16,
+      "calc": 1069340000.0,
+      "s_calc": 2119.85,
+      "pull": 0.315799
+    },
+    {
+      "id": "mg24+.transition_frequency.3s1_2-3p1_2.pickering.via_batteiger2009",
+      "row": "mg24+.transition_frequency.3s1_2-3p1_2.pickering.via_batteiger2009",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 1069340000.0,
+      "s_ref": 60.0,
+      "calc": 1069340000.0,
+      "s_calc": 2119.85,
+      "pull": 0.339042
+    },
+    {
+      "id": "mg24+.transition_frequency.3s1_2-3p3_2.batteiger2009",
+      "row": "mg24+.transition_frequency.3s1_2-3p3_2.batteiger2009",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 1072080000.0,
+      "s_ref": 0.16,
+      "calc": 1072080000.0,
+      "s_calc": 2119.85,
+      "pull": 0.602501
+    },
+    {
+      "id": "mg24+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009",
+      "row": "mg24+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 1072080000.0,
+      "s_ref": 120.0,
+      "calc": 1072080000.0,
+      "s_calc": 2119.85,
+      "pull": 0.649262
+    },
+    {
+      "id": "mg24+.transition_frequency.3s1_2-3p3_2.herrmann2009",
+      "row": "mg24+.transition_frequency.3s1_2-3p3_2.herrmann2009",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 1072080000.0,
+      "s_ref": 0.16,
+      "calc": 1072080000.0,
+      "s_calc": 2119.85,
+      "pull": 0.602501
+    },
+    {
+      "id": "mg24+.transition_frequency.3s1_2-3p3_2.pickering.via_batteiger2009",
+      "row": "mg24+.transition_frequency.3s1_2-3p3_2.pickering.via_batteiger2009",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 1072080000.0,
+      "s_ref": 60.0,
+      "calc": 1072080000.0,
+      "s_calc": 2119.85,
+      "pull": 0.636367
+    }
+  ]
+}

@@ -26,3 +26,12 @@ checksums are the same as in the first freeze.
 magnitude printed between bars. `left_out.json` records 66 numbers that were read and left
 out, each with its reason. The common reasons are a statistical uncertainty with no total, an
 uncertainty quoted at 95 % confidence, a lower bound, and a number that its own source contradicts.
+
+## 2026-12-09, correction after the second freeze
+
+- `sr88+.decay_rate.5p_2p3_2-5s_2s1_2.zhang2016` in `Sr+.json`. `unit` was `x10^6 s^-1`. It is now
+  `x10^8 s^-1`. The source (Zhang et al., arXiv:1605.04210v1, p. 5) prints `1.425(15) x 10^8 s^-1`
+  and the row's own `printed` field said so. The first reader took the unit from the neighbouring
+  row and the second reading compared digits only. `value`, `sigma` and `printed` did not change.
+  `validate.py` now fails when the power of ten in `unit` differs from the one in `printed`. That
+  check passes on all other 277 rows that print a power of ten.

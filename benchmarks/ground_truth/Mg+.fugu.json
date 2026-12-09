@@ -1,0 +1,175 @@
+{
+ "schema_version": 1,
+ "element": "Mg+",
+ "ground_truth": "Mg+.json",
+ "not_available": {},
+ "skip": {},
+ "unreviewed": {
+  "mg+.lifetime.3p1_2.ansbacher1989.via_kaur2020": "Isotope/species 'Mg+' is unspecified or absent from the fugu catalog",
+  "mg+.lifetime.3p3_2.ansbacher1989.via_kaur2020": "Isotope/species 'Mg+' is unspecified or absent from the fugu catalog",
+  "mg+.lifetime.3p3_2.smith1966.via_kaur2020": "Isotope/species 'Mg+' is unspecified or absent from the fugu catalog",
+  "mg+.linewidth.3p1_2.ansbacher1989.via_clos2014.b": "Isotope/species 'Mg+' is unspecified or absent from the fugu catalog",
+  "mg+.linewidth.3p3_2.ansbacher1989.via_clos2014.a": "Isotope/species 'Mg+' is unspecified or absent from the fugu catalog",
+  "mg24+.linewidth.3p3_2.herrmann2009": "Need a free-atom natural linewidth with the stated FWHM and Γ versus Γ/2π normalization",
+  "mg25+.hyperfine_constant.2s1_2.a.brewer2019": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
+  "mg25+.hyperfine_constant.2s1_2.a.itano1981.via_brewer2019": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
+  "mg25+.hyperfine_constant.2s1_2.a.xu2017.via_brewer2019": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
+  "mg25+.hyperfine_splitting.2s1_2.brewer2019": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
+  "mg25+.other_g_factor_ratio.2s1_2.brewer2019": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
+  "mg25+.other_g_factor_ratio.2s1_2.itano1981.via_brewer2019": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
+  "mg25+.transition_frequency.3s1_2-3d5_2.centroid.clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
+  "mg25+.transition_frequency.3s1_2-3d5_2.centroid.goorvitch.via_clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
+  "mg25+.transition_frequency.3s1_2-3d5_2.centroid.martin.via_clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
+  "mg25+.transition_frequency.3s1_2-3p1_2.centroid.clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
+  "mg25+.transition_frequency.3s1_2-3p3_2.centroid.clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
+  "mg25+.transition_frequency.3s1_2-4p3_2.centroid.clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
+  "mg25+.transition_frequency.3s1_2-4p3_2.centroid.goorvitch.via_clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
+  "mg25+.transition_frequency.3s1_2-4p3_2.centroid.martin.via_clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
+  "mg26+.isotope_shift.3p1_2-3p3_2.mg24.batteiger2009": "Isotope/species '26Mg+' is unspecified or absent from the fugu catalog",
+  "mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009": "Isotope/species '26Mg+' is unspecified or absent from the fugu catalog",
+  "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009": "Isotope/species '26Mg+' is unspecified or absent from the fugu catalog",
+  "mg26+.transition_frequency.3p1_2-3p3_2.batteiger2009": "Isotope/species '26Mg+' is unspecified or absent from the fugu catalog",
+  "mg26+.transition_frequency.3s1_2-3p1_2.batteiger2009": "Isotope/species '26Mg+' is unspecified or absent from the fugu catalog",
+  "mg26+.transition_frequency.3s1_2-3p3_2.batteiger2009": "Isotope/species '26Mg+' is unspecified or absent from the fugu catalog",
+  "mg26+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009": "Isotope/species '26Mg+' is unspecified or absent from the fugu catalog"
+ },
+ "mappings": [
+  {
+   "id": "mg24+.lifetime.3p3_2.herrmann2009",
+   "row": "mg24+.lifetime.3p3_2.herrmann2009",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "24Mg+",
+    "3P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "mg24+.transition_frequency.3p1_2-3p3_2.batteiger2009",
+   "row": "mg24+.transition_frequency.3p1_2-3p3_2.batteiger2009",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "24Mg+",
+    "3P1/2",
+    "3P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "mg24+.transition_frequency.3s1_2-3p1_2.batteiger2009",
+   "row": "mg24+.transition_frequency.3s1_2-3p1_2.batteiger2009",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "24Mg+",
+    "3S1/2",
+    "3P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "mg24+.transition_frequency.3s1_2-3p1_2.pickering.via_batteiger2009",
+   "row": "mg24+.transition_frequency.3s1_2-3p1_2.pickering.via_batteiger2009",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "24Mg+",
+    "3S1/2",
+    "3P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "mg24+.transition_frequency.3s1_2-3p3_2.batteiger2009",
+   "row": "mg24+.transition_frequency.3s1_2-3p3_2.batteiger2009",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "24Mg+",
+    "3S1/2",
+    "3P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "mg24+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009",
+   "row": "mg24+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "24Mg+",
+    "3S1/2",
+    "3P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "mg24+.transition_frequency.3s1_2-3p3_2.herrmann2009",
+   "row": "mg24+.transition_frequency.3s1_2-3p3_2.herrmann2009",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "24Mg+",
+    "3S1/2",
+    "3P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "mg24+.transition_frequency.3s1_2-3p3_2.pickering.via_batteiger2009",
+   "row": "mg24+.transition_frequency.3s1_2-3p3_2.pickering.via_batteiger2009",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "24Mg+",
+    "3S1/2",
+    "3P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "require_sigma": true
+  }
+ ]
+}

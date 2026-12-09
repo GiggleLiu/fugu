@@ -1,4 +1,68 @@
 {
+  "Ba": {
+    "fail": [],
+    "no_answer": []
+  },
+  "Ba+": {
+    "fail": [],
+    "no_answer": []
+  },
+  "Be+": {
+    "fail": [],
+    "no_answer": []
+  },
+  "Ca": {
+    "fail": [],
+    "no_answer": []
+  },
+  "Ca+": {
+    "fail": [
+      "ca40+.ionization_energy.all.andrijauskas2021",
+      "ca40+.ionization_energy.d.andrijauskas2021",
+      "ca40+.ionization_energy.highs.andrijauskas2021",
+      "ca40+.ionization_energy.s.andrijauskas2021",
+      "ca40+.level_energy.22f_2f5_2.mokhberi2019q",
+      "ca40+.level_energy.37d5_2.andrijauskas2021",
+      "ca40+.level_energy.38d5_2.andrijauskas2021",
+      "ca40+.level_energy.38s1_2.andrijauskas2021",
+      "ca40+.level_energy.39d5_2.andrijauskas2021",
+      "ca40+.level_energy.39s1_2.andrijauskas2021",
+      "ca40+.level_energy.40d5_2.andrijauskas2021",
+      "ca40+.level_energy.40s1_2.andrijauskas2021",
+      "ca40+.level_energy.41d5_2.andrijauskas2021",
+      "ca40+.level_energy.41s1_2.andrijauskas2021",
+      "ca40+.level_energy.42d5_2.andrijauskas2021",
+      "ca40+.level_energy.42s1_2.andrijauskas2021",
+      "ca40+.level_energy.43d5_2.andrijauskas2021",
+      "ca40+.level_energy.43s1_2.andrijauskas2021",
+      "ca40+.level_energy.44d5_2.andrijauskas2021",
+      "ca40+.level_energy.44s1_2.andrijauskas2021",
+      "ca40+.level_energy.45d5_2.andrijauskas2021",
+      "ca40+.level_energy.45s1_2.andrijauskas2021",
+      "ca40+.level_energy.46d5_2.andrijauskas2021",
+      "ca40+.level_energy.46s1_2.andrijauskas2021",
+      "ca40+.level_energy.47d5_2.andrijauskas2021",
+      "ca40+.level_energy.48d5_2.andrijauskas2021",
+      "ca40+.level_energy.48s1_2.andrijauskas2021",
+      "ca40+.level_energy.49d5_2.andrijauskas2021",
+      "ca40+.level_energy.50d5_2.andrijauskas2021",
+      "ca40+.level_energy.50s1_2.andrijauskas2021",
+      "ca40+.level_energy.52s1_2.andrijauskas2021",
+      "ca40+.level_energy.53f_2f5_2.mokhberi2019q",
+      "ca40+.level_energy.55s1_2.andrijauskas2021",
+      "ca40+.level_energy.60s1_2.andrijauskas2021",
+      "ca40+.level_energy.65s1_2.andrijauskas2021"
+    ],
+    "no_answer": [
+      "ca40+.decay_rate.4p_2p3_2-3d_2d3_2.gerritsma2008",
+      "ca40+.decay_rate.4p_2p3_2-3d_2d5_2.gerritsma2008",
+      "ca40+.decay_rate.4p_2p3_2-4s_2s1_2.gerritsma2008",
+      "ca40+.g_factor.3d_2d5_2.benhelm2007",
+      "ca40+.g_factor.3d_2d5_2.chwalla2009",
+      "ca40+.g_factor.3d_2d5_2.guevarabertsch2026",
+      "ca40+.g_factor.4s_2s1_2.tommaseo2003"
+    ]
+  },
   "Cs": {
     "fail": [
       "cs133.lifetime.5d_2d5_2.diberardino1998_pucher",
@@ -44,6 +108,107 @@
       "cs133.quantum_defect.ns1_2.d0.deiglmayr2016",
       "cs133.quantum_defect.ns1_2.d2.deiglmayr2016",
       "cs133.quantum_defect.ns1_2.d4.deiglmayr2016"
+    ]
+  },
+  "Fr": {
+    "fail": [],
+    "no_answer": []
+  },
+  "H": {
+    "fail": [
+      "h1.transition_frequency.1s_1_2-2s_1_2.matveev2013",
+      "h1.transition_frequency.1s_1_2-2s_1_2.parthey2011",
+      "h1.transition_frequency.1s_1_2-2s_1_2.parthey2011.primary",
+      "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018",
+      "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.mean",
+      "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2013",
+      "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2017",
+      "h1.transition_frequency.1s_1_2-3s_1_2.grinin2020",
+      "h1.transition_frequency.2p_1_2-2s_1_2.bezginov2019",
+      "h1.transition_frequency.2p_1_2-2s_1_2.lundeen1981",
+      "h1.transition_frequency.2p_1_2-2s_1_2.newton1979",
+      "h1.transition_frequency.2s_1_2-12d_3_2.schwob1999",
+      "h1.transition_frequency.2s_1_2-12d_5_2.schwob1999",
+      "h1.transition_frequency.2s_1_2-2p_3_2.hagley1994",
+      "h1.transition_frequency.2s_1_2-8d_3_2.debeauvoir1997",
+      "h1.transition_frequency.2s_1_2-8d_5_2.brandt2022",
+      "h1.transition_frequency.2s_1_2-8d_5_2.brandt2022.primary",
+      "h1.transition_frequency.2s_1_2-8d_5_2.debeauvoir1997",
+      "h1.transition_frequency.2s_1_2-8s_1_2.debeauvoir1997"
+    ],
+    "no_answer": []
+  },
+  "K": {
+    "fail": [
+      "k39.level_energy.22p1_2.peper2019",
+      "k39.level_energy.22p3_2.peper2019",
+      "k39.level_energy.23p3_2.peper2019",
+      "k39.level_energy.25p1_2.peper2019",
+      "k39.level_energy.25p3_2.peper2019",
+      "k39.level_energy.28p1_2.peper2019",
+      "k39.level_energy.28p3_2.peper2019",
+      "k39.level_energy.32p1_2.peper2019",
+      "k39.level_energy.32p3_2.peper2019",
+      "k39.level_energy.37p1_2.peper2019",
+      "k39.level_energy.37p3_2.peper2019",
+      "k39.level_energy.50p1_2.peper2019",
+      "k39.level_energy.50p3_2.peper2019",
+      "k39.level_energy.56p1_2.peper2019",
+      "k39.level_energy.56p3_2.peper2019",
+      "k39.level_energy.60p1_2.peper2019",
+      "k39.transition_frequency.4s1_2-4p1_2.tiecke",
+      "k39.transition_frequency.4s1_2-4p3_2.tiecke",
+      "k40.transition_frequency.4s1_2-4p1_2.tiecke",
+      "k40.transition_frequency.4s1_2-4p3_2.tiecke",
+      "k41.transition_frequency.4s1_2-4p1_2.tiecke",
+      "k41.transition_frequency.4s1_2-4p3_2.tiecke"
+    ],
+    "no_answer": []
+  },
+  "Li": {
+    "fail": [
+      "li6.transition_frequency.2s1_2-2p1_2.cog.li2020",
+      "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
+      "li6.transition_frequency.2s1_2-2p3_2.cog.brown2013",
+      "li6.transition_frequency.2s1_2-2p3_2.cog.li2020",
+      "li6.transition_frequency.2s1_2-3s1_2.7li_plus_is.sanchez2009",
+      "li6.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009",
+      "li6.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009",
+      "li6.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009",
+      "li6.transition_frequency.2s1_2-3s1_2.sanchez2009",
+      "li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
+      "li7.transition_frequency.2s1_2-2p3_2.cog.brown2013"
+    ],
+    "no_answer": []
+  },
+  "Mg": {
+    "fail": [],
+    "no_answer": []
+  },
+  "Mg+": {
+    "fail": [],
+    "no_answer": []
+  },
+  "Na": {
+    "fail": [
+      "na23.level_energy.10d2d3_2.sansonetti2008",
+      "na23.level_energy.10d2d5_2.sansonetti2008",
+      "na23.level_energy.14d2d3_2.sansonetti2008",
+      "na23.level_energy.14d2d5_2.sansonetti2008",
+      "na23.level_energy.16d2d3_2.sansonetti2008",
+      "na23.level_energy.16d2d5_2.sansonetti2008",
+      "na23.level_energy.19d2d3_2.sansonetti2008",
+      "na23.level_energy.19d2d5_2.sansonetti2008",
+      "na23.level_energy.4s2s1_2.sansonetti2008",
+      "na23.level_energy.6d2d3_2.sansonetti2008",
+      "na23.level_energy.6d2d5_2.sansonetti2008",
+      "na23.level_energy.6g2g7_2.sansonetti2008",
+      "na23.level_energy.6g2g9_2.sansonetti2008"
+    ],
+    "no_answer": [
+      "na23.g_factor.3p1_2.steck",
+      "na23.g_factor.3p3_2.steck",
+      "na23.g_factor.3s1_2.steck"
     ]
   },
   "Rb": {
@@ -140,6 +305,13 @@
       "sr88.transition_frequency.5s137f_1f3-5s141d_1d2.fields2021",
       "sr88.transition_frequency.5s148f_1f3-5s152d_1d2.fields2021",
       "sr88.transition_frequency.5s160f_1f3-5s164d_1d2.fields2021"
+    ]
+  },
+  "Sr+": {
+    "fail": [],
+    "no_answer": [
+      "sr88+.decay_rate.5p_2p3_2-4d_2d5_2.zhang2016",
+      "sr88+.decay_rate.5p_2p3_2-5s_2s1_2.zhang2016"
     ]
   },
   "Yb": {
@@ -344,5 +516,9 @@
       "yb174.g_factor.6s37g_3g3.kuroda2025",
       "yb174.g_factor.6s41g_3g3.kuroda2025"
     ]
+  },
+  "Yb+": {
+    "fail": [],
+    "no_answer": []
   }
 }

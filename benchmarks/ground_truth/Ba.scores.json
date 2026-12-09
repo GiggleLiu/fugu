@@ -1,0 +1,18 @@
+{
+  "element": "Ba",
+  "scores": [
+    {
+      "id": "ba138.transition_frequency.6s2_1s0-6s6p_3p1.dammalapati2009",
+      "row": "ba138.transition_frequency.6s2_1s0-6s6p_3p1.dammalapati2009",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": -611.0,
+      "s_ref": 3.0,
+      "calc": -616.673,
+      "s_calc": 442.638,
+      "pull": -0.0128162
+    }
+  ]
+}

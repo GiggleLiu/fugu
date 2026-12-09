@@ -173,3 +173,22 @@ test passes, it compares the fresh snapshots with the baseline and prints a Mark
 The comparison exits with status 1 if it finds a regression, including a disappeared mapping.
 
 Run `make ground-truth-report` after each major change. Run `make ground-truth` only to accept the new numbers as the baseline.
+
+## Comparison targets
+
+Run `make compare-ground-truth` to generate `<El>.compare.json` for every mapped element.
+It shares the `target/baselines-venv` environment and pins used by `make compare-baselines`
+(ARC 3.10.2 and PairInteraction 2.7.0). Installing the packages and fetching any missing
+PairInteraction data require network access.
+
+Each file records the run date, Python and tool versions, the comparison protocol, and
+one cell per mapping ID and tool. A cell carries the value in the reference row's unit
+and the method or basis used. A value taken from a tool's stored measurements has
+basis `table lookup`. When the tool lacks the matching isotope, state or observable
+convention, the value is null and the cell gives the reason.
+
+The ARC and PairInteraction scorecard columns display `(value - ref) / s_ref` to two
+decimal places. A null value, mismatched unit or missing reference uncertainty shows
+`n/a`. A missing comparison file leaves the columns blank. Status, fugu's pull,
+`open_failures.json`, and the score snapshots depend solely on the frozen references
+and fugu outputs.

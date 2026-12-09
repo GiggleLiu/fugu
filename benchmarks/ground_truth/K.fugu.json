@@ -1,0 +1,1102 @@
+{
+ "schema_version": 1,
+ "element": "K",
+ "ground_truth": "K.json",
+ "not_available": {
+  "hyperfine_constant": "No resolved electronic hyperfine A or B constants in the CLI outputs",
+  "isotope_shift": "No isotope-shift output with resolved hyperfine components and isotope sign"
+ },
+ "skip": {},
+ "unreviewed": {
+  "k.g_factor.4s1_2.gj.tiecke": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.lifetime.4p1_2.volz1996": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.lifetime.4p3_2.volz1996": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.lifetime.5f.glodz2008": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.lifetime.5p1_2.behrends1988": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.lifetime.5p3_2.behrends1988": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.lifetime.5p3_2.happer1968": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.lifetime.6f.glodz2008": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.lifetime.7f.glodz2008": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.lifetime.8f.glodz2008": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.other.4s-5p1_2.ksms.behrle2011": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.other.line_strength_ratio.volz1996": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.other.polarizability_ratio_cs_k.gregoire2015": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.other.polarizability_ratio_k_na.holmgren2010": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.other.polarizability_ratio_rb_k.gregoire2015": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.other.polarizability_ratio_rb_k.holmgren2010": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.polarizability.4p1_2.gregoire2015": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.polarizability.4s.gregoire2015": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.polarizability.4s.gregoire2015.au": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.polarizability.4s.holmgren2010.abs": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.polarizability.4s.holmgren2010.rec": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.tuneout_wavelength.4s.holmgren2012": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.tuneout_wavelength.4s.trubko2017": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k39.g_factor.nuclear_gi.tiecke": "State 'nucleus (g_I)' needs an unambiguous fine-structure J and no resolved F",
+  "k39.hyperfine_splitting.4s1_2.arias2019": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
+  "k39.hyperfine_splitting.4s1_2.beckmann1974": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
+  "k39.hyperfine_splitting.4s1_2.bloom1960": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
+  "k39.hyperfine_splitting.4s1_2.chan1970": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
+  "k39.hyperfine_splitting.4s1_2.dahmen1967": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
+  "k39.hyperfine_splitting.4s1_2.peper2019.ramsey": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
+  "k39.hyperfine_splitting.4s1_2.peper2019.rf": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
+  "k39.ionization_energy.4s.zhu2022": "State '4S(F=1)' needs an unambiguous fine-structure J and no resolved F",
+  "k39.ionization_energy.4s1_2.lorenzen1981": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "k39.level_energy.14p1_2.lorenzen1983": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.14p3_2.lorenzen1983": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.18p1_2.lorenzen1983": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.20s1_2.chen2020": "State '20S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.21p3_2.lorenzen1983": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.21s1_2.chen2020": "State '21S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.24s1_2.chen2020": "State '24S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.26s1_2.chen2020": "State '26S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.27s1_2.chen2020": "State '27S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.28s1_2.chen2020": "State '28S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.28s1_2.nist_via_zhu2022": "State '28S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.28s1_2.thompson1983_via_chen2020": "State '28S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.28s1_2.thompson1983_via_zhu2022": "State '28S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.28s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.36s1_2.chen2020": "State '36S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.46s1_2.chen2020": "State '46S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.48d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.4p1_2.banerjee2002": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.4p1_2.falke2006": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.4p3_2.banerjee2002": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.4p3_2.falke2006": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.4p_fs.banerjee2002": "Need the full interval between hyperfine centres of gravity",
+  "k39.level_energy.50d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.50s1_2.chen2020": "State '50S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.50s1_2.thompson1983_via_chen2020": "State '50S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.50s1_2.thompson1983_via_zhu2022": "State '50S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.50s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.52d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.52s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.54d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.54s1_2.chen2020": "State '54S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.54s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.55s1_2.thompson1983_via_zhu2022": "State '55S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.56d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.56s1_2.chen2020": "State '56S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.56s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.58d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.58s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.5p1_2.johansson1972": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.5p1_2.nist_via_zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.5p3_2.johansson1972": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.60d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.61s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.62d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.62s1_2.chen2020": "State '62S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.63s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.64d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.66d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.66s1_2.chen2020": "State '66S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.66s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.68s1_2.chen2020": "State '68S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.70d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.70s1_2.chen2020": "State '70S' needs an unambiguous fine-structure J and no resolved F",
+  "k39.level_energy.70s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.74d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.74s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.78d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.78s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.82d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.82s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.86s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.87d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.89s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.9p1_2.lorenzen1983": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.level_energy.9p3_2.lorenzen1983": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
+  "k39.quantum_defect.d3_2.delta0.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.d3_2.delta0.zhu2022": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.d3_2.delta2.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.d3_2.delta4.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.d3_2.delta6.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.d5_2.delta0.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.d5_2.delta2.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.d5_2.delta4.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.d5_2.delta6.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.f.delta0.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.f.delta2.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.g.delta0.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.g.delta2.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.p1_2.delta0.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.p1_2.delta2.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.p1_2.delta4.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.p1_2.delta6.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.p3_2.delta0.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.p3_2.delta2.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.p3_2.delta4.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.p3_2.delta6.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.s1_2.delta0.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.s1_2.delta0.zhu2022": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.s1_2.delta2.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.s1_2.delta4.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.quantum_defect.s1_2.delta6.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "k39.transition_frequency.31fj-30gj.peper2019": "State '31fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.32d3_2-31fj.peper2019": "State '31fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.32d5_2-31fj.peper2019": "State '31fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.32p3_2-30fj.peper2019": "State '30fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.34p3_2-32d3_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.34p3_2-32d5_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.34p3_2-32fj.peper2019": "State '32fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.35fj-34gj.peper2019": "State '35fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.35p3_2-33d3_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.35p3_2-33d5_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.35p3_2-35s1_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.35p3_2-36s1_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.36fj-35gj.peper2019": "State '36fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.37p1_2-35fj.peper2019": "State '35fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.37p3_2-35d3_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.37p3_2-35d5_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.37p3_2-35fj.peper2019": "State '35fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.37p3_2-38s1_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.38fj-37gj.peper2019": "State '38fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.40p3_2-38fj.peper2019.a": "State '38fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.40p3_2-38fj.peper2019.b": "State '38fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.41p1_2-39fj.peper2019": "State '39fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.41p3_2-39fj.peper2019": "State '39fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.42p3_2-40fj.peper2019": "State '40fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.43p3_2-41fj.peper2019": "State '41fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.44p3_2-42fj.peper2019": "State '42fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.47p3_2-45fj.peper2019": "State '45fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.49p3_2-47fj.peper2019": "State '47fj' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.4s-5p1_2.zhu2022": "State '4S(F=1)' needs an unambiguous fine-structure J and no resolved F",
+  "k39.transition_frequency.4s1_2-5p1_2.xu2016": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.4s1_2-6s1_2.stalnaker2017": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.4s1_2-6s1_2.thompson1983": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.51p3_2-48d3_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.51p3_2-48d5_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.51p3_2-50s1_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.51p3_2-51d3_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.51p3_2-51d5_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.51p3_2-53s1_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.70p3_2-67s1_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k39.transition_frequency.70p3_2-75s1_2.peper2019": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "k40.g_factor.nuclear_gi.tiecke": "State 'nucleus (g_I)' needs an unambiguous fine-structure J and no resolved F",
+  "k41.g_factor.nuclear_gi.tiecke": "State 'nucleus (g_I)' needs an unambiguous fine-structure J and no resolved F"
+ },
+ "mappings": [
+  {
+   "id": "k39.ionization_energy.4s1_2.peper2019",
+   "row": "k39.ionization_energy.4s1_2.peper2019",
+   "class": "ionization_energy",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "39K"
+   ],
+   "value": "Ip_cm.value",
+   "sigma": "Ip_cm.uncertainty",
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.100p1_2.peper2019",
+   "row": "k39.level_energy.100p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "100P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.100p3_2.peper2019",
+   "row": "k39.level_energy.100p3_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "100P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.22p1_2.peper2019",
+   "row": "k39.level_energy.22p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "22P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.22p3_2.peper2019",
+   "row": "k39.level_energy.22p3_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "22P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.23p3_2.peper2019",
+   "row": "k39.level_energy.23p3_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "23P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.25p1_2.peper2019",
+   "row": "k39.level_energy.25p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "25P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.25p3_2.peper2019",
+   "row": "k39.level_energy.25p3_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "25P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.28p1_2.peper2019",
+   "row": "k39.level_energy.28p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "28P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.28p3_2.peper2019",
+   "row": "k39.level_energy.28p3_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "28P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.32p1_2.peper2019",
+   "row": "k39.level_energy.32p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "32P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.32p3_2.peper2019",
+   "row": "k39.level_energy.32p3_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "32P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.37p1_2.peper2019",
+   "row": "k39.level_energy.37p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "37P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.37p3_2.peper2019",
+   "row": "k39.level_energy.37p3_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "37P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.50p1_2.peper2019",
+   "row": "k39.level_energy.50p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "50P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.50p3_2.peper2019",
+   "row": "k39.level_energy.50p3_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "50P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.56p1_2.peper2019",
+   "row": "k39.level_energy.56p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "56P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.56p3_2.peper2019",
+   "row": "k39.level_energy.56p3_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "56P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.60p1_2.peper2019",
+   "row": "k39.level_energy.60p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "60P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.66p1_2.peper2019",
+   "row": "k39.level_energy.66p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "66P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.66p3_2.peper2019",
+   "row": "k39.level_energy.66p3_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "66P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.70p1_2.peper2019",
+   "row": "k39.level_energy.70p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "70P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.70p3_2.peper2019.cfgi",
+   "row": "k39.level_energy.70p3_2.peper2019.cfgi",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "70P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.70p3_2.peper2019.cfgii",
+   "row": "k39.level_energy.70p3_2.peper2019.cfgii",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "70P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.76p1_2.peper2019",
+   "row": "k39.level_energy.76p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "76P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.76p3_2.peper2019",
+   "row": "k39.level_energy.76p3_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "76P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.80p1_2.peper2019",
+   "row": "k39.level_energy.80p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "80P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.80p3_2.peper2019",
+   "row": "k39.level_energy.80p3_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "80P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.88p1_2.peper2019",
+   "row": "k39.level_energy.88p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "88P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.88p3_2.peper2019",
+   "row": "k39.level_energy.88p3_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "88P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.level_energy.96p1_2.peper2019",
+   "row": "k39.level_energy.96p1_2.peper2019",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "96P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.lifetime.4p1_2.tiecke",
+   "row": "k39.lifetime.4p1_2.tiecke",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "39K",
+    "4P1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.lifetime.4p3_2.tiecke",
+   "row": "k39.lifetime.4p3_2.tiecke",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "39K",
+    "4P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.lifetime.5p1_2.mills2005",
+   "row": "k39.lifetime.5p1_2.mills2005",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "39K",
+    "5P1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.transition_frequency.4s1_2-4p1_2.tiecke",
+   "row": "k39.transition_frequency.4s1_2-4p1_2.tiecke",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "39K",
+    "4S1/2",
+    "4P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k39.transition_frequency.4s1_2-4p3_2.tiecke",
+   "row": "k39.transition_frequency.4s1_2-4p3_2.tiecke",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "39K",
+    "4S1/2",
+    "4P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k40.transition_frequency.4s1_2-4p1_2.tiecke",
+   "row": "k40.transition_frequency.4s1_2-4p1_2.tiecke",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "40K",
+    "4S1/2",
+    "4P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k40.transition_frequency.4s1_2-4p3_2.tiecke",
+   "row": "k40.transition_frequency.4s1_2-4p3_2.tiecke",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "40K",
+    "4S1/2",
+    "4P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k41.transition_frequency.4s1_2-4p1_2.tiecke",
+   "row": "k41.transition_frequency.4s1_2-4p1_2.tiecke",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "41K",
+    "4S1/2",
+    "4P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "k41.transition_frequency.4s1_2-4p3_2.tiecke",
+   "row": "k41.transition_frequency.4s1_2-4p3_2.tiecke",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "41K",
+    "4S1/2",
+    "4P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "require_sigma": true
+  }
+ ]
+}

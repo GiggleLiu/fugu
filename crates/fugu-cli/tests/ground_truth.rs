@@ -109,6 +109,23 @@ fn read_json(path: &Path) -> Result<Value, String> {
         .map_err(|err| format!("could not parse {}: {err}", path.display()))
 }
 
+fn read_comparisons(path: &Path) -> Option<Value> {
+    match fs::read(path) {
+        Ok(bytes) => match serde_json::from_slice(&bytes) {
+            Ok(doc) => Some(doc),
+            Err(err) => {
+                eprintln!("could not parse {}: {err}", path.display());
+                None
+            }
+        },
+        Err(err) if err.kind() == io::ErrorKind::NotFound => None,
+        Err(err) => {
+            eprintln!("could not read {}: {err}", path.display());
+            None
+        }
+    }
+}
+
 fn score_element(dir: &Path, element: &str, out: Option<&Path>) -> Result<Vec<Score>, String> {
     let reference = read_json(&dir.join(format!("{element}.json")))?;
     let mapping = read_json(&dir.join(format!("{element}.fugu.json")))?;
@@ -117,8 +134,9 @@ fn score_element(dir: &Path, element: &str, out: Option<&Path>) -> Result<Vec<Sc
         FreshCache::create().map_err(|err| format!("could not create a fresh cache: {err}"))?;
     let scores = score_all(&reference, &mapping, &mut |args| cache.run_fugu(args))?;
     if let Some(out) = out {
+        let comparisons = read_comparisons(&dir.join(format!("{element}.compare.json")));
         for (extension, contents) in [
-            ("scorecard.md", render_scorecard(&reference, &mapping, &scores)),
+            ("scorecard.md", render_scorecard(&reference, &mapping, &scores, comparisons.as_ref())),
             ("scores.json", render_snapshot(element, &scores)),
         ] {
             let path = out.join(format!("{element}.{extension}"));
@@ -379,7 +397,7 @@ fn reciprocal_conversion_uses_the_wavelength_sigma_and_printed_frequency_offset(
     assert_eq!(score.calc, Some(11.0));
     assert_eq!(score.s_calc, Some(2.0));
     assert_eq!(score.pull, Some(1.0 / 5.0_f64.sqrt()));
-    assert!(render_scorecard(&reference, &mapping, &scores).contains("11.0000 ± 2.00000 |"));
+    assert!(render_scorecard(&reference, &mapping, &scores, None).contains("11.0000 ± 2.00000 |"));
 }
 
 #[test]
@@ -471,7 +489,7 @@ fn unreviewed_rows_are_accounted_and_counted() {
         Ok(json!({"tau": 10, "uncertainty": {"tau_unc": 1}}))
     })
     .unwrap();
-    let scorecard = render_scorecard(&reference, &mapping, &scores);
+    let scorecard = render_scorecard(&reference, &mapping, &scores, None);
     assert!(scorecard.lines().next().unwrap().ends_with("1 not yet mapped."));
 }
 
@@ -541,10 +559,10 @@ fn scorecard_is_deterministic() {
         Ok(json!({"tau": 10, "uncertainty": {"tau_unc": 1}}))
     })
     .unwrap();
-    let first = render_scorecard(&reference, &mapping, &scores);
-    assert_eq!(first, render_scorecard(&reference, &mapping, &scores));
+    let first = render_scorecard(&reference, &mapping, &scores, None);
+    assert_eq!(first, render_scorecard(&reference, &mapping, &scores, None));
     scores.reverse();
-    assert_eq!(first, render_scorecard(&reference, &mapping, &scores));
+    assert_eq!(first, render_scorecard(&reference, &mapping, &scores, None));
     assert!(first.find("| test.calc |").unwrap() < first.find("| test.z |").unwrap());
     assert!(first.contains("| lifetime | 2 | 1 | 1 |"));
     assert!(first.contains("| isotope_shift | 1 | 0 | 0 | no CLI output |"));
@@ -557,7 +575,7 @@ fn scorecard_shows_none_for_missing_error_bar() {
     let (reference, mut mapping) = fixtures();
     mapping["mappings"][0]["sigma"] = Value::Null;
     let scores = score_all(&reference, &mapping, &mut |_| Ok(json!({"tau": 12.345678}))).unwrap();
-    let scorecard = render_scorecard(&reference, &mapping, &scores);
+    let scorecard = render_scorecard(&reference, &mapping, &scores, None);
     assert!(
         scorecard.contains(
             "| test.calc | 10(1) ns | 12.3457 ± none ns | 23.4568% | 2.34568 | model | pass |"
@@ -567,7 +585,7 @@ fn scorecard_shows_none_for_missing_error_bar() {
 }
 
 #[test]
-fn scorecard_counts_match_statuses() {
+fn comparison_cells_do_not_change_any_status_or_the_snapshot() {
     let (reference, mut mapping) = fixtures();
     let original = mapping["mappings"][0].clone();
     mapping["mappings"] = json!(["pass", "fail", "no_answer", "info"].map(|label| {
@@ -587,9 +605,32 @@ fn scorecard_counts_match_statuses() {
         Ok(json!({"tau": value, "uncertainty": {"tau_unc": 0}}))
     })
     .unwrap();
-    let scorecard = render_scorecard(&reference, &mapping, &scores);
+    let snapshot = render_snapshot("Test", &scores);
+    let without = render_scorecard(&reference, &mapping, &scores, None);
+    let comparisons = json!({"cells": {
+        "pass": {"arc": {"value": 210, "unit": "ns", "basis": "stub"}},
+        "fail": {"arc": {"value": 10, "unit": "ns", "basis": "table lookup"}},
+        "no_answer": {"pairinteraction": {"value": 0.01, "unit": "us", "basis": "stub"}},
+        "info": {"pairinteraction": {"value": null, "reason": "unsupported"}}
+    }});
+    let scorecard = render_scorecard(&reference, &mapping, &scores, Some(&comparisons));
     assert_eq!(
         scorecard.lines().next(),
         Some("3 judged: 1 pass, 1 fail, 1 no answer. 1 shown for information. 0 not yet mapped.")
     );
+    assert!(scorecard.contains("| Status | ARC | PairInteraction |"));
+    for (status, cells) in [
+        ("pass", "200.00 |  |"),
+        ("fail", "0.00 |  |"),
+        ("no_answer", " | n/a |"),
+        ("info", " | n/a |"),
+    ] {
+        let prefix = format!("| {status} |");
+        let original = without.lines().find(|line| line.starts_with(&prefix)).unwrap();
+        let rendered = scorecard.lines().find(|line| line.starts_with(&prefix)).unwrap();
+        assert!(original.ends_with(&format!("| {status} |  |  |")));
+        assert_eq!(rendered, format!("{} {cells}", original.strip_suffix("  |  |").unwrap()));
+    }
+    assert_eq!(render_snapshot("Test", &scores), snapshot);
+    assert!(!snapshot.contains("pairinteraction") && !snapshot.contains("\"arc\""));
 }

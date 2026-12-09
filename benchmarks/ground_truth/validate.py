@@ -105,6 +105,11 @@ def check_file(path):
             errors.append(f"{rid}: source needs citation, identifier and locator")
         if row["sigma"] is not None and not row["sigma"] > 0:
             errors.append(f"{rid}: sigma must be positive or null")
+        # A power of ten that the source prints after the number must be the one kept in unit.
+        ten_printed = re.findall(r"(?:x|\u00d7)\s*10\^\(?(-?\d+)\)?(?![\d.])", row["printed"].replace("\u2212", "-"))
+        ten_unit = re.findall(r"(?<![\d.])10\^\(?(-?\d+)\)?(?![\d.])", (row["unit"] or "").replace("\u2212", "-"))
+        if ten_printed and ten_printed[-1:] != ten_unit[:1]:
+            errors.append(f"{rid}: unit {row['unit']!r} but printed {row['printed']!r}")
         parsed = parse_printed(row["printed"])
         if parsed is None:
             unparsed.append(rid)

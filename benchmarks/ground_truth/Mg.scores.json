@@ -1,0 +1,83 @@
+{
+  "element": "Mg",
+  "scores": [
+    {
+      "id": "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2008",
+      "row": "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2008",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 655059000000.0,
+      "s_ref": 1.6,
+      "calc": 655059000000.0,
+      "s_calc": 442638.0,
+      "pull": 0.03534
+    },
+    {
+      "id": "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2011",
+      "row": "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2011",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 655059000000000.0,
+      "s_ref": 48.0,
+      "calc": 655059000000000.0,
+      "s_calc": 442638000.0,
+      "pull": 0.0353397
+    },
+    {
+      "id": "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2008",
+      "row": "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2008",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 655660000000.0,
+      "s_ref": 1.6,
+      "calc": 655660000000.0,
+      "s_calc": 442638.0,
+      "pull": 0.208243
+    },
+    {
+      "id": "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2011",
+      "row": "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2011",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 655660000000000.0,
+      "s_ref": 48.0,
+      "calc": 655660000000000.0,
+      "s_calc": 442638000.0,
+      "pull": 0.208243
+    },
+    {
+      "id": "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008",
+      "row": "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": -601277000000.0,
+      "s_ref": 0.6,
+      "calc": -601354000000.0,
+      "s_calc": 442638000.0,
+      "pull": -0.172903
+    },
+    {
+      "id": "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015",
+      "row": "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 601277000000.0,
+      "s_ref": 0.1,
+      "calc": 601354000000.0,
+      "s_calc": 442638000.0,
+      "pull": 0.172903
+    }
+  ]
+}

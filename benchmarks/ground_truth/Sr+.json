@@ -589,7 +589,7 @@
    ],
    "value": 1.425,
    "sigma": 0.015,
-   "unit": "x10^6 s^-1",
+   "unit": "x10^8 s^-1",
    "printed": "1.425(15) x10^8 s^-1",
    "sigma_printed": null,
    "kind": "derived",

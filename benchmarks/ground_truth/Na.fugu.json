@@ -1,0 +1,2166 @@
+{
+ "schema_version": 1,
+ "element": "Na",
+ "ground_truth": "Na.json",
+ "not_available": {
+  "hyperfine_constant": "No resolved electronic hyperfine A or B constants in the CLI outputs"
+ },
+ "skip": {},
+ "unreviewed": {
+  "na23.decay_rate.3p1_2.steck": "Need a free-atom total spontaneous rate or an identified partial Einstein A multipole",
+  "na23.decay_rate.3p3_2.steck": "Need a free-atom total spontaneous rate or an identified partial Einstein A multipole",
+  "na23.g_factor.nucleus.steck-gi": "State 'nucleus' needs an unambiguous fine-structure J and no resolved F",
+  "na23.hyperfine_splitting.3p1_2f1-3p1_2f2.das2008": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
+  "na23.hyperfine_splitting.3p3_2f1-3p3_2f2.das2008": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
+  "na23.hyperfine_splitting.3p3_2f2-3p3_2f3.das2008": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
+  "na23.ionization_energy.3s1_2.steck": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "na23.ionization_energy.3s1_2.steck.2": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "na23.ionization_energy.3s2s1_2.sansonetti2008": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "na23.ionization_energy.3s2s1_2.sansonetti2008.2": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "na23.level_energy.10f2f5_27_2.sansonetti2008": "State '10f 2F5/2,7/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.10g2g7_29_2.sansonetti2008": "State '10g 2G7/2,9/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.10h2h9_211_2.sansonetti2008": "State '10h 2H9/2,11/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.11f2f5_27_2.sansonetti2008": "State '11f 2F5/2,7/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.12f2f5_27_2.sansonetti2008": "State '12f 2F5/2,7/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.12g2g7_29_2.sansonetti2008": "State '12g 2G7/2,9/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.14f2f5_27_2.sansonetti2008": "State '14f 2F5/2,7/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.14g2g7_29_2.sansonetti2008": "State '14g 2G7/2,9/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.16f2f5_27_2.sansonetti2008": "State '16f 2F5/2,7/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.16g2g7_29_2.sansonetti2008": "State '16g 2G7/2,9/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.18d2d3_25_2.sansonetti2008": "State '18d 2D3/2,5/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.18f2f5_27_2.sansonetti2008": "State '18f 2F5/2,7/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.20d2d3_25_2.sansonetti2008": "State '20d 2D3/2,5/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.20f2f5_27_2.sansonetti2008": "State '20f 2F5/2,7/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.20g2g7_29_2.sansonetti2008": "State '20g 2G7/2,9/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.4f2f5_27_2.sansonetti2008": "State '4f 2F5/2,7/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.5f2f5_27_2.sansonetti2008": "State '5f 2F5/2,7/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.5g2g7_29_2.sansonetti2008": "State '5g 2G7/2,9/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.6f2f5_27_2.sansonetti2008": "State '6f 2F5/2,7/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.7d2d3_25_2.sansonetti2008": "State '7d 2D3/2,5/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.7f2f5_27_2.sansonetti2008": "State '7f 2F5/2,7/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.7g2g7_29_2.sansonetti2008": "State '7g 2G7/2,9/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.7h2h9_211_2.sansonetti2008": "State '7h 2H9/2,11/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.8d2d3_25_2.sansonetti2008": "State '8d 2D3/2,5/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.8f2f5_27_2.sansonetti2008": "State '8f 2F5/2,7/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.8g2g7_29_2.sansonetti2008": "State '8g 2G7/2,9/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.8h2h9_211_2.sansonetti2008": "State '8h 2H9/2,11/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.9d2d3_25_2.sansonetti2008": "State '9d 2D3/2,5/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.9f2f5_27_2.sansonetti2008": "State '9f 2F5/2,7/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.9g2g7_29_2.sansonetti2008": "State '9g 2G7/2,9/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.level_energy.9h2h9_211_2.sansonetti2008": "State '9h 2H9/2,11/2' needs an unambiguous fine-structure J and no resolved F",
+  "na23.lifetime.3p2p3_2.bouloufa-oates1996": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
+  "na23.lifetime.3p2p3_2.bouloufa-volz1996": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
+  "na23.lifetime.3p3_2.steck-oates": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
+  "na23.linewidth.3s1_2-3p1_2.steck": "Need a free-atom natural linewidth with the stated FWHM and Γ versus Γ/2π normalization",
+  "na23.linewidth.3s1_2-3p3_2.steck": "Need a free-atom natural linewidth with the stated FWHM and Γ versus Γ/2π normalization",
+  "na23.oscillator_strength.3s1_2-3p1_2.steck": "Need to identify the fugu output and verify its oscillator_strength convention",
+  "na23.oscillator_strength.3s1_2-3p3_2.steck": "Need to identify the fugu output and verify its oscillator_strength convention",
+  "na23.other-fine_structure_coefficient.np.fabre1980": "Need to identify the fugu output and verify its other:fine_structure_coefficient convention",
+  "na23.other-fine_structure_interval.16p1_2-16p3_2.fabre-gallagher1977": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.17p1_2-17p3_2.fabre-gallagher1977": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.18p1_2-18p3_2.fabre-gallagher1977": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.19p1_2-19p3_2.fabre-gallagher1977": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.23p1_2-23p3_2.fabre1980-22d-23p": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.23p1_2-23p3_2.fabre1980-23s-23p": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.24p1_2-24p3_2.fabre1980-24s-24p": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.25p1_2-25p3_2.fabre1980-24d-25p": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.25p1_2-25p3_2.fabre1980-25s-25p": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.27p1_2-27p3_2.fabre1980-26d-27p": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.28p1_2-28p3_2.fabre1980-27d-28p": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.32p1_2-32p3_2.fabre1980-32s-32p": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.33p1_2-33p3_2.fabre1980-33s-33p": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.34p1_2-34p3_2.fabre1980-34s-34p": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.35p1_2-35p3_2.fabre1980-34s-35p": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.36p1_2-36p3_2.fabre1980-35s-36p": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-fine_structure_interval.36p1_2-36p3_2.fabre1980-36s-36p": "Need the full interval between hyperfine centres of gravity",
+  "na23.other-polarizability_ratio.3s1_2.holmgren2010-k": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
+  "na23.other-polarizability_ratio.3s1_2.holmgren2010-rb": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
+  "na23.polarizability.3p3_2.steck-tensor": "Unit 'Hz/(V/cm)^2' has no verified conversion for this output",
+  "na23.polarizability.3s1_2-3p1_2.steck": "Unit 'Hz/(V/cm)^2' has no verified conversion for this output",
+  "na23.polarizability.3s1_2-3p3_2.steck": "Unit 'Hz/(V/cm)^2' has no verified conversion for this output",
+  "na23.polarizability.3s1_2.holmgren2010": "Unit 'x10^-24 cm^3' has no verified conversion for this output",
+  "na23.polarizability.3s1_2.steck": "Unit 'Hz/(V/cm)^2' has no verified conversion for this output",
+  "na23.quantum_defect.nd-delta0.fabre1980": "Need one specified series and Ritz coefficient",
+  "na23.quantum_defect.nf-delta0.fabre1980": "Need one specified series and Ritz coefficient",
+  "na23.quantum_defect.np-deltaconstant.fabre-cooke1977": "Need one specified series and Ritz coefficient",
+  "na23.quantum_defect.np1_2-delta0.fabre1980": "Need one specified series and Ritz coefficient",
+  "na23.quantum_defect.np1_2-delta2.fabre1980": "Need one specified series and Ritz coefficient",
+  "na23.quantum_defect.np3_2-delta0.fabre1980": "Need one specified series and Ritz coefficient",
+  "na23.quantum_defect.np3_2-delta2.fabre1980": "Need one specified series and Ritz coefficient",
+  "na23.quantum_defect.npspin-orbitremoved-delta0.fabre1980": "Need one specified series and Ritz coefficient",
+  "na23.quantum_defect.npspin-orbitremoved-delta2.fabre1980": "Need one specified series and Ritz coefficient",
+  "na23.quantum_defect.ns1_2-delta0.fabre1980": "Need one specified series and Ritz coefficient",
+  "na23.quantum_defect.ns1_2-delta2.fabre1980": "Need one specified series and Ritz coefficient",
+  "na23.reduced_e1.3s1_2-3p1_2.steck": "Steck's reduced element has an extra 1/sqrt(2J+1) relative to the CLI convention",
+  "na23.reduced_e1.3s1_2-3p3_2.steck": "Steck's reduced element has an extra 1/sqrt(2J+1) relative to the CLI convention",
+  "na23.transition_frequency.21d-22p1_2.fabre1980": "State '21D' needs an unambiguous fine-structure J and no resolved F",
+  "na23.transition_frequency.22d-23p1_2.fabre1980": "State '22D' needs an unambiguous fine-structure J and no resolved F",
+  "na23.transition_frequency.22d-23p3_2.fabre1980": "State '22D' needs an unambiguous fine-structure J and no resolved F",
+  "na23.transition_frequency.24d-25p1_2.fabre1980": "State '24D' needs an unambiguous fine-structure J and no resolved F",
+  "na23.transition_frequency.24d-25p3_2.fabre1980": "State '24D' needs an unambiguous fine-structure J and no resolved F",
+  "na23.transition_frequency.24s1_2-24p1_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.24s1_2-24p3_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.25s1_2-25p1_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.25s1_2-25p3_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.26d-27p1_2.fabre1980": "State '26D' needs an unambiguous fine-structure J and no resolved F",
+  "na23.transition_frequency.26d-27p3_2.fabre1980": "State '26D' needs an unambiguous fine-structure J and no resolved F",
+  "na23.transition_frequency.27d-28p1_2.fabre1980": "State '27D' needs an unambiguous fine-structure J and no resolved F",
+  "na23.transition_frequency.27d-28p3_2.fabre1980": "State '27D' needs an unambiguous fine-structure J and no resolved F",
+  "na23.transition_frequency.28d-28f.fabre1980": "State '28D' needs an unambiguous fine-structure J and no resolved F",
+  "na23.transition_frequency.29d-29f.fabre1980": "State '29D' needs an unambiguous fine-structure J and no resolved F",
+  "na23.transition_frequency.32s1_2-32p1_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.32s1_2-32p3_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.33s1_2-33p1_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.33s1_2-33p3_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.34s1_2-34p1_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.34s1_2-34p3_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.34s1_2-35p1_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.34s1_2-35p3_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.35s1_2-36p1_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.35s1_2-36p3_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.36s1_2-36p1_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "na23.transition_frequency.36s1_2-36p3_2.fabre1980": "Does the frequency join the hyperfine centres of gravity or specific F components?"
+ },
+ "mappings": [
+  {
+   "id": "na23.g_factor.3p1_2.steck",
+   "row": "na23.g_factor.3p1_2.steck",
+   "class": "lande_g_factor",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "zeeman",
+    "23Na",
+    "3P1/2"
+   ],
+   "value": "lande_gj",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.g_factor.3p3_2.steck",
+   "row": "na23.g_factor.3p3_2.steck",
+   "class": "lande_g_factor",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "zeeman",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "lande_gj",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.g_factor.3s1_2.steck",
+   "row": "na23.g_factor.3s1_2.steck",
+   "class": "lande_g_factor",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "zeeman",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "lande_gj",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.10d2d3_2.sansonetti2008",
+   "row": "na23.level_energy.10d2d3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "10D3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.10d2d5_2.sansonetti2008",
+   "row": "na23.level_energy.10d2d5_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "10D5/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.10p2p1_2.sansonetti2008",
+   "row": "na23.level_energy.10p2p1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "10P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.10p2p3_2.sansonetti2008",
+   "row": "na23.level_energy.10p2p3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "10P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.10s2s1_2.sansonetti2008",
+   "row": "na23.level_energy.10s2s1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "10S1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.11d2d3_2.sansonetti2008",
+   "row": "na23.level_energy.11d2d3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "11D3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.11d2d5_2.sansonetti2008",
+   "row": "na23.level_energy.11d2d5_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "11D5/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.11p2p1_2.sansonetti2008",
+   "row": "na23.level_energy.11p2p1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "11P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.11p2p3_2.sansonetti2008",
+   "row": "na23.level_energy.11p2p3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "11P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.11s2s1_2.sansonetti2008",
+   "row": "na23.level_energy.11s2s1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "11S1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.12d2d3_2.sansonetti2008",
+   "row": "na23.level_energy.12d2d3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "12D3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.12d2d5_2.sansonetti2008",
+   "row": "na23.level_energy.12d2d5_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "12D5/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.12p2p1_2.sansonetti2008",
+   "row": "na23.level_energy.12p2p1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "12P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.12p2p3_2.sansonetti2008",
+   "row": "na23.level_energy.12p2p3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "12P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.12s2s1_2.sansonetti2008",
+   "row": "na23.level_energy.12s2s1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "12S1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.13s2s1_2.sansonetti2008",
+   "row": "na23.level_energy.13s2s1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "13S1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.14d2d3_2.sansonetti2008",
+   "row": "na23.level_energy.14d2d3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "14D3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.14d2d5_2.sansonetti2008",
+   "row": "na23.level_energy.14d2d5_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "14D5/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.14p2p1_2.sansonetti2008",
+   "row": "na23.level_energy.14p2p1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "14P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.14p2p3_2.sansonetti2008",
+   "row": "na23.level_energy.14p2p3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "14P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.15s2s1_2.sansonetti2008",
+   "row": "na23.level_energy.15s2s1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "15S1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.16d2d3_2.sansonetti2008",
+   "row": "na23.level_energy.16d2d3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "16D3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.16d2d5_2.sansonetti2008",
+   "row": "na23.level_energy.16d2d5_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "16D5/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.16p2p1_2.sansonetti2008",
+   "row": "na23.level_energy.16p2p1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "16P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.16p2p3_2.sansonetti2008",
+   "row": "na23.level_energy.16p2p3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "16P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.17s2s1_2.sansonetti2008",
+   "row": "na23.level_energy.17s2s1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "17S1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.18g2g7_2.sansonetti2008",
+   "row": "na23.level_energy.18g2g7_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "18G7/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.18g2g9_2.sansonetti2008",
+   "row": "na23.level_energy.18g2g9_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "18G9/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.18p2p1_2.sansonetti2008",
+   "row": "na23.level_energy.18p2p1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "18P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.18p2p3_2.sansonetti2008",
+   "row": "na23.level_energy.18p2p3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "18P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.19d2d3_2.sansonetti2008",
+   "row": "na23.level_energy.19d2d3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "19D3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.19d2d5_2.sansonetti2008",
+   "row": "na23.level_energy.19d2d5_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "19D5/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.19s2s1_2.sansonetti2008",
+   "row": "na23.level_energy.19s2s1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "19S1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.20p2p1_2.sansonetti2008",
+   "row": "na23.level_energy.20p2p1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "20P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.20p2p3_2.sansonetti2008",
+   "row": "na23.level_energy.20p2p3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "20P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.20s2s1_2.sansonetti2008",
+   "row": "na23.level_energy.20s2s1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "20S1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.3d2d3_2.sansonetti2008",
+   "row": "na23.level_energy.3d2d3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "3D3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.3d2d5_2.sansonetti2008",
+   "row": "na23.level_energy.3d2d5_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "3D5/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.3p2p1_2.sansonetti2008",
+   "row": "na23.level_energy.3p2p1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "3P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.3p2p3_2.sansonetti2008",
+   "row": "na23.level_energy.3p2p3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "3P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.4d2d3_2.sansonetti2008",
+   "row": "na23.level_energy.4d2d3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "4D3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.4d2d5_2.sansonetti2008",
+   "row": "na23.level_energy.4d2d5_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "4D5/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.4p2p1_2.sansonetti2008",
+   "row": "na23.level_energy.4p2p1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "4P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.4p2p3_2.sansonetti2008",
+   "row": "na23.level_energy.4p2p3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "4P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.4s2s1_2.sansonetti2008",
+   "row": "na23.level_energy.4s2s1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "4S1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.5d2d3_2.sansonetti2008",
+   "row": "na23.level_energy.5d2d3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "5D3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.5d2d5_2.sansonetti2008",
+   "row": "na23.level_energy.5d2d5_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "5D5/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.5p2p1_2.sansonetti2008",
+   "row": "na23.level_energy.5p2p1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "5P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.5p2p3_2.sansonetti2008",
+   "row": "na23.level_energy.5p2p3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "5P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.5s2s1_2.sansonetti2008",
+   "row": "na23.level_energy.5s2s1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "5S1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.6d2d3_2.sansonetti2008",
+   "row": "na23.level_energy.6d2d3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "6D3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.6d2d5_2.sansonetti2008",
+   "row": "na23.level_energy.6d2d5_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "6D5/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.6g2g7_2.sansonetti2008",
+   "row": "na23.level_energy.6g2g7_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "6G7/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.6g2g9_2.sansonetti2008",
+   "row": "na23.level_energy.6g2g9_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "6G9/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.6h2h11_2.sansonetti2008",
+   "row": "na23.level_energy.6h2h11_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "6H11/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.6h2h9_2.sansonetti2008",
+   "row": "na23.level_energy.6h2h9_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "6H9/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.6p2p1_2.sansonetti2008",
+   "row": "na23.level_energy.6p2p1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "6P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.6p2p3_2.sansonetti2008",
+   "row": "na23.level_energy.6p2p3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "6P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.6s2s1_2.sansonetti2008",
+   "row": "na23.level_energy.6s2s1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "6S1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.7p2p1_2.sansonetti2008",
+   "row": "na23.level_energy.7p2p1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "7P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.7p2p3_2.sansonetti2008",
+   "row": "na23.level_energy.7p2p3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "7P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.7s2s1_2.sansonetti2008",
+   "row": "na23.level_energy.7s2s1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "7S1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.8p2p1_2.sansonetti2008",
+   "row": "na23.level_energy.8p2p1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "8P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.8p2p3_2.sansonetti2008",
+   "row": "na23.level_energy.8p2p3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "8P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.8s2s1_2.sansonetti2008",
+   "row": "na23.level_energy.8s2s1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "8S1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.9p2p1_2.sansonetti2008",
+   "row": "na23.level_energy.9p2p1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "9P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.9p2p3_2.sansonetti2008",
+   "row": "na23.level_energy.9p2p3_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "9P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.level_energy.9s2s1_2.sansonetti2008",
+   "row": "na23.level_energy.9s2s1_2.sansonetti2008",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "9S1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.lifetime.3p1_2.steck",
+   "row": "na23.lifetime.3p1_2.steck",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "23Na",
+    "3P1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.lifetime.3p3_2.steck",
+   "row": "na23.lifetime.3p3_2.steck",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "23Na",
+    "3P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.lifetime.3p3_2.steck-volz",
+   "row": "na23.lifetime.3p3_2.steck-volz",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "23Na",
+    "3P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.transition_frequency.32s1_2-33s1_2.fabre1980",
+   "row": "na23.transition_frequency.32s1_2-33s1_2.fabre1980",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "23Na",
+    "32S1/2",
+    "33S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.transition_frequency.33s1_2-34s1_2.fabre1980",
+   "row": "na23.transition_frequency.33s1_2-34s1_2.fabre1980",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "23Na",
+    "33S1/2",
+    "34S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.transition_frequency.34s1_2-35s1_2.fabre1980",
+   "row": "na23.transition_frequency.34s1_2-35s1_2.fabre1980",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "23Na",
+    "34S1/2",
+    "35S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.transition_frequency.36s1_2-37s1_2.fabre1980",
+   "row": "na23.transition_frequency.36s1_2-37s1_2.fabre1980",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "23Na",
+    "36S1/2",
+    "37S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.transition_frequency.39s1_2-40s1_2.fabre1980",
+   "row": "na23.transition_frequency.39s1_2-40s1_2.fabre1980",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "23Na",
+    "39S1/2",
+    "40S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.transition_frequency.3s1_2-3p1_2.mashburn2026",
+   "row": "na23.transition_frequency.3s1_2-3p1_2.mashburn2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "23Na",
+    "3S1/2",
+    "3P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.transition_frequency.3s1_2-3p1_2.steck",
+   "row": "na23.transition_frequency.3s1_2-3p1_2.steck",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "23Na",
+    "3S1/2",
+    "3P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.transition_frequency.3s1_2-3p1_2.steck.2",
+   "row": "na23.transition_frequency.3s1_2-3p1_2.steck.2",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "23Na",
+    "3S1/2",
+    "3P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.transition_frequency.3s1_2-3p3_2.mashburn2026",
+   "row": "na23.transition_frequency.3s1_2-3p3_2.mashburn2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "23Na",
+    "3S1/2",
+    "3P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.transition_frequency.3s1_2-3p3_2.steck",
+   "row": "na23.transition_frequency.3s1_2-3p3_2.steck",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "23Na",
+    "3S1/2",
+    "3P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.transition_frequency.3s1_2-3p3_2.steck.2",
+   "row": "na23.transition_frequency.3s1_2-3p3_2.steck.2",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "23Na",
+    "3S1/2",
+    "3P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014",
+   "row": "na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "23Na",
+    "3S1/2",
+    "3P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014",
+   "row": "na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "23Na",
+    "3S1/2",
+    "3P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "na23.transition_frequency.40s1_2-41s1_2.fabre1980",
+   "row": "na23.transition_frequency.40s1_2-41s1_2.fabre1980",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "23Na",
+    "40S1/2",
+    "41S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "require_sigma": true
+  }
+ ]
+}

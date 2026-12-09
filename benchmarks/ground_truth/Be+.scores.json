@@ -1,0 +1,31 @@
+{
+  "element": "Be+",
+  "scores": [
+    {
+      "id": "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+      "row": "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 957200000.0,
+      "s_ref": 0.5337,
+      "calc": 957200000.0,
+      "s_calc": 2119.85,
+      "pull": -0.0041209
+    },
+    {
+      "id": "be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+      "row": "be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "judge": true,
+      "status": "pass",
+      "reference": 957397000.0,
+      "s_ref": 2.052,
+      "calc": 957397000.0,
+      "s_calc": 2119.85,
+      "pull": 0.0902806
+    }
+  ]
+}

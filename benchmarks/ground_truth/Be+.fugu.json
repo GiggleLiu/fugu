@@ -1,0 +1,74 @@
+{
+ "schema_version": 1,
+ "element": "Be+",
+ "ground_truth": "Be+.json",
+ "not_available": {
+  "hyperfine_constant": "No resolved electronic hyperfine A or B constants in the CLI outputs"
+ },
+ "skip": {},
+ "unreviewed": {
+  "be10+.isotope_shift.d1.be9.krieger2016": "Isotope/species '10Be+' is unspecified or absent from the fugu catalog",
+  "be10+.isotope_shift.d2.be9.krieger2016": "Isotope/species '10Be+' is unspecified or absent from the fugu catalog",
+  "be10+.transition_frequency.2p_1_2-2p_3_2.krieger2016": "Isotope/species '10Be+' is unspecified or absent from the fugu catalog",
+  "be10+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016": "Isotope/species '10Be+' is unspecified or absent from the fugu catalog",
+  "be10+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016": "Isotope/species '10Be+' is unspecified or absent from the fugu catalog",
+  "be11+.isotope_shift.d1.be9.krieger2016": "Isotope/species '11Be+' is unspecified or absent from the fugu catalog",
+  "be11+.isotope_shift.d2.be9.krieger2016": "Isotope/species '11Be+' is unspecified or absent from the fugu catalog",
+  "be11+.transition_frequency.2p_1_2-2p_3_2.krieger2016": "Isotope/species '11Be+' is unspecified or absent from the fugu catalog",
+  "be11+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016": "Isotope/species '11Be+' is unspecified or absent from the fugu catalog",
+  "be11+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016": "Isotope/species '11Be+' is unspecified or absent from the fugu catalog",
+  "be12+.isotope_shift.d1.be9.krieger2016": "Isotope/species '12Be+' is unspecified or absent from the fugu catalog",
+  "be12+.isotope_shift.d2.be9.krieger2016": "Isotope/species '12Be+' is unspecified or absent from the fugu catalog",
+  "be12+.transition_frequency.2p_1_2-2p_3_2.krieger2016": "Isotope/species '12Be+' is unspecified or absent from the fugu catalog",
+  "be12+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016": "Isotope/species '12Be+' is unspecified or absent from the fugu catalog",
+  "be12+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016": "Isotope/species '12Be+' is unspecified or absent from the fugu catalog",
+  "be7+.isotope_shift.d1.be9.krieger2016": "Isotope/species '7Be+' is unspecified or absent from the fugu catalog",
+  "be7+.isotope_shift.d2.be9.krieger2016": "Isotope/species '7Be+' is unspecified or absent from the fugu catalog",
+  "be7+.transition_frequency.2p_1_2-2p_3_2.krieger2016": "Isotope/species '7Be+' is unspecified or absent from the fugu catalog",
+  "be7+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016": "Isotope/species '7Be+' is unspecified or absent from the fugu catalog",
+  "be7+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016": "Isotope/species '7Be+' is unspecified or absent from the fugu catalog",
+  "be9+.g_factor.2s_2s1_2.wineland1983.via_shiga2011": "State '1s2 2s 2S1/2' needs an unambiguous fine-structure J and no resolved F",
+  "be9+.other_diamagnetic_coefficient.2s_2s1_2.shiga2011": "Need to identify the fugu output and verify its other:hyperfine_diamagnetic_coefficient convention",
+  "be9+.other_g_factor_ratio.2s_2s1_2.shiga2011": "Need to identify the fugu output and verify its other:g_factor_ratio convention",
+  "be9+.transition_frequency.2p_1_2-2p_3_2.krieger2016": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "be9+.transition_frequency.2s_2s1_2-2p_1_2.bollinger1985.via_krieger2016": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "be9+.transition_frequency.2s_2s1_2-2p_1_2.run2.krieger2016": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "be9+.transition_frequency.2s_2s1_2-2p_3_2.bollinger1985.via_krieger2016": "Does the frequency join the hyperfine centres of gravity or specific F components?"
+ },
+ "mappings": [
+  {
+   "id": "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "row": "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "9Be+",
+    "2S1/2",
+    "2P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "row": "be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "9Be+",
+    "2S1/2",
+    "2P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "require_sigma": true
+  }
+ ]
+}

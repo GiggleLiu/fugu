@@ -1,0 +1,205 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+
+from tools import compare_ground_truth as compare
+
+
+class ArcAtom:
+    groundStateN = 2
+    ionisationEnergy = 5.4
+
+    def getEnergy(self, n, l, j):
+        return {(2, 0): -5.4, (2, 1): -3.6, (3, 1): -1.4}[n, l]
+
+    def getReducedMatrixElementJ(self, *states):
+        self.states = states
+        return -3.25
+
+    def getLiteratureDME(self, *states):
+        assert self.states == states
+        return (1, 3.25)
+
+    def getStateLifetime(self, n, l, j, *, temperature):
+        assert (n, l, j, temperature) == (2, 1, 0.5, 0)
+        return 27e-9
+
+    def getLandegjExact(self, l, j):
+        assert (l, j) == (1, 0.5)
+        return 0.6659
+
+
+class PiKet:
+    def __init__(self, *, species, n, l, j, m, database):
+        assert species in ("Rb", "Sr88_sqdt") and database == "stub-db"
+        self.n = n
+
+    def get_energy(self, *, unit):
+        assert unit == "1/cm"
+        return {5: -12000.0, 6: -3000.0}[self.n]
+
+    def get_lifetime(self, *, temperature, temperature_unit, unit):
+        assert (temperature, temperature_unit, unit) == (0, "K", "us")
+        return 0.028
+
+
+class PiTermKet(PiKet):
+    def __init__(self, *, s, **args):
+        super().__init__(**args)
+
+
+def reference(id, unit, value=1, printed="1.00(10)"):
+    return {"id": id, "unit": unit, "value": value, "printed": printed, "sigma": 0.1}
+
+
+def mapped(id, row, cmd, value, scale=1, **fields):
+    return {"id": id, "row": row, "class": row, "cmd": cmd, "value": value, "scale": scale, **fields}
+
+
+class CompareGroundTruthTest(unittest.TestCase):
+    def setUp(self):
+        self.arc = compare.Arc(SimpleNamespace(Lithium7=ArcAtom))
+        self.pi = compare.PairInteraction(SimpleNamespace(KetAtom=PiKet), "stub-db")
+
+    def test_supported_dipole_uses_symmetric_reduced_magnitude_and_marks_lookup(self):
+        row = reference("r", "e a0", 3.25)
+        entry = mapped("z", "r", ["transition", "7Li", "2S1/2", "2P1/2"],
+                       "reduced_e1_ea0", abs=True)
+        self.assertEqual(compare.cell(self.arc, row, entry),
+                         {"value": 3.25, "unit": "e a0", "basis": "table lookup"})
+        self.assertIsNone(compare.cell(self.pi, row, entry)["value"])
+        self.assertIn("7Li", compare.cell(self.pi, row, entry)["reason"])
+
+    def test_energy_lookup_has_provenance_from_the_tools_stored_level(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            atom = ArcAtom()
+            atom.dataFolder = temporary
+            atom.levelDataFromNIST = "levels.ascii"
+            (Path(temporary) / "levels.ascii").write_text(
+                "1s2.2s | 2S | 1/2 | 0.000000 | \n"
+                "1s2.2p | 2P | 1/2 | 1.800000 | \n",
+                encoding="utf-8",
+            )
+            arc = compare.Arc(SimpleNamespace(Lithium7=lambda: atom))
+            entry = mapped("z", "r", ["transition", "7Li", "2S1/2", "2P1/2"], "frequency_ghz")
+            self.assertEqual(compare.cell(arc, reference("r", "GHz"), entry)["basis"], "table lookup")
+
+    def test_reference_unit_and_ground_zero(self):
+        row = reference("r", "cm^-1", 1)
+        entry = mapped("z", "r", ["level", "7Li", "2S1/2"], "binding_energy_cm",
+                       minus={"cmd": ["level", "7Li", "3P1/2"], "value": "binding_energy_cm"})
+        self.assertAlmostEqual(compare.cell(self.arc, row, entry)["value"], 4 * compare.CM_PER_EV)
+        entry = mapped("z", "r", ["transition", "87Rb", "5S1/2", "6P1/2"], "frequency_ghz",
+                       scale=1e6, offset=1000)
+        result = compare.cell(self.pi, {**row, "unit": "kHz"}, entry)
+        self.assertEqual(result["unit"], "kHz")
+        self.assertAlmostEqual(result["value"], 9000 * 29_979_245.8 - 1000, delta=0.0001)
+        entry = mapped("z", "r", ["level", "87Rb", "5S1/2"], "binding_energy_cm")
+        self.assertIn("origin", compare.cell(self.pi, row, entry)["reason"])
+        pi = compare.PairInteraction(SimpleNamespace(KetAtom=PiTermKet), "stub-db")
+        entry = mapped("z", "r", ["level", "88Sr", "6_1P1"], "energy_cm")
+        self.assertEqual(compare.cell(pi, row, entry)["value"], 9000.0)
+
+    def test_electronic_g_uses_fine_structure_and_free_electron_spin_g(self):
+        row = reference("r", None)
+        entry = mapped("z", "r", ["zeeman", "7Li", "2P1/2"], "lande_gj")
+        self.assertAlmostEqual(compare.cell(self.arc, row, entry)["value"], 0.6659)
+        entry["value"] = "lande_gf"
+        self.assertIn("hyperfine", compare.cell(self.arc, row, entry)["reason"])
+
+    def test_lifetime_temperature_and_photoionization(self):
+        row = reference("r", "ns")
+        entry = mapped("z", "r", ["lifetime", "7Li", "2P1/2", "--temp", "0"],
+                       "tau_radiative_us", scale=1000)
+        self.assertAlmostEqual(compare.cell(self.arc, row, entry)["value"], 27.0)
+        entry["cmd"][1:3] = ["87Rb", "5P1/2"]
+        self.assertAlmostEqual(compare.cell(self.pi, row, entry)["value"], 28.0)
+        entry["cmd"][-1] = "300"
+        entry["value"] = "tau_total_with_pi_us"
+        self.assertIn("photoionization", compare.cell(self.pi, row, entry)["reason"])
+        entry["cmd"][1:3] = ["88Sr", "4_1D2"]
+        entry["cmd"][-1] = "0"
+        entry["value"] = "tau_radiative_us"
+        self.assertIn("intercombination and E2", compare.cell(self.arc, row, entry)["reason"])
+
+    def test_basis_search_uses_the_printed_unit_and_precision(self):
+        calls = []
+
+        class Polarizability:
+            def __init__(self, atom, n, l, j):
+                self.args = (n, l, j)
+
+            def defineBasis(self, minimum, maximum):
+                calls.append((minimum, maximum))
+
+            def getPolarizability(self, wavelength, *, units):
+                assert self.args == (2, 0, 0.5) and wavelength == 1 and units == "a.u."
+                return 10.0, 0, 0, 1.0
+
+        self.arc.calculations = SimpleNamespace(DynamicPolarizability=Polarizability)
+        row = reference("r", "a.u.")
+        entry = mapped("z", "r", ["pol", "7Li", "2S1/2"], "alpha_scalar_au")
+        result = compare.cell(self.arc, row, entry)
+        self.assertEqual(result["value"], 11)
+        self.assertIn("nmax=27", result["basis"])
+        self.assertEqual(calls, [(2, 17), (2, 27)])
+
+    def test_snapshot_covers_all_mapping_ids_and_is_order_stable(self):
+        rows = {"rows": [reference("r", "ns")]}
+        entries = [
+            mapped("z", "r", ["lifetime", "7Li", "2P1/2", "--temp", "0"], "tau_radiative_us"),
+            mapped("a", "r", ["tuneout", "7Li"], "wavelength_nm"),
+        ]
+        args = dict(adapters={"arc": self.arc, "pairinteraction": self.pi}, run_date="2026-12-09",
+                    versions={"arc": "3.10.2", "pairinteraction": "2.7.0"})
+        first = compare.build_snapshot(rows, {"mappings": entries}, **args)
+        second = compare.build_snapshot(rows, {"mappings": list(reversed(entries))}, **args)
+        self.assertEqual(list(first["cells"]), ["a", "z"])
+        self.assertEqual(json.dumps(first), json.dumps(second))
+        self.assertEqual(set(first["cells"]["a"]), {"arc", "pairinteraction"})
+        self.assertIn("reason", first["cells"]["a"]["arc"])
+        self.assertEqual(first["tools"], args["versions"])
+
+    def test_cli_names_missing_package(self):
+        program = Path(compare.__file__)
+        result = subprocess.run([sys.executable, "-S", str(program)], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("ARC-Alkali-Rydberg-Calculator==3.10.2", result.stderr)
+        self.assertIn("compare-ground-truth", result.stderr)
+
+    def test_cli_writes_one_comparison_file_per_mapping_file(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            command = [sys.executable, "-S", str(Path(compare.__file__)), "--directory", temporary]
+            (root / "arc.py").write_text(
+                "class Lithium7:\n"
+                "    def getStateLifetime(self, *state, temperature):\n"
+                "        return 2.7e-8\n",
+                encoding="utf-8",
+            )
+            (root / "pairinteraction.py").write_text("def Database(**kwargs): pass\n", encoding="utf-8")
+            for package, pin in [("ARC_Alkali_Rydberg_Calculator", "3.10.2"), ("pairinteraction", "2.7.0")]:
+                info = root / f"{package}-{pin}.dist-info"
+                info.mkdir()
+                (info / "METADATA").write_text(f"Name: {package}\nVersion: {pin}\n", encoding="utf-8")
+            frozen = json.dumps({"rows": [reference("r", "ns")]})
+            entry = mapped("lifetime", "r", ["lifetime", "7Li", "2P1/2", "--temp", "0"],
+                           "tau_radiative_us", scale=1000)
+            for element in ("Li", "Mg+"):
+                (root / f"{element}.json").write_text(frozen, encoding="utf-8")
+                entries = [entry] if element == "Li" else []
+                (root / f"{element}.fugu.json").write_text(json.dumps({"mappings": entries}), encoding="utf-8")
+            result = subprocess.run(command, env={"PYTHONPATH": temporary}, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual((root / "Li.json").read_text(), frozen)
+            output = json.loads((root / "Li.compare.json").read_text())
+            self.assertAlmostEqual(output["cells"]["lifetime"]["arc"]["value"], 27)
+            self.assertEqual(json.loads((root / "Mg+.compare.json").read_text())["cells"], {})
+
+
+if __name__ == "__main__":
+    unittest.main()

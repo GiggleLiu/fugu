@@ -6,6 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tools import ground_truth_map as rules
+
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "ground_truth_map.py"
 
@@ -106,3 +108,71 @@ class GroundTruthMapTest(unittest.TestCase):
         mapping = self.generate()
         self.assertNotIn("converted", {entry["row"] for entry in mapping["mappings"]})
         self.assertIn("frequency", mapping["unreviewed"]["converted"])
+
+    def test_missing_isotope_takes_precedence_over_unavailable_quantity(self):
+        rows = [row("missing", species="87Sr+", quantity="hyperfine_constant"),
+                row("supported", quantity="hyperfine_constant")]
+        result = rules.build({"element": "Sr+", "rows": rows}, {}, {"88Sr+": {"class": "ion"}})
+        self.assertIn("absent from the fugu catalog", result["unreviewed"]["missing"])
+        self.assertIn("No resolved", result["unreviewed"]["supported"])
+        self.assertNotIn("hyperfine_constant", result["not_available"])
+
+    def test_ion_ground_referenced_level_uses_binding_energy_difference(self):
+        result = rules.level_energy(
+            row("level", species="40Ca+", states=["38S1/2"], unit="GHz",
+                convention="frequency measured from the 4S1/2 ground state"),
+            {"class": "ion", "nuclear_spin_I": 0},
+        )
+        self.assertEqual(result["cmd"], ["level", "40Ca+", "4S1/2"])
+        self.assertEqual(result["minus"]["cmd"], ["level", "40Ca+", "38S1/2"])
+        self.assertEqual(result["scale"], 29.9792458)
+
+        centroid = row("centroid", species="40Ca+", states=["5P3/2"], unit="GHz",
+                       convention="centroid frequency above 4S1/2")
+        result = rules.level_energy(centroid, {"class": "ion", "nuclear_spin_I": 0})
+        self.assertEqual(result["cmd"], ["level", "40Ca+", "4S1/2"])
+
+    def test_identified_ion_threshold_uses_catalog_uncertainty(self):
+        ref = row("threshold", species="40Ca+", states=["4S1/2", "Ca2+ limit"], unit="GHz",
+                  convention=None)
+        atom = {"class": "ion", "nuclear_spin_I": 0, "Ip_cm": {"uncertainty": 0.05}}
+        result = rules.ionization_energy(ref, atom)
+        self.assertEqual(result["cmd"], ["atom", "show", "40Ca+"])
+        self.assertEqual(result["sigma"], "Ip_cm.uncertainty")
+        self.assertEqual(result["basis"], "embedded catalog input")
+
+    def test_ion_multiplicity_is_resolved_from_the_source(self):
+        ref = row("interval", species="40Ca+", states=["2D3/2", "2P1/2"],
+                  quantity="transition_frequency", unit="kHz",
+                  source={"identifier": "arXiv:1504.03139v1"})
+        atom = {"class": "ion", "nuclear_spin_I": 0}
+        self.assertEqual(rules.transition_frequency(ref, atom)["cmd"],
+                         ["transition", "40Ca+", "3D3/2", "4P1/2"])
+        with self.assertRaisesRegex(rules.Unreviewed, "principal quantum number"):
+            rules.transition_frequency({**ref, "source": {}}, atom)
+
+    def test_steck_normalisation_is_not_a_unit_conversion(self):
+        ref = row("dipole", species="23Na", states=["3^2S1/2", "3^2P1/2"], unit="a.u.",
+                  convention="Steck normalisation Eq. (39); other convention is larger by sqrt(2J+1)")
+        with self.assertRaisesRegex(rules.Unreviewed, "Steck"):
+            rules.reduced_e1(ref, {"class": "alkali", "nuclear_spin_I": 1.5})
+
+    def test_hydrogen_codata_resolved_centroid_interval(self):
+        ref = row("hydrogen", species="1H", states=["2S1/2", "8S1/2"], unit="kHz",
+                  convention=None, source={"identifier": "arXiv:2409.03787v1", "locator": "Table XI, item A9"})
+        self.assertEqual(rules.transition_frequency(ref, {"class": "alkali", "nuclear_spin_I": 0.5})["cmd"],
+                         ["transition", "1H", "2S1/2", "8S1/2"])
+
+    def test_barium_signed_offset_uses_printed_iodine_zero(self):
+        ref = row("offset", species="138Ba", states=["6s2 1S0", "6s6p 3P1"], convention=None,
+                  unit="MHz, offset from the I2 P(52)(0-15) a1 line at 12636.64357(1) cm^-1")
+        result = rules.transition_frequency(ref, {"class": "divalent", "nuclear_spin_I": 0})
+        self.assertEqual(result["scale"], 1000)
+        self.assertAlmostEqual(result["offset"], 378837043.67201954, delta=1e-7)
+
+    def test_ion_quadrupole_uses_the_e2_multipole(self):
+        ref = row("quadrupole", species="40Ca+", states=["4s 2S1/2", "3d 2D5/2"], unit="e a0^2",
+                  convention="|S^E2| in absolute value, from A_ki = 1.11995e18 |S^E2|^2/(lambda^5 g_k)")
+        result = rules.reduced_e2(ref, {"class": "ion", "nuclear_spin_I": 0})
+        self.assertEqual(result["cmd"], ["transition", "40Ca+", "4S1/2", "3D5/2", "--multipole", "e2"])
+        self.assertEqual(result["sigma"], "uncertainty.reduced_e2_ea02_unc")
