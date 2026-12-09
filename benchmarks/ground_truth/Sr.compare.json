@@ -11,8 +11,9 @@
     "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
     "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
     "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
-    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
-    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "State assignment": "match the mapped labels and check the isotope at the reference precision",
+    "PairInteraction LS terms": "Sr88 SQDT for explicit singlet and triplet labels",
+    "PairInteraction MQDT": "unique state within 0.25 cm^-1 of the fugu level at the same n, l and J (or allowed F); for effective-n labels, use the same l and F, nu within 0.01, and energy within 0.01 cm^-1",
     "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
     "Scoring": "comparison cells only display (value - reference) / reference sigma"
   },
@@ -34,8 +35,9 @@
         "basis": "ARC getReducedMatrixElementJ (symmetric)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 5.784285261372358,
+        "unit": "e a0",
+        "basis": "PairInteraction Sr88_sqdt q=0 + Wigner–Eckart"
       }
     },
     "e1.5_1S0-5_3P1": {
@@ -55,8 +57,9 @@
         "basis": "ARC getReducedMatrixElementJ (symmetric)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1.5969681067515793,
+        "unit": "e a0",
+        "basis": "PairInteraction Sr88_sqdt q=0 + Wigner–Eckart"
       }
     },
     "e1.5_3P1-6_3S1": {
@@ -66,8 +69,9 @@
         "basis": "ARC getReducedMatrixElementJ (symmetric)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 2.809984495678946,
+        "unit": "e a0",
+        "basis": "PairInteraction Sr88_sqdt q=0 + Wigner–Eckart"
       }
     },
     "e1.5_3P2-6_3S1": {
@@ -77,8 +81,9 @@
         "basis": "ARC getReducedMatrixElementJ (symmetric)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 3.750576911387531,
+        "unit": "e a0",
+        "basis": "PairInteraction Sr88_sqdt q=0 + Wigner–Eckart"
       }
     },
     "freq.4_1D2-8_1P1": {
@@ -88,8 +93,9 @@
         "basis": "table lookup; ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 668910472.2066269,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_1S0-5_1P1": {
@@ -99,8 +105,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 650.5032274268433,
+        "unit": "THz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_1S0-5_3P0": {
@@ -110,8 +117,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 429.22806239939473,
+        "unit": "THz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_1S0-5_3P1": {
@@ -121,8 +129,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 434.82899201798455,
+        "unit": "THz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_1S0-5_3P2": {
@@ -132,8 +141,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 446.64714392926203,
+        "unit": "THz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_3P0-6_3D1": {
@@ -143,8 +153,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 760523214.4890538,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_3P0-6_3S1": {
@@ -154,8 +165,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 441.332450300265,
+        "unit": "THz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_3P1-6_3S1": {
@@ -165,8 +177,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 435.73152068167525,
+        "unit": "THz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_3P2-4_3D2": {
@@ -176,8 +189,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 99538261.07076189,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_3P2-5_3D1": {
@@ -187,8 +201,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 602833562.1758672,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_3P2-5_3D2": {
@@ -198,8 +213,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 603285652.2580447,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_3P2-5_3D3": {
@@ -209,8 +225,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 603976124.2886622,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_3P2-6_3D1": {
@@ -220,8 +237,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 743104132.9591866,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_3P2-6_3D2": {
@@ -231,8 +249,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 743253162.7999859,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_3P2-6_3D3": {
@@ -242,8 +261,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 743622151.4742475,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "freq.5_3P2-6_3S1": {
@@ -253,8 +273,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 423.9133687703977,
+        "unit": "THz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "ip.couturier": {
@@ -286,8 +307,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1341500830.0363114,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "level.14_1D2": {
@@ -297,8 +319,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1353661237.3660815,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "level.15_1D2": {
@@ -308,8 +331,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1356969180.0367966,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "level.16_1D2": {
@@ -319,8 +343,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1359884934.2742846,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "level.20_3D1": {
@@ -330,8 +355,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1366162406.085117,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "level.20_3D2": {
@@ -341,8 +367,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1366224625.591416,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "level.20_3S1": {
@@ -352,8 +379,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1365107273.2299752,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "level.30_3D1": {
@@ -363,8 +391,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1372608292.0326083,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "level.30_3D2": {
@@ -374,8 +403,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1372615545.6445725,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "level.30_3S1": {
@@ -385,8 +415,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1372366650.0722215,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "level.40_3S1": {
@@ -396,8 +427,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1374554164.2551353,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "level.50_3D1": {
@@ -407,8 +439,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1375537695.852682,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "level.50_3D2": {
@@ -418,8 +451,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1375538677.2176123,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "level.50_3S1": {
@@ -429,8 +463,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1375493113.9036872,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "lifetime.4_1D2": {
@@ -450,8 +485,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 4.330812085382806,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Sr88_sqdt)"
       }
     },
     "lifetime.5_3P1": {
@@ -481,8 +517,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 20.521613441940488,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Sr88_sqdt)"
       }
     },
     "lifetime.87Sr.4_3D1": {
@@ -492,7 +529,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 87Sr"
+        "reason": "no PairInteraction table for this species"
       }
     },
     "lifetime.87Sr.5_3P0.dorscher": {
@@ -502,7 +539,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "this Sr I clock lifetime requires hyperfine-induced decay"
+        "reason": "no PairInteraction table for this species"
       }
     },
     "lifetime.87Sr.5_3P0.muniz": {
@@ -512,7 +549,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "this Sr I clock lifetime requires hyperfine-induced decay"
+        "reason": "no PairInteraction table for this species"
       }
     },
     "magic.813.ci": {
@@ -562,7 +599,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "reason": "no verified intercombination matrix element for these LS labels"
       }
     },
     "rate.4_1D2-5_3P2": {
@@ -572,7 +609,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "reason": "no verified intercombination matrix element for these LS labels"
       }
     },
     "rate.4_1D2.total": {
@@ -592,8 +629,9 @@
         "basis": "ARC getTransitionRate T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 52.955092055253694,
+        "unit": "10^3 s^-1",
+        "basis": "PairInteraction Sr88_sqdt q=0 + Wigner–Eckart + Einstein A from KetAtom.get_energy"
       }
     },
     "rate.5_1P1-4_1D2.okamoto": {
@@ -603,8 +641,9 @@
         "basis": "ARC getTransitionRate T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 52.955092055253694,
+        "unit": "10^3 s^-1",
+        "basis": "PairInteraction Sr88_sqdt q=0 + Wigner–Eckart + Einstein A from KetAtom.get_energy"
       }
     },
     "rate.5_1P1-4_3D1": {
@@ -614,7 +653,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "reason": "no verified intercombination matrix element for these LS labels"
       }
     },
     "rate.5_1P1-4_3D2": {
@@ -624,7 +663,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "reason": "no verified intercombination matrix element for these LS labels"
       }
     },
     "rydberg_lifetime.19_1D2": {
@@ -633,8 +672,9 @@
         "reason": "basis did not converge to 1/10 of the printed precision by ARC getStateLifetime T=300 K, bound–bound nmax=58"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 8070.099355620481,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Sr88_sqdt)"
       }
     },
     "rydberg_lifetime.20_1S0": {
@@ -644,8 +684,9 @@
         "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=39"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 4.149077119119675,
+        "unit": "us",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Sr88_sqdt)"
       }
     },
     "rydberg_lifetime.35_3S1": {
@@ -655,8 +696,9 @@
         "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=54"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 18.09996044215086,
+        "unit": "us",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Sr88_sqdt)"
       }
     },
     "rydberg_lifetime.84Sr.38_3S1": {
@@ -666,7 +708,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 84Sr"
+        "reason": "no PairInteraction table for this species"
       }
     },
     "sr87.other.magic_frequency_e1.ushijima2018": {
@@ -676,7 +718,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified hyperfine tune-out or differential optical clock crossing"
+        "reason": "no PairInteraction table for this species"
       }
     },
     "sr88.lifetime.5s10p_1p1.grafstrom1983": {
@@ -866,8 +908,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 2.6902651844139105,
+        "unit": "eV",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "sr88.other_transition_energy.5s2_1s0-5s5p_3p0": {
@@ -877,8 +920,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1.7751446322783955,
+        "unit": "eV",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "sr88.other_transition_energy.5s2_1s0-5s5p_3p1": {
@@ -888,8 +932,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1.7983082159747412,
+        "unit": "eV",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "sr88.other_transition_energy.5s2_1s0-5s5p_3p2": {
@@ -899,8 +944,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1.8471841650715504,
+        "unit": "eV",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "sr88.other_transition_energy.5s5p_3p0-5s6s_3s1": {
@@ -910,8 +956,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1.8252043583110604,
+        "unit": "eV",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "sr88.other_transition_energy.5s5p_3p1-5s6s_3s1": {
@@ -921,8 +968,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 1.8020407746147147,
+        "unit": "eV",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_1p1": {
@@ -932,8 +980,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 21698.452048011277,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p0": {
@@ -943,8 +992,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 14317.507026791009,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p1": {
@@ -954,8 +1004,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 14504.333928840351,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p2": {
@@ -965,8 +1016,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 14898.54504376031,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "sr88.other_wavenumber_vacuum.5s5p_3p0-5s6s_3s1": {
@@ -976,8 +1028,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 14721.265946599133,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "sr88.other_wavenumber_vacuum.5s5p_3p1-5s6s_3s1": {
@@ -987,8 +1040,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "value": 14534.43904454979,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_sqdt)"
       }
     },
     "sr88.transition_frequency.5s123f_1f3-5s126d_1d2.fields2021": {
@@ -999,7 +1053,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "reason": "state not in table"
       }
     },
     "sr88.transition_frequency.5s125p_1p1-5s125f_1f3.fields2021": {
@@ -1010,7 +1064,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "reason": "state not in table"
       }
     },
     "sr88.transition_frequency.5s137f_1f3-5s141d_1d2.fields2021": {
@@ -1021,7 +1075,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "reason": "state not in table"
       }
     },
     "sr88.transition_frequency.5s137p_1p1-5s137f_1f3.fields2021": {
@@ -1032,7 +1086,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "reason": "state not in table"
       }
     },
     "sr88.transition_frequency.5s148f_1f3-5s152d_1d2.fields2021": {
@@ -1043,7 +1097,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "reason": "state not in table"
       }
     },
     "sr88.transition_frequency.5s150p_1p1-5s150f_1f3.fields2021": {
@@ -1054,7 +1108,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "reason": "state not in table"
       }
     },
     "sr88.transition_frequency.5s160f_1f3-5s164d_1d2.fields2021": {
@@ -1065,7 +1119,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "reason": "state not in table"
       }
     },
     "sr88.transition_frequency.5s160p_1p1-5s160f_1f3.fields2021": {
@@ -1076,7 +1130,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Sr88_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Sr88_sqdt`."
+        "reason": "state not in table"
       }
     }
   }

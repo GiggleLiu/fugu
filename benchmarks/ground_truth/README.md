@@ -211,7 +211,15 @@ Run `make ground-truth-report` after each major change. Run `make ground-truth` 
 Run `make compare-ground-truth` to generate `<El>.compare.json` for every mapped element.
 It shares the `target/baselines-venv` environment and pins used by `make compare-baselines`
 (ARC 3.10.2 and PairInteraction 2.7.0). Installing the packages and fetching any missing
-PairInteraction data require network access.
+PairInteraction data require network access. To use only the tables already on disk, run
+`target/baselines-venv/bin/python tools/compare_ground_truth.py --offline` after building fugu.
+
+The two scorecard columns show the tool value minus the measurement, divided by the
+reference uncertainty and rounded to two decimal places. ARC covers ¹H, ⁶Li, ⁷Li, ²³Na, ³⁹K, ⁴⁰K, ⁴¹K,
+⁸⁵Rb, ⁸⁷Rb, ¹³³Cs, ⁴⁰Ca, ⁸⁸Sr and ¹⁷⁴Yb. PairInteraction covers ¹H, ⁷Li, ²³Na, ³⁹K, ¹³³Cs,
+⁸⁸Sr, ⁸⁸Sr⁺, ¹⁷¹Yb, ¹⁷³Yb and ¹⁷⁴Yb where the table and state are available. Its Rb
+table is used where the isotope shift is small compared with the reference uncertainty.
+Neither column judges fugu.
 
 Each file records the run date, Python and tool versions, the comparison protocol, and
 one cell per mapping ID and tool. A cell carries the value in the reference row's unit
@@ -219,8 +227,6 @@ and the method or basis used. A value taken from a tool's stored measurements ha
 basis `table lookup`. When the tool lacks the matching isotope, state or observable
 convention, the value is null and the cell gives the reason.
 
-The ARC and PairInteraction scorecard columns display `(value - ref) / s_ref` to two
-decimal places. A null value, mismatched unit or missing reference uncertainty shows
-`n/a`. A missing comparison file leaves the columns blank. Status, fugu's pull,
-`open_failures.json`, and the score snapshots depend solely on the frozen references
-and fugu outputs.
+A null value, mismatched unit or missing reference uncertainty shows `n/a`. A missing
+comparison file leaves the columns blank. Status, fugu's pull, `open_failures.json`,
+and the score snapshots depend solely on the frozen references and fugu outputs.

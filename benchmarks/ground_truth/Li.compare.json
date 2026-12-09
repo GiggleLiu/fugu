@@ -11,8 +11,9 @@
     "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
     "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
     "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
-    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
-    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "State assignment": "match the mapped labels and check the isotope at the reference precision",
+    "PairInteraction LS terms": "Sr88 SQDT for explicit singlet and triplet labels",
+    "PairInteraction MQDT": "unique state within 0.25 cm^-1 of the fugu level at the same n, l and J (or allowed F); for effective-n labels, use the same l and F, nu within 0.01, and energy within 0.01 cm^-1",
     "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
     "Scoring": "comparison cells only display (value - reference) / reference sigma"
   },
@@ -25,7 +26,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 6Li"
+        "reason": "table describes 7Li"
       }
     },
     "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023": {
@@ -36,7 +37,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 6Li"
+        "reason": "table describes 7Li"
       }
     },
     "li6.transition_frequency.2s1_2-2p3_2.cog.brown2013": {
@@ -47,7 +48,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 6Li"
+        "reason": "table describes 7Li"
       }
     },
     "li6.transition_frequency.2s1_2-2p3_2.cog.li2020": {
@@ -58,7 +59,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 6Li"
+        "reason": "table describes 7Li"
       }
     },
     "li6.transition_frequency.2s1_2-3s1_2.7li_plus_is.sanchez2009": {
@@ -69,7 +70,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 6Li"
+        "reason": "table describes 7Li"
       }
     },
     "li6.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009": {
@@ -80,7 +81,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 6Li"
+        "reason": "table describes 7Li"
       }
     },
     "li6.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009": {
@@ -91,7 +92,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 6Li"
+        "reason": "table describes 7Li"
       }
     },
     "li6.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009": {
@@ -102,7 +103,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 6Li"
+        "reason": "table describes 7Li"
       }
     },
     "li6.transition_frequency.2s1_2-3s1_2.sanchez2009": {
@@ -113,7 +114,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 6Li"
+        "reason": "table describes 7Li"
       }
     },
     "li7.polarizability.2s1_2.jacquey2008": {
@@ -124,7 +125,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 7Li"
+        "reason": "no verified PairInteraction static scalar polarizability API"
       }
     },
     "li7.polarizability.2s1_2.miffre2006": {
@@ -134,7 +135,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 7Li"
+        "reason": "no verified PairInteraction static scalar polarizability API"
       }
     },
     "li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023": {
@@ -144,8 +145,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 7Li"
+        "value": 14903.666264808515,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Li)"
       }
     },
     "li7.transition_frequency.2s1_2-2p3_2.cog.brown2013": {
@@ -155,8 +157,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 7Li"
+        "value": 446810543.7997434,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Li)"
       }
     },
     "li7.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009": {
@@ -166,8 +169,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 7Li"
+        "value": 815618934.7219592,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Li)"
       }
     },
     "li7.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009": {
@@ -177,8 +181,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 7Li"
+        "value": 815618934.7219592,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Li)"
       }
     },
     "li7.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009": {
@@ -188,8 +193,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 7Li"
+        "value": 27206.1191987011,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Li)"
       }
     },
     "li7.transition_frequency.2s1_2-3s1_2.sanchez2009": {
@@ -199,8 +205,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 7Li"
+        "value": 815618934.7219592,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Li)"
       }
     }
   }

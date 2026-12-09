@@ -13,9 +13,11 @@ from importlib import import_module
 from importlib.metadata import PackageNotFoundError, version
 import json
 import math
+import os
 from pathlib import Path
 import platform
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -36,8 +38,10 @@ DISTRIBUTIONS = {"arc": "ARC-Alkali-Rydberg-Calculator", "pairinteraction": "pai
 COMPARISON_PROTOCOL = {
     **{key: PROTOCOL[key] for key in ("API", "Convergence", "Unsupported", "Table lookups")},
     "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
-    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
-    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "State assignment": "match the mapped labels and check the isotope at the reference precision",
+    "PairInteraction LS terms": "Sr88 SQDT for explicit singlet and triplet labels",
+    "PairInteraction MQDT": "unique state within 0.25 cm^-1 of the fugu level at the same n, l and J (or allowed F); "
+    "for effective-n labels, use the same l and F, nu within 0.01, and energy within 0.01 cm^-1",
     "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
     "Scoring": "comparison cells only display (value - reference) / reference sigma",
 }
@@ -50,11 +54,19 @@ ARC_ATOMS = {
 }
 ARC_DIVALENT_TABLES = {"40Ca": "ca_level_data.csv", "88Sr": "sr_level_data.csv",
                       "174Yb": "yb_level_data.csv"}
-# These database keys identify a single isotope or are established by the
-# existing pinned baseline. A generic key is never reused for a second isotope.
-PI_ATOMS = {"23Na": "Na", "133Cs": "Cs", "87Rb": "Rb",
-            "88Sr": "Sr88_sqdt", "174Yb": "Yb174_sqdt"}
-PI_DIVALENT_GROUND_N = {"88Sr": 5, "174Yb": 6}
+PI_ATOMS = {
+    "1H": "H", "6Li": "Li", "7Li": "Li", "23Na": "Na",
+    "39K": "K", "40K": "K", "41K": "K", "85Rb": "Rb", "87Rb": "Rb", "133Cs": "Cs",
+    "88Sr+": "Sr88_ion", "88Sr": "Sr88_sqdt",
+    "171Yb": "Yb171_mqdt", "173Yb": "Yb173_mqdt", "174Yb": "Yb174_mqdt",
+}
+# The measured 1S–2S interval identifies H; the D lines identify Li-7 and K-39.
+# Na and Cs each have one stable isotope. The Rb D lines give no consistent assignment.
+PI_ALKALI_ISOTOPE = {"H": "1H", "Li": "7Li", "Na": "23Na", "K": "39K", "Rb": None, "Cs": "133Cs"}
+PI_YB_NUCLEAR_SPIN = {"171Yb": 0.5, "173Yb": 2.5, "174Yb": 0}
+MQDT_LS_TOL_CM = 0.25
+MQDT_HYPERFINE_TOL_CM = 0.01
+MQDT_NU_TOL = 0.01
 SR_NON_E1_DECAYS = {
     "4_1D2": "the Sr I 4_1D2 total requires intercombination and E2 decay channels",
     "5_3P0": "this Sr I clock lifetime requires hyperfine-induced decay",
@@ -69,10 +81,11 @@ class Unavailable(Exception):
 
 @dataclass(frozen=True)
 class State:
-    n: int
+    n: int | None
     l: int
     j: float
     s: int | None = None
+    nu: float | None = None
 
     @property
     def nlj(self):
@@ -82,6 +95,13 @@ class State:
     def spin(self):
         return {} if self.s is None else {"s": self.s}
 
+    @property
+    def label(self):
+        orbital = ORBITALS[self.l]
+        if self.nu is not None:
+            return f"{self.nu}_{orbital}_F{int(2 * self.j)}/2"
+        return f"{self.n}_{2 * self.s + 1}{orbital}{int(self.j)}"
+
 
 def state(label):
     match = re.fullmatch(r"(\d+)([SPDFGHIK])(\d+)/2", label)
@@ -90,7 +110,10 @@ def state(label):
     match = re.fullmatch(r"(\d+)_([13])([SPDFGHIK])(\d+)", label)
     if match:
         return State(int(match[1]), ORBITALS.index(match[3]), int(match[4]), (int(match[2]) - 1) // 2)
-    raise Unavailable(f"no verified tool state for {label!r}, including hyperfine/threshold conventions")
+    match = re.fullmatch(r"(\d+\.\d+)_([SPDFGHIK])_F(\d+)/2", label)
+    if match:
+        return State(None, ORBITALS.index(match[2]), int(match[3]) / 2, nu=float(match[1]))
+    raise Unavailable("state label is unsupported")
 
 
 def displayed_step(row):
@@ -258,35 +281,121 @@ class Arc:
 
 
 class PairInteraction:
-    def __init__(self, module, database):
+    def __init__(self, module, database, *, fugu=None):
         self.module = module
         self.database = database
+        self.fugu = fugu
 
+    @cache
     def model(self, species):
         if species not in PI_ATOMS:
-            raise Unavailable(f"no verified PairInteraction database key for isotope {species}")
-        return PI_ATOMS[species]
+            raise Unavailable("no PairInteraction table for this species")
+        model = PI_ATOMS[species]
+        if getattr(self.database, "download_missing", True) is False:
+            tables = self.database.database_dir / "tables"
+            if not any(tables.glob(f"{model}_v*/states.parquet")):
+                raise Unavailable("table not downloaded")
+        return model
+
+    def check_isotope(self, row, entry):
+        cmd = entry["cmd"]
+        command = cmd[0]
+        species = cmd[2] if command == "atom" else cmd[1]
+        model = self.model(species)
+        if model not in PI_ALKALI_ISOTOPE:
+            return
+        isotope = PI_ALKALI_ISOTOPE[model]
+        if isotope is not None and species != isotope:
+            raise Unavailable(f"table describes {isotope}")
+        if model != "Rb":
+            return
+        sigma = row.get("sigma") or 0
+        if command == "transition":
+            # Bound the measured D-line shifts (~78 MHz) and the ARC 5S–nF shifts
+            # (~193 MHz) by 0.2 GHz, in the mapping's native frequency unit.
+            if entry["value"] != "frequency_ghz" or 0.2 * abs(entry["scale"]) > sigma / 10:
+                raise Unavailable("table isotope is ambiguous at this precision")
+        elif command == "forster":
+            # The isotope-specific ARC defects for this series differ by less than 30 Hz.
+            if 0.01 * abs(entry["scale"]) > sigma / 10:  # raw_value supplies MHz
+                raise Unavailable("table isotope is ambiguous at this precision")
+        elif command == "lifetime" and 1e-4 * abs(row["value"]) > sigma / 10:
+            # Allow 100 ppm, well above the reduced-mass correction to the radiative rates.
+            raise Unavailable("table isotope is ambiguous at this precision")
+
+    @cache
+    def fugu_energy(self, species, st):
+        if self.fugu is None:
+            raise Unavailable("fugu is needed to match MQDT states")
+        try:
+            output = subprocess.run(
+                [self.fugu, "level", species, st.label, "--json"], cwd=ROOT,
+                capture_output=True, text=True, check=True,
+            )
+            return float(json.loads(output.stdout)["energy_cm"])
+        except (OSError, subprocess.CalledProcessError, ValueError, KeyError) as exc:
+            raise Unavailable("fugu level energy unavailable for MQDT matching") from exc
+
+    def mqdt_ket(self, species, st, mj):
+        model = self.model(species)
+        spin = PI_YB_NUCLEAR_SPIN[species]
+        m = spin % 1 if mj is None else mj
+        quantum_numbers = {"l": (st.l, st.l), "m": (m, m)}
+        tolerance = MQDT_LS_TOL_CM
+        if st.nu is not None:
+            quantum_numbers.update(f=(st.j, st.j), nu=(st.nu - MQDT_NU_TOL, st.nu + MQDT_NU_TOL))
+            tolerance = MQDT_HYPERFINE_TOL_CM
+        else:
+            quantum_numbers["n"] = (st.n, st.n)
+            if spin:
+                quantum_numbers["f"] = (abs(st.j - spin), st.j + spin)
+            else:
+                quantum_numbers["j"] = (st.j, st.j)
+        anchor = self.fugu_energy(species, st)
+        try:
+            basis = self.module.BasisAtom(model, database=self.database, **quantum_numbers)
+        except ValueError as exc:
+            if str(exc) == "No state found.":
+                raise Unavailable("no MQDT state in the quantum number range") from exc
+            raise
+        matches = [ket for ket in basis.kets if abs(self.energy_cm(ket) - anchor) <= tolerance]
+        if not matches:
+            raise Unavailable(f"no MQDT state within {tolerance:g} cm^-1")
+        if len(matches) > 1:
+            raise Unavailable(f"multiple MQDT states within {tolerance:g} cm^-1")
+        return matches[0]
 
     @cache
     def ket(self, species, st, mj=None):
         model = self.model(species)
+        if species in PI_YB_NUCLEAR_SPIN:
+            return self.mqdt_ket(species, st, mj)
         return self.module.KetAtom(
             species=model, n=st.n, l=st.l, j=st.j,
             m=(0.5 if st.s is None else 0) if mj is None else mj,
             database=self.database, **st.spin,
         )
 
+    @staticmethod
+    def energy_cm(ket):
+        # Pint's 1/cm conversion in PairInteraction 2.7.0 divides by exact zero.
+        return float(ket.get_energy(unit="GHz")) / CM_TO_GHZ
+
     @cache
     def energy(self, species, st):
-        value = float(self.ket(species, st).get_energy(unit="1/cm"))
-        return value, f"PairInteraction KetAtom.get_energy ({self.model(species)})"
+        value = self.energy_cm(self.ket(species, st))
+        model = self.model(species)
+        match = ", matched to fugu level energy" if species in PI_YB_NUCLEAR_SPIN else ""
+        return value, f"PairInteraction KetAtom.get_energy ({model}{match})"
 
     def ground(self, species, st):
         self.model(species)
-        n = PI_DIVALENT_GROUND_N.get(species)
-        if n is None or st.s is None:
-            raise Unavailable("PairInteraction ground term is not verified for this mapping")
-        return self.energy(species, State(n, 0, 0, 0))[0]
+        if species in PI_YB_NUCLEAR_SPIN:
+            # Yb MQDT tabulates term energies above the ground reference.
+            return 0.0
+        if species == "88Sr" and st.s is not None:
+            return self.energy(species, State(5, 0, 0, 0))[0]
+        raise Unavailable("PairInteraction ground term is not verified for this mapping")
 
     def threshold(self, species):
         self.model(species)
@@ -335,7 +444,7 @@ class PairInteraction:
 
     def stark(self, species, st, mj, row, scale):
         model = self.model(species)
-        if st.s is not None:
+        if st.s is not None or st.nu is not None:
             raise Unavailable("no verified PairInteraction LS-resolved Stark branch convention")
         import numpy as np
 
@@ -455,6 +564,8 @@ def raw_value(tool, entry, row, scale, *, difference=False):
 
 def cell(tool, row, entry):
     try:
+        if isinstance(tool, PairInteraction):
+            tool.check_isotope(row, entry)
         scale = entry["scale"]
         if entry.get("divide_by"):
             raise Unavailable("no verified matching branching fraction with the same total decay channels")
@@ -477,8 +588,16 @@ def cell(tool, row, entry):
         return {"value": value, "unit": row["unit"], "basis": basis}
     except Unavailable as exc:
         return {"value": None, "reason": str(exc)}
-    except Exception as exc:  # As in compare_baselines, one tool error does not abort other cells.
-        return {"value": None, "reason": f"{type(exc).__name__}: {exc}"[:300]}
+    except Exception as exc:  # A failed comparison must not abort other cells.
+        if isinstance(tool, PairInteraction):
+            message = str(exc)
+            if message.startswith("No tables found for species"):
+                return {"value": None, "reason": "table not downloaded"}
+            if message.startswith("No state found"):
+                return {"value": None, "reason": "state not in table"}
+            if message.startswith("The ket is not uniquely specified"):
+                return {"value": None, "reason": "state is ambiguous in table"}
+        return {"value": None, "reason": "tool calculation failed"}
 
 
 def build_snapshot(reference, mapping, *, adapters, run_date, versions):
@@ -527,14 +646,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, default=ROOT / "benchmarks" / "ground_truth")
     parser.add_argument("--pi-db", type=Path, default=ROOT / "target" / "pi-db")
+    target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
+    parser.add_argument("--fugu", type=Path, default=target / "release" / "fugu")
+    parser.add_argument("--offline", action="store_true", help="use only downloaded PairInteraction tables")
     args = parser.parse_args()
     try:
         modules, versions = load_tools()
     except Unavailable as exc:
         parser.error(str(exc))
     pi = modules["pairinteraction"]
-    database = pi.Database(download_missing=True, use_cache=True, database_dir=str(args.pi_db))
-    adapters = {"arc": Arc(modules["arc"]), "pairinteraction": PairInteraction(pi, database)}
+    database = pi.Database(download_missing=not args.offline, use_cache=True, database_dir=str(args.pi_db))
+    adapters = {"arc": Arc(modules["arc"]),
+                "pairinteraction": PairInteraction(pi, database, fugu=args.fugu.resolve())}
     run_date = dt.date.today().isoformat()
     for mapping_path in sorted(args.directory.glob("*.fugu.json")):
         element = mapping_path.name.removesuffix(".fugu.json")

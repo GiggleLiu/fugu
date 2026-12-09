@@ -54,12 +54,12 @@
 
 | Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
 | --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| rb85.forster_defect.41d5_2x2-43p3_2+39f7_2.gomes2024 | 202 +- 2 MHz | 199.085 ± 3.00000 MHz | -1.44321% | -0.808557 | fugu CLI model | pass | -1.46 | n/a |
-| rb85.forster_defect.42d5_2x2-44p3_2+40f7_2.gomes2024 | 98 +- 2 MHz | 94.6519 ± 3.00000 MHz | -3.41646% | -0.928605 | fugu CLI model | pass | -1.68 | n/a |
-| rb85.forster_defect.43d5_2x2-45p3_2+41f7_2.gomes2024 | 11 +- 2 MHz | 8.33801 ± 3.00000 MHz | -24.1999% | -0.738303 | fugu CLI model | pass | -1.33 | n/a |
-| rb85.forster_defect.44d5_2x2-46p3_2+42f7_2.gomes2024 | 58 +- 2 MHz | 62.8718 ± 3.00000 MHz | 8.39964% | 1.35119 | fugu CLI model | pass | 2.44 | n/a |
-| rb85.forster_defect.45d5_2x2-47p3_2+43f7_2.gomes2024 | 117 +- 2 MHz | 121.463 ± 3.00000 MHz | 3.81449% | 1.23780 | fugu CLI model | pass | 2.23 | n/a |
-| rb85.forster_defect.46d5_2x2-48p3_2+44f7_2.gomes2024 | 168 +- 2 MHz | 169.491 ± 3.00000 MHz | 0.887718% | 0.413631 | fugu CLI model | pass | 0.75 | n/a |
+| rb85.forster_defect.41d5_2x2-43p3_2+39f7_2.gomes2024 | 202 +- 2 MHz | 199.085 ± 3.00000 MHz | -1.44321% | -0.808557 | fugu CLI model | pass | -1.46 | -1.22 |
+| rb85.forster_defect.42d5_2x2-44p3_2+40f7_2.gomes2024 | 98 +- 2 MHz | 94.6519 ± 3.00000 MHz | -3.41646% | -0.928605 | fugu CLI model | pass | -1.68 | -1.45 |
+| rb85.forster_defect.43d5_2x2-45p3_2+41f7_2.gomes2024 | 11 +- 2 MHz | 8.33801 ± 3.00000 MHz | -24.1999% | -0.738303 | fugu CLI model | pass | -1.33 | -1.12 |
+| rb85.forster_defect.44d5_2x2-46p3_2+42f7_2.gomes2024 | 58 +- 2 MHz | 62.8718 ± 3.00000 MHz | 8.39964% | 1.35119 | fugu CLI model | pass | 2.44 | 2.23 |
+| rb85.forster_defect.45d5_2x2-47p3_2+43f7_2.gomes2024 | 117 +- 2 MHz | 121.463 ± 3.00000 MHz | 3.81449% | 1.23780 | fugu CLI model | pass | 2.23 | 2.04 |
+| rb85.forster_defect.46d5_2x2-48p3_2+44f7_2.gomes2024 | 168 +- 2 MHz | 169.491 ± 3.00000 MHz | 0.887718% | 0.413631 | fugu CLI model | pass | 0.75 | 0.56 |
 
 ## ionization_energy
 
@@ -73,8 +73,8 @@
 
 | Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
 | --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| rb85.lifetime.7s1_2.gomez2004 | 88.07 +- 0.40 ns | 86.7035 ± 1.30055 ns | -1.55162% | -1.00429 | fugu CLI model | pass | 0.63 | n/a |
-| rb87.lifetime.5d3_2.sheng2008 | 246.3(1.6) ns | 256.260 ± 3.84390 ns | 4.04383% | 2.39215 | fugu CLI model | pass | -33.59 | n/a |
+| rb85.lifetime.7s1_2.gomez2004 | 88.07 +- 0.40 ns | 86.7035 ± 1.30055 ns | -1.55162% | -1.00429 | fugu CLI model | pass | 0.63 | -0.15 |
+| rb87.lifetime.5d3_2.sheng2008 | 246.3(1.6) ns | 256.260 ± 3.84390 ns | 4.04383% | 2.39215 | fugu CLI model | pass | -33.59 | -1.20 |
 
 ## transition_frequency
 

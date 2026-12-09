@@ -11,8 +11,9 @@
     "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
     "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
     "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
-    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
-    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "State assignment": "match the mapped labels and check the isotope at the reference precision",
+    "PairInteraction LS terms": "Sr88 SQDT for explicit singlet and triplet labels",
+    "PairInteraction MQDT": "unique state within 0.25 cm^-1 of the fugu level at the same n, l and J (or allowed F); for effective-n labels, use the same l and F, nu within 0.01, and energy within 0.01 cm^-1",
     "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
     "Scoring": "comparison cells only display (value - reference) / reference sigma"
   },
@@ -90,8 +91,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 1389.64620411182,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.5d_2d5_2.diberardino1998_pucher": {
@@ -101,8 +103,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 1389.64620411182,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.5d_2d5_2.hoeling1996_pucher": {
@@ -112,8 +115,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 1389.64620411182,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.5d_2d5_2.marek1977_pucher": {
@@ -123,8 +127,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 1389.64620411182,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.5d_2d5_2.pucher2020": {
@@ -134,8 +139,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 1389.64620411182,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.5d_2d5_2.sasso1992_pucher": {
@@ -145,8 +151,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 1389.64620411182,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.60d5_2.song2022": {
@@ -236,8 +243,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 34.8781339960322,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.6p_2p1_2.young1994": {
@@ -247,8 +255,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 34.8781339960322,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.6p_2p3_2.patterson2015": {
@@ -258,8 +267,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 30.448973670441834,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.6p_2p3_2.rafac1999": {
@@ -269,8 +279,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 30.448973670441834,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.6p_2p3_2.rafac3648_patterson": {
@@ -280,8 +291,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 30.448973670441834,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.6p_2p3_2.rydberg1972": {
@@ -291,8 +303,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 30.448973670441834,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.6p_2p3_2.young1994": {
@@ -302,8 +315,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 30.448973670441834,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.6p_2p3_2.young2174_patterson": {
@@ -313,8 +327,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 30.448973670441834,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.70d5_2.song2022": {
@@ -384,8 +399,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 164.8868055358802,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p1_2.deech1977_toh": {
@@ -395,8 +411,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 164.8868055358802,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p1_2.gustavsson1977_toh": {
@@ -406,8 +423,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 164.8868055358802,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p1_2.marek1976_toh": {
@@ -417,8 +435,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 164.8868055358802,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p1_2.ortiz1981_toh": {
@@ -428,8 +447,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 164.8868055358802,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p1_2.pace1975_toh": {
@@ -439,8 +459,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 164.8868055358802,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p1_2.toh2019": {
@@ -450,8 +471,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 164.8868055358802,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p3_2.campani1978_toh": {
@@ -461,8 +483,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 137.08065750952153,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p3_2.deech1977_toh": {
@@ -472,8 +495,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 137.08065750952153,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p3_2.gustavsson1977_toh": {
@@ -483,8 +507,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 137.08065750952153,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p3_2.marek1976_toh": {
@@ -494,8 +519,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 137.08065750952153,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p3_2.ortiz1981_toh": {
@@ -505,8 +531,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 137.08065750952153,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p3_2.pace1975_toh": {
@@ -516,8 +543,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 137.08065750952153,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p3_2.rydberg1972_toh": {
@@ -527,8 +555,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 137.08065750952153,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p3_2.schmieder1970_toh": {
@@ -538,8 +567,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 137.08065750952153,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p3_2.svanberg1969_toh": {
@@ -549,8 +579,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 137.08065750952153,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7p_2p3_2.toh2019": {
@@ -560,8 +591,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 137.08065750952153,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7s_2s1_2.bouchiat1984_toh": {
@@ -571,8 +603,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 48.40937518061275,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.7s_2s1_2.toh2018": {
@@ -582,8 +615,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 48.40937518061275,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Cs)"
       }
     },
     "cs133.lifetime.80d5_2.song2022": {
@@ -800,8 +834,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 4.501355068375723,
+        "unit": "a.u.",
+        "basis": "PairInteraction Cs q=0 + Wigner–Eckart"
       }
     },
     "cs133.reduced_e1.6s_2s1_2-6p_2p3_2.patterson2015": {
@@ -811,8 +846,9 @@
         "basis": "table lookup"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 6.336292437676525,
+        "unit": "a.u.",
+        "basis": "PairInteraction Cs q=0 + Wigner–Eckart"
       }
     },
     "cs133.stark_polarizability.65s1_2.bai2020": {
@@ -822,8 +858,9 @@
         "basis": "ARC StarkMap n=65±10, lmax=20, E≤0.5 V/cm"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 349.70370597309534,
+        "unit": "MHz cm^2 V^-2",
+        "basis": "PairInteraction SystemAtom n=65±10, l≤20, E=0.1–0.3 V/cm"
       }
     },
     "cs133.stark_polarizability.67s1_2.bai2020": {
@@ -833,8 +870,9 @@
         "basis": "ARC StarkMap n=67±10, lmax=20, E≤0.5 V/cm"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 437.41908537016974,
+        "unit": "MHz cm^2 V^-2",
+        "basis": "PairInteraction SystemAtom n=67±10, l≤20, E=0.1–0.3 V/cm"
       }
     },
     "cs133.stark_polarizability.70s1_2.bai2020": {
@@ -844,8 +882,9 @@
         "basis": "ARC StarkMap n=70±10, lmax=20, E≤0.5 V/cm"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 595.3914483388264,
+        "unit": "MHz cm^2 V^-2",
+        "basis": "PairInteraction SystemAtom n=70±10, l≤20, E=0.1–0.3 V/cm"
       }
     },
     "cs133.stark_polarizability.73s1_2.bai2020": {
@@ -854,8 +893,9 @@
         "reason": "basis did not converge to 1/10 of the printed precision by ARC StarkMap n=73±10, lmax=20, E≤0.5 V/cm"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 798.2701981509173,
+        "unit": "MHz cm^2 V^-2",
+        "basis": "PairInteraction SystemAtom n=73±10, l≤20, E=0.1–0.3 V/cm"
       }
     },
     "cs133.stark_polarizability.75s1_2.bai2020": {
@@ -865,7 +905,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "reason": "basis did not converge to 1/10 of the printed precision by PairInteraction SystemAtom n=75±10, l≤20, E=0.1–0.3 V/cm"
       }
     },
     "cs133.transition_frequency.45p3_2-49s1_2.sassmannshausen2013.via_deiglmayr2016": {
@@ -875,8 +915,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 287476.9491361371,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.59p3_2-66d5_2.sassmannshausen2013.via_deiglmayr2016": {
@@ -886,8 +927,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 255306.9081599278,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.59p3_2-68s1_2.sassmannshausen2013.via_deiglmayr2016": {
@@ -897,8 +939,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 265898.7377552071,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.67p3_2-81s1_2.sassmannshausen2013.via_deiglmayr2016": {
@@ -908,8 +951,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 261818.19147826234,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-27p1_2.deiglmayr2016": {
@@ -919,8 +963,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31206.14357507292,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-27p3_2.deiglmayr2016": {
@@ -930,8 +975,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31206.698555084004,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-30p1_2.deiglmayr2016": {
@@ -941,8 +987,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31249.064908462606,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-30p3_2.deiglmayr2016": {
@@ -952,8 +999,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31249.451553526927,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-33p1_2.deiglmayr2016": {
@@ -963,8 +1011,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31279.533186808418,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-33p3_2.deiglmayr2016": {
@@ -974,8 +1023,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31279.813238792143,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-36p1_2.deiglmayr2016": {
@@ -985,8 +1035,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31301.938384766283,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-36p3_2.deiglmayr2016": {
@@ -996,8 +1047,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31302.147685790358,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-39p1_2.deiglmayr2016": {
@@ -1007,8 +1059,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31318.893596059297,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-39p3_2.deiglmayr2016": {
@@ -1018,8 +1071,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31319.054105194366,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-42p1_2.deiglmayr2016": {
@@ -1029,8 +1083,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31332.033110346183,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-42p3_2.deiglmayr2016": {
@@ -1040,8 +1095,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31332.158887551577,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-45p1_2.deiglmayr2016": {
@@ -1051,8 +1107,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31342.42156224527,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-45p3_2.deiglmayr2016": {
@@ -1062,8 +1119,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31342.521946927394,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-47p1_2.deiglmayr2016": {
@@ -1073,8 +1131,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31348.18325269213,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-47p3_2.deiglmayr2016": {
@@ -1084,8 +1143,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31348.270397581742,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-50p3_2.deiglmayr2016": {
@@ -1095,8 +1155,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31355.54073798729,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-54p3_2.deiglmayr2016": {
@@ -1106,8 +1167,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31363.29060352173,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-56p1_2.deiglmayr2016": {
@@ -1117,8 +1179,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31366.468232457493,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-56p3_2.deiglmayr2016": {
@@ -1128,8 +1191,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31366.517762275635,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-59p1_2.deiglmayr2016": {
@@ -1139,8 +1203,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31370.677552492907,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-59p3_2.deiglmayr2016": {
@@ -1150,8 +1215,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31370.71946752122,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-62p1_2.deiglmayr2016": {
@@ -1161,8 +1227,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31374.255074554912,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-62p3_2.deiglmayr2016": {
@@ -1172,8 +1239,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31374.290859043816,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-64p1_2.deiglmayr2016": {
@@ -1183,8 +1251,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31376.34975887121,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-64p3_2.deiglmayr2016": {
@@ -1194,8 +1263,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31376.382106572175,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-66p1_2.deiglmayr2016": {
@@ -1205,8 +1275,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31378.246301821524,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-66p3_2.deiglmayr2016": {
@@ -1216,8 +1287,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31378.275639107513,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-70p1_2.deiglmayr2016": {
@@ -1227,8 +1299,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31381.5382698458,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-70p3_2.deiglmayr2016": {
@@ -1238,8 +1311,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31381.562620167817,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-74p1_2.deiglmayr2016": {
@@ -1249,8 +1323,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31384.285273269834,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s1_2-74p3_2.deiglmayr2016": {
@@ -1260,8 +1335,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 31384.305705793795,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.gerginov2006": {
@@ -1271,8 +1347,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 335116048747.96924,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.udem1999": {
@@ -1282,8 +1359,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 335.1160487479692,
+        "unit": "THz",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.6s_2s1_2-6p_2p3_2.udem2000": {
@@ -1293,8 +1371,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 351.72571847480407,
+        "unit": "THz",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     },
     "cs133.transition_frequency.72p3_2-90s1_2.sassmannshausen2013.via_deiglmayr2016": {
@@ -1304,8 +1383,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Cs'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Cs`."
+        "value": 257008.79698890742,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Cs)"
       }
     }
   }

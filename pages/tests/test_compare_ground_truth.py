@@ -35,12 +35,12 @@ class ArcAtom:
 
 class PiKet:
     def __init__(self, *, species, n, l, j, m, database):
-        assert species in ("Rb", "Sr88_sqdt") and database == "stub-db"
+        assert species in ("Rb", "Sr88_ion", "Sr88_sqdt") and database == "stub-db"
         self.n = n
 
     def get_energy(self, *, unit):
-        assert unit == "1/cm"
-        return {5: -12000.0, 6: -3000.0}[self.n]
+        assert unit == "GHz"
+        return {5: 0.0, 6: 9000.0 * compare.CM_TO_GHZ}[self.n]
 
     def get_lifetime(self, *, temperature, temperature_unit, unit):
         assert (temperature, temperature_unit, unit) == (0, "K", "us")
@@ -71,8 +71,80 @@ class CompareGroundTruthTest(unittest.TestCase):
                        "reduced_e1_ea0", abs=True)
         self.assertEqual(compare.cell(self.arc, row, entry),
                          {"value": 3.25, "unit": "e a0", "basis": "table lookup"})
-        self.assertIsNone(compare.cell(self.pi, row, entry)["value"])
-        self.assertIn("7Li", compare.cell(self.pi, row, entry)["reason"])
+
+    def test_pairinteraction_species_keys(self):
+        expected = {
+            "1H": "H", "6Li": "Li", "7Li": "Li", "23Na": "Na", "39K": "K",
+            "40K": "K", "41K": "K", "85Rb": "Rb", "87Rb": "Rb", "133Cs": "Cs",
+            "88Sr+": "Sr88_ion", "88Sr": "Sr88_sqdt", "171Yb": "Yb171_mqdt",
+            "173Yb": "Yb173_mqdt", "174Yb": "Yb174_mqdt",
+        }
+        self.assertEqual(compare.PI_ATOMS, expected)
+        for isotope, key in expected.items():
+            with self.subTest(isotope=isotope):
+                self.assertEqual(self.pi.model(isotope), key)
+
+    def test_missing_local_pairinteraction_table(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            database = SimpleNamespace(download_missing=False, database_dir=Path(temporary))
+            pi = compare.PairInteraction(SimpleNamespace(), database)
+            entry = mapped("z", "r", ["transition", "173Yb", "6_1S0", "6_3P0"], "frequency_ghz")
+            self.assertEqual(compare.cell(pi, reference("r", "GHz"), entry),
+                             {"value": None, "reason": "table not downloaded"})
+
+    def test_pairinteraction_reports_a_failed_table_lookup_with_the_same_reason(self):
+        def missing_ket(**kwargs):
+            raise RuntimeError("No tables found for species 'Cs'. Check /some/machine/path")
+
+        pi = compare.PairInteraction(SimpleNamespace(KetAtom=missing_ket), "stub-db")
+        entry = mapped("z", "r", ["lifetime", "133Cs", "6P1/2"], "tau_radiative_us")
+        self.assertEqual(compare.cell(pi, reference("r", "ns"), entry),
+                         {"value": None, "reason": "table not downloaded"})
+
+    def test_tool_error_is_stable_across_exception_types_and_messages(self):
+        row = reference("r", "ns")
+        entry = mapped("z", "r", ["lifetime", "133Cs", "6P1/2"], "tau_radiative_us")
+        for error in (RuntimeError("a path and traceback"), ValueError("host-specific diagnostics")):
+            def broken_ket(**kwargs):
+                raise error
+
+            pi = compare.PairInteraction(SimpleNamespace(KetAtom=broken_ket), "stub-db")
+            self.assertEqual(compare.cell(pi, row, entry),
+                             {"value": None, "reason": "tool calculation failed"})
+
+    def test_isotope_sensitive_frequency_is_not_assigned_to_a_generic_rb_table(self):
+        row = reference("r", "GHz")
+        entry = mapped("z", "r", ["transition", "87Rb", "5S1/2", "5P1/2"], "frequency_ghz")
+        self.assertEqual(compare.cell(self.pi, row, entry),
+                         {"value": None, "reason": "table isotope is ambiguous at this precision"})
+        entry["cmd"] = ["transition", "40K", "4S1/2", "4P1/2"]
+        self.assertEqual(compare.cell(self.pi, row, entry),
+                         {"value": None, "reason": "table describes 39K"})
+
+    def test_mqdt_uses_the_only_state_within_the_energy_window(self):
+        row = reference("r", "cm^-1")
+        entry = mapped("z", "r", ["level", "174Yb", "30_3D2"], "energy_cm")
+
+        def result(energies):
+            def basis(species, *, n, l, j, m, database):
+                assert (species, n, l, j, m) == ("Yb174_mqdt", (30, 30), (2, 2), (2, 2), (0, 0))
+                return SimpleNamespace(kets=[
+                    SimpleNamespace(get_energy=lambda *, unit, e=e: e * compare.CM_TO_GHZ)
+                    for e in energies
+                ])
+
+            with tempfile.TemporaryDirectory() as temporary:
+                fugu = Path(temporary) / "fugu"
+                fugu.write_text("#!/bin/sh\nprintf '%s\\n' '{\"energy_cm\": 50295.3}'\n", encoding="utf-8")
+                fugu.chmod(0o700)
+                pi = compare.PairInteraction(SimpleNamespace(BasisAtom=basis), "stub-db", fugu=fugu)
+                return compare.cell(pi, row, entry)
+
+        self.assertAlmostEqual(result((50295.31, 50296.0))["value"], 50295.31)
+        self.assertEqual(result((50295.31, 50295.5)),
+                         {"value": None, "reason": "multiple MQDT states within 0.25 cm^-1"})
+        self.assertEqual(result((50296.0,)),
+                         {"value": None, "reason": "no MQDT state within 0.25 cm^-1"})
 
     def test_energy_lookup_has_provenance_from_the_tools_stored_level(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -93,7 +165,7 @@ class CompareGroundTruthTest(unittest.TestCase):
         entry = mapped("z", "r", ["level", "7Li", "2S1/2"], "binding_energy_cm",
                        minus={"cmd": ["level", "7Li", "3P1/2"], "value": "binding_energy_cm"})
         self.assertAlmostEqual(compare.cell(self.arc, row, entry)["value"], 4 * compare.CM_PER_EV)
-        entry = mapped("z", "r", ["transition", "87Rb", "5S1/2", "6P1/2"], "frequency_ghz",
+        entry = mapped("z", "r", ["transition", "88Sr+", "5S1/2", "6P1/2"], "frequency_ghz",
                        scale=1e6, offset=1000)
         result = compare.cell(self.pi, {**row, "unit": "kHz"}, entry)
         self.assertEqual(result["unit"], "kHz")

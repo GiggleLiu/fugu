@@ -91,5 +91,5 @@ baselines-venv:
 compare-baselines: baselines-venv  ## Regenerate benchmarks/baselines.json from pinned ARC/PairInteraction (needs network; isolated venv)
 	target/baselines-venv/bin/python tools/compare_baselines.py --rows benchmarks/precision_rows.json --out benchmarks/baselines.json
 
-compare-ground-truth: baselines-venv  ## Generate ARC and PairInteraction comparison cells for every scored element (needs network)
+compare-ground-truth: build baselines-venv  ## Generate ARC and PairInteraction comparison cells for every scored element (needs network)
 	target/baselines-venv/bin/python tools/compare_ground_truth.py

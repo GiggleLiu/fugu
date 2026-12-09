@@ -11,8 +11,9 @@
     "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
     "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
     "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
-    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
-    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "State assignment": "match the mapped labels and check the isotope at the reference precision",
+    "PairInteraction LS terms": "Sr88 SQDT for explicit singlet and triplet labels",
+    "PairInteraction MQDT": "unique state within 0.25 cm^-1 of the fugu level at the same n, l and J (or allowed F); for effective-n labels, use the same l and F, nu within 0.01, and energy within 0.01 cm^-1",
     "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
     "Scoring": "comparison cells only display (value - reference) / reference sigma"
   },
@@ -23,8 +24,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 7.803216952379979,
+        "unit": "x10^6 s^-1",
+        "basis": "PairInteraction Sr88_ion q=0 + Wigner–Eckart + Einstein A from KetAtom.get_energy"
       }
     },
     "sr88+.decay_rate.5p_2p3_2-5s_2s1_2.zhang2016": {
@@ -33,8 +35,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 1.4216922207927365,
+        "unit": "x10^8 s^-1",
+        "basis": "PairInteraction Sr88_ion q=0 + Wigner–Eckart + Einstein A from KetAtom.get_energy"
       }
     },
     "sr88+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026": {
@@ -43,8 +46,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 274588633.11744094,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026": {
@@ -53,8 +57,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 298615796.4836089,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026": {
@@ -63,8 +68,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 290211434.6182761,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026": {
@@ -73,8 +79,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 436374901.9144742,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014": {
@@ -83,8 +90,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 444779263779807.0,
+        "unit": "Hz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2005": {
@@ -93,8 +101,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 444779263779807.0,
+        "unit": "Hz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2017": {
@@ -103,8 +112,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 444779263779807.0,
+        "unit": "Hz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.jian2023": {
@@ -113,8 +123,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 444779263.77980703,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_cs": {
@@ -123,8 +134,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 444779263779807.0,
+        "unit": "Hz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_tai": {
@@ -133,8 +145,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 444779263779807.0,
+        "unit": "Hz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.madej2012": {
@@ -143,8 +156,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 444779263779807.0,
+        "unit": "Hz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.margolis2004": {
@@ -153,8 +167,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 444779263779807.0,
+        "unit": "Hz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026": {
@@ -163,8 +178,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 444779263.77980703,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.steinel2023": {
@@ -173,8 +189,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 444779263779807.0,
+        "unit": "Hz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026": {
@@ -183,8 +200,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 710963535.0319152,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     },
     "sr88+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026": {
@@ -193,8 +211,9 @@
         "reason": "no verified ARC model for isotope 88Sr+"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+        "value": 734990698.3980832,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Sr88_ion)"
       }
     }
   }

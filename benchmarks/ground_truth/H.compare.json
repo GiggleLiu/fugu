@@ -11,8 +11,9 @@
     "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
     "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
     "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
-    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
-    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "State assignment": "match the mapped labels and check the isotope at the reference precision",
+    "PairInteraction LS terms": "Sr88 SQDT for explicit singlet and triplet labels",
+    "PairInteraction MQDT": "unique state within 0.25 cm^-1 of the fugu level at the same n, l and J (or allowed F); for effective-n labels, use the same l and F, nu within 0.01, and energy within 0.01 cm^-1",
     "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
     "Scoring": "comparison cells only display (value - reference) / reference sigma"
   },
@@ -24,8 +25,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 2466038423686.986,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.1s_1_2-2s_1_2.parthey2011": {
@@ -35,8 +37,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 2466038423686.986,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.1s_1_2-2s_1_2.parthey2011.primary": {
@@ -46,8 +49,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 2466038423686986.0,
+        "unit": "Hz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018": {
@@ -57,8 +61,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 2922712205851.2427,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.mean": {
@@ -68,8 +73,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 2922712205851.2427,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2013": {
@@ -79,8 +85,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 2922712205851.2427,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2017": {
@@ -90,8 +97,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 2922712205851.2427,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.1s_1_2-3s_1_2.grinin2020": {
@@ -101,8 +109,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 2922712205851.2427,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.2p_1_2-2s_1_2.bezginov2019": {
@@ -112,8 +121,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 0.0,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.2p_1_2-2s_1_2.lundeen1981": {
@@ -123,8 +133,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 0.0,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.2p_1_2-2s_1_2.newton1979": {
@@ -134,8 +145,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 0.0,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.2s_1_2-12d_3_2.schwob1999": {
@@ -145,8 +157,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 799179118787.4493,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.2s_1_2-12d_5_2.schwob1999": {
@@ -156,8 +169,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 799179118787.4493,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.2s_1_2-2p_3_2.hagley1994": {
@@ -167,8 +181,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 0.0,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.2s_1_2-8d_3_2.debeauvoir1997": {
@@ -178,8 +193,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 770637007402.1835,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.2s_1_2-8d_5_2.brandt2022": {
@@ -189,8 +205,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 770637007402.1835,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.2s_1_2-8d_5_2.brandt2022.primary": {
@@ -200,8 +217,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 770637007402.1835,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.2s_1_2-8d_5_2.debeauvoir1997": {
@@ -211,8 +229,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 770637007402.1835,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     },
     "h1.transition_frequency.2s_1_2-8s_1_2.debeauvoir1997": {
@@ -222,8 +241,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 1H"
+        "value": 770637007402.1835,
+        "unit": "kHz",
+        "basis": "PairInteraction KetAtom.get_energy (H)"
       }
     }
   }

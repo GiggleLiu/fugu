@@ -11,8 +11,9 @@
     "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
     "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
     "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
-    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
-    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "State assignment": "match the mapped labels and check the isotope at the reference precision",
+    "PairInteraction LS terms": "Sr88 SQDT for explicit singlet and triplet labels",
+    "PairInteraction MQDT": "unique state within 0.25 cm^-1 of the fugu level at the same n, l and J (or allowed F); for effective-n labels, use the same l and F, nu within 0.01, and energy within 0.01 cm^-1",
     "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
     "Scoring": "comparison cells only display (value - reference) / reference sigma"
   },
@@ -24,8 +25,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "value": 199.55494196924465,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Rb)"
       }
     },
     "rb85.forster_defect.42d5_2x2-44p3_2+40f7_2.gomes2024": {
@@ -35,8 +37,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "value": 95.10034147450942,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Rb)"
       }
     },
     "rb85.forster_defect.43d5_2x2-45p3_2+41f7_2.gomes2024": {
@@ -46,8 +49,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "value": 8.765397060045943,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Rb)"
       }
     },
     "rb85.forster_defect.44d5_2x2-46p3_2+42f7_2.gomes2024": {
@@ -57,8 +61,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "value": 62.46471565990951,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Rb)"
       }
     },
     "rb85.forster_defect.45d5_2x2-47p3_2+43f7_2.gomes2024": {
@@ -68,8 +73,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "value": 121.07535136327324,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Rb)"
       }
     },
     "rb85.forster_defect.46d5_2x2-48p3_2+44f7_2.gomes2024": {
@@ -79,8 +85,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "value": 169.1223638275012,
+        "unit": "MHz",
+        "basis": "PairInteraction KetAtom.get_energy (Rb)"
       }
     },
     "rb85.ionization_energy.5s1_2.johnson2010.m1": {
@@ -91,7 +98,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "no verified PairInteraction first-ionization threshold API"
       }
     },
     "rb85.ionization_energy.5s1_2.johnson2010.m3": {
@@ -102,7 +109,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "no verified PairInteraction first-ionization threshold API"
       }
     },
     "rb85.lifetime.28s1_2.branden2010": {
@@ -562,8 +569,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "value": 88.00819316548157,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Rb)"
       }
     },
     "rb85.transition_frequency.5s1_2-100f7_2.johnson2010": {
@@ -574,7 +582,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-33f7_2.johnson2010": {
@@ -585,7 +593,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-35f7_2.johnson2010": {
@@ -596,7 +604,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-37f7_2.johnson2010": {
@@ -607,7 +615,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-40f7_2.johnson2010": {
@@ -618,7 +626,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-43f7_2.johnson2010": {
@@ -629,7 +637,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-46f7_2.johnson2010": {
@@ -640,7 +648,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-50f7_2.johnson2010": {
@@ -651,7 +659,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-55f7_2.johnson2010": {
@@ -662,7 +670,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-5p1_2.steck": {
@@ -673,7 +681,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-5p3_2.steck": {
@@ -684,7 +692,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-60f7_2.johnson2010": {
@@ -695,7 +703,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-65f7_2.johnson2010": {
@@ -706,7 +714,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-70f7_2.johnson2010": {
@@ -717,7 +725,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-80f7_2.johnson2010": {
@@ -728,7 +736,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb85.transition_frequency.5s1_2-90f7_2.johnson2010": {
@@ -739,7 +747,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 85Rb"
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb87.ionization_energy.5s1_2.steck": {
@@ -760,8 +768,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "RuntimeError: No tables found for species 'Rb'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Rb`."
+        "value": 244.3754316444406,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (Rb)"
       }
     },
     "rb87.transition_frequency.5s1_2-5p1_2.steck": {
@@ -772,7 +781,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Rb'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Rb`."
+        "reason": "table isotope is ambiguous at this precision"
       }
     },
     "rb87.transition_frequency.5s1_2-5p3_2.steck": {
@@ -783,7 +792,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "RuntimeError: No tables found for species 'Rb'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Rb`."
+        "reason": "table isotope is ambiguous at this precision"
       }
     }
   }

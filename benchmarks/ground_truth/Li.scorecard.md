@@ -20,12 +20,12 @@
 | li6.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009 | 815 606 726.6 +- 2.7 MHz | 8.15617e8 ± 149.901 MHz | 0.00122114% | 66.4312 | fugu CLI model | fail | 4532.14 | n/a |
 | li6.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009 | 27 205.7129 +- 0.0010 cm^-1 | 27206.0 ± 0.00500016 cm^-1 | 0.00121776% | 64.9713 | fugu CLI model | fail | 407.25 | n/a |
 | li6.transition_frequency.2s1_2-3s1_2.sanchez2009 | 815 606 727.71 +- 0.24 MHz | 8.15617e8 ± 149.901 MHz | 0.00122101% | 66.4345 | fugu CLI model | fail | 50981.96 | n/a |
-| li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023 | 14903.6481005(2) cm^-1 | 14903.7 ± 0.000254558 cm^-1 | 0.000116076% | 67.9588 | fugu CLI model | fail | 45830.40 | n/a |
-| li7.transition_frequency.2s1_2-2p3_2.cog.brown2013 | 446810183.163(16) MHz | 4.46811e8 ± 7.63147 MHz | 0.000113747% | 66.5967 | fugu CLI model | fail | 23556.60 | n/a |
-| li7.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009 | 815 618 185 +- 3 MHz | 8.15618e8 ± 149.993 MHz | -1.76088e-5% | -0.957322 | fugu CLI model | pass | 259.46 | n/a |
-| li7.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009 | 815 618 180.5 +- 2.7 MHz | 8.15618e8 ± 149.993 MHz | -1.70571e-5% | -0.927362 | fugu CLI model | pass | 289.96 | n/a |
-| li7.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009 | 27 206.0952 +- 0.0010 cm^-1 | 27206.1 ± 0.00500324 cm^-1 | -2.13188e-5% | -1.13677 | fugu CLI model | pass | 24.95 | n/a |
-| li7.transition_frequency.2s1_2-3s1_2.sanchez2009 | 815 618 181.57 +- 0.18 MHz | 8.15618e8 ± 149.993 MHz | -1.71883e-5% | -0.934645 | fugu CLI model | pass | 4343.40 | n/a |
+| li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023 | 14903.6481005(2) cm^-1 | 14903.7 ± 0.000254558 cm^-1 | 0.000116076% | 67.9588 | fugu CLI model | fail | 45830.40 | 90821.54 |
+| li7.transition_frequency.2s1_2-2p3_2.cog.brown2013 | 446810183.163(16) MHz | 4.46811e8 ± 7.63147 MHz | 0.000113747% | 66.5967 | fugu CLI model | fail | 23556.60 | 22539.80 |
+| li7.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009 | 815 618 185 +- 3 MHz | 8.15618e8 ± 149.993 MHz | -1.76088e-5% | -0.957322 | fugu CLI model | pass | 259.46 | 249.91 |
+| li7.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009 | 815 618 180.5 +- 2.7 MHz | 8.15618e8 ± 149.993 MHz | -1.70571e-5% | -0.927362 | fugu CLI model | pass | 289.96 | 279.34 |
+| li7.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009 | 27 206.0952 +- 0.0010 cm^-1 | 27206.1 ± 0.00500324 cm^-1 | -2.13188e-5% | -1.13677 | fugu CLI model | pass | 24.95 | 24.00 |
+| li7.transition_frequency.2s1_2-3s1_2.sanchez2009 | 815 618 181.57 +- 0.18 MHz | 8.15618e8 ± 149.993 MHz | -1.71883e-5% | -0.934645 | fugu CLI model | pass | 4343.40 | 4184.18 |
 
 ## Coverage
 

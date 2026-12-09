@@ -4,14 +4,14 @@
 
 | Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
 | --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| freq.5_1S0-5_1P1 | 2pi x 650.50347(28) THz | 650.503 ± 8.99877e-5 THz | -3.75113e-5% | -0.829678 | input_echo | pass | 0.09 | n/a |
-| freq.5_1S0-5_3P0 | 2pi x 429.22806641800701(9) THz | 429.228 ± 8.99877e-5 THz | -1.12336e-6% | -0.0535827 | input_echo | pass | -53781893.59 | n/a |
-| freq.5_1S0-5_3P1 | 2pi x 434.829121309(9) THz | 434.829 ± 8.99877e-5 THz | -2.92431e-5% | -1.41306 | input_echo | pass | -14130.73 | n/a |
-| freq.5_1S0-5_3P2 | 2pi x 446.647242704(2) THz | 446.647 ± 8.99877e-5 THz | -2.24084e-5% | -1.11223 | input_echo | pass | -50052.99 | n/a |
-| freq.5_3P0-6_3S1 | 2pi x 441.3327513(7) THz | 441.332 ± 0.000127262 THz | -6.78397e-5% | -2.35259 | input_echo | pass | -427.74 | n/a |
-| freq.5_3P1-6_3S1 | 2pi x 435.7316972(5) THz | 435.732 ± 0.000127262 THz | -4.08173e-5% | -1.39753 | input_echo | pass | -355.75 | n/a |
-| freq.5_3P2-4_3D2 | 99 537 870(75) MHz | 9.95383e7 ± 2999.27 MHz | 0.000392912% | 0.130356 | input_echo | pass | 11077692.60 | n/a |
-| freq.5_3P2-6_3S1 | 2pi x 423.91634(3) THz | 423.913 ± 0.000127262 THz | -0.000700402% | -22.7084 | input_echo | info | -98.97 | n/a |
+| freq.5_1S0-5_1P1 | 2pi x 650.50347(28) THz | 650.503 ± 8.99877e-5 THz | -3.75113e-5% | -0.829678 | input_echo | pass | 0.09 | -0.87 |
+| freq.5_1S0-5_3P0 | 2pi x 429.22806641800701(9) THz | 429.228 ± 8.99877e-5 THz | -1.12336e-6% | -0.0535827 | input_echo | pass | -53781893.59 | -44651247.64 |
+| freq.5_1S0-5_3P1 | 2pi x 434.829121309(9) THz | 434.829 ± 8.99877e-5 THz | -2.92431e-5% | -1.41306 | input_echo | pass | -14130.73 | -14365.67 |
+| freq.5_1S0-5_3P2 | 2pi x 446.647242704(2) THz | 446.647 ± 8.99877e-5 THz | -2.24084e-5% | -1.11223 | input_echo | pass | -50052.99 | -49387.37 |
+| freq.5_3P0-6_3S1 | 2pi x 441.3327513(7) THz | 441.332 ± 0.000127262 THz | -6.78397e-5% | -2.35259 | input_echo | pass | -427.74 | -430.00 |
+| freq.5_3P1-6_3S1 | 2pi x 435.7316972(5) THz | 435.732 ± 0.000127262 THz | -4.08173e-5% | -1.39753 | input_echo | pass | -355.75 | -353.04 |
+| freq.5_3P2-4_3D2 | 99 537 870(75) MHz | 9.95383e7 ± 2999.27 MHz | 0.000392912% | 0.130356 | input_echo | pass | 11077692.60 | 5.21 |
+| freq.5_3P2-6_3S1 | 2pi x 423.91634(3) THz | 423.913 ± 0.000127262 THz | -0.000700402% | -22.7084 | input_echo | info | -98.97 | -99.04 |
 | ip.couturier | 1 377 012 721(10) MHz | 1.37701e9 ± 2.99792 MHz | -7.76602e-8% | -0.102435 | input_echo | pass | -0.01 | n/a |
 | ip.rubbmark | 45932.09(15) cm^-1 | 45932.2 ± 0.000100000 cm^-1 | 0.000239919% | 0.734667 | input_echo | pass | 0.73 | n/a |
 
@@ -52,8 +52,8 @@
 | rate.4_1D2-5_3P1 | 1.95(10) x10^3 s^-1 | 0.00000 ± none 10^3 s^-1 | -100.000% | -19.5000 | model | info | n/a | n/a |
 | rate.4_1D2-5_3P2 | 418(9) s^-1 | 0.00000 ± none s^-1 | -100.000% | -46.4444 | model | info | n/a | n/a |
 | rate.4_1D2.total | 2.37(1) x10^3 s^-1 | 0.00000 ± none 10^3 s^-1 | -100.000% | -237.000 | model | fail | n/a | n/a |
-| rate.5_1P1-4_1D2.hunter | 3.9(1.5) x10^3 s^-1 | 137.752 ± none 10^3 s^-1 | 3432.09% | 89.2343 | model | info | -1.86 | n/a |
-| rate.5_1P1-4_1D2.okamoto | 5.3(5) x10^3 s^-1 | 137.752 ± none 10^3 s^-1 | 2499.09% | 264.903 | model | info | -8.37 | n/a |
+| rate.5_1P1-4_1D2.hunter | 3.9(1.5) x10^3 s^-1 | 137.752 ± none 10^3 s^-1 | 3432.09% | 89.2343 | model | info | -1.86 | 32.70 |
+| rate.5_1P1-4_1D2.okamoto | 5.3(5) x10^3 s^-1 | 137.752 ± none 10^3 s^-1 | 2499.09% | 264.903 | model | info | -8.37 | 95.31 |
 | rate.5_1P1-4_3D1 | 66(6) s^-1 | 0.00000 ± none s^-1 | -100.000% | -11.0000 | model | info | n/a | n/a |
 | rate.5_1P1-4_3D2 | 2.4(2) x10^2 s^-1 | 0.00000 ± none 10^2 s^-1 | -100.000% | -12.0000 | model | info | n/a | n/a |
 
@@ -61,21 +61,21 @@
 
 | Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
 | --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| e1.5_1S0-5_1P1 | 5.252(6) ea0 | 5.24800 ± 0.262400 e a0 | -0.0761615% | -0.0152399 | embedded_table | info | -246.34 | n/a |
+| e1.5_1S0-5_1P1 | 5.252(6) ea0 | 5.24800 ± 0.262400 e a0 | -0.0761615% | -0.0152399 | embedded_table | info | -246.34 | 88.71 |
 | e1.5_1S0-5_3P1 | 0.15102(15) ea0 | 0.158000 ± 0.00790000 e a0 | 4.62190% | 0.883385 | embedded_table | info | n/a | n/a |
-| e1.5_3P0-6_3S1 | 1.970(17) ea0 | 1.35370 ± 0.0676849 e a0 | -31.2844% | -8.83118 | model | info | -30.73 | n/a |
-| e1.5_3P1-6_3S1 | 3.439(29) ea0 | 2.38950 ± 0.119475 e a0 | -30.5177% | -8.53644 | model | info | -30.53 | n/a |
-| e1.5_3P2-6_3S1 | 4.526(36) ea0 | 3.21365 ± 0.160683 e a0 | -28.9957% | -7.96974 | model | info | -30.55 | n/a |
+| e1.5_3P0-6_3S1 | 1.970(17) ea0 | 1.35370 ± 0.0676849 e a0 | -31.2844% | -8.83118 | model | info | -30.73 | -21.94 |
+| e1.5_3P1-6_3S1 | 3.439(29) ea0 | 2.38950 ± 0.119475 e a0 | -30.5177% | -8.53644 | model | info | -30.53 | -21.69 |
+| e1.5_3P2-6_3S1 | 4.526(36) ea0 | 3.21365 ± 0.160683 e a0 | -28.9957% | -7.96974 | model | info | -30.55 | -21.54 |
 
 ## low_lifetime
 
 | Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
 | --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
 | lifetime.4_1D2 | 412(10) µs | n/a | n/a | n/a | model | no_answer | n/a | n/a |
-| lifetime.5_1P1 | 5.255(12) ns | 5.25855 ± 0.315513 ns | 0.0675533% | 0.0112431 | embedded_table | pass | 8333333333333332673684845357956843714982713516862561211908096.00 | n/a |
+| lifetime.5_1P1 | 5.255(12) ns | 5.25855 ± 0.315513 ns | 0.0675533% | 0.0112431 | embedded_table | pass | 8333333333333332673684845357956843714982713516862561211908096.00 | -77.02 |
 | lifetime.5_3P1 | 21.28(4) µs | 19.4378 ± 1.16627 us | -8.65696% | -1.57864 | embedded_table | pass | n/a | n/a |
 | lifetime.5_3P2 | 520(310) s | n/a | n/a | n/a | model | info | n/a | n/a |
-| lifetime.6_3S1 | 13.89(21) ns | 28.1621 ± 1.68973 ns | 102.751% | 8.38191 | model | fail | 66.35 | n/a |
+| lifetime.6_3S1 | 13.89(21) ns | 28.1621 ± 1.68973 ns | 102.751% | 8.38191 | model | fail | 66.35 | 31.58 |
 | lifetime.87Sr.4_3D1 | (2.18 +- 0.01) us | 2.13321 ± 0.127992 us | -2.14643% | -0.364475 | model | pass | n/a | n/a |
 | lifetime.87Sr.5_3P0.dorscher | 330(140) s | n/a | n/a | n/a | model | info | n/a | n/a |
 | lifetime.87Sr.5_3P0.muniz | 118(3) s | n/a | n/a | n/a | model | no_answer | n/a | n/a |
@@ -84,14 +84,14 @@
 
 | Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
 | --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| freq.4_1D2-8_1P1 | 668917515.3 +- 4.0 +- 25 MHz | 6.68910e8 ± 3001.15 MHz | -0.00105642% | -2.35454 | model | pass | -30516140.87 | n/a |
-| freq.5_3P0-6_3D1 | 760524409.251(25) MHz | 7.61122e8 ± 129.613 MHz | 0.0785541% | 4609.27 | model | fail | -48741.33 | n/a |
-| freq.5_3P2-5_3D1 | 602 833 924.9(2.0) MHz | 6.07290e8 ± 131.317 MHz | 0.739136% | 33927.3 | model | fail | -183.96 | n/a |
-| freq.5_3P2-5_3D2 | 603 285 858.8(2.0) MHz | n/a | n/a | n/a | model | no_answer | 163507963.03 | n/a |
-| freq.5_3P2-5_3D3 | 603 976 506.6(2.0) MHz | 6.04274e8 ± 129.252 MHz | 0.0491898% | 2298.30 | model | fail | -205.29 | n/a |
-| freq.5_3P2-6_3D1 | 743 105 177(5) MHz | 7.43703e8 ± 129.613 MHz | 0.0804158% | 4607.01 | model | fail | -213.46 | n/a |
-| freq.5_3P2-6_3D2 | 743 252 960(2) MHz | 7.46077e8 ± 2999.27 MHz | 0.379982% | 941.638 | model | fail | 93070941.78 | n/a |
-| freq.5_3P2-6_3D3 | 743 621 808(5) MHz | 7.43622e8 ± 129.037 MHz | 4.14575e-5% | 2.38735 | model | pass | 62.62 | n/a |
+| freq.4_1D2-8_1P1 | 668917515.3 +- 4.0 +- 25 MHz | 6.68910e8 ± 3001.15 MHz | -0.00105642% | -2.35454 | model | pass | -30516140.87 | -278.16 |
+| freq.5_3P0-6_3D1 | 760524409.251(25) MHz | 7.61122e8 ± 129.613 MHz | 0.0785541% | 4609.27 | model | fail | -48741.33 | -47790.48 |
+| freq.5_3P2-5_3D1 | 602 833 924.9(2.0) MHz | 6.07290e8 ± 131.317 MHz | 0.739136% | 33927.3 | model | fail | -183.96 | -181.36 |
+| freq.5_3P2-5_3D2 | 603 285 858.8(2.0) MHz | n/a | n/a | n/a | model | no_answer | 163507963.03 | -103.27 |
+| freq.5_3P2-5_3D3 | 603 976 506.6(2.0) MHz | 6.04274e8 ± 129.252 MHz | 0.0491898% | 2298.30 | model | fail | -205.29 | -191.16 |
+| freq.5_3P2-6_3D1 | 743 105 177(5) MHz | 7.43703e8 ± 129.613 MHz | 0.0804158% | 4607.01 | model | fail | -213.46 | -208.81 |
+| freq.5_3P2-6_3D2 | 743 252 960(2) MHz | 7.46077e8 ± 2999.27 MHz | 0.379982% | 941.638 | model | fail | 93070941.78 | 101.40 |
+| freq.5_3P2-6_3D3 | 743 621 808(5) MHz | 7.43622e8 ± 129.037 MHz | 4.14575e-5% | 2.38735 | model | pass | 62.62 | 68.69 |
 
 ## magic_wavelength
 
@@ -106,46 +106,46 @@
 
 | Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
 | --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| level.13_3S1 | 1 341 500 517 MHz | 1.34150e9 ± 90.0160 MHz | 2.46644e-5% | 3.65324 | fitted_input | fail | -0.05 | n/a |
-| level.14_1D2 | 1 353 661 576 MHz | 1.35366e9 ± 153.843 MHz | 1.20974e-6% | 0.106221 | fitted_input | pass | -0.01 | n/a |
-| level.15_1D2 | 1 356 969 526 MHz | 1.35697e9 ± 162.816 MHz | -8.03543e-6% | -0.668445 | fitted_input | pass | -0.05 | n/a |
-| level.16_1D2 | 1 359 922 783 MHz | 1.35992e9 ± 156.014 MHz | -8.48157e-6% | -0.737798 | fitted_input | pass | 0.04 | n/a |
-| level.20_3D1 | 1 366 181 658 MHz | 1.36618e9 ± 96.8405 MHz | 6.74074e-7% | 0.0945924 | fitted_input | pass | -0.01 | n/a |
-| level.20_3D2 | 1 366 249 880 MHz | 1.36625e9 ± 141.720 MHz | 9.85916e-7% | 0.0948112 | fitted_input | pass | -0.02 | n/a |
-| level.20_3S1 | 1 365 113 813 MHz | 1.36511e9 ± 89.9941 MHz | 6.18790e-5% | 9.32896 | fitted_input | fail | -0.22 | n/a |
-| level.30_3D1 | 1 372 614 826 MHz | 1.37261e9 ± 90.7345 MHz | -1.21490e-6% | -0.182681 | fitted_input | pass | 0.25 | n/a |
-| level.30_3D2 | 1 372 622 055 MHz | 1.37262e9 ± 122.290 MHz | -5.33195e-7% | -0.0596484 | fitted_input | pass | 0.58 | n/a |
-| level.30_3S1 | 1 372 373 187 MHz | 1.37237e9 ± 89.9893 MHz | 1.67300e-5% | 2.53579 | fitted_input | pass | -0.12 | n/a |
-| level.40_3S1 | 1 374 560 698 MHz | 1.37456e9 ± 89.9883 MHz | 6.70763e-6% | 1.01831 | fitted_input | pass | 0.17 | n/a |
-| level.50_3D1 | 1 375 544 238 MHz | 1.37554e9 ± 90.0926 MHz | -1.84748e-6% | -0.280353 | fitted_input | pass | -0.65 | n/a |
-| level.50_3D2 | 1 375 545 219 MHz | 1.37555e9 ± 120.274 MHz | -1.97932e-6% | -0.225591 | fitted_input | pass | -0.76 | n/a |
-| level.50_3S1 | 1 375 499 653 MHz | 1.37550e9 ± 89.9880 MHz | 2.91730e-6% | 0.443192 | fitted_input | pass | -0.37 | n/a |
+| level.13_3S1 | 1 341 500 517 MHz | 1.34150e9 ± 90.0160 MHz | 2.46644e-5% | 3.65324 | fitted_input | fail | -0.05 | 31.30 |
+| level.14_1D2 | 1 353 661 576 MHz | 1.35366e9 ± 153.843 MHz | 1.20974e-6% | 0.106221 | fitted_input | pass | -0.01 | -33.86 |
+| level.15_1D2 | 1 356 969 526 MHz | 1.35697e9 ± 162.816 MHz | -8.03543e-6% | -0.668445 | fitted_input | pass | -0.05 | -34.60 |
+| level.16_1D2 | 1 359 922 783 MHz | 1.35992e9 ± 156.014 MHz | -8.48157e-6% | -0.737798 | fitted_input | pass | 0.04 | -3784.87 |
+| level.20_3D1 | 1 366 181 658 MHz | 1.36618e9 ± 96.8405 MHz | 6.74074e-7% | 0.0945924 | fitted_input | pass | -0.01 | -1925.19 |
+| level.20_3D2 | 1 366 249 880 MHz | 1.36625e9 ± 141.720 MHz | 9.85916e-7% | 0.0948112 | fitted_input | pass | -0.02 | -2525.44 |
+| level.20_3S1 | 1 365 113 813 MHz | 1.36511e9 ± 89.9941 MHz | 6.18790e-5% | 9.32896 | fitted_input | fail | -0.22 | -653.98 |
+| level.30_3D1 | 1 372 614 826 MHz | 1.37261e9 ± 90.7345 MHz | -1.21490e-6% | -0.182681 | fitted_input | pass | 0.25 | -653.40 |
+| level.30_3D2 | 1 372 622 055 MHz | 1.37262e9 ± 122.290 MHz | -5.33195e-7% | -0.0596484 | fitted_input | pass | 0.58 | -650.94 |
+| level.30_3S1 | 1 372 373 187 MHz | 1.37237e9 ± 89.9893 MHz | 1.67300e-5% | 2.53579 | fitted_input | pass | -0.12 | -653.69 |
+| level.40_3S1 | 1 374 560 698 MHz | 1.37456e9 ± 89.9883 MHz | 6.70763e-6% | 1.01831 | fitted_input | pass | 0.17 | -653.37 |
+| level.50_3D1 | 1 375 544 238 MHz | 1.37554e9 ± 90.0926 MHz | -1.84748e-6% | -0.280353 | fitted_input | pass | -0.65 | -654.21 |
+| level.50_3D2 | 1 375 545 219 MHz | 1.37555e9 ± 120.274 MHz | -1.97932e-6% | -0.225591 | fitted_input | pass | -0.76 | -654.18 |
+| level.50_3S1 | 1 375 499 653 MHz | 1.37550e9 ± 89.9880 MHz | 2.91730e-6% | 0.443192 | fitted_input | pass | -0.37 | -653.91 |
 
 ## rydberg_lifetime
 
 | Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
 | --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| rydberg_lifetime.19_1D2 | 880 +- 30 ns | 8195.01 ± 363.564 ns | 831.251% | 20.0522 | model | fail | n/a | n/a |
-| rydberg_lifetime.20_1S0 | 3.1 +- 0.1 us | 3.83547 ± 0.188134 us | 23.7249% | 3.45195 | model | fail | -18.53 | n/a |
-| rydberg_lifetime.35_3S1 | 7.5(44) us | 21.8209 ± 0.913734 us | 190.945% | 3.18676 | model | info | -1.11 | n/a |
+| rydberg_lifetime.19_1D2 | 880 +- 30 ns | 8195.01 ± 363.564 ns | 831.251% | 20.0522 | model | fail | n/a | 239.67 |
+| rydberg_lifetime.20_1S0 | 3.1 +- 0.1 us | 3.83547 ± 0.188134 us | 23.7249% | 3.45195 | model | fail | -18.53 | 10.49 |
+| rydberg_lifetime.35_3S1 | 7.5(44) us | 21.8209 ± 0.913734 us | 190.945% | 3.18676 | model | info | -1.11 | 2.41 |
 | rydberg_lifetime.84Sr.38_3S1 | 21(1) us | 27.5220 ± 1.13264 us | 31.0570% | 4.31656 | model | fail | n/a | n/a |
 
 ## transition_frequency
 
 | Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
 | --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| sr88.other_transition_energy.5s2_1s0-5s5p_1p1 | 2.6902662(12) eV | 2.69027 ± 5.26313e-7 eV | -3.79717e-5% | -0.779595 | fugu CLI model | pass | 0.08 | n/a |
-| sr88.other_transition_energy.5s2_1s0-5s5p_3p0 | 1.7751446488980402(4) eV | 1.77514 ± 5.26313e-7 eV | -1.12336e-6% | -0.0378887 | fugu CLI model | pass | -50045408.37 | n/a |
-| sr88.other_transition_energy.5s2_1s0-5s5p_3p1 | 1.79830875068(4) eV | 1.79831 ± 5.26313e-7 eV | -2.92432e-5% | -0.999183 | fugu CLI model | pass | -13149.01 | n/a |
-| sr88.other_transition_energy.5s2_1s0-5s5p_3p2 | 1.847184573571(8) eV | 1.84718 ± 5.26313e-7 eV | -2.24084e-5% | -0.786462 | fugu CLI model | pass | -51750.63 | n/a |
-| sr88.other_transition_energy.5s5p_3p0-5s6s_3s1 | 1.825205603(3) eV | 1.82520 ± 5.26313e-7 eV | -6.78317e-5% | -2.35231 | fugu CLI model | pass | -412.72 | n/a |
-| sr88.other_transition_energy.5s5p_3p1-5s6s_3s1 | 1.802041505(2) eV | 1.80204 ± 5.26313e-7 eV | -4.08375e-5% | -1.39823 | fugu CLI model | pass | -367.99 | n/a |
-| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_1p1 | 21698.460(9) cm^-1 | 21698.5 ± 0.00424500 cm^-1 | -3.68690e-5% | -0.803949 | fugu CLI model | pass | 0.11 | n/a |
-| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p0 | 14317.507160837482(3) cm^-1 | 14317.5 ± 0.00424500 cm^-1 | -1.12336e-6% | -0.0378887 | fugu CLI model | pass | -53819125.24 | n/a |
-| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p1 | 14504.3382415(3) cm^-1 | 14504.3 ± 0.00424500 cm^-1 | -2.92430e-5% | -0.999176 | fugu CLI model | pass | -14140.43 | n/a |
-| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p2 | 14898.54833853(7) cm^-1 | 14898.5 ± 0.00424500 cm^-1 | -2.24084e-5% | -0.786462 | fugu CLI model | pass | -47702.50 | n/a |
-| sr88.other_wavenumber_vacuum.5s5p_3p0-5s6s_3s1 | 14721.27599(2) cm^-1 | 14721.3 ± 0.00424500 cm^-1 | -6.78610e-5% | -2.35333 | fugu CLI model | pass | -499.53 | n/a |
-| sr88.other_wavenumber_vacuum.5s5p_3p1-5s6s_3s1 | 14534.444933(17) cm^-1 | 14534.4 ± 0.00424500 cm^-1 | -4.08203e-5% | -1.39763 | fugu CLI model | pass | -349.04 | n/a |
+| sr88.other_transition_energy.5s2_1s0-5s5p_1p1 | 2.6902662(12) eV | 2.69027 ± 5.26313e-7 eV | -3.79717e-5% | -0.779595 | fugu CLI model | pass | 0.08 | -0.85 |
+| sr88.other_transition_energy.5s2_1s0-5s5p_3p0 | 1.7751446488980402(4) eV | 1.77514 ± 5.26313e-7 eV | -1.12336e-6% | -0.0378887 | fugu CLI model | pass | -50045408.37 | -41549111.37 |
+| sr88.other_transition_energy.5s2_1s0-5s5p_3p1 | 1.79830875068(4) eV | 1.79831 ± 5.26313e-7 eV | -2.92432e-5% | -0.999183 | fugu CLI model | pass | -13149.01 | -13367.63 |
+| sr88.other_transition_energy.5s2_1s0-5s5p_3p2 | 1.847184573571(8) eV | 1.84718 ± 5.26313e-7 eV | -2.24084e-5% | -0.786462 | fugu CLI model | pass | -51750.63 | -51062.43 |
+| sr88.other_transition_energy.5s5p_3p0-5s6s_3s1 | 1.825205603(3) eV | 1.82520 ± 5.26313e-7 eV | -6.78317e-5% | -2.35231 | fugu CLI model | pass | -412.72 | -414.90 |
+| sr88.other_transition_energy.5s5p_3p1-5s6s_3s1 | 1.802041505(2) eV | 1.80204 ± 5.26313e-7 eV | -4.08375e-5% | -1.39823 | fugu CLI model | pass | -367.99 | -365.19 |
+| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_1p1 | 21698.460(9) cm^-1 | 21698.5 ± 0.00424500 cm^-1 | -3.68690e-5% | -0.803949 | fugu CLI model | pass | 0.11 | -0.88 |
+| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p0 | 14317.507160837482(3) cm^-1 | 14317.5 ± 0.00424500 cm^-1 | -1.12336e-6% | -0.0378887 | fugu CLI model | pass | -53819125.24 | -44682157.75 |
+| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p1 | 14504.3382415(3) cm^-1 | 14504.3 ± 0.00424500 cm^-1 | -2.92430e-5% | -0.999176 | fugu CLI model | pass | -14140.43 | -14375.53 |
+| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p2 | 14898.54833853(7) cm^-1 | 14898.5 ± 0.00424500 cm^-1 | -2.24084e-5% | -0.786462 | fugu CLI model | pass | -47702.50 | -47068.14 |
+| sr88.other_wavenumber_vacuum.5s5p_3p0-5s6s_3s1 | 14721.27599(2) cm^-1 | 14721.3 ± 0.00424500 cm^-1 | -6.78610e-5% | -2.35333 | fugu CLI model | pass | -499.53 | -502.17 |
+| sr88.other_wavenumber_vacuum.5s5p_3p1-5s6s_3s1 | 14534.444933(17) cm^-1 | 14534.4 ± 0.00424500 cm^-1 | -4.08203e-5% | -1.39763 | fugu CLI model | pass | -349.04 | -346.38 |
 | sr88.transition_frequency.5s123f_1f3-5s126d_1d2.fields2021 | 2486.8 MHz | n/a | n/a | n/a | fugu CLI model | no_answer | 3.40 | n/a |
 | sr88.transition_frequency.5s125p_1p1-5s125f_1f3.fields2021 | 9216.5 MHz | 9217.04 ± 127.262 MHz | 0.00583046% | 0.00422238 | fugu CLI model | pass | -37.29 | n/a |
 | sr88.transition_frequency.5s137f_1f3-5s141d_1d2.fields2021 | 4297.0 MHz | n/a | n/a | n/a | fugu CLI model | no_answer | 2.25 | n/a |

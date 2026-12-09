@@ -11,8 +11,9 @@
     "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
     "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
     "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
-    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
-    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "State assignment": "match the mapped labels and check the isotope at the reference precision",
+    "PairInteraction LS terms": "Sr88 SQDT for explicit singlet and triplet labels",
+    "PairInteraction MQDT": "unique state within 0.25 cm^-1 of the fugu level at the same n, l and J (or allowed F); for effective-n labels, use the same l and F, nu within 0.01, and energy within 0.01 cm^-1",
     "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
     "Scoring": "comparison cells only display (value - reference) / reference sigma"
   },
@@ -25,7 +26,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "reason": "no verified PairInteraction first-ionization threshold API"
       }
     },
     "k39.level_energy.100p1_2.peper2019": {
@@ -35,8 +36,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34998.42431754607,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.100p3_2.peper2019": {
@@ -46,8 +48,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34998.42502109515,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.22p1_2.peper2019": {
@@ -57,8 +60,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34743.11338935091,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.22p3_2.peper2019": {
@@ -68,8 +72,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34743.19327417476,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.23p3_2.peper2019": {
@@ -79,8 +84,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34767.651651153756,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.25p1_2.peper2019": {
@@ -90,8 +96,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34807.40260156772,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.25p3_2.peper2019": {
@@ -101,8 +108,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34807.455437573,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.28p1_2.peper2019": {
@@ -112,8 +120,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34850.96335201133,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.28p3_2.peper2019": {
@@ -123,8 +132,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34851.000093407,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.32p1_2.peper2019": {
@@ -134,8 +144,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34890.14609847103,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.32p3_2.peper2019": {
@@ -145,8 +156,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34890.17012608892,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.37p1_2.peper2019": {
@@ -156,8 +168,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34921.64957270985,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.37p3_2.peper2019": {
@@ -167,8 +180,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34921.66476835108,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.50p1_2.peper2019": {
@@ -178,8 +192,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34962.71812725226,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.50p3_2.peper2019": {
@@ -189,8 +204,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34962.72405904936,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.56p1_2.peper2019": {
@@ -200,8 +216,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34972.547170010934,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.56p3_2.peper2019": {
@@ -211,8 +228,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34972.55134463761,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.60p1_2.peper2019": {
@@ -222,8 +240,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34977.48271108335,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.66p1_2.peper2019": {
@@ -233,8 +252,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34983.23087793514,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.66p3_2.peper2019": {
@@ -244,8 +264,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34983.233391944974,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.70p1_2.peper2019": {
@@ -255,8 +276,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34986.250575835045,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.70p3_2.peper2019.cfgi": {
@@ -266,8 +288,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34986.25267347688,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.70p3_2.peper2019.cfgii": {
@@ -277,8 +300,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34986.25267347688,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.76p1_2.peper2019": {
@@ -288,8 +312,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34989.898584490715,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.76p3_2.peper2019": {
@@ -299,8 +324,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34989.90021385406,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.80p1_2.peper2019": {
@@ -310,8 +336,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34991.878744135254,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.80p3_2.peper2019": {
@@ -321,8 +348,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34991.88013630905,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.88p1_2.peper2019": {
@@ -332,8 +360,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34995.04498893355,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.88p3_2.peper2019": {
@@ -343,8 +372,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34995.04602870049,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.level_energy.96p1_2.peper2019": {
@@ -354,8 +384,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 34997.44002833403,
+        "unit": "cm^-1",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.lifetime.4p1_2.tiecke": {
@@ -365,8 +396,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 26.833828866519237,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (K)"
       }
     },
     "k39.lifetime.4p3_2.tiecke": {
@@ -376,8 +408,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 26.49645393344961,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (K)"
       }
     },
     "k39.lifetime.5p1_2.mills2005": {
@@ -387,8 +420,9 @@
         "basis": "ARC getStateLifetime T=0 K"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 138.52682460124677,
+        "unit": "ns",
+        "basis": "PairInteraction KetAtom.get_lifetime T=0 K (K)"
       }
     },
     "k39.transition_frequency.4s1_2-4p1_2.tiecke": {
@@ -398,8 +432,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 389.28607457919577,
+        "unit": "THz",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k39.transition_frequency.4s1_2-4p3_2.tiecke": {
@@ -409,8 +444,9 @@
         "basis": "ARC getEnergy (shipped levels/quantum defects)"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "no verified PairInteraction database key for isotope 39K"
+        "value": 391.01618593792523,
+        "unit": "THz",
+        "basis": "PairInteraction KetAtom.get_energy (K)"
       }
     },
     "k40.transition_frequency.4s1_2-4p1_2.tiecke": {
@@ -421,7 +457,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 40K"
+        "reason": "table describes 39K"
       }
     },
     "k40.transition_frequency.4s1_2-4p3_2.tiecke": {
@@ -432,7 +468,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 40K"
+        "reason": "table describes 39K"
       }
     },
     "k41.transition_frequency.4s1_2-4p1_2.tiecke": {
@@ -443,7 +479,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 41K"
+        "reason": "table describes 39K"
       }
     },
     "k41.transition_frequency.4s1_2-4p3_2.tiecke": {
@@ -454,7 +490,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 41K"
+        "reason": "table describes 39K"
       }
     }
   }

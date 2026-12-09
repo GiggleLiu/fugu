@@ -11,8 +11,9 @@
     "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
     "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
     "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
-    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
-    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "State assignment": "match the mapped labels and check the isotope at the reference precision",
+    "PairInteraction LS terms": "Sr88 SQDT for explicit singlet and triplet labels",
+    "PairInteraction MQDT": "unique state within 0.25 cm^-1 of the fugu level at the same n, l and J (or allowed F); for effective-n labels, use the same l and F, nu within 0.01, and energy within 0.01 cm^-1",
     "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
     "Scoring": "comparison cells only display (value - reference) / reference sigma"
   },
@@ -20,11 +21,11 @@
     "ca40.lifetime.4s4p_1p1.zinner2000": {
       "arc": {
         "value": null,
-        "reason": "ValueError: Quantum defects for requested state (n = 5, l = 2, j = 2.0, s=0.0) are uknown. Aborting calculation."
+        "reason": "tool calculation failed"
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 40Ca"
+        "reason": "no PairInteraction table for this species"
       }
     },
     "ca40.transition_frequency.1s0-1p1.salumbides2011": {
@@ -35,7 +36,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 40Ca"
+        "reason": "no PairInteraction table for this species"
       }
     },
     "ca40.transition_frequency.1s0-3p1.udem2001": {
@@ -46,7 +47,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 40Ca"
+        "reason": "no PairInteraction table for this species"
       }
     },
     "ca40.transition_frequency.1s0-3p1.udem2001_hggap": {
@@ -57,7 +58,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 40Ca"
+        "reason": "no PairInteraction table for this species"
       }
     },
     "ca40.transition_frequency.1s0-3p1.wilpers2007": {
@@ -68,7 +69,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 40Ca"
+        "reason": "no PairInteraction table for this species"
       }
     },
     "ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007": {
@@ -79,7 +80,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 40Ca"
+        "reason": "no PairInteraction table for this species"
       }
     },
     "ca40.transition_frequency.4s4p_3p2-4s5s_3s1.stalnaker2007": {
@@ -90,7 +91,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "no verified PairInteraction database key for isotope 40Ca"
+        "reason": "no PairInteraction table for this species"
       }
     }
   }
