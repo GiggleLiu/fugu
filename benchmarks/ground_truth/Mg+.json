@@ -1,0 +1,1019 @@
+{
+ "schema_version": 2,
+ "element": "Mg+",
+ "built": "2026-12-09",
+ "method": "Double entry. Reader 1 transcribed value, sigma and unit from the source. Reader 2 re-read each number from the source without seeing reader 1 and wrote the printed string. An uncertainty printed apart from its number has its own second reading in sigma_printed. validate.py fails if the readings disagree.",
+ "rows": [
+  {
+   "id": "mg24+.transition_frequency.3s1_2-3p1_2.batteiger2009",
+   "species": "24Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3s1/2",
+    "3p1/2"
+   ],
+   "value": 1069338342.56,
+   "sigma": 0.16,
+   "unit": "MHz",
+   "printed": "1 069 338 342.56 (16) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion, weak binding limit",
+   "convention": null,
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table I, row 24Mg+ D1, column 'This work'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "mg26+.transition_frequency.3s1_2-3p1_2.batteiger2009",
+   "species": "26Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3s1/2",
+    "3p1/2"
+   ],
+   "value": 1069341427.47,
+   "sigma": 0.16,
+   "unit": "MHz",
+   "printed": "1 069 341 427.47 (16) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion, weak binding limit",
+   "convention": null,
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table I, row 26Mg+ D1, column 'This work'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "mg24+.transition_frequency.3s1_2-3p3_2.batteiger2009",
+   "species": "24Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3s1/2",
+    "3p3/2"
+   ],
+   "value": 1072082934.33,
+   "sigma": 0.16,
+   "unit": "MHz",
+   "printed": "1 072 082 934.33 (16) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion, weak binding limit",
+   "convention": null,
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table I, row 24Mg+ D2, column 'This work'"
+   },
+   "origin": null,
+   "note": "24Mg+ D2 value is attributed in the table to ref. [22] (Herrmann et al. 2009)"
+  },
+  {
+   "id": "mg26+.transition_frequency.3s1_2-3p3_2.batteiger2009",
+   "species": "26Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3s1/2",
+    "3p3/2"
+   ],
+   "value": 1072086021.89,
+   "sigma": 0.16,
+   "unit": "MHz",
+   "printed": "1 072 086 021.89 (16) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion, weak binding limit",
+   "convention": null,
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table I, row 26Mg+ D2, column 'This work'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "mg24+.transition_frequency.3s1_2-3p3_2.herrmann2009",
+   "species": "24Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3s1/2",
+    "3p3/2"
+   ],
+   "value": 1072082934.33,
+   "sigma": 0.16,
+   "unit": "MHz",
+   "printed": "1 072 082 934.33(16) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion",
+   "convention": null,
+   "source": {
+    "citation": "Herrmann et al., Phys. Rev. Lett. 102, 013006 (2009)",
+    "identifier": "arXiv:0808.4061v2",
+    "locator": "Abstract: 'absolute frequency of the D2 transition ... 1 072 082 934.33(16) MHz'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "mg24+.lifetime.3p3_2.herrmann2009",
+   "species": "24Mg+",
+   "quantity": "lifetime",
+   "states": [
+    "3p3/2"
+   ],
+   "value": 3.84,
+   "sigma": 0.1,
+   "unit": "ns",
+   "printed": "3.84(10) ns",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Herrmann et al., Phys. Rev. Lett. 102, 013006 (2009)",
+    "identifier": "arXiv:0808.4061v2",
+    "locator": "Abstract: 'excited state lifetime to be 3.84(10) ns'"
+   },
+   "origin": null,
+   "note": "from the fitted Lorentzian linewidth 41.5(2) MHz (statistical) of the trapped-ion spectrum The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "mg24+.linewidth.3p3_2.herrmann2009",
+   "species": "24Mg+",
+   "quantity": "linewidth",
+   "states": [
+    "3p3/2"
+   ],
+   "value": 41.5,
+   "sigma": 0.2,
+   "unit": "MHz",
+   "printed": "41.5(2) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Lorentzian FWHM (Gamma/2pi)",
+   "source": {
+    "citation": "Herrmann et al., Phys. Rev. Lett. 102, 013006 (2009)",
+    "identifier": "arXiv:0808.4061v2",
+    "locator": "text p.3: 'Lorentzian and Gaussian contribution amount to 41.5(2) MHz and 11.5(3) MHz'"
+   },
+   "origin": null,
+   "note": "statistical uncertainty; method systematic 14 kHz; micromotion may overestimate width by up to 54 kHz"
+  },
+  {
+   "id": "mg24+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009",
+   "species": "24Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3s1/2",
+    "3p3/2"
+   ],
+   "value": 1072082833,
+   "sigma": 120,
+   "unit": "MHz",
+   "printed": "1 072 082 833 (120) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "Penning trap ion cloud",
+   "convention": null,
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table I, row 24Mg+ D2, column 'Drullinger et al. [27]'"
+   },
+   "origin": "Drullinger, Wineland and Bergquist (ref. [27] of Batteiger 2009)",
+   "note": "quoted by a later paper; year of the original not printed in the extracted table"
+  },
+  {
+   "id": "mg26+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009",
+   "species": "26Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3s1/2",
+    "3p3/2"
+   ],
+   "value": 1072085883,
+   "sigma": 156,
+   "unit": "MHz",
+   "printed": "1 072 085 883 (156) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "Penning trap ion cloud",
+   "convention": null,
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table I, row 26Mg+ D2, column 'Drullinger et al. [27]'"
+   },
+   "origin": "Drullinger, Wineland and Bergquist (ref. [27] of Batteiger 2009)",
+   "note": "quoted by a later paper; year of the original not printed in the extracted table"
+  },
+  {
+   "id": "mg24+.transition_frequency.3s1_2-3p1_2.pickering.via_batteiger2009",
+   "species": "24Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3s1/2",
+    "3p1/2"
+   ],
+   "value": 1069338293,
+   "sigma": 60,
+   "unit": "MHz",
+   "printed": "1 069 338 293 (60) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "hollow-cathode lamp FT spectroscopy",
+   "convention": null,
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table I, row 24Mg+ D1, column 'Pickering et al. [28]'"
+   },
+   "origin": "Pickering et al. (ref. [28] of Batteiger 2009)",
+   "note": "quoted by a later paper; Pickering gives no explicit uncertainty for the 24Mg+ component, Batteiger adopts the 60 MHz composite-line uncertainty"
+  },
+  {
+   "id": "mg24+.transition_frequency.3s1_2-3p3_2.pickering.via_batteiger2009",
+   "species": "24Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3s1/2",
+    "3p3/2"
+   ],
+   "value": 1072082862,
+   "sigma": 60,
+   "unit": "MHz",
+   "printed": "1 072 082 862 (60) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "hollow-cathode lamp FT spectroscopy",
+   "convention": null,
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table I, row 24Mg+ D2, column 'Pickering et al. [28]'"
+   },
+   "origin": "Pickering et al. (ref. [28] of Batteiger 2009)",
+   "note": "quoted by a later paper; uncertainty adopted by Batteiger as for D1"
+  },
+  {
+   "id": "mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009",
+   "species": "26Mg+",
+   "quantity": "isotope_shift",
+   "states": [
+    "3s1/2",
+    "3p1/2"
+   ],
+   "value": 3084.905,
+   "sigma": 0.093,
+   "unit": "MHz",
+   "printed": "3084.905 (93) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu^{A',A} := nu^{A'} - nu^{A}",
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table II, row delta nu 26,24 D1"
+   },
+   "origin": null,
+   "note": "difference of measured absolute frequencies; common-mode systematics removed"
+  },
+  {
+   "id": "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009",
+   "species": "26Mg+",
+   "quantity": "isotope_shift",
+   "states": [
+    "3s1/2",
+    "3p3/2"
+   ],
+   "value": 3087.560,
+   "sigma": 0.087,
+   "unit": "MHz",
+   "printed": "3087.560 (87) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu^{A',A} := nu^{A'} - nu^{A}",
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table II, row delta nu 26,24 D2"
+   },
+   "origin": null,
+   "note": "as above"
+  },
+  {
+   "id": "mg24+.transition_frequency.3p1_2-3p3_2.batteiger2009",
+   "species": "24Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3p1/2",
+    "3p3/2"
+   ],
+   "value": 2744591.767,
+   "sigma": 0.088,
+   "unit": "MHz",
+   "printed": "2 744 591.767 (88) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "fine-structure splitting",
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table II, row 24Mg+ FS"
+   },
+   "origin": null,
+   "note": "difference D2 - D1"
+  },
+  {
+   "id": "mg26+.transition_frequency.3p1_2-3p3_2.batteiger2009",
+   "species": "26Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3p1/2",
+    "3p3/2"
+   ],
+   "value": 2744594.422,
+   "sigma": 0.092,
+   "unit": "MHz",
+   "printed": "2 744 594.422 (92) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "fine-structure splitting",
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table II, row 26Mg+ FS"
+   },
+   "origin": null,
+   "note": "difference D2 - D1"
+  },
+  {
+   "id": "mg26+.isotope_shift.3p1_2-3p3_2.mg24.batteiger2009",
+   "species": "26Mg+",
+   "quantity": "isotope_shift",
+   "states": [
+    "3p1/2",
+    "3p3/2"
+   ],
+   "value": 2.66,
+   "sigma": 0.13,
+   "unit": "MHz",
+   "printed": "2.66 (13) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu^{A',A} := nu^{A'} - nu^{A} for the fine-structure splitting",
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table II, row delta nu 26,24 FS"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "mg.transition_frequency.3s1_2-3p1_2.natural.batteiger2009",
+   "species": "Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3s1/2",
+    "3p1/2"
+   ],
+   "value": 1069338844.2,
+   "sigma": 1.9,
+   "unit": "MHz",
+   "printed": "1 069 338 844.2 (1.9) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": "centre of gravity for natural isotopic abundance (24: 78.99%, 25: 10%, 26: 11.01%)",
+   "convention": null,
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table III, row 'This work', column D1"
+   },
+   "origin": null,
+   "note": "uses an estimated 25-24 isotope shift (not measured) in addition to the measured 24 and 26 frequencies"
+  },
+  {
+   "id": "mg.transition_frequency.3s1_2-3p3_2.natural.batteiger2009",
+   "species": "Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3s1/2",
+    "3p3/2"
+   ],
+   "value": 1072083436.4,
+   "sigma": 1.9,
+   "unit": "MHz",
+   "printed": "1 072 083 436.4 (1.9) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": "centre of gravity for natural isotopic abundance",
+   "convention": null,
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Table III, row 'This work', column D2"
+   },
+   "origin": null,
+   "note": "as for D1"
+  },
+  {
+   "id": "mg25+.transition_frequency.3s1_2_f3-3p3_2_f4.batteiger2009",
+   "species": "25Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3s1/2 (F=3)",
+    "3p3/2 (F=4)"
+   ],
+   "value": 1072085225,
+   "sigma": 19,
+   "unit": "MHz",
+   "printed": "1 072 085 225 (19) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+    "identifier": "arXiv:0907.0368v1",
+    "locator": "Sec. IV text: 'absolute frequency of the 3s1/2(F=3)-3p3/2(F=4) cycling transition ... 1 072 085 225 (19) MHz'"
+   },
+   "origin": null,
+   "note": "uses tabulated hyperfine constants and an estimated isotope shift; authors note it may be updated"
+  },
+  {
+   "id": "mg25+.transition_frequency.3s1_2-3p1_2.centroid.clos2014",
+   "species": "25Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3S1/2",
+    "3P1/2"
+   ],
+   "value": 1069.339957,
+   "sigma": 5e-06,
+   "unit": "THz",
+   "printed": "1 069.339 957 (5) THz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "line centroid nu_c of the hyperfine-structure manifold from 3S1/2",
+   "source": {
+    "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)",
+    "identifier": "arXiv:1402.1678v1",
+    "locator": "Table I, row 'This work', column 3P1/2"
+   },
+   "origin": null,
+   "note": "uncertainty includes statistical and systematic parts (caption); 3D5/2 by two-photon and 4P3/2 by three-photon spectroscopy"
+  },
+  {
+   "id": "mg25+.transition_frequency.3s1_2-3p3_2.centroid.clos2014",
+   "species": "25Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3S1/2",
+    "3P3/2"
+   ],
+   "value": 1072.084547,
+   "sigma": 5e-06,
+   "unit": "THz",
+   "printed": "1 072.084 547 (5) THz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "line centroid nu_c of the hyperfine-structure manifold from 3S1/2",
+   "source": {
+    "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)",
+    "identifier": "arXiv:1402.1678v1",
+    "locator": "Table I, row 'This work', column 3P3/2"
+   },
+   "origin": null,
+   "note": "uncertainty includes statistical and systematic parts (caption); 3D5/2 by two-photon and 4P3/2 by three-photon spectroscopy"
+  },
+  {
+   "id": "mg25+.transition_frequency.3s1_2-3d5_2.centroid.clos2014",
+   "species": "25Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3S1/2",
+    "3D5/2"
+   ],
+   "value": 2143.223903,
+   "sigma": 7e-06,
+   "unit": "THz",
+   "printed": "2 143.223 903 (7) THz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "line centroid nu_c of the hyperfine-structure manifold from 3S1/2",
+   "source": {
+    "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)",
+    "identifier": "arXiv:1402.1678v1",
+    "locator": "Table I, row 'This work', column 3D5/2"
+   },
+   "origin": null,
+   "note": "uncertainty includes statistical and systematic parts (caption); 3D5/2 by two-photon and 4P3/2 by three-photon spectroscopy"
+  },
+  {
+   "id": "mg25+.transition_frequency.3s1_2-4p3_2.centroid.clos2014",
+   "species": "25Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3S1/2",
+    "4P3/2"
+   ],
+   "value": 2417.829196,
+   "sigma": 1.2e-05,
+   "unit": "THz",
+   "printed": "2 417.829 196 (12) THz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "line centroid nu_c of the hyperfine-structure manifold from 3S1/2",
+   "source": {
+    "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)",
+    "identifier": "arXiv:1402.1678v1",
+    "locator": "Table I, row 'This work', column 4P3/2"
+   },
+   "origin": null,
+   "note": "uncertainty includes statistical and systematic parts (caption); 3D5/2 by two-photon and 4P3/2 by three-photon spectroscopy"
+  },
+  {
+   "id": "mg25+.transition_frequency.3s1_2-3p1_2.centroid.batteiger2009.via_clos2014",
+   "species": "25Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3S1/2",
+    "3P1/2"
+   ],
+   "value": 1069.33996,
+   "sigma": 2e-05,
+   "unit": "THz",
+   "printed": "1 069.339 96 (2) THz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "line centroid in 25Mg+",
+   "source": {
+    "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)",
+    "identifier": "arXiv:1402.1678v1",
+    "locator": "Table I, row 'Batteiger et al.', column 3P1/2"
+   },
+   "origin": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+   "note": "quoted by a later paper; Batteiger's 25Mg+ values are deduced with tabulated hyperfine constants and estimated isotope shift"
+  },
+  {
+   "id": "mg25+.transition_frequency.3s1_2-3p3_2.centroid.batteiger2009.via_clos2014",
+   "species": "25Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3S1/2",
+    "3P3/2"
+   ],
+   "value": 1072.08456,
+   "sigma": 2e-05,
+   "unit": "THz",
+   "printed": "1 072.084 56 (2) THz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "line centroid in 25Mg+",
+   "source": {
+    "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)",
+    "identifier": "arXiv:1402.1678v1",
+    "locator": "Table I, row 'Batteiger et al.', column 3P3/2"
+   },
+   "origin": "Batteiger et al., Phys. Rev. A 80, 022503 (2009)",
+   "note": "quoted by a later paper; Batteiger's 25Mg+ values are deduced with tabulated hyperfine constants and estimated isotope shift"
+  },
+  {
+   "id": "mg25+.transition_frequency.3s1_2-3d5_2.centroid.martin.via_clos2014",
+   "species": "25Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3S1/2",
+    "3D5/2"
+   ],
+   "value": 2143.2220,
+   "sigma": 0.0015,
+   "unit": "THz",
+   "printed": "2 143.222 0 (15) THz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "line centroid in 25Mg+",
+   "source": {
+    "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)",
+    "identifier": "arXiv:1402.1678v1",
+    "locator": "Table I, row 'Martin et al.', column 3D5/2"
+   },
+   "origin": "Martin et al. (ref. [43] of Clos 2014)",
+   "note": "quoted by a later paper; whether the original is isotope-resolved is not stated by the quoting paper"
+  },
+  {
+   "id": "mg25+.transition_frequency.3s1_2-4p3_2.centroid.martin.via_clos2014",
+   "species": "25Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3S1/2",
+    "4P3/2"
+   ],
+   "value": 2417.8268,
+   "sigma": 0.0015,
+   "unit": "THz",
+   "printed": "2 417.826 8 (15) THz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "line centroid in 25Mg+",
+   "source": {
+    "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)",
+    "identifier": "arXiv:1402.1678v1",
+    "locator": "Table I, row 'Martin et al.', column 4P3/2"
+   },
+   "origin": "Martin et al. (ref. [43] of Clos 2014)",
+   "note": "quoted by a later paper; whether the original is isotope-resolved is not stated by the quoting paper"
+  },
+  {
+   "id": "mg25+.transition_frequency.3s1_2-3d5_2.centroid.goorvitch.via_clos2014",
+   "species": "25Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3S1/2",
+    "3D5/2"
+   ],
+   "value": 2143.2277,
+   "sigma": 0.0018,
+   "unit": "THz",
+   "printed": "2 143.227 7 (18) THz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "line centroid in 25Mg+",
+   "source": {
+    "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)",
+    "identifier": "arXiv:1402.1678v1",
+    "locator": "Table I, row 'Goorvitch et al.', column 3D5/2"
+   },
+   "origin": "Goorvitch et al. (ref. [44] of Clos 2014)",
+   "note": "quoted by a later paper; whether the original is isotope-resolved is not stated by the quoting paper"
+  },
+  {
+   "id": "mg25+.transition_frequency.3s1_2-4p3_2.centroid.goorvitch.via_clos2014",
+   "species": "25Mg+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3S1/2",
+    "4P3/2"
+   ],
+   "value": 2417.805,
+   "sigma": 0.01,
+   "unit": "THz",
+   "printed": "2 417.805 (10) THz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "line centroid in 25Mg+",
+   "source": {
+    "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)",
+    "identifier": "arXiv:1402.1678v1",
+    "locator": "Table I, row 'Goorvitch et al.', column 4P3/2"
+   },
+   "origin": "Goorvitch et al. (ref. [44] of Clos 2014)",
+   "note": "quoted by a later paper; whether the original is isotope-resolved is not stated by the quoting paper"
+  },
+  {
+   "id": "mg+.linewidth.3p3_2.ansbacher1989.via_clos2014.a",
+   "species": "Mg+",
+   "quantity": "linewidth",
+   "states": [
+    "3P3/2"
+   ],
+   "value": 41.8,
+   "sigma": 0.4,
+   "unit": "MHz",
+   "printed": "41.8(4) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Gamma_nat/(2 pi)",
+   "source": {
+    "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)",
+    "identifier": "arXiv:1402.1678v1",
+    "locator": "p.2: 'Gamma_nat/(2pi) = 41.8(4) MHz [34]' (for the 3S1/2-3P3/2 transition)"
+   },
+   "origin": "Ansbacher, Li and Pinnington, Phys. Lett. A 139, 165 (1989)",
+   "note": "quoted by a later paper; the same paper later prints Gamma_nat/(2pi) = 41.3(3) MHz [34] (presumably for 3P1/2); both entered, see the .b row The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "mg+.linewidth.3p1_2.ansbacher1989.via_clos2014.b",
+   "species": "Mg+",
+   "quantity": "linewidth",
+   "states": [
+    "3P1/2"
+   ],
+   "value": 41.3,
+   "sigma": 0.3,
+   "unit": "MHz",
+   "printed": "41.3(3) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Gamma_nat/(2 pi)",
+   "source": {
+    "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)",
+    "identifier": "arXiv:1402.1678v1",
+    "locator": "p.2-3: 'Voigt profile with fixed natural line width Gamma_nat/(2pi) = 41.3(3) MHz [34]'"
+   },
+   "origin": "Ansbacher, Li and Pinnington, Phys. Lett. A 139, 165 (1989)",
+   "note": "quoted by a later paper; the sentence refers to the |up> to 3P1/2 |3,0> resonance fit The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "mg25+.hyperfine_splitting.2s1_2.brewer2019",
+   "species": "25Mg+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 1788762752.85,
+   "sigma": 0.13,
+   "unit": "Hz",
+   "printed": "1 788 762 752.85(13) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "unperturbed (zero field)",
+   "convention": "Delta W/h",
+   "source": {
+    "citation": "Brewer et al., Phys. Rev. A 100, 013409 (2019)",
+    "identifier": "arXiv:1903.04661v2",
+    "locator": "Abstract; Sec. IV: 'Delta W/h = 1 788 762 752.85(13) Hz'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "mg25+.hyperfine_constant.2s1_2.a.brewer2019",
+   "species": "25Mg+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "2S1/2"
+   ],
+   "value": -596254250.949,
+   "sigma": 0.045,
+   "unit": "Hz",
+   "printed": "-596 254 250.949(45) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "uncorrected A'_hfs = Delta W/(I+1/2), ignoring higher-order hyperfine effects",
+   "source": {
+    "citation": "Brewer et al., Phys. Rev. A 100, 013409 (2019)",
+    "identifier": "arXiv:1903.04661v2",
+    "locator": "Sec. IV text: 'uncorrected A'hfs = -596 254 250.949(45) Hz'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "mg25+.hyperfine_constant.2s1_2.a.itano1981.via_brewer2019",
+   "species": "25Mg+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "2S1/2"
+   ],
+   "value": -596254376,
+   "sigma": 54,
+   "unit": "Hz",
+   "printed": "-596 254 376(54) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "Penning trap, B about 1 T",
+   "convention": "A'_hfs",
+   "source": {
+    "citation": "Brewer et al., Phys. Rev. A 100, 013409 (2019)",
+    "identifier": "arXiv:1903.04661v2",
+    "locator": "Sec. IV text"
+   },
+   "origin": "Itano and Wineland, Phys. Rev. A 24, 1364 (1981)",
+   "note": "quoted by a later paper; about 2 combined sigma from the rf-trap results"
+  },
+  {
+   "id": "mg25+.other_g_factor_ratio.2s1_2.itano1981.via_brewer2019",
+   "species": "25Mg+",
+   "quantity": "other:g_factor_ratio",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 9.299484,
+   "sigma": 7.5e-05,
+   "unit": "x10^-5",
+   "printed": "9.299 484(75) x10^-5",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "Penning trap",
+   "convention": "gI/gJ",
+   "source": {
+    "citation": "Brewer et al., Phys. Rev. A 100, 013409 (2019)",
+    "identifier": "arXiv:1903.04661v2",
+    "locator": "Sec. IV text"
+   },
+   "origin": "Itano and Wineland, Phys. Rev. A 24, 1364 (1981)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "mg25+.hyperfine_constant.2s1_2.a.xu2017.via_brewer2019",
+   "species": "25Mg+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "2S1/2"
+   ],
+   "value": -596254248.7,
+   "sigma": 4.2,
+   "unit": "Hz",
+   "printed": "-596 254 248.7(4.2) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "rf trap, B about 0.1 mT",
+   "convention": "A'_hfs",
+   "source": {
+    "citation": "Brewer et al., Phys. Rev. A 100, 013409 (2019)",
+    "identifier": "arXiv:1903.04661v2",
+    "locator": "Sec. IV text"
+   },
+   "origin": "Xu et al., Phys. Rev. A 96, 052507 (2017)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "mg25+.other_g_factor_ratio.2s1_2.brewer2019",
+   "species": "25Mg+",
+   "quantity": "other:g_factor_ratio",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 9.299308313,
+   "sigma": 6e-08,
+   "unit": "x10^-5",
+   "printed": "9.299 308 313(60) x10^-5",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "gI/gJ",
+   "source": {
+    "citation": "Brewer et al., Phys. Rev. A 100, 013409 (2019)",
+    "identifier": "arXiv:1903.04661v2",
+    "locator": "Abstract; Sec. IV"
+   },
+   "origin": null,
+   "note": "from this Delta W and the high-field frequency measurement of Itano and Wineland 1981"
+  },
+  {
+   "id": "mg25+.g_factor.nuclear.brewer2019",
+   "species": "25Mg+",
+   "quantity": "g_factor",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 1.86195783,
+   "sigma": 2.8e-07,
+   "unit": "x10^-4",
+   "printed": "1.861 957 83(28) x10^-4",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "nuclear g-factor gI",
+   "source": {
+    "citation": "Brewer et al., Phys. Rev. A 100, 013409 (2019)",
+    "identifier": "arXiv:1903.04661v2",
+    "locator": "Sec. IV text: 'gI = 1.861 957 83(28) x 10^-4'"
+   },
+   "origin": null,
+   "note": "uses gJ from ref. [24] (Bollinger et al., Bull. Am. Phys. Soc. 37, 1117 (1992)); nature of that value not stated, theory_input set true; the abstract prints 1.861 957 82(28) x 10^-4, differing in the last digit"
+  },
+  {
+   "id": "mg+.lifetime.3p1_2.ansbacher1989.via_kaur2020",
+   "species": "Mg+",
+   "quantity": "lifetime",
+   "states": [
+    "3P1/2"
+   ],
+   "value": 3.854,
+   "sigma": 0.03,
+   "unit": "x10^-9 s",
+   "printed": "3.854 +- 0.030 x10^-9 s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kaur, Dar, Sahoo and Arora, arXiv:2009.14179 (2020) (prepared for At. Data Nucl. Data Tables)",
+    "identifier": "arXiv:2009.14179v1",
+    "locator": "Table P, row 3P1/2, Experiment column, entry [73]"
+   },
+   "origin": "Ansbacher and Pinnington, Phys. Lett. A 139, 165 (1989)",
+   "note": "quoted by a later paper (theory compilation); Clos et al. 2014 cite Ansbacher, Li and Pinnington for the same work"
+  },
+  {
+   "id": "mg+.lifetime.3p3_2.ansbacher1989.via_kaur2020",
+   "species": "Mg+",
+   "quantity": "lifetime",
+   "states": [
+    "3P3/2"
+   ],
+   "value": 3.810,
+   "sigma": 0.04,
+   "unit": "x10^-9 s",
+   "printed": "3.810 +- 0.040 x10^-9 s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kaur, Dar, Sahoo and Arora, arXiv:2009.14179 (2020) (prepared for At. Data Nucl. Data Tables)",
+    "identifier": "arXiv:2009.14179v1",
+    "locator": "Table P, row 3P3/2, Experiment column, entry [73]"
+   },
+   "origin": "Ansbacher and Pinnington, Phys. Lett. A 139, 165 (1989)",
+   "note": "quoted by a later paper (theory compilation); Clos et al. 2014 cite Ansbacher, Li and Pinnington for the same work"
+  },
+  {
+   "id": "mg+.lifetime.3p3_2.smith1966.via_kaur2020",
+   "species": "Mg+",
+   "quantity": "lifetime",
+   "states": [
+    "3P3/2"
+   ],
+   "value": 3.67,
+   "sigma": 0.18,
+   "unit": "x10^-9 s",
+   "printed": "3.67 +- 0.18 x10^-9 s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kaur, Dar, Sahoo and Arora, arXiv:2009.14179 (2020) (prepared for At. Data Nucl. Data Tables)",
+    "identifier": "arXiv:2009.14179v1",
+    "locator": "Table P, row 3P3/2, Experiment column, entry [51]"
+   },
+   "origin": "Smith and Gallagher, Phys. Rev. 145, 26 (1966)",
+   "note": "quoted by a later paper (theory compilation); Clos et al. 2014 cite Ansbacher, Li and Pinnington for the same work; Hanle effect"
+  }
+ ]
+}

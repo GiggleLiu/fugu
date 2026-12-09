@@ -1,0 +1,1020 @@
+{
+ "schema_version": 2,
+ "element": "Be+",
+ "built": "2026-12-09",
+ "method": "Double entry. Reader 1 transcribed value, sigma and unit from the source. Reader 2 re-read each number from the source without seeing reader 1 and wrote the printed string. An uncertainty printed apart from its number has its own second reading in sigma_printed. validate.py fails if the readings disagree.",
+ "rows": [
+  {
+   "id": "be7+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "species": "7Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P1/2"
+   ],
+   "value": 957150316.2,
+   "sigma": 1.204,
+   "unit": "MHz",
+   "printed": "957 150 316.2 (0.8) (0.9) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "rest-frame centre of gravity (hyperfine-free for odd isotopes)",
+   "convention": null,
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 4, isotope 7Be, row 'I', column nu_0 D1"
+   },
+   "origin": null,
+   "note": "collinear/anticollinear laser spectroscopy at ISOLDE; printed '(0.8) (0.9)': first = statistical, second = total; total used as sigma sigma is the quadrature sum of the two printed parts (reader 1 entered 0.9)."
+  },
+  {
+   "id": "be7+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "species": "7Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P3/2"
+   ],
+   "value": 957347374.5,
+   "sigma": 1.421,
+   "unit": "MHz",
+   "printed": "957 347 374.5 (0.9) (1.1) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "rest-frame centre of gravity (hyperfine-free for odd isotopes)",
+   "convention": null,
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 4, isotope 7Be, row 'I', column nu_0 D2"
+   },
+   "origin": null,
+   "note": "collinear/anticollinear laser spectroscopy at ISOLDE; printed '(0.9) (1.1)': first = statistical, second = total; total used as sigma sigma is the quadrature sum of the two printed parts (reader 1 entered 1.1)."
+  },
+  {
+   "id": "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "species": "9Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P1/2"
+   ],
+   "value": 957199553.28,
+   "sigma": 0.5337,
+   "unit": "MHz",
+   "printed": "957 199 553.28 (0.12)(0.52) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "rest-frame centre of gravity (hyperfine-free for odd isotopes)",
+   "convention": null,
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 4, isotope 9Be, row 'comb.', column nu_0 D1"
+   },
+   "origin": null,
+   "note": "collinear/anticollinear laser spectroscopy at ISOLDE; printed '(0.12) (0.52)': first = statistical, second = total; total used as sigma sigma is the quadrature sum of the two printed parts (reader 1 entered 0.52)."
+  },
+  {
+   "id": "be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "species": "9Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P3/2"
+   ],
+   "value": 957396616.6,
+   "sigma": 2.052,
+   "unit": "MHz",
+   "printed": "957 396 616.6 (1.4)(1.5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "rest-frame centre of gravity (hyperfine-free for odd isotopes)",
+   "convention": null,
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 4, isotope 9Be, row 'I', column nu_0 D2"
+   },
+   "origin": null,
+   "note": "collinear/anticollinear laser spectroscopy at ISOLDE; printed '(1.4) (1.5)': first = statistical, second = total; total used as sigma sigma is the quadrature sum of the two printed parts (reader 1 entered 1.5)."
+  },
+  {
+   "id": "be10+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "species": "10Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P1/2"
+   ],
+   "value": 957216876.85,
+   "sigma": 0.7823,
+   "unit": "MHz",
+   "printed": "957 216 876.85 (0.42)(0.66) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "rest-frame centre of gravity (hyperfine-free for odd isotopes)",
+   "convention": null,
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 4, isotope 10Be, row 'comb.', column nu_0 D1"
+   },
+   "origin": null,
+   "note": "collinear/anticollinear laser spectroscopy at ISOLDE; printed '(0.42) (0.66)': first = statistical, second = total; total used as sigma sigma is the quadrature sum of the two printed parts (reader 1 entered 0.66)."
+  },
+  {
+   "id": "be10+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "species": "10Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P3/2"
+   ],
+   "value": 957413942.74,
+   "sigma": 0.8016,
+   "unit": "MHz",
+   "printed": "957 413 942.74 (0.44)(0.67) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "rest-frame centre of gravity (hyperfine-free for odd isotopes)",
+   "convention": null,
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 4, isotope 10Be, row 'comb.', column nu_0 D2"
+   },
+   "origin": null,
+   "note": "collinear/anticollinear laser spectroscopy at ISOLDE; printed '(0.44) (0.67)': first = statistical, second = total; total used as sigma sigma is the quadrature sum of the two printed parts (reader 1 entered 0.67)."
+  },
+  {
+   "id": "be11+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "species": "11Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P1/2"
+   ],
+   "value": 957231118.11,
+   "sigma": 0.5295,
+   "unit": "MHz",
+   "printed": "957 231 118.11 (0.10)(0.52) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "rest-frame centre of gravity (hyperfine-free for odd isotopes)",
+   "convention": null,
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 4, isotope 11Be, row 'comb.', column nu_0 D1"
+   },
+   "origin": null,
+   "note": "collinear/anticollinear laser spectroscopy at ISOLDE; printed '(0.10) (0.52)': first = statistical, second = total; total used as sigma sigma is the quadrature sum of the two printed parts (reader 1 entered 0.52)."
+  },
+  {
+   "id": "be11+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "species": "11Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P3/2"
+   ],
+   "value": 957428185.2,
+   "sigma": 2.193,
+   "unit": "MHz",
+   "printed": "957 428 185.2 (1.5)(1.6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "rest-frame centre of gravity (hyperfine-free for odd isotopes)",
+   "convention": null,
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 4, isotope 11Be, row 'I', column nu_0 D2"
+   },
+   "origin": null,
+   "note": "collinear/anticollinear laser spectroscopy at ISOLDE; printed '(1.5) (1.6)': first = statistical, second = total; total used as sigma sigma is the quadrature sum of the two printed parts (reader 1 entered 1.6)."
+  },
+  {
+   "id": "be12+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "species": "12Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P1/2"
+   ],
+   "value": 957242944.86,
+   "sigma": 0.6935,
+   "unit": "MHz",
+   "printed": "957 242 944.86 (0.33)(0.61) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "rest-frame centre of gravity (hyperfine-free for odd isotopes)",
+   "convention": null,
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 4, isotope 12Be, row 'II', column nu_0 D1"
+   },
+   "origin": null,
+   "note": "collinear/anticollinear laser spectroscopy at ISOLDE; printed '(0.33) (0.61)': first = statistical, second = total; total used as sigma sigma is the quadrature sum of the two printed parts (reader 1 entered 0.61)."
+  },
+  {
+   "id": "be12+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "species": "12Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P3/2"
+   ],
+   "value": 957440013.60,
+   "sigma": 0.644,
+   "unit": "MHz",
+   "printed": "957 440 013.60 (0.28)(0.58) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "rest-frame centre of gravity (hyperfine-free for odd isotopes)",
+   "convention": null,
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 4, isotope 12Be, row 'II', column nu_0 D2"
+   },
+   "origin": null,
+   "note": "collinear/anticollinear laser spectroscopy at ISOLDE; printed '(0.28) (0.58)': first = statistical, second = total; total used as sigma sigma is the quadrature sum of the two printed parts (reader 1 entered 0.58)."
+  },
+  {
+   "id": "be9+.transition_frequency.2s_2s1_2-2p_1_2.run2.krieger2016",
+   "species": "9Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P1/2"
+   ],
+   "value": 957199553.40,
+   "sigma": 0.5337,
+   "unit": "MHz",
+   "printed": "957 199 553.40 (0.12)(0.52) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 4, isotope 9Be, row 'II', column nu_0 D1"
+   },
+   "origin": null,
+   "note": "Run II alone, statistical 0.12; the combined row is entered separately sigma is the quadrature sum of the two printed parts (reader 1 entered 0.52)."
+  },
+  {
+   "id": "be9+.transition_frequency.2s_2s1_2-2p_1_2.bollinger1985.via_krieger2016",
+   "species": "9Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P1/2"
+   ],
+   "value": 957199652,
+   "sigma": 120,
+   "unit": "MHz",
+   "printed": "957 199 652 (120) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 4, isotope 9Be, row [65], column D1"
+   },
+   "origin": "Bollinger, Wells, Wineland and Itano, Phys. Rev. A 31, 2711 (1985)",
+   "note": "quoted by a later paper; disagrees with Krieger et al. by about 0.8 sigma of the old value"
+  },
+  {
+   "id": "be9+.transition_frequency.2s_2s1_2-2p_3_2.bollinger1985.via_krieger2016",
+   "species": "9Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P3/2"
+   ],
+   "value": 957396802,
+   "sigma": 135,
+   "unit": "MHz",
+   "printed": "957 396 802 (135) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 4, isotope 9Be, row [65], column D2"
+   },
+   "origin": "Bollinger, Wells, Wineland and Itano, Phys. Rev. A 31, 2711 (1985)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "be7+.isotope_shift.d1.be9.krieger2016",
+   "species": "7Be+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P1/2"
+   ],
+   "value": -49237.1,
+   "sigma": 1.1,
+   "unit": "MHz",
+   "printed": "-49 237.1 (1.1) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu_IS^{9,A} = nu(A) - nu(9)",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 5, row '7Be+ D1', column delta nu_IS"
+   },
+   "origin": null,
+   "note": "difference of measured absolute frequencies in Table 4"
+  },
+  {
+   "id": "be7+.isotope_shift.d2.be9.krieger2016",
+   "species": "7Be+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P3/2"
+   ],
+   "value": -49242.1,
+   "sigma": 1.8,
+   "unit": "MHz",
+   "printed": "-49 242.1 (1.8) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu_IS^{9,A} = nu(A) - nu(9)",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 5, row '7Be+ D2', column delta nu_IS"
+   },
+   "origin": null,
+   "note": "difference of measured absolute frequencies in Table 4"
+  },
+  {
+   "id": "be10+.isotope_shift.d1.be9.krieger2016",
+   "species": "10Be+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P1/2"
+   ],
+   "value": 17323.57,
+   "sigma": 0.84,
+   "unit": "MHz",
+   "printed": "17 323.57(84) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu_IS^{9,A} = nu(A) - nu(9)",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 5, row '10Be+ D1', column delta nu_IS"
+   },
+   "origin": null,
+   "note": "difference of measured absolute frequencies in Table 4"
+  },
+  {
+   "id": "be10+.isotope_shift.d2.be9.krieger2016",
+   "species": "10Be+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P3/2"
+   ],
+   "value": 17326.1,
+   "sigma": 1.6,
+   "unit": "MHz",
+   "printed": "17 326.1 (1.6) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu_IS^{9,A} = nu(A) - nu(9)",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 5, row '10Be+ D2', column delta nu_IS"
+   },
+   "origin": null,
+   "note": "difference of measured absolute frequencies in Table 4"
+  },
+  {
+   "id": "be11+.isotope_shift.d1.be9.krieger2016",
+   "species": "11Be+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P1/2"
+   ],
+   "value": 31564.82,
+   "sigma": 0.74,
+   "unit": "MHz",
+   "printed": "31 564.82 (74) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu_IS^{9,A} = nu(A) - nu(9)",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 5, row '11Be+ D1', column delta nu_IS"
+   },
+   "origin": null,
+   "note": "difference of measured absolute frequencies in Table 4"
+  },
+  {
+   "id": "be11+.isotope_shift.d2.be9.krieger2016",
+   "species": "11Be+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P3/2"
+   ],
+   "value": 31568.6,
+   "sigma": 2.2,
+   "unit": "MHz",
+   "printed": "31 568.6 (2.2) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu_IS^{9,A} = nu(A) - nu(9)",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 5, row '11Be+ D2', column delta nu_IS"
+   },
+   "origin": null,
+   "note": "difference of measured absolute frequencies in Table 4"
+  },
+  {
+   "id": "be12+.isotope_shift.d1.be9.krieger2016",
+   "species": "12Be+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P1/2"
+   ],
+   "value": 43391.58,
+   "sigma": 0.8,
+   "unit": "MHz",
+   "printed": "43 391.58 (80) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu_IS^{9,A} = nu(A) - nu(9)",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 5, row '12Be+ D1', column delta nu_IS"
+   },
+   "origin": null,
+   "note": "difference of measured absolute frequencies in Table 4"
+  },
+  {
+   "id": "be12+.isotope_shift.d2.be9.krieger2016",
+   "species": "12Be+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2s 2S1/2",
+    "2p 2P3/2"
+   ],
+   "value": 43397.0,
+   "sigma": 1.6,
+   "unit": "MHz",
+   "printed": "43 397.0 (1.6) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu_IS^{9,A} = nu(A) - nu(9)",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 5, row '12Be+ D2', column delta nu_IS"
+   },
+   "origin": null,
+   "note": "difference of measured absolute frequencies in Table 4"
+  },
+  {
+   "id": "be7+.transition_frequency.2p_1_2-2p_3_2.krieger2016",
+   "species": "7Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2p 2P1/2",
+    "2p 2P3/2"
+   ],
+   "value": 197058.4,
+   "sigma": 1.4,
+   "unit": "MHz",
+   "printed": "197 058.4 (1.4) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "fine-structure splitting nu(D2) - nu(D1)",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 6, row 7Be, column Delta nu_fs D2-D1"
+   },
+   "origin": null,
+   "note": "difference of measured D2 and D1 frequencies"
+  },
+  {
+   "id": "be9+.transition_frequency.2p_1_2-2p_3_2.krieger2016",
+   "species": "9Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2p 2P1/2",
+    "2p 2P3/2"
+   ],
+   "value": 197063.2,
+   "sigma": 1.6,
+   "unit": "MHz",
+   "printed": "197 063.2 (1.6) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "fine-structure splitting nu(D2) - nu(D1)",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 6, row 9Be, column Delta nu_fs D2-D1"
+   },
+   "origin": null,
+   "note": "difference of measured D2 and D1 frequencies"
+  },
+  {
+   "id": "be10+.transition_frequency.2p_1_2-2p_3_2.krieger2016",
+   "species": "10Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2p 2P1/2",
+    "2p 2P3/2"
+   ],
+   "value": 197065.3,
+   "sigma": 0.9,
+   "unit": "MHz",
+   "printed": "197 065.3 (0.9) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "fine-structure splitting nu(D2) - nu(D1)",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 6, row 10Be, column Delta nu_fs D2-D1"
+   },
+   "origin": null,
+   "note": "difference of measured D2 and D1 frequencies"
+  },
+  {
+   "id": "be11+.transition_frequency.2p_1_2-2p_3_2.krieger2016",
+   "species": "11Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2p 2P1/2",
+    "2p 2P3/2"
+   ],
+   "value": 197067.1,
+   "sigma": 1.7,
+   "unit": "MHz",
+   "printed": "197 067.1 (1.7) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "fine-structure splitting nu(D2) - nu(D1)",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 6, row 11Be, column Delta nu_fs D2-D1"
+   },
+   "origin": null,
+   "note": "difference of measured D2 and D1 frequencies"
+  },
+  {
+   "id": "be12+.transition_frequency.2p_1_2-2p_3_2.krieger2016",
+   "species": "12Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2p 2P1/2",
+    "2p 2P3/2"
+   ],
+   "value": 197068.7,
+   "sigma": 0.9,
+   "unit": "MHz",
+   "printed": "197 068.7 (0.9) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "fine-structure splitting nu(D2) - nu(D1)",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 6, row 12Be, column Delta nu_fs D2-D1"
+   },
+   "origin": null,
+   "note": "difference of measured D2 and D1 frequencies"
+  },
+  {
+   "id": "be9+.transition_frequency.2p_1_2-2p_3_2.bollinger1985.via_krieger2016",
+   "species": "9Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2p 2P1/2",
+    "2p 2P3/2"
+   ],
+   "value": 197150,
+   "sigma": 64,
+   "unit": "MHz",
+   "printed": "197 150 (64) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "fine-structure splitting",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Table 6, row '9Be a' (Bollinger et al. [65])"
+   },
+   "origin": "Bollinger, Wells, Wineland and Itano, Phys. Rev. A 31, 2711 (1985)",
+   "note": "quoted by a later paper The two readers labelled this row 'measured' and 'derived'; the more cautious label is kept. theory_input was not assessed by reader 1; set to true as the cautious default."
+  },
+  {
+   "id": "be9+.transition_frequency.2p_1_2-2p_3_2.isotope_projected.krieger2016",
+   "species": "9Be+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2p 2P1/2",
+    "2p 2P3/2"
+   ],
+   "value": 197063.47,
+   "sigma": 0.53,
+   "unit": "MHz",
+   "printed": "197 063.47 (53) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "fine-structure splitting of 9Be projected from all isotopes",
+   "source": {
+    "citation": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+    "identifier": "arXiv:1609.07655v1",
+    "locator": "Sec. 5.7 text: 'weighted mean for the isotope-projected fine structure splitting of 9Be ... 197 063.47 (53) MHz'"
+   },
+   "origin": null,
+   "note": "uses calculated splitting isotope shifts (Puchalski and Pachucki) to transfer each isotope's measured splitting to 9Be"
+  },
+  {
+   "id": "be9+.hyperfine_constant.2s1_2.a.nortershauser2009",
+   "species": "9Be+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "2s1/2"
+   ],
+   "value": -624.97,
+   "sigma": 0.04,
+   "unit": "MHz",
+   "printed": "-624.97(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A",
+   "source": {
+    "citation": "Nortershauser et al., Phys. Rev. Lett. 102, 062503 (2009)",
+    "identifier": "arXiv:0809.2607v4",
+    "locator": "Table II, row 9Be 'this', column A2s"
+   },
+   "origin": null,
+   "note": "collinear laser spectroscopy; far less precise than rf measurements"
+  },
+  {
+   "id": "be9+.hyperfine_constant.2p1_2.a.nortershauser2009",
+   "species": "9Be+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "2p1/2"
+   ],
+   "value": -118.00,
+   "sigma": 0.04,
+   "unit": "MHz",
+   "printed": "-118.00(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A",
+   "source": {
+    "citation": "Nortershauser et al., Phys. Rev. Lett. 102, 062503 (2009)",
+    "identifier": "arXiv:0809.2607v4",
+    "locator": "Table II, row 9Be 'this', column A2p"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "be9+.hyperfine_constant.2p1_2.a.bollinger1985.via_nortershauser2009",
+   "species": "9Be+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "2p1/2"
+   ],
+   "value": -118.6,
+   "sigma": 3.6,
+   "unit": "MHz",
+   "printed": "-118.6(36) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A",
+   "source": {
+    "citation": "Nortershauser et al., Phys. Rev. Lett. 102, 062503 (2009)",
+    "identifier": "arXiv:0809.2607v4",
+    "locator": "Table II, row 9Be, refs [30, 31], column A2p"
+   },
+   "origin": "Wineland, Bollinger and Itano, Phys. Rev. Lett. 50, 628 (1983) / Itano, Phys. Rev. B 27, 1906 (1983) (refs [30, 31]; which one is the source of this cell is not stated)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "be9+.hyperfine_constant.2s_2s1_2.a.b4p46t.shiga2011",
+   "species": "9Be+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "1s2 2s 2S1/2"
+   ],
+   "value": -625008837.371,
+   "sigma": 0.011,
+   "unit": "Hz",
+   "printed": "-625 008 837.371(11) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "B = 4.4609 T (includes diamagnetic shift)",
+   "convention": "A",
+   "source": {
+    "citation": "Shiga, Itano and Bollinger, Phys. Rev. A 84, 012510 (2011)",
+    "identifier": "arXiv:1106.5760v1",
+    "locator": "Abstract; Eq. (5)"
+   },
+   "origin": null,
+   "note": "Penning trap, Breit-Rabi analysis"
+  },
+  {
+   "id": "be9+.hyperfine_constant.2s_2s1_2.a0.shiga2011",
+   "species": "9Be+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "1s2 2s 2S1/2"
+   ],
+   "value": -625008837.044,
+   "sigma": 0.012,
+   "unit": "Hz",
+   "printed": "-625 008 837.044(12) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": "zero field (extrapolated)",
+   "convention": "A0, with A(B) = A0 (1 + k B^2)",
+   "source": {
+    "citation": "Shiga, Itano and Bollinger, Phys. Rev. A 84, 012510 (2011)",
+    "identifier": "arXiv:1106.5760v1",
+    "locator": "Abstract; Eq. (10a)"
+   },
+   "origin": null,
+   "note": "from a joint fit of the 4.4609 T data and low-field (0.68-0.82 T) frequencies (Table II)"
+  },
+  {
+   "id": "be9+.other_diamagnetic_coefficient.2s_2s1_2.shiga2011",
+   "species": "9Be+",
+   "quantity": "other:hyperfine_diamagnetic_coefficient",
+   "states": [
+    "1s2 2s 2S1/2"
+   ],
+   "value": 2.63,
+   "sigma": 0.18,
+   "unit": "x10^-11 T^-2",
+   "printed": "2.63(18) x10^-11 T^-2",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "k in A(B) = A0 (1 + k B^2)",
+   "source": {
+    "citation": "Shiga, Itano and Bollinger, Phys. Rev. A 84, 012510 (2011)",
+    "identifier": "arXiv:1106.5760v1",
+    "locator": "Abstract; Eq. (10b)"
+   },
+   "origin": null,
+   "note": "theory value 2.645(2) x 10^-11 T^-2 printed later in the paper"
+  },
+  {
+   "id": "be9+.other_g_factor_ratio.2s_2s1_2.shiga2011",
+   "species": "9Be+",
+   "quantity": "other:g_factor_ratio",
+   "states": [
+    "1s2 2s 2S1/2"
+   ],
+   "value": 2.1347798527,
+   "sigma": 1e-09,
+   "unit": "x10^-4",
+   "printed": "2.134 779 852 7(10) x10^-4",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "B = 4.4609 T",
+   "convention": "gI'/gJ",
+   "source": {
+    "citation": "Shiga, Itano and Bollinger, Phys. Rev. A 84, 012510 (2011)",
+    "identifier": "arXiv:1106.5760v1",
+    "locator": "Abstract; Eq. (6)"
+   },
+   "origin": null,
+   "note": "joint fit Eq. (10c) gives 2.134 779 852 0(23) x 10^-4"
+  },
+  {
+   "id": "be9+.hyperfine_constant.2s_2s1_2.a.lowfield.shiga2011",
+   "species": "9Be+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "1s2 2s 2S1/2"
+   ],
+   "value": -625008837.053,
+   "sigma": 0.011,
+   "unit": "Hz",
+   "printed": "-625 008 837.053(11) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": "low field (Table II frequencies at B = 0.677395 T and 0.819439 T)",
+   "convention": "A from Breit-Rabi with no B-dependence",
+   "source": {
+    "citation": "Shiga, Itano and Bollinger, Phys. Rev. A 84, 012510 (2011)",
+    "identifier": "arXiv:1106.5760v1",
+    "locator": "Sec. IV text: 'The frequencies given in Table II yield A = -625 008 837.053(11) Hz'"
+   },
+   "origin": null,
+   "note": "reanalysis of earlier low-field data including 1988-89 measurements The two readers labelled this row 'measured' and 'derived'; the more cautious label is kept. theory_input was not assessed by reader 1; set to true as the cautious default."
+  },
+  {
+   "id": "be9+.g_factor.2s_2s1_2.wineland1983.via_shiga2011",
+   "species": "9Be+",
+   "quantity": "g_factor",
+   "states": [
+    "1s2 2s 2S1/2"
+   ],
+   "value": 2.00226239,
+   "sigma": 3.1e-07,
+   "unit": "",
+   "printed": "2.002 262 39(31)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "gJ",
+   "source": {
+    "citation": "Shiga, Itano and Bollinger, Phys. Rev. A 84, 012510 (2011)",
+    "identifier": "arXiv:1106.5760v1",
+    "locator": "Sec. II: 'The value is gJ = 2.002 262 39(31)'"
+   },
+   "origin": "Wineland, Bollinger and Itano, Phys. Rev. Lett. 50, 628 (1983)",
+   "note": "quoted by a later paper; recomputed with the CODATA 2006 proton-electron mass ratio The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "be9+.hyperfine_constant.2s1_2.a.ao2026",
+   "species": "9Be+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "2S1/2"
+   ],
+   "value": -625.008840,
+   "sigma": 3.5e-05,
+   "unit": "MHz",
+   "printed": "-625.008 840(35) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "fields 0-0.5 mT",
+   "convention": "A",
+   "source": {
+    "citation": "Ao et al., Phys. Rev. A 113, 042822 (2026)",
+    "identifier": "arXiv:2601.14811v4",
+    "locator": "Abstract; Table II row 'Our work'"
+   },
+   "origin": null,
+   "note": "linear Paul trap; arXiv version number taken from the API listing"
+  },
+  {
+   "id": "be9+.hyperfine_constant.2s1_2.a.wineland1983.via_ao2026",
+   "species": "9Be+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "2S1/2"
+   ],
+   "value": -625.008837048,
+   "sigma": 1e-08,
+   "unit": "MHz",
+   "printed": "-625.008 837 048(10) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "B = 1.134 T",
+   "convention": "A",
+   "source": {
+    "citation": "Ao et al., Phys. Rev. A 113, 042822 (2026)",
+    "identifier": "arXiv:2601.14811v4",
+    "locator": "Table II, row 'Wineland ... (1983)'"
+   },
+   "origin": "Wineland, Bollinger and Itano, Phys. Rev. Lett. 50, 628 (1983)",
+   "note": "quoted by a later paper; Shiga 2011 describes earlier results at 0.68 T and 0.82 T, while Ao 2026 Table II lists 1.134 T for this entry"
+  },
+  {
+   "id": "be9+.hyperfine_constant.2s1_2.a.okada1998.via_ao2026",
+   "species": "9Be+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "2S1/2"
+   ],
+   "value": -625.00882,
+   "sigma": 0.00026,
+   "unit": "MHz",
+   "printed": "-625.008 82(26) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "B = 0.7 mT",
+   "convention": "A",
+   "source": {
+    "citation": "Ao et al., Phys. Rev. A 113, 042822 (2026)",
+    "identifier": "arXiv:2601.14811v4",
+    "locator": "Table II, row 'Okada ... (1998)'"
+   },
+   "origin": "Okada et al. (1998), ref. [27] of Ao 2026",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "be9+.hyperfine_constant.2s1_2.a.nakamura2002.via_ao2026",
+   "species": "9Be+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "2S1/2"
+   ],
+   "value": -625.00883523,
+   "sigma": 7.5e-07,
+   "unit": "MHz",
+   "printed": "-625.008 835 23(75) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "B = 0.47 T",
+   "convention": "A",
+   "source": {
+    "citation": "Ao et al., Phys. Rev. A 113, 042822 (2026)",
+    "identifier": "arXiv:2601.14811v4",
+    "locator": "Table II, row 'Nakamura ... (2002)'"
+   },
+   "origin": "Nakamura et al., Opt. Commun. 205, 329 (2002)",
+   "note": "quoted by a later paper"
+  }
+ ]
+}

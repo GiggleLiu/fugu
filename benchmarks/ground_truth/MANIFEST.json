@@ -1,17 +1,73 @@
 {
  "frozen": "2026-12-09",
  "files": {
+  "Ba+.json": {
+   "sha256": "a73780cf0d5767a454cb94560274f751ac554e2d70c2cfd4c77ceec6de2a0a69",
+   "rows": 154
+  },
+  "Ba.json": {
+   "sha256": "8230ee8406c2d04f9fca17366b0a68cc3ba7d708c0f124a359f116937a6aff3b",
+   "rows": 169
+  },
+  "Be+.json": {
+   "sha256": "ab02edaacbef383be00ca8f92157bc350fddd59221f4d736f63b2297aa7f2b19",
+   "rows": 41
+  },
+  "Ca+.json": {
+   "sha256": "3f0603936a949324efbc9109a0adc9f9ea971e16830aa74c1b0bacb5c512756d",
+   "rows": 168
+  },
+  "Ca.json": {
+   "sha256": "89f5c81f275edcdebf09aabdfdd4cb1533db58373e42f88441b37dabe0c15628",
+   "rows": 146
+  },
   "Cs.json": {
    "sha256": "ecefa149647e0398543bdccc8b578b60c641c28a8b92e9677d1fc6740b474b46",
    "rows": 670
+  },
+  "Fr.json": {
+   "sha256": "e796c3c0df14f6c95af3ce1daeadeea4f6f78ca13d693258bb09b531c373b341",
+   "rows": 246
+  },
+  "H.json": {
+   "sha256": "80d8d7ebe437b9c9e3a35153acc2936e5c2d27635dc306c30d9b1d2372c6e082",
+   "rows": 48
+  },
+  "K.json": {
+   "sha256": "a7ebf88f44f43046fb019f2843970f668ad6bc4580ee5548a92444888d36448f",
+   "rows": 342
+  },
+  "Li.json": {
+   "sha256": "f784c404f2f1e8b3bebee634d151a7e032076be9be26dd9082264efab625bc14",
+   "rows": 246
+  },
+  "Mg+.json": {
+   "sha256": "c8ed468f4b99a8a0f1808e811f36b52e8f5d0cb5891c791f2cfd0ac153a960c8",
+   "rows": 41
+  },
+  "Mg.json": {
+   "sha256": "cb21dd24545da1d0cd1ed553b910c1fe9f45a7ee90252b34ce73c07288c43fe9",
+   "rows": 156
+  },
+  "Na.json": {
+   "sha256": "8a6fd931d78a4f77b454ad9b921103eace39a87c15684ae5bddd204af186bbb2",
+   "rows": 343
   },
   "Rb.json": {
    "sha256": "d45d32cba4f73b03e33cd5dbc275d809c76a5a97a8077095c3860e323a8297da",
    "rows": 795
   },
+  "Sr+.json": {
+   "sha256": "b392d2476558377227762cc62acf55f700a57c894f60b6139ed6a17e08024ca8",
+   "rows": 127
+  },
   "Sr.json": {
    "sha256": "8fd4f71cb7c53ff2f08c480b89df6e7acf714c079bea5c3731e89c301c9c0a89",
    "rows": 919
+  },
+  "Yb+.json": {
+   "sha256": "c69d67e7a2a4dad9440acd09f2e727adef23eef9257188e5da44828c9042ecba",
+   "rows": 102
   },
   "Yb.json": {
    "sha256": "35f97a3b3d1214498d70c53407570ec1a31146bb3b6ef549a19cf7a81ba5e678",

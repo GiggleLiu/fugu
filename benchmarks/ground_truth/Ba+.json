@@ -1,0 +1,3792 @@
+{
+ "schema_version": 2,
+ "element": "Ba+",
+ "built": "2026-12-09",
+ "method": "Double entry. Reader 1 transcribed value, sigma and unit from the source. Reader 2 re-read each number from the source without seeing reader 1 and wrote the printed string. An uncertainty printed apart from its number has its own second reading in sigma_printed. validate.py fails if the readings disagree.",
+ "rows": [
+  {
+   "id": "ba138+.branching_ratio.6p_1_2-5d_3_2.arnold2019",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P1/2",
+    "5D3/2"
+   ],
+   "value": 0.268177,
+   "sigma": null,
+   "unit": "",
+   "printed": "0.268177 +- (37)stat - (20)sys",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "probability p of decay from 6P1/2 to 5D3/2",
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. A 100, 032503 (2019)",
+    "identifier": "arXiv:1905.06523v3",
+    "locator": "Abstract and Sec. II end: 'p = 0.268177 +- (37)stat - (20)sys'; Table II Recommended column p = 0.268177(57)"
+   },
+   "origin": null,
+   "note": "stat 0.000037 (symmetric), sys printed one-sided as -(20) i.e. -0.000020; Table II quotes 0.268177(57) (linear sum); sigma left null because the printed bounds are unequal. Differs by 12 sigma from De Munshi et al. 2015"
+  },
+  {
+   "id": "ba138+.lifetime.6p_1_2.arnold2019",
+   "species": "138Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "6P1/2"
+   ],
+   "value": 7.855,
+   "sigma": 0.01,
+   "unit": "ns",
+   "printed": "7.855(10) ns",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. A 100, 032503 (2019)",
+    "identifier": "arXiv:1905.06523v3",
+    "locator": "Sec. III first paragraph and Table II, Recommended column, row tau(6P1/2)"
+   },
+   "origin": null,
+   "note": "from measured branching ratio and <6P1/2||r||6S1/2> = 3.3251(21) a.u. of Woods et al. 2010 (Rydberg fine-structure analysis); theory_input set true because the Woods extraction is not described in this paper"
+  },
+  {
+   "id": "ba138+.reduced_e1.5d_3_2-6p_1_2.arnold2019",
+   "species": "138Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "5D3/2",
+    "6P1/2"
+   ],
+   "value": 3.0413,
+   "sigma": 0.0021,
+   "unit": "a.u.",
+   "printed": "3.0413(21) a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "absolute value of reduced matrix element <a||r||b>, atomic units",
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. A 100, 032503 (2019)",
+    "identifier": "arXiv:1905.06523v3",
+    "locator": "Sec. III first paragraph; Table II Recommended column, row <6P1/2||r||5D3/2>"
+   },
+   "origin": null,
+   "note": "from measured branching ratio with Woods et al. 2010 matrix element <6P1/2||r||6S1/2>; theory_input true as for the lifetime row"
+  },
+  {
+   "id": "ba+.reduced_e1.6s_1_2-6p_1_2.woods2010.via_arnold2019",
+   "species": "Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "6S1/2",
+    "6P1/2"
+   ],
+   "value": 3.3251,
+   "sigma": 0.0021,
+   "unit": "a.u.",
+   "printed": "3.3251(21) a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "absolute value of reduced matrix element <a||r||b>, atomic units",
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. A 100, 032503 (2019)",
+    "identifier": "arXiv:1905.06523v3",
+    "locator": "Sec. III first paragraph; Table II Recommended column, row <6P1/2||r||6S1/2>"
+   },
+   "origin": "Woods, Hanni, Lundeen and Snow, Phys. Rev. A 82, 012506 (2010)",
+   "note": "quoted by a later paper (Arnold 2019, ref. [4]); obtained from Rydberg fine-structure (RESIS) measurements in Ba and Ba+; extraction method not described in the quoting paper, theory_input set true The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ba+.reduced_e1.6s_1_2-6p_3_2.woods2010.via_arnold2019",
+   "species": "Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "6S1/2",
+    "6P3/2"
+   ],
+   "value": 4.7017,
+   "sigma": 0.0027,
+   "unit": "a.u.",
+   "printed": "4.7017(27) a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "absolute value of reduced matrix element <a||r||b>, atomic units",
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. A 100, 032503 (2019)",
+    "identifier": "arXiv:1905.06523v3",
+    "locator": "Table II Recommended column, row <6P3/2||r||6S1/2>"
+   },
+   "origin": "Woods, Hanni, Lundeen and Snow, Phys. Rev. A 82, 012506 (2010)",
+   "note": "quoted by a later paper (Arnold 2019, ref. [4]; also Zhang 2020 Sec. V); theory_input set true as above The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ba+.other_matrix_element_ratio.r0.woods2010.via_arnold2019",
+   "species": "Ba+",
+   "quantity": "other:matrix_element_ratio",
+   "states": [
+    "6P1/2",
+    "6P3/2"
+   ],
+   "value": 1.4140,
+   "sigma": 0.0017,
+   "unit": "",
+   "printed": "1.4140(17)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "R0 = <6P3/2||r||6S1/2>/<6P1/2||r||6S1/2>",
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. A 100, 032503 (2019)",
+    "identifier": "arXiv:1905.06523v3",
+    "locator": "Table II Recommended column, row R0; also Sec. III text"
+   },
+   "origin": "Woods, Hanni, Lundeen and Snow, Phys. Rev. A 82, 012506 (2010)",
+   "note": "quoted by a later paper; ratio of the two Woods 2010 matrix elements. Theory value 1.4109(2) printed next to it The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ba138+.reduced_e1.5d_3_2-6p_3_2.arnold2019",
+   "species": "138Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "5D3/2",
+    "6P3/2"
+   ],
+   "value": 1.3285,
+   "sigma": 0.0013,
+   "unit": "a.u.",
+   "printed": "1.3285(13) a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "absolute value of reduced matrix element <a||r||b>, atomic units",
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. A 100, 032503 (2019)",
+    "identifier": "arXiv:1905.06523v3",
+    "locator": "Sec. III text and Table II Recommended column, row <6P3/2||r||5D3/2>"
+   },
+   "origin": null,
+   "note": "uses calculated ratio R2 = 0.4368(3); paper calls these improved theoretical estimates; superseded by Zhang et al. 2020 value 1.33199(96)"
+  },
+  {
+   "id": "ba138+.reduced_e1.5d_5_2-6p_3_2.arnold2019",
+   "species": "138Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "5D5/2",
+    "6P3/2"
+   ],
+   "value": 4.0911,
+   "sigma": 0.0031,
+   "unit": "a.u.",
+   "printed": "4.0911(31) a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "absolute value of reduced matrix element <a||r||b>, atomic units",
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. A 100, 032503 (2019)",
+    "identifier": "arXiv:1905.06523v3",
+    "locator": "Sec. III text and Table II Recommended column, row <6P3/2||r||5D5/2>"
+   },
+   "origin": null,
+   "note": "uses calculated ratio R1 = 1.3452(4); see Zhang et al. 2020 value 4.1028(25) from measured branching fractions"
+  },
+  {
+   "id": "ba138+.lifetime.6p_3_2.arnold2019",
+   "species": "138Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "6P3/2"
+   ],
+   "value": 6.271,
+   "sigma": 0.008,
+   "unit": "ns",
+   "printed": "6.271(8) ns",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. A 100, 032503 (2019)",
+    "identifier": "arXiv:1905.06523v3",
+    "locator": "Sec. III text and Table II Recommended column, row tau(6P3/2)"
+   },
+   "origin": null,
+   "note": "uses calculated ratios R1, R2 and Woods 2010 matrix elements"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-6s_1_2.arnold2019.estimate",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P3/2",
+    "6S1/2"
+   ],
+   "value": 0.7428,
+   "sigma": 0.0006,
+   "unit": "",
+   "printed": "0.7428(6)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "probability of decay from 6P3/2 to the named state",
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. A 100, 032503 (2019)",
+    "identifier": "arXiv:1905.06523v3",
+    "locator": "Sec. III text after Table II: 'we estimate probabilities of 0.7428(6), 0.0279(1), and 0.2293(6)'"
+   },
+   "origin": null,
+   "note": "estimate from measured quantities combined with calculated matrix-element ratios; later measured directly by Zhang et al. 2020"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_3_2.arnold2019.estimate",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P3/2",
+    "5D3/2"
+   ],
+   "value": 0.0279,
+   "sigma": 0.0001,
+   "unit": "",
+   "printed": "0.0279(1)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "probability of decay from 6P3/2 to the named state",
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. A 100, 032503 (2019)",
+    "identifier": "arXiv:1905.06523v3",
+    "locator": "Sec. III text after Table II: 'we estimate probabilities of 0.7428(6), 0.0279(1), and 0.2293(6)'"
+   },
+   "origin": null,
+   "note": "estimate from measured quantities combined with calculated matrix-element ratios; later measured directly by Zhang et al. 2020"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_5_2.arnold2019.estimate",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P3/2",
+    "5D5/2"
+   ],
+   "value": 0.2293,
+   "sigma": 0.0006,
+   "unit": "",
+   "printed": "0.2293(6)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "probability of decay from 6P3/2 to the named state",
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. A 100, 032503 (2019)",
+    "identifier": "arXiv:1905.06523v3",
+    "locator": "Sec. III text after Table II: 'we estimate probabilities of 0.7428(6), 0.0279(1), and 0.2293(6)'"
+   },
+   "origin": null,
+   "note": "estimate from measured quantities combined with calculated matrix-element ratios; later measured directly by Zhang et al. 2020"
+  },
+  {
+   "id": "ba138+.other_branching_combination.p.zhang2020",
+   "species": "138Ba+",
+   "quantity": "other:branching_combination",
+   "states": [
+    "6P3/2"
+   ],
+   "value": 0.763107,
+   "sigma": 6.5e-05,
+   "unit": "",
+   "printed": "0.763107(65)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "p as defined in the paper's Eq. (1)-(2) (combination of P3/2 decay probabilities measured by the 455/585 nm pumping scheme)",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Eq. (5) and Sec. III B: 'p = 0.763107(65)'"
+   },
+   "origin": null,
+   "note": "statistical uncertainty; paper states systematics not significant at this level"
+  },
+  {
+   "id": "ba138+.other_branching_combination.q.zhang2020",
+   "species": "138Ba+",
+   "quantity": "other:branching_combination",
+   "states": [
+    "6P3/2"
+   ],
+   "value": 0.108527,
+   "sigma": 7.7e-05,
+   "unit": "",
+   "printed": "0.108527(77)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "q as defined in the paper's Eq. (1)-(2)",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Eq. (5) and Sec. III A"
+   },
+   "origin": null,
+   "note": "statistical uncertainty"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-6s_1_2.zhang2020",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P3/2",
+    "6S1/2"
+   ],
+   "value": 0.741717,
+   "sigma": 7.1e-05,
+   "unit": "",
+   "printed": "0.741717(71)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "probability of decay from 6P3/2 to the named state",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Table II, row Expt."
+   },
+   "origin": null,
+   "note": "computed from measured p and q (Eq. 5); abstract prints 0.741716(71) (differs from the Table II entry in the last digit of the value or of the uncertainty)"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_3_2.zhang2020",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P3/2",
+    "5D3/2"
+   ],
+   "value": 0.028031,
+   "sigma": 2.3e-05,
+   "unit": "",
+   "printed": "0.028031(23)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "probability of decay from 6P3/2 to the named state",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Table II, row Expt."
+   },
+   "origin": null,
+   "note": "computed from measured p and q (Eq. 5); abstract prints 0.028031(23)"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_5_2.zhang2020",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P3/2",
+    "5D5/2"
+   ],
+   "value": 0.230253,
+   "sigma": 6.2e-05,
+   "unit": "",
+   "printed": "0.230253(62)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "probability of decay from 6P3/2 to the named state",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Table II, row Expt."
+   },
+   "origin": null,
+   "note": "computed from measured p and q (Eq. 5); abstract prints 0.230253(61) (differs from the Table II entry in the last digit of the value or of the uncertainty)"
+  },
+  {
+   "id": "ba138+.lifetime.5d_5_2.zhang2020",
+   "species": "138Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 30.14,
+   "sigma": 0.4,
+   "unit": "s",
+   "printed": "30.14(40) s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "four-ion string, quantum-jump records",
+   "convention": null,
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Abstract; Sec. III D: 'tau_D = 30.14(40) s'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ba138+.reduced_e1.5d_5_2-6p_3_2.zhang2020",
+   "species": "138Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "5D5/2",
+    "6P3/2"
+   ],
+   "value": 4.1028,
+   "sigma": 0.0025,
+   "unit": "a.u.",
+   "printed": "4.1028(25) a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "absolute value of reduced matrix element <a||r||b>, atomic units",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Sec. V, Eq. (6a)"
+   },
+   "origin": null,
+   "note": "from measured branching fractions and Woods 2010 <P3/2||r||S1/2> = 4.7017(27); authors recommend doubling the uncertainty (2 sigma) for derived matrix elements"
+  },
+  {
+   "id": "ba138+.reduced_e1.5d_3_2-6p_3_2.zhang2020",
+   "species": "138Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "5D3/2",
+    "6P3/2"
+   ],
+   "value": 1.33199,
+   "sigma": 0.00096,
+   "unit": "a.u.",
+   "printed": "1.33199(96) a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "absolute value of reduced matrix element <a||r||b>, atomic units",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Sec. V, Eq. (6b)"
+   },
+   "origin": null,
+   "note": "as above; authors recommend a 2 sigma uncertainty estimate"
+  },
+  {
+   "id": "ba138+.lifetime.6p_3_2.zhang2020",
+   "species": "138Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "6P3/2"
+   ],
+   "value": 6.2615,
+   "sigma": 0.0072,
+   "unit": "ns",
+   "printed": "6.2615(72) ns",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Sec. V text after Eq. (6): 'which yields a lifetime of tau(D5/2) = 6.2615(72) ns or linewidth Gamma = 2 pi x 25.418(29) MHz'"
+   },
+   "origin": null,
+   "note": "printed as tau(D5/2) in the source, evidently a typo for the 6P3/2 lifetime (D5/2 lifetime is 30 s); authors recommend a 2 sigma uncertainty"
+  },
+  {
+   "id": "ba138+.linewidth.6p_3_2.zhang2020",
+   "species": "138Ba+",
+   "quantity": "linewidth",
+   "states": [
+    "6P3/2"
+   ],
+   "value": 25.418,
+   "sigma": 0.029,
+   "unit": "MHz",
+   "printed": "2 pi x 25.418(29) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Gamma = 2 pi x value",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Sec. V text after Eq. (6)"
+   },
+   "origin": null,
+   "note": "same derivation as lifetime row"
+  },
+  {
+   "id": "ba138+.other_matrix_element_ratio.r0.zhang2020",
+   "species": "138Ba+",
+   "quantity": "other:matrix_element_ratio",
+   "states": [
+    "6P1/2",
+    "6P3/2"
+   ],
+   "value": 1.4140,
+   "sigma": 0.0017,
+   "unit": "",
+   "printed": "1.4140(17)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "R0=<6P3/2||r||6S1/2>/<6P1/2||r||6S1/2>, R1=<6P3/2||r||5D5/2>/<6P1/2||r||5D3/2>, R2=<6P3/2||r||5D3/2>/<6P1/2||r||5D3/2> (Eq. 7)",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Table III, row R0, column Expt"
+   },
+   "origin": null,
+   "note": "from measured branching fractions (this work, Arnold 2019) and Woods 2010 matrix elements (R0)"
+  },
+  {
+   "id": "ba+.other_matrix_element_ratio.r0.zhang2020.theory",
+   "species": "Ba+",
+   "quantity": "other:matrix_element_ratio",
+   "states": [
+    "6P1/2",
+    "6P3/2"
+   ],
+   "value": 1.4109,
+   "sigma": 0.0002,
+   "unit": "",
+   "printed": "1.4109(2)",
+   "sigma_printed": null,
+   "kind": "theory",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "as in the Expt row (Eq. 7)",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Table III, row R0, column Theory"
+   },
+   "origin": null,
+   "note": "linearized coupled-cluster calculation, for information"
+  },
+  {
+   "id": "ba138+.other_matrix_element_ratio.r2_over_r1.zhang2020",
+   "species": "138Ba+",
+   "quantity": "other:matrix_element_ratio",
+   "states": [
+    "6P1/2",
+    "6P3/2"
+   ],
+   "value": 0.32466,
+   "sigma": 0.00013,
+   "unit": "",
+   "printed": "0.32466(13)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "R0=<6P3/2||r||6S1/2>/<6P1/2||r||6S1/2>, R1=<6P3/2||r||5D5/2>/<6P1/2||r||5D3/2>, R2=<6P3/2||r||5D3/2>/<6P1/2||r||5D3/2> (Eq. 7)",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Table III, row R2/R1, column Expt"
+   },
+   "origin": null,
+   "note": "from measured branching fractions (this work, Arnold 2019) and Woods 2010 matrix elements (R0)"
+  },
+  {
+   "id": "ba+.other_matrix_element_ratio.r2_over_r1.zhang2020.theory",
+   "species": "Ba+",
+   "quantity": "other:matrix_element_ratio",
+   "states": [
+    "6P1/2",
+    "6P3/2"
+   ],
+   "value": 0.32473,
+   "sigma": 0.00032,
+   "unit": "",
+   "printed": "0.32473(32)",
+   "sigma_printed": null,
+   "kind": "theory",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "as in the Expt row (Eq. 7)",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Table III, row R2/R1, column Theory"
+   },
+   "origin": null,
+   "note": "linearized coupled-cluster calculation, for information"
+  },
+  {
+   "id": "ba138+.other_matrix_element_ratio.r1_over_r0.zhang2020",
+   "species": "138Ba+",
+   "quantity": "other:matrix_element_ratio",
+   "states": [
+    "6P1/2",
+    "6P3/2"
+   ],
+   "value": 0.95406,
+   "sigma": 0.00022,
+   "unit": "",
+   "printed": "0.95406(22)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "R0=<6P3/2||r||6S1/2>/<6P1/2||r||6S1/2>, R1=<6P3/2||r||5D5/2>/<6P1/2||r||5D3/2>, R2=<6P3/2||r||5D3/2>/<6P1/2||r||5D3/2> (Eq. 7)",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Table III, row R1/R0, column Expt"
+   },
+   "origin": null,
+   "note": "from measured branching fractions (this work, Arnold 2019) and Woods 2010 matrix elements (R0)"
+  },
+  {
+   "id": "ba+.other_matrix_element_ratio.r1_over_r0.zhang2020.theory",
+   "species": "Ba+",
+   "quantity": "other:matrix_element_ratio",
+   "states": [
+    "6P1/2",
+    "6P3/2"
+   ],
+   "value": 0.95338,
+   "sigma": 0.00038,
+   "unit": "",
+   "printed": "0.95338(38)",
+   "sigma_printed": null,
+   "kind": "theory",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "as in the Expt row (Eq. 7)",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Table III, row R1/R0, column Theory"
+   },
+   "origin": null,
+   "note": "linearized coupled-cluster calculation, for information"
+  },
+  {
+   "id": "ba138+.other_matrix_element_ratio.r2_over_r0.zhang2020",
+   "species": "138Ba+",
+   "quantity": "other:matrix_element_ratio",
+   "states": [
+    "6P1/2",
+    "6P3/2"
+   ],
+   "value": 0.30974,
+   "sigma": 0.00014,
+   "unit": "",
+   "printed": "0.30974(14)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "R0=<6P3/2||r||6S1/2>/<6P1/2||r||6S1/2>, R1=<6P3/2||r||5D5/2>/<6P1/2||r||5D3/2>, R2=<6P3/2||r||5D3/2>/<6P1/2||r||5D3/2> (Eq. 7)",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Table III, row R2/R0, column Expt"
+   },
+   "origin": null,
+   "note": "from measured branching fractions (this work, Arnold 2019) and Woods 2010 matrix elements (R0)"
+  },
+  {
+   "id": "ba+.other_matrix_element_ratio.r2_over_r0.zhang2020.theory",
+   "species": "Ba+",
+   "quantity": "other:matrix_element_ratio",
+   "states": [
+    "6P1/2",
+    "6P3/2"
+   ],
+   "value": 0.30959,
+   "sigma": 0.00018,
+   "unit": "",
+   "printed": "0.30959(18)",
+   "sigma_printed": null,
+   "kind": "theory",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "as in the Expt row (Eq. 7)",
+   "source": {
+    "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)",
+    "identifier": "arXiv:2003.02263v1",
+    "locator": "Table III, row R2/R0, column Theory"
+   },
+   "origin": null,
+   "note": "linearized coupled-cluster calculation, for information"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_1_2-6s_1_2.demunshi2015",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P1/2",
+    "6S1/2"
+   ],
+   "value": 0.7304,
+   "sigma": 0.0004,
+   "unit": "",
+   "printed": "0.7304 ± 0.0004",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)",
+    "identifier": "arXiv:1411.5041v1",
+    "locator": "Table II, row |P1/2>-|S1/2>, 'this work'; text Sec. after Table II"
+   },
+   "origin": null,
+   "note": "printed as 0.7304 +- 0.0004; disagrees with Arnold et al. 2019 (1 - 0.268177) by about 12 sigma"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_1_2-5d_3_2.demunshi2015",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P1/2",
+    "5D3/2"
+   ],
+   "value": 0.2696,
+   "sigma": 0.0004,
+   "unit": "",
+   "printed": "0.2696 ± 0.0004",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)",
+    "identifier": "arXiv:1411.5041v1",
+    "locator": "Table II, row |P1/2>-|D3/2>, 'this work'"
+   },
+   "origin": null,
+   "note": "printed as 0.2696 +- 0.0004; disagrees with Arnold et al. 2019 0.268177"
+  },
+  {
+   "id": "ba138+.decay_rate.6p_1_2-6s_1_2.demunshi2015",
+   "species": "138Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "6S1/2",
+    "6P1/2"
+   ],
+   "value": 0.922,
+   "sigma": 0.009,
+   "unit": "x10^8 s^-1",
+   "printed": "0.922 ± 0.009 x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "transition probability A",
+   "source": {
+    "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)",
+    "identifier": "arXiv:1411.5041v1",
+    "locator": "Table II, row |P1/2>-|S1/2>, 'this work', column Transition probability"
+   },
+   "origin": null,
+   "note": "from measured branching fraction and 6P1/2 lifetime 7.92(8) ns of Kuske et al. 1978"
+  },
+  {
+   "id": "ba138+.decay_rate.6p_1_2-5d_3_2.demunshi2015",
+   "species": "138Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "5D3/2",
+    "6P1/2"
+   ],
+   "value": 0.3404,
+   "sigma": 0.0035,
+   "unit": "x10^8 s^-1",
+   "printed": "0.3404 ± 0.0035 x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "transition probability A",
+   "source": {
+    "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)",
+    "identifier": "arXiv:1411.5041v1",
+    "locator": "Table II, row |P1/2>-|D3/2>, 'this work', column Transition probability"
+   },
+   "origin": null,
+   "note": "from measured branching fraction and lifetime 7.92(8) ns (Kuske 1978)"
+  },
+  {
+   "id": "ba138+.reduced_e1.6s_1_2-6p_1_2.demunshi2015",
+   "species": "138Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "6S1/2",
+    "6P1/2"
+   ],
+   "value": 3.306,
+   "sigma": 0.014,
+   "unit": "a.u.",
+   "printed": "3.306 ± 0.014 a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "transition matrix element, a.u.",
+   "source": {
+    "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)",
+    "identifier": "arXiv:1411.5041v1",
+    "locator": "Table II, row |P1/2>-|S1/2>, 'this work'; abstract"
+   },
+   "origin": null,
+   "note": "from branching fraction and Kuske 1978 lifetime"
+  },
+  {
+   "id": "ba138+.reduced_e1.5d_3_2-6p_1_2.demunshi2015",
+   "species": "138Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "5D3/2",
+    "6P1/2"
+   ],
+   "value": 3.036,
+   "sigma": 0.016,
+   "unit": "a.u.",
+   "printed": "3.036 ± 0.016 a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "transition matrix element, a.u.",
+   "source": {
+    "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)",
+    "identifier": "arXiv:1411.5041v1",
+    "locator": "Table II, row |P1/2>-|D3/2>, 'this work'; abstract"
+   },
+   "origin": null,
+   "note": "from branching fraction and Kuske 1978 lifetime"
+  },
+  {
+   "id": "ba+.lifetime.6p_1_2.kuske1978.via_demunshi2015",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "6P1/2"
+   ],
+   "value": 7.92,
+   "sigma": 0.08,
+   "unit": "ns",
+   "printed": "7.92 ± 0.08 ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)",
+    "identifier": "arXiv:1411.5041v1",
+    "locator": "text before Table II: 'the best literature value of the upper state life-time, 7.92 +- 0.08 ns [22]'"
+   },
+   "origin": "Kuske, Kirchner, Wittmann, Andra and Kaiser, Phys. Lett. 64A, 377 (1978)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba+.branching_ratio.6p_1_2-6s_1_2.gallagher1967.via_demunshi2015",
+   "species": "Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P1/2",
+    "6S1/2"
+   ],
+   "value": 0.735,
+   "sigma": 0.021,
+   "unit": "",
+   "printed": "0.735 ± 0.021",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)",
+    "identifier": "arXiv:1411.5041v1",
+    "locator": "Table II, row |P1/2>-|S1/2>, Branching fraction column, reference [25]"
+   },
+   "origin": "Gallagher, Phys. Rev. 157, 24 (1967)",
+   "note": "quoted by a later paper; printed with +-"
+  },
+  {
+   "id": "ba+.branching_ratio.6p_1_2-5d_3_2.gallagher1967.via_demunshi2015",
+   "species": "Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P1/2",
+    "5D3/2"
+   ],
+   "value": 0.265,
+   "sigma": 0.021,
+   "unit": "",
+   "printed": "0.265 ± 0.021",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)",
+    "identifier": "arXiv:1411.5041v1",
+    "locator": "Table II, row |P1/2>-|D3/2>, Branching fraction column, reference [25]"
+   },
+   "origin": "Gallagher, Phys. Rev. 157, 24 (1967)",
+   "note": "quoted by a later paper; printed with +-"
+  },
+  {
+   "id": "ba+.branching_ratio.6p_1_2-6s_1_2.davidson1992.via_demunshi2015",
+   "species": "Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P1/2",
+    "6S1/2"
+   ],
+   "value": 0.756,
+   "sigma": 0.012,
+   "unit": "",
+   "printed": "0.756 ± 0.012",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)",
+    "identifier": "arXiv:1411.5041v1",
+    "locator": "Table II, row |P1/2>-|S1/2>, Branching fraction column, reference [23]"
+   },
+   "origin": "Davidson, Snoek, Volten and Donszelmann, Astron. Astrophys. 255, 457 (1992)",
+   "note": "quoted by a later paper; printed with +-"
+  },
+  {
+   "id": "ba+.branching_ratio.6p_1_2-5d_3_2.davidson1992.via_demunshi2015",
+   "species": "Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P1/2",
+    "5D3/2"
+   ],
+   "value": 0.244,
+   "sigma": 0.012,
+   "unit": "",
+   "printed": "0.244 ± 0.012",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)",
+    "identifier": "arXiv:1411.5041v1",
+    "locator": "Table II, row |P1/2>-|D3/2>, Branching fraction column, reference [23]"
+   },
+   "origin": "Davidson, Snoek, Volten and Donszelmann, Astron. Astrophys. 255, 457 (1992)",
+   "note": "quoted by a later paper; printed with +-"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-6s_1_2.dutta2016",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P3/2",
+    "6S1/2"
+   ],
+   "value": 0.7380,
+   "sigma": 0.0017,
+   "unit": "",
+   "printed": "0.7380 +- 0.0017",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Dutta et al., Sci. Rep. 6, 29772 (2016)",
+    "identifier": "arXiv:1604.01488v2",
+    "locator": "Table I, row 'Final branching fraction'"
+   },
+   "origin": null,
+   "note": "printed with +-, total (statistical and systematic); disagrees with Zhang et al. 2020 by 2-3 sigma"
+  },
+  {
+   "id": "ba138+.decay_rate.6p_3_2-6s_1_2.dutta2016",
+   "species": "138Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "6S1/2",
+    "6P3/2"
+   ],
+   "value": 1.188,
+   "sigma": 0.012,
+   "unit": "x10^8 s^-1",
+   "printed": "1.188 +- 0.012 x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "transition probability A",
+   "source": {
+    "citation": "Dutta et al., Sci. Rep. 6, 29772 (2016)",
+    "identifier": "arXiv:1604.01488v2",
+    "locator": "Table II, 'This work' rows"
+   },
+   "origin": null,
+   "note": "from measured branching fraction and 6P3/2 lifetime 6.21(06) ns (Andra et al. 1973)"
+  },
+  {
+   "id": "ba138+.reduced_e1.6s_1_2-6p_3_2.dutta2016",
+   "species": "138Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "6S1/2",
+    "6P3/2"
+   ],
+   "value": 4.709,
+   "sigma": 0.033,
+   "unit": "a.u.",
+   "printed": "4.709 +- 0.033 a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "reduced dipole matrix element R, a.u. (A = 2.0261e18 |R|^2/(g_k lambda^3))",
+   "source": {
+    "citation": "Dutta et al., Sci. Rep. 6, 29772 (2016)",
+    "identifier": "arXiv:1604.01488v2",
+    "locator": "Table II, 'This work' rows"
+   },
+   "origin": null,
+   "note": "from A and NIST wavelength"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_3_2.dutta2016",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P3/2",
+    "5D3/2"
+   ],
+   "value": 0.02862,
+   "sigma": 0.00017,
+   "unit": "",
+   "printed": "0.02862 +- 0.00017",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Dutta et al., Sci. Rep. 6, 29772 (2016)",
+    "identifier": "arXiv:1604.01488v2",
+    "locator": "Table I, row 'Final branching fraction'"
+   },
+   "origin": null,
+   "note": "printed with +-, total (statistical and systematic); disagrees with Zhang et al. 2020 by 2-3 sigma"
+  },
+  {
+   "id": "ba138+.decay_rate.6p_3_2-5d_3_2.dutta2016",
+   "species": "138Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "5D3/2",
+    "6P3/2"
+   ],
+   "value": 0.04610,
+   "sigma": 0.00053,
+   "unit": "x10^8 s^-1",
+   "printed": "0.04610 +- 0.00053 x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "transition probability A",
+   "source": {
+    "citation": "Dutta et al., Sci. Rep. 6, 29772 (2016)",
+    "identifier": "arXiv:1604.01488v2",
+    "locator": "Table II, 'This work' rows"
+   },
+   "origin": null,
+   "note": "from measured branching fraction and 6P3/2 lifetime 6.21(06) ns (Andra et al. 1973)"
+  },
+  {
+   "id": "ba138+.reduced_e1.5d_3_2-6p_3_2.dutta2016",
+   "species": "138Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "5D3/2",
+    "6P3/2"
+   ],
+   "value": 1.3517,
+   "sigma": 0.0077,
+   "unit": "a.u.",
+   "printed": "1.3517 +- 0.0077 a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "reduced dipole matrix element R, a.u. (A = 2.0261e18 |R|^2/(g_k lambda^3))",
+   "source": {
+    "citation": "Dutta et al., Sci. Rep. 6, 29772 (2016)",
+    "identifier": "arXiv:1604.01488v2",
+    "locator": "Table II, 'This work' rows"
+   },
+   "origin": null,
+   "note": "from A and NIST wavelength"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_5_2.dutta2016",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P3/2",
+    "5D5/2"
+   ],
+   "value": 0.2333,
+   "sigma": 0.0015,
+   "unit": "",
+   "printed": "0.2333 +- 0.0015",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Dutta et al., Sci. Rep. 6, 29772 (2016)",
+    "identifier": "arXiv:1604.01488v2",
+    "locator": "Table I, row 'Final branching fraction'"
+   },
+   "origin": null,
+   "note": "printed with +-, total (statistical and systematic); disagrees with Zhang et al. 2020 by 2-3 sigma"
+  },
+  {
+   "id": "ba138+.decay_rate.6p_3_2-5d_5_2.dutta2016",
+   "species": "138Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "5D5/2",
+    "6P3/2"
+   ],
+   "value": 0.3758,
+   "sigma": 0.0044,
+   "unit": "x10^8 s^-1",
+   "printed": "0.3758 +- 0.0044 x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "transition probability A",
+   "source": {
+    "citation": "Dutta et al., Sci. Rep. 6, 29772 (2016)",
+    "identifier": "arXiv:1604.01488v2",
+    "locator": "Table II, 'This work' rows"
+   },
+   "origin": null,
+   "note": "from measured branching fraction and 6P3/2 lifetime 6.21(06) ns (Andra et al. 1973)"
+  },
+  {
+   "id": "ba138+.reduced_e1.5d_5_2-6p_3_2.dutta2016",
+   "species": "138Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "5D5/2",
+    "6P3/2"
+   ],
+   "value": 4.1475,
+   "sigma": 0.0034,
+   "unit": "a.u.",
+   "printed": "4.1475 +- 0.0034 a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "reduced dipole matrix element R, a.u. (A = 2.0261e18 |R|^2/(g_k lambda^3))",
+   "source": {
+    "citation": "Dutta et al., Sci. Rep. 6, 29772 (2016)",
+    "identifier": "arXiv:1604.01488v2",
+    "locator": "Table II, 'This work' rows"
+   },
+   "origin": null,
+   "note": "from A and NIST wavelength; the printed uncertainty 0.0034 looks too small relative to the 1.2% uncertainty of A (expected ~0.024); entered as printed"
+  },
+  {
+   "id": "ba+.lifetime.6p_3_2.andra1973.via_dutta2016",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "6P3/2"
+   ],
+   "value": 6.21,
+   "sigma": 0.06,
+   "unit": "ns",
+   "printed": "6.21(06) ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Dutta et al., Sci. Rep. 6, 29772 (2016)",
+    "identifier": "arXiv:1604.01488v2",
+    "locator": "Methods text near Eq. (9): 'the best known value of tau [14] to be 6.21(06) ns'"
+   },
+   "origin": "Andra, Gaupp and Wittmann, Phys. Rev. Lett. 31, 501 (1973)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-6s_1_2.kurz2008",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P3/2",
+    "6S1/2"
+   ],
+   "value": 0.756,
+   "sigma": 0.046,
+   "unit": "",
+   "printed": "0.756 +- 0.046",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "relative strengths normalized to unity",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Abstract; Table I, column 'Rel. Strength'"
+   },
+   "origin": null,
+   "note": "printed with +-; disagrees with Zhang et al. 2020 for 5D5/2 (0.230253(62))"
+  },
+  {
+   "id": "ba138+.decay_rate.6p_3_2-6s_1_2.kurz2008",
+   "species": "138Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "6S1/2",
+    "6P3/2"
+   ],
+   "value": 0.1196,
+   "sigma": 0.002,
+   "unit": "x10^9 s^-1",
+   "printed": "0.1196 +- 0.0020 x10^9 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "transition probability A_fi",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Table I, column 'Present work A_fi x 10^9 s^-1'"
+   },
+   "origin": null,
+   "note": "from branching ratios and 6P3/2 lifetime 6.32(10) ns (Pinnington et al. 1995); the printed A uncertainty (1.7%) is smaller than the printed branching-ratio uncertainty (6%), entered as printed"
+  },
+  {
+   "id": "ba138+.reduced_e1.6s_1_2-6p_3_2.kurz2008",
+   "species": "138Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "6S1/2",
+    "6P3/2"
+   ],
+   "value": 4.720,
+   "sigma": 0.04,
+   "unit": "a.u.",
+   "printed": "4.720 +- 0.040 a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "radial/reduced dipole matrix element D, e a0",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Table I, column 'D (a.u.)'; text p.4"
+   },
+   "origin": null,
+   "note": "from A and lifetime 6.32(10) ns"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_3_2.kurz2008",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P3/2",
+    "5D3/2"
+   ],
+   "value": 0.0290,
+   "sigma": 0.0015,
+   "unit": "",
+   "printed": "0.0290 +- 0.0015",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "relative strengths normalized to unity",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Abstract; Table I, column 'Rel. Strength'"
+   },
+   "origin": null,
+   "note": "printed with +-; disagrees with Zhang et al. 2020 for 5D5/2 (0.230253(62))"
+  },
+  {
+   "id": "ba138+.decay_rate.6p_3_2-5d_3_2.kurz2008",
+   "species": "138Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "5D3/2",
+    "6P3/2"
+   ],
+   "value": 0.004589,
+   "sigma": 0.00025,
+   "unit": "x10^9 s^-1",
+   "printed": "0.004589 +- 0.00025 x10^9 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "transition probability A_fi",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Table I, column 'Present work A_fi x 10^9 s^-1'"
+   },
+   "origin": null,
+   "note": "from branching ratios and 6P3/2 lifetime 6.32(10) ns (Pinnington et al. 1995)"
+  },
+  {
+   "id": "ba138+.reduced_e1.5d_3_2-6p_3_2.kurz2008",
+   "species": "138Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "5D3/2",
+    "6P3/2"
+   ],
+   "value": 1.349,
+   "sigma": 0.036,
+   "unit": "a.u.",
+   "printed": "1.349 +- 0.036 a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "radial/reduced dipole matrix element D, e a0",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Table I, column 'D (a.u.)'; text p.4"
+   },
+   "origin": null,
+   "note": "from A and lifetime 6.32(10) ns"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_5_2.kurz2008",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "6P3/2",
+    "5D5/2"
+   ],
+   "value": 0.215,
+   "sigma": 0.0064,
+   "unit": "",
+   "printed": "0.215 +- 0.0064",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "relative strengths normalized to unity",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Abstract; Table I, column 'Rel. Strength'"
+   },
+   "origin": null,
+   "note": "printed with +-; disagrees with Zhang et al. 2020 for 5D5/2 (0.230253(62))"
+  },
+  {
+   "id": "ba138+.decay_rate.6p_3_2-5d_5_2.kurz2008",
+   "species": "138Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "5D5/2",
+    "6P3/2"
+   ],
+   "value": 0.03402,
+   "sigma": 0.00115,
+   "unit": "x10^9 s^-1",
+   "printed": "0.03402 +- 0.00115 x10^9 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "transition probability A_fi",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Table I, column 'Present work A_fi x 10^9 s^-1'"
+   },
+   "origin": null,
+   "note": "from branching ratios and 6P3/2 lifetime 6.32(10) ns (Pinnington et al. 1995)"
+  },
+  {
+   "id": "ba138+.reduced_e1.5d_5_2-6p_3_2.kurz2008",
+   "species": "138Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "5D5/2",
+    "6P3/2"
+   ],
+   "value": 3.945,
+   "sigma": 0.066,
+   "unit": "a.u.",
+   "printed": "3.945 +- 0.066 a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "radial/reduced dipole matrix element D, e a0",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Table I, column 'D (a.u.)'; text p.4"
+   },
+   "origin": null,
+   "note": "from A and lifetime 6.32(10) ns"
+  },
+  {
+   "id": "ba+.lifetime.6p_3_2.pinnington1995.via_kurz2008",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "6P3/2"
+   ],
+   "value": 6.32,
+   "sigma": 0.1,
+   "unit": "ns",
+   "printed": "6.32(10) ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "p.4 text: 'experimentally determined lifetime tau_6P3/2 = 6.32(10)ns [8]'"
+   },
+   "origin": "Pinnington, Berends and Lumsden, J. Phys. B 28, 2095 (1995)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba+.decay_rate.6p_3_2-6s_1_2.kastberg1993.via_kurz2008",
+   "species": "Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "6S1/2",
+    "6P3/2"
+   ],
+   "value": 0.106,
+   "sigma": 0.009,
+   "unit": "x10^9 s^-1",
+   "printed": "0.106 +- 0.009 x10^9 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "transition probability A_fi",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Table I, column 'Previous Experiment', entry [13]"
+   },
+   "origin": "Kastberg et al., J. Opt. Soc. Am. B 10, 1330 (1993)",
+   "note": "quoted by a later paper; printed with +-; kind of the original (measured vs derived from lifetime and branching) not stated by the quoting paper"
+  },
+  {
+   "id": "ba+.decay_rate.6p_3_2-6s_1_2.gallagher1967.via_kurz2008",
+   "species": "Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "6S1/2",
+    "6P3/2"
+   ],
+   "value": 0.118,
+   "sigma": 0.008,
+   "unit": "x10^9 s^-1",
+   "printed": "0.118 +- 0.008 x10^9 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "transition probability A_fi",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Table I, column 'Previous Experiment', entry [17]"
+   },
+   "origin": "Gallagher, Phys. Rev. 157, 24 (1967)",
+   "note": "quoted by a later paper; printed with +-; kind of the original (measured vs derived from lifetime and branching) not stated by the quoting paper"
+  },
+  {
+   "id": "ba+.decay_rate.6p_3_2-5d_3_2.kastberg1993.via_kurz2008",
+   "species": "Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "5D3/2",
+    "6P3/2"
+   ],
+   "value": 0.00469,
+   "sigma": 0.00029,
+   "unit": "x10^9 s^-1",
+   "printed": "0.00469 +- 0.00029 x10^9 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "transition probability A_fi",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Table I, column 'Previous Experiment', entry [13]"
+   },
+   "origin": "Kastberg et al., J. Opt. Soc. Am. B 10, 1330 (1993)",
+   "note": "quoted by a later paper; printed with +-; kind of the original (measured vs derived from lifetime and branching) not stated by the quoting paper"
+  },
+  {
+   "id": "ba+.decay_rate.6p_3_2-5d_3_2.gallagher1967.via_kurz2008",
+   "species": "Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "5D3/2",
+    "6P3/2"
+   ],
+   "value": 0.0048,
+   "sigma": 0.0006,
+   "unit": "x10^9 s^-1",
+   "printed": "0.0048 +- 0.0006 x10^9 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "transition probability A_fi",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Table I, column 'Previous Experiment', entry [17]"
+   },
+   "origin": "Gallagher, Phys. Rev. 157, 24 (1967)",
+   "note": "quoted by a later paper; printed with +-; kind of the original (measured vs derived from lifetime and branching) not stated by the quoting paper"
+  },
+  {
+   "id": "ba+.decay_rate.6p_3_2-5d_5_2.kastberg1993.via_kurz2008",
+   "species": "Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "5D5/2",
+    "6P3/2"
+   ],
+   "value": 0.0377,
+   "sigma": 0.0024,
+   "unit": "x10^9 s^-1",
+   "printed": "0.0377 +- 0.0024 x10^9 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "transition probability A_fi",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Table I, column 'Previous Experiment', entry [13]"
+   },
+   "origin": "Kastberg et al., J. Opt. Soc. Am. B 10, 1330 (1993)",
+   "note": "quoted by a later paper; printed with +-; kind of the original (measured vs derived from lifetime and branching) not stated by the quoting paper"
+  },
+  {
+   "id": "ba+.decay_rate.6p_3_2-5d_5_2.gallagher1967.via_kurz2008",
+   "species": "Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "5D5/2",
+    "6P3/2"
+   ],
+   "value": 0.037,
+   "sigma": 0.004,
+   "unit": "x10^9 s^-1",
+   "printed": "0.037 +- 0.004 x10^9 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "transition probability A_fi",
+   "source": {
+    "citation": "Kurz et al., Phys. Rev. A 77, 060501(R) (2008)",
+    "identifier": "arXiv:0804.4173v1",
+    "locator": "Table I, column 'Previous Experiment', entry [17]"
+   },
+   "origin": "Gallagher, Phys. Rev. 157, 24 (1967)",
+   "note": "quoted by a later paper; printed with +-; kind of the original (measured vs derived from lifetime and branching) not stated by the quoting paper"
+  },
+  {
+   "id": "ba138+.branching_ratio.5d_5_2-6s_1_2.auchter2014",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "5D5/2",
+    "6S1/2"
+   ],
+   "value": 0.846,
+   "sigma": 0.02532,
+   "unit": "",
+   "printed": "0.846(25)stat(4)sys",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "pressure < 7e-12 Torr",
+   "convention": null,
+   "source": {
+    "citation": "Auchter et al., Phys. Rev. A 90, 060501(R) (2014)",
+    "identifier": "arXiv:1409.0873v2",
+    "locator": "Abstract and Sec. III: 'q = 0.846(25)stat(4)sys'; Table I 'Relative Strength' 0.846(25)"
+   },
+   "origin": null,
+   "note": "stat 0.025, sys 0.004, no total printed in text (Table I prints 0.846(25)); the 5D5/2 -> 5D3/2 fraction is 0.154(25) in Table I sigma is the quadrature sum of the two printed parts (reader 1 entered None)."
+  },
+  {
+   "id": "ba138+.branching_ratio.5d_5_2-5d_3_2.auchter2014",
+   "species": "138Ba+",
+   "quantity": "branching_ratio",
+   "states": [
+    "5D5/2",
+    "5D3/2"
+   ],
+   "value": 0.154,
+   "sigma": 0.025,
+   "unit": "",
+   "printed": "0.154(25)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Auchter et al., Phys. Rev. A 90, 060501(R) (2014)",
+    "identifier": "arXiv:1409.0873v2",
+    "locator": "Table I, row 5D5/2 -> 5D3/2, column Relative Strength"
+   },
+   "origin": null,
+   "note": "1 - q The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ba138+.lifetime.5d_5_2.auchter2014",
+   "species": "138Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 31.2,
+   "sigma": 0.9,
+   "unit": "s",
+   "printed": "31.2(0.9) s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "pressure < 7e-12 Torr; corrected +0.1 s for background-gas quenching",
+   "convention": null,
+   "source": {
+    "citation": "Auchter et al., Phys. Rev. A 90, 060501(R) (2014)",
+    "identifier": "arXiv:1409.0873v2",
+    "locator": "Abstract; Sec. III 'we report the lifetime of the 5D5/2 level of 138Ba+ to be tau = 31.2(0.9) s'"
+   },
+   "origin": null,
+   "note": "fit value before quenching correction 31.1(0.9) s"
+  },
+  {
+   "id": "ba138+.decay_rate.5d_5_2-6s_1_2.auchter2014",
+   "species": "138Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "6S1/2",
+    "5D5/2"
+   ],
+   "value": 0.0271,
+   "sigma": 0.0015,
+   "unit": "s^-1",
+   "printed": "0.0271(15) s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "A_ki",
+   "source": {
+    "citation": "Auchter et al., Phys. Rev. A 90, 060501(R) (2014)",
+    "identifier": "arXiv:1409.0873v2",
+    "locator": "Table I and Conclusions"
+   },
+   "origin": null,
+   "note": "from branching fraction and lifetime"
+  },
+  {
+   "id": "ba138+.decay_rate.5d_5_2-5d_3_2.auchter2014",
+   "species": "138Ba+",
+   "quantity": "decay_rate",
+   "states": [
+    "5D3/2",
+    "5D5/2"
+   ],
+   "value": 0.00494,
+   "sigma": 0.00083,
+   "unit": "s^-1",
+   "printed": "0.00494(83) s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "A_ki",
+   "source": {
+    "citation": "Auchter et al., Phys. Rev. A 90, 060501(R) (2014)",
+    "identifier": "arXiv:1409.0873v2",
+    "locator": "Table I and Conclusions"
+   },
+   "origin": null,
+   "note": "from branching fraction and lifetime"
+  },
+  {
+   "id": "ba+.lifetime.5d_5_2.yu1997.via_auchter2014",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 32.3,
+   "sigma": 2.6,
+   "unit": "s",
+   "printed": "32.3(2.6) s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Auchter et al., Phys. Rev. A 90, 060501(R) (2014)",
+    "identifier": "arXiv:1409.0873v2",
+    "locator": "Conclusions: 'the previous best measurement, tau = 32.3(2.6) s [14]'"
+   },
+   "origin": "Yu, Nagourney and Dehmelt, Phys. Rev. Lett. 78, 4898 (1997)",
+   "note": "quoted by a later paper; Mohanty et al. 2015 Table 1 lists the same work as 32.3 without uncertainty"
+  },
+  {
+   "id": "ba+.lifetime.5d_5_2.mohanty2015",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 26.4,
+   "sigma": 1.7,
+   "unit": "s",
+   "printed": "26.4(1.7) s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "extrapolated to zero residual gas pressure (UHV 1e-10 mbar range)",
+   "convention": null,
+   "source": {
+    "citation": "Mohanty et al., Hyperfine Interact. (2015), DOI 10.1007/s10751-015-1161-9",
+    "identifier": "arXiv:1504.03023v1",
+    "locator": "Abstract; Sec. 4: 'tau_D5/2 = 26.4(1.7) s'"
+   },
+   "origin": null,
+   "note": "labelled preliminary by the authors; isotope not stated in abstract; disagrees with Auchter 2014 and Zhang 2020"
+  },
+  {
+   "id": "ba+.lifetime.5d_5_2.royen2007.via_mohanty2015",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 32.0,
+   "sigma": 2.9,
+   "unit": "s",
+   "printed": "32.0(2.9) s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mohanty et al., Hyperfine Interact. (2015), DOI 10.1007/s10751-015-1161-9",
+    "identifier": "arXiv:1504.03023v1",
+    "locator": "Table 1, Experiments column, row 2007 [13]"
+   },
+   "origin": "Royen, Gurell, Lundin, Norlin and Mannervik (2007), ref. [13] of Mohanty 2015",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba+.lifetime.5d_5_2.madej1990.via_mohanty2015",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 34.5,
+   "sigma": 3.5,
+   "unit": "s",
+   "printed": "34.5(3.5) s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mohanty et al., Hyperfine Interact. (2015), DOI 10.1007/s10751-015-1161-9",
+    "identifier": "arXiv:1504.03023v1",
+    "locator": "Table 1, Experiments column, row 1990 [11]"
+   },
+   "origin": "Madej and Sankey, Phys. Rev. A 41, 2621 (1990)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba+.lifetime.5d_5_2.nagourney1986.via_mohanty2015",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 32,
+   "sigma": 5,
+   "unit": "s",
+   "printed": "32(5) s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mohanty et al., Hyperfine Interact. (2015), DOI 10.1007/s10751-015-1161-9",
+    "identifier": "arXiv:1504.03023v1",
+    "locator": "Table 1, Experiments column, row 1986 [10]"
+   },
+   "origin": "Nagourney, Sandberg and Dehmelt, Phys. Rev. Lett. 56, 2797 (1986)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba+.lifetime.5d_5_2.plumelle1980.via_mohanty2015",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 47,
+   "sigma": 16,
+   "unit": "s",
+   "printed": "47(16) s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mohanty et al., Hyperfine Interact. (2015), DOI 10.1007/s10751-015-1161-9",
+    "identifier": "arXiv:1504.03023v1",
+    "locator": "Table 1, Experiments column, row 1980 [12]"
+   },
+   "origin": "Plumelle, Desaintfuscien, Duchene and Audoin (1980), ref. [12] of Mohanty 2015",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba138+.other_light_shift_ratio.6s_1_2-5d_3_2.514nm.sherman2005",
+   "species": "138Ba+",
+   "quantity": "other:light_shift_ratio",
+   "states": [
+    "6S1/2",
+    "5D3/2"
+   ],
+   "value": -11.494,
+   "sigma": 0.013,
+   "unit": "",
+   "printed": "-11.494(13)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "light-shift laser at 514.531 nm, circular polarization",
+   "convention": "R = Delta_S/Delta_D, ratio of vector light shifts of the m = +-1/2 splittings of 6S1/2 and 5D3/2",
+   "source": {
+    "citation": "Sherman et al., Phys. Rev. Lett. 94, 243001 (2005)",
+    "identifier": "arXiv:physics/0502113v1",
+    "locator": "Abstract; final result paragraph"
+   },
+   "origin": null,
+   "note": "isotope: experiment on the I = 0 isotope (138Ba+ per thesis 0907.0459); also quoted in Sherman 2008"
+  },
+  {
+   "id": "ba138+.other_light_shift_ratio.6s_1_2-5d_3_2.1111nm.sherman2008",
+   "species": "138Ba+",
+   "quantity": "other:light_shift_ratio",
+   "states": [
+    "6S1/2",
+    "5D3/2"
+   ],
+   "value": 0.4176,
+   "sigma": 0.0008,
+   "unit": "",
+   "printed": "+0.4176(8)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "light-shift laser at 1111.68 nm, circular polarization",
+   "convention": "R = Delta_S/Delta_D as above",
+   "source": {
+    "citation": "Sherman, Andalkar, Nagourney and Fortson, Phys. Rev. A 78, 052514 (2008)",
+    "identifier": "arXiv:0808.1826v1",
+    "locator": "Abstract and Sec. V: 'R(1111.68 nm) = +0.4176(8)'"
+   },
+   "origin": null,
+   "note": "printed with explicit + sign"
+  },
+  {
+   "id": "ba+.reduced_e1.5d_3_2-6p_1_2.sherman2008",
+   "species": "Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "5D3/2",
+    "6P1/2"
+   ],
+   "value": 3.14,
+   "sigma": 0.08,
+   "unit": "e a0",
+   "printed": "3.14(8) ea0",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "|<5D3/2||er||6P1/2>|",
+   "source": {
+    "citation": "Sherman, Andalkar, Nagourney and Fortson, Phys. Rev. A 78, 052514 (2008)",
+    "identifier": "arXiv:0808.1826v1",
+    "locator": "Sec. VII"
+   },
+   "origin": null,
+   "note": "from the two light-shift ratios using calculated literature matrix elements (Gopakumar et al.) for the other terms"
+  },
+  {
+   "id": "ba+.reduced_e1.5d_3_2-4f_5_2.sherman2008",
+   "species": "Ba+",
+   "quantity": "reduced_e1",
+   "states": [
+    "5D3/2",
+    "4F5/2"
+   ],
+   "value": 4.36,
+   "sigma": 0.36,
+   "unit": "e a0",
+   "printed": "4.36(36) ea0",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "|<5D3/2||er||4F5/2>|",
+   "source": {
+    "citation": "Sherman, Andalkar, Nagourney and Fortson, Phys. Rev. A 78, 052514 (2008)",
+    "identifier": "arXiv:0808.1826v1",
+    "locator": "Sec. VII"
+   },
+   "origin": null,
+   "note": "as above"
+  },
+  {
+   "id": "ba138+.transition_frequency.6s_2s1_2-5d_2d5_2.arnold2020",
+   "species": "138Ba+",
+   "quantity": "transition_frequency",
+   "states": [
+    "6s 2S1/2",
+    "5d 2D5/2"
+   ],
+   "value": 170126432449333.31,
+   "sigma": null,
+   "unit": "Hz",
+   "printed": "170 126 432 449 333.31 +- (0.39)stat +- (0.29)sys Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "average of Zeeman pairs; corrected for systematic shifts incl. BBR at room temperature and gravitational redshift",
+   "convention": null,
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. Lett. 124, 193001 (2020) (DOI 10.1103/PhysRevLett.124.193001)",
+    "identifier": "arXiv:1906.09150v2",
+    "locator": "Abstract and Eq. (2): '170 126 432 449 333.31 +- (0.39)stat +- (0.29)sys Hz'"
+   },
+   "origin": null,
+   "note": "stat 0.39 Hz and sys 0.29 Hz printed separately, no total (Table I gives systematic total 0.29 Hz)"
+  },
+  {
+   "id": "ba138+.g_factor.5d_2d5_2.arnold2020",
+   "species": "138Ba+",
+   "quantity": "g_factor",
+   "states": [
+    "5d 2D5/2"
+   ],
+   "value": 1.20036739,
+   "sigma": 2.4e-07,
+   "unit": "",
+   "printed": "1.200 367 39(24)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Lande gJ",
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. Lett. 124, 193001 (2020) (DOI 10.1103/PhysRevLett.124.193001)",
+    "identifier": "arXiv:1906.09150v2",
+    "locator": "Abstract; text near end: 'gD = 1.200 367 39(24)'"
+   },
+   "origin": null,
+   "note": "from measured ratio gD/gS = 0.599 436 81(12) and gS = 2.002 491 92(3) (Marx, Tommaseo, Werth 1998) The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ba138+.other_g_factor_ratio.5d_5_2-6s_1_2.arnold2020",
+   "species": "138Ba+",
+   "quantity": "other:g_factor_ratio",
+   "states": [
+    "6S1/2",
+    "5D5/2"
+   ],
+   "value": 0.59943681,
+   "sigma": 1.2e-07,
+   "unit": "",
+   "printed": "0.599 436 81(12)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "gD/gS",
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. Lett. 124, 193001 (2020) (DOI 10.1103/PhysRevLett.124.193001)",
+    "identifier": "arXiv:1906.09150v2",
+    "locator": "text: 'the ratio result as the mean of the second data set ... 0.599 436 81(12)'"
+   },
+   "origin": null,
+   "note": "first dataset gave 0.599 436 72(11)"
+  },
+  {
+   "id": "ba+.g_factor.6s_2s1_2.marx1998.via_arnold2020",
+   "species": "Ba+",
+   "quantity": "g_factor",
+   "states": [
+    "6s 2S1/2"
+   ],
+   "value": 2.00249192,
+   "sigma": 3e-08,
+   "unit": "",
+   "printed": "2.002 491 92(3)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Lande gJ",
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. Lett. 124, 193001 (2020) (DOI 10.1103/PhysRevLett.124.193001)",
+    "identifier": "arXiv:1906.09150v2",
+    "locator": "text: 'gS = 2.002 491 92(3) [8]'"
+   },
+   "origin": "Marx, Tommaseo and Werth, Eur. Phys. J. D 4, 279 (1998)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba+.transition_frequency.6s_1_2-5d_3_2.dijck2015.via_arnold2020",
+   "species": "Ba+",
+   "quantity": "transition_frequency",
+   "states": [
+    "6S1/2",
+    "5D3/2"
+   ],
+   "value": 146114384.0,
+   "sigma": 0.1,
+   "unit": "MHz",
+   "printed": "146 114 384.0(1) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. Lett. 124, 193001 (2020) (DOI 10.1103/PhysRevLett.124.193001)",
+    "identifier": "arXiv:1906.09150v2",
+    "locator": "final paragraph: 'A recently reported measurement of 146 114 384.0(1) MHz for the S1/2 - D3/2 transition [38]'"
+   },
+   "origin": "Dijck et al., Phys. Rev. A 91, 060501(R) (2015)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba+.transition_frequency.5d_3_2-5d_5_2.whitford1994.via_arnold2020",
+   "species": "Ba+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5D3/2",
+    "5D5/2"
+   ],
+   "value": 24012048319,
+   "sigma": 1,
+   "unit": "kHz",
+   "printed": "24 012 048 319(1) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Arnold et al., Phys. Rev. Lett. 124, 193001 (2020) (DOI 10.1103/PhysRevLett.124.193001)",
+    "identifier": "arXiv:1906.09150v2",
+    "locator": "final paragraph: 'fine structure splitting of 24 012 048 319(1) kHz [19]'"
+   },
+   "origin": "Whitford, Siemsen, Madej and Sankey, Opt. Lett. 19, 356 (1994)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba138+.magic_wavelength.6s_2s1_2-5d_2d5_2.chanu2020",
+   "species": "138Ba+",
+   "quantity": "magic_wavelength",
+   "states": [
+    "6s 2S1/2",
+    "5d 2D5/2"
+   ],
+   "value": 459.1614,
+   "sigma": 0.0028,
+   "unit": "THz",
+   "printed": "2 pi x 459.1614(28) THz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "zero crossing of the differential scalar polarizability Delta alpha_0(omega) only (tensor part not zero)",
+   "convention": "omega_0 = 2 pi x value",
+   "source": {
+    "citation": "Chanu et al., Phys. Rev. A 101, 042507 (2020)",
+    "identifier": "arXiv:1910.09736v2",
+    "locator": "Abstract; text: 'omega_0 = 2 pi x 459.1614(28) THz'"
+   },
+   "origin": null,
+   "note": "includes a +2.2 GHz model-based bias correction for the linear fit, with the full correction added in quadrature to the uncertainty; near 653 nm. Theory 459.10(92) THz"
+  },
+  {
+   "id": "ba138+.polarizability.6s_2s1_2-5d_2d5_2.static_diff.chanu2020",
+   "species": "138Ba+",
+   "quantity": "polarizability",
+   "states": [
+    "6s 2S1/2",
+    "5d 2D5/2"
+   ],
+   "value": -73.56,
+   "sigma": 0.21,
+   "unit": "a.u.",
+   "printed": "-73.56(21) a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": "static (omega = 0)",
+   "convention": "differential scalar polarizability Delta alpha_0(0) of the clock transition, atomic units",
+   "source": {
+    "citation": "Chanu et al., Phys. Rev. A 101, 042507 (2020)",
+    "identifier": "arXiv:1910.09736v2",
+    "locator": "text after Eq. (10)"
+   },
+   "origin": null,
+   "note": "from model using measured zero crossing, Woods 2010 matrix elements, measured P3/2 branching p, and a theory-placed effective uv pole omega_a = 0.2049(42) a.u.; theory -73.1(1.3) a.u."
+  },
+  {
+   "id": "ba138+.polarizability.6s_2s1_2-5d_2d5_2.diff_1762nm.chanu2020",
+   "species": "138Ba+",
+   "quantity": "polarizability",
+   "states": [
+    "6s 2S1/2",
+    "5d 2D5/2"
+   ],
+   "value": -78.51,
+   "sigma": 0.21,
+   "unit": "a.u.",
+   "printed": "-78.51(21) a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": "at the clock frequency omega_1762",
+   "convention": "differential scalar polarizability, atomic units",
+   "source": {
+    "citation": "Chanu et al., Phys. Rev. A 101, 042507 (2020)",
+    "identifier": "arXiv:1910.09736v2",
+    "locator": "text after Eq. (10)"
+   },
+   "origin": null,
+   "note": "same model as the static value"
+  },
+  {
+   "id": "ba138+.other_bbr_shift.6s_2s1_2-5d_2d5_2.chanu2020",
+   "species": "138Ba+",
+   "quantity": "other:bbr_shift",
+   "states": [
+    "6s 2S1/2",
+    "5d 2D5/2"
+   ],
+   "value": 3.724,
+   "sigma": 0.011,
+   "unit": "x10^-15",
+   "printed": "3.724(11) x10^-15",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": "T = 300 K",
+   "convention": "fractional BBR shift magnitude as printed",
+   "source": {
+    "citation": "Chanu et al., Phys. Rev. A 101, 042507 (2020)",
+    "identifier": "arXiv:1910.09736v2",
+    "locator": "text after Eq. (11)"
+   },
+   "origin": null,
+   "note": "from the polarizability model; dynamic correction eta = 1.6e-3. The paper uses p = 0.763104(65) from Zhang 2020, whereas Zhang 2020 prints p = 0.763107(65)"
+  },
+  {
+   "id": "ba130+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+   "species": "130Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "6 2S1/2",
+    "6 2P1/2"
+   ],
+   "value": 355.3,
+   "sigma": 4.4,
+   "unit": "MHz",
+   "printed": "355.3(4.4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(138)",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 130, column delta nu^b"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper; non-bold literature value"
+  },
+  {
+   "id": "ba132+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+   "species": "132Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "6 2S1/2",
+    "6 2P1/2"
+   ],
+   "value": 278.9,
+   "sigma": 0.4,
+   "unit": "MHz",
+   "printed": "278.9(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(138)",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 132, column delta nu^b"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper; non-bold literature value"
+  },
+  {
+   "id": "ba134+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+   "species": "134Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "6 2S1/2",
+    "6 2P1/2"
+   ],
+   "value": 222.6,
+   "sigma": 0.3,
+   "unit": "MHz",
+   "printed": "222.6(3) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(138)",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 134, column delta nu^b"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper; non-bold literature value"
+  },
+  {
+   "id": "ba134+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017",
+   "species": "134Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5 2D3/2",
+    "6 2P1/2"
+   ],
+   "value": 174.5,
+   "sigma": 0.8,
+   "unit": "MHz",
+   "printed": "174.5(8) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(138)",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 134, column delta nu^r"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper; non-bold literature value"
+  },
+  {
+   "id": "ba135+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+   "species": "135Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "6 2S1/2",
+    "6 2P1/2"
+   ],
+   "value": 348.6,
+   "sigma": 2.1,
+   "unit": "MHz",
+   "printed": "348.6(2.1) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(138)",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 135, column delta nu^b"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper; non-bold literature value"
+  },
+  {
+   "id": "ba135+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017",
+   "species": "135Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5 2D3/2",
+    "6 2P1/2"
+   ],
+   "value": 82.7,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "82.7(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(138)",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 135, column delta nu^r"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper; non-bold literature value"
+  },
+  {
+   "id": "ba136+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+   "species": "136Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "6 2S1/2",
+    "6 2P1/2"
+   ],
+   "value": 179.4,
+   "sigma": 1.8,
+   "unit": "MHz",
+   "printed": "179.4(1.8) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(138)",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 136, column delta nu^b"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper; non-bold literature value"
+  },
+  {
+   "id": "ba136+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017",
+   "species": "136Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5 2D3/2",
+    "6 2P1/2"
+   ],
+   "value": 68.0,
+   "sigma": 0.5,
+   "unit": "MHz",
+   "printed": "68.0(5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(138)",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 136, column delta nu^r"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper; non-bold literature value"
+  },
+  {
+   "id": "ba137+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+   "species": "137Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "6 2S1/2",
+    "6 2P1/2"
+   ],
+   "value": 271.1,
+   "sigma": 1.7,
+   "unit": "MHz",
+   "printed": "271.1(1.7) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(138)",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 137, column delta nu^b"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper; non-bold literature value"
+  },
+  {
+   "id": "ba137+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017",
+   "species": "137Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5 2D3/2",
+    "6 2P1/2"
+   ],
+   "value": -13.0,
+   "sigma": 0.4,
+   "unit": "MHz",
+   "printed": "-13.0(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(138)",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 137, column delta nu^r"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper; non-bold literature value; negative sign printed, text confirms 137 is the only negative shift"
+  },
+  {
+   "id": "ba135+.hyperfine_constant.6s_1_2.a.via_hucul2017",
+   "species": "135Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6 2S1/2"
+   ],
+   "value": 3591.67011718,
+   "sigma": 2.4e-07,
+   "unit": "MHz",
+   "printed": "3591.67011718(24) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 135, column A_2S1/2"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6s_1_2.a.via_hucul2017",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6 2S1/2"
+   ],
+   "value": 4018.87083385,
+   "sigma": 1.8e-07,
+   "unit": "MHz",
+   "printed": "4018.87083385(18) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 137, column A_2S1/2"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba135+.hyperfine_constant.6p_1_2.a.via_hucul2017",
+   "species": "135Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6 2P1/2"
+   ],
+   "value": 664.6,
+   "sigma": 0.3,
+   "unit": "MHz",
+   "printed": "664.6(3) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 135, column A_2P1/2"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6p_1_2.a.via_hucul2017",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6 2P1/2"
+   ],
+   "value": 743.7,
+   "sigma": 0.3,
+   "unit": "MHz",
+   "printed": "743.7(3) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 137, column A_2P1/2"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba135+.hyperfine_constant.5d_3_2.a.via_hucul2017",
+   "species": "135Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5 2D3/2"
+   ],
+   "value": 169.5892,
+   "sigma": 0.0009,
+   "unit": "MHz",
+   "printed": "169.5892(9) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 135, column A_2D3/2"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_3_2.a.via_hucul2017",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5 2D3/2"
+   ],
+   "value": 189.7288,
+   "sigma": 0.0006,
+   "unit": "MHz",
+   "printed": "189.7288(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 137, column A_2D3/2"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper; Sherman 2007 thesis Table 6.1 prints 189.8277(6) for the same quantity"
+  },
+  {
+   "id": "ba135+.hyperfine_constant.5d_3_2.b.via_hucul2017",
+   "species": "135Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5 2D3/2"
+   ],
+   "value": 28.9536,
+   "sigma": 0.0025,
+   "unit": "MHz",
+   "printed": "28.9536(25) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "B",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 135, column B_2D3/2"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_3_2.b.via_hucul2017",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5 2D3/2"
+   ],
+   "value": 44.5417,
+   "sigma": 0.0016,
+   "unit": "MHz",
+   "printed": "44.5417(16) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "B",
+   "source": {
+    "citation": "Hucul et al., Phys. Rev. Lett. 119, 100501 (2017)",
+    "identifier": "arXiv:1705.09736v1",
+    "locator": "Table I, row A = 137, column B_2D3/2"
+   },
+   "origin": "one of refs [24, 25, 30-33] of Hucul 2017 (Hohle et al. 1976; Knab et al. 1987; Blatt and Werth 1982; Wendt et al. 1984; van Hove et al. 1985; Villemoes et al. 1993), not specified per entry",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba137+.hyperfine_splitting.5d_3_2.f0_f1.lewty2012",
+   "species": "137Ba+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "5D3/2"
+   ],
+   "value": 145193549.3,
+   "sigma": 2.8,
+   "unit": "Hz",
+   "printed": "145 193 549.3 (2.8) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "zero-field value",
+   "convention": "column header -deltaW (Hz), transition F=0 -> F=1",
+   "source": {
+    "citation": "Lewty et al., Opt. Express 20, 21379 (2012) (DOI 10.1364/OE.20.021379)",
+    "identifier": "arXiv:1205.6908v2",
+    "locator": "Table I, row F=0 -> F=1"
+   },
+   "origin": null,
+   "note": "value printed with thin spaces"
+  },
+  {
+   "id": "ba137+.hyperfine_splitting.5d_3_2.f1_f2.lewty2012",
+   "species": "137Ba+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "5D3/2"
+   ],
+   "value": 334921347.13,
+   "sigma": 0.89,
+   "unit": "Hz",
+   "printed": "334 921 347.13 (89) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "zero-field value",
+   "convention": "column header -deltaW (Hz), transition F=1 -> F=2",
+   "source": {
+    "citation": "Lewty et al., Opt. Express 20, 21379 (2012) (DOI 10.1364/OE.20.021379)",
+    "identifier": "arXiv:1205.6908v2",
+    "locator": "Table I, row F=1 -> F=2"
+   },
+   "origin": null,
+   "note": "value printed with thin spaces"
+  },
+  {
+   "id": "ba137+.hyperfine_splitting.5d_3_2.f2_f3.lewty2012",
+   "species": "137Ba+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "5D3/2"
+   ],
+   "value": 613730628.08,
+   "sigma": 0.22,
+   "unit": "Hz",
+   "printed": "613 730 628.08 (22) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "zero-field value",
+   "convention": "column header -deltaW (Hz), transition F=2 -> F=3",
+   "source": {
+    "citation": "Lewty et al., Opt. Express 20, 21379 (2012) (DOI 10.1364/OE.20.021379)",
+    "identifier": "arXiv:1205.6908v2",
+    "locator": "Table I, row F=2 -> F=3"
+   },
+   "origin": null,
+   "note": "value printed with thin spaces"
+  },
+  {
+   "id": "ba137+.hyperfine_splitting.5d_5_2.f1_f2.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 71675902.4,
+   "sigma": null,
+   "unit": "Hz",
+   "printed": "71675902.4 Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "zero-field value",
+   "convention": "deltaW, transition F=1 -> F=2",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table I, row F=1 -> F=2"
+   },
+   "origin": null,
+   "note": "stat +-4.6 Hz, syst +-0.9 Hz printed separately; Sec. text says they are added for the constants The second reader found this accuracy statement, which is not used as sigma: ±4.6 Hz (statistical); ±0.9 Hz (systematic) (Table I, columns Stat err. and Syst err., same row)."
+  },
+  {
+   "id": "ba137+.hyperfine_splitting.5d_5_2.f2_f3.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 62872301.0,
+   "sigma": null,
+   "unit": "Hz",
+   "printed": "62872301.0 Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "zero-field value",
+   "convention": "deltaW, transition F=2 -> F=3",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table I, row F=2 -> F=3"
+   },
+   "origin": null,
+   "note": "stat +-1.4 Hz, syst -+2.2 Hz printed separately; Sec. text says they are added for the constants The second reader found this accuracy statement, which is not used as sigma: ±1.4 Hz (statistical); ∓2.2 Hz (systematic) (Table I, columns Stat err. and Syst err., same row)."
+  },
+  {
+   "id": "ba137+.hyperfine_splitting.5d_5_2.f3_f4.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 503510.5,
+   "sigma": null,
+   "unit": "Hz",
+   "printed": "503510.5 Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "zero-field value",
+   "convention": "deltaW, transition F=3 -> F=4",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table I, row F=3 -> F=4"
+   },
+   "origin": null,
+   "note": "stat +-2.6 Hz, syst +-3.2 Hz printed separately; Sec. text says they are added for the constants The second reader found this accuracy statement, which is not used as sigma: ±2.6 Hz (statistical); ±3.2 Hz (systematic) (Table I, columns Stat err. and Syst err., same row)."
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_3_2.a.uncorr.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D3/2"
+   ],
+   "value": 189730524.90,
+   "sigma": 0.32,
+   "unit": "Hz",
+   "printed": "189730524.90(32) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "A from first-order fit to measured intervals, before second-order (eta, zeta) corrections",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table VI (Appendix, revised D3/2 values), row 'Uncorr.', column A"
+   },
+   "origin": null,
+   "note": "Lewty 2012 Table III prints for 5D3/2 uncorrected A = 189730524.90(31), B = 44538793.6(1.0), C = 32.465(42) (last digits differ) The two readers labelled this row 'measured' and 'derived'; the more cautious label is kept. theory_input was not assessed by reader 1; set to true as the cautious default."
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_3_2.b.uncorr.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D3/2"
+   ],
+   "value": 44538793.7,
+   "sigma": 1.0,
+   "unit": "Hz",
+   "printed": "44538793.7(10) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "B from first-order fit to measured intervals, before second-order (eta, zeta) corrections",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table VI (Appendix, revised D3/2 values), row 'Uncorr.', column B"
+   },
+   "origin": null,
+   "note": "Lewty 2012 Table III prints for 5D3/2 uncorrected A = 189730524.90(31), B = 44538793.6(1.0), C = 32.465(42) (last digits differ) The two readers labelled this row 'measured' and 'derived'; the more cautious label is kept. theory_input was not assessed by reader 1; set to true as the cautious default."
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_3_2.c.uncorr.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D3/2"
+   ],
+   "value": 32.465,
+   "sigma": 0.044,
+   "unit": "Hz",
+   "printed": "32.465(44) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "C from first-order fit to measured intervals, before second-order (eta, zeta) corrections",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table VI (Appendix, revised D3/2 values), row 'Uncorr.', column C"
+   },
+   "origin": null,
+   "note": "Lewty 2012 Table III prints for 5D3/2 uncorrected A = 189730524.90(31), B = 44538793.6(1.0), C = 32.465(42) (last digits differ) The two readers labelled this row 'measured' and 'derived'; the more cautious label is kept. theory_input was not assessed by reader 1; set to true as the cautious default."
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_3_2.a.corr.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D3/2"
+   ],
+   "value": 189731494,
+   "sigma": 17,
+   "unit": "Hz",
+   "printed": "189731494(17) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "A after second-order hyperfine-mixing corrections",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table VI (Appendix, revised D3/2 values), row 'Corr.', column A"
+   },
+   "origin": null,
+   "note": "corrections eta, zeta use calculated off-diagonal matrix elements; supersedes Lewty 2012 Table III corrected values (A 189731101(17), B 44536612(34), C 36.546(86)), which the 2013 paper says contained a code error"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_3_2.b.corr.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D3/2"
+   ],
+   "value": 44537594,
+   "sigma": 34,
+   "unit": "Hz",
+   "printed": "44537594(34) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "B after second-order hyperfine-mixing corrections",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table VI (Appendix, revised D3/2 values), row 'Corr.', column B"
+   },
+   "origin": null,
+   "note": "corrections eta, zeta use calculated off-diagonal matrix elements; supersedes Lewty 2012 Table III corrected values (A 189731101(17), B 44536612(34), C 36.546(86)), which the 2013 paper says contained a code error"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_3_2.c.corr.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D3/2"
+   ],
+   "value": 29.533,
+   "sigma": 0.086,
+   "unit": "Hz",
+   "printed": "29.533(86) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "C after second-order hyperfine-mixing corrections",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table VI (Appendix, revised D3/2 values), row 'Corr.', column C"
+   },
+   "origin": null,
+   "note": "corrections eta, zeta use calculated off-diagonal matrix elements; supersedes Lewty 2012 Table III corrected values (A 189731101(17), B 44536612(34), C 36.546(86)), which the 2013 paper says contained a code error"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_5_2.a.uncorr.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D5/2"
+   ],
+   "value": -12029724.1,
+   "sigma": 0.9,
+   "unit": "Hz",
+   "printed": "-12029724.1(9) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A from first-order fit to measured intervals, before second-order (eta, zeta) corrections",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table II, row 'Uncorr.', column A"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_5_2.b.uncorr.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 59519566.2,
+   "sigma": 4.3,
+   "unit": "Hz",
+   "printed": "59519566.2(43) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "B from first-order fit to measured intervals, before second-order (eta, zeta) corrections",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table II, row 'Uncorr.', column B"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_5_2.c.uncorr.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D5/2"
+   ],
+   "value": -41.73,
+   "sigma": 0.18,
+   "unit": "Hz",
+   "printed": "-41.73(18) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "C from first-order fit to measured intervals, before second-order (eta, zeta) corrections",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table II, row 'Uncorr.', column C"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_5_2.a.corr.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D5/2"
+   ],
+   "value": -12029234,
+   "sigma": 11,
+   "unit": "Hz",
+   "printed": "-12029234(11) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "A after second-order hyperfine-mixing corrections",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table II, row 'Corr.', column A"
+   },
+   "origin": null,
+   "note": "corrections eta, zeta use calculated off-diagonal matrix elements"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_5_2.b.corr.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 59525520,
+   "sigma": 110,
+   "unit": "Hz",
+   "printed": "59525520(110) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "B after second-order hyperfine-mixing corrections",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table II, row 'Corr.', column B"
+   },
+   "origin": null,
+   "note": "corrections eta, zeta use calculated off-diagonal matrix elements"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_5_2.c.corr.lewty2013",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D5/2"
+   ],
+   "value": -12.41,
+   "sigma": 0.77,
+   "unit": "Hz",
+   "printed": "-12.41(77) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "C after second-order hyperfine-mixing corrections",
+   "source": {
+    "citation": "Lewty et al., Phys. Rev. A 88, 012518 (2013)",
+    "identifier": "arXiv:1305.4453v2",
+    "locator": "Table II, row 'Corr.', column C"
+   },
+   "origin": null,
+   "note": "corrections eta, zeta use calculated off-diagonal matrix elements"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6s_1_2.a.trapp2000.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6S1/2"
+   ],
+   "value": 4018.87083385,
+   "sigma": 1.8e-07,
+   "unit": "MHz",
+   "printed": "4018.87083385(18) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A(J)",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.1, state 6S1/2, reference [296], column A(J)"
+   },
+   "origin": "Trapp et al., Hyperfine Interact. 127, 57 (2000)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6s_1_2.a.wendt1984.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6S1/2"
+   ],
+   "value": 4020.3,
+   "sigma": 2.3,
+   "unit": "MHz",
+   "printed": "4020.3(2.3) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A(J)",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.1, state 6S1/2, reference [311], column A(J)"
+   },
+   "origin": "Wendt et al., Z. Phys. A 318, 125 (1984)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6p_1_2.a.wendt1984.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6P1/2"
+   ],
+   "value": 744.1,
+   "sigma": 1.6,
+   "unit": "MHz",
+   "printed": "744.1(1.6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A(J)",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.1, state 6P1/2, reference [311], column A(J)"
+   },
+   "origin": "Wendt et al., Z. Phys. A 318, 125 (1984)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6p_1_2.a.villemoes1993.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6P1/2"
+   ],
+   "value": 743.7,
+   "sigma": 0.3,
+   "unit": "MHz",
+   "printed": "743.7(0.3) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A(J)",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.1, state 6P1/2, reference [306], column A(J)"
+   },
+   "origin": "Villemoes et al., J. Phys. B 26, 4289 (1993)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6p_3_2.a.wendt1984.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6P3/2"
+   ],
+   "value": 126.7,
+   "sigma": 1.1,
+   "unit": "MHz",
+   "printed": "126.7(1.1) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A(J)",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.1, state 6P3/2, reference [311], column A(J)"
+   },
+   "origin": "Wendt et al., Z. Phys. A 318, 125 (1984)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6p_3_2.b.wendt1984.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6P3/2"
+   ],
+   "value": 95.0,
+   "sigma": 3.7,
+   "unit": "MHz",
+   "printed": "95.0(3.7) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "B(J)",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.1, state 6P3/2, reference [311], column B(J)"
+   },
+   "origin": "Wendt et al., Z. Phys. A 318, 125 (1984)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6p_3_2.a.villemoes1993.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6P3/2"
+   ],
+   "value": 127.2,
+   "sigma": 0.2,
+   "unit": "MHz",
+   "printed": "127.2(0.2) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A(J)",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.1, state 6P3/2, reference [306], column A(J)"
+   },
+   "origin": "Villemoes et al., J. Phys. B 26, 4289 (1993)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6p_3_2.b.villemoes1993.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6P3/2"
+   ],
+   "value": 92.5,
+   "sigma": 0.2,
+   "unit": "MHz",
+   "printed": "92.5(0.2) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "B(J)",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.1, state 6P3/2, reference [306], column B(J)"
+   },
+   "origin": "Villemoes et al., J. Phys. B 26, 4289 (1993)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_3_2.a.vanhove1985.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D3/2"
+   ],
+   "value": 189.8277,
+   "sigma": 0.0006,
+   "unit": "MHz",
+   "printed": "189.8277(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A(J)",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.1, state 5D3/2, reference [305], column A(J)"
+   },
+   "origin": "Van Hove, Borghs, De Bisschop and Silverans, Z. Phys. A 321, 215 (1985)",
+   "note": "quoted by a later work (thesis); A printed as 189.8277(6) here, while Hucul et al. 2017 Table I prints 189.7288(6) for 137Ba+ A(D3/2) and Lewty 2012/2013 measure 189.7305 MHz (uncorrected); the thesis value likely contains a digit transposition, entered as printed"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_3_2.b.vanhove1985.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D3/2"
+   ],
+   "value": 44.5417,
+   "sigma": 0.0016,
+   "unit": "MHz",
+   "printed": "44.5417(16) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "B(J)",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.1, state 5D3/2, reference [305], column B(J)"
+   },
+   "origin": "Van Hove, Borghs, De Bisschop and Silverans, Z. Phys. A 321, 215 (1985)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_5_2.a.silverans1986.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D5/2"
+   ],
+   "value": -12.028,
+   "sigma": 0.011,
+   "unit": "MHz",
+   "printed": "-12.028(11) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A(J)",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.1, state 5D5/2, reference [259], column A(J)"
+   },
+   "origin": "Silverans, Borghs, De Bisschop and Van Hove, Phys. Rev. A 33, 2117 (1986)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_5_2.b.silverans1986.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 59.533,
+   "sigma": 0.043,
+   "unit": "MHz",
+   "printed": "59.533(43) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "B(J)",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.1, state 5D5/2, reference [259], column B(J)"
+   },
+   "origin": "Silverans, Borghs, De Bisschop and Van Hove, Phys. Rev. A 33, 2117 (1986)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba137+.isotope_shift.6s_1_2-6p_1_2.wendt1984.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "6S1/2",
+    "6P1/2"
+   ],
+   "value": 271.1,
+   "sigma": 1.7,
+   "unit": "MHz",
+   "printed": "271.1(1.7) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "column header 'delta nu 137-138'; sign convention not defined further",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.2, transition 6S1/2 <-> 6P1/2"
+   },
+   "origin": "Wendt et al., Z. Phys. A 318, 125 (1984)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba137+.isotope_shift.6s_1_2-6p_3_2.wendt1984.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "6S1/2",
+    "6P3/2"
+   ],
+   "value": 279.0,
+   "sigma": 2.6,
+   "unit": "MHz",
+   "printed": "279.0(2.6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "column header 'delta nu 137-138'; sign convention not defined further",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.2, transition 6S1/2 <-> 6P3/2"
+   },
+   "origin": "Wendt et al., Z. Phys. A 318, 125 (1984)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba137+.isotope_shift.5d_3_2-6p_1_2.villemoes1993.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5D3/2",
+    "6P1/2"
+   ],
+   "value": 13.0,
+   "sigma": 0.4,
+   "unit": "MHz",
+   "printed": "13.0(0.4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "column header 'delta nu 137-138'; sign convention not defined further",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.2, transition 5D3/2 <-> 6P1/2"
+   },
+   "origin": "Villemoes et al., J. Phys. B 26, 4289 (1993)",
+   "note": "quoted by a later work (thesis); Hucul et al. 2017 Table I prints -13.0(4) for this shift with convention nu(137) - nu(138), so the sign here is ambiguous"
+  },
+  {
+   "id": "ba137+.isotope_shift.5d_3_2-6p_3_2.villemoes1993.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5D3/2",
+    "6P3/2"
+   ],
+   "value": 2.3,
+   "sigma": 0.4,
+   "unit": "MHz",
+   "printed": "2.3(0.4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "column header 'delta nu 137-138'; sign convention not defined further",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.2, transition 5D3/2 <-> 6P3/2"
+   },
+   "origin": "Villemoes et al., J. Phys. B 26, 4289 (1993)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba137+.isotope_shift.5d_5_2-6p_3_2.villemoes1993.via_sherman2007",
+   "species": "137Ba+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5D5/2",
+    "6P3/2"
+   ],
+   "value": 5.3,
+   "sigma": 0.5,
+   "unit": "MHz",
+   "printed": "5.3(0.5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "column header 'delta nu 137-138'; sign convention not defined further",
+   "source": {
+    "citation": "Sherman, PhD thesis, University of Washington (2007)",
+    "identifier": "arXiv:0907.0459v1",
+    "locator": "Table 6.2, transition 5D5/2 <-> 6P3/2"
+   },
+   "origin": "Villemoes et al., J. Phys. B 26, 4289 (1993)",
+   "note": "quoted by a later work (thesis)"
+  },
+  {
+   "id": "ba+.lifetime.5d3_2.yu1997.via_kaur2020",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "5D3/2"
+   ],
+   "value": 79.8,
+   "sigma": 4.6,
+   "unit": "s",
+   "printed": "79.8±4.6 s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kaur, Dar, Sahoo and Arora, arXiv:2009.14179 (2020) (prepared for At. Data Nucl. Data Tables)",
+    "identifier": "arXiv:2009.14179v1",
+    "locator": "Table S, row 5D3/2, Experiment column, entry [100]"
+   },
+   "origin": "Yu, Nagourney and Dehmelt, Phys. Rev. Lett. 78, 4898 (1997)",
+   "note": "quoted by a later paper (theory compilation); printed as value+-uncertainty with power of ten in parentheses; title of the original per Mohanty 2015 ref. 16: 'Radiative lifetime measurement of the Ba+ metastable D3/2 state'"
+  },
+  {
+   "id": "ba+.lifetime.5d3_2.gurell2007.via_kaur2020",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "5D3/2"
+   ],
+   "value": 89.4,
+   "sigma": 15.6,
+   "unit": "s",
+   "printed": "89.4±15.6 s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kaur, Dar, Sahoo and Arora, arXiv:2009.14179 (2020) (prepared for At. Data Nucl. Data Tables)",
+    "identifier": "arXiv:2009.14179v1",
+    "locator": "Table S, row 5D3/2, Experiment column, entry [80]"
+   },
+   "origin": "Gurell et al., Phys. Rev. A 75, 052506 (2007)",
+   "note": "quoted by a later paper (theory compilation); printed as value+-uncertainty with power of ten in parentheses"
+  },
+  {
+   "id": "ba+.lifetime.5d5_2.gurell2007.via_kaur2020",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "5D5/2"
+   ],
+   "value": 32.0,
+   "sigma": 4.6,
+   "unit": "s",
+   "printed": "32.0±4.6 s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kaur, Dar, Sahoo and Arora, arXiv:2009.14179 (2020) (prepared for At. Data Nucl. Data Tables)",
+    "identifier": "arXiv:2009.14179v1",
+    "locator": "Table S, row 5D5/2, Experiment column, entry [80]"
+   },
+   "origin": "Gurell et al., Phys. Rev. A 75, 052506 (2007)",
+   "note": "quoted by a later paper (theory compilation); printed as value+-uncertainty with power of ten in parentheses; Mohanty 2015 Table 1 lists a 2007 value 32.0(2.9) s (ref. [13], Royen et al.) - uncertainty differs"
+  },
+  {
+   "id": "ba+.lifetime.6p1_2.gallagher1967.via_kaur2020",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "6P1/2"
+   ],
+   "value": 7.74,
+   "sigma": 0.4,
+   "unit": "x10^-9 s",
+   "printed": "7.74±0.40 x10^-9 s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kaur, Dar, Sahoo and Arora, arXiv:2009.14179 (2020) (prepared for At. Data Nucl. Data Tables)",
+    "identifier": "arXiv:2009.14179v1",
+    "locator": "Table S, row 6P1/2, Experiment column, entry [47]"
+   },
+   "origin": "Gallagher, Phys. Rev. 157, 24 (1967)",
+   "note": "quoted by a later paper (theory compilation); printed as value+-uncertainty with power of ten in parentheses"
+  },
+  {
+   "id": "ba+.lifetime.6p1_2.pinnington1995.via_kaur2020",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "6P1/2"
+   ],
+   "value": 7.90,
+   "sigma": 0.1,
+   "unit": "x10^-9 s",
+   "printed": "7.90±0.10 x10^-9 s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kaur, Dar, Sahoo and Arora, arXiv:2009.14179 (2020) (prepared for At. Data Nucl. Data Tables)",
+    "identifier": "arXiv:2009.14179v1",
+    "locator": "Table S, row 6P1/2, Experiment column, entry [57]"
+   },
+   "origin": "Pinnington, Berends and Lumsden, J. Phys. B 28, 2095 (1995)",
+   "note": "quoted by a later paper (theory compilation); printed as value+-uncertainty with power of ten in parentheses"
+  },
+  {
+   "id": "ba+.lifetime.6p3_2.kuske1978.via_kaur2020",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "6P3/2"
+   ],
+   "value": 6.31,
+   "sigma": 0.07,
+   "unit": "x10^-9 s",
+   "printed": "6.31±0.07 x10^-9 s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kaur, Dar, Sahoo and Arora, arXiv:2009.14179 (2020) (prepared for At. Data Nucl. Data Tables)",
+    "identifier": "arXiv:2009.14179v1",
+    "locator": "Table S, row 6P3/2, Experiment column, entry [56]"
+   },
+   "origin": "Kuske, Kirchner, Wittmann, Andra and Kaiser, Phys. Lett. A 64, 377 (1978)",
+   "note": "quoted by a later paper (theory compilation); printed as value+-uncertainty with power of ten in parentheses"
+  },
+  {
+   "id": "ba+.lifetime.6p3_2.gallagher1967.via_kaur2020",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "6P3/2"
+   ],
+   "value": 6.27,
+   "sigma": 0.25,
+   "unit": "x10^-9 s",
+   "printed": "6.27±0.25 x10^-9 s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kaur, Dar, Sahoo and Arora, arXiv:2009.14179 (2020) (prepared for At. Data Nucl. Data Tables)",
+    "identifier": "arXiv:2009.14179v1",
+    "locator": "Table S, row 6P3/2, Experiment column, entry [47]"
+   },
+   "origin": "Gallagher, Phys. Rev. 157, 24 (1967)",
+   "note": "quoted by a later paper (theory compilation); printed as value+-uncertainty with power of ten in parentheses"
+  },
+  {
+   "id": "ba+.lifetime.7p1_2.pinnington1995.via_kaur2020",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "7P1/2"
+   ],
+   "value": 31.8,
+   "sigma": 1.3,
+   "unit": "x10^-9 s",
+   "printed": "31.8±1.3 x10^-9 s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kaur, Dar, Sahoo and Arora, arXiv:2009.14179 (2020) (prepared for At. Data Nucl. Data Tables)",
+    "identifier": "arXiv:2009.14179v1",
+    "locator": "Table S, row 7P1/2, Experiment column, entry [57]"
+   },
+   "origin": "Pinnington, Berends and Lumsden, J. Phys. B 28, 2095 (1995)",
+   "note": "quoted by a later paper (theory compilation); printed as value+-uncertainty with power of ten in parentheses"
+  },
+  {
+   "id": "ba+.lifetime.7p3_2.pinnington1995.via_kaur2020",
+   "species": "Ba+",
+   "quantity": "lifetime",
+   "states": [
+    "7P3/2"
+   ],
+   "value": 24.5,
+   "sigma": 0.08,
+   "unit": "x10^-9 s",
+   "printed": "24.5±0.08 x10^-9 s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kaur, Dar, Sahoo and Arora, arXiv:2009.14179 (2020) (prepared for At. Data Nucl. Data Tables)",
+    "identifier": "arXiv:2009.14179v1",
+    "locator": "Table S, row 7P3/2, Experiment column, entry [57]"
+   },
+   "origin": "Pinnington, Berends and Lumsden, J. Phys. B 28, 2095 (1995)",
+   "note": "quoted by a later paper (theory compilation); printed as value+-uncertainty with power of ten in parentheses; printed uncertainty 0.08 is suspiciously small (other entries ~4%); possibly a typo for 0.8, entered as printed"
+  }
+ ]
+}

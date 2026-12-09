@@ -1,0 +1,2534 @@
+{
+ "schema_version": 2,
+ "element": "Yb+",
+ "built": "2026-12-09",
+ "method": "Double entry. Reader 1 transcribed value, sigma and unit from the source. Reader 2 re-read each number from the source without seeing reader 1 and wrote the printed string. An uncertainty printed apart from its number has its own second reading in sigma_printed. validate.py fails if the readings disagree.",
+ "rows": [
+  {
+   "id": "yb171+.polarizability.2s1_2_f0-2f7_2_f3.static_scalar_diff.huntemann2016",
+   "species": "171Yb+",
+   "quantity": "polarizability",
+   "states": [
+    "2S1/2 (F=0)",
+    "2F7/2 (F=3)"
+   ],
+   "value": 0.888,
+   "sigma": 0.016,
+   "unit": "x10^-40 J m^2/V^2",
+   "printed": "0.888(16) x10^-40 J m^2/V^2",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "static (dc) limit",
+   "convention": "static scalar differential polarizability Delta alpha_s^dc of the E3 clock transition (SI units)",
+   "source": {
+    "citation": "Huntemann et al., Phys. Rev. Lett. 116, 063001 (2016)",
+    "identifier": "arXiv:1602.03908v1",
+    "locator": "Abstract; text p.3: 'Delta alpha_s^dc = 0.888(16) x 10^-40 J m^2/V^2'"
+   },
+   "origin": null,
+   "note": "obtained by fitting a model (Delta alpha_s^dc, C, lambda_0 free) to light shifts measured at near-infrared wavelengths; model uncertainty 0.2% assessed with calculated oscillator strengths"
+  },
+  {
+   "id": "yb171+.other_bbr_dynamic_correction.2s1_2_f0-2f7_2_f3.huntemann2016",
+   "species": "171Yb+",
+   "quantity": "other:bbr_dynamic_correction",
+   "states": [
+    "2S1/2 (F=0)",
+    "2F7/2 (F=3)"
+   ],
+   "value": -0.0015,
+   "sigma": 0.0007,
+   "unit": "",
+   "printed": "-0.0015(7)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": "T = 300 K",
+   "convention": "eta(T) in the BBR shift formula, Eq. (1)",
+   "source": {
+    "citation": "Huntemann et al., Phys. Rev. Lett. 116, 063001 (2016)",
+    "identifier": "arXiv:1602.03908v1",
+    "locator": "Abstract; text p.3: 'eta(300 K) = -0.0015(7)'"
+   },
+   "origin": null,
+   "note": "from the same model fit as Delta alpha_s^dc The two readers labelled this row 'measured' and 'derived'; the more cautious label is kept. theory_input was not assessed by reader 1; set to true as the cautious default."
+  },
+  {
+   "id": "yb171+.polarizability.2s1_2_f0-2f7_2_f3.static_scalar_diff.huntemann2012.via_huntemann2016",
+   "species": "171Yb+",
+   "quantity": "polarizability",
+   "states": [
+    "2S1/2 (F=0)",
+    "2F7/2 (F=3)"
+   ],
+   "value": 1.3,
+   "sigma": 0.6,
+   "unit": "x10^-40 J m^2/V^2",
+   "printed": "1.3(6) x10^-40 J m^2/V^2",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "static (dc) limit",
+   "convention": "static scalar differential polarizability",
+   "source": {
+    "citation": "Huntemann et al., Phys. Rev. Lett. 116, 063001 (2016)",
+    "identifier": "arXiv:1602.03908v1",
+    "locator": "text p.2-3: 'In a first experimental investigation Delta alpha_s^dc had been determined to be 1.3(6) x 10^-40 J m^2/V^2 for the E3 transition [20]'"
+   },
+   "origin": "Huntemann et al., Phys. Rev. Lett. 108, 090801 (2012)",
+   "note": "quoted by a later paper (ref. [20])"
+  },
+  {
+   "id": "yb171+.other_frequency_ratio.e3_e2.godun2014",
+   "species": "171Yb+",
+   "quantity": "other:frequency_ratio",
+   "states": [
+    "2S1/2 (F=0) - 2F7/2 (F=3)",
+    "2S1/2 (F=0) - 2D3/2 (F=2)"
+   ],
+   "value": 0.93282940453096465,
+   "sigma": 3.1e-16,
+   "unit": "",
+   "printed": "0.932 829 404 530 964 65(31)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "corrected for all systematic shifts",
+   "convention": "nu_E3/nu_E2",
+   "source": {
+    "citation": "Godun et al., Phys. Rev. Lett. 113, 210801 (2014)",
+    "identifier": "arXiv:1407.0164v2",
+    "locator": "Abstract; text p.3: 'nu_E3/nu_E2 = 0.932 829 404 530 964 65(31)'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.transition_frequency.2s1_2_f0-2f7_2_f3.godun2014",
+   "species": "171Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2 (F=0)",
+    "2F7/2 (F=3)"
+   ],
+   "value": 642121496772644.91,
+   "sigma": 0.37,
+   "unit": "Hz",
+   "printed": "642 121 496 772 644.91(37) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "unperturbed, corrected for systematic shifts",
+   "convention": null,
+   "source": {
+    "citation": "Godun et al., Phys. Rev. Lett. 113, 210801 (2014)",
+    "identifier": "arXiv:1407.0164v2",
+    "locator": "text p.3: 'nu_E3 = 642 121 496 772 644.91(37) Hz'"
+   },
+   "origin": null,
+   "note": "referenced to the NPL-CsF2 caesium fountain"
+  },
+  {
+   "id": "yb171+.transition_frequency.2s1_2_f0-2d3_2_f2.godun2014",
+   "species": "171Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2 (F=0)",
+    "2D3/2 (F=2)"
+   ],
+   "value": 688358979309308.42,
+   "sigma": 0.42,
+   "unit": "Hz",
+   "printed": "688 358 979 309 308.42(42) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "unperturbed, corrected for systematic shifts",
+   "convention": null,
+   "source": {
+    "citation": "Godun et al., Phys. Rev. Lett. 113, 210801 (2014)",
+    "identifier": "arXiv:1407.0164v2",
+    "locator": "text p.3: 'nu_E2 = 688 358 979 309 308.42(42) Hz'"
+   },
+   "origin": null,
+   "note": "referenced to NPL-CsF2; differs from Tamm et al. 2014 (688 358 979 309 307.82(36) Hz) by 0.60 Hz, about 1.1 combined sigma"
+  },
+  {
+   "id": "yb171+.other_quadratic_zeeman.2s1_2_f0-2d3_2_f2.godun2014",
+   "species": "171Yb+",
+   "quantity": "other:quadratic_zeeman_coefficient",
+   "states": [
+    "2S1/2 (F=0)",
+    "2D3/2 (F=2)"
+   ],
+   "value": 52.13,
+   "sigma": 0.09,
+   "unit": "mHz/uT^2",
+   "printed": "52.13(9) mHz/uT^2",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "mF = 0 -> mF = 0 component",
+   "convention": "k_E2, frequency shift = k B^2",
+   "source": {
+    "citation": "Godun et al., Phys. Rev. Lett. 113, 210801 (2014)",
+    "identifier": "arXiv:1407.0164v2",
+    "locator": "text p.2-3: 'kE2 = 52.13(9) mHz/uT^2'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.other_quadratic_zeeman.2s1_2_f0-2f7_2_f3.godun2014",
+   "species": "171Yb+",
+   "quantity": "other:quadratic_zeeman_coefficient",
+   "states": [
+    "2S1/2 (F=0)",
+    "2F7/2 (F=3)"
+   ],
+   "value": -2.08,
+   "sigma": 0.01,
+   "unit": "mHz/uT^2",
+   "printed": "-2.08(1) mHz/uT^2",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "mF = 0 -> mF = 0 component",
+   "convention": "k_E3, frequency shift = k B^2",
+   "source": {
+    "citation": "Godun et al., Phys. Rev. Lett. 113, 210801 (2014)",
+    "identifier": "arXiv:1407.0164v2",
+    "locator": "text p.3: 'kE3 = -2.08(1) mHz/uT^2'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.transition_frequency.2s1_2_f0-2d3_2_f2.tamm2014",
+   "species": "171Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2 (F=0)",
+    "2D3/2 (F'=2)"
+   ],
+   "value": 688358979309307.82,
+   "sigma": 0.36,
+   "unit": "Hz",
+   "printed": "688 358 979 309 307.82(36) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "T = 0 K (BBR-corrected), unperturbed",
+   "convention": null,
+   "source": {
+    "citation": "Tamm et al., Phys. Rev. A 89, 023820 (2014)",
+    "identifier": "arXiv:1310.8190v1",
+    "locator": "Abstract; Sec. III end: 'nu(Yb+) = 688 358 979 309 307.82(36) Hz at T = 0 K'"
+   },
+   "origin": null,
+   "note": "weighted mean against two caesium fountains CSF1 and CSF2"
+  },
+  {
+   "id": "yb171+.hyperfine_splitting.2d3_2.f1_f2.tamm2014",
+   "species": "171Yb+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2D3/2"
+   ],
+   "value": 857.178078,
+   "sigma": 5e-06,
+   "unit": "MHz",
+   "printed": "857.178078(5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "F'=1 - F'=2 interval Delta_D",
+   "source": {
+    "citation": "Tamm et al., Phys. Rev. A 89, 023820 (2014)",
+    "identifier": "arXiv:1310.8190v1",
+    "locator": "Appendix: 'we determine the 2D3/2(F' = 1 - F' = 2) interval as Delta_D = 857.178078(5) MHz'"
+   },
+   "origin": null,
+   "note": "laser-rf double resonance"
+  },
+  {
+   "id": "yb171+.lifetime.2f7_2.lange2021",
+   "species": "171Yb+",
+   "quantity": "lifetime",
+   "states": [
+    "2F7/2"
+   ],
+   "value": 9.96,
+   "sigma": 0.5,
+   "unit": "x10^7 s",
+   "printed": "9.96(50) x10^7 s",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Lange et al., Phys. Rev. Lett. 127, 213001 (2021); Erratum Phys. Rev. Lett. 136, 249901 (2026)",
+    "identifier": "arXiv:2107.11229v2",
+    "locator": "Abstract; Eq. after (4): 'tau(2F7/2) = 9.96(50) x 10^7 s, corresponding to 3.16(16) years'"
+   },
+   "origin": null,
+   "note": "inferred from measured Rabi frequency, quadratic Stark shift and measured differential polarizability with angular factors; v2 corrects a factor-2 error: v1 printed 4.98(25) x 10^7 s (1.58(8) yr). Use v2"
+  },
+  {
+   "id": "yb171+.other_e3_matrix_element.2s1_2_f0-2f7_2_f3.lange2021",
+   "species": "171Yb+",
+   "quantity": "other:e3_coupling_matrix_element",
+   "states": [
+    "2S1/2 (F=0)",
+    "2F7/2 (F=3)"
+   ],
+   "value": 1.85,
+   "sigma": 0.05,
+   "unit": "x10^-37 J m/V",
+   "printed": "1.85(5) x10^-37 Jm/V",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "|V_eg(E3)| as defined in Eq. (2)-(3) of the paper, for Fe=3, Me=0 at the experimental beam geometry",
+   "source": {
+    "citation": "Lange et al., Phys. Rev. Lett. 127, 213001 (2021); Erratum Phys. Rev. Lett. 136, 249901 (2026)",
+    "identifier": "arXiv:2107.11229v2",
+    "locator": "text: '|Veg(E3)| = 1.85(5) x 10^-37 Jm/V'"
+   },
+   "origin": null,
+   "note": "v2 value (v1 overestimated by sqrt 2)"
+  },
+  {
+   "id": "yb171+.polarizability.2s1_2-2f7_2.scalar_diff_467nm.lange2021",
+   "species": "171Yb+",
+   "quantity": "polarizability",
+   "states": [
+    "2S1/2 (F=0)",
+    "2F7/2 (F=3)"
+   ],
+   "value": -2.67,
+   "sigma": 0.11,
+   "unit": "x10^-40 J m^2/V^2",
+   "printed": "-2.67(11) x10^-40 Jm^2/V^2",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "perturbing field at 467(1) nm (near the E3 probe wavelength)",
+   "convention": "scalar differential polarizability Delta alpha_S(nu_0), SI",
+   "source": {
+    "citation": "Lange et al., Phys. Rev. Lett. 127, 213001 (2021); Erratum Phys. Rev. Lett. 136, 249901 (2026)",
+    "identifier": "arXiv:2107.11229v2",
+    "locator": "text: 'Delta alpha_S(nu_0) = -2.67(11) x 10^-40 Jm^2/V^2'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.polarizability.2s1_2-2f7_2.tensor_diff_467nm.lange2021",
+   "species": "171Yb+",
+   "quantity": "polarizability",
+   "states": [
+    "2S1/2 (F=0)",
+    "2F7/2 (F=3)"
+   ],
+   "value": 4.1,
+   "sigma": 0.2,
+   "unit": "x10^-41 J m^2/V^2",
+   "printed": "4.1(2) x10^-41 Jm^2/V^2",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "perturbing field at 467(1) nm",
+   "convention": "tensor differential polarizability Delta alpha_T(nu_0), SI",
+   "source": {
+    "citation": "Lange et al., Phys. Rev. Lett. 127, 213001 (2021); Erratum Phys. Rev. Lett. 136, 249901 (2026)",
+    "identifier": "arXiv:2107.11229v2",
+    "locator": "text: 'Delta alpha_T(nu_0) = 4.1(2) x 10^-41 Jm^2/V^2'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb174+.lifetime.6p_2p1_2.olmschenk2009",
+   "species": "174Yb+",
+   "quantity": "lifetime",
+   "states": [
+    "6p 2P1/2"
+   ],
+   "value": 8.12,
+   "sigma": 0.02,
+   "unit": "ns",
+   "printed": "8.12 +- 0.02 ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Olmschenk et al., Phys. Rev. A 80, 022502 (2009)",
+    "identifier": "arXiv:0906.0586v1",
+    "locator": "Abstract; final paragraph: 'measured to be 8.12 +- 0.02 ns'"
+   },
+   "origin": null,
+   "note": "printed with +-; systematic 0.015 ns included"
+  },
+  {
+   "id": "yb174+.branching_ratio.2p1_2-2d3_2.olmschenk2007",
+   "species": "174Yb+",
+   "quantity": "branching_ratio",
+   "states": [
+    "2P1/2",
+    "2D3/2"
+   ],
+   "value": 0.00501,
+   "sigma": 0.00015,
+   "unit": "",
+   "printed": "0.00501(15)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "probability of 2P1/2 decay to 2D3/2",
+   "source": {
+    "citation": "Olmschenk et al., Phys. Rev. A 76, 052314 (2007)",
+    "identifier": "arXiv:0708.0657v1",
+    "locator": "Appendix A: 'we determine the 2P1/2 branching ratio to 2D3/2 to be R = 0.00501(15)'"
+   },
+   "origin": null,
+   "note": "fit gives gamma R; uses measured 2P1/2 lifetime 8.07(9) ns (Pinnington et al. 1997); data taken with 174Yb+ (Fig. 9) The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "yb171+.hyperfine_splitting.3d_3_2_1_2.olmschenk2007",
+   "species": "171Yb+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "3D[3/2]1/2"
+   ],
+   "value": 2.2095,
+   "sigma": 0.0011,
+   "unit": "GHz",
+   "printed": "2.2095(11) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "F=0 - F=1",
+   "source": {
+    "citation": "Olmschenk et al., Phys. Rev. A 76, 052314 (2007)",
+    "identifier": "arXiv:0708.0657v1",
+    "locator": "Appendix B"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.hyperfine_splitting.2d3_2.olmschenk2007",
+   "species": "171Yb+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2D3/2"
+   ],
+   "value": 0.86,
+   "sigma": 0.02,
+   "unit": "GHz",
+   "printed": "0.86(2) GHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "F=1 - F=2",
+   "source": {
+    "citation": "Olmschenk et al., Phys. Rev. A 76, 052314 (2007)",
+    "identifier": "arXiv:0708.0657v1",
+    "locator": "Appendix B"
+   },
+   "origin": null,
+   "note": "superseded by Tamm et al. 2014, 857.178078(5) MHz The two readers labelled this row 'measured' and 'derived'; the more cautious label is kept. theory_input was not assessed by reader 1; set to true as the cautious default."
+  },
+  {
+   "id": "yb+.lifetime.2p1_2.pinnington1997.via_olmschenk2007",
+   "species": "Yb+",
+   "quantity": "lifetime",
+   "states": [
+    "2P1/2"
+   ],
+   "value": 8.07,
+   "sigma": 0.09,
+   "unit": "ns",
+   "printed": "8.07 +- 0.09 ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Olmschenk et al., Phys. Rev. A 76, 052314 (2007)",
+    "identifier": "arXiv:0708.0657v1",
+    "locator": "Appendix A: 'Using gamma = 1/(8.07 +- 0.09 ns) [57]'"
+   },
+   "origin": "Pinnington, Rieger and Kernahan, Phys. Rev. A 56, 2421 (1997)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "yb168+.isotope_shift.2s1_2-2d5_2.yb170.counts2020",
+   "species": "168Yb+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 2179098.93,
+   "sigma": 0.21,
+   "unit": "kHz",
+   "printed": "2 179 098.93(21) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (168,170)",
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Table I, row (168, 170), column nu_alpha"
+   },
+   "origin": null,
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+  },
+  {
+   "id": "yb168+.isotope_shift.2s1_2-2d3_2.yb170.counts2020",
+   "species": "168Yb+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2D3/2"
+   ],
+   "value": 2212391.85,
+   "sigma": 0.37,
+   "unit": "kHz",
+   "printed": "2 212 391.85(37) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (168,170)",
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Table I, row (168, 170), column nu_beta"
+   },
+   "origin": null,
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+  },
+  {
+   "id": "yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020",
+   "species": "170Yb+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 2044854.78,
+   "sigma": 0.34,
+   "unit": "kHz",
+   "printed": "2 044 854.78(34) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (170,172)",
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Table I, row (170, 172), column nu_alpha"
+   },
+   "origin": null,
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+  },
+  {
+   "id": "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020",
+   "species": "170Yb+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2D3/2"
+   ],
+   "value": 2076421.58,
+   "sigma": 0.39,
+   "unit": "kHz",
+   "printed": "2 076 421.58(39) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (170,172)",
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Table I, row (170, 172), column nu_beta"
+   },
+   "origin": null,
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+  },
+  {
+   "id": "yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020",
+   "species": "172Yb+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 1583068.42,
+   "sigma": 0.36,
+   "unit": "kHz",
+   "printed": "1 583 068.42(36) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (172,174)",
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Table I, row (172, 174), column nu_alpha"
+   },
+   "origin": null,
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+  },
+  {
+   "id": "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020",
+   "species": "172Yb+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2D3/2"
+   ],
+   "value": 1609181.47,
+   "sigma": 0.22,
+   "unit": "kHz",
+   "printed": "1 609 181.47(22) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (172,174)",
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Table I, row (172, 174), column nu_beta"
+   },
+   "origin": null,
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+  },
+  {
+   "id": "yb174+.isotope_shift.2s1_2-2d5_2.yb176.counts2020",
+   "species": "174Yb+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 1509055.29,
+   "sigma": 0.28,
+   "unit": "kHz",
+   "printed": "1 509 055.29(28) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (174,176)",
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Table I, row (174, 176), column nu_alpha"
+   },
+   "origin": null,
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+  },
+  {
+   "id": "yb174+.isotope_shift.2s1_2-2d3_2.yb176.counts2020",
+   "species": "174Yb+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2D3/2"
+   ],
+   "value": 1534144.06,
+   "sigma": 0.24,
+   "unit": "kHz",
+   "printed": "1 534 144.06(24) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (174,176)",
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Table I, row (174, 176), column nu_beta"
+   },
+   "origin": null,
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+  },
+  {
+   "id": "yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020.improved",
+   "species": "170Yb+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 2044854.73,
+   "sigma": 0.3,
+   "unit": "kHz",
+   "printed": "2 044 854.73(30) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (170,172)",
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Supplemental Table S1, row (170, 172), column nu'_alpha"
+   },
+   "origin": null,
+   "note": "improved-precision values including the direct (170,174) measurement; correlated with each other; Table I prints slightly different values for (170,172) and (172,174) (separate rows)"
+  },
+  {
+   "id": "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020.improved",
+   "species": "170Yb+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2D3/2"
+   ],
+   "value": 2076421.04,
+   "sigma": 0.28,
+   "unit": "kHz",
+   "printed": "2 076 421.04(28) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (170,172)",
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Supplemental Table S1, row (170, 172), column nu'_beta"
+   },
+   "origin": null,
+   "note": "improved-precision values including the direct (170,174) measurement; correlated with each other; Table I prints slightly different values for (170,172) and (172,174) (separate rows)"
+  },
+  {
+   "id": "yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020.improved",
+   "species": "172Yb+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 1583068.35,
+   "sigma": 0.31,
+   "unit": "kHz",
+   "printed": "1 583 068.35(31) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (172,174)",
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Supplemental Table S1, row (172, 174), column nu'_alpha"
+   },
+   "origin": null,
+   "note": "improved-precision values including the direct (170,174) measurement; correlated with each other; Table I prints slightly different values for (170,172) and (172,174) (separate rows)"
+  },
+  {
+   "id": "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020.improved",
+   "species": "172Yb+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2D3/2"
+   ],
+   "value": 1609181.29,
+   "sigma": 0.2,
+   "unit": "kHz",
+   "printed": "1 609 181.29(20) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (172,174)",
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Supplemental Table S1, row (172, 174), column nu'_beta"
+   },
+   "origin": null,
+   "note": "improved-precision values including the direct (170,174) measurement; correlated with each other; Table I prints slightly different values for (170,172) and (172,174) (separate rows)"
+  },
+  {
+   "id": "yb170+.isotope_shift.2s1_2-2d5_2.yb174.counts2020.improved",
+   "species": "170Yb+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 3627923.08,
+   "sigma": 0.35,
+   "unit": "kHz",
+   "printed": "3 627 923.08(35) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (170,174)",
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Supplemental Table S1, row (170, 174), column nu'_alpha"
+   },
+   "origin": null,
+   "note": "improved-precision values including the direct (170,174) measurement; correlated with each other; Table I prints slightly different values for (170,172) and (172,174) (separate rows)"
+  },
+  {
+   "id": "yb170+.isotope_shift.2s1_2-2d3_2.yb174.counts2020.improved",
+   "species": "170Yb+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2D3/2"
+   ],
+   "value": 3685602.34,
+   "sigma": 0.27,
+   "unit": "kHz",
+   "printed": "3 685 602.34(27) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (170,174)",
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Supplemental Table S1, row (170, 174), column nu'_beta"
+   },
+   "origin": null,
+   "note": "improved-precision values including the direct (170,174) measurement; correlated with each other; Table I prints slightly different values for (170,172) and (172,174) (separate rows)"
+  },
+  {
+   "id": "yb168+.transition_frequency.2s1_2-2d5_2.counts2020",
+   "species": "168Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 729481090980.86,
+   "sigma": 0.36,
+   "unit": "kHz",
+   "printed": "729 481 090 980.86(36) kHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Table II, row 168"
+   },
+   "origin": null,
+   "note": "from measured isotope shifts and the 172Yb+ absolute frequency of Furst et al. 2020 The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "yb170+.transition_frequency.2s1_2-2d5_2.counts2020",
+   "species": "170Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 729478911881.93,
+   "sigma": 0.3,
+   "unit": "kHz",
+   "printed": "729 478 911 881.93(30) kHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Table II, row 170"
+   },
+   "origin": null,
+   "note": "from measured isotope shifts and the 172Yb+ absolute frequency of Furst et al. 2020 The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "yb174+.transition_frequency.2s1_2-2d5_2.counts2020",
+   "species": "174Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 729475283958.85,
+   "sigma": 0.31,
+   "unit": "kHz",
+   "printed": "729 475 283 958.85(31) kHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Table II, row 174"
+   },
+   "origin": null,
+   "note": "from measured isotope shifts and the 172Yb+ absolute frequency of Furst et al. 2020 The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "yb176+.transition_frequency.2s1_2-2d5_2.counts2020",
+   "species": "176Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 729473774903.56,
+   "sigma": 0.42,
+   "unit": "kHz",
+   "printed": "729 473 774 903.56(42) kHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Table II, row 176"
+   },
+   "origin": null,
+   "note": "from measured isotope shifts and the 172Yb+ absolute frequency of Furst et al. 2020 The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "yb172+.transition_frequency.2s1_2-2d5_2.furst2020.via_counts2020",
+   "species": "172Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 729476867027.2068,
+   "sigma": 0.0044,
+   "unit": "kHz",
+   "printed": "729 476 867 027.2068(44) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Counts et al., Phys. Rev. Lett. 125, 123002 (2020)",
+    "identifier": "arXiv:2004.11383v3",
+    "locator": "Table II, row 172, Ref. [56]"
+   },
+   "origin": "Furst et al., arXiv:2006.14356 (2020)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "yb171+.branching_ratio.2d5_2_f3-2s1_2.tan2021",
+   "species": "171Yb+",
+   "quantity": "branching_ratio",
+   "states": [
+    "2D5/2 |F=3>",
+    "2S1/2"
+   ],
+   "value": 17.6,
+   "sigma": 0.4,
+   "unit": "%",
+   "printed": "17.6(4)%",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "Table I, row 'This work 171Yb+ |F=3>', column Decay to 2S1/2 (checked against arXiv HTML rendering)"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.branching_ratio.2d5_2_f3-2f7_2.tan2021",
+   "species": "171Yb+",
+   "quantity": "branching_ratio",
+   "states": [
+    "2D5/2 |F=3>",
+    "2F7/2"
+   ],
+   "value": 82.4,
+   "sigma": 0.4,
+   "unit": "%",
+   "printed": "82.4(4)%",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "Table I, row 'This work 171Yb+ |F=3>', column Decay to 2F7/2"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.lifetime.2d5_2_f3.tan2021",
+   "species": "171Yb+",
+   "quantity": "lifetime",
+   "states": [
+    "2D5/2 |F=3>"
+   ],
+   "value": 7.1,
+   "sigma": 0.4,
+   "unit": "ms",
+   "printed": "7.1(4) ms",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "Table I, row 'This work 171Yb+ |F=3>', column Lifetime (ms)"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.branching_ratio.2d5_2_f2-2s1_2.tan2021",
+   "species": "171Yb+",
+   "quantity": "branching_ratio",
+   "states": [
+    "2D5/2 |F=2>",
+    "2S1/2"
+   ],
+   "value": 18.4,
+   "sigma": 0.4,
+   "unit": "%",
+   "printed": "18.4(4)%",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "Table I, row 'This work 171Yb+ |F=2>', column Decay to 2S1/2 (checked against arXiv HTML rendering)"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.branching_ratio.2d5_2_f2-2f7_2.tan2021",
+   "species": "171Yb+",
+   "quantity": "branching_ratio",
+   "states": [
+    "2D5/2 |F=2>",
+    "2F7/2"
+   ],
+   "value": 81.6,
+   "sigma": 0.4,
+   "unit": "%",
+   "printed": "81.6(4)%",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "Table I, row 'This work 171Yb+ |F=2>', column Decay to 2F7/2"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.lifetime.2d5_2_f2.tan2021",
+   "species": "171Yb+",
+   "quantity": "lifetime",
+   "states": [
+    "2D5/2 |F=2>"
+   ],
+   "value": 7.4,
+   "sigma": 0.4,
+   "unit": "ms",
+   "printed": "7.4(4) ms",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "Table I, row 'This work 171Yb+ |F=2>', column Lifetime (ms)"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb172+.branching_ratio.2d5_2-2s1_2.taylor1997.via_tan2021",
+   "species": "172Yb+",
+   "quantity": "branching_ratio",
+   "states": [
+    "2D5/2",
+    "2S1/2"
+   ],
+   "value": 17,
+   "sigma": 4,
+   "unit": "%",
+   "printed": "17(4)%",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "Table I, row 'Taylor et al. [20] (1997 exp.) 172Yb+'"
+   },
+   "origin": "Taylor et al., Phys. Rev. A 56, 2699 (1997)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "yb172+.branching_ratio.2d5_2-2f7_2.taylor1997.via_tan2021",
+   "species": "172Yb+",
+   "quantity": "branching_ratio",
+   "states": [
+    "2D5/2",
+    "2F7/2"
+   ],
+   "value": 83,
+   "sigma": 3,
+   "unit": "%",
+   "printed": "83(3)%",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "Table I, row 'Taylor et al. [20]'"
+   },
+   "origin": "Taylor et al., Phys. Rev. A 56, 2699 (1997)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "yb172+.lifetime.2d5_2.taylor1997.via_tan2021",
+   "species": "172Yb+",
+   "quantity": "lifetime",
+   "states": [
+    "2D5/2"
+   ],
+   "value": 7.2,
+   "sigma": 0.3,
+   "unit": "ms",
+   "printed": "7.2(3) ms",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "Table I, row 'Taylor et al. [20]'"
+   },
+   "origin": "Taylor et al., Phys. Rev. A 56, 2699 (1997)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "yb174+.lifetime.2d5_2.yu2000.via_tan2021",
+   "species": "174Yb+",
+   "quantity": "lifetime",
+   "states": [
+    "2D5/2"
+   ],
+   "value": 7.0,
+   "sigma": 0.4,
+   "unit": "ms",
+   "printed": "7.0(4) ms",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "Table I, row 'Yu et al. [19] (2000 exp.) 174Yb+'"
+   },
+   "origin": "Yu and Maleki, Phys. Rev. A 61, 022507 (2000)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "yb171+.hyperfine_splitting.2d5_2.tan2021",
+   "species": "171Yb+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2D5/2"
+   ],
+   "value": -190.104,
+   "sigma": 0.003,
+   "unit": "MHz",
+   "printed": "-190.104(3) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta_HF,D (negative: inverted)",
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "text p.4: 'Delta_HF,D = -190.104(3) MHz'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.hyperfine_constant.2d5_2.a.tan2021",
+   "species": "171Yb+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "2D5/2"
+   ],
+   "value": -63.368,
+   "sigma": 0.001,
+   "unit": "MHz",
+   "printed": "-63.368(1) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "A",
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "text p.4 and Table II, row 'This work'"
+   },
+   "origin": null,
+   "note": "from Delta_HF,D via the interval rule The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "yb171+.hyperfine_constant.2d5_2.a.roberts1999.via_tan2021",
+   "species": "171Yb+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "2D5/2"
+   ],
+   "value": -63.6,
+   "sigma": 0.7,
+   "unit": "MHz",
+   "printed": "-63.6(7) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A",
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "Table II, row 'Roberts et al. [27] (1999 experiment)'"
+   },
+   "origin": "Roberts et al. (1999), ref. [27] of Tan et al. 2021",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "yb171+.other_quadratic_zeeman_ratio.2d5_2_f3.tan2021",
+   "species": "171Yb+",
+   "quantity": "other:quadratic_zeeman_ratio",
+   "states": [
+    "2S1/2 (F=0)",
+    "2D5/2 (F=3, mF=0)"
+   ],
+   "value": -11.27,
+   "sigma": 0.04,
+   "unit": "",
+   "printed": "-11.27(4)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "ratio of QZ coefficient of S1/2|F=0> - D5/2|F=3,mF=0> to that of the S1/2 F=0 - F=1 hyperfine transition",
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "text p.3: 'ratio of the quadratic Zeeman coefficients to be -11.27(4)'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.other_quadratic_zeeman.2s1_2_f0-2d5_2_f3.tan2021",
+   "species": "171Yb+",
+   "quantity": "other:quadratic_zeeman_coefficient",
+   "states": [
+    "2S1/2 (F=0)",
+    "2D5/2 (F=3, mF=0)"
+   ],
+   "value": -0.350,
+   "sigma": 0.001,
+   "unit": "Hz/uT^2",
+   "printed": "-0.350(1) Hz/uT^2",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "text p.3: 'QZ coefficient of -0.350(1) Hz/uT^2'"
+   },
+   "origin": null,
+   "note": "from the measured ratio and the quoted (not measured here) ground-state coefficient 0.03108 Hz/uT^2"
+  },
+  {
+   "id": "yb171+.reduced_e2.2s1_2-2d5_2.tan2021",
+   "species": "171Yb+",
+   "quantity": "reduced_e2",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 12.5,
+   "sigma": 0.4,
+   "unit": "e a0^2",
+   "printed": "12.5(4) e a_0^2",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "electric quadrupole reduced matrix element",
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "Abstract; text p.3"
+   },
+   "origin": null,
+   "note": "from measured lifetime and branching ratios"
+  },
+  {
+   "id": "yb171+.transition_frequency.2s1_2_f0-2d5_2_f2.tan2021",
+   "species": "171Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2 |F=0>",
+    "2D5/2 |F=2, mF=0>"
+   ],
+   "value": 729.487752,
+   "sigma": 0.000178,
+   "unit": "THz",
+   "printed": "729.487 752(178) THz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "text p.2: '729.487 752(178) THz'"
+   },
+   "origin": null,
+   "note": "wavemeter; uncertainty is the wavemeter's maximum guaranteed accuracy (+-0.1 pm)"
+  },
+  {
+   "id": "yb171+.transition_frequency.2f7_2_f3-1d_3_2_3_2_f1.tan2021",
+   "species": "171Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2F7/2 |F=3>",
+    "1D[3/2]3/2 |F=1>"
+   ],
+   "value": 394.424943,
+   "sigma": 2e-05,
+   "unit": "THz",
+   "printed": "394.424 943(20) THz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "text p.4, list of measured center frequencies"
+   },
+   "origin": null,
+   "note": "wavemeter-limited"
+  },
+  {
+   "id": "yb171+.transition_frequency.2f7_2_f4-1d_3_2_3_2_f2.tan2021",
+   "species": "171Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2F7/2 |F=4>",
+    "1D[3/2]3/2 |F=2>"
+   ],
+   "value": 394.430203,
+   "sigma": 1.6e-05,
+   "unit": "THz",
+   "printed": "394.430 203(16) THz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)",
+    "identifier": "arXiv:2012.14187v4",
+    "locator": "text p.4, list of measured center frequencies"
+   },
+   "origin": null,
+   "note": "wavemeter-limited"
+  },
+  {
+   "id": "yb168+.transition_frequency.412nm.diepeveen2024",
+   "species": "168Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "1[1/2]1/2"
+   ],
+   "value": 727533757,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "727 533 757 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 168, column 412 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb168+.transition_frequency.399nm.diepeveen2024",
+   "species": "168Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "3[1/2]3/2"
+   ],
+   "value": 751394594,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "751 394 594 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 168, column 399 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb168+.transition_frequency.410nm.diepeveen2024",
+   "species": "168Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "1[5/2]5/2"
+   ],
+   "value": 730548033,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "730 548 033 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 168, column 410 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb168+.transition_frequency.935nm.diepeveen2024",
+   "species": "168Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "3[3/2]1/2"
+   ],
+   "value": 320562140,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "320 562 140 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 168, column 935 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb168+.transition_frequency.411nm.diepeveen2024",
+   "species": "168Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2F7/2",
+    "3[3/2]3/2"
+   ],
+   "value": 729061398,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "729 061 398 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 168, column 411 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb168+.transition_frequency.760nm.diepeveen2024",
+   "species": "168Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2F7/2",
+    "1[3/2]3/2"
+   ],
+   "value": 394432870,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "394 432 870 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 168, column 760 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb170+.transition_frequency.412nm.diepeveen2024",
+   "species": "170Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "1[1/2]1/2"
+   ],
+   "value": 727537172,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "727 537 172 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 170, column 412 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb170+.transition_frequency.399nm.diepeveen2024",
+   "species": "170Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "3[1/2]3/2"
+   ],
+   "value": 751395899,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "751 395 899 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 170, column 399 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb170+.transition_frequency.410nm.diepeveen2024",
+   "species": "170Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "1[5/2]5/2"
+   ],
+   "value": 730550738,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "730 550 738 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 170, column 410 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb170+.transition_frequency.935nm.diepeveen2024",
+   "species": "170Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "3[3/2]1/2"
+   ],
+   "value": 320565870,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "320 565 870 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 170, column 935 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb170+.transition_frequency.411nm.diepeveen2024",
+   "species": "170Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2F7/2",
+    "3[3/2]3/2"
+   ],
+   "value": 729056942,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "729 056 942 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 170, column 411 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb170+.transition_frequency.760nm.diepeveen2024",
+   "species": "170Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2F7/2",
+    "1[3/2]3/2"
+   ],
+   "value": 394429590,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "394 429 590 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 170, column 760 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb172+.transition_frequency.412nm.diepeveen2024",
+   "species": "172Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "1[1/2]1/2"
+   ],
+   "value": 727540360,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "727 540 360 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 172, column 412 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb172+.transition_frequency.399nm.diepeveen2024",
+   "species": "172Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "3[1/2]3/2"
+   ],
+   "value": 751397112,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "751 397 112 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 172, column 399 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb172+.transition_frequency.410nm.diepeveen2024",
+   "species": "172Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "1[5/2]5/2"
+   ],
+   "value": 730553260,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "730 553 260 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 172, column 410 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb172+.transition_frequency.935nm.diepeveen2024",
+   "species": "172Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "3[3/2]1/2"
+   ],
+   "value": 320569350,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "320 569 350 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 172, column 935 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb172+.transition_frequency.411nm.diepeveen2024",
+   "species": "172Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2F7/2",
+    "3[3/2]3/2"
+   ],
+   "value": 729052770,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "729 052 770 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 172, column 411 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb172+.transition_frequency.760nm.diepeveen2024",
+   "species": "172Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2F7/2",
+    "1[3/2]3/2"
+   ],
+   "value": 394426550,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "394 426 550 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 172, column 760 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb174+.transition_frequency.412nm.diepeveen2024",
+   "species": "174Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "1[1/2]1/2"
+   ],
+   "value": 727542754,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "727 542 754 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 174, column 412 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb174+.transition_frequency.399nm.diepeveen2024",
+   "species": "174Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "3[1/2]3/2"
+   ],
+   "value": 751397858,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "751 397 858 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 174, column 399 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb174+.transition_frequency.410nm.diepeveen2024",
+   "species": "174Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "1[5/2]5/2"
+   ],
+   "value": 730555133,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "730 555 133 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 174, column 410 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb174+.transition_frequency.935nm.diepeveen2024",
+   "species": "174Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "3[3/2]1/2"
+   ],
+   "value": 320571970,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "320 571 970 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 174, column 935 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb174+.transition_frequency.411nm.diepeveen2024",
+   "species": "174Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2F7/2",
+    "3[3/2]3/2"
+   ],
+   "value": 729049536,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "729 049 536 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 174, column 411 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb174+.transition_frequency.760nm.diepeveen2024",
+   "species": "174Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2F7/2",
+    "1[3/2]3/2"
+   ],
+   "value": 394424150,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "394 424 150 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 174, column 760 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb176+.transition_frequency.412nm.diepeveen2024",
+   "species": "176Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "1[1/2]1/2"
+   ],
+   "value": 727545028,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "727 545 028 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 176, column 412 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb176+.transition_frequency.399nm.diepeveen2024",
+   "species": "176Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "3[1/2]3/2"
+   ],
+   "value": 751398779,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "751 398 779 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 176, column 399 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb176+.transition_frequency.410nm.diepeveen2024",
+   "species": "176Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "1[5/2]5/2"
+   ],
+   "value": 730556908,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "730 556 908 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 176, column 410 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb176+.transition_frequency.935nm.diepeveen2024",
+   "species": "176Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "3[3/2]1/2"
+   ],
+   "value": 320574460,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "320 574 460 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 176, column 935 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb176+.transition_frequency.411nm.diepeveen2024",
+   "species": "176Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2F7/2",
+    "3[3/2]3/2"
+   ],
+   "value": 729046459,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "729 046 459 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 176, column 411 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb176+.transition_frequency.760nm.diepeveen2024",
+   "species": "176Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2F7/2",
+    "1[3/2]3/2"
+   ],
+   "value": 394421890,
+   "sigma": 30,
+   "unit": "MHz",
+   "printed": "394 421 890 MHz",
+   "sigma_printed": "30 MHz (Table I caption)",
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Table 1, isotope 176, column 760 nm (read from arXiv HTML v1)"
+   },
+   "origin": null,
+   "note": "uncertainty 30 MHz stated in the caption (wavemeter outside calibrated range); statistical < 1 MHz for the blue lines; 935 and 760 nm documented only at the 10 MHz level"
+  },
+  {
+   "id": "yb171+.hyperfine_splitting.3_1_2_3_2.diepeveen2024",
+   "species": "171Yb+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "3[1/2]3/2"
+   ],
+   "value": 679,
+   "sigma": 10,
+   "unit": "MHz",
+   "printed": "679(10) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "not inverted",
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Sec. III B"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.hyperfine_splitting.1_5_2_5_2.diepeveen2024",
+   "species": "171Yb+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "1[5/2]5/2"
+   ],
+   "value": 1414,
+   "sigma": 10,
+   "unit": "MHz",
+   "printed": "1414(10) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "not inverted",
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Sec. III C"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.hyperfine_splitting.3_3_2_3_2.diepeveen2024",
+   "species": "171Yb+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "3[3/2]3/2"
+   ],
+   "value": 3651,
+   "sigma": 10,
+   "unit": "MHz",
+   "printed": "3651(10) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "not inverted",
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Sec. III D"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "yb171+.hyperfine_splitting.760nm_upper.diepeveen2024",
+   "species": "171Yb+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "1[3/2]3/2"
+   ],
+   "value": 8877,
+   "sigma": 10,
+   "unit": "MHz",
+   "printed": "8877(10) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Sec. III D end: 'The splitting of the upper state 3[3/2]3/2 was measured to be 8877(10) MHz'"
+   },
+   "origin": null,
+   "note": "the text names the upper state of the 760 nm transition 3[3/2]3/2, but Table 1/2 label the 760 nm upper state 1[3/2]3/2 and 3651(10) MHz is given for 3[3/2]3/2; state label taken from the tables"
+  },
+  {
+   "id": "yb+.other_branching_ratio_ratio.3_1_2_3_2.diepeveen2024",
+   "species": "Yb+",
+   "quantity": "other:branching_ratio_ratio",
+   "states": [
+    "3[1/2]3/2",
+    "2S1/2 / 2D5/2"
+   ],
+   "value": 8.4,
+   "sigma": 1.4,
+   "unit": "",
+   "printed": "8.4(1.4)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "ratio of decay 3[1/2]3/2 -> 2S1/2 to 3[1/2]3/2 -> 2D5/2",
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Sec. III B"
+   },
+   "origin": null,
+   "note": "uses literature 17% branching of 2D5/2 to 2S1/2; assumes no direct 3[1/2]3/2 -> 2F7/2 decay The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "yb+.linewidth.1_1_2_1_2.diepeveen2024",
+   "species": "Yb+",
+   "quantity": "linewidth",
+   "states": [
+    "1[1/2]1/2"
+   ],
+   "value": 23,
+   "sigma": 8,
+   "unit": "MHz",
+   "printed": "23(8) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "extrapolated to vanishing laser power",
+   "convention": "FWHM of the 412 nm 2D3/2 -> 1[1/2]1/2 line",
+   "source": {
+    "citation": "Diepeveen et al., arXiv:2408.07380 (2024)",
+    "identifier": "arXiv:2408.07380v1",
+    "locator": "Sec. III A: 'natural linewidth of 23(8) MHz'"
+   },
+   "origin": null,
+   "note": "isotope: even isotopes"
+  },
+  {
+   "id": "yb171+.other_frequency_ratio.e3_e2.lange2021b",
+   "species": "171Yb+",
+   "quantity": "other:frequency_ratio",
+   "states": [
+    "2S1/2 (F=0) - 2F7/2 (F=3)",
+    "2S1/2 (F=0) - 2D3/2 (F=2)"
+   ],
+   "value": 0.932829404530965376,
+   "sigma": 3.2e-17,
+   "unit": "",
+   "printed": "0.932 829 404 530 965 376(32)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "R_E3,E2 = nu_E3/nu_E2",
+   "source": {
+    "citation": "Lange et al., Phys. Rev. Lett. 126, 011102 (2021)",
+    "identifier": "arXiv:2010.06620v2",
+    "locator": "Abstract; text p.3: 'R_E3,E2 = 0.932 829 404 530 965 376(32)'"
+   },
+   "origin": null,
+   "note": "differs by 2.3 standard uncertainties from Godun et al. 2014 (0.932 829 404 530 964 65(31))"
+  },
+  {
+   "id": "yb171+.transition_frequency.2s1_2_f0-2f7_2_f3.lange2021b",
+   "species": "171Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2 (F=0)",
+    "2F7/2 (F=3)"
+   ],
+   "value": 642121496772645.10,
+   "sigma": 0.08,
+   "unit": "Hz",
+   "printed": "642 121 496 772 645.10(8) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "unperturbed",
+   "convention": null,
+   "source": {
+    "citation": "Lange et al., Phys. Rev. Lett. 126, 011102 (2021)",
+    "identifier": "arXiv:2010.06620v2",
+    "locator": "Abstract; text p.3: 'nu_E3 = 642 121 496 772 645.10(8) Hz'"
+   },
+   "origin": null,
+   "note": "weighted mean against caesium fountains CSF1 and CSF2"
+  },
+  {
+   "id": "yb171+.transition_frequency.2s1_2_f0-2d3_2_f2.lange2021b",
+   "species": "171Yb+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2 (F=0)",
+    "2D3/2 (F=2)"
+   ],
+   "value": 688358979309308.22,
+   "sigma": 0.09,
+   "unit": "Hz",
+   "printed": "688 358 979 309 308.22(9) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": "unperturbed",
+   "convention": null,
+   "source": {
+    "citation": "Lange et al., Phys. Rev. Lett. 126, 011102 (2021)",
+    "identifier": "arXiv:2010.06620v2",
+    "locator": "text p.4: 'nu_E2 = 688 358 979 309 308.22(9) Hz'"
+   },
+   "origin": null,
+   "note": "from measured nu_E3 and measured ratio R_E3,E2 The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "yb171+.hyperfine_splitting.2s1_2.han2023",
+   "species": "171Yb+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 12642812118468.9,
+   "sigma": 0.8,
+   "unit": "mHz",
+   "printed": "12642812118468.9(8) mHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "corrected to zero field",
+   "convention": "F=0 - F=1",
+   "source": {
+    "citation": "Han et al., arXiv:2309.05323 (2023)",
+    "identifier": "arXiv:2309.05323v1",
+    "locator": "Table I 'Hyperfine splitting', row 'This paper'; Sec. III B text"
+   },
+   "origin": null,
+   "note": "second-order Zeeman correction uses the calculated coefficient K0 of this paper (B calibrated with measured Larmor frequency); journal version not identified"
+  },
+  {
+   "id": "yb171+.hyperfine_splitting.2s1_2.phoonthong2014.via_han2023",
+   "species": "171Yb+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 12642812118468.2,
+   "sigma": 0.4,
+   "unit": "mHz",
+   "printed": "12642812118468.2(4) mHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "F=0 - F=1",
+   "source": {
+    "citation": "Han et al., arXiv:2309.05323 (2023)",
+    "identifier": "arXiv:2309.05323v1",
+    "locator": "Table I 'Hyperfine splitting', row [14]"
+   },
+   "origin": "Phoonthong, Mizuno, Kido and Shiga, Appl. Phys. B 117, 673 (2014)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "yb171+.hyperfine_splitting.2s1_2.warrington2002.via_han2023",
+   "species": "171Yb+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 12642812118468.5,
+   "sigma": 0.9,
+   "unit": "mHz",
+   "printed": "12642812118468.5(9) mHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "F=0 - F=1",
+   "source": {
+    "citation": "Han et al., arXiv:2309.05323 (2023)",
+    "identifier": "arXiv:2309.05323v1",
+    "locator": "Table I 'Hyperfine splitting', row [65]"
+   },
+   "origin": "Warrington, Fisk, Wouters and Lawn, Frequency Standards and Metrology, 297 (2002)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "yb171+.hyperfine_splitting.2s1_2.fisk1995.via_han2023",
+   "species": "171Yb+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 12642812118466,
+   "sigma": 2,
+   "unit": "mHz",
+   "printed": "12642812118466(2) mHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "F=0 - F=1",
+   "source": {
+    "citation": "Han et al., arXiv:2309.05323 (2023)",
+    "identifier": "arXiv:2309.05323v1",
+    "locator": "Table I 'Hyperfine splitting', row [66]"
+   },
+   "origin": "Fisk, Sellars, Lawn and Coles, Appl. Phys. B 60, 519 (1995)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "yb171+.hyperfine_splitting.2s1_2.tamm1995.via_han2023",
+   "species": "171Yb+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 12642812118471,
+   "sigma": 9,
+   "unit": "mHz",
+   "printed": "12642812118471(9) mHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "F=0 - F=1",
+   "source": {
+    "citation": "Han et al., arXiv:2309.05323 (2023)",
+    "identifier": "arXiv:2309.05323v1",
+    "locator": "Table I 'Hyperfine splitting', row [67]"
+   },
+   "origin": "Tamm, Schnier and Bauch, Appl. Phys. B 60, 19 (1995)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "yb171+.hyperfine_splitting.2s1_2.sellars1995.via_han2023",
+   "species": "171Yb+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 12642812118468,
+   "sigma": 16,
+   "unit": "mHz",
+   "printed": "12642812118468(16) mHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "F=0 - F=1",
+   "source": {
+    "citation": "Han et al., arXiv:2309.05323 (2023)",
+    "identifier": "arXiv:2309.05323v1",
+    "locator": "Table I 'Hyperfine splitting', row [68]"
+   },
+   "origin": "Sellars, Fisk, Lawn and Coles, Proc. 1995 IEEE Int. Frequency Control Symp., 66 (1995)",
+   "note": "quoted by a later paper"
+  }
+ ]
+}

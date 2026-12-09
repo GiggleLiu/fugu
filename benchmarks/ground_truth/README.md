@@ -99,18 +99,35 @@ when a file differs from its frozen copy.
 
 ## Contents (frozen 9 December 2026)
 
-3589 rows from 149 source documents. 2886 rows can judge.
+5918 rows from 317 source documents. 4834 rows can judge. Ions have their own files,
+named with a trailing `+`.
 
 | Element | Rows | Sources | Measured | Derived | Theory | Defined | Can judge | Largest groups |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Ba+ | 154 | 16 | 94 | 56 | 4 | 0 | 120 | hyperfine constants 32, lifetimes 23, branching ratios 21, reduced E1 matrix elements 17 |
+| Ba | 169 | 8 | 152 | 13 | 4 | 0 | 90 | level energies 65, isotope shifts 47, decay rates 30, lifetimes 9 |
+| Be+ | 41 | 4 | 22 | 19 | 0 | 0 | 38 | transition frequencies 20, hyperfine constants 10, isotope shifts 8, g factors 1 |
+| Ca+ | 168 | 26 | 111 | 57 | 0 | 0 | 159 | level energies 36, transition frequencies 21, hyperfine constants 19, isotope shifts 14 |
+| Ca | 146 | 19 | 90 | 55 | 1 | 0 | 83 | level energies 35, quantum defects 23, lifetimes 17, isotope shifts 15 |
 | Cs | 670 | 30 | 561 | 107 | 1 | 1 | 581 | transition frequencies 191, hyperfine constants 170, quantum defects 84, lifetimes 64 |
+| Fr | 246 | 14 | 231 | 15 | 0 | 0 | 242 | hyperfine constants 106, level energies 79, isotope shifts 20, lifetimes 14 |
+| H | 48 | 12 | 38 | 8 | 2 | 0 | 41 | transition frequencies 30, hyperfine splittings 7, isotope shifts 1 |
+| K | 342 | 16 | 307 | 31 | 4 | 0 | 322 | hyperfine constants 110, level energies 94, transition frequencies 46, quantum defects 26 |
+| Li | 246 | 16 | 194 | 52 | 0 | 0 | 243 | hyperfine constants 94, transition frequencies 60, isotope shifts 16, lifetimes 12 |
+| Mg+ | 41 | 5 | 25 | 16 | 0 | 0 | 35 | transition frequencies 24, lifetimes 4, linewidth 3, isotope shifts 3 |
+| Mg | 156 | 11 | 137 | 16 | 3 | 0 | 83 | level energies 56, isotope shifts 25, lifetimes 25, transition frequencies 16 |
+| Na | 343 | 11 | 237 | 105 | 1 | 0 | 273 | level energies 99, hyperfine constants 72, transition frequencies 41, quantum defects 30 |
 | Rb | 795 | 46 | 590 | 192 | 13 | 0 | 702 | hyperfine constants 272, transition frequencies 191, lifetimes 97, quantum defects 61 |
+| Sr+ | 127 | 13 | 90 | 37 | 0 | 0 | 120 | transition frequencies 40, isotope shifts 34, branching ratios 13, hyperfine constants 13 |
 | Sr | 919 | 36 | 530 | 343 | 42 | 4 | 649 | level energies 233, quantum defects 93, transition frequencies 89, decay rates 71 |
+| Yb+ | 102 | 11 | 88 | 14 | 0 | 0 | 99 | transition frequencies 43, hyperfine splittings 14, isotope shifts 14, lifetimes 7 |
 | Yb | 1205 | 37 | 1054 | 121 | 30 | 0 | 954 | transition frequencies 293, level energies 181, Stark polarizabilities 172, g factors 155 |
 
 Known gaps. No open source gave a measured C6, C3 or blockade shift for Cs, a measured Rydberg
-Stark polarizability or tweezer C6 for Sr, or any Rydberg data for 173Yb. Numbers from paywalled
-papers are entered as quoted by a paper we could read, with `origin` naming the original.
+Stark polarizability or tweezer C6 for Sr, any Rydberg data for 173Yb, Rydberg lifetimes or
+interaction coefficients for Ca, Mg, Ba, Li or Na, or Rydberg levels of Sr+. Numbers from
+paywalled papers are entered as quoted by a paper we could read, with `origin` naming the
+original. `left_out.json` lists the numbers that were read and then left out, with the reason.
 
 ## Scoring fugu
 

@@ -32,14 +32,15 @@ def parse_printed(text):
     """Return (value, sigma) read from a printed string, or None when it has no leading number.
 
     Understands 13.89(21), 2.9 +- 0.2, 4.9 kHz +- 0.6 kHz, (2.0 +- 0.7) x10^-3, 1.8 x10^4 +- 1.3 x10^4,
-    1 : 20538(342), 2pi x 7.481(15), digit groups separated by spaces or commas, a leading ~, and a bare 10^3.
+    1 : 20538(342), 2pi x 7.481(15), digit groups separated by spaces or commas, a leading ~, |x| for a magnitude, a leading 'h x', and a bare 10^3.
     A power of ten belongs to the unit. sigma is None when the string carries no uncertainty.
     When a source prints two parts and no total, as in 47.24(12)(42) or 5.216 +- 0.006stat +- 0.013sys,
     sigma is their sum in quadrature.
     """
     s = text.replace("\u2212", "-").replace("\u2013", "-").replace("\u2248", "").replace("~", "")
     s = s.replace("\u00b1", "+-").replace("\u03c0", "pi").replace("\u00d7", "x")
-    s = re.sub(r"2pi\s*x", "", s).strip().lstrip("(").strip()
+    s = re.sub(r"2\s*pi\s*x", "", s).replace("|", "").strip()
+    s = re.sub(r"^h\s*x\s*", "", s).lstrip("(").strip()
     s = re.sub(r"(?<=\d)(?:[ \u2009\u202f]|, ?)(?=\d{3}(?!\d))", "", s)
     s = re.sub(r"(?<=\d)[ \u2009\u202f](?=\d)", "", s)
     s = re.sub(r"^-\s+", "-", s)
@@ -152,7 +153,7 @@ def sha256(path):
 
 def element_files(here):
     # Database files are named by element symbol: Sr.json, Yb.json.
-    return sorted(p for p in here.glob("*.json") if re.fullmatch(r"[A-Z][a-z]?", p.stem))
+    return sorted(p for p in here.glob("*.json") if re.fullmatch(r"[A-Z][a-z]?\+?", p.stem))
 
 
 def write_manifest(here, date):

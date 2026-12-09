@@ -1,0 +1,4124 @@
+{
+ "schema_version": 2,
+ "element": "Ca+",
+ "built": "2026-12-09",
+ "method": "Double entry. Reader 1 transcribed value, sigma and unit from the source. Reader 2 re-read each number from the source without seeing reader 1 and wrote the printed string. An uncertainty printed apart from its number has its own second reading in sigma_printed. validate.py fails if the readings disagree.",
+ "rows": [
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 411042129776393.2,
+   "sigma": 1.0,
+   "unit": "Hz",
+   "printed": "411 042 129 776 393.2(1.0) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for systematic shifts (Table I), Cs fountain reference",
+   "convention": null,
+   "source": {
+    "citation": "Chwalla et al., Phys. Rev. Lett. 102, 023002 (2009)",
+    "identifier": "arXiv:0806.1414v1",
+    "locator": "Abstract; p.3 text and Table I (total error 1.0 Hz)"
+   },
+   "origin": null,
+   "note": "Disagrees by about 7 Hz with the later measurements (Zhang 2023, Guevara-Bertsch 2026) entered as separate rows; 2609.15844 states the 2009-2012 results disagree with the later ones."
+  },
+  {
+   "id": "ca40+.g_factor.3d_2d5_2.chwalla2009",
+   "species": "40Ca+",
+   "quantity": "g_factor",
+   "states": [
+    "3d 2D5/2"
+   ],
+   "value": 1.2003340,
+   "sigma": 3e-07,
+   "unit": null,
+   "printed": "1.2003340(3)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": "B = 3.087(2) G",
+   "convention": "Lande g_J",
+   "source": {
+    "citation": "Chwalla et al., Phys. Rev. Lett. 102, 023002 (2009)",
+    "identifier": "arXiv:0806.1414v1",
+    "locator": "Abstract; p.3 left column text 'gD =1.2003340(3)'"
+   },
+   "origin": null,
+   "note": "Obtained from measured Zeeman frequencies combined with the measured S1/2 g-factor of Tommaseo et al. (EPJD 25, 113 (2003)). Guevara-Bertsch et al. (arXiv:2609.15844) attribute a 1e-6 level discrepancy to neglected ac-Zeeman shifts in this determination. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.matsubara2008",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 411042129776385,
+   "sigma": 18,
+   "unit": "Hz",
+   "printed": "411 042 129 776 385 +- 18 Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Chwalla et al., Phys. Rev. Lett. 102, 023002 (2009)",
+    "identifier": "arXiv:0806.1414v1",
+    "locator": "Ref. [22] footnote: '411 042 129 776 385±18 Hz'"
+   },
+   "origin": "NICT measurement; private communication by Ying Li quoted in Chwalla 2009; published as Matsubara et al., Appl. Phys. Express 1, 067011 (2008) per Huang et al. arXiv:1111.5174 ref. [13]",
+   "note": "Quoted by a later paper. Printed as ±18 Hz (Chwalla) and 385(18) Hz (Huang 2012, arXiv:1111.5174 p.2); the ± is taken as one standard uncertainty."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_may2011",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 411042129776393.3,
+   "sigma": 1.9,
+   "unit": "Hz",
+   "printed": "411 042 129 776 393.3(1.9) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single ion, ring Paul trap; H maser calibrated to SI second via GPS",
+   "convention": null,
+   "source": {
+    "citation": "Huang et al., Phys. Rev. A 85, 030503 (2012)",
+    "identifier": "arXiv:1111.5174v1",
+    "locator": "p.6 text after Table II, May 2011 value"
+   },
+   "origin": null,
+   "note": "Three rows from this paper: May 2011, June 2011, and their unweighted mean."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_june2011",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 411042129776392.7,
+   "sigma": 1.1,
+   "unit": "Hz",
+   "printed": "411 042 129 776 392.7(1.1) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single ion, ring Paul trap; H maser calibrated to SI second via GPS",
+   "convention": null,
+   "source": {
+    "citation": "Huang et al., Phys. Rev. A 85, 030503 (2012)",
+    "identifier": "arXiv:1111.5174v1",
+    "locator": "p.6 text after Table II, June 2011 value"
+   },
+   "origin": null,
+   "note": "Three rows from this paper: May 2011, June 2011, and their unweighted mean."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_mean",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 411042129776393.0,
+   "sigma": 1.6,
+   "unit": "Hz",
+   "printed": "411 042 129 776 393.0(1.6) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": "single ion, ring Paul trap; H maser calibrated to SI second via GPS",
+   "convention": null,
+   "source": {
+    "citation": "Huang et al., Phys. Rev. A 85, 030503 (2012)",
+    "identifier": "arXiv:1111.5174v1",
+    "locator": "Abstract; p.6 text, unweighted mean of the two campaigns"
+   },
+   "origin": null,
+   "note": "Three rows from this paper: May 2011, June 2011, and their unweighted mean."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.zhang2023",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 411042129776400.26,
+   "sigma": 0.13,
+   "unit": "Hz",
+   "printed": "411042129776400.26(13) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "transportable clock at NIM Beijing; includes gravitational redshift correction -4.944(9) Hz (Table 4)",
+   "convention": null,
+   "source": {
+    "citation": "Zhang et al., Metrologia 60, 035004 (2023)",
+    "identifier": "arXiv:2303.00896v1",
+    "locator": "Abstract; Section 3.5 and Table 4 (sum 0.26(13) Hz above 411042129776400 Hz)"
+   },
+   "origin": null,
+   "note": "Journal volume/page taken from ref. [8] of arXiv:2609.15844; DOI 10.1088/1681-7575/acd05d."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.guevarabertsch2026",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 411042129776400.4,
+   "sigma": 0.6,
+   "unit": "Hz",
+   "printed": "411 042 129 776 400.4+-0.6 Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "referenced to UTC(PTB) via GNSS PPP link; includes gravitational shift 25.9(0.05) Hz (Table III), clock 579(1) m above geoid",
+   "convention": null,
+   "source": {
+    "citation": "Guevara-Bertsch, Joshi, Hussain, Blatt, Roos, arXiv:2609.15844 (2026)",
+    "identifier": "arXiv:2609.15844v3",
+    "locator": "Abstract; Table III row 'Absolute frequency'"
+   },
+   "origin": null,
+   "note": "Printed as 400.4±0.6 Hz; 0.6 Hz is the stated uncertainty. Preprint (no journal ref on arXiv)."
+  },
+  {
+   "id": "ca40+.g_factor.3d_2d5_2.guevarabertsch2026",
+   "species": "40Ca+",
+   "quantity": "g_factor",
+   "states": [
+    "3d 2D5/2"
+   ],
+   "value": 1.200329,
+   "sigma": 1e-06,
+   "unit": null,
+   "printed": "1.200329(1)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Lande g_J",
+   "source": {
+    "citation": "Guevara-Bertsch, Joshi, Hussain, Blatt, Roos, arXiv:2609.15844 (2026)",
+    "identifier": "arXiv:2609.15844v3",
+    "locator": "Abstract; Sec. II text 'gD =1.200329(1)'"
+   },
+   "origin": null,
+   "note": "From measured Zeeman transition frequencies including ac-Zeeman correction from measured trap rf field, combined with the measured S1/2 g-factor of Tommaseo et al. 2003. Differs from Chwalla 2009 at the 1e-6 level. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.lifetime.3d_2d5_2.barton2000",
+   "species": "40Ca+",
+   "quantity": "lifetime",
+   "states": [
+    "3d 2D5/2"
+   ],
+   "value": 1.168,
+   "sigma": 0.007,
+   "unit": "s",
+   "printed": "1.168 +- 0.007 s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single ion, linear Paul trap, quantum jumps",
+   "convention": null,
+   "source": {
+    "citation": "Barton et al., Phys. Rev. A 62, 032503 (2000)",
+    "identifier": "arXiv:physics/0002026v1",
+    "locator": "Abstract; Sec. 6 Eq. (7) 'tau = 1.168 ± 0.007 s'"
+   },
+   "origin": null,
+   "note": "Uncertainty is the statistical error plus the quadrature-summed systematic error added linearly (Sec. 6 and Table 1)."
+  },
+  {
+   "id": "ca40+.lifetime.3d_2d3_2.barton2000",
+   "species": "40Ca+",
+   "quantity": "lifetime",
+   "states": [
+    "3d 2D3/2"
+   ],
+   "value": 1.20,
+   "sigma": 0.01,
+   "unit": "s",
+   "printed": "1.20 +- 0.01 s",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Barton et al., Phys. Rev. A 62, 032503 (2000)",
+    "identifier": "arXiv:physics/0002026v1",
+    "locator": "Abstract; Sec. 6 end 'tau3/2 = 1.20 ± 0.01 s'"
+   },
+   "origin": null,
+   "note": "Measured D5/2 lifetime times a calculated ratio tau3/2/tau5/2 = 1.026 ± 0.007 (mean of three calculations)."
+  },
+  {
+   "id": "ca40+.decay_rate.4p_2p1_2-4s_2s1_2.hettrich2015",
+   "species": "40Ca+",
+   "quantity": "decay_rate",
+   "states": [
+    "4^2S1/2",
+    "4^2P1/2"
+   ],
+   "value": 21.57,
+   "sigma": 0.08,
+   "unit": "2pi x MHz",
+   "printed": "2pi x 21.57(8) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion",
+   "convention": "gamma_PS = 2pi x 21.57 MHz (angular rate printed as 2pi times MHz)",
+   "source": {
+    "citation": "Hettrich et al., Phys. Rev. Lett. 115, 143003 (2015)",
+    "identifier": "arXiv:1505.02574v3",
+    "locator": "p.3 text 'gamma_PS = 2pi x 21.57(8) MHz'"
+   },
+   "origin": null,
+   "note": "Partial decay rate P1/2 -> S1/2."
+  },
+  {
+   "id": "ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.hettrich2015",
+   "species": "40Ca+",
+   "quantity": "branching_ratio",
+   "states": [
+    "4^2S1/2",
+    "4^2P1/2"
+   ],
+   "value": 0.93572,
+   "sigma": 0.00025,
+   "unit": null,
+   "printed": "0.93572(25)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "branching fraction 1/(1+3b) of P1/2 decay into S1/2",
+   "source": {
+    "citation": "Hettrich et al., Phys. Rev. Lett. 115, 143003 (2015)",
+    "identifier": "arXiv:1505.02574v3",
+    "locator": "p.3 text 'branching fraction of 1/(1+3b) = 0.93572(25)'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ca40+.lifetime.4p_2p1_2.hettrich2015",
+   "species": "40Ca+",
+   "quantity": "lifetime",
+   "states": [
+    "4^2P1/2"
+   ],
+   "value": 6.904,
+   "sigma": 0.026,
+   "unit": "ns",
+   "printed": "6.904(26) ns",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Hettrich et al., Phys. Rev. Lett. 115, 143003 (2015)",
+    "identifier": "arXiv:1505.02574v3",
+    "locator": "Abstract; p.3 text 'tau = 6.904(26) ns'"
+   },
+   "origin": null,
+   "note": "From the measured gamma_PS and leak factor b via 1/tau = gamma_PS(1+3b). The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.decay_rate.4p_2p1_2-3d_2d3_2.hettrich2015",
+   "species": "40Ca+",
+   "quantity": "decay_rate",
+   "states": [
+    "3^2D3/2",
+    "4^2P1/2"
+   ],
+   "value": 1.482,
+   "sigma": 0.008,
+   "unit": "2pi x MHz",
+   "printed": "2pi x 1.482(8) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "angular rate printed as 2pi times MHz",
+   "source": {
+    "citation": "Hettrich et al., Phys. Rev. Lett. 115, 143003 (2015)",
+    "identifier": "arXiv:1505.02574v3",
+    "locator": "p.3 text 'gamma_PD = 2pi x 1.482(8) MHz'"
+   },
+   "origin": null,
+   "note": "gamma_PD = 3b gamma_PS from measured quantities."
+  },
+  {
+   "id": "ca40+.reduced_e1.4s_2s1_2-4p_2p1_2.hettrich2015",
+   "species": "40Ca+",
+   "quantity": "reduced_e1",
+   "states": [
+    "4^2S1/2",
+    "4^2P1/2"
+   ],
+   "value": 2.8928,
+   "sigma": 0.0043,
+   "unit": "e a0",
+   "printed": "2.8928(43) ea0",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "D = <S1/2||d||P1/2>, Wigner-3j convention: Rabi frequency Omega_q = Omega x 3j(1/2 1 1/2; -mS q mP), Omega = 2|E|D/hbar (p.2)",
+   "source": {
+    "citation": "Hettrich et al., Phys. Rev. Lett. 115, 143003 (2015)",
+    "identifier": "arXiv:1505.02574v3",
+    "locator": "Abstract; p.3 text 'D = 2.8928(43) ea0'"
+   },
+   "origin": null,
+   "note": "From the measured decay rate gamma_PS via Eq. 5."
+  },
+  {
+   "id": "ca40+.reduced_e1.4s_2s1_2-4p_2p3_2.hettrich2015",
+   "species": "40Ca+",
+   "quantity": "reduced_e1",
+   "states": [
+    "4^2S1/2",
+    "4^2P3/2"
+   ],
+   "value": 4.091,
+   "sigma": 0.006,
+   "unit": "e a0",
+   "printed": "4.091(6) ea0",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "<S1/2||d||P3/2> = sqrt(2) D, same convention as the P1/2 element",
+   "source": {
+    "citation": "Hettrich et al., Phys. Rev. Lett. 115, 143003 (2015)",
+    "identifier": "arXiv:1505.02574v3",
+    "locator": "p.3 right column '<S1/2||d||P3/2> = sqrt(2)D = 4.091(6) ea0'"
+   },
+   "origin": null,
+   "note": "Inferred from the measured P1/2 element by the nonrelativistic factor sqrt(2); not measured on the P3/2 transition."
+  },
+  {
+   "id": "ca40+.lifetime.4p_2p1_2.jin1993",
+   "species": "40Ca+",
+   "quantity": "lifetime",
+   "states": [
+    "4^2P1/2"
+   ],
+   "value": 7.098,
+   "sigma": 0.02,
+   "unit": "ns",
+   "printed": "7.098(20) ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "fast ion beam fluorescence",
+   "convention": null,
+   "source": {
+    "citation": "Hettrich et al., Phys. Rev. Lett. 115, 143003 (2015)",
+    "identifier": "arXiv:1505.02574v3",
+    "locator": "p.1 text 'has been determined to be 7.098(20) ns [16]'"
+   },
+   "origin": "Jin and Church, Phys. Rev. Lett. 70, 3213 (1993)",
+   "note": "Quoted by a later paper. Hettrich et al. report substantial disagreement with their 6.904(26) ns. Species given as 40Ca+ by the quoting text."
+  },
+  {
+   "id": "ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.ramm2013",
+   "species": "40Ca+",
+   "quantity": "branching_ratio",
+   "states": [
+    "4^2S1/2",
+    "4^2P1/2"
+   ],
+   "value": 0.93565,
+   "sigma": 7e-05,
+   "unit": null,
+   "printed": "0.93565(7)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "ion crystal, photon counting",
+   "convention": "branching fraction of 4P1/2 decay",
+   "source": {
+    "citation": "Ramm et al., Phys. Rev. Lett. 111, 023004 (2013)",
+    "identifier": "arXiv:1305.0858v2",
+    "locator": "Abstract; p.3 text; Table I total error 7e-5"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ca40+.branching_ratio.4p_2p1_2-3d_2d3_2.ramm2013",
+   "species": "40Ca+",
+   "quantity": "branching_ratio",
+   "states": [
+    "3^2D3/2",
+    "4^2P1/2"
+   ],
+   "value": 0.06435,
+   "sigma": 7e-05,
+   "unit": null,
+   "printed": "0.06435(7)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "ion crystal, photon counting",
+   "convention": "branching fraction of 4P1/2 decay",
+   "source": {
+    "citation": "Ramm et al., Phys. Rev. Lett. 111, 023004 (2013)",
+    "identifier": "arXiv:1305.0858v2",
+    "locator": "Abstract; p.3 text; Table I total error 7e-5"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ca40+.branching_ratio.4p_2p3_2-4s_2s1_2.gerritsma2008",
+   "species": "40Ca+",
+   "quantity": "branching_ratio",
+   "states": [
+    "4S1/2",
+    "4P3/2"
+   ],
+   "value": 0.9347,
+   "sigma": 0.0003,
+   "unit": null,
+   "printed": "0.9347(3)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "branching fraction of 4P3/2 decay",
+   "source": {
+    "citation": "Gerritsma et al., Eur. Phys. J. D 50, 13 (2008)",
+    "identifier": "arXiv:0807.2905v3",
+    "locator": "Abstract; Table 1 row 4P3/2 <-> 4S1/2, column 'Present work'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ca40+.decay_rate.4p_2p3_2-4s_2s1_2.gerritsma2008",
+   "species": "40Ca+",
+   "quantity": "decay_rate",
+   "states": [
+    "4S1/2",
+    "4P3/2"
+   ],
+   "value": 135.0,
+   "sigma": 0.4,
+   "unit": "x10^6 s^-1",
+   "printed": "135.0(4) x10^6 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Einstein A coefficient",
+   "source": {
+    "citation": "Gerritsma et al., Eur. Phys. J. D 50, 13 (2008)",
+    "identifier": "arXiv:0807.2905v3",
+    "locator": "Table 1 row 4P3/2 <-> 4S1/2, column 'Present work+[29]'"
+   },
+   "origin": null,
+   "note": "Measured branching fraction combined with the measured P3/2 lifetime of Jin and Church, PRL 70, 3213 (1993)."
+  },
+  {
+   "id": "ca40+.branching_ratio.4p_2p3_2-3d_2d3_2.gerritsma2008",
+   "species": "40Ca+",
+   "quantity": "branching_ratio",
+   "states": [
+    "3D3/2",
+    "4P3/2"
+   ],
+   "value": 0.00661,
+   "sigma": 4e-05,
+   "unit": null,
+   "printed": "0.00661(4)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "branching fraction of 4P3/2 decay",
+   "source": {
+    "citation": "Gerritsma et al., Eur. Phys. J. D 50, 13 (2008)",
+    "identifier": "arXiv:0807.2905v3",
+    "locator": "Abstract; Table 1 row 4P3/2 <-> 3D3/2, column 'Present work'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ca40+.decay_rate.4p_2p3_2-3d_2d3_2.gerritsma2008",
+   "species": "40Ca+",
+   "quantity": "decay_rate",
+   "states": [
+    "3D3/2",
+    "4P3/2"
+   ],
+   "value": 0.955,
+   "sigma": 0.006,
+   "unit": "x10^6 s^-1",
+   "printed": "0.955(6) x10^6 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Einstein A coefficient",
+   "source": {
+    "citation": "Gerritsma et al., Eur. Phys. J. D 50, 13 (2008)",
+    "identifier": "arXiv:0807.2905v3",
+    "locator": "Table 1 row 4P3/2 <-> 3D3/2, column 'Present work+[29]'"
+   },
+   "origin": null,
+   "note": "Measured branching fraction combined with the measured P3/2 lifetime of Jin and Church, PRL 70, 3213 (1993)."
+  },
+  {
+   "id": "ca40+.branching_ratio.4p_2p3_2-3d_2d5_2.gerritsma2008",
+   "species": "40Ca+",
+   "quantity": "branching_ratio",
+   "states": [
+    "3D5/2",
+    "4P3/2"
+   ],
+   "value": 0.0587,
+   "sigma": 0.0002,
+   "unit": null,
+   "printed": "0.0587(2)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "branching fraction of 4P3/2 decay",
+   "source": {
+    "citation": "Gerritsma et al., Eur. Phys. J. D 50, 13 (2008)",
+    "identifier": "arXiv:0807.2905v3",
+    "locator": "Abstract; Table 1 row 4P3/2 <-> 3D5/2, column 'Present work'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ca40+.decay_rate.4p_2p3_2-3d_2d5_2.gerritsma2008",
+   "species": "40Ca+",
+   "quantity": "decay_rate",
+   "states": [
+    "3D5/2",
+    "4P3/2"
+   ],
+   "value": 8.48,
+   "sigma": 0.04,
+   "unit": "x10^6 s^-1",
+   "printed": "8.48(4) x10^6 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Einstein A coefficient",
+   "source": {
+    "citation": "Gerritsma et al., Eur. Phys. J. D 50, 13 (2008)",
+    "identifier": "arXiv:0807.2905v3",
+    "locator": "Table 1 row 4P3/2 <-> 3D5/2, column 'Present work+[29]'"
+   },
+   "origin": null,
+   "note": "Measured branching fraction combined with the measured P3/2 lifetime of Jin and Church, PRL 70, 3213 (1993)."
+  },
+  {
+   "id": "ca40+.branching_ratio.4p_2p3_2-s_over_d.gerritsma2008",
+   "species": "40Ca+",
+   "quantity": "branching_ratio",
+   "states": [
+    "4S1/2",
+    "4P3/2"
+   ],
+   "value": 14.31,
+   "sigma": 0.05,
+   "unit": null,
+   "printed": "14.31(5)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "A(P3/2-S1/2)/sum_J A(P3/2-DJ)",
+   "source": {
+    "citation": "Gerritsma et al., Eur. Phys. J. D 50, 13 (2008)",
+    "identifier": "arXiv:0807.2905v3",
+    "locator": "Abstract; Sec. 5.3 text"
+   },
+   "origin": null,
+   "note": "Ratio of this paper's measured branching fractions. Sec. 5.3 writes the ratio as p3/2/(p1/2+p5/2), which in the paper's own notation (p1/2 = S1/2 fraction) looks like a typo for p1/2/(p3/2+p5/2); the number is entered as printed."
+  },
+  {
+   "id": "ca+.branching_ratio.4p_2p3_2-s_over_d.gallagher1967",
+   "species": "Ca+",
+   "quantity": "branching_ratio",
+   "states": [
+    "4S1/2",
+    "4P3/2"
+   ],
+   "value": 17.6,
+   "sigma": 2.0,
+   "unit": null,
+   "printed": "17.6(2.0)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "discharge experiment",
+   "convention": "A(P3/2-S1/2)/sum_J A(P3/2-DJ)",
+   "source": {
+    "citation": "Gerritsma et al., Eur. Phys. J. D 50, 13 (2008)",
+    "identifier": "arXiv:0807.2905v3",
+    "locator": "Sec. 5.3 text 'value of 17.6(2.0) measured by Gallagher [26]'"
+   },
+   "origin": "Gallagher, Phys. Rev. 157, 24 (1967)",
+   "note": "Quoted by a later paper; isotope not stated (natural Ca discharge), species given as Ca+."
+  },
+  {
+   "id": "ca40+.transition_frequency.3d_2d3_2-4p_2p1_2.gebert2015",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2D3/2",
+    "2P1/2"
+   ],
+   "value": 346000234867,
+   "sigma": 96,
+   "unit": "kHz",
+   "printed": "346 000 234 867(96) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "photon recoil spectroscopy, 40Ca+-25Mg+ two-ion crystal",
+   "convention": null,
+   "source": {
+    "citation": "Gebert et al., Phys. Rev. Lett. 115, 053003 (2015)",
+    "identifier": "arXiv:1504.03139v1",
+    "locator": "Abstract; p.3 text 'f = 346 000 234 867(96) kHz'"
+   },
+   "origin": null,
+   "note": "Total uncertainty printed; text gives 94 kHz systematic and 21 kHz statistical."
+  },
+  {
+   "id": "ca42+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015",
+   "species": "42Ca+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2P1/2"
+   ],
+   "value": 425.706,
+   "sigma": 0.094,
+   "unit": "MHz",
+   "printed": "425.706(94) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu^{A,40} of the paper, Table I 'referenced to 40Ca+' (positive = isotope A line above 40Ca+ line)",
+   "source": {
+    "citation": "Gebert et al., Phys. Rev. Lett. 115, 053003 (2015)",
+    "identifier": "arXiv:1504.03139v1",
+    "locator": "Table I, row A=42, column delta nu_397^{A,40}"
+   },
+   "origin": null,
+   "note": "Reference isotope 40Ca+."
+  },
+  {
+   "id": "ca42+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015",
+   "species": "42Ca+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2D3/2",
+    "2P1/2"
+   ],
+   "value": -2349.974,
+   "sigma": 0.099,
+   "unit": "MHz",
+   "printed": "-2349.974(99) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu^{A,40} of the paper, Table I 'referenced to 40Ca+'",
+   "source": {
+    "citation": "Gebert et al., Phys. Rev. Lett. 115, 053003 (2015)",
+    "identifier": "arXiv:1504.03139v1",
+    "locator": "Table I, row A=42, column delta nu_866^{A,40}"
+   },
+   "origin": null,
+   "note": "Reference isotope 40Ca+."
+  },
+  {
+   "id": "ca44+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015",
+   "species": "44Ca+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2P1/2"
+   ],
+   "value": 849.534,
+   "sigma": 0.074,
+   "unit": "MHz",
+   "printed": "849.534(74) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu^{A,40} of the paper, Table I 'referenced to 40Ca+' (positive = isotope A line above 40Ca+ line)",
+   "source": {
+    "citation": "Gebert et al., Phys. Rev. Lett. 115, 053003 (2015)",
+    "identifier": "arXiv:1504.03139v1",
+    "locator": "Table I, row A=44, column delta nu_397^{A,40}"
+   },
+   "origin": null,
+   "note": "Reference isotope 40Ca+."
+  },
+  {
+   "id": "ca44+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015",
+   "species": "44Ca+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2D3/2",
+    "2P1/2"
+   ],
+   "value": -4498.883,
+   "sigma": 0.08,
+   "unit": "MHz",
+   "printed": "-4498.883(80) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu^{A,40} of the paper, Table I 'referenced to 40Ca+'",
+   "source": {
+    "citation": "Gebert et al., Phys. Rev. Lett. 115, 053003 (2015)",
+    "identifier": "arXiv:1504.03139v1",
+    "locator": "Table I, row A=44, column delta nu_866^{A,40}"
+   },
+   "origin": null,
+   "note": "Reference isotope 40Ca+."
+  },
+  {
+   "id": "ca48+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015",
+   "species": "48Ca+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2P1/2"
+   ],
+   "value": 1705.389,
+   "sigma": 0.06,
+   "unit": "MHz",
+   "printed": "1705.389(60) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu^{A,40} of the paper, Table I 'referenced to 40Ca+' (positive = isotope A line above 40Ca+ line)",
+   "source": {
+    "citation": "Gebert et al., Phys. Rev. Lett. 115, 053003 (2015)",
+    "identifier": "arXiv:1504.03139v1",
+    "locator": "Table I, row A=48, column delta nu_397^{A,40}"
+   },
+   "origin": null,
+   "note": "Reference isotope 40Ca+."
+  },
+  {
+   "id": "ca48+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015",
+   "species": "48Ca+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2D3/2",
+    "2P1/2"
+   ],
+   "value": -8297.769,
+   "sigma": 0.081,
+   "unit": "MHz",
+   "printed": "-8297.769(81) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu^{A,40} of the paper, Table I 'referenced to 40Ca+'",
+   "source": {
+    "citation": "Gebert et al., Phys. Rev. Lett. 115, 053003 (2015)",
+    "identifier": "arXiv:1504.03139v1",
+    "locator": "Table I, row A=48, column delta nu_866^{A,40}"
+   },
+   "origin": null,
+   "note": "Reference isotope 40Ca+."
+  },
+  {
+   "id": "ca42+.isotope_shift.4s_2s1_2-3d_2d5_2.knollmann2019",
+   "species": "42Ca+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4^2S1/2",
+    "3^2D5/2"
+   ],
+   "value": 2771872467.6,
+   "sigma": 7.6,
+   "unit": "Hz",
+   "printed": "2,771,872,467.6(7.6) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "co-trapped ion pair",
+   "convention": "printed as positive shifts 'between 42Ca+ and 40Ca+'; the paper does not write out the sign convention",
+   "source": {
+    "citation": "Knollmann, Patel, Doret, Phys. Rev. A 100, 022514 (2019)",
+    "identifier": "arXiv:1906.04105v4",
+    "locator": "Abstract and Sec. V; Table I 'Total' uncertainty for 42Ca+"
+   },
+   "origin": null,
+   "note": "Values from arXiv v4 (revised 23 May 2023). Reference isotope 40Ca+."
+  },
+  {
+   "id": "ca44+.isotope_shift.4s_2s1_2-3d_2d5_2.knollmann2019",
+   "species": "44Ca+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4^2S1/2",
+    "3^2D5/2"
+   ],
+   "value": 5340887394.6,
+   "sigma": 7.8,
+   "unit": "Hz",
+   "printed": "5,340,887,394.6(7.8) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "co-trapped ion pair",
+   "convention": "printed as positive shifts 'between 44Ca+ and 40Ca+'; the paper does not write out the sign convention",
+   "source": {
+    "citation": "Knollmann, Patel, Doret, Phys. Rev. A 100, 022514 (2019)",
+    "identifier": "arXiv:1906.04105v4",
+    "locator": "Abstract and Sec. V; Table I 'Total' uncertainty for 44Ca+"
+   },
+   "origin": null,
+   "note": "Values from arXiv v4 (revised 23 May 2023). Reference isotope 40Ca+."
+  },
+  {
+   "id": "ca48+.isotope_shift.4s_2s1_2-3d_2d5_2.knollmann2019",
+   "species": "48Ca+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4^2S1/2",
+    "3^2D5/2"
+   ],
+   "value": 9990382525.0,
+   "sigma": 4.9,
+   "unit": "Hz",
+   "printed": "9,990,382,525.0(4.9) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "co-trapped ion pair",
+   "convention": "printed as positive shifts 'between 48Ca+ and 40Ca+'; the paper does not write out the sign convention",
+   "source": {
+    "citation": "Knollmann, Patel, Doret, Phys. Rev. A 100, 022514 (2019)",
+    "identifier": "arXiv:1906.04105v4",
+    "locator": "Abstract and Sec. V; Table I 'Total' uncertainty for 48Ca+"
+   },
+   "origin": null,
+   "note": "Values from arXiv v4 (revised 23 May 2023). Reference isotope 40Ca+."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.shi2017",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "2P3/2"
+   ],
+   "value": 761905012606,
+   "sigma": 91,
+   "unit": "kHz",
+   "printed": "761 905 012 606(91) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "photon recoil spectroscopy",
+   "convention": null,
+   "source": {
+    "citation": "Shi et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6572-z",
+    "identifier": "arXiv:1608.07572v1",
+    "locator": "Sec. 4.1 text '761 905 012 606 (91) kHz'; Table 1 row 2S1/2 -> 2P3/2 'this work' (761 905 012.606 (91) MHz); Table 2 total 91 kHz"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.wolf2009",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "2P3/2"
+   ],
+   "value": 761905012.7,
+   "sigma": 0.5,
+   "unit": "MHz",
+   "printed": "761 905 012.7(5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Shi et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6572-z",
+    "identifier": "arXiv:1608.07572v1",
+    "locator": "Table 1 row 2S1/2 -> 2P3/2, ref. [20]"
+   },
+   "origin": "Wolf et al., Phys. Rev. Lett. 102, 223901 (2009)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "ca42+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017",
+   "species": "42Ca+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2P3/2"
+   ],
+   "value": 425.932,
+   "sigma": 0.071,
+   "unit": "MHz",
+   "printed": "425.932(71) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu^{A,40}_{D2}, 'referenced to 40Ca+' (Table 3)",
+   "source": {
+    "citation": "Shi et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6572-z",
+    "identifier": "arXiv:1608.07572v1",
+    "locator": "Table 3, row A=42, column delta nu_D2^{A,40}"
+   },
+   "origin": null,
+   "note": "Uncertainties dominated by statistics (caption)."
+  },
+  {
+   "id": "ca42+.other.splitting_isotope_shift_4p.shi2017",
+   "species": "42Ca+",
+   "quantity": "other:splitting_isotope_shift",
+   "states": [
+    "2P1/2",
+    "2P3/2"
+   ],
+   "value": 0.226,
+   "sigma": 0.118,
+   "unit": "MHz",
+   "printed": "0.226(118) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu_SIS^{A,40} = delta nu_D2^{A,40} - delta nu_D1^{A,40} (change of the 4p fine-structure splitting, Eq. 5)",
+   "source": {
+    "citation": "Shi et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6572-z",
+    "identifier": "arXiv:1608.07572v1",
+    "locator": "Table 3, row A=42, column delta nu_SIS^{A,40}"
+   },
+   "origin": null,
+   "note": "Difference of this paper's D2 shift and the D1 shift of Gebert et al. 2015."
+  },
+  {
+   "id": "ca44+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017",
+   "species": "44Ca+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2P3/2"
+   ],
+   "value": 850.231,
+   "sigma": 0.065,
+   "unit": "MHz",
+   "printed": "850.231(65) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu^{A,40}_{D2}, 'referenced to 40Ca+' (Table 3)",
+   "source": {
+    "citation": "Shi et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6572-z",
+    "identifier": "arXiv:1608.07572v1",
+    "locator": "Table 3, row A=44, column delta nu_D2^{A,40}"
+   },
+   "origin": null,
+   "note": "Uncertainties dominated by statistics (caption)."
+  },
+  {
+   "id": "ca44+.other.splitting_isotope_shift_4p.shi2017",
+   "species": "44Ca+",
+   "quantity": "other:splitting_isotope_shift",
+   "states": [
+    "2P1/2",
+    "2P3/2"
+   ],
+   "value": 0.697,
+   "sigma": 0.098,
+   "unit": "MHz",
+   "printed": "0.697(98) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu_SIS^{A,40} = delta nu_D2^{A,40} - delta nu_D1^{A,40} (change of the 4p fine-structure splitting, Eq. 5)",
+   "source": {
+    "citation": "Shi et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6572-z",
+    "identifier": "arXiv:1608.07572v1",
+    "locator": "Table 3, row A=44, column delta nu_SIS^{A,40}"
+   },
+   "origin": null,
+   "note": "Difference of this paper's D2 shift and the D1 shift of Gebert et al. 2015."
+  },
+  {
+   "id": "ca48+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017",
+   "species": "48Ca+",
+   "quantity": "isotope_shift",
+   "states": [
+    "2S1/2",
+    "2P3/2"
+   ],
+   "value": 1707.945,
+   "sigma": 0.067,
+   "unit": "MHz",
+   "printed": "1707.945(67) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu^{A,40}_{D2}, 'referenced to 40Ca+' (Table 3)",
+   "source": {
+    "citation": "Shi et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6572-z",
+    "identifier": "arXiv:1608.07572v1",
+    "locator": "Table 3, row A=48, column delta nu_D2^{A,40}"
+   },
+   "origin": null,
+   "note": "Uncertainties dominated by statistics (caption)."
+  },
+  {
+   "id": "ca48+.other.splitting_isotope_shift_4p.shi2017",
+   "species": "48Ca+",
+   "quantity": "other:splitting_isotope_shift",
+   "states": [
+    "2P1/2",
+    "2P3/2"
+   ],
+   "value": 2.556,
+   "sigma": 0.09,
+   "unit": "MHz",
+   "printed": "2.556(90) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu_SIS^{A,40} = delta nu_D2^{A,40} - delta nu_D1^{A,40} (change of the 4p fine-structure splitting, Eq. 5)",
+   "source": {
+    "citation": "Shi et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6572-z",
+    "identifier": "arXiv:1608.07572v1",
+    "locator": "Table 3, row A=48, column delta nu_SIS^{A,40}"
+   },
+   "origin": null,
+   "note": "Difference of this paper's D2 shift and the D1 shift of Gebert et al. 2015."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2",
+    "4p 2P1/2"
+   ],
+   "value": 755222766.2,
+   "sigma": 1.7,
+   "unit": "MHz",
+   "printed": "755 222 766.2(1.7) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "laser-cooled ion cloud, T about 1 K",
+   "convention": null,
+   "source": {
+    "citation": "Wolf et al., Phys. Rev. A 78, 032511 (2008)",
+    "identifier": "arXiv:0804.4130v2",
+    "locator": "Abstract; Sec. III; Table I total 1.7 MHz"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wan2014",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "2P1/2"
+   ],
+   "value": 755222765896,
+   "sigma": 88,
+   "unit": "kHz",
+   "printed": "755,222,765,896(88) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "photon recoil spectroscopy with 25Mg+ logic ion",
+   "convention": null,
+   "source": {
+    "citation": "Wan et al., Nat. Commun. 5, 4096 (2014)",
+    "identifier": "arXiv:1309.7033v2",
+    "locator": "p.8 text '755, 222, 765, 896(88) kHz'; Table I total ±88 kHz"
+   },
+   "origin": null,
+   "note": "Text: 78 kHz systematic and 42 kHz statistical. Table I lists the total as 203 ± 88 kHz shift."
+  },
+  {
+   "id": "ca40+.branching_ratio.3d_2d5_2-4s_2s1_2.shao2017",
+   "species": "40Ca+",
+   "quantity": "branching_ratio",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 0.9992,
+   "sigma": 0.008,
+   "unit": null,
+   "printed": "0.9992(80)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "fraction of 3d 2D5/2 decays into 4s 2S1/2",
+   "source": {
+    "citation": "Shao, Huang, Guan, Li, Shi, Gao, Phys. Rev. A 95, 053415 (2017)",
+    "identifier": "arXiv:1609.04177v1",
+    "locator": "Abstract; p.3 text 'branching ratio Gamma=0.9992(80)'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ca40+.decay_rate.3d_2d5_2-4s_2s1_2.shao2017",
+   "species": "40Ca+",
+   "quantity": "decay_rate",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 0.8575,
+   "sigma": 0.0076,
+   "unit": "s^-1",
+   "printed": "0.8575(76) s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Shao, Huang, Guan, Li, Shi, Gao, Phys. Rev. A 95, 053415 (2017)",
+    "identifier": "arXiv:1609.04177v1",
+    "locator": "p.4 text 'quadrupole transition rate ... 0.8575(76) s^-1'"
+   },
+   "origin": null,
+   "note": "Measured branching ratio divided by measured lifetime."
+  },
+  {
+   "id": "ca40+.reduced_e2.4s_2s1_2-3d_2d5_2.shao2017",
+   "species": "40Ca+",
+   "quantity": "reduced_e2",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 9.737,
+   "sigma": 0.043,
+   "unit": "e a0^2",
+   "printed": "9.737(43) ea0^2",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "|S^E2| in absolute value, from A_ki = 1.11995e18 |S^E2|^2/(lambda^5 g_k), g_k = 6, lambda in Angstrom (p.2)",
+   "source": {
+    "citation": "Shao, Huang, Guan, Li, Shi, Gao, Phys. Rev. A 95, 053415 (2017)",
+    "identifier": "arXiv:1609.04177v1",
+    "locator": "Abstract; p.4 text '9.737(43) ea0^2'"
+   },
+   "origin": null,
+   "note": "From the measured transition rate."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.3d_2d5_2_a.benhelm2007",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "3d 2D5/2"
+   ],
+   "value": -3.8931,
+   "sigma": 0.0002,
+   "unit": "MHz",
+   "printed": "-3.8931(2) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A (magnetic dipole)",
+   "source": {
+    "citation": "Benhelm et al., Phys. Rev. A 75, 032506 (2007)",
+    "identifier": "arXiv:physics/0611134v3",
+    "locator": "Abstract; Sec. III.A 'AD5/2 = -3.8931(2) MHz'"
+   },
+   "origin": null,
+   "note": "Fit of 30 transition frequencies using A_S1/2 = -806.4020716 MHz from Arbes et al. 1994."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.3d_2d5_2_b.benhelm2007",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "3d 2D5/2"
+   ],
+   "value": -4.241,
+   "sigma": 0.004,
+   "unit": "MHz",
+   "printed": "-4.241(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "B (electric quadrupole)",
+   "source": {
+    "citation": "Benhelm et al., Phys. Rev. A 75, 032506 (2007)",
+    "identifier": "arXiv:physics/0611134v3",
+    "locator": "Abstract; Sec. III.A 'BD5/2 = -4.241(4) MHz'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.benhelm2007",
+   "species": "43Ca+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 4134.713,
+   "sigma": 0.005,
+   "unit": "MHz",
+   "printed": "4134.713(5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta_iso^{43,40} = nu43 - nu40 (hyperfine-free line centre)",
+   "source": {
+    "citation": "Benhelm et al., Phys. Rev. A 75, 032506 (2007)",
+    "identifier": "arXiv:physics/0611134v3",
+    "locator": "Abstract; Sec. III.B 'Delta^{43,40}_iso = 4134.713(5) MHz'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.arbes1994",
+   "species": "43Ca+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 4129,
+   "sigma": 18,
+   "unit": "MHz",
+   "printed": "4129(18) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta_iso^{43,40} = nu43 - nu40",
+   "source": {
+    "citation": "Benhelm et al., Phys. Rev. A 75, 032506 (2007)",
+    "identifier": "arXiv:physics/0611134v3",
+    "locator": "Sec. III.B '(Delta^{43,40}_iso = 4129(18) MHz [10])'"
+   },
+   "origin": "Arbes, Benzing, Gudjons, Kurth, Werth, Z. Phys. D 31, 27 (1994)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "ca40+.g_factor.3d_2d5_2.benhelm2007",
+   "species": "40Ca+",
+   "quantity": "g_factor",
+   "states": [
+    "3d 2D5/2"
+   ],
+   "value": 1.2003,
+   "sigma": 0.0001,
+   "unit": null,
+   "printed": "1.2003(1)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Lande g_J",
+   "source": {
+    "citation": "Benhelm et al., Phys. Rev. A 75, 032506 (2007)",
+    "identifier": "arXiv:physics/0611134v3",
+    "locator": "Sec. III.A 'gD5/2 = 1.2003(1) was measured by us in an experiment with a single 40Ca+ ion'"
+   },
+   "origin": null,
+   "note": "Experiment not described in this paper. A free-parameter fit in 43Ca+ gave gD5/2 = 1.2002(2)."
+  },
+  {
+   "id": "ca43+.g_factor.3d_2d5_2.benhelm2007",
+   "species": "43Ca+",
+   "quantity": "g_factor",
+   "states": [
+    "3d 2D5/2"
+   ],
+   "value": 1.2002,
+   "sigma": 0.0002,
+   "unit": null,
+   "printed": "1.2002(2)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Lande g_J",
+   "source": {
+    "citation": "Benhelm et al., Phys. Rev. A 75, 032506 (2007)",
+    "identifier": "arXiv:physics/0611134v3",
+    "locator": "Sec. III.A 'If gD5/2 is used as a free parameter, we obtain gD5/2 = 1.2002(2)'"
+   },
+   "origin": null,
+   "note": "Free parameter of the 43Ca+ hyperfine fit."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.4s_2s1_2_a.goble1990",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4s 2S1/2"
+   ],
+   "value": -797.5,
+   "sigma": 2.4,
+   "unit": "MHz",
+   "printed": "-797.5(2.4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A (magnetic dipole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 4s 2S1/2, column A_hfs Expt, footnote e"
+   },
+   "origin": "Goble and Maleki, Phys. Rev. A 42, 649 (1990)",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.4s_2s1_2_a.silverans1991",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4s 2S1/2"
+   ],
+   "value": -805,
+   "sigma": 2,
+   "unit": "MHz",
+   "printed": "-805(2) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A (magnetic dipole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 4s 2S1/2, column A_hfs Expt, footnote f"
+   },
+   "origin": "Silverans, Vermeeren, Neugart, Lievens and ISOLDE, Z. Phys. D 18, 351 (1991)",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.4s_2s1_2_a.kelly1954",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4s 2S1/2"
+   ],
+   "value": -817,
+   "sigma": 15,
+   "unit": "MHz",
+   "printed": "-817(15) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A (magnetic dipole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 4s 2S1/2, column A_hfs Expt, footnote g"
+   },
+   "origin": "Kelly, Kuhn and Pery, Proc. Phys. Soc. A 67, 450 (1954)",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.4p_2p1_2_a.goble1990",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4p 2P1/2"
+   ],
+   "value": -158.0,
+   "sigma": 3.3,
+   "unit": "MHz",
+   "printed": "-158.0(3.3) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A (magnetic dipole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 4p 2P1/2, column A_hfs Expt, footnote e"
+   },
+   "origin": "Goble and Maleki, Phys. Rev. A 42, 649 (1990)",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.4p_2p1_2_a.silverans1991",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4p 2P1/2"
+   ],
+   "value": -145.5,
+   "sigma": 1.0,
+   "unit": "MHz",
+   "printed": "-145.5(1.0) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A (magnetic dipole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 4p 2P1/2, column A_hfs Expt, footnote f"
+   },
+   "origin": "Silverans, Vermeeren, Neugart, Lievens and ISOLDE, Z. Phys. D 18, 351 (1991)",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.4p_2p1_2_a.kurth1995",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4p 2P1/2"
+   ],
+   "value": -142,
+   "sigma": 8,
+   "unit": "MHz",
+   "printed": "-142(8) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A (magnetic dipole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 4p 2P1/2, column A_hfs Expt, footnote h"
+   },
+   "origin": "Kurth, Gudjons, Hilbert, Reisinger, Werth, Martensson-Pendrill, Z. Phys. D 34, 227 (1995)",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.4p_2p1_2_a.nortershauser1998",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4p 2P1/2"
+   ],
+   "value": 145.4,
+   "sigma": 0.1,
+   "unit": "MHz",
+   "printed": "145.4(0.1) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A (magnetic dipole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 4p 2P1/2, column A_hfs Expt, footnote i"
+   },
+   "origin": "Noertershaeuser et al., printed in the quoting paper as 'Z. Phys. D 2, 33 (1988)'; probably Eur. Phys. J. D 2, 33 (1998) as cited by Benhelm et al. 2007 ref. [11]",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I. Printed without a minus sign, unlike every other A value of this state; entered as printed."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.4p_2p3_2_a.goble1990",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4p 2P3/2"
+   ],
+   "value": -29.7,
+   "sigma": 1.6,
+   "unit": "MHz",
+   "printed": "-29.7(1.6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A (magnetic dipole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 4p 2P3/2, column A_hfs Expt, footnote e"
+   },
+   "origin": "Goble and Maleki, Phys. Rev. A 42, 649 (1990)",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.4p_2p3_2_a.silverans1991",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4p 2P3/2"
+   ],
+   "value": -31.9,
+   "sigma": 0.2,
+   "unit": "MHz",
+   "printed": "-31.9(2) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A (magnetic dipole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 4p 2P3/2, column A_hfs Expt, footnote f"
+   },
+   "origin": "Silverans, Vermeeren, Neugart, Lievens and ISOLDE, Z. Phys. D 18, 351 (1991)",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.4p_2p3_2_a.nortershauser1998",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4p 2P3/2"
+   ],
+   "value": -31.0,
+   "sigma": 0.2,
+   "unit": "MHz",
+   "printed": "-31.0(2) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A (magnetic dipole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 4p 2P3/2, column A_hfs Expt, footnote i"
+   },
+   "origin": "Noertershaeuser et al., printed in the quoting paper as 'Z. Phys. D 2, 33 (1988)'; probably Eur. Phys. J. D 2, 33 (1998) as cited by Benhelm et al. 2007 ref. [11]",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.4p_2p3_2_b.silverans1991",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4p 2P3/2"
+   ],
+   "value": -6.7,
+   "sigma": 1.4,
+   "unit": "MHz",
+   "printed": "-6.7(1.4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "B (electric quadrupole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 4p 2P3/2, column B_hfs Expt, footnote f"
+   },
+   "origin": "Silverans, Vermeeren, Neugart, Lievens and ISOLDE, Z. Phys. D 18, 351 (1991)",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.4p_2p3_2_b.nortershauser1998",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4p 2P3/2"
+   ],
+   "value": -6.9,
+   "sigma": 1.7,
+   "unit": "MHz",
+   "printed": "-6.9(1.7) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "B (electric quadrupole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 4p 2P3/2, column B_hfs Expt, footnote i"
+   },
+   "origin": "Noertershaeuser et al., printed in the quoting paper as 'Z. Phys. D 2, 33 (1988)'; probably Eur. Phys. J. D 2, 33 (1998) as cited by Benhelm et al. 2007 ref. [11]",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.3d_2d3_2_a.kurth1995",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "3d 2D3/2"
+   ],
+   "value": -48.3,
+   "sigma": 1.6,
+   "unit": "MHz",
+   "printed": "-48.3(1.6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A (magnetic dipole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 3d 2D3/2, column A_hfs Expt, footnote h"
+   },
+   "origin": "Kurth, Gudjons, Hilbert, Reisinger, Werth, Martensson-Pendrill, Z. Phys. D 34, 227 (1995)",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.3d_2d3_2_a.nortershauser1998",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "3d 2D3/2"
+   ],
+   "value": -47.3,
+   "sigma": 0.2,
+   "unit": "MHz",
+   "printed": "-47.3(2) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A (magnetic dipole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 3d 2D3/2, column A_hfs Expt, footnote i"
+   },
+   "origin": "Noertershaeuser et al., printed in the quoting paper as 'Z. Phys. D 2, 33 (1988)'; probably Eur. Phys. J. D 2, 33 (1998) as cited by Benhelm et al. 2007 ref. [11]",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.3d_2d3_2_b.nortershauser1998",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "3d 2D3/2"
+   ],
+   "value": -3.7,
+   "sigma": 1.9,
+   "unit": "MHz",
+   "printed": "-3.7(1.9) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "B (electric quadrupole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 3d 2D3/2, column B_hfs Expt, footnote i"
+   },
+   "origin": "Noertershaeuser et al., printed in the quoting paper as 'Z. Phys. D 2, 33 (1988)'; probably Eur. Phys. J. D 2, 33 (1998) as cited by Benhelm et al. 2007 ref. [11]",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.3d_2d5_2_a.nortershauser1998",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "3d 2D5/2"
+   ],
+   "value": -3.8,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "-3.8(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "A (magnetic dipole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 3d 2D5/2, column A_hfs Expt, footnote i"
+   },
+   "origin": "Noertershaeuser et al., printed in the quoting paper as 'Z. Phys. D 2, 33 (1988)'; probably Eur. Phys. J. D 2, 33 (1998) as cited by Benhelm et al. 2007 ref. [11]",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.hyperfine_constant.3d_2d5_2_b.nortershauser1998",
+   "species": "43Ca+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "3d 2D5/2"
+   ],
+   "value": -3.9,
+   "sigma": 6.0,
+   "unit": "MHz",
+   "printed": "-3.9(6.0) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "B (electric quadrupole)",
+   "source": {
+    "citation": "B. K. Sahoo, arXiv:0811.3069 (2008); arXiv lists DOI 10.1103/PhysRevA.80.029901",
+    "identifier": "arXiv:0811.3069v1",
+    "locator": "Table I, row 3d 2D5/2, column B_hfs Expt, footnote i"
+   },
+   "origin": "Noertershaeuser et al., printed in the quoting paper as 'Z. Phys. D 2, 33 (1988)'; probably Eur. Phys. J. D 2, 33 (1998) as cited by Benhelm et al. 2007 ref. [11]",
+   "note": "Quoted by a later paper (a theory paper); checked against the ar5iv rendering of Table I."
+  },
+  {
+   "id": "ca43+.transition_frequency.4s_2s1_2_f4m0-f3m1.hanley2021",
+   "species": "43Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2 F=4 M=0",
+    "4s 2S1/2 F=3 M=1"
+   ],
+   "value": 3199941076.920,
+   "sigma": 0.046,
+   "unit": "Hz",
+   "printed": "3 199 941 076.920(46) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "B = 146.094 G (field-insensitive clock point); single ion in surface Paul trap",
+   "convention": null,
+   "source": {
+    "citation": "Hanley, Allcock, Harty, Sepiol, Lucas, Phys. Rev. A 104, 052804 (2021)",
+    "identifier": "arXiv:2105.10352v2",
+    "locator": "Abstract 'f = 3 199 941 076.920(46) Hz'; p.6 text '3199941076.920 ± 0.011stat ± 0.035syst Hz'"
+   },
+   "origin": null,
+   "note": "Total = statistical plus quadrature-summed systematic, added linearly (p.6)."
+  },
+  {
+   "id": "ca43+.other.nuclear_magnetic_moment.hanley2021",
+   "species": "43Ca+",
+   "quantity": "other:nuclear_magnetic_moment",
+   "states": [
+    "4s 2S1/2"
+   ],
+   "value": -1.315350,
+   "sigma": 9.055e-06,
+   "unit": "mu_N",
+   "printed": "-1.315350(9)(1)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "mu_I/mu_N, not corrected for diamagnetic shielding",
+   "source": {
+    "citation": "Hanley, Allcock, Harty, Sepiol, Lucas, Phys. Rev. A 104, 052804 (2021)",
+    "identifier": "arXiv:2105.10352v2",
+    "locator": "Abstract 'mu_I/mu_N = -1.315350(9)(1)'"
+   },
+   "origin": null,
+   "note": "Two uncertainties printed and no total: (9) from the Arbes et al. ground hyperfine splitting, (1) from this measurement. Derived via Breit-Rabi from the measured clock frequency, measured Ehfs and gJ. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept. sigma is the quadrature sum of the two printed parts (reader 1 entered None)."
+  },
+  {
+   "id": "ca43+.hyperfine_splitting.4s_2s1_2.arbes1992",
+   "species": "43Ca+",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "4s 2S1/2"
+   ],
+   "value": 3225608286.4,
+   "sigma": 0.3,
+   "unit": "Hz",
+   "printed": "3 225 608 286.4(3) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Ehfs = hA(I+1/2), zero-field splitting",
+   "source": {
+    "citation": "Hanley, Allcock, Harty, Sepiol, Lucas, Phys. Rev. A 104, 052804 (2021)",
+    "identifier": "arXiv:2105.10352v2",
+    "locator": "p.2 text 'Arbes et al. [47] measured Ehfs = 3 225 608 286.4(3) Hz'"
+   },
+   "origin": "Arbes, Becker, Knab, Knoell, Werth, Nucl. Instr. Meth. B 70, 494 (1992) (ref. [47] of the quoting paper)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "ca40+.g_factor.4s_2s1_2.tommaseo2003",
+   "species": "40Ca+",
+   "quantity": "g_factor",
+   "states": [
+    "4s 2S1/2"
+   ],
+   "value": 2.00225664,
+   "sigma": 9e-08,
+   "unit": null,
+   "printed": "2.002 256 64(9)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "Penning trap",
+   "convention": "g_J",
+   "source": {
+    "citation": "Hanley, Allcock, Harty, Sepiol, Lucas, Phys. Rev. A 104, 052804 (2021)",
+    "identifier": "arXiv:2105.10352v2",
+    "locator": "p.2 text 'Tommaseo et al. [48] measured gJ = 2.002 256 64(9)'"
+   },
+   "origin": "Tommaseo, Pfeil, Revalde, Werth, Indelicato, Desclaux, Eur. Phys. J. D 25, 113 (2003)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "ca40+.decay_rate.4p_2p3_2-s_plus_d3_2.meir2020",
+   "species": "40Ca+",
+   "quantity": "decay_rate",
+   "states": [
+    "4s 2S1/2 + 3d 2D3/2",
+    "4p 2P3/2"
+   ],
+   "value": 1.4178,
+   "sigma": 0.0089,
+   "unit": "x10^8 s^-1",
+   "printed": "1.4178(89) x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "sum A(P3/2->S1/2) + A(P3/2->D3/2) (Einstein A, s^-1)",
+   "source": {
+    "citation": "Meir, Sinhal, Safronova, Willitsch, Phys. Rev. A 101, 012509 (2020)",
+    "identifier": "arXiv:1909.10516v2",
+    "locator": "p.3 text 'AP3/2->S1/2 + AP3/2->D3/2 = 1.4178(89) x 10^8 s^-1'"
+   },
+   "origin": null,
+   "note": "From the ratio of measured scattering rate and light shift on a single ion; corrected for systematics of Table I."
+  },
+  {
+   "id": "ca40+.lifetime.4p_2p3_2.meir2020",
+   "species": "40Ca+",
+   "quantity": "lifetime",
+   "states": [
+    "4p 2P3/2"
+   ],
+   "value": 6.639,
+   "sigma": 0.042,
+   "unit": "ns",
+   "printed": "6.639(42) ns",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Meir, Sinhal, Safronova, Willitsch, Phys. Rev. A 101, 012509 (2020)",
+    "identifier": "arXiv:1909.10516v2",
+    "locator": "Abstract; p.3 text 'tau_P3/2 = (1 - R_P3/2->D5/2)/(A_P3/2->S1/2 + A_P3/2->D3/2) = 6.639(42) ns'"
+   },
+   "origin": null,
+   "note": "Uses the measured branching ratio R(P3/2->D5/2) = 0.0587(2) of Gerritsma et al. 2008."
+  },
+  {
+   "id": "ca40+.lifetime.4p_2p3_2.jin1993",
+   "species": "40Ca+",
+   "quantity": "lifetime",
+   "states": [
+    "4p 2P3/2"
+   ],
+   "value": 6.924,
+   "sigma": 0.019,
+   "unit": "ns",
+   "printed": "6.924(19) ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "fast ion beam",
+   "convention": null,
+   "source": {
+    "citation": "Meir, Sinhal, Safronova, Willitsch, Phys. Rev. A 101, 012509 (2020)",
+    "identifier": "arXiv:1909.10516v2",
+    "locator": "Abstract '6.924(19) ns [Jin et al., PRL 70, 3213 (1993)]'"
+   },
+   "origin": "Jin and Church, Phys. Rev. Lett. 70, 3213 (1993)",
+   "note": "Quoted by a later paper; Meir et al. find a 6-sigma discrepancy with their value."
+  },
+  {
+   "id": "ca40+.reduced_e1.4s_2s1_2-4p_2p3_2.meir2020",
+   "species": "40Ca+",
+   "quantity": "reduced_e1",
+   "states": [
+    "S1/2",
+    "P3/2"
+   ],
+   "value": 4.115,
+   "sigma": 0.013,
+   "unit": "e a0",
+   "printed": "4.115(13) ea0",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "D defined by D^2 = (2J_P3/2+1) A (3 hbar/(8 pi)) ... lambda^3 (Eq. 5): reduced matrix element with (2J'+1) normalisation",
+   "source": {
+    "citation": "Meir, Sinhal, Safronova, Willitsch, Phys. Rev. A 101, 012509 (2020)",
+    "identifier": "arXiv:1909.10516v2",
+    "locator": "Table II, row D_P3/2->S1/2, column 'P3/2 experiment' (refs [15, 31])"
+   },
+   "origin": null,
+   "note": "From measured branching ratios (Gerritsma et al. 2008) and the lifetime of this work."
+  },
+  {
+   "id": "ca40+.reduced_e1.3d_2d5_2-4p_2p3_2.meir2020",
+   "species": "40Ca+",
+   "quantity": "reduced_e1",
+   "states": [
+    "D5/2",
+    "P3/2"
+   ],
+   "value": 3.300,
+   "sigma": 0.012,
+   "unit": "e a0",
+   "printed": "3.300(12) ea0",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "D defined by D^2 = (2J_P3/2+1) A (3 hbar/(8 pi)) ... lambda^3 (Eq. 5): reduced matrix element with (2J'+1) normalisation",
+   "source": {
+    "citation": "Meir, Sinhal, Safronova, Willitsch, Phys. Rev. A 101, 012509 (2020)",
+    "identifier": "arXiv:1909.10516v2",
+    "locator": "Table II, row D_P3/2->D5/2, column 'P3/2 experiment' (refs [15, 31])"
+   },
+   "origin": null,
+   "note": "From measured branching ratios (Gerritsma et al. 2008) and the lifetime of this work."
+  },
+  {
+   "id": "ca40+.reduced_e1.3d_2d3_2-4p_2p3_2.meir2020",
+   "species": "40Ca+",
+   "quantity": "reduced_e1",
+   "states": [
+    "D3/2",
+    "P3/2"
+   ],
+   "value": 1.097,
+   "sigma": 0.005,
+   "unit": "e a0",
+   "printed": "1.097(5) ea0",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "D defined by D^2 = (2J_P3/2+1) A (3 hbar/(8 pi)) ... lambda^3 (Eq. 5): reduced matrix element with (2J'+1) normalisation",
+   "source": {
+    "citation": "Meir, Sinhal, Safronova, Willitsch, Phys. Rev. A 101, 012509 (2020)",
+    "identifier": "arXiv:1909.10516v2",
+    "locator": "Table II, row D_P3/2->D3/2, column 'P3/2 experiment' (refs [15, 31])"
+   },
+   "origin": null,
+   "note": "From measured branching ratios (Gerritsma et al. 2008) and the lifetime of this work."
+  },
+  {
+   "id": "ca40+.reduced_e1.4s_2s1_2-4p_2p3_2.meir2020_converted",
+   "species": "40Ca+",
+   "quantity": "reduced_e1",
+   "states": [
+    "S1/2",
+    "P3/2"
+   ],
+   "value": 4.092,
+   "sigma": 0.006,
+   "unit": "e a0",
+   "printed": "4.092(6) ea0",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "same convention as the other Table II entries",
+   "source": {
+    "citation": "Meir, Sinhal, Safronova, Willitsch, Phys. Rev. A 101, 012509 (2020)",
+    "identifier": "arXiv:1909.10516v2",
+    "locator": "Table II, row D_P3/2->S1/2, column 'P1/2 exp. converted' [14]; text p.4"
+   },
+   "origin": null,
+   "note": "Hettrich et al. 2015 P1/2 element times the calculated ratio D_P3/2->S/D_P1/2->S = 1.4145(1)."
+  },
+  {
+   "id": "ca40+.magic_wavelength.4s_2s1_2-3d_2d5_2_mj1_2.liu2015",
+   "species": "40Ca+",
+   "quantity": "magic_wavelength",
+   "states": [
+    "4s1/2",
+    "3d5/2"
+   ],
+   "value": 395.7992,
+   "sigma": 0.0007,
+   "unit": "nm",
+   "printed": "395.7992(7) nm",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "|mj| = 1/2 of 3d5/2; linearly polarized light; single trapped ion",
+   "convention": null,
+   "source": {
+    "citation": "Liu et al., Phys. Rev. Lett. 114, 223001 (2015)",
+    "identifier": "arXiv:1409.2576v4",
+    "locator": "Abstract region/summary 'lambda_|mj|=1/2 = 395.7992(7) nm'; Table I total 0.7 pm"
+   },
+   "origin": null,
+   "note": "Wavelength from a WS-7 wavemeter calibrated with the clock laser; the paper does not state vacuum or air. Statistical-only values were 395.7992(2) and 395.7990(2) nm."
+  },
+  {
+   "id": "ca40+.magic_wavelength.4s_2s1_2-3d_2d5_2_mj3_2.liu2015",
+   "species": "40Ca+",
+   "quantity": "magic_wavelength",
+   "states": [
+    "4s1/2",
+    "3d5/2"
+   ],
+   "value": 395.7990,
+   "sigma": 0.0007,
+   "unit": "nm",
+   "printed": "395.7990(7) nm",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "|mj| = 3/2 of 3d5/2; linearly polarized light; single trapped ion",
+   "convention": null,
+   "source": {
+    "citation": "Liu et al., Phys. Rev. Lett. 114, 223001 (2015)",
+    "identifier": "arXiv:1409.2576v4",
+    "locator": "Abstract region/summary 'lambda_|mj|=3/2 = 395.7990(7) nm'; Table I total 0.7 pm"
+   },
+   "origin": null,
+   "note": "Wavelength from a WS-7 wavemeter calibrated with the clock laser; the paper does not state vacuum or air. Statistical-only values were 395.7992(2) and 395.7990(2) nm."
+  },
+  {
+   "id": "ca40+.other.oscillator_strength_ratio_4p3_2_4p1_2.liu2015",
+   "species": "40Ca+",
+   "quantity": "other:oscillator_strength_ratio",
+   "states": [
+    "4s1/2",
+    "4p3/2 / 4p1/2"
+   ],
+   "value": 2.027,
+   "sigma": 0.005,
+   "unit": null,
+   "printed": "2.027(5)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "Rf = f(4s1/2-4p3/2)/f(4s1/2-4p1/2)",
+   "source": {
+    "citation": "Liu et al., Phys. Rev. Lett. 114, 223001 (2015)",
+    "identifier": "arXiv:1409.2576v4",
+    "locator": "Eq. (4) 'Rf = 2.027(5)'"
+   },
+   "origin": null,
+   "note": "From the measured magic wavelengths, NIST energies and calculated background polarizability terms; uncertainty includes theoretical part."
+  },
+  {
+   "id": "ca40+.other.line_strength_ratio_4p3_2_4p1_2.liu2015",
+   "species": "40Ca+",
+   "quantity": "other:line_strength_ratio",
+   "states": [
+    "4s1/2",
+    "4p3/2 / 4p1/2"
+   ],
+   "value": 2.009,
+   "sigma": 0.005,
+   "unit": null,
+   "printed": "2.009(5)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "Rs = |<4s||D||4p3/2>|^2/|<4s||D||4p1/2>|^2",
+   "source": {
+    "citation": "Liu et al., Phys. Rev. Lett. 114, 223001 (2015)",
+    "identifier": "arXiv:1409.2576v4",
+    "locator": "Eq. (5) 'Rs = 2.009(5)'"
+   },
+   "origin": null,
+   "note": "As for Rf."
+  },
+  {
+   "id": "ca40+.magic_wavelength.4s_2s1_2-3d_2d5_2_ir.huang2022",
+   "species": "40Ca+",
+   "quantity": "magic_wavelength",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 1056.37,
+   "sigma": 0.09,
+   "unit": "nm",
+   "printed": "1056.37(9) nm",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "linearly polarized light (A = 0.005(5)), 'magic' magnetic-field direction chosen to suppress polarization sensitivity (see text)",
+   "convention": null,
+   "source": {
+    "citation": "Huang et al., New J. Phys. 26, 043021 (2024) (journal reference from ref. [13] of arXiv:2507.02603)",
+    "identifier": "arXiv:2202.07828v1",
+    "locator": "Abstract; Table I 'Magic wavelength with correction 1056.37(9)'"
+   },
+   "origin": null,
+   "note": "Zeeman sublevel not stated explicitly in the abstract; see the paper's description of the field geometry."
+  },
+  {
+   "id": "ca40+.reduced_e1.3d_2d5_2-4p_2p3_2.huang2022",
+   "species": "40Ca+",
+   "quantity": "reduced_e1",
+   "states": [
+    "3d5/2",
+    "4p3/2"
+   ],
+   "value": 3.295,
+   "sigma": 0.015,
+   "unit": "a.u.",
+   "printed": "3.295(15) a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "|<3d5/2||D||4p3/2>|",
+   "source": {
+    "citation": "Huang et al., New J. Phys. 26, 043021 (2024) (journal reference from ref. [13] of arXiv:2507.02603)",
+    "identifier": "arXiv:2202.07828v1",
+    "locator": "p.3 text 'extracted to be 3.295(15) a.u.'"
+   },
+   "origin": null,
+   "note": "Uses the measured magic wavelength with NIST energies, measured 4s-4p elements and calculated (RCC, DFCP) other matrix elements."
+  },
+  {
+   "id": "ca40+.polarizability.4s_2s1_2-3d_2d5_2_diff_static.huang2022",
+   "species": "40Ca+",
+   "quantity": "polarizability",
+   "states": [
+    "4s1/2",
+    "3d5/2"
+   ],
+   "value": -44.32,
+   "sigma": 0.32,
+   "unit": "a.u.",
+   "printed": "-44.32(32) a.u.",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "differential static scalar polarizability alpha0(3d5/2) relative to alpha0(4s1/2) as printed; sign as printed",
+   "source": {
+    "citation": "Huang et al., New J. Phys. 26, 043021 (2024) (journal reference from ref. [13] of arXiv:2507.02603)",
+    "identifier": "arXiv:2202.07828v1",
+    "locator": "Abstract; p.3 text '-44.32(32) a.u.'"
+   },
+   "origin": null,
+   "note": "Combines the extracted 3d5/2-4p3/2 element with other experimental and calculated matrix elements. The BBR formula in the text is labelled '4s1/2 -> 5d5/2', apparently a typo for 3d5/2."
+  },
+  {
+   "id": "ca40+.other.bbr_shift_300k.huang2022",
+   "species": "40Ca+",
+   "quantity": "other:bbr_shift",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 0.3816,
+   "sigma": 0.0028,
+   "unit": "Hz",
+   "printed": "0.3816(28) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": "T = 300 K",
+   "convention": null,
+   "source": {
+    "citation": "Huang et al., New J. Phys. 26, 043021 (2024) (journal reference from ref. [13] of arXiv:2507.02603)",
+    "identifier": "arXiv:2202.07828v1",
+    "locator": "p.3 text and Table II 'BBR shift 0.3816(28)'"
+   },
+   "origin": null,
+   "note": "Computed from the derived differential static polarizability."
+  },
+  {
+   "id": "ca40+.level_energy.38s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "38S1/2"
+   ],
+   "value": 2860531.993,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 860 531.993(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=38, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.39s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "39S1/2"
+   ],
+   "value": 2861064.764,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 861 064.764(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=39, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.40s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "40S1/2"
+   ],
+   "value": 2861556.219,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 861 556.219(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=40, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.41s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "41S1/2"
+   ],
+   "value": 2862010.570,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 862 010.570(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=41, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.42s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "42S1/2"
+   ],
+   "value": 2862431.419,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 862 431.419(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=42, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.43s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "43S1/2"
+   ],
+   "value": 2862821.966,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 862 821.966(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=43, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.44s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "44S1/2"
+   ],
+   "value": 2863185.171,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 863 185.171(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=44, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.45s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "45S1/2"
+   ],
+   "value": 2863523.328,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 863 523.328(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=45, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.46s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "46S1/2"
+   ],
+   "value": 2863838.864,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 863 838.864(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=46, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.48s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "48S1/2"
+   ],
+   "value": 2864409.543,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 864 409.543(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=48, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.50s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "50S1/2"
+   ],
+   "value": 2864910.688,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 864 910.688(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=50, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.52s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "52S1/2"
+   ],
+   "value": 2865353.058,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 865 353.058(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=52, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.55s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "55S1/2"
+   ],
+   "value": 2865925.507,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 865 925.507(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=55, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.60s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "60S1/2"
+   ],
+   "value": 2866690.197,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 866 690.197(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=60, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.65s1_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "65S1/2"
+   ],
+   "value": 2867280.663,
+   "sigma": 0.085,
+   "unit": "GHz",
+   "printed": "2 867 280.663(85) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=65, column nu_nS1/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.37d5_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "37D5/2"
+   ],
+   "value": 2860629.105,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 860 629.105(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=37, column nu_nD5/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.38d5_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "38D5/2"
+   ],
+   "value": 2861154.272,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 861 154.272(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=38, column nu_nD5/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.39d5_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "39D5/2"
+   ],
+   "value": 2861638.895,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 861 638.895(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=39, column nu_nD5/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.40d5_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "40D5/2"
+   ],
+   "value": 2862087.091,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 862 087.091(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=40, column nu_nD5/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.41d5_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "41D5/2"
+   ],
+   "value": 2862502.389,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 862 502.389(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=41, column nu_nD5/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.42d5_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "42D5/2"
+   ],
+   "value": 2862887.930,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 862 887.930(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=42, column nu_nD5/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.43d5_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "43D5/2"
+   ],
+   "value": 2863246.513,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 863 246.513(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=43, column nu_nD5/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.44d5_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "44D5/2"
+   ],
+   "value": 2863580.555,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 863 580.555(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=44, column nu_nD5/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.45d5_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "45D5/2"
+   ],
+   "value": 2863892.284,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 863 892.284(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=45, column nu_nD5/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.46d5_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "46D5/2"
+   ],
+   "value": 2864183.640,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 864 183.640(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=46, column nu_nD5/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.47d5_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "47D5/2"
+   ],
+   "value": 2864456.336,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 864 456.336(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=47, column nu_nD5/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.48d5_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "48D5/2"
+   ],
+   "value": 2864711.949,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 864 711.949(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=48, column nu_nD5/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.49d5_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "49D5/2"
+   ],
+   "value": 2864951.927,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 864 951.927(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=49, column nu_nD5/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.level_energy.50d5_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "50D5/2"
+   ],
+   "value": 2865177.383,
+   "sigma": 0.083,
+   "unit": "GHz",
+   "printed": "2 865 177.383(83) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion; corrected for Zeeman and trap-induced shifts",
+   "convention": "frequency measured from the 4S1/2 ground state",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table I, row n=50, column nu_nD5/2 [GHz]"
+   },
+   "origin": null,
+   "note": "Table I calls these 'Rydberg transition frequencies'; their magnitude and their use in the Rydberg-Ritz fit with I++ (Eq. 1) show they are energies above 4S1/2. Uncertainty includes systematic (wavemeter) and statistical parts."
+  },
+  {
+   "id": "ca40+.ionization_energy.s.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "ionization_energy",
+   "states": [
+    "4S1/2",
+    "Ca2+ limit"
+   ],
+   "value": 2870575.571,
+   "sigma": 0.02,
+   "unit": "GHz",
+   "printed": "2 870 575.571(20) GHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": "nS1/2 fit (n=5-10 from NIST plus this work)",
+   "convention": null,
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table II row 'nS1/2, n=5-10,38-52,55,60,65'"
+   },
+   "origin": null,
+   "note": "Rydberg-Ritz fit (Eqs. 1-2) to this work's levels combined with NIST low-n levels. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.ionization_energy.d.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "ionization_energy",
+   "states": [
+    "4S1/2",
+    "Ca2+ limit"
+   ],
+   "value": 2870575.596,
+   "sigma": 0.023,
+   "unit": "GHz",
+   "printed": "2 870 575.596(23) GHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": "nD5/2 fit (n=5-16 from NIST plus this work)",
+   "convention": null,
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table II row 'nD5/2, n=5-16,37-50'"
+   },
+   "origin": null,
+   "note": "Rydberg-Ritz fit (Eqs. 1-2) to this work's levels combined with NIST low-n levels. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.ionization_energy.all.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "ionization_energy",
+   "states": [
+    "4S1/2",
+    "Ca2+ limit"
+   ],
+   "value": 2870575.582,
+   "sigma": 0.015,
+   "unit": "GHz",
+   "printed": "2 870 575.582(15) GHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": "correlated fit of both series",
+   "convention": null,
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Abstract; Table II row 'Complete set nS1/2, nD5/2'"
+   },
+   "origin": null,
+   "note": "Rydberg-Ritz fit (Eqs. 1-2) to this work's levels combined with NIST low-n levels. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.ionization_energy.highs.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "ionization_energy",
+   "states": [
+    "4S1/2",
+    "Ca2+ limit"
+   ],
+   "value": 2870575.529,
+   "sigma": 0.078,
+   "unit": "GHz",
+   "printed": "2 870 575.529(78) GHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": "fit of this work's high-n S states only, with dmu/dE and mu1 fixed to Djerad 1991",
+   "convention": null,
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "p.5 text 'I++ = 2 870 575.529(78) GHz'"
+   },
+   "origin": null,
+   "note": "Rydberg-Ritz fit (Eqs. 1-2) to this work's levels combined with NIST low-n levels. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.ionization_energy.nist.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "ionization_energy",
+   "states": [
+    "4S1/2",
+    "Ca2+ limit"
+   ],
+   "value": 2870568.8,
+   "sigma": 0.9,
+   "unit": "GHz",
+   "printed": "2 870 568.8(9) GHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table II first row 'accepted value from Ref. [33]'"
+   },
+   "origin": "Kramida, Ralchenko, Reader and NIST ASD Team, NIST Atomic Spectra Database v5.5.6",
+   "note": "Quoted by a later paper (accepted NIST value converted to GHz by the quoting paper); contradicted by 7.5 sigma per the abstract."
+  },
+  {
+   "id": "ca40+.quantum_defect.s1_2_mu0.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "quantum_defect",
+   "states": [
+    "nS1/2"
+   ],
+   "value": 1.802995,
+   "sigma": 5e-06,
+   "unit": null,
+   "printed": "1.802995(5)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "mu0 of mu(E) = mu0 - (dmu/dE) R*/(n-mu1)^2 (Eq. 2)",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table II row 'nS1/2 ... this work', column mu0"
+   },
+   "origin": null,
+   "note": "Fit to this work's Rydberg levels plus NIST low-n levels. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.quantum_defect.s1_2_dmude.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "other:quantum_defect_energy_derivative",
+   "states": [
+    "nS1/2"
+   ],
+   "value": -0.1963,
+   "sigma": 0.0002,
+   "unit": null,
+   "printed": "-0.1963(2)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "R* dmu/dE (Eq. 2)",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table II row 'nS1/2 ... this work', column R* dmu/dE"
+   },
+   "origin": null,
+   "note": "The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.quantum_defect.s1_2_mu1.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "other:quantum_defect_mu1",
+   "states": [
+    "nS1/2"
+   ],
+   "value": 2.107,
+   "sigma": 0.001,
+   "unit": null,
+   "printed": "2.107(1)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "mu1 of Eq. 2",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table II row 'nS1/2 ... this work', column mu1"
+   },
+   "origin": null,
+   "note": "The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.quantum_defect.d5_2_mu0.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "quantum_defect",
+   "states": [
+    "nD5/2"
+   ],
+   "value": 0.626888,
+   "sigma": 9e-06,
+   "unit": null,
+   "printed": "0.626888(9)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "mu0 of mu(E) = mu0 - (dmu/dE) R*/(n-mu1)^2 (Eq. 2)",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table II row 'nD5/2 ... this work', column mu0"
+   },
+   "origin": null,
+   "note": "Fit to this work's Rydberg levels plus NIST low-n levels. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.quantum_defect.d5_2_dmude.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "other:quantum_defect_energy_derivative",
+   "states": [
+    "nD5/2"
+   ],
+   "value": -0.0723,
+   "sigma": 0.0005,
+   "unit": null,
+   "printed": "-0.0723(5)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "R* dmu/dE (Eq. 2)",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table II row 'nD5/2 ... this work', column R* dmu/dE"
+   },
+   "origin": null,
+   "note": "The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.quantum_defect.d5_2_mu1.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "other:quantum_defect_mu1",
+   "states": [
+    "nD5/2"
+   ],
+   "value": 1.671,
+   "sigma": 0.009,
+   "unit": null,
+   "printed": "1.671(9)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "mu1 of Eq. 2",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "Table II row 'nD5/2 ... this work', column mu1"
+   },
+   "origin": null,
+   "note": "The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.level_energy.5p_2p3_2.andrijauskas2021",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "5P3/2"
+   ],
+   "value": 1817081.257,
+   "sigma": 0.03,
+   "unit": "GHz",
+   "printed": "1 817 081.257(30) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "centroid frequency above 4S1/2",
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "p.3 text 'centroid frequency of the 5P3/2 state at 1 817 081.257(30) GHz'"
+   },
+   "origin": null,
+   "note": "Text: 13 MHz wavemeter systematic, 10 MHz calibration, 7 MHz statistical. 2.7 sigma above the Sugar and Corliss value 1 817 080.5(0.3) GHz."
+  },
+  {
+   "id": "ca+.level_energy.5p_2p3_2.sugar1979",
+   "species": "Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "5P3/2"
+   ],
+   "value": 1817080.5,
+   "sigma": 0.3,
+   "unit": "GHz",
+   "printed": "1 817 080.5(0.3) GHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Andrijauskas, Vogel, Mokhberi, Schmidt-Kaler, Phys. Rev. Lett. 127, 203001 (2021)",
+    "identifier": "arXiv:2009.01070v1",
+    "locator": "p.3 text 'accepted value of 1 817 080.5(0.3) GHz [26]'"
+   },
+   "origin": "Sugar and Corliss, J. Phys. Chem. Ref. Data 8, 865 (1979)",
+   "note": "Quoted by a later paper (compilation value)."
+  },
+  {
+   "id": "ca40+.transition_frequency.3d_2d3_2-23p_2p1_2.mokhberi2019",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "3 D3/2",
+    "23 P1/2"
+   ],
+   "value": 2433043773,
+   "sigma": 12,
+   "unit": "MHz",
+   "printed": "2 433 043 773(12) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion, residual rf field minimised",
+   "convention": null,
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "p.3 text '3D3/2 -> 23P1/2 absolute, measured frequency at 2 433 043 773(12) MHz'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ca40+.level_energy.23p_2p1_2.mokhberi2019",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "23 P1/2"
+   ],
+   "value": 94807.7988,
+   "sigma": 0.0004,
+   "unit": "cm^-1",
+   "printed": "94 807.798 8 cm^-1",
+   "sigma_printed": "0.0004 cm^-1 (Table II, column uncertainty [cm^-1], same row)",
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Table II row 23 P1/2"
+   },
+   "origin": null,
+   "note": "Measured transition plus the 3D3/2 energy from the literature. The Table II caption says '3D5/2 and 3D5/2 energies from references [35, 36]', apparently a typo for 3D3/2 and 3D5/2. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.level_energy.22f_2f5_2.mokhberi2019q",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "22 F5/2"
+   ],
+   "value": 94842.764,
+   "sigma": 0.003,
+   "unit": "cm^-1",
+   "printed": "94 842.764 cm^-1",
+   "sigma_printed": "0.003 cm^-1 (Table II, column uncertainty [cm^-1], same row)",
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Table II row 22 F5/2, reference [21]"
+   },
+   "origin": "Bachor, Feldker, Walz, Schmidt-Kaler, J. Phys. B 49, 154004 (2016)",
+   "note": "Quoted by a later paper; term energy built by the quoting paper from the original measured transition and 3D5/2 energies from refs [35, 36] (Table II caption). The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.level_energy.52f_2f5_2.mokhberi2019q",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "52 F5/2"
+   ],
+   "value": 95589.257,
+   "sigma": 0.003,
+   "unit": "cm^-1",
+   "printed": "95 589.257 cm^-1",
+   "sigma_printed": "0.003 cm^-1 (Table II, column uncertainty [cm^-1], same row)",
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Table II row 52 F5/2, reference [11]"
+   },
+   "origin": "Feldker et al., Phys. Rev. Lett. 115, 173001 (2015)",
+   "note": "Quoted by a later paper; term energy built by the quoting paper from the original measured transition and 3D5/2 energies from refs [35, 36] (Table II caption). The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.level_energy.53f_2f5_2.mokhberi2019q",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "53 F5/2"
+   ],
+   "value": 95595.656,
+   "sigma": 0.003,
+   "unit": "cm^-1",
+   "printed": "95 595.656 cm^-1",
+   "sigma_printed": "0.003 cm^-1 (Table II, column uncertainty [cm^-1], same row)",
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Table II row 53 F5/2, reference [11]"
+   },
+   "origin": "Feldker et al., Phys. Rev. Lett. 115, 173001 (2015)",
+   "note": "Quoted by a later paper; term energy built by the quoting paper from the original measured transition and 3D5/2 energies from refs [35, 36] (Table II caption). The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.level_energy.66f_2f5_2.mokhberi2019q",
+   "species": "40Ca+",
+   "quantity": "level_energy",
+   "states": [
+    "66 F5/2"
+   ],
+   "value": 95650.901,
+   "sigma": 0.034,
+   "unit": "cm^-1",
+   "printed": "95 650.901 cm^-1",
+   "sigma_printed": "0.034 cm^-1 (Table II, column uncertainty [cm^-1], same row)",
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Table II row 66 F5/2, reference [11]"
+   },
+   "origin": "Feldker et al., Phys. Rev. Lett. 115, 173001 (2015)",
+   "note": "Quoted by a later paper; term energy built by the quoting paper from the original measured transition and 3D5/2 energies from refs [35, 36] (Table II caption). The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.ionization_energy.mokhberi2019",
+   "species": "40Ca+",
+   "quantity": "ionization_energy",
+   "states": [
+    "4S1/2",
+    "Ca2+ limit"
+   ],
+   "value": 95751.916,
+   "sigma": 0.032,
+   "unit": "cm^-1",
+   "printed": "95 751.916(32) cm^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Abstract; Table V row 2018"
+   },
+   "origin": null,
+   "note": "Correlated Rydberg-Ritz fit to the 23P1/2 level of this work and literature P and F levels (Table II)."
+  },
+  {
+   "id": "ca+.ionization_energy.edlen1956",
+   "species": "Ca+",
+   "quantity": "ionization_energy",
+   "states": [
+    "4S1/2",
+    "Ca2+ limit"
+   ],
+   "value": 95751.87,
+   "sigma": 0.03,
+   "unit": "cm^-1",
+   "printed": "95 751.87(3) cm^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Table V row 1956"
+   },
+   "origin": "Edlen and Risberg, Ark. Fys. 10, 553 (1956)",
+   "note": "Quoted by a later paper. Printed as 95751.87(0.03) in Table V. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca+.ionization_energy.nist1999",
+   "species": "Ca+",
+   "quantity": "ionization_energy",
+   "states": [
+    "4S1/2",
+    "Ca2+ limit"
+   ],
+   "value": 95751.88,
+   "sigma": 0.01,
+   "unit": "cm^-1",
+   "printed": "95 751.88(1) cm^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Table V row 1999"
+   },
+   "origin": "NIST Atomic Spectra Database (Kramida et al.), as cited by the quoting paper",
+   "note": "Quoted by a later paper. Printed as 95751.88(0.01) in Table V. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca+.ionization_energy.xu1998",
+   "species": "Ca+",
+   "quantity": "ionization_energy",
+   "states": [
+    "4S1/2",
+    "Ca2+ limit"
+   ],
+   "value": 95748.0,
+   "sigma": 0.4,
+   "unit": "cm^-1",
+   "printed": "95 748.0(.4) cm^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Table V row 1998"
+   },
+   "origin": "Xu et al., J. Phys. B 31, 5355 (1998)",
+   "note": "Quoted by a later paper. Printed as 95748.0(.4) in Table V. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ca40+.quantum_defect.p1_2_mu0.mokhberi2019",
+   "species": "40Ca+",
+   "quantity": "quantum_defect",
+   "states": [
+    "n P1/2"
+   ],
+   "value": 1.43690,
+   "sigma": 3e-05,
+   "unit": null,
+   "printed": "1.43690(3)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Eq. (4): mu(E) = mu0 - (dmu/dE) R*/(n-mu1)^2",
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Table III last row '5, 6, 23 (this work)', column mu0"
+   },
+   "origin": null,
+   "note": "Correlated fit to literature levels plus this work's 23P1/2; one-sigma statistical uncertainty (caption)."
+  },
+  {
+   "id": "ca40+.quantum_defect.p1_2_dmude.mokhberi2019",
+   "species": "40Ca+",
+   "quantity": "other:quantum_defect_energy_derivative",
+   "states": [
+    "n P1/2"
+   ],
+   "value": -0.1036,
+   "sigma": 0.0004,
+   "unit": "R*^-1",
+   "printed": "-0.1036(4) R*^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Eq. (4): mu(E) = mu0 - (dmu/dE) R*/(n-mu1)^2",
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Table III last row '5, 6, 23 (this work)', column dmu/dE [R*^-1]"
+   },
+   "origin": null,
+   "note": "Correlated fit to literature levels plus this work's 23P1/2; one-sigma statistical uncertainty (caption)."
+  },
+  {
+   "id": "ca40+.quantum_defect.p1_2_mu1.mokhberi2019",
+   "species": "40Ca+",
+   "quantity": "other:quantum_defect_mu1",
+   "states": [
+    "n P1/2"
+   ],
+   "value": 1.438,
+   "sigma": 0.004,
+   "unit": null,
+   "printed": "1.438(4)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Eq. (4): mu(E) = mu0 - (dmu/dE) R*/(n-mu1)^2",
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Table III last row '5, 6, 23 (this work)', column mu1"
+   },
+   "origin": null,
+   "note": "Correlated fit to literature levels plus this work's 23P1/2; one-sigma statistical uncertainty (caption)."
+  },
+  {
+   "id": "ca40+.quantum_defect.f5_2_mu0.mokhberi2019",
+   "species": "40Ca+",
+   "quantity": "quantum_defect",
+   "states": [
+    "n F5/2"
+   ],
+   "value": 0.02902,
+   "sigma": 2e-05,
+   "unit": null,
+   "printed": "0.02902(2)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Eq. (4): mu(E) = mu0 - (dmu/dE) R*/(n-mu1)^2",
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Table IV last row '5 to 10, 22, 52, 53, 66 (this work)', column mu0"
+   },
+   "origin": null,
+   "note": "Correlated fit to literature levels plus this work's 23P1/2; one-sigma statistical uncertainty (caption)."
+  },
+  {
+   "id": "ca40+.quantum_defect.f5_2_dmude.mokhberi2019",
+   "species": "40Ca+",
+   "quantity": "other:quantum_defect_energy_derivative",
+   "states": [
+    "n F5/2"
+   ],
+   "value": 0.0332,
+   "sigma": 0.0004,
+   "unit": "R*^-1",
+   "printed": "0.0332(4) R*^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Eq. (4): mu(E) = mu0 - (dmu/dE) R*/(n-mu1)^2",
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Table IV last row '5 to 10, 22, 52, 53, 66 (this work)', column dmu/dE [R*^-1]"
+   },
+   "origin": null,
+   "note": "Correlated fit to literature levels plus this work's 23P1/2; one-sigma statistical uncertainty (caption)."
+  },
+  {
+   "id": "ca40+.quantum_defect.f5_2_mu1.mokhberi2019",
+   "species": "40Ca+",
+   "quantity": "other:quantum_defect_mu1",
+   "states": [
+    "n F5/2"
+   ],
+   "value": 0.46,
+   "sigma": 0.02,
+   "unit": null,
+   "printed": "0.46(2)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Eq. (4): mu(E) = mu0 - (dmu/dE) R*/(n-mu1)^2",
+   "source": {
+    "citation": "Mokhberi et al., J. Phys. B 52, 214001 (2019)",
+    "identifier": "arXiv:1902.04391v3",
+    "locator": "Table IV last row '5 to 10, 22, 52, 53, 66 (this work)', column mu1"
+   },
+   "origin": null,
+   "note": "Correlated fit to literature levels plus this work's 23P1/2; one-sigma statistical uncertainty (caption)."
+  },
+  {
+   "id": "ca40+.other.g_factor_ratio_d5_2_s1_2.mcmahon2026_penning",
+   "species": "40Ca+",
+   "quantity": "other:g_factor_ratio",
+   "states": [
+    "4^2S1/2",
+    "3^2D5/2"
+   ],
+   "value": 0.5994888133,
+   "sigma": 2e-10,
+   "unit": null,
+   "printed": "0.599 488 813 3(2)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "room-temperature permanent-magnet Penning trap, microwave excitation of magnetic sublevels",
+   "convention": "g(D5/2)/g(S1/2)",
+   "source": {
+    "citation": "McMahon et al., arXiv:2607.07929 (2026), 'Dual-Platform Precision Measurement of the 3^2D5/2 to 4^2S1/2 g-Factor Ratio in 40Ca+'",
+    "identifier": "arXiv:2607.07929v2",
+    "locator": "Abstract; Fig. 2 and p.3 text '0.599 488 813 3(2)'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ca40+.other.g_factor_ratio_d5_2_s1_2.mcmahon2026_rf",
+   "species": "40Ca+",
+   "quantity": "other:g_factor_ratio",
+   "states": [
+    "4^2S1/2",
+    "3^2D5/2"
+   ],
+   "value": 0.599488813,
+   "sigma": 6e-09,
+   "unit": null,
+   "printed": "0.599 488 813(6)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "cryogenic surface-electrode rf Paul trap, optical quadrupole transitions",
+   "convention": "g(D5/2)/g(S1/2)",
+   "source": {
+    "citation": "McMahon et al., arXiv:2607.07929 (2026), 'Dual-Platform Precision Measurement of the 3^2D5/2 to 4^2S1/2 g-Factor Ratio in 40Ca+'",
+    "identifier": "arXiv:2607.07929v2",
+    "locator": "Abstract '0.599 488 813(6)'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "ca40+.g_factor.3d_2d5_2.mcmahon2026",
+   "species": "40Ca+",
+   "quantity": "g_factor",
+   "states": [
+    "3^2D5/2"
+   ],
+   "value": -1.20033046,
+   "sigma": 5e-08,
+   "unit": null,
+   "printed": "-1.200 330 46(5)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "sign convention of the paper (g printed negative)",
+   "source": {
+    "citation": "McMahon et al., arXiv:2607.07929 (2026), 'Dual-Platform Precision Measurement of the 3^2D5/2 to 4^2S1/2 g-Factor Ratio in 40Ca+'",
+    "identifier": "arXiv:2607.07929v2",
+    "locator": "p.4 text 'gD52 = -1.200 330 46(5)'"
+   },
+   "origin": null,
+   "note": "Measured ratio times the measured g(S1/2) of Tommaseo et al. 2003; uncertainty dominated by g(S1/2). Printed with a minus sign, unlike other sources that print +1.2003."
+  },
+  {
+   "id": "ca40+.other.g_factor_ratio_d5_2_s1_2.ma2024",
+   "species": "40Ca+",
+   "quantity": "other:g_factor_ratio",
+   "states": [
+    "4^2S1/2",
+    "3^2D5/2"
+   ],
+   "value": 0.59948879,
+   "sigma": 2e-08,
+   "unit": null,
+   "printed": "0.599 488 79(2)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "g(D5/2)/g(S1/2)",
+   "source": {
+    "citation": "McMahon et al., arXiv:2607.07929 (2026), 'Dual-Platform Precision Measurement of the 3^2D5/2 to 4^2S1/2 g-Factor Ratio in 40Ca+'",
+    "identifier": "arXiv:2607.07929v2",
+    "locator": "p.1 text 'reported values are ... 0.59948879(...) [19]'"
+   },
+   "origin": "Ma, Zhang, Huang, Hu, Zeng, Gao, Guan, Phys. Rev. A 110, 063102 (2024) (citation completed from arXiv:2609.15844 ref. [17])",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "ca40+.other.g_factor_ratio_d5_2_s1_2.zhang2026",
+   "species": "40Ca+",
+   "quantity": "other:g_factor_ratio",
+   "states": [
+    "4^2S1/2",
+    "3^2D5/2"
+   ],
+   "value": 0.599488818,
+   "sigma": 9e-09,
+   "unit": null,
+   "printed": "0.599 488 818(9)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "g(D5/2)/g(S1/2)",
+   "source": {
+    "citation": "McMahon et al., arXiv:2607.07929 (2026), 'Dual-Platform Precision Measurement of the 3^2D5/2 to 4^2S1/2 g-Factor Ratio in 40Ca+'",
+    "identifier": "arXiv:2607.07929v2",
+    "locator": "p.1 text 'reported values are ... 0.599488818(...) [20]'"
+   },
+   "origin": "Zhang et al., Phys. Rev. Lett. 136, 053202 (2026), Supplementary Information",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "ca+.lifetime.3d_2d5_2.knoop2004_cloud",
+   "species": "Ca+",
+   "quantity": "lifetime",
+   "states": [
+    "3d2 D5/2"
+   ],
+   "value": 1095,
+   "sigma": 27,
+   "unit": "ms",
+   "printed": "1095 +- 27 ms",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "ion cloud, least-squares fit",
+   "convention": null,
+   "source": {
+    "citation": "Knoop et al., Eur. Phys. J. D (2004), DOI 10.1140/epjd/e2004-00022-6",
+    "identifier": "arXiv:physics/0309094v3",
+    "locator": "Abstract; Table I column 'ion cloud measurement LSF'; Sec. V"
+   },
+   "origin": null,
+   "note": "Three values from one paper (two analyses of the same single-ion data, one ion-cloud experiment); the authors prefer the MLE value for the single ion. Isotope of the experiment not stated."
+  },
+  {
+   "id": "ca+.lifetime.3d_2d5_2.knoop2004_single_mle",
+   "species": "Ca+",
+   "quantity": "lifetime",
+   "states": [
+    "3d2 D5/2"
+   ],
+   "value": 1152,
+   "sigma": 20,
+   "unit": "ms",
+   "printed": "1152 +- 20 ms",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single ion, quantum jumps, maximum-likelihood estimate",
+   "convention": null,
+   "source": {
+    "citation": "Knoop et al., Eur. Phys. J. D (2004), DOI 10.1140/epjd/e2004-00022-6",
+    "identifier": "arXiv:physics/0309094v3",
+    "locator": "Abstract; Table I column 'quantum jump measurements MLE'; Sec. V"
+   },
+   "origin": null,
+   "note": "Three values from one paper (two analyses of the same single-ion data, one ion-cloud experiment); the authors prefer the MLE value for the single ion. Isotope of the experiment not stated."
+  },
+  {
+   "id": "ca+.lifetime.3d_2d5_2.knoop2004_single_lsf",
+   "species": "Ca+",
+   "quantity": "lifetime",
+   "states": [
+    "3d2 D5/2"
+   ],
+   "value": 1088,
+   "sigma": 16,
+   "unit": "ms",
+   "printed": "1088 +- 16 ms",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single ion, quantum jumps, least-squares fit",
+   "convention": null,
+   "source": {
+    "citation": "Knoop et al., Eur. Phys. J. D (2004), DOI 10.1140/epjd/e2004-00022-6",
+    "identifier": "arXiv:physics/0309094v3",
+    "locator": "Table I column 'quantum jump measurements LSF'; Sec. V"
+   },
+   "origin": null,
+   "note": "Three values from one paper (two analyses of the same single-ion data, one ion-cloud experiment); the authors prefer the MLE value for the single ion. Isotope of the experiment not stated."
+  },
+  {
+   "id": "ca40+.other.frequency_ratio_sr88_ca40_clock.sokolik2026",
+   "species": "40Ca+",
+   "quantity": "other:frequency_ratio",
+   "states": [
+    "88Sr+ 5S1/2-4D5/2",
+    "40Ca+ 4S1/2-3D5/2"
+   ],
+   "value": 1.082076536381896986,
+   "sigma": 1.8e-17,
+   "unit": null,
+   "printed": "1.082076536381896986(18)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "multi-ion crystals, BBR-corrected, room temperature",
+   "convention": "R_Sr/Ca = nu(88Sr+ S1/2-D5/2)/nu(40Ca+ S1/2-D5/2)",
+   "source": {
+    "citation": "Sokolik, Ozeri, Akerman, arXiv:2602.05626 (2026), 'Direct comparison of multi-ion optical clocks based on 40Ca+ and 88Sr+'",
+    "identifier": "arXiv:2602.05626v1",
+    "locator": "Abstract; p.3 text"
+   },
+   "origin": null,
+   "note": "Ratio of the 88Sr+ to the 40Ca+ clock frequency; entered only in the Ca file. Systematic 18e-18 dominates (statistical 4e-18)."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.sokolik2026",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "S1/2",
+    "D5/2"
+   ],
+   "value": 411042129776400.21,
+   "sigma": 0.04,
+   "unit": "Hz",
+   "printed": "411042129776400.21(4) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Sokolik, Ozeri, Akerman, arXiv:2602.05626 (2026), 'Direct comparison of multi-ion optical clocks based on 40Ca+ and 88Sr+'",
+    "identifier": "arXiv:2602.05626v1",
+    "locator": "p.4 text 'nu_Ca+ = 411042129776400.21(4) Hz'"
+   },
+   "origin": null,
+   "note": "Measured Sr/Ca ratio times a weighted average of three published 88Sr+ absolute frequencies (refs [23, 28, 36])."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.matsubara2012",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 411042129776398.4,
+   "sigma": 1.2,
+   "unit": "Hz",
+   "printed": "411 042 129 776 398.4(1.2) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Margolis, Panfilo, Petit, Oates, Ido, Bize, Metrologia 61, 035005 (2024) (CIPM recommended values of standard frequencies: 2021 update)",
+    "identifier": "arXiv:2401.14537v1",
+    "locator": "Table 2 or Table 4, nu13 40Ca+, label q53, reference [62]"
+   },
+   "origin": "Matsubara et al., Opt. Express 20, 22034 (2012)",
+   "note": "Quoted by a later paper (CIPM input data; published uncertainty before WGFS adjustment)."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2016_a",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 411042129776400.5,
+   "sigma": 1.2,
+   "unit": "Hz",
+   "printed": "411 042 129 776 400.5(1.2) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Margolis, Panfilo, Petit, Oates, Ido, Bize, Metrologia 61, 035005 (2024) (CIPM recommended values of standard frequencies: 2021 update)",
+    "identifier": "arXiv:2401.14537v1",
+    "locator": "Table 2 or Table 4, nu13 40Ca+, label q54, reference [63]"
+   },
+   "origin": "Huang et al., Phys. Rev. Lett. 116, 013001 (2016)",
+   "note": "Quoted by a later paper (CIPM input data; published uncertainty before WGFS adjustment). Two values from this reference (q54, q55)."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2016_b",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 411042129776401.7,
+   "sigma": 1.1,
+   "unit": "Hz",
+   "printed": "411 042 129 776 401.7(1.1) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Margolis, Panfilo, Petit, Oates, Ido, Bize, Metrologia 61, 035005 (2024) (CIPM recommended values of standard frequencies: 2021 update)",
+    "identifier": "arXiv:2401.14537v1",
+    "locator": "Table 2 or Table 4, nu13 40Ca+, label q55, reference [63]"
+   },
+   "origin": "Huang et al., Phys. Rev. Lett. 116, 013001 (2016)",
+   "note": "Quoted by a later paper (CIPM input data; published uncertainty before WGFS adjustment). Two values from this reference (q54, q55)."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_a",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 411042129776400.41,
+   "sigma": 0.23,
+   "unit": "Hz",
+   "printed": "411 042 129 776 400.41(0.23) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Margolis, Panfilo, Petit, Oates, Ido, Bize, Metrologia 61, 035005 (2024) (CIPM recommended values of standard frequencies: 2021 update)",
+    "identifier": "arXiv:2401.14537v1",
+    "locator": "Table 2 or Table 4, nu13 40Ca+, label q88, reference [87]"
+   },
+   "origin": "Huang et al., Phys. Rev. A 102, 050802 (2020) (Geopotential measurement with a robust, transportable Ca+ optical clock)",
+   "note": "Quoted by a later paper (CIPM input data; published uncertainty before WGFS adjustment). Two values from this reference (q88, q105)."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_b",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 411042129776400.6,
+   "sigma": 0.5,
+   "unit": "Hz",
+   "printed": "411 042 129 776 400.6(0.5) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Margolis, Panfilo, Petit, Oates, Ido, Bize, Metrologia 61, 035005 (2024) (CIPM recommended values of standard frequencies: 2021 update)",
+    "identifier": "arXiv:2401.14537v1",
+    "locator": "Table 2 or Table 4, nu13 40Ca+, label q105, reference [87]"
+   },
+   "origin": "Huang et al., Phys. Rev. A 102, 050802 (2020) (Geopotential measurement with a robust, transportable Ca+ optical clock)",
+   "note": "Quoted by a later paper (CIPM input data; published uncertainty before WGFS adjustment). Two values from this reference (q88, q105)."
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.cipm2021",
+   "species": "40Ca+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4s 2S1/2",
+    "3d 2D5/2"
+   ],
+   "value": 411042129776400.4,
+   "sigma": null,
+   "unit": "Hz",
+   "printed": "411 042 129 776 400.4 Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Margolis, Panfilo, Petit, Oates, Ido, Bize, Metrologia 61, 035005 (2024) (CIPM recommended values of standard frequencies: 2021 update)",
+    "identifier": "arXiv:2401.14537v1",
+    "locator": "Table of 2021 recommended frequency values, nu13"
+   },
+   "origin": null,
+   "note": "CIPM 2021 recommended value (least-squares adjustment); recommended fractional uncertainty 1.8e-15 printed instead of an absolute sigma. The second reader found this accuracy statement, which is not used as sigma: 1.8 x10^-15 (fractional) (Table 9, column Recommended fractional uncertainty, same row)."
+  },
+  {
+   "id": "ca40+.other.frequency_ratio_sr87_ca40.matsubara2012",
+   "species": "40Ca+",
+   "quantity": "other:frequency_ratio",
+   "states": [
+    "87Sr 1S0-3P0",
+    "40Ca+ 4s 2S1/2-3d 2D5/2"
+   ],
+   "value": 1.0442433345296416,
+   "sigma": 2.5e-15,
+   "unit": null,
+   "printed": "1.044 243 334 529 6416(25)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "nu12/nu13 = nu(87Sr lattice clock)/nu(40Ca+)",
+   "source": {
+    "citation": "Margolis, Panfilo, Petit, Oates, Ido, Bize, Metrologia 61, 035005 (2024) (CIPM recommended values of standard frequencies: 2021 update)",
+    "identifier": "arXiv:2401.14537v1",
+    "locator": "Table 3, nu12/nu13, label q68, reference [62]"
+   },
+   "origin": "Matsubara et al., Opt. Express 20, 22034 (2012)",
+   "note": "Quoted by a later paper."
+  }
+ ]
+}

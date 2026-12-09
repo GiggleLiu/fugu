@@ -1,0 +1,3154 @@
+{
+ "schema_version": 2,
+ "element": "Sr+",
+ "built": "2026-12-09",
+ "method": "Double entry. Reader 1 transcribed value, sigma and unit from the source. Reader 2 re-read each number from the source without seeing reader 1 and wrote the printed string. An uncertainty printed apart from its number has its own second reading in sigma_printed. validate.py fails if the readings disagree.",
+ "rows": [
+  {
+   "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_cs",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": 444779044095485.49,
+   "sigma": 0.15,
+   "unit": "Hz",
+   "printed": "444 779 044 095 485.49(15) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "2022, 12 days against remote Cs fountain PTB CSF2",
+   "convention": null,
+   "source": {
+    "citation": "Lindvall, Fordell, Hanhijarvi, Dolezal, Rahm, Weyers, Wallin, Phys. Rev. Applied (2025), DOI 10.1103/czlf-bfvp",
+    "identifier": "arXiv:2509.05964v2",
+    "locator": "Abstract; Sec. V.A text and Table III"
+   },
+   "origin": null,
+   "note": "Two frequency values in this paper (Cs fountain, TAI); entered as separate rows."
+  },
+  {
+   "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_tai",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": 444779044095485.373,
+   "sigma": 0.044,
+   "unit": "Hz",
+   "printed": "444 779 044 095 485.373(44) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "June 2024 - March 2025, against TAI (Circular T 438-447)",
+   "convention": null,
+   "source": {
+    "citation": "Lindvall, Fordell, Hanhijarvi, Dolezal, Rahm, Weyers, Wallin, Phys. Rev. Applied (2025), DOI 10.1103/czlf-bfvp",
+    "identifier": "arXiv:2509.05964v2",
+    "locator": "Abstract; Sec. V.B text and Table IV"
+   },
+   "origin": null,
+   "note": "Two frequency values in this paper; this is the more precise one."
+  },
+  {
+   "id": "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.lindvall2025",
+   "species": "88Sr+",
+   "quantity": "polarizability",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": -4.8314,
+   "sigma": 0.002,
+   "unit": "x10^-40 J m^2/V^2",
+   "printed": "-4.8314(20) x10^-40 J m^2/V^2",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "from the magic trap-drive frequency, interleaved high/low micromotion",
+   "convention": "differential static scalar polarizability Delta alpha0 of the clock transition (SI units)",
+   "source": {
+    "citation": "Lindvall, Hanhijarvi, Fordell, Wallin, Phys. Rev. Lett. (2025), DOI 10.1103/52by-28mr",
+    "identifier": "arXiv:2507.02603v1",
+    "locator": "Abstract; p.4 text 'Delta alpha0 = -4.8314(20) x 10^-40 J m^2/V^2'; Table I total 2.0e-43"
+   },
+   "origin": null,
+   "note": "Also printed as -29.303(12) au. Reported 5 sigma discrepancy with Dube et al. 2014."
+  },
+  {
+   "id": "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static_au.lindvall2025",
+   "species": "88Sr+",
+   "quantity": "polarizability",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": -29.303,
+   "sigma": 0.012,
+   "unit": "au",
+   "printed": "-29.303(12) au",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "differential static scalar polarizability in atomic units",
+   "source": {
+    "citation": "Lindvall, Hanhijarvi, Fordell, Wallin, Phys. Rev. Lett. (2025), DOI 10.1103/52by-28mr",
+    "identifier": "arXiv:2507.02603v1",
+    "locator": "Abstract '= -29.303(12) au'"
+   },
+   "origin": null,
+   "note": "Same result as the SI-unit row, printed in atomic units by the authors."
+  },
+  {
+   "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.steinel2023",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 444779044095485.271,
+   "sigma": 0.059,
+   "unit": "Hz",
+   "printed": "444 779 044 095 485.271(59) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Steinel et al., Phys. Rev. Lett. 131, 083002 (2023)",
+    "identifier": "arXiv:2212.08687v1",
+    "locator": "Abstract; p.4 text"
+   },
+   "origin": null,
+   "note": "Measured 88Sr+/171Yb+(E3) ratio times the earlier PTB 171Yb+(E3) absolute frequency."
+  },
+  {
+   "id": "sr88+.other.frequency_ratio_sr88_yb171e3.steinel2023",
+   "species": "88Sr+",
+   "quantity": "other:frequency_ratio",
+   "states": [
+    "88Sr+ 2S1/2-2D5/2",
+    "171Yb+ 2S1/2(F=0)-2F7/2(F=3)"
+   ],
+   "value": 0.692671163215966050,
+   "sigma": 1.6e-17,
+   "unit": null,
+   "printed": "0.692 671 163 215 966 050(16)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "R = nu(88Sr+)/nu(171Yb+ E3)",
+   "source": {
+    "citation": "Steinel et al., Phys. Rev. Lett. 131, 083002 (2023)",
+    "identifier": "arXiv:2212.08687v1",
+    "locator": "p.4 text 'R = 0.692 671 163 215 966 050(16)'"
+   },
+   "origin": null,
+   "note": "Total relative uncertainty 2.3e-17 (statistical 1.0e-17)."
+  },
+  {
+   "id": "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.dube2014",
+   "species": "88Sr+",
+   "quantity": "polarizability",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": -4.7938,
+   "sigma": 0.0071,
+   "unit": "x10^-40 J m^2/V^2",
+   "printed": "-4.7938(71) x10^-40 J m^2/V^2",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "differential static polarizability Delta alpha",
+   "source": {
+    "citation": "Steinel et al., Phys. Rev. Lett. 131, 083002 (2023)",
+    "identifier": "arXiv:2212.08687v1",
+    "locator": "p.3 text 'negative differential polarizability Delta alpha = -4.7938(71) x 10^-40 Jm^2/V^2 ... [30]'"
+   },
+   "origin": "Dube, Madej, Tibbo, Bernard, Phys. Rev. Lett. 112, 173002 (2014)",
+   "note": "Quoted by a later paper; primary not open. Disagrees by 5 sigma with Lindvall et al. 2025."
+  },
+  {
+   "id": "sr88+.other.bbr_coefficient.dube2014",
+   "species": "88Sr+",
+   "quantity": "other:bbr_shift_coefficient",
+   "states": [
+    "2S1/2",
+    "2D5/2"
+   ],
+   "value": 3.0616,
+   "sigma": 0.0046,
+   "unit": "x10^-11 Hz/K^4",
+   "printed": "3.0616(46) x10^-11 Hz/K^4",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "Delta nu_BBR(T) = coefficient x T^4 near room temperature (magnitude as printed)",
+   "source": {
+    "citation": "Steinel et al., Phys. Rev. Lett. 131, 083002 (2023)",
+    "identifier": "arXiv:2212.08687v1",
+    "locator": "p.4 text 'Delta nu_BBR(T) = 3.0616(46) x 10^-11 Hz/K^4 x T^4 ... [30]'"
+   },
+   "origin": "Dube, Madej, Tibbo, Bernard, Phys. Rev. Lett. 112, 173002 (2014)",
+   "note": "Quoted by a later paper; built from the measured Delta alpha0 and a calculated dynamic correction (theory_input set true as the calculation cannot be checked here). Sign as printed in this text."
+  },
+  {
+   "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.margolis2004",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": 444779044095484.6,
+   "sigma": 1.5,
+   "unit": "Hz",
+   "printed": "444 779 044 095 484.6(1.5) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Margolis, Panfilo, Petit, Oates, Ido, Bize, Metrologia 61, 035005 (2024) (CIPM recommended values of standard frequencies: 2021 update)",
+    "identifier": "arXiv:2401.14537v1",
+    "locator": "Table 2, nu10 88Sr+, label q28, reference [40]"
+   },
+   "origin": "Margolis et al., Science 306, 1355 (2004)",
+   "note": "Quoted by a later paper (CIPM input data; published uncertainty before WGFS adjustment)."
+  },
+  {
+   "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2005",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": 444779044095484,
+   "sigma": 15,
+   "unit": "Hz",
+   "printed": "444 779 044 095 484(15) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Margolis, Panfilo, Petit, Oates, Ido, Bize, Metrologia 61, 035005 (2024) (CIPM recommended values of standard frequencies: 2021 update)",
+    "identifier": "arXiv:2401.14537v1",
+    "locator": "Table 2, nu10 88Sr+, label q29, reference [41]"
+   },
+   "origin": "Dube et al., Phys. Rev. Lett. 95, 033001 (2005)",
+   "note": "Quoted by a later paper (CIPM input data; published uncertainty before WGFS adjustment)."
+  },
+  {
+   "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.madej2012",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": 444779044095485.5,
+   "sigma": 0.9,
+   "unit": "Hz",
+   "printed": "444 779 044 095 485.5(0.9) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Margolis, Panfilo, Petit, Oates, Ido, Bize, Metrologia 61, 035005 (2024) (CIPM recommended values of standard frequencies: 2021 update)",
+    "identifier": "arXiv:2401.14537v1",
+    "locator": "Table 2, nu10 88Sr+, label q30, reference [42]"
+   },
+   "origin": "Madej, Dube, Zhou, Bernard, Gertsvolf, Phys. Rev. Lett. 109, 203002 (2012)",
+   "note": "Quoted by a later paper (CIPM input data; published uncertainty before WGFS adjustment)."
+  },
+  {
+   "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": 444779044095486.71,
+   "sigma": 0.24,
+   "unit": "Hz",
+   "printed": "444 779 044 095 486.71(0.24) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Margolis, Panfilo, Petit, Oates, Ido, Bize, Metrologia 61, 035005 (2024) (CIPM recommended values of standard frequencies: 2021 update)",
+    "identifier": "arXiv:2401.14537v1",
+    "locator": "Table 2, nu10 88Sr+, label q31, reference [43]"
+   },
+   "origin": "Barwood et al., Phys. Rev. A 89, 050501 (2014)",
+   "note": "Quoted by a later paper (CIPM input data; published uncertainty before WGFS adjustment)."
+  },
+  {
+   "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2017",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": 444779044095485.27,
+   "sigma": 0.75,
+   "unit": "Hz",
+   "printed": "444 779 044 095 485.27(0.75) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Margolis, Panfilo, Petit, Oates, Ido, Bize, Metrologia 61, 035005 (2024) (CIPM recommended values of standard frequencies: 2021 update)",
+    "identifier": "arXiv:2401.14537v1",
+    "locator": "Table 2, nu10 88Sr+, label q32, reference [44]"
+   },
+   "origin": "Dube, Bernard, Gertsvolf, Metrologia 54, 290 (2017)",
+   "note": "Quoted by a later paper (CIPM input data; published uncertainty before WGFS adjustment)."
+  },
+  {
+   "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.cipm2021",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": 444779044095486.3,
+   "sigma": null,
+   "unit": "Hz",
+   "printed": "444 779 044 095 486.3 Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Margolis, Panfilo, Petit, Oates, Ido, Bize, Metrologia 61, 035005 (2024) (CIPM recommended values of standard frequencies: 2021 update)",
+    "identifier": "arXiv:2401.14537v1",
+    "locator": "Table of 2021 recommended frequency values, nu10"
+   },
+   "origin": null,
+   "note": "CIPM 2021 recommended value from a least-squares adjustment; recommended fractional uncertainty 1.3e-15 printed instead of an absolute sigma. The second reader found this accuracy statement, which is not used as sigma: 1.3 x 10^-15 (fractional) (Table 9, column Recommended fractional uncertainty, same row (nu10))."
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p1_2-5s_2s1_2_ratio.zhang2016",
+   "species": "88Sr+",
+   "quantity": "branching_ratio",
+   "states": [
+    "5S1/2",
+    "5P1/2"
+   ],
+   "value": 17.175,
+   "sigma": 0.027,
+   "unit": null,
+   "printed": "17.175(27)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion",
+   "convention": "p/(1-p), p = fraction of 5P1/2 decays to 5S1/2",
+   "source": {
+    "citation": "Zhang, Gutierrez, Low, Rines, Stuart, Wu, Chuang, New J. Phys. 18, 123021 (2016)",
+    "identifier": "arXiv:1605.04210v1",
+    "locator": "Abstract (except r); p.4 text '17.175'; errors are 1 sigma"
+   },
+   "origin": null,
+   "note": "Branching ratio in the form x/(1-x) as printed; the corresponding branching fractions are entered as separate rows."
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p3_2-5s_2s1_2_ratio.zhang2016",
+   "species": "88Sr+",
+   "quantity": "branching_ratio",
+   "states": [
+    "5S1/2",
+    "5P3/2"
+   ],
+   "value": 15.845,
+   "sigma": 0.071,
+   "unit": null,
+   "printed": "15.845(71)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion",
+   "convention": "q/(1-q), q = fraction of 5P3/2 decays to 5S1/2",
+   "source": {
+    "citation": "Zhang, Gutierrez, Low, Rines, Stuart, Wu, Chuang, New J. Phys. 18, 123021 (2016)",
+    "identifier": "arXiv:1605.04210v1",
+    "locator": "Abstract (except r); p.4 text '15.845'; errors are 1 sigma"
+   },
+   "origin": null,
+   "note": "Branching ratio in the form x/(1-x) as printed; the corresponding branching fractions are entered as separate rows."
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p3_2-4d_2d3_2_ratio.zhang2016",
+   "species": "88Sr+",
+   "quantity": "branching_ratio",
+   "states": [
+    "4D3/2",
+    "5P3/2"
+   ],
+   "value": 0.0063,
+   "sigma": 0.0004,
+   "unit": null,
+   "printed": "0.0063(4)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion",
+   "convention": "r/(1-r) as printed (r = 5P3/2 fraction to 4D3/2 by elimination; not defined explicitly in the extracted text)",
+   "source": {
+    "citation": "Zhang, Gutierrez, Low, Rines, Stuart, Wu, Chuang, New J. Phys. 18, 123021 (2016)",
+    "identifier": "arXiv:1605.04210v1",
+    "locator": "Abstract (except r); p.4 text '0.0063'; errors are 1 sigma"
+   },
+   "origin": null,
+   "note": "Branching ratio in the form x/(1-x) as printed; the corresponding branching fractions are entered as separate rows."
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p3_2-4d_2d5_2_ratio.zhang2016",
+   "species": "88Sr+",
+   "quantity": "branching_ratio",
+   "states": [
+    "4D5/2",
+    "5P3/2"
+   ],
+   "value": 0.05609,
+   "sigma": 0.00021,
+   "unit": null,
+   "printed": "0.05609(21)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single trapped ion",
+   "convention": "s/(1-s), called the 5P3/2-4D5/2 branching ratio",
+   "source": {
+    "citation": "Zhang, Gutierrez, Low, Rines, Stuart, Wu, Chuang, New J. Phys. 18, 123021 (2016)",
+    "identifier": "arXiv:1605.04210v1",
+    "locator": "Abstract (except r); p.4 text '0.05609'; errors are 1 sigma"
+   },
+   "origin": null,
+   "note": "Branching ratio in the form x/(1-x) as printed; the corresponding branching fractions are entered as separate rows."
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p1_2-5s_2s1_2_fraction.zhang2016",
+   "species": "88Sr+",
+   "quantity": "branching_ratio",
+   "states": [
+    "5S1/2",
+    "5P1/2"
+   ],
+   "value": 0.94498,
+   "sigma": 8e-05,
+   "unit": null,
+   "printed": "0.94498(8)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "branching fraction p",
+   "source": {
+    "citation": "Zhang, Gutierrez, Low, Rines, Stuart, Wu, Chuang, New J. Phys. 18, 123021 (2016)",
+    "identifier": "arXiv:1605.04210v1",
+    "locator": "p.4 text 'The corresponding branching fractions are ... p = 0.94498'"
+   },
+   "origin": null,
+   "note": "Converted by the authors from the measured ratios."
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p1_2-4d_2d3_2_fraction.zhang2016",
+   "species": "88Sr+",
+   "quantity": "branching_ratio",
+   "states": [
+    "4D3/2",
+    "5P1/2"
+   ],
+   "value": 0.05502,
+   "sigma": 8e-05,
+   "unit": null,
+   "printed": "0.05502(8)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "branching fraction 1 - p",
+   "source": {
+    "citation": "Zhang, Gutierrez, Low, Rines, Stuart, Wu, Chuang, New J. Phys. 18, 123021 (2016)",
+    "identifier": "arXiv:1605.04210v1",
+    "locator": "p.4 text 'The corresponding branching fractions are ... 1 - p = 0.05502'"
+   },
+   "origin": null,
+   "note": "Converted by the authors from the measured ratios."
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p3_2-5s_2s1_2_fraction.zhang2016",
+   "species": "88Sr+",
+   "quantity": "branching_ratio",
+   "states": [
+    "5S1/2",
+    "5P3/2"
+   ],
+   "value": 0.9406,
+   "sigma": 0.0002,
+   "unit": null,
+   "printed": "0.9406(2)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "branching fraction q",
+   "source": {
+    "citation": "Zhang, Gutierrez, Low, Rines, Stuart, Wu, Chuang, New J. Phys. 18, 123021 (2016)",
+    "identifier": "arXiv:1605.04210v1",
+    "locator": "p.4 text 'The corresponding branching fractions are ... q = 0.9406'"
+   },
+   "origin": null,
+   "note": "Converted by the authors from the measured ratios."
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p3_2-4d_2d3_2_fraction.zhang2016",
+   "species": "88Sr+",
+   "quantity": "branching_ratio",
+   "states": [
+    "4D3/2",
+    "5P3/2"
+   ],
+   "value": 0.0063,
+   "sigma": 0.0003,
+   "unit": null,
+   "printed": "0.0063(3)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "branching fraction r",
+   "source": {
+    "citation": "Zhang, Gutierrez, Low, Rines, Stuart, Wu, Chuang, New J. Phys. 18, 123021 (2016)",
+    "identifier": "arXiv:1605.04210v1",
+    "locator": "p.4 text 'The corresponding branching fractions are ... r = 0.0063'"
+   },
+   "origin": null,
+   "note": "Converted by the authors from the measured ratios."
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p3_2-4d_2d5_2_fraction.zhang2016",
+   "species": "88Sr+",
+   "quantity": "branching_ratio",
+   "states": [
+    "4D5/2",
+    "5P3/2"
+   ],
+   "value": 0.0531,
+   "sigma": 0.0002,
+   "unit": null,
+   "printed": "0.0531(2)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "branching fraction s",
+   "source": {
+    "citation": "Zhang, Gutierrez, Low, Rines, Stuart, Wu, Chuang, New J. Phys. 18, 123021 (2016)",
+    "identifier": "arXiv:1605.04210v1",
+    "locator": "p.4 text 'The corresponding branching fractions are ... s = 0.0531'"
+   },
+   "origin": null,
+   "note": "Converted by the authors from the measured ratios."
+  },
+  {
+   "id": "sr88+.decay_rate.5p_2p3_2-5s_2s1_2.zhang2016",
+   "species": "88Sr+",
+   "quantity": "decay_rate",
+   "states": [
+    "5S1/2",
+    "5P3/2"
+   ],
+   "value": 1.425,
+   "sigma": 0.015,
+   "unit": "x10^6 s^-1",
+   "printed": "1.425(15) x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Einstein A",
+   "source": {
+    "citation": "Zhang, Gutierrez, Low, Rines, Stuart, Wu, Chuang, New J. Phys. 18, 123021 (2016)",
+    "identifier": "arXiv:1605.04210v1",
+    "locator": "p.5 text 'A_P3/2-5P = 1.425(...)'"
+   },
+   "origin": null,
+   "note": "Measured branching fractions combined with the measured 5P3/2 lifetime 6.63(7) ns of Pinnington et al. 1995."
+  },
+  {
+   "id": "sr88+.decay_rate.5p_2p3_2-4d_2d5_2.zhang2016",
+   "species": "88Sr+",
+   "quantity": "decay_rate",
+   "states": [
+    "4D5/2",
+    "5P3/2"
+   ],
+   "value": 8.010,
+   "sigma": 0.089,
+   "unit": "x10^6 s^-1",
+   "printed": "8.010(89) x10^6 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Einstein A",
+   "source": {
+    "citation": "Zhang, Gutierrez, Low, Rines, Stuart, Wu, Chuang, New J. Phys. 18, 123021 (2016)",
+    "identifier": "arXiv:1605.04210v1",
+    "locator": "p.5 text 'A_P3/2-5P = 8.010(...)'"
+   },
+   "origin": null,
+   "note": "Measured branching fractions combined with the measured 5P3/2 lifetime 6.63(7) ns of Pinnington et al. 1995."
+  },
+  {
+   "id": "sr88+.lifetime.5p_2p3_2.pinnington1995",
+   "species": "Sr+",
+   "quantity": "lifetime",
+   "states": [
+    "5P3/2"
+   ],
+   "value": 6.63,
+   "sigma": 0.07,
+   "unit": "ns",
+   "printed": "6.63(7) ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "fast ion beam",
+   "convention": null,
+   "source": {
+    "citation": "Zhang, Gutierrez, Low, Rines, Stuart, Wu, Chuang, New J. Phys. 18, 123021 (2016)",
+    "identifier": "arXiv:1605.04210v1",
+    "locator": "p.5 text 'Using the 6.63(7) ns 5P3/2 lifetime value measured by Pinnington et al. [34]'"
+   },
+   "origin": "Pinnington, Berends, Lumsden, J. Phys. B 28, 2095 (1995)",
+   "note": "Quoted by a later paper; isotope of the ion-beam experiment not stated by the quoting paper."
+  },
+  {
+   "id": "sr+.decay_rate.5p_2p3_2-5s_2s1_2.gallagher1967",
+   "species": "Sr+",
+   "quantity": "decay_rate",
+   "states": [
+    "5S1/2",
+    "5P3/2"
+   ],
+   "value": 1.43,
+   "sigma": 0.06,
+   "unit": "x10^8 s^-1",
+   "printed": "1.43(6) x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "gas discharge (Hanle effect)",
+   "convention": "Einstein A",
+   "source": {
+    "citation": "Zhang, Gutierrez, Low, Rines, Stuart, Wu, Chuang, New J. Phys. 18, 123021 (2016)",
+    "identifier": "arXiv:1605.04210v1",
+    "locator": "p.5 text 'previous best-known transition rates ... from Gallagher [17]'"
+   },
+   "origin": "Gallagher, Phys. Rev. 157, 24 (1967)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "sr+.decay_rate.5p_2p3_2-4d_2d5_2.gallagher1967",
+   "species": "Sr+",
+   "quantity": "decay_rate",
+   "states": [
+    "4D5/2",
+    "5P3/2"
+   ],
+   "value": 8.7,
+   "sigma": 1.5,
+   "unit": "x10^6 s^-1",
+   "printed": "8.7(1.5) x10^6 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "gas discharge (Hanle effect)",
+   "convention": "Einstein A",
+   "source": {
+    "citation": "Zhang, Gutierrez, Low, Rines, Stuart, Wu, Chuang, New J. Phys. 18, 123021 (2016)",
+    "identifier": "arXiv:1605.04210v1",
+    "locator": "p.5 text 'previous best-known transition rates ... from Gallagher [17]'"
+   },
+   "origin": "Gallagher, Phys. Rev. 157, 24 (1967)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p1_2-5s_2s1_2.likforman2016",
+   "species": "88Sr+",
+   "quantity": "branching_ratio",
+   "states": [
+    "5p 2P1/2",
+    "5s 2S1/2"
+   ],
+   "value": 0.9453,
+   "sigma": null,
+   "unit": null,
+   "printed": "0.9453 +0.0007/-0.0005",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single ion, micro-fabricated surface trap",
+   "convention": "branching fraction p of 5p 2P1/2 decay to 5s 2S1/2",
+   "source": {
+    "citation": "Likforman, Tugaye, Guibal, Guidoni, Phys. Rev. A 93, 052507 (2016)",
+    "identifier": "arXiv:1511.07686v1",
+    "locator": "Abstract; Sec. IV conclusion 'p = 0.9453 +0.0007 -0.0005'"
+   },
+   "origin": null,
+   "note": "Unequal bounds: +0.0007 / -0.0005 (statistical and systematic)."
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p1_2-4d_2d3_2.likforman2016",
+   "species": "88Sr+",
+   "quantity": "branching_ratio",
+   "states": [
+    "5p 2P1/2",
+    "4d 2D3/2"
+   ],
+   "value": 0.0547,
+   "sigma": null,
+   "unit": null,
+   "printed": "0.0547 +0.0005/-0.0007",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "branching fraction 1 - p of 5p 2P1/2 decay to 4d 2D3/2",
+   "source": {
+    "citation": "Likforman, Tugaye, Guibal, Guidoni, Phys. Rev. A 93, 052507 (2016)",
+    "identifier": "arXiv:1511.07686v1",
+    "locator": "Sec. IV conclusion '0.0547 +0.0005 -0.0007'"
+   },
+   "origin": null,
+   "note": "Unequal bounds: +0.0005 / -0.0007."
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p1_2-ratio.likforman2016",
+   "species": "88Sr+",
+   "quantity": "branching_ratio",
+   "states": [
+    "5p 2P1/2",
+    "5s 2S1/2 / 4d 2D3/2"
+   ],
+   "value": 17.27,
+   "sigma": null,
+   "unit": null,
+   "printed": "17.27 +0.23/-0.17",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "BR = A_SP/A_PD = p/(1-p)",
+   "source": {
+    "citation": "Likforman, Tugaye, Guibal, Guidoni, Phys. Rev. A 93, 052507 (2016)",
+    "identifier": "arXiv:1511.07686v1",
+    "locator": "Sec. IV conclusion 'BR = 17.27 +0.23 -0.17'"
+   },
+   "origin": null,
+   "note": "Unequal bounds: +0.23 / -0.17."
+  },
+  {
+   "id": "sr+.branching_ratio.5p_2p1_2-ratio.gallagher1967",
+   "species": "Sr+",
+   "quantity": "branching_ratio",
+   "states": [
+    "5p 2P1/2",
+    "5s 2S1/2 / 4d 2D3/2"
+   ],
+   "value": 13.4,
+   "sigma": 2.0,
+   "unit": null,
+   "printed": "13.4(2.0)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "argon discharge, Hanle effect",
+   "convention": "BR = A_SP/A_PD",
+   "source": {
+    "citation": "Likforman, Tugaye, Guibal, Guidoni, Phys. Rev. A 93, 052507 (2016)",
+    "identifier": "arXiv:1511.07686v1",
+    "locator": "Sec. I text 'BR = 13.4(2.0) [22]'"
+   },
+   "origin": "Gallagher, Phys. Rev. 157, 24 (1967)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "sr+.lifetime.5p_2p1_2.pinnington1995",
+   "species": "Sr+",
+   "quantity": "lifetime",
+   "states": [
+    "5p 2P1/2"
+   ],
+   "value": 7.39,
+   "sigma": 0.07,
+   "unit": "ns",
+   "printed": "7.39(7) ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "fast ion beam",
+   "convention": null,
+   "source": {
+    "citation": "Likforman, Tugaye, Guibal, Guidoni, Phys. Rev. A 93, 052507 (2016)",
+    "identifier": "arXiv:1511.07686v1",
+    "locator": "Sec. I text 'tau_P1/2 = 7.39(7) ns [24]'"
+   },
+   "origin": "Pinnington, Berends, Lumsden, J. Phys. B 28, 2095 (1995)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "sr+.lifetime.4d_2d3_2.mannervik1999",
+   "species": "Sr+",
+   "quantity": "lifetime",
+   "states": [
+    "4d 2D3/2"
+   ],
+   "value": 435,
+   "sigma": 4,
+   "unit": "ms",
+   "printed": "435(4) ms",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Likforman, Tugaye, Guibal, Guidoni, Phys. Rev. A 93, 052507 (2016)",
+    "identifier": "arXiv:1511.07686v1",
+    "locator": "Sec. II text 'lifetime tau_D = 435(4) ms [46]'"
+   },
+   "origin": "Mannervik, Lidberg, Norlin, Royen, Schmitt, Shi, Tordoir, Phys. Rev. Lett. 83, 698 (1999)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "sr88+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P1/2"
+   ],
+   "value": 710962838.3,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "710 962 838.3(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 88, column d1"
+   },
+   "origin": null,
+   "note": "Collinear/anticollinear laser spectroscopy on a fast ion beam."
+  },
+  {
+   "id": "sr88+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P3/2"
+   ],
+   "value": 734989824.5,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "734 989 824.5(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 88, column d2"
+   },
+   "origin": null,
+   "note": "Collinear/anticollinear laser spectroscopy on a fast ion beam."
+  },
+  {
+   "id": "sr88+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P1/2"
+   ],
+   "value": 274589143.7,
+   "sigma": 1.1,
+   "unit": "MHz",
+   "printed": "274 589 143.7(11) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 88, column d32p12"
+   },
+   "origin": null,
+   "note": "Marked in Table I as calculated according to Eq. 11 (from the other measured transitions)."
+  },
+  {
+   "id": "sr88+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P3/2"
+   ],
+   "value": 298616129.9,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "298 616 129.9(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 88, column d32p32"
+   },
+   "origin": null,
+   "note": "Collinear/anticollinear laser spectroscopy on a fast ion beam."
+  },
+  {
+   "id": "sr88+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4d 2D5/2",
+    "5p 2P3/2"
+   ],
+   "value": 290210780.4,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "290 210 780.4(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 88, column d52p32"
+   },
+   "origin": null,
+   "note": "Collinear/anticollinear laser spectroscopy on a fast ion beam."
+  },
+  {
+   "id": "sr87+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
+   "species": "87Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P1/2"
+   ],
+   "value": 710962781.1,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "710 962 781.1(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 87, column d1"
+   },
+   "origin": null,
+   "note": "Collinear/anticollinear laser spectroscopy on a fast ion beam. Odd isotope: hyperfine centroid frequency."
+  },
+  {
+   "id": "sr87+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
+   "species": "87Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P3/2"
+   ],
+   "value": 734989768.4,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "734 989 768.4(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 87, column d2"
+   },
+   "origin": null,
+   "note": "Collinear/anticollinear laser spectroscopy on a fast ion beam. Odd isotope: hyperfine centroid frequency."
+  },
+  {
+   "id": "sr87+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026",
+   "species": "87Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P1/2"
+   ],
+   "value": 274589334.9,
+   "sigma": 1.5,
+   "unit": "MHz",
+   "printed": "274 589 334.9(15) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 87, column d32p12"
+   },
+   "origin": null,
+   "note": "Marked in Table I as calculated according to Eq. 11 (from the other measured transitions). Odd isotope: hyperfine centroid frequency."
+  },
+  {
+   "id": "sr87+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
+   "species": "87Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P3/2"
+   ],
+   "value": 298616322.0,
+   "sigma": 1.3,
+   "unit": "MHz",
+   "printed": "298 616 322.0(13) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 87, column d32p32"
+   },
+   "origin": null,
+   "note": "Marked in Table I as calculated from the comb-supported 88Sr measurement plus the isotope shift. Odd isotope: hyperfine centroid frequency."
+  },
+  {
+   "id": "sr87+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026",
+   "species": "87Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4d 2D5/2",
+    "5p 2P3/2"
+   ],
+   "value": 290210970.0,
+   "sigma": 2.3,
+   "unit": "MHz",
+   "printed": "290 210 970.0(23) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 87, column d52p32"
+   },
+   "origin": null,
+   "note": "Marked in Table I as calculated from the comb-supported 88Sr measurement plus the isotope shift. Odd isotope: hyperfine centroid frequency."
+  },
+  {
+   "id": "sr86+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
+   "species": "86Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P1/2"
+   ],
+   "value": 710962666.6,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "710 962 666.6(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 86, column d1"
+   },
+   "origin": null,
+   "note": "Collinear/anticollinear laser spectroscopy on a fast ion beam."
+  },
+  {
+   "id": "sr86+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
+   "species": "86Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P3/2"
+   ],
+   "value": 734989653.5,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "734 989 653.5(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 86, column d2"
+   },
+   "origin": null,
+   "note": "Collinear/anticollinear laser spectroscopy on a fast ion beam."
+  },
+  {
+   "id": "sr86+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026",
+   "species": "86Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P1/2"
+   ],
+   "value": 274589543.8,
+   "sigma": 1.0,
+   "unit": "MHz",
+   "printed": "274 589 543.8(10) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 86, column d32p12"
+   },
+   "origin": null,
+   "note": "Marked in Table I as calculated according to Eq. 11 (from the other measured transitions)."
+  },
+  {
+   "id": "sr86+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
+   "species": "86Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P3/2"
+   ],
+   "value": 298616530.7,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "298 616 530.7(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 86, column d32p32"
+   },
+   "origin": null,
+   "note": "Collinear/anticollinear laser spectroscopy on a fast ion beam."
+  },
+  {
+   "id": "sr86+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026",
+   "species": "86Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4d 2D5/2",
+    "5p 2P3/2"
+   ],
+   "value": 290211179.3,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "290 211 179.3(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 86, column d52p32"
+   },
+   "origin": null,
+   "note": "Collinear/anticollinear laser spectroscopy on a fast ion beam."
+  },
+  {
+   "id": "sr84+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
+   "species": "84Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P1/2"
+   ],
+   "value": 710962462.8,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "710 962 462.8(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 84, column d1"
+   },
+   "origin": null,
+   "note": "Collinear/anticollinear laser spectroscopy on a fast ion beam."
+  },
+  {
+   "id": "sr84+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
+   "species": "84Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P3/2"
+   ],
+   "value": 734989449.5,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "734 989 449.5(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 84, column d2"
+   },
+   "origin": null,
+   "note": "Collinear/anticollinear laser spectroscopy on a fast ion beam."
+  },
+  {
+   "id": "sr84+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026",
+   "species": "84Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P1/2"
+   ],
+   "value": 274589968.8,
+   "sigma": 1.5,
+   "unit": "MHz",
+   "printed": "274 589 968.8(15) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 84, column d32p12"
+   },
+   "origin": null,
+   "note": "Marked in Table I as calculated according to Eq. 11 (from the other measured transitions)."
+  },
+  {
+   "id": "sr84+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
+   "species": "84Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P3/2"
+   ],
+   "value": 298616955.4,
+   "sigma": 1.3,
+   "unit": "MHz",
+   "printed": "298 616 955.4(13) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 84, column d32p32"
+   },
+   "origin": null,
+   "note": "Marked in Table I as calculated from the comb-supported 88Sr measurement plus the isotope shift."
+  },
+  {
+   "id": "sr84+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026",
+   "species": "84Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "4d 2D5/2",
+    "5p 2P3/2"
+   ],
+   "value": 290211603.0,
+   "sigma": 1.5,
+   "unit": "MHz",
+   "printed": "290 211 603.0(15) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table I, row 84, column d52p32"
+   },
+   "origin": null,
+   "note": "Marked in Table I as calculated from the comb-supported 88Sr measurement plus the isotope shift."
+  },
+  {
+   "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D3/2"
+   ],
+   "value": 436373694.6,
+   "sigma": 0.9,
+   "unit": "MHz",
+   "printed": "436 373 694.6(9) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table II, row 88"
+   },
+   "origin": null,
+   "note": "Extracted from the measured S-P and D-P transition frequencies (difference of measured lines)."
+  },
+  {
+   "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": 444779044.0,
+   "sigma": 0.8,
+   "unit": "MHz",
+   "printed": "444 779 044.0(8) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table II, row 88"
+   },
+   "origin": null,
+   "note": "Extracted from the measured S-P and D-P transition frequencies (difference of measured lines)."
+  },
+  {
+   "id": "sr87+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026",
+   "species": "87Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D3/2"
+   ],
+   "value": 436373446.4,
+   "sigma": 1.4,
+   "unit": "MHz",
+   "printed": "436 373 446.4(14) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table II, row 87"
+   },
+   "origin": null,
+   "note": "Extracted from the measured S-P and D-P transition frequencies (difference of measured lines)."
+  },
+  {
+   "id": "sr87+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026",
+   "species": "87Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": 444778798.4,
+   "sigma": 2.4,
+   "unit": "MHz",
+   "printed": "444 778 798.4(24) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table II, row 87"
+   },
+   "origin": null,
+   "note": "Extracted from the measured S-P and D-P transition frequencies (difference of measured lines)."
+  },
+  {
+   "id": "sr86+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026",
+   "species": "86Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D3/2"
+   ],
+   "value": 436373122.8,
+   "sigma": 0.9,
+   "unit": "MHz",
+   "printed": "436 373 122.8(9) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table II, row 86"
+   },
+   "origin": null,
+   "note": "Extracted from the measured S-P and D-P transition frequencies (difference of measured lines)."
+  },
+  {
+   "id": "sr86+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026",
+   "species": "86Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": 444778474.2,
+   "sigma": 0.9,
+   "unit": "MHz",
+   "printed": "444 778 474.2(9) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table II, row 86"
+   },
+   "origin": null,
+   "note": "Extracted from the measured S-P and D-P transition frequencies (difference of measured lines)."
+  },
+  {
+   "id": "sr84+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026",
+   "species": "84Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D3/2"
+   ],
+   "value": 436372494.1,
+   "sigma": 1.4,
+   "unit": "MHz",
+   "printed": "436 372 494.1(14) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table II, row 84"
+   },
+   "origin": null,
+   "note": "Extracted from the measured S-P and D-P transition frequencies (difference of measured lines)."
+  },
+  {
+   "id": "sr84+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026",
+   "species": "84Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": 444777846.5,
+   "sigma": 1.7,
+   "unit": "MHz",
+   "printed": "444 777 846.5(17) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table II, row 84"
+   },
+   "origin": null,
+   "note": "Extracted from the measured S-P and D-P transition frequencies (difference of measured lines)."
+  },
+  {
+   "id": "sr87+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026",
+   "species": "87Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P1/2"
+   ],
+   "value": -56.73,
+   "sigma": 0.22,
+   "unit": "MHz",
+   "printed": "−56.73(22) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 87 (this work), column d1"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr87+.isotope_shift.5s_2s1_2-5p_2p3_2.palmes2026",
+   "species": "87Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P3/2"
+   ],
+   "value": -56.45,
+   "sigma": 0.23,
+   "unit": "MHz",
+   "printed": "−56.45(23) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 87 (this work), column d2"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr87+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026",
+   "species": "87Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P1/2"
+   ],
+   "value": 191.4,
+   "sigma": 1.7,
+   "unit": "MHz",
+   "printed": "191.4(17) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 87 (this work), column d32p12"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr87+.isotope_shift.4d_2d3_2-5p_2p3_2.palmes2026",
+   "species": "87Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P3/2"
+   ],
+   "value": 193.7,
+   "sigma": 2.3,
+   "unit": "MHz",
+   "printed": "193.7(23) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 87 (this work), column d32p32"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr87+.isotope_shift.4d_2d5_2-5p_2p3_2.palmes2026",
+   "species": "87Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4d 2D5/2",
+    "5p 2P3/2"
+   ],
+   "value": 189.6,
+   "sigma": 2.3,
+   "unit": "MHz",
+   "printed": "189.6(23) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 87 (this work), column d52p32"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr87+.isotope_shift.5s_2s1_2-4d_2d3_2.palmes2026",
+   "species": "87Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D3/2"
+   ],
+   "value": -248.1,
+   "sigma": 1.7,
+   "unit": "MHz",
+   "printed": "−248.1(17) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 87 (this work), column sd32"
+   },
+   "origin": null,
+   "note": "From the extracted S-D frequencies (differences of measured lines). Reference isotope 88Sr+. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "sr87+.isotope_shift.5s_2s1_2-4d_2d5_2.palmes2026",
+   "species": "87Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": -245.7,
+   "sigma": 2.5,
+   "unit": "MHz",
+   "printed": "−245.7(25) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 87 (this work), column sd52"
+   },
+   "origin": null,
+   "note": "From the extracted S-D frequencies (differences of measured lines). Reference isotope 88Sr+. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026",
+   "species": "86Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P1/2"
+   ],
+   "value": -171.53,
+   "sigma": 0.21,
+   "unit": "MHz",
+   "printed": "−171.53(21) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 86 (this work), column d1"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr86+.isotope_shift.5s_2s1_2-5p_2p3_2.palmes2026",
+   "species": "86Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P3/2"
+   ],
+   "value": -171.07,
+   "sigma": 0.21,
+   "unit": "MHz",
+   "printed": "−171.07(21) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 86 (this work), column d2"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr86+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026",
+   "species": "86Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P1/2"
+   ],
+   "value": 400.2,
+   "sigma": 1.2,
+   "unit": "MHz",
+   "printed": "400.2(12) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 86 (this work), column d32p12"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr86+.isotope_shift.4d_2d3_2-5p_2p3_2.palmes2026",
+   "species": "86Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P3/2"
+   ],
+   "value": 400.4,
+   "sigma": 0.7,
+   "unit": "MHz",
+   "printed": "400.4(7) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 86 (this work), column d32p32"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr86+.isotope_shift.4d_2d5_2-5p_2p3_2.palmes2026",
+   "species": "86Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4d 2D5/2",
+    "5p 2P3/2"
+   ],
+   "value": 400.2,
+   "sigma": 1.9,
+   "unit": "MHz",
+   "printed": "400.2(19) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 86 (this work), column d52p32"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr86+.isotope_shift.5s_2s1_2-4d_2d3_2.palmes2026",
+   "species": "86Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D3/2"
+   ],
+   "value": -571.8,
+   "sigma": 1.2,
+   "unit": "MHz",
+   "printed": "−571.8(12) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 86 (this work), column sd32"
+   },
+   "origin": null,
+   "note": "From the extracted S-D frequencies (differences of measured lines). Reference isotope 88Sr+. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "sr86+.isotope_shift.5s_2s1_2-4d_2d5_2.palmes2026",
+   "species": "86Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": -569.9,
+   "sigma": 1.2,
+   "unit": "MHz",
+   "printed": "−569.9(12) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 86 (this work), column sd52"
+   },
+   "origin": null,
+   "note": "From the extracted S-D frequencies (differences of measured lines). Reference isotope 88Sr+. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026",
+   "species": "84Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P1/2"
+   ],
+   "value": -375.3,
+   "sigma": 0.8,
+   "unit": "MHz",
+   "printed": "−375.3(8) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 84 (this work), column d1"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr84+.isotope_shift.5s_2s1_2-5p_2p3_2.palmes2026",
+   "species": "84Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P3/2"
+   ],
+   "value": -375.07,
+   "sigma": 0.23,
+   "unit": "MHz",
+   "printed": "−375.07(23) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 84 (this work), column d2"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr84+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026",
+   "species": "84Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P1/2"
+   ],
+   "value": 825.2,
+   "sigma": 1.8,
+   "unit": "MHz",
+   "printed": "825.2(18) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 84 (this work), column d32p12"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr84+.isotope_shift.4d_2d3_2-5p_2p3_2.palmes2026",
+   "species": "84Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P3/2"
+   ],
+   "value": 827.1,
+   "sigma": 2.1,
+   "unit": "MHz",
+   "printed": "827.1(21) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 84 (this work), column d32p32"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr84+.isotope_shift.4d_2d5_2-5p_2p3_2.palmes2026",
+   "species": "84Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4d 2D5/2",
+    "5p 2P3/2"
+   ],
+   "value": 822.5,
+   "sigma": 1.4,
+   "unit": "MHz",
+   "printed": "822.5(14) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 84 (this work), column d52p32"
+   },
+   "origin": null,
+   "note": " Reference isotope 88Sr+."
+  },
+  {
+   "id": "sr84+.isotope_shift.5s_2s1_2-4d_2d3_2.palmes2026",
+   "species": "84Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D3/2"
+   ],
+   "value": -1200.5,
+   "sigma": 1.7,
+   "unit": "MHz",
+   "printed": "−1200.5(17) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 84 (this work), column sd32"
+   },
+   "origin": null,
+   "note": "From the extracted S-D frequencies (differences of measured lines). Reference isotope 88Sr+. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "sr84+.isotope_shift.5s_2s1_2-4d_2d5_2.palmes2026",
+   "species": "84Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": -1197.6,
+   "sigma": 1.8,
+   "unit": "MHz",
+   "printed": "−1197.6(18) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, row 84 (this work), column sd52"
+   },
+   "origin": null,
+   "note": "From the extracted S-D frequencies (differences of measured lines). Reference isotope 88Sr+. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "sr87+.hyperfine_constant.5s_2s1_2_a.palmes2026",
+   "species": "87Sr+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5s 2S1/2"
+   ],
+   "value": -1000.51,
+   "sigma": 0.04,
+   "unit": "MHz",
+   "printed": "−1000.51(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "magnetic dipole A",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table IV, row A_2S1/2, column 'Experiment This work'"
+   },
+   "origin": null,
+   "note": "Fitted directly to collinear spectra; values from different transitions averaged."
+  },
+  {
+   "id": "sr87+.hyperfine_constant.5p_2p1_2_a.palmes2026",
+   "species": "87Sr+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5p 2P1/2"
+   ],
+   "value": -177.89,
+   "sigma": 0.06,
+   "unit": "MHz",
+   "printed": "−177.89(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "magnetic dipole A",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table IV, row A_2P1/2, column 'Experiment This work'"
+   },
+   "origin": null,
+   "note": "Fitted directly to collinear spectra; values from different transitions averaged."
+  },
+  {
+   "id": "sr87+.hyperfine_constant.5p_2p3_2_a.palmes2026",
+   "species": "87Sr+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5p 2P3/2"
+   ],
+   "value": -36.1,
+   "sigma": 0.2,
+   "unit": "MHz",
+   "printed": "−36.1(2) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "magnetic dipole A",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table IV, row A_2P3/2, column 'Experiment This work'"
+   },
+   "origin": null,
+   "note": "Fitted directly to collinear spectra; values from different transitions averaged."
+  },
+  {
+   "id": "sr87+.hyperfine_constant.5p_2p3_2_b.palmes2026",
+   "species": "87Sr+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5p 2P3/2"
+   ],
+   "value": 86.4,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "86.4(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "electric quadrupole B",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table IV, row B_2P3/2, column 'Experiment This work'"
+   },
+   "origin": null,
+   "note": "Fitted directly to collinear spectra; values from different transitions averaged."
+  },
+  {
+   "id": "sr87+.hyperfine_constant.4d_2d3_2_a.palmes2026",
+   "species": "87Sr+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4d 2D3/2"
+   ],
+   "value": -46.07,
+   "sigma": 0.07,
+   "unit": "MHz",
+   "printed": "−46.07(7) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "magnetic dipole A",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table IV, row A_2D3/2, column 'Experiment This work'"
+   },
+   "origin": null,
+   "note": "Fitted directly to collinear spectra; values from different transitions averaged."
+  },
+  {
+   "id": "sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026",
+   "species": "87Sr+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4d 2D3/2"
+   ],
+   "value": 36.4,
+   "sigma": 1.5,
+   "unit": "MHz",
+   "printed": "36.4(15) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "electric quadrupole B",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table IV, row B_2D3/2, column 'Experiment This work'"
+   },
+   "origin": null,
+   "note": "Fitted directly to collinear spectra; values from different transitions averaged."
+  },
+  {
+   "id": "sr87+.hyperfine_constant.4d_2d5_2_a.palmes2026",
+   "species": "87Sr+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4d 2D5/2"
+   ],
+   "value": 2.17,
+   "sigma": 0.15,
+   "unit": "MHz",
+   "printed": "2.17(15) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "magnetic dipole A",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table IV, row A_2D5/2, column 'Experiment This work'"
+   },
+   "origin": null,
+   "note": "Fitted directly to collinear spectra; values from different transitions averaged."
+  },
+  {
+   "id": "sr87+.hyperfine_constant.4d_2d5_2_b.palmes2026",
+   "species": "87Sr+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4d 2D5/2"
+   ],
+   "value": 49,
+   "sigma": 4,
+   "unit": "MHz",
+   "printed": "49(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "electric quadrupole B",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table IV, row B_2D5/2, column 'Experiment This work'"
+   },
+   "origin": null,
+   "note": "Fitted directly to collinear spectra; values from different transitions averaged."
+  },
+  {
+   "id": "sr+.other.field_shift_ratio_d2_d1.palmes2026",
+   "species": "Sr+",
+   "quantity": "other:field_shift_ratio",
+   "states": [
+    "5s 2S1/2-5p 2P3/2",
+    "5s 2S1/2-5p 2P1/2"
+   ],
+   "value": 1.004,
+   "sigma": 0.005,
+   "unit": null,
+   "printed": "1.004(5)",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "F_D2/F_D1 from King plot of measured isotope shifts",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Abstract; Sec. IV text 'final value for the field-shift ratio of f = 1.004(5)'"
+   },
+   "origin": null,
+   "note": "King-plot slope from measured isotope shifts and masses."
+  },
+  {
+   "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.jian2023",
+   "species": "88Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": 444779044.095485,
+   "sigma": 1.9e-05,
+   "unit": "MHz",
+   "printed": "444 779 044.095 485(19) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table II, row 88, literature line (reference numbers differ between the PDF and HTML renderings)"
+   },
+   "origin": "Jian, Bernard, Gertsvolf, Dube, Metrologia 60, 015007 (2023)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "sr87+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2003",
+   "species": "87Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": 444778796.11,
+   "sigma": 0.04,
+   "unit": "MHz",
+   "printed": "444 778 796.11(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table II, row 87, literature line (reference numbers differ between the PDF and HTML renderings)"
+   },
+   "origin": "Barwood, Gao, Gill, Huang, Klein, Phys. Rev. A 67, 013402 (2003)",
+   "note": "Quoted by a later paper. Hyperfine centroid."
+  },
+  {
+   "id": "sr87+.isotope_shift.5s_2s1_2-4d_2d5_2.barwood2003",
+   "species": "87Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "4d 2D5/2"
+   ],
+   "value": -247.99,
+   "sigma": 0.04,
+   "unit": "MHz",
+   "printed": "−247.99(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, literature row 87, last column (reference numbers differ between the PDF and HTML renderings)"
+   },
+   "origin": "Barwood, Gao, Gill, Huang, Klein, Phys. Rev. A 67, 013402 (2003)",
+   "note": "Quoted by a later paper. Convention nu(87)-nu(88)."
+  },
+  {
+   "id": "sr87+.isotope_shift.5s_2s1_2-5p_2p1_2.borghs1983",
+   "species": "87Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P1/2"
+   ],
+   "value": -59,
+   "sigma": 7,
+   "unit": "MHz",
+   "printed": "−59(7) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, literature row 87, D1 column (reference numbers differ between the PDF and HTML renderings)"
+   },
+   "origin": "Borghs, De Bisschop, Van Hove, Silverans, Hyperfine Interact. 15, 177 (1983)",
+   "note": "Quoted by a later paper. Convention nu(87)-nu(88)."
+  },
+  {
+   "id": "sr87+.isotope_shift.5s_2s1_2-5p_2p3_2.buchinger1990",
+   "species": "87Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P3/2"
+   ],
+   "value": -56,
+   "sigma": 3,
+   "unit": "MHz",
+   "printed": "−56(3) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, literature row 87, D2 column (reference numbers differ between the PDF and HTML renderings)"
+   },
+   "origin": "Buchinger et al., Phys. Rev. C 41, 2883 (1990)",
+   "note": "Quoted by a later paper. Convention nu(A)-nu(88)."
+  },
+  {
+   "id": "sr86+.isotope_shift.5s_2s1_2-5p_2p3_2.buchinger1990",
+   "species": "86Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P3/2"
+   ],
+   "value": -171,
+   "sigma": 3,
+   "unit": "MHz",
+   "printed": "−171(3) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, literature row 86, D2 column (reference numbers differ between the PDF and HTML renderings)"
+   },
+   "origin": "Buchinger et al., Phys. Rev. C 41, 2883 (1990)",
+   "note": "Quoted by a later paper. Convention nu(A)-nu(88)."
+  },
+  {
+   "id": "sr84+.isotope_shift.5s_2s1_2-5p_2p3_2.buchinger1990",
+   "species": "84Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P3/2"
+   ],
+   "value": -373,
+   "sigma": 5,
+   "unit": "MHz",
+   "printed": "−373(5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta nu = nu(A) - nu(88)",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table III, literature row 84, D2 column (reference numbers differ between the PDF and HTML renderings)"
+   },
+   "origin": "Buchinger et al., Phys. Rev. C 41, 2883 (1990)",
+   "note": "Quoted by a later paper. Convention nu(A)-nu(88)."
+  },
+  {
+   "id": "sr87+.hyperfine_constant.5s_2s1_2_a.sunaoshi1993",
+   "species": "87Sr+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5s 2S1/2"
+   ],
+   "value": -1000.473673,
+   "sigma": 1.1e-05,
+   "unit": "MHz",
+   "printed": "−1000.473 673(11) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "magnetic dipole A",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table IV, row A_S1/2, literature column (reference numbers differ between the PDF and HTML renderings)"
+   },
+   "origin": "Sunaoshi et al., Hyperfine Interact. 78, 241 (1993)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "sr87+.hyperfine_constant.5p_2p3_2_a.buchinger1990",
+   "species": "87Sr+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5p 2P3/2"
+   ],
+   "value": -36.0,
+   "sigma": 0.4,
+   "unit": "MHz",
+   "printed": "−36.0(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "magnetic dipole A",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table IV, row A_P3/2, literature column (reference numbers differ between the PDF and HTML renderings)"
+   },
+   "origin": "Buchinger et al., Phys. Rev. C 41, 2883 (1990)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "sr87+.hyperfine_constant.5p_2p3_2_b.buchinger1990",
+   "species": "87Sr+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5p 2P3/2"
+   ],
+   "value": 88.5,
+   "sigma": 5.4,
+   "unit": "MHz",
+   "printed": "88.5(54) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "electric quadrupole B",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table IV, row B_P3/2, literature column, printed 88.5(54) (reference numbers differ between the PDF and HTML renderings)"
+   },
+   "origin": "Buchinger et al., Phys. Rev. C 41, 2883 (1990)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003",
+   "species": "87Sr+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4d 2D5/2"
+   ],
+   "value": 2.1743,
+   "sigma": 0.0014,
+   "unit": "MHz",
+   "printed": "2.1743(14) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "magnetic dipole A",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table IV, row A_D5/2, literature column (reference numbers differ between the PDF and HTML renderings)"
+   },
+   "origin": "Barwood, Gao, Gill, Huang, Klein, Phys. Rev. A 67, 013402 (2003)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "sr87+.hyperfine_constant.4d_2d5_2_b.barwood2003",
+   "species": "87Sr+",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "4d 2D5/2"
+   ],
+   "value": 49.11,
+   "sigma": 0.06,
+   "unit": "MHz",
+   "printed": "49.11(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "electric quadrupole B",
+   "source": {
+    "citation": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+    "identifier": "arXiv:2605.04281v3",
+    "locator": "Table IV, row B_D5/2, literature column (reference numbers differ between the PDF and HTML renderings)"
+   },
+   "origin": "Barwood, Gao, Gill, Huang, Klein, Phys. Rev. A 67, 013402 (2003)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "sr88+.other.quadrupole_moment_4d_2d5_2.shaniv2016",
+   "species": "88Sr+",
+   "quantity": "other:quadrupole_moment",
+   "states": [
+    "4d 2D5/2"
+   ],
+   "value": 2.973,
+   "sigma": null,
+   "unit": "e a0^2",
+   "printed": "2.973 +0.026/-0.033 ea0^2",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "single ion, dynamic decoupling",
+   "convention": null,
+   "source": {
+    "citation": "Shaniv, Akerman, Ozeri, Phys. Rev. Lett. 116, 140801 (2016)",
+    "identifier": "arXiv:1511.07277v1",
+    "locator": "Abstract; p.4 text 'Theta(D,5/2) = 2.973 +0.026 -0.033 ea0^2'; Table I"
+   },
+   "origin": null,
+   "note": "Asymmetric interval +0.026 / -0.033, stated as the statistical 95% confidence interval."
+  },
+  {
+   "id": "sr88+.other.quadrupole_moment_4d_2d5_2.barwood2004",
+   "species": "88Sr+",
+   "quantity": "other:quadrupole_moment",
+   "states": [
+    "4d 2D5/2"
+   ],
+   "value": 2.6,
+   "sigma": 0.3,
+   "unit": "e a0^2",
+   "printed": "2.6 +- 0.3 ea0^2",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Shaniv, Akerman, Ozeri, Phys. Rev. Lett. 116, 140801 (2016)",
+    "identifier": "arXiv:1511.07277v1",
+    "locator": "Table I, 'Previous measurement' 2.6 +- 0.3 (a) = ref. [19]"
+   },
+   "origin": "Barwood, Margolis, Huang, Gill, Klein, Phys. Rev. Lett. 93, 133001 (2004)",
+   "note": "Quoted by a later paper; 1.2 sigma from Shaniv et al."
+  },
+  {
+   "id": "sr86+.isotope_shift.5s_2s1_2-4d_2d5_2.manovitz2019",
+   "species": "86Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5S1/2",
+    "4D5/2"
+   ],
+   "value": 570264063.435,
+   "sigma": 0.009,
+   "unit": "Hz",
+   "printed": "570,264,063.435(9) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "null magnetic field, two-isotope entangled state",
+   "convention": "delta nu_{88,86}; printed as a positive number for the 88-86 pair (sign convention nu(88)-nu(86) implied by the subscript, not stated explicitly)",
+   "source": {
+    "citation": "Manovitz, Shaniv, Shapira, Ozeri, Akerman, Phys. Rev. Lett. 123, 203001 (2019)",
+    "identifier": "arXiv:1906.05770v1",
+    "locator": "Abstract; p.9 text 'delta nu^{S,D}_{88,86} = 570,264,063.435(9)(5)(8) Hz (total)(statistical)(systematic)'; Fig. 3 caption"
+   },
+   "origin": null,
+   "note": "Total 9 mHz, statistical 5 mHz, systematic 8 mHz. Disagrees with Lybarger et al. 2011 (570.281(4) MHz) by about 17 kHz."
+  },
+  {
+   "id": "sr86+.other.d5_2_susceptibility_isotope_shift.manovitz2019",
+   "species": "86Sr+",
+   "quantity": "other:zeeman_susceptibility_isotope_shift",
+   "states": [
+    "4D5/2"
+   ],
+   "value": 0.0388,
+   "sigma": 0.0026,
+   "unit": "Hz/G",
+   "printed": "0.0388(26) Hz/G",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "slope of measured isotope shift versus B x m_L",
+   "source": {
+    "citation": "Manovitz, Shaniv, Shapira, Ozeri, Akerman, Phys. Rev. Lett. 123, 203001 (2019)",
+    "identifier": "arXiv:1906.05770v1",
+    "locator": "p.9 text 'difference in susceptibility of 0.0388(26) Hz/G'; Fig. 3 caption"
+   },
+   "origin": null,
+   "note": "Isotope pair 88/86."
+  },
+  {
+   "id": "sr86+.other.g_d5_2_relative_isotope_shift.manovitz2019",
+   "species": "86Sr+",
+   "quantity": "other:g_factor_relative_isotope_shift",
+   "states": [
+    "4D5/2"
+   ],
+   "value": 2.31,
+   "sigma": 0.15,
+   "unit": "x10^-8",
+   "printed": "2.31(15) x10^-8",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "delta g_D5/2 / g_D5/2 between 88Sr+ and 86Sr+",
+   "source": {
+    "citation": "Manovitz, Shaniv, Shapira, Ozeri, Akerman, Phys. Rev. Lett. 123, 203001 (2019)",
+    "identifier": "arXiv:1906.05770v1",
+    "locator": "p.9 text '= 0.0388(26)/1.68x10^6 = 2.31(15) x 10^-8'"
+   },
+   "origin": null,
+   "note": "Derived from the measured susceptibility difference."
+  },
+  {
+   "id": "sr86+.other.g_l_relative_isotope_shift.manovitz2019",
+   "species": "86Sr+",
+   "quantity": "other:g_factor_relative_isotope_shift",
+   "states": [
+    "4D5/2"
+   ],
+   "value": 3.46,
+   "sigma": 0.23,
+   "unit": "x10^-8",
+   "printed": "3.46(23) x10^-8",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "delta g_L / g_L (orbital g-factor) between 88Sr+ and 86Sr+",
+   "source": {
+    "citation": "Manovitz, Shaniv, Shapira, Ozeri, Akerman, Phys. Rev. Lett. 123, 203001 (2019)",
+    "identifier": "arXiv:1906.05770v1",
+    "locator": "Abstract; p.9 text 'delta g_L/g_L = 3.46(23) x 10^-8'"
+   },
+   "origin": null,
+   "note": "Inferred from the D5/2 result; conversion to g_L assumes the spin g-factor isotope shift is negligible (bounded in the paper), so theory_input set true."
+  },
+  {
+   "id": "sr86+.isotope_shift.5s_2s1_2-4d_2d5_2.lybarger2011",
+   "species": "86Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5 2S1/2",
+    "4 2D5/2"
+   ],
+   "value": 570.281,
+   "sigma": 0.004,
+   "unit": "MHz",
+   "printed": "570.281(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu^{88,86}_meas, positive (88 above 86)",
+   "source": {
+    "citation": "Lybarger, Berengut, Chiaverini, Phys. Rev. A 83, 052509 (2011)",
+    "identifier": "arXiv:1009.0883v2",
+    "locator": "Abstract; Eq. (5)"
+   },
+   "origin": null,
+   "note": "Disagrees with Manovitz et al. 2019 (570.264063435(9) MHz) by 17 kHz, about 4 sigma of this value; entered as separate rows."
+  },
+  {
+   "id": "sr86+.transition_frequency.5s_2s1_2-4d_2d5_2.lybarger2011",
+   "species": "86Sr+",
+   "quantity": "transition_frequency",
+   "states": [
+    "5 2S1/2",
+    "4 2D5/2"
+   ],
+   "value": 444778473814,
+   "sigma": 4,
+   "unit": "kHz",
+   "printed": "444, 778, 473, 814(4) kHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Lybarger, Berengut, Chiaverini, Phys. Rev. A 83, 052509 (2011)",
+    "identifier": "arXiv:1009.0883v2",
+    "locator": "Eq. (6)"
+   },
+   "origin": null,
+   "note": "Measured isotope shift combined with the published 88Sr+ absolute frequency (ref. [17])."
+  },
+  {
+   "id": "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.dubost2014",
+   "species": "86Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P1/2"
+   ],
+   "value": 170,
+   "sigma": 3,
+   "unit": "MHz",
+   "printed": "+170(3) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "sympathetically cooled Coulomb crystal, laser fluorescence",
+   "convention": "Delta88 = nu(88Sr+) - nu(ASr+) (opposite sign to Palmes et al.)",
+   "source": {
+    "citation": "Dubost, Dubessy, Szymanski, Guibal, Likforman, Guidoni, Phys. Rev. A 89, 032504 (2014)",
+    "identifier": "arXiv:1402.3390v1",
+    "locator": "Abstract; Table I, row 86Sr+"
+   },
+   "origin": null,
+   "note": "Direct measurement. Printed with explicit sign +."
+  },
+  {
+   "id": "sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.dubost2014",
+   "species": "84Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P1/2"
+   ],
+   "value": 378,
+   "sigma": 4,
+   "unit": "MHz",
+   "printed": "+378(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "sympathetically cooled Coulomb crystal, laser fluorescence",
+   "convention": "Delta88 = nu(88Sr+) - nu(ASr+) (opposite sign to Palmes et al.)",
+   "source": {
+    "citation": "Dubost, Dubessy, Szymanski, Guibal, Likforman, Guidoni, Phys. Rev. A 89, 032504 (2014)",
+    "identifier": "arXiv:1402.3390v1",
+    "locator": "Abstract; Table I, row 84Sr+"
+   },
+   "origin": null,
+   "note": "Based on two measurements (88-86 and 86-84). Printed with explicit sign +."
+  },
+  {
+   "id": "sr86+.isotope_shift.4d_2d3_2-5p_2p1_2.dubost2014",
+   "species": "86Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P1/2"
+   ],
+   "value": -402,
+   "sigma": 2,
+   "unit": "MHz",
+   "printed": "-402(2) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "sympathetically cooled Coulomb crystal, laser fluorescence",
+   "convention": "Delta88 = nu(88Sr+) - nu(ASr+) (opposite sign to Palmes et al.)",
+   "source": {
+    "citation": "Dubost, Dubessy, Szymanski, Guibal, Likforman, Guidoni, Phys. Rev. A 89, 032504 (2014)",
+    "identifier": "arXiv:1402.3390v1",
+    "locator": "Abstract; Table II, row 86Sr+"
+   },
+   "origin": null,
+   "note": "Direct measurement. Printed with explicit sign -."
+  },
+  {
+   "id": "sr84+.isotope_shift.4d_2d3_2-5p_2p1_2.dubost2014",
+   "species": "84Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "4d 2D3/2",
+    "5p 2P1/2"
+   ],
+   "value": -828,
+   "sigma": 4,
+   "unit": "MHz",
+   "printed": "-828(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "sympathetically cooled Coulomb crystal, laser fluorescence",
+   "convention": "Delta88 = nu(88Sr+) - nu(ASr+) (opposite sign to Palmes et al.)",
+   "source": {
+    "citation": "Dubost, Dubessy, Szymanski, Guibal, Likforman, Guidoni, Phys. Rev. A 89, 032504 (2014)",
+    "identifier": "arXiv:1402.3390v1",
+    "locator": "Abstract; Table II, row 84Sr+"
+   },
+   "origin": null,
+   "note": "Based on two measurements. Printed with explicit sign -."
+  },
+  {
+   "id": "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.prev_lorenzen1982",
+   "species": "86Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P1/2"
+   ],
+   "value": 168,
+   "sigma": 8,
+   "unit": "MHz",
+   "printed": "+168(8) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta88 = nu(88Sr+) - nu(ASr+)",
+   "source": {
+    "citation": "Dubost, Dubessy, Szymanski, Guibal, Likforman, Guidoni, Phys. Rev. A 89, 032504 (2014)",
+    "identifier": "arXiv:1402.3390v1",
+    "locator": "Table I, 'previous result' column, row 86Sr+, ref. [6]"
+   },
+   "origin": "Lorenzen and Niemax, Opt. Commun. 43, 26 (1982)",
+   "note": "Quoted by a later paper; printed +168(8)."
+  },
+  {
+   "id": "sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.prev_hughes_heilig",
+   "species": "84Sr+",
+   "quantity": "isotope_shift",
+   "states": [
+    "5s 2S1/2",
+    "5p 2P1/2"
+   ],
+   "value": 378,
+   "sigma": 12,
+   "unit": "MHz",
+   "printed": "+378(12) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta88 = nu(88Sr+) - nu(ASr+)",
+   "source": {
+    "citation": "Dubost, Dubessy, Szymanski, Guibal, Likforman, Guidoni, Phys. Rev. A 89, 032504 (2014)",
+    "identifier": "arXiv:1402.3390v1",
+    "locator": "Table I, 'previous result' column, row 84Sr+, ref. [5]"
+   },
+   "origin": "R. H. Hughes, Phys. Rev. 105, 1260 (1957); K. Heilig, Z. Phys. 161, 252 (1961)",
+   "note": "Quoted by a later paper; printed +378(12). Reference [5] lists two papers; which one supplied the value is not stated."
+  },
+  {
+   "id": "sr88+.other.frequency_ratio_sr88_yb171e3.filzinger2026",
+   "species": "88Sr+",
+   "quantity": "other:frequency_ratio",
+   "states": [
+    "88Sr+ 2S1/2-2D5/2",
+    "171Yb+ E3 clock transition"
+   ],
+   "value": 0.6926711632159660405,
+   "sigma": 2e-18,
+   "unit": null,
+   "printed": "0.6926711632159660405(20)",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "8-10 ion 88Sr+ multi-ion clock vs single-ion 171Yb+ clock; gravitational redshift -2.620(31)e-17 corrected",
+   "convention": "R = nu(Sr+)/nu(Yb+)",
+   "source": {
+    "citation": "Filzinger, Steinel, Jiang, Bennett, Mehlstaeubler, Peik, Huntemann, 'A multi-ion optical clock with 5 x 10^-19 uncertainty', arXiv:2603.23446 (2026)",
+    "identifier": "arXiv:2603.23446v1",
+    "locator": "Abstract; p.4 text 'The frequency ratio nu_Sr+/nu_Yb+ of the two transitions is 0.6926711632159660405(20)'"
+   },
+   "origin": null,
+   "note": "Combined fractional uncertainty 2.9e-18, statistical 0.9e-18. Authors state consistency at 1 sigma with Steinel et al. 2023 after accounting for the different differential polarizability used."
+  },
+  {
+   "id": "sr+.lifetime.4d_2d3_2.biemont2000_a",
+   "species": "Sr+",
+   "quantity": "lifetime",
+   "states": [
+    "4d 2D3/2"
+   ],
+   "value": 0.435,
+   "sigma": 0.004,
+   "unit": "s",
+   "printed": "0.435(4) s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Jiang, Arora, Safronova, Clark, J. Phys. B 42, 154020 (2009)",
+    "identifier": "arXiv:0904.2107v1",
+    "locator": "Table V, Experiment column, level 4d3/2, value with ref. [32]"
+   },
+   "origin": "Biemont, Lidberg, Mannervik, Norlin, Royen, Schmitt, Shi, Tordoir, Eur. Phys. J. D 11, 355 (2000)",
+   "note": "Quoted by a later paper. Isotope not stated by the quoting paper. First of two values attributed to [32] for this level. Two different values both cited to [32] in the quoting table (checked in PDF and ar5iv)."
+  },
+  {
+   "id": "sr+.lifetime.4d_2d3_2.biemont2000_b",
+   "species": "Sr+",
+   "quantity": "lifetime",
+   "states": [
+    "4d 2D3/2"
+   ],
+   "value": 0.455,
+   "sigma": 0.029,
+   "unit": "s",
+   "printed": "0.455(29) s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Jiang, Arora, Safronova, Clark, J. Phys. B 42, 154020 (2009)",
+    "identifier": "arXiv:0904.2107v1",
+    "locator": "Table V, Experiment column, level 4d3/2, value with ref. [32]"
+   },
+   "origin": "Biemont, Lidberg, Mannervik, Norlin, Royen, Schmitt, Shi, Tordoir, Eur. Phys. J. D 11, 355 (2000)",
+   "note": "Quoted by a later paper. Isotope not stated by the quoting paper. Second of two values attributed to [32] for this level. Two different values both cited to [32] in the quoting table (checked in PDF and ar5iv)."
+  },
+  {
+   "id": "sr+.lifetime.4d_2d3_2.mannervik1999_jiang",
+   "species": "Sr+",
+   "quantity": "lifetime",
+   "states": [
+    "4d 2D3/2"
+   ],
+   "value": 0.435,
+   "sigma": 0.004,
+   "unit": "s",
+   "printed": "0.435(4) s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Jiang, Arora, Safronova, Clark, J. Phys. B 42, 154020 (2009)",
+    "identifier": "arXiv:0904.2107v1",
+    "locator": "Table V, Experiment column, level 4d3/2, value with ref. [35]"
+   },
+   "origin": "Mannervik, Lidberg, Norlin, Royen, Schmitt, Phys. Rev. Lett. 83, 698 (1999)",
+   "note": "Quoted by a later paper. Isotope not stated by the quoting paper. Same value as also quoted by Likforman et al. (separate row)."
+  },
+  {
+   "id": "sr+.lifetime.4d_2d5_2.letchumanan2005",
+   "species": "Sr+",
+   "quantity": "lifetime",
+   "states": [
+    "4d 2D5/2"
+   ],
+   "value": 0.3908,
+   "sigma": 0.0016,
+   "unit": "s",
+   "printed": "0.3908(16) s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Jiang, Arora, Safronova, Clark, J. Phys. B 42, 154020 (2009)",
+    "identifier": "arXiv:0904.2107v1",
+    "locator": "Table V, Experiment column, level 4d5/2, value with ref. [37]"
+   },
+   "origin": "Letchumanan, Wilson, Gill, Sinclair, Phys. Rev. A 72, 012509 (2005)",
+   "note": "Quoted by a later paper. Isotope not stated by the quoting paper. Single trapped ion."
+  },
+  {
+   "id": "sr+.lifetime.4d_2d5_2.biemont2000",
+   "species": "Sr+",
+   "quantity": "lifetime",
+   "states": [
+    "4d 2D5/2"
+   ],
+   "value": 0.408,
+   "sigma": 0.022,
+   "unit": "s",
+   "printed": "0.408(22) s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Jiang, Arora, Safronova, Clark, J. Phys. B 42, 154020 (2009)",
+    "identifier": "arXiv:0904.2107v1",
+    "locator": "Table V, Experiment column, level 4d5/2, value with ref. [32]"
+   },
+   "origin": "Biemont, Lidberg, Mannervik, Norlin, Royen, Schmitt, Shi, Tordoir, Eur. Phys. J. D 11, 355 (2000)",
+   "note": "Quoted by a later paper. Isotope not stated by the quoting paper."
+  },
+  {
+   "id": "sr+.lifetime.4d_2d5_2.madej1990",
+   "species": "Sr+",
+   "quantity": "lifetime",
+   "states": [
+    "4d 2D5/2"
+   ],
+   "value": 0.372,
+   "sigma": 0.025,
+   "unit": "s",
+   "printed": "0.372(25) s",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Jiang, Arora, Safronova, Clark, J. Phys. B 42, 154020 (2009)",
+    "identifier": "arXiv:0904.2107v1",
+    "locator": "Table V, Experiment column, level 4d5/2, value with ref. [38]"
+   },
+   "origin": "Madej and Sankey, Opt. Lett. 15, 634 (1990)",
+   "note": "Quoted by a later paper. Isotope not stated by the quoting paper."
+  },
+  {
+   "id": "sr+.lifetime.5p_2p1_2.kuske1978",
+   "species": "Sr+",
+   "quantity": "lifetime",
+   "states": [
+    "5p 2P1/2"
+   ],
+   "value": 7.47,
+   "sigma": 0.07,
+   "unit": "ns",
+   "printed": "7.47(7) ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Jiang, Arora, Safronova, Clark, J. Phys. B 42, 154020 (2009)",
+    "identifier": "arXiv:0904.2107v1",
+    "locator": "Table IV, row 'Expt. [31]', column tau(P1/2)"
+   },
+   "origin": "Kuske, Kirchner, Wittmann, Andra, Kaiser, Phys. Lett. 64A, 317 (1978)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "sr+.lifetime.5p_2p3_2.kuske1978",
+   "species": "Sr+",
+   "quantity": "lifetime",
+   "states": [
+    "5p 2P3/2"
+   ],
+   "value": 6.69,
+   "sigma": 0.07,
+   "unit": "ns",
+   "printed": "6.69(7) ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Jiang, Arora, Safronova, Clark, J. Phys. B 42, 154020 (2009)",
+    "identifier": "arXiv:0904.2107v1",
+    "locator": "Table IV, row 'Expt. [31]', column tau(P3/2)"
+   },
+   "origin": "Kuske, Kirchner, Wittmann, Andra, Kaiser, Phys. Lett. 64A, 317 (1978)",
+   "note": "Quoted by a later paper."
+  }
+ ]
+}

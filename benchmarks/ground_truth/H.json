@@ -1,0 +1,1209 @@
+{
+ "schema_version": 2,
+ "element": "H",
+ "built": "2026-12-09",
+ "method": "Double entry. Reader 1 transcribed value, sigma and unit from the source. Reader 2 re-read each number from the source without seeing reader 1 and wrote the printed string. An uncertainty printed apart from its number has its own second reading in sigma_printed. validate.py fails if the readings disagree.",
+ "rows": [
+  {
+   "id": "h1.transition_frequency_combination.2s_1_2-4s_1_2_minus_quarter_1s-2s.weitz1995",
+   "species": "1H",
+   "quantity": "other:transition_frequency_combination",
+   "states": [
+    "2S1/2",
+    "4S1/2",
+    "1S1/2"
+   ],
+   "value": 4797338,
+   "sigma": 10,
+   "unit": "kHz",
+   "printed": "4 797 338(10) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta E_H(2S1/2-4S1/2) - (1/4) Delta E_H(1S1/2-2S1/2), divided by h",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A1"
+   },
+   "origin": "Weitz et al., Phys. Rev. A 52, 2664 (1995)",
+   "note": "Quoted by CODATA 2022 as input datum. The 1/4 factor is printed as a stacked fraction (rendered '41'/'14' in the text extraction)."
+  },
+  {
+   "id": "h1.transition_frequency_combination.2s_1_2-4d_5_2_minus_quarter_1s-2s.weitz1995",
+   "species": "1H",
+   "quantity": "other:transition_frequency_combination",
+   "states": [
+    "2S1/2",
+    "4D5/2",
+    "1S1/2"
+   ],
+   "value": 6490144,
+   "sigma": 24,
+   "unit": "kHz",
+   "printed": "6 490 144(24) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta E_H(2S1/2-4D5/2) - (1/4) Delta E_H(1S1/2-2S1/2), divided by h",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A2"
+   },
+   "origin": "Weitz et al., Phys. Rev. A 52, 2664 (1995)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010",
+   "species": "2H",
+   "quantity": "isotope_shift",
+   "states": [
+    "1S1/2",
+    "2S1/2"
+   ],
+   "value": 670994334.606,
+   "sigma": 0.015,
+   "unit": "kHz",
+   "printed": "670 994 334.606(15) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta E_D(1S1/2-2S1/2) - Delta E_H(1S1/2-2S1/2), divided by h (deuterium minus hydrogen)",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A5"
+   },
+   "origin": "Parthey et al., Phys. Rev. Lett. 104, 233001 (2010)",
+   "note": "Quoted by CODATA 2022 as input datum. H-D isotope shift of the 1S-2S line."
+  },
+  {
+   "id": "h1.transition_frequency.1s_1_2-2s_1_2.parthey2011",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "1S1/2",
+    "2S1/2"
+   ],
+   "value": 2466061413187.035,
+   "sigma": 0.01,
+   "unit": "kHz",
+   "printed": "2 466 061 413 187.035(10) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "hyperfine centroid frequency",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A6"
+   },
+   "origin": "Parthey et al., Phys. Rev. Lett. 107, 203001 (2011)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency.1s_1_2-2s_1_2.matveev2013",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "1S1/2",
+    "2S1/2"
+   ],
+   "value": 2466061413187.018,
+   "sigma": 0.011,
+   "unit": "kHz",
+   "printed": "2 466 061 413 187.018(11) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "hyperfine centroid frequency",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A7"
+   },
+   "origin": "Matveev et al., Phys. Rev. Lett. 110, 230801 (2013)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2-4p.beyer2017",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "4P"
+   ],
+   "value": 616520931626.8,
+   "sigma": 2.3,
+   "unit": "kHz",
+   "printed": "616 520 931 626.8(2.3) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "2S hyperfine centroid to 4P fine-structure centroid",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A8"
+   },
+   "origin": "Beyer et al., Science 358, 79 (2017)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency.1s_1_2-3s_1_2.grinin2020",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "1S1/2",
+    "3S1/2"
+   ],
+   "value": 2922743278665.79,
+   "sigma": 0.72,
+   "unit": "kHz",
+   "printed": "2 922 743 278 665.79(72) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "hyperfine centroid frequency",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A9"
+   },
+   "origin": "Grinin et al., Science 370, 1061 (2020)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2-8s_1_2.debeauvoir1997",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "8S1/2"
+   ],
+   "value": 770649350012.0,
+   "sigma": 8.6,
+   "unit": "kHz",
+   "printed": "770 649 350 012.0(8.6) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A10"
+   },
+   "origin": "de Beauvoir et al., Phys. Rev. Lett. 78, 440 (1997)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2-8d_3_2.debeauvoir1997",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "8D3/2"
+   ],
+   "value": 770649504450.0,
+   "sigma": 8.3,
+   "unit": "kHz",
+   "printed": "770 649 504 450.0(8.3) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A11"
+   },
+   "origin": "de Beauvoir et al., Phys. Rev. Lett. 78, 440 (1997)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2-8d_5_2.debeauvoir1997",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "8D5/2"
+   ],
+   "value": 770649561584.2,
+   "sigma": 6.4,
+   "unit": "kHz",
+   "printed": "770 649 561 584.2(6.4) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A12"
+   },
+   "origin": "de Beauvoir et al., Phys. Rev. Lett. 78, 440 (1997)",
+   "note": "Quoted by CODATA 2022 as input datum. Differs from Brandt et al. (2022) by 13.3(6.7) kHz per CODATA 2022 Sec. III.B.1."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2-12d_3_2.schwob1999",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "12D3/2"
+   ],
+   "value": 799191710472.7,
+   "sigma": 9.4,
+   "unit": "kHz",
+   "printed": "799 191 710 472.7(9.4) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A16"
+   },
+   "origin": "Schwob et al., Phys. Rev. Lett. 82, 4960 (1999); erratum 86, 4193 (2001)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2-12d_5_2.schwob1999",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "12D5/2"
+   ],
+   "value": 799191727403.7,
+   "sigma": 7.0,
+   "unit": "kHz",
+   "printed": "799 191 727 403.7(7.0) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A17"
+   },
+   "origin": "Schwob et al., Phys. Rev. Lett. 82, 4960 (1999); erratum 86, 4193 (2001)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency_combination.2s_1_2-6s_1_2_minus_quarter_1s-3s.bourzeix1996",
+   "species": "1H",
+   "quantity": "other:transition_frequency_combination",
+   "states": [
+    "2S1/2",
+    "6S1/2",
+    "1S1/2",
+    "3S1/2"
+   ],
+   "value": 4197604,
+   "sigma": 21,
+   "unit": "kHz",
+   "printed": "4 197 604(21) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta E_H(2S1/2-6S1/2) - (1/4) Delta E_H(1S1/2-3S1/2), divided by h",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A20"
+   },
+   "origin": "Bourzeix et al., Phys. Rev. Lett. 76, 384 (1996)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency_combination.2s_1_2-6d_5_2_minus_quarter_1s-3s.bourzeix1996",
+   "species": "1H",
+   "quantity": "other:transition_frequency_combination",
+   "states": [
+    "2S1/2",
+    "6D5/2",
+    "1S1/2",
+    "3S1/2"
+   ],
+   "value": 4699099,
+   "sigma": 10,
+   "unit": "kHz",
+   "printed": "4 699 099(10) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta E_H(2S1/2-6D5/2) - (1/4) Delta E_H(1S1/2-3S1/2), divided by h",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A21"
+   },
+   "origin": "Bourzeix et al., Phys. Rev. Lett. 76, 384 (1996)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "1S1/2",
+    "3S1/2"
+   ],
+   "value": 2922743278671.5,
+   "sigma": 2.6,
+   "unit": "kHz",
+   "printed": "2 922 743 278 671.5(2.6) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "hyperfine centroid frequency",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A22"
+   },
+   "origin": "Fleurbaey et al., Phys. Rev. Lett. 120, 183001 (2018)",
+   "note": "Quoted by CODATA 2022 as input datum. Differs from Grinin et al. (2020) by 2.1 combined standard deviations (CODATA 2022 Sec. III.B.2)."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2-8d_5_2.brandt2022",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "8D5/2"
+   ],
+   "value": 770649561570.9,
+   "sigma": 2.0,
+   "unit": "kHz",
+   "printed": "770 649 561 570.9(2.0) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A23"
+   },
+   "origin": "Brandt et al., Phys. Rev. Lett. 128, 023001 (2022)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency_combination.2s_1_2-4p_1_2_minus_quarter_1s-2s.berkeland1995",
+   "species": "1H",
+   "quantity": "other:transition_frequency_combination",
+   "states": [
+    "2S1/2",
+    "4P1/2",
+    "1S1/2"
+   ],
+   "value": 4664269,
+   "sigma": 15,
+   "unit": "kHz",
+   "printed": "4 664 269(15) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta E_H(2S1/2-4P1/2) - (1/4) Delta E_H(1S1/2-2S1/2), divided by h",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A24"
+   },
+   "origin": "Berkeland, Hinds, and Boshier, Phys. Rev. Lett. 75, 2470 (1995)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency_combination.2s_1_2-4p_3_2_minus_quarter_1s-2s.berkeland1995",
+   "species": "1H",
+   "quantity": "other:transition_frequency_combination",
+   "states": [
+    "2S1/2",
+    "4P3/2",
+    "1S1/2"
+   ],
+   "value": 6035373,
+   "sigma": 10,
+   "unit": "kHz",
+   "printed": "6 035 373(10) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta E_H(2S1/2-4P3/2) - (1/4) Delta E_H(1S1/2-2S1/2), divided by h",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A25"
+   },
+   "origin": "Berkeland, Hinds, and Boshier, Phys. Rev. Lett. 75, 2470 (1995)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency.2p_1_2-2s_1_2.newton1979",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2P1/2",
+    "2S1/2"
+   ],
+   "value": 1057862,
+   "sigma": 20,
+   "unit": "kHz",
+   "printed": "1 057 862(20) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta E_H(2P1/2 - 2S1/2)/h as printed (Lamb shift interval)",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A26"
+   },
+   "origin": "Newton, Andrews, and Unsworth, Philos. Trans. R. Soc. London, Ser. A 290, 373 (1979)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency.2p_1_2-2s_1_2.lundeen1981",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2P1/2",
+    "2S1/2"
+   ],
+   "value": 1057845.0,
+   "sigma": 9.0,
+   "unit": "kHz",
+   "printed": "1 057 845.0(9.0) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta E_H(2P1/2 - 2S1/2)/h as printed (Lamb shift interval)",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A27"
+   },
+   "origin": "Lundeen and Pipkin, Phys. Rev. Lett. 46, 232 (1981)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2-2p_3_2.hagley1994",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "2P3/2"
+   ],
+   "value": 9911200,
+   "sigma": 12,
+   "unit": "kHz",
+   "printed": "9 911 200(12) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A28"
+   },
+   "origin": "Hagley and Pipkin, Phys. Rev. Lett. 72, 1172 (1994)",
+   "note": "Quoted by CODATA 2022 as input datum."
+  },
+  {
+   "id": "h1.transition_frequency.2p_1_2-2s_1_2.bezginov2019",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2P1/2",
+    "2S1/2"
+   ],
+   "value": 1057829.8,
+   "sigma": 3.2,
+   "unit": "kHz",
+   "printed": "1 057 829.8(3.2) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta E_H(2P1/2 - 2S1/2)/h as printed (Lamb shift interval)",
+   "source": {
+    "citation": "Mohr, Newell, Taylor, and Tiesinga, CODATA Recommended Values of the Fundamental Physical Constants: 2022",
+    "identifier": "arXiv:2409.03787v1",
+    "locator": "Table XI, item A29"
+   },
+   "origin": "Bezginov et al., Science 365, 1007 (2019)",
+   "note": "Quoted by CODATA 2022 as input datum. Bezginov et al. obtain this from their measured 2S1/2(F=0)-2P1/2(F=1) interval with a calculated hyperfine contribution."
+  },
+  {
+   "id": "h1.transition_frequency.1s_1_2-2s_1_2.parthey2011.primary",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "1S1/2",
+    "2S1/2"
+   ],
+   "value": 2466061413187035,
+   "sigma": 10,
+   "unit": "Hz",
+   "printed": "2 466 061 413 187 035 (10) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "5.8 K atomic beam",
+   "convention": "hyperfine centroid frequency",
+   "source": {
+    "citation": "Parthey et al., Phys. Rev. Lett. 107, 203001 (2011)",
+    "identifier": "arXiv:1107.3101v1",
+    "locator": "Abstract and final paragraph: f1S-2S = 2 466 061 413 187 035 (10) Hz; Table I uncertainty budget"
+   },
+   "origin": null,
+   "note": "Two-photon spectroscopy; result reported for the hyperfine centroid."
+  },
+  {
+   "id": "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2013",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "1S1/2",
+    "3S1/2"
+   ],
+   "value": 2922743278671.6,
+   "sigma": 2.8,
+   "unit": "kHz",
+   "printed": "2 922 743 278 671.6(2.8) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "hyperfine centroid frequency",
+   "source": {
+    "citation": "Fleurbaey et al., Phys. Rev. Lett. 120, 183001 (2018)",
+    "identifier": "arXiv:1801.08816v2",
+    "locator": "Eq. (2), 2013 recording session"
+   },
+   "origin": null,
+   "note": "Measured on the 1S(F=1)-3S(F=1) component; the paper adds a hyperfine correction of +341 949.077(3) kHz derived from experimental 1S and 2S hyperfine splittings. Paper estimates correlation coefficient 0.186 between the two sessions."
+  },
+  {
+   "id": "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2017",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "1S1/2",
+    "3S1/2"
+   ],
+   "value": 2922743278671.0,
+   "sigma": 4.9,
+   "unit": "kHz",
+   "printed": "2 922 743 278 671.0(4.9) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "hyperfine centroid frequency",
+   "source": {
+    "citation": "Fleurbaey et al., Phys. Rev. Lett. 120, 183001 (2018)",
+    "identifier": "arXiv:1801.08816v2",
+    "locator": "Eq. (3), 2016-2017 recording session"
+   },
+   "origin": null,
+   "note": "Measured on the 1S(F=1)-3S(F=1) component; the paper adds a hyperfine correction of +341 949.077(3) kHz derived from experimental 1S and 2S hyperfine splittings. Paper estimates correlation coefficient 0.186 between the two sessions."
+  },
+  {
+   "id": "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.mean",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "1S1/2",
+    "3S1/2"
+   ],
+   "value": 2922743278671.5,
+   "sigma": 2.6,
+   "unit": "kHz",
+   "printed": "2 922 743 278 671.5(2.6) kHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "hyperfine centroid frequency",
+   "source": {
+    "citation": "Fleurbaey et al., Phys. Rev. Lett. 120, 183001 (2018)",
+    "identifier": "arXiv:1801.08816v2",
+    "locator": "Text after Eq. (3): weighted average of the two sessions"
+   },
+   "origin": null,
+   "note": "Weighted average of the 2013 and 2017 session values (paper's final result)."
+  },
+  {
+   "id": "h1.transition_frequency.1s_1_2_f1-3s_1_2_f1.grinin2020",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "1S1/2 F=1",
+    "3S1/2 F=1"
+   ],
+   "value": 2922742936716.72,
+   "sigma": 0.72,
+   "unit": "kHz",
+   "printed": "2,922,742,936,716.72(72) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Grinin et al., Science 370, 1061 (2020)",
+    "identifier": "doi:10.1126/science.abc7776",
+    "locator": "Eq. (4); error budget Table 1"
+   },
+   "origin": null,
+   "note": "Unperturbed 1S(F=1)-3S(F=1) frequency after all corrections in Table 1. Text extracted from a Mainz group-hosted copy of the published article."
+  },
+  {
+   "id": "h1.transition_frequency.1s_1_2-3s_1_2.grinin2020.primary",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "1S1/2",
+    "3S1/2"
+   ],
+   "value": 2922743278665.79,
+   "sigma": 0.72,
+   "unit": "kHz",
+   "printed": "2,922,743,278,665.79(72) kHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "hyperfine centroid frequency",
+   "source": {
+    "citation": "Grinin et al., Science 370, 1061 (2020)",
+    "identifier": "doi:10.1126/science.abc7776",
+    "locator": "Eq. (5) and abstract"
+   },
+   "origin": null,
+   "note": "Obtained by subtracting hyperfine shifts of -341,949,069.6(8) Hz taken from the paper's ref. 29 (provenance of the 3S hyperfine part not checked, so theory_input set true). The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2-8d_5_2.brandt2022.primary",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "8D5/2"
+   ],
+   "value": 770649561570.9,
+   "sigma": 2.0,
+   "unit": "kHz",
+   "printed": "770649561570.9(2.0) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "cryogenic atomic beam",
+   "convention": "hyperfine centroid frequency",
+   "source": {
+    "citation": "Brandt et al., Phys. Rev. Lett. 128, 023001 (2022)",
+    "identifier": "arXiv:2111.08554v2",
+    "locator": "Abstract, Eq. (3), and Table I row 'Hyperfine Centroid'"
+   },
+   "origin": null,
+   "note": null
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2_f0-2p_1_2_f1.bezginov2019",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2 F=0",
+    "2P1/2 F=1"
+   ],
+   "value": 909.8717,
+   "sigma": 0.0032,
+   "unit": "MHz",
+   "printed": "909.8717(32) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Bezginov et al., Science 365, 1007 (2019)",
+    "identifier": "doi:10.1126/science.aau7807",
+    "locator": "Final result f0avg (text after Table 1); uncertainty 3.2 kHz stated in the following sentence"
+   },
+   "origin": null,
+   "note": "FOSOF measurement on a fast atomic beam; 3.2 kHz = 1.4 kHz statistical, 2.3 kHz ac Stark, 1.0 kHz time dilation, 1.5 kHz phase measurement. Value printed as 909.8717(32) MHz (glyphs garbled in extraction; digits confirmed by an earlier sentence giving 909.8717 MHz)."
+  },
+  {
+   "id": "h1.other.lamb_shift_2s_1_2-2p_1_2.bezginov2019",
+   "species": "1H",
+   "quantity": "other:lamb_shift",
+   "states": [
+    "2S1/2",
+    "2P1/2"
+   ],
+   "value": 1057.8298,
+   "sigma": 0.0032,
+   "unit": "MHz",
+   "printed": "1057.8298(32) MHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Bezginov et al., Science 365, 1007 (2019)",
+    "identifier": "doi:10.1126/science.aau7807",
+    "locator": "Last sentence of the results paragraph: Lamb shift of 1057.8298(32) MHz"
+   },
+   "origin": null,
+   "note": "Measured 2S(F=0)-2P(F=1) interval corrected by a hyperfine contribution of 147.9581 MHz taken from the paper's ref. 17 (calculated)."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2_f0-4p_1_2_f1.beyer2017",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2 F=0",
+    "4P1/2 F=1"
+   ],
+   "value": 616520152555.1,
+   "sigma": 3.0,
+   "unit": "kHz",
+   "printed": "616520152555.1(3.0) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "cryogenic atomic beam",
+   "convention": null,
+   "source": {
+    "citation": "Beyer et al., Science 358, 79 (2017), reprinted in L. Maisenbacher, PhD thesis 'Precision spectroscopy of the 2S-nP transitions in atomic hydrogen'",
+    "identifier": "arXiv:2512.20543v1",
+    "locator": "Reprinted Science article, Eq. (6)"
+   },
+   "origin": null,
+   "note": "Corrected for the recoil shift of 837.23 kHz; uncertainty includes statistical and systematic parts. Read from the reprint of the Science article in Appendix A of the thesis; the reprint's font is mis-mapped in text extraction (= rendered as '¼', decimal point as ':', parentheses as 'ð Þ') but the digits are unambiguous."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2_f0-4p_3_2_f1.beyer2017",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2 F=0",
+    "4P3/2 F=1"
+   ],
+   "value": 616521519990.8,
+   "sigma": 3.0,
+   "unit": "kHz",
+   "printed": "616521519990.8(3.0) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "cryogenic atomic beam",
+   "convention": null,
+   "source": {
+    "citation": "Beyer et al., Science 358, 79 (2017), reprinted in L. Maisenbacher, PhD thesis 'Precision spectroscopy of the 2S-nP transitions in atomic hydrogen'",
+    "identifier": "arXiv:2512.20543v1",
+    "locator": "Reprinted Science article, Eq. (7)"
+   },
+   "origin": null,
+   "note": "Corrected for the recoil shift of 837.23 kHz. Read from the reprint of the Science article in Appendix A of the thesis; the reprint's font is mis-mapped in text extraction (= rendered as '¼', decimal point as ':', parentheses as 'ð Þ') but the digits are unambiguous."
+  },
+  {
+   "id": "h1.other.fine_structure_4p_f1.beyer2017",
+   "species": "1H",
+   "quantity": "other:fine_structure_splitting",
+   "states": [
+    "4P1/2 F=1",
+    "4P3/2 F=1"
+   ],
+   "value": 1367435.7,
+   "sigma": 4.3,
+   "unit": "kHz",
+   "printed": "1367435.7(4.3) kHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Beyer et al., Science 358, 79 (2017), reprinted in L. Maisenbacher, PhD thesis 'Precision spectroscopy of the 2S-nP transitions in atomic hydrogen'",
+    "identifier": "arXiv:2512.20543v1",
+    "locator": "Reprinted Science article, Eq. (8)"
+   },
+   "origin": null,
+   "note": "Difference of Eqs. (7) and (6). Read from the reprint of the Science article in Appendix A of the thesis; the reprint's font is mis-mapped in text extraction (= rendered as '¼', decimal point as ':', parentheses as 'ð Þ') but the digits are unambiguous. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2-4p.beyer2017.primary",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "4P"
+   ],
+   "value": 616520931626.8,
+   "sigma": 2.3,
+   "unit": "kHz",
+   "printed": "616520931626.8(2.3) kHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "2S hyperfine centroid to 4P fine-structure centroid (centroid of hyperfine centroids)",
+   "source": {
+    "citation": "Beyer et al., Science 358, 79 (2017), reprinted in L. Maisenbacher, PhD thesis 'Precision spectroscopy of the 2S-nP transitions in atomic hydrogen'",
+    "identifier": "arXiv:2512.20543v1",
+    "locator": "Reprinted Science article, Eq. (9)"
+   },
+   "origin": null,
+   "note": "Combination of Eqs. (6) and (7) with hyperfine corrections (supplement eq. S16). Read from the reprint of the Science article in Appendix A of the thesis; the reprint's font is mis-mapped in text extraction (= rendered as '¼', decimal point as ':', parentheses as 'ð Þ') but the digits are unambiguous. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2_f0-6p_1_2_f1.maisenbacher2026",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2 F=0 mF=0",
+    "6P1/2 F=1 mF=0"
+   ],
+   "value": 730690111486.30,
+   "sigma": 0.69,
+   "unit": "kHz",
+   "printed": "730,690,111,486.30(69) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "cryogenic atomic beam",
+   "convention": null,
+   "source": {
+    "citation": "Maisenbacher et al., 'Sub-part-per-trillion test of the Standard Model with atomic hydrogen', Nature (2026), doi:10.1038/s41586-026-10124-3",
+    "identifier": "arXiv:2602.14980v1",
+    "locator": "Eq. (4)"
+   },
+   "origin": null,
+   "note": "Printed as 730,690,111,486.30(49)stat(49)sys kHz = 730,690,111,486.30(69) kHz [0.94 ppt]; total used."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2_f0-6p_3_2_f1.maisenbacher2026",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2 F=0 mF=0",
+    "6P3/2 F=1 mF=0"
+   ],
+   "value": 730690516650.91,
+   "sigma": 0.66,
+   "unit": "kHz",
+   "printed": "730,690,516,650.91(66) kHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "cryogenic atomic beam",
+   "convention": null,
+   "source": {
+    "citation": "Maisenbacher et al., 'Sub-part-per-trillion test of the Standard Model with atomic hydrogen', Nature (2026), doi:10.1038/s41586-026-10124-3",
+    "identifier": "arXiv:2602.14980v1",
+    "locator": "Eq. (5)"
+   },
+   "origin": null,
+   "note": "Printed as 730,690,516,650.91(60)stat(28)sys kHz = 730,690,516,650.91(66) kHz [0.90 ppt]; total used."
+  },
+  {
+   "id": "h1.other.fine_structure_6p_f1.maisenbacher2026",
+   "species": "1H",
+   "quantity": "other:fine_structure_splitting",
+   "states": [
+    "6P1/2 F=1",
+    "6P3/2 F=1"
+   ],
+   "value": 405164.62,
+   "sigma": 0.97,
+   "unit": "kHz",
+   "printed": "405,164.62(97) kHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Maisenbacher et al., 'Sub-part-per-trillion test of the Standard Model with atomic hydrogen', Nature (2026), doi:10.1038/s41586-026-10124-3",
+    "identifier": "arXiv:2602.14980v1",
+    "locator": "Eq. (6)"
+   },
+   "origin": null,
+   "note": "nu3/2 - nu1/2. The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "h1.other.fine_structure_6p_f1.maisenbacher2026.qed",
+   "species": "1H",
+   "quantity": "other:fine_structure_splitting",
+   "states": [
+    "6P1/2 F=1",
+    "6P3/2 F=1"
+   ],
+   "value": 405164.51,
+   "sigma": 0.01,
+   "unit": "kHz",
+   "printed": "405,164.51(1) kHz",
+   "sigma_printed": null,
+   "kind": "theory",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Maisenbacher et al., 'Sub-part-per-trillion test of the Standard Model with atomic hydrogen', Nature (2026), doi:10.1038/s41586-026-10124-3",
+    "identifier": "arXiv:2602.14980v1",
+    "locator": "Text after Eq. (6): QED prediction"
+   },
+   "origin": null,
+   "note": "Calculated value printed next to the measurement; for information only."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2-6p.maisenbacher2026",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "6P"
+   ],
+   "value": 730690248610.79,
+   "sigma": 0.48,
+   "unit": "kHz",
+   "printed": "730,690,248,610.79(48) kHz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": "2S-6P fine-structure centroid, nu = (1/3)nu1/2 + (2/3)nu3/2 + Delta nu_HFS (Eq. 7)",
+   "source": {
+    "citation": "Maisenbacher et al., 'Sub-part-per-trillion test of the Standard Model with atomic hydrogen', Nature (2026), doi:10.1038/s41586-026-10124-3",
+    "identifier": "arXiv:2602.14980v1",
+    "locator": "Eq. (8), abstract; corrections in Table 1"
+   },
+   "origin": null,
+   "note": "Includes HFS correction -132,985.25(1) kHz (Methods). The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2-6p.maisenbacher2026.sm",
+   "species": "1H",
+   "quantity": "transition_frequency",
+   "states": [
+    "2S1/2",
+    "6P"
+   ],
+   "value": 730690248610.79,
+   "sigma": 0.23,
+   "unit": "kHz",
+   "printed": "730,690,248,610.79(23) kHz",
+   "sigma_printed": null,
+   "kind": "theory",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "2S-6P fine-structure centroid",
+   "source": {
+    "citation": "Maisenbacher et al., 'Sub-part-per-trillion test of the Standard Model with atomic hydrogen', Nature (2026), doi:10.1038/s41586-026-10124-3",
+    "identifier": "arXiv:2602.14980v1",
+    "locator": "Eq. (10): Standard Model prediction"
+   },
+   "origin": null,
+   "note": "Prediction using the 1S-2S frequency and the muonic proton radius; for information only."
+  },
+  {
+   "id": "h1.hyperfine_splitting.2s_1_2.kolachevsky2004",
+   "species": "1H",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 177556860,
+   "sigma": 15,
+   "unit": "Hz",
+   "printed": "177 556 860(15) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kolachevsky, Fischer, Karshenboim, and Hänsch, Phys. Rev. Lett. 92, 033003 (2004)",
+    "identifier": "arXiv:physics/0305073v1",
+    "locator": "Abstract; uncertainty table row 'final result'"
+   },
+   "origin": null,
+   "note": "Optical measurement via 1S-2S two-photon spectroscopy. Later papers (arXiv:0812.3509, physics/0608192) quote this result as 177 556 860(16) Hz."
+  },
+  {
+   "id": "h1.hyperfine_splitting.2s_1_2.heberle1956",
+   "species": "1H",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 177556860,
+   "sigma": 50,
+   "unit": "Hz",
+   "printed": "177 556 860(50) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kolachevsky, Fischer, Karshenboim, and Hänsch, Phys. Rev. Lett. 92, 033003 (2004)",
+    "identifier": "arXiv:physics/0305073v1",
+    "locator": "Introduction, second column, first paragraph"
+   },
+   "origin": "Heberle, Reich, and Kusch (1956)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "h1.hyperfine_splitting.2s_1_2.rothery2000",
+   "species": "1H",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 177556785,
+   "sigma": 29,
+   "unit": "Hz",
+   "printed": "177 556 785(29) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kolachevsky, Fischer, Karshenboim, and Hänsch, Phys. Rev. Lett. 92, 033003 (2004)",
+    "identifier": "arXiv:physics/0305073v1",
+    "locator": "Introduction, second column, first paragraph"
+   },
+   "origin": "Rothery and Hessels (2000)",
+   "note": "Quoted by a later paper."
+  },
+  {
+   "id": "h1.hyperfine_splitting.2s_1_2.kolachevsky2009",
+   "species": "1H",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 177556834.3,
+   "sigma": 6.7,
+   "unit": "Hz",
+   "printed": "177 556 834.3(6.7) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kolachevsky et al., Phys. Rev. Lett. 102, 213002 (2009)",
+    "identifier": "arXiv:0812.3509v2",
+    "locator": "Abstract; uncertainty table row 'Final result'"
+   },
+   "origin": null,
+   "note": "Disagrees with the group's 2004 value 177 556 860(15) Hz."
+  },
+  {
+   "id": "h1.hyperfine_splitting.1s_1_2.ramsey1993",
+   "species": "1H",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "1S1/2"
+   ],
+   "value": 1420405751.768,
+   "sigma": 0.001,
+   "unit": "Hz",
+   "printed": "1420 405 751.768(1) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Kolachevsky et al., Phys. Rev. Lett. 102, 213002 (2009)",
+    "identifier": "arXiv:0812.3509v2",
+    "locator": "Introduction: fHFS(1S) = 1420 405 751.768(1) Hz [14]"
+   },
+   "origin": "Hydrogen maser measurements as reviewed by N. Ramsey, Hyperfine Interactions 81, 97 (1993)",
+   "note": "Quoted by a later paper; ref. [14] is a review, so the primary maser measurement is not named."
+  },
+  {
+   "id": "h1.hyperfine_splitting.2s_1_2.kolachevsky2004.karshenboim",
+   "species": "1H",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 177556860,
+   "sigma": 16,
+   "unit": "Hz",
+   "printed": "177 556 860(16) Hz",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Karshenboim, 'Precision study of hyperfine structure in simple atoms' (review)",
+    "identifier": "arXiv:physics/0608192v1",
+    "locator": "Eq. (7)"
+   },
+   "origin": "Kolachevsky et al., Phys. Rev. Lett. 92, 033003 (2004) (refs. [5],[6] of the review)",
+   "note": "Quoted by a later paper. The original 2004 paper prints 177 556 860(15) Hz; this review prints (16). The two readers labelled this row 'measured' and 'derived'; the more cautious label is kept. theory_input was not assessed by reader 1; set to true as the cautious default."
+  },
+  {
+   "id": "h1.hyperfine_splitting.2s_1_2.bullis2023",
+   "species": "1H",
+   "quantity": "hyperfine_splitting",
+   "states": [
+    "2S1/2"
+   ],
+   "value": 177556838.87,
+   "sigma": 0.85,
+   "unit": "Hz",
+   "printed": "177 556 838.87(85) Hz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "cryogenically cooled thermal beam",
+   "convention": null,
+   "source": {
+    "citation": "Bullis et al., Phys. Rev. Lett. 130, 203001 (2023)",
+    "identifier": "doi:10.1103/PhysRevLett.130.203001 (accepted manuscript)",
+    "locator": "Abstract; systematics table row 'Final measured value'"
+   },
+   "origin": null,
+   "note": "RF measurement with Ramsey's separated oscillatory fields."
+  }
+ ]
+}

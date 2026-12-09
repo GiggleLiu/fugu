@@ -1,0 +1,4148 @@
+{
+ "schema_version": 2,
+ "element": "Ba",
+ "built": "2026-12-09",
+ "method": "Double entry. Reader 1 transcribed value, sigma and unit from the source. Reader 2 re-read each number from the source without seeing reader 1 and wrote the printed string. An uncertainty printed apart from its number has its own second reading in sigma_printed. validate.py fails if the readings disagree.",
+ "rows": [
+  {
+   "id": "ba.decay_rate.6s6p_1p1-6s2_1s0.niggli_bizzarri.de2009",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 1P1",
+    "6s2 1S0"
+   ],
+   "value": 1.19,
+   "sigma": 0.01,
+   "unit": "10^8 s^-1",
+   "printed": "1.19(1) x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient A_ik, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Jungmann, Willmann, Phys. Rev. A 79, 041402(R) (2009)",
+    "identifier": "arXiv:0807.4100v1",
+    "locator": "Table I, row upper 6s6p 1P1, lower 6s2 1S0 (vacuum wavelength 553.7 nm), column A_ik, footnote a"
+   },
+   "origin": "Niggli and Huber, Phys. Rev. A 35, 2908 (1987); Bizzarri and Huber, Phys. Rev. A 42, 5422 (1990)",
+   "note": "quoted by a later paper (footnote a: from reference [17]); the same value is printed in Dammalapati et al. EPJD 2009 Table 1 (footnote a, refs [11,12])"
+  },
+  {
+   "id": "ba.decay_rate.6s6p_1p1-6s5d_1d2.niggli_bizzarri.de2009",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 1P1",
+    "6s5d 1D2"
+   ],
+   "value": 0.0025,
+   "sigma": 0.0002,
+   "unit": "10^8 s^-1",
+   "printed": "0.0025(2) x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient A_ik, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Jungmann, Willmann, Phys. Rev. A 79, 041402(R) (2009)",
+    "identifier": "arXiv:0807.4100v1",
+    "locator": "Table I, row upper 6s6p 1P1, lower 6s5d 1D2 (vacuum wavelength 1500.4 nm), column A_ik, footnote a"
+   },
+   "origin": "Niggli and Huber, Phys. Rev. A 35, 2908 (1987); Bizzarri and Huber, Phys. Rev. A 42, 5422 (1990)",
+   "note": "quoted by a later paper (footnote a: from reference [17]); the same value is printed in Dammalapati et al. EPJD 2009 Table 1 (footnote a, refs [11,12])"
+  },
+  {
+   "id": "ba.decay_rate.6s6p_1p1-6s5d_3d2.niggli_bizzarri.de2009",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 1P1",
+    "6s5d 3D2"
+   ],
+   "value": 0.0011,
+   "sigma": 0.0002,
+   "unit": "10^8 s^-1",
+   "printed": "0.0011(2) x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient A_ik, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Jungmann, Willmann, Phys. Rev. A 79, 041402(R) (2009)",
+    "identifier": "arXiv:0807.4100v1",
+    "locator": "Table I, row upper 6s6p 1P1, lower 6s5d 3D2 (vacuum wavelength 1130.6 nm), column A_ik, footnote a"
+   },
+   "origin": "Niggli and Huber, Phys. Rev. A 35, 2908 (1987); Bizzarri and Huber, Phys. Rev. A 42, 5422 (1990)",
+   "note": "quoted by a later paper (footnote a: from reference [17]); the same value is printed in Dammalapati et al. EPJD 2009 Table 1 (footnote a, refs [11,12])"
+  },
+  {
+   "id": "ba.decay_rate.6s6p_1p1-6s5d_3d1.niggli_bizzarri.de2009",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 1P1",
+    "6s5d 3D1"
+   ],
+   "value": 0.000031,
+   "sigma": 5e-06,
+   "unit": "10^8 s^-1",
+   "printed": "0.000031(5) x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient A_ik, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Jungmann, Willmann, Phys. Rev. A 79, 041402(R) (2009)",
+    "identifier": "arXiv:0807.4100v1",
+    "locator": "Table I, row upper 6s6p 1P1, lower 6s5d 3D1 (vacuum wavelength 1107.8 nm), column A_ik, footnote a"
+   },
+   "origin": "Niggli and Huber, Phys. Rev. A 35, 2908 (1987); Bizzarri and Huber, Phys. Rev. A 42, 5422 (1990)",
+   "note": "quoted by a later paper (footnote a: from reference [17]); the same value is printed in Dammalapati et al. EPJD 2009 Table 1 (footnote a, refs [11,12])"
+  },
+  {
+   "id": "ba.decay_rate.5d6p_3d1-6s2_1s0.de2008thesis",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "5d6p 3D1o",
+    "6s2 1S0"
+   ],
+   "value": 0.013,
+   "sigma": 0.001,
+   "unit": "10^8 s^-1",
+   "printed": "0.013(1) x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient",
+   "source": {
+    "citation": "De, Dammalapati, Jungmann, Willmann, Phys. Rev. A 79, 041402(R) (2009)",
+    "identifier": "arXiv:0807.4100v1",
+    "locator": "Table I, row 5d6p 3D1o - 6s2 1S0 (413.3 nm), column A_ik, footnote b"
+   },
+   "origin": "S. De, doctoral thesis, University of Groningen (2008)",
+   "note": "footnote b: 'this work [18]' (the De thesis); not read directly"
+  },
+  {
+   "id": "ba.decay_rate.5d6p_3d1-6s5d_3d2.de2009",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "5d6p 3D1o",
+    "6s5d 3D2"
+   ],
+   "value": 0.17,
+   "sigma": 0.02,
+   "unit": "10^8 s^-1",
+   "printed": "0.17(2) x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient",
+   "source": {
+    "citation": "De, Dammalapati, Jungmann, Willmann, Phys. Rev. A 79, 041402(R) (2009)",
+    "identifier": "arXiv:0807.4100v1",
+    "locator": "Table I, row 5d6p 3D1o - 6s5d 3D2 (667.7 nm), column A_ik, footnote a"
+   },
+   "origin": "Niggli and Huber, Phys. Rev. A 35, 2908 (1987); Bizzarri and Huber, Phys. Rev. A 42, 5422 (1990)",
+   "note": "quoted by a later paper; footnote a attributes it to reference [17] (Niggli and Huber; Bizzarri and Huber)"
+  },
+  {
+   "id": "ba.decay_rate.5d6p_3d1-6s5d_3d1.de2009",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "5d6p 3D1o",
+    "6s5d 3D1"
+   ],
+   "value": 0.38,
+   "sigma": 0.02,
+   "unit": "10^8 s^-1",
+   "printed": "0.38(2) x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient",
+   "source": {
+    "citation": "De, Dammalapati, Jungmann, Willmann, Phys. Rev. A 79, 041402(R) (2009)",
+    "identifier": "arXiv:0807.4100v1",
+    "locator": "Table I, row 5d6p 3D1o - 6s5d 3D1 (659.7 nm), column A_ik, footnote a"
+   },
+   "origin": "Niggli and Huber, Phys. Rev. A 35, 2908 (1987); Bizzarri and Huber, Phys. Rev. A 42, 5422 (1990)",
+   "note": "quoted by a later paper; footnote a attributes it to reference [17]"
+  },
+  {
+   "id": "ba.branching_ratio.5d6p_3d1-6s2_1s0.de2009",
+   "species": "Ba",
+   "quantity": "branching_ratio",
+   "states": [
+    "5d6p 3D1o",
+    "6s2 1S0"
+   ],
+   "value": 2.2,
+   "sigma": 0.2,
+   "unit": "%",
+   "printed": "2.2(2)%",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": true,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De, Dammalapati, Jungmann, Willmann, Phys. Rev. A 79, 041402(R) (2009)",
+    "identifier": "arXiv:0807.4100v1",
+    "locator": "p.3 text 'B_B = 2.2(2)% is the decay branching fraction of the 5d6p 3D1o-state to the ground state'"
+   },
+   "origin": null,
+   "note": "consistent with Table I rates; Table I lists an 'others' channel (>= 3000 nm, 0.011(2) x10^8 s^-1, footnote b); whether any calculated rate enters is not stated, set true The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ba.branching_ratio.6s6p_1p1-6s5d_3d1.de2009",
+   "species": "Ba",
+   "quantity": "branching_ratio",
+   "states": [
+    "6s6p 1P1",
+    "6s5d 3D1"
+   ],
+   "value": 4.2,
+   "sigma": 0.4,
+   "unit": "x10^-5",
+   "printed": "4.2(4)x10^-5",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De, Dammalapati, Jungmann, Willmann, Phys. Rev. A 79, 041402(R) (2009)",
+    "identifier": "arXiv:0807.4100v1",
+    "locator": "p.3 text 'B_ir3 = 4.2(4)x10^-5 is the decay branching fraction of the 6s6p 1P1-state to the 6s5d 3D1-state'"
+   },
+   "origin": null,
+   "note": "computed from measured rates of Table I The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+  },
+  {
+   "id": "ba.other_photons_per_leak.6s6p_1p1.de2009",
+   "species": "Ba",
+   "quantity": "other:photons_before_leak",
+   "states": [
+    "6s6p 1P1"
+   ],
+   "value": 330,
+   "sigma": 30,
+   "unit": null,
+   "printed": "330(30) photons",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De, Dammalapati, Jungmann, Willmann, Phys. Rev. A 79, 041402(R) (2009)",
+    "identifier": "arXiv:0807.4100v1",
+    "locator": "p.1 text 'A_Ba_leak = 330(30) photons at wavelength lambda1'"
+   },
+   "origin": null,
+   "note": "mean number of 553.7 nm photons scattered before decay to a metastable D state, from Table I rates; Dammalapati EPJD 2009 quotes branching ratio 1:330(30)"
+  },
+  {
+   "id": "ba.lifetime.6s6p_1p1.lurio.dammalapati2009",
+   "species": "Ba",
+   "quantity": "lifetime",
+   "states": [
+    "6s6p 1P1"
+   ],
+   "value": 8.2,
+   "sigma": 0.2,
+   "unit": "ns",
+   "printed": "8.2(2) ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 2, column 1P1"
+   },
+   "origin": "A. Lurio, as cited 'Phys. Rev., A 376, 136 (1963)' in Dammalapati et al. ref. [14]",
+   "note": "quoted by a later paper; reference printed as 'Phys. Rev., A 376, 136 (1963)', which looks garbled (volume/page order); Table 2 caption says [14] quotes an experimental value"
+  },
+  {
+   "id": "ba.lifetime.6s6p_3p1.scielzo2006.dammalapati2009",
+   "species": "Ba",
+   "quantity": "lifetime",
+   "states": [
+    "6s6p 3P1"
+   ],
+   "value": 1345,
+   "sigma": 14,
+   "unit": "ns",
+   "printed": "1345(14) ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 2, column 3P1"
+   },
+   "origin": "Scielzo et al., Phys. Rev. A 73, 010501(R) (2006)",
+   "note": "quoted by a later paper; experimental value per Table 2 caption"
+  },
+  {
+   "id": "ba.lifetime.6s5d_1d2.migdalek1990.theory",
+   "species": "Ba",
+   "quantity": "lifetime",
+   "states": [
+    "6s5d 1D2"
+   ],
+   "value": 0.25,
+   "sigma": null,
+   "unit": "s",
+   "printed": "0.25 s",
+   "sigma_printed": null,
+   "kind": "theory",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 2, column 1D2"
+   },
+   "origin": "Migdalek and Baylis, Phys. Rev. A 42, 6897 (1990)",
+   "note": "calculated value per Table 2 caption; for information"
+  },
+  {
+   "id": "ba.lifetime.6s5d_3d2.migdalek1990.theory",
+   "species": "Ba",
+   "quantity": "lifetime",
+   "states": [
+    "6s5d 3D2"
+   ],
+   "value": 60,
+   "sigma": null,
+   "unit": "s",
+   "printed": "60 s",
+   "sigma_printed": null,
+   "kind": "theory",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 2, column 3D2"
+   },
+   "origin": "Migdalek and Baylis, Phys. Rev. A 42, 6897 (1990)",
+   "note": "calculated value per Table 2 caption; for information"
+  },
+  {
+   "id": "ba.decay_rate.6s6p_3p1-6s2_1s0.brust1995.dammalapati2009",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 3P1",
+    "6s2 1S0"
+   ],
+   "value": 0.0030,
+   "sigma": 0.0003,
+   "unit": "10^8 s^-1",
+   "printed": "0.0030(3) x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 1, row upper 3P1, lower 1S0 (791.3 nm), column A_ik"
+   },
+   "origin": "Brust and Gallagher, Phys. Rev. A 52, 2120 (1995)",
+   "note": "quoted by a later paper; no footnote marker legible on this row in the extracted text; attributed to [13] by position in the 3P1 block"
+  },
+  {
+   "id": "ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.dammalapati2009",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 3P1",
+    "6s5d 3D2"
+   ],
+   "value": 0.0032,
+   "sigma": 0.0003,
+   "unit": "10^8 s^-1",
+   "printed": "0.0032(3) x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 1, row upper 3P1, lower 3D2 (2923.0 nm), column A_ik, footnote b"
+   },
+   "origin": "Brust and Gallagher, Phys. Rev. A 52, 2120 (1995)",
+   "note": "quoted by a later paper; footnote b marker printed on this row"
+  },
+  {
+   "id": "ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.dammalapati2009",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 3P1",
+    "6s5d 3D1"
+   ],
+   "value": 0.0012,
+   "sigma": 0.0001,
+   "unit": "10^8 s^-1",
+   "printed": "0.0012(1) x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 1, row upper 3P1, lower 3D1 (2775.7 nm), column A_ik, footnote b"
+   },
+   "origin": "Brust and Gallagher, Phys. Rev. A 52, 2120 (1995)",
+   "note": "quoted by a later paper; footnote b marker printed on this row"
+  },
+  {
+   "id": "ba138.transition_frequency.6s2_1s0-6s6p_3p1.dammalapati2009",
+   "species": "138Ba",
+   "quantity": "transition_frequency",
+   "states": [
+    "6s2 1S0",
+    "6s6p 3P1"
+   ],
+   "value": -611,
+   "sigma": 3,
+   "unit": "MHz, offset from the I2 P(52)(0-15) a1 line at 12636.64357(1) cm^-1",
+   "printed": "-611(3) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Sec. 2.1 text 'The transition is located -611(3) MHz below the a1 iodine line, which is at 12636.64357(1) cm-1 [18,19]'"
+   },
+   "origin": null,
+   "note": "'-611(3) MHz below' printed with explicit minus sign; read as the 138Ba line lying 611 MHz below the iodine reference"
+  },
+  {
+   "id": "ba.isotope_shift.6s2_1s0-6s6p_1p1.138-137.vanwijngaarden1995",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1"
+   ],
+   "value": -215.15,
+   "sigma": 0.16,
+   "unit": "MHz",
+   "printed": "-215.15(16) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 3, row 138-137, column 'Isotope shift [MHz] at lambda1'"
+   },
+   "origin": "van Wijngaarden and Li, Can. J. Phys. 73, 484 (1995)",
+   "note": "quoted by a later paper; isotope pair 138Ba-137Ba; for odd isotopes the hyperfine-free centroid shift"
+  },
+  {
+   "id": "ba.isotope_shift.6s2_1s0-6s6p_3p1.138-137.grundevik1983",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 3P1"
+   ],
+   "value": -183.4,
+   "sigma": 1.0,
+   "unit": "MHz",
+   "printed": "-183.4(1.0) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 3, row 138-137, column 'Isotope shift [MHz] at lambda2'"
+   },
+   "origin": "Grundevik, Gustavsson, Olsson, Olsson, Z. Phys. A 312, 1 (1983)",
+   "note": "quoted by a later paper; isotope pair 138Ba-137Ba"
+  },
+  {
+   "id": "ba.isotope_shift.6s2_1s0-6s6p_1p1.138-136.vanwijngaarden1995",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1"
+   ],
+   "value": -128.02,
+   "sigma": 0.39,
+   "unit": "MHz",
+   "printed": "-128.02(39) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 3, row 138-136, column 'Isotope shift [MHz] at lambda1'"
+   },
+   "origin": "van Wijngaarden and Li, Can. J. Phys. 73, 484 (1995)",
+   "note": "quoted by a later paper; isotope pair 138Ba-136Ba; for odd isotopes the hyperfine-free centroid shift"
+  },
+  {
+   "id": "ba.isotope_shift.6s2_1s0-6s6p_3p1.138-136.grundevik1983",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 3P1"
+   ],
+   "value": -109.2,
+   "sigma": 1.0,
+   "unit": "MHz",
+   "printed": "-109.2(1.0) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 3, row 138-136, column 'Isotope shift [MHz] at lambda2'"
+   },
+   "origin": "Grundevik, Gustavsson, Olsson, Olsson, Z. Phys. A 312, 1 (1983)",
+   "note": "quoted by a later paper; isotope pair 138Ba-136Ba"
+  },
+  {
+   "id": "ba.isotope_shift.6s2_1s0-6s6p_1p1.138-135.vanwijngaarden1995",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1"
+   ],
+   "value": -259.29,
+   "sigma": 0.17,
+   "unit": "MHz",
+   "printed": "-259.29(17) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 3, row 138-135, column 'Isotope shift [MHz] at lambda1'"
+   },
+   "origin": "van Wijngaarden and Li, Can. J. Phys. 73, 484 (1995)",
+   "note": "quoted by a later paper; isotope pair 138Ba-135Ba; for odd isotopes the hyperfine-free centroid shift"
+  },
+  {
+   "id": "ba.isotope_shift.6s2_1s0-6s6p_3p1.138-135.grundevik1983",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 3P1"
+   ],
+   "value": -219.9,
+   "sigma": 1.0,
+   "unit": "MHz",
+   "printed": "-219.9(1.0) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 3, row 138-135, column 'Isotope shift [MHz] at lambda2'"
+   },
+   "origin": "Grundevik, Gustavsson, Olsson, Olsson, Z. Phys. A 312, 1 (1983)",
+   "note": "quoted by a later paper; isotope pair 138Ba-135Ba"
+  },
+  {
+   "id": "ba.isotope_shift.6s2_1s0-6s6p_1p1.138-134.vanwijngaarden1995",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1"
+   ],
+   "value": -143.0,
+   "sigma": 0.5,
+   "unit": "MHz",
+   "printed": "-143.0(5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 3, row 138-134, column 'Isotope shift [MHz] at lambda1'"
+   },
+   "origin": "van Wijngaarden and Li, Can. J. Phys. 73, 484 (1995)",
+   "note": "quoted by a later paper; isotope pair 138Ba-134Ba; for odd isotopes the hyperfine-free centroid shift"
+  },
+  {
+   "id": "ba.isotope_shift.6s2_1s0-6s6p_3p1.138-134.grundevik1983",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 3P1"
+   ],
+   "value": -122.3,
+   "sigma": 2.5,
+   "unit": "MHz",
+   "printed": "-122.3(2.5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 3, row 138-134, column 'Isotope shift [MHz] at lambda2'"
+   },
+   "origin": "Grundevik, Gustavsson, Olsson, Olsson, Z. Phys. A 312, 1 (1983)",
+   "note": "quoted by a later paper; isotope pair 138Ba-134Ba"
+  },
+  {
+   "id": "ba.isotope_shift.6s5d_3d1-6s6p_1p1.138-136.dammalapati2009",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s5d 3D1",
+    "6s6p 1P1"
+   ],
+   "value": -59.3,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "-59.3(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 5, row 138-136, column 3D1-1P1"
+   },
+   "origin": null,
+   "note": "Table 5 caption: the uncertainty for shifts between odd and even isotopes is systematically larger due to the uncertainty in the hyperfine data"
+  },
+  {
+   "id": "ba.isotope_shift.6s5d_3d2-6s6p_1p1.138-136.dammalapati2009",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s5d 3D2",
+    "6s6p 1P1"
+   ],
+   "value": -63,
+   "sigma": 1,
+   "unit": "MHz",
+   "printed": "-63(1) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 5, row 138-136, column 3D2-1P1"
+   },
+   "origin": null,
+   "note": "Table 5 caption: the uncertainty for shifts between odd and even isotopes is systematically larger due to the uncertainty in the hyperfine data"
+  },
+  {
+   "id": "ba.isotope_shift.6s5d_3d1-6s6p_1p1.138-134.dammalapati2009",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s5d 3D1",
+    "6s6p 1P1"
+   ],
+   "value": -144.1,
+   "sigma": 1.0,
+   "unit": "MHz",
+   "printed": "-144.1(1.0) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 5, row 138-134, column 3D1-1P1"
+   },
+   "origin": null,
+   "note": "Table 5 caption: the uncertainty for shifts between odd and even isotopes is systematically larger due to the uncertainty in the hyperfine data"
+  },
+  {
+   "id": "ba.isotope_shift.6s5d_3d2-6s6p_1p1.138-134.dammalapati2009",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s5d 3D2",
+    "6s6p 1P1"
+   ],
+   "value": -143,
+   "sigma": 1,
+   "unit": "MHz",
+   "printed": "-143(1) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 5, row 138-134, column 3D2-1P1"
+   },
+   "origin": null,
+   "note": "Table 5 caption: the uncertainty for shifts between odd and even isotopes is systematically larger due to the uncertainty in the hyperfine data"
+  },
+  {
+   "id": "ba.isotope_shift.6s5d_3d1-6s6p_1p1.136-134.dammalapati2009",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s5d 3D1",
+    "6s6p 1P1"
+   ],
+   "value": -84.8,
+   "sigma": 0.8,
+   "unit": "MHz",
+   "printed": "-84.8(8) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 5, row 136-134, column 3D1-1P1"
+   },
+   "origin": null,
+   "note": "Table 5 caption: the uncertainty for shifts between odd and even isotopes is systematically larger due to the uncertainty in the hyperfine data"
+  },
+  {
+   "id": "ba.isotope_shift.6s5d_3d2-6s6p_1p1.136-134.dammalapati2009",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s5d 3D2",
+    "6s6p 1P1"
+   ],
+   "value": -80,
+   "sigma": 1,
+   "unit": "MHz",
+   "printed": "-80(1) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 5, row 136-134, column 3D2-1P1"
+   },
+   "origin": null,
+   "note": "Table 5 caption: the uncertainty for shifts between odd and even isotopes is systematically larger due to the uncertainty in the hyperfine data"
+  },
+  {
+   "id": "ba.isotope_shift.6s5d_3d1-6s6p_1p1.138-137.dammalapati2009",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s5d 3D1",
+    "6s6p 1P1"
+   ],
+   "value": 114,
+   "sigma": 4,
+   "unit": "MHz",
+   "printed": "114(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 5, row 138-137, column 3D1-1P1"
+   },
+   "origin": null,
+   "note": "Table 5 caption: the uncertainty for shifts between odd and even isotopes is systematically larger due to the uncertainty in the hyperfine data"
+  },
+  {
+   "id": "ba.isotope_shift.6s5d_3d2-6s6p_1p1.138-137.dammalapati2009",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s5d 3D2",
+    "6s6p 1P1"
+   ],
+   "value": 69,
+   "sigma": 3,
+   "unit": "MHz",
+   "printed": "69(3) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 5, row 138-137, column 3D2-1P1"
+   },
+   "origin": null,
+   "note": "Table 5 caption: the uncertainty for shifts between odd and even isotopes is systematically larger due to the uncertainty in the hyperfine data"
+  },
+  {
+   "id": "ba.isotope_shift.6s5d_3d1-6s6p_1p1.138-135.dammalapati2009",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s5d 3D1",
+    "6s6p 1P1"
+   ],
+   "value": 39,
+   "sigma": 4,
+   "unit": "MHz",
+   "printed": "39(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 5, row 138-135, column 3D1-1P1"
+   },
+   "origin": null,
+   "note": "Table 5 caption: the uncertainty for shifts between odd and even isotopes is systematically larger due to the uncertainty in the hyperfine data"
+  },
+  {
+   "id": "ba.isotope_shift.6s5d_3d1-6s6p_1p1.137-135.dammalapati2009",
+   "species": "Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s5d 3D1",
+    "6s6p 1P1"
+   ],
+   "value": -75.3,
+   "sigma": 0.5,
+   "unit": "MHz",
+   "printed": "-75.3(5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "isotope pair 'A-B' as printed in the table; the paper does not state whether the shift is nu(A)-nu(B) or nu(B)-nu(A)",
+   "source": {
+    "citation": "Dammalapati, De, Jungmann, Willmann, Eur. Phys. J. D 53, 1 (2009)",
+    "identifier": "arXiv:0805.2022v1",
+    "locator": "Table 5, row 137-135, column 3D1-1P1"
+   },
+   "origin": null,
+   "note": "Table 5 caption: the uncertainty for shifts between odd and even isotopes is systematically larger due to the uncertainty in the hyperfine data; average over seven hyperfine components (Table 4) with literature hyperfine splittings of 3D1 and 1P1"
+  },
+  {
+   "id": "ba.lifetime.5d2_3f2.de2015",
+   "species": "Ba",
+   "quantity": "lifetime",
+   "states": [
+    "5d2 3F2"
+   ],
+   "value": 160,
+   "sigma": 10,
+   "unit": "us",
+   "printed": "160(10) us",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "atoms in a MOT, state populated by optical pumping via 5d6p 3D1",
+   "convention": null,
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Abstract; Fig. 3 caption 'lifetime tau = 160(10) us'; Sec. III and Conclusions"
+   },
+   "origin": null,
+   "note": "from rise of MOT fluorescence after transfer to 5d2 3F2; theoretical value quoted 190 us (Dzuba and Flambaum 2007); isotope not stated in the paper"
+  },
+  {
+   "id": "ba.other_cascade_loss.5d2_3f2-6s5d_3d3.de2015",
+   "species": "Ba",
+   "quantity": "other:cascade_fraction",
+   "states": [
+    "5d2 3F2",
+    "6s5d 3D3"
+   ],
+   "value": 4.0,
+   "sigma": 0.7,
+   "unit": "%",
+   "printed": "4.0(7) %",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Abstract 'trap loss of 4.0(7) %'; Sec. III 'The loss is determined to be l = 4.0(7)%'; Table II last row 'This work'"
+   },
+   "origin": null,
+   "note": "fraction of 5d2 3F2 decays that cascade (via 6s6p 3P2) to 6s5d 3D3; complement 96.0(7)% returns to the cooling cycle; single-pulse fit gave trap loss L = 4.2(2)% (Fig. 3 caption), distinct quantity"
+  },
+  {
+   "id": "ba.lifetime.6s6p_1p1.dammalapati2006thesis.de2015",
+   "species": "Ba",
+   "quantity": "lifetime",
+   "states": [
+    "6s6p 1P1"
+   ],
+   "value": 8.0,
+   "sigma": 0.5,
+   "unit": "ns",
+   "printed": "8.0(5) ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, lifetime under 6s6p 1P1, footnote a"
+   },
+   "origin": "U. Dammalapati, Ph.D. thesis, University of Groningen (2006)",
+   "note": "quoted by a later paper; differs from the 8.2(2) ns (Lurio) quoted in Dammalapati et al. EPJD 2009"
+  },
+  {
+   "id": "ba.lifetime.6s6p_3p1.scielzo2006.de2015",
+   "species": "Ba",
+   "quantity": "lifetime",
+   "states": [
+    "6s6p 3P1"
+   ],
+   "value": 1345,
+   "sigma": 14,
+   "unit": "ns",
+   "printed": "1345(14) ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, lifetime under 6s6p 3P1, footnote c"
+   },
+   "origin": "Scielzo et al., Phys. Rev. A 73, 010501(R) (2006)",
+   "note": "quoted by a later paper; same value as quoted in Dammalapati et al. EPJD 2009"
+  },
+  {
+   "id": "ba.lifetime.5d6p_3d1.brecht1973.de2015",
+   "species": "Ba",
+   "quantity": "lifetime",
+   "states": [
+    "5d6p 3D1"
+   ],
+   "value": 17.0,
+   "sigma": 0.5,
+   "unit": "ns",
+   "printed": "17.0(5) ns",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, lifetime under 5d6p 3D1, footnote g"
+   },
+   "origin": "Brecht, Kowalski, Lido, Ma, zu Putlitz, Z. Phys. 264, 273 (1973)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba.lifetime.6s6p_3p2.dzuba2007.theory",
+   "species": "Ba",
+   "quantity": "lifetime",
+   "states": [
+    "6s6p 3P2"
+   ],
+   "value": 1.4,
+   "sigma": null,
+   "unit": "us",
+   "printed": "1.4 us",
+   "sigma_printed": null,
+   "kind": "theory",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, lifetime under 6s6p 3P2, footnote f"
+   },
+   "origin": "Dzuba and Flambaum, J. Phys. B 40, 227 (2007)",
+   "note": "calculation; for information"
+  },
+  {
+   "id": "ba.decay_rate.6s6p_1p1-6s2_1s0.bizzarri1990.de2015",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 1P1",
+    "6s2 1S0"
+   ],
+   "value": 11.9,
+   "sigma": 0.1,
+   "unit": "10^7 s^-1",
+   "printed": "11.9(1) x10^7 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, row upper 6s6p 1P1, lower 6s2 1S0 (553.7 nm), column A_ik, footnote b"
+   },
+   "origin": "Bizzarri and Huber, Phys. Rev. A 42, 5422 (1990)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba.decay_rate.6s6p_1p1-6s5d_1d2.bizzarri1990.de2015",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 1P1",
+    "6s5d 1D2"
+   ],
+   "value": 0.025,
+   "sigma": 0.002,
+   "unit": "10^7 s^-1",
+   "printed": "0.025(2) x10^7 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, row upper 6s6p 1P1, lower 6s5d 1D2 (1500.4 nm), column A_ik, footnote b"
+   },
+   "origin": "Bizzarri and Huber, Phys. Rev. A 42, 5422 (1990)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba.decay_rate.6s6p_1p1-6s5d_3d2.bizzarri1990.de2015",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 1P1",
+    "6s5d 3D2"
+   ],
+   "value": 0.011,
+   "sigma": 0.002,
+   "unit": "10^7 s^-1",
+   "printed": "0.011(2) x10^7 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, row upper 6s6p 1P1, lower 6s5d 3D2 (1130.4 nm), column A_ik, footnote b"
+   },
+   "origin": "Bizzarri and Huber, Phys. Rev. A 42, 5422 (1990)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba.decay_rate.6s6p_1p1-6s5d_3d1.bizzarri1990.de2015",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 1P1",
+    "6s5d 3D1"
+   ],
+   "value": 0.00031,
+   "sigma": 5e-05,
+   "unit": "10^7 s^-1",
+   "printed": "0.00031(5) x10^7 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, row upper 6s6p 1P1, lower 6s5d 3D1 (1107.8 nm), column A_ik, footnote b"
+   },
+   "origin": "Bizzarri and Huber, Phys. Rev. A 42, 5422 (1990)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.de2015",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 3P1",
+    "6s5d 3D2"
+   ],
+   "value": 0.0318,
+   "sigma": 0.0032,
+   "unit": "10^7 s^-1",
+   "printed": "0.0318(32) x10^7 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, row upper 6s6p 3P1, lower 6s5d 3D2 (2923.0 nm), column A_ik, footnote d"
+   },
+   "origin": "Brust and Gallagher, Phys. Rev. A 52, 2120 (1995)",
+   "note": "quoted by a later paper; Dammalapati et al. EPJD 2009 Table 1 prints the same rate rounded in units of 10^8 s^-1"
+  },
+  {
+   "id": "ba.decay_rate.6s6p_3p1-6s2_1s0.brust1995.de2015",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 3P1",
+    "6s2 1S0"
+   ],
+   "value": 0.0299,
+   "sigma": 0.0038,
+   "unit": "10^7 s^-1",
+   "printed": "0.0299(38) x10^7 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, row upper 6s6p 3P1, lower 6s2 1S0 (791.32 nm), column A_ik, footnote d"
+   },
+   "origin": "Brust and Gallagher, Phys. Rev. A 52, 2120 (1995)",
+   "note": "quoted by a later paper; Dammalapati et al. EPJD 2009 Table 1 prints the same rate rounded in units of 10^8 s^-1"
+  },
+  {
+   "id": "ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.de2015",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 3P1",
+    "6s5d 3D1"
+   ],
+   "value": 0.0123,
+   "sigma": 0.0012,
+   "unit": "10^7 s^-1",
+   "printed": "0.0123(12) x10^7 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, row upper 6s6p 3P1, lower 6s5d 3D1 (2775.7 nm), column A_ik, footnote d"
+   },
+   "origin": "Brust and Gallagher, Phys. Rev. A 52, 2120 (1995)",
+   "note": "quoted by a later paper; Dammalapati et al. EPJD 2009 Table 1 prints the same rate rounded in units of 10^8 s^-1"
+  },
+  {
+   "id": "ba.decay_rate.5d6p_3d1-6s5d_3d1.niggli1987.de2015",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "5d6p 3D1",
+    "6s5d 3D1"
+   ],
+   "value": 3.7,
+   "sigma": 0.2,
+   "unit": "10^7 s^-1",
+   "printed": "3.7(2) x10^7 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, row upper 5d6p 3D1, lower 6s5d 3D1 (659.7 nm), column A_ik, footnote h"
+   },
+   "origin": "Niggli and Huber, Phys. Rev. A 35, 2908 (1987)",
+   "note": "quoted by a later paper; De et al. PRA 79 (2009) Table I prints 0.38(2) x10^8 s^-1 for this rate (entered separately), which differs from 3.7(2) x10^7 s^-1 here"
+  },
+  {
+   "id": "ba.decay_rate.5d6p_3d1-6s5d_3d2.niggli1987.de2015",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "5d6p 3D1",
+    "6s5d 3D2"
+   ],
+   "value": 1.8,
+   "sigma": 0.2,
+   "unit": "10^7 s^-1",
+   "printed": "1.8(2) x10^7 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, row upper 5d6p 3D1, lower 6s5d 3D2 (667.7 nm), column A_ik, footnote h"
+   },
+   "origin": "Niggli and Huber, Phys. Rev. A 35, 2908 (1987)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba.decay_rate.5d6p_3d1-6s2_1s0.niggli1987.de2015",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "5d6p 3D1",
+    "6s2 1S0"
+   ],
+   "value": 0.15,
+   "sigma": 0.02,
+   "unit": "10^7 s^-1",
+   "printed": "0.15(2) x10^7 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, row upper 5d6p 3D1, lower 6s2 1S0 (413.4 nm), column A_ik, footnote h"
+   },
+   "origin": "Niggli and Huber, Phys. Rev. A 35, 2908 (1987)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba.decay_rate.5d6p_3d1-5d2_3f2.niggli1987.de2015",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "5d6p 3D1",
+    "5d2 3F2"
+   ],
+   "value": 0.063,
+   "sigma": 0.038,
+   "unit": "10^7 s^-1",
+   "printed": "0.063(38) x10^7 s^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Einstein A coefficient, upper level listed first",
+   "source": {
+    "citation": "De, Dammalapati, Willmann, Phys. Rev. A 91, 032517 (2015)",
+    "identifier": "arXiv:1502.07855v1",
+    "locator": "Table I, row upper 5d6p 3D1, lower 5d2 3F2 (3068.2 nm), column A_ik, footnote h"
+   },
+   "origin": "Niggli and Huber, Phys. Rev. A 35, 2908 (1987)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba138.transition_frequency.6s2_1s0-5d6p_3d1.choi2024",
+   "species": "138Ba",
+   "quantity": "transition_frequency",
+   "states": [
+    "6s2 1S0",
+    "5d6p 3Do1"
+   ],
+   "value": 725.258895,
+   "sigma": 5e-06,
+   "unit": "THz",
+   "printed": "725.258895(5) THz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": "atomic beam; Doppler-free condition chosen from fluorescence images; wavelength meter calibrated to 87Rb D2",
+   "convention": null,
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Sec. II text 'the resonance frequency of the most abundant 138Ba was found to be 725.258895(5) THz'; Appendix B"
+   },
+   "origin": null,
+   "note": "electric-quadrupole-allowed (E1 spin-forbidden) 413 nm line as described by the paper"
+  },
+  {
+   "id": "ba137.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
+   "species": "137Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "5d6p 3Do1"
+   ],
+   "value": 392.9,
+   "sigma": 0.9,
+   "unit": "MHz",
+   "printed": "392.9+-0.9 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta_A = f_A - f_138 (Sec. III fit model, 'delta = f - f138')",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Abstract; Table II row 'This work', column 137"
+   },
+   "origin": null,
+   "note": "total uncertainty (fit uncertainty combined with 0.7 MHz wavelength-meter uncertainty), Table I 'total uncertainty' column; abstract prints the same value; odd isotope: hyperfine-free centroid using Grundevik 1983 hyperfine constants of 5d6p 3D1"
+  },
+  {
+   "id": "ba136.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
+   "species": "136Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "5d6p 3Do1"
+   ],
+   "value": 178.1,
+   "sigma": 0.8,
+   "unit": "MHz",
+   "printed": "178.1+-0.8 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta_A = f_A - f_138 (Sec. III fit model, 'delta = f - f138')",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Abstract; Table II row 'This work', column 136"
+   },
+   "origin": null,
+   "note": "total uncertainty (fit uncertainty combined with 0.7 MHz wavelength-meter uncertainty), Table I 'total uncertainty' column; abstract prints the same value"
+  },
+  {
+   "id": "ba135.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
+   "species": "135Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "5d6p 3Do1"
+   ],
+   "value": 401.4,
+   "sigma": 1.2,
+   "unit": "MHz",
+   "printed": "401.4+-1.2 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta_A = f_A - f_138 (Sec. III fit model, 'delta = f - f138')",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Abstract; Table II row 'This work', column 135"
+   },
+   "origin": null,
+   "note": "total uncertainty (fit uncertainty combined with 0.7 MHz wavelength-meter uncertainty), Table I 'total uncertainty' column; abstract prints the same value; odd isotope: hyperfine-free centroid using Grundevik 1983 hyperfine constants of 5d6p 3D1"
+  },
+  {
+   "id": "ba134.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
+   "species": "134Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "5d6p 3Do1"
+   ],
+   "value": 124.3,
+   "sigma": 1.3,
+   "unit": "MHz",
+   "printed": "124.3+-1.3 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "delta_A = f_A - f_138 (Sec. III fit model, 'delta = f - f138')",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Abstract; Table II row 'This work', column 134"
+   },
+   "origin": null,
+   "note": "total uncertainty (fit uncertainty combined with 0.7 MHz wavelength-meter uncertainty), Table I 'total uncertainty' column; abstract prints the same value; NOTE: Table I prints delta134 = 125.3 (fit 1.2, total 1.3) MHz, while the abstract, Table II and Table V (L+G column) print 124.3; both entered"
+  },
+  {
+   "id": "ba135.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024",
+   "species": "135Ba",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5d6p 3Do1"
+   ],
+   "value": 155.0,
+   "sigma": 1.5,
+   "unit": "MHz",
+   "printed": "155.0+-1.5 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "magnetic dipole constant a (Eq. 1, H = a h I.J + ...)",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Sec. II text 'The authors of Ref. [21] reported a and b coefficients of 5d6p 3Do1 as a135 = 155.0+-1.5 MHz, b135 = -2.4+-2.0 MHz, a137 = 172.9+-0.3 MHz, and b137 = -3.5+-0.6 MHz'"
+   },
+   "origin": "Grundevik, Gustavsson, Olsson, Olsson, Z. Phys. A 312, 1 (1983)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba135.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024",
+   "species": "135Ba",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5d6p 3Do1"
+   ],
+   "value": -2.4,
+   "sigma": 2.0,
+   "unit": "MHz",
+   "printed": "-2.4+-2.0 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "electric quadrupole constant b (Eq. 1)",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Sec. II text 'The authors of Ref. [21] reported a and b coefficients of 5d6p 3Do1 as a135 = 155.0+-1.5 MHz, b135 = -2.4+-2.0 MHz, a137 = 172.9+-0.3 MHz, and b137 = -3.5+-0.6 MHz'"
+   },
+   "origin": "Grundevik, Gustavsson, Olsson, Olsson, Z. Phys. A 312, 1 (1983)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba137.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024",
+   "species": "137Ba",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5d6p 3Do1"
+   ],
+   "value": 172.9,
+   "sigma": 0.3,
+   "unit": "MHz",
+   "printed": "172.9+-0.3 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "magnetic dipole constant a (Eq. 1, H = a h I.J + ...)",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Sec. II text 'The authors of Ref. [21] reported a and b coefficients of 5d6p 3Do1 as a135 = 155.0+-1.5 MHz, b135 = -2.4+-2.0 MHz, a137 = 172.9+-0.3 MHz, and b137 = -3.5+-0.6 MHz'"
+   },
+   "origin": "Grundevik, Gustavsson, Olsson, Olsson, Z. Phys. A 312, 1 (1983)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba137.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024",
+   "species": "137Ba",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "5d6p 3Do1"
+   ],
+   "value": -3.5,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "-3.5+-0.6 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "electric quadrupole constant b (Eq. 1)",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Sec. II text 'The authors of Ref. [21] reported a and b coefficients of 5d6p 3Do1 as a135 = 155.0+-1.5 MHz, b135 = -2.4+-2.0 MHz, a137 = 172.9+-0.3 MHz, and b137 = -3.5+-0.6 MHz'"
+   },
+   "origin": "Grundevik, Gustavsson, Olsson, Olsson, Z. Phys. A 312, 1 (1983)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba137.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024",
+   "species": "137Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1"
+   ],
+   "value": 215.0,
+   "sigma": 0.7,
+   "unit": "MHz",
+   "printed": "215.0+-0.7 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Table II, block 6s2 1S0-6s6p 1P1 (553.5 nm), row 'Bekk et al. [23]', column 137"
+   },
+   "origin": "Bekk et al., Z. Phys. A 291, 219 (1979)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba136.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024",
+   "species": "136Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1"
+   ],
+   "value": 128.9,
+   "sigma": 0.5,
+   "unit": "MHz",
+   "printed": "128.9+-0.5 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Table II, block 6s2 1S0-6s6p 1P1 (553.5 nm), row 'Bekk et al. [23]', column 136"
+   },
+   "origin": "Bekk et al., Z. Phys. A 291, 219 (1979)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024",
+   "species": "135Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1"
+   ],
+   "value": 260.9,
+   "sigma": 0.7,
+   "unit": "MHz",
+   "printed": "260.9+-0.7 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Table II, block 6s2 1S0-6s6p 1P1 (553.5 nm), row 'Bekk et al. [23]', column 135"
+   },
+   "origin": "Bekk et al., Z. Phys. A 291, 219 (1979)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba134.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024",
+   "species": "134Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1"
+   ],
+   "value": 143.0,
+   "sigma": 0.5,
+   "unit": "MHz",
+   "printed": "143.0+-0.5 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Table II, block 6s2 1S0-6s6p 1P1 (553.5 nm), row 'Bekk et al. [23]', column 134"
+   },
+   "origin": "Bekk et al., Z. Phys. A 291, 219 (1979)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba137.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024",
+   "species": "137Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s5d 3D1",
+    "5d6p 3D1"
+   ],
+   "value": 189.2,
+   "sigma": 1.0,
+   "unit": "MHz",
+   "printed": "189.2+-1.0 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Table II, block 5d6p 3D1-6s5d 3D1 (659.5 nm), row 'Grundevik et al. [21]', column 137"
+   },
+   "origin": "Grundevik, Gustavsson, Olsson, Olsson, Z. Phys. A 312, 1 (1983)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba136.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024",
+   "species": "136Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s5d 3D1",
+    "5d6p 3D1"
+   ],
+   "value": 112.9,
+   "sigma": 1.0,
+   "unit": "MHz",
+   "printed": "112.9+-1.0 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Table II, block 5d6p 3D1-6s5d 3D1 (659.5 nm), row 'Grundevik et al. [21]', column 136"
+   },
+   "origin": "Grundevik, Gustavsson, Olsson, Olsson, Z. Phys. A 312, 1 (1983)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba135.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024",
+   "species": "135Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s5d 3D1",
+    "5d6p 3D1"
+   ],
+   "value": 228.3,
+   "sigma": 1.0,
+   "unit": "MHz",
+   "printed": "228.3+-1.0 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Table II, block 5d6p 3D1-6s5d 3D1 (659.5 nm), row 'Grundevik et al. [21]', column 135"
+   },
+   "origin": "Grundevik, Gustavsson, Olsson, Olsson, Z. Phys. A 312, 1 (1983)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba134.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024",
+   "species": "134Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s5d 3D1",
+    "5d6p 3D1"
+   ],
+   "value": 125.0,
+   "sigma": 2.0,
+   "unit": "MHz",
+   "printed": "125.0+-2.0 MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5",
+   "source": {
+    "citation": "Choi, Lee, Yum, An, Phys. Rev. A 110, 032812 (2024)",
+    "identifier": "arXiv:2311.08954v3",
+    "locator": "Table II, block 5d6p 3D1-6s5d 3D1 (659.5 nm), row 'Grundevik et al. [21]', column 134"
+   },
+   "origin": "Grundevik, Gustavsson, Olsson, Olsson, Z. Phys. A 312, 1 (1983)",
+   "note": "quoted by a later paper"
+  },
+  {
+   "id": "ba.level_energy.6s5d_3d1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s5d 3D1"
+   ],
+   "value": 9033.966,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "9 033.966 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s5d 3D J=1"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s5d_3d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s5d 3D2"
+   ],
+   "value": 9215.501,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "9 215.501 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s5d 3D J=2"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s5d_3d3.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s5d 3D3"
+   ],
+   "value": 9596.533,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "9 596.533 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s5d 3D J=3"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s5d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s5d 1D2"
+   ],
+   "value": 11395.350,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "11 395.350 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s5d 1D J=2"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s6p_3p0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s6p 3P0"
+   ],
+   "value": 12266.024,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "12 266.024 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s6p 3P J=0"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s6p_3p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s6p 3P1"
+   ],
+   "value": 12636.623,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "12 636.623 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s6p 3P J=1"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s6p_3p2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s6p 3P2"
+   ],
+   "value": 13514.745,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "13 514.745 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s6p 3P J=2"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s6p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s6p 1P1"
+   ],
+   "value": 18060.261,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "18 060.261 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s6p 1P J=1"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.5d2_3f2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "5d2 3F2"
+   ],
+   "value": 20934.035,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "20 934.035 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 5d2 3F J=2"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation; configuration 5d2 (pdftotext places it on the multiplicity line)"
+  },
+  {
+   "id": "ba.level_energy.5d6p_3d1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "5d6p 3D1"
+   ],
+   "value": 24192.033,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "24 192.033 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 5d6p 3D J=1"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.5d6p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "5d6p 1P1"
+   ],
+   "value": 28554.221,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "28 554.221 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 5d6p 1P J=1"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s7s_3s1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s7s 3S1"
+   ],
+   "value": 26160.293,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "26 160.293 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s7s 3S J=1"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s7s_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s7s 1S0"
+   ],
+   "value": 28230.231,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "28 230.231 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s7s 1S J=0"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s6d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s6d 1D2"
+   ],
+   "value": 30236.826,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "30 236.826 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s6d 1D J=2"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s6d_3d1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s6d 3D1"
+   ],
+   "value": 30695.617,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "30 695.617 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s6d 3D J=1"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s6d_3d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s6d 3D2"
+   ],
+   "value": 30750.672,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "30 750.672 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s6d 3D J=2"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s6d_3d3.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s6d 3D3"
+   ],
+   "value": 30818.115,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "30 818.115 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s6d 3D J=3"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s7p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s7p 1P1"
+   ],
+   "value": 32547.033,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "32 547.033 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s7p 1P J=1"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s8s_3s1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s8s 3S1"
+   ],
+   "value": 33905.358,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "33 905.358 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s8s 3S J=1"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s8s_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s8s 1S0"
+   ],
+   "value": 34371.002,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "34 371.002 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s8s 1S J=0"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s7d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s7d 1D2"
+   ],
+   "value": 35762.187,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "35 762.187 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s7d 1D J=2"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s8p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s8p 1P1"
+   ],
+   "value": 35892.465,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "35 892.465 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s8p 1P J=1"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s9s_3s1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s9s 3S1"
+   ],
+   "value": 36902.670,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "36 902.670 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s9s 3S J=1"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s9s_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s9s 1S0"
+   ],
+   "value": 37234.20,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "37 234.20 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s9s 1S J=0"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s8d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s8d 1D2"
+   ],
+   "value": 37435.176,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "37 435.176 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s8d 1D J=2"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s9p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s9p 1P1"
+   ],
+   "value": 37775.28,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "37 775.28 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s9p 1P J=1"
+   },
+   "origin": "J. A. Armstrong, J. J. Wynne, P. Esherick, J. Opt. Soc. Am. 69, 211 (1979)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 6; typical uncertainty about 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation; 6s9p 1P1 printed below 6s9p 3P1 in energy (37 775.28 vs 37 936.87 cm-1), as in the table"
+  },
+  {
+   "id": "ba.level_energy.6s10s_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s10s 1S0"
+   ],
+   "value": 38663.8,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "38 663.8 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s10s 1S J=0"
+   },
+   "origin": "J. Lu, C. J. Dai, C. Q. Li, X. H. Xu, Z. D. Liu, J. C. Tang, J. Quant. Spectrosc. Radiat. Transf. 61, 339 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 8; no uncertainty stated in compilation text; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s10p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s10p 1P1"
+   ],
+   "value": 39311.95,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "39 311.95 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s10p 1P J=1"
+   },
+   "origin": "J. A. Armstrong, J. J. Wynne, P. Esherick, J. Opt. Soc. Am. 69, 211 (1979)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 6; typical uncertainty about 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s9d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s9d 1D2"
+   ],
+   "value": 39335.003,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "39 335.003 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s9d 1D J=2"
+   },
+   "origin": "H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 2; hollow-cathode FT emission; compilation text: SD of measured minus Ritz wavenumbers 0.002 cm-1 for ~300 lines; no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s11s_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s11s 1S0"
+   ],
+   "value": 39671.85,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "39 671.85 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s11s 1S J=0"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s11p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s11p 1P1"
+   ],
+   "value": 39982.14,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "39 982.14 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s11p 1P J=1"
+   },
+   "origin": "J. A. Armstrong, J. J. Wynne, P. Esherick, J. Opt. Soc. Am. 69, 211 (1979)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 6; typical uncertainty about 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s10d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s10d 1D2"
+   ],
+   "value": 39998.35,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "39 998.35 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s10d 1D J=2"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s12s_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s12s 1S0"
+   ],
+   "value": 40233.75,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "40 233.75 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s12s 1S J=0"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s12p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s12p 1P1"
+   ],
+   "value": 40428.68,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "40 428.68 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s12p 1P J=1"
+   },
+   "origin": "J. A. Armstrong, J. J. Wynne, P. Esherick, J. Opt. Soc. Am. 69, 211 (1979)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 6; typical uncertainty about 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s11d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s11d 1D2"
+   ],
+   "value": 40483.59,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "40 483.59 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s11d 1D J=2"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s13s_3s1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s13s 3S1"
+   ],
+   "value": 40569.01,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "40 569.01 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s13s 3S J=1"
+   },
+   "origin": "P. Camus, M. Dieulin, A. El Himdy, Phys. Rev. A 26, 379 (1982)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 5; J=1 levels corrected upward by 0.03 cm-1 and J=3,4,5 by 0.02 cm-1 by the compiler; averaged estimated uncertainty 0.10 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s13s_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s13s 1S0"
+   ],
+   "value": 40618.20,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "40 618.20 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s13s 1S J=0"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s13p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s13p 1P1"
+   ],
+   "value": 40765.23,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "40 765.23 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s13p 1P J=1"
+   },
+   "origin": "J. A. Armstrong, J. J. Wynne, P. Esherick, J. Opt. Soc. Am. 69, 211 (1979)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 6; typical uncertainty about 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s12d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s12d 1D2"
+   ],
+   "value": 40781.43,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "40 781.43 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s12d 1D J=2"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s14s_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s14s 1S0"
+   ],
+   "value": 40891.57,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "40 891.57 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s14s 1S J=0"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s13d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s13d 1D2"
+   ],
+   "value": 41007.72,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 007.72 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s13d 1D J=2"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s15s_3s1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s15s 3S1"
+   ],
+   "value": 41082.25,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 082.25 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s15s 3S J=1"
+   },
+   "origin": "P. Camus, M. Dieulin, A. El Himdy, Phys. Rev. A 26, 379 (1982)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 5; J=1 levels corrected upward by 0.03 cm-1 and J=3,4,5 by 0.02 cm-1 by the compiler; averaged estimated uncertainty 0.10 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s15s_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s15s 1S0"
+   ],
+   "value": 41093.00,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 093.00 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s15s 1S J=0"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s15d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s15d 1D2"
+   ],
+   "value": 41315.49,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 315.49 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s15d 1D J=2"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s15p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s15p 1P1"
+   ],
+   "value": 41183.60,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 183.60 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s15p 1P J=1"
+   },
+   "origin": "J. A. Armstrong, J. J. Wynne, P. Esherick, J. Opt. Soc. Am. 69, 211 (1979)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 6; typical uncertainty about 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s17s_3s1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s17s 3S1"
+   ],
+   "value": 41356.24,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 356.24 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s17s 3S J=1"
+   },
+   "origin": "P. Camus, M. Dieulin, A. El Himdy, Phys. Rev. A 26, 379 (1982)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 5; J=1 levels corrected upward by 0.03 cm-1 and J=3,4,5 by 0.02 cm-1 by the compiler; averaged estimated uncertainty 0.10 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s17s_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s17s 1S0"
+   ],
+   "value": 41362.31,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 362.31 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s17s 1S J=0"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s17p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s17p 1P1"
+   ],
+   "value": 41411.04,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 411.04 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s17p 1P J=1"
+   },
+   "origin": "J. A. Armstrong, J. J. Wynne, P. Esherick, J. Opt. Soc. Am. 69, 211 (1979)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 6; typical uncertainty about 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s17d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s17d 1D2"
+   ],
+   "value": 41500.00,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 500.00 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s17d 1D J=2"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s19s_3s1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s19s 3S1"
+   ],
+   "value": 41527.15,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 527.15 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s19s 3S J=1"
+   },
+   "origin": "P. Camus, M. Dieulin, A. El Himdy, Phys. Rev. A 26, 379 (1982)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 5; J=1 levels corrected upward by 0.03 cm-1 and J=3,4,5 by 0.02 cm-1 by the compiler; averaged estimated uncertainty 0.10 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s19s_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s19s 1S0"
+   ],
+   "value": 41535.25,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 535.25 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s19s 1S J=0"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s19p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s19p 1P1"
+   ],
+   "value": 41562.24,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 562.24 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s19p 1P J=1"
+   },
+   "origin": "J. A. Armstrong, J. J. Wynne, P. Esherick, J. Opt. Soc. Am. 69, 211 (1979)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 6; typical uncertainty about 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s19d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s19d 1D2"
+   ],
+   "value": 41622.38,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 622.38 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s19d 1D J=2"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s21s_3s1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s21s 3S1"
+   ],
+   "value": 41642.79,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 642.79 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s21s 3S J=1"
+   },
+   "origin": "P. Camus, M. Dieulin, A. El Himdy, Phys. Rev. A 26, 379 (1982)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 5; J=1 levels corrected upward by 0.03 cm-1 and J=3,4,5 by 0.02 cm-1 by the compiler; averaged estimated uncertainty 0.10 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s21s_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s21s 1S0"
+   ],
+   "value": 41646.28,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 646.28 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s21s 1S J=0"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s21p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s21p 1P1"
+   ],
+   "value": 41664.66,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 664.66 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s21p 1P J=1"
+   },
+   "origin": "J. A. Armstrong, J. J. Wynne, P. Esherick, J. Opt. Soc. Am. 69, 211 (1979)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 6; typical uncertainty about 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s21d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s21d 1D2"
+   ],
+   "value": 41707.16,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 707.16 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s21d 1D J=2"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s23s_3s1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s23s 3S1"
+   ],
+   "value": 41721.96,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 721.96 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s23s 3S J=1"
+   },
+   "origin": "P. Camus, M. Dieulin, A. El Himdy, Phys. Rev. A 26, 379 (1982)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 5; J=1 levels corrected upward by 0.03 cm-1 and J=3,4,5 by 0.02 cm-1 by the compiler; averaged estimated uncertainty 0.10 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s23s_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s23s 1S0"
+   ],
+   "value": 41724.40,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 724.40 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s23s 1S J=0"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s23p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s23p 1P1"
+   ],
+   "value": 41736.80,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 736.80 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s23p 1P J=1"
+   },
+   "origin": "J. A. Armstrong, J. J. Wynne, P. Esherick, J. Opt. Soc. Am. 69, 211 (1979)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 6; typical uncertainty about 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s23d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s23d 1D2"
+   ],
+   "value": 41768.20,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 768.20 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s23d 1D J=2"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s25s_3s1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s25s 3S1"
+   ],
+   "value": 41779.37,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 779.37 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s25s 3S J=1"
+   },
+   "origin": "P. Camus, M. Dieulin, A. El Himdy, Phys. Rev. A 26, 379 (1982)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 5; J=1 levels corrected upward by 0.03 cm-1 and J=3,4,5 by 0.02 cm-1 by the compiler; averaged estimated uncertainty 0.10 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s25s_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s25s 1S0"
+   ],
+   "value": 41781.18,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 781.18 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s25s 1S J=0"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s25p_1p1.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s25p 1P1"
+   ],
+   "value": 41789.99,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 789.99 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s25p 1P J=1"
+   },
+   "origin": "J. A. Armstrong, J. J. Wynne, P. Esherick, J. Opt. Soc. Am. 69, 211 (1979)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 6; typical uncertainty about 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.level_energy.6s25d_1d2.curry2004",
+   "species": "Ba",
+   "quantity": "level_energy",
+   "states": [
+    "6s25d 1D2"
+   ],
+   "value": 41813.54,
+   "sigma": null,
+   "unit": "cm^-1",
+   "printed": "41 813.54 cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 1 (Energy levels of neutral Ba), row 6s25d 1D J=2"
+   },
+   "origin": "J. R. Rubbmark, S. A. Borgstrom, K. Bockasten, J. Phys. B 10, 421 (1977)",
+   "note": "compiled level value (natural Ba); Table 1 reference(s) 4; levels shifted +0.010 cm-1 by the compiler for consistency with Karlsson and Litzen; average uncertainty relative to 6s6p 1P1 0.1 cm-1 (compilation text); no per-level uncertainty printed; quoted by a later compilation"
+  },
+  {
+   "id": "ba.ionization_energy.6s2_1s0.curry2004",
+   "species": "Ba",
+   "quantity": "ionization_energy",
+   "states": [
+    "6s2 1S0",
+    "Ba+ 6s 2S1/2"
+   ],
+   "value": 42034.910,
+   "sigma": 0.01,
+   "unit": "cm^-1",
+   "printed": "42 034.910(10) cm^-1",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 5, row Ba, limit 6s 2S1/2, column Energy/cm-1 '42 034.910(10)'; Sec. 2 text"
+   },
+   "origin": "B. H. Post, W. Vassen, W. Hogervorst, M. Aymar, O. Robaux, J. Phys. B 18, 187 (1985); refined by H. Karlsson and U. Litzen, Phys. Scr. 60, 321 (1999)",
+   "note": "quoted by a later compilation; Post et al. measured 6snp 3P0 (n>11) levels from 6s5d 3D1 with MQDT analysis; Karlsson and Litzen's new 6s5d 3D1 level value refined it; same row gives 5.211 664 1(12) eV"
+  },
+  {
+   "id": "ba.ionization_energy.6s2_1s0.curry2004.ev",
+   "species": "Ba",
+   "quantity": "ionization_energy",
+   "states": [
+    "6s2 1S0",
+    "Ba+ 6s 2S1/2"
+   ],
+   "value": 5.2116641,
+   "sigma": 1.2e-06,
+   "unit": "eV",
+   "printed": "5.211 664 1(12) eV",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": null,
+   "source": {
+    "citation": "J. J. Curry, J. Phys. Chem. Ref. Data 33, 725 (2004)",
+    "identifier": "doi:10.1063/1.1643404",
+    "locator": "Table 5, row Ba, column Energy/eV '5.211 664 1(12)'"
+   },
+   "origin": null,
+   "note": "unit conversion of the cm^-1 value with 1 cm-1 = 1.239 841 857(49)e-4 eV (Table 5 footnote b)"
+  },
+  {
+   "id": "ba.decay_rate.6s2_1s0-6s6p_1p1.klose2002",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 1P1",
+    "6s2 1S0"
+   ],
+   "value": 1.19E+0,
+   "sigma": null,
+   "unit": "10^8 s^-1",
+   "printed": "1.19E+0 x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Einstein A_ki (upper k to lower i), upper level listed first; cell printed in E notation in units of 10^8 s^-1",
+   "source": {
+    "citation": "Klose, Fuhr, Wiese, J. Phys. Chem. Ref. Data 31, 217 (2002)",
+    "identifier": "doi:10.1063/1.1448482",
+    "locator": "Table 'Ba I: Allowed Transitions', No. 1, line 6s2 1S0 - 6s6p 1P1, column A_ki, Source 10"
+   },
+   "origin": "F. M. Kelly and M. S. Mathur, Can. J. Phys. 55, 83 (1977)",
+   "note": "evaluated (compiled) value; accuracy class A+ (A: uncertainties within 3%); Table 'Ba I: Allowed Transitions' also lists f_ik = 1.64E+0; normalized to lifetime data per compilation text The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept. The second reader found this accuracy statement, which is not used as sigma: A+ (legend lists A: within 3%; A+ symbol not separately defined in extracted legend) (Table, column Acc., same row; List of Symbols)."
+  },
+  {
+   "id": "ba.decay_rate.6s2_1s0-5d6p_3d1.klose2002",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "5d6p 3D1",
+    "6s2 1S0"
+   ],
+   "value": 1.5E-2,
+   "sigma": null,
+   "unit": "10^8 s^-1",
+   "printed": "1.5E-2 x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Einstein A_ki (upper k to lower i), upper level listed first; cell printed in E notation in units of 10^8 s^-1",
+   "source": {
+    "citation": "Klose, Fuhr, Wiese, J. Phys. Chem. Ref. Data 31, 217 (2002)",
+    "identifier": "doi:10.1063/1.1448482",
+    "locator": "Table 'Ba I: Allowed Transitions', No. 2, line 6s2 1S0 - 5d6p 3D1, column A_ki, Source 3,6"
+   },
+   "origin": "S. Niggli and M. C. E. Huber, Phys. Rev. A 39, 3924 (1989); G. Garcia and J. Campos, J. Quant. Spectrosc. Radiat. Transfer 42, 567 (1989)",
+   "note": "evaluated (compiled) value; accuracy class B (uncertainties within 10%); Table 'Ba I: Allowed Transitions' also lists f_ik = 1.1E-2; normalized to lifetime data per compilation text The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept. The second reader found this accuracy statement, which is not used as sigma: B (uncertainties within 10%) (Table, column Acc., same row; List of Symbols)."
+  },
+  {
+   "id": "ba.decay_rate.6s2_1s0-5d6p_1p1.klose2002",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "5d6p 1P1",
+    "6s2 1S0"
+   ],
+   "value": 3.5E-1,
+   "sigma": null,
+   "unit": "10^8 s^-1",
+   "printed": "3.5E-1 x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Einstein A_ki (upper k to lower i), upper level listed first; cell printed in E notation in units of 10^8 s^-1",
+   "source": {
+    "citation": "Klose, Fuhr, Wiese, J. Phys. Chem. Ref. Data 31, 217 (2002)",
+    "identifier": "doi:10.1063/1.1448482",
+    "locator": "Table 'Ba I: Allowed Transitions', No. 4, line 6s2 1S0 - 5d6p 1P1, column A_ki, Source 3"
+   },
+   "origin": "S. Niggli and M. C. E. Huber, Phys. Rev. A 39, 3924 (1989)",
+   "note": "evaluated (compiled) value; accuracy class B (uncertainties within 10%); Table 'Ba I: Allowed Transitions' also lists f_ik = 1.9E-1; normalized to lifetime data per compilation text The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept. The second reader found this accuracy statement, which is not used as sigma: B (uncertainties within 10%) (Table, column Acc., same row; List of Symbols)."
+  },
+  {
+   "id": "ba.decay_rate.6s5d_3d2-6s6p_1p1.klose2002",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 1P1",
+    "6s5d 3D2"
+   ],
+   "value": 1.1E-3,
+   "sigma": null,
+   "unit": "10^8 s^-1",
+   "printed": "1.1E-3 x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Einstein A_ki (upper k to lower i), upper level listed first; cell printed in E notation in units of 10^8 s^-1",
+   "source": {
+    "citation": "Klose, Fuhr, Wiese, J. Phys. Chem. Ref. Data 31, 217 (2002)",
+    "identifier": "doi:10.1063/1.1448482",
+    "locator": "Table 'Ba I: Allowed Transitions', No. 49, line 6s5d 3D2 - 6s6p 1P1, column A_ki, Source 5"
+   },
+   "origin": "A. Bizzarri and M. C. E. Huber, Phys. Rev. A 42, 5422 (1990)",
+   "note": "evaluated (compiled) value; accuracy class C (uncertainties within 25%); Table 'Ba I: Allowed Transitions' also lists f_ik = 1.3E-3; normalized to lifetime data per compilation text The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept. The second reader found this accuracy statement, which is not used as sigma: C (uncertainties within 25%) (Table, column Acc., same row; List of Symbols)."
+  },
+  {
+   "id": "ba.decay_rate.6s5d_3d1-6s6p_1p1.klose2002",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 1P1",
+    "6s5d 3D1"
+   ],
+   "value": 3.1E-5,
+   "sigma": null,
+   "unit": "10^8 s^-1",
+   "printed": "3.1E-5 x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Einstein A_ki (upper k to lower i), upper level listed first; cell printed in E notation in units of 10^8 s^-1",
+   "source": {
+    "citation": "Klose, Fuhr, Wiese, J. Phys. Chem. Ref. Data 31, 217 (2002)",
+    "identifier": "doi:10.1063/1.1448482",
+    "locator": "Table 'Ba I: Allowed Transitions', No. 49, line 6s5d 3D1 - 6s6p 1P1, column A_ki, Source 5"
+   },
+   "origin": "A. Bizzarri and M. C. E. Huber, Phys. Rev. A 42, 5422 (1990)",
+   "note": "evaluated (compiled) value; accuracy class D+ (D: uncertainties within 50%); Table 'Ba I: Allowed Transitions' also lists f_ik = 5.7E-5; normalized to lifetime data per compilation text The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept. The second reader found this accuracy statement, which is not used as sigma: D+ (D: within 50%; D+ not separately defined) (Table, column Acc., same row; List of Symbols)."
+  },
+  {
+   "id": "ba.decay_rate.6s5d_1d2-6s6p_1p1.klose2002",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "6s6p 1P1",
+    "6s5d 1D2"
+   ],
+   "value": 2.5E-3,
+   "sigma": null,
+   "unit": "10^8 s^-1",
+   "printed": "2.5E-3 x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Einstein A_ki (upper k to lower i), upper level listed first; cell printed in E notation in units of 10^8 s^-1",
+   "source": {
+    "citation": "Klose, Fuhr, Wiese, J. Phys. Chem. Ref. Data 31, 217 (2002)",
+    "identifier": "doi:10.1063/1.1448482",
+    "locator": "Table 'Ba I: Allowed Transitions', No. 55, line 6s5d 1D2 - 6s6p 1P1, column A_ki, Source 5"
+   },
+   "origin": "A. Bizzarri and M. C. E. Huber, Phys. Rev. A 42, 5422 (1990)",
+   "note": "evaluated (compiled) value; accuracy class B (uncertainties within 10%); Table 'Ba I: Allowed Transitions' also lists f_ik = 5.1E-3; normalized to lifetime data per compilation text The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept. The second reader found this accuracy statement, which is not used as sigma: B (uncertainties within 10%) (Table, column Acc., same row; List of Symbols)."
+  },
+  {
+   "id": "ba.decay_rate.6s5d_3d1-5d6p_3d1.klose2002",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "5d6p 3D1",
+    "6s5d 3D1"
+   ],
+   "value": 3.8E-1,
+   "sigma": null,
+   "unit": "10^8 s^-1",
+   "printed": "3.8E-1 x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Einstein A_ki (upper k to lower i), upper level listed first; cell printed in E notation in units of 10^8 s^-1",
+   "source": {
+    "citation": "Klose, Fuhr, Wiese, J. Phys. Chem. Ref. Data 31, 217 (2002)",
+    "identifier": "doi:10.1063/1.1448482",
+    "locator": "Table 'Ba I: Allowed Transitions', No. 52, line 6s5d 3D1 - 5d6p 3D1, column A_ki, Source 3,6"
+   },
+   "origin": "S. Niggli and M. C. E. Huber, Phys. Rev. A 39, 3924 (1989); G. Garcia and J. Campos, J. Quant. Spectrosc. Radiat. Transfer 42, 567 (1989)",
+   "note": "evaluated (compiled) value; accuracy class B+ (B: uncertainties within 10%); Table 'Ba I: Allowed Transitions' also lists f_ik = 2.5E-1; normalized to lifetime data per compilation text The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept. The second reader found this accuracy statement, which is not used as sigma: B+ (B: within 10%; B+ not separately defined) (Table, column Acc., same row; List of Symbols)."
+  },
+  {
+   "id": "ba.decay_rate.6s5d_3d2-5d6p_3d1.klose2002",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "5d6p 3D1",
+    "6s5d 3D2"
+   ],
+   "value": 1.89E-1,
+   "sigma": null,
+   "unit": "10^8 s^-1",
+   "printed": "1.89E-1 x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Einstein A_ki (upper k to lower i), upper level listed first; cell printed in E notation in units of 10^8 s^-1",
+   "source": {
+    "citation": "Klose, Fuhr, Wiese, J. Phys. Chem. Ref. Data 31, 217 (2002)",
+    "identifier": "doi:10.1063/1.1448482",
+    "locator": "Table 'Ba I: Allowed Transitions', No. 52, line 6s5d 3D2 - 5d6p 3D1, column A_ki, Source 3,6"
+   },
+   "origin": "S. Niggli and M. C. E. Huber, Phys. Rev. A 39, 3924 (1989); G. Garcia and J. Campos, J. Quant. Spectrosc. Radiat. Transfer 42, 567 (1989)",
+   "note": "evaluated (compiled) value; accuracy class B+ (B: uncertainties within 10%); Table 'Ba I: Allowed Transitions' also lists f_ik = 7.58E-2; normalized to lifetime data per compilation text The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept. The second reader found this accuracy statement, which is not used as sigma: B+ (B: within 10%; B+ not separately defined) (Table, column Acc., same row; List of Symbols)."
+  },
+  {
+   "id": "ba.decay_rate.6s5d_1d2-5d6p_1p1.klose2002",
+   "species": "Ba",
+   "quantity": "decay_rate",
+   "states": [
+    "5d6p 1P1",
+    "6s5d 1D2"
+   ],
+   "value": 4.5E-1,
+   "sigma": null,
+   "unit": "10^8 s^-1",
+   "printed": "4.5E-1 x10^8 s^-1",
+   "sigma_printed": null,
+   "kind": "derived",
+   "theory_input": false,
+   "conditions": null,
+   "convention": "Einstein A_ki (upper k to lower i), upper level listed first; cell printed in E notation in units of 10^8 s^-1",
+   "source": {
+    "citation": "Klose, Fuhr, Wiese, J. Phys. Chem. Ref. Data 31, 217 (2002)",
+    "identifier": "doi:10.1063/1.1448482",
+    "locator": "Table 'Ba I: Allowed Transitions', No. 60, line 6s5d 1D2 - 5d6p 1P1, column A_ki, Source 3"
+   },
+   "origin": "S. Niggli and M. C. E. Huber, Phys. Rev. A 39, 3924 (1989)",
+   "note": "evaluated (compiled) value; accuracy class B (uncertainties within 10%); Table 'Ba I: Allowed Transitions' also lists f_ik = 1.4E-1; normalized to lifetime data per compilation text The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept. The second reader found this accuracy statement, which is not used as sigma: B (uncertainties within 10%) (Table, column Acc., same row; List of Symbols)."
+  },
+  {
+   "id": "ba137.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978",
+   "species": "137Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1"
+   ],
+   "value": 215.0,
+   "sigma": 0.7,
+   "unit": "MHz",
+   "printed": "215.0(7) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba)",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 2 (p. 17), row 137, column Delta nu"
+   },
+   "origin": null,
+   "note": "for odd isotopes the hyperfine-free centroid; scanned report, digits checked on page image; Choi et al. 2024 quote the same numbers as Bekk et al. 1979"
+  },
+  {
+   "id": "ba136.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978",
+   "species": "136Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1"
+   ],
+   "value": 128.9,
+   "sigma": 0.5,
+   "unit": "MHz",
+   "printed": "128.9(5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba)",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 2 (p. 17), row 136, column Delta nu"
+   },
+   "origin": null,
+   "note": "for odd isotopes the hyperfine-free centroid; scanned report, digits checked on page image; Choi et al. 2024 quote the same numbers as Bekk et al. 1979"
+  },
+  {
+   "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978",
+   "species": "135Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1"
+   ],
+   "value": 260.9,
+   "sigma": 0.7,
+   "unit": "MHz",
+   "printed": "260.9(7) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba)",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 2 (p. 17), row 135, column Delta nu"
+   },
+   "origin": null,
+   "note": "for odd isotopes the hyperfine-free centroid; scanned report, digits checked on page image; Choi et al. 2024 quote the same numbers as Bekk et al. 1979"
+  },
+  {
+   "id": "ba134.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978",
+   "species": "134Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1"
+   ],
+   "value": 143.0,
+   "sigma": 0.5,
+   "unit": "MHz",
+   "printed": "143.0(5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba)",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 2 (p. 17), row 134, column Delta nu"
+   },
+   "origin": null,
+   "note": "for odd isotopes the hyperfine-free centroid; scanned report, digits checked on page image; Choi et al. 2024 quote the same numbers as Bekk et al. 1979"
+  },
+  {
+   "id": "ba137.hyperfine_constant.6s6p_1p1_a.nowicki1978",
+   "species": "137Ba",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6s6p 1P1"
+   ],
+   "value": -109.8,
+   "sigma": 0.5,
+   "unit": "MHz",
+   "printed": "-109.8(5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "magnetic dipole constant A",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 2 (p. 17), row 137, column A"
+   },
+   "origin": null,
+   "note": "fitted to the measured hyperfine components of Tab. 1; scanned report, digits checked on page image"
+  },
+  {
+   "id": "ba137.hyperfine_constant.6s6p_1p1_b.nowicki1978",
+   "species": "137Ba",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6s6p 1P1"
+   ],
+   "value": 49.7,
+   "sigma": 0.5,
+   "unit": "MHz",
+   "printed": "49.7(5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "electric quadrupole constant B",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 2 (p. 17), row 137, column B"
+   },
+   "origin": null,
+   "note": "fitted to the measured hyperfine components of Tab. 1; scanned report, digits checked on page image"
+  },
+  {
+   "id": "ba135.hyperfine_constant.6s6p_1p1_a.nowicki1978",
+   "species": "135Ba",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6s6p 1P1"
+   ],
+   "value": -98.3,
+   "sigma": 0.5,
+   "unit": "MHz",
+   "printed": "-98.3(5) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "magnetic dipole constant A",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 2 (p. 17), row 135, column A"
+   },
+   "origin": null,
+   "note": "fitted to the measured hyperfine components of Tab. 1; scanned report, digits checked on page image"
+  },
+  {
+   "id": "ba135.hyperfine_constant.6s6p_1p1_b.nowicki1978",
+   "species": "135Ba",
+   "quantity": "hyperfine_constant",
+   "states": [
+    "6s6p 1P1"
+   ],
+   "value": 32.5,
+   "sigma": 0.4,
+   "unit": "MHz",
+   "printed": "32.5(4) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "electric quadrupole constant B",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 2 (p. 17), row 135, column B"
+   },
+   "origin": null,
+   "note": "fitted to the measured hyperfine components of Tab. 1; scanned report, digits checked on page image"
+  },
+  {
+   "id": "ba137.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.nowicki1978",
+   "species": "137Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1 F=3/2"
+   ],
+   "value": 275.1,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "275.1(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba); hyperfine component position (isotope shift plus hyperfine shift)",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 1 (p. 16), row A=137 F=3/2, column Delta nu"
+   },
+   "origin": null,
+   "note": "scanned report, digits checked on page image"
+  },
+  {
+   "id": "ba137.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.baird.nowicki1978",
+   "species": "137Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1 F=3/2"
+   ],
+   "value": 274.5,
+   "sigma": 0.9,
+   "unit": "MHz",
+   "printed": "274.5(9) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba); hyperfine component position",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 1 (p. 16), row A=137 F=3/2, column 'From other authors' (Oxford, footnote b)"
+   },
+   "origin": "Baird, Brambley, Burnett, Stacey, Warrington, Woodgate (Oxford), to be published (private communication), as cited in KfK 2464",
+   "note": "quoted by a later document"
+  },
+  {
+   "id": "ba137.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.nowicki1978",
+   "species": "137Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1 F=1/2"
+   ],
+   "value": 551.5,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "551.5(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba); hyperfine component position (isotope shift plus hyperfine shift)",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 1 (p. 16), row A=137 F=1/2, column Delta nu"
+   },
+   "origin": null,
+   "note": "scanned report, digits checked on page image"
+  },
+  {
+   "id": "ba137.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.baird.nowicki1978",
+   "species": "137Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1 F=1/2"
+   ],
+   "value": 550.2,
+   "sigma": 1.1,
+   "unit": "MHz",
+   "printed": "550.2(11) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba); hyperfine component position",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 1 (p. 16), row A=137 F=1/2, column 'From other authors' (Oxford, footnote b)"
+   },
+   "origin": "Baird, Brambley, Burnett, Stacey, Warrington, Woodgate (Oxford), to be published (private communication), as cited in KfK 2464",
+   "note": "quoted by a later document"
+  },
+  {
+   "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.nowicki1978",
+   "species": "135Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1 F=5/2"
+   ],
+   "value": 121.6,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "121.6(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba); hyperfine component position (isotope shift plus hyperfine shift)",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 1 (p. 16), row A=135 F=5/2, column Delta nu"
+   },
+   "origin": null,
+   "note": "scanned report, digits checked on page image"
+  },
+  {
+   "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.baird.nowicki1978",
+   "species": "135Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1 F=5/2"
+   ],
+   "value": 120.1,
+   "sigma": 0.7,
+   "unit": "MHz",
+   "printed": "120.1(7) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba); hyperfine component position",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 1 (p. 16), row A=135 F=5/2, column 'From other authors' (Oxford, footnote b)"
+   },
+   "origin": "Baird, Brambley, Burnett, Stacey, Warrington, Woodgate (Oxford), to be published (private communication), as cited in KfK 2464",
+   "note": "quoted by a later document"
+  },
+  {
+   "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.nowicki1978",
+   "species": "135Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1 F=3/2"
+   ],
+   "value": 326.6,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "326.6(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba); hyperfine component position (isotope shift plus hyperfine shift)",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 1 (p. 16), row A=135 F=3/2, column Delta nu"
+   },
+   "origin": null,
+   "note": "scanned report, digits checked on page image"
+  },
+  {
+   "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.baird.nowicki1978",
+   "species": "135Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1 F=3/2"
+   ],
+   "value": 324.2,
+   "sigma": 0.8,
+   "unit": "MHz",
+   "printed": "324.2(8) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba); hyperfine component position",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 1 (p. 16), row A=135 F=3/2, column 'From other authors' (Oxford, footnote b)"
+   },
+   "origin": "Baird, Brambley, Burnett, Stacey, Warrington, Woodgate (Oxford), to be published (private communication), as cited in KfK 2464",
+   "note": "quoted by a later document"
+  },
+  {
+   "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.nowicki1978",
+   "species": "135Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1 F=1/2"
+   ],
+   "value": 547.2,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "547.2(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba); hyperfine component position (isotope shift plus hyperfine shift)",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 1 (p. 16), row A=135 F=1/2, column Delta nu"
+   },
+   "origin": null,
+   "note": "scanned report, digits checked on page image"
+  },
+  {
+   "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.baird.nowicki1978",
+   "species": "135Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1 F=1/2"
+   ],
+   "value": 543.5,
+   "sigma": 1.0,
+   "unit": "MHz",
+   "printed": "543.5(10) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba); hyperfine component position",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 1 (p. 16), row A=135 F=1/2, column 'From other authors' (Oxford, footnote b)"
+   },
+   "origin": "Baird, Brambley, Burnett, Stacey, Warrington, Woodgate (Oxford), to be published (private communication), as cited in KfK 2464",
+   "note": "quoted by a later document"
+  },
+  {
+   "id": "ba136.isotope_shift.6s2_1s0-6s6p_1p1.baird.nowicki1978",
+   "species": "136Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1"
+   ],
+   "value": 127.5,
+   "sigma": 1.3,
+   "unit": "MHz",
+   "printed": "127.5(13) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba)",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 1 (p. 16), row A=136, column 'From other authors' (Oxford, footnote b)"
+   },
+   "origin": "Baird, Brambley, Burnett, Stacey, Warrington, Woodgate (Oxford), to be published (private communication), as cited in KfK 2464",
+   "note": "quoted by a later document"
+  },
+  {
+   "id": "ba134.isotope_shift.6s2_1s0-6s6p_1p1.baird.nowicki1978",
+   "species": "134Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1"
+   ],
+   "value": 142.8,
+   "sigma": 1.2,
+   "unit": "MHz",
+   "printed": "142.8(12) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba)",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 1 (p. 16), row A=134, column 'From other authors' (Oxford, footnote b)"
+   },
+   "origin": "Baird, Brambley, Burnett, Stacey, Warrington, Woodgate (Oxford), to be published (private communication), as cited in KfK 2464",
+   "note": "quoted by a later document"
+  },
+  {
+   "id": "ba137.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.baird.nowicki1978",
+   "species": "137Ba",
+   "quantity": "isotope_shift",
+   "states": [
+    "6s2 1S0",
+    "6s6p 1P1 F=5/2"
+   ],
+   "value": 63.0,
+   "sigma": 0.6,
+   "unit": "MHz",
+   "printed": "63.0(6) MHz",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba); hyperfine component position",
+   "source": {
+    "citation": "Nowicki, Bekk, Goering, Hanser, Rebel, Schatz, report KfK 2464, Kernforschungszentrum Karlsruhe (1978)",
+    "identifier": "https://publikationen.bibliothek.kit.edu/270012347/3811830",
+    "locator": "Tab. 1 (p. 16), row A=137 F=5/2, column 'From other authors' (Oxford, footnote b)"
+   },
+   "origin": "Baird, Brambley, Burnett, Stacey, Warrington, Woodgate (Oxford), to be published (private communication), as cited in KfK 2464",
+   "note": "quoted by a later document; the report's own value in the same row is printed with an illegible leading character ('62.8(6)' with a smudge before it) and is not entered"
+  },
+  {
+   "id": "ba.polarizability.6s2_1s0.schwartz1974",
+   "species": "Ba",
+   "quantity": "polarizability",
+   "states": [
+    "6s2 1S0"
+   ],
+   "value": 268,
+   "sigma": 22,
+   "unit": "a.u.",
+   "printed": "268(22) au",
+   "sigma_printed": null,
+   "kind": "measured",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "static scalar dipole polarizability, atomic units",
+   "source": {
+    "citation": "Sahoo and Das, arXiv:0801.0295 (2008), 'Electron correlation effects in the dipole polarizabilities of the ground states of Be, Mg, Ca, Sr, Ba and Yb'",
+    "identifier": "arXiv:0801.0295v1",
+    "locator": "Table I, row Ba, column Expts, footnote h (Reference [28])"
+   },
+   "origin": "H. L. Schwartz, T. M. Miller, B. Bederson, Phys. Rev. A 10, 1924 (1974)",
+   "note": "quoted by a later (theory) paper; atomic-beam measurement per the cited reference title not given in quoting paper"
+  },
+  {
+   "id": "ba.polarizability.6s2_1s0.sahoo2008.theory",
+   "species": "Ba",
+   "quantity": "polarizability",
+   "states": [
+    "6s2 1S0"
+   ],
+   "value": 268.19,
+   "sigma": null,
+   "unit": "a.u.",
+   "printed": "268.19 au",
+   "sigma_printed": null,
+   "kind": "theory",
+   "theory_input": null,
+   "conditions": null,
+   "convention": "static dipole polarizability, atomic units",
+   "source": {
+    "citation": "Sahoo and Das, arXiv:0801.0295 (2008), 'Electron correlation effects in the dipole polarizabilities of the ground states of Be, Mg, Ca, Sr, Ba and Yb'",
+    "identifier": "arXiv:0801.0295v1",
+    "locator": "Table I, row Ba, column 'This work'"
+   },
+   "origin": null,
+   "note": "relativistic coupled-cluster calculation; for information"
+  }
+ ]
+}
