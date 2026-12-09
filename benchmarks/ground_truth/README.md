@@ -85,6 +85,17 @@ shown for information.
 Before comparing, read `conditions`, `convention` and the isotope in `species`. Isotope-shift sign
 conventions differ between papers, and each row states its own.
 
+## Checking the database against itself
+
+Run `make ground-truth-consistency` to compare rows for the same quantity and check whether
+transition frequencies add up around loops of energy levels. The check uses the frozen rows
+and their uncertainties. It needs neither fugu nor a download. Unclear labels and missing
+reference levels appear in [consistency.md](consistency.md) with the findings.
+
+`make check` fails if a flag is new or a listed flag disappears. The regeneration target
+updates `known_disagreements.json` and keeps the review reasons on flags that remain. New
+flags start with the reason `not reviewed`.
+
 ## The database is frozen
 
 `MANIFEST.json` holds the freeze date and the SHA-256 of every element file. `validate.py` fails

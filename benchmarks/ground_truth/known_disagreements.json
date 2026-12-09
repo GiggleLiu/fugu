@@ -1,0 +1,1165 @@
+[
+  {
+    "rows": [
+      "ca40+.ionization_energy.mokhberi2019",
+      "ca40+.ionization_energy.all.andrijauskas2021"
+    ],
+    "kind": "ritz closure",
+    "d": -5.5806894700619605,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "ca40+.ionization_energy.nist.andrijauskas2021",
+      "ca40+.ionization_energy.all.andrijauskas2021"
+    ],
+    "kind": "ritz closure",
+    "d": -7.532600573562997,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009",
+      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.guevarabertsch2026"
+    ],
+    "kind": "ritz closure",
+    "d": -6.9974172980802045,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_june2011",
+      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.guevarabertsch2026"
+    ],
+    "kind": "ritz closure",
+    "d": -6.81583390734564,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
+      "li6.transition_frequency.2s1_2-2p1_2.cog.li2020"
+    ],
+    "kind": "ritz closure",
+    "d": -24.651055129612953,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014",
+      "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_tai"
+    ],
+    "kind": "ritz closure",
+    "d": 5.576908448279897,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "sr88.transition_frequency.5s5p_3p2-5s6s_3s1",
+      "sr88.transition_frequency.5s5p_3p0-5s6s_3s1",
+      "sr88.transition_frequency.5s2_1s0-5s5p_3p0",
+      "sr88.transition_frequency.5s2_1s0-5s5p_3p2"
+    ],
+    "kind": "ritz closure",
+    "d": 92.13179261508286,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016"
+    ],
+    "kind": "ritz closure",
+    "d": -291.0658690374388,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016",
+      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016"
+    ],
+    "kind": "ritz closure",
+    "d": 1600.8031753265263,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016",
+      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016"
+    ],
+    "kind": "ritz closure",
+    "d": 10.746250797629227,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "cs133.hyperfine_constant.6p_2p1_2.a.rafac1997",
+      "cs133.hyperfine_constant.6p_2p1_2.rafac1997_steck"
+    ],
+    "kind": "secondary copy differs",
+    "d": -0.04419417382415922,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "cs133.hyperfine_constant.9s_2s1_2.a.aao2022_rec9s",
+      "cs133.hyperfine_constant.9s_2s1_2.a.morgenweg2014"
+    ],
+    "kind": "secondary copy differs",
+    "d": 235.70226039551585,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "cs133.polarizability.6s_2s1_2.aminigould2003_gregoire",
+      "cs133.polarizability.6s_2s1_2.aminigould2003_steck"
+    ],
+    "kind": "secondary copy differs",
+    "d": 0.04172586712233093,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li6.hyperfine_constant.2s1_2.a.arimondo1977.via_allegrini2022",
+      "li6.hyperfine_constant.2s1_2.a.arimondo1977.via_noertershaeuser2011"
+    ],
+    "kind": "secondary copy differs",
+    "d": 0.1941450686788302,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008",
+      "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015"
+    ],
+    "kind": "secondary copy differs",
+    "d": -1976987116871.9495,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "na23.hyperfine_constant.3p1_2.allegrini-das2008",
+      "na23.hyperfine_constant.3p1_2.das2008"
+    ],
+    "kind": "secondary copy differs",
+    "d": 0.05812381937190964,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "na23.hyperfine_constant.3p1_2.allegrini-griffith1977",
+      "na23.hyperfine_constant.3p2p1_2.sansonetti2008"
+    ],
+    "kind": "secondary copy differs",
+    "d": 0.3535533905932738,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "na23.transition_frequency.3s1_2-3p1_2.steck",
+      "na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014"
+    ],
+    "kind": "secondary copy differs",
+    "d": 0.07567233662626288,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "na23.transition_frequency.3s1_2-3p1_2.steck.2",
+      "na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014"
+    ],
+    "kind": "secondary copy differs",
+    "d": 0.04933303124557308,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "na23.transition_frequency.3s1_2-3p3_2.steck",
+      "na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014"
+    ],
+    "kind": "secondary copy differs",
+    "d": -0.7336101750045128,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "na23.transition_frequency.3s1_2-3p3_2.steck.2",
+      "na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014"
+    ],
+    "kind": "secondary copy differs",
+    "d": -0.7564398124321206,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.6p1_2.allegrini-glaser20-a",
+      "rb85.hyperfine_constant.6p1_2.glaser2019-a"
+    ],
+    "kind": "secondary copy differs",
+    "d": 0.0,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.6p3_2.allegrini-glaser20-a",
+      "rb85.hyperfine_constant.6p3_2.glaser2019-a"
+    ],
+    "kind": "secondary copy differs",
+    "d": -0.06115404390980028,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.6p3_2.allegrini-glaser20-b",
+      "rb85.hyperfine_constant.6p3_2.glaser2019-b"
+    ],
+    "kind": "secondary copy differs",
+    "d": 0.09948040921827299,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.6p1_2.allegrini-glaser20-a",
+      "rb87.hyperfine_constant.6p1_2.glaser2019-a"
+    ],
+    "kind": "secondary copy differs",
+    "d": 0.7154549330787704,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.6p3_2.allegrini-glaser20-a",
+      "rb87.hyperfine_constant.6p3_2.glaser2019-a"
+    ],
+    "kind": "secondary copy differs",
+    "d": -0.05502734850987509,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.6p3_2.allegrini-glaser20-b",
+      "rb87.hyperfine_constant.6p3_2.glaser2019-b"
+    ],
+    "kind": "secondary copy differs",
+    "d": 0.40559462557815656,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "sr.polarizability.clock_differential_static.middelmann_au",
+      "sr88.polarizability.clock_differential_static.middelmann2012"
+    ],
+    "kind": "secondary copy differs",
+    "d": -0.5250022467415209,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.banerjee2003",
+      "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.kleinert2016"
+    ],
+    "kind": "secondary copy differs",
+    "d": 0.12191496227354268,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "ca40+.g_factor.3d_2d5_2.benhelm2007",
+      "ca40+.g_factor.3d_2d5_2.mcmahon2026"
+    ],
+    "kind": "sign convention",
+    "d": 24006.301599212486,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026",
+      "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.prev_lorenzen1982"
+    ],
+    "kind": "sign convention",
+    "d": -42.42663521552733,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "ba138+.reduced_e1.5d_5_2-6p_3_2.dutta2016",
+      "ba138+.reduced_e1.5d_5_2-6p_3_2.zhang2020"
+    ],
+    "kind": "sources disagree",
+    "d": 10.591941254538023,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "ca40+.g_factor.3d_2d5_2.guevarabertsch2026",
+      "ca40+.g_factor.3d_2d5_2.mcmahon2026"
+    ],
+    "kind": "sources disagree",
+    "d": 2397664.250524224,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009",
+      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2016_b"
+    ],
+    "kind": "sources disagree",
+    "d": -5.717718748968656,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009",
+      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_a"
+    ],
+    "kind": "sources disagree",
+    "d": -7.026542895493425,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009",
+      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.sokolik2026"
+    ],
+    "kind": "sources disagree",
+    "d": -7.004398720639743,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "cs133.hyperfine_constant.6d_2d3_2.b.chen2018",
+      "cs133.hyperfine_constant.6d_2d3_2.b.cheng2017"
+    ],
+    "kind": "sources disagree",
+    "d": 8.615384615384615,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "cs133.hyperfine_constant.6p_2p1_2.a.das2006b",
+      "cs133.hyperfine_constant.6p_2p1_2.a.gerginov2006"
+    ],
+    "kind": "sources disagree",
+    "d": -9.058078189539152,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "cs133.hyperfine_constant.6p_2p1_2.a.das2006b",
+      "cs133.hyperfine_constant.6p_2p1_2.a.truong2015"
+    ],
+    "kind": "sources disagree",
+    "d": -8.597853041491051,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "cs133.hyperfine_constant.6p_2p3_2.a.das2005",
+      "cs133.hyperfine_constant.6p_2p3_2.a.gerginov2003"
+    ],
+    "kind": "sources disagree",
+    "d": -7.45879109968698,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "cs133.hyperfine_constant.6p_2p3_2.b.das2005",
+      "cs133.hyperfine_constant.6p_2p3_2.b.gerginov2003"
+    ],
+    "kind": "sources disagree",
+    "d": -5.581605904854418,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "cs133.hyperfine_constant.9s_2s1_2.a.jin2013",
+      "cs133.hyperfine_constant.9s_2s1_2.a.morgenweg2014"
+    ],
+    "kind": "sources disagree",
+    "d": 11.317928503837509,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "cs133.polarizability.7s_2s1_2.bennett1999_quirk",
+      "cs133.polarizability.7s_2s1_2.watts2769_quirk"
+    ],
+    "kind": "sources disagree",
+    "d": 5.814930540494502,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "cs133.quantum_defect.ns1_2.d0.shen2024",
+      "cs133.quantum_defect.ns1_2.d0.weber1987.via_shen2024"
+    ],
+    "kind": "sources disagree",
+    "d": 7.903084338774443,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.bennett1999_quirk",
+      "cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.watts2769_quirk"
+    ],
+    "kind": "sources disagree",
+    "d": 6.285026849584655,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "fr212.quantum_defect.ns_2s1_2.d4.arnold1990.fit1",
+      "fr212.quantum_defect.ns_2s1_2.d4.simsarian1999"
+    ],
+    "kind": "sources disagree",
+    "d": -21.8,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "k39.hyperfine_constant.4p1_2_a.allegrini2022_wa",
+      "k39.hyperfine_constant.4p1_2_a.banerjee2004"
+    ],
+    "kind": "sources disagree",
+    "d": -14.689830250860236,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "k39.hyperfine_constant.4p1_2_a.allegrini2022_wa",
+      "k39.hyperfine_constant.4p1_2_a.das2008"
+    ],
+    "kind": "sources disagree",
+    "d": -14.822445661258845,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "k39.hyperfine_constant.4p1_2_a.banerjee2004",
+      "k39.hyperfine_constant.4p1_2_a.papuga2014"
+    ],
+    "kind": "sources disagree",
+    "d": 5.280170345859376,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "k39.hyperfine_constant.4p1_2_a.banerjee2004",
+      "k39.hyperfine_constant.4p1_2_a.tiecke"
+    ],
+    "kind": "sources disagree",
+    "d": 24.305910289733426,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "k39.hyperfine_constant.4p1_2_a.das2008",
+      "k39.hyperfine_constant.4p1_2_a.papuga2014"
+    ],
+    "kind": "sources disagree",
+    "d": 5.238363267178563,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "k39.hyperfine_constant.4p1_2_a.das2008",
+      "k39.hyperfine_constant.4p1_2_a.tiecke"
+    ],
+    "kind": "sources disagree",
+    "d": 25.36848614788511,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "k39.hyperfine_constant.4s1_2_a.arias2019",
+      "k39.hyperfine_constant.4s1_2_a.papuga2014"
+    ],
+    "kind": "sources disagree",
+    "d": 59.53285998809343,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "k39.hyperfine_constant.4s1_2_a.duong1993",
+      "k39.hyperfine_constant.4s1_2_a.papuga2014"
+    ],
+    "kind": "sources disagree",
+    "d": 59.53299669261139,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "k39.hyperfine_constant.4s1_2_a.koszorus2019",
+      "k39.hyperfine_constant.4s1_2_a.papuga2014"
+    ],
+    "kind": "sources disagree",
+    "d": 42.662109131588366,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "k39.hyperfine_constant.4s1_2_a.papuga2014",
+      "k39.hyperfine_constant.4s1_2_a.peper2019"
+    ],
+    "kind": "sources disagree",
+    "d": -59.532833330356695,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "k39.hyperfine_constant.4s1_2_a.papuga2014",
+      "k39.hyperfine_constant.4s1_2_a.tiecke"
+    ],
+    "kind": "sources disagree",
+    "d": -59.53286699997024,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "k39.hyperfine_constant.4s1_2_a.papuga2014",
+      "k39.hyperfine_constant.4s1_2_a.touchard1982"
+    ],
+    "kind": "sources disagree",
+    "d": -42.42640687119285,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "k39.hyperfine_splitting.4s1_2.arias2019",
+      "k39.hyperfine_splitting.4s1_2.beckmann1974"
+    ],
+    "kind": "sources disagree",
+    "d": 18.251594167501437,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "k39.hyperfine_splitting.4s1_2.arias2019",
+      "k39.hyperfine_splitting.4s1_2.chan1970"
+    ],
+    "kind": "sources disagree",
+    "d": 32.880465325174455,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li6.fine_structure_interval.2p.brown2013",
+      "li6.fine_structure_interval.2p.walls2003.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": 7.939569013871031,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li6.fine_structure_interval.2p.das2007.via_brown2013",
+      "li6.fine_structure_interval.2p.walls2003.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": 8.195586435434537,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li6.fine_structure_interval.2p.li2020",
+      "li6.fine_structure_interval.2p.walls2003.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": 8.090725070303655,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li6.fine_structure_interval.2p.noble2006.via_brown2013",
+      "li6.fine_structure_interval.2p.walls2003.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": 8.860501518160543,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li6.fine_structure_interval.2p.sansonetti2011.via_brown2013",
+      "li6.fine_structure_interval.2p.walls2003.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": 8.064380139809947,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li6.transition_frequency.2s1_2-2p1_2.cog.li2020",
+      "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023"
+    ],
+    "kind": "sources disagree",
+    "d": 24.86951114126125,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.fine_structure_interval.2p.brown2013",
+      "li7.fine_structure_interval.2p.das2007.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": 29.537217338839273,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.fine_structure_interval.2p.brown2013",
+      "li7.fine_structure_interval.2p.walls2003.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": 8.445195879371637,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.fine_structure_interval.2p.das2007.via_brown2013",
+      "li7.fine_structure_interval.2p.noble2006.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": -15.768393070310672,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.fine_structure_interval.2p.das2007.via_brown2013",
+      "li7.fine_structure_interval.2p.orth1975.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": -16.68352302528406,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.fine_structure_interval.2p.das2007.via_brown2013",
+      "li7.fine_structure_interval.2p.sansonetti2011.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": -30.26147440519462,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.fine_structure_interval.2p.noble2006.via_brown2013",
+      "li7.fine_structure_interval.2p.walls2003.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": 6.02311142057716,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.fine_structure_interval.2p.orth1975.via_brown2013",
+      "li7.fine_structure_interval.2p.walls2003.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": 6.5458113435911995,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.fine_structure_interval.2p.sansonetti2011.via_brown2013",
+      "li7.fine_structure_interval.2p.walls2003.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": 9.135020994169109,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022",
+      "li7.hyperfine_constant.2p1_2.a.huang2013.via_allegrini2022"
+    ],
+    "kind": "sources disagree",
+    "d": 15.6,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022",
+      "li7.hyperfine_constant.2p1_2.a.noble2006.via_allegrini2022"
+    ],
+    "kind": "sources disagree",
+    "d": 5.005252715350699,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022",
+      "li7.hyperfine_constant.2p1_2.a.sansonetti2011.via_allegrini2022"
+    ],
+    "kind": "sources disagree",
+    "d": 14.74887832225576,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.hyperfine_constant.3s1_2.a.bushaw2003.via_allegrini2022",
+      "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022"
+    ],
+    "kind": "sources disagree",
+    "d": -7.145619006335125,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.hyperfine_constant.3s1_2.a.ewald2004.via_allegrini2022",
+      "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022"
+    ],
+    "kind": "sources disagree",
+    "d": -7.059113696528774,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.hyperfine_constant.3s1_2.a.lien2011.via_allegrini2022",
+      "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022"
+    ],
+    "kind": "sources disagree",
+    "d": -5.213214153471421,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.hyperfine_constant.3s1_2.a.noertershaeuser2011",
+      "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022"
+    ],
+    "kind": "sources disagree",
+    "d": -7.159238356410732,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022",
+      "li7.hyperfine_constant.3s1_2.a.wavg.allegrini2022"
+    ],
+    "kind": "sources disagree",
+    "d": 7.155469738419996,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.hyperfine_splitting.3s1_2.bushaw2003.via_kumar2017",
+      "li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017"
+    ],
+    "kind": "sources disagree",
+    "d": -7.311367255209624,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.hyperfine_splitting.3s1_2.kumar2017",
+      "li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017"
+    ],
+    "kind": "sources disagree",
+    "d": -7.180477780730821,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.isotope_shift.2s1_2-2p3_2.brown2013",
+      "li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": 13.166313117054427,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013",
+      "li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": -6.776234759285821,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013",
+      "li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": -13.594742269839049,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013",
+      "li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013"
+    ],
+    "kind": "sources disagree",
+    "d": 5.3646858449091654,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011"
+    ],
+    "kind": "sources disagree",
+    "d": -5.204756878416524,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "na23.hyperfine_constant.3p1_2.allegrini-griffith1977",
+      "na23.hyperfine_constant.3p1_2.das2008"
+    ],
+    "kind": "sources disagree",
+    "d": 10.867290370648977,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.4d5_2.allegrini-sinclair94-b",
+      "rb85.hyperfine_constant.4d5_2.allegrini-wang14b-b"
+    ],
+    "kind": "sources disagree",
+    "d": 5.4170608713921204,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
+      "rb85.hyperfine_constant.5p1_2.allegrini-barwood91-a"
+    ],
+    "kind": "sources disagree",
+    "d": 6.305711696549407,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
+      "rb85.hyperfine_constant.5p1_2.allegrini-maric08-a"
+    ],
+    "kind": "sources disagree",
+    "d": 5.86910531410446,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.5p1_2.allegrini-barwood91-a",
+      "rb85.hyperfine_constant.5p1_2.allegrini-das06a-a"
+    ],
+    "kind": "sources disagree",
+    "d": -13.05863698859877,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.5p1_2.allegrini-das06a-a",
+      "rb85.hyperfine_constant.5p1_2.allegrini-maric08-a"
+    ],
+    "kind": "sources disagree",
+    "d": 10.410393299957201,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.5p3_2.allegrini-banerjee03-b",
+      "rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b"
+    ],
+    "kind": "sources disagree",
+    "d": 8.035231375229205,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b",
+      "rb85.hyperfine_constant.5p3_2.allegrini-das08-b"
+    ],
+    "kind": "sources disagree",
+    "d": -10.04942860662443,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b",
+      "rb85.hyperfine_constant.5p3_2.allegrini-rapol03-b"
+    ],
+    "kind": "sources disagree",
+    "d": -8.365524904058036,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.6p3_2.allegrini-aiv77-b",
+      "rb85.hyperfine_constant.6p3_2.allegrini-zhang17-b"
+    ],
+    "kind": "sources disagree",
+    "d": 61.96560416541634,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.6p3_2.allegrini-zhang17-b",
+      "rb85.hyperfine_constant.6p3_2.glaser2019-b"
+    ],
+    "kind": "sources disagree",
+    "d": -24.908052508093483,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.7s1_2.allegrini-barmes13-a",
+      "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a"
+    ],
+    "kind": "sources disagree",
+    "d": 32.41667747336474,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.7s1_2.allegrini-chui05-a",
+      "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a"
+    ],
+    "kind": "sources disagree",
+    "d": 21.893204625159928,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a",
+      "rb85.hyperfine_constant.7s1_2.allegrini-morgenweg14-a"
+    ],
+    "kind": "sources disagree",
+    "d": -33.07424205941654,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a",
+      "rb85.hyperfine_constant.7s1_2.allegrini-snadden96-a"
+    ],
+    "kind": "sources disagree",
+    "d": -6.052727442438226,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a",
+      "rb85.hyperfine_constant.7s1_2.morzynski2013"
+    ],
+    "kind": "sources disagree",
+    "d": -32.700791977952186,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.4d5_2.allegrini-leemoon15-b",
+      "rb87.hyperfine_constant.4d5_2.allegrini-wang14b-b"
+    ],
+    "kind": "sources disagree",
+    "d": 7.779012859321084,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
+      "rb87.hyperfine_constant.5p1_2.allegrini-barwood91-a"
+    ],
+    "kind": "sources disagree",
+    "d": -102.81332598452401,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
+      "rb87.hyperfine_constant.5p1_2.allegrini-maric08-a"
+    ],
+    "kind": "sources disagree",
+    "d": -37.654724936278285,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
+      "rb87.hyperfine_constant.5p1_2.allegrini-neuzner15-a"
+    ],
+    "kind": "sources disagree",
+    "d": -21.291799677254446,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.5p1_2.allegrini-barwood91-a",
+      "rb87.hyperfine_constant.5p1_2.allegrini-das06a-a"
+    ],
+    "kind": "sources disagree",
+    "d": 133.45057041663608,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.5p1_2.allegrini-das06a-a",
+      "rb87.hyperfine_constant.5p1_2.allegrini-maric08-a"
+    ],
+    "kind": "sources disagree",
+    "d": -39.17725688239141,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.5p1_2.allegrini-das06a-a",
+      "rb87.hyperfine_constant.5p1_2.allegrini-neuzner15-a"
+    ],
+    "kind": "sources disagree",
+    "d": -21.75676107335888,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.7p1_2.allegrini-feiertag73-a",
+      "rb87.hyperfine_constant.7p2p1_2.safronova2011"
+    ],
+    "kind": "sources disagree",
+    "d": 6.324555320336758,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.7s1_2.allegrini-barmes13-a",
+      "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a"
+    ],
+    "kind": "sources disagree",
+    "d": 12.758324635866245,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.7s1_2.allegrini-chui05-a",
+      "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a"
+    ],
+    "kind": "sources disagree",
+    "d": 11.037735849056604,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a",
+      "rb87.hyperfine_constant.7s1_2.allegrini-marian05-a"
+    ],
+    "kind": "sources disagree",
+    "d": -6.6787304182756175,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a",
+      "rb87.hyperfine_constant.7s1_2.allegrini-morgenweg14-a"
+    ],
+    "kind": "sources disagree",
+    "d": -12.95204456891976,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a",
+      "rb87.hyperfine_constant.7s1_2.morzynski2013"
+    ],
+    "kind": "sources disagree",
+    "d": -12.736707842285552,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014",
+      "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.steinel2023"
+    ],
+    "kind": "sources disagree",
+    "d": 5.822476235666955,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "yb168.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "yb168.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
+    ],
+    "kind": "sources disagree",
+    "d": -11.586482440433151,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "yb171.hyperfine_constant.6s6p_1p1.a.budick1969.kleinert2016",
+      "yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016"
+    ],
+    "kind": "sources disagree",
+    "d": 5.105324819210645,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016",
+      "yb171.hyperfine_constant.6s6p_1p1.a.kleinert2016"
+    ],
+    "kind": "sources disagree",
+    "d": -6.049650545224705,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
+    ],
+    "kind": "sources disagree",
+    "d": -13.35886222700122,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "yb172.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "yb172.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
+    ],
+    "kind": "sources disagree",
+    "d": 21.053909824368905,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+      "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
+    ],
+    "kind": "sources disagree",
+    "d": -5.469658209904452,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
+    ],
+    "kind": "sources disagree",
+    "d": -7.903731818621013,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
+    ],
+    "kind": "sources disagree",
+    "d": -7.15773289160218,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016"
+    ],
+    "kind": "sources disagree",
+    "d": -1627.049521723977,
+    "reason": "not reviewed"
+  },
+  {
+    "rows": [
+      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016"
+    ],
+    "kind": "sources disagree",
+    "d": -11.037311148012472,
+    "reason": "not reviewed"
+  }
+]
