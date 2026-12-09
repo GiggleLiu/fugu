@@ -1,7 +1,7 @@
 # fugu: build, test, and documentation. Run from the repository root.
 .PHONY: help build install uninstall test fmt fmt-check clippy check \
         manual tutorial note docs pages wasm catalog clean compare-baselines pages-test \
-        ground-truth validate-ground-truth
+        ground-truth ground-truth-report validate-ground-truth
 
 DOCS_OUT := docs/build
 PYTHON ?= python3
@@ -35,8 +35,13 @@ check: fmt-check clippy test pages-test validate-ground-truth  ## fmt, clippy, R
 validate-ground-truth:
 	$(PYTHON) benchmarks/ground_truth/validate.py
 
-ground-truth: validate-ground-truth  ## Validate the ground-truth files and rewrite the Sr scorecard
-	FUGU_SCORECARD_OUT="$(CURDIR)/benchmarks/ground_truth/Sr.scorecard.md" cargo test --release -p fugu-cli --test ground_truth
+ground-truth: validate-ground-truth  ## Validate ground truth and regenerate baseline scorecards and snapshots
+	FUGU_GROUND_TRUTH_OUT="$(CURDIR)/benchmarks/ground_truth" cargo test --release -p fugu-cli --test ground_truth
+
+ground-truth-report:  ## Compare fresh ground-truth scores with the baseline
+	rm -f target/ground-truth-new/*.scorecard.md target/ground-truth-new/*.scores.json
+	FUGU_GROUND_TRUTH_OUT="$(CURDIR)/target/ground-truth-new" cargo test --release -p fugu-cli --test ground_truth
+	$(PYTHON) tools/ground_truth_report.py benchmarks/ground_truth target/ground-truth-new
 
 pages-test:  ## Run the release-site Python tests (precision table, baselines, catalog plot)
 	$(PYTHON) -m unittest discover -s pages/tests -t .

@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt::Write as _;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,9 +54,16 @@ struct ReferenceRow {
     printed: String,
     kind: String,
     quantity: String,
+    theory_input: Option<bool>,
 }
 
 impl ReferenceRow {
+    fn can_judge(&self) -> bool {
+        self.sigma.is_some()
+            && (self.kind == "measured"
+                || (self.kind == "derived" && self.theory_input == Some(false)))
+    }
+
     fn is_measured_or_derived(&self) -> bool {
         matches!(self.kind.as_str(), "measured" | "derived")
     }
@@ -67,6 +74,8 @@ struct MappingFile {
     mappings: Vec<Mapping>,
     skip: BTreeMap<String, String>,
     not_available: BTreeMap<String, String>,
+    #[serde(default)]
+    unreviewed: BTreeMap<String, String>,
 }
 
 impl MappingFile {
@@ -199,8 +208,13 @@ fn score_mapping<F>(
 where
     F: FnMut(&Output, Option<&str>) -> Result<Answer, String>,
 {
-    if mapping.judge && !reference.sigma.is_some_and(|sigma| sigma > 0.0) {
-        return Err(format!("reference row {:?} needs a positive sigma", reference.id));
+    if mapping.judge {
+        if !reference.can_judge() {
+            return Err(format!("reference row {:?} cannot judge", reference.id));
+        }
+        if !reference.sigma.is_some_and(|sigma| sigma > 0.0) {
+            return Err(format!("reference row {:?} needs a positive sigma", reference.id));
+        }
     }
     if mapping.divide_by.is_some()
         && (mapping.output.sigma.is_some()
@@ -290,18 +304,28 @@ pub fn check_accounting(ground_truth: &Value, mapping: &Value) -> Result<(), Str
     let reference = ReferenceFile::deserialize(ground_truth).map_err(|err| err.to_string())?;
     let mapping = MappingFile::deserialize(mapping).map_err(|err| err.to_string())?;
     let mapped = mapping.mapped_rows();
-    let uncovered: Vec<_> = reference
-        .rows
-        .iter()
-        .filter(|row| {
-            row.is_measured_or_derived()
-                && !row.quantity.starts_with("other:")
-                && !mapped.contains(row.id.as_str())
-                && !mapping.skip.contains_key(&row.id)
-                && !mapping.not_available.contains_key(&row.quantity)
-        })
-        .map(|row| row.id.as_str())
-        .collect();
+    let mut uncovered = Vec::new();
+    for row in &reference.rows {
+        let reviewed = if mapped.contains(row.id.as_str()) {
+            Some("mapped")
+        } else if mapping.skip.contains_key(&row.id) {
+            Some("in skip")
+        } else if mapping.not_available.contains_key(&row.quantity) {
+            Some("covered by not_available")
+        } else {
+            None
+        };
+        if mapping.unreviewed.contains_key(&row.id) {
+            if let Some(reviewed) = reviewed {
+                return Err(format!(
+                    "reference row {:?} is unreviewed and also {reviewed}",
+                    row.id
+                ));
+            }
+        } else if reviewed.is_none() && row.can_judge() && !row.quantity.starts_with("other:") {
+            uncovered.push(row.id.as_str());
+        }
+    }
     if !uncovered.is_empty() {
         return Err(format!("unaccounted reference rows: {}", uncovered.join(", ")));
     }
@@ -323,6 +347,51 @@ fn six_significant_digits(value: f64) -> String {
     }
 }
 
+pub fn render_snapshot(element: &str, scores: &[Score]) -> String {
+    #[derive(Serialize)]
+    struct Snapshot<'a> {
+        element: &'a str,
+        scores: Vec<SnapshotScore<'a>>,
+    }
+
+    #[derive(Serialize)]
+    struct SnapshotScore<'a> {
+        id: &'a str,
+        row: &'a str,
+        class: &'a str,
+        basis: &'a str,
+        judge: bool,
+        status: &'a str,
+        reference: f64,
+        s_ref: f64,
+        calc: Option<f64>,
+        s_calc: Option<f64>,
+        pull: Option<f64>,
+    }
+
+    let round = |value| six_significant_digits(value).parse().expect("invalid score number");
+    let mut scores: Vec<_> = scores
+        .iter()
+        .map(|score| SnapshotScore {
+            id: &score.id,
+            row: &score.row,
+            class: &score.class,
+            basis: &score.basis,
+            judge: score.judge,
+            status: score.status.as_str(),
+            reference: round(score.reference),
+            s_ref: round(score.s_ref),
+            calc: score.calc.map(round),
+            s_calc: score.s_calc.map(round),
+            pull: score.pull.map(round),
+        })
+        .collect();
+    scores.sort_unstable_by_key(|score| score.id);
+    let mut json = serde_json::to_string_pretty(&Snapshot { element, scores }).unwrap();
+    json.push('\n');
+    json
+}
+
 pub fn render_scorecard(ground_truth: &Value, mapping: &Value, scores: &[Score]) -> String {
     let reference = ReferenceFile::deserialize(ground_truth).expect("invalid ground-truth rows");
     let mapping = MappingFile::deserialize(mapping).expect("invalid ground-truth mappings");
@@ -339,8 +408,9 @@ pub fn render_scorecard(ground_truth: &Value, mapping: &Value, scores: &[Score])
     let no_answer = judged(Status::NoAnswer);
     let info = scores.iter().filter(|score| !score.judge).count();
     let mut report = format!(
-        "{} judged: {pass} pass, {fail} fail, {no_answer} no answer. {info} shown for information.\n",
+        "{} judged: {pass} pass, {fail} fail, {no_answer} no answer. {info} shown for information. {} not yet mapped.\n",
         pass + fail + no_answer,
+        mapping.unreviewed.len(),
     );
 
     for (class, mut scores) in classes {

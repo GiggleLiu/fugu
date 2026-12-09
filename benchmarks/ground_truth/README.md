@@ -1,10 +1,27 @@
 # Ground-truth database
 
-Published numbers for atoms, one JSON file per element. `Sr.json` is the first. The files know
-nothing about fugu, so any tool can read them. A later mapping file will tie row ids to fugu calls.
+Published measurements for atoms, one JSON file per element: `Cs.json`, `Rb.json`, `Sr.json`,
+`Yb.json`. The files know nothing about fugu, so any tool can read them. A mapping file per element
+(`Sr.fugu.json`) ties row ids to fugu calls.
 
 Run `python3 benchmarks/ground_truth/validate.py` to check every file. It needs only the standard
 library.
+
+## What counts as ground truth
+
+1. Measured numbers, and numbers derived from measurements alone. A calculation is never ground
+   truth. Numbers produced by ARC, PairInteraction or any other code are not entered at all. They
+   are comparison targets and live in separate files.
+2. A calculated number that a paper prints next to its measurement may be entered as kind
+   `theory`, for information only.
+3. Every number is read from the downloaded document. Nothing is entered from memory, a search
+   snippet or a summarising tool.
+4. The primary paper comes first. A compilation or review that names the primary work is accepted
+   when the primary is not open. Then `origin` names the primary.
+5. Store what the source prints. No unit conversion, no change of sign convention, no averaging.
+6. When two sources disagree, both rows stay. Nobody picks a winner here.
+7. A printed value that looks wrong is entered as printed and flagged in `note`.
+8. A bound (`>= 6.5 us`) is not a number with an uncertainty and is not entered.
 
 ## Row format
 
@@ -18,7 +35,10 @@ library.
   "sigma": 0.21,
   "unit": "ns",
   "printed": "13.89(21) ns",
+  "sigma_printed": null,
   "kind": "measured",
+  "theory_input": null,
+  "conditions": null,
   "convention": null,
   "source": {"citation": "...", "identifier": "arXiv:2507.10487v2", "locator": "Table 8, row 'Lifetime excited state'"},
   "origin": "[42] Heinz et al., Phys. Rev. Lett. 124, 203201 (2020)",
@@ -26,51 +46,80 @@ library.
 }
 ```
 
-- `value`, `sigma`, `unit` hold the number as the source prints it. Nothing is converted. A printed
-  power of ten stays in `unit`, for example `x10^3 s^-1`. `sigma` is one standard uncertainty, or
-  null when the source gives none or gives unequal upper and lower bounds (then see `note`).
-- `printed` is the same number as a string, read by a second person who did not see `value`.
-- `kind` is `measured`, `derived` (computed in the source from measured values, fits included),
-  `theory`, or `defined`.
+- `value`, `sigma`, `unit` hold the number as the source prints it. A printed power of ten or a
+  column offset stays in `unit`, for example `x10^3 s^-1`. `sigma` is one standard uncertainty, or
+  null when the source gives none or gives unequal upper and lower bounds (then see `note`). When a
+  source prints a statistical and a systematic part and no total, `sigma` is their sum in
+  quadrature.
+- `printed` is the same number as a string, read by a second reader who did not see `value`.
+- `sigma_printed` is the second reading of an uncertainty that the source prints apart from the
+  number, in a table column, a caption or a sentence. It is null when `printed` carries the
+  uncertainty.
+- `kind` is `measured` (the paper's own experiment, fits to its own data included), `derived`
+  (computed from measured numbers), `theory` or `defined`.
+- `theory_input` is set for `derived` rows only. It is true when any calculated quantity enters
+  beyond fundamental constants and exact angular factors, for example a calculated branching ratio.
+  When the source does not let a reader decide, it is true.
+- `conditions` names what a user must match to compare: apparatus temperature, field, trap
+  wavelength. Null when nothing matters or the source does not say.
 - `convention` quotes the source's own definition where one is needed (matrix elements, linewidths,
   isotope-shift sign, polarizability units).
 - `source.locator` is the table and row, or the section and sentence, where the number stands.
 - `origin` names the original work when the source quotes someone else.
 
-## Rules
+## How a number gets in
 
-1. Every number is read from the source text. Nothing is entered from memory.
-2. Double entry. Two readers read each number from the source independently. `validate.py` fails if
-   `value` or `sigma` disagrees with `printed`.
-3. Store what the source prints. Unit and convention changes belong to the code that uses a row.
-4. When two sources disagree, both rows stay. Nobody picks a winner here.
-5. A row is never changed or removed because a calculation disagrees with it. Fix a row only when it
-   misquotes its source.
-6. When the two readers disagree on `kind`, the more cautious label is kept (theory over derived
+1. Reader 1 downloads the paper, reads the number and enters `value`, `sigma`, `unit`.
+2. Reader 2 gets a form with the row id and the locator, and no values. Reader 2 reads the same
+   paper and writes `printed`, and `sigma_printed` where the uncertainty stands apart.
+3. `validate.py` fails if the two readings disagree. A row that fails stays out.
+4. When the two readers disagree on `kind`, the more cautious label is kept (theory over derived
    over measured) and `note` says so.
 
-## Before you use a row as a judge
+## Which rows can judge a calculation
 
-- Only `measured` rows, and `derived` rows whose inputs are all measured, can decide whether a
-  calculation is right. Some `derived` rows mix in theory. Example: the 5s5p 3P_J to 5s6s 3S1 matrix
-  elements in `Sr.json` combine a measured lifetime with calculated branching ratios. Read `note`
-  and `origin` first.
-- A row gives the isotope it was measured in. The 5s4d 3D1 lifetime of 2.18(1) µs is an 87Sr row.
-- Isotope-shift sign conventions differ between papers. Each row states its own.
+A row can decide whether a calculation is right only if it has a `sigma` and is either `measured`
+or `derived` with `theory_input` false. `validate.py` prints the count per file. Every other row is
+shown for information.
 
-## What Sr.json holds (9 December 2026)
+Before comparing, read `conditions`, `convention` and the isotope in `species`. Isotope-shift sign
+conventions differ between papers, and each row states its own.
 
-409 rows from 25 sources: the 88Sr reference-data compilation (arXiv:2507.10487v2, 225 rows) and 24
-original papers (184 rows). 143 measured, 225 derived, 37 theory, 4 defined.
+## The database is frozen
 
-Not yet covered, because no open source gave a table: a measured ground-state static
-polarizability, measured Rydberg Stark polarizabilities, measured Rydberg C6. Numbers from paywalled
-papers (Husain and Roberts 1988, Kunze 1993, Hunter 1986, Miller 1992, Bushaw 1993 and 2000, and
-others) are entered as quoted by a paper we could read, with `origin` naming the original.
+`MANIFEST.json` holds the freeze date and the SHA-256 of every element file. `validate.py` fails
+when a file differs from its frozen copy.
+
+- A row is never changed or removed because a calculation disagrees with it.
+- A row is corrected only when it misquotes its source. Write the correction in `ERRATA.md` with
+  the date, the row id, the old and the new entry and the sentence of the source that proves it.
+  Then run `python3 benchmarks/ground_truth/validate.py --freeze YYYY-MM-DD`.
+- New rows and new elements go through double entry, get a dated line in `ERRATA.md`, and a new
+  freeze.
+
+## Contents (frozen 9 December 2026)
+
+3589 rows from 149 source documents. 2886 rows can judge.
+
+| Element | Rows | Sources | Measured | Derived | Theory | Defined | Can judge | Largest groups |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Cs | 670 | 30 | 561 | 107 | 1 | 1 | 581 | transition frequencies 191, hyperfine constants 170, quantum defects 84, lifetimes 64 |
+| Rb | 795 | 46 | 590 | 192 | 13 | 0 | 702 | hyperfine constants 272, transition frequencies 191, lifetimes 97, quantum defects 61 |
+| Sr | 919 | 36 | 530 | 343 | 42 | 4 | 649 | level energies 233, quantum defects 93, transition frequencies 89, decay rates 71 |
+| Yb | 1205 | 37 | 1054 | 121 | 30 | 0 | 954 | transition frequencies 293, level energies 181, Stark polarizabilities 172, g factors 155 |
+
+Known gaps. No open source gave a measured C6, C3 or blockade shift for Cs, a measured Rydberg
+Stark polarizability or tweezer C6 for Sr, or any Rydberg data for 173Yb. Numbers from paywalled
+papers are entered as quoted by a paper we could read, with `origin` naming the original.
 
 ## Scoring fugu
 
-The live test runs the CLI commands in `Sr.fugu.json` and compares their outputs to `Sr.json`.
+The live test runs the CLI commands in each `<El>.fugu.json` and compares their outputs with
+`<El>.json`. It reports any element that has a database but has no mapping file.
+
+A mapping with `judge: true` requires a reference with a `sigma` and either kind `measured` or
+kind `derived` with `theory_input: false`. The test rejects an ineligible judge. A mapping with
+`judge: false` has status `info`.
 
 ```text
 calc   = scale * fugu value (after subtraction, division, or absolute value)
@@ -78,8 +127,24 @@ s_calc = |scale| * fugu sigma (0 when the error bar is absent)
 pull   = (calc - ref) / sqrt(s_calc^2 + s_ref^2). Pass when |pull| <= 3.0.
 ```
 
-`open_failures.json` records the current judged `fail` and `no_answer` IDs. The test requires both
-lists to match the live results. When a fix makes a row pass, remove its ID by hand. Add an ID only
-with a reviewer's agreement.
+The optional `unreviewed` object maps each pending row ID to a reason. The scorecard counts
+these rows as not yet mapped. A row in `unreviewed` must be outside the mappings, `skip`,
+and quantities covered by `not_available`. These four entries account for all rows that can
+judge, with the existing exemption for quantities starting with `other:`.
 
-Run `make ground-truth` to validate the database and regenerate `Sr.scorecard.md`.
+`open_failures.json` records the current judged `fail` and `no_answer` IDs for each element.
+The test requires both lists to match the live results. When a fix makes a row pass, remove
+its ID by hand. Add an ID only with a reviewer's agreement.
+
+`make ground-truth` validates the frozen database and regenerates `<El>.scorecard.md` and
+`<El>.scores.json` in this directory for each scored element. Each snapshot contains an
+`element` and a `scores` array sorted by mapping ID. Each score records `id`, `row`, `class`,
+`basis`, `judge`, `status`, `reference`, `s_ref`, `calc`, `s_calc`, and `pull`, in that order.
+The snapshot rounds numbers to six significant digits after scoring, uses `null` for a
+missing `calc`, `s_calc`, or `pull`, and ends with a newline.
+
+`make ground-truth-report` writes fresh outputs to `target/ground-truth-new`. After the live
+test passes, it compares the fresh snapshots with the baseline and prints a Markdown report.
+The comparison exits with status 1 if it finds a regression, including a disappeared mapping.
+
+Run `make ground-truth-report` after each major change. Run `make ground-truth` only to accept the new numbers as the baseline.

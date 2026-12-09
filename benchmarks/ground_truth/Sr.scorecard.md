@@ -1,4 +1,4 @@
-50 judged: 32 pass, 14 fail, 4 no answer. 11 shown for information.
+45 judged: 30 pass, 12 fail, 3 no answer. 16 shown for information. 303 not yet mapped.
 
 ## catalog_input
 
@@ -25,12 +25,12 @@
 
 | Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status |
 | --- | --- | --- | ---: | ---: | --- | --- |
-| branching.4_1D2-5_3P2 | 0.177(4) | n/a | n/a | n/a | model | no_answer |
+| branching.4_1D2-5_3P2 | 0.177(4) | n/a | n/a | n/a | model | info |
 | rate.4_1D2-5_3P1 | 1.95(10) x10^3 s^-1 | 0.00000 ± none 10^3 s^-1 | -100.000% | -19.5000 | model | info |
-| rate.4_1D2-5_3P2 | 418(9) s^-1 | 0.00000 ± none s^-1 | -100.000% | -46.4444 | model | fail |
+| rate.4_1D2-5_3P2 | 418(9) s^-1 | 0.00000 ± none s^-1 | -100.000% | -46.4444 | model | info |
 | rate.4_1D2.total | 2.37(1) x10^3 s^-1 | 0.00000 ± none 10^3 s^-1 | -100.000% | -237.000 | model | fail |
 | rate.5_1P1-4_1D2.hunter | 3.9(1.5) x10^3 s^-1 | 137.752 ± none 10^3 s^-1 | 3432.09% | 89.2343 | model | info |
-| rate.5_1P1-4_1D2.okamoto | 5.3(5) x10^3 s^-1 | 137.752 ± none 10^3 s^-1 | 2499.09% | 264.903 | model | fail |
+| rate.5_1P1-4_1D2.okamoto | 5.3(5) x10^3 s^-1 | 137.752 ± none 10^3 s^-1 | 2499.09% | 264.903 | model | info |
 | rate.5_1P1-4_3D1 | 66(6) s^-1 | 0.00000 ± none s^-1 | -100.000% | -11.0000 | model | info |
 | rate.5_1P1-4_3D2 | 2.4(2) x10^2 s^-1 | 0.00000 ± none 10^2 s^-1 | -100.000% | -12.0000 | model | info |
 
@@ -38,8 +38,8 @@
 
 | Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status |
 | --- | --- | --- | ---: | ---: | --- | --- |
-| e1.5_1S0-5_1P1 | 5.252(6) ea0 | 5.24800 ± 0.262400 e a0 | -0.0761615% | -0.0152399 | embedded_table | pass |
-| e1.5_1S0-5_3P1 | 0.15102(15) ea0 | 0.158000 ± 0.00790000 e a0 | 4.62190% | 0.883385 | embedded_table | pass |
+| e1.5_1S0-5_1P1 | 5.252(6) ea0 | 5.24800 ± 0.262400 e a0 | -0.0761615% | -0.0152399 | embedded_table | info |
+| e1.5_1S0-5_3P1 | 0.15102(15) ea0 | 0.158000 ± 0.00790000 e a0 | 4.62190% | 0.883385 | embedded_table | info |
 | e1.5_3P0-6_3S1 | 1.970(17) ea0 | 1.35370 ± 0.0676849 e a0 | -31.2844% | -8.83118 | model | info |
 | e1.5_3P1-6_3S1 | 3.439(29) ea0 | 2.38950 ± 0.119475 e a0 | -30.5177% | -8.53644 | model | info |
 | e1.5_3P2-6_3S1 | 4.526(36) ea0 | 3.21365 ± 0.160683 e a0 | -28.9957% | -7.96974 | model | info |
@@ -61,7 +61,7 @@
 
 | Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status |
 | --- | --- | --- | ---: | ---: | --- | --- |
-| freq.4_1D2-8_1P1 | 668917515.3 +- 4.0 +- 25 MHz | 6.68910e8 ± 3001.15 MHz | -0.00105642% | -2.35462 | model | pass |
+| freq.4_1D2-8_1P1 | 668917515.3 +- 4.0 +- 25 MHz | 6.68910e8 ± 3001.15 MHz | -0.00105642% | -2.35454 | model | pass |
 | freq.5_3P0-6_3D1 | 760524409.251(25) MHz | 7.61122e8 ± 129.613 MHz | 0.0785541% | 4609.27 | model | fail |
 | freq.5_3P2-5_3D1 | 602 833 924.9(2.0) MHz | 6.07290e8 ± 131.317 MHz | 0.739136% | 33927.3 | model | fail |
 | freq.5_3P2-5_3D2 | 603 285 858.8(2.0) MHz | n/a | n/a | n/a | model | no_answer |
@@ -113,19 +113,22 @@
 | abundance | 1 | 0 | 0 | input data, not a fugu output |
 | branching_ratio | 4 | 1 | 3 |  |
 | c6 | 2 | 0 | 0 | ground-state molecular C6 is outside fugu's scope |
-| decay_rate | 19 | 7 | 12 |  |
+| decay_rate | 70 | 7 | 12 |  |
 | doppler_temperature | 2 | 0 | 0 | follows from the linewidth |
 | g_factor | 7 | 0 | 0 | fugu prints g_J with no uncertainty; the 88Sr rows here are formula values, and fugu has no differential clock g-factor |
 | hyperfine_constant | 30 | 0 | 0 | fugu has no hyperfine A or B output for divalent atoms |
+| hyperfine_splitting | 3 | 0 | 0 |  |
 | ionization_energy | 3 | 2 | 1 |  |
-| isotope_shift | 40 | 0 | 0 | fugu has no isotope-shift output on this branch |
-| level_energy | 14 | 14 | 0 |  |
-| lifetime | 16 | 12 | 4 |  |
-| linewidth | 7 | 0 | 0 | follows from the lifetime row |
+| isotope_shift | 44 | 0 | 0 | fugu has no isotope-shift output on this branch |
+| level_energy | 233 | 14 | 0 |  |
+| lifetime | 41 | 12 | 4 |  |
+| linewidth | 8 | 0 | 0 | follows from the lifetime row |
 | magic_wavelength | 11 | 1 | 10 |  |
 | mass | 2 | 0 | 0 | input data, not a fugu output |
 | nuclear_property | 2 | 0 | 0 | input data, not a fugu output |
 | oscillator_strength | 2 | 0 | 0 | follows from the reduced E1 row |
+| other:autoionization_rate_scaled | 8 | 0 | 0 |  |
+| other:autoionization_width_n_exponent | 1 | 0 | 0 |  |
 | other:bbr_dynamic_coefficient | 2 | 0 | 0 |  |
 | other:bbr_static_coefficient | 1 | 0 | 0 |  |
 | other:boiling_point | 2 | 0 | 0 |  |
@@ -134,9 +137,11 @@
 | other:c8 | 1 | 0 | 0 |  |
 | other:clock_light_shift_coefficient | 0 | 0 | 0 |  |
 | other:clock_rabi_constant | 0 | 0 | 0 |  |
+| other:core_transition_shift_vs_free_ion | 1 | 0 | 0 |  |
 | other:decay_rate_times_branching | 1 | 0 | 0 |  |
 | other:density | 1 | 0 | 0 |  |
 | other:diamagnetic_shift_coefficient | 1 | 0 | 0 |  |
+| other:differential_light_shift_per_trap_depth | 2 | 0 | 0 |  |
 | other:dissociation_energy_D0 | 1 | 0 | 0 |  |
 | other:doppler_shift_recoil | 7 | 0 | 0 |  |
 | other:e2m1_polarizability | 1 | 0 | 0 |  |
@@ -145,9 +150,12 @@
 | other:hyperfine_shift | 2 | 0 | 0 |  |
 | other:hyperpolarizability | 1 | 0 | 0 |  |
 | other:hyperpolarizability_shift_coefficient | 2 | 0 | 0 |  |
+| other:level_separation | 47 | 0 | 0 |  |
 | other:m1e2_shift_coefficient | 1 | 0 | 0 |  |
 | other:magic_angle | 4 | 0 | 0 |  |
 | other:magic_frequency | 1 | 0 | 0 |  |
+| other:magic_polarization_angle | 1 | 0 | 0 |  |
+| other:magic_polarization_ellipticity | 1 | 0 | 0 |  |
 | other:magic_wavelength_frequency | 10 | 0 | 0 |  |
 | other:melting_point | 2 | 0 | 0 |  |
 | other:molar_heat_capacity | 1 | 0 | 0 |  |
@@ -165,14 +173,14 @@
 | other:vapor_pressure | 2 | 0 | 0 |  |
 | other:vector_lightshift_coefficient | 1 | 0 | 0 |  |
 | other:wavenumber_vacuum | 7 | 0 | 0 |  |
-| polarizability | 2 | 1 | 1 |  |
-| quantum_defect | 31 | 0 | 0 | fugu prints a defect per level, not Rydberg-Ritz coefficients; the level-energy rows test the same data |
+| polarizability | 7 | 1 | 1 |  |
+| quantum_defect | 93 | 0 | 0 | fugu prints a defect per level, not Rydberg-Ritz coefficients; the level-energy rows test the same data |
 | recoil | 21 | 0 | 0 | kinematic value that follows from mass and frequency |
 | reduced_e1 | 5 | 5 | 0 |  |
 | saturation_intensity | 2 | 0 | 0 | follows from the lifetime row |
 | scattering_length | 24 | 0 | 0 | outside fugu's scope |
-| transition_frequency | 18 | 16 | 2 |  |
-| tuneout_wavelength | 1 | 0 | 0 | fugu has no tune-out output for divalent atoms |
+| transition_frequency | 89 | 16 | 2 |  |
+| tuneout_wavelength | 4 | 0 | 0 | fugu has no tune-out output for divalent atoms |
 | wavelength_air | 7 | 0 | 0 | follows from the transition-frequency row |
 | wavelength_vacuum | 7 | 0 | 0 | follows from the transition-frequency row |
 | zeeman_coefficient | 7 | 0 | 0 | same as g_factor |

@@ -4,5 +4,5 @@
      "cmd": ["lifetime", "test"], "value": "tau", "sigma": "uncertainty.tau_unc", "scale": 1}
   ],
   "skip": {},
-  "not_available": {}
+  "not_available": {"derived_lifetime": "no fugu output for this lifetime"}
 }

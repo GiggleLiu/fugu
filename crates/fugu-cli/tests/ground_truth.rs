@@ -1,21 +1,24 @@
-//! Compare mapped fugu outputs with the frozen Sr reference data.
+//! Compare mapped fugu outputs with the frozen reference data.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::fmt::Write as _;
 use std::fs;
 use std::io;
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{self, Command};
 
 #[path = "ground_truth/mod.rs"]
 mod ground_truth;
 
-use ground_truth::{check_accounting, lookup, render_scorecard, score_all, Score, Status};
+use ground_truth::{
+    check_accounting, lookup, render_scorecard, render_snapshot, score_all, Score, Status,
+};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
-#[derive(Deserialize)]
+#[derive(Default, Deserialize)]
 struct OpenFailures {
     fail: BTreeSet<String>,
     no_answer: BTreeSet<String>,
@@ -54,10 +57,7 @@ fn check_open_failures(scores: &[Score], expected: &OpenFailures) -> Result<(), 
     if differences.is_empty() {
         return Ok(());
     }
-    Err(format!(
-        "Sr ground-truth failure lists changed.\n{differences}\
-         Remove an id by hand when a fix makes it pass. Add an id only with a reviewer's agreement."
-    ))
+    Err(differences)
 }
 
 struct FreshCache(PathBuf);
@@ -68,7 +68,7 @@ impl FreshCache {
         fs::create_dir_all(base)?;
         let mut attempt = 0;
         loop {
-            let path = base.join(format!("sr-ground-truth-{}-{attempt}", process::id()));
+            let path = base.join(format!("ground-truth-{}-{attempt}", process::id()));
             match fs::create_dir(&path) {
                 Ok(()) => return Ok(Self(path)),
                 Err(err) if err.kind() == io::ErrorKind::AlreadyExists => attempt += 1,
@@ -102,30 +102,77 @@ impl Drop for FreshCache {
     }
 }
 
-fn read_json(path: &Path) -> Value {
+fn read_json(path: &Path) -> Result<Value, String> {
     let bytes =
-        fs::read(path).unwrap_or_else(|err| panic!("could not read {}: {err}", path.display()));
+        fs::read(path).map_err(|err| format!("could not read {}: {err}", path.display()))?;
     serde_json::from_slice(&bytes)
-        .unwrap_or_else(|err| panic!("could not parse {}: {err}", path.display()))
+        .map_err(|err| format!("could not parse {}: {err}", path.display()))
+}
+
+fn score_element(dir: &Path, element: &str, out: Option<&Path>) -> Result<Vec<Score>, String> {
+    let reference = read_json(&dir.join(format!("{element}.json")))?;
+    let mapping = read_json(&dir.join(format!("{element}.fugu.json")))?;
+    check_accounting(&reference, &mapping)?;
+    let cache =
+        FreshCache::create().map_err(|err| format!("could not create a fresh cache: {err}"))?;
+    let scores = score_all(&reference, &mapping, &mut |args| cache.run_fugu(args))?;
+    if let Some(out) = out {
+        for (extension, contents) in [
+            ("scorecard.md", render_scorecard(&reference, &mapping, &scores)),
+            ("scores.json", render_snapshot(element, &scores)),
+        ] {
+            let path = out.join(format!("{element}.{extension}"));
+            fs::write(&path, contents)
+                .map_err(|err| format!("could not write {}: {err}", path.display()))?;
+        }
+    }
+    Ok(scores)
 }
 
 #[test]
-fn sr_ground_truth_failing_set_matches_open_failures() {
+fn ground_truth_failing_sets_match_open_failures() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../benchmarks/ground_truth");
-    let reference = read_json(&dir.join("Sr.json"));
-    let mapping = read_json(&dir.join("Sr.fugu.json"));
-    let expected = OpenFailures::deserialize(read_json(&dir.join("open_failures.json")))
-        .expect("invalid open_failures.json");
-    check_accounting(&reference, &mapping).unwrap_or_else(|err| panic!("{err}"));
-    let cache = FreshCache::create().expect("could not create a fresh Sr ground-truth cache");
-    let scores = score_all(&reference, &mapping, &mut |args| cache.run_fugu(args))
-        .unwrap_or_else(|err| panic!("{err}"));
-    if let Some(path) = env::var_os("FUGU_SCORECARD_OUT") {
-        let path = PathBuf::from(path);
-        fs::write(&path, render_scorecard(&reference, &mapping, &scores))
-            .unwrap_or_else(|err| panic!("could not write {}: {err}", path.display()));
+    let expected: BTreeMap<String, OpenFailures> = serde_json::from_value(
+        read_json(&dir.join("open_failures.json")).unwrap_or_else(|err| panic!("{err}")),
+    )
+    .expect("invalid open_failures.json");
+    let mut databases = BTreeSet::new();
+    let mut mappings = BTreeSet::new();
+    for entry in fs::read_dir(&dir).expect("could not list ground-truth files") {
+        let name = entry.expect("could not read ground-truth directory entry").file_name();
+        let Some(name) = name.to_str() else { continue };
+        if let Some(element) = name.strip_suffix(".fugu.json") {
+            mappings.insert(element.to_owned());
+        } else if let Some(element) = name.strip_suffix(".json") {
+            if matches!(element.as_bytes(), [b'A'..=b'Z'] | [b'A'..=b'Z', b'a'..=b'z']) {
+                databases.insert(element.to_owned());
+            }
+        }
     }
-    check_open_failures(&scores, &expected).unwrap_or_else(|err| panic!("{err}"));
+    for element in databases.difference(&mappings) {
+        writeln!(io::stdout().lock(), "{element}: not scored (no mapping file)").unwrap();
+    }
+
+    let out = env::var_os("FUGU_GROUND_TRUTH_OUT").map(PathBuf::from);
+    if let Some(out) = &out {
+        fs::create_dir_all(out)
+            .unwrap_or_else(|err| panic!("could not create {}: {err}", out.display()));
+    }
+    let empty = OpenFailures::default();
+    let mut differences = String::new();
+    for element in mappings {
+        let result = score_element(&dir, &element, out.as_deref()).and_then(|scores| {
+            check_open_failures(&scores, expected.get(&element).unwrap_or(&empty))
+        });
+        if let Err(err) = result {
+            writeln!(differences, "{element}:\n{}", err.trim_end()).unwrap();
+        }
+    }
+    assert!(
+        differences.is_empty(),
+        "Ground-truth checks failed.\n{differences}\
+         Remove an id by hand when a fix makes it pass. Add an id only with a reviewer's agreement."
+    );
 }
 
 fn fixtures() -> (Value, Value) {
@@ -330,15 +377,94 @@ fn accounting_ignores_theory_defined_and_other_rows() {
 }
 
 #[test]
-fn mapping_to_unknown_row_or_null_reference_sigma_is_a_hard_error() {
-    let (mut reference, mut mapping) = fixtures();
+fn mapping_to_unknown_row_is_a_hard_error() {
+    let (reference, mut mapping) = fixtures();
     let mut run = |_: &[String]| panic!("invalid mapping should be rejected before the command");
-    reference["rows"][0]["sigma"] = Value::Null;
-    let error = score_all(&reference, &mapping, &mut run).unwrap_err();
-    assert!(error.contains("test.calc") && error.contains("sigma"), "{error}");
     mapping["mappings"][0]["row"] = json!("unknown.ref");
     let error = score_all(&reference, &mapping, &mut run).unwrap_err();
     assert!(error.contains("test.calc") && error.contains("unknown.ref"), "{error}");
+}
+
+#[test]
+fn judge_true_on_a_row_that_cannot_judge_is_a_hard_error() {
+    let (reference, mut mapping) = fixtures();
+    for row in ["test.derived_with_theory", "test.no_sigma"] {
+        mapping["mappings"][0]["row"] = json!(row);
+        let error = score_all(&reference, &mapping, &mut |_| {
+            panic!("invalid mapping should be rejected before the command")
+        })
+        .unwrap_err();
+        assert!(error.contains(row) && error.contains("cannot judge"), "{error}");
+    }
+}
+
+#[test]
+fn accounting_covers_rows_that_can_judge_only() {
+    let (reference, mut mapping) = fixtures();
+    assert_eq!(check_accounting(&reference, &mapping), Ok(()));
+    mapping["not_available"] = json!({});
+    let error = check_accounting(&reference, &mapping).unwrap_err();
+    assert_eq!(error, "unaccounted reference rows: test.derived_from_measurements");
+}
+
+#[test]
+fn unreviewed_rows_are_accounted_and_counted() {
+    let (reference, mut mapping) = fixtures();
+    mapping["not_available"] = json!({});
+    mapping["unreviewed"] = json!({"test.derived_from_measurements": "mapping pending"});
+    assert_eq!(check_accounting(&reference, &mapping), Ok(()));
+    let scores = score_all(&reference, &mapping, &mut |_| {
+        Ok(json!({"tau": 10, "uncertainty": {"tau_unc": 1}}))
+    })
+    .unwrap();
+    let scorecard = render_scorecard(&reference, &mapping, &scores);
+    assert!(scorecard.lines().next().unwrap().ends_with("1 not yet mapped."));
+}
+
+#[test]
+fn unreviewed_row_that_is_also_mapped_is_a_hard_error() {
+    let (reference, mapping) = fixtures();
+    for status in ["mapped", "skip", "not_available"] {
+        let mut mapping = mapping.clone();
+        let row = if status == "mapped" { "test.ref" } else { "test.derived_from_measurements" };
+        if status == "skip" {
+            mapping["not_available"] = json!({});
+            mapping["skip"][row] = json!("already reviewed");
+        }
+        mapping["unreviewed"] = json!({row: "mapping pending"});
+        let error = check_accounting(&reference, &mapping).unwrap_err();
+        assert!(
+            error.contains(row) && error.contains("unreviewed") && error.contains(status),
+            "{error}"
+        );
+    }
+}
+
+#[test]
+fn snapshot_is_sorted_rounded_and_stable() {
+    let (reference, mut mapping) = fixtures();
+    let mut later = mapping["mappings"][0].clone();
+    later["id"] = json!("test.z");
+    later["cmd"] = json!(["lifetime", "unknown"]);
+    mapping["mappings"].as_array_mut().unwrap().insert(0, later);
+    let mut scores = score_all(&reference, &mapping, &mut |args| {
+        if args[1] == "unknown" {
+            return Err("unknown state".into());
+        }
+        Ok(json!({"tau": 1.23456789, "uncertainty": {"tau_unc": 0}}))
+    })
+    .unwrap();
+    let first = render_snapshot("Sr", &scores);
+    scores.reverse();
+    assert_eq!(first, render_snapshot("Sr", &scores));
+    assert!(first.ends_with('\n'));
+
+    let snapshot: Value = serde_json::from_str(&first).unwrap();
+    assert_eq!(snapshot["element"], "Sr");
+    assert_eq!(snapshot["scores"][0]["id"], "test.calc");
+    assert_eq!(snapshot["scores"][0]["calc"], 1.23457);
+    assert_eq!(snapshot["scores"][1]["id"], "test.z");
+    assert_eq!(snapshot["scores"][1].get("pull"), Some(&Value::Null));
 }
 
 #[test]
@@ -410,6 +536,6 @@ fn scorecard_counts_match_statuses() {
     let scorecard = render_scorecard(&reference, &mapping, &scores);
     assert_eq!(
         scorecard.lines().next(),
-        Some("3 judged: 1 pass, 1 fail, 1 no answer. 1 shown for information.")
+        Some("3 judged: 1 pass, 1 fail, 1 no answer. 1 shown for information. 0 not yet mapped.")
     );
 }

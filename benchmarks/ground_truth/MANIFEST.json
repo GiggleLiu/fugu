@@ -1,0 +1,21 @@
+{
+ "frozen": "2026-12-09",
+ "files": {
+  "Cs.json": {
+   "sha256": "ecefa149647e0398543bdccc8b578b60c641c28a8b92e9677d1fc6740b474b46",
+   "rows": 670
+  },
+  "Rb.json": {
+   "sha256": "d45d32cba4f73b03e33cd5dbc275d809c76a5a97a8077095c3860e323a8297da",
+   "rows": 795
+  },
+  "Sr.json": {
+   "sha256": "8fd4f71cb7c53ff2f08c480b89df6e7acf714c079bea5c3731e89c301c9c0a89",
+   "rows": 919
+  },
+  "Yb.json": {
+   "sha256": "35f97a3b3d1214498d70c53407570ec1a31146bb3b6ef549a19cf7a81ba5e678",
+   "rows": 1205
+  }
+ }
+}

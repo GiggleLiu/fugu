@@ -1,5 +1,12 @@
 {
   "rows": [
-    {"id": "test.ref", "value": 10, "sigma": 1, "unit": "ns", "printed": "10(1) ns", "kind": "measured", "quantity": "lifetime"}
+    {"id": "test.ref", "value": 10, "sigma": 1, "unit": "ns", "printed": "10(1) ns", "kind": "measured", "quantity": "lifetime",
+     "theory_input": null, "conditions": null, "sigma_printed": null},
+    {"id": "test.derived_with_theory", "value": 6, "sigma": 1, "unit": "ns", "printed": "6(1) ns", "kind": "derived", "quantity": "lifetime_with_theory",
+     "theory_input": true, "conditions": null, "sigma_printed": null},
+    {"id": "test.derived_from_measurements", "value": 4, "sigma": 1, "unit": "ns", "printed": "4(1) ns", "kind": "derived", "quantity": "derived_lifetime",
+     "theory_input": false, "conditions": null, "sigma_printed": null},
+    {"id": "test.no_sigma", "value": 5, "sigma": null, "unit": "ns", "printed": "5 ns", "kind": "measured", "quantity": "lifetime_without_sigma",
+     "theory_input": null, "conditions": null, "sigma_printed": null}
   ]
 }
