@@ -37,6 +37,7 @@
 - Do not cherry-pick methods. Never sweep a matrix of hybrid variants or scaling combinations and select whichever happens to hit a benchmark. One physical prescription must apply uniformly across species with zero species-specific branching.
 - Keep wavefunctions and properties mathematically consistent: compute observables via exact response or analytic derivatives (biorthogonal Hellmann-Feynman expectation values verified against finite-field or bitmask oracles) rather than feeding nonlinear amplitudes into mismatched linearized functionals.
 - Respect the KISS principle: prefer the simplest direct formulation and code structure that preserves correctness, precision, and performance. Avoid unnecessary abstraction layers, speculative generality, or over-engineered machinery, and delete obsolete code paths once a cleaner replacement is verified.
+- Solve root causes instead of monkey-patching: always fix the underlying physical, mathematical, or architectural issue with an elegant, principled solution rather than ad hoc workarounds or surface patches.
 
 ## Catalog (atomic-property data sheets)
 
