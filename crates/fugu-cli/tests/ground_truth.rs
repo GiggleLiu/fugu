@@ -1,0 +1,415 @@
+//! Compare mapped fugu outputs with the frozen Sr reference data.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::env;
+use std::fmt::Write as _;
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::process::{self, Command};
+
+#[path = "ground_truth/mod.rs"]
+mod ground_truth;
+
+use ground_truth::{check_accounting, lookup, render_scorecard, score_all, Score, Status};
+use serde::Deserialize;
+use serde_json::{json, Value};
+
+#[derive(Deserialize)]
+struct OpenFailures {
+    fail: BTreeSet<String>,
+    no_answer: BTreeSet<String>,
+}
+
+fn check_open_failures(scores: &[Score], expected: &OpenFailures) -> Result<(), String> {
+    let by_id: BTreeMap<_, _> = scores.iter().map(|score| (score.id.as_str(), score)).collect();
+    let mut differences = String::new();
+    for (label, status, expected) in [
+        ("fail", Status::Fail, &expected.fail),
+        ("no_answer", Status::NoAnswer, &expected.no_answer),
+    ] {
+        let expected: BTreeSet<_> = expected.iter().map(String::as_str).collect();
+        let actual: BTreeSet<_> =
+            by_id.iter().filter(|(_, score)| score.status == status).map(|(&id, _)| id).collect();
+        for (change, ids) in
+            [("new", actual.difference(&expected)), ("gone", expected.difference(&actual))]
+        {
+            for &id in ids {
+                write!(differences, "{label} {change} {id}").unwrap();
+                if let Some(score) = by_id.get(id) {
+                    let calc = score.calc.map_or_else(|| "none".into(), |calc| calc.to_string());
+                    let pull = score.pull.map_or_else(|| "none".into(), |pull| pull.to_string());
+                    write!(differences, " (ref {}, fugu {calc}, pull {pull})", score.reference)
+                        .unwrap();
+                    if let Some(message) = &score.message {
+                        write!(differences, " {message}").unwrap();
+                    }
+                } else {
+                    write!(differences, " (mapping absent, pull none)").unwrap();
+                }
+                differences.push('\n');
+            }
+        }
+    }
+    if differences.is_empty() {
+        return Ok(());
+    }
+    Err(format!(
+        "Sr ground-truth failure lists changed.\n{differences}\
+         Remove an id by hand when a fix makes it pass. Add an id only with a reviewer's agreement."
+    ))
+}
+
+struct FreshCache(PathBuf);
+
+impl FreshCache {
+    fn create() -> io::Result<Self> {
+        let base = Path::new(env!("CARGO_TARGET_TMPDIR"));
+        fs::create_dir_all(base)?;
+        let mut attempt = 0;
+        loop {
+            let path = base.join(format!("sr-ground-truth-{}-{attempt}", process::id()));
+            match fs::create_dir(&path) {
+                Ok(()) => return Ok(Self(path)),
+                Err(err) if err.kind() == io::ErrorKind::AlreadyExists => attempt += 1,
+                Err(err) => return Err(err),
+            }
+        }
+    }
+
+    fn run_fugu(&self, args: &[String]) -> Result<Value, String> {
+        let output = Command::new(env!("CARGO_BIN_EXE_fugu"))
+            .arg("--json")
+            .args(args)
+            .env("FUGU_CACHE_DIR", &self.0)
+            .output()
+            .unwrap_or_else(|err| panic!("could not execute fugu --json {args:?}: {err}"));
+        if !output.status.success() {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            return Err(stderr.lines().next().map_or_else(
+                || format!("fugu exited with {} and no stderr", output.status),
+                str::to_owned,
+            ));
+        }
+        Ok(serde_json::from_slice(&output.stdout)
+            .unwrap_or_else(|err| panic!("invalid JSON from fugu --json {args:?}: {err}")))
+    }
+}
+
+impl Drop for FreshCache {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn read_json(path: &Path) -> Value {
+    let bytes =
+        fs::read(path).unwrap_or_else(|err| panic!("could not read {}: {err}", path.display()));
+    serde_json::from_slice(&bytes)
+        .unwrap_or_else(|err| panic!("could not parse {}: {err}", path.display()))
+}
+
+#[test]
+fn sr_ground_truth_failing_set_matches_open_failures() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../benchmarks/ground_truth");
+    let reference = read_json(&dir.join("Sr.json"));
+    let mapping = read_json(&dir.join("Sr.fugu.json"));
+    let expected = OpenFailures::deserialize(read_json(&dir.join("open_failures.json")))
+        .expect("invalid open_failures.json");
+    check_accounting(&reference, &mapping).unwrap_or_else(|err| panic!("{err}"));
+    let cache = FreshCache::create().expect("could not create a fresh Sr ground-truth cache");
+    let scores = score_all(&reference, &mapping, &mut |args| cache.run_fugu(args))
+        .unwrap_or_else(|err| panic!("{err}"));
+    if let Some(path) = env::var_os("FUGU_SCORECARD_OUT") {
+        let path = PathBuf::from(path);
+        fs::write(&path, render_scorecard(&reference, &mapping, &scores))
+            .unwrap_or_else(|err| panic!("could not write {}: {err}", path.display()));
+    }
+    check_open_failures(&scores, &expected).unwrap_or_else(|err| panic!("{err}"));
+}
+
+fn fixtures() -> (Value, Value) {
+    (
+        serde_json::from_str(include_str!("fixtures/ground_truth/reference.json")).unwrap(),
+        serde_json::from_str(include_str!("fixtures/ground_truth/mapping.json")).unwrap(),
+    )
+}
+
+fn score_one(mapping: &Value, output: Value) -> Score {
+    let (reference, _) = fixtures();
+    score_all(&reference, mapping, &mut |_| Ok(output.clone())).unwrap().remove(0)
+}
+
+#[test]
+fn pull_rule_passes_at_three_and_fails_above() {
+    let (_, mapping) = fixtures();
+    let at_limit = score_one(&mapping, json!({"tau": 13, "uncertainty": {"tau_unc": 0}}));
+    assert_eq!(at_limit.pull, Some(3.0));
+    assert_eq!(at_limit.status, Status::Pass);
+    for tau in [13.01, 6.99] {
+        let score = score_one(&mapping, json!({"tau": tau, "uncertainty": {"tau_unc": 0}}));
+        assert_eq!(score.status, Status::Fail);
+    }
+}
+
+#[test]
+fn scale_applies_to_value_and_sigma() {
+    let (_, mut mapping) = fixtures();
+    mapping["mappings"][0]["scale"] = json!(1000);
+    let score = score_one(&mapping, json!({"tau": 0.0282, "uncertainty": {"tau_unc": 0.0017}}));
+    assert_eq!(score.calc, Some(28.2));
+    assert_eq!(score.s_calc, Some(1.7));
+
+    mapping["mappings"][0]["scale"] = json!(-1000);
+    let score = score_one(&mapping, json!({"tau": 0.0282, "uncertainty": {"tau_unc": 0.0017}}));
+    assert_eq!(score.calc, Some(-28.2));
+    assert_eq!(score.s_calc, Some(1.7));
+}
+
+#[test]
+fn abs_minus_and_divide_by() {
+    let (reference, mut mapping) = fixtures();
+    mapping["mappings"][0]["abs"] = json!(true);
+    let score = score_one(&mapping, json!({"tau": -5.2, "uncertainty": {"tau_unc": 3}}));
+    assert_eq!(score.calc, Some(5.2));
+
+    mapping["mappings"][0]["minus"] =
+        json!({"cmd": ["other"], "value": "tau", "sigma": "uncertainty.tau_unc"});
+    let scores = score_all(&reference, &mapping, &mut |args| {
+        let (tau, sigma) = match args {
+            [cmd, state] if cmd == "lifetime" && state == "test" => (3, 3),
+            [cmd] if cmd == "other" => (7, 4),
+            _ => panic!("unexpected command {args:?}"),
+        };
+        Ok(json!({"tau": tau, "uncertainty": {"tau_unc": sigma}}))
+    })
+    .unwrap();
+    assert_eq!(scores[0].calc, Some(4.0));
+    assert_eq!(scores[0].s_calc, Some(5.0));
+
+    mapping["mappings"][0].as_object_mut().unwrap().remove("minus");
+    mapping["mappings"][0]["divide_by"] = json!("total");
+    let output = json!({"tau": 1, "total": 4, "uncertainty": {"tau_unc": 3}});
+    let error = score_all(&reference, &mapping, &mut |_| Ok(output.clone())).unwrap_err();
+    assert!(error.contains("test.calc") && error.contains("divide_by"), "{error}");
+    mapping["mappings"][0]["sigma"] = Value::Null;
+    let score = score_one(&mapping, output);
+    assert_eq!(score.calc, Some(0.25));
+    assert!(score.no_error_bar);
+}
+
+#[test]
+fn null_value_or_failed_command_is_no_answer() {
+    let (reference, mut mapping) = fixtures();
+    let score = score_one(&mapping, json!({"tau": null, "uncertainty": {"tau_unc": null}}));
+    assert_eq!(score.status, Status::NoAnswer);
+    assert_eq!(score.calc, None);
+    assert_eq!(score.pull, None);
+    assert!(score.message.unwrap().contains("tau"));
+
+    let mut duplicate = mapping["mappings"][0].clone();
+    duplicate["id"] = json!("test.duplicate");
+    mapping["mappings"].as_array_mut().unwrap().push(duplicate);
+    let mut calls = 0;
+    let scores = score_all(&reference, &mapping, &mut |_| {
+        calls += 1;
+        Err("unknown state".into())
+    })
+    .unwrap();
+    assert_eq!(calls, 1, "a rejected command should also be reused");
+    assert!(scores.iter().all(|score| score.status == Status::NoAnswer
+        && score.message.as_deref() == Some("unknown state")));
+}
+
+#[test]
+fn filter_without_match_is_no_answer() {
+    let (_, mut mapping) = fixtures();
+    let path = "top_channels[final_state=5_3P2].rate_s_inv";
+    mapping["mappings"][0]["value"] = json!(path);
+    mapping["mappings"][0]["sigma"] = Value::Null;
+    mapping["mappings"][0]["divide_by"] = json!("rate_radiative_s_inv");
+    let score = score_one(&mapping, json!({"top_channels": [], "rate_radiative_s_inv": 0}));
+    assert_eq!(score.status, Status::NoAnswer);
+    assert!(score.message.unwrap().contains(path));
+
+    let output = json!({"top_channels": [
+        {"final_state": "5_3P1", "rate_s_inv": 1},
+        {"final_state": "5_3P2", "rate_s_inv": 2},
+        {"final_state": "5_3P2", "rate_s_inv": 3}
+    ]});
+    assert_eq!(lookup(&output, path).unwrap(), Some(&json!(2)));
+
+    let (_, mut mapping) = fixtures();
+    mapping["mappings"][0]["sigma"] = json!("top_channels[final_state=5_3P2].rate_unc");
+    let score = score_one(&mapping, json!({"tau": 10, "top_channels": []}));
+    assert_eq!(score.status, Status::NoAnswer);
+    assert!(score.message.unwrap().contains("rate_unc"));
+    let score = score_one(
+        &mapping,
+        json!({"tau": 10, "top_channels": [{"final_state": "5_3P2", "rate_unc": null}]}),
+    );
+    assert_eq!(score.status, Status::Pass);
+    assert!(score.no_error_bar);
+}
+
+#[test]
+fn missing_key_is_a_hard_error() {
+    let (reference, mapping) = fixtures();
+    for (output, key) in [
+        (json!({"tua": 10, "uncertainty": {"tau_unc": 1}}), "tau"),
+        (json!({"tau": 10, "uncertainty": {}}), "tau_unc"),
+    ] {
+        let error = score_all(&reference, &mapping, &mut |_| Ok(output.clone())).unwrap_err();
+        assert!(error.contains("test.calc") && error.contains(key), "{error}");
+    }
+}
+
+#[test]
+fn missing_sigma_counts_as_zero_and_is_flagged() {
+    let (_, mut mapping) = fixtures();
+    let score = score_one(&mapping, json!({"tau": 14, "uncertainty": {"tau_unc": null}}));
+    assert!(score.no_error_bar);
+    assert_eq!(score.s_calc, Some(0.0));
+    assert_eq!(score.pull, Some(4.0));
+    assert_eq!(score.status, Status::Fail);
+
+    mapping["mappings"][0]["sigma"] = Value::Null;
+    let score = score_one(&mapping, json!({"tau": 12}));
+    assert!(score.no_error_bar);
+    assert_eq!(score.s_calc, Some(0.0));
+    assert_eq!(score.pull, Some(2.0));
+    assert_eq!(score.status, Status::Pass);
+}
+
+#[test]
+fn judge_false_never_fails() {
+    let (reference, mut mapping) = fixtures();
+    mapping["mappings"][0]["judge"] = json!(false);
+    let mut duplicate = mapping["mappings"][0].clone();
+    duplicate["id"] = json!("test.duplicate");
+    mapping["mappings"].as_array_mut().unwrap().push(duplicate);
+    let mut calls = 0;
+    let scores = score_all(&reference, &mapping, &mut |_| {
+        calls += 1;
+        Ok(json!({"tau": 1000, "uncertainty": {"tau_unc": 0}}))
+    })
+    .unwrap();
+    assert_eq!(calls, 1);
+    assert!(scores.iter().all(|score| score.status == Status::Info && score.pull == Some(990.0)));
+
+    let scores = score_all(&reference, &mapping, &mut |_| Err("unknown state".into())).unwrap();
+    assert_eq!(scores[0].status, Status::Info);
+    assert_eq!(scores[0].message.as_deref(), Some("unknown state"));
+}
+
+#[test]
+fn accounting_rejects_an_unaccounted_row() {
+    let (reference, mut mapping) = fixtures();
+    assert_eq!(check_accounting(&reference, &mapping), Ok(()));
+    mapping["mappings"] = json!([]);
+    let error = check_accounting(&reference, &mapping).unwrap_err();
+    assert!(error.contains("test.ref"), "{error}");
+    mapping["skip"]["test.ref"] = json!("duplicate measurement");
+    assert_eq!(check_accounting(&reference, &mapping), Ok(()));
+    mapping["skip"] = json!({});
+    mapping["not_available"]["lifetime"] = json!("no fugu output");
+    assert_eq!(check_accounting(&reference, &mapping), Ok(()));
+}
+
+#[test]
+fn accounting_ignores_theory_defined_and_other_rows() {
+    let (mut reference, mut mapping) = fixtures();
+    mapping["mappings"] = json!([]);
+    for (kind, quantity) in
+        [("theory", "lifetime"), ("defined", "lifetime"), ("measured", "other:q")]
+    {
+        reference["rows"][0]["kind"] = json!(kind);
+        reference["rows"][0]["quantity"] = json!(quantity);
+        assert_eq!(check_accounting(&reference, &mapping), Ok(()));
+    }
+}
+
+#[test]
+fn mapping_to_unknown_row_or_null_reference_sigma_is_a_hard_error() {
+    let (mut reference, mut mapping) = fixtures();
+    let mut run = |_: &[String]| panic!("invalid mapping should be rejected before the command");
+    reference["rows"][0]["sigma"] = Value::Null;
+    let error = score_all(&reference, &mapping, &mut run).unwrap_err();
+    assert!(error.contains("test.calc") && error.contains("sigma"), "{error}");
+    mapping["mappings"][0]["row"] = json!("unknown.ref");
+    let error = score_all(&reference, &mapping, &mut run).unwrap_err();
+    assert!(error.contains("test.calc") && error.contains("unknown.ref"), "{error}");
+}
+
+#[test]
+fn scorecard_is_deterministic() {
+    let (mut reference, mut mapping) = fixtures();
+    reference["built"] = json!("2999-05-23");
+    let mut skipped = reference["rows"][0].clone();
+    skipped["id"] = json!("test.skipped");
+    let mut unavailable = reference["rows"][0].clone();
+    unavailable["id"] = json!("test.unavailable");
+    unavailable["quantity"] = json!("isotope_shift");
+    reference["rows"].as_array_mut().unwrap().extend([skipped, unavailable]);
+    mapping["skip"]["test.skipped"] = json!("duplicate measurement");
+    mapping["not_available"]["isotope_shift"] = json!("no CLI output");
+
+    let mut later = mapping["mappings"][0].clone();
+    later["id"] = json!("test.z");
+    mapping["mappings"].as_array_mut().unwrap().insert(0, later);
+    let mut scores = score_all(&reference, &mapping, &mut |_| {
+        Ok(json!({"tau": 10, "uncertainty": {"tau_unc": 1}}))
+    })
+    .unwrap();
+    let first = render_scorecard(&reference, &mapping, &scores);
+    assert_eq!(first, render_scorecard(&reference, &mapping, &scores));
+    scores.reverse();
+    assert_eq!(first, render_scorecard(&reference, &mapping, &scores));
+    assert!(first.find("| test.calc |").unwrap() < first.find("| test.z |").unwrap());
+    assert!(first.contains("| lifetime | 2 | 1 | 1 |"));
+    assert!(first.contains("| isotope_shift | 1 | 0 | 0 | no CLI output |"));
+    assert!(first.contains("`test.skipped`. duplicate measurement"));
+    assert!(!first.contains("2999-05-23") && !first.contains(env!("CARGO_MANIFEST_DIR")));
+}
+
+#[test]
+fn scorecard_shows_none_for_missing_error_bar() {
+    let (reference, mut mapping) = fixtures();
+    mapping["mappings"][0]["sigma"] = Value::Null;
+    let scores = score_all(&reference, &mapping, &mut |_| Ok(json!({"tau": 12.345678}))).unwrap();
+    let scorecard = render_scorecard(&reference, &mapping, &scores);
+    assert!(
+        scorecard.contains(
+            "| test.calc | 10(1) ns | 12.3457 ± none ns | 23.4568% | 2.34568 | model | pass |"
+        ),
+        "{scorecard}"
+    );
+}
+
+#[test]
+fn scorecard_counts_match_statuses() {
+    let (reference, mut mapping) = fixtures();
+    let original = mapping["mappings"][0].clone();
+    mapping["mappings"] = json!(["pass", "fail", "no_answer", "info"].map(|label| {
+        let mut entry = original.clone();
+        entry["id"] = json!(label);
+        entry["cmd"] = json!(["lifetime", label]);
+        entry["judge"] = json!(label != "info");
+        entry
+    }));
+    let scores = score_all(&reference, &mapping, &mut |args| {
+        let value = match args[1].as_str() {
+            "pass" => 10,
+            "fail" | "info" => 100,
+            "no_answer" => return Err("unknown state".into()),
+            other => panic!("unexpected state {other}"),
+        };
+        Ok(json!({"tau": value, "uncertainty": {"tau_unc": 0}}))
+    })
+    .unwrap();
+    let scorecard = render_scorecard(&reference, &mapping, &scores);
+    assert_eq!(
+        scorecard.lines().next(),
+        Some("3 judged: 1 pass, 1 fail, 1 no answer. 1 shown for information.")
+    );
+}

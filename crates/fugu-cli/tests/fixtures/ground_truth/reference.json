@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"id": "test.ref", "value": 10, "sigma": 1, "unit": "ns", "printed": "10(1) ns", "kind": "measured", "quantity": "lifetime"}
+  ]
+}

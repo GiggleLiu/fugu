@@ -30,7 +30,7 @@ jobs:
           - name: Format, clippy, unit tests, and site tests
             cmd: cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --release --lib --workspace && python3 -m unittest discover -s pages/tests -t .
           - name: Integration and CLI tests
-            cmd: cargo test --release -p fugu --test benchmarks --test physics && cargo test --release -p fugu-cli --test cli
+            cmd: cargo test --release -p fugu --test benchmarks --test physics && cargo test --release -p fugu-cli --test cli && cargo test --release -p fugu-cli --test ground_truth
           - name: DCB, divalent, and 3D pair integration tests
             cmd: cargo test --release -p fugu --test dcb_ccsdpt_and_bloch --test dcb_clock_open_core --test divalent_short_range_high_l --test pair_3d_heteronuclear
           - name: Roadmap target tests

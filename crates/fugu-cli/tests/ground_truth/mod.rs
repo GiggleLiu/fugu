@@ -1,0 +1,415 @@
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::fmt::Write as _;
+
+use serde::Deserialize;
+use serde_json::Value;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Status {
+    Pass,
+    Fail,
+    NoAnswer,
+    Info,
+}
+
+impl Status {
+    fn as_str(self) -> &'static str {
+        match self {
+            Self::Pass => "pass",
+            Self::Fail => "fail",
+            Self::NoAnswer => "no_answer",
+            Self::Info => "info",
+        }
+    }
+}
+
+#[derive(Debug)]
+pub struct Score {
+    pub id: String,
+    pub row: String,
+    pub class: String,
+    pub basis: String,
+    pub judge: bool,
+    pub reference: f64,
+    pub s_ref: f64,
+    pub calc: Option<f64>,
+    pub s_calc: Option<f64>,
+    pub pull: Option<f64>,
+    pub no_error_bar: bool,
+    pub status: Status,
+    pub message: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct ReferenceFile {
+    rows: Vec<ReferenceRow>,
+}
+
+#[derive(Deserialize)]
+struct ReferenceRow {
+    id: String,
+    value: f64,
+    sigma: Option<f64>,
+    unit: String,
+    printed: String,
+    kind: String,
+    quantity: String,
+}
+
+impl ReferenceRow {
+    fn is_measured_or_derived(&self) -> bool {
+        matches!(self.kind.as_str(), "measured" | "derived")
+    }
+}
+
+#[derive(Deserialize)]
+struct MappingFile {
+    mappings: Vec<Mapping>,
+    skip: BTreeMap<String, String>,
+    not_available: BTreeMap<String, String>,
+}
+
+impl MappingFile {
+    fn mapped_rows(&self) -> HashSet<&str> {
+        self.mappings.iter().map(|mapping| mapping.row.as_str()).collect()
+    }
+}
+
+#[derive(Deserialize)]
+struct Mapping {
+    id: String,
+    row: String,
+    class: String,
+    basis: String,
+    judge: bool,
+    #[serde(flatten)]
+    output: Output,
+    scale: f64,
+    #[serde(default)]
+    abs: bool,
+    minus: Option<Output>,
+    divide_by: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Output {
+    cmd: Vec<String>,
+    value: String,
+    sigma: Option<String>,
+}
+
+fn required_key<'a>(json: &'a Value, key: &str, path: &str) -> Result<&'a Value, String> {
+    json.get(key).ok_or_else(|| format!("missing key {key:?} in path {path:?}"))
+}
+
+pub fn lookup<'a>(json: &'a Value, path: &str) -> Result<Option<&'a Value>, String> {
+    let mut current = json;
+    for segment in path.split('.') {
+        let Some((key, filter)) = segment.split_once('[') else {
+            current = required_key(current, segment, path)?;
+            continue;
+        };
+        let (field, expected) = filter
+            .strip_suffix(']')
+            .and_then(|filter| filter.split_once('='))
+            .ok_or_else(|| format!("invalid filter in path {path:?}"))?;
+        let array = required_key(current, key, path)?
+            .as_array()
+            .ok_or_else(|| format!("expected an array at {key:?} in path {path:?}"))?;
+        let mut matched = None;
+        for item in array {
+            if required_key(item, field, path)?.as_str() == Some(expected) {
+                matched = Some(item);
+                break;
+            }
+        }
+        let Some(item) = matched else { return Ok(None) };
+        current = item;
+    }
+    Ok(Some(current))
+}
+
+enum Number {
+    Value(f64),
+    Null,
+    Unmatched,
+}
+
+impl Number {
+    fn required(self, path: &str) -> Result<f64, String> {
+        match self {
+            Self::Value(value) => Ok(value),
+            Self::Null => Err(format!("null value at {path:?}")),
+            Self::Unmatched => Err(format!("no matching element at {path:?}")),
+        }
+    }
+}
+
+fn number_at(json: &Value, path: &str) -> Result<Number, String> {
+    match lookup(json, path)? {
+        None => Ok(Number::Unmatched),
+        Some(Value::Null) => Ok(Number::Null),
+        Some(value) => value
+            .as_f64()
+            .map(Number::Value)
+            .ok_or_else(|| format!("expected a number at {path:?}, found {value}")),
+    }
+}
+
+enum Answer {
+    Number { value: f64, sigma: Option<f64>, divisor: f64 },
+    NoAnswer(String),
+}
+
+fn read_answer(
+    output: &Output,
+    result: &Result<Value, String>,
+    divide_by: Option<&str>,
+) -> Result<Answer, String> {
+    let json = match result {
+        Ok(json) => json,
+        Err(message) => return Ok(Answer::NoAnswer(message.clone())),
+    };
+    let value = number_at(json, &output.value)?.required(&output.value);
+    let sigma = match output.sigma.as_deref() {
+        Some(path) => match number_at(json, path)? {
+            Number::Null => Ok(None),
+            number => number.required(path).map(Some),
+        },
+        None => Ok(None),
+    };
+    let divisor = match divide_by {
+        Some(path) => number_at(json, path)?.required(path),
+        None => Ok(1.0),
+    };
+    match (value, sigma, divisor) {
+        (Err(message), _, _) | (_, Err(message), _) | (_, _, Err(message)) => {
+            Ok(Answer::NoAnswer(message))
+        }
+        (Ok(_), Ok(_), Ok(0.0)) => Err(format!("zero divisor at {:?}", divide_by.unwrap())),
+        (Ok(value), Ok(sigma), Ok(divisor)) => Ok(Answer::Number { value, sigma, divisor }),
+    }
+}
+
+fn score_mapping<F>(
+    mapping: &Mapping,
+    reference: &ReferenceRow,
+    read: &mut F,
+) -> Result<Score, String>
+where
+    F: FnMut(&Output, Option<&str>) -> Result<Answer, String>,
+{
+    if mapping.judge && !reference.sigma.is_some_and(|sigma| sigma > 0.0) {
+        return Err(format!("reference row {:?} needs a positive sigma", reference.id));
+    }
+    if mapping.divide_by.is_some()
+        && (mapping.output.sigma.is_some()
+            || mapping.minus.as_ref().is_some_and(|minus| minus.sigma.is_some()))
+    {
+        return Err("divide_by requires null sigma".into());
+    }
+
+    let primary = read(&mapping.output, mapping.divide_by.as_deref())?;
+    let minus = mapping.minus.as_ref().map(|output| read(output, None)).transpose()?;
+    let mut score = Score {
+        id: mapping.id.clone(),
+        row: mapping.row.clone(),
+        class: mapping.class.clone(),
+        basis: mapping.basis.clone(),
+        judge: mapping.judge,
+        reference: reference.value,
+        s_ref: reference.sigma.unwrap_or(0.0),
+        calc: None,
+        s_calc: None,
+        pull: None,
+        no_error_bar: false,
+        status: if mapping.judge { Status::NoAnswer } else { Status::Info },
+        message: None,
+    };
+    let (mut value, sigma) = match (primary, minus) {
+        (Answer::NoAnswer(message), _) | (_, Some(Answer::NoAnswer(message))) => {
+            score.message = Some(message);
+            return Ok(score);
+        }
+        (Answer::Number { value, sigma, divisor }, None) => (value / divisor, sigma),
+        (
+            Answer::Number { value, sigma, divisor },
+            Some(Answer::Number { value: other, sigma: other_sigma, .. }),
+        ) => {
+            let sigma = match (sigma, other_sigma) {
+                (Some(a), Some(b)) => Some(a.hypot(b)),
+                (a, b) => a.or(b),
+            };
+            ((value - other) / divisor, sigma)
+        }
+    };
+    if mapping.abs {
+        value = value.abs();
+    }
+    let calc = mapping.scale * value;
+    let s_calc = mapping.scale.abs() * sigma.unwrap_or(0.0);
+    let combined_sigma = s_calc.hypot(score.s_ref);
+    score.calc = Some(calc);
+    score.s_calc = Some(s_calc);
+    score.no_error_bar = sigma.is_none();
+    // An informational row can have no uncertainty on either side.
+    score.pull = (combined_sigma > 0.0).then(|| (calc - score.reference) / combined_sigma);
+    if let (true, Some(pull)) = (mapping.judge, score.pull) {
+        score.status = if pull.abs() <= 3.0 { Status::Pass } else { Status::Fail };
+    }
+    Ok(score)
+}
+
+/// Run each distinct command once. An unsuccessful command returns its first stderr line.
+pub fn score_all(
+    ground_truth: &Value,
+    mapping: &Value,
+    run: &mut dyn FnMut(&[String]) -> Result<Value, String>,
+) -> Result<Vec<Score>, String> {
+    let reference = ReferenceFile::deserialize(ground_truth).map_err(|err| err.to_string())?;
+    let mapping = MappingFile::deserialize(mapping).map_err(|err| err.to_string())?;
+    let rows: HashMap<_, _> = reference.rows.iter().map(|row| (row.id.as_str(), row)).collect();
+    let mut outputs = HashMap::new();
+    let mut read = |output: &Output, divide_by: Option<&str>| {
+        let result = outputs.entry(output.cmd.clone()).or_insert_with(|| run(&output.cmd));
+        read_answer(output, result, divide_by)
+    };
+    mapping
+        .mappings
+        .iter()
+        .map(|mapping| {
+            let row = rows.get(mapping.row.as_str()).ok_or_else(|| {
+                format!("{}: unknown reference row {:?}", mapping.id, mapping.row)
+            })?;
+            score_mapping(mapping, row, &mut read).map_err(|err| format!("{}: {err}", mapping.id))
+        })
+        .collect()
+}
+
+pub fn check_accounting(ground_truth: &Value, mapping: &Value) -> Result<(), String> {
+    let reference = ReferenceFile::deserialize(ground_truth).map_err(|err| err.to_string())?;
+    let mapping = MappingFile::deserialize(mapping).map_err(|err| err.to_string())?;
+    let mapped = mapping.mapped_rows();
+    let uncovered: Vec<_> = reference
+        .rows
+        .iter()
+        .filter(|row| {
+            row.is_measured_or_derived()
+                && !row.quantity.starts_with("other:")
+                && !mapped.contains(row.id.as_str())
+                && !mapping.skip.contains_key(&row.id)
+                && !mapping.not_available.contains_key(&row.quantity)
+        })
+        .map(|row| row.id.as_str())
+        .collect();
+    if !uncovered.is_empty() {
+        return Err(format!("unaccounted reference rows: {}", uncovered.join(", ")));
+    }
+    Ok(())
+}
+
+fn six_significant_digits(value: f64) -> String {
+    if !value.is_finite() {
+        return value.to_string();
+    }
+    let scientific = format!("{value:.5e}");
+    let (_, exponent) = scientific.split_once('e').unwrap();
+    let exponent: i32 = exponent.parse().unwrap();
+    if (-4..6).contains(&exponent) {
+        let decimals = (5 - exponent) as usize;
+        format!("{value:.decimals$}")
+    } else {
+        scientific
+    }
+}
+
+pub fn render_scorecard(ground_truth: &Value, mapping: &Value, scores: &[Score]) -> String {
+    let reference = ReferenceFile::deserialize(ground_truth).expect("invalid ground-truth rows");
+    let mapping = MappingFile::deserialize(mapping).expect("invalid ground-truth mappings");
+    let rows: HashMap<_, _> = reference.rows.iter().map(|row| (row.id.as_str(), row)).collect();
+    let mut classes = BTreeMap::<&str, Vec<&Score>>::new();
+    for score in scores {
+        classes.entry(&score.class).or_default().push(score);
+    }
+
+    let judged =
+        |status| scores.iter().filter(|score| score.judge && score.status == status).count();
+    let pass = judged(Status::Pass);
+    let fail = judged(Status::Fail);
+    let no_answer = judged(Status::NoAnswer);
+    let info = scores.iter().filter(|score| !score.judge).count();
+    let mut report = format!(
+        "{} judged: {pass} pass, {fail} fail, {no_answer} no answer. {info} shown for information.\n",
+        pass + fail + no_answer,
+    );
+
+    for (class, mut scores) in classes {
+        writeln!(report, "\n## {class}\n").unwrap();
+        report.push_str(
+            "| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status |\n\
+             | --- | --- | --- | ---: | ---: | --- | --- |\n",
+        );
+        scores.sort_unstable_by(|a, b| a.id.cmp(&b.id));
+        for score in scores {
+            let row = rows[score.row.as_str()];
+            let printed = row.printed.replace('|', "\\|");
+            let calc = score.calc.map_or_else(
+                || "n/a".into(),
+                |calc| {
+                    let sigma = if score.no_error_bar {
+                        "none".into()
+                    } else {
+                        six_significant_digits(score.s_calc.expect("missing calculated sigma"))
+                    };
+                    format!("{} ± {sigma} {}", six_significant_digits(calc), row.unit)
+                },
+            );
+            let deviation = score.calc.filter(|_| score.reference != 0.0).map_or_else(
+                || "n/a".into(),
+                |calc| {
+                    format!(
+                        "{}%",
+                        six_significant_digits(100.0 * (calc - score.reference) / score.reference)
+                    )
+                },
+            );
+            let pull = score.pull.map_or_else(|| "n/a".into(), six_significant_digits);
+            writeln!(
+                report,
+                "| {} | {printed} | {} | {deviation} | {pull} | {} | {} |",
+                score.id,
+                calc.trim_end(),
+                score.basis,
+                score.status.as_str(),
+            )
+            .unwrap();
+        }
+    }
+
+    report.push_str(
+        "\n## Coverage\n\n\
+         | Quantity | Measured or derived | Mapped | Skipped | Not available |\n\
+         | --- | ---: | ---: | ---: | --- |\n",
+    );
+    let mut coverage = BTreeMap::<&str, Vec<&ReferenceRow>>::new();
+    for row in &reference.rows {
+        let entries = coverage.entry(&row.quantity).or_default();
+        if row.is_measured_or_derived() {
+            entries.push(row);
+        }
+    }
+    let mapped_rows = mapping.mapped_rows();
+    for (quantity, rows) in coverage {
+        let mapped = rows.iter().filter(|row| mapped_rows.contains(row.id.as_str())).count();
+        let skipped = rows.iter().filter(|row| mapping.skip.contains_key(&row.id)).count();
+        let reason = mapping.not_available.get(quantity).map_or("", String::as_str);
+        writeln!(report, "| {quantity} | {} | {mapped} | {skipped} | {reason} |", rows.len())
+            .unwrap();
+    }
+
+    report.push_str("\n## Skip reasons\n\n");
+    for (id, reason) in &mapping.skip {
+        writeln!(report, "- `{id}`. {reason}").unwrap();
+    }
+    report
+}

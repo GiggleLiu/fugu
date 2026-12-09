@@ -1,0 +1,8 @@
+{
+  "mappings": [
+    {"id": "test.calc", "row": "test.ref", "class": "low_lifetime", "basis": "model", "judge": true,
+     "cmd": ["lifetime", "test"], "value": "tau", "sigma": "uncertainty.tau_unc", "scale": 1}
+  ],
+  "skip": {},
+  "not_available": {}
+}

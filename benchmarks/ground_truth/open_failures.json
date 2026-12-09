@@ -1,0 +1,24 @@
+{
+  "fail": [
+    "freq.5_3P0-6_3D1",
+    "freq.5_3P2-5_3D1",
+    "freq.5_3P2-5_3D3",
+    "freq.5_3P2-6_3D1",
+    "freq.5_3P2-6_3D2",
+    "level.13_3S1",
+    "level.20_3S1",
+    "lifetime.6_3S1",
+    "rate.4_1D2-5_3P2",
+    "rate.4_1D2.total",
+    "rate.5_1P1-4_1D2.okamoto",
+    "rydberg_lifetime.19_1D2",
+    "rydberg_lifetime.20_1S0",
+    "rydberg_lifetime.84Sr.38_3S1"
+  ],
+  "no_answer": [
+    "branching.4_1D2-5_3P2",
+    "freq.5_3P2-5_3D2",
+    "lifetime.4_1D2",
+    "lifetime.87Sr.5_3P0.muniz"
+  ]
+}

@@ -1,0 +1,1156 @@
+{
+ "schema_version": 1,
+ "element": "Sr",
+ "ground_truth": "Sr.json",
+ "accounting": "Every measured or derived row of Sr.json is mapped below, listed in skip with a reason, or belongs to a quantity in not_available. Rows of kind theory or defined, and rows whose quantity starts with 'other:', need no entry.",
+ "not_available": {
+  "isotope_shift": "fugu has no isotope-shift output on this branch",
+  "hyperfine_constant": "fugu has no hyperfine A or B output for divalent atoms",
+  "scattering_length": "outside fugu's scope",
+  "c6": "ground-state molecular C6 is outside fugu's scope",
+  "quantum_defect": "fugu prints a defect per level, not Rydberg-Ritz coefficients; the level-energy rows test the same data",
+  "tuneout_wavelength": "fugu has no tune-out output for divalent atoms",
+  "g_factor": "fugu prints g_J with no uncertainty; the 88Sr rows here are formula values, and fugu has no differential clock g-factor",
+  "zeeman_coefficient": "same as g_factor",
+  "nuclear_property": "input data, not a fugu output",
+  "mass": "input data, not a fugu output",
+  "abundance": "input data, not a fugu output",
+  "recoil": "kinematic value that follows from mass and frequency",
+  "doppler_temperature": "follows from the linewidth",
+  "saturation_intensity": "follows from the lifetime row",
+  "oscillator_strength": "follows from the reduced E1 row",
+  "linewidth": "follows from the lifetime row",
+  "wavelength_vacuum": "follows from the transition-frequency row",
+  "wavelength_air": "follows from the transition-frequency row"
+ },
+ "skip": {
+  "sr88.decay_rate.5s5p_1p1.table6": "inverse of the mapped lifetime row",
+  "sr88.decay_rate.5s5p_3p1.table7": "inverse of the mapped lifetime row",
+  "sr88.decay_rate.5s6s_3s1.table8": "inverse of the mapped lifetime row",
+  "sr88.decay_rate.5s5p_3p0-5s6s_3s1.partial": "same content as the mapped reduced E1 row",
+  "sr88.lifetime.5s6s_3s1.table9": "same number as sr88.lifetime.5s6s_3s1.table8",
+  "sr88.decay_rate.5s6s_3s1.table9": "inverse of the mapped lifetime row",
+  "sr88.decay_rate.5s5p_3p1-5s6s_3s1.partial": "same content as the mapped reduced E1 row",
+  "sr88.lifetime.5s6s_3s1.table10": "same number as sr88.lifetime.5s6s_3s1.table8",
+  "sr88.decay_rate.5s6s_3s1.table10": "inverse of the mapped lifetime row",
+  "sr88.decay_rate.5s5p_3p2-5s6s_3s1.partial": "same content as the mapped reduced E1 row",
+  "sr88.decay_rate.5s5p_3p2.table12": "inverse of the mapped lifetime row",
+  "sr88.branching_ratio.5s2_1s0-5s5p_3p2": "M2 decay, which fugu does not model",
+  "sr88.decay_rate.5s2_1s0-5s5p_3p2.partial": "M2 decay, which fugu does not model",
+  "sr88.ionization_energy.ev": "unit conversion of sr88.ionization_energy.cm",
+  "sr88.magic_wavelength.5s2_1s0-5s5p_3p0.389nm": "fugu computes only the 813 nm clock magic wavelength",
+  "sr88.magic_wavelength.5s2_1s0-5s5p_3p0.477nm": "fugu computes only the 813 nm clock magic wavelength",
+  "sr87.magic_wavelength.5s2_1s0-5s5p_3p0.497nm": "fugu computes only the 813 nm clock magic wavelength",
+  "sr88.magic_wavelength.5s2_1s0-5s5p_3p1_mj0.473nm": "fugu computes only the 813 nm clock magic wavelength",
+  "sr88.magic_wavelength.5s2_1s0-5s5p_3p1_mj0.515nm": "fugu computes only the 813 nm clock magic wavelength",
+  "sr88.magic_wavelength.5s2_1s0-5s5p_3p1_mj0.914nm": "fugu computes only the 813 nm clock magic wavelength",
+  "sr88.magic_wavelength.5s2_1s0-5s5p_3p1_mj1.436nm": "fugu computes only the 813 nm clock magic wavelength",
+  "sr88.magic_wavelength.5s2_1s0-5s5p_3p1_mj1.473nm": "fugu computes only the 813 nm clock magic wavelength",
+  "sr88.magic_wavelength.5s5p_3p0-5s5p_3p2_mj0.540nm": "fugu computes only the 813 nm clock magic wavelength",
+  "sr88.transition_frequency.5s2_1s0-5s5p_3p0.weighted_mean": "second value for the clock frequency; the table value is mapped",
+  "sr88.transition_frequency.5s5p_3p0-5s5p_3p1": "printed as approximate, no uncertainty",
+  "sr88.magic_wavelength.5s5p_3p0-5s5p_3p2_mj0.pucher2024": "fugu computes only the 813 nm clock magic wavelength",
+  "sr.decay_rate.5s4d_1d2_total.husain1988": "the same measurement as sr88.lifetime.5s4d_1d2",
+  "sr88.branching_ratio.5s4d_1d2-5s5p_3p1": "complement of sr88.branching_ratio.5s4d_1d2-5s5p_3p2",
+  "sr88.branching_ratio.5s5p_1p1-5s4d_1d2.okamoto2025": "same result as sr88.decay_rate.5s5p_1p1-5s4d_1d2.okamoto2025",
+  "sr88.lifetime.5s5p_3p2.yasuda2004": "unequal error bounds; the compilation's 3P2 lifetime row is mapped",
+  "sr88.decay_rate.5s5p_3p2.yasuda2004": "same result as the 3P2 lifetime rows",
+  "sr.lifetime.5s4d_3d.miller1992": "the source does not say which J",
+  "sr88.polarizability.clock_differential_static.middelmann2012": "SI-unit form of sr.polarizability.clock_differential_static.middelmann_au"
+ },
+ "mappings": [
+  {
+   "id": "lifetime.5_1P1",
+   "row": "sr88.lifetime.5s5p_1p1.table6",
+   "class": "low_lifetime",
+   "basis": "embedded_table",
+   "judge": true,
+   "cmd": [
+    "lifetime",
+    "88Sr",
+    "5_1P1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000.0
+  },
+  {
+   "id": "lifetime.5_3P1",
+   "row": "sr88.lifetime.5s5p_3p1.table7",
+   "class": "low_lifetime",
+   "basis": "embedded_table",
+   "judge": true,
+   "cmd": [
+    "lifetime",
+    "88Sr",
+    "5_3P1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1.0
+  },
+  {
+   "id": "lifetime.6_3S1",
+   "row": "sr88.lifetime.5s6s_3s1.table8",
+   "class": "low_lifetime",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "lifetime",
+    "88Sr",
+    "6_3S1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000.0
+  },
+  {
+   "id": "lifetime.4_1D2",
+   "row": "sr88.lifetime.5s4d_1d2",
+   "class": "low_lifetime",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "lifetime",
+    "88Sr",
+    "4_1D2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1.0
+  },
+  {
+   "id": "lifetime.87Sr.4_3D1",
+   "row": "sr87.lifetime.5s4d_3d1.nicholson2015",
+   "class": "low_lifetime",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "lifetime",
+    "87Sr",
+    "4_3D1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1.0
+  },
+  {
+   "id": "lifetime.5_3P2",
+   "row": "sr88.lifetime.5s5p_3p2.table12",
+   "class": "low_lifetime",
+   "basis": "model",
+   "judge": false,
+   "why_not_judge": "The reference is a total lifetime that includes M1, M2 and blackbody transfer. fugu's number is E1 only.",
+   "cmd": [
+    "lifetime",
+    "88Sr",
+    "5_3P2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1e-06
+  },
+  {
+   "id": "lifetime.87Sr.5_3P0.muniz",
+   "row": "sr87.lifetime.5s5p_3p0.muniz2021",
+   "class": "low_lifetime",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "lifetime",
+    "87Sr",
+    "5_3P0",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1e-06
+  },
+  {
+   "id": "lifetime.87Sr.5_3P0.dorscher",
+   "row": "sr87.lifetime.5s5p_3p0.dorscher2018",
+   "class": "low_lifetime",
+   "basis": "model",
+   "judge": false,
+   "why_not_judge": "The reference subtracts a calculated blackbody decay rate.",
+   "cmd": [
+    "lifetime",
+    "87Sr",
+    "5_3P0",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1e-06
+  },
+  {
+   "id": "e1.5_1S0-5_1P1",
+   "row": "sr88.reduced_e1.5s2_1s0-5s5p_1p1",
+   "class": "low_e1",
+   "basis": "embedded_table",
+   "judge": true,
+   "cmd": [
+    "transition",
+    "88Sr",
+    "5_1S0",
+    "5_1P1"
+   ],
+   "value": "reduced_e1_ea0",
+   "sigma": "uncertainty.reduced_e1_ea0_unc",
+   "scale": 1.0,
+   "abs": true,
+   "note": "Reference derived from the measured lifetime; the calculated branching ratio differs from 1 by 5e-5."
+  },
+  {
+   "id": "e1.5_1S0-5_3P1",
+   "row": "sr88.reduced_e1.5s2_1s0-5s5p_3p1",
+   "class": "low_e1",
+   "basis": "embedded_table",
+   "judge": true,
+   "cmd": [
+    "transition",
+    "88Sr",
+    "5_1S0",
+    "5_3P1"
+   ],
+   "value": "reduced_e1_ea0",
+   "sigma": "uncertainty.reduced_e1_ea0_unc",
+   "scale": 1.0,
+   "abs": true,
+   "note": "Reference derived from the measured lifetime of a single-channel decay."
+  },
+  {
+   "id": "e1.5_3P0-6_3S1",
+   "row": "sr88.reduced_e1.5s5p_3p0-5s6s_3s1",
+   "class": "low_e1",
+   "basis": "model",
+   "judge": false,
+   "why_not_judge": "The reference combines a measured lifetime with calculated branching ratios.",
+   "cmd": [
+    "transition",
+    "88Sr",
+    "5_3P0",
+    "6_3S1"
+   ],
+   "value": "reduced_e1_ea0",
+   "sigma": "uncertainty.reduced_e1_ea0_unc",
+   "scale": 1.0,
+   "abs": true
+  },
+  {
+   "id": "e1.5_3P1-6_3S1",
+   "row": "sr88.reduced_e1.5s5p_3p1-5s6s_3s1",
+   "class": "low_e1",
+   "basis": "model",
+   "judge": false,
+   "why_not_judge": "The reference combines a measured lifetime with calculated branching ratios.",
+   "cmd": [
+    "transition",
+    "88Sr",
+    "5_3P1",
+    "6_3S1"
+   ],
+   "value": "reduced_e1_ea0",
+   "sigma": "uncertainty.reduced_e1_ea0_unc",
+   "scale": 1.0,
+   "abs": true
+  },
+  {
+   "id": "e1.5_3P2-6_3S1",
+   "row": "sr88.reduced_e1.5s5p_3p2-5s6s_3s1",
+   "class": "low_e1",
+   "basis": "model",
+   "judge": false,
+   "why_not_judge": "The reference combines a measured lifetime with calculated branching ratios.",
+   "cmd": [
+    "transition",
+    "88Sr",
+    "5_3P2",
+    "6_3S1"
+   ],
+   "value": "reduced_e1_ea0",
+   "sigma": "uncertainty.reduced_e1_ea0_unc",
+   "scale": 1.0,
+   "abs": true
+  },
+  {
+   "id": "rate.4_1D2.total",
+   "row": "sr88.decay_rate.5s4d_1d2_total.okamoto2025",
+   "class": "low_decay",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "lifetime",
+    "88Sr",
+    "4_1D2",
+    "--temp",
+    "0"
+   ],
+   "value": "rate_radiative_s_inv",
+   "sigma": null,
+   "scale": 0.001
+  },
+  {
+   "id": "branching.4_1D2-5_3P2",
+   "row": "sr88.branching_ratio.5s4d_1d2-5s5p_3p2",
+   "class": "low_decay",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "lifetime",
+    "88Sr",
+    "4_1D2",
+    "--temp",
+    "0"
+   ],
+   "value": "top_channels[final_state=5_3P2].rate_s_inv",
+   "sigma": null,
+   "scale": 1.0,
+   "divide_by": "rate_radiative_s_inv"
+  },
+  {
+   "id": "rate.4_1D2-5_3P2",
+   "row": "sr88.decay_rate.5s4d_1d2-5s5p_3p2",
+   "class": "low_decay",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "transition",
+    "88Sr",
+    "5_3P2",
+    "4_1D2"
+   ],
+   "value": "einstein_a_s_inv",
+   "sigma": null,
+   "scale": 1.0
+  },
+  {
+   "id": "rate.4_1D2-5_3P1",
+   "row": "sr88.decay_rate.5s4d_1d2-5s5p_3p1",
+   "class": "low_decay",
+   "basis": "model",
+   "judge": false,
+   "why_not_judge": "The reference subtracts a calculated E2 rate of about 100 s^-1 to the ground state.",
+   "cmd": [
+    "transition",
+    "88Sr",
+    "5_3P1",
+    "4_1D2"
+   ],
+   "value": "einstein_a_s_inv",
+   "sigma": null,
+   "scale": 0.001
+  },
+  {
+   "id": "rate.5_1P1-4_1D2.okamoto",
+   "row": "sr88.decay_rate.5s5p_1p1-5s4d_1d2.okamoto2025",
+   "class": "low_decay",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "transition",
+    "88Sr",
+    "4_1D2",
+    "5_1P1"
+   ],
+   "value": "einstein_a_s_inv",
+   "sigma": null,
+   "scale": 0.001
+  },
+  {
+   "id": "rate.5_1P1-4_1D2.hunter",
+   "row": "sr.decay_rate.5s5p_1p1-5s4d_1d2.hunter1986",
+   "class": "low_decay",
+   "basis": "model",
+   "judge": false,
+   "why_not_judge": "The reference relies on a calculated E2 rate.",
+   "cmd": [
+    "transition",
+    "88Sr",
+    "4_1D2",
+    "5_1P1"
+   ],
+   "value": "einstein_a_s_inv",
+   "sigma": null,
+   "scale": 0.001
+  },
+  {
+   "id": "rate.5_1P1-4_3D1",
+   "row": "sr88.decay_rate.5s5p_1p1-5s4d_3d1",
+   "class": "low_decay",
+   "basis": "model",
+   "judge": false,
+   "why_not_judge": "The reference uses calculated branching ratios.",
+   "cmd": [
+    "transition",
+    "88Sr",
+    "4_3D1",
+    "5_1P1"
+   ],
+   "value": "einstein_a_s_inv",
+   "sigma": null,
+   "scale": 1.0
+  },
+  {
+   "id": "rate.5_1P1-4_3D2",
+   "row": "sr88.decay_rate.5s5p_1p1-5s4d_3d2",
+   "class": "low_decay",
+   "basis": "model",
+   "judge": false,
+   "why_not_judge": "The reference uses a calculated branching ratio.",
+   "cmd": [
+    "transition",
+    "88Sr",
+    "4_3D2",
+    "5_1P1"
+   ],
+   "value": "einstein_a_s_inv",
+   "sigma": null,
+   "scale": 0.01
+  },
+  {
+   "id": "pol.clock_differential_static",
+   "row": "sr.polarizability.clock_differential_static.middelmann_au",
+   "class": "clock_polarizability",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "pol",
+    "88Sr",
+    "5_3P0"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "pol",
+     "88Sr",
+     "5_1S0"
+    ],
+    "value": "alpha_scalar_au",
+    "sigma": "uncertainty.alpha_scalar_au_unc"
+   }
+  },
+  {
+   "id": "magic.813.default",
+   "row": "sr.magic_wavelength.5s2_1s0-5s5p_3p0-3p1_3p2.813nm",
+   "class": "magic_wavelength",
+   "basis": "embedded_table",
+   "judge": true,
+   "cmd": [
+    "tuneout",
+    "88Sr"
+   ],
+   "value": "magic_wavelength_nm",
+   "sigma": "uncertainty.wavelength_nm_unc",
+   "scale": 1.0
+  },
+  {
+   "id": "magic.813.ci",
+   "row": "sr.magic_wavelength.5s2_1s0-5s5p_3p0-3p1_3p2.813nm",
+   "class": "magic_wavelength",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "tuneout",
+    "88Sr",
+    "--ab-initio-ci"
+   ],
+   "value": "magic_wavelength_nm",
+   "sigma": "uncertainty.wavelength_nm_unc",
+   "scale": 1.0
+  },
+  {
+   "id": "magic.813.ci_zero_shot",
+   "row": "sr.magic_wavelength.5s2_1s0-5s5p_3p0-3p1_3p2.813nm",
+   "class": "magic_wavelength",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "tuneout",
+    "88Sr",
+    "--ab-initio-ci",
+    "--zero-shot"
+   ],
+   "value": "magic_wavelength_nm",
+   "sigma": "uncertainty.wavelength_nm_unc",
+   "scale": 1.0
+  },
+  {
+   "id": "level.13_3S1",
+   "row": "sr88.level_energy.5s13s_3s1",
+   "class": "rydberg_level",
+   "basis": "fitted_input",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "13_3S1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458
+  },
+  {
+   "id": "level.20_3S1",
+   "row": "sr88.level_energy.5s20s_3s1",
+   "class": "rydberg_level",
+   "basis": "fitted_input",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "20_3S1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458
+  },
+  {
+   "id": "level.30_3S1",
+   "row": "sr88.level_energy.5s30s_3s1",
+   "class": "rydberg_level",
+   "basis": "fitted_input",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "30_3S1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458
+  },
+  {
+   "id": "level.40_3S1",
+   "row": "sr88.level_energy.5s40s_3s1",
+   "class": "rydberg_level",
+   "basis": "fitted_input",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "40_3S1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458
+  },
+  {
+   "id": "level.50_3S1",
+   "row": "sr88.level_energy.5s50s_3s1",
+   "class": "rydberg_level",
+   "basis": "fitted_input",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "50_3S1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458
+  },
+  {
+   "id": "level.20_3D1",
+   "row": "sr88.level_energy.5s20d_3d1",
+   "class": "rydberg_level",
+   "basis": "fitted_input",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "20_3D1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458
+  },
+  {
+   "id": "level.30_3D1",
+   "row": "sr88.level_energy.5s30d_3d1",
+   "class": "rydberg_level",
+   "basis": "fitted_input",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "30_3D1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458
+  },
+  {
+   "id": "level.50_3D1",
+   "row": "sr88.level_energy.5s50d_3d1",
+   "class": "rydberg_level",
+   "basis": "fitted_input",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "50_3D1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458
+  },
+  {
+   "id": "level.20_3D2",
+   "row": "sr88.level_energy.5s20d_3d2",
+   "class": "rydberg_level",
+   "basis": "fitted_input",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "20_3D2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458
+  },
+  {
+   "id": "level.30_3D2",
+   "row": "sr88.level_energy.5s30d_3d2",
+   "class": "rydberg_level",
+   "basis": "fitted_input",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "30_3D2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458
+  },
+  {
+   "id": "level.50_3D2",
+   "row": "sr88.level_energy.5s50d_3d2",
+   "class": "rydberg_level",
+   "basis": "fitted_input",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "50_3D2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458
+  },
+  {
+   "id": "level.14_1D2",
+   "row": "sr88.level_energy.5s14d_1d2",
+   "class": "rydberg_level",
+   "basis": "fitted_input",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "14_1D2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458
+  },
+  {
+   "id": "level.15_1D2",
+   "row": "sr88.level_energy.5s15d_1d2",
+   "class": "rydberg_level",
+   "basis": "fitted_input",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "15_1D2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458
+  },
+  {
+   "id": "level.16_1D2",
+   "row": "sr88.level_energy.5s16d_1d2",
+   "class": "rydberg_level",
+   "basis": "fitted_input",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "16_1D2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458
+  },
+  {
+   "id": "freq.5_3P2-5_3D1",
+   "row": "sr88.transition_frequency.5s5p_3p2-5s5d_3d1",
+   "class": "low_n_series_level",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "5_3D1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "88Sr",
+     "5_3P2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   }
+  },
+  {
+   "id": "freq.5_3P2-5_3D2",
+   "row": "sr88.transition_frequency.5s5p_3p2-5s5d_3d2",
+   "class": "low_n_series_level",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "5_3D2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "88Sr",
+     "5_3P2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   }
+  },
+  {
+   "id": "freq.5_3P2-5_3D3",
+   "row": "sr88.transition_frequency.5s5p_3p2-5s5d_3d3",
+   "class": "low_n_series_level",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "5_3D3"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "88Sr",
+     "5_3P2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   }
+  },
+  {
+   "id": "freq.5_3P2-6_3D1",
+   "row": "sr88.transition_frequency.5s5p_3p2-5s6d_3d1",
+   "class": "low_n_series_level",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "6_3D1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "88Sr",
+     "5_3P2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   }
+  },
+  {
+   "id": "freq.5_3P2-6_3D2",
+   "row": "sr88.transition_frequency.5s5p_3p2-5s6d_3d2",
+   "class": "low_n_series_level",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "6_3D2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "88Sr",
+     "5_3P2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   }
+  },
+  {
+   "id": "freq.5_3P2-6_3D3",
+   "row": "sr88.transition_frequency.5s5p_3p2-5s6d_3d3",
+   "class": "low_n_series_level",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "6_3D3"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "88Sr",
+     "5_3P2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   }
+  },
+  {
+   "id": "freq.5_3P0-6_3D1",
+   "row": "sr88.transition_frequency.5s5p_3p0-5s6d_3d1",
+   "class": "low_n_series_level",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "6_3D1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "88Sr",
+     "5_3P0"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   }
+  },
+  {
+   "id": "freq.4_1D2-8_1P1",
+   "row": "sr88.transition_frequency.5s4d_1d2-5s8p_1p1",
+   "class": "low_n_series_level",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "8_1P1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "88Sr",
+     "4_1D2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   }
+  },
+  {
+   "id": "freq.5_1S0-5_1P1",
+   "row": "sr88.transition_frequency.5s2_1s0-5s5p_1p1",
+   "class": "catalog_input",
+   "basis": "input_echo",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "5_1P1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 0.0299792458
+  },
+  {
+   "id": "freq.5_1S0-5_3P1",
+   "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p1",
+   "class": "catalog_input",
+   "basis": "input_echo",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "5_3P1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 0.0299792458
+  },
+  {
+   "id": "freq.5_1S0-5_3P0",
+   "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p0",
+   "class": "catalog_input",
+   "basis": "input_echo",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "5_3P0"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 0.0299792458
+  },
+  {
+   "id": "freq.5_1S0-5_3P2",
+   "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p2",
+   "class": "catalog_input",
+   "basis": "input_echo",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "5_3P2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 0.0299792458
+  },
+  {
+   "id": "freq.5_3P0-6_3S1",
+   "row": "sr88.transition_frequency.5s5p_3p0-5s6s_3s1",
+   "class": "catalog_input",
+   "basis": "input_echo",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "6_3S1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 0.0299792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "88Sr",
+     "5_3P0"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   }
+  },
+  {
+   "id": "freq.5_3P1-6_3S1",
+   "row": "sr88.transition_frequency.5s5p_3p1-5s6s_3s1",
+   "class": "catalog_input",
+   "basis": "input_echo",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "6_3S1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 0.0299792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "88Sr",
+     "5_3P1"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   }
+  },
+  {
+   "id": "freq.5_3P2-6_3S1",
+   "row": "sr88.transition_frequency.5s5p_3p2-5s6s_3s1",
+   "class": "catalog_input",
+   "basis": "input_echo",
+   "judge": false,
+   "cmd": [
+    "level",
+    "88Sr",
+    "6_3S1"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 0.0299792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "88Sr",
+     "5_3P2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "why_not_judge": "The reference violates the Ritz combination with three other rows of the same source by 2.77 GHz; see the row's note."
+  },
+  {
+   "id": "freq.5_3P2-4_3D2",
+   "row": "sr88.transition_frequency.5s5p_3p2-5s4d_3d2",
+   "class": "catalog_input",
+   "basis": "input_echo",
+   "judge": true,
+   "cmd": [
+    "level",
+    "88Sr",
+    "4_3D2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "88Sr",
+     "5_3P2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   }
+  },
+  {
+   "id": "ip.couturier",
+   "row": "sr88.ionization_energy.couturier2019",
+   "class": "catalog_input",
+   "basis": "input_echo",
+   "judge": true,
+   "cmd": [
+    "atom",
+    "show",
+    "88Sr"
+   ],
+   "value": "Ip_cm.value",
+   "sigma": "Ip_cm.uncertainty",
+   "scale": 29979.2458
+  },
+  {
+   "id": "ip.rubbmark",
+   "row": "sr88.ionization_energy.cm",
+   "class": "catalog_input",
+   "basis": "input_echo",
+   "judge": true,
+   "cmd": [
+    "atom",
+    "show",
+    "88Sr"
+   ],
+   "value": "Ip_cm.value",
+   "sigma": "Ip_cm.uncertainty",
+   "scale": 1.0
+  },
+  {
+   "id": "rydberg_lifetime.19_1D2",
+   "row": "sr88.lifetime.5s19d_1d2.millen2011",
+   "class": "rydberg_lifetime",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "lifetime",
+    "88Sr",
+    "19_1D2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_us",
+   "sigma": "uncertainty.tau_total_us_unc",
+   "scale": 1000.0,
+   "note": "Measured in a room-temperature apparatus; compared with fugu's total lifetime at 300 K."
+  },
+  {
+   "id": "rydberg_lifetime.20_1S0",
+   "row": "sr88.lifetime.5s20s_1s0.millen2011",
+   "class": "rydberg_lifetime",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "lifetime",
+    "88Sr",
+    "20_1S0",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_us",
+   "sigma": "uncertainty.tau_total_us_unc",
+   "scale": 1.0,
+   "note": "Measured in a room-temperature apparatus; compared with fugu's total lifetime at 300 K."
+  },
+  {
+   "id": "rydberg_lifetime.84Sr.38_3S1",
+   "row": "sr84.lifetime.5s38s_3s1.camargo2016",
+   "class": "rydberg_lifetime",
+   "basis": "model",
+   "judge": true,
+   "cmd": [
+    "lifetime",
+    "84Sr",
+    "38_3S1",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_us",
+   "sigma": "uncertainty.tau_total_us_unc",
+   "scale": 1.0,
+   "note": "Measured in a room-temperature apparatus; compared with fugu's total lifetime at 300 K."
+  },
+  {
+   "id": "rydberg_lifetime.35_3S1",
+   "row": "sr.lifetime.5s35s_3s1.kunze1993",
+   "class": "rydberg_lifetime",
+   "basis": "model",
+   "judge": false,
+   "why_not_judge": "The original paper was not read; the value is quoted by a later paper that disputes it.",
+   "cmd": [
+    "lifetime",
+    "88Sr",
+    "35_3S1",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_us",
+   "sigma": "uncertainty.tau_total_us_unc",
+   "scale": 1.0
+  }
+ ]
+}
