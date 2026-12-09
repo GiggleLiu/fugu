@@ -2,10 +2,10 @@
 
 ## transition_frequency
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status |
-| --- | --- | --- | ---: | ---: | --- | --- |
-| be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957 199 553.28 (0.12)(0.52) MHz | 9.57200e8 ± 2119.85 MHz | -9.12632e-7% | -0.00412090 | fugu CLI model | pass |
-| be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957 396 616.6 (1.4)(1.5) MHz | 9.57397e8 ± 2119.85 MHz | 1.99898e-5% | 0.0902806 | fugu CLI model | pass |
+| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
+| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
+| be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957 199 553.28 (0.12)(0.52) MHz | 9.57200e8 ± 2119.85 MHz | -9.12632e-7% | -0.00412090 | fugu CLI model | pass | n/a | n/a |
+| be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957 396 616.6 (1.4)(1.5) MHz | 9.57397e8 ± 2119.85 MHz | 1.99898e-5% | 0.0902806 | fugu CLI model | pass | n/a | n/a |
 
 ## Coverage
 

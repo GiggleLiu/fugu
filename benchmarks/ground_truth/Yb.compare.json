@@ -1,0 +1,3576 @@
+{
+  "run_date": "2026-12-09",
+  "python": "3.11.8",
+  "tools": {
+    "arc": "3.10.2",
+    "pairinteraction": "2.7.0"
+  },
+  "protocol": {
+    "API": "documented public API and recommended model of each package; no per-row tuning",
+    "Convergence": "basis enlarged until the value changes by < 1/10 of the displayed precision; final basis stored per cell",
+    "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
+    "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
+    "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
+    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
+    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
+    "Scoring": "comparison cells only display (value - reference) / reference sigma"
+  },
+  "cells": {
+    "yb171.g_factor.6s6p_1p1.banerjee2003": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 171Yb"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 171Yb"
+      }
+    },
+    "yb171.g_factor.d_f3-2.nu30.1979349.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f3-2.nu34.2868850.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f3-2.nu38.1441024.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f3-2.nu43.2860914.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f3-2.nu47.0499608.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f3-2.nu51.2857255.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f3-2.nu56.2855662.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f3-2.nu61.2854324.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f3-2.nu66.2853037.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f3-2.nu69.2852147.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f3-2.nu74.2849566.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f3-2.nu79.2899890.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f5-2.nu30.2221074.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f5-2.nu34.1986904.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f5-2.nu38.2523875.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f5-2.nu42.2523037.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f5-2.nu46.2522491.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f5-2.nu50.2522103.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f5-2.nu54.2521809.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f5-2.nu58.2521568.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f5-2.nu62.2521354.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f5-2.nu66.2521142.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f5-2.nu70.2520890.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f5-2.nu74.2805634.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f5-2.nu78.2797743.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.d_f5-2.nu83.2522731.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.l3_f7-2.nu32.7115967.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.l3_f7-2.nu33.7080475.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.l3_f7-2.nu37.8571681.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.l3_f7-2.nu37.9374692.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.l3_f7-2.nu41.6696716.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.l3_f7-2.nu41.9361033.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.l3_f7-2.nu45.6399140.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.l3_f7-2.nu45.8241623.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.l3_f7-2.nu45.9352055.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.l3_f7-2.nu49.8100502.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.l3_f7-2.nu49.9345732.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.l3_f7-2.nu54.5352667.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.l3_f7-2.nu54.7956343.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.l3_f7-2.nu54.9340036.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu28.0560523.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu29.8278618.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu31.0525836.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu33.7359502.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu34.7093704.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu35.0477819.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu35.4386363.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu35.6815855.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu37.6235720.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu38.0434931.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu40.3786900.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu41.5113915.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu42.0357614.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu42.4877437.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu45.0271345.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu46.2790376.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f1-2.nu46.4219443.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu28.0307908.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu30.8406204.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu31.0684215.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu34.9915709.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu35.7298575.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu38.0641210.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu42.0625036.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu46.0612539.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu52.3628809.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu58.0587732.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu59.0586194.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu59.6706572.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu60.6502661.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu61.2869307.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.p_f3-2.nu63.2755815.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu104.6914198.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu110.6674308.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu30.5194120.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu50.3436170.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu70.6688628.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu72.8677352.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu74.8162104.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu77.7514588.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu82.7043100.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu86.6914564.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu89.6846347.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu92.6771762.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu94.9272985.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu96.8353882.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.g_factor.s_f1-2.nu99.7332930.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified comparison for the same hyperfine gF and state"
+      }
+    },
+    "yb171.ionization_energy.6s2_1s0.kroeze2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 171Yb"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 171Yb"
+      }
+    },
+    "yb171.level_energy.d_f3-2.nu108.2851572.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '108.2851572_D_F3/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '108.2851572_D_F3/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f3-2.nu120.2851607.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '120.2851607_D_F3/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '120.2851607_D_F3/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f3-2.nu30.1979349.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '30.1979349_D_F3/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '30.1979349_D_F3/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f3-2.nu33.2870262.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '33.2870262_D_F3/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '33.2870262_D_F3/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f3-2.nu37.2865448.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '37.2865448_D_F3/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '37.2865448_D_F3/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f3-2.nu42.2861525.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '42.2861525_D_F3/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '42.2861525_D_F3/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f3-2.nu48.0369755.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '48.0369755_D_F3/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '48.0369755_D_F3/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f3-2.nu53.9472525.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '53.9472525_D_F3/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '53.9472525_D_F3/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f3-2.nu59.8356318.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '59.8356318_D_F3/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '59.8356318_D_F3/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f3-2.nu65.2853303.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '65.2853303_D_F3/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '65.2853303_D_F3/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f3-2.nu70.5667202.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '70.5667202_D_F3/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '70.5667202_D_F3/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f3-2.nu75.4142054.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '75.4142054_D_F3/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '75.4142054_D_F3/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f3-2.nu84.2855291.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '84.2855291_D_F3/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '84.2855291_D_F3/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f3-2.nu95.2850329.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '95.2850329_D_F3/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '95.2850329_D_F3/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f5-2.nu103.1033074.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '103.1033074_D_F5/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '103.1033074_D_F5/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f5-2.nu109.6520011.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '109.6520011_D_F5/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '109.6520011_D_F5/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f5-2.nu117.2809751.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '117.2809751_D_F5/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '117.2809751_D_F5/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f5-2.nu30.2221074.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '30.2221074_D_F5/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '30.2221074_D_F5/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f5-2.nu37.1768992.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '37.1768992_D_F5/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '37.1768992_D_F5/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f5-2.nu44.1104621.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '44.1104621_D_F5/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '44.1104621_D_F5/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f5-2.nu51.0193437.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '51.0193437_D_F5/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '51.0193437_D_F5/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f5-2.nu57.2810347.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '57.2810347_D_F5/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '57.2810347_D_F5/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f5-2.nu64.2808809.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '64.2808809_D_F5/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '64.2808809_D_F5/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f5-2.nu71.2807022.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '71.2807022_D_F5/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '71.2807022_D_F5/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f5-2.nu78.3374854.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '78.3374854_D_F5/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '78.3374854_D_F5/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f5-2.nu85.2810452.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '85.2810452_D_F5/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '85.2810452_D_F5/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f5-2.nu92.2807596.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '92.2807596_D_F5/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '92.2807596_D_F5/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.d_f5-2.nu97.2804680.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '97.2804680_D_F5/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '97.2804680_D_F5/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu107.1548531.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '107.1548531_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '107.1548531_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu112.7840452.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '112.7840452_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '112.7840452_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu120.1256365.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '120.1256365_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '120.1256365_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu26.7220724.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '26.7220724_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '26.7220724_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu32.5092738.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '32.5092738_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '32.5092738_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu38.4704128.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '38.4704128_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '38.4704128_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu43.7012692.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '43.7012692_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '43.7012692_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu49.3570751.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '49.3570751_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '49.3570751_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu59.6855734.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '59.6855734_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '59.6855734_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu65.0688651.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '65.0688651_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '65.0688651_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu70.6688628.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '70.6688628_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '70.6688628_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu76.6310624.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '76.6310624_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '76.6310624_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu82.7043100.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '82.7043100_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '82.7043100_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu88.2450112.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '88.2450112_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '88.2450112_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu93.9743364.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '93.9743364_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '93.9743364_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.level_energy.s_f1-2.nu99.7332930.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '99.7332930_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '99.7332930_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.magic_wavelength.6s2_1s0-6s6p_3p0.nemitz2016": {
+      "arc": {
+        "value": null,
+        "reason": "no verified hyperfine tune-out or differential optical clock crossing"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified hyperfine tune-out or differential optical clock crossing"
+      }
+    },
+    "yb171.magic_wavelength.6s2_1s0-6s6p_3p0.nemitz2019.e1": {
+      "arc": {
+        "value": null,
+        "reason": "no verified hyperfine tune-out or differential optical clock crossing"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified hyperfine tune-out or differential optical clock crossing"
+      }
+    },
+    "yb171.polarizability.6s2_1s0-6s6p_3p0.sherman2012": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 171Yb"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 171Yb"
+      }
+    },
+    "yb171.polarizability.6s2_1s0-6s6p_3p0.sherman2012.au": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 171Yb"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 171Yb"
+      }
+    },
+    "yb171.polarizability.6s2_1s0-6s6p_3p0.sherman2012.si": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 171Yb"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 171Yb"
+      }
+    },
+    "yb171.reduced_e1.6s2_1s0-6s6p_3p1.beloy2012": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 171Yb"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 171Yb"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu27.5326737.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '27.5326737_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '27.5326737_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu28.5284580.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '28.5284580_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '28.5284580_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu29.5240542.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '29.5240542_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '29.5240542_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu30.5194120.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '30.5194120_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '30.5194120_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '31.5144948_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '31.5144948_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '31.7152997_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '31.7152997_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu32.5092738.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '32.5092738_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '32.5092738_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu32.7140304.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '32.7140304_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '32.7140304_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu33.5037254.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '33.5037254_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '33.5037254_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu33.7127811.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '33.7127811_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '33.7127811_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu34.4978290.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '34.4978290_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '34.4978290_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu34.7115502.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '34.7115502_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '34.7115502_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu35.4915662.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '35.4915662_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '35.4915662_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu35.7103372.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '35.7103372_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '35.7103372_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu36.7091415.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '36.7091415_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '36.7091415_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu37.7079633.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '37.7079633_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '37.7079633_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu38.7068027.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '38.7068027_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '38.7068027_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu39.7056598.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '39.7056598_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '39.7056598_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu40.7045350.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '40.7045350_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '40.7045350_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu41.7034283.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '41.7034283_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '41.7034283_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu42.7023397.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '42.7023397_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '42.7023397_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu43.7012692.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '43.7012692_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '43.7012692_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu44.7002163.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '44.7002163_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '44.7002163_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu58.2146355.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '58.2146355_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '58.2146355_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu59.1957325.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '59.1957325_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '59.1957325_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu60.1761918.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '60.1761918_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '60.1761918_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu61.1560098.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '61.1560098_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '61.1560098_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu62.1351847.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '62.1351847_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '62.1351847_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu63.1137165.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '63.1137165_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '63.1137165_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu65.0688651.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '65.0688651_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '65.0688651_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu66.0454983.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '66.0454983_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '66.0454983_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu67.0215248.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '67.0215248_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '67.0215248_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu67.9969702.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '67.9969702_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '67.9969702_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu68.6735309.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '68.6735309_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '68.6735309_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu68.9718735.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '68.9718735_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '68.9718735_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu69.6713850.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '69.6713850_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '69.6713850_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu69.9462919.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '69.9462919_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '69.9462919_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu70.6688628.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '70.6688628_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '70.6688628_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu70.9203113.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '70.9203113_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '70.9203113_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu71.6658252.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '71.6658252_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '71.6658252_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu71.8940606.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '71.8940606_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '71.8940606_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.stark_polarizability.s_f1-2.nu72.6620666.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified tool state for '72.6620666_S_F1/2', including hyperfine/threshold conventions"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified tool state for '72.6620666_S_F1/2', including hyperfine/threshold conventions"
+      }
+    },
+    "yb171.transition_frequency.6s2_1s0-6s6p_1p1.kroeze2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 171Yb"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 171Yb"
+      }
+    },
+    "yb171.transition_frequency.6s2_1s0-6s6p_3p0.cipm2018.ono2022": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 171Yb"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 171Yb"
+      }
+    },
+    "yb171.transition_frequency.6s2_1s0-6s6p_3p0.goti2023": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 171Yb"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 171Yb"
+      }
+    },
+    "yb171.transition_frequency.6s2_1s0-6s6p_3p0.lemke2009": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 171Yb"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 171Yb"
+      }
+    },
+    "yb171.transition_frequency.6s2_1s0-6s6p_3p1.kroeze2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 171Yb"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 171Yb"
+      }
+    },
+    "yb172.transition_frequency.6s2_1s0-6s6p_3p0.ono2022": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 172Yb"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 172Yb"
+      }
+    },
+    "yb173.transition_frequency.6s2_1s0-6s6p_3p0.clivati2016.ono2022": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 173Yb"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 173Yb"
+      }
+    },
+    "yb174.g_factor.6s37g_3g3.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC fine-structure gJ is not verified for LS-mixed terms"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction electronic Zeeman gJ API"
+      }
+    },
+    "yb174.g_factor.6s41g_3g3.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC fine-structure gJ is not verified for LS-mixed terms"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction electronic Zeeman gJ API"
+      }
+    },
+    "yb174.ionization_energy.6s.lehec2018": {
+      "arc": {
+        "value": 50443.07040781598,
+        "unit": "cm^-1",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction first-ionization threshold API"
+      }
+    },
+    "yb174.ionization_energy.6s.wilson2022": {
+      "arc": {
+        "value": 50443.07040781598,
+        "unit": "cm^-1",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction first-ionization threshold API"
+      }
+    },
+    "yb174.level_energy.6s20p_1p1.aymar1984": {
+      "arc": {
+        "value": 50018.48994949913,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.level_energy.6s20p_3p0.aymar1984": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 20, l = 1, j = 0.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.level_energy.6s20p_3p1.aymar1984": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 20, l = 1, j = 1.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.level_energy.6s20p_3p2.aymar1984": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 20, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.level_energy.6s25p_1p1.aymar1984": {
+      "arc": {
+        "value": 50195.8080410792,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.level_energy.6s25p_3p0.aymar1984": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 25, l = 1, j = 0.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.level_energy.6s25p_3p1.aymar1984": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 25, l = 1, j = 1.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.level_energy.6s25p_3p2.aymar1984": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 25, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.level_energy.6s29p_1p1.aymar1984": {
+      "arc": {
+        "value": 50268.35312169744,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.level_energy.6s29p_3p1.aymar1984": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 29, l = 1, j = 1.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.level_energy.6s30p_3p0.aymar1984": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 30, l = 1, j = 0.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.level_energy.6s30p_3p2.aymar1984": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 30, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.stark_polarizability.6s31s_3s1.mj0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s31s_3s1.mj1.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s32s_3s1.mj0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s32s_3s1.mj1.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s33s_3s1.mj0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s33s_3s1.mj1.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s34s_3s1.mj0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s34s_3s1.mj1.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s35s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s35s_3s1.mj0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s35s_3s1.mj1.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s36s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s36s_3s1.mj0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s36s_3s1.mj1.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s37s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s38s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s39s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s39s_3s1.mj0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s39s_3s1.mj1.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s40s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s40s_3s1.mj0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s40s_3s1.mj1.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ARC StarkMap basis is verified here for alkali fine structure only"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction LS-resolved Stark branch convention"
+      }
+    },
+    "yb174.stark_polarizability.6s41s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s42s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s43s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s44s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s45s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s46s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s47s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s48s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s49s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.stark_polarizability.6s50s_1s0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified matching magnetic projection for DC Stark curvature"
+      }
+    },
+    "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016": {
+      "arc": {
+        "value": 751526389.074429,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016": {
+      "arc": {
+        "value": 751526389.074429,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016": {
+      "arc": {
+        "value": 751526389.074429,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s2_1s0-6s6p_3p0.ono2022": {
+      "arc": {
+        "value": 518294362256865.7,
+        "unit": "Hz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s2_1s0-6s6p_3p0.poli2008.ono2022": {
+      "arc": {
+        "value": 518294362256865.7,
+        "unit": "Hz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s30d_3d2-6s31p_3p0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 31, l = 1, j = 0.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s30d_3d2-6s31p_3p2.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 31, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s30s_1s0-6s30p_1p1.peper2025": {
+      "arc": {
+        "value": 124990.97844854851,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s31d_1d2-6s29f_1f3.kuroda2025": {
+      "arc": {
+        "value": 199027.9701350769,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s31d_1d2-6s29f_3f2.kuroda2025": {
+      "arc": {
+        "value": 199027.9701350769,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s31d_3d2-6s32p_3p0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 32, l = 1, j = 0.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s31s_1s0-6s31p_1p1.peper2025": {
+      "arc": {
+        "value": 111502.13538354704,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s32s_1s0-6s32p_1p1.peper2025": {
+      "arc": {
+        "value": 99893.03952012271,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s33d_1d2-6s31f_3f2.kuroda2025": {
+      "arc": {
+        "value": 162662.14149188393,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s33d_1d2-6s31f_3f3.kuroda2025": {
+      "arc": {
+        "value": 162662.14149188393,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s33d_3d2-6s34p_3p0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 34, l = 1, j = 0.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s33s_1s0-6s33p_1p1.peper2025": {
+      "arc": {
+        "value": 89827.60000668128,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s34d_3d2-6s35p_3p0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 35, l = 1, j = 0.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s34d_3d2-6s36p_3p2.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 36, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s35d_1d2-6s33f_1f3.kuroda2025": {
+      "arc": {
+        "value": 134616.49343632226,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s35d_1d2-6s33f_3f2.kuroda2025": {
+      "arc": {
+        "value": 134616.49343632226,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s35d_3d2-6s36p_3p0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 36, l = 1, j = 0.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s35d_3d2-6s37p_3p2.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 37, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s36d_1d2-6s34f_3f2.kuroda2025": {
+      "arc": {
+        "value": 122986.12689664315,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s36d_3d2-6s38p_3p2.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 38, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s37d_3d2-6s39p_3p2.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 39, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s38d_1d2-6s34g_3g3.kuroda2025": {
+      "arc": {
+        "value": -203974.42301085743,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s38d_3d2-6s40p_3p2.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 40, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s38s_1s0-6s37p_1p1.peper2025": {
+      "arc": {
+        "value": -118630.14504895739,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s39d_1d2-6s40d_1d2.maeda1992": {
+      "arc": {
+        "value": 132195.50061691157,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s39d_3d2-6s37f_1f3.kuroda2025": {
+      "arc": {
+        "value": 100266.41661476735,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s39s_1s0-6s38p_1p1.peper2025": {
+      "arc": {
+        "value": -108613.11547218921,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s40d_1d2-6s38f_3f3.kuroda2025": {
+      "arc": {
+        "value": 87838.03447661888,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s40d_1d2-6s41s_1s0.maeda1992": {
+      "arc": {
+        "value": -72975.90839087602,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s40d_1d2-6s42p_1p1.lehec2017thesis": {
+      "arc": {
+        "value": 94243.1751932833,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s40s_1s0-6s39p_1p1.peper2025": {
+      "arc": {
+        "value": -99692.44080318703,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s40s_1s0-6s41s_1s0.maeda1992": {
+      "arc": {
+        "value": 138419.0673763395,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s41d_1d2-6s37g_3g3.kuroda2025": {
+      "arc": {
+        "value": -158949.97809393774,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s41d_1d2-6s38f_3f2.kuroda2025": {
+      "arc": {
+        "value": -34135.69464263106,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s41d_1d2-6s39f_3f2.kuroda2025": {
+      "arc": {
+        "value": 81201.12816212545,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s41d_1d2-6s42d_1d2.maeda1992": {
+      "arc": {
+        "value": 112780.26907516146,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s41d_1d2-6s42s_1s0.maeda1992": {
+      "arc": {
+        "value": -67386.05663429068,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s41d_3d2-6s43p_3p2.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 43, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s41s_1s0-6s42p_3p1.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 42, l = 1, j = 1.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s41s_1s0-6s42s_1s0.maeda1992": {
+      "arc": {
+        "value": 127563.58087583528,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s42d_1d2-6s42f_1f3.kuroda2025": {
+      "arc": {
+        "value": 266376.86541560414,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s42d_3d2-6s45p_1p1.peper2025": {
+      "arc": {
+        "value": 183260.84567838543,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s42s_1s0-6s43p_3p1.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 43, l = 1, j = 1.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s43d_1d2-6s40f_3f3.kuroda2025": {
+      "arc": {
+        "value": -29271.91386797967,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s43d_1d2-6s43f_3f2.kuroda2025": {
+      "arc": {
+        "value": 247623.72720533024,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s43d_1d2-6s44d_1d2.maeda1992": {
+      "arc": {
+        "value": 96988.9682811097,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s43d_3d2-6s45p_3p2.lehec2017thesis": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 45, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s43s_1s0-6s44p_3p1.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 44, l = 1, j = 1.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s43s_1s0-6s44s_1s0.maeda1992": {
+      "arc": {
+        "value": 109032.83058756127,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s44d_1d2-6s41f_3f2.kuroda2025": {
+      "arc": {
+        "value": -27184.306320710897,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s44d_1d2-6s44f_3f2.kuroda2025": {
+      "arc": {
+        "value": 230590.6843561232,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s44d_1d2-6s44f_3f3.kuroda2025": {
+      "arc": {
+        "value": 230590.6843561232,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s44d_1d2-6s45s_1s0.maeda1992": {
+      "arc": {
+        "value": -53693.4856148943,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s44d_1d2-6s46p_1p1.lehec2017thesis": {
+      "arc": {
+        "value": 69537.69509241213,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s44s_1s0-6s45p_3p1.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 45, l = 1, j = 1.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s45d_1d2-6s41g_3g3.kuroda2025": {
+      "arc": {
+        "value": -117375.03875027737,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s45d_1d2-6s46d_1d2.maeda1992": {
+      "arc": {
+        "value": 84013.25704148224,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s45d_3d2-6s45f_3f2.kuroda2025": {
+      "arc": {
+        "value": 218245.77042188123,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s45d_3d2-6s46d_3d3.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 46, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s45s_1s0-6s46p_3p1.lehec2017thesis": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 46, l = 1, j = 1.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s45s_1s0-6s46s_1s0.maeda1992": {
+      "arc": {
+        "value": 93923.71119396617,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s46d_1d2-6s46f_3f2.kuroda2025": {
+      "arc": {
+        "value": 200939.04426606814,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s46d_1d2-6s47s_1s0.maeda1992": {
+      "arc": {
+        "value": -46565.48123597139,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s46d_3d2-6s47d_3d3.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 47, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s46d_3d3-6s46f_3f4.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 46, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s47d_1d2-6s47f_3f3.kuroda2025": {
+      "arc": {
+        "value": 188007.1267121942,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s47d_1d2-6s48d_1d2.maeda1992": {
+      "arc": {
+        "value": 73252.6104364312,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s47d_3d2-6s48d_3d3.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 48, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s47d_3d2-6s50p_3p0.peper2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 50, l = 1, j = 0.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s47d_3d3-6s47f_3f4.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 47, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s47s_1s0-6s48s_1s0.maeda1992": {
+      "arc": {
+        "value": 81481.7253519401,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s48d_1d2-6s46f_1f3.kuroda2025": {
+      "arc": {
+        "value": 49299.15336305957,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s48d_1d2-6s48f_3f2.kuroda2025": {
+      "arc": {
+        "value": 176161.68591394078,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s48d_1d2-6s48f_3f3.kuroda2025": {
+      "arc": {
+        "value": 176161.68591394078,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s48d_1d2-6s49s_1s0.maeda1992": {
+      "arc": {
+        "value": -40644.64880802039,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s48d_3d2-6s49d_3d3.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 49, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s48d_3d2-6s50p_3p2.lehec2017thesis": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 50, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s48d_3d3-6s48f_3f4.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 48, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s49d_1d2-6s50d_1d2.maeda1992": {
+      "arc": {
+        "value": 64253.86081856295,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s49d_3d2-6s50d_3d3.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 50, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s49d_3d2-6s52p_1p1.peper2025": {
+      "arc": {
+        "value": 113035.92228384962,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s49d_3d3-6s49f_3f4.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 49, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s49s_1s0-6s50p_1p1.lehec2017thesis": {
+      "arc": {
+        "value": 93412.17724440493,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s49s_1s0-6s50s_1s0.maeda1992": {
+      "arc": {
+        "value": 71143.49107143212,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s50d_1d2-6s50f_3f3.kuroda2025": {
+      "arc": {
+        "value": 155296.71473262057,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s50d_3d3-6s50f_3f4.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 50, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s51d_1d2-6s46g_3g3.kuroda2025": {
+      "arc": {
+        "value": -143815.11056381854,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s51d_1d2-6s52d_1d2.maeda1992": {
+      "arc": {
+        "value": 56670.68538984094,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s51d_3d2-6s52d_3d3.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 52, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s51d_3d3-6s51f_3f4.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 51, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s51s_1s0-6s52s_1s0.maeda1992": {
+      "arc": {
+        "value": 62482.57924298748,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s52d_3d2-6s55p_3p2.lehec2017thesis": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 55, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s52d_3d3-6s52f_3f4.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 52, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s52d_3d3-6s53f_3f4.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 52, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s52s_1s0-6s53s_1s0.maeda1992": {
+      "arc": {
+        "value": 58675.87897325545,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s53d_1d2-6s54d_1d2.maeda1992": {
+      "arc": {
+        "value": 50235.33712107981,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s53d_1d2-6s56p_1p1.lehec2017thesis": {
+      "arc": {
+        "value": 86631.32511667981,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s53d_3d3-6s54f_3f4.kuroda2025": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 53, l = 2, j = 3.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s53s_1s0-6s55p_3p1.lehec2017thesis": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 55, l = 1, j = 1.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s55d_1d2-6s56d_1d2.maeda1992": {
+      "arc": {
+        "value": 44738.60951446405,
+        "unit": "MHz",
+        "basis": "table lookup; ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s55d_1d2-6s58p_1p1.lehec2017thesis": {
+      "arc": {
+        "value": 77205.59278347083,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s57d_3d2-6s60p_3p2.lehec2017thesis": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 60, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s58s_1s0-6s60p_1p1.lehec2017thesis": {
+      "arc": {
+        "value": 92650.69482450093,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s61d_3d2-6s65p_3p2.lehec2017thesis": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 65, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s62s_1s0-6s65p_3p1.lehec2017thesis": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 65, l = 1, j = 1.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s66d_3d2-6s70p_3p2.lehec2017thesis": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 70, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    },
+    "yb174.transition_frequency.6s72d_3d2-6s76p_3p2.lehec2017thesis": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 76, l = 1, j = 2.0, s=1.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Yb174_sqdt'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Yb174_sqdt`."
+      }
+    }
+  }
+}

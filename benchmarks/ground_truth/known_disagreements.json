@@ -1,1165 +1,1361 @@
-[
-  {
-    "rows": [
-      "ca40+.ionization_energy.mokhberi2019",
-      "ca40+.ionization_energy.all.andrijauskas2021"
-    ],
-    "kind": "ritz closure",
-    "d": -5.5806894700619605,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "ca40+.ionization_energy.nist.andrijauskas2021",
-      "ca40+.ionization_energy.all.andrijauskas2021"
-    ],
-    "kind": "ritz closure",
-    "d": -7.532600573562997,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009",
-      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.guevarabertsch2026"
-    ],
-    "kind": "ritz closure",
-    "d": -6.9974172980802045,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_june2011",
-      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.guevarabertsch2026"
-    ],
-    "kind": "ritz closure",
-    "d": -6.81583390734564,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
-      "li6.transition_frequency.2s1_2-2p1_2.cog.li2020"
-    ],
-    "kind": "ritz closure",
-    "d": -24.651055129612953,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014",
-      "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_tai"
-    ],
-    "kind": "ritz closure",
-    "d": 5.576908448279897,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "sr88.transition_frequency.5s5p_3p2-5s6s_3s1",
-      "sr88.transition_frequency.5s5p_3p0-5s6s_3s1",
-      "sr88.transition_frequency.5s2_1s0-5s5p_3p0",
-      "sr88.transition_frequency.5s2_1s0-5s5p_3p2"
-    ],
-    "kind": "ritz closure",
-    "d": 92.13179261508286,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
-      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016"
-    ],
-    "kind": "ritz closure",
-    "d": -291.0658690374388,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016",
-      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016"
-    ],
-    "kind": "ritz closure",
-    "d": 1600.8031753265263,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016",
-      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016"
-    ],
-    "kind": "ritz closure",
-    "d": 10.746250797629227,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "cs133.hyperfine_constant.6p_2p1_2.a.rafac1997",
-      "cs133.hyperfine_constant.6p_2p1_2.rafac1997_steck"
-    ],
-    "kind": "secondary copy differs",
-    "d": -0.04419417382415922,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "cs133.hyperfine_constant.9s_2s1_2.a.aao2022_rec9s",
-      "cs133.hyperfine_constant.9s_2s1_2.a.morgenweg2014"
-    ],
-    "kind": "secondary copy differs",
-    "d": 235.70226039551585,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "cs133.polarizability.6s_2s1_2.aminigould2003_gregoire",
-      "cs133.polarizability.6s_2s1_2.aminigould2003_steck"
-    ],
-    "kind": "secondary copy differs",
-    "d": 0.04172586712233093,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li6.hyperfine_constant.2s1_2.a.arimondo1977.via_allegrini2022",
-      "li6.hyperfine_constant.2s1_2.a.arimondo1977.via_noertershaeuser2011"
-    ],
-    "kind": "secondary copy differs",
-    "d": 0.1941450686788302,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008",
-      "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015"
-    ],
-    "kind": "secondary copy differs",
-    "d": -1976987116871.9495,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "na23.hyperfine_constant.3p1_2.allegrini-das2008",
-      "na23.hyperfine_constant.3p1_2.das2008"
-    ],
-    "kind": "secondary copy differs",
-    "d": 0.05812381937190964,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "na23.hyperfine_constant.3p1_2.allegrini-griffith1977",
-      "na23.hyperfine_constant.3p2p1_2.sansonetti2008"
-    ],
-    "kind": "secondary copy differs",
-    "d": 0.3535533905932738,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "na23.transition_frequency.3s1_2-3p1_2.steck",
-      "na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014"
-    ],
-    "kind": "secondary copy differs",
-    "d": 0.07567233662626288,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "na23.transition_frequency.3s1_2-3p1_2.steck.2",
-      "na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014"
-    ],
-    "kind": "secondary copy differs",
-    "d": 0.04933303124557308,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "na23.transition_frequency.3s1_2-3p3_2.steck",
-      "na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014"
-    ],
-    "kind": "secondary copy differs",
-    "d": -0.7336101750045128,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "na23.transition_frequency.3s1_2-3p3_2.steck.2",
-      "na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014"
-    ],
-    "kind": "secondary copy differs",
-    "d": -0.7564398124321206,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.6p1_2.allegrini-glaser20-a",
-      "rb85.hyperfine_constant.6p1_2.glaser2019-a"
-    ],
-    "kind": "secondary copy differs",
-    "d": 0.0,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.6p3_2.allegrini-glaser20-a",
-      "rb85.hyperfine_constant.6p3_2.glaser2019-a"
-    ],
-    "kind": "secondary copy differs",
-    "d": -0.06115404390980028,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.6p3_2.allegrini-glaser20-b",
-      "rb85.hyperfine_constant.6p3_2.glaser2019-b"
-    ],
-    "kind": "secondary copy differs",
-    "d": 0.09948040921827299,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.6p1_2.allegrini-glaser20-a",
-      "rb87.hyperfine_constant.6p1_2.glaser2019-a"
-    ],
-    "kind": "secondary copy differs",
-    "d": 0.7154549330787704,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.6p3_2.allegrini-glaser20-a",
-      "rb87.hyperfine_constant.6p3_2.glaser2019-a"
-    ],
-    "kind": "secondary copy differs",
-    "d": -0.05502734850987509,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.6p3_2.allegrini-glaser20-b",
-      "rb87.hyperfine_constant.6p3_2.glaser2019-b"
-    ],
-    "kind": "secondary copy differs",
-    "d": 0.40559462557815656,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "sr.polarizability.clock_differential_static.middelmann_au",
-      "sr88.polarizability.clock_differential_static.middelmann2012"
-    ],
-    "kind": "secondary copy differs",
-    "d": -0.5250022467415209,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.banerjee2003",
-      "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.kleinert2016"
-    ],
-    "kind": "secondary copy differs",
-    "d": 0.12191496227354268,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "ca40+.g_factor.3d_2d5_2.benhelm2007",
-      "ca40+.g_factor.3d_2d5_2.mcmahon2026"
-    ],
-    "kind": "sign convention",
-    "d": 24006.301599212486,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026",
-      "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.prev_lorenzen1982"
-    ],
-    "kind": "sign convention",
-    "d": -42.42663521552733,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "ba138+.reduced_e1.5d_5_2-6p_3_2.dutta2016",
-      "ba138+.reduced_e1.5d_5_2-6p_3_2.zhang2020"
-    ],
-    "kind": "sources disagree",
-    "d": 10.591941254538023,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "ca40+.g_factor.3d_2d5_2.guevarabertsch2026",
-      "ca40+.g_factor.3d_2d5_2.mcmahon2026"
-    ],
-    "kind": "sources disagree",
-    "d": 2397664.250524224,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009",
-      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2016_b"
-    ],
-    "kind": "sources disagree",
-    "d": -5.717718748968656,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009",
-      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_a"
-    ],
-    "kind": "sources disagree",
-    "d": -7.026542895493425,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009",
-      "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.sokolik2026"
-    ],
-    "kind": "sources disagree",
-    "d": -7.004398720639743,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "cs133.hyperfine_constant.6d_2d3_2.b.chen2018",
-      "cs133.hyperfine_constant.6d_2d3_2.b.cheng2017"
-    ],
-    "kind": "sources disagree",
-    "d": 8.615384615384615,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "cs133.hyperfine_constant.6p_2p1_2.a.das2006b",
-      "cs133.hyperfine_constant.6p_2p1_2.a.gerginov2006"
-    ],
-    "kind": "sources disagree",
-    "d": -9.058078189539152,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "cs133.hyperfine_constant.6p_2p1_2.a.das2006b",
-      "cs133.hyperfine_constant.6p_2p1_2.a.truong2015"
-    ],
-    "kind": "sources disagree",
-    "d": -8.597853041491051,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "cs133.hyperfine_constant.6p_2p3_2.a.das2005",
-      "cs133.hyperfine_constant.6p_2p3_2.a.gerginov2003"
-    ],
-    "kind": "sources disagree",
-    "d": -7.45879109968698,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "cs133.hyperfine_constant.6p_2p3_2.b.das2005",
-      "cs133.hyperfine_constant.6p_2p3_2.b.gerginov2003"
-    ],
-    "kind": "sources disagree",
-    "d": -5.581605904854418,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "cs133.hyperfine_constant.9s_2s1_2.a.jin2013",
-      "cs133.hyperfine_constant.9s_2s1_2.a.morgenweg2014"
-    ],
-    "kind": "sources disagree",
-    "d": 11.317928503837509,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "cs133.polarizability.7s_2s1_2.bennett1999_quirk",
-      "cs133.polarizability.7s_2s1_2.watts2769_quirk"
-    ],
-    "kind": "sources disagree",
-    "d": 5.814930540494502,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "cs133.quantum_defect.ns1_2.d0.shen2024",
-      "cs133.quantum_defect.ns1_2.d0.weber1987.via_shen2024"
-    ],
-    "kind": "sources disagree",
-    "d": 7.903084338774443,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.bennett1999_quirk",
-      "cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.watts2769_quirk"
-    ],
-    "kind": "sources disagree",
-    "d": 6.285026849584655,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "fr212.quantum_defect.ns_2s1_2.d4.arnold1990.fit1",
-      "fr212.quantum_defect.ns_2s1_2.d4.simsarian1999"
-    ],
-    "kind": "sources disagree",
-    "d": -21.8,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "k39.hyperfine_constant.4p1_2_a.allegrini2022_wa",
-      "k39.hyperfine_constant.4p1_2_a.banerjee2004"
-    ],
-    "kind": "sources disagree",
-    "d": -14.689830250860236,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "k39.hyperfine_constant.4p1_2_a.allegrini2022_wa",
-      "k39.hyperfine_constant.4p1_2_a.das2008"
-    ],
-    "kind": "sources disagree",
-    "d": -14.822445661258845,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "k39.hyperfine_constant.4p1_2_a.banerjee2004",
-      "k39.hyperfine_constant.4p1_2_a.papuga2014"
-    ],
-    "kind": "sources disagree",
-    "d": 5.280170345859376,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "k39.hyperfine_constant.4p1_2_a.banerjee2004",
-      "k39.hyperfine_constant.4p1_2_a.tiecke"
-    ],
-    "kind": "sources disagree",
-    "d": 24.305910289733426,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "k39.hyperfine_constant.4p1_2_a.das2008",
-      "k39.hyperfine_constant.4p1_2_a.papuga2014"
-    ],
-    "kind": "sources disagree",
-    "d": 5.238363267178563,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "k39.hyperfine_constant.4p1_2_a.das2008",
-      "k39.hyperfine_constant.4p1_2_a.tiecke"
-    ],
-    "kind": "sources disagree",
-    "d": 25.36848614788511,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "k39.hyperfine_constant.4s1_2_a.arias2019",
-      "k39.hyperfine_constant.4s1_2_a.papuga2014"
-    ],
-    "kind": "sources disagree",
-    "d": 59.53285998809343,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "k39.hyperfine_constant.4s1_2_a.duong1993",
-      "k39.hyperfine_constant.4s1_2_a.papuga2014"
-    ],
-    "kind": "sources disagree",
-    "d": 59.53299669261139,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "k39.hyperfine_constant.4s1_2_a.koszorus2019",
-      "k39.hyperfine_constant.4s1_2_a.papuga2014"
-    ],
-    "kind": "sources disagree",
-    "d": 42.662109131588366,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "k39.hyperfine_constant.4s1_2_a.papuga2014",
-      "k39.hyperfine_constant.4s1_2_a.peper2019"
-    ],
-    "kind": "sources disagree",
-    "d": -59.532833330356695,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "k39.hyperfine_constant.4s1_2_a.papuga2014",
-      "k39.hyperfine_constant.4s1_2_a.tiecke"
-    ],
-    "kind": "sources disagree",
-    "d": -59.53286699997024,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "k39.hyperfine_constant.4s1_2_a.papuga2014",
-      "k39.hyperfine_constant.4s1_2_a.touchard1982"
-    ],
-    "kind": "sources disagree",
-    "d": -42.42640687119285,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "k39.hyperfine_splitting.4s1_2.arias2019",
-      "k39.hyperfine_splitting.4s1_2.beckmann1974"
-    ],
-    "kind": "sources disagree",
-    "d": 18.251594167501437,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "k39.hyperfine_splitting.4s1_2.arias2019",
-      "k39.hyperfine_splitting.4s1_2.chan1970"
-    ],
-    "kind": "sources disagree",
-    "d": 32.880465325174455,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li6.fine_structure_interval.2p.brown2013",
-      "li6.fine_structure_interval.2p.walls2003.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": 7.939569013871031,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li6.fine_structure_interval.2p.das2007.via_brown2013",
-      "li6.fine_structure_interval.2p.walls2003.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": 8.195586435434537,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li6.fine_structure_interval.2p.li2020",
-      "li6.fine_structure_interval.2p.walls2003.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": 8.090725070303655,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li6.fine_structure_interval.2p.noble2006.via_brown2013",
-      "li6.fine_structure_interval.2p.walls2003.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": 8.860501518160543,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li6.fine_structure_interval.2p.sansonetti2011.via_brown2013",
-      "li6.fine_structure_interval.2p.walls2003.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": 8.064380139809947,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li6.transition_frequency.2s1_2-2p1_2.cog.li2020",
-      "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023"
-    ],
-    "kind": "sources disagree",
-    "d": 24.86951114126125,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.fine_structure_interval.2p.brown2013",
-      "li7.fine_structure_interval.2p.das2007.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": 29.537217338839273,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.fine_structure_interval.2p.brown2013",
-      "li7.fine_structure_interval.2p.walls2003.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": 8.445195879371637,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.fine_structure_interval.2p.das2007.via_brown2013",
-      "li7.fine_structure_interval.2p.noble2006.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": -15.768393070310672,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.fine_structure_interval.2p.das2007.via_brown2013",
-      "li7.fine_structure_interval.2p.orth1975.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": -16.68352302528406,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.fine_structure_interval.2p.das2007.via_brown2013",
-      "li7.fine_structure_interval.2p.sansonetti2011.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": -30.26147440519462,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.fine_structure_interval.2p.noble2006.via_brown2013",
-      "li7.fine_structure_interval.2p.walls2003.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": 6.02311142057716,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.fine_structure_interval.2p.orth1975.via_brown2013",
-      "li7.fine_structure_interval.2p.walls2003.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": 6.5458113435911995,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.fine_structure_interval.2p.sansonetti2011.via_brown2013",
-      "li7.fine_structure_interval.2p.walls2003.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": 9.135020994169109,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022",
-      "li7.hyperfine_constant.2p1_2.a.huang2013.via_allegrini2022"
-    ],
-    "kind": "sources disagree",
-    "d": 15.6,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022",
-      "li7.hyperfine_constant.2p1_2.a.noble2006.via_allegrini2022"
-    ],
-    "kind": "sources disagree",
-    "d": 5.005252715350699,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022",
-      "li7.hyperfine_constant.2p1_2.a.sansonetti2011.via_allegrini2022"
-    ],
-    "kind": "sources disagree",
-    "d": 14.74887832225576,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.hyperfine_constant.3s1_2.a.bushaw2003.via_allegrini2022",
-      "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022"
-    ],
-    "kind": "sources disagree",
-    "d": -7.145619006335125,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.hyperfine_constant.3s1_2.a.ewald2004.via_allegrini2022",
-      "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022"
-    ],
-    "kind": "sources disagree",
-    "d": -7.059113696528774,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.hyperfine_constant.3s1_2.a.lien2011.via_allegrini2022",
-      "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022"
-    ],
-    "kind": "sources disagree",
-    "d": -5.213214153471421,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.hyperfine_constant.3s1_2.a.noertershaeuser2011",
-      "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022"
-    ],
-    "kind": "sources disagree",
-    "d": -7.159238356410732,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022",
-      "li7.hyperfine_constant.3s1_2.a.wavg.allegrini2022"
-    ],
-    "kind": "sources disagree",
-    "d": 7.155469738419996,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.hyperfine_splitting.3s1_2.bushaw2003.via_kumar2017",
-      "li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017"
-    ],
-    "kind": "sources disagree",
-    "d": -7.311367255209624,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.hyperfine_splitting.3s1_2.kumar2017",
-      "li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017"
-    ],
-    "kind": "sources disagree",
-    "d": -7.180477780730821,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.isotope_shift.2s1_2-2p3_2.brown2013",
-      "li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": 13.166313117054427,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013",
-      "li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": -6.776234759285821,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013",
-      "li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": -13.594742269839049,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013",
-      "li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013"
-    ],
-    "kind": "sources disagree",
-    "d": 5.3646858449091654,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011",
-      "li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011"
-    ],
-    "kind": "sources disagree",
-    "d": -5.204756878416524,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "na23.hyperfine_constant.3p1_2.allegrini-griffith1977",
-      "na23.hyperfine_constant.3p1_2.das2008"
-    ],
-    "kind": "sources disagree",
-    "d": 10.867290370648977,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.4d5_2.allegrini-sinclair94-b",
-      "rb85.hyperfine_constant.4d5_2.allegrini-wang14b-b"
-    ],
-    "kind": "sources disagree",
-    "d": 5.4170608713921204,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
-      "rb85.hyperfine_constant.5p1_2.allegrini-barwood91-a"
-    ],
-    "kind": "sources disagree",
-    "d": 6.305711696549407,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
-      "rb85.hyperfine_constant.5p1_2.allegrini-maric08-a"
-    ],
-    "kind": "sources disagree",
-    "d": 5.86910531410446,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.5p1_2.allegrini-barwood91-a",
-      "rb85.hyperfine_constant.5p1_2.allegrini-das06a-a"
-    ],
-    "kind": "sources disagree",
-    "d": -13.05863698859877,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.5p1_2.allegrini-das06a-a",
-      "rb85.hyperfine_constant.5p1_2.allegrini-maric08-a"
-    ],
-    "kind": "sources disagree",
-    "d": 10.410393299957201,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.5p3_2.allegrini-banerjee03-b",
-      "rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b"
-    ],
-    "kind": "sources disagree",
-    "d": 8.035231375229205,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b",
-      "rb85.hyperfine_constant.5p3_2.allegrini-das08-b"
-    ],
-    "kind": "sources disagree",
-    "d": -10.04942860662443,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b",
-      "rb85.hyperfine_constant.5p3_2.allegrini-rapol03-b"
-    ],
-    "kind": "sources disagree",
-    "d": -8.365524904058036,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.6p3_2.allegrini-aiv77-b",
-      "rb85.hyperfine_constant.6p3_2.allegrini-zhang17-b"
-    ],
-    "kind": "sources disagree",
-    "d": 61.96560416541634,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.6p3_2.allegrini-zhang17-b",
-      "rb85.hyperfine_constant.6p3_2.glaser2019-b"
-    ],
-    "kind": "sources disagree",
-    "d": -24.908052508093483,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.7s1_2.allegrini-barmes13-a",
-      "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a"
-    ],
-    "kind": "sources disagree",
-    "d": 32.41667747336474,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.7s1_2.allegrini-chui05-a",
-      "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a"
-    ],
-    "kind": "sources disagree",
-    "d": 21.893204625159928,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a",
-      "rb85.hyperfine_constant.7s1_2.allegrini-morgenweg14-a"
-    ],
-    "kind": "sources disagree",
-    "d": -33.07424205941654,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a",
-      "rb85.hyperfine_constant.7s1_2.allegrini-snadden96-a"
-    ],
-    "kind": "sources disagree",
-    "d": -6.052727442438226,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a",
-      "rb85.hyperfine_constant.7s1_2.morzynski2013"
-    ],
-    "kind": "sources disagree",
-    "d": -32.700791977952186,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.4d5_2.allegrini-leemoon15-b",
-      "rb87.hyperfine_constant.4d5_2.allegrini-wang14b-b"
-    ],
-    "kind": "sources disagree",
-    "d": 7.779012859321084,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
-      "rb87.hyperfine_constant.5p1_2.allegrini-barwood91-a"
-    ],
-    "kind": "sources disagree",
-    "d": -102.81332598452401,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
-      "rb87.hyperfine_constant.5p1_2.allegrini-maric08-a"
-    ],
-    "kind": "sources disagree",
-    "d": -37.654724936278285,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
-      "rb87.hyperfine_constant.5p1_2.allegrini-neuzner15-a"
-    ],
-    "kind": "sources disagree",
-    "d": -21.291799677254446,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.5p1_2.allegrini-barwood91-a",
-      "rb87.hyperfine_constant.5p1_2.allegrini-das06a-a"
-    ],
-    "kind": "sources disagree",
-    "d": 133.45057041663608,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.5p1_2.allegrini-das06a-a",
-      "rb87.hyperfine_constant.5p1_2.allegrini-maric08-a"
-    ],
-    "kind": "sources disagree",
-    "d": -39.17725688239141,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.5p1_2.allegrini-das06a-a",
-      "rb87.hyperfine_constant.5p1_2.allegrini-neuzner15-a"
-    ],
-    "kind": "sources disagree",
-    "d": -21.75676107335888,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.7p1_2.allegrini-feiertag73-a",
-      "rb87.hyperfine_constant.7p2p1_2.safronova2011"
-    ],
-    "kind": "sources disagree",
-    "d": 6.324555320336758,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.7s1_2.allegrini-barmes13-a",
-      "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a"
-    ],
-    "kind": "sources disagree",
-    "d": 12.758324635866245,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.7s1_2.allegrini-chui05-a",
-      "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a"
-    ],
-    "kind": "sources disagree",
-    "d": 11.037735849056604,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a",
-      "rb87.hyperfine_constant.7s1_2.allegrini-marian05-a"
-    ],
-    "kind": "sources disagree",
-    "d": -6.6787304182756175,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a",
-      "rb87.hyperfine_constant.7s1_2.allegrini-morgenweg14-a"
-    ],
-    "kind": "sources disagree",
-    "d": -12.95204456891976,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a",
-      "rb87.hyperfine_constant.7s1_2.morzynski2013"
-    ],
-    "kind": "sources disagree",
-    "d": -12.736707842285552,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014",
-      "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.steinel2023"
-    ],
-    "kind": "sources disagree",
-    "d": 5.822476235666955,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "yb168.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
-      "yb168.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
-    ],
-    "kind": "sources disagree",
-    "d": -11.586482440433151,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "yb171.hyperfine_constant.6s6p_1p1.a.budick1969.kleinert2016",
-      "yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016"
-    ],
-    "kind": "sources disagree",
-    "d": 5.105324819210645,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016",
-      "yb171.hyperfine_constant.6s6p_1p1.a.kleinert2016"
-    ],
-    "kind": "sources disagree",
-    "d": -6.049650545224705,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
-      "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
-    ],
-    "kind": "sources disagree",
-    "d": -13.35886222700122,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "yb172.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
-      "yb172.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
-    ],
-    "kind": "sources disagree",
-    "d": 21.053909824368905,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
-      "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
-    ],
-    "kind": "sources disagree",
-    "d": -5.469658209904452,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
-      "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
-    ],
-    "kind": "sources disagree",
-    "d": -7.903731818621013,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
-      "yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
-    ],
-    "kind": "sources disagree",
-    "d": -7.15773289160218,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
-      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016"
-    ],
-    "kind": "sources disagree",
-    "d": -1627.049521723977,
-    "reason": "not reviewed"
-  },
-  {
-    "rows": [
-      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
-      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016"
-    ],
-    "kind": "sources disagree",
-    "d": -11.037311148012472,
-    "reason": "not reviewed"
+{
+  "flags": [
+    {
+      "rows": [
+        "ca40+.ionization_energy.mokhberi2019",
+        "ca40+.ionization_energy.all.andrijauskas2021"
+      ],
+      "kind": "ritz closure",
+      "d": -5.5806894700619605,
+      "class": "literature",
+      "reason": "Mokhberi et al. (2019), abstract and Table V “2018,” give the ⁴⁰Ca⁺ ionization energy as “95 751.916(32) cm⁻¹” from P and F levels. Andrijauskas et al. (2021), Table II “Complete set nS₁/₂, nD₅/₂,” give “2 870 575.582(15)” GHz. The later paper supplies a more precise independent fit to its measured S/D lines and says it is “contradicting” the accepted value by “7.5 standard deviations,” without attributing a specific error to the earlier P/F fit."
+    },
+    {
+      "rows": [
+        "ca40+.ionization_energy.nist.andrijauskas2021",
+        "ca40+.ionization_energy.all.andrijauskas2021"
+      ],
+      "kind": "ritz closure",
+      "d": -7.532600573562997,
+      "class": "literature",
+      "reason": "Andrijauskas et al. (2021) Table II, ⁴⁰Ca⁺ ionization energy “I⁺⁺ [GHz],” gives “2 870 568.8(9)” as the “accepted value from Ref. [33]” and “2 870 575.582(15)” for “Complete set nS₁/₂, nD₅/₂.” The abstract presents their new measurement as “60 times more accurately” determined and “contradicting it by 7.5 standard deviations.”"
+    },
+    {
+      "rows": [
+        "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009",
+        "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.guevarabertsch2026"
+      ],
+      "kind": "ritz closure",
+      "d": -6.9974172980802045,
+      "class": "literature",
+      "reason": "Chwalla et al. (2009), abstract and p. 3, give the ⁴⁰Ca⁺ “4s ²S₁/₂ − 3d ²D₅/₂” clock frequency as “411 042 129 776 393.2(1.0) Hz.” Guevara-Bertsch et al. (2026), abstract and §IV, give the same ⁴⁰Ca⁺ transition as “411 042 129 776 400.4±0.6 Hz.” Guevara-Bertsch et al. (2026), Fig. 5 and §IV, report that their new result is “in agreement with the latest measurements” and “in disagreement with the three first measurements performed between 2009 and 2012.”\n\nSettled ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009: Contradicted by independent measurements that agree with one another: Huang 2016, Huang 2020, Guevara-Bertsch 2026 and Sokolik 2026 all give ...400 to ...402 Hz."
+    },
+    {
+      "rows": [
+        "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_june2011",
+        "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.guevarabertsch2026"
+      ],
+      "kind": "ritz closure",
+      "d": -6.81583390734564,
+      "class": "literature",
+      "reason": "Huang et al. (2012), text after Table II, give the ⁴⁰Ca⁺ “4s ²S₁/₂–3d ²D₅/₂” absolute frequency as “411 042 129 776 392.7(1.1) Hz in June 2011.” Guevara-Bertsch et al. (2026), abstract and §IV, give the same ⁴⁰Ca⁺ transition as “411 042 129 776 400.4±0.6 Hz.” Guevara-Bertsch et al. (2026), Fig. 5 and §IV, report that their new result is “in agreement with the latest measurements” and “in disagreement with the three first measurements performed between 2009 and 2012.”\n\nSettled ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_june2011: Contradicted by Guevara-Bertsch 2026 and replaced by the same group's later measurements, Huang 2016 and Huang 2020, which agree with Guevara-Bertsch and Sokolik 2026."
+    },
+    {
+      "rows": [
+        "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
+        "li6.transition_frequency.2s1_2-2p1_2.cog.li2020"
+      ],
+      "kind": "ritz closure",
+      "d": -24.651055129612953,
+      "class": "undetermined",
+      "reason": "Nasiri et al. (2023) Table 8, ⁶Li 2²S₁/₂→2²P₁/₂, gives “14903.2967320(2)” cm⁻¹ under “exp. [122],” equivalent to 446789595.959(6) MHz. Li et al. (2020) Table I gives “446 789 596.109 4(8)” MHz for the ⁶Li “D₁ COG.” Brown et al. (2013) Tables I and III imply 446799648.870 − 10052.779 = 446789596.091 MHz for the Sansonetti D₁ value. Brown’s ref. [6] cites the 2011 paper and the 2012 erratum, while Nasiri [122] cites only the 2011 paper. The roughly 0.132 MHz offset also occurs in Nasiri’s other D-line cells relative to the Brown comparison. The Sansonetti original and erratum are both missing locally, so reuse of a pre-erratum value and a secondary conversion error cannot be distinguished."
+    },
+    {
+      "rows": [
+        "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014",
+        "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_tai"
+      ],
+      "kind": "ritz closure",
+      "d": 5.576908448279897,
+      "class": "literature",
+      "reason": "Margolis et al. Table 1 defines ν₁₀ as the ⁸⁸Sr⁺ “5s ²S₁/₂–4d ²D₅/₂” clock transition. Table 2 q₃₁ [43], Barwood et al. (2014), gives “444 779 044 095 486.71(0.24)” Hz. Lindvall et al. (2025) abstract and §V.B give “444 779 044 095 485.373(44) Hz” against TAI. Their later §V.C singles out Barwood [104] as a “clear outlier” in light of recent higher-accuracy values.\n\nSettled sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014: Contradicted by independent measurements that agree with one another: Lindvall 2025 and Steinel 2023."
+    },
+    {
+      "rows": [
+        "sr88.transition_frequency.5s5p_3p2-5s6s_3s1",
+        "sr88.transition_frequency.5s5p_3p0-5s6s_3s1",
+        "sr88.transition_frequency.5s2_1s0-5s5p_3p0",
+        "sr88.transition_frequency.5s2_1s0-5s5p_3p2"
+      ],
+      "kind": "ritz closure",
+      "d": 92.13179261508286,
+      "class": "undetermined",
+      "reason": "Pucher, Kristensen and Kroeze, arXiv:2507.10487v2, is missing from the supplied sources, so its ⁸⁸Sr Tables 8, 10, 11 and 12 and the Eq. (35)–(36) derivation cannot be inspected. The available Sr compilation (Sansonetti and Nave, Table 1) independently prints “441 332 751 300” Hz, uncertainty “700” Hz, for 5s5p ³P°₀→5s6s ³S₁. It cannot establish what Pucher et al. print for the four edges.\n\nSettled sr88.transition_frequency.5s5p_3p2-5s6s_3s1: Fails Ritz closure by 2.765 GHz against three frequencies of the same source. The 3P0 to 3S1 leg is confirmed independently by Sansonetti and Nave Table 1 (441 332 751 300 kHz), and the two clock-state legs are frequency-comb values."
+    },
+    {
+      "rows": [
+        "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+        "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016"
+      ],
+      "kind": "ritz closure",
+      "d": -291.0658690374388,
+      "class": "literature",
+      "reason": "Kleinert (2016) Table VII, ¹⁷⁴Yb 6s² ¹S₀→6s6p ¹P₁ absolute f₀ (MHz), gives “751 525 987.761(60)” (Das [12]) and “751 526 533.49(33)” (this work, also Eq. (5)). Kleinert §V.C reports a “545 MHz variation” and §II calls the bow-tie cavity method “unreliable” when the transition is poorly known. Lehec et al. (2018) adopt “751 526 533.5 MHz.”\n\nSettled yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016: Contradicted by independent measurements that agree with one another: Kleinert 2016 and Nizamani 2010 both lie about 550 to 660 MHz above it."
+    },
+    {
+      "rows": [
+        "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016",
+        "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016"
+      ],
+      "kind": "ritz closure",
+      "d": 1600.8031753265263,
+      "class": "literature",
+      "reason": "Kleinert (2016) Table VII, ¹⁷⁴Yb 6s² ¹S₀→6s6p ¹P₁ absolute f₀ (MHz), gives “751 526 533.49(33)” (this work, also Eq. (5)) and “751 525 987.761(60)” (Das [12]). Kleinert §V.C reports a “545 MHz variation” and §II calls the bow-tie cavity method “unreliable” when the transition is poorly known. Lehec et al. (2018) adopt “751 526 533.5 MHz.”\n\nSettled yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016: Contradicted by independent measurements that agree with one another: Kleinert 2016 and Nizamani 2010 both lie about 550 to 660 MHz above it."
+    },
+    {
+      "rows": [
+        "yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016",
+        "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016"
+      ],
+      "kind": "ritz closure",
+      "d": 10.746250797629227,
+      "class": "literature",
+      "reason": "Kleinert (2016) Table VII, ¹⁷⁴Yb 6s² ¹S₀→6s6p ¹P₁ absolute f₀ (MHz), gives “751 526 650(60)” (Nizamani [10]) and “751 525 987.761(60)” (Das [12]). Kleinert §V.C identifies “The Yb-176 transition reported in Ref. [10]” and compares isotopes using “our isotope shift data.” Thus the table presents [10] as a ¹⁷⁴Yb comparison value. The new comb measurement agrees approximately with [10] and calls Das “significantly different.”\n\nSettled yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016: Contradicted by independent measurements that agree with one another: Kleinert 2016 and Nizamani 2010 both lie about 550 to 660 MHz above it."
+    },
+    {
+      "rows": [
+        "cs133.hyperfine_constant.6p_2p1_2.a.rafac1997",
+        "cs133.hyperfine_constant.6p_2p1_2.rafac1997_steck"
+      ],
+      "kind": "secondary copy differs",
+      "d": -0.04419417382415922,
+      "class": "not independent",
+      "reason": "Allegrini et al. (2022) Table VII, ¹³³Cs 6p ²P₁/₂ “A(MHz),” prints “291.885(80)” for “Rafac and Tanner (1997).” Steck §3.1 prints “h · 291.89(8) MHz” and cites Rafac and Tanner as [33]. Gerginov et al. (2006) Table III quotes their splitting “1 167 540(320)” kHz, giving A = 291.885(80) MHz upon division by four. Steck rounds the same result."
+    },
+    {
+      "rows": [
+        "cs133.hyperfine_constant.9s_2s1_2.a.aao2022_rec9s",
+        "cs133.hyperfine_constant.9s_2s1_2.a.morgenweg2014"
+      ],
+      "kind": "secondary copy differs",
+      "d": 235.70226039551585,
+      "class": "source internal",
+      "reason": "Allegrini et al. (2022) Table VII, ¹³³Cs 9s ²S₁/₂ A (MHz), prints “110.999(3)” in the “Recommended” row and “109.999(3)” for “Morgenweg, Barmes, and Eikema (2014).” The Cesium discussion says the recommended value “is the Morgenweg, Barmes, and Eikema (2014) measurement.” Both database rows preserve their cited table cells.\n\nSettled cs133.hyperfine_constant.9s_2s1_2.a.aao2022_rec9s: The source contradicts itself. Allegrini 2022 Table VII prints 110.999(3) in the Recommended row and says in the text that the recommended value is the Morgenweg 2014 measurement, which the same table prints as 109.999(3)."
+    },
+    {
+      "rows": [
+        "cs133.polarizability.6s_2s1_2.aminigould2003_gregoire",
+        "cs133.polarizability.6s_2s1_2.aminigould2003_steck"
+      ],
+      "kind": "secondary copy differs",
+      "d": 0.04172586712233093,
+      "class": "not independent",
+      "reason": "Gregoire et al. Table VIII, ¹³³Cs ground-state static scalar polarizability, “Ami03 [8]” and “direct αCs meas.,” gives “59.42(8)” Å³. Steck Table 6, “Ground-state polarizability” α₀(6²S₁/₂), gives “h · 0.099 77(14) Hz/(V/cm)²” [20]. Both cite Amini and Gould (2003). Steck §3.2’s conversion gives approximately 59.4152 ± 0.0834 Å³, which rounds to Gregoire’s value."
+    },
+    {
+      "rows": [
+        "li6.hyperfine_constant.2s1_2.a.arimondo1977.via_allegrini2022",
+        "li6.hyperfine_constant.2s1_2.a.arimondo1977.via_noertershaeuser2011"
+      ],
+      "kind": "secondary copy differs",
+      "d": 0.1941450686788302,
+      "class": "not independent",
+      "reason": "Allegrini et al. (2022) Table I, ⁶Li 2²S₁/₂ “A(MHz),” prints “152.1368407(20)” from “Arimondo, Inguscio, and Violino (1977).” Nörtershäuser et al. (2011) Table IX gives ⁶Li A₂ₛ “152.136840(3)” MHz and says the stable-isotope values are “taken from [79],” the same 1977 compilation. The last digits and uncertainties differ. These cite the same underlying result."
+    },
+    {
+      "rows": [
+        "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008",
+        "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015"
+      ],
+      "kind": "secondary copy differs",
+      "d": -1976987116871.9495,
+      "class": "sign convention",
+      "reason": "Friebe et al. (2008) Table II, ²⁴Mg ³P₀, prints “−601 277 157 869.1 (0.6) Hz” under “shift (relative to ²⁴Mg ³P₁).” Kulosa et al. (2015) p. 4 subtracts the positive “³P₀−³P₁” interval “601 277 157 870.0(0.1) Hz” from the ¹S₀→³P₁ frequency. The reported magnitudes differ by 0.9 Hz and the quoted uncertainties differ. The Godone and Novero (1993) primary is missing locally, so the last-digit difference cannot be attributed."
+    },
+    {
+      "rows": [
+        "na23.hyperfine_constant.3p1_2.allegrini-das2008",
+        "na23.hyperfine_constant.3p1_2.das2008"
+      ],
+      "kind": "secondary copy differs",
+      "d": 0.05812381937190964,
+      "class": "source internal",
+      "reason": "Allegrini et al. (2022) Table II, ²³Na 3²P₁/₂ “A(MHz),” cites Das and Natarajan as “94.349(7).” Das and Natarajan (2008) Table 5, ²³Na “3P₁/₂,” gives “94.3485(50)” under “A (MHz).” The primary’s §5.1 prints “2A = 188.697(14) MHz,” whose halved uncertainty is 0.007 MHz, matching the review and differing from the primary table’s 0.005 MHz."
+    },
+    {
+      "rows": [
+        "na23.hyperfine_constant.3p1_2.allegrini-griffith1977",
+        "na23.hyperfine_constant.3p2p1_2.sansonetti2008"
+      ],
+      "kind": "secondary copy differs",
+      "d": 0.3535533905932738,
+      "class": "not independent",
+      "reason": "Allegrini et al. (2022) Table II, ²³Na “3²P₁/₂,” gives “94.47(1)” under “A(MHz)” for “Griffith et al. (1977).” Sansonetti (2008) Table 2, Na I “2p⁶3p ²P°” J = “1/2,” gives “94.465(10)” under “A (MHz)” with reference “77GRI/ISA.” Both cite one Griffith et al. measurement. 94.47(1) is the lower-precision display of 94.465(10)."
+    },
+    {
+      "rows": [
+        "na23.transition_frequency.3s1_2-3p1_2.steck",
+        "na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014"
+      ],
+      "kind": "secondary copy differs",
+      "d": 0.07567233662626288,
+      "class": "not independent",
+      "reason": "Steck rev. 2.3.4 Table 4, “Sodium D₁ (3²S₁/₂ → 3²P₁/₂),” prints “ω₀  2π · 508.333 195 8(13) THz” from the vacuum wavelength credited to Juncar et al. [9]. Murphy and Berengut (2014) Table 1, Na I “5897,” upper “3p ²P°₁/₂,” gives composite “16956.170247(43)” cm⁻¹. Section 2.3 identifies the “cross-over” frequencies of Juncar et al. (1981) as input to its recalculation with modern hyperfine constants. Both use the same underlying measurement."
+    },
+    {
+      "rows": [
+        "na23.transition_frequency.3s1_2-3p1_2.steck.2",
+        "na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014"
+      ],
+      "kind": "secondary copy differs",
+      "d": 0.04933303124557308,
+      "class": "not independent",
+      "reason": "Steck rev. 2.3.4 Table 4, “Sodium D₁ (3²S₁/₂ → 3²P₁/₂),” gives “Wave Number (Vacuum) … 16 956.170 250(43) cm⁻¹” from the vacuum wavelength credited to Juncar et al. [9]. Murphy and Berengut (2014) Table 1, Na I “5897,” upper “3p ²P°₁/₂,” gives composite “16956.170247(43)” cm⁻¹. Section 2.3 identifies the “cross-over” frequencies of Juncar et al. (1981) as input to its recalculation with modern hyperfine constants. Both use the same underlying measurement."
+    },
+    {
+      "rows": [
+        "na23.transition_frequency.3s1_2-3p3_2.steck",
+        "na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014"
+      ],
+      "kind": "secondary copy differs",
+      "d": -0.7336101750045128,
+      "class": "not independent",
+      "reason": "Steck rev. 2.3.4 Table 3, “Sodium D₂ (3²S₁/₂ → 3²P₃/₂),” prints “ω₀  2π · 508.848 716 2(13) THz” from the vacuum wavelength credited to Juncar et al. [9]. Murphy and Berengut (2014) Table 1, Na I “5891,” “3s ²S₁/₂” to “3p ²P°₃/₂,” gives composite “16973.366206(43)” cm⁻¹. Section 2.3 traces it to Juncar et al. (1981) and attributes small differences to “the updated excited-state hyperfine structures we employed.” Both use the same underlying measurement."
+    },
+    {
+      "rows": [
+        "na23.transition_frequency.3s1_2-3p3_2.steck.2",
+        "na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014"
+      ],
+      "kind": "secondary copy differs",
+      "d": -0.7564398124321206,
+      "class": "not independent",
+      "reason": "Steck rev. 2.3.4 Table 3, “Sodium D₂ (3²S₁/₂ → 3²P₃/₂),” gives “Wave Number (Vacuum) … 16 973.366 160(43) cm⁻¹” from the vacuum wavelength credited to Juncar et al. [9]. Murphy and Berengut (2014) Table 1, Na I “5891,” “3s ²S₁/₂” to “3p ²P°₃/₂,” gives composite “16973.366206(43)” cm⁻¹. Section 2.3 traces it to Juncar et al. (1981) and attributes small differences to “the updated excited-state hyperfine structures we employed.” Both use the same underlying measurement."
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.6p1_2.allegrini-glaser20-a",
+        "rb85.hyperfine_constant.6p1_2.glaser2019-a"
+      ],
+      "kind": "secondary copy differs",
+      "d": 0.0,
+      "class": "not independent",
+      "reason": "Allegrini (2022) Table IV, 85Rb 6²P1/2, “A(MHz),” prints “39.470(32)” for “Glaser et al. (2020).” Glaser arXiv:1905.08824v1 Table IV prints “39.47(50)” for the same isotope, term and A under “this work [MHz].” The two printings refer to the same study. The v1 text says “DigiLock module and wavemeter scans”; the review labels the published row “SAS+FC,” and the published primary is unavailable locally, so the extent of any reanalysis or new scans is unverified."
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.6p3_2.allegrini-glaser20-a",
+        "rb85.hyperfine_constant.6p3_2.glaser2019-a"
+      ],
+      "kind": "secondary copy differs",
+      "d": -0.06115404390980028,
+      "class": "not independent",
+      "reason": "Allegrini (2022) Table IV, 85Rb 6²P3/2, “A(MHz),” prints “8.1667(94)” for “Glaser et al. (2020).” Glaser arXiv:1905.08824v1 Table IV prints “8.174(119)” for the same isotope, term and A under “this work [MHz].” The two printings refer to the same study. The published PRA table is unavailable locally."
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.6p3_2.allegrini-glaser20-b",
+        "rb85.hyperfine_constant.6p3_2.glaser2019-b"
+      ],
+      "kind": "secondary copy differs",
+      "d": 0.09948040921827299,
+      "class": "not independent",
+      "reason": "Allegrini (2022) Table IV, 85Rb 6²P3/2, “B(MHz),” prints “8.126(54)” for “Glaser et al. (2020).” Glaser arXiv:1905.08824v1 Table IV prints “8.113(119)” for the same isotope, term and B under “this work [MHz].” The two printings refer to the same study. The published PRA table is unavailable locally."
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.6p1_2.allegrini-glaser20-a",
+        "rb87.hyperfine_constant.6p1_2.glaser2019-a"
+      ],
+      "kind": "secondary copy differs",
+      "d": 0.7154549330787704,
+      "class": "not independent",
+      "reason": "Allegrini (2022) Table V, 87Rb 6²P1/2, “A(MHz),” prints “133.24(28)” for “Glaser et al. (2020).” Glaser arXiv:1905.08824v1 Table IV prints “132.83(50)” for the same isotope, term and A under “this work [MHz].” The two printings refer to the same study. The v1 text says “DigiLock module and wavemeter scans”; the review labels the published row “SAS+FC,” and the published primary is unavailable locally, so the extent of any reanalysis or new scans is unverified."
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.6p3_2.allegrini-glaser20-a",
+        "rb87.hyperfine_constant.6p3_2.glaser2019-a"
+      ],
+      "kind": "secondary copy differs",
+      "d": -0.05502734850987509,
+      "class": "not independent",
+      "reason": "Allegrini (2022) Table V, 87Rb 6²P3/2, “A(MHz),” prints “27.710(15)” for “Glaser et al. (2020).” Glaser arXiv:1905.08824v1 Table IV prints “27.716(108)” for the same isotope, term and A under “this work [MHz].” The two printings refer to the same study. The published PRA table is unavailable locally."
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.6p3_2.allegrini-glaser20-b",
+        "rb87.hyperfine_constant.6p3_2.glaser2019-b"
+      ],
+      "kind": "secondary copy differs",
+      "d": 0.40559462557815656,
+      "class": "not independent",
+      "reason": "Allegrini (2022) Table V, 87Rb 6²P3/2, “B(MHz),” prints “4.030(42)” for “Glaser et al. (2020).” Glaser arXiv:1905.08824v1 Table IV prints “3.983(108)” for the same isotope, term and B under “this work [MHz].” The two printings refer to the same study. The published PRA table is unavailable locally."
+    },
+    {
+      "rows": [
+        "sr.polarizability.clock_differential_static.middelmann_au",
+        "sr88.polarizability.clock_differential_static.middelmann2012"
+      ],
+      "kind": "secondary copy differs",
+      "d": -0.5250022467415209,
+      "class": "undetermined",
+      "reason": "Neither Safronova et al. arXiv:1210.7272v1 (Table III, “Expt. [13]”) nor Middelmann et al. arXiv:1208.2848v2 (measurement paragraph and Table II) is present under sources. The cited a.u. and SI printings of the ⁸⁸Sr clock differential static polarizability cannot be checked."
+    },
+    {
+      "rows": [
+        "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.banerjee2003",
+        "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.kleinert2016"
+      ],
+      "kind": "secondary copy differs",
+      "d": 0.12191496227354268,
+      "class": "secondary typo",
+      "reason": "Banerjee et al. (2003) Table I [13] and prose give “1136.2 ± 5.8” MHz for the ¹⁷¹Yb 6s² ¹S₀→6s6p ¹P₁ F′=1/2 shift relative to ¹⁷⁴Yb. Kleinert (2016) Table III row “171.12” [54] prints “1135.2 ± 5.8” MHz. The units digit differs, 6 versus 5. Banerjee also quotes Deilamian’s 36.3 ± 2.5 MHz separation below ¹⁷⁰Yb at 1172.5 ± 5.7 MHz, consistent with 1136.2. The cited Deilamian (1993) primary is unavailable locally."
+    },
+    {
+      "rows": [
+        "ca40+.g_factor.3d_2d5_2.benhelm2007",
+        "ca40+.g_factor.3d_2d5_2.mcmahon2026"
+      ],
+      "kind": "sign convention",
+      "d": 24006.301599212486,
+      "class": "sign convention",
+      "reason": "Benhelm et al. (2007) §III.A, pp. 3–4, give “g_D₅/₂ = 1.2003(1)” for “a single ⁴⁰Ca⁺ ion” and include “+ g_D₅/₂ µ_B J · B” in Eq. (2). McMahon et al. (2026) p. 4 give “g_D₅/₂ = −1.200 330 46(5)” for ⁴⁰Ca⁺, dimensionless. Page 1 defines the frequency shift as “−g_J µ_b Bm_J/h.” The magnitudes agree within the reported uncertainties."
+    },
+    {
+      "rows": [
+        "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026",
+        "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.prev_lorenzen1982"
+      ],
+      "kind": "sign convention",
+      "d": -42.42663521552733,
+      "class": "sign convention",
+      "reason": "Palmes et al. (2026) Table III, ⁸⁶Sr⁺ D₁ “−171.53(21)” MHz, defines “δνᵢᴬ˒⁸⁸ = νᵢᴬ − νᵢ⁸⁸.” Dubost et al. (arXiv:1402.3390), Table I “5s ²S₁/₂ → 5p ²P₁/₂ transition,” quotes “+168(8)” MHz from Lorenzen and Niemax [6] in the convention “Δ₈₈ = ν₈₈Sr⁺ − νSr⁺.” The magnitudes agree within uncertainty."
+    },
+    {
+      "rows": [
+        "ba138+.reduced_e1.5d_5_2-6p_3_2.dutta2016",
+        "ba138+.reduced_e1.5d_5_2-6p_3_2.zhang2020"
+      ],
+      "kind": "sources disagree",
+      "d": 10.591941254538023,
+      "class": "database label",
+      "reason": "Dutta et al. (2016) Table II “3←5,” “This work,” gives “4.1475 ± 0.0034” under “reduced matrix element Rᵢₖ (a.u).” Figure 1 labels “5D₅/₂(3)” and “6P₃/₂(5).” The results text identifies “the barium ion” without a mass number. Zhang et al. (2020) explicitly say “¹³⁸Ba⁺” in the abstract and give “⟨P₃/₂‖r‖D₅/₂⟩ = 4.1028(25) a.u.” in Eq. (6a). They report that their measured branching fractions “differ by 2-3 standard deviations” from Dutta [8]. The Dutta row’s isotope is unstated in its cited source."
+    },
+    {
+      "rows": [
+        "ca40+.g_factor.3d_2d5_2.guevarabertsch2026",
+        "ca40+.g_factor.3d_2d5_2.mcmahon2026"
+      ],
+      "kind": "sources disagree",
+      "d": 2397664.250524224,
+      "class": "sign convention",
+      "reason": "Guevara-Bertsch et al. (2026) §III, p. 5, print “g_D = 1.200329(1)” for ⁴⁰Ca⁺ “D₅/₂.” Their Fig. 1(b) orders “m_D” from −5/2 at the bottom to 5/2 at the top (positive g for an upward slope). McMahon et al. (2026) p. 4 give “g_D₅/₂ = −1.200 330 46(5)” for ⁴⁰Ca⁺, dimensionless. Page 1 defines the frequency shift as “−g_J µ_b Bm_J/h.” After sign normalization the magnitudes differ by 1.46 × 10⁻⁶, about 1.46 combined standard uncertainties. Guevara-Bertsch et al. call their result “in agreement with recent results [17, 18],” including McMahon."
+    },
+    {
+      "rows": [
+        "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009",
+        "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2016_b"
+      ],
+      "kind": "sources disagree",
+      "d": -5.717718748968656,
+      "class": "literature",
+      "reason": "Chwalla et al. (2009), abstract and p. 3, give the ⁴⁰Ca⁺ “4s ²S₁/₂ − 3d ²D₅/₂” clock frequency as “411 042 129 776 393.2(1.0) Hz.” Margolis et al. (2024) Table 2 q₅₅, ν₁₃ ⁴⁰Ca⁺, quotes Huang et al. (2016) [63] as “411 042 129 776 401.7(1.1)” Hz. Guevara-Bertsch et al. (2026), Fig. 5 and §IV, report that their new result is “in agreement with the latest measurements” and “in disagreement with the three first measurements performed between 2009 and 2012.”\n\nSettled ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009: Contradicted by independent measurements that agree with one another: Huang 2016, Huang 2020, Guevara-Bertsch 2026 and Sokolik 2026 all give ...400 to ...402 Hz."
+    },
+    {
+      "rows": [
+        "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009",
+        "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_a"
+      ],
+      "kind": "sources disagree",
+      "d": -7.026542895493425,
+      "class": "literature",
+      "reason": "Chwalla et al. (2009), abstract and p. 3, give the ⁴⁰Ca⁺ “4s ²S₁/₂ − 3d ²D₅/₂” clock frequency as “411 042 129 776 393.2(1.0) Hz.” Margolis et al. (2024) Table 4 q₈₈, ν₁₃ ⁴⁰Ca⁺, quotes Huang et al. (2020) [87] as “411 042 129 776 400.41(0.23)” Hz. Guevara-Bertsch et al. (2026), Fig. 5 and §IV, report that their new result is “in agreement with the latest measurements” and “in disagreement with the three first measurements performed between 2009 and 2012.”\n\nSettled ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009: Contradicted by independent measurements that agree with one another: Huang 2016, Huang 2020, Guevara-Bertsch 2026 and Sokolik 2026 all give ...400 to ...402 Hz."
+    },
+    {
+      "rows": [
+        "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009",
+        "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.sokolik2026"
+      ],
+      "kind": "sources disagree",
+      "d": -7.004398720639743,
+      "class": "literature",
+      "reason": "Chwalla et al. (2009), abstract and p. 3, give the ⁴⁰Ca⁺ “4s ²S₁/₂ − 3d ²D₅/₂” clock frequency as “411 042 129 776 393.2(1.0) Hz.” Sokolik et al. (2026), abstract and frequency derivation, give “ν_Ca⁺ = 411042129776400.21(4) Hz,” based on an optical Sr⁺/Ca⁺ ratio. Guevara-Bertsch et al. (2026), Fig. 5 and §IV, report that their new result is “in agreement with the latest measurements” and “in disagreement with the three first measurements performed between 2009 and 2012.”\n\nSettled ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009: Contradicted by independent measurements that agree with one another: Huang 2016, Huang 2020, Guevara-Bertsch 2026 and Sokolik 2026 all give ...400 to ...402 Hz."
+    },
+    {
+      "rows": [
+        "cs133.hyperfine_constant.6d_2d3_2.b.chen2018",
+        "cs133.hyperfine_constant.6d_2d3_2.b.cheng2017"
+      ],
+      "kind": "sources disagree",
+      "d": 8.615384615384615,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table VII, ¹³³Cs 6d ²D₃/₂ B (MHz), gives “−0.136(24)” (Chen et al. 2018, TPSDS) and “−0.36(1)” (Cheng et al. 2017, OODR). The survey recommends Chen and excludes Cheng because the fit does not “reproduce all the measured hyperfine frequencies within the reported error bar.”"
+    },
+    {
+      "rows": [
+        "cs133.hyperfine_constant.6p_2p1_2.a.das2006b",
+        "cs133.hyperfine_constant.6p_2p1_2.a.gerginov2006"
+      ],
+      "kind": "sources disagree",
+      "d": -9.058078189539152,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table VII, ¹³³Cs 6p ²P₁/₂ A (MHz), gives “291.9135(15)” (Das and Natarajan 2006b, SAS) and “291.9309(12)” (Gerginov et al. 2006, LIF+FC). Gerginov Table III directly gives the splitting “1 167 723.6(4.8)” kHz, yielding its A after division by four. The survey gives “291.9263(25)” as “w.a.(w.e.e.)” with enhanced uncertainty, without identifying a cause.\n\nSettled cs133.hyperfine_constant.6p_2p1_2.a.das2006b: Contradicted by independent measurements that agree with one another: Gerginov 2006 and Truong 2015."
+    },
+    {
+      "rows": [
+        "cs133.hyperfine_constant.6p_2p1_2.a.das2006b",
+        "cs133.hyperfine_constant.6p_2p1_2.a.truong2015"
+      ],
+      "kind": "sources disagree",
+      "d": -8.597853041491051,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table VII, ¹³³Cs 6p ²P₁/₂ A (MHz), gives “291.9135(15)” (Das and Natarajan 2006b, SAS) and “291.929(1)” (Truong et al. 2015, OS). The survey gives “291.9263(25)” as “w.a.(w.e.e.)” with enhanced uncertainty, without identifying a cause.\n\nSettled cs133.hyperfine_constant.6p_2p1_2.a.das2006b: Contradicted by independent measurements that agree with one another: Gerginov 2006 and Truong 2015."
+    },
+    {
+      "rows": [
+        "cs133.hyperfine_constant.6p_2p3_2.a.das2005",
+        "cs133.hyperfine_constant.6p_2p3_2.a.gerginov2003"
+      ],
+      "kind": "sources disagree",
+      "d": -7.45879109968698,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table VII, ¹³³Cs 6p ²P₃/₂ A (MHz), gives “50.28163(86)” (Das and Natarajan 2005, CCS) and “50.28827(23)” (Gerginov, Derevianko and Tanner 2003, LIF). The survey tabulates “50.2878(11)” as “w.a.(w.e.e.)” without identifying a cause. Steck Table 5 adopts the Gerginov number under “Magnetic Dipole Constant.”"
+    },
+    {
+      "rows": [
+        "cs133.hyperfine_constant.6p_2p3_2.b.das2005",
+        "cs133.hyperfine_constant.6p_2p3_2.b.gerginov2003"
+      ],
+      "kind": "sources disagree",
+      "d": -5.581605904854418,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table VII, ¹³³Cs 6p ²P₃/₂ B (MHz), gives “−0.5266(57)” (Das and Natarajan 2005, CCS) and “−0.4934(17)” (Gerginov, Derevianko and Tanner 2003, LIF). The survey calls the B values “in poor agreement” and gives “−0.496(6)” as “w.a.(w.e.e.).” Steck Table 5 adopts the Gerginov number under “Electric Quadrupole Constant.”"
+    },
+    {
+      "rows": [
+        "cs133.hyperfine_constant.9s_2s1_2.a.jin2013",
+        "cs133.hyperfine_constant.9s_2s1_2.a.morgenweg2014"
+      ],
+      "kind": "sources disagree",
+      "d": 11.317928503837509,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table VII, ¹³³Cs 9s ²S₁/₂ A (MHz), gives “110.150(13)” (Jin et al. 2013, OODR+FC) and “109.999(3)” (Morgenweg et al. 2014, TPSDS+FC). The later survey discusses Jin’s “anomalously large contribution” to reduced χ² and names Morgenweg’s result as its recommendation, although the recommended table cell has different digits."
+    },
+    {
+      "rows": [
+        "cs133.polarizability.7s_2s1_2.bennett1999_quirk",
+        "cs133.polarizability.7s_2s1_2.watts2769_quirk"
+      ],
+      "kind": "sources disagree",
+      "d": 5.814930540494502,
+      "class": "literature",
+      "reason": "Quirk et al. Table II, ¹³³Cs 7s ²S₁/₂ static scalar α₇ₛ (a₀³), gives Bennett “6238(6)” and Watts “6111(21).” These use two independently measured 6s→7s Stark slopes and a shared ground-state polarizability. Quirk reports a new intermediate “6207.9(2.4)” a₀³ and a slope “∼0.5% smaller” than Bennett’s, without explaining the full Bennett–Watts discrepancy."
+    },
+    {
+      "rows": [
+        "cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.bennett1999_quirk",
+        "cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.watts2769_quirk"
+      ],
+      "kind": "sources disagree",
+      "d": 6.285026849584655,
+      "class": "literature",
+      "reason": "Quirk et al. Table II, ¹³³Cs 6s ²S₁/₂→7s ²S₁/₂ dc Stark k in Hz/(V/cm)², prints Bennett “0.7262(8)” and Watts “0.7103(24).” Eq. (3) gives “k = Δν/E² = (α₆ₛ − α₇ₛ)/4π,” which is negative for the tabulated polarizabilities, so the positive table entries give magnitudes. Their magnitude discrepancy remains. Quirk reports “0.72246(29)” and describes its slope as “∼0.5% smaller” than Bennett’s."
+    },
+    {
+      "rows": [
+        "k39.hyperfine_constant.4p1_2_a.allegrini2022_wa",
+        "k39.hyperfine_constant.4p1_2_a.banerjee2004"
+      ],
+      "kind": "sources disagree",
+      "d": -14.689830250860236,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table III, ³⁹K 4²P₁/₂ “A(MHz),” gives “27.793(71)” (“w.a.(w.e.e.)”) and “28.859(15)” (Banerjee et al. 2004). Allegrini §V.C separates two clusters and excludes the higher Banerjee and Das values from its average, quoting the experimenters’ lack of a “satisfactory explanation for such a large discrepancy.”\n\nSettled k39.hyperfine_constant.4p1_2_a.banerjee2004: Contradicted by independent measurements that agree with one another: Papuga 2014 and Falke 2006 (through Tiecke) give 27.8 MHz, and the weighted average of the Allegrini 2022 review, 27.793(71), leaves this value out."
+    },
+    {
+      "rows": [
+        "k39.hyperfine_constant.4p1_2_a.allegrini2022_wa",
+        "k39.hyperfine_constant.4p1_2_a.das2008"
+      ],
+      "kind": "sources disagree",
+      "d": -14.822445661258845,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table III, ³⁹K 4²P₁/₂ “A(MHz),” gives “27.793(71)” (“w.a.(w.e.e.)”) and “28.848(5)” (Das and Natarajan 2008). The primary §6.1 confirms “2A = 57.696(10) MHz.” Allegrini §V.C separates two clusters and excludes the higher Banerjee and Das values from its average, quoting the experimenters’ lack of a “satisfactory explanation for such a large discrepancy.”\n\nSettled k39.hyperfine_constant.4p1_2_a.das2008: Contradicted by independent measurements that agree with one another: Papuga 2014 and Falke 2006 (through Tiecke) give 27.8 MHz, and the weighted average of the Allegrini 2022 review, 27.793(71), leaves this value out."
+    },
+    {
+      "rows": [
+        "k39.hyperfine_constant.4p1_2_a.banerjee2004",
+        "k39.hyperfine_constant.4p1_2_a.papuga2014"
+      ],
+      "kind": "sources disagree",
+      "d": 5.280170345859376,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table III, ³⁹K 4²P₁/₂ “A(MHz),” gives “28.859(15)” (Banerjee, “VC SAS”) and “27.8(2)” (Papuga, “AB LIF”). Allegrini §V.C separates two clusters and excludes the higher Banerjee and Das values from its average, quoting the experimenters’ lack of a “satisfactory explanation for such a large discrepancy.”\n\nSettled k39.hyperfine_constant.4p1_2_a.banerjee2004: Contradicted by independent measurements that agree with one another: Papuga 2014 and Falke 2006 (through Tiecke) give 27.8 MHz, and the weighted average of the Allegrini 2022 review, 27.793(71), leaves this value out."
+    },
+    {
+      "rows": [
+        "k39.hyperfine_constant.4p1_2_a.banerjee2004",
+        "k39.hyperfine_constant.4p1_2_a.tiecke"
+      ],
+      "kind": "sources disagree",
+      "d": 24.305910289733426,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table III, ³⁹K 4²P₁/₂ “A(MHz),” gives “28.859(15)” for Banerjee et al. Tiecke Table 9, ³⁹K 4²P₁/₂ “magnetic dipole aₕf,” gives “27.775(42)” h×MHz from Falke [12]. Allegrini §V.C separates two clusters and excludes the higher Banerjee and Das values from its average, quoting the experimenters’ lack of a “satisfactory explanation for such a large discrepancy.”\n\nSettled k39.hyperfine_constant.4p1_2_a.banerjee2004: Contradicted by independent measurements that agree with one another: Papuga 2014 and Falke 2006 (through Tiecke) give 27.8 MHz, and the weighted average of the Allegrini 2022 review, 27.793(71), leaves this value out."
+    },
+    {
+      "rows": [
+        "k39.hyperfine_constant.4p1_2_a.das2008",
+        "k39.hyperfine_constant.4p1_2_a.papuga2014"
+      ],
+      "kind": "sources disagree",
+      "d": 5.238363267178563,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table III, ³⁹K 4²P₁/₂ “A(MHz),” gives “28.848(5)” (Das, “VC CCS”) and “27.8(2)” (Papuga, “AB LIF”). Allegrini §V.C separates two clusters and excludes the higher Banerjee and Das values from its average, quoting the experimenters’ lack of a “satisfactory explanation for such a large discrepancy.”\n\nSettled k39.hyperfine_constant.4p1_2_a.das2008: Contradicted by independent measurements that agree with one another: Papuga 2014 and Falke 2006 (through Tiecke) give 27.8 MHz, and the weighted average of the Allegrini 2022 review, 27.793(71), leaves this value out."
+    },
+    {
+      "rows": [
+        "k39.hyperfine_constant.4p1_2_a.das2008",
+        "k39.hyperfine_constant.4p1_2_a.tiecke"
+      ],
+      "kind": "sources disagree",
+      "d": 25.36848614788511,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table III, ³⁹K 4²P₁/₂ “A(MHz),” gives “28.848(5)” for Das and Natarajan. Tiecke Table 9, ³⁹K 4²P₁/₂ “magnetic dipole aₕf,” gives “27.775(42)” h×MHz from Falke [12]. Allegrini §V.C separates two clusters and excludes the higher Banerjee and Das values from its average, quoting the experimenters’ lack of a “satisfactory explanation for such a large discrepancy.”\n\nSettled k39.hyperfine_constant.4p1_2_a.das2008: Contradicted by independent measurements that agree with one another: Papuga 2014 and Falke 2006 (through Tiecke) give 27.8 MHz, and the weighted average of the Allegrini 2022 review, 27.793(71), leaves this value out."
+    },
+    {
+      "rows": [
+        "k39.hyperfine_constant.4s1_2_a.arias2019",
+        "k39.hyperfine_constant.4s1_2_a.papuga2014"
+      ],
+      "kind": "sources disagree",
+      "d": 59.53285998809343,
+      "class": "undetermined",
+      "reason": "Allegrini et al. (2022) Table III, ³⁹K 4²S₁/₂ A column, gives “230.859858(6)” (Arias et al.) MHz. Allegrini et al. (2022) Table III, ³⁹K 4²S₁/₂ “A(MHz),” prints “213.0(3)” alongside “Papuga et al. (2014).” The rendered table confirms that placement. The second and third digits are transposed relative to “231.0(3)” in the Touchard row, and the result is far from the survey’s recommended “230.8598601(3).” Papuga et al., Phys. Rev. C 90, 034321, is missing locally, so the origin of the digits cannot be verified.\n\nSettled k39.hyperfine_constant.4s1_2_a.papuga2014: Contradicted by independent measurements that agree with one another: six sources give 230.86 to 231.1 MHz. The review table prints 213.0(3), the digits of Touchard's 231.0(3) with two transposed. The primary paper is not in the source set."
+    },
+    {
+      "rows": [
+        "k39.hyperfine_constant.4s1_2_a.duong1993",
+        "k39.hyperfine_constant.4s1_2_a.papuga2014"
+      ],
+      "kind": "sources disagree",
+      "d": 59.53299669261139,
+      "class": "undetermined",
+      "reason": "Allegrini et al. (2022) Table III, ³⁹K 4²S₁/₂ A column, gives “230.8599(1)” (Duong et al.) MHz. Allegrini et al. (2022) Table III, ³⁹K 4²S₁/₂ “A(MHz),” prints “213.0(3)” alongside “Papuga et al. (2014).” The rendered table confirms that placement. The second and third digits are transposed relative to “231.0(3)” in the Touchard row, and the result is far from the survey’s recommended “230.8598601(3).” Papuga et al., Phys. Rev. C 90, 034321, is missing locally, so the origin of the digits cannot be verified.\n\nSettled k39.hyperfine_constant.4s1_2_a.papuga2014: Contradicted by independent measurements that agree with one another: six sources give 230.86 to 231.1 MHz. The review table prints 213.0(3), the digits of Touchard's 231.0(3) with two transposed. The primary paper is not in the source set."
+    },
+    {
+      "rows": [
+        "k39.hyperfine_constant.4s1_2_a.koszorus2019",
+        "k39.hyperfine_constant.4s1_2_a.papuga2014"
+      ],
+      "kind": "sources disagree",
+      "d": 42.662109131588366,
+      "class": "undetermined",
+      "reason": "Allegrini et al. (2022) Table III, ³⁹K 4²S₁/₂ A column, gives “231.1(3)” (Koszorús et al.) MHz. Allegrini et al. (2022) Table III, ³⁹K 4²S₁/₂ “A(MHz),” prints “213.0(3)” alongside “Papuga et al. (2014).” The rendered table confirms that placement. The second and third digits are transposed relative to “231.0(3)” in the Touchard row, and the result is far from the survey’s recommended “230.8598601(3).” Papuga et al., Phys. Rev. C 90, 034321, is missing locally, so the origin of the digits cannot be verified.\n\nSettled k39.hyperfine_constant.4s1_2_a.papuga2014: Contradicted by independent measurements that agree with one another: six sources give 230.86 to 231.1 MHz. The review table prints 213.0(3), the digits of Touchard's 231.0(3) with two transposed. The primary paper is not in the source set."
+    },
+    {
+      "rows": [
+        "k39.hyperfine_constant.4s1_2_a.papuga2014",
+        "k39.hyperfine_constant.4s1_2_a.peper2019"
+      ],
+      "kind": "sources disagree",
+      "d": -59.532833330356695,
+      "class": "undetermined",
+      "reason": "Allegrini et al. (2022) Table III, ³⁹K 4²S₁/₂ “A(MHz),” prints “213.0(3)” alongside “Papuga et al. (2014).” The same ³⁹K 4²S₁/₂ A column gives “230.859850(3)” (Peper et al.) MHz. The rendered table confirms that placement. The second and third digits are transposed relative to “231.0(3)” in the Touchard row, and the result is far from the survey’s recommended “230.8598601(3).” Papuga et al., Phys. Rev. C 90, 034321, is missing locally, so the origin of the digits cannot be verified.\n\nSettled k39.hyperfine_constant.4s1_2_a.papuga2014: Contradicted by independent measurements that agree with one another: six sources give 230.86 to 231.1 MHz. The review table prints 213.0(3), the digits of Touchard's 231.0(3) with two transposed. The primary paper is not in the source set."
+    },
+    {
+      "rows": [
+        "k39.hyperfine_constant.4s1_2_a.papuga2014",
+        "k39.hyperfine_constant.4s1_2_a.tiecke"
+      ],
+      "kind": "sources disagree",
+      "d": -59.53286699997024,
+      "class": "undetermined",
+      "reason": "Allegrini et al. (2022) Table III, ³⁹K 4²S₁/₂ “A(MHz),” prints “213.0(3)” alongside “Papuga et al. (2014).” Tiecke Table 9 gives the ³⁹K 4²S₁/₂ “magnetic dipole aₕf” as “230.8598601(3)” h×MHz from Arimondo [14]. The rendered table confirms that placement. The second and third digits are transposed relative to “231.0(3)” in the Touchard row, and the result is far from the survey’s recommended “230.8598601(3).” Papuga et al., Phys. Rev. C 90, 034321, is missing locally, so the origin of the digits cannot be verified.\n\nSettled k39.hyperfine_constant.4s1_2_a.papuga2014: Contradicted by independent measurements that agree with one another: six sources give 230.86 to 231.1 MHz. The review table prints 213.0(3), the digits of Touchard's 231.0(3) with two transposed. The primary paper is not in the source set."
+    },
+    {
+      "rows": [
+        "k39.hyperfine_constant.4s1_2_a.papuga2014",
+        "k39.hyperfine_constant.4s1_2_a.touchard1982"
+      ],
+      "kind": "sources disagree",
+      "d": -42.42640687119285,
+      "class": "undetermined",
+      "reason": "Allegrini et al. (2022) Table III, ³⁹K 4²S₁/₂ “A(MHz),” prints “213.0(3)” alongside “Papuga et al. (2014).” The same ³⁹K 4²S₁/₂ A column gives “231.0(3)” (Touchard et al.) MHz. The rendered table confirms that placement. The second and third digits are transposed relative to “231.0(3)” in the Touchard row, and the result is far from the survey’s recommended “230.8598601(3).” Papuga et al., Phys. Rev. C 90, 034321, is missing locally, so the origin of the digits cannot be verified.\n\nSettled k39.hyperfine_constant.4s1_2_a.papuga2014: Contradicted by independent measurements that agree with one another: six sources give 230.86 to 231.1 MHz. The review table prints 213.0(3), the digits of Touchard's 231.0(3) with two transposed. The primary paper is not in the source set."
+    },
+    {
+      "rows": [
+        "k39.hyperfine_splitting.4s1_2.arias2019",
+        "k39.hyperfine_splitting.4s1_2.beckmann1974"
+      ],
+      "kind": "sources disagree",
+      "d": 18.251594167501437,
+      "class": "literature",
+      "reason": "Peper et al. (2019) Table IX, ³⁹K 4s₁/₂ ground-state F=2−F=1 splitting (MHz), gives “461.719 748 0(6)” for Arias (“Ramsey interferometry [44]”) and “461.719 720 2(14)” for Beckmann (“ABMR [42]”). Peper discusses a “quadratic Zeeman shift” in comparing its own measurement to Arias’s. Allegrini §V.C reports that Arias et al. invoked a “16(6) Hz quadratic Zeeman shift” and the “differential ac Stark shift” for the difference from earlier atomic-beam work.\n\nSettled k39.hyperfine_splitting.4s1_2.arias2019: Contradicted by independent measurements that agree with one another: Chan 1970 and Beckmann 1974 give 461.719 720 MHz. Twice the A constant of the same paper (230.859858) is 461.719 716 MHz, so the printed 461.719 748 0 also disagrees with its own source."
+    },
+    {
+      "rows": [
+        "k39.hyperfine_splitting.4s1_2.arias2019",
+        "k39.hyperfine_splitting.4s1_2.chan1970"
+      ],
+      "kind": "sources disagree",
+      "d": 32.880465325174455,
+      "class": "literature",
+      "reason": "Peper et al. (2019) Table IX, ³⁹K 4s₁/₂ ground-state F=2−F=1 splitting (MHz), gives “461.719 748 0(6)” for Arias (“Ramsey interferometry [44]”) and “461.719 720 1(6)” for Chan (“ABMR [43]”). Peper discusses a “quadratic Zeeman shift” in comparing its own measurement to Arias’s. Allegrini §V.C reports that Arias et al. invoked a “16(6) Hz quadratic Zeeman shift” and the “differential ac Stark shift” for the difference from earlier atomic-beam work.\n\nSettled k39.hyperfine_splitting.4s1_2.arias2019: Contradicted by independent measurements that agree with one another: Chan 1970 and Beckmann 1974 give 461.719 720 MHz. Twice the A constant of the same paper (230.859858) is 461.719 716 MHz, so the printed 461.719 748 0 also disagrees with its own source."
+    },
+    {
+      "rows": [
+        "li6.fine_structure_interval.2p.brown2013",
+        "li6.fine_structure_interval.2p.walls2003.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": 7.939569013871031,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table III, “Excited state fine-structure intervals,” ⁶Li E(2P₃/₂)−E(2P₁/₂) (MHz), prints “10052.779(17)” (this work) and “10052.044(91)” (Walls [29]). Brown discusses quantum interference as a possible contribution to discrepancies in prior measurements [27–30], including Walls. Li et al. (2020), p. 063002-5, give “10 052.780 4 (18) MHz” for the ⁶Li 2P₃/₂−2P₁/₂ interval, supporting the higher scale.\n\nSettled li6.fine_structure_interval.2p.walls2003.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Das 2007, Li 2020, Noble 2006 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li6.fine_structure_interval.2p.das2007.via_brown2013",
+        "li6.fine_structure_interval.2p.walls2003.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": 8.195586435434537,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table III, “Excited state fine-structure intervals,” ⁶Li E(2P₃/₂)−E(2P₁/₂) (MHz), prints “10052.862(41)” (Das [31]) and “10052.044(91)” (Walls [29]). Brown discusses quantum interference as a possible contribution to discrepancies in prior measurements [27–30], including Walls. Li et al. (2020), p. 063002-5, give “10 052.780 4 (18) MHz” for the ⁶Li 2P₃/₂−2P₁/₂ interval, supporting the higher scale.\n\nSettled li6.fine_structure_interval.2p.walls2003.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Das 2007, Li 2020, Noble 2006 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li6.fine_structure_interval.2p.li2020",
+        "li6.fine_structure_interval.2p.walls2003.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": 8.090725070303655,
+      "class": "literature",
+      "reason": "Li et al. (2020), p. 063002-5, give “10 052.780 4 (18) MHz” for the ⁶Li 2P₃/₂−2P₁/₂ interval. Brown et al. (2013) Table III, “Excited state fine-structure intervals,” ⁶Li E(2P₃/₂)−E(2P₁/₂) (MHz), prints “10052.044(91)” (Walls [29]). Brown discusses quantum interference as a possible contribution to discrepancies in prior measurements [27–30], including Walls. Li finds agreement with the earlier NIST scale.\n\nSettled li6.fine_structure_interval.2p.walls2003.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Das 2007, Li 2020, Noble 2006 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li6.fine_structure_interval.2p.noble2006.via_brown2013",
+        "li6.fine_structure_interval.2p.walls2003.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": 8.860501518160543,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table III, “Excited state fine-structure intervals,” ⁶Li E(2P₃/₂)−E(2P₁/₂) (MHz), prints “10052.964(50)” (Noble [30]) and “10052.044(91)” (Walls [29]). Nörtershäuser et al. (2011), pp. 62–63, report “insufficient resolution” as the Noble group’s explanation for its earlier D₂ result (Walls).\n\nSettled li6.fine_structure_interval.2p.walls2003.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Das 2007, Li 2020, Noble 2006 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li6.fine_structure_interval.2p.sansonetti2011.via_brown2013",
+        "li6.fine_structure_interval.2p.walls2003.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": 8.064380139809947,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table III, “Excited state fine-structure intervals,” ⁶Li E(2P₃/₂)−E(2P₁/₂) (MHz), prints “10052.799(22)” (Sansonetti [6]) and “10052.044(91)” (Walls [29]). Brown discusses quantum interference as a possible contribution to discrepancies in prior measurements [27–30], including Walls. Li et al. (2020), p. 063002-5, give “10 052.780 4 (18) MHz” for the ⁶Li 2P₃/₂−2P₁/₂ interval, supporting the higher scale.\n\nSettled li6.fine_structure_interval.2p.walls2003.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Das 2007, Li 2020, Noble 2006 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li6.transition_frequency.2s1_2-2p1_2.cog.li2020",
+        "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023"
+      ],
+      "kind": "sources disagree",
+      "d": 24.86951114126125,
+      "class": "undetermined",
+      "reason": "Li et al. (2020) Table I gives “446 789 596.109 4(8)” MHz for the ⁶Li “D₁ COG.” Nasiri et al. (2023) Table 8, ⁶Li 2²S₁/₂→2²P₁/₂, gives “14903.2967320(2)” cm⁻¹ under “exp. [122],” equivalent to 446789595.959(6) MHz. Brown et al. (2013) Tables I and III imply 446799648.870 − 10052.779 = 446789596.091 MHz for the Sansonetti D₁ value. Brown’s ref. [6] cites the 2011 paper and the 2012 erratum, while Nasiri [122] cites only the 2011 paper. The roughly 0.132 MHz offset also occurs in Nasiri’s other D-line cells relative to the Brown comparison. The Sansonetti original and erratum are both missing locally, so reuse of a pre-erratum value and a secondary conversion error cannot be distinguished."
+    },
+    {
+      "rows": [
+        "li7.fine_structure_interval.2p.brown2013",
+        "li7.fine_structure_interval.2p.das2007.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": 29.537217338839273,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table III, “Excited state fine-structure intervals,” ⁷Li E(2P₃/₂)−E(2P₁/₂) (MHz), prints “10053.310(17)” (this work) and “10051.999(41)” (Das [31]). Brown’s later analysis finds apparent line shifts of order 1 MHz from interference. Nörtershäuser et al. (2011), pp. 62–63, describe the Das D-line results as “internally inconsistent.”\n\nSettled li7.fine_structure_interval.2p.das2007.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006, Orth 1975 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li7.fine_structure_interval.2p.brown2013",
+        "li7.fine_structure_interval.2p.walls2003.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": 8.445195879371637,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table III, “Excited state fine-structure intervals,” ⁷Li E(2P₃/₂)−E(2P₁/₂) (MHz), prints “10053.310(17)” (this work) and “10052.37(11)” (Walls [29]). Brown discusses quantum interference as a possible contribution to discrepancies in prior measurements [27–30], including Walls.\n\nSettled li7.fine_structure_interval.2p.walls2003.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006, Orth 1975 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li7.fine_structure_interval.2p.das2007.via_brown2013",
+        "li7.fine_structure_interval.2p.noble2006.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": -15.768393070310672,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table III, “Excited state fine-structure intervals,” ⁷Li E(2P₃/₂)−E(2P₁/₂) (MHz), prints “10051.999(41)” (Das [31]) and “10053.119(58)” (Noble [30]). Brown’s line-shape analysis gives the later ⁷Li interval “10053.310(17)” MHz. Brown raises interference as a possible contribution for earlier work including Noble [30].\n\nSettled li7.fine_structure_interval.2p.das2007.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006, Orth 1975 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li7.fine_structure_interval.2p.das2007.via_brown2013",
+        "li7.fine_structure_interval.2p.orth1975.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": -16.68352302528406,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table III, “Excited state fine-structure intervals,” ⁷Li E(2P₃/₂)−E(2P₁/₂) (MHz), prints “10051.999(41)” (Das [31]) and “10053.184(58)” (Orth [51]). Brown’s line-shape analysis gives the later ⁷Li interval “10053.310(17)” MHz. It gives no pair-specific explanation.\n\nSettled li7.fine_structure_interval.2p.das2007.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006, Orth 1975 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li7.fine_structure_interval.2p.das2007.via_brown2013",
+        "li7.fine_structure_interval.2p.sansonetti2011.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": -30.26147440519462,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table III, “Excited state fine-structure intervals,” ⁷Li E(2P₃/₂)−E(2P₁/₂) (MHz), prints “10051.999(41)” (Das [31]) and “10053.393(21)” (Sansonetti [6]). Brown’s line-shape analysis gives the later ⁷Li interval “10053.310(17)” MHz. Brown’s result supersedes its group’s earlier interval after the line-shape revision, without explaining the full Das deviation.\n\nSettled li7.fine_structure_interval.2p.das2007.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006, Orth 1975 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li7.fine_structure_interval.2p.noble2006.via_brown2013",
+        "li7.fine_structure_interval.2p.walls2003.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": 6.02311142057716,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table III, “Excited state fine-structure intervals,” ⁷Li E(2P₃/₂)−E(2P₁/₂) (MHz), prints “10053.119(58)” (Noble [30]) and “10052.37(11)” (Walls [29]). Nörtershäuser et al. (2011), pp. 62–63, report “insufficient resolution” as the Noble group’s explanation for its earlier D₂ result (Walls).\n\nSettled li7.fine_structure_interval.2p.walls2003.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006, Orth 1975 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li7.fine_structure_interval.2p.orth1975.via_brown2013",
+        "li7.fine_structure_interval.2p.walls2003.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": 6.5458113435911995,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table III, “Excited state fine-structure intervals,” ⁷Li E(2P₃/₂)−E(2P₁/₂) (MHz), prints “10053.184(58)” (Orth [51]) and “10052.37(11)” (Walls [29]). Brown’s line-shape analysis gives the later ⁷Li interval “10053.310(17)” MHz. Brown discusses quantum interference as a possible contribution to discrepancies in prior measurements [27–30], including Walls.\n\nSettled li7.fine_structure_interval.2p.walls2003.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006, Orth 1975 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li7.fine_structure_interval.2p.sansonetti2011.via_brown2013",
+        "li7.fine_structure_interval.2p.walls2003.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": 9.135020994169109,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table III, “Excited state fine-structure intervals,” ⁷Li E(2P₃/₂)−E(2P₁/₂) (MHz), prints “10053.393(21)” (Sansonetti [6]) and “10052.37(11)” (Walls [29]). Brown’s line-shape analysis gives the later ⁷Li interval “10053.310(17)” MHz. Brown discusses quantum interference as a possible contribution to discrepancies in prior measurements [27–30], including Walls.\n\nSettled li7.fine_structure_interval.2p.walls2003.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006, Orth 1975 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022",
+        "li7.hyperfine_constant.2p1_2.a.huang2013.via_allegrini2022"
+      ],
+      "kind": "sources disagree",
+      "d": 15.6,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table I, ⁷Li 2²P₁/₂ “A(MHz),” gives “46.024(3)” for Das and Natarajan and “45.946(4)” for Huang et al. Das arXiv:0711.0067 Table 4 gives the uncorrected number. The later survey notes the second-order “27.0 kHz” correction, given as “+27.0 kHz” in Singh et al. §IV. Applying it widens the discrepancy.\n\nSettled li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022: Contradicted by independent measurements that agree with one another: Huang 2013, Noble 2006 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022",
+        "li7.hyperfine_constant.2p1_2.a.noble2006.via_allegrini2022"
+      ],
+      "kind": "sources disagree",
+      "d": 5.005252715350699,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table I, ⁷Li 2²P₁/₂ “A(MHz),” gives “46.024(3)” for Das and Natarajan and “45.893(26)” for Noble et al. Das arXiv:0711.0067 Table 4 gives the uncorrected number. The later survey notes the second-order “27.0 kHz” correction, given as “+27.0 kHz” in Singh et al. §IV. Applying it widens the discrepancy.\n\nSettled li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022: Contradicted by independent measurements that agree with one another: Huang 2013, Noble 2006 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022",
+        "li7.hyperfine_constant.2p1_2.a.sansonetti2011.via_allegrini2022"
+      ],
+      "kind": "sources disagree",
+      "d": 14.74887832225576,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table I, ⁷Li 2²P₁/₂ “A(MHz),” gives “46.024(3)” for Das and Natarajan and “45.938(5)” for Sansonetti et al. Das arXiv:0711.0067 Table 4 gives the uncorrected number. The later survey notes the second-order “27.0 kHz” correction, given as “+27.0 kHz” in Singh et al. §IV. Applying it widens the discrepancy.\n\nSettled li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022: Contradicted by independent measurements that agree with one another: Huang 2013, Noble 2006 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li7.hyperfine_constant.3s1_2.a.bushaw2003.via_allegrini2022",
+        "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022"
+      ],
+      "kind": "sources disagree",
+      "d": -7.145619006335125,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table I, ⁷Li 3²S₁/₂ “A(MHz),” gives “93.106(11)” (Bushaw et al. 2003) and “94.68(22)” (Stevens et al. 1995). Kumar and Natarajan (2017) measure “186.19(10) MHz” for 2A and say it “is consistent with the more recent measurement,” Bushaw. Allegrini excludes Stevens from the average.\n\nSettled li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022: Contradicted by independent measurements that agree with one another: Bushaw 2003, Ewald 2004, Lien 2011 and Noertershaeuser 2011."
+    },
+    {
+      "rows": [
+        "li7.hyperfine_constant.3s1_2.a.ewald2004.via_allegrini2022",
+        "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022"
+      ],
+      "kind": "sources disagree",
+      "d": -7.059113696528774,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table I, ⁷Li 3²S₁/₂ “A(MHz),” gives “93.117(25)” (Ewald et al. 2004) and “94.68(22)” (Stevens et al. 1995). Kumar and Natarajan (2017) measure “186.19(10) MHz” for 2A and say it “is consistent with the more recent measurement,” Bushaw. Allegrini excludes Stevens from the average.\n\nSettled li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022: Contradicted by independent measurements that agree with one another: Bushaw 2003, Ewald 2004, Lien 2011 and Noertershaeuser 2011."
+    },
+    {
+      "rows": [
+        "li7.hyperfine_constant.3s1_2.a.lien2011.via_allegrini2022",
+        "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022"
+      ],
+      "kind": "sources disagree",
+      "d": -5.213214153471421,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table I, ⁷Li 3²S₁/₂ “A(MHz),” gives “93.13(20)” (Lien et al. 2011) and “94.68(22)” (Stevens et al. 1995). Allegrini §V.A says “we estimated the error bar not reported by the authors” for Lien. Kumar and Natarajan (2017) measure “186.19(10) MHz” for 2A and say it “is consistent with the more recent measurement,” Bushaw. Allegrini excludes Stevens from the average.\n\nSettled li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022: Contradicted by independent measurements that agree with one another: Bushaw 2003, Ewald 2004, Lien 2011 and Noertershaeuser 2011."
+    },
+    {
+      "rows": [
+        "li7.hyperfine_constant.3s1_2.a.noertershaeuser2011",
+        "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022"
+      ],
+      "kind": "sources disagree",
+      "d": -7.159238356410732,
+      "class": "literature",
+      "reason": "Nörtershäuser et al. (2011) Table X, ⁷Li A₃ₛ, gives “93.103(11)” MHz, derived by Eq. (72) from differential hyperfine measurements. Allegrini et al. (2022) Table I, ⁷Li 3²S₁/₂ “A(MHz),” gives “94.68(22)” (Stevens et al. 1995). The later review includes Nörtershäuser and says of Stevens, “We do not include that measurement in the w.a.”\n\nSettled li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022: Contradicted by independent measurements that agree with one another: Bushaw 2003, Ewald 2004, Lien 2011 and Noertershaeuser 2011."
+    },
+    {
+      "rows": [
+        "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022",
+        "li7.hyperfine_constant.3s1_2.a.wavg.allegrini2022"
+      ],
+      "kind": "sources disagree",
+      "d": 7.155469738419996,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table I, ⁷Li 3²S₁/₂ “A(MHz),” gives “94.68(22)” (Stevens et al. 1995) and “93.105(7)” (“See text. w.a.”). The later review says of Stevens, “We do not include that measurement in the w.a.”, so the average uses other measurements. Kumar’s “186.19(10) MHz” for 2A supports the lower scale.\n\nSettled li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022: Contradicted by independent measurements that agree with one another: Bushaw 2003, Ewald 2004, Lien 2011 and Noertershaeuser 2011."
+    },
+    {
+      "rows": [
+        "li7.hyperfine_splitting.3s1_2.bushaw2003.via_kumar2017",
+        "li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017"
+      ],
+      "kind": "sources disagree",
+      "d": -7.311367255209624,
+      "class": "literature",
+      "reason": "Kumar and Natarajan (2017), Introduction, give the ⁷Li 3S₁/₂ hyperfine interval F=2−F=1 as “186.212(22)” MHz for Bushaw (“latter”) and “189.36(43)” MHz for Stevens (“former”). They describe the two different experimental methods and say their later “186.19(10) MHz” is “consistent with the more recent measurement,” Bushaw.\n\nSettled li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017: Contradicted by independent measurements that agree with one another: Bushaw 2003 and Kumar 2017."
+    },
+    {
+      "rows": [
+        "li7.hyperfine_splitting.3s1_2.kumar2017",
+        "li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017"
+      ],
+      "kind": "sources disagree",
+      "d": -7.180477780730821,
+      "class": "literature",
+      "reason": "Kumar and Natarajan (2017), Introduction, quote Stevens’s ⁷Li 3S₁/₂ F=2−F=1 interval as “189.36(43) MHz.” Their Measurement section “yields the HFS as 186.19(10) MHz.” The later two-step measurement “is consistent with the more recent measurement,” Bushaw’s lower value.\n\nSettled li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017: Contradicted by independent measurements that agree with one another: Bushaw 2003 and Kumar 2017."
+    },
+    {
+      "rows": [
+        "li7.isotope_shift.2s1_2-2p3_2.brown2013",
+        "li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": 13.166313117054427,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table IV, “⁷˒⁶Li isotope shifts,” D₂ (2S₁/₂→2P₃/₂), positive ν(⁷Li)−ν(⁶Li) in MHz, prints “10534.293(22)” (this work) and “10533.352(68)” (Das [31]). Brown’s revised line-shape analysis includes quantum interference, a possible source of prior biases. Nörtershäuser et al. (2011), pp. 62–63, call the Das [91] D₁/D₂ results “internally inconsistent.”\n\nSettled li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013",
+        "li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": -6.776234759285821,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table IV, “⁷˒⁶Li isotope shifts,” D₂ (2S₁/₂→2P₃/₂), positive ν(⁷Li)−ν(⁶Li) in MHz, prints “10533.352(68)” (Das [31]) and “10534.194(104)” (Noble [30]). Its later “10534.293(22)” (this work) supports the higher scale. Nörtershäuser et al. (2011), pp. 62–63, call the Das [91] D₁/D₂ results “internally inconsistent.”\n\nSettled li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013",
+        "li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": -13.594742269839049,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table IV, “⁷˒⁶Li isotope shifts,” D₂ (2S₁/₂→2P₃/₂), positive ν(⁷Li)−ν(⁶Li) in MHz, prints “10533.352(68)” (Das [31]) and “10534.357(29)” (Sansonetti [6]). Its later “10534.293(22)” (this work) supports the higher scale. Nörtershäuser et al. (2011), pp. 62–63, call the Das [91] D₁/D₂ results “internally inconsistent.”\n\nSettled li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013: Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006 and Sansonetti 2011."
+    },
+    {
+      "rows": [
+        "li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013",
+        "li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013"
+      ],
+      "kind": "sources disagree",
+      "d": 5.3646858449091654,
+      "class": "literature",
+      "reason": "Brown et al. (2013) Table IV, “⁷˒⁶Li isotope shifts,” D₂ (2S₁/₂→2P₃/₂), positive ν(⁷Li)−ν(⁶Li) in MHz, prints “10534.357(29)” (Sansonetti [6]) and “10533.59(14)” (Walls [29]). Brown reanalyses its prior spectra using interference line shapes, obtains “10534.293(22)” (this work), and suggests earlier measurements including Walls could be affected.\n\nSettled li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013: Contradicted by Sansonetti 2011, which agrees with Brown 2013 and Noble 2006. The only value it agrees with is Das 2007, itself contradicted by three sources. The fine-structure intervals of the same measurement series are contradicted by four sources in 7Li and five in 6Li."
+    },
+    {
+      "rows": [
+        "li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011",
+        "li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011"
+      ],
+      "kind": "sources disagree",
+      "d": -5.204756878416524,
+      "class": "literature",
+      "reason": "Nörtershäuser et al. (2011) Table XI, 2s ²S₁/₂→3s ²S₁/₂ isotope shift δν⁶˒⁷ = ν(⁷Li)−ν(⁶Li) in kHz, prints “11 453 734(30)” for “PNNL [25]” (Bushaw) and “11 453 970(34)” for “Corrected (ToPLiS).” The later paper, pp. 58–59, attributes the discrepancy to “unaccounted systematic errors in the prior interferometric measurements.”"
+    },
+    {
+      "rows": [
+        "na23.hyperfine_constant.3p1_2.allegrini-griffith1977",
+        "na23.hyperfine_constant.3p1_2.das2008"
+      ],
+      "kind": "sources disagree",
+      "d": 10.867290370648977,
+      "class": "literature",
+      "reason": "Allegrini et al. (2022) Table II, ²³Na “3²P₁/₂,” gives “94.47(1)” under “A(MHz)” for “Griffith et al. (1977).” Das and Natarajan (2008) Table 5, ²³Na “3P₁/₂,” gives “94.3485(50)” under “A (MHz).” The later review’s Table II reports “94.39(2)” as “w.a.(w.e.e.),” an enhanced-error average, and gives no cause for the specific Griffith–Das discrepancy."
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.4d5_2.allegrini-sinclair94-b",
+        "rb85.hyperfine_constant.4d5_2.allegrini-wang14b-b"
+      ],
+      "kind": "sources disagree",
+      "d": 5.4170608713921204,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table IV, 85Rb 4²D₅/₂ “B(MHz),” prints “7.42(15)” (Sinclair et al. 1994, MOT OODR) and “6.560(52)” (Wang et al. 2014b, VC OODR+EIT). The later review also lists Lee and Moon’s “7.15(15)” and the enhanced-error average “6.70(21)” MHz, without identifying a cause."
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
+        "rb85.hyperfine_constant.5p1_2.allegrini-barwood91-a"
+      ],
+      "kind": "sources disagree",
+      "d": 6.305711696549407,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table IV, 85Rb 5²P₁/₂ “A(MHz),” prints “120.64(2)” (Banerjee et al. 2004) and “120.499(10)” (Barwood et al. 1991). Datar et al. (arXiv:1611.02406v2, abstract and §V) obtain “120.510(26) MHz,” support the lower value, and attribute their lab’s earlier Banerjee result to “unaccounted systematic errors.”"
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
+        "rb85.hyperfine_constant.5p1_2.allegrini-maric08-a"
+      ],
+      "kind": "sources disagree",
+      "d": 5.86910531410446,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table IV, 85Rb 5²P₁/₂ “A(MHz),” prints “120.64(2)” (Banerjee et al. 2004) and “120.500(13)” (Maric et al. 2008). Datar et al. (arXiv:1611.02406v2, abstract and §V) obtain “120.510(26) MHz,” support the lower value, and attribute their lab’s earlier Banerjee result to “unaccounted systematic errors.”"
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.5p1_2.allegrini-barwood91-a",
+        "rb85.hyperfine_constant.5p1_2.allegrini-das06a-a"
+      ],
+      "kind": "sources disagree",
+      "d": -13.05863698859877,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table IV, 85Rb 5²P₁/₂ “A(MHz),” prints “120.499(10)” (Barwood et al. 1991) and “120.645(5)” (Das and Natarajan 2006a). Das and Natarajan arXiv:0711.0067v2 §7.1 say their direct interval result “disagrees with the one from Ref. [24]” (Barwood). Datar et al. later obtain “120.510(26) MHz,” supporting the lower value. Allegrini §V.D says its systematic-error search “does not resolve the discrepancy.”"
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.5p1_2.allegrini-das06a-a",
+        "rb85.hyperfine_constant.5p1_2.allegrini-maric08-a"
+      ],
+      "kind": "sources disagree",
+      "d": 10.410393299957201,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table IV, 85Rb 5²P₁/₂ “A(MHz),” prints “120.645(5)” (Das and Natarajan 2006a) and “120.500(13)” (Maric et al. 2008). Datar et al. later obtain “120.510(26) MHz,” supporting the lower value. Allegrini §V.D says its systematic-error search “does not resolve the discrepancy.”"
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.5p3_2.allegrini-banerjee03-b",
+        "rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b"
+      ],
+      "kind": "sources disagree",
+      "d": 8.035231375229205,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table IV, 85Rb 5²P₃/₂ “B(MHz),” prints “26.013(25)” (Banerjee et al. 2003) and “25.693(31)” (Barwood et al. 1991). Later Das and Natarajan Table 5 give “26.008 4(49)” MHz, supporting Banerjee’s higher result. Allegrini §V.D says the Barwood measurement “increases greatly the χ².”"
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b",
+        "rb85.hyperfine_constant.5p3_2.allegrini-das08-b"
+      ],
+      "kind": "sources disagree",
+      "d": -10.04942860662443,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table IV, 85Rb 5²P₃/₂ “B(MHz),” prints “25.693(31)” (Barwood et al. 1991) and “26.0084(49)” (Das and Natarajan 2008). Das and Natarajan Table 5 directly gives “26.008 4(49)” MHz and §7.2 names a B discrepancy with Barwood. Allegrini §V.D says the Barwood measurement “increases greatly the χ².”"
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b",
+        "rb85.hyperfine_constant.5p3_2.allegrini-rapol03-b"
+      ],
+      "kind": "sources disagree",
+      "d": -8.365524904058036,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table IV, 85Rb 5²P₃/₂ “B(MHz),” prints “25.693(31)” (Barwood et al. 1991) and “26.011(22)” (Rapol et al. 2003). Das and Natarajan §7.2 “improves on that precision significantly” over Rapol [25], obtaining “26.008 4(49)” MHz in Table 5. Allegrini §V.D says the Barwood measurement “increases greatly the χ².”"
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.6p3_2.allegrini-aiv77-b",
+        "rb85.hyperfine_constant.6p3_2.allegrini-zhang17-b"
+      ],
+      "kind": "sources disagree",
+      "d": 61.96560416541634,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table IV, 85Rb 6²P₃/₂ “B(MHz),” prints “8.190(49)” (from Arimondo, Inguscio, and Violino 1977) and “5.148(3)” (Zhang et al. 2017). The same table lists Glaser’s later “8.126(54)” MHz. Allegrini §V.D excludes Zhang from the average, saying the hyperfine lines were probably “not well resolved.”\n\nSettled rb85.hyperfine_constant.6p3_2.allegrini-zhang17-b: Contradicted by independent measurements that agree with one another: Aivazyan 1977 and Glaser 2019 give 8.19 and 8.11 MHz."
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.6p3_2.allegrini-zhang17-b",
+        "rb85.hyperfine_constant.6p3_2.glaser2019-b"
+      ],
+      "kind": "sources disagree",
+      "d": -24.908052508093483,
+      "class": "literature",
+      "reason": "Allegrini Table IV puts Zhang et al. (2017) “5.148(3)” under ⁸⁵Rb 6²P₃/₂ “B(MHz).” Glaser arXiv:1905.08824v1 Table IV puts “8.113(119)” under B for ⁸⁵Rb 5S→6P₃/₂ “this work [MHz].” Allegrini §V.D says Zhang’s lines were probably “not well resolved” and excludes that result from the average.\n\nSettled rb85.hyperfine_constant.6p3_2.allegrini-zhang17-b: Contradicted by independent measurements that agree with one another: Aivazyan 1977 and Glaser 2019 give 8.19 and 8.11 MHz."
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.7s1_2.allegrini-barmes13-a",
+        "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a"
+      ],
+      "kind": "sources disagree",
+      "d": 32.41667747336474,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table IV, 85Rb 7²S₁/₂ “A(MHz),” prints “94.6807(37)” (Barmes et al. 2013) and “94.085(18)” (Krishna et al. 2005, EIT). Barmes Table I gives “94 680.7(3.0)ₛₜₐₜ (2.1)ₛᵧₛ” kHz. Allegrini §V.D says EIT control-laser light shifts were “not tested” and excludes Krishna from the weighted average.\n\nSettled rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a: Contradicted by independent measurements that agree with one another: Barmes 2013, Chui 2005, Morgenweg 2014, Snadden 1996 and Morzynski 2013."
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.7s1_2.allegrini-chui05-a",
+        "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a"
+      ],
+      "kind": "sources disagree",
+      "d": 21.893204625159928,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table IV, 85Rb 7²S₁/₂ “A(MHz),” prints “94.658(19)” (Chui et al. 2005) and “94.085(18)” (Krishna et al. 2005, EIT). Allegrini §V.D says EIT control-laser light shifts were “not tested” and excludes Krishna from the weighted average.\n\nSettled rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a: Contradicted by independent measurements that agree with one another: Barmes 2013, Chui 2005, Morgenweg 2014, Snadden 1996 and Morzynski 2013."
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a",
+        "rb85.hyperfine_constant.7s1_2.allegrini-morgenweg14-a"
+      ],
+      "kind": "sources disagree",
+      "d": -33.07424205941654,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table IV, 85Rb 7²S₁/₂ “A(MHz),” prints “94.085(18)” (Krishna et al. 2005, EIT) and “94.684(2)” (Morgenweg et al. 2014). Allegrini §V.D says EIT control-laser light shifts were “not tested” and excludes Krishna from the weighted average.\n\nSettled rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a: Contradicted by independent measurements that agree with one another: Barmes 2013, Chui 2005, Morgenweg 2014, Snadden 1996 and Morzynski 2013."
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a",
+        "rb85.hyperfine_constant.7s1_2.allegrini-snadden96-a"
+      ],
+      "kind": "sources disagree",
+      "d": -6.052727442438226,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table IV, 85Rb 7²S₁/₂ “A(MHz),” prints “94.085(18)” (Krishna et al. 2005, EIT) and “94.7(1)” (Snadden et al. 1996). Allegrini §V.D says EIT control-laser light shifts were “not tested” and excludes Krishna from the weighted average.\n\nSettled rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a: Contradicted by independent measurements that agree with one another: Barmes 2013, Chui 2005, Morgenweg 2014, Snadden 1996 and Morzynski 2013."
+    },
+    {
+      "rows": [
+        "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a",
+        "rb85.hyperfine_constant.7s1_2.morzynski2013"
+      ],
+      "kind": "sources disagree",
+      "d": -32.700791977952186,
+      "class": "literature",
+      "reason": "Allegrini Table IV, ⁸⁵Rb 7²S₁/₂ “A(MHz),” gives “94.085(18)” (Krishna et al. 2005, EIT). Morzyński et al. (2013) Table 3 “Hyperfine A constants [kHz],” ⁸⁵Rb 7S, gives “94678.4(2.3)” as “our measurement.” Allegrini §V.D says EIT control-laser light shifts were “not tested” and excludes Krishna from the weighted average.\n\nSettled rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a: Contradicted by independent measurements that agree with one another: Barmes 2013, Chui 2005, Morgenweg 2014, Snadden 1996 and Morzynski 2013."
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.4d5_2.allegrini-leemoon15-b",
+        "rb87.hyperfine_constant.4d5_2.allegrini-wang14b-b"
+      ],
+      "kind": "sources disagree",
+      "d": 7.779012859321084,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table V, 87Rb 4²D₅/₂ “B(MHz),” prints “4.112(52)” (Lee and Moon 2015, OODR+FC) and “3.645(30)” (Wang et al. 2014b, OODR+EIT). The later review gives “3.82(16)” MHz with enhanced error and does not explain the spread."
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
+        "rb87.hyperfine_constant.5p1_2.allegrini-barwood91-a"
+      ],
+      "kind": "sources disagree",
+      "d": -102.81332598452401,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table V, 87Rb 5²P₁/₂ “A(MHz),” prints “406.147(15)” (Banerjee et al. 2004) and “408.328(15)” (Barwood et al. 1991). Datar et al. (arXiv:1611.02406v2, abstract and §V) obtain “408.340(19) MHz,” support the higher value, and attribute their lab’s earlier Banerjee result to “unaccounted systematic errors.”"
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
+        "rb87.hyperfine_constant.5p1_2.allegrini-maric08-a"
+      ],
+      "kind": "sources disagree",
+      "d": -37.654724936278285,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table V, 87Rb 5²P₁/₂ “A(MHz),” prints “406.147(15)” (Banerjee et al. 2004) and “408.330(56)” (Maric et al. 2008). Datar et al. (arXiv:1611.02406v2, abstract and §V) obtain “408.340(19) MHz,” support the higher value, and attribute their lab’s earlier Banerjee result to “unaccounted systematic errors.”"
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a",
+        "rb87.hyperfine_constant.5p1_2.allegrini-neuzner15-a"
+      ],
+      "kind": "sources disagree",
+      "d": -21.291799677254446,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table V, 87Rb 5²P₁/₂ “A(MHz),” prints “406.147(15)” (Banerjee et al. 2004) and “408.3(1)” (Neuzner et al. 2015). Neuzner Fig. 4(a) independently finds the interval “816.6(2) MHz” and says Banerjee’s result “deviates from our value by ∼20σ.” Datar et al. (arXiv:1611.02406v2, abstract and §V) obtain “408.340(19) MHz,” support the higher value, and attribute their lab’s earlier Banerjee result to “unaccounted systematic errors.”"
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.5p1_2.allegrini-barwood91-a",
+        "rb87.hyperfine_constant.5p1_2.allegrini-das06a-a"
+      ],
+      "kind": "sources disagree",
+      "d": 133.45057041663608,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table V, 87Rb 5²P₁/₂ “A(MHz),” prints “408.328(15)” (Barwood et al. 1991) and “406.119(7)” (Das and Natarajan 2006a). Das and Natarajan arXiv:0711.0067v2 §7.1 gives “812.238(14) MHz” for 2A. Datar et al. later obtain “408.340(19) MHz,” supporting the higher value. Allegrini §V.D says its systematic-error search “does not resolve the discrepancy.”"
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.5p1_2.allegrini-das06a-a",
+        "rb87.hyperfine_constant.5p1_2.allegrini-maric08-a"
+      ],
+      "kind": "sources disagree",
+      "d": -39.17725688239141,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table V, 87Rb 5²P₁/₂ “A(MHz),” prints “406.119(7)” (Das and Natarajan 2006a) and “408.330(56)” (Maric et al. 2008). Datar et al. later obtain “408.340(19) MHz,” supporting the higher value. Allegrini §V.D says its systematic-error search “does not resolve the discrepancy.”"
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.5p1_2.allegrini-das06a-a",
+        "rb87.hyperfine_constant.5p1_2.allegrini-neuzner15-a"
+      ],
+      "kind": "sources disagree",
+      "d": -21.75676107335888,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table V, 87Rb 5²P₁/₂ “A(MHz),” prints “406.119(7)” (Das and Natarajan 2006a) and “408.3(1)” (Neuzner et al. 2015). Das and Natarajan §7.1 gives “812.238(14) MHz” for 2A. Neuzner Fig. 4(a) independently gives “816.6(2) MHz” for 2A. Datar et al. later obtain “408.340(19) MHz,” supporting the higher value. Allegrini §V.D says its systematic-error search “does not resolve the discrepancy.”"
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.7p1_2.allegrini-feiertag73-a",
+        "rb87.hyperfine_constant.7p2p1_2.safronova2011"
+      ],
+      "kind": "sources disagree",
+      "d": 6.324555320336758,
+      "class": "undetermined",
+      "reason": "Allegrini (2022) Table V, ⁸⁷Rb 7²P₁/₂ “A(MHz),” prints “59.92(9)” for “Feiertag and zu Putlitz (1973).” Safronova and Safronova (2011) Table VIII, ⁸⁷Rb “7p ²P₁/₂,” A(expt), prints “59.32(3) [45]” MHz. Ref. [45] is the Arimondo, Inguscio, and Violino 1977 compilation, with no original measurement named for that cell. Both cited tables are readable. The 1973 paper and 1977 compilation are missing locally, so the different digits cannot be traced to distinct measurements or a copying error."
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.7s1_2.allegrini-barmes13-a",
+        "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a"
+      ],
+      "kind": "sources disagree",
+      "d": 12.758324635866245,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table V, 87Rb 7²S₁/₂ “A(MHz),” prints “319.7518(51)” (Barmes et al. 2013) and “319.174(45)” (Krishna et al. 2005, EIT). Barmes Table I gives “319 751.8(5.0)ₛₜₐₜ (0.9)ₛᵧₛ” kHz. Allegrini §V.D says EIT control-laser light shifts were “not tested” and excludes Krishna from the weighted average.\n\nSettled rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a: Contradicted by independent measurements that agree with one another: Barmes 2013, Chui 2005, Marian 2005, Morgenweg 2014 and Morzynski 2013."
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.7s1_2.allegrini-chui05-a",
+        "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a"
+      ],
+      "kind": "sources disagree",
+      "d": 11.037735849056604,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table V, 87Rb 7²S₁/₂ “A(MHz),” prints “319.759(28)” (Chui et al. 2005) and “319.174(45)” (Krishna et al. 2005, EIT). Allegrini §V.D says EIT control-laser light shifts were “not tested” and excludes Krishna from the weighted average.\n\nSettled rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a: Contradicted by independent measurements that agree with one another: Barmes 2013, Chui 2005, Marian 2005, Morgenweg 2014 and Morzynski 2013."
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a",
+        "rb87.hyperfine_constant.7s1_2.allegrini-marian05-a"
+      ],
+      "kind": "sources disagree",
+      "d": -6.6787304182756175,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table V, 87Rb 7²S₁/₂ “A(MHz),” prints “319.174(45)” (Krishna et al. 2005, EIT) and “319.702(65)” (Marian et al. 2005). Marian et al. arXiv:physics/0503104 gives the interval “639 404 (130) kHz,” which is 2A. Allegrini §V.D says EIT control-laser light shifts were “not tested” and excludes Krishna from the weighted average.\n\nSettled rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a: Contradicted by independent measurements that agree with one another: Barmes 2013, Chui 2005, Marian 2005, Morgenweg 2014 and Morzynski 2013."
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a",
+        "rb87.hyperfine_constant.7s1_2.allegrini-morgenweg14-a"
+      ],
+      "kind": "sources disagree",
+      "d": -12.95204456891976,
+      "class": "literature",
+      "reason": "Allegrini (2022) Table V, 87Rb 7²S₁/₂ “A(MHz),” prints “319.174(45)” (Krishna et al. 2005, EIT) and “319.762(6)” (Morgenweg et al. 2014). Allegrini §V.D says EIT control-laser light shifts were “not tested” and excludes Krishna from the weighted average.\n\nSettled rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a: Contradicted by independent measurements that agree with one another: Barmes 2013, Chui 2005, Marian 2005, Morgenweg 2014 and Morzynski 2013."
+    },
+    {
+      "rows": [
+        "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a",
+        "rb87.hyperfine_constant.7s1_2.morzynski2013"
+      ],
+      "kind": "sources disagree",
+      "d": -12.736707842285552,
+      "class": "literature",
+      "reason": "Allegrini Table V, ⁸⁷Rb 7²S₁/₂ “A(MHz),” gives “319.174(45)” (Krishna et al. 2005, EIT). Morzyński et al. (2013) Table 3 “Hyperfine A constants [kHz],” ⁸⁷Rb 7S, gives “319747.9(2.3)” as “our measurement.” Allegrini §V.D says EIT control-laser light shifts were “not tested” and excludes Krishna from the weighted average.\n\nSettled rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a: Contradicted by independent measurements that agree with one another: Barmes 2013, Chui 2005, Marian 2005, Morgenweg 2014 and Morzynski 2013."
+    },
+    {
+      "rows": [
+        "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014",
+        "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.steinel2023"
+      ],
+      "kind": "sources disagree",
+      "d": 5.822476235666955,
+      "class": "literature",
+      "reason": "Margolis et al. Table 1 defines ν₁₀ as the ⁸⁸Sr⁺ “5s ²S₁/₂–4d ²D₅/₂” clock transition. Table 2 q₃₁ [43], Barwood et al. (2014), gives “444 779 044 095 486.71(0.24)” Hz. Steinel et al. (2023), abstract and p. 4, give “444 779 044 095 485.271(59) Hz” for the ⁸⁸Sr⁺ clock transition and report agreement with all earlier values except “[35],” Barwood. Lindvall et al. (2025), §V.C, likewise call Barwood [104] a “clear outlier.”\n\nSettled sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014: Contradicted by independent measurements that agree with one another: Lindvall 2025 and Steinel 2023."
+    },
+    {
+      "rows": [
+        "yb168.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+        "yb168.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
+      ],
+      "kind": "sources disagree",
+      "d": -11.586482440433151,
+      "class": "literature",
+      "reason": "Kleinert (2016) Table III, 6s² ¹S₀→6s6p ¹P₁ isotope shifts f(A)−f(174) in MHz, ¹⁶⁸Yb, gives “1887.400 ± 0.050” for Das [12] and “1888.80 ± 0.11” for the comb measurement. Section V.B reports “1.40 MHz” and compares the scale with other discrepancies involving this group, without giving a unique cause."
+    },
+    {
+      "rows": [
+        "yb171.hyperfine_constant.6s6p_1p1.a.budick1969.kleinert2016",
+        "yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016"
+      ],
+      "kind": "sources disagree",
+      "d": 5.105324819210645,
+      "class": "literature",
+      "reason": "Kleinert (2016) Table V, ¹⁷¹Yb 6s6p ¹P₁ magnetic dipole A (MHz), gives Budick and Snir [58] “−206.0 ± 1.6” and Das [12] “−214.173 ± 0.053.” Kroeze, Kristensen and Pucher (arXiv:2509.04416v2) say the Das accuracy was “subsequently questioned” and obtain “−212.2(4) MHz” after excluding that result.\n\nSettled yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016: Contradicted by independent measurements that agree with one another: Budick 1969 and Kleinert 2016."
+    },
+    {
+      "rows": [
+        "yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016",
+        "yb171.hyperfine_constant.6s6p_1p1.a.kleinert2016"
+      ],
+      "kind": "sources disagree",
+      "d": -6.049650545224705,
+      "class": "literature",
+      "reason": "Kleinert (2016) Table V, ¹⁷¹Yb 6s6p ¹P₁ A (MHz), gives Das [12] “−214.173 ± 0.053” and Kleinert’s “−212.33 ± 0.30.” §V.B notes that “the influence of laser polarization” was omitted in the Das measurement. Kroeze et al. later obtain “−212.2(4) MHz” after excluding Das.\n\nSettled yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016: Contradicted by independent measurements that agree with one another: Budick 1969 and Kleinert 2016."
+    },
+    {
+      "rows": [
+        "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+        "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
+      ],
+      "kind": "sources disagree",
+      "d": -13.35886222700122,
+      "class": "literature",
+      "reason": "Kleinert (2016) Table III, 6s² ¹S₀→6s6p ¹P₁ isotope shifts f(A)−f(174) in MHz, row “171.32” (¹⁷¹Yb F′=3/2), gives Das [12] “832.436 ± 0.050” and comb “835.19 ± 0.20.” §V.B notes that “the influence of laser polarization” was omitted in the Das measurement."
+    },
+    {
+      "rows": [
+        "yb172.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+        "yb172.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
+      ],
+      "kind": "sources disagree",
+      "d": 21.053909824368905,
+      "class": "literature",
+      "reason": "Kleinert (2016) Table III, 6s² ¹S₀→6s6p ¹P₁ isotope shifts f(A)−f(174) in MHz, ¹⁷²Yb, gives Das [12] “533.309 ± 0.053” and comb “531.11 ± 0.09.” Table III gives the difference as “−2.20” MHz, consistent with the two printings. Section V.B compares the difference with other disagreements with the Das group but gives “−1.20” MHz in the prose."
+    },
+    {
+      "rows": [
+        "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+        "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
+      ],
+      "kind": "sources disagree",
+      "d": -5.469658209904452,
+      "class": "literature",
+      "reason": "Banerjee et al. Table I “This work” prints “−254.67 ± 0.63” for the ¹⁷³Yb 6s² ¹S₀→6s6p ¹P₁ F′=5/2 shift relative to ¹⁷⁴Yb. Kleinert (2016) Table III row “173.52” prints “−250.78 ± 0.33” MHz, reprints Banerjee as [51] and gives a “3.89” MHz difference. Kleinert discusses hyperfine quantum interference in the odd isotopes without assigning this entire difference to it."
+    },
+    {
+      "rows": [
+        "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+        "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
+      ],
+      "kind": "sources disagree",
+      "d": -7.903731818621013,
+      "class": "literature",
+      "reason": "Kleinert (2016) Table III, 6s² ¹S₀→6s6p ¹P₁ isotope shifts f(A)−f(174) in MHz, row “173.52” (¹⁷³Yb F′=5/2), gives Das [12] “−253.418 ± 0.050” and comb “−250.78 ± 0.33.” §V.B notes that “the influence of laser polarization” was omitted in the Das measurement."
+    },
+    {
+      "rows": [
+        "yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+        "yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
+      ],
+      "kind": "sources disagree",
+      "d": -7.15773289160218,
+      "class": "literature",
+      "reason": "Kleinert (2016) Table III, 6s² ¹S₀→6s6p ¹P₁ isotope shifts f(A)−f(174) in MHz, row “173.72” (¹⁷³Yb F′=7/2), gives Das [12] “587.986 ± 0.056” and comb “589.75 ± 0.24.” §V.B notes that “the influence of laser polarization” was omitted in the Das measurement."
+    },
+    {
+      "rows": [
+        "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+        "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016"
+      ],
+      "kind": "sources disagree",
+      "d": -1627.049521723977,
+      "class": "literature",
+      "reason": "Kleinert (2016) Table VII, ¹⁷⁴Yb 6s² ¹S₀→6s6p ¹P₁ absolute f₀ (MHz), gives “751 525 987.761(60)” (Das [12]) and “751 526 533.49(33)” (this work, also Eq. (5)). Kleinert §V.C reports a “545 MHz variation” and §II calls the bow-tie cavity method “unreliable” when the transition is poorly known. Lehec et al. (2018) adopt “751 526 533.5 MHz.”\n\nSettled yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016: Contradicted by independent measurements that agree with one another: Kleinert 2016 and Nizamani 2010 both lie about 550 to 660 MHz above it."
+    },
+    {
+      "rows": [
+        "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+        "yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016"
+      ],
+      "kind": "sources disagree",
+      "d": -11.037311148012472,
+      "class": "literature",
+      "reason": "Kleinert (2016) Table VII, ¹⁷⁴Yb 6s² ¹S₀→6s6p ¹P₁ absolute f₀ (MHz), gives “751 525 987.761(60)” (Das [12]) and “751 526 650(60)” (Nizamani [10]). Kleinert §V.C identifies “The Yb-176 transition reported in Ref. [10]” and compares isotopes using “our isotope shift data.” Thus the table presents [10] as a ¹⁷⁴Yb comparison value. The new comb measurement agrees approximately with [10] and calls Das “significantly different.”\n\nSettled yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016: Contradicted by independent measurements that agree with one another: Kleinert 2016 and Nizamani 2010 both lie about 550 to 660 MHz above it."
+    }
+  ],
+  "cannot_judge": {
+    "ba138+.reduced_e1.5d_5_2-6p_3_2.dutta2016": "disputed with ba138+.reduced_e1.5d_5_2-6p_3_2.zhang2020",
+    "ba138+.reduced_e1.5d_5_2-6p_3_2.zhang2020": "disputed with ba138+.reduced_e1.5d_5_2-6p_3_2.dutta2016",
+    "ca40+.ionization_energy.all.andrijauskas2021": "disputed with ca40+.ionization_energy.mokhberi2019, ca40+.ionization_energy.nist.andrijauskas2021",
+    "ca40+.ionization_energy.d.andrijauskas2021": "same primary source and comparison key as ca40+.ionization_energy.all.andrijauskas2021",
+    "ca40+.ionization_energy.highs.andrijauskas2021": "same primary source and comparison key as ca40+.ionization_energy.all.andrijauskas2021",
+    "ca40+.ionization_energy.mokhberi2019": "disputed with ca40+.ionization_energy.all.andrijauskas2021",
+    "ca40+.ionization_energy.nist.andrijauskas2021": "disputed with ca40+.ionization_energy.all.andrijauskas2021",
+    "ca40+.ionization_energy.s.andrijauskas2021": "same primary source and comparison key as ca40+.ionization_energy.all.andrijauskas2021",
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009": "settled: Contradicted by independent measurements that agree with one another: Huang 2016, Huang 2020, Guevara-Bertsch 2026 and Sokolik 2026 all give ...400 to ...402 Hz.",
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_june2011": "settled: Contradicted by Guevara-Bertsch 2026 and replaced by the same group's later measurements, Huang 2016 and Huang 2020, which agree with Guevara-Bertsch and Sokolik 2026.",
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_may2011": "same primary source and comparison key as ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_june2011",
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_mean": "same primary source and comparison key as ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_june2011",
+    "cs133.hyperfine_constant.6d_2d3_2.b.chen2018": "disputed with cs133.hyperfine_constant.6d_2d3_2.b.cheng2017",
+    "cs133.hyperfine_constant.6d_2d3_2.b.cheng2017": "disputed with cs133.hyperfine_constant.6d_2d3_2.b.chen2018",
+    "cs133.hyperfine_constant.6p_2p1_2.a.das2006b": "settled: Contradicted by independent measurements that agree with one another: Gerginov 2006 and Truong 2015.",
+    "cs133.hyperfine_constant.6p_2p3_2.a.das2005": "disputed with cs133.hyperfine_constant.6p_2p3_2.a.gerginov2003",
+    "cs133.hyperfine_constant.6p_2p3_2.a.gerginov2003": "disputed with cs133.hyperfine_constant.6p_2p3_2.a.das2005",
+    "cs133.hyperfine_constant.6p_2p3_2.b.das2005": "disputed with cs133.hyperfine_constant.6p_2p3_2.b.gerginov2003",
+    "cs133.hyperfine_constant.6p_2p3_2.b.gerginov2003": "disputed with cs133.hyperfine_constant.6p_2p3_2.b.das2005",
+    "cs133.hyperfine_constant.9s_2s1_2.a.aao2022_rec9s": "settled: The source contradicts itself. Allegrini 2022 Table VII prints 110.999(3) in the Recommended row and says in the text that the recommended value is the Morgenweg 2014 measurement, which the same table prints as 109.999(3).",
+    "cs133.hyperfine_constant.9s_2s1_2.a.jin2013": "disputed with cs133.hyperfine_constant.9s_2s1_2.a.morgenweg2014",
+    "cs133.hyperfine_constant.9s_2s1_2.a.morgenweg2014": "disputed with cs133.hyperfine_constant.9s_2s1_2.a.jin2013",
+    "cs133.polarizability.7s_2s1_2.bennett1999_quirk": "disputed with cs133.polarizability.7s_2s1_2.watts2769_quirk",
+    "cs133.polarizability.7s_2s1_2.watts2769_quirk": "disputed with cs133.polarizability.7s_2s1_2.bennett1999_quirk",
+    "cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.bennett1999_quirk": "disputed with cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.watts2769_quirk",
+    "cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.watts2769_quirk": "disputed with cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.bennett1999_quirk",
+    "k39.hyperfine_constant.4p1_2_a.banerjee2004": "settled: Contradicted by independent measurements that agree with one another: Papuga 2014 and Falke 2006 (through Tiecke) give 27.8 MHz, and the weighted average of the Allegrini 2022 review, 27.793(71), leaves this value out.",
+    "k39.hyperfine_constant.4p1_2_a.das2008": "settled: Contradicted by independent measurements that agree with one another: Papuga 2014 and Falke 2006 (through Tiecke) give 27.8 MHz, and the weighted average of the Allegrini 2022 review, 27.793(71), leaves this value out.",
+    "k39.hyperfine_constant.4s1_2_a.papuga2014": "settled: Contradicted by independent measurements that agree with one another: six sources give 230.86 to 231.1 MHz. The review table prints 213.0(3), the digits of Touchard's 231.0(3) with two transposed. The primary paper is not in the source set.",
+    "k39.hyperfine_splitting.4s1_2.arias2019": "settled: Contradicted by independent measurements that agree with one another: Chan 1970 and Beckmann 1974 give 461.719 720 MHz. Twice the A constant of the same paper (230.859858) is 461.719 716 MHz, so the printed 461.719 748 0 also disagrees with its own source.",
+    "li6.fine_structure_interval.2p.walls2003.via_brown2013": "settled: Contradicted by independent measurements that agree with one another: Brown 2013, Das 2007, Li 2020, Noble 2006 and Sansonetti 2011.",
+    "li6.transition_frequency.2s1_2-2p1_2.cog.li2020": "disputed with li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
+    "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023": "disputed with li6.transition_frequency.2s1_2-2p1_2.cog.li2020",
+    "li7.fine_structure_interval.2p.das2007.via_brown2013": "settled: Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006, Orth 1975 and Sansonetti 2011.",
+    "li7.fine_structure_interval.2p.walls2003.via_brown2013": "settled: Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006, Orth 1975 and Sansonetti 2011.",
+    "li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022": "settled: Contradicted by independent measurements that agree with one another: Huang 2013, Noble 2006 and Sansonetti 2011.",
+    "li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022": "settled: Contradicted by independent measurements that agree with one another: Bushaw 2003, Ewald 2004, Lien 2011 and Noertershaeuser 2011.",
+    "li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017": "settled: Contradicted by independent measurements that agree with one another: Bushaw 2003 and Kumar 2017.",
+    "li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013": "settled: Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006 and Sansonetti 2011.",
+    "li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013": "settled: Contradicted by Sansonetti 2011, which agrees with Brown 2013 and Noble 2006. The only value it agrees with is Das 2007, itself contradicted by three sources. The fine-structure intervals of the same measurement series are contradicted by four sources in 7Li and five in 6Li.",
+    "li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011": "disputed with li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011",
+    "li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011": "disputed with li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011",
+    "na23.hyperfine_constant.3p1_2.allegrini-das2008": "same primary source and comparison key as na23.hyperfine_constant.3p1_2.das2008",
+    "na23.hyperfine_constant.3p1_2.allegrini-griffith1977": "disputed with na23.hyperfine_constant.3p1_2.das2008",
+    "na23.hyperfine_constant.3p1_2.das2008": "disputed with na23.hyperfine_constant.3p1_2.allegrini-griffith1977",
+    "na23.hyperfine_constant.3p2p1_2.sansonetti2008": "same primary source and comparison key as na23.hyperfine_constant.3p1_2.allegrini-griffith1977",
+    "rb85.hyperfine_constant.4d5_2.allegrini-sinclair94-b": "disputed with rb85.hyperfine_constant.4d5_2.allegrini-wang14b-b",
+    "rb85.hyperfine_constant.4d5_2.allegrini-wang14b-b": "disputed with rb85.hyperfine_constant.4d5_2.allegrini-sinclair94-b",
+    "rb85.hyperfine_constant.5p1_2.allegrini-banerjee04-a": "disputed with rb85.hyperfine_constant.5p1_2.allegrini-barwood91-a, rb85.hyperfine_constant.5p1_2.allegrini-maric08-a",
+    "rb85.hyperfine_constant.5p1_2.allegrini-barwood91-a": "disputed with rb85.hyperfine_constant.5p1_2.allegrini-banerjee04-a, rb85.hyperfine_constant.5p1_2.allegrini-das06a-a",
+    "rb85.hyperfine_constant.5p1_2.allegrini-das06a-a": "disputed with rb85.hyperfine_constant.5p1_2.allegrini-barwood91-a, rb85.hyperfine_constant.5p1_2.allegrini-maric08-a",
+    "rb85.hyperfine_constant.5p1_2.allegrini-maric08-a": "disputed with rb85.hyperfine_constant.5p1_2.allegrini-banerjee04-a, rb85.hyperfine_constant.5p1_2.allegrini-das06a-a",
+    "rb85.hyperfine_constant.5p3_2.allegrini-banerjee03-b": "disputed with rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b",
+    "rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b": "disputed with rb85.hyperfine_constant.5p3_2.allegrini-banerjee03-b, rb85.hyperfine_constant.5p3_2.allegrini-das08-b, rb85.hyperfine_constant.5p3_2.allegrini-rapol03-b",
+    "rb85.hyperfine_constant.5p3_2.allegrini-das08-b": "disputed with rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b",
+    "rb85.hyperfine_constant.5p3_2.allegrini-rapol03-b": "disputed with rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b",
+    "rb85.hyperfine_constant.6p3_2.allegrini-zhang17-b": "settled: Contradicted by independent measurements that agree with one another: Aivazyan 1977 and Glaser 2019 give 8.19 and 8.11 MHz.",
+    "rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a": "settled: Contradicted by independent measurements that agree with one another: Barmes 2013, Chui 2005, Morgenweg 2014, Snadden 1996 and Morzynski 2013.",
+    "rb87.hyperfine_constant.4d5_2.allegrini-leemoon15-b": "disputed with rb87.hyperfine_constant.4d5_2.allegrini-wang14b-b",
+    "rb87.hyperfine_constant.4d5_2.allegrini-wang14b-b": "disputed with rb87.hyperfine_constant.4d5_2.allegrini-leemoon15-b",
+    "rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a": "disputed with rb87.hyperfine_constant.5p1_2.allegrini-barwood91-a, rb87.hyperfine_constant.5p1_2.allegrini-maric08-a, rb87.hyperfine_constant.5p1_2.allegrini-neuzner15-a",
+    "rb87.hyperfine_constant.5p1_2.allegrini-barwood91-a": "disputed with rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a, rb87.hyperfine_constant.5p1_2.allegrini-das06a-a",
+    "rb87.hyperfine_constant.5p1_2.allegrini-das06a-a": "disputed with rb87.hyperfine_constant.5p1_2.allegrini-barwood91-a, rb87.hyperfine_constant.5p1_2.allegrini-maric08-a, rb87.hyperfine_constant.5p1_2.allegrini-neuzner15-a",
+    "rb87.hyperfine_constant.5p1_2.allegrini-maric08-a": "disputed with rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a, rb87.hyperfine_constant.5p1_2.allegrini-das06a-a",
+    "rb87.hyperfine_constant.5p1_2.allegrini-neuzner15-a": "disputed with rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a, rb87.hyperfine_constant.5p1_2.allegrini-das06a-a",
+    "rb87.hyperfine_constant.7p1_2.allegrini-feiertag73-a": "disputed with rb87.hyperfine_constant.7p2p1_2.safronova2011",
+    "rb87.hyperfine_constant.7p2p1_2.safronova2011": "disputed with rb87.hyperfine_constant.7p1_2.allegrini-feiertag73-a",
+    "rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a": "settled: Contradicted by independent measurements that agree with one another: Barmes 2013, Chui 2005, Marian 2005, Morgenweg 2014 and Morzynski 2013.",
+    "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014": "settled: Contradicted by independent measurements that agree with one another: Lindvall 2025 and Steinel 2023.",
+    "sr88.transition_frequency.5s5p_3p2-5s6s_3s1": "settled: Fails Ritz closure by 2.765 GHz against three frequencies of the same source. The 3P0 to 3S1 leg is confirmed independently by Sansonetti and Nave Table 1 (441 332 751 300 kHz), and the two clock-state legs are frequency-comb values.",
+    "yb168.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016": "disputed with yb168.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+    "yb168.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016": "disputed with yb168.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+    "yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016": "settled: Contradicted by independent measurements that agree with one another: Budick 1969 and Kleinert 2016.",
+    "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016": "disputed with yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+    "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016": "disputed with yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+    "yb172.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016": "disputed with yb172.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+    "yb172.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016": "disputed with yb172.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+    "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003": "disputed with yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+    "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016": "disputed with yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+    "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016": "disputed with yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003, yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+    "yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016": "disputed with yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+    "yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016": "disputed with yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+    "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016": "settled: Contradicted by independent measurements that agree with one another: Kleinert 2016 and Nizamani 2010 both lie about 550 to 660 MHz above it."
   }
-]
+}

@@ -1,0 +1,201 @@
+{
+  "run_date": "2026-12-09",
+  "python": "3.11.8",
+  "tools": {
+    "arc": "3.10.2",
+    "pairinteraction": "2.7.0"
+  },
+  "protocol": {
+    "API": "documented public API and recommended model of each package; no per-row tuning",
+    "Convergence": "basis enlarged until the value changes by < 1/10 of the displayed precision; final basis stored per cell",
+    "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
+    "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
+    "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
+    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
+    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
+    "Scoring": "comparison cells only display (value - reference) / reference sigma"
+  },
+  "cells": {
+    "sr88+.decay_rate.5p_2p3_2-4d_2d5_2.zhang2016": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.decay_rate.5p_2p3_2-5s_2s1_2.zhang2016": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2005": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2017": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.jian2023": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_cs": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_tai": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.madej2012": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.margolis2004": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.steinel2023": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    },
+    "sr88+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 88Sr+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 88Sr+"
+      }
+    }
+  }
+}

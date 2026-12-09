@@ -78,9 +78,9 @@ library.
 
 ## Which rows can judge a calculation
 
-A row can decide whether a calculation is right only if it has a `sigma` and is either `measured`
-or `derived` with `theory_input` false. `validate.py` prints the count per file. Every other row is
-shown for information.
+A row needs a `sigma` and must be either `measured` or `derived` with `theory_input` false to judge
+a calculation. `validate.py` counts rows that meet these conditions. The scoring test also
+checks for disputes. Ineligible rows are shown for information when mapped.
 
 Before comparing, read `conditions`, `convention` and the isotope in `species`. Isotope-shift sign
 conventions differ between papers, and each row states its own.
@@ -89,12 +89,31 @@ conventions differ between papers, and each row states its own.
 
 Run `make ground-truth-consistency` to compare rows for the same quantity and check whether
 transition frequencies add up around loops of energy levels. The check uses the frozen rows
-and their uncertainties. It needs neither fugu nor a download. Unclear labels and missing
-reference levels appear in [consistency.md](consistency.md) with the findings.
+and their uncertainties. It needs neither fugu nor a download. Quantum-defect fit coefficients,
+unclear labels and missing reference levels are listed in [consistency.md](consistency.md)
+with the findings.
 
-`make check` fails if a flag is new or a listed flag disappears. The regeneration target
-updates `known_disagreements.json` and keeps the review reasons on flags that remain. New
-flags start with the reason `not reviewed`.
+`make check` fails if a flag is new, a listed flag disappears, or the list of rows that cannot
+judge is stale. The regeneration target updates `known_disagreements.json` and keeps the
+review class and reason on flags that remain. New flags start with class `not reviewed`.
+
+## Disputed measurements
+
+A disputed measurement can appear in a scorecard for information only. For each flag,
+every row in the disagreement loses the right to judge until the wrong side is identified.
+Once the dispute is settled, only the rows identified as wrong lose that right for that
+flag. Other rows from the same primary source with the same comparison key lose it too. This
+includes different fits to the same data when the fit description is the only difference.
+
+Flags classified as sign conventions, reused measurements (`not independent`), or check
+artifacts leave judging unchanged. So do differences of less than five combined standard
+uncertainties between copies of the same measurement. The check still lists these flags.
+
+To settle a dispute, add the wrong row ID and a reason to
+[`settled_disagreements.json`](settled_disagreements.json). Each ID there must appear in a
+flag. Run `make ground-truth-consistency` to update
+[`known_disagreements.json`](known_disagreements.json), then regenerate the mappings and
+update any affected handwritten mappings. The frozen database files stay as they were.
 
 ## The database is frozen
 
@@ -146,8 +165,9 @@ The live test runs the CLI commands in each `<El>.fugu.json` and compares their 
 `<El>.json`. It reports any element that has a database but has no mapping file.
 
 A mapping with `judge: true` requires a reference with a `sigma` and either kind `measured` or
-kind `derived` with `theory_input: false`. The test rejects an ineligible judge. A mapping with
-`judge: false` has status `info`.
+kind `derived` with `theory_input: false`. The reference must also be absent from
+`cannot_judge` in `known_disagreements.json`. The test rejects an ineligible judge. A mapping
+with `judge: false` has status `info`.
 
 ```text
 calc   = scale * fugu value (after subtraction, division, or absolute value)
@@ -170,7 +190,8 @@ judge, with the existing exemption for quantities starting with `other:`.
 
 `open_failures.json` records the current judged `fail` and `no_answer` IDs for each element.
 The test requires both lists to match the live results. When a fix makes a row pass, remove
-its ID by hand. Add an ID only with a reviewer's agreement.
+its ID by hand. Also remove IDs whose scores become informational. Add an ID only with a
+reviewer's agreement.
 
 `make ground-truth` validates the frozen database and regenerates `<El>.scorecard.md` and
 `<El>.scores.json` in this directory for each scored element. Each snapshot contains an

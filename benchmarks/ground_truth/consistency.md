@@ -10,20 +10,20 @@ A cycle counts as closed when its signed intervals sum to within five combined s
 | Ba | 90 | 14 | 60 | 7 | 0 | 1 | 0 | 0 | 0 |
 | Be+ | 38 | 0 | 14 | 0 | 0 | 15 | 5 | 5 | 0 |
 | Ca+ | 159 | 18 | 60 | 16 | 5 | 58 | 19 | 15 | 4 |
-| Ca | 83 | 0 | 61 | 0 | 0 | 5 | 2 | 2 | 0 |
-| Cs | 581 | 212 | 204 | 416 | 12 | 45 | 6 | 6 | 0 |
-| Fr | 242 | 82 | 86 | 73 | 1 | 12 | 0 | 0 | 0 |
+| Ca | 83 | 0 | 63 | 0 | 0 | 5 | 2 | 2 | 0 |
+| Cs | 581 | 208 | 265 | 415 | 11 | 45 | 6 | 6 | 0 |
+| Fr | 242 | 76 | 96 | 71 | 0 | 12 | 0 | 0 | 0 |
 | H | 41 | 16 | 10 | 12 | 0 | 11 | 8 | 8 | 0 |
-| K | 322 | 77 | 140 | 107 | 14 | 39 | 2 | 2 | 0 |
+| K | 322 | 73 | 162 | 105 | 14 | 39 | 2 | 2 | 0 |
 | Li | 243 | 120 | 102 | 255 | 30 | 15 | 9 | 8 | 1 |
 | Mg+ | 35 | 0 | 18 | 0 | 0 | 15 | 7 | 7 | 0 |
 | Mg | 83 | 8 | 69 | 7 | 1 | 7 | 4 | 4 | 0 |
-| Na | 273 | 62 | 105 | 126 | 7 | 76 | 8 | 8 | 0 |
-| Rb | 702 | 191 | 310 | 250 | 34 | 5 | 0 | 0 | 0 |
+| Na | 273 | 62 | 111 | 126 | 7 | 76 | 8 | 8 | 0 |
+| Rb | 702 | 179 | 334 | 244 | 34 | 5 | 0 | 0 | 0 |
 | Sr+ | 120 | 26 | 38 | 35 | 2 | 35 | 20 | 19 | 1 |
-| Sr | 649 | 6 | 330 | 2 | 1 | 24 | 4 | 3 | 1 |
+| Sr | 649 | 6 | 359 | 2 | 1 | 24 | 4 | 3 | 1 |
 | Yb+ | 99 | 0 | 98 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Yb | 954 | 71 | 400 | 115 | 11 | 170 | 6 | 4 | 3 |
+| Yb | 954 | 71 | 405 | 115 | 11 | 170 | 6 | 4 | 3 |
 
 ## Same quantity
 
@@ -222,13 +222,6 @@ The first value minus the second is +573000.00 Hz with a combined uncertainty of
 
 - `rb85.hyperfine_constant.7s1_2.allegrini-chui05-a` printed **94.658(19) MHz**. M. Allegrini, E. Arimondo, L. A. Orozco, J. Phys. Chem. Ref. Data 51, 043102 (2022) (arXiv:2209.11423v1), Table IV (85Rb), row 7^2S1/2, column A(MHz), Ref. column 'Chui et al. (2005)'. Primary source as cited by this row is H.-C. Chui, M.-S. Ko, Y.-W. Liu, J.-T. Shy, J.-L. Peng, H. Ahn, Opt. Lett. 30, 842 (2005).
 - `rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a` printed **94.085(18) MHz**. M. Allegrini, E. Arimondo, L. A. Orozco, J. Phys. Chem. Ref. Data 51, 043102 (2022) (arXiv:2209.11423v1), Table IV (85Rb), row 7^2S1/2, column A(MHz), Ref. column 'Krishna et al. (2005)'. Primary source as cited by this row is Krishna et al. (2005) [full citation not extracted].
-
-### sources disagree · `fr212.quantum_defect.ns_2s1_2.d4.arnold1990.fit1`
-
-The first value minus the second is -0.109 with a combined uncertainty of 0.005 (d = -21.8).
-
-- `fr212.quantum_defect.ns_2s1_2.d4.arnold1990.fit1` printed **0.191(4)**. Simsarian, Zhao, Orozco, and Sprouse, Phys. Rev. A 59, 195 (1999) (Orozco group PDF of Phys. Rev. A 59, 195), Table I, row 1 (reference [5]), column delta4. Primary source as cited by this row is Arnold et al., J. Phys. B 23, 3511 (1990).
-- `fr212.quantum_defect.ns_2s1_2.d4.simsarian1999` printed **0.300(3)**. Simsarian, Zhao, Orozco, and Sprouse, Phys. Rev. A 59, 195 (1999) (Orozco group PDF of Phys. Rev. A 59, 195), Table I, row 'this work', column delta4.
 
 ### sources disagree · `rb87.hyperfine_constant.5p1_2.allegrini-das06a-a`
 
@@ -495,13 +488,6 @@ The first value minus the second is -2638000.0 Hz with a combined uncertainty of
 
 - `yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016` printed **-253.418 +- 0.050 MHz**. Kleinert et al., Phys. Rev. A 94, 052511 (2016) (arXiv:1609.02218v2), Table III, isotope 173.52, row Ref. [12]. Primary source as cited by this row is Das, Barthwal, Banerjee, Natarajan, Phys. Rev. A 72, 032506 (2005).
 - `yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016` printed **-250.78 +- 0.33 MHz**. Kleinert et al., Phys. Rev. A 94, 052511 (2016) (arXiv:1609.02218v2), Table III, isotope 173.52, row 'This work'.
-
-### sources disagree · `cs133.quantum_defect.ns1_2.d0.shen2024`
-
-The first value minus the second is +0.00000329 with a combined uncertainty of 4.1629317e-07 (d = +7.9030843).
-
-- `cs133.quantum_defect.ns1_2.d0.shen2024` printed **4.04935994(17)**. Shen, Booth, Liu, Beattie, Marceau, Shaffer, Pawlak, Sadeghpour, Phys. Rev. Lett. 133, 233005 (2024) (arXiv:2410.19129v2), Table I, column ns1/2 [this work], row delta0.
-- `cs133.quantum_defect.ns1_2.d0.weber1987.via_shen2024` printed **4.04935665(38)**. Shen, Booth, Liu, Beattie, Marceau, Shaffer, Pawlak, Sadeghpour, Phys. Rev. Lett. 133, 233005 (2024) (arXiv:2410.19129v2), Table I, column ns1/2 [45], row delta0. Primary source as cited by this row is K.-H. Weber and C. J. Sansonetti, Phys. Rev. A 35, 4650 (1987).
 
 ### sources disagree · `rb87.hyperfine_constant.4d5_2.allegrini-leemoon15-b`
 
@@ -1124,16 +1110,16 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `ca40+.other.g_factor_ratio_d5_2_s1_2.mcmahon2026_rf` (comparison omitted because no verified labels for other:g_factor_ratio).
 - `ca40+.other.g_factor_ratio_d5_2_s1_2.zhang2026` (comparison omitted because no verified labels for other:g_factor_ratio).
 - `ca40+.quantum_defect.d5_2_dmude.andrijauskas2021` (comparison omitted because unresolved state label 'nD5/2').
-- `ca40+.quantum_defect.d5_2_mu0.andrijauskas2021` (comparison omitted because Ritz expansion denominator unspecified).
+- `ca40+.quantum_defect.d5_2_mu0.andrijauskas2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `ca40+.quantum_defect.d5_2_mu1.andrijauskas2021` (comparison omitted because unresolved state label 'nD5/2').
 - `ca40+.quantum_defect.f5_2_dmude.mokhberi2019` (comparison omitted because unresolved state label 'n F5/2').
-- `ca40+.quantum_defect.f5_2_mu0.mokhberi2019` (comparison omitted because quantum defect coefficient unspecified).
+- `ca40+.quantum_defect.f5_2_mu0.mokhberi2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `ca40+.quantum_defect.f5_2_mu1.mokhberi2019` (comparison omitted because unresolved state label 'n F5/2').
 - `ca40+.quantum_defect.p1_2_dmude.mokhberi2019` (comparison omitted because unresolved state label 'n P1/2').
-- `ca40+.quantum_defect.p1_2_mu0.mokhberi2019` (comparison omitted because quantum defect coefficient unspecified).
+- `ca40+.quantum_defect.p1_2_mu0.mokhberi2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `ca40+.quantum_defect.p1_2_mu1.mokhberi2019` (comparison omitted because unresolved state label 'n P1/2').
 - `ca40+.quantum_defect.s1_2_dmude.andrijauskas2021` (comparison omitted because unresolved state label 'nS1/2').
-- `ca40+.quantum_defect.s1_2_mu0.andrijauskas2021` (comparison omitted because quantum defect coefficient unspecified).
+- `ca40+.quantum_defect.s1_2_mu0.andrijauskas2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `ca40+.quantum_defect.s1_2_mu1.andrijauskas2021` (comparison omitted because unresolved state label 'nS1/2').
 - `ca40+.transition_frequency.3d_2d3_2-23p_2p1_2.mokhberi2019` (Ritz omitted because signed order of the two levels unspecified).
 - `ca40+.transition_frequency.3d_2d3_2-4p_2p1_2.gebert2015` (Ritz omitted because signed order of the two levels unspecified).
@@ -1190,11 +1176,11 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `ca.polarizability.1s0-3p1_dalpha_perp.zeiske1995` (comparison omitted because isotope unspecified or composite).
 - `ca.polarizability.4s2_1s0.miller1976` (comparison omitted because isotope unspecified or composite).
 - `ca.polarizability.4s4p_3p1_tensor.yanagimachi2002` (comparison omitted because isotope unspecified or composite).
-- `ca.quantum_defect.4snp_3p2_d0.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `ca.quantum_defect.4snp_3p2_d2.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `ca.quantum_defect.4snp_3p2_d4.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `ca.quantum_defect.4sns_1s0_d0.gentile1990_zel` (comparison omitted because isotope unspecified or composite).
-- `ca.quantum_defect.4sns_1s0_d1.gentile1990_zel` (comparison omitted because isotope unspecified or composite).
+- `ca.quantum_defect.4snp_3p2_d0.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `ca.quantum_defect.4snp_3p2_d2.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `ca.quantum_defect.4snp_3p2_d4.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `ca.quantum_defect.4sns_1s0_d0.gentile1990_zel` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `ca.quantum_defect.4sns_1s0_d1.gentile1990_zel` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `ca.transition_frequency.1s0-3p1.stenger2000` (comparison omitted because isotope unspecified or composite and Ritz omitted because isotope unspecified or composite).
 - `ca.transition_frequency.4s4p_3p1-4s5s_3s1.sugarcorliss` (comparison omitted because isotope unspecified or composite and Ritz omitted because isotope unspecified or composite).
 - `ca.transition_frequency.4s4p_3p2-4s5s_3s1.sugarcorliss` (comparison omitted because isotope unspecified or composite and Ritz omitted because isotope unspecified or composite).
@@ -1207,6 +1193,8 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `ca40.other_dc_stark_shift_rate.1s0-3p1.li1996` (comparison omitted because no verified labels for other:dc_stark_shift_rate).
 - `ca40.polarizability.1s0-3p1_dalpha_scal.li1996_yanagimachi` (comparison omitted because multiple primary measurements are named).
 - `ca40.polarizability.4s4p_3p1_a0m2a2.li1996` (comparison omitted because polarizability frequency or static limit unspecified).
+- `ca40.quantum_defect.4sns_1s0_d0.zelener2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `ca40.quantum_defect.4sns_1s0_d1.zelener2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `ca40.transition_frequency.1s0-3p1.degenhardt2005` (Ritz omitted because resolved hyperfine or magnetic component).
 - `ca40.transition_frequency.1s0-3p1.sterr2004_mean` (comparison omitted because unresolved state label '1S0' and Ritz omitted because unresolved state label '1S0').
 - `ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007` (Ritz omitted because signed order of the two levels unspecified).
@@ -1295,12 +1283,73 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `cs133.polarizability.cs+_core.quadrupole_effective.safinya1980.via_allinson2025` (comparison omitted because unresolved state label 'Cs+ ion core ground state, effective quadrupole (adiabatic)').
 - `cs133.polarizability.cs+_core.quadrupole_effective.sansonetti1981.via_allinson2025` (comparison omitted because unresolved state label 'Cs+ ion core ground state, effective quadrupole (adiabatic)').
 - `cs133.polarizability.cs+_core.quadrupole_effective.weber1987.via_allinson2025` (comparison omitted because unresolved state label 'Cs+ ion core ground state, effective quadrupole (adiabatic)').
-- `cs133.quantum_defect.nf5_2.d0.goy1982.via_bai2023` (comparison omitted because Ritz expansion denominator unspecified).
-- `cs133.quantum_defect.nf5_2.d0.weber1987.via_shen2025` (comparison omitted because Ritz expansion denominator unspecified).
-- `cs133.quantum_defect.nf5_2.d2.goy1982.via_bai2023` (comparison omitted because Ritz expansion denominator unspecified).
-- `cs133.quantum_defect.nf7_2.d0.goy1982.via_bai2023` (comparison omitted because Ritz expansion denominator unspecified).
-- `cs133.quantum_defect.nf7_2.d2.goy1982.via_bai2023` (comparison omitted because Ritz expansion denominator unspecified).
-- `cs133.quantum_defect.np3_2.constant.wang2017` (comparison omitted because measurement conditions unspecified).
+- `cs133.quantum_defect.nd3_2.d0.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd3_2.d0.shen2024` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd3_2.d2.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd3_2.d2.shen2024` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd3_2.d4.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd3_2.d4.shen2024` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd5_2.d0.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd5_2.d0.deiglmayr2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd5_2.d0.shen2024` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd5_2.d0.weber1987.via_shen2024` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd5_2.d2.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd5_2.d2.deiglmayr2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd5_2.d2.shen2024` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd5_2.d4.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd5_2.d4.deiglmayr2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd5_2.d4.shen2024` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nd5_2.d6.deiglmayr2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf5_2.d0.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf5_2.d0.bai2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf5_2.d0.goy1982.via_bai2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf5_2.d0.shen2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf5_2.d0.weber1987.via_shen2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf5_2.d2.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf5_2.d2.bai2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf5_2.d2.goy1982.via_bai2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf5_2.d2.shen2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf5_2.d4.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf5_2.d4.shen2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf7_2.d0.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf7_2.d0.bai2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf7_2.d0.goy1982.via_bai2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf7_2.d0.shen2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf7_2.d2.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf7_2.d2.bai2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf7_2.d2.goy1982.via_bai2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf7_2.d2.shen2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf7_2.d4.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.nf7_2.d4.shen2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ng7_2.d0.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ng7_2.d2.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ng7_2.d4.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ng9_2.d0.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ng9_2.d2.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ng9_2.d4.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.np1_2.d0.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.np1_2.d0.deiglmayr2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.np1_2.d2.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.np1_2.d2.deiglmayr2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.np1_2.d4.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.np3_2.constant.wang2017` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.np3_2.d0.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.np3_2.d0.deiglmayr2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.np3_2.d2.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.np3_2.d2.deiglmayr2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.np3_2.d4.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ns1_2.d0.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ns1_2.d0.deiglmayr2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ns1_2.d0.shen2024` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ns1_2.d0.weber1987.via_shen2024` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ns1_2.d2.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ns1_2.d2.deiglmayr2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ns1_2.d2.shen2024` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ns1_2.d4.allinson2025` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ns1_2.d4.deiglmayr2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ns1_2.d4.shen2024` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ns1_2.d6.deiglmayr2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `cs133.quantum_defect.ns1_2.d8.deiglmayr2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `cs133.reduced_e1.6p_2p1_2-7s_2s1_2.toh2019` (comparison omitted because matrix-element phase convention unspecified).
 - `cs133.reduced_e1.6p_2p3_2-7s_2s1_2.toh2019` (comparison omitted because matrix-element phase convention unspecified).
 - `cs133.reduced_e1.6s_2s1_2-7p_2p1_2.antypas2013_damitz` (comparison omitted because reduced matrix element normalization unspecified).
@@ -1511,6 +1560,16 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `fr212.level_energy.8p_2p3_2.sansonetti2007` (comparison omitted because hyperfine centroid or component unspecified and Ritz omitted because hyperfine centroid or component unspecified).
 - `fr212.level_energy.9d_2d3_2.sansonetti2007` (comparison omitted because hyperfine centroid or component unspecified and Ritz omitted because hyperfine centroid or component unspecified).
 - `fr212.level_energy.9d_2d5_2.sansonetti2007` (comparison omitted because hyperfine centroid or component unspecified and Ritz omitted because hyperfine centroid or component unspecified).
+- `fr212.quantum_defect.ns_2s1_2.d0.arnold1990.fit1` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `fr212.quantum_defect.ns_2s1_2.d0.arnold1990.fit2` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `fr212.quantum_defect.ns_2s1_2.d0.simsarian1999` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `fr212.quantum_defect.ns_2s1_2.d2.arnold1990.fit1` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `fr212.quantum_defect.ns_2s1_2.d2.arnold1990.fit2` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `fr212.quantum_defect.ns_2s1_2.d2.simsarian1999` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `fr212.quantum_defect.ns_2s1_2.d4.arnold1990.fit1` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `fr212.quantum_defect.ns_2s1_2.d4.arnold1990.fit2` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `fr212.quantum_defect.ns_2s1_2.d4.simsarian1999` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `fr212.quantum_defect.ns_2s1_2.d6.simsarian1999` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `fr213.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007` (comparison omitted because hyperfine centroid or component unspecified).
 - `fr213.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007` (comparison omitted because hyperfine centroid or component unspecified).
 - `fr221.ionization_energy.7s_2s1_2.sansonetti2007` (comparison omitted because hyperfine centroid or component unspecified and Ritz omitted because hyperfine centroid or component unspecified).
@@ -1659,10 +1718,32 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `k39.level_energy.89s1_2.zhu2022` (comparison omitted because energy zero is a resolved hyperfine component and Ritz omitted because energy zero is a resolved hyperfine component).
 - `k39.level_energy.9p1_2.lorenzen1983` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
 - `k39.level_energy.9p3_2.lorenzen1983` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
-- `k39.quantum_defect.f.delta0.peper2019` (comparison omitted because quantum defect series 'nf_j' lacks a term label).
-- `k39.quantum_defect.f.delta2.peper2019` (comparison omitted because quantum defect series 'nf_j' lacks a term label).
-- `k39.quantum_defect.g.delta0.peper2019` (comparison omitted because quantum defect series 'ng_j' lacks a term label).
-- `k39.quantum_defect.g.delta2.peper2019` (comparison omitted because quantum defect series 'ng_j' lacks a term label).
+- `k39.quantum_defect.d3_2.delta0.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.d3_2.delta0.zhu2022` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.d3_2.delta2.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.d3_2.delta4.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.d3_2.delta6.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.d5_2.delta0.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.d5_2.delta2.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.d5_2.delta4.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.d5_2.delta6.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.f.delta0.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.f.delta2.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.g.delta0.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.g.delta2.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.p1_2.delta0.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.p1_2.delta2.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.p1_2.delta4.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.p1_2.delta6.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.p3_2.delta0.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.p3_2.delta2.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.p3_2.delta4.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.p3_2.delta6.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.s1_2.delta0.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.s1_2.delta0.zhu2022` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.s1_2.delta2.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.s1_2.delta4.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `k39.quantum_defect.s1_2.delta6.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `k39.transition_frequency.31fj-30gj.peper2019` (comparison omitted because unresolved state label '31fj' and Ritz omitted because unresolved state label '31fj').
 - `k39.transition_frequency.32d3_2-31fj.peper2019` (comparison omitted because unresolved state label '31fj' and Ritz omitted because unresolved state label '31fj').
 - `k39.transition_frequency.32d5_2-31fj.peper2019` (comparison omitted because unresolved state label '31fj' and Ritz omitted because unresolved state label '31fj').
@@ -1781,14 +1862,14 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `li7.polarizability_difference.2s-2p1_2.hunter1991` (comparison omitted because polarizability frequency or static limit unspecified).
 - `li7.polarizability_difference.2s-2p1_2.windholz1992` (comparison omitted because polarizability frequency or static limit unspecified).
 - `li7.polarizability_difference.2s-2p3_2.windholz1992` (comparison omitted because polarizability frequency or static limit unspecified).
-- `li7.quantum_defect.10p.oxley2010` (comparison omitted because unresolved state label '10p').
-- `li7.quantum_defect.11p.oxley2010apb` (comparison omitted because unresolved state label '11p').
-- `li7.quantum_defect.12p.oxley2010apb` (comparison omitted because unresolved state label '12p').
-- `li7.quantum_defect.13p.oxley2010apb` (comparison omitted because unresolved state label '13p').
-- `li7.quantum_defect.14p.oxley2010apb` (comparison omitted because unresolved state label '14p').
-- `li7.quantum_defect.15p.oxley2010apb` (comparison omitted because unresolved state label '15p').
-- `li7.quantum_defect.8p.oxley2010apb` (comparison omitted because unresolved state label '8p').
-- `li7.quantum_defect.9p.oxley2010apb` (comparison omitted because unresolved state label '9p').
+- `li7.quantum_defect.10p.oxley2010` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `li7.quantum_defect.11p.oxley2010apb` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `li7.quantum_defect.12p.oxley2010apb` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `li7.quantum_defect.13p.oxley2010apb` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `li7.quantum_defect.14p.oxley2010apb` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `li7.quantum_defect.15p.oxley2010apb` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `li7.quantum_defect.8p.oxley2010apb` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `li7.quantum_defect.9p.oxley2010apb` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `li7.splitting_isotope_shift.2p.brown2013` (comparison omitted because no verified labels for other:splitting_isotope_shift).
 - `li7.splitting_isotope_shift.2p.das2007.via_brown2013` (comparison omitted because no verified labels for other:splitting_isotope_shift).
 - `li7.splitting_isotope_shift.2p.noble2006.via_brown2013` (comparison omitted because no verified labels for other:splitting_isotope_shift).
@@ -1871,8 +1952,8 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `mg.oscillator_strength.3s2_1s0-3s3p_1p1.morton2003` (comparison omitted because isotope unspecified or composite).
 - `mg.polarizability.3s2_1s0-3s3p_3p1_m0.rieger1996` (comparison omitted because isotope unspecified or composite).
 - `mg.polarizability.3s2_1s0.ma2015` (comparison omitted because isotope unspecified or composite).
-- `mg.quantum_defect.3snd_1d2.macadam2012` (comparison omitted because isotope unspecified or composite).
-- `mg.quantum_defect.3sns_1s0.macadam2012` (comparison omitted because isotope unspecified or composite).
+- `mg.quantum_defect.3snd_1d2.macadam2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `mg.quantum_defect.3sns_1s0.macadam2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `mg.transition_frequency.3s3d_3d1-3s3d_3d3.isaksen1979` (comparison omitted because isotope unspecified or composite and Ritz omitted because isotope unspecified or composite).
 - `mg.transition_frequency.3s3d_3d2-3s3d_3d3.isaksen1979` (comparison omitted because isotope unspecified or composite and Ritz omitted because isotope unspecified or composite).
 - `mg.transition_frequency.3s3p_3p0-3s4s_3s1.aldenius2007` (comparison omitted because isotope unspecified or composite and Ritz omitted because isotope unspecified or composite).
@@ -1986,11 +2067,17 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `na23.other-polarizability_ratio.3s1_2.holmgren2010-k` (comparison omitted because no verified labels for other:polarizability_ratio).
 - `na23.other-polarizability_ratio.3s1_2.holmgren2010-rb` (comparison omitted because no verified labels for other:polarizability_ratio).
 - `na23.polarizability.3s1_2.holmgren2010` (comparison omitted because scalar or tensor polarizability unspecified).
-- `na23.quantum_defect.nd-delta0.fabre1980` (comparison omitted because quantum defect series 'nD' lacks a term label).
-- `na23.quantum_defect.nf-delta0.fabre1980` (comparison omitted because quantum defect series 'nF' lacks a term label).
-- `na23.quantum_defect.np-deltaconstant.fabre-cooke1977` (comparison omitted because quantum defect coefficient unspecified).
-- `na23.quantum_defect.npspin-orbitremoved-delta0.fabre1980` (comparison omitted because quantum defect series 'nP (spin-orbit removed)' lacks a term label).
-- `na23.quantum_defect.npspin-orbitremoved-delta2.fabre1980` (comparison omitted because quantum defect series 'nP (spin-orbit removed)' lacks a term label).
+- `na23.quantum_defect.nd-delta0.fabre1980` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `na23.quantum_defect.nf-delta0.fabre1980` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `na23.quantum_defect.np-deltaconstant.fabre-cooke1977` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `na23.quantum_defect.np1_2-delta0.fabre1980` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `na23.quantum_defect.np1_2-delta2.fabre1980` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `na23.quantum_defect.np3_2-delta0.fabre1980` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `na23.quantum_defect.np3_2-delta2.fabre1980` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `na23.quantum_defect.npspin-orbitremoved-delta0.fabre1980` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `na23.quantum_defect.npspin-orbitremoved-delta2.fabre1980` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `na23.quantum_defect.ns1_2-delta0.fabre1980` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `na23.quantum_defect.ns1_2-delta2.fabre1980` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `na23.reduced_e1.3s1_2-3p3_2.steck` (comparison omitted because multiple primary measurements are named).
 - `na23.transition_frequency.21d-22p1_2.fabre1980` (comparison omitted because unresolved state label '21D' and Ritz omitted because unresolved state label '21D').
 - `na23.transition_frequency.22d-23p1_2.fabre1980` (comparison omitted because unresolved state label '22D' and Ritz omitted because unresolved state label '22D').
@@ -2159,27 +2246,39 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `rb85.other.hfs_scaling.np1_2.cardman2022` (comparison omitted because unresolved state label 'nP1/2').
 - `rb85.other.hfs_scaling.ns1_2.li2003` (comparison omitted because unresolved state label 'nS1/2').
 - `rb85.other.hfs_scaling.ns1_2.ramos2019` (comparison omitted because unresolved state label 'nS1/2').
-- `rb85.quantum_defect.27g.lee2016` (comparison omitted because unresolved state label '27g').
-- `rb85.quantum_defect.28g.lee2016` (comparison omitted because unresolved state label '28g').
-- `rb85.quantum_defect.28h.lee2016` (comparison omitted because unresolved state label '28h').
-- `rb85.quantum_defect.29g.lee2016` (comparison omitted because unresolved state label '29g').
-- `rb85.quantum_defect.29h.lee2016` (comparison omitted because unresolved state label '29h').
-- `rb85.quantum_defect.30g.lee2016` (comparison omitted because unresolved state label '30g').
-- `rb85.quantum_defect.30h.lee2016` (comparison omitted because unresolved state label '30h').
-- `rb85.quantum_defect.nf.delta0.han2006` (comparison omitted because quantum defect series 'nF' lacks a term label).
-- `rb85.quantum_defect.nf.delta2.han2006` (comparison omitted because quantum defect series 'nF' lacks a term label).
-- `rb85.quantum_defect.nf7_2.a.m2.johnson2010` (comparison omitted because quantum defect coefficient unspecified).
-- `rb85.quantum_defect.nf7_2.a.m3.johnson2010` (comparison omitted because quantum defect coefficient unspecified).
-- `rb85.quantum_defect.nf7_2.b.m2.johnson2010` (comparison omitted because quantum defect coefficient unspecified).
-- `rb85.quantum_defect.ng.delta0.lee2016` (comparison omitted because quantum defect series 'ng' lacks a term label).
-- `rb85.quantum_defect.ng.delta0.moore2020.final` (comparison omitted because quantum defect series 'ng' lacks a term label).
-- `rb85.quantum_defect.ng.delta0.moore2020.ma` (comparison omitted because quantum defect series 'ng' lacks a term label).
-- `rb85.quantum_defect.ng.delta0.moore2020.mb` (comparison omitted because quantum defect series 'ng' lacks a term label).
-- `rb85.quantum_defect.ng.delta1.lee2016` (comparison omitted because quantum defect series 'ng' lacks a term label).
-- `rb85.quantum_defect.ng.delta2.moore2020.final` (comparison omitted because quantum defect series 'ng' lacks a term label).
-- `rb85.quantum_defect.ng.delta2.moore2020.ma` (comparison omitted because quantum defect series 'ng' lacks a term label).
-- `rb85.quantum_defect.ng.delta2.moore2020.mb` (comparison omitted because quantum defect series 'ng' lacks a term label).
-- `rb85.quantum_defect.ng.han2006` (comparison omitted because unresolved state label 'ng').
+- `rb85.quantum_defect.27g.lee2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.28g.lee2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.28h.lee2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.29g.lee2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.29h.lee2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.30g.lee2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.30h.lee2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.nd3_2.delta0.li2003` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.nd3_2.delta2.li2003` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.nd5_2.delta0.li2003` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.nd5_2.delta2.li2003` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.nf.delta0.han2006` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.nf.delta2.han2006` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.nf7_2.a.m2.johnson2010` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.nf7_2.a.m3.johnson2010` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.nf7_2.b.m2.johnson2010` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.nf7_2.delta0.m1.johnson2010` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.nf7_2.delta0.m3.johnson2010` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.nf7_2.delta2.m1.johnson2010` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.nf7_2.delta4.m1.johnson2010` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.ng.delta0.lee2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.ng.delta0.moore2020.final` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.ng.delta0.moore2020.ma` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.ng.delta0.moore2020.mb` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.ng.delta1.lee2016` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.ng.delta2.moore2020.final` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.ng.delta2.moore2020.ma` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.ng.delta2.moore2020.mb` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.ng.han2006` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.np1_2.delta0.li2003` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.np1_2.delta2.li2003` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.ns1_2.delta0.li2003` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb85.quantum_defect.ns1_2.delta2.li2003` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `rb85.transition_frequency.28d5_2-27g.lee2016` (comparison omitted because unresolved state label '27g' and Ritz omitted because unresolved state label '27g').
 - `rb85.transition_frequency.29d5_2-28g.lee2016` (comparison omitted because unresolved state label '28g' and Ritz omitted because unresolved state label '28g').
 - `rb85.transition_frequency.29d5_2-28h.lee2016` (comparison omitted because unresolved state label '28h' and Ritz omitted because unresolved state label '28h').
@@ -2282,7 +2381,19 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `rb87.other.forster_field.59d3_2x2-61p1_2+57f5_2.ravets2014` (comparison omitted because unresolved state label '59D3/2 mJ=3/2 + 59D3/2').
 - `rb87.other.hfs_scaling.ns1_2.tauschinsky2013` (comparison omitted because unresolved state label 'nS1/2').
 - `rb87.other.population_decay_time.52c.cantatmoltrecht2020` (comparison omitted because unresolved state label '52C').
-- `rb87.quantum_defect.ns1_2f2.delta0_nohfs.mack2011` (comparison omitted because quantum defect series 'nS1/2 (F=2)' lacks a term label).
+- `rb87.quantum_defect.nd3_2.delta0.mack2011` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb87.quantum_defect.nd3_2.delta0.silpa2022` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb87.quantum_defect.nd3_2.delta2.mack2011` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb87.quantum_defect.nd3_2.delta2.silpa2022` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb87.quantum_defect.nd5_2.delta0.mack2011` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb87.quantum_defect.nd5_2.delta0.silpa2022` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb87.quantum_defect.nd5_2.delta2.mack2011` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb87.quantum_defect.nd5_2.delta2.silpa2022` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb87.quantum_defect.ns1_2.delta0.mack2011` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb87.quantum_defect.ns1_2.delta0.silpa2022` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb87.quantum_defect.ns1_2.delta2.mack2011` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb87.quantum_defect.ns1_2.delta2.silpa2022` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `rb87.quantum_defect.ns1_2f2.delta0_nohfs.mack2011` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `rb87.stark_polarizability.20s1_2.tauschinsky2013` (comparison omitted because Stark coefficient normalization differs or is unspecified).
 - `rb87.transition_frequency.5p3_2f3-100d3_2.silpa2022` (comparison omitted because hyperfine centroid or component unspecified and Ritz omitted because resolved hyperfine or magnetic component).
 - `rb87.transition_frequency.5p3_2f3-100d5_2.silpa2022` (comparison omitted because hyperfine centroid or component unspecified and Ritz omitted because resolved hyperfine or magnetic component).
@@ -2612,24 +2723,24 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `sr.other_electron_spin_g_factor` (comparison omitted because isotope unspecified or composite).
 - `sr.other_magic_wavelength_frequency.5s2_1s0-5s5p_3p0-3p1_3p2.813nm` (comparison omitted because isotope unspecified or composite).
 - `sr.other_molar_volume.20c` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5snd_1d2_delta0.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5snd_1d2_delta2.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5snd_1d2_delta4.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5snd_3d1_delta0.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5snd_3d1_delta2.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5snd_3d1_delta4.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5snd_3d2_delta0.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5snd_3d2_delta2.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5snd_3d2_delta4.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5snd_3d3_delta0.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5snd_3d3_delta2.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5snd_3d3_delta4.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5sns_1s0_delta0.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5sns_1s0_delta2.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5sns_1s0_delta4.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5sns_3s1_delta0.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5sns_3s1_delta2.vaillant2012` (comparison omitted because isotope unspecified or composite).
-- `sr.quantum_defect.5sns_3s1_delta4.vaillant2012` (comparison omitted because isotope unspecified or composite).
+- `sr.quantum_defect.5snd_1d2_delta0.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5snd_1d2_delta2.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5snd_1d2_delta4.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5snd_3d1_delta0.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5snd_3d1_delta2.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5snd_3d1_delta4.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5snd_3d2_delta0.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5snd_3d2_delta2.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5snd_3d2_delta4.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5snd_3d3_delta0.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5snd_3d3_delta2.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5snd_3d3_delta4.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5sns_1s0_delta0.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5sns_1s0_delta2.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5sns_1s0_delta4.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5sns_3s1_delta0.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5sns_3s1_delta2.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr.quantum_defect.5sns_3s1_delta4.vaillant2012` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `sr.scattering_length.84-84` (comparison omitted because no verified labels for scattering_length).
 - `sr.scattering_length.84-86` (comparison omitted because isotope unspecified or composite).
 - `sr.scattering_length.84-87` (comparison omitted because isotope unspecified or composite).
@@ -2647,6 +2758,18 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `sr84.polarizability.3p1_vector_1064.journet2024` (comparison omitted because polarizability frequency or static limit unspecified).
 - `sr84.polarizability.diff_scalar_minus_half_tensor_1064.config1.journet2024` (comparison omitted because polarizability frequency or static limit unspecified).
 - `sr84.polarizability.diff_scalar_minus_half_tensor_1064.config2.journet2024` (comparison omitted because polarizability frequency or static limit unspecified).
+- `sr84.quantum_defect.1d2_delta0.brienza2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr84.quantum_defect.1d2_delta2.brienza2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr84.quantum_defect.1d2_delta4.brienza2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr84.quantum_defect.1f3_delta0.brienza2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr84.quantum_defect.1f3_delta2.brienza2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr84.quantum_defect.1f3_delta4.brienza2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr84.quantum_defect.1p1_delta0.brienza2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr84.quantum_defect.1p1_delta2.brienza2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr84.quantum_defect.1p1_delta4.brienza2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr84.quantum_defect.1s0_delta0.brienza2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr84.quantum_defect.1s0_delta2.brienza2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr84.quantum_defect.1s0_delta4.brienza2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `sr86.isotope_shift.5s2_1s0-5s5p_1p1` (comparison omitted because multiple primary measurements are named).
 - `sr86.isotope_shift.5s2_1s0-5s5p_3p1` (comparison omitted because multiple primary measurements are named).
 - `sr87.g_factor.clock_differential.boyd2007` (comparison omitted because g factor does not identify a single gJ, gF or gI).
@@ -2798,28 +2921,45 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `sr88.other_magic_wavelength_frequency.5s2_1s0-5s5p_3p1_mj1.473nm` (comparison omitted because unresolved state label '5s5p 3P1 (mJ=1)').
 - `sr88.other_rabi_frequency.5s2_1s0-5s5p_3p2` (comparison omitted because no verified labels for other:rabi_frequency).
 - `sr88.other_tuneout_wavelength_frequency.5s2_1s0.689nm` (comparison omitted because no verified labels for other:tuneout_wavelength_frequency).
-- `sr88.quantum_defect.5s121h.fields2021` (comparison omitted because unresolved state label '5s121h').
-- `sr88.quantum_defect.5s122g_j7_2.fields2021` (comparison omitted because unresolved state label '5s1/2 122g7/2').
-- `sr88.quantum_defect.5s122g_j9_2.fields2021` (comparison omitted because unresolved state label '5s1/2 122g9/2').
-- `sr88.quantum_defect.5s124g_j7_2.fields2021` (comparison omitted because unresolved state label '5s1/2 124g7/2').
-- `sr88.quantum_defect.5s124g_j9_2.fields2021` (comparison omitted because unresolved state label '5s1/2 124g9/2').
-- `sr88.quantum_defect.5s125h.fields2021` (comparison omitted because unresolved state label '5s125h').
-- `sr88.quantum_defect.5s135h.fields2021` (comparison omitted because unresolved state label '5s135h').
-- `sr88.quantum_defect.5s136g_j7_2.fields2021` (comparison omitted because unresolved state label '5s1/2 136g7/2').
-- `sr88.quantum_defect.5s136g_j9_2.fields2021` (comparison omitted because unresolved state label '5s1/2 136g9/2').
-- `sr88.quantum_defect.5s138g_j7_2.fields2021` (comparison omitted because unresolved state label '5s1/2 138g7/2').
-- `sr88.quantum_defect.5s138g_j9_2.fields2021` (comparison omitted because unresolved state label '5s1/2 138g9/2').
-- `sr88.quantum_defect.5s139h.fields2021` (comparison omitted because unresolved state label '5s139h').
-- `sr88.quantum_defect.5s146h.fields2021` (comparison omitted because unresolved state label '5s146h').
-- `sr88.quantum_defect.5s147g_j7_2.fields2021` (comparison omitted because unresolved state label '5s1/2 147g7/2').
-- `sr88.quantum_defect.5s147g_j9_2.fields2021` (comparison omitted because unresolved state label '5s1/2 147g9/2').
-- `sr88.quantum_defect.5s149g_j7_2.fields2021` (comparison omitted because unresolved state label '5s1/2 149g7/2').
-- `sr88.quantum_defect.5s149g_j9_2.fields2021` (comparison omitted because unresolved state label '5s1/2 149g9/2').
-- `sr88.quantum_defect.5s150h.fields2021` (comparison omitted because unresolved state label '5s150h').
-- `sr88.quantum_defect.5snf_1f3_rr.fields2021` (comparison omitted because quantum defect coefficient unspecified).
-- `sr88.quantum_defect.5snf_1f3_rr_alpha.fields2021` (comparison omitted because quantum defect coefficient unspecified).
-- `sr88.quantum_defect.5snf_1f3_rr_beta.fields2021` (comparison omitted because quantum defect coefficient unspecified).
-- `sr88.quantum_defect.5sni_asymptotic.fields2021` (comparison omitted because unresolved state label '5sni').
+- `sr88.quantum_defect.5s121h.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s122g_j7_2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s122g_j9_2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s123f_1f3.from_1d2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s124g_j7_2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s124g_j9_2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s125f_1f3.from_1p1.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s125h.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s135h.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s136g_j7_2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s136g_j9_2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s137f_1f3.from_1d2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s137f_1f3.from_1p1.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s138g_j7_2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s138g_j9_2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s139h.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s146h.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s147g_j7_2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s147g_j9_2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s148f_1f3.from_1d2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s149g_j7_2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s149g_j9_2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s150f_1f3.from_1p1.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s150h.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s160f_1f3.from_1d2.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5s160f_1f3.from_1p1.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5snd_3d1_delta0.couturier2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5snd_3d1_delta2.couturier2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5snd_3d1_delta4.couturier2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5snd_3d2_delta0.couturier2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5snd_3d2_delta2.couturier2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5snd_3d2_delta4.couturier2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5snf_1f3_rr.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5snf_1f3_rr_alpha.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5snf_1f3_rr_beta.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5sni_asymptotic.fields2021` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5sns_3s1_delta0.couturier2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5sns_3s1_delta2.couturier2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `sr88.quantum_defect.5sns_3s1_delta4.couturier2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `sr88.reduced_m2.5s2_1s0-5s5p_3p2` (comparison omitted because no verified labels for other:reduced_m2).
 - `sr88.saturation_intensity.5s2_1s0-5s5p_1p1` (comparison omitted because no verified labels for saturation_intensity).
 - `sr88.saturation_intensity.5s2_1s0-5s5p_3p1` (comparison omitted because no verified labels for saturation_intensity).
@@ -3032,12 +3172,12 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `yb.other_tensor_polarizability.6s6p_3p1.kulina1982.porsev1999` (comparison omitted because isotope unspecified or composite).
 - `yb.other_tensor_polarizability.6s6p_3p1.li1995.porsev1999` (comparison omitted because isotope unspecified or composite).
 - `yb.other_tensor_polarizability.6s6p_3p1.rinkleff1980.porsev1999` (comparison omitted because isotope unspecified or composite).
-- `yb.quantum_defect.6sng.delta0.niyaz2019` (comparison omitted because isotope unspecified or composite).
-- `yb.quantum_defect.6sng.delta1.niyaz2019` (comparison omitted because isotope unspecified or composite).
-- `yb.quantum_defect.6snh.delta0.niyaz2019` (comparison omitted because isotope unspecified or composite).
-- `yb.quantum_defect.6snh.delta1.niyaz2019` (comparison omitted because isotope unspecified or composite).
-- `yb.quantum_defect.6sni.delta0.niyaz2019` (comparison omitted because isotope unspecified or composite).
-- `yb.quantum_defect.6sni.delta1.niyaz2019` (comparison omitted because isotope unspecified or composite).
+- `yb.quantum_defect.6sng.delta0.niyaz2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `yb.quantum_defect.6sng.delta1.niyaz2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `yb.quantum_defect.6snh.delta0.niyaz2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `yb.quantum_defect.6snh.delta1.niyaz2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `yb.quantum_defect.6sni.delta0.niyaz2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `yb.quantum_defect.6sni.delta1.niyaz2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `yb.reduced_e1.6s2_1s0-4f13_5d6s2_j1.beloy2012` (comparison omitted because isotope unspecified or composite).
 - `yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999` (comparison omitted because isotope unspecified or composite).
 - `yb.reduced_e1.6s2_1s0-6s6p_1p1.takasu2004.beloy2012` (comparison omitted because isotope unspecified or composite).
@@ -3411,8 +3551,13 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `yb174.other_ice_lightshift.6s72s_1s0.blue.pham2022` (comparison omitted because no verified labels for other:ice_light_shift_per_intensity).
 - `yb174.other_ice_lightshift.6s72s_1s0.red.pham2022` (comparison omitted because no verified labels for other:ice_light_shift_per_intensity).
 - `yb174.other_second_order_zeeman.6s2_1s0-6s6p_3p0.poli2008.ono2022` (comparison omitted because no verified labels for other:second_order_zeeman_coefficient).
-- `yb174.quantum_defect.6snp_1p1.halter2023` (comparison omitted because quantum defect coefficient unspecified).
-- `yb174.quantum_defect.6sns_1s0.halter2023` (comparison omitted because quantum defect coefficient unspecified).
+- `yb174.quantum_defect.6snp_1p1.halter2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `yb174.quantum_defect.6sns_1s0.halter2023` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `yb174.quantum_defect.6sns_3s1.delta0.wilson2022` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `yb174.quantum_defect.6sns_3s1.delta2.wilson2022` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `yb174.quantum_defect.6sns_3s1.delta4.wilson2022` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `yb174.quantum_defect.6sns_3s1.delta6.wilson2022` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
+- `yb174.quantum_defect.6sns_3s1.delta8.wilson2022` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `yb174.stark_polarizability.6s40d_1d2.mj0.kuroda2025` (comparison omitted because Stark coefficient normalization differs or is unspecified).
 - `yb174.stark_polarizability.6s40d_1d2.mj1.kuroda2025` (comparison omitted because Stark coefficient normalization differs or is unspecified).
 - `yb174.stark_polarizability.6s41d_1d2.mj0.kuroda2025` (comparison omitted because Stark coefficient normalization differs or is unspecified).

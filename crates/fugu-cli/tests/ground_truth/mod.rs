@@ -58,8 +58,9 @@ struct ReferenceRow {
 }
 
 impl ReferenceRow {
-    fn can_judge(&self) -> bool {
-        self.sigma.is_some()
+    fn can_judge(&self, cannot_judge: &BTreeMap<String, String>) -> bool {
+        !cannot_judge.contains_key(&self.id)
+            && self.sigma.is_some()
             && (self.kind == "measured"
                 || (self.kind == "derived" && self.theory_input == Some(false)))
     }
@@ -227,13 +228,14 @@ fn read_answer(
 fn score_mapping<F>(
     mapping: &Mapping,
     reference: &ReferenceRow,
+    cannot_judge: &BTreeMap<String, String>,
     read: &mut F,
 ) -> Result<Score, String>
 where
     F: FnMut(&Output, Option<&str>) -> Result<Answer, String>,
 {
     if mapping.judge {
-        if !reference.can_judge() {
+        if !reference.can_judge(cannot_judge) {
             return Err(format!("reference row {:?} cannot judge", reference.id));
         }
         if !reference.sigma.is_some_and(|sigma| sigma > 0.0) {
@@ -315,6 +317,7 @@ where
 pub fn score_all(
     ground_truth: &Value,
     mapping: &Value,
+    cannot_judge: &BTreeMap<String, String>,
     run: &mut dyn FnMut(&[String]) -> Result<Value, String>,
 ) -> Result<Vec<Score>, String> {
     let reference = ReferenceFile::deserialize(ground_truth).map_err(|err| err.to_string())?;
@@ -332,12 +335,17 @@ pub fn score_all(
             let row = rows.get(mapping.row.as_str()).ok_or_else(|| {
                 format!("{}: unknown reference row {:?}", mapping.id, mapping.row)
             })?;
-            score_mapping(mapping, row, &mut read).map_err(|err| format!("{}: {err}", mapping.id))
+            score_mapping(mapping, row, cannot_judge, &mut read)
+                .map_err(|err| format!("{}: {err}", mapping.id))
         })
         .collect()
 }
 
-pub fn check_accounting(ground_truth: &Value, mapping: &Value) -> Result<(), String> {
+pub fn check_accounting(
+    ground_truth: &Value,
+    mapping: &Value,
+    cannot_judge: &BTreeMap<String, String>,
+) -> Result<(), String> {
     let reference = ReferenceFile::deserialize(ground_truth).map_err(|err| err.to_string())?;
     let mapping = MappingFile::deserialize(mapping).map_err(|err| err.to_string())?;
     let mapped = mapping.mapped_rows();
@@ -359,7 +367,10 @@ pub fn check_accounting(ground_truth: &Value, mapping: &Value) -> Result<(), Str
                     row.id
                 ));
             }
-        } else if reviewed.is_none() && row.can_judge() && !row.quantity.starts_with("other:") {
+        } else if reviewed.is_none()
+            && row.can_judge(cannot_judge)
+            && !row.quantity.starts_with("other:")
+        {
             uncovered.push(row.id.as_str());
         }
     }

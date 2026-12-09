@@ -17,10 +17,6 @@
   },
   "Ca+": {
     "fail": [
-      "ca40+.ionization_energy.all.andrijauskas2021",
-      "ca40+.ionization_energy.d.andrijauskas2021",
-      "ca40+.ionization_energy.highs.andrijauskas2021",
-      "ca40+.ionization_energy.s.andrijauskas2021",
       "ca40+.level_energy.22f_2f5_2.mokhberi2019q",
       "ca40+.level_energy.37d5_2.andrijauskas2021",
       "ca40+.level_energy.38d5_2.andrijauskas2021",
@@ -70,7 +66,6 @@
       "cs133.lifetime.5d_2d5_2.marek1977_pucher",
       "cs133.lifetime.7p_2p1_2.campani1978_toh",
       "cs133.polarizability.6p_2p1_2.gregoire2015",
-      "cs133.polarizability.7s_2s1_2.watts2769_quirk",
       "cs133.stark_polarizability.65s1_2.bai2020",
       "cs133.stark_polarizability.67s1_2.bai2020",
       "cs133.stark_polarizability.70s1_2.bai2020",
@@ -167,8 +162,6 @@
   },
   "Li": {
     "fail": [
-      "li6.transition_frequency.2s1_2-2p1_2.cog.li2020",
-      "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
       "li6.transition_frequency.2s1_2-2p3_2.cog.brown2013",
       "li6.transition_frequency.2s1_2-2p3_2.cog.li2020",
       "li6.transition_frequency.2s1_2-3s1_2.7li_plus_is.sanchez2009",
@@ -380,7 +373,6 @@
       "yb174.stark_polarizability.6s40s_3s1.mj0.peper2025",
       "yb174.stark_polarizability.6s40s_3s1.mj1.peper2025",
       "yb174.stark_polarizability.6s48s_1s0.peper2025",
-      "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
       "yb174.transition_frequency.6s30d_3d2-6s31p_3p0.peper2025",
       "yb174.transition_frequency.6s30d_3d2-6s31p_3p2.peper2025",
       "yb174.transition_frequency.6s31d_3d2-6s32p_3p0.peper2025",

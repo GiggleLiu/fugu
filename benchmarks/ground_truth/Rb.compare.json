@@ -1,0 +1,790 @@
+{
+  "run_date": "2026-12-09",
+  "python": "3.11.8",
+  "tools": {
+    "arc": "3.10.2",
+    "pairinteraction": "2.7.0"
+  },
+  "protocol": {
+    "API": "documented public API and recommended model of each package; no per-row tuning",
+    "Convergence": "basis enlarged until the value changes by < 1/10 of the displayed precision; final basis stored per cell",
+    "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
+    "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
+    "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
+    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
+    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
+    "Scoring": "comparison cells only display (value - reference) / reference sigma"
+  },
+  "cells": {
+    "rb85.forster_defect.41d5_2x2-43p3_2+39f7_2.gomes2024": {
+      "arc": {
+        "value": 199.08048586300256,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.forster_defect.42d5_2x2-44p3_2+40f7_2.gomes2024": {
+      "arc": {
+        "value": 94.64794965448601,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.forster_defect.43d5_2x2-45p3_2+41f7_2.gomes2024": {
+      "arc": {
+        "value": 8.33436983598845,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.forster_defect.44d5_2x2-46p3_2+42f7_2.gomes2024": {
+      "arc": {
+        "value": 62.875181190583,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.forster_defect.45d5_2x2-47p3_2+43f7_2.gomes2024": {
+      "arc": {
+        "value": 121.46611703725037,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.forster_defect.46d5_2x2-48p3_2+44f7_2.gomes2024": {
+      "arc": {
+        "value": 169.4943225889537,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.ionization_energy.5s1_2.johnson2010.m1": {
+      "arc": {
+        "value": 1010024699.9562693,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.ionization_energy.5s1_2.johnson2010.m3": {
+      "arc": {
+        "value": 1010024699.9562693,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.lifetime.28s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.29d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.29s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.30d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.30s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.31d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.31s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.32d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.32s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.33d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.33s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.34d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.34p3_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.34s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.35d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.35p3_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.35s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.36d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.36p3_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.36s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.37d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.37p3_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.37s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.38d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.38p3_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.38s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.39d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.39p3_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.39s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.40d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.40p3_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.40s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.41d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.41p3_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.41s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.42d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.42p3_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.42s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.43d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.43p3_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.43s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.44d5_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.44p3_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.44s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.45s1_2.branden2010": {
+      "arc": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+      }
+    },
+    "rb85.lifetime.7s1_2.gomez2004": {
+      "arc": {
+        "value": 88.32009305235417,
+        "unit": "ns",
+        "basis": "ARC getStateLifetime T=0 K"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-100f7_2.johnson2010": {
+      "arc": {
+        "value": 1009695609.0636891,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-33f7_2.johnson2010": {
+      "arc": {
+        "value": 1007000727.5626966,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-35f7_2.johnson2010": {
+      "arc": {
+        "value": 1007336602.2178832,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-37f7_2.johnson2010": {
+      "arc": {
+        "value": 1007619474.6680727,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-40f7_2.johnson2010": {
+      "arc": {
+        "value": 1007966865.6902385,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-43f7_2.johnson2010": {
+      "arc": {
+        "value": 1008244090.7244345,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-46f7_2.johnson2010": {
+      "arc": {
+        "value": 1008468848.113836,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-50f7_2.johnson2010": {
+      "arc": {
+        "value": 1008707902.2423693,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-55f7_2.johnson2010": {
+      "arc": {
+        "value": 1008936502.4973582,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-5p1_2.steck": {
+      "arc": {
+        "value": 377.10743324288615,
+        "unit": "THz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-5p3_2.steck": {
+      "arc": {
+        "value": 384.2303532058793,
+        "unit": "THz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-60f7_2.johnson2010": {
+      "arc": {
+        "value": 1009110357.4488556,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-65f7_2.johnson2010": {
+      "arc": {
+        "value": 1009245648.1402924,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-70f7_2.johnson2010": {
+      "arc": {
+        "value": 1009352990.8483839,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-80f7_2.johnson2010": {
+      "arc": {
+        "value": 1009510452.9770763,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb85.transition_frequency.5s1_2-90f7_2.johnson2010": {
+      "arc": {
+        "value": 1009618399.9902413,
+        "unit": "MHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 85Rb"
+      }
+    },
+    "rb87.ionization_energy.5s1_2.steck": {
+      "arc": {
+        "value": 33690.803952100665,
+        "unit": "cm^-1",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction first-ionization threshold API"
+      }
+    },
+    "rb87.lifetime.5d3_2.sheng2008": {
+      "arc": {
+        "value": 192.55345627668828,
+        "unit": "ns",
+        "basis": "ARC getStateLifetime T=0 K"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Rb'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Rb`."
+      }
+    },
+    "rb87.transition_frequency.5s1_2-5p1_2.steck": {
+      "arc": {
+        "value": 377.1074332428861,
+        "unit": "THz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Rb'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Rb`."
+      }
+    },
+    "rb87.transition_frequency.5s1_2-5p3_2.steck": {
+      "arc": {
+        "value": 384.23035320587917,
+        "unit": "THz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Rb'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Rb`."
+      }
+    }
+  }
+}

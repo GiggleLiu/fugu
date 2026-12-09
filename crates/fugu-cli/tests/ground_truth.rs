@@ -12,9 +12,7 @@ use std::process::{self, Command};
 #[path = "ground_truth/mod.rs"]
 mod ground_truth;
 
-use ground_truth::{
-    check_accounting, lookup, render_scorecard, render_snapshot, score_all, Score, Status,
-};
+use ground_truth::{lookup, render_scorecard, render_snapshot, Score, Status};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
@@ -22,6 +20,11 @@ use serde_json::{json, Value};
 struct OpenFailures {
     fail: BTreeSet<String>,
     no_answer: BTreeSet<String>,
+}
+
+#[derive(Deserialize)]
+struct KnownDisagreements {
+    cannot_judge: BTreeMap<String, String>,
 }
 
 fn check_open_failures(scores: &[Score], expected: &OpenFailures) -> Result<(), String> {
@@ -126,13 +129,20 @@ fn read_comparisons(path: &Path) -> Option<Value> {
     }
 }
 
-fn score_element(dir: &Path, element: &str, out: Option<&Path>) -> Result<Vec<Score>, String> {
+fn score_element(
+    dir: &Path,
+    element: &str,
+    out: Option<&Path>,
+    cannot_judge: &BTreeMap<String, String>,
+) -> Result<Vec<Score>, String> {
     let reference = read_json(&dir.join(format!("{element}.json")))?;
     let mapping = read_json(&dir.join(format!("{element}.fugu.json")))?;
-    check_accounting(&reference, &mapping)?;
+    ground_truth::check_accounting(&reference, &mapping, cannot_judge)?;
     let cache =
         FreshCache::create().map_err(|err| format!("could not create a fresh cache: {err}"))?;
-    let scores = score_all(&reference, &mapping, &mut |args| cache.run_fugu(args))?;
+    let scores = ground_truth::score_all(&reference, &mapping, cannot_judge, &mut |args| {
+        cache.run_fugu(args)
+    })?;
     if let Some(out) = out {
         let comparisons = read_comparisons(&dir.join(format!("{element}.compare.json")));
         for (extension, contents) in [
@@ -154,6 +164,10 @@ fn ground_truth_failing_sets_match_open_failures() {
         read_json(&dir.join("open_failures.json")).unwrap_or_else(|err| panic!("{err}")),
     )
     .expect("invalid open_failures.json");
+    let disagreements: KnownDisagreements = serde_json::from_value(
+        read_json(&dir.join("known_disagreements.json")).unwrap_or_else(|err| panic!("{err}")),
+    )
+    .expect("invalid known_disagreements.json");
     let mut databases = BTreeSet::new();
     let mut mappings = BTreeSet::new();
     for entry in fs::read_dir(&dir).expect("could not list ground-truth files") {
@@ -180,9 +194,10 @@ fn ground_truth_failing_sets_match_open_failures() {
     let empty = OpenFailures::default();
     let mut differences = String::new();
     for element in mappings {
-        let result = score_element(&dir, &element, out.as_deref()).and_then(|scores| {
-            check_open_failures(&scores, expected.get(&element).unwrap_or(&empty))
-        });
+        let result = score_element(&dir, &element, out.as_deref(), &disagreements.cannot_judge)
+            .and_then(|scores| {
+                check_open_failures(&scores, expected.get(&element).unwrap_or(&empty))
+            });
         if let Err(err) = result {
             writeln!(differences, "{element}:\n{}", err.trim_end()).unwrap();
         }
@@ -199,6 +214,18 @@ fn fixtures() -> (Value, Value) {
         serde_json::from_str(include_str!("fixtures/ground_truth/reference.json")).unwrap(),
         serde_json::from_str(include_str!("fixtures/ground_truth/mapping.json")).unwrap(),
     )
+}
+
+fn score_all(
+    reference: &Value,
+    mapping: &Value,
+    run: &mut dyn FnMut(&[String]) -> Result<Value, String>,
+) -> Result<Vec<Score>, String> {
+    ground_truth::score_all(reference, mapping, &BTreeMap::new(), run)
+}
+
+fn check_accounting(reference: &Value, mapping: &Value) -> Result<(), String> {
+    ground_truth::check_accounting(reference, mapping, &BTreeMap::new())
 }
 
 fn score_one(mapping: &Value, output: Value) -> Score {
@@ -467,6 +494,27 @@ fn judge_true_on_a_row_that_cannot_judge_is_a_hard_error() {
         })
         .unwrap_err();
         assert!(error.contains(row) && error.contains("cannot judge"), "{error}");
+    }
+}
+
+#[test]
+fn disputed_reference_can_neither_pass_nor_fail() {
+    let (reference, mut mapping) = fixtures();
+    let cannot_judge = BTreeMap::from([("test.ref".into(), "disputed with test.other".into())]);
+    let error = ground_truth::score_all(&reference, &mapping, &cannot_judge, &mut |_| {
+        panic!("a disputed judge should be rejected before the command")
+    })
+    .unwrap_err();
+    assert!(error.contains("test.ref") && error.contains("cannot judge"), "{error}");
+
+    mapping["mappings"][0]["judge"] = json!(false);
+    for (calc, pull) in [(10, 0.0), (100, 90.0)] {
+        let scores = ground_truth::score_all(&reference, &mapping, &cannot_judge, &mut |_| {
+            Ok(json!({"tau": calc, "uncertainty": {"tau_unc": 0}}))
+        })
+        .unwrap();
+        assert_eq!(scores[0].pull, Some(pull));
+        assert_eq!(scores[0].status, Status::Info);
     }
 }
 

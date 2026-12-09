@@ -80,6 +80,18 @@ class SameQuantityTest(unittest.TestCase):
         self.assertEqual(result.compared, 0)
         self.assertEqual(result.flags, [])
 
+    def test_ritz_coefficients_are_not_comparable(self):
+        rows = [
+            row(f"{source}.delta0", value, species="133Cs", quantity="quantum_defect",
+                states=["n S1/2"], unit="dimensionless",
+                convention="delta(n) = delta0 + delta2/(n-delta0)^2")
+            for source, value in (("a", 1), ("b", 20))
+        ]
+        result = audit.audit(rows)
+        self.assertEqual(set(result.not_comparable), {"a.delta0", "b.delta0"})
+        self.assertEqual(result.compared, 0)
+        self.assertEqual(result.flags, [])
+
     def test_conditions_and_subquantity_are_part_of_the_key(self):
         result = audit.audit([
             row("a", 100, conditions="B = 1 G"),
@@ -237,9 +249,87 @@ class RitzTest(unittest.TestCase):
 
     def test_guard_checks_new_and_stale_flags_and_keeps_reviewed_reason(self):
         flag, = audit.audit([row("a", 1), row("b", 50)]).flags
-        old = {**flag.entry(), "reason": "reviewed by the database owner"}
+        old = {**flag.entry(), "class": "literature", "reason": "reviewed by the database owner"}
         self.assertEqual(audit.guard([flag], [old]), (set(), set()))
         self.assertTrue(audit.guard([flag], [])[0])
         self.assertTrue(audit.guard([], [old])[1])
         self.assertTrue(all(audit.guard([replace(flag, kind="sign convention")], [old])))
-        self.assertEqual(audit.baseline_entries([flag], [old]), [old])
+        self.assertEqual(audit.baseline_entries([flag], [old], {}), [old])
+
+
+class DisputedMeasurementsTest(unittest.TestCase):
+    def test_calcium_ionization_fits_share_the_disputed_status(self):
+        rows = json.loads((audit.DIRECTORY / "Ca+.json").read_text(), parse_float=Decimal)["rows"]
+        high_n = next(row for row in rows if row["id"] == "ca40+.ionization_energy.highs.andrijauskas2021")
+        field_fit = {**high_n, "id": "field-fit",
+                     "conditions": "fit of this work's high-n S states only, with B = 5 G"}
+        result = audit.audit([*rows, field_fit])
+        known = audit.known_disagreements([result], [], {})
+        for fit in ("s", "d", "highs"):
+            row_id = f"ca40+.ionization_energy.{fit}.andrijauskas2021"
+            self.assertEqual(known["cannot_judge"][row_id],
+                             "same primary source and comparison key as ca40+.ionization_energy.all.andrijauskas2021")
+        self.assertEqual(result.pairs_flagged, 5)
+        self.assertNotIn("field-fit", known["cannot_judge"])
+
+    def test_settlement_excludes_only_the_wrong_side_and_its_same_quantity_copies(self):
+        first = row("a", 50)
+        result = audit.audit([
+            first,
+            row("a.second-fit", 51, source=first["source"]),
+            row("a.other-state", 51, source=first["source"], states=["6s6p 3P1"]),
+            row("b", 1),
+        ])
+        flag, = result.flags
+        reviewed = [{**flag.entry(), "class": "literature", "reason": "Two published values differ."}]
+        settled = {"a": "The first source cites a corrected value."}
+        known = audit.known_disagreements([result], reviewed, settled)
+        self.assertEqual(known["cannot_judge"], {
+            "a": "settled: The first source cites a corrected value.",
+            "a.second-fit": "same primary source and comparison key as a",
+        })
+        entry, = known["flags"]
+        self.assertEqual(entry["class"], "literature")
+        self.assertEqual(entry["reason"], "Two published values differ.\n\n"
+                         "Settled a: The first source cites a corrected value.")
+        self.assertEqual(audit.known_disagreements([result], known["flags"], settled), known)
+        revised = audit.known_disagreements([result], known["flags"], {"a": "Revised reason."})
+        self.assertEqual(revised["flags"][0]["reason"], "Two published values differ.\n\n"
+                         "Settled a: Revised reason.")
+
+    def test_unreviewed_disputes_exclude_both_rows(self):
+        result = audit.audit([row("a", 1), row("b", 50)])
+        known = audit.known_disagreements([result], [], {})
+        self.assertEqual(known["flags"][0]["class"], "not reviewed")
+        self.assertEqual(known["cannot_judge"], {"a": "disputed with b", "b": "disputed with a"})
+
+    def test_settled_copy_dispute_keeps_the_correct_primary(self):
+        primary = "constant.author1980"
+        copy = primary + ".via_review"
+        result = audit.audit([row(primary, 100), row(copy, 150)])
+        flag, = result.flags
+        self.assertEqual(flag.kind, "secondary copy differs")
+        known = audit.known_disagreements([result], [], {copy: "The review misquoted the source."})
+        self.assertEqual(known["cannot_judge"], {copy: "settled: The review misquoted the source."})
+
+    def test_exempt_flags_stay_listed_without_excluding_rows(self):
+        result = audit.audit([row("a", 1), row("b", 50)])
+        flag, = result.flags
+        for classification in ("sign convention", "not independent", "check artifact"):
+            with self.subTest(classification=classification):
+                known = audit.known_disagreements(
+                    [result], [{**flag.entry(), "class": classification}], {},
+                )
+                self.assertEqual(len(known["flags"]), 1)
+                self.assertEqual(known["cannot_judge"], {})
+        for d, excluded in [(-4.99, {}), (-5, {"a": "disputed with b", "b": "disputed with a"})]:
+            with self.subTest(d=d):
+                copy_flag = replace(flag, kind="secondary copy differs", d=d)
+                known = audit.known_disagreements([replace(result, flags=[copy_flag])], [], {})
+                self.assertEqual(len(known["flags"]), 1)
+                self.assertEqual(known["cannot_judge"], excluded)
+
+    def test_settled_row_must_still_be_in_a_flag(self):
+        result = audit.audit([row("a", 1), row("b", 50), row("c", 1, conditions="B = 1 G")])
+        with self.assertRaisesRegex(ValueError, "c"):
+            audit.known_disagreements([result], [], {"c": "No longer flagged."})

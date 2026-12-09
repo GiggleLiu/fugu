@@ -142,8 +142,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
-   "judge": true,
-   "require_sigma": true
+   "judge": false,
+   "require_sigma": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
@@ -159,8 +160,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.03335640951981521,
-   "judge": true,
-   "require_sigma": true
+   "judge": false,
+   "require_sigma": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "li6.transition_frequency.2s1_2-2p3_2.cog.brown2013",

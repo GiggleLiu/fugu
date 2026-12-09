@@ -1,0 +1,761 @@
+{
+  "run_date": "2026-12-09",
+  "python": "3.11.8",
+  "tools": {
+    "arc": "3.10.2",
+    "pairinteraction": "2.7.0"
+  },
+  "protocol": {
+    "API": "documented public API and recommended model of each package; no per-row tuning",
+    "Convergence": "basis enlarged until the value changes by < 1/10 of the displayed precision; final basis stored per cell",
+    "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
+    "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
+    "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
+    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
+    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
+    "Scoring": "comparison cells only display (value - reference) / reference sigma"
+  },
+  "cells": {
+    "ca40+.decay_rate.4p_2p3_2-3d_2d3_2.gerritsma2008": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.decay_rate.4p_2p3_2-3d_2d5_2.gerritsma2008": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.decay_rate.4p_2p3_2-4s_2s1_2.gerritsma2008": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.g_factor.3d_2d5_2.benhelm2007": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.g_factor.3d_2d5_2.chwalla2009": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.g_factor.3d_2d5_2.guevarabertsch2026": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.g_factor.4s_2s1_2.tommaseo2003": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.ionization_energy.all.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.ionization_energy.d.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.ionization_energy.highs.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.ionization_energy.mokhberi2019": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.ionization_energy.nist.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.ionization_energy.s.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.22f_2f5_2.mokhberi2019q": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.23p_2p1_2.mokhberi2019": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.37d5_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.38d5_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.38s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.39d5_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.39s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.40d5_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.40s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.41d5_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.41s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.42d5_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.42s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.43d5_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.43s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.44d5_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.44s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.45d5_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.45s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.46d5_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.46s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.47d5_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.48d5_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.48s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.49d5_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.50d5_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.50s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.52f_2f5_2.mokhberi2019q": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.52s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.53f_2f5_2.mokhberi2019q": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.55s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.5p_2p3_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.60s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.65s1_2.andrijauskas2021": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.level_energy.66f_2f5_2.mokhberi2019q": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.lifetime.4p_2p1_2.hettrich2015": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.lifetime.4p_2p3_2.meir2020": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.reduced_e1.3d_2d3_2-4p_2p3_2.meir2020": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.reduced_e1.3d_2d5_2-4p_2p3_2.meir2020": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.reduced_e1.4s_2s1_2-4p_2p1_2.hettrich2015": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.reduced_e1.4s_2s1_2-4p_2p3_2.meir2020": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.reduced_e2.4s_2s1_2-3d_2d5_2.shao2017": {
+      "arc": {
+        "value": null,
+        "reason": "no verified multipole observable matching reduced_e2_ea02"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified multipole observable matching reduced_e2_ea02"
+      }
+    },
+    "ca40+.transition_frequency.3d_2d3_2-23p_2p1_2.mokhberi2019": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.3d_2d3_2-4p_2p1_2.gebert2015": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.guevarabertsch2026": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_june2011": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_may2011": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_mean": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2016_a": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2016_b": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_a": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_b": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.matsubara2008": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.matsubara2012": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.sokolik2026": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.zhang2023": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wan2014": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.shi2017": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    },
+    "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.wolf2009": {
+      "arc": {
+        "value": null,
+        "reason": "no verified ARC model for isotope 40Ca+"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca+"
+      }
+    }
+  }
+}

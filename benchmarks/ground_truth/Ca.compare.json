@@ -1,0 +1,97 @@
+{
+  "run_date": "2026-12-09",
+  "python": "3.11.8",
+  "tools": {
+    "arc": "3.10.2",
+    "pairinteraction": "2.7.0"
+  },
+  "protocol": {
+    "API": "documented public API and recommended model of each package; no per-row tuning",
+    "Convergence": "basis enlarged until the value changes by < 1/10 of the displayed precision; final basis stored per cell",
+    "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
+    "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
+    "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
+    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
+    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
+    "Scoring": "comparison cells only display (value - reference) / reference sigma"
+  },
+  "cells": {
+    "ca40.lifetime.4s4p_1p1.zinner2000": {
+      "arc": {
+        "value": null,
+        "reason": "ValueError: Quantum defects for requested state (n = 5, l = 2, j = 2.0, s=0.0) are uknown. Aborting calculation."
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca"
+      }
+    },
+    "ca40.transition_frequency.1s0-1p1.salumbides2011": {
+      "arc": {
+        "value": 709078235.3216225,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca"
+      }
+    },
+    "ca40.transition_frequency.1s0-3p1.udem2001": {
+      "arc": {
+        "value": 455986217290742.75,
+        "unit": "Hz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca"
+      }
+    },
+    "ca40.transition_frequency.1s0-3p1.udem2001_hggap": {
+      "arc": {
+        "value": 455986217290742.75,
+        "unit": "Hz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca"
+      }
+    },
+    "ca40.transition_frequency.1s0-3p1.wilpers2007": {
+      "arc": {
+        "value": 455986217290742.75,
+        "unit": "Hz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca"
+      }
+    },
+    "ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007": {
+      "arc": {
+        "value": 489544055681.18994,
+        "unit": "kHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca"
+      }
+    },
+    "ca40.transition_frequency.4s4p_3p2-4s5s_3s1.stalnaker2007": {
+      "arc": {
+        "value": 486369853.1360232,
+        "unit": "MHz",
+        "basis": "table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction database key for isotope 40Ca"
+      }
+    }
+  }
+}

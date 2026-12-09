@@ -1416,8 +1416,9 @@
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
    "scale": 1.0,
-   "judge": true,
-   "require_sigma": true
+   "judge": false,
+   "require_sigma": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.polarizability.7s_2s1_2.hoffnagle1981_quirk",
@@ -1464,8 +1465,9 @@
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
    "scale": 1.0,
-   "judge": true,
-   "require_sigma": true
+   "judge": false,
+   "require_sigma": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.quantum_defect.nd5_2.d0.deiglmayr2016",

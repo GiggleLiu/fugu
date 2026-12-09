@@ -732,7 +732,7 @@ def batch_levels(mappings, atoms):
                 out["sigma"] = f"[n={n}].{out['sigma']}"
 
 
-def build(database, existing, atoms):
+def build(database, existing, atoms, cannot_judge):
     generated = []
     # The explicit require_sigma marker identifies generated entries on subsequent runs.
     handwritten = [entry for entry in existing.get("mappings", []) if not entry.get("require_sigma")]
@@ -780,8 +780,12 @@ def build(database, existing, atoms):
             except Unreviewed as exc:
                 unreviewed[row["id"]] = str(exc)
             else:
-                generated.append({"id": row["id"], "row": row["id"], **entry, "judge": True,
-                                  "require_sigma": True})
+                row_id = row["id"]
+                mapping = {"id": row_id, "row": row_id, **entry, "judge": row_id not in cannot_judge,
+                           "require_sigma": True}
+                if not mapping["judge"]:
+                    mapping["why_not_judge"] = "disputed measurement, see known_disagreements.json"
+                generated.append(mapping)
 
     batch_levels(generated, atoms)
     return {
@@ -806,6 +810,7 @@ def main():
         parser.error("database element differs from its filename")
     path = directory / f"{element}.fugu.json"
     existing = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    known = json.loads((directory / "known_disagreements.json").read_text(encoding="utf-8"))
     catalog = json.loads((ROOT / "atoms" / "index.json").read_text(encoding="utf-8"))["species"]
     species_in_database = {row["species"] for row in database["rows"]}
     atoms = {}
@@ -814,7 +819,7 @@ def main():
         if species in species_in_database:
             details = json.loads((ROOT / "atoms" / f"{species}.json").read_text(encoding="utf-8"))
             atoms[species] = {**details, **atom, "Ip_cm": details["Ip_cm"]}
-    result = build(database, existing, atoms)
+    result = build(database, existing, atoms, known["cannot_judge"])
     path.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

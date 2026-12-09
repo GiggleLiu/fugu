@@ -18,6 +18,8 @@ else:
 
 DIRECTORY = parsing.ROOT / "benchmarks" / "ground_truth"
 THRESHOLD = 5
+NON_DISPUTES = {"sign convention", "not independent", "check artifact"}
+SETTLED_REASON = "\n\nSettled "
 DIVALENT = {"Ba", "Ca", "Mg", "Sr", "Yb"}
 GROUND_N = {"H": 1, "Li": 2, "Na": 3, "K": 4, "Rb": 5, "Cs": 6, "Fr": 7,
             "Mg": 3, "Ca": 4, "Sr": 5, "Ba": 6, "Yb": 6}
@@ -398,45 +400,6 @@ def is_nuclear_g(text):
     return bool(re.match(r"g_?i\b", text) or re.search(r"\bnuclear g(?:-factor)? g_?i\b", text))
 
 
-def defect_component(row, family):
-    labels = row["states"]
-    if len(labels) not in (1, 2):
-        raise UncertainState("quantum defect needs one identified series or state")
-    label = labels[0]
-    labelled = re.fullmatch(r"(.+?)(?: series)? \(delta_?(\d+)\)", label, re.I)
-    explicit = re.fullmatch(r"delta_?(\d+)", labels[1], re.I) if len(labels) == 2 else None
-    in_id = re.search(r"(?:[._](?:delta_?|d)(\d+))(?=[._]|$)", row["id"])
-    if len(labels) == 2 and not explicit:
-        raise Uncertain("quantum defect coefficient unspecified")
-    orders = {m[m.lastindex] for m in (labelled, explicit, in_id) if m}
-    if len(orders) > 1:
-        raise Uncertain("quantum defect coefficient labels conflict")
-    if labelled:
-        label = labelled[1]
-    text = re.sub(r"\s+|_", "", compact(row.get("convention")))
-    series = re.fullmatch(r"n\s*([spdfghik])(\d+/2)", label, re.I)
-    divalent = re.fullmatch(r"(\d+sn[spdfghik]) ([13][SPDFGHIK]\d+)", label, re.I)
-    if not series and not divalent:
-        if orders:
-            raise UncertainState(f"quantum defect series {label!r} lacks a term label")
-        return ("per-level",), (state(label, row, family),)
-    if not orders:
-        raise Uncertain("quantum defect coefficient unspecified")
-    if re.search(r"n-(?:delta\(n\)|delta\)|d\))", text):
-        denominator = "n-delta(n)"
-    elif re.search(r"n-(?:delta0|d0|\d+\.\d+)", text):
-        denominator = "n-delta0"
-    else:
-        raise Uncertain("Ritz expansion denominator unspecified")
-    # The order names the source's coefficient. A paper using delta1 for
-    # the inverse-square term can be matched only when the exponent is explicit.
-    order, = orders
-    if order == "1" and re.search(r"delta1/\(n-delta0\)\^2", text):
-        order = "2"
-    canonical = "n" + series[1].upper() + series[2] if series else f"{divalent[1].lower()} {divalent[2].upper()}"
-    return (order, denominator), (canonical,)
-
-
 def polar_component(row, states):
     text = compact(row.get("convention"))
     if row["quantity"] == "stark_polarizability":
@@ -494,6 +457,8 @@ def magnitude_convention(row):
 
 
 def comparison(row):
+    if row["quantity"] == "quantum_defect":
+        raise Uncertain("quantum-defect fit coefficients are not comparable as measurements")
     _, family, spinful = isotope(row)
     q, text = row["quantity"], compact(row.get("convention"))
     conditions = conditions_key(row)
@@ -520,13 +485,6 @@ def comparison(row):
             value, sigma = ordinary_frequency(row)
             return (row["species"], q, states, component, conditions), value, sigma
         scales = SIMPLE_UNITS.get(q, FREQUENCY)
-    elif q == "quantum_defect":
-        component, states = defect_component(row, family)
-        scales = DIMENSIONLESS
-        if conditions.startswith(("n =", "fit to n", "fit range", "global fit to", "n >")) and not re.search(
-            r"vapou?r|field|\b\d+(?:\.\d+)?\s*k\b", conditions,
-        ):
-            conditions = ""  # Fit ranges describe the data used for the same coefficient.
     else:
         labels = row["states"]
         nuclear = q == "g_factor" and is_nuclear_g(text)
@@ -945,7 +903,7 @@ class Flag:
         return tuple(row["id"] for row in self.rows)
 
     def entry(self):
-        return {"rows": list(self.ids), "kind": self.kind, "d": self.d, "reason": "not reviewed"}
+        return {"rows": list(self.ids), "kind": self.kind, "d": self.d}
 
 
 @dataclass
@@ -962,6 +920,7 @@ class Audit:
     edges_flagged: int
     ritz_excluded: dict
     flags: list
+    same_source_groups: list
 
 
 def comparison_unit(quantity):
@@ -1004,11 +963,10 @@ def is_session(row):
     return bool(re.search(r"recording session|(?:May|June) 2011 frequency", row["source"]["locator"], re.I))
 
 
-def check_pairs(groups, not_comparable):
+def check_pairs(groups):
     flags, compared, agreement = [], set(), 0
-    for key, entries in groups.items():
+    for key, measurements in groups.items():
         unit = comparison_unit(key[1])
-        measurements = primary_groups(entries, not_comparable)
         for copies in measurements:
             for first, second in combinations(copies, 2):
                 a, b = first[0], second[0]
@@ -1130,9 +1088,23 @@ def check_ritz(graphs):
     return cycles, closed, flags
 
 
+def same_source_key(row, key):
+    # An extrapolation's fit range or choice of series is not a measurement
+    # condition. Keep those labels in the independent pair check.
+    if (row["quantity"] == "ionization_energy" and "rydberg-ritz fit" in compact(row["note"])
+            and re.fullmatch(
+                r"n[spdfghik]\d+/\d+ fit \(n=\d+-\d+ from nist plus this work\)|"
+                r"correlated fit of both series|fit of this work's high-n [spdfghik] states only"
+                r"(?:, with dmu/de and mu1 fixed to [a-z'-]+ \d{4})?", key[-1],
+            )):
+        return (*key[:-1], "")
+    return key
+
+
 def audit(rows):
     rows = sorted((r for r in rows if parsing.can_judge(r)), key=lambda r: r["id"])
     groups = defaultdict(list)
+    source_groups = defaultdict(list)
     not_comparable, ritz_excluded = {}, {}
     state_uncertain = set()
     for row in rows:
@@ -1145,12 +1117,19 @@ def audit(rows):
                 state_uncertain.add(row["id"])
         else:
             groups[key].append((row, value, sigma))
-    compared, agreement, pair_flags = check_pairs(groups, not_comparable)
+            source_groups[same_source_key(row, key)].append((row, value, sigma))
+    measurements = {key: primary_groups(entries, not_comparable) for key, entries in groups.items()}
+    compared, agreement, pair_flags = check_pairs(measurements)
+    same_source_groups = [
+        sorted(row["id"] for row, _, _ in group)
+        for entries in source_groups.values() if len(entries) > 1
+        for group in primary_groups(entries, {}) if len(group) > 1
+    ]
     graphs = graph_edges(rows, ritz_excluded, state_uncertain)
     cycles, closed, ritz_flags = check_ritz(graphs)
     return Audit(len(rows), compared, not_comparable, state_uncertain, agreement, len(pair_flags),
                  sum(map(len, graphs.values())), cycles, closed, len(ritz_flags), ritz_excluded,
-                 pair_flags + ritz_flags)
+                 pair_flags + ritz_flags, same_source_groups)
 
 
 def identity(entry):
@@ -1168,14 +1147,55 @@ def guard(flags, baseline):
     return actual - expected, expected - actual
 
 
-def baseline_entries(flags, baseline):
-    reasons = {identity(entry): entry["reason"] for entry in baseline}
+def baseline_entries(flags, baseline, settled):
+    reviews = {identity(entry): entry for entry in baseline}
     entries = []
     for flag in sorted(flags, key=lambda f: (f.kind, f.ids)):
         entry = flag.entry()
-        entry["reason"] = reasons.get(identity(entry), "not reviewed")
+        review = reviews.get(identity(entry), {})
+        entry["class"] = review.get("class", "not reviewed")
+        reason = review.get("reason", "not reviewed").partition(SETTLED_REASON)[0]
+        for row_id in flag.ids:
+            if row_id in settled:
+                reason += f"{SETTLED_REASON}{row_id}: {settled[row_id]}"
+        entry["reason"] = reason
         entries.append(entry)
     return entries
+
+
+def known_disagreements(results, baseline, settled):
+    flags = [flag for result in results for flag in result.flags]
+    orphaned = settled.keys() - {row_id for flag in flags for row_id in flag.ids}
+    if orphaned:
+        raise ValueError("settled_disagreements.json names rows in no flag: " + ", ".join(sorted(orphaned)))
+    entries = baseline_entries(flags, baseline, settled)
+    same_source = {row_id: group for result in results for group in result.same_source_groups for row_id in group}
+    cannot_judge = {}
+    disputed_with = defaultdict(set)
+    shared_with = defaultdict(set)
+    for entry in entries:
+        if entry["class"] in NON_DISPUTES or (
+            entry["kind"] == "secondary copy differs" and abs(entry["d"]) < THRESHOLD
+        ):
+            continue
+        rows = set(entry["rows"])
+        wrong = rows & settled.keys()
+        if wrong:
+            cannot_judge.update((row_id, f"settled: {settled[row_id]}") for row_id in wrong)
+        else:
+            for row_id in rows:
+                disputed_with[row_id].update(rows - {row_id})
+        for row_id in wrong or rows:
+            for peer in same_source.get(row_id, ()):
+                # A settled copy can disagree with its own primary source.
+                # Keep the other participants eligible for this flag.
+                if peer not in rows:
+                    shared_with[peer].add(row_id)
+    for row_id, others in disputed_with.items():
+        cannot_judge.setdefault(row_id, "disputed with " + ", ".join(sorted(others)))
+    for row_id, others in shared_with.items():
+        cannot_judge.setdefault(row_id, f"same primary source and comparison key as {min(others)}")
+    return {"flags": entries, "cannot_judge": dict(sorted(cannot_judge.items()))}
 
 
 def report(results):
@@ -1264,18 +1284,33 @@ def main():
             results[path.stem] = audit(json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)["rows"])
     flags = [flag for result in results.values() for flag in result.flags]
     baseline_path = DIRECTORY / "known_disagreements.json"
-    baseline = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path.exists() else []
+    saved = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path.exists() else {}
+    if isinstance(saved, list):
+        saved = {"flags": saved}
+    baseline = saved.get("flags", [])
+    settled = json.loads((DIRECTORY / "settled_disagreements.json").read_text(encoding="utf-8"))
     new, stale = guard(flags, baseline)
+    try:
+        known = known_disagreements(results.values(), baseline, settled)
+    except ValueError as exc:
+        print(exc)
+        return 1
     if args.regenerate:
         (DIRECTORY / "consistency.md").write_text(report(results), encoding="utf-8")
-        entries = baseline_entries(flags, baseline)
-        baseline_path.write_text(json.dumps(entries, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        baseline_path.write_text(json.dumps(known, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+                                 encoding="utf-8")
     else:
         for label, changes in (("New flag", new), ("No longer flags", stale)):
             for kind, rows in sorted(changes):
                 print(f"{label} ({kind}): {', '.join(rows)}")
         if new or stale or not baseline_path.exists():
             print(f"Ground-truth consistency differs from known_disagreements.json ({len(new)} new, {len(stale)} stale).")
+            return 1
+        reviews = {identity(entry): (entry.get("class"), entry.get("reason")) for entry in baseline}
+        if saved.get("cannot_judge") != known["cannot_judge"] or any(
+            reviews[identity(entry)] != (entry["class"], entry["reason"]) for entry in known["flags"]
+        ):
+            print("Disputed rows or flag annotations are stale. Run make ground-truth-consistency.")
             return 1
     pair_count = sum(result.pairs_flagged for result in results.values())
     ritz_count = sum(result.edges_flagged for result in results.values())

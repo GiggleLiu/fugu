@@ -190,8 +190,9 @@
    "sigma": "uncertainty.reduced_e1_ea0_unc",
    "scale": 1.0,
    "abs": true,
-   "judge": true,
-   "require_sigma": true
+   "judge": false,
+   "require_sigma": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "ba138+.reduced_e1.5d_5_2-6p_3_2.zhang2020",
@@ -208,8 +209,9 @@
    "sigma": "uncertainty.reduced_e1_ea0_unc",
    "scale": 1.0,
    "abs": true,
-   "judge": true,
-   "require_sigma": true
+   "judge": false,
+   "require_sigma": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "ba138+.reduced_e1.6s_1_2-6p_3_2.dutta2016",

@@ -49,6 +49,9 @@ class GroundTruthMapTest(unittest.TestCase):
         self.database = root / "benchmarks" / "ground_truth"
         self.database.mkdir(parents=True)
         self.mapping_path = self.database / "Sr+.fugu.json"
+        (self.database / "known_disagreements.json").write_text(
+            '{"flags": [], "cannot_judge": {}}', encoding="utf-8",
+        )
         (self.database / "Sr+.json").write_text(
             json.dumps({"element": "Sr+", "rows": ROWS}), encoding="utf-8",
         )
@@ -70,6 +73,17 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(entry["scale"], 29979.2458)
         self.assertTrue(entry["judge"])
         self.assertTrue(entry["require_sigma"])
+
+    def test_disputed_reference_stays_mapped_for_information(self):
+        (self.database / "known_disagreements.json").write_text(
+            json.dumps({"flags": [], "cannot_judge": {"level": "disputed with another measurement"}}),
+            encoding="utf-8",
+        )
+        entries = {entry["row"]: entry for entry in self.generate()["mappings"]}
+        self.assertFalse(entries["level"]["judge"])
+        self.assertEqual(entries["level"]["why_not_judge"],
+                         "disputed measurement, see known_disagreements.json")
+        self.assertTrue(entries["derived"]["judge"])
 
     def test_unreviewed_and_unavailable_account_for_eligible_rows(self):
         mapping = self.generate()
@@ -112,7 +126,7 @@ class GroundTruthMapTest(unittest.TestCase):
     def test_missing_isotope_takes_precedence_over_unavailable_quantity(self):
         rows = [row("missing", species="87Sr+", quantity="hyperfine_constant"),
                 row("supported", quantity="hyperfine_constant")]
-        result = rules.build({"element": "Sr+", "rows": rows}, {}, {"88Sr+": {"class": "ion"}})
+        result = rules.build({"element": "Sr+", "rows": rows}, {}, {"88Sr+": {"class": "ion"}}, {})
         self.assertIn("absent from the fugu catalog", result["unreviewed"]["missing"])
         self.assertIn("No resolved", result["unreviewed"]["supported"])
         self.assertNotIn("hyperfine_constant", result["not_available"])

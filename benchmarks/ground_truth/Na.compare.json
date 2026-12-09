@@ -1,0 +1,989 @@
+{
+  "run_date": "2026-12-09",
+  "python": "3.11.8",
+  "tools": {
+    "arc": "3.10.2",
+    "pairinteraction": "2.7.0"
+  },
+  "protocol": {
+    "API": "documented public API and recommended model of each package; no per-row tuning",
+    "Convergence": "basis enlarged until the value changes by < 1/10 of the displayed precision; final basis stored per cell",
+    "Unsupported": "a quantity the public API cannot compute is n/a, with the reason shown",
+    "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
+    "Reference units": "use the reviewed mapping's unit scale, sign and printed frequency offset",
+    "State assignment": "match the mapped isotope and state labels; no nearest-energy assignment",
+    "PairInteraction LS terms": "SQDT for the explicitly labelled singlet or triplet",
+    "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
+    "Scoring": "comparison cells only display (value - reference) / reference sigma"
+  },
+  "cells": {
+    "na23.g_factor.3p1_2.steck": {
+      "arc": {
+        "value": 0.6658617493227631,
+        "unit": "",
+        "basis": "ARC getLandegjExact (electronic gJ)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction electronic Zeeman gJ API"
+      }
+    },
+    "na23.g_factor.3p3_2.steck": {
+      "arc": {
+        "value": 1.3340905268482315,
+        "unit": "",
+        "basis": "ARC getLandegjExact (electronic gJ)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction electronic Zeeman gJ API"
+      }
+    },
+    "na23.g_factor.3s1_2.steck": {
+      "arc": {
+        "value": 2.0023193043737,
+        "unit": "",
+        "basis": "ARC getLandegjExact (electronic gJ)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "no verified PairInteraction electronic Zeeman gJ API"
+      }
+    },
+    "na23.level_energy.10d2d3_2.sansonetti2008": {
+      "arc": {
+        "value": 40348.78760606048,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.10d2d5_2.sansonetti2008": {
+      "arc": {
+        "value": 40348.78760606048,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.10p2p1_2.sansonetti2008": {
+      "arc": {
+        "value": 40136.7519465726,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.10p2p3_2.sansonetti2008": {
+      "arc": {
+        "value": 40136.98417878348,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.10s2s1_2.sansonetti2008": {
+      "arc": {
+        "value": 39983.195576659455,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.11d2d3_2.sansonetti2008": {
+      "arc": {
+        "value": 40540.02354976868,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.11d2d5_2.sansonetti2008": {
+      "arc": {
+        "value": 40540.02354976868,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.11p2p1_2.sansonetti2008": {
+      "arc": {
+        "value": 40382.86602540144,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects); table lookup"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.11p2p3_2.sansonetti2008": {
+      "arc": {
+        "value": 40383.03633196814,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.11s2s1_2.sansonetti2008": {
+      "arc": {
+        "value": 40271.32841953274,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.12d2d3_2.sansonetti2008": {
+      "arc": {
+        "value": 40685.42834247835,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.12d2d5_2.sansonetti2008": {
+      "arc": {
+        "value": 40685.42834247835,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.12p2p1_2.sansonetti2008": {
+      "arc": {
+        "value": 40565.72226510659,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.12p2p3_2.sansonetti2008": {
+      "arc": {
+        "value": 40565.85083667827,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.12s2s1_2.sansonetti2008": {
+      "arc": {
+        "value": 40482.16798921791,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.13s2s1_2.sansonetti2008": {
+      "arc": {
+        "value": 40641.07959261862,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.14d2d3_2.sansonetti2008": {
+      "arc": {
+        "value": 40888.299019653234,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.14d2d5_2.sansonetti2008": {
+      "arc": {
+        "value": 40888.299019653234,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.14p2p1_2.sansonetti2008": {
+      "arc": {
+        "value": 40814.20961114945,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.14p2p3_2.sansonetti2008": {
+      "arc": {
+        "value": 40814.28807445609,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.15s2s1_2.sansonetti2008": {
+      "arc": {
+        "value": 40860.57894471893,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.16d2d3_2.sansonetti2008": {
+      "arc": {
+        "value": 41019.9138721911,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.16d2d5_2.sansonetti2008": {
+      "arc": {
+        "value": 41019.9138721911,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.16p2p1_2.sansonetti2008": {
+      "arc": {
+        "value": 40970.91070626025,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.16p2p3_2.sansonetti2008": {
+      "arc": {
+        "value": 40970.962052682284,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.17s2s1_2.sansonetti2008": {
+      "arc": {
+        "value": 41001.44566160869,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.18g2g7_2.sansonetti2008": {
+      "arc": {
+        "value": 41110.69441835076,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.18g2g9_2.sansonetti2008": {
+      "arc": {
+        "value": 41110.69441835076,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.18p2p1_2.sansonetti2008": {
+      "arc": {
+        "value": 41076.0388952559,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.18p2p3_2.sansonetti2008": {
+      "arc": {
+        "value": 41076.07430805883,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.19d2d3_2.sansonetti2008": {
+      "arc": {
+        "value": 41144.91698228058,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.19d2d5_2.sansonetti2008": {
+      "arc": {
+        "value": 41144.91698228058,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.19s2s1_2.sansonetti2008": {
+      "arc": {
+        "value": 41097.202351691354,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.20p2p1_2.sansonetti2008": {
+      "arc": {
+        "value": 41149.972964288645,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.20p2p3_2.sansonetti2008": {
+      "arc": {
+        "value": 41149.99840851805,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.20s2s1_2.sansonetti2008": {
+      "arc": {
+        "value": 41133.95421461246,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.3d2d3_2.sansonetti2008": {
+      "arc": {
+        "value": 29172.82323268341,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.3d2d5_2.sansonetti2008": {
+      "arc": {
+        "value": 29172.82323268341,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.3p2p1_2.sansonetti2008": {
+      "arc": {
+        "value": 16956.119521210618,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.3p2p3_2.sansonetti2008": {
+      "arc": {
+        "value": 16973.3300928361,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.4d2d3_2.sansonetti2008": {
+      "arc": {
+        "value": 34548.54755847449,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.4d2d5_2.sansonetti2008": {
+      "arc": {
+        "value": 34548.54755847449,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.4p2p1_2.sansonetti2008": {
+      "arc": {
+        "value": 30266.93679193512,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.4p2p3_2.sansonetti2008": {
+      "arc": {
+        "value": 30272.536836015337,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.4s2s1_2.sansonetti2008": {
+      "arc": {
+        "value": 25739.900487612336,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.5d2d3_2.sansonetti2008": {
+      "arc": {
+        "value": 37036.84483238545,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.5d2d5_2.sansonetti2008": {
+      "arc": {
+        "value": 37036.84483238545,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.5p2p1_2.sansonetti2008": {
+      "arc": {
+        "value": 35040.31063570914,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.5p2p3_2.sansonetti2008": {
+      "arc": {
+        "value": 35042.767427516534,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.5s2s1_2.sansonetti2008": {
+      "arc": {
+        "value": 33200.656732105854,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.6d2d3_2.sansonetti2008": {
+      "arc": {
+        "value": 38387.23594736037,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.6d2d5_2.sansonetti2008": {
+      "arc": {
+        "value": 38387.23594736037,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.6g2g7_2.sansonetti2008": {
+      "arc": {
+        "value": 38401.19572367485,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.6g2g9_2.sansonetti2008": {
+      "arc": {
+        "value": 38401.19572367485,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.6h2h11_2.sansonetti2008": {
+      "arc": {
+        "value": 38401.08070577488,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.6h2h9_2.sansonetti2008": {
+      "arc": {
+        "value": 38401.07980399691,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.6p2p1_2.sansonetti2008": {
+      "arc": {
+        "value": 37296.275265605625,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.6p2p3_2.sansonetti2008": {
+      "arc": {
+        "value": 37297.5660370433,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.6s2s1_2.sansonetti2008": {
+      "arc": {
+        "value": 36372.57552722105,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.7p2p1_2.sansonetti2008": {
+      "arc": {
+        "value": 38540.11450402948,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.7p2p3_2.sansonetti2008": {
+      "arc": {
+        "value": 38540.87499698379,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.7s2s1_2.sansonetti2008": {
+      "arc": {
+        "value": 38011.98610408584,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.8p2p1_2.sansonetti2008": {
+      "arc": {
+        "value": 39298.2932026106,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.8p2p3_2.sansonetti2008": {
+      "arc": {
+        "value": 39298.77836128046,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.8s2s1_2.sansonetti2008": {
+      "arc": {
+        "value": 38968.446757262456,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.9p2p1_2.sansonetti2008": {
+      "arc": {
+        "value": 39794.42747759906,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.9p2p3_2.sansonetti2008": {
+      "arc": {
+        "value": 39794.75566638989,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.level_energy.9s2s1_2.sansonetti2008": {
+      "arc": {
+        "value": 39574.7828707361,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.lifetime.3p1_2.steck": {
+      "arc": {
+        "value": 16.240093066879265,
+        "unit": "ns",
+        "basis": "ARC getStateLifetime T=0 K"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.lifetime.3p3_2.steck": {
+      "arc": {
+        "value": 16.188071129503737,
+        "unit": "ns",
+        "basis": "ARC getStateLifetime T=0 K"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.lifetime.3p3_2.steck-volz": {
+      "arc": {
+        "value": 16.188071129503737,
+        "unit": "ns",
+        "basis": "ARC getStateLifetime T=0 K"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.transition_frequency.32s1_2-33s1_2.fabre1980": {
+      "arc": {
+        "value": 217752682.66957992,
+        "unit": "kHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.transition_frequency.33s1_2-34s1_2.fabre1980": {
+      "arc": {
+        "value": 198053847.12640813,
+        "unit": "kHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.transition_frequency.34s1_2-35s1_2.fabre1980": {
+      "arc": {
+        "value": 180661358.691621,
+        "unit": "kHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.transition_frequency.36s1_2-37s1_2.fabre1980": {
+      "arc": {
+        "value": 151538157.75812438,
+        "unit": "kHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.transition_frequency.39s1_2-40s1_2.fabre1980": {
+      "arc": {
+        "value": 118520392.56259036,
+        "unit": "kHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.transition_frequency.3s1_2-3p1_2.mashburn2026": {
+      "arc": {
+        "value": 508331.67494055146,
+        "unit": "GHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.transition_frequency.3s1_2-3p1_2.steck": {
+      "arc": {
+        "value": 508.33167494055147,
+        "unit": "THz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.transition_frequency.3s1_2-3p1_2.steck.2": {
+      "arc": {
+        "value": 16956.11952121062,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.transition_frequency.3s1_2-3p3_2.mashburn2026": {
+      "arc": {
+        "value": 508847.63489767024,
+        "unit": "GHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.transition_frequency.3s1_2-3p3_2.steck": {
+      "arc": {
+        "value": 508.8476348976703,
+        "unit": "THz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.transition_frequency.3s1_2-3p3_2.steck.2": {
+      "arc": {
+        "value": 16973.330092836102,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014": {
+      "arc": {
+        "value": 16956.11952121062,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014": {
+      "arc": {
+        "value": 16973.330092836102,
+        "unit": "cm^-1",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    },
+    "na23.transition_frequency.40s1_2-41s1_2.fabre1980": {
+      "arc": {
+        "value": 109666878.6631129,
+        "unit": "kHz",
+        "basis": "ARC getEnergy (shipped levels/quantum defects)"
+      },
+      "pairinteraction": {
+        "value": null,
+        "reason": "RuntimeError: No tables found for species 'Na'. Check whether you have allowed downloading missing tables, or download the tables manually via `pairinteraction database download Na`."
+      }
+    }
+  }
+}

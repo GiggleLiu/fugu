@@ -225,8 +225,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
-   "judge": true,
-   "require_sigma": true
+   "judge": false,
+   "require_sigma": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2005",
