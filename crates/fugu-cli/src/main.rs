@@ -418,16 +418,16 @@ enum Commands {
         #[arg(long)]
         df_only: bool,
         /// Maximum orbital angular momentum l_max for DKB basis and LCCSD
-        #[arg(long, default_value_t = 4)]
+        #[arg(long, default_value_t = 4, default_value_if("divalent_e1", "true", "6"))]
         l_max: usize,
         /// Number of sinh B-spline knot spans
-        #[arg(long, default_value_t = 32)]
+        #[arg(long, default_value_t = 32, default_value_if("divalent_e1", "true", "36"))]
         n_spans: usize,
         /// Number of virtual orbitals per kappa kept in LCCSD active space
         #[arg(long, default_value_t = 20)]
         n_virt: usize,
         /// Cavity radius R in Bohr radii
-        #[arg(long, default_value_t = 45.0)]
+        #[arg(long, default_value_t = 45.0, default_value_if("divalent_e1", "true", "26"))]
         r_max: f64,
         /// Minimum core orbital energy (Ha) correlated in LCCSD (0.0 correlates all core shells)
         #[arg(long, default_value_t = -50.0, allow_hyphen_values = true)]
@@ -435,6 +435,18 @@ enum Commands {
         /// Run 4c relativistic divalent clock solver (`V^{N-2}` CI + Sigma_1^(inf) + Sigma_2^(RPA) + 4c RPA + open-core 3p1h)
         #[arg(long)]
         divalent_clock: bool,
+        /// Compute the four-component low-lying two-valence E1 table
+        #[arg(long, requires = "mass_number", conflicts_with_all = ["divalent_clock", "ccsdpt", "bloch_qdt", "bloch_mqdt", "df_only", "frozen_core", "no_qed", "no_breit", "gaunt_only", "ion_charge", "qed_model", "core_min_ha", "n_virt"])]
+        divalent_e1: bool,
+        /// Match CI roots to this isotope's catalog and include measured-frequency E1 rates
+        #[arg(long, requires = "divalent_e1")]
+        atom: Option<String>,
+        /// Valence orbitals per kappa for l <= 2 in the low-lying E1 table
+        #[arg(long, requires = "divalent_e1")]
+        n_orb: Option<usize>,
+        /// Evaluate the E1 RPA operator at each CI transition frequency
+        #[arg(long, hide = true, requires = "divalent_e1")]
+        rpa_at_transition: bool,
         /// Keep shallow core shells frozen in `--divalent-clock` mode (ablation against open-core `2v + 3p1h`)
         #[arg(long)]
         frozen_core: bool,
@@ -4041,6 +4053,10 @@ fn main() -> Result<()> {
             r_max,
             core_min_ha,
             divalent_clock,
+            divalent_e1,
+            atom,
+            n_orb,
+            rpa_at_transition,
             frozen_core,
             ccsdpt,
             c6,
@@ -4051,6 +4067,47 @@ fn main() -> Result<()> {
             bloch_mqdt,
         } => {
             ensure!(*z >= 1, "--z must be >= 1, got {z}");
+            if *divalent_e1 {
+                let mass = mass_number.ok_or_else(|| anyhow::anyhow!("--mass-number required"))?;
+                let levels = if let Some(species) = atom {
+                    let data = load_species(&cli, Some(species))?;
+                    ensure!(
+                        data.species == *species
+                            && data.atomic_number() == *z
+                            && data.mass_amu.value.round() == f64::from(mass),
+                        "catalog {species} does not match Z={z}, A={mass}"
+                    );
+                    Some(
+                        data.mqdt
+                            .ok_or_else(|| anyhow::anyhow!("no MQDT catalog for {species}"))?
+                            .low_n_levels_cm,
+                    )
+                } else {
+                    None
+                };
+                let default = fugu::LowNE1Config::default();
+                let cfg = fugu::LowNE1Config {
+                    r_max: *r_max,
+                    n_spans: *n_spans,
+                    l_max: *l_max,
+                    n_orb_per_kappa: n_orb.unwrap_or(default.n_orb_per_kappa),
+                    rpa_at_transition: *rpa_at_transition,
+                    ..default
+                };
+                let table = fugu::solve_low_n_e1(*z, mass, levels.as_ref(), &cfg)
+                    .map_err(anyhow::Error::msg)?;
+                #[derive(Serialize)]
+                struct Output<'a> {
+                    #[serde(flatten)]
+                    table: &'a fugu::LowNE1Table,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    rates: Option<Vec<fugu::dcb::divalent_e1::CatalogE1Rate<'a>>>,
+                }
+                let out =
+                    Output { table: &table, rates: levels.as_ref().map(|_| table.catalog_rates()) };
+                println!("{}", serde_json::to_string_pretty(&out)?);
+                return Ok(());
+            }
             if *bloch_qdt {
                 let z_net = ion_charge
                     .checked_add(1)

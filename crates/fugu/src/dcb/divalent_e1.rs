@@ -78,6 +78,9 @@ pub struct LowNE1Config {
     pub n_orb_per_kappa: usize,
     pub n_roots_per_sector: usize,
     pub dress_rpa: bool,
+    /// Dress at the CI transition frequency of each pair instead of at zero frequency.
+    #[serde(default)]
+    pub rpa_at_transition: bool,
     pub brueckner_z_norm: bool,
     pub id_tolerance_cm: f64,
     pub estimate_spread: bool,
@@ -92,6 +95,7 @@ impl Default for LowNE1Config {
             n_orb_per_kappa: 12,
             n_roots_per_sector: 6,
             dress_rpa: true,
+            rpa_at_transition: false,
             brueckner_z_norm: true,
             id_tolerance_cm: 800.0,
             estimate_spread: false,
@@ -130,7 +134,41 @@ pub struct LowNE1Table {
     pub basis_spread_rel: Option<f64>,
 }
 
+/// Spontaneous E1 decay between two catalog-labelled states.
+#[derive(Debug, Serialize)]
+pub struct CatalogE1Rate<'a> {
+    pub upper: &'a str,
+    pub lower: &'a str,
+    pub a_s_inv: f64,
+    pub omega_source: &'static str,
+}
+
 impl LowNE1Table {
+    /// All allowed downward rates, with direction and frequency set by measured energies.
+    pub fn catalog_rates(&self) -> Vec<CatalogE1Rate<'_>> {
+        self.amplitudes
+            .iter()
+            .filter_map(|&(a, b, d)| {
+                let (a, b) = (&self.states[a], &self.states[b]);
+                let delta_cm = a.e_ref_cm? - b.e_ref_cm?;
+                if delta_cm == 0.0 {
+                    return None;
+                }
+                let (upper, lower) = if delta_cm > 0.0 { (a, b) } else { (b, a) };
+                let omega = delta_cm.abs() / HA_TO_CM;
+                Some(CatalogE1Rate {
+                    upper: upper.label.as_deref()?,
+                    lower: lower.label.as_deref()?,
+                    a_s_inv: crate::divalent::e1_rate_prefactor(upper.j as f64)
+                        * omega.powi(3)
+                        * d
+                        * d,
+                    omega_source: "catalog",
+                })
+            })
+            .collect()
+    }
+
     /// Signed `<a || D || b>` in e a0, or None for an unknown label or E1-forbidden pair.
     pub fn amplitude(&self, label_a: &str, label_b: &str) -> Option<f64> {
         let index = |label| self.states.iter().position(|s| s.label.as_deref() == Some(label));
@@ -330,37 +368,49 @@ fn solve_table(
 
     let spinors = ci.brueckner_spinors(&df);
     let z_norm = cfg.brueckner_z_norm.then(|| build_brueckner_z_norm(&df, &eng, &ci));
-    let d1 = if cfg.dress_rpa {
-        let rpa = Rpa4cSolution::solve(&df, 1, 0.0);
-        Rpa4cValenceDipoleCache::build(&df, &spinors).build_dipole_matrix(
-            &df,
-            &rpa,
-            &spinors,
-            z_norm.as_ref(),
-        )
+    enum Dipole {
+        Fixed(Mat<f64>),
+        AtTransition(Rpa4cValenceDipoleCache),
+    }
+    let dressed = |cache: &Rpa4cValenceDipoleCache, omega| {
+        let rpa = Rpa4cSolution::solve(&df, 1, omega);
+        cache.build_dipole_matrix(&df, &rpa, &spinors, z_norm.as_ref())
+    };
+    let dipole = if cfg.dress_rpa {
+        let cache = Rpa4cValenceDipoleCache::build(&df, &spinors);
+        if cfg.rpa_at_transition {
+            Dipole::AtTransition(cache)
+        } else {
+            Dipole::Fixed(dressed(&cache, 0.0))
+        }
     } else {
         let bare = Mat::from_fn(spinors.len(), spinors.len(), |a, b| {
             df.reduced_e1_df(&spinors[a], &spinors[b])
         });
-        if let Some(z) = &z_norm {
+        Dipole::Fixed(if let Some(z) = &z_norm {
             crate::linalg::matmul(&crate::linalg::matmul(z, &bare), z)
         } else {
             bare
-        }
+        })
     };
 
     let mut amplitudes = Vec::new();
     for (i, a) in states.iter().enumerate() {
         for (j, b) in states.iter().enumerate().skip(i + 1) {
             if a.parity != b.parity && a.j.abs_diff(b.j) <= 1 && a.j + b.j != 0 {
-                let d = reduced_e1_between(
-                    &ci.orbs,
-                    &sectors[&(a.j, a.parity)],
-                    a.root,
-                    &sectors[&(b.j, b.parity)],
-                    b.root,
-                    &d1,
-                );
+                let sector_a = &sectors[&(a.j, a.parity)];
+                let sector_b = &sectors[&(b.j, b.parity)];
+                let at_transition;
+                let d1 = match &dipole {
+                    Dipole::Fixed(matrix) => matrix,
+                    Dipole::AtTransition(cache) => {
+                        let omega =
+                            (sector_a.energies_au[a.root] - sector_b.energies_au[b.root]).abs();
+                        at_transition = dressed(cache, omega);
+                        &at_transition
+                    }
+                };
+                let d = reduced_e1_between(&ci.orbs, sector_a, a.root, sector_b, b.root, d1);
                 amplitudes.push((i, j, d));
             }
         }

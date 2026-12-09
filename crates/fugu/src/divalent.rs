@@ -36,6 +36,11 @@ use crate::pair::{
 };
 use crate::par::*;
 
+/// Einstein-A prefactor for an E1 frequency and a reduced dipole in atomic units (rate in s^-1).
+pub(crate) fn e1_rate_prefactor(j_upper: f64) -> f64 {
+    4.0 / (3.0 * C_AU.powi(3) * (2.0 * j_upper + 1.0) * TIME_AU_S)
+}
+
 fn wrap_half(x: f64) -> f64 {
     (x + 0.5).rem_euclid(1.0) - 0.5
 }
@@ -939,7 +944,7 @@ impl DivalentAtom {
     ) -> Result<LifetimeResult> {
         let lv0 = self.level(n0, l0, s0, j0)?;
         let e0 = lv0.energy_au();
-        let pref_a = 4.0 / (3.0 * C_AU.powi(3) * (2.0 * j0 + 1.0) * TIME_AU_S);
+        let pref_a = e1_rate_prefactor(j0);
 
         let n_base_min = if self.data.atomic_number() == 70 { 5usize } else { 4usize };
         let n_max = n0 + 18;

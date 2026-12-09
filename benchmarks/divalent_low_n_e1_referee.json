@@ -1,0 +1,63 @@
+[
+  {
+    "id": "sr_1s0_1p1", "species": "88Sr", "quantity": "resonance amplitude (e a0)",
+    "reference": 5.252, "sigma": 0.006, "kind": "from measured lifetime 5.255(12) ns", "gate_rel": 0.03,
+    "source": "Pucher, Kristensen and Kroeze, arXiv:2507.10487v2"
+  },
+  {
+    "id": "sr_1s0_3p1", "species": "88Sr", "quantity": "intercombination amplitude (e a0)",
+    "reference": 0.15102, "sigma": 0.00015, "kind": "from measured lifetime 21.28(4) us", "gate_rel": 0.20,
+    "source": "Pucher, Kristensen and Kroeze, arXiv:2507.10487v2"
+  },
+  {
+    "id": "sr_3s1_tau", "species": "88Sr", "quantity": "3S1 lifetime (ns)",
+    "reference": 13.89, "sigma": 0.21, "kind": "measured, four experiments", "gate_rel": 0.05,
+    "source": "Pucher, Kristensen and Kroeze, arXiv:2507.10487v2"
+  },
+  {
+    "id": "sr_3s1_beta", "species": "88Sr", "quantity": "3S1 branching fractions to 3P0, 3P1, 3P2",
+    "reference": [0.1161, 0.3405, 0.5432], "sigma": [0.0010, 0.0024, 0.0025], "kind": "theory", "gate_rel": null,
+    "source": "UDel portal in Pucher, Kristensen and Kroeze, arXiv:2507.10487v2"
+  },
+  {
+    "id": "sr_1d2_tau", "species": "88Sr", "quantity": "1D2 lifetime (us)",
+    "reference": 412, "sigma": 10, "kind": "measured", "gate_rel": null,
+    "source": "Husain and Roberts (1988) in Pucher, Kristensen and Kroeze, arXiv:2507.10487v2"
+  },
+  {
+    "id": "sr_1p1_1d2", "species": "88Sr", "quantity": "1P1 to 1D2 rate (/s)",
+    "reference": [5.3e3, 9.25e3], "sigma": [0.5e3, 0.40e3], "gate_rel": null,
+    "inverse_branching_reference": [3.6e4, 20500], "inverse_branching_sigma": [0.3e4, 900],
+    "kind": ["published rate", "reference-data paper lists experiment; Okamoto abstract calls it a theoretical prediction"],
+    "source": ["Okamoto, Aoki and Torii, arXiv:2510.22184v3, Table I", "Cooper (2018)"], "confirm_source": true
+  },
+  {
+    "id": "sr_1d2_beta", "species": "88Sr", "quantity": "1D2 branching fraction to 3P2",
+    "reference": [0.177, 0.196], "sigma": [0.004, 0.056], "kind": ["measured", "theory"], "gate_rel": null,
+    "source": ["Okamoto, Aoki and Torii, arXiv:2510.22184v3, Table I", "Theory in Pucher, Kristensen and Kroeze, arXiv:2507.10487v2"], "confirm_source": true
+  },
+  {
+    "id": "mg_1s0_1p1", "species": "24Mg", "quantity": "resonance amplitude (e a0)",
+    "reference": 4.12, "sigma": null, "kind": "published substitution", "gate_rel": 0.03, "source": "low_lying_resonance_e1, design section 3"
+  },
+  {
+    "id": "ca_1s0_1p1", "species": "40Ca", "quantity": "resonance amplitude (e a0)",
+    "reference": 4.94, "sigma": null, "kind": "published substitution", "gate_rel": 0.03, "source": "low_lying_resonance_e1, design section 3"
+  },
+  {
+    "id": "ba_1s0_1p1", "species": "138Ba", "quantity": "resonance amplitude (e a0)",
+    "reference": 5.47, "sigma": null, "kind": "published substitution", "gate_rel": 0.03, "source": "low_lying_resonance_e1, design section 3"
+  },
+  {
+    "id": "mg_1s0_3p1", "species": "24Mg", "quantity": "intercombination amplitude (e a0)",
+    "reference": 0.00561, "sigma": null, "kind": "published substitution", "gate_rel": null, "source": "low_lying_resonance_e1, design section 3"
+  },
+  {
+    "id": "ca_1s0_3p1", "species": "40Ca", "quantity": "intercombination amplitude (e a0)",
+    "reference": 0.0315, "sigma": null, "kind": "published substitution", "gate_rel": null, "source": "low_lying_resonance_e1, design section 3"
+  },
+  {
+    "id": "ba_1s0_3p1", "species": "138Ba", "quantity": "intercombination amplitude (e a0)",
+    "reference": 0.517, "sigma": null, "kind": "published substitution", "gate_rel": null, "source": "low_lying_resonance_e1, design section 3"
+  }
+]
