@@ -2206,7 +2206,7 @@ impl OpenCoreCoulombFactors {
 
 /// Build the per-orbital Brueckner self-energy derivative renormalization matrix
 /// `Z = (I - dSigma_1^(inf)/dE)^{-1/2}` (block-diagonal in Dirac `kappa`, `n_orb x n_orb`).
-fn build_brueckner_z_norm(
+pub(crate) fn build_brueckner_z_norm(
     df: &DiracFockAtom,
     eng: &SigmaInfEngine,
     ci: &DivalentCiSpace,
@@ -2274,7 +2274,7 @@ fn build_brueckner_z_norm(
 /// E1 pair metadata so evaluating the exact 4c RPA-dressed dipole matrix `D_1(omega)` at any
 /// frequency `omega` executes zero `coulomb_potential_l` calls (bit-for-bit parity with
 /// `Rpa4cSolution::reduced_matrix_element`, ~40x faster across `brentq` sweeps).
-struct Rpa4cValenceDipoleCache {
+pub(crate) struct Rpa4cValenceDipoleCache {
     n_orb: usize,
     /// `(a, b, c_l, bare_val, w_c_l_rho_ab)` for all E1-allowed upper-triangle valence pairs.
     pairs: Vec<(usize, usize, f64, f64, Vec<f64>)>,
@@ -2284,7 +2284,7 @@ struct Rpa4cValenceDipoleCache {
 }
 
 impl Rpa4cValenceDipoleCache {
-    fn build(df: &DiracFockAtom, spinors: &[DiracSpinor]) -> Self {
+    pub(crate) fn build(df: &DiracFockAtom, spinors: &[DiracSpinor]) -> Self {
         let n_orb = spinors.len();
         let nq = df.grid.n_quad();
         let k_max_g = df.g_w.len() - 1;
@@ -2357,7 +2357,7 @@ impl Rpa4cValenceDipoleCache {
     }
 
     /// Evaluate the exact 4c RPA-screened single-particle reduced E1 dipole matrix `D_1(omega)`.
-    fn build_dipole_matrix(
+    pub(crate) fn build_dipole_matrix(
         &self,
         df: &DiracFockAtom,
         rpa: &Rpa4cSolution,
@@ -2511,7 +2511,7 @@ fn build_4c_dipole_matrix(
 
 /// Exact two-electron reduced E1 dipole vector `<Phi_f(J=1) || D^{(1)} || Psi_i(J=0)>`
 /// (matching `ci_rpa.rs` and verified to `< 1e-13` against bitmask Fock-space oracle).
-fn build_two_elec_dipole_vec_4c(
+pub(crate) fn build_two_elec_dipole_vec_4c(
     orbs: &[CiValenceOrbital],
     csfs_f: &[(usize, usize)],
     csfs_i: &[(usize, usize)],

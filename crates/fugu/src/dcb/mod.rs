@@ -8,6 +8,7 @@ pub mod cache;
 pub mod cc_response;
 pub mod ci_mbpt;
 pub mod dirac_fock;
+pub mod divalent_e1;
 pub mod ee_eom;
 pub mod fno;
 pub mod hyperfine;
