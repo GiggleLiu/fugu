@@ -1,0 +1,2363 @@
+{
+ "schema_version": 1,
+ "element": "Cs",
+ "ground_truth": "Cs.json",
+ "not_available": {
+  "hyperfine_constant": "No resolved electronic hyperfine A or B constants in the CLI outputs",
+  "other:fine_structure_expansion": "No fit of the pair of fine-structure Rydberg ladders to the source's interval expansion",
+  "other:pair_resonance_detuning": "No photoassociation detuning for an optical macrodimer transition",
+  "other:photoionization_rate": "lifetime prints BBR photoionization, no trap-laser photoionization rate",
+  "other:rydberg_collision_cross_section": "No Rydberg collisional cross section output"
+ },
+ "skip": {},
+ "unreviewed": {
+  "cs133.g_factor.nucleus.gi.steck": "Does this row give electronic gJ or hyperfine gF, as opposed to nuclear gI or a frequency slope?",
+  "cs133.hyperfine_splitting.6p_2p1_2.gerginov2006": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
+  "cs133.hyperfine_splitting.6p_2p1_2.rafac1997_gerginov": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
+  "cs133.hyperfine_splitting.6p_2p1_2.udem1999_gerginov": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
+  "cs133.ionization_energy.6s1_2.bockasten1964.via_shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.deiglmayr2016": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.eriksson1970.via_shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.from_nd3_2.lorenzen1984.via_shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.from_nd3_2.shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.from_nd5_2.shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.from_nd5_2.weber1987.via_shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.from_nf5_2.shen2025": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.from_nf5_2.weber1987.via_shen2025": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.from_nf7_2.shen2025": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.from_ns1_2.shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.from_ns1_2.weber1987.via_shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.goy1982.via_shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.kleiman1962.via_shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.lorenzen1979.via_shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.lorenzen1980.via_shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.lorenzen1983.via_shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.osullivan1983.via_shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.sansonetti1981.via_shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.weber1987.via_deiglmayr2016": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s1_2.weber1987.via_shen2024": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.ionization_energy.6s_2s1_2.weber1987_deiglmayr": "Does the ionization limit start from the ground hyperfine centre of gravity?",
+  "cs133.lifetime.55d5_2.fort1064.tallant2010": "Does the measured decay include medium, trap or collisional loss absent in fugu?",
+  "cs133.lifetime.55d5_2.mot.tallant2010": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
+  "cs133.lifetime.55p3_2.cryogenic.jin2026": "State '55P3/2 mJ=1/2' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.other_diamagnetic_shift.6s_2s1_2-6p_2p3_2.staerkind2023": "Need a differential quadratic coefficient for the named spin projections in the hyperfine Paschen–Back regime",
+  "cs133.other_line_strength_ratio.d2_d1.rafactanner1998": "Need the same reduced-element convention for both transitions and an uncertainty for their ratio",
+  "cs133.other_linear_zeeman_coefficient.6s_2s1_2-6p_2p3_2.staerkind2023": "Need the differential slope for the resolved magnetic sublevels and field regime",
+  "cs133.other_matrix_element_ratio.r1.antypas2013_damitz": "Need the ordered transitions, common reduced-element phase convention and an uncertainty for the ratio",
+  "cs133.other_matrix_element_ratio.r1.damitz2019": "Need the ordered transitions, common reduced-element phase convention and an uncertainty for the ratio",
+  "cs133.other_matrix_element_ratio.r1.shabanova1979_damitz": "Need the ordered transitions, common reduced-element phase convention and an uncertainty for the ratio",
+  "cs133.other_matrix_element_ratio.r2.antypas2013_damitz": "Need the ordered transitions, common reduced-element phase convention and an uncertainty for the ratio",
+  "cs133.other_matrix_element_ratio.r2.borvak2014_damitz": "Need the ordered transitions, common reduced-element phase convention and an uncertainty for the ratio",
+  "cs133.other_matrix_element_ratio.r2.damitz2019": "Need the ordered transitions, common reduced-element phase convention and an uncertainty for the ratio",
+  "cs133.other_matrix_element_ratio.r2.shabanova1979_damitz": "Need the ordered transitions, common reduced-element phase convention and an uncertainty for the ratio",
+  "cs133.other_matrix_element_ratio.r2.vasilyev2002_damitz": "Need the ordered transitions, common reduced-element phase convention and an uncertainty for the ratio",
+  "cs133.other_matrix_element_ratio.r_7s6p.toh2019": "Need the ordered transitions, common reduced-element phase convention and an uncertainty for the ratio",
+  "cs133.other_polarizability_ratio.cs_k.gregoire2015": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
+  "cs133.other_polarizability_ratio.cs_rb.gregoire2015": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
+  "cs133.polarizability.7p_2p1_2.domelunksen_toh2014": "Unit 'x10^3 a0^3' has no verified conversion for this output",
+  "cs133.polarizability.7p_2p1_2.toh2014": "Unit 'x10^3 a0^3' has no verified conversion for this output",
+  "cs133.polarizability.7p_2p3_2.domelunksen_toh2014": "Unit 'x10^3 a0^3' has no verified conversion for this output",
+  "cs133.polarizability.7p_2p3_2.tensor.domelunksen_toh2014": "Unit 'x10^3 a0^3' has no verified conversion for this output",
+  "cs133.polarizability.7p_2p3_2.tensor.khadjavi_toh2014": "Unit 'x10^3 a0^3' has no verified conversion for this output",
+  "cs133.polarizability.7p_2p3_2.tensor.khvostenko_toh2014": "Unit 'x10^3 a0^3' has no verified conversion for this output",
+  "cs133.polarizability.7p_2p3_2.toh2014": "Unit 'x10^3 a0^3' has no verified conversion for this output",
+  "cs133.polarizability.cs+_core.dipole_effective.allinson2025.global": "Need a static dipole component with a verified frequency and response convention",
+  "cs133.polarizability.cs+_core.dipole_effective.allinson2025.l_ge_4": "Need a static dipole component with a verified frequency and response convention",
+  "cs133.polarizability.cs+_core.dipole_effective.safinya1980.via_allinson2025": "Need a static dipole component with a verified frequency and response convention",
+  "cs133.polarizability.cs+_core.dipole_effective.sansonetti1981.via_allinson2025": "Need a static dipole component with a verified frequency and response convention",
+  "cs133.polarizability.cs+_core.dipole_effective.weber1987.via_allinson2025": "Need a static dipole component with a verified frequency and response convention",
+  "cs133.polarizability.cs+_core.quadrupole_effective.allinson2025.global": "Need a static dipole component with a verified frequency and response convention",
+  "cs133.polarizability.cs+_core.quadrupole_effective.allinson2025.l_ge_4": "Need a static dipole component with a verified frequency and response convention",
+  "cs133.polarizability.cs+_core.quadrupole_effective.safinya1980.via_allinson2025": "Need a static dipole component with a verified frequency and response convention",
+  "cs133.polarizability.cs+_core.quadrupole_effective.sansonetti1981.via_allinson2025": "Need a static dipole component with a verified frequency and response convention",
+  "cs133.polarizability.cs+_core.quadrupole_effective.weber1987.via_allinson2025": "Need a static dipole component with a verified frequency and response convention",
+  "cs133.quantum_defect.nd3_2.d0.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nd3_2.d0.shen2024": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nd3_2.d2.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nd3_2.d2.shen2024": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nd3_2.d4.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nd3_2.d4.shen2024": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nd5_2.d0.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nd5_2.d0.shen2024": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nd5_2.d0.weber1987.via_shen2024": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nd5_2.d2.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nd5_2.d2.shen2024": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nd5_2.d4.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nd5_2.d4.shen2024": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nd5_2.d6.deiglmayr2016": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
+  "cs133.quantum_defect.nf5_2.d0.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf5_2.d0.bai2023": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf5_2.d0.goy1982.via_bai2023": "Does the Ritz denominator use the full defect or only delta0?",
+  "cs133.quantum_defect.nf5_2.d0.shen2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf5_2.d0.weber1987.via_shen2025": "Does the Ritz denominator use the full defect or only delta0?",
+  "cs133.quantum_defect.nf5_2.d2.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf5_2.d2.bai2023": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf5_2.d2.goy1982.via_bai2023": "Does the Ritz denominator use the full defect or only delta0?",
+  "cs133.quantum_defect.nf5_2.d2.shen2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf5_2.d4.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf5_2.d4.shen2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf7_2.d0.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf7_2.d0.bai2023": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf7_2.d0.goy1982.via_bai2023": "Does the Ritz denominator use the full defect or only delta0?",
+  "cs133.quantum_defect.nf7_2.d0.shen2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf7_2.d2.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf7_2.d2.bai2023": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf7_2.d2.goy1982.via_bai2023": "Does the Ritz denominator use the full defect or only delta0?",
+  "cs133.quantum_defect.nf7_2.d2.shen2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf7_2.d4.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf7_2.d4.shen2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.ng7_2.d0.allinson2025": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
+  "cs133.quantum_defect.ng7_2.d2.allinson2025": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
+  "cs133.quantum_defect.ng7_2.d4.allinson2025": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
+  "cs133.quantum_defect.ng9_2.d0.allinson2025": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
+  "cs133.quantum_defect.ng9_2.d2.allinson2025": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
+  "cs133.quantum_defect.ng9_2.d4.allinson2025": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
+  "cs133.quantum_defect.np1_2.d0.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.np1_2.d0.deiglmayr2016": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.np1_2.d2.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.np1_2.d2.deiglmayr2016": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.np1_2.d4.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.np3_2.constant.wang2017": "Does the reference name a definite fine-structure series and Ritz coefficient?",
+  "cs133.quantum_defect.np3_2.d0.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.np3_2.d0.deiglmayr2016": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.np3_2.d2.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.np3_2.d2.deiglmayr2016": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.np3_2.d4.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.ns1_2.d0.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.ns1_2.d0.shen2024": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.ns1_2.d0.weber1987.via_shen2024": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.ns1_2.d2.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.ns1_2.d2.shen2024": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.ns1_2.d4.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.ns1_2.d4.shen2024": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.ns1_2.d6.deiglmayr2016": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
+  "cs133.quantum_defect.ns1_2.d8.deiglmayr2016": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
+  "cs133.reduced_e1.6p_2p1_2-7s_2s1_2.toh2019": "The experiment and fugu do not specify a shared wavefunction phase",
+  "cs133.reduced_e1.6p_2p3_2-7s_2s1_2.toh2019": "The experiment and fugu do not specify a shared wavefunction phase",
+  "cs133.reduced_e1.6s_2s1_2-7p_2p1_2.antypas2013_damitz": "Does the reduced radial element include the full Wigner–Eckart angular factor?",
+  "cs133.reduced_e1.6s_2s1_2-7p_2p1_2.borvak2014_damitz": "Does the reduced radial element include the full Wigner–Eckart angular factor?",
+  "cs133.reduced_e1.6s_2s1_2-7p_2p1_2.shabanova1979_damitz": "Does the reduced radial element include the full Wigner–Eckart angular factor?",
+  "cs133.reduced_e1.6s_2s1_2-7p_2p1_2.vasilyev2002_damitz": "Does the reduced radial element include the full Wigner–Eckart angular factor?",
+  "cs133.reduced_e1.6s_2s1_2-7p_2p3_2.antypas2013_damitz": "Does the reduced radial element include the full Wigner–Eckart angular factor?",
+  "cs133.reduced_e1.6s_2s1_2-7p_2p3_2.borvak2014_damitz": "Does the reduced radial element include the full Wigner–Eckart angular factor?",
+  "cs133.reduced_e1.6s_2s1_2-7p_2p3_2.shabanova1979_damitz": "Does the reduced radial element include the full Wigner–Eckart angular factor?",
+  "cs133.reduced_e1.6s_2s1_2-7p_2p3_2.vasilyev2002_damitz": "Does the reduced radial element include the full Wigner–Eckart angular factor?",
+  "cs133.stark_polarizability.6s_2s1_2-6p_2p1_2.hunter1988": "Need 1 explicitly identified state(s) for this output",
+  "cs133.stark_polarizability.6s_2s1_2-6p_2p3_2.tannerwieman1988": "Need 1 explicitly identified state(s) for this output",
+  "cs133.stark_polarizability.6s_2s1_2-7p_2p1_2.toh2014": "Need 1 explicitly identified state(s) for this output",
+  "cs133.stark_polarizability.6s_2s1_2-7p_2p3_2.toh2014_example": "Need 1 explicitly identified state(s) for this output",
+  "cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.bennett1999_quirk": "Need 1 explicitly identified state(s) for this output",
+  "cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.hoffnagle1981_quirk": "Need 1 explicitly identified state(s) for this output",
+  "cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.quirk2024": "Need 1 explicitly identified state(s) for this output",
+  "cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.watts2769_quirk": "Need 1 explicitly identified state(s) for this output",
+  "cs133.transition_frequency.15f5_2-15g7_2.allinson2025": "The printed J is assigned to unresolved high-L fine structure",
+  "cs133.transition_frequency.15f7_2-15g9_2.allinson2025": "The printed J is assigned to unresolved high-L fine structure",
+  "cs133.transition_frequency.15g9_2-15h.allinson2025": "State '15h' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.15h-15i.allinson2025": "State '15h' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.15i-15k.allinson2025": "State '15i' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.15k-15l.allinson2025": "State '15k' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.17f5_2-17g7_2.allinson2025": "The printed J is assigned to unresolved high-L fine structure",
+  "cs133.transition_frequency.17f7_2-17g9_2.allinson2025": "The printed J is assigned to unresolved high-L fine structure",
+  "cs133.transition_frequency.17g9_2-17h.allinson2025": "State '17h' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.17h-17i.allinson2025": "State '17h' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.17k-17l.allinson2025": "State '17k' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.18d3_2-15f5_2.allinson2025": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.18d5_2-15f7_2.allinson2025": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.18d5_2-16f5_2.allinson2025": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.18f7_2-19g9_2.allinson2025": "The printed J is assigned to unresolved high-L fine structure",
+  "cs133.transition_frequency.18g9_2-19h.allinson2025": "State '19h' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.18h-19i.allinson2025": "State '18h' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.18i-18k.allinson2025": "State '18i' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.19d3_2-17f5_2.allinson2025": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.19d5_2-17f7_2.allinson2025": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.19f5_2-19g7_2.allinson2025": "The printed J is assigned to unresolved high-L fine structure",
+  "cs133.transition_frequency.19f7_2-18g9_2.allinson2025": "The printed J is assigned to unresolved high-L fine structure",
+  "cs133.transition_frequency.19f7_2-19g9_2.allinson2025": "The printed J is assigned to unresolved high-L fine structure",
+  "cs133.transition_frequency.19g9_2-19h.allinson2025": "State '19h' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.20d3_2-18f5_2.allinson2025": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.20d5_2-18f7_2.allinson2025": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.21d3_2-18f5_2.allinson2025": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.22d3_2-19f5_2.allinson2025": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.22d5_2-19f7_2.allinson2025": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.22p3_2-20d5_2.allinson2025": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.47d5_2-45f5_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.47d5_2-45f7_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.48d5_2-46f5_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.48d5_2-46f7_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.49d5_2-47f5_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.49d5_2-47f7_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.50d5_2-48f5_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.50d5_2-48f5_2.bai2023.fig2": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.50d5_2-48f7_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.50d5_2-48f7_2.bai2023.fig2": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.51d5_2-49f5_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.51d5_2-49f7_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.52d5_2-50f5_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.52d5_2-50f7_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.6s1_2f3-21d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-21d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-23d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-23d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-23s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-25d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-25d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-25s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-28d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-28d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-28f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-28f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-28s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-30d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-30d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-30f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-30f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-30s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-32f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-32f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-35d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-35d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-35f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-35f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-35s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-38f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-38f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-40d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-40d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-40f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-40f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-40s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-43f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-43f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-45d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-45d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-45f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-45f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-45s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-48f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-48f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-50d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-50d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-50f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-50f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-50s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-53f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-53f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-55d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-55d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-55f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-55f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-55s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-58f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-58f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-60d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-60d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-60f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-60f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-60s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-64f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-64f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-65d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-65d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-65s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-68f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-68f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-70d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-70d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-70s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-75d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-75d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-75s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-80d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-80d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-80s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-85s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-90d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-90d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s1_2f3-90s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s_2s1_2-7d_2d3_2.stalnaker2010": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.6s_2s1_2-7d_2d3_2.weber4650_stalnaker": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.6s_2s1_2-7d_2d5_2.stalnaker2010": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.6s_2s1_2-7d_2d5_2.weber4650_stalnaker": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.6s_2s1_2-8s_2s1_2.fendel2007_stalnaker": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.6s_2s1_2-8s_2s1_2.hagel1999_stalnaker": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.6s_2s1_2-8s_2s1_2.stalnaker2010": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.6s_2s1_2-9s_2s1_2.stalnaker2010": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.6s_2s1_2-9s_2s1_2.weber4650_stalnaker": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "cs133.transition_frequency.6s_f3-6p1_2_f3.gerginov2006": "State '6s 2S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s_f3-6p1_2_f4.gerginov2006": "State '6s 2S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s_f4-6p1_2_f3.gerginov2006": "State '6s 2S1/2 F=4' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.transition_frequency.6s_f4-6p1_2_f4.gerginov2006": "State '6s 2S1/2 F=4' needs an unambiguous fine-structure J and no resolved F",
+  "cs133.tuneout_wavelength.6s_2s1_2.par.ratkata2021": "Need both a state label with F and a wavelength explicitly in vacuum",
+  "cs133.tuneout_wavelength.6s_2s1_2.perp.ratkata2021": "Need both a state label with F and a wavelength explicitly in vacuum",
+  "cs133.tuneout_wavelength.6s_2s1_2.ratkata2021": "Need both a state label with F and a wavelength explicitly in vacuum"
+ },
+ "mappings": [
+  {
+   "id": "cs133.g_factor.6p_2p1_2.steck",
+   "row": "cs133.g_factor.6p_2p1_2.steck",
+   "class": "lande_g_factor",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "zeeman",
+    "133Cs",
+    "6P1/2"
+   ],
+   "value": "lande_gj",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.g_factor.6p_2p3_2.abele1975",
+   "row": "cs133.g_factor.6p_2p3_2.abele1975",
+   "class": "lande_g_factor",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "zeeman",
+    "133Cs",
+    "6P3/2"
+   ],
+   "value": "lande_gj",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.g_factor.6p_2p3_2.staerkind2023",
+   "row": "cs133.g_factor.6p_2p3_2.staerkind2023",
+   "class": "lande_g_factor",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "zeeman",
+    "133Cs",
+    "6P3/2"
+   ],
+   "value": "lande_gj",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.g_factor.6s_2s1_2.staerkind2023",
+   "row": "cs133.g_factor.6s_2s1_2.staerkind2023",
+   "class": "lande_g_factor",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "zeeman",
+    "133Cs",
+    "6S1/2"
+   ],
+   "value": "lande_gj",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.g_factor.6s_2s1_2.steck",
+   "row": "cs133.g_factor.6s_2s1_2.steck",
+   "class": "lande_g_factor",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "zeeman",
+    "133Cs",
+    "6S1/2"
+   ],
+   "value": "lande_gj",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.ionization_energy.6s_2s1_2.deiglmayr2016",
+   "row": "cs133.ionization_energy.6s_2s1_2.deiglmayr2016",
+   "class": "ionization_energy",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "Ip_cm.value",
+   "sigma": "Ip_cm.uncertainty",
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.5d_2d5_2.bouchiat1992_pucher",
+   "row": "cs133.lifetime.5d_2d5_2.bouchiat1992_pucher",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "5D5/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.5d_2d5_2.diberardino1998_pucher",
+   "row": "cs133.lifetime.5d_2d5_2.diberardino1998_pucher",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "5D5/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.5d_2d5_2.hoeling1996_pucher",
+   "row": "cs133.lifetime.5d_2d5_2.hoeling1996_pucher",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "5D5/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.5d_2d5_2.marek1977_pucher",
+   "row": "cs133.lifetime.5d_2d5_2.marek1977_pucher",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "5D5/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.5d_2d5_2.pucher2020",
+   "row": "cs133.lifetime.5d_2d5_2.pucher2020",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "5D5/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.5d_2d5_2.sasso1992_pucher",
+   "row": "cs133.lifetime.5d_2d5_2.sasso1992_pucher",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "5D5/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.60d5_2.song2022",
+   "row": "cs133.lifetime.60d5_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "60D5/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.60s1_2.song2022",
+   "row": "cs133.lifetime.60s1_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "60S1/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.63d5_2.song2022",
+   "row": "cs133.lifetime.63d5_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "63D5/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.63s1_2.song2022",
+   "row": "cs133.lifetime.63s1_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "63S1/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.65d5_2.song2022",
+   "row": "cs133.lifetime.65d5_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "65D5/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.65s1_2.song2022",
+   "row": "cs133.lifetime.65s1_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "65S1/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.67d5_2.song2022",
+   "row": "cs133.lifetime.67d5_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "67D5/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.67s1_2.song2022",
+   "row": "cs133.lifetime.67s1_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "67S1/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.6p_2p1_2.rafac1999",
+   "row": "cs133.lifetime.6p_2p1_2.rafac1999",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "6P1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.6p_2p1_2.young1994",
+   "row": "cs133.lifetime.6p_2p1_2.young1994",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "6P1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.6p_2p3_2.patterson2015",
+   "row": "cs133.lifetime.6p_2p3_2.patterson2015",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "6P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.6p_2p3_2.rafac1999",
+   "row": "cs133.lifetime.6p_2p3_2.rafac1999",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "6P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.6p_2p3_2.rafac3648_patterson",
+   "row": "cs133.lifetime.6p_2p3_2.rafac3648_patterson",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "6P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.6p_2p3_2.rydberg1972",
+   "row": "cs133.lifetime.6p_2p3_2.rydberg1972",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "6P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.6p_2p3_2.young1994",
+   "row": "cs133.lifetime.6p_2p3_2.young1994",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "6P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.6p_2p3_2.young2174_patterson",
+   "row": "cs133.lifetime.6p_2p3_2.young2174_patterson",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "6P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.70d5_2.song2022",
+   "row": "cs133.lifetime.70d5_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "70D5/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.70s1_2.song2022",
+   "row": "cs133.lifetime.70s1_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "70S1/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.73d5_2.song2022",
+   "row": "cs133.lifetime.73d5_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "73D5/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.73s1_2.song2022",
+   "row": "cs133.lifetime.73s1_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "73S1/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.76d5_2.song2022",
+   "row": "cs133.lifetime.76d5_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "76D5/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.76s1_2.song2022",
+   "row": "cs133.lifetime.76s1_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "76S1/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p1_2.campani1978_toh",
+   "row": "cs133.lifetime.7p_2p1_2.campani1978_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p1_2.deech1977_toh",
+   "row": "cs133.lifetime.7p_2p1_2.deech1977_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p1_2.gustavsson1977_toh",
+   "row": "cs133.lifetime.7p_2p1_2.gustavsson1977_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p1_2.marek1976_toh",
+   "row": "cs133.lifetime.7p_2p1_2.marek1976_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p1_2.ortiz1981_toh",
+   "row": "cs133.lifetime.7p_2p1_2.ortiz1981_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p1_2.pace1975_toh",
+   "row": "cs133.lifetime.7p_2p1_2.pace1975_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p1_2.toh2019",
+   "row": "cs133.lifetime.7p_2p1_2.toh2019",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p3_2.campani1978_toh",
+   "row": "cs133.lifetime.7p_2p3_2.campani1978_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p3_2.deech1977_toh",
+   "row": "cs133.lifetime.7p_2p3_2.deech1977_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p3_2.gustavsson1977_toh",
+   "row": "cs133.lifetime.7p_2p3_2.gustavsson1977_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p3_2.marek1976_toh",
+   "row": "cs133.lifetime.7p_2p3_2.marek1976_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p3_2.ortiz1981_toh",
+   "row": "cs133.lifetime.7p_2p3_2.ortiz1981_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p3_2.pace1975_toh",
+   "row": "cs133.lifetime.7p_2p3_2.pace1975_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p3_2.rydberg1972_toh",
+   "row": "cs133.lifetime.7p_2p3_2.rydberg1972_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p3_2.schmieder1970_toh",
+   "row": "cs133.lifetime.7p_2p3_2.schmieder1970_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p3_2.svanberg1969_toh",
+   "row": "cs133.lifetime.7p_2p3_2.svanberg1969_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7p_2p3_2.toh2019",
+   "row": "cs133.lifetime.7p_2p3_2.toh2019",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7s_2s1_2.bouchiat1984_toh",
+   "row": "cs133.lifetime.7s_2s1_2.bouchiat1984_toh",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7S1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.7s_2s1_2.toh2018",
+   "row": "cs133.lifetime.7s_2s1_2.toh2018",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "7S1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.80d5_2.song2022",
+   "row": "cs133.lifetime.80d5_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "80D5/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.80s1_2.song2022",
+   "row": "cs133.lifetime.80s1_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "80S1/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.83d5_2.song2022",
+   "row": "cs133.lifetime.83d5_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "83D5/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.lifetime.83s1_2.song2022",
+   "row": "cs133.lifetime.83s1_2.song2022",
+   "class": "effective_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "133Cs",
+    "83S1/2",
+    "--temp",
+    "300"
+   ],
+   "value": "tau_total_with_pi_us",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.polarizability.6p_2p1_2.gregoire2015",
+   "row": "cs133.polarizability.6p_2p1_2.gregoire2015",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "6P1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.14818471147216278,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.polarizability.6p_2p3_2.tensor.tannerwieman1988",
+   "row": "cs133.polarizability.6p_2p3_2.tensor.tannerwieman1988",
+   "class": "tensor_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "6P3/2"
+   ],
+   "value": "alpha_tensor_au",
+   "sigma": null,
+   "scale": 0.00024883184708812656,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.polarizability.6s_2s1_2.aminigould2003_gregoire",
+   "row": "cs133.polarizability.6s_2s1_2.aminigould2003_gregoire",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "6S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.14818471147216278,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.polarizability.6s_2s1_2.aminigould2003_steck",
+   "row": "cs133.polarizability.6s_2s1_2.aminigould2003_steck",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "6S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.00024883184708812656,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.polarizability.6s_2s1_2.au.gregoire2015",
+   "row": "cs133.polarizability.6s_2s1_2.au.gregoire2015",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "6S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.polarizability.6s_2s1_2.gregoire2015",
+   "row": "cs133.polarizability.6s_2s1_2.gregoire2015",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "6S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.14818471147216278,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.polarizability.7s_2s1_2.bennett1999_quirk",
+   "row": "cs133.polarizability.7s_2s1_2.bennett1999_quirk",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "7S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.polarizability.7s_2s1_2.hoffnagle1981_quirk",
+   "row": "cs133.polarizability.7s_2s1_2.hoffnagle1981_quirk",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "7S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.polarizability.7s_2s1_2.quirk2024",
+   "row": "cs133.polarizability.7s_2s1_2.quirk2024",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "7S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.polarizability.7s_2s1_2.watts2769_quirk",
+   "row": "cs133.polarizability.7s_2s1_2.watts2769_quirk",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "7S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.quantum_defect.nd5_2.d0.deiglmayr2016",
+   "row": "cs133.quantum_defect.nd5_2.d0.deiglmayr2016",
+   "class": "ritz_coefficient",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.D5/2.0",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.quantum_defect.nd5_2.d2.deiglmayr2016",
+   "row": "cs133.quantum_defect.nd5_2.d2.deiglmayr2016",
+   "class": "ritz_coefficient",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.D5/2.1",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.quantum_defect.nd5_2.d4.deiglmayr2016",
+   "row": "cs133.quantum_defect.nd5_2.d4.deiglmayr2016",
+   "class": "ritz_coefficient",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.D5/2.2",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.quantum_defect.ns1_2.d0.deiglmayr2016",
+   "row": "cs133.quantum_defect.ns1_2.d0.deiglmayr2016",
+   "class": "ritz_coefficient",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.S1/2.0",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.quantum_defect.ns1_2.d2.deiglmayr2016",
+   "row": "cs133.quantum_defect.ns1_2.d2.deiglmayr2016",
+   "class": "ritz_coefficient",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.S1/2.1",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.quantum_defect.ns1_2.d4.deiglmayr2016",
+   "row": "cs133.quantum_defect.ns1_2.d4.deiglmayr2016",
+   "class": "ritz_coefficient",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.S1/2.2",
+   "sigma": null,
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.reduced_e1.6s_2s1_2-6p_2p1_2.patterson2015",
+   "row": "cs133.reduced_e1.6s_2s1_2-6p_2p1_2.patterson2015",
+   "class": "reduced_e1",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "6P1/2"
+   ],
+   "value": "reduced_e1_ea0",
+   "sigma": "uncertainty.reduced_e1_ea0_unc",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.reduced_e1.6s_2s1_2-6p_2p3_2.patterson2015",
+   "row": "cs133.reduced_e1.6s_2s1_2-6p_2p3_2.patterson2015",
+   "class": "reduced_e1",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "6P3/2"
+   ],
+   "value": "reduced_e1_ea0",
+   "sigma": "uncertainty.reduced_e1_ea0_unc",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.stark_polarizability.65s1_2.bai2020",
+   "row": "cs133.stark_polarizability.65s1_2.bai2020",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "133Cs",
+    "65S1/2"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.stark_polarizability.67s1_2.bai2020",
+   "row": "cs133.stark_polarizability.67s1_2.bai2020",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "133Cs",
+    "67S1/2"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.stark_polarizability.70s1_2.bai2020",
+   "row": "cs133.stark_polarizability.70s1_2.bai2020",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "133Cs",
+    "70S1/2"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.stark_polarizability.73s1_2.bai2020",
+   "row": "cs133.stark_polarizability.73s1_2.bai2020",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "133Cs",
+    "73S1/2"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.stark_polarizability.75s1_2.bai2020",
+   "row": "cs133.stark_polarizability.75s1_2.bai2020",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "133Cs",
+    "75S1/2"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 1.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.45p3_2-49s1_2.sassmannshausen2013.via_deiglmayr2016",
+   "row": "cs133.transition_frequency.45p3_2-49s1_2.sassmannshausen2013.via_deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "45P3/2",
+    "49S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.59p3_2-66d5_2.sassmannshausen2013.via_deiglmayr2016",
+   "row": "cs133.transition_frequency.59p3_2-66d5_2.sassmannshausen2013.via_deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "59P3/2",
+    "66D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.59p3_2-68s1_2.sassmannshausen2013.via_deiglmayr2016",
+   "row": "cs133.transition_frequency.59p3_2-68s1_2.sassmannshausen2013.via_deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "59P3/2",
+    "68S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.67p3_2-81s1_2.sassmannshausen2013.via_deiglmayr2016",
+   "row": "cs133.transition_frequency.67p3_2-81s1_2.sassmannshausen2013.via_deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "67P3/2",
+    "81S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-27p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-27p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "27P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-27p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-27p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "27P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-30p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-30p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "30P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-30p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-30p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "30P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-33p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-33p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "33P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-33p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-33p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "33P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-36p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-36p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "36P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-36p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-36p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "36P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-39p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-39p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "39P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-39p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-39p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "39P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-42p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-42p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "42P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-42p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-42p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "42P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-45p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-45p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "45P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-45p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-45p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "45P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-47p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-47p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "47P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-47p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-47p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "47P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-50p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-50p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "50P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-54p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-54p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "54P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-56p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-56p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "56P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-56p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-56p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "56P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-59p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-59p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "59P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-59p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-59p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "59P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-62p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-62p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "62P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-62p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-62p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "62P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-64p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-64p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "64P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-64p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-64p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "64P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-66p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-66p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "66P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-66p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-66p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "66P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-70p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-70p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "70P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-70p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-70p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "70P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-74p1_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-74p1_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "74P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2-74p3_2.deiglmayr2016",
+   "row": "cs133.transition_frequency.6s1_2-74p3_2.deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "74P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.gerginov2006",
+   "row": "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.gerginov2006",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "6P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.udem1999",
+   "row": "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.udem1999",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "6P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s_2s1_2-6p_2p3_2.udem2000",
+   "row": "cs133.transition_frequency.6s_2s1_2-6p_2p3_2.udem2000",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2",
+    "6P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "require_sigma": true
+  },
+  {
+   "id": "cs133.transition_frequency.72p3_2-90s1_2.sassmannshausen2013.via_deiglmayr2016",
+   "row": "cs133.transition_frequency.72p3_2-90s1_2.sassmannshausen2013.via_deiglmayr2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "72P3/2",
+    "90S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "require_sigma": true
+  }
+ ]
+}

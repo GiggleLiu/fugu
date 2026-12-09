@@ -1,0 +1,723 @@
+#!/usr/bin/env python3
+"""Generate ground-truth mappings from explicit state and convention rules."""
+
+import argparse
+from collections import defaultdict
+import json
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+ELEMENT = re.compile(r"[A-Z][a-z]?\+?")
+ORBITALS = "SPDFGHIK"
+UNCHANGED = 1.0
+HZ_PER_KHZ = 1_000
+HZ_PER_MHZ = 1_000_000
+HZ_PER_GHZ = 1_000_000_000
+HZ_PER_THZ = 1_000_000_000_000
+CM_PER_M = 100
+NM_PER_M = 1_000_000_000
+V_PER_KV = 1_000
+NS_PER_US = 1_000
+US_PER_S = 1_000_000
+ANGSTROM_M = 1e-10
+SPEED_OF_LIGHT_M_S = 299_792_458
+PLANCK_J_S = 6.626_070_15e-34
+ELEMENTARY_CHARGE_C = 1.602_176_634e-19
+A0_M = 5.291_772_109_03e-11
+POLARIZABILITY_AU_SI = 1.648_777_274_36e-41
+HZ_PER_WAVENUMBER = SPEED_OF_LIGHT_M_S * CM_PER_M
+FREQUENCY_HZ = {"Hz": 1, "kHz": HZ_PER_KHZ, "MHz": HZ_PER_MHZ,
+                "GHz": HZ_PER_GHZ, "THz": HZ_PER_THZ, "cm^-1": HZ_PER_WAVENUMBER}
+TIME_FROM_US = {
+    "ns": NS_PER_US, "us": UNCHANGED, "µs": UNCHANGED, "μs": UNCHANGED, "s": 1 / US_PER_S,
+}
+POL_FROM_AU = {
+    "a.u.": UNCHANGED, "a0^3": UNCHANGED,
+    "4 pi eps0 Angstrom^3": (A0_M / ANGSTROM_M) ** 3,
+    "4 pi eps0 x Angstrom^3": (A0_M / ANGSTROM_M) ** 3,
+    "h Hz/(V/cm)^2": POLARIZABILITY_AU_SI * CM_PER_M**2 / PLANCK_J_S,
+    "kHz (kV/cm)^-2": POLARIZABILITY_AU_SI * (CM_PER_M * V_PER_KV)**2 / (PLANCK_J_S * HZ_PER_KHZ),
+    "10^-39 C m^2/V": POLARIZABILITY_AU_SI / 1e-39,
+}
+STARK_FROM_MHZ = {
+    "h MHz/(V/cm)^2": UNCHANGED, "MHz/(V/cm)^2": UNCHANGED, "MHz cm^2 V^-2": UNCHANGED,
+    "h Hz/(V/cm)^2": HZ_PER_MHZ, "Hz/(V/cm)^2": HZ_PER_MHZ,
+    "MHz/(kV/cm)^2": V_PER_KV**2,
+}
+
+FINE_STRUCTURE = re.compile(r"(\d+)\s*(?:\^?2)?([spdfghik])(\d+)/2", re.I)
+DOUBLE_LABEL = re.compile(r"(\d+)([spdfghik])\s+2\2(\d+)/2", re.I)
+LS_STATE = re.compile(r"(\d+)\s*[sS](2|\d+[spdfghik])?\s+([13])([SPDFGHIK])(\d+)", re.I)
+FJ_STATE = re.compile(r"\|nu_Fc=(\d+(?:/2)?)=(\d+\.\d+), [Ll]=([0-7]), F=(\d+/2)>")
+LEVEL_SIGMA = "uncertainty.binding_energy_cm_unc"
+FREQUENCY_SIGMA = "uncertainty.frequency_ghz_unc"
+POL_SIGMA = "uncertainty.alpha_scalar_au_unc"
+
+
+class Unreviewed(Exception):
+    """The row and the CLI output need a convention or state check."""
+
+
+def metadata(row):
+    return " ".join(row.get(field) or "" for field in ("convention", "conditions", "note")).lower()
+
+
+def checked_scale(unit, scales):
+    if unit not in scales:
+        raise Unreviewed(f"Unit {unit!r} has no verified conversion for this output")
+    return scales[unit]
+
+
+def exact_state(label, family, nuclear_spin=0.0):
+    """Translate a fully specified fine-structure, LSJ, or upper-threshold FJ label."""
+    label = re.sub(r" \((?:hyperfine )?cent(?:er|re) of (?:gravity|mass)\)$", "", label)
+    if family != "divalent":
+        match = FINE_STRUCTURE.fullmatch(label) or DOUBLE_LABEL.fullmatch(label)
+        if match:
+            n, orbital, twice_j = match.groups()
+            if abs(int(twice_j) - 2 * ORBITALS.index(orbital.upper())) == 1:
+                return f"{n}{orbital.upper()}{twice_j}/2"
+        raise Unreviewed(f"State {label!r} needs an unambiguous fine-structure J and no resolved F")
+    match = FJ_STATE.fullmatch(label)
+    if match:
+        fc, nu, l, f = match.groups()
+        numerator, _, denominator = fc.partition("/")
+        if not nuclear_spin or int(numerator) / int(denominator or 1) != nuclear_spin + 0.5:
+            raise Unreviewed("The effective quantum number must use fugu's upper ionic hyperfine threshold")
+        # Integer-looking targets select the CLI's triplet branch rather than the nearest nu.
+        if abs(float(nu) - int(float(nu))) > 1e-6:
+            return f"{nu}_{ORBITALS[int(l)]}_F{f}"
+    match = LS_STATE.fullmatch(label)
+    if match:
+        core, valence, multiplicity, term, j = match.groups()
+        term = term.upper()
+        if valence == "2" and (multiplicity, term, j) == ("1", "S", "0"):
+            return f"{core}_1S0"
+        if valence and valence[-1].upper() == term:
+            n = valence[:-1]
+            spin = (int(multiplicity) - 1) // 2
+            l = ORBITALS.index(term)
+            if abs(l - spin) <= int(j) <= l + spin:
+                return f"{n}_{multiplicity}{term}{j}"
+    raise Unreviewed(f"State {label!r} needs a unique supported LSJ or upper-threshold (nu, L, F) label")
+
+
+def states(row, atom, count):
+    if len(row["states"]) != count:
+        raise Unreviewed(f"Need {count} explicitly identified state(s) for this output")
+    return [exact_state(label, atom["class"], atom["nuclear_spin_I"]) for label in row["states"]]
+
+
+def output(cmd, value, sigma=None):
+    return {"cmd": cmd, "value": value, "sigma": sigma}
+
+
+def mapping(cls, out, scale=UNCHANGED, **fields):
+    return {"class": cls, "basis": "fugu CLI model", **out, "scale": scale, **fields}
+
+
+def level_output(species, state, family, value=None, sigma=LEVEL_SIGMA):
+    return output(["level", species, state],
+                  value or ("energy_cm" if family == "divalent" else "binding_energy_cm"), sigma)
+
+
+def level_energy(row, atom):
+    """Compare ground-referenced divalent term values or positive one-valence binding energies.
+
+    Both CLI fields are in cm^-1; multiply by c in cm/s and divide by the target Hz prefix.
+    At fixed threshold the energy and binding-energy uncertainties have the same magnitude.
+    """
+    family = atom["class"]
+    state, = states(row, atom, 1)
+    meta = metadata(row)
+    if family == "divalent":
+        if not re.search(r"(?:above|relative to|referenced to) (?:the )?.*ground state|referenced to \d+s2 1s0", meta):
+            raise Unreviewed("Does the term value use the isotope's 1S0 ground state as its energy zero?")
+        if atom["nuclear_spin_I"] and "_F" not in state and "center of gravity" not in meta:
+            raise Unreviewed("Does the odd-isotope LSJ level denote a hyperfine centroid or a resolved F level?")
+    elif "binding energy" not in meta or "ionization limit" not in meta or "positive" not in meta:
+        raise Unreviewed("Does the value use positive binding energy with the ionization limit as zero?")
+    scale = HZ_PER_WAVENUMBER / checked_scale(row["unit"], FREQUENCY_HZ)
+    return mapping("level_energy", level_output(row["species"], state, family), scale)
+
+
+def transition_frequency(row, atom):
+    """Compare the full ordinary frequency interval, or the ordered final-minus-initial interval.
+
+    transition gives |nu| in GHz. Signed intervals use level differences in cm^-1 with the
+    same quadrature of level sigmas used by fugu transition. Binding energies reverse the
+    subtraction order. A table in 2π THz is already in THz when it explicitly gives omega/2π.
+    """
+    family = atom["class"]
+    first, second = states(row, atom, 2)
+    meta = metadata(row)
+    if first == second:
+        raise Unreviewed("The row lists the same state twice for a nonzero interval. Which endpoint is intended?")
+    if "initial state printed as" in meta and "caption" in meta:
+        raise Unreviewed("The initial state in the table conflicts with the caption. Which state is intended?")
+    unit = row["unit"]
+    if unit == "2π THz" and "the number is the transition frequency omega/2π" in meta:
+        unit = "THz"
+    if "half the frequency" in meta or "each of the two photons" in meta:
+        raise Unreviewed("Reference records a laser or microwave photon frequency, rather than the full interval")
+    if ("j = l+1/2 assumed" in meta or "fine structure beyond f not resolved" in meta) and any(
+        re.search(r"[GHIK][0-9]+/2$", x) for x in (first, second)
+    ):
+        raise Unreviewed("The printed J is assigned to unresolved high-L fine structure")
+    signed = ("states listed [i, f]" in meta or "final state lies below initial state" in meta
+              or "negative sign: final state lower" in meta)
+    centroid = re.search(r"cent(?:er|re) of (?:gravity|mass)|centroid|hyperfine-free", " ".join(row["states"]).lower() + " " + meta)
+    if atom["nuclear_spin_I"]:
+        if family != "divalent" and not centroid:
+            raise Unreviewed("Does the frequency join the hyperfine centres of gravity or specific F components?")
+        if family == "divalent" and not centroid and not both_terms_have_j_zero(first, second):
+            raise Unreviewed("Does the odd-isotope transition join LSJ centroids or resolved F levels?")
+    scale_hz = checked_scale(unit, FREQUENCY_HZ)
+    if signed:
+        lhs, rhs = (second, first) if family == "divalent" else (first, second)
+        return mapping("transition_frequency", level_output(row["species"], lhs, family),
+                       HZ_PER_WAVENUMBER / scale_hz,
+                       minus=level_output(row["species"], rhs, family))
+    return mapping("transition_frequency",
+                   output(["transition", row["species"], first, second], "frequency_ghz",
+                          FREQUENCY_SIGMA), HZ_PER_GHZ / scale_hz)
+
+
+def both_terms_have_j_zero(first, second):
+    return all(re.fullmatch(r"\d+_[13][SPDFGHIK]0", s) for s in (first, second))
+
+
+def reduced_e1(row, atom):
+    """Compare magnitudes of Wigner–Eckart reduced E1 elements in e a0 (1 dipole a.u.).
+
+    The accepted lifetime normalization divides |D|² by 2J_upper+1. A signed element
+    needs a shared phase convention. Steck's alternative normalization is distinct.
+    """
+    first, second = states(row, atom, 2)
+    convention = (row.get("convention") or "").lower()
+    if "steck normalization" in convention:
+        raise Unreviewed("Steck's reduced element has an extra 1/sqrt(2J+1) relative to the CLI convention")
+    if "sign as printed" in convention:
+        raise Unreviewed("The experiment and fugu do not specify a shared wavefunction phase")
+    if not any(x in convention for x in ("(2j+1)", "safronova convention", "|<lj||r||l'j'>|",
+                                         "reduced matrix element, atomic units")):
+        raise Unreviewed("Does the reduced radial element include the full Wigner–Eckart angular factor?")
+    scale = checked_scale(row["unit"], {"a.u.": UNCHANGED, "e a0": UNCHANGED, "a0": UNCHANGED})
+    return mapping("reduced_e1", output(["transition", row["species"], first, second],
+                   "reduced_e1_ea0", "uncertainty.reduced_e1_ea0_unc"), scale, abs=True)
+
+
+def lifetime(row, atom):
+    """Compare population lifetimes, converting µs to the reference time unit.
+
+    Radiative lifetime excludes BBR. Effective Rydberg depopulation includes bound–bound
+    transfer and direct BBR ionization, so select the total-with-PI output without a sigma.
+    """
+    state, = states(row, atom, 1)
+    meta = metadata(row)
+    conditions = (row.get("conditions") or "").lower()
+    if any(x in meta for x in ("solid neon", "photoionization from the trap", "ionizing collisions")):
+        raise Unreviewed("Does the measured decay include medium, trap or collisional loss absent in fugu?")
+    if "swap the" in meta and "labels" in meta:
+        raise Unreviewed("Did the source assign this lifetime to the J level in the row or to the swapped label?")
+    scale = checked_scale(row["unit"], TIME_FROM_US)
+    if "natural lifetime" in meta or "hyperfine-quenched lifetime" in meta:
+        if "hyperfine-quenched" in meta:
+            raise Unreviewed("The lifetime requires the odd-isotope hyperfine-induced clock decay channel")
+        temp = "0"
+    elif any(x in meta for x in ("cryostat", "cryogenic")):
+        raise Unreviewed("What blackbody temperature and spectral distribution did the atoms experience?")
+    elif "300 k" in meta and ("trap" not in conditions or "extrapolated to zero trap" in conditions):
+        temp = "300"
+    elif row["unit"] == "ns" and int(re.match(r"\d+", state)[0]) < 10 and (
+        not conditions or any(x in conditions for x in ("vapor cell", "mot", "atomic beam"))
+    ):
+        temp = "0"
+    else:
+        raise Unreviewed("Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?")
+    value = "tau_radiative_us" if temp == "0" else "tau_total_with_pi_us"
+    sigma = "uncertainty.tau_radiative_us_unc" if temp == "0" else None
+    return mapping("radiative_lifetime" if temp == "0" else "effective_lifetime",
+                   output(["lifetime", row["species"], state, "--temp", temp], value, sigma), scale)
+
+
+def ionization_energy(row, atom):
+    """Compare the catalog's first ionization threshold, from the ground-term centroid.
+
+    Ip_cm is in cm^-1. E = hc times wavenumber converts to eV; E/h converts to frequency.
+    The comparison audits a catalog input, with its published catalog uncertainty.
+    """
+    family = atom["class"]
+    if len(row["states"]) != 1:
+        raise Unreviewed("Need a single identified initial ground state or first ionization limit")
+    label = row["states"][0]
+    first_limit = re.fullmatch(r"\d+s 2S1/2 limit \([A-Z][a-z]?\+ ground state\)", label)
+    if not first_limit:
+        state = exact_state(label, family)
+        if not re.fullmatch(r"\d+(?:S1/2|_1S0)", state):
+            raise Unreviewed("Ip_cm is relative to the ground term, which this row does not identify")
+    meta = f"{label.lower()} {metadata(row)}"
+    if atom["nuclear_spin_I"] and not re.search(r"cent(?:er|re)[ -]of[ -](?:gravity|mass)|centroid", meta):
+        raise Unreviewed("Does the ionization limit start from the ground hyperfine centre of gravity?")
+    if not first_limit and not re.search(r"ground|cent(?:er|re)|ionization limit", meta):
+        raise Unreviewed("Does this threshold start from the ground state and terminate at the first ionic limit?")
+    scale = (HZ_PER_WAVENUMBER * PLANCK_J_S / ELEMENTARY_CHARGE_C if row["unit"] == "eV"
+             else HZ_PER_WAVENUMBER / checked_scale(row["unit"], FREQUENCY_HZ))
+    sigma = "Ip_cm.uncertainty" if "uncertainty" in atom["Ip_cm"] else None
+    return mapping("ionization_energy", output(["atom", "show", row["species"]], "Ip_cm.value", sigma),
+                   scale, basis="embedded catalog input")
+
+
+def quantum_defect(row, atom):
+    """Compare an explicitly identified dimensionless Ritz coefficient in the same expansion.
+
+    atom show prints the catalog coefficients in increasing even order. Its sigma_mu
+    describes the defect used by level propagation, without a coefficient-by-coefficient sigma.
+    """
+    if len(row["states"]) != 1:
+        raise Unreviewed("Need one specified series and Ritz coefficient")
+    label, = row["states"]
+    match = re.fullmatch(r"n([spdfghik]\d+/2) series \(delta_(\d+)\)", label, re.I)
+    if not match or int(match[2]) % 2:
+        raise Unreviewed("Does the reference name a definite fine-structure series and Ritz coefficient?")
+    series = match[1].upper()
+    order = int(match[2]) // 2
+    table = atom.get("quantum_defects") or {}
+    coeffs = table.get("series", {}).get(series, [])
+    if order >= len(coeffs):
+        raise Unreviewed("Does the catalog supply this Ritz coefficient for the stated fine-structure series?")
+    formula = re.sub(r"\s+", "", row.get("convention") or "").lower()
+    if "n-delta(n)" in formula:
+        convention = "iterative_n_star"
+    elif "n-delta0" in formula or "n-delta_0" in formula:
+        convention = "fixed_n_minus_delta0"
+    else:
+        raise Unreviewed("Does the Ritz denominator use the full defect or only delta0?")
+    catalog_convention = table.get("series_meta", {}).get(series, {}).get("convention", table["convention"])
+    if catalog_convention != convention:
+        raise Unreviewed("The reference and catalog use different denominators for the Ritz expansion")
+    scale = checked_scale(row["unit"], {"dimensionless": UNCHANGED, "": UNCHANGED})
+    out = output(["atom", "show", row["species"]], f"quantum_defects.series.{series}.{order}")
+    return mapping("ritz_coefficient", out, scale, basis="embedded catalog input")
+
+
+def polarizability(row, atom):
+    """Compare static scalar/tensor alpha in dipole atomic units or explicit SI forms.
+
+    1 a.u. = 4π epsilon_0 a0³. Alpha/h uses h and the electric-field unit squared.
+    For a clock differential alpha, subtract excited minus ground. CLI has no direct
+    differential sigma. For the tensor component it prints no sigma either.
+    """
+    family = atom["class"]
+    meta = metadata(row)
+    if "static" not in meta or "effective (adiabatic)" in meta:
+        raise Unreviewed("Need a static dipole component with a verified frequency and response convention")
+    scale = checked_scale(row["unit"], POL_FROM_AU)
+    species = row["species"]
+    if "differential static polarizability" in meta and family == "divalent":
+        first, second = states(row, atom, 2)
+        if not (first.endswith("_1S0") and second.endswith("_3P0")):
+            raise Unreviewed("pol only supports the ground and clock levels for divalent atoms")
+        return mapping("clock_polarizability", output(["pol", species, second], "alpha_scalar_au"),
+                       scale, minus=output(["pol", species, first], "alpha_scalar_au"))
+    state, = states(row, atom, 1)
+    if family == "divalent" and not state.endswith(("_1S0", "_3P0")):
+        raise Unreviewed("pol only supports the ground and clock levels for divalent atoms")
+    if "static tensor polarizability" in meta:
+        return mapping("tensor_polarizability", output(["pol", species, state], "alpha_tensor_au"),
+                       scale)
+    if "static scalar" not in meta:
+        raise Unreviewed("Does this reference describe the scalar, tensor, or a differential response?")
+    return mapping("scalar_polarizability", output(["pol", species, state], "alpha_scalar_au",
+                   POL_SIGMA), scale)
+
+
+def stark_polarizability(row, atom):
+    """Compare the E² coefficient alpha/h in Δnu = -alpha E²/(2h) for the named |m|.
+
+    Convert the output from MHz/(V/cm)² by frequency prefix and the squared field-unit
+    ratio. For J or F <= 1/2 the response is independent of |m| for a static field.
+    """
+    state, = states(row, atom, 1)
+    meta = metadata(row)
+    scale = checked_scale(row["unit"], STARK_FROM_MHZ)
+    if not any(x in meta for x in ("= -(1/2) alpha0 f^2", "= -1/2 alpha e^2")):
+        raise Unreviewed("Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?")
+    projection = re.search(r"\bm_([jf]) = (?:\+-)?(\d+(?:/2)?)\b", row.get("conditions") or "", re.I)
+    if projection:
+        numerator, _, denominator = projection[2].partition("/")
+        mj = str(float(numerator) / float(denominator)) if denominator else numerator
+    elif state.endswith(("_F1/2", "_1S0", "_3P0", "S1/2")):
+        mj = None
+    else:
+        raise Unreviewed("Does alpha denote a scalar average or the response of a specified |m| sublevel?")
+    cmd = ["stark", row["species"], state]
+    if mj is not None:
+        cmd += ["--mj", mj]
+    return mapping("stark_polarizability", output(cmd, "alpha_dc_mhz_per_vcm2",
+                   "uncertainty.alpha_dc_mhz_per_vcm2_unc"), scale)
+
+
+def g_factor(row, atom):
+    """Compare the dimensionless gJ/gF multiplying m mu_B B. Neither output has a g sigma."""
+    family = atom["class"]
+    state, = states(row, atom, 1)
+    meta = metadata(row)
+    if "g_i" in meta or row["unit"] not in (None, "", "dimensionless"):
+        raise Unreviewed("Does this row give electronic gJ or hyperfine gF, as opposed to nuclear gI or a frequency slope?")
+    if family == "divalent":
+        if "_F" in state and ("g_f" in meta or "m = m_f" in meta):
+            out = level_output(row["species"], state, family, "lande_gf", None)
+        elif "_F" not in state and ("g_j" in meta or "lande g factor" in meta):
+            out = level_output(row["species"], state, family, "lande_gj", None)
+        else:
+            raise Unreviewed("Which angular momentum, J or F, defines the measured g factor?")
+    elif "g_j" in meta:
+        out = output(["zeeman", row["species"], state], "lande_gj")
+    else:
+        raise Unreviewed("Does the reference use the same electronic gJ convention as zeeman?")
+    return mapping("lande_g_factor", out)
+
+
+def magic_wavelength(row, atom):
+    """Compare the E1 clock magic crossing. Frequency references use c/λ and any printed offset."""
+    first, second = states(row, atom, 2)
+    if not (first.endswith("_1S0") and second.endswith("_3P0")):
+        raise Unreviewed("Does this involve the 1S0–3P0 clock pair supported by tuneout?")
+    meta = metadata(row)
+    if "e1 magic frequency" not in meta and "vacuum wavelength" not in meta:
+        raise Unreviewed("Does the reference identify the same E1 clock crossing, with multipolar shifts separated and vacuum wavelength or optical frequency?")
+    if "not the pure e1" in meta:
+        raise Unreviewed("The measured linear light-shift zero includes multipolar terms")
+    cmd = ["tuneout", row["species"]]
+    out = output(cmd, "magic_wavelength_nm", "uncertainty.wavelength_nm_unc")
+    unit = row["unit"]
+    if unit == "nm":
+        return mapping("magic_wavelength", out)
+    offset = re.fullmatch(r"MHz, offset from ([\d ]+) MHz", unit or "")
+    hz = checked_scale("MHz" if offset else unit, FREQUENCY_HZ)
+    return mapping("magic_wavelength", out, SPEED_OF_LIGHT_M_S * NM_PER_M / hz,
+                   reciprocal=True, offset=int(offset[1].replace(" ", "")) if offset else 0)
+
+
+def tuneout_wavelength(row, atom):
+    """Compare the vacuum scalar ground-state zero between D1 and D2 for a stated F."""
+    if len(row["states"]) != 1:
+        raise Unreviewed("Need one ground hyperfine state for the scalar tune-out")
+    match = re.fullmatch(r"(.+?) \(?F=(\d+(?:/2)?)\)?", row["states"][0])
+    meta = metadata(row)
+    if not match or "vacuum wavelength" not in meta or "not stated" in meta:
+        raise Unreviewed("Need both a state label with F and a wavelength explicitly in vacuum")
+    if "scalar polarizability" not in meta or "between d1 and d2" not in meta:
+        raise Unreviewed("Is this the scalar D1–D2 zero with tensor, vector and applied-field shifts removed?")
+    state = exact_state(match[1], atom["class"])
+    scale = checked_scale(row["unit"], {"nm": UNCHANGED})
+    return mapping("tuneout_wavelength", output(["tuneout", row["species"], "--state",
+                   f"{state}_F{match[2]}"], "wavelength_nm", "uncertainty.wavelength_nm_unc"), scale)
+
+
+def decay_rate(row, atom):
+    """Compare a spontaneous Einstein A or sum of A's in s^-1, with no printed rate sigma."""
+    meta = metadata(row)
+    rate_unit = re.fullmatch(r"(?:(?:x)?10\^(-?\d+) )?s\^-1", row["unit"] or "")
+    if not rate_unit:
+        raise Unreviewed("Need an inverse-time unit and a spontaneous rate, not Γ/2π or a linewidth")
+    scale = 10.0 ** -int(rate_unit[1] or 0)
+    if len(row["states"]) == 1 and "total" in meta and ("spontaneous" in meta or "natural" in meta):
+        state, = states(row, atom, 1)
+        out = output(["lifetime", row["species"], state, "--temp", "0"], "rate_radiative_s_inv")
+    elif len(row["states"]) == 2 and ("einstein a" in meta or "a_{e->g_i}" in meta) and "m2" not in meta:
+        first, second = states(row, atom, 2)
+        out = output(["transition", row["species"], first, second], "einstein_a_s_inv")
+    else:
+        raise Unreviewed("Need a free-atom total spontaneous rate or an identified partial Einstein A multipole")
+    return mapping("decay_rate", out, scale)
+
+
+def forster_defect(row, atom):
+    """Compare |sum(E_final) - sum(E_initial)|/h at zero field, with fugu's defect sigma."""
+    if len(row["states"]) != 2 or "absolute value" not in metadata(row) or "zero applied field" not in metadata(row):
+        raise Unreviewed("Need both pair states and the absolute energy defect at zero applied field")
+    start, end = [[exact_state(x, atom["class"]) for x in s.split(" + ")] for s in row["states"]]
+    if len(start) != 2 or len(end) != 2 or start[0] != start[1]:
+        raise Unreviewed("Need an identical entrance pair and one specified exit channel")
+    # A zero-field term defect is independent of magnetic projections. The scanner visits
+    # exits in (L, J, n) order and keeps the first assignment of each homonuclear pair.
+    def channel_order(state):
+        n, orbital, twice_j = FINE_STRUCTURE.fullmatch(state).groups()
+        return ORBITALS.index(orbital), int(twice_j), int(n)
+
+    a, b = sorted(end, key=channel_order)
+    path = f"candidates[state_a={a}&state_b={b}].defect_zero_field_mhz"
+    out = output(["forster", row["species"], start[0]], path, "uncertainty.defect_mhz_unc")
+    scale = HZ_PER_MHZ / checked_scale(row["unit"], FREQUENCY_HZ)
+    return mapping("forster_defect", out, scale, abs=True)
+
+
+def c6(row, atom):
+    """Compare asymptotic C6/h for an explicitly identified pair geometry and projection."""
+    meta = metadata(row)
+    if "ground-state pair" in meta or "ground-state molecular" in meta:
+        raise Unreviewed("The row measures ground-state molecular dispersion, outside the Rydberg pair mapping")
+    if ("theta = 0" not in meta or "zero applied field" not in meta
+            or "v = c6/r^6" not in meta or len(row["states"]) != 1):
+        raise Unreviewed("Need the asymptotic pair C6 sign, zero-field conditions, interatomic angle and magnetic projections")
+    pair = re.fullmatch(r"(.+) m[Jj]=([\d/]+) \+ (.+) m[Jj]=([\d/]+)", row["states"][0])
+    if not pair:
+        raise Unreviewed("Does the measured C6 apply to the specific pair magnetic sublevels addressed by fugu?")
+    first, second = [exact_state(pair[i], atom["class"]) for i in (1, 3)]
+    def projection(text):
+        numerator, sep, denominator = text.partition("/")
+        return str(float(numerator) / float(denominator)) if sep else numerator
+
+    cmd = ["pair", row["species"], first, "--state2", second,
+           "--mj", projection(pair[2]), "--mj2", projection(pair[4])]
+    scale = checked_scale(row["unit"], {"GHz·µm^6": UNCHANGED, "GHz um^6": UNCHANGED})
+    return mapping("c6", output(cmd, "c6_ghz_um6", "uncertainty.c6_ghz_um6_unc"), scale)
+
+
+def wavelength_vacuum(row, atom):
+    """Compare the vacuum wavelength of the same full interval, in nm on both sides."""
+    frequency = transition_frequency({**row, "unit": "Hz"}, atom)
+    if frequency["cmd"][0] != "transition":
+        raise Unreviewed("Need a vacuum wavelength for a full ordinary transition interval")
+    return mapping("wavelength_vacuum", output(frequency["cmd"], "wavelength_nm",
+                   "uncertainty.wavelength_nm_unc"), checked_scale(row["unit"], {"nm": UNCHANGED}))
+
+
+def transition_energy(row, atom):
+    """Convert the full ordinary transition frequency to photon energy E = hν in eV."""
+    if "photon energy h nu" not in metadata(row):
+        raise Unreviewed("Does the reference energy correspond to a photon carrying the full level interval?")
+    checked_scale(row["unit"], {"eV": UNCHANGED})
+    entry = transition_frequency({**row, "unit": "Hz"}, atom)
+    entry["scale"] *= PLANCK_J_S / ELEMENTARY_CHARGE_C
+    return entry
+
+
+def vacuum_wavenumber(row, atom):
+    """Compare vacuum wavenumber ν/c in cm^-1 for the full ordinary transition frequency."""
+    if "nu/c" not in metadata(row):
+        raise Unreviewed("Does the reference wavenumber use ν/c rather than angular wave number or an air wavelength?")
+    checked_scale(row["unit"], {"cm^-1": UNCHANGED})
+    return transition_frequency(row, atom)
+
+
+COMMON = {rule.__name__: rule for rule in (
+    level_energy, transition_frequency, reduced_e1, lifetime, ionization_energy, polarizability,
+    stark_polarizability, g_factor, decay_rate, wavelength_vacuum,
+)}
+COMMON.update({"other:transition_energy": transition_energy, "other:wavenumber_vacuum": vacuum_wavenumber})
+ONE_VALENCE_RULES = {**COMMON, "tuneout_wavelength": tuneout_wavelength, "quantum_defect": quantum_defect,
+                    "forster_defect": forster_defect, "c6": c6}
+RULES = {
+    "alkali": ONE_VALENCE_RULES,
+    "ion": ONE_VALENCE_RULES,
+    "divalent": {**COMMON, "magic_wavelength": magic_wavelength,
+                 "other:magic_frequency": magic_wavelength, "c6": c6},
+}
+
+NOT_AVAILABLE = {
+    "hyperfine_constant": "No resolved electronic hyperfine A or B constants in the CLI outputs",
+    "isotope_shift": "No isotope-shift output with resolved hyperfine components and isotope sign",
+    "scattering_length": "No scattering calculation for the ground-state molecular potential",
+    "quantum_defect": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
+    "wavelength_air": "transition prints vacuum wavelength; no air-index model for the specified atmosphere",
+    "other:hyperfine_anomaly": "No hyperfine anomaly output",
+    "other:hyperfine_constant_C": "No magnetic-octupole hyperfine constant output",
+    "other:hyperfine_scaling_coefficient": "No fitted hyperfine scaling coefficient output",
+    "other:hyperpolarizability": "No lattice hyperpolarizability output",
+    "other:hyperpolarizability_fit_coefficient": "No thermally averaged lattice hyperpolarizability output",
+    "other:hyperpolarizability_shift_coefficient": "No two-photon lattice hyperpolarizability output",
+    "other:ice_light_shift_per_intensity": "No isolated-core excitation spectroscopy output",
+    "other:ice_resonance_offset": "No isolated-core autoionization frequency output",
+    "other:lattice_quenching_rate": "No lattice-induced quenching rate output",
+    "other:m1e2_light_shift_coefficient": "No M1/E2 differential lattice coefficient output",
+    "other:e2m1_polarizability": "No E2/M1 differential lattice polarizability output",
+    "other:m1e2_shift_coefficient": "No M1/E2 clock shift coefficient output",
+    "other:rydberg_collision_cross_section": "No Rydberg collisional cross section output",
+    "other:photoionization_rate": "lifetime prints BBR photoionization, no trap-laser photoionization rate",
+    "other:pair_resonance_detuning": "No photoassociation detuning for an optical macrodimer transition",
+    "other:fine_structure_expansion": "No fit of the pair of fine-structure Rydberg ladders to the source's interval expansion",
+    "other:light_shift_slope": "No lattice-recoil-normalized derivative of the differential light shift",
+    "other:operational_magic_offset": "No finite-depth operational magic frequency for the thermal lattice ensemble",
+    "other:magic_frequency_isotope_difference": "No isotope-resolved clock magic frequency difference",
+    "other:differential_light_shift_per_trap_depth": "No differential response for the specified sublevels and tweezer depth",
+    "other:vector_lightshift_coefficient": "No vector lattice-shift coefficient per recoil depth for the specified clock transition",
+    "other:tensor_lightshift_coefficient": "No tensor lattice-shift coefficient per recoil depth for the specified clock transition",
+    "other:core_transition_shift_vs_free_ion": "No core-embedded versus free-ion transition shift output",
+    "other:bbr_static_coefficient": "No differential blackbody clock shift coefficient",
+    "other:magic_angle": "No magic lattice polarization angle output",
+    "other:magic_polarization_angle": "No magic tweezer polarization angle output",
+    "other:magic_polarization_ellipticity": "No magic ellipticity output",
+    "other:reduced_m2": "transition supports electric E1 and E2; no magnetic M2 reduced element",
+}
+
+PENDING = {
+    "hyperfine_splitting": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
+    "c3": "Need to match exchange versus ordered-pair coupling, symmetrization, and the electric and magnetic fields",
+    "other:forster_field": "Need to match an isolated-channel zero of the Stark defect to the finite-R resonant pair measurement",
+    "other:blockade_radius": "Need the same finite-distance blockade criterion, angle and asymptotic C6 branch",
+    "other:stark_shift": "Need an exact CLI field grid point, resolved magnetic sublevel and its pointwise uncertainty",
+    "linewidth": "Need a free-atom natural linewidth with the stated FWHM and Γ versus Γ/2π normalization",
+    "other:level_separation": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
+    "other:polarizability_ratio": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
+    "other:tensor_polarizability": "Need the isotope and tensor response convention for a supported CLI state",
+    "other:line_strength_ratio": "Need the same reduced-element convention for both transitions and an uncertainty for their ratio",
+    "other:matrix_element_ratio": "Need the ordered transitions, common reduced-element phase convention and an uncertainty for the ratio",
+    "quantum_defect": "Need to match a state-specific defect or a named Ritz coefficient, its expansion denominator and its coefficient uncertainty",
+    "magic_wavelength": "Need the same pair of states, differential Stark zero and optical polarization; one-valence tuneout gives a single-state zero",
+    "other:magic_wavelength_frequency": "Need to establish the E1 clock crossing, isotope and branch rather than a sublevel-specific or multipolar crossing",
+    "other:tuneout_wavelength_frequency": "Need an isotope-specific single-state tune-out; divalent tuneout gives clock magic",
+    "other:fine_structure_interval": "Need the full interval between hyperfine centres of gravity",
+    "other:fine_structure_splitting": "Need the isotope and the full interval between hyperfine centres of gravity",
+    "other:diamagnetic_shift": "Need a differential quadratic coefficient for the named spin projections in the hyperfine Paschen–Back regime",
+    "other:linear_zeeman_coefficient": "Need the differential slope for the resolved magnetic sublevels and field regime",
+    "other:second_order_zeeman_coefficient": "Need the signed quadratic clock coefficient with hyperfine mixing and stated field units",
+    "other:dipolar_exchange_coupling": "Need the signed exchange Hamiltonian coefficient, pair geometry, and field conditions",
+    "other:dipolar_oscillation_frequency": "Need the same exchange oscillation definition, separation and field conditions",
+    "other:population_decay_time": "Need to distinguish initial-state depletion from decay of the entire interacting Rydberg population",
+    "other:hyperfine_shift": "Need the resolved component, centroid zero and signed shift convention",
+    "other:branching_ratio_lower_bound": "Need a measured branching fraction rather than a lower bound",
+    "other:rabi_frequency": "Need the same multipole, sublevel transition, beam geometry, and Ω versus Ω/2π definition",
+    "other:transition_dipole_moment": "Need a polarization-resolved isolated-core Rabi matrix element, with the same angular normalization",
+}
+
+
+def unavailable(quantity, atoms):
+    if quantity == "tuneout_wavelength" and atoms and all(a["class"] == "divalent" for a in atoms):
+        return "Divalent tuneout gives clock magic, with no single-state tune-out output"
+    if quantity == "quantum_defect" and any(a["class"] != "divalent" for a in atoms):
+        return None  # atom show has input Ritz coefficients, with conventions and sigmas still to verify
+    return NOT_AVAILABLE.get(quantity)
+
+
+def can_judge(row):
+    return row["sigma"] is not None and (
+        row["kind"] == "measured" or row["kind"] == "derived" and row["theory_input"] is False
+    )
+
+
+def frequency_table_key(row):
+    source = row.get("source", {})
+    table = source.get("locator", "").partition(",")[0]
+    if table.startswith("Table ") and source.get("identifier"):
+        return source["identifier"], table, row["species"], tuple(row["states"])
+    return None
+
+
+def source_needs_clarification(row):
+    return "do not use this row as a judge until the source is clarified" in metadata(row)
+
+
+def batch_levels(mappings, atoms):
+    """Use one series call for a group of states; series calls the same level solver."""
+    groups = defaultdict(list)
+    for entry in mappings:
+        for out in (entry, entry.get("minus")):
+            if not out or out["cmd"][0] != "level":
+                continue
+            _, species, state = out["cmd"]
+            match = re.fullmatch(r"(\d+)_([13])([SPDFGHIK])(\d+)", state)
+            if not match:
+                continue
+            n, mult, orbital, j = match.groups()
+            if atoms[species]["nuclear_spin_I"] and (mult, j) == ("1", "0"):
+                continue  # CLI series would select its odd-isotope FJ mode.
+            groups[species, str(ORBITALS.index(orbital)), str((int(mult) - 1) // 2), j].append((int(n), out))
+    for (species, l, spin, j), requests in groups.items():
+        ns = {n for n, _ in requests}
+        if len(ns) < 2:
+            continue
+        cmd = ["series", species, "--l", l, "--s", spin, "--j", j,
+               "--n-min", str(min(ns)), "--n-max", str(max(ns))]
+        for n, out in requests:
+            out["cmd"] = cmd
+            out["value"] = f"[n={n}].{out['value']}"
+            if out["sigma"]:
+                out["sigma"] = f"[n={n}].{out['sigma']}"
+
+
+def build(database, existing, atoms):
+    generated = []
+    # The explicit require_sigma marker identifies generated entries on subsequent runs.
+    handwritten = [entry for entry in existing.get("mappings", []) if not entry.get("require_sigma")]
+    skip = existing.get("skip", {})
+    covered = {e["row"] for e in handwritten} | skip.keys()
+    pending = defaultdict(list)
+    flagged_frequencies = {}
+    for row in database["rows"]:
+        if can_judge(row) and row["id"] not in covered:
+            pending[row["quantity"]].append(row)
+        if row["quantity"] == "transition_frequency" and source_needs_clarification(row):
+            key = frequency_table_key(row)
+            if key is not None:
+                flagged_frequencies[key] = row["id"]
+
+    not_available = dict(existing.get("not_available", {}))
+    unreviewed = {}
+    for quantity, rows in sorted(pending.items()):
+        reason = unavailable(quantity, [atoms[r["species"]] for r in rows if r["species"] in atoms])
+        if reason:
+            not_available.setdefault(quantity, reason)
+        if quantity in not_available:
+            continue
+        for row in sorted(rows, key=lambda r: r["id"]):
+            atom = atoms.get(row["species"])
+            try:
+                if source_needs_clarification(row):
+                    raise Unreviewed("The reference note asks which source value is correct before judging")
+                if quantity in ("other:transition_energy", "other:wavenumber_vacuum"):
+                    frequency = flagged_frequencies.get(frequency_table_key(row))
+                    if frequency:
+                        raise Unreviewed(f"The conversion uses flagged frequency {frequency}; which source value is correct?")
+                if not atom:
+                    raise Unreviewed(f"Isotope/species {row['species']!r} is unspecified or absent from the fugu catalog")
+                rule = RULES[atom["class"]].get(quantity)
+                if rule is None:
+                    raise Unreviewed(PENDING.get(quantity, f"Need to identify the fugu output and verify its {quantity} convention"))
+                entry = rule(row, atom)
+            except Unreviewed as exc:
+                unreviewed[row["id"]] = str(exc)
+            else:
+                generated.append({"id": row["id"], "row": row["id"], **entry, "judge": True,
+                                  "require_sigma": True})
+
+    batch_levels(generated, atoms)
+    return {
+        **existing,
+        "schema_version": 1, "element": database["element"],
+        "ground_truth": f"{database['element']}.json",
+        "not_available": dict(sorted(not_available.items())),
+        "skip": skip, "unreviewed": dict(sorted(unreviewed.items())),
+        "mappings": handwritten + sorted(generated, key=lambda e: e["id"]),
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("element", help="Element file stem, for example Rb or Sr+")
+    element = parser.parse_args().element
+    if not ELEMENT.fullmatch(element):
+        parser.error(f"invalid element file stem: {element!r}")
+    directory = ROOT / "benchmarks" / "ground_truth"
+    database = json.loads((directory / f"{element}.json").read_text(encoding="utf-8"))
+    if database["element"] != element:
+        parser.error("database element differs from its filename")
+    path = directory / f"{element}.fugu.json"
+    existing = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    catalog = json.loads((ROOT / "atoms" / "index.json").read_text(encoding="utf-8"))["species"]
+    species_in_database = {row["species"] for row in database["rows"]}
+    atoms = {}
+    for atom in catalog:
+        species = atom["species"]
+        if species in species_in_database:
+            details = json.loads((ROOT / "atoms" / f"{species}.json").read_text(encoding="utf-8"))
+            atoms[species] = {**details, **atom, "Ip_cm": details["Ip_cm"]}
+    result = build(database, existing, atoms)
+    path.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

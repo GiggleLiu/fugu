@@ -123,9 +123,17 @@ kind `derived` with `theory_input: false`. The test rejects an ineligible judge.
 
 ```text
 calc   = scale * fugu value (after subtraction, division, or absolute value)
-s_calc = |scale| * fugu sigma (0 when the error bar is absent)
+s_calc = |scale| * fugu sigma
 pull   = (calc - ref) / sqrt(s_calc^2 + s_ref^2). Pass when |pull| <= 3.0.
 ```
+
+Regenerate mappings for one element with `python3 tools/ground_truth_map.py EL`.
+Generated mappings set `require_sigma: true`. A missing calculated uncertainty gives
+`no_answer` with the calculated value retained when available and null for its sigma and
+pull. The original handwritten Sr mappings retain their established scoring.
+For optical frequency references, the generator can convert a vacuum wavelength by
+`scale / wavelength - offset`, with `scale` based on the speed of light and `offset`
+from the reference's printed unit. The uncertainty uses the derivative of that conversion.
 
 The optional `unreviewed` object maps each pending row ID to a reason. The scorecard counts
 these rows as not yet mapped. A row in `unreviewed` must be outside the mappings, `skip`,

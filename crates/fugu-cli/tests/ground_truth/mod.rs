@@ -50,7 +50,7 @@ struct ReferenceRow {
     id: String,
     value: f64,
     sigma: Option<f64>,
-    unit: String,
+    unit: Option<String>,
     printed: String,
     kind: String,
     quantity: String,
@@ -96,6 +96,12 @@ struct Mapping {
     scale: f64,
     #[serde(default)]
     abs: bool,
+    #[serde(default)]
+    require_sigma: bool,
+    #[serde(default)]
+    reciprocal: bool,
+    #[serde(default)]
+    offset: f64,
     minus: Option<Output>,
     divide_by: Option<String>,
 }
@@ -108,7 +114,11 @@ struct Output {
 }
 
 fn required_key<'a>(json: &'a Value, key: &str, path: &str) -> Result<&'a Value, String> {
-    json.get(key).ok_or_else(|| format!("missing key {key:?} in path {path:?}"))
+    let value = match json {
+        Value::Array(items) => key.parse::<usize>().ok().and_then(|index| items.get(index)),
+        _ => json.get(key),
+    };
+    value.ok_or_else(|| format!("missing key {key:?} in path {path:?}"))
 }
 
 pub fn lookup<'a>(json: &'a Value, path: &str) -> Result<Option<&'a Value>, String> {
@@ -118,19 +128,33 @@ pub fn lookup<'a>(json: &'a Value, path: &str) -> Result<Option<&'a Value>, Stri
             current = required_key(current, segment, path)?;
             continue;
         };
-        let (field, expected) = filter
+        let selectors = filter
             .strip_suffix(']')
-            .and_then(|filter| filter.split_once('='))
-            .ok_or_else(|| format!("invalid filter in path {path:?}"))?;
-        let array = required_key(current, key, path)?
+            .ok_or_else(|| format!("invalid filter in path {path:?}"))?
+            .split('&')
+            .map(|clause| {
+                clause.split_once('=').ok_or_else(|| format!("invalid filter in path {path:?}"))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let source = if key.is_empty() { current } else { required_key(current, key, path)? };
+        let array = source
             .as_array()
             .ok_or_else(|| format!("expected an array at {key:?} in path {path:?}"))?;
         let mut matched = None;
-        for item in array {
-            if required_key(item, field, path)?.as_str() == Some(expected) {
-                matched = Some(item);
-                break;
+        'items: for item in array {
+            for &(field, expected) in &selectors {
+                let value = required_key(item, field, path)?;
+                let matches = match value {
+                    Value::String(s) => s == expected,
+                    Value::Number(n) => n.to_string() == expected,
+                    _ => false,
+                };
+                if !matches {
+                    continue 'items;
+                }
             }
+            matched = Some(item);
+            break;
         }
         let Some(item) = matched else { return Ok(None) };
         current = item;
@@ -240,7 +264,7 @@ where
         status: if mapping.judge { Status::NoAnswer } else { Status::Info },
         message: None,
     };
-    let (mut value, sigma) = match (primary, minus) {
+    let (mut value, mut sigma) = match (primary, minus) {
         (Answer::NoAnswer(message), _) | (_, Some(Answer::NoAnswer(message))) => {
             score.message = Some(message);
             return Ok(score);
@@ -252,6 +276,7 @@ where
         ) => {
             let sigma = match (sigma, other_sigma) {
                 (Some(a), Some(b)) => Some(a.hypot(b)),
+                _ if mapping.require_sigma => None,
                 (a, b) => a.or(b),
             };
             ((value - other) / divisor, sigma)
@@ -260,12 +285,24 @@ where
     if mapping.abs {
         value = value.abs();
     }
-    let calc = mapping.scale * value;
+    if mapping.reciprocal {
+        if value <= 0.0 {
+            score.message = Some("reciprocal conversion requires a positive value".into());
+            return Ok(score);
+        }
+        sigma = sigma.map(|sigma| sigma / value.powi(2));
+        value = value.recip();
+    }
+    let calc = mapping.scale * value - mapping.offset;
+    score.calc = Some(calc);
+    score.no_error_bar = sigma.is_none();
+    if mapping.require_sigma && score.no_error_bar {
+        score.message = Some("fugu did not report an uncertainty for this quantity".into());
+        return Ok(score);
+    }
     let s_calc = mapping.scale.abs() * sigma.unwrap_or(0.0);
     let combined_sigma = s_calc.hypot(score.s_ref);
-    score.calc = Some(calc);
     score.s_calc = Some(s_calc);
-    score.no_error_bar = sigma.is_none();
     // An informational row can have no uncertainty on either side.
     score.pull = (combined_sigma > 0.0).then(|| (calc - score.reference) / combined_sigma);
     if let (true, Some(pull)) = (mapping.judge, score.pull) {
@@ -431,7 +468,8 @@ pub fn render_scorecard(ground_truth: &Value, mapping: &Value, scores: &[Score])
                     } else {
                         six_significant_digits(score.s_calc.expect("missing calculated sigma"))
                     };
-                    format!("{} ± {sigma} {}", six_significant_digits(calc), row.unit)
+                    let unit = row.unit.as_deref().unwrap_or_default();
+                    format!("{} ± {sigma} {unit}", six_significant_digits(calc))
                 },
             );
             let deviation = score.calc.filter(|_| score.reference != 0.0).map_or_else(

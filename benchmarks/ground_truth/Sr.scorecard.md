@@ -1,4 +1,4 @@
-45 judged: 30 pass, 12 fail, 3 no answer. 16 shown for information. 303 not yet mapped.
+84 judged: 47 pass, 12 fail, 25 no answer. 16 shown for information. 345 not yet mapped.
 
 ## catalog_input
 
@@ -20,6 +20,29 @@
 | Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status |
 | --- | --- | --- | ---: | ---: | --- | --- |
 | pol.clock_differential_static | 247.374(7) a.u. | 238.753 ± 11.3750 a.u. | -3.48492% | -0.757872 | model | pass |
+
+## effective_lifetime
+
+| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| sr88.lifetime.5s10p_1p1.grafstrom1983 | 92(5) ns | 250.461 ± none ns | 172.241% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s13d_1d2.grafstrom1983 | 410(20) ns | 1195.81 ± none ns | 191.661% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s14d_1d2.grafstrom1983 | 408(12) ns | 1634.08 ± none ns | 300.510% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s14d_3d2.grafstrom1983 | 247(8) ns | 457.814 ± none ns | 85.3500% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s15d_1d2.grafstrom1983 | 340(10) ns | 2055.33 ± none ns | 504.509% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s15d_3d2.grafstrom1983 | 282(11) ns | 829.718 ± none ns | 194.226% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s15s_1s0.grafstrom1983 | 1145(57) ns | 1443.99 ± none ns | 26.1128% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s16d_1d2.grafstrom1983 | 365(15) ns | 2011.82 ± none ns | 451.184% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s16d_3d2.grafstrom1983 | 286(9) ns | 2635.54 ± none ns | 821.516% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s16s_1s0.grafstrom1983 | 1424(72) ns | 1811.70 ± none ns | 27.2264% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s17d_1d2.grafstrom1983 | 517(16) ns | 4303.86 ± none ns | 732.468% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s17d_3d2.grafstrom1983 | 319(15) ns | 6501.50 ± none ns | 1938.09% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s18d_1d2.grafstrom1983 | 640(16) ns | 6250.82 ± none ns | 876.690% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s19d_1d2.grafstrom1983 | 738(37) ns | 8195.01 ± none ns | 1010.44% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s20d_1d2.grafstrom1983 | 866(40) ns | 9830.15 ± none ns | 1035.12% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s21d_1d2.grafstrom1983 | 1023(51) ns | 11249.3 ± none ns | 999.634% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s22d_1d2.grafstrom1983 | 1190(60) ns | 12561.0 ± none ns | 955.542% | n/a | fugu CLI model | no_answer |
+| sr88.lifetime.5s7f_1f3.grafstrom1983 | 126(5) ns | 48.7871 ± none ns | -61.2801% | n/a | fugu CLI model | no_answer |
 
 ## low_decay
 
@@ -77,6 +100,7 @@
 | magic.813.ci | 813.427373(96) nm | 814.366 ± 3.25746 nm | 0.115399% | 0.288166 | model | pass |
 | magic.813.ci_zero_shot | 813.427373(96) nm | 817.222 ± 7.35500 nm | 0.466555% | 0.515988 | model | pass |
 | magic.813.default | 813.427373(96) nm | 813.423 ± 0.0100000 nm | -0.000597174% | -0.485735 | embedded_table | pass |
+| sr87.other.magic_frequency_e1.ushijima2018 | 368 554 465.1(1.0) MHz | 3.68557e8 ± 4530.94 MHz | 0.000652715% | 0.530930 | fugu CLI model | pass |
 
 ## rydberg_level
 
@@ -106,6 +130,31 @@
 | rydberg_lifetime.35_3S1 | 7.5(44) us | 21.8209 ± 0.913734 us | 190.945% | 3.18676 | model | info |
 | rydberg_lifetime.84Sr.38_3S1 | 21(1) us | 27.5220 ± 1.13264 us | 31.0570% | 4.31656 | model | fail |
 
+## transition_frequency
+
+| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| sr88.other_transition_energy.5s2_1s0-5s5p_1p1 | 2.6902662(12) eV | 2.69027 ± 5.26313e-7 eV | -3.79717e-5% | -0.779595 | fugu CLI model | pass |
+| sr88.other_transition_energy.5s2_1s0-5s5p_3p0 | 1.7751446488980402(4) eV | 1.77514 ± 5.26313e-7 eV | -1.12336e-6% | -0.0378887 | fugu CLI model | pass |
+| sr88.other_transition_energy.5s2_1s0-5s5p_3p1 | 1.79830875068(4) eV | 1.79831 ± 5.26313e-7 eV | -2.92432e-5% | -0.999183 | fugu CLI model | pass |
+| sr88.other_transition_energy.5s2_1s0-5s5p_3p2 | 1.847184573571(8) eV | 1.84718 ± 5.26313e-7 eV | -2.24084e-5% | -0.786462 | fugu CLI model | pass |
+| sr88.other_transition_energy.5s5p_3p0-5s6s_3s1 | 1.825205603(3) eV | 1.82520 ± 5.26313e-7 eV | -6.78317e-5% | -2.35231 | fugu CLI model | pass |
+| sr88.other_transition_energy.5s5p_3p1-5s6s_3s1 | 1.802041505(2) eV | 1.80204 ± 5.26313e-7 eV | -4.08375e-5% | -1.39823 | fugu CLI model | pass |
+| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_1p1 | 21698.460(9) cm^-1 | 21698.5 ± 0.00424500 cm^-1 | -3.68690e-5% | -0.803949 | fugu CLI model | pass |
+| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p0 | 14317.507160837482(3) cm^-1 | 14317.5 ± 0.00424500 cm^-1 | -1.12336e-6% | -0.0378887 | fugu CLI model | pass |
+| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p1 | 14504.3382415(3) cm^-1 | 14504.3 ± 0.00424500 cm^-1 | -2.92430e-5% | -0.999176 | fugu CLI model | pass |
+| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p2 | 14898.54833853(7) cm^-1 | 14898.5 ± 0.00424500 cm^-1 | -2.24084e-5% | -0.786462 | fugu CLI model | pass |
+| sr88.other_wavenumber_vacuum.5s5p_3p0-5s6s_3s1 | 14721.27599(2) cm^-1 | 14721.3 ± 0.00424500 cm^-1 | -6.78610e-5% | -2.35333 | fugu CLI model | pass |
+| sr88.other_wavenumber_vacuum.5s5p_3p1-5s6s_3s1 | 14534.444933(17) cm^-1 | 14534.4 ± 0.00424500 cm^-1 | -4.08203e-5% | -1.39763 | fugu CLI model | pass |
+| sr88.transition_frequency.5s123f_1f3-5s126d_1d2.fields2021 | 2486.8 MHz | n/a | n/a | n/a | fugu CLI model | no_answer |
+| sr88.transition_frequency.5s125p_1p1-5s125f_1f3.fields2021 | 9216.5 MHz | 9217.04 ± 127.262 MHz | 0.00583046% | 0.00422238 | fugu CLI model | pass |
+| sr88.transition_frequency.5s137f_1f3-5s141d_1d2.fields2021 | 4297.0 MHz | n/a | n/a | n/a | fugu CLI model | no_answer |
+| sr88.transition_frequency.5s137p_1p1-5s137f_1f3.fields2021 | 6979.0 MHz | 6979.78 ± 127.262 MHz | 0.0112379% | 0.00616262 | fugu CLI model | pass |
+| sr88.transition_frequency.5s148f_1f3-5s152d_1d2.fields2021 | 3412.0 MHz | n/a | n/a | n/a | fugu CLI model | no_answer |
+| sr88.transition_frequency.5s150p_1p1-5s150f_1f3.fields2021 | 5302.5 MHz | 5303.26 ± 127.262 MHz | 0.0143113% | 0.00596277 | fugu CLI model | pass |
+| sr88.transition_frequency.5s160f_1f3-5s164d_1d2.fields2021 | 2704.0 MHz | n/a | n/a | n/a | fugu CLI model | no_answer |
+| sr88.transition_frequency.5s160p_1p1-5s160f_1f3.fields2021 | 4361.0 MHz | 4361.90 ± 127.262 MHz | 0.0207163% | 0.00709883 | fugu CLI model | pass |
+
 ## Coverage
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
@@ -121,7 +170,7 @@
 | ionization_energy | 3 | 2 | 1 |  |
 | isotope_shift | 44 | 0 | 0 | fugu has no isotope-shift output on this branch |
 | level_energy | 233 | 14 | 0 |  |
-| lifetime | 41 | 12 | 4 |  |
+| lifetime | 41 | 30 | 4 |  |
 | linewidth | 8 | 0 | 0 | follows from the lifetime row |
 | magic_wavelength | 11 | 1 | 10 |  |
 | mass | 2 | 0 | 0 | input data, not a fugu output |
@@ -130,32 +179,32 @@
 | other:autoionization_rate_scaled | 8 | 0 | 0 |  |
 | other:autoionization_width_n_exponent | 1 | 0 | 0 |  |
 | other:bbr_dynamic_coefficient | 2 | 0 | 0 |  |
-| other:bbr_static_coefficient | 1 | 0 | 0 |  |
+| other:bbr_static_coefficient | 1 | 0 | 0 | No differential blackbody clock shift coefficient |
 | other:boiling_point | 2 | 0 | 0 |  |
 | other:branching_ratio_lower_bound | 2 | 0 | 0 |  |
 | other:c10 | 2 | 0 | 0 |  |
 | other:c8 | 1 | 0 | 0 |  |
 | other:clock_light_shift_coefficient | 0 | 0 | 0 |  |
 | other:clock_rabi_constant | 0 | 0 | 0 |  |
-| other:core_transition_shift_vs_free_ion | 1 | 0 | 0 |  |
+| other:core_transition_shift_vs_free_ion | 1 | 0 | 0 | No core-embedded versus free-ion transition shift output |
 | other:decay_rate_times_branching | 1 | 0 | 0 |  |
 | other:density | 1 | 0 | 0 |  |
 | other:diamagnetic_shift_coefficient | 1 | 0 | 0 |  |
-| other:differential_light_shift_per_trap_depth | 2 | 0 | 0 |  |
+| other:differential_light_shift_per_trap_depth | 2 | 0 | 0 | No differential response for the specified sublevels and tweezer depth |
 | other:dissociation_energy_D0 | 1 | 0 | 0 |  |
 | other:doppler_shift_recoil | 7 | 0 | 0 |  |
-| other:e2m1_polarizability | 1 | 0 | 0 |  |
+| other:e2m1_polarizability | 1 | 0 | 0 | No E2/M1 differential lattice polarizability output |
 | other:effective_lifetime | 1 | 0 | 0 |  |
 | other:electron_spin_g_factor | 1 | 0 | 0 |  |
 | other:hyperfine_shift | 2 | 0 | 0 |  |
-| other:hyperpolarizability | 1 | 0 | 0 |  |
-| other:hyperpolarizability_shift_coefficient | 2 | 0 | 0 |  |
+| other:hyperpolarizability | 1 | 0 | 0 | No lattice hyperpolarizability output |
+| other:hyperpolarizability_shift_coefficient | 2 | 0 | 0 | No two-photon lattice hyperpolarizability output |
 | other:level_separation | 47 | 0 | 0 |  |
-| other:m1e2_shift_coefficient | 1 | 0 | 0 |  |
-| other:magic_angle | 4 | 0 | 0 |  |
-| other:magic_frequency | 1 | 0 | 0 |  |
-| other:magic_polarization_angle | 1 | 0 | 0 |  |
-| other:magic_polarization_ellipticity | 1 | 0 | 0 |  |
+| other:m1e2_shift_coefficient | 1 | 0 | 0 | No M1/E2 clock shift coefficient output |
+| other:magic_angle | 4 | 0 | 0 | No magic lattice polarization angle output |
+| other:magic_frequency | 1 | 1 | 0 |  |
+| other:magic_polarization_angle | 1 | 0 | 0 | No magic tweezer polarization angle output |
+| other:magic_polarization_ellipticity | 1 | 0 | 0 | No magic ellipticity output |
 | other:magic_wavelength_frequency | 10 | 0 | 0 |  |
 | other:melting_point | 2 | 0 | 0 |  |
 | other:molar_heat_capacity | 1 | 0 | 0 |  |
@@ -163,23 +212,23 @@
 | other:orbital_g_factor | 1 | 0 | 0 |  |
 | other:quadratic_zeeman_coefficient | 0 | 0 | 0 |  |
 | other:rabi_frequency | 7 | 0 | 0 |  |
-| other:reduced_m2 | 1 | 0 | 0 |  |
+| other:reduced_m2 | 1 | 0 | 0 | transition supports electric E1 and E2; no magnetic M2 reduced element |
 | other:resonant_cross_section | 2 | 0 | 0 |  |
 | other:singlet_triplet_mixing_coefficient | 0 | 0 | 0 |  |
 | other:specific_heat_capacity | 1 | 0 | 0 |  |
-| other:tensor_lightshift_coefficient | 2 | 0 | 0 |  |
-| other:transition_energy | 7 | 0 | 0 |  |
+| other:tensor_lightshift_coefficient | 2 | 0 | 0 | No tensor lattice-shift coefficient per recoil depth for the specified clock transition |
+| other:transition_energy | 7 | 6 | 0 |  |
 | other:tuneout_wavelength_frequency | 1 | 0 | 0 |  |
 | other:vapor_pressure | 2 | 0 | 0 |  |
-| other:vector_lightshift_coefficient | 1 | 0 | 0 |  |
-| other:wavenumber_vacuum | 7 | 0 | 0 |  |
+| other:vector_lightshift_coefficient | 1 | 0 | 0 | No vector lattice-shift coefficient per recoil depth for the specified clock transition |
+| other:wavenumber_vacuum | 7 | 6 | 0 |  |
 | polarizability | 7 | 1 | 1 |  |
 | quantum_defect | 93 | 0 | 0 | fugu prints a defect per level, not Rydberg-Ritz coefficients; the level-energy rows test the same data |
 | recoil | 21 | 0 | 0 | kinematic value that follows from mass and frequency |
 | reduced_e1 | 5 | 5 | 0 |  |
 | saturation_intensity | 2 | 0 | 0 | follows from the lifetime row |
 | scattering_length | 24 | 0 | 0 | outside fugu's scope |
-| transition_frequency | 89 | 16 | 2 |  |
+| transition_frequency | 89 | 24 | 2 |  |
 | tuneout_wavelength | 4 | 0 | 0 | fugu has no tune-out output for divalent atoms |
 | wavelength_air | 7 | 0 | 0 | follows from the transition-frequency row |
 | wavelength_vacuum | 7 | 0 | 0 | follows from the transition-frequency row |

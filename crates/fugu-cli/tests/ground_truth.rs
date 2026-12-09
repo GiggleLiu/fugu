@@ -144,7 +144,8 @@ fn ground_truth_failing_sets_match_open_failures() {
         if let Some(element) = name.strip_suffix(".fugu.json") {
             mappings.insert(element.to_owned());
         } else if let Some(element) = name.strip_suffix(".json") {
-            if matches!(element.as_bytes(), [b'A'..=b'Z'] | [b'A'..=b'Z', b'a'..=b'z']) {
+            let symbol = element.strip_suffix('+').unwrap_or(element);
+            if matches!(symbol.as_bytes(), [b'A'..=b'Z'] | [b'A'..=b'Z', b'a'..=b'z']) {
                 databases.insert(element.to_owned());
             }
         }
@@ -326,6 +327,59 @@ fn missing_sigma_counts_as_zero_and_is_flagged() {
     assert_eq!(score.s_calc, Some(0.0));
     assert_eq!(score.pull, Some(2.0));
     assert_eq!(score.status, Status::Pass);
+}
+
+#[test]
+fn required_sigma_preserves_the_value_but_never_scores_without_its_error_bar() {
+    let (_, mut mapping) = fixtures();
+    mapping["mappings"][0]["require_sigma"] = json!(true);
+    for path in [json!("uncertainty.tau_unc"), Value::Null] {
+        mapping["mappings"][0]["sigma"] = path;
+        let score = score_one(&mapping, json!({"tau": 14, "uncertainty": {"tau_unc": null}}));
+        assert_eq!(score.status, Status::NoAnswer);
+        assert_eq!(score.calc, Some(14.0));
+        assert_eq!(score.s_calc, None);
+        assert_eq!(score.pull, None);
+        assert!(score.no_error_bar);
+    }
+    mapping["mappings"][0]["sigma"] = json!("uncertainty.tau_unc");
+    let score = score_one(&mapping, json!({"tau": 14, "uncertainty": {"tau_unc": 0}}));
+    assert_eq!(score.status, Status::Fail);
+    assert_eq!(score.pull, Some(4.0));
+}
+
+#[test]
+fn can_select_a_series_level_and_both_forster_channel_states() {
+    let series = json!([{"n": 20, "energy_cm": 100}, {"n": 21, "energy_cm": 102}]);
+    assert_eq!(lookup(&series, "0.energy_cm").unwrap(), Some(&json!(100)));
+    assert_eq!(lookup(&series, "[n=21].energy_cm").unwrap(), Some(&json!(102)));
+    assert_eq!(lookup(&series, "[n=22].energy_cm").unwrap(), None);
+    let scan = json!({"candidates": [
+        {"state_a": "43P3/2", "state_b": "39F5/2", "defect": 10},
+        {"state_a": "43P3/2", "state_b": "39F7/2", "defect": 12}
+    ]});
+    assert_eq!(
+        lookup(&scan, "candidates[state_a=43P3/2&state_b=39F7/2].defect").unwrap(),
+        Some(&json!(12))
+    );
+}
+
+#[test]
+fn reciprocal_conversion_uses_the_wavelength_sigma_and_printed_frequency_offset() {
+    let (mut reference, mut mapping) = fixtures();
+    reference["rows"][0]["unit"] = Value::Null;
+    mapping["mappings"][0]["scale"] = json!(40000);
+    mapping["mappings"][0]["offset"] = json!(1989);
+    mapping["mappings"][0]["reciprocal"] = json!(true);
+    let scores = score_all(&reference, &mapping, &mut |_| {
+        Ok(json!({"tau": 20, "uncertainty": {"tau_unc": 0.02}}))
+    })
+    .unwrap();
+    let score = &scores[0];
+    assert_eq!(score.calc, Some(11.0));
+    assert_eq!(score.s_calc, Some(2.0));
+    assert_eq!(score.pull, Some(1.0 / 5.0_f64.sqrt()));
+    assert!(render_scorecard(&reference, &mapping, &scores).contains("11.0000 ± 2.00000 |"));
 }
 
 #[test]
