@@ -3,14 +3,14 @@
 //! is solved by GMRES; its 3p2h and 4p3h components follow from the driven
 //! closed-core amplitudes at each frequency.
 
-use super::coupled::Overlaps;
-use super::products::{Expansion, HExterior};
+use super::field_products::{self, FieldProducts};
+use super::ham_products::{EaHProduct, EaHRows, LinearMap};
 use super::{EaHamiltonian, EaRankOne, EaRoot};
 use crate::constants::omega_au_to_wavelength_nm;
 use crate::dcb::bspline::l_from_kappa;
 use crate::dcb::cc::{curvature, dipole, solver, EeResponse};
 use anyhow::{bail, ensure, Result};
-use std::cell::RefCell;
+use std::rc::Rc;
 
 /// Dynamic responses in atomic units at the same frequency.
 #[derive(Clone, Copy, Debug)]
@@ -30,17 +30,16 @@ pub struct EaTuneOut {
 
 struct Channel<'a> {
     sector: EaHamiltonian<'a>,
-    basis: Vec<Expansion>,
     drive: Vec<f64>,
     deexcitation: Vec<f64>,
-    dipole_tail: Expansion,
+    source_h: LinearMap,
+    mixed_h: LinearMap,
+    field: FieldProducts,
     scalar_weight: f64,
 }
 
 struct Direction {
-    // P and Q pieces of X R, with X = -(A-ω)^-1 D.
-    projected: Expansion,
-    exterior: Expansion,
+    projected: Vec<f64>,
     source: Vec<f64>,
     // u = r + P X R, the EA part of the physical first derivative.
     driven: Vec<f64>,
@@ -56,9 +55,8 @@ struct CoreAdjoint {
 }
 
 impl CoreAdjoint {
-    fn new(core: &EeResponse<'_>, h_tail: &Expansion, right: &Expansion) -> Result<Self> {
+    fn new(core: &EeResponse<'_>, gradient: Vec<f64>) -> Result<Self> {
         let (even, odd) = (&core.even.inner, &core.odd.inner);
-        let gradient = h_tail.gradient(even, right);
         let z = super::adjoint(even, &gradient)?;
         let (_, left) = dipole::vectors(even, odd, &z);
         let (_, reference) = dipole::vectors(even, odd, &vec![0.; z.len()]);
@@ -69,17 +67,11 @@ impl CoreAdjoint {
     /// In fixed coordinates the SD projection of XY is already present in
     /// the second derivative of the wavefunction. Remove it from the T''
     /// coefficient eliminated by the scalar adjoint.
-    fn second(
-        &self,
-        ee: &EeResponse<'_>,
-        x: &[f64],
-        y: &[f64],
-        fields: &[Expansion; 2],
-    ) -> Result<f64> {
+    fn second(&self, ee: &EeResponse<'_>, x: &[f64], y: &[f64]) -> Result<f64> {
         let (even, odd) = (&ee.even.inner, &ee.odd.inner);
         let field: f64 =
             self.dipole.iter().zip(x.iter().zip(y)).map(|(d, (a, b))| d * (a + b)).sum();
-        let xy = fields[0].product(&fields[1], 0, 4..=4).sd(even);
+        let xy = field_products::sd(even, odd, x, y);
         Ok(field + curvature::correction(even, odd, &self.z, x, y)?
             - solver::dot(&self.gradient, &xy))
     }
@@ -92,11 +84,7 @@ pub struct EaElectric<'s, 'a> {
     root: &'s EaRoot,
     core: EeResponse<'a>,
     adjoint: CoreAdjoint,
-    right: Expansion,
-    h_tail: Expansion,
     channels: Vec<Channel<'a>>,
-    exterior_h: HExterior<'s, 'a>,
-    angular: RefCell<Overlaps>,
 }
 
 impl<'s, 'a> EaElectric<'s, 'a> {
@@ -104,11 +92,11 @@ impl<'s, 'a> EaElectric<'s, 'a> {
         ground.check_root(root)?;
         let h = &ground.hbar;
         let core = EeResponse::from_hbar(h.clone())?;
-        let left = Expansion::ea(ground, &root.left);
-        let right = Expansion::ea(ground, &root.right);
-        let exterior_h = HExterior::new(h);
-        let h_tail = exterior_h.apply(&left);
-        let adjoint = CoreAdjoint::new(&core, &h_tail, &right)?;
+        let vertices = Rc::new(EaHRows::new(h));
+        let gradient =
+            EaHProduct::with_rows(ground, &core.even.inner, ground, &root.right, vertices.clone())
+                .gradient(&root.left);
+        let adjoint = CoreAdjoint::new(&core, gradient)?;
         let mut channels = Vec::new();
         let z = &h.cs.z_e1;
         let abs = ground.kappa.abs();
@@ -133,34 +121,30 @@ impl<'s, 'a> EaElectric<'s, 'a> {
                 .into_iter()
                 .map(|v| v * out_factor)
                 .collect();
-            let dipole_tail = left.d_tail(h, 2 * kappa.abs() - 1, z);
-            let basis = Expansion::basis_ea(&sector);
+            let odd = &core.odd.inner;
+            let source_h =
+                EaHProduct::with_rows(&sector, odd, ground, &root.right, vertices.clone())
+                    .into_drive();
+            let mixed_h = EaHProduct::with_rows(ground, odd, &sector, &[], vertices.clone())
+                .into_ket(&root.left);
+            let field = FieldProducts::new(ground, &root.left, &sector, odd, &root.right);
             // A full sum over the substates of the initial shell gives
             // (2Jw+1)/(3(2Jv+1)). Divide out the squared component coupling
             // already present in the two directed longitudinal vertices.
             let (jv, jw) = (2 * abs - 1, 2 * kappa.abs() - 1);
-            let coupling = super::products::longitudinal(2, jv, jw);
+            let coupling = super::longitudinal(2, jv, jw);
             let scalar_weight = f64::from(jw + 1) / (3. * f64::from(jv + 1) * coupling.powi(2));
             channels.push(Channel {
                 sector,
-                basis,
                 drive,
                 deexcitation,
-                dipole_tail,
+                source_h,
+                mixed_h,
+                field,
                 scalar_weight,
             });
         }
-        Ok(Self {
-            ground,
-            root,
-            core,
-            right,
-            h_tail,
-            channels,
-            adjoint,
-            exterior_h,
-            angular: RefCell::default(),
-        })
+        Ok(Self { ground, root, core, adjoint, channels })
     }
 
     /// Frequency-dependent polarizability including both signs of the real
@@ -182,11 +166,8 @@ impl<'s, 'a> EaElectric<'s, 'a> {
         let core = self.core.polarizability_from_amplitudes(&plus, &minus)?;
         plus.iter_mut().for_each(|v| *v = -*v);
         minus.iter_mut().for_each(|v| *v = -*v);
-        let fields = [
-            Expansion::core(&self.core.odd.inner, &plus),
-            Expansion::core(&self.core.odd.inner, &minus),
-        ];
-        let mut second = self.adjoint.second(&self.core, &plus, &minus, &fields)?;
+        let fields = [&plus[..], &minus[..]];
+        let mut second = self.adjoint.second(&self.core, &plus, &minus)?;
         for channel in &self.channels {
             second += self.channel_second(channel, &fields, omega, &mut observe)?;
         }
@@ -197,33 +178,30 @@ impl<'s, 'a> EaElectric<'s, 'a> {
     fn channel_second(
         &self,
         channel: &Channel<'a>,
-        fields: &[Expansion; 2],
+        fields: &[&[f64]; 2],
         omega: f64,
         observe: &mut impl FnMut(&EaHamiltonian<'_>, &[f64], &[f64], [f64; 3]),
     ) -> Result<f64> {
         let w = &channel.sector;
-        let mut angular = self.angular.borrow_mut();
-        let mut dot = |a: &Expansion, b: &Expansion| a.contract(b, &mut angular);
-        let j = 2 * w.kappa.abs() - 1;
         let directions = if omega == 0. { 1 } else { 2 };
-        let mut responses: Vec<Direction> = fields
+        let mut responses: Vec<_> = fields
             .iter()
             .take(directions)
-            .map(|x| Direction {
-                projected: x.product(&self.right, j, 3..=3),
-                exterior: x.product(&self.right, j, 5..=7),
-                source: channel.drive.iter().map(|v| -v).collect(),
-                driven: Vec::new(),
+            .map(|x| {
+                let projected = field_products::projected(
+                    w,
+                    &self.core.odd.inner,
+                    x,
+                    self.ground,
+                    &self.root.right,
+                );
+                let mut source = channel.source_h.apply(x);
+                for (s, &d) in source.iter_mut().zip(&channel.drive) {
+                    *s = -(*s + d);
+                }
+                Direction { projected, source, driven: Vec::new() }
             })
             .collect();
-        // Stream one radial bra at a time. Both signed drives reuse its
-        // higher-excitation tail without storing an EA-by-exterior matrix.
-        for (row, e) in channel.basis.iter().enumerate() {
-            let tail = self.exterior_h.apply(e);
-            for r in &mut responses {
-                r.source[row] -= dot(&tail, &r.exterior);
-            }
-        }
         for (response, shift) in responses.iter_mut().zip([omega, -omega]) {
             let e = self.root.energy + shift;
             let diag: Vec<_> = w.diagonal.iter().map(|d| d - e).collect();
@@ -235,20 +213,16 @@ impl<'s, 'a> EaElectric<'s, 'a> {
                 y
             })?;
         }
-        let jv = 2 * self.ground.kappa.abs() - 1;
         let mut result = 0.;
         for (k, r) in responses.iter().enumerate() {
-            let other = &fields[1 - k];
-            let u = Expansion::ea(w, &r.driven);
+            let other = fields[1 - k];
             let pole = solver::dot(&channel.deexcitation, &r.driven);
-            let exterior_dipole = dot(&channel.dipole_tail, &r.exterior);
-            // Differentiate exp(ΔT)R at zero output frequency. Symmetrizing
-            // X+ X- gives one half of X_opposite (Q-P) X_same per direction
-            // after expressing the first derivatives in the fixed coordinates u.
-            let mixed = dot(&self.h_tail, &other.product(&u, jv, 5..=7))
-                + 0.5
-                    * (dot(&self.h_tail, &other.product(&r.exterior, jv, 5..=7))
-                        - dot(&self.h_tail, &other.product(&r.projected, jv, 5..=7)));
+            let exterior_dipole = channel.field.dipole(fields[k]);
+            // The first derivative in fixed coordinates contains P X R.
+            // Subtract its share of the symmetrized second derivative.
+            let h = channel.mixed_h.apply(other);
+            let mixed = solver::dot(&h, &r.driven)
+                + 0.5 * (channel.field.mixed(fields[k], other) - solver::dot(&h, &r.projected));
             observe(w, &r.source, &r.driven, [pole, exterior_dipole, mixed]);
             result += pole + exterior_dipole + mixed;
         }

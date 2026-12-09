@@ -141,10 +141,13 @@ fn radial_ea_response_point() -> Result<()> {
             "EA valence residual {:e}",
             val.final_residual
         );
+        let left_start = Instant::now();
         let root = sector.root(&val)?;
+        let left_seconds = left_start.elapsed().as_secs_f64();
         record(
             "ea_root",
-            json!({"kappa":k,"energy_Ha":root.energy,"left_residual":root.residual,"right_residual":root.right_residual}),
+            json!({"kappa":k,"energy_Ha":root.energy,"left_seconds":left_seconds,
+            "left_residual":root.residual,"right_residual":root.right_residual}),
         );
         let t = Instant::now();
         std::hint::black_box(sector.apply(&root.right));

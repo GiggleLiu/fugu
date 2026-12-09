@@ -39,10 +39,10 @@ pub struct EaRankOne {
 // Recouple [x (a i)₁]J to [(x a)p i]J. The closed-core single used by
 // right_singles is a component of a rank-one vector, O_ai / sqrt(3).
 #[derive(Default)]
-struct Creation(HashMap<[usize; 5], f64>);
+pub(super) struct Creation(HashMap<[usize; 5], f64>);
 
 impl Creation {
-    fn element(
+    pub(super) fn element(
         &mut self,
         cs: &CoulombSpace,
         total: f64,

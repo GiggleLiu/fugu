@@ -5,13 +5,36 @@ pub use hamiltonian::{EaHamiltonian, EaRoot};
 pub use operator::EaRankOne;
 #[cfg(test)]
 pub(in crate::dcb) mod benchmarks;
-mod coupled;
-mod products;
+mod field_products;
+mod ham_products;
+mod panels;
 
-use self::products::{longitudinal, Expansion};
+use super::tensor::phase;
 use super::{dipole, sector_2p2h::Sector, solver};
 use crate::dcb::bspline::j_from_kappa;
 use anyhow::{ensure, Result};
+
+// Coefficient for coupling the longitudinal component of a tensor to the
+// standard EA component. Arguments and output use doubled angular momenta.
+fn longitudinal(k: i32, j: i32, out: i32) -> f64 {
+    if k == 0 {
+        return if j == out { 1. } else { 0. };
+    }
+    if k != 2 {
+        return 0.;
+    }
+    if j == 2 && out == 0 {
+        return -1. / 3f64.sqrt();
+    }
+    let jf = 0.5 * f64::from(j);
+    let v = match out - j {
+        0 if j > 0 => 0.5 / (jf * (jf + 1.)).sqrt(),
+        2 => (((jf + 1.).powi(2) - 0.25) / ((jf + 1.) * (2. * jf + 1.))).sqrt(),
+        -2 if j >= 3 => -((jf * jf - 0.25) / (jf * (2. * jf + 1.))).sqrt(),
+        _ => return 0.,
+    };
+    phase(1. + 0.5 * f64::from(j - out)) * v
+}
 
 fn component(bra: i32, ket: i32) -> f64 {
     let (jb, jk) = (j_from_kappa(bra), j_from_kappa(ket));
@@ -46,8 +69,7 @@ impl EaHamiltonian<'_> {
     fn energy_gradient(&self, root: &EaRoot, sector: &Sector<'_>) -> Vec<f64> {
         // In an eigenstate the two projected terms of [Hbar, X] cancel.
         // The surviving bra lies in the 3p2h and 4p3h spaces.
-        let tail = Expansion::ea(self, &root.left).h_tail(&self.hbar);
-        tail.gradient(sector, &Expansion::ea(self, &root.right))
+        ham_products::EaHProduct::new(self, sector, self, &root.right).gradient(&root.left)
     }
 
     /// Relaxed Hellmann-Feynman moment for an even-parity rank-one field.
@@ -83,3 +105,10 @@ impl EaHamiltonian<'_> {
 
 mod electric;
 pub use electric::{EaElectric, EaPolarizability, EaTuneOut};
+
+#[cfg(test)]
+mod coupled;
+#[cfg(test)]
+mod crosscheck;
+#[cfg(test)]
+mod products;
