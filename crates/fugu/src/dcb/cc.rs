@@ -3,6 +3,7 @@
 mod basis;
 mod curvature;
 mod dipole;
+pub mod ea;
 mod ee;
 mod hbar;
 mod ladders;

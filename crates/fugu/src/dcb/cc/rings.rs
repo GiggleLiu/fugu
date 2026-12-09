@@ -2,9 +2,10 @@
 //! is the spectator column of a dense multiply by the converged ring vertex.
 
 use super::basis::Basis;
+use super::ea::hamiltonian::EaPair;
 use super::hbar::RadialHBar;
 use super::tensor::{hat, pair_norm, phase};
-use crate::angular::wigner9j;
+use crate::angular::{wigner6j, wigner9j};
 use crate::linalg::{matmul, matmul_tr_a};
 use colmat::Mat;
 #[cfg(not(target_arch = "wasm32"))]
@@ -22,14 +23,15 @@ struct RingBlock {
     columns: Vec<Vec<Leg>>,
 }
 
+type Columns<S> = BTreeMap<(usize, usize), BTreeMap<S, Vec<Leg>>>;
+
 pub(super) struct Rings(Vec<RingBlock>);
 
 impl Rings {
     pub(super) fn new(h: &RadialHBar<'_>, basis: &Basis) -> Self {
         let cs = h.cs;
         let nv = cs.virt_indices.len();
-        let mut blocks =
-            BTreeMap::<(usize, usize), BTreeMap<(usize, usize, usize), Vec<Leg>>>::new();
+        let mut blocks = Columns::new();
         let mut angular = HashMap::new();
         let k = basis.k;
         for (index, d) in basis.doubles.iter().enumerate() {
@@ -70,6 +72,49 @@ impl Rings {
                 }
             }
         }
+        Self::from_columns(blocks)
+    }
+
+    /// Recouple (ab)J, i to spectator a and particle-hole pair (bi)k.
+    /// The same leg is used on both sides of the directional ring matrix.
+    pub(super) fn attachment(h: &RadialHBar<'_>, pairs: &[EaPair], jv: f64) -> Self {
+        let cs = h.cs;
+        let nv = cs.virt_indices.len();
+        let mut blocks = Columns::new();
+        let mut angular = HashMap::new();
+        for (index, &d) in pairs.iter().enumerate() {
+            let jp = d.jp as f64;
+            let ji = cs.orbs[d.i].j;
+            let sign = phase(jp + ji - jv + 1.);
+            let swap = -phase(cs.orbs[d.a].j + cs.orbs[d.b].j - jp);
+            for (a, b, exchange) in [(d.a, d.b, 1.), (d.b, d.a, swap)] {
+                let [ja, jb] = [a, b].map(|p| cs.orbs[p].j);
+                let par = (cs.orbs[b].l + cs.orbs[d.i].l) % 2;
+                let lo = (jb - ji).abs().max((ja - jv).abs()) as usize;
+                let hi = (jb + ji).min(ja + jv) as usize;
+                for k in lo..=hi {
+                    let key = ([ja, jb, ji].map(|j| (2. * j) as usize), d.jp, k);
+                    let recouple = *angular.entry(key).or_insert_with(|| {
+                        let k = k as f64;
+                        phase(jb + jv + jp + k) * hat(jp) * hat(k) * wigner6j(ja, jb, jp, ji, jv, k)
+                    });
+                    if recouple != 0. {
+                        let ph = &h.core.hbar.w_ph_bar[k][par];
+                        let row = ph.row_of()[h.pos[d.i] * nv + h.pos[b]];
+                        let weight = pair_norm(a, b) * exchange * sign * recouple;
+                        blocks.entry((k, par)).or_default().entry(a).or_default().push(Leg {
+                            index,
+                            row,
+                            weight,
+                        });
+                    }
+                }
+            }
+        }
+        Self::from_columns(blocks)
+    }
+
+    fn from_columns<S>(blocks: Columns<S>) -> Self {
         Self(
             blocks
                 .into_iter()

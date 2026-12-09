@@ -3,7 +3,9 @@
 use super::mixed::Vertices;
 use super::{basis::Basis, ladders::Ladders};
 use crate::dcb::all_order::{CcsdCore, CoulombSpace};
+use anyhow::{ensure, Result};
 use colmat::Mat;
+use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 pub(super) struct RadialHBar<'a> {
@@ -12,9 +14,33 @@ pub(super) struct RadialHBar<'a> {
     pub(super) ladders: Arc<Ladders<'a>>,
     pub(super) mixed: Arc<Vertices<'a>>,
     pub(super) pos: Vec<usize>,
+    pub(super) key: u64,
 }
 
 impl<'a> RadialHBar<'a> {
+    pub(super) fn checked(cs: &'a CoulombSpace, core: &'a CcsdCore) -> Result<Arc<Self>> {
+        let (nc, nv) = (cs.core_indices.len(), cs.virt_indices.len());
+        ensure!(nc > 0 && nv > 0, "empty active occupied or virtual space");
+        let t = &core.core.t2;
+        ensure!(
+            t.n_v == nv
+                && t.n_h1 == nc
+                && t.n_h2 == nc
+                && t.k_max == cs.k_max
+                && core.core.t1.len() == nc * nv,
+            "CCSD amplitude dimensions differ from orbital space"
+        );
+        ensure!(
+            core.is_converged() && core.e_corr_core_au.is_finite(),
+            "response requires a converged CCSD reference"
+        );
+        ensure!(
+            core.hbar.reference_key == cs.reference_key(),
+            "CCSD amplitudes belong to a different orbital space or Hamiltonian"
+        );
+        Ok(Arc::new(Self::new(cs, core)))
+    }
+
     pub(super) fn new(cs: &'a CoulombSpace, core: &'a CcsdCore) -> Self {
         let mut pos = vec![usize::MAX; cs.orbs.len()];
         for ids in [&cs.core_indices, &cs.virt_indices] {
@@ -24,7 +50,12 @@ impl<'a> RadialHBar<'a> {
         }
         let ladders = Arc::new(Ladders::new(cs, core));
         let mixed = Arc::new(Vertices::new(cs, core, ladders.clone()));
-        Self { cs, core, pos, ladders, mixed }
+        let mut key = std::collections::hash_map::DefaultHasher::new();
+        core.hbar.reference_key.hash(&mut key);
+        for x in core.core.t1.iter().chain(&core.core.t2.data) {
+            x.to_bits().hash(&mut key);
+        }
+        Self { cs, core, pos, ladders, mixed, key: key.finish() }
     }
 
     pub(super) fn f(&self, p: usize, q: usize) -> f64 {

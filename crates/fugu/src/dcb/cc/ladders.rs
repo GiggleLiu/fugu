@@ -459,6 +459,34 @@ impl<'a> Ladders<'a> {
         ps * hs * if t { c.t[(p, h)] } else { c.oovv[(h, p)] }
     }
 
+    /// Channel, pair row and number of normalized particle pairs in the channel.
+    pub(super) fn particle_row(&self, rank: usize, a: usize, b: usize) -> (usize, usize, usize) {
+        let channel = self.channel(rank, a, b);
+        let pp = &self.channels[channel].particles;
+        let (row, _) = pp.locate(self.cs, &self.pos, a, b).expect("allowed particle pair");
+        (channel, row, pp.ids.len())
+    }
+
+    /// Add the dressed particle ladder and both virtual Fock lines, with
+    /// independent spectator columns shared by neutral and attachment sectors.
+    pub(super) fn particle_action(
+        &self,
+        channel: usize,
+        x: &Mat<f64>,
+        y: &mut Mat<f64>,
+        transpose: bool,
+    ) {
+        let p = &self.channels[channel];
+        if transpose {
+            matmul_tr_a_add(y, 1.0, &p.oovv, &matmul_tr_a(&p.t, x));
+        } else {
+            matmul_add(y, 1.0, &p.t, &matmul(&p.oovv, x));
+        }
+        for start in (0..x.ncols()).step_by(8) {
+            self.virtual_ladder(p, x, y, start, 8.min(x.ncols() - start), transpose);
+        }
+    }
+
     pub(crate) fn plan(&self, basis: &Basis) -> LadderPlan {
         let mut channels = BTreeMap::<(usize, usize), Vec<(usize, usize, usize)>>::new();
         for (idx, d) in basis.doubles.iter().enumerate() {
@@ -491,15 +519,7 @@ impl<'a> Ladders<'a> {
                     x[(row, col)] = input[idx];
                 }
                 let mut y = if transpose { matmul_tr_b(&x, &h.hh) } else { matmul(&x, &h.hh) };
-                if transpose {
-                    matmul_tr_a_add(&mut y, 1.0, &p.oovv, &matmul_tr_a(&p.t, &x));
-                } else {
-                    matmul_add(&mut y, 1.0, &p.t, &matmul(&p.oovv, &x));
-                }
-                for start in (0..n).step_by(8) {
-                    let count = 8.min(n - start);
-                    self.virtual_ladder(p, &x, &mut y, start, count, transpose);
-                }
+                self.particle_action(panel.p, &x, &mut y, transpose);
                 y
             })
             .collect();

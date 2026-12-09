@@ -1,7 +1,7 @@
 //! Uncoupled CCSD in an electric field. Both orbital parities enter the amplitude
 //! equations. A common zero-field Jacobian preconditions the independent solves.
 
-use super::{bare_matrix, determinants, inner, mul_vec};
+use super::{bare_matrix, determinants, inner, mul_vec, normal_hamiltonian};
 use crate::dcb::all_order::CoulombSpace;
 use crate::dcb::slater_oracle::{Oracle, Term};
 use crate::linalg::LuFactor;
@@ -10,6 +10,8 @@ use colmat::{Col, Mat};
 /// One excitation operator, normalized so that its action on the reference
 /// produces the corresponding canonical determinant with positive coefficient.
 struct ExcitationString {
+    term: Term,
+    phase: f64,
     row: usize,
     links: Vec<(usize, usize, f64)>,
 }
@@ -48,12 +50,12 @@ impl FieldProblem {
                     Some((dets.binary_search(&bra).unwrap(), j, phase * sgn))
                 })
                 .collect();
-            strings.push(ExcitationString { row, links });
+            strings.push(ExcitationString { term: op, phase, row, links });
         }
         Self {
             reference,
             strings,
-            h: bare_matrix(&dets, &dets, &o.hn, o.constant),
+            h: normal_hamiltonian(cs, o, &dets),
             d: bare_matrix(&dets, &dets, d, 0.0),
             electrons: o.core.len(),
         }
@@ -162,4 +164,12 @@ pub(super) fn polarizability(cs: &CoulombSpace, o: &Oracle, d: &[(Term, f64)]) -
             / h.powi(2)
     };
     (estimate(0.0004), estimate(0.0003))
+}
+
+/// Independent determinant CCSD ground amplitudes, in canonical electron-string order.
+pub(super) fn zero_field_cluster(cs: &CoulombSpace, o: &Oracle) -> Vec<(Term, f64)> {
+    let problem = FieldProblem::new(cs, o, &[]);
+    let start = vec![0.0; problem.strings.len()];
+    let (t, _) = problem.solve(&start, 0.0, &problem.jacobian(&start));
+    problem.strings.iter().zip(t).map(|(s, t)| (s.term, s.phase * t)).collect()
 }

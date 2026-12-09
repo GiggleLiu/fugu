@@ -2,7 +2,11 @@
 //! All one-body coefficients use the reduced Wigner–Eckart convention.
 
 use super::tensor::{lift, phase};
-use super::{basis::Double, sector_2p2h::Sector};
+use super::{
+    basis::{Basis, Double, Single},
+    hbar::RadialHBar,
+    sector_2p2h::Sector,
+};
 use crate::angular::wigner9j;
 use crate::dcb::all_order::{CcsdCore, CoulombSpace};
 use colmat::Mat;
@@ -26,9 +30,10 @@ fn legs(
     [(a, b, first), (b, a, exchange)].into_iter().take(if equal { 1 } else { 2 })
 }
 
-fn dressed(cs: &CoulombSpace, cc: &CcsdCore) -> Mat<f64> {
+pub(super) fn dressed(cs: &CoulombSpace, cc: &CcsdCore, reduced: &[f64]) -> Mat<f64> {
     let n = cs.orbs.len();
-    let d = Mat::from_fn(n, n, |p, q| cs.z_e1(p, q));
+    assert_eq!(reduced.len(), n * n);
+    let d = Mat::from_fn(n, n, |p, q| reduced[p * n + q]);
     let mut ket = d.clone();
     let nv = cs.virt_indices.len();
     for (ir, &i) in cs.core_indices.iter().enumerate() {
@@ -129,9 +134,45 @@ fn density(cs: &CoulombSpace, groups: &Groups) -> Mat<f64> {
 }
 
 pub(super) fn vectors(even: &Sector<'_>, odd: &Sector<'_>, lambda: &[f64]) -> (Vec<f64>, Vec<f64>) {
+    let z = dressed(even.space(), even.core(), &even.space().z_e1);
+    vectors_with(even, odd, lambda, &z)
+}
+
+/// Single-excitation part of the similarity-transformed rank-one tensor on the reference.
+pub(super) fn right_singles(h: &RadialHBar<'_>, singles: &[Single], z: &Mat<f64>) -> Vec<f64> {
+    let scalar = Basis::new(h.cs, 0, 0);
+    singles_with(h, singles, &scalar.doubles, z)
+}
+
+fn singles_with(
+    h: &RadialHBar<'_>,
+    singles: &[Single],
+    doubles: &[Double],
+    z: &Mat<f64>,
+) -> Vec<f64> {
+    let cs = h.cs;
+    let mut angular = Angular::default();
+    let index: HashMap<_, _> = singles.iter().enumerate().map(|(n, s)| ((s.i, s.a), n)).collect();
+    let mut drive: Vec<_> = singles.iter().map(|s| z[(s.a, s.i)] / hat(1)).collect();
+    for d in doubles {
+        let t = hat(d.jp) * h.ladders.t2(d.jp, d.a, d.b, d.i, d.j);
+        angular.wedge(cs, d, 1, 0, |i, a, hole, b, w| {
+            if let Some(&n) = index.get(&(hole, b)) {
+                drive[n] += w * phase(cs.orbs[a].j - cs.orbs[i].j) * z[(i, a)] * t / hat(1);
+            }
+        });
+    }
+    drive
+}
+
+pub(super) fn vectors_with(
+    even: &Sector<'_>,
+    odd: &Sector<'_>,
+    lambda: &[f64],
+    z: &Mat<f64>,
+) -> (Vec<f64>, Vec<f64>) {
     let mut angular = Angular::default();
     let cs = even.space();
-    let z = dressed(cs, even.core());
     let j = |p: usize| cs.orbs[p].j;
     let zt = |p, q| phase(j(p) - j(q)) * z[(q, p)];
     let (e, o) = (&even.basis, &odd.basis);
@@ -140,12 +181,12 @@ pub(super) fn vectors(even: &Sector<'_>, odd: &Sector<'_>, lambda: &[f64]) -> (V
     for (s, &l) in e.singles.iter().zip(lambda) {
         scalar_l1[(s.i, s.a)] = l;
     }
-    let mut drive = vec![0.0; o.diagonal.len()];
-    let mut left = drive.clone();
+    let mut drive = singles_with(&even.hbar, &o.singles, &e.doubles, z);
+    drive.resize(o.diagonal.len(), 0.);
+    let mut left = vec![0.; drive.len()];
     let mut odd_indices = HashMap::new();
     for (ix, s) in o.singles.iter().enumerate() {
         odd_indices.insert((s.i, s.a), ix);
-        drive[ix] = z[(s.a, s.i)] / hat(1);
         let mut v = zt(s.a, s.i);
         for &b in &cs.virt_indices {
             v += zt(s.a, b) * scalar_l1[(s.i, b)] / (2.0 * j(s.i) + 1.0).sqrt();
@@ -177,7 +218,6 @@ pub(super) fn vectors(even: &Sector<'_>, odd: &Sector<'_>, lambda: &[f64]) -> (V
         angular.wedge(cs, d, 1, 0, |i, a, h, b, w| {
             if let Some(&ix) = odd_indices.get(&(h, b)) {
                 let t_part = w * zt(a, i) * t / hat(1);
-                drive[ix] += t_part;
                 u[(h, b)] += t_part;
                 left[ix] += w * z[(a, i)] * l / hat(1);
             }

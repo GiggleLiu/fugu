@@ -282,6 +282,23 @@ impl<'a> Vertices<'a> {
             .sum()
     }
 
+    /// The normalized (ab) ↔ (ix) pair vertices, including the
+    /// occupied-virtual Fock terms in the de-excitation block.
+    pub(in crate::dcb::cc) fn attachment(
+        &self,
+        rank: usize,
+        a: usize,
+        b: usize,
+        i: usize,
+        x: usize,
+    ) -> (f64, f64) {
+        let parity = (self.cs.orbs[a].l + self.cs.orbs[b].l) % 2;
+        let ch = &self.channels[2 * rank + parity];
+        let row = ch.vv_index[&Pair(a, b)];
+        let col = ch.ov_index[&Pair(i, x)];
+        (ch.vv_ov[(row, col)], ch.ov_vv[(row, col)])
+    }
+
     /// Precomputed bare `g(rank, (i, d), (a, b))` for occupied `i`, virtual `d`, and `a <= b` virtual.
     pub(in crate::dcb::cc) fn g_ov_vv(
         &self,

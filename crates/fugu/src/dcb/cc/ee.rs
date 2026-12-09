@@ -1,9 +1,9 @@
 //! Neutral excitation energies and electric response in a radial CCSD basis.
 
-use super::{dipole, lambda, sector_2p2h::Sector, solver};
+use super::{dipole, hbar::RadialHBar, lambda, sector_2p2h::Sector, solver};
 use crate::dcb::all_order::{CcsdCore, CoulombSpace};
 use anyhow::{ensure, Result};
-use std::hash::{Hash, Hasher};
+use std::sync::Arc;
 
 /// An excitation energy and its unit-norm right eigenvector.
 #[derive(Debug, Clone)]
@@ -39,13 +39,13 @@ pub struct EeSector<'a> {
 
 impl<'a> EeSector<'a> {
     pub fn new(cs: &'a CoulombSpace, core: &'a CcsdCore, j: usize, parity: u8) -> Result<Self> {
-        let inner = Sector::new(cs, core, j, parity)?;
-        let mut h = std::collections::hash_map::DefaultHasher::new();
-        core.hbar.reference_key.hash(&mut h);
-        for x in core.core.t1.iter().chain(&core.core.t2.data) {
-            x.to_bits().hash(&mut h);
-        }
-        Ok(Self { inner, symmetry: (j, parity), key: h.finish() })
+        Ok(Self::from_inner(Sector::new(cs, core, j, parity)?))
+    }
+
+    fn from_inner(inner: Sector<'a>) -> Self {
+        let symmetry = (inner.basis.k, inner.basis.parity);
+        let key = inner.hbar.key;
+        Self { inner, symmetry, key }
     }
 
     pub fn with_symmetry(&self, j: usize, parity: u8) -> Result<Self> {
@@ -175,9 +175,9 @@ pub struct EePolarizabilities {
 
 /// Ground-to-excited E1 vertices and static response on a fixed orbital space.
 pub struct EeResponse<'a> {
-    odd: EeSector<'a>,
-    even: EeSector<'a>,
-    lambda: Vec<f64>,
+    pub(super) odd: EeSector<'a>,
+    pub(super) even: EeSector<'a>,
+    pub(super) lambda: Vec<f64>,
     drive: Vec<f64>,
     deexc: Vec<f64>,
 }
@@ -185,6 +185,10 @@ pub struct EeResponse<'a> {
 impl<'a> EeResponse<'a> {
     pub fn new(cs: &'a CoulombSpace, core: &'a CcsdCore) -> Result<Self> {
         Self::from_dipole_sector(EeSector::new(cs, core, 1, 1)?)
+    }
+
+    pub(super) fn from_hbar(hbar: Arc<RadialHBar<'a>>) -> Result<Self> {
+        Self::from_dipole_sector(EeSector::from_inner(Sector::build(hbar, 1, 1)))
     }
 
     pub(super) fn from_dipole_sector(odd: EeSector<'a>) -> Result<Self> {
@@ -218,7 +222,7 @@ impl<'a> EeResponse<'a> {
         let (d0k, dk0) = self.magnetic_transition_vertices(root)?;
         Ok((3.0 * (d0k * dk0).abs()).sqrt())
     }
-    fn amplitudes(&self, shift: f64) -> Result<Vec<f64>> {
+    pub(super) fn amplitudes(&self, shift: f64) -> Result<Vec<f64>> {
         ensure!(shift.is_finite(), "nonfinite response frequency");
         let diagonal: Vec<_> = self.odd.inner.basis.diagonal.iter().map(|&d| d - shift).collect();
         solver::linear(&diagonal, &self.drive, 1e-14, |x| {
@@ -245,13 +249,23 @@ impl<'a> EeResponse<'a> {
         }
         let plus = self.amplitudes(omega)?;
         let minus = self.amplitudes(-omega)?;
-        let poles = solver::dot(&self.deexc, &plus) + solver::dot(&self.deexc, &minus);
+        self.polarizability_from_amplitudes(&plus, &minus)
+    }
+
+    /// Closed-core response from the two positive-resolvent solutions
+    /// (A ∓ ω)⁻¹ D. The attachment response reuses both solutions.
+    pub(super) fn polarizability_from_amplitudes(
+        &self,
+        plus: &[f64],
+        minus: &[f64],
+    ) -> Result<f64> {
+        let poles = solver::dot(&self.deexc, plus) + solver::dot(&self.deexc, minus);
         let correction = super::curvature::correction(
             &self.even.inner,
             &self.odd.inner,
             &self.lambda,
-            &plus,
-            &minus,
+            plus,
+            minus,
         )?;
         Ok(poles - correction)
     }

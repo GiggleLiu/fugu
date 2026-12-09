@@ -25,28 +25,9 @@ impl<'a> Sector<'a> {
         parity: u8,
     ) -> Result<Self> {
         ensure!(parity <= 1, "parity must be 0 (even) or 1 (odd)");
-        let (nc, nv) = (cs.core_indices.len(), cs.virt_indices.len());
-        ensure!(nc > 0 && nv > 0, "empty active occupied or virtual space");
-        let t = &core.core.t2;
-        ensure!(
-            t.n_v == nv
-                && t.n_h1 == nc
-                && t.n_h2 == nc
-                && t.k_max == cs.k_max
-                && core.core.t1.len() == nc * nv,
-            "CCSD amplitude dimensions differ from orbital space"
-        );
-        ensure!(
-            core.is_converged() && core.e_corr_core_au.is_finite(),
-            "EE requires a converged CCSD reference"
-        );
-        ensure!(
-            core.hbar.reference_key == cs.reference_key(),
-            "CCSD amplitudes belong to a different orbital space or Hamiltonian"
-        );
-        Ok(Self::build(Arc::new(RadialHBar::new(cs, core)), k, parity))
+        Ok(Self::build(RadialHBar::checked(cs, core)?, k, parity))
     }
-    fn build(hbar: Arc<RadialHBar<'a>>, k: usize, parity: u8) -> Self {
+    pub(super) fn build(hbar: Arc<RadialHBar<'a>>, k: usize, parity: u8) -> Self {
         let basis = Basis::new(hbar.cs, k, parity);
         let singles = hbar.singles(&basis);
         let ladder_plan = hbar.ladders.plan(&basis);

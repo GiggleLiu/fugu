@@ -13,6 +13,7 @@ use crate::dcb::slater_oracle::{apply, dot, exponential, Oracle, State, Term};
 use crate::linalg::{lu_solve_vec, matmul, matmul_tr_a, symmetric_eigen};
 
 mod curvature;
+mod ea;
 mod finite_field;
 
 fn close(actual: f64, expected: f64, tolerance: f64, quantity: &str) {
@@ -24,12 +25,18 @@ fn close(actual: f64, expected: f64, tolerance: f64, quantity: &str) {
 }
 
 fn dipole(cs: &CoulombSpace, o: &Oracle) -> Vec<(Term, f64)> {
+    rank_one(cs, o, &cs.z_e1)
+}
+
+fn rank_one(cs: &CoulombSpace, o: &Oracle, reduced: &[f64]) -> Vec<(Term, f64)> {
     let mut terms = Vec::new();
     for (p, a) in o.orbitals.iter().enumerate() {
         let m = 0.5 * a.m2 as f64;
         let sign = (-1.0_f64).powi((a.j - m).round() as i32);
         for (q, b) in o.orbitals.iter().enumerate().filter(|(_, b)| b.m2 == a.m2) {
-            let d = sign * wigner3j(a.j, 1.0, b.j, -m, 0.0, m) * cs.z_e1(a.radial, b.radial);
+            let d = sign
+                * wigner3j(a.j, 1.0, b.j, -m, 0.0, m)
+                * reduced[a.radial * cs.orbs.len() + b.radial];
             if d != 0.0 {
                 terms.push((Term::One(p, q), d));
             }
@@ -40,9 +47,20 @@ fn dipole(cs: &CoulombSpace, o: &Oracle) -> Vec<(Term, f64)> {
 
 /// Every N-electron determinant, filtered by M, parity, and excitation rank.
 fn determinants(cs: &CoulombSpace, o: &Oracle, m2: i32, parity: u8, max_holes: u32) -> Vec<u32> {
+    electron_determinants(cs, o, o.reference.count_ones(), m2, Some(parity), max_holes)
+}
+
+fn electron_determinants(
+    cs: &CoulombSpace,
+    o: &Oracle,
+    electrons: u32,
+    m2: i32,
+    parity: Option<u8>,
+    max_holes: u32,
+) -> Vec<u32> {
     // Gosper's successor enumerates combinations in increasing bitmask order.
     let limit = 1_u64 << o.orbitals.len();
-    let first = (1_u64 << o.reference.count_ones()) - 1;
+    let first = (1_u64 << electrons) - 1;
     std::iter::successors(Some(first), |&d| {
         let low = d & d.wrapping_neg();
         let high = d + low;
@@ -62,7 +80,7 @@ fn determinants(cs: &CoulombSpace, o: &Oracle, m2: i32, parity: u8, max_holes: u
                 l += cs.orbs[so.radial].l;
             }
         }
-        m == m2 && (l % 2) as u8 == parity
+        m == m2 && parity.is_none_or(|pi| pi == (l % 2) as u8)
     })
     .collect()
 }
@@ -76,7 +94,10 @@ struct Projection {
 
 impl Projection {
     fn new(cs: &CoulombSpace, o: &Oracle, parity: u8) -> Self {
-        let dets = determinants(cs, o, 0, parity, 2);
+        Self::from_determinants(o, determinants(cs, o, 0, parity, 2))
+    }
+
+    fn from_determinants(o: &Oracle, dets: Vec<u32>) -> Self {
         let kets: Vec<_> = dets.iter().map(|&d| o.dressed_ket(d)).collect();
         let bras: Vec<_> = dets
             .iter()
@@ -182,28 +203,41 @@ impl SectorChecks<'_> {
     // The CC curvature also contains <L|(Hbar-E) X²|0>. Build X from the
     // independent full M=0 odd SD resolvent, then apply its electron strings
     // twice. This probes the high-rank contractions on Mg without a field stencil.
-    fn energy_derivative(&self, even: &Projection, odd: &Projection, pole_sum: f64) -> f64 {
+    fn energy_derivative(&self, even: &Projection, odd: &Projection, omega: f64) -> f64 {
         let e = self.cc.e_corr_core_au;
-        let mut a = odd.h.clone();
-        for k in 0..a.nrows() {
-            a[(k, k)] -= e;
-        }
         let rhs = Col::from_fn(odd.dets.len(), |i| self.dm_to_odd[(i, self.ref_row)]);
-        let x = lu_solve_vec(&a, &rhs).unwrap();
-        let mut terms = Vec::new();
-        for (row, &d) in odd.dets.iter().enumerate() {
-            let h: Vec<_> = self.o.core.iter().copied().filter(|i| d & (1 << i) == 0).collect();
-            let p: Vec<_> = self.o.virtuals.iter().copied().filter(|i| d & (1 << i) != 0).collect();
-            let op = match (h.as_slice(), p.as_slice()) {
-                ([i], [a]) => Term::One(*a, *i),
-                ([i, j], [a, b]) => Term::Two(*a, *b, *i, *j),
-                _ => unreachable!(),
-            };
-            let (target, phase) = op.apply(self.o.reference).unwrap();
-            assert_eq!(target, d);
-            terms.push((op, phase * x[row]));
-        }
-        let ket = apply(&terms, &apply(&terms, &State::from([(self.o.reference, 1.0)])));
+        let solve = |shift: f64| {
+            let mut a = odd.h.clone();
+            for i in 0..a.nrows() {
+                a[(i, i)] -= e + shift;
+            }
+            lu_solve_vec(&a, &rhs).unwrap()
+        };
+        let x = solve(omega);
+        let y = solve(-omega);
+        let sum: Vec<_> = x.iter().zip(y.iter()).map(|(a, b)| a + b).collect();
+        let pole_sum = inner(&self.ground_left, &mul_vec(&self.dm_to_even, &sum));
+        let terms = |v: &Col<f64>| {
+            odd.dets
+                .iter()
+                .enumerate()
+                .map(|(row, &d)| {
+                    let h: Vec<_> =
+                        self.o.core.iter().copied().filter(|i| d & (1 << i) == 0).collect();
+                    let p: Vec<_> =
+                        self.o.virtuals.iter().copied().filter(|i| d & (1 << i) != 0).collect();
+                    let op = match (h.as_slice(), p.as_slice()) {
+                        ([i], [a]) => Term::One(*a, *i),
+                        ([i, j], [a, b]) => Term::Two(*a, *b, *i, *j),
+                        _ => unreachable!(),
+                    };
+                    let (target, phase) = op.apply(self.o.reference).unwrap();
+                    assert_eq!(target, d);
+                    (op, phase * v[row])
+                })
+                .collect::<Vec<_>>()
+        };
+        let ket = apply(&terms(&x), &apply(&terms(&y), &State::from([(self.o.reference, 1.0)])));
         let dressed = exponential(&self.o.cluster, &ket, self.o.reference, 4);
         let mut correction = 0.0;
         for (i, &d) in even.dets.iter().enumerate() {
@@ -413,6 +447,52 @@ fn bare_matrix(bra: &[u32], ket: &[u32], terms: &[(Term, f64)], constant: f64) -
     h
 }
 
+// Slater–Condon rules relative to the closed shell. The occupied-spectator
+// contributions to diagonal energies and one-electron substitutions depend
+// only on occupation changes. This avoids subtracting large core energies
+// when forming the small gap in a near-resonant Floquet denominator.
+fn normal_hamiltonian(cs: &CoulombSpace, o: &Oracle, dets: &[u32]) -> Mat<f64> {
+    let mut h = Mat::zeros(dets.len(), dets.len());
+    let interactions: Vec<_> =
+        o.hn.iter()
+            .filter_map(|&(op, g)| match op {
+                Term::Two(p, q, r, s) => Some((p, q, r, s, g)),
+                _ => None,
+            })
+            .collect();
+    for (col, &mask) in dets.iter().enumerate() {
+        let delta = |p: usize| f64::from((mask >> p) & 1) - f64::from((o.reference >> p) & 1);
+        h[(col, col)] = o
+            .orbitals
+            .iter()
+            .enumerate()
+            .map(|(p, so)| delta(p) * cs.orbs[so.radial].energy_au)
+            .sum();
+        for &(p, q, r, s, g) in &interactions {
+            let (op, w) = if (p, q) == (r, s) {
+                h[(col, col)] += g * delta(p) * delta(q);
+                continue;
+            } else if p == r {
+                (Term::One(q, s), g * delta(p))
+            } else if p == s {
+                (Term::One(q, r), -g * delta(p))
+            } else if q == r {
+                (Term::One(p, s), -g * delta(q))
+            } else if q == s {
+                (Term::One(p, r), g * delta(q))
+            } else {
+                (Term::Two(p, q, r, s), g)
+            };
+            if let Some((out, sgn)) = op.apply(mask) {
+                if let Ok(row) = dets.binary_search(&out) {
+                    h[(row, col)] += sgn * w;
+                }
+            }
+        }
+    }
+    h
+}
+
 // For two electrons every determinant belongs to the reference + SD manifold. Bare FCI
 // supplies a Hermitian check independent of ground Lambda and the excitation eigenvectors.
 fn helium_fci(
@@ -571,7 +651,7 @@ fn check_atom(z: u32, mass: u32, fno_radial_test: bool) {
         "EOM resolvent versus literal pole sum",
     );
     let analytic = response.static_polarizability().unwrap();
-    let exact = checks.energy_derivative(&even, &odd, sum);
+    let exact = checks.energy_derivative(&even, &odd, 0.0);
     close(analytic, exact, 1e-11, "literal CCSD energy curvature");
     eprintln!(
         "Z={z} CCSD alpha {analytic:.14}, literal curvature error {:.3e}",
@@ -610,38 +690,28 @@ fn helium_fno_radial_mixing_and_d_channel_match_every_determinant_column() {
 }
 
 #[test]
-fn ionic_dynamic_response_matches_axial_ccsd_at_three_frequencies() {
-    use crate::dcb::cc_response::{AxialSpace, CoreResponse};
-
+fn ionic_dynamic_response_matches_determinants_at_three_frequencies() {
     for (z, mass) in [(3, 7), (11, 23)] {
-        let mut cfg = DcbConfig::coulomb_only(z, Some(mass), 1);
-        cfg.l_max = 1;
-        cfg.n_spans = 20;
-        cfg.r_max = 30.;
-        let df = DiracFockAtom::solve(cfg);
-        assert!(df.scf_converged);
-        // Use the same compact outer-shell space as the axial bitmask tests.
-        let cfg = LccsdConfig {
-            l_max: 1,
-            n_virt_per_kappa: 1,
-            k_max: 2,
-            kernel_rank_tol: 1e-13,
-            max_iters: 160,
-            tol: 1e-14,
-            mixing: 0.55,
-            core_min_energy_au: crate::dcb::all_order::outer_core_energy_cutoff(&df, 1),
-        };
-        let cs = CoulombSpace::build(&df, &cfg);
-        let cc = solve_ccsd_core(&cs, &cfg);
+        let (_, cs, cc, _) = ea::fixture(z, mass);
         let radial = EeResponse::new(&cs, &cc).unwrap();
-        let axial = AxialSpace::new(&cs, &cc).unwrap();
-        let reference = CoreResponse::new(&axial).unwrap();
-        let dipole = axial.tensor(&cs.z_e1, 1);
+        let o = Oracle::new(&cs, &cc);
+        let even = Projection::new(&cs, &o, 0);
+        let odd = Projection::new(&cs, &o, 1);
+        let d = dipole(&cs, &o);
+        let checks = SectorChecks {
+            cs: &cs,
+            cc: &cc,
+            o: &o,
+            ground_left: even.ground_left(o.reference, cc.e_corr_core_au),
+            dm_to_odd: odd.dbar(&d, &even),
+            dm_to_even: even.dbar(&d, &odd),
+            ref_row: even.dets.binary_search(&o.reference).unwrap(),
+        };
         for omega in [0., 0.018, 0.095] {
             let v = radial.dynamic_polarizability(omega).unwrap();
-            let exact = reference.core_polarizability(&axial, &dipole, omega).unwrap();
+            let exact = checks.energy_derivative(&even, &odd, omega);
             eprintln!(
-                "ION Z={z} omega={omega} radial={v:.15e} axial={exact:.15e} error={:.3e}",
+                "ION Z={z} omega={omega} radial={v:.15e} determinant={exact:.15e} error={:.3e}",
                 (v - exact).abs()
             );
             close(v, exact, 1e-12, "ionic dynamic polarizability");
