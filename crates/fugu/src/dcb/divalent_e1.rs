@@ -1,14 +1,22 @@
 //! Reduced electric dipole matrix elements between two-valence CI states.
 
-use super::ci_mbpt::{phase_f, CiSectorSolution, CiValenceOrbital};
+use super::ci_mbpt::{
+    build_brueckner_z_norm, phase_f, CiSectorSolution, CiValenceOrbital, DivalentCiSpace,
+    DivalentClock4cConfig, Rpa4cValenceDipoleCache,
+};
+use super::dirac_fock::{DcbConfig, DiracFockAtom};
+use super::rpa4c::Rpa4cSolution;
+use super::sigma_inf::{SigmaInfConfig, SigmaInfEngine};
 use crate::angular::wigner6j;
+use crate::constants::{StateSpec, HA_TO_CM};
 use colmat::Mat;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 /// `<Psi_f(J_f), root_f || D^(1) || Psi_i(J_i), root_i>` in e a0, in the
 /// convention of `build_two_elec_dipole_vec_4c`. The sign follows the two
 /// supplied CI eigenvector columns. `d1[(a, c)]` is the reduced one-body
 /// matrix element with orbital `a` in the bra.
-#[cfg_attr(not(test), allow(dead_code))] // Used by the forthcoming low-n amplitude table.
 pub(crate) fn reduced_e1_between(
     orbs: &[CiValenceOrbital],
     sol_f: &CiSectorSolution,
@@ -57,6 +65,314 @@ pub(crate) fn reduced_e1_between(
         }
     }
     multiplicity * amplitude
+}
+
+/// Basis, dipole operator and state-identification settings for the low-n CI table.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LowNE1Config {
+    pub r_max: f64,
+    pub n_spans: usize,
+    /// Partial-wave cutoff for DF and Sigma. The valence CI uses the clock solver's cutoff.
+    pub l_max: usize,
+    /// Number of valence orbitals per kappa for l <= 2.
+    pub n_orb_per_kappa: usize,
+    pub n_roots_per_sector: usize,
+    pub dress_rpa: bool,
+    pub brueckner_z_norm: bool,
+    pub id_tolerance_cm: f64,
+    pub estimate_spread: bool,
+}
+
+impl Default for LowNE1Config {
+    fn default() -> Self {
+        Self {
+            r_max: 26.0,
+            n_spans: 36,
+            l_max: 6,
+            n_orb_per_kappa: 12,
+            n_roots_per_sector: 6,
+            dress_rpa: true,
+            brueckner_z_norm: true,
+            id_tolerance_cm: 800.0,
+            estimate_spread: false,
+        }
+    }
+}
+
+/// A retained sector eigenstate. Both excitation energies are relative to the ground state.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LowNState {
+    pub label: Option<String>,
+    pub j: usize,
+    /// 0 for even, 1 for odd.
+    pub parity: usize,
+    pub root: usize,
+    pub e_ci_cm: f64,
+    pub e_ref_cm: Option<f64>,
+    /// Sorted orbital angular momenta of the CSF with the largest squared coefficient.
+    pub dominant_l: (usize, usize),
+    pub dominant_weight: f64,
+}
+
+/// Signed low-lying reduced E1 amplitudes. The largest-magnitude CSF coefficient
+/// of each CI eigenvector is positive (first CSF in case of a tie).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LowNE1Table {
+    pub z: u32,
+    pub mass_number: u32,
+    pub config: LowNE1Config,
+    /// In ascending CI excitation energy.
+    pub states: Vec<LowNState>,
+    /// (lower state index, upper state index, `<lower || D || upper>` in e a0).
+    pub amplitudes: Vec<(usize, usize, f64)>,
+    /// Maximum change in a labelled |d| relative to its magnitude in the comparison basis.
+    /// None if the estimate was not requested or there are no labelled lines.
+    pub basis_spread_rel: Option<f64>,
+}
+
+impl LowNE1Table {
+    /// Signed `<a || D || b>` in e a0, or None for an unknown label or E1-forbidden pair.
+    pub fn amplitude(&self, label_a: &str, label_b: &str) -> Option<f64> {
+        let index = |label| self.states.iter().position(|s| s.label.as_deref() == Some(label));
+        let (a, b) = (index(label_a)?, index(label_b)?);
+        let pair = (a.min(b), a.max(b));
+        let &(_, _, d) = self.amplitudes.iter().find(|&&(i, j, _)| (i, j) == pair)?;
+        Some(if a > b && self.states[a].j != self.states[b].j { -d } else { d })
+    }
+
+    pub fn state(&self, label: &str) -> Option<&LowNState> {
+        self.states.iter().find(|s| s.label.as_deref() == Some(label))
+    }
+}
+
+fn fix_root_phase(sector: &mut CiSectorSolution, root: usize) -> (usize, usize, f64) {
+    let (a, b, weight) = sector.dominant_config(root).expect("nonempty CI eigenstate");
+    let row = sector.csfs.binary_search(&(a, b)).expect("ordered CI configurations");
+    if sector.eigvecs[(row, root)] < 0.0 {
+        for i in 0..sector.csfs.len() {
+            sector.eigvecs[(i, root)] = -sector.eigvecs[(i, root)];
+        }
+    }
+    (a, b, weight)
+}
+
+fn identify(
+    states: &mut [LowNState],
+    levels: &BTreeMap<String, f64>,
+    tolerance: f64,
+) -> Result<(), String> {
+    for (label, &energy) in levels {
+        let error = |reason: &str| format!("state identification failed for {label}: {reason}");
+        let term = StateSpec::parse(label).map_err(|e| error(&e.to_string()))?;
+        if !energy.is_finite()
+            || term.f.is_some()
+            || !matches!(term.s, 0.0 | 1.0)
+            || !(0.0..=3.0).contains(&term.j)
+            || term.j.fract() != 0.0
+        {
+            return Err(error(
+                "expected a finite reference energy and a divalent term with J = 0..3",
+            ));
+        }
+        let mut candidates: Vec<_> = states
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| s.j == term.j as usize && s.parity == term.l % 2)
+            .map(|(i, s)| (i, (s.e_ci_cm - energy).abs()))
+            .collect();
+        candidates.sort_by(|a, b| a.1.total_cmp(&b.1));
+        let &(i, distance) = candidates.first().ok_or_else(|| error("no roots in sector"))?;
+        if distance > tolerance {
+            return Err(error(&format!(
+                "nearest CI root at {:.3} differs by {distance:.3} cm^-1 (limit {tolerance})",
+                states[i].e_ci_cm
+            )));
+        }
+        if let Some(&(other, next)) = candidates.get(1) {
+            if next == distance || next < 2.0 * distance {
+                return Err(error(&format!(
+                    "ambiguous CI roots at {:.3} and {:.3} cm^-1",
+                    states[i].e_ci_cm, states[other].e_ci_cm
+                )));
+            }
+        }
+        if let Some(previous) = &states[i].label {
+            return Err(error(&format!("root {} already assigned to {previous}", states[i].root)));
+        }
+        states[i].label = Some(label.clone());
+        states[i].e_ref_cm = Some(energy);
+    }
+    Ok(())
+}
+
+/// Solve the eight J = 0..3 sectors of the frozen-core (or coreless) two-electron CI.
+/// A supplied catalog selects uniquely identified roots. Without it, keep every
+/// requested root and use only CI excitation energies.
+pub fn solve_low_n_e1(
+    z: u32,
+    mass_number: u32,
+    low_n_levels_cm: Option<&BTreeMap<String, f64>>,
+    cfg: &LowNE1Config,
+) -> Result<LowNE1Table, String> {
+    if !DivalentClock4cConfig::recommended_open_core_shells(z).is_empty() {
+        return Err(
+            "open-core species are outside the validated domain of the low-n E1 table".into()
+        );
+    }
+    if !matches!(z, 2 | 12 | 20 | 38 | 56) {
+        return Err(format!("Z={z} is outside the validated domain of the low-n E1 table"));
+    }
+    if mass_number == 0
+        || !cfg.r_max.is_finite()
+        || cfg.r_max <= 0.0
+        || cfg.n_spans < 4
+        || cfg.n_orb_per_kappa == 0
+        || cfg.n_roots_per_sector == 0
+        || !cfg.id_tolerance_cm.is_finite()
+        || cfg.id_tolerance_cm < 0.0
+    {
+        return Err("invalid isotope, basis size, root count or identification tolerance".into());
+    }
+    let mut table = solve_table(z, mass_number, low_n_levels_cm, cfg)?;
+    if cfg.estimate_spread && low_n_levels_cm.is_some() && !table.amplitudes.is_empty() {
+        let larger = LowNE1Config {
+            r_max: 34.0,
+            n_spans: 44,
+            n_orb_per_kappa: 14,
+            estimate_spread: false,
+            ..cfg.clone()
+        };
+        let comparison = solve_table(z, mass_number, low_n_levels_cm, &larger)?;
+        let mut spread = 0.0_f64;
+        for &(i, j, d) in &table.amplitudes {
+            let a = table.states[i].label.as_deref().unwrap();
+            let b = table.states[j].label.as_deref().unwrap();
+            let other = comparison
+                .amplitude(a, b)
+                .ok_or_else(|| format!("missing comparison line {a} to {b}"))?;
+            if other.abs() != d.abs() {
+                if other == 0.0 {
+                    return Err(format!(
+                        "undefined relative basis spread for zero comparison amplitude {a} to {b}"
+                    ));
+                }
+                spread = spread.max((d.abs() / other.abs() - 1.0).abs());
+            }
+        }
+        table.basis_spread_rel = Some(spread);
+    }
+    Ok(table)
+}
+
+fn solve_table(
+    z: u32,
+    mass_number: u32,
+    levels: Option<&BTreeMap<String, f64>>,
+    cfg: &LowNE1Config,
+) -> Result<LowNE1Table, String> {
+    let mut df_cfg = DcbConfig::standard(z, Some(mass_number), 2);
+    df_cfg.r_max = cfg.r_max;
+    df_cfg.n_spans = cfg.n_spans;
+    df_cfg.order_k = 8;
+    df_cfg.n_gauss = 9;
+    df_cfg.l_max = cfg.l_max;
+    let df = DiracFockAtom::solve(df_cfg);
+    let eng = SigmaInfEngine::build(
+        &df,
+        SigmaInfConfig {
+            l_max: cfg.l_max,
+            n_virt_per_kappa: 30,
+            n_omega: 14,
+            core_min_energy_au: Some(-80.0),
+            kernel_rank_tol: 1.0e-10,
+            n_brueckner_orbs: 16,
+            extrapolate_l_max: true,
+            ..Default::default()
+        },
+    );
+    let mut ci_cfg = DivalentClock4cConfig::default().ci_cfg;
+    ci_cfg.n_orb_per_kappa = cfg.n_orb_per_kappa;
+    let ci = DivalentCiSpace::build(&df, &eng, None, ci_cfg);
+
+    let mut sectors = BTreeMap::new();
+    let mut states = Vec::new();
+    let mut ground = 0.0;
+    for j in 0..=3 {
+        for parity in 0..=1 {
+            let mut sector = ci.solve_sector(j, parity);
+            if (j, parity) == (0, 0) {
+                ground = *sector.energies_au.first().ok_or("empty CI ground sector")?;
+            }
+            sector.energies_au.truncate(cfg.n_roots_per_sector);
+            sector.eigvecs = sector.eigvecs.subcols(0, sector.energies_au.len()).to_owned();
+            for root in 0..sector.energies_au.len() {
+                let (a, b, weight) = fix_root_phase(&mut sector, root);
+                let (la, lb) = (ci.orbs[a].l, ci.orbs[b].l);
+                states.push(LowNState {
+                    label: None,
+                    j,
+                    parity,
+                    root,
+                    e_ci_cm: (sector.energies_au[root] - ground) * HA_TO_CM,
+                    e_ref_cm: None,
+                    dominant_l: (la.min(lb), la.max(lb)),
+                    dominant_weight: weight,
+                });
+            }
+            sectors.insert((j, parity), sector);
+        }
+    }
+    if let Some(levels) = levels {
+        identify(&mut states, levels, cfg.id_tolerance_cm)?;
+        states.retain(|s| s.label.is_some());
+    }
+    states.sort_by(|a, b| a.e_ci_cm.total_cmp(&b.e_ci_cm));
+
+    let spinors = ci.brueckner_spinors(&df);
+    let z_norm = cfg.brueckner_z_norm.then(|| build_brueckner_z_norm(&df, &eng, &ci));
+    let d1 = if cfg.dress_rpa {
+        let rpa = Rpa4cSolution::solve(&df, 1, 0.0);
+        Rpa4cValenceDipoleCache::build(&df, &spinors).build_dipole_matrix(
+            &df,
+            &rpa,
+            &spinors,
+            z_norm.as_ref(),
+        )
+    } else {
+        let bare = Mat::from_fn(spinors.len(), spinors.len(), |a, b| {
+            df.reduced_e1_df(&spinors[a], &spinors[b])
+        });
+        if let Some(z) = &z_norm {
+            crate::linalg::matmul(&crate::linalg::matmul(z, &bare), z)
+        } else {
+            bare
+        }
+    };
+
+    let mut amplitudes = Vec::new();
+    for (i, a) in states.iter().enumerate() {
+        for (j, b) in states.iter().enumerate().skip(i + 1) {
+            if a.parity != b.parity && a.j.abs_diff(b.j) <= 1 && a.j + b.j != 0 {
+                let d = reduced_e1_between(
+                    &ci.orbs,
+                    &sectors[&(a.j, a.parity)],
+                    a.root,
+                    &sectors[&(b.j, b.parity)],
+                    b.root,
+                    &d1,
+                );
+                amplitudes.push((i, j, d));
+            }
+        }
+    }
+    Ok(LowNE1Table {
+        z,
+        mass_number,
+        config: cfg.clone(),
+        states,
+        amplitudes,
+        basis_spread_rel: None,
+    })
 }
 
 #[cfg(test)]
@@ -126,6 +442,50 @@ mod tests {
             let odd1 = ci.solve_sector(1, 1);
             Helium { ci, d1, even0, odd1 }
         })
+    }
+
+    #[test]
+    fn dominant_csf_fixes_arbitrary_column_sign() {
+        for sign in [1.0, -1.0] {
+            let mut sector = CiSectorSolution {
+                j_tot: 0,
+                parity: 0,
+                csfs: vec![(0, 0), (1, 1)],
+                energies_au: vec![0.0],
+                eigvecs: Mat::from_fn(2, 1, |i, _| sign * [0.6, -0.8][i]),
+            };
+            let (a, b, w) = super::fix_root_phase(&mut sector, 0);
+            assert_eq!((a, b), (1, 1));
+            assert_eq!(w, 0.8_f64.powi(2));
+            assert_eq!(sector.eigvecs[(0, 0)], -0.6);
+            assert_eq!(sector.eigvecs[(1, 0)], 0.8);
+        }
+    }
+
+    #[test]
+    fn identification_rejects_ambiguous_and_duplicate_roots() {
+        use super::LowNState;
+        // Synthetic sector energies isolate the distance and collision rules.
+        let roots: Vec<_> = [100.0, 130.0]
+            .into_iter()
+            .enumerate()
+            .map(|(root, e_ci_cm)| LowNState {
+                label: None,
+                j: 1,
+                parity: 0,
+                root,
+                e_ci_cm,
+                e_ref_cm: None,
+                dominant_l: (0, 0),
+                dominant_weight: 1.0,
+            })
+            .collect();
+        let levels = [("6_3S1".to_owned(), 112.0)].into();
+        let err = super::identify(&mut roots.clone(), &levels, 800.0).unwrap_err();
+        assert!(err.contains("ambiguous"), "{err}");
+        let levels = [("6_3S1".to_owned(), 100.0), ("7_3S1".to_owned(), 102.0)].into();
+        let err = super::identify(&mut roots.clone(), &levels, 800.0).unwrap_err();
+        assert!(err.contains("7_3S1") && err.contains("6_3S1"), "{err}");
     }
 
     #[test]

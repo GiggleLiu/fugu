@@ -87,6 +87,7 @@ pub use dcb::ci_mbpt::{
     DivalentClock4cResult, OpenCore3p1hCsf,
 };
 pub use dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
+pub use dcb::divalent_e1::{solve_low_n_e1, LowNE1Config, LowNE1Table, LowNState};
 pub use dcb::ip_ccsd::{
     solve_cbs_ip_ccsd_core_holes, solve_ip_eom_ccsd, CbsIpHoleConfig, CbsIpHoleState, IpHoleState,
     IpPairAmplitude,
