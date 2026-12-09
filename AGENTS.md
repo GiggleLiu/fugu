@@ -36,6 +36,7 @@
 - Use one unified, systematically improvable many-body method rather than Chimera algorithms that glue unrelated approximations together (such as mixing CI, separate self-energies, Schur double-counting counterterms, separate TDHF-RPA, and empirical scaling). If making one component more accurate degrades the final answer, treat that as a symptom of fragile error cancellation in a Chimera, not a reason to add another patch.
 - Do not cherry-pick methods. Never sweep a matrix of hybrid variants or scaling combinations and select whichever happens to hit a benchmark. One physical prescription must apply uniformly across species with zero species-specific branching.
 - Keep wavefunctions and properties mathematically consistent: compute observables via exact response or analytic derivatives (biorthogonal Hellmann-Feynman expectation values verified against finite-field or bitmask oracles) rather than feeding nonlinear amplitudes into mismatched linearized functionals.
+- Respect the KISS principle: prefer the simplest direct formulation and code structure that preserves correctness, precision, and performance. Avoid unnecessary abstraction layers, speculative generality, or over-engineered machinery, and delete obsolete code paths once a cleaner replacement is verified.
 
 ## Catalog (atomic-property data sheets)
 
