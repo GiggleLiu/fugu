@@ -1,4 +1,4 @@
-61 judged: 37 pass, 24 fail, 0 no answer. 4 shown for information. 43 not yet mapped.
+69 judged: 37 pass, 32 fail, 0 no answer. 25 shown for information. 22 not yet mapped.
 
 ## branching_ratio
 
@@ -29,6 +29,21 @@ N = 4, median r = 0.649190, within 1: 3, within 3: 4, within 10: 4.
 | sr+.decay_rate.5p_2p3_2-5s_2s1_2.gallagher1967 | 1.43 x10^8 s^-1 | 0.0600000 | 1.40909 | -0.0209101 | 0.348502 | pass |  |  |
 | sr88+.decay_rate.5p_2p3_2-4d_2d5_2.zhang2016 | 8.01 x10^6 s^-1 | 0.0890000 | 8.08932 | 0.0793222 | 0.891261 | pass | n/a | -2.32 |
 | sr88+.decay_rate.5p_2p3_2-5s_2s1_2.zhang2016 | 1.425 x10^8 s^-1 | 0.0150000 | 1.40909 | -0.0159101 | 1.06067 | pass | n/a | -0.22 |
+
+## hyperfine_constant
+
+N = 8, median r = 63.1541, within 1: 0, within 3: 0, within 10: 1.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr87+.hyperfine_constant.4d_2d3_2_a.palmes2026 | -46.07 MHz | 0.0700000 | -41.1917 | 4.87828 | 69.6898 | fail |  |  |
+| sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003 | 2.1743 MHz | 0.00140000 | 10.6627 | 8.48845 | 6063.18 | fail |  |  |
+| sr87+.hyperfine_constant.4d_2d5_2_a.palmes2026 | 2.17 MHz | 0.150000 | 10.6627 | 8.49275 | 56.6183 | fail |  |  |
+| sr87+.hyperfine_constant.5p_2p1_2_a.palmes2026 | -177.89 MHz | 0.0600000 | -178.277 | -0.387282 | 6.45470 | fail |  |  |
+| sr87+.hyperfine_constant.5p_2p3_2_a.buchinger1990 | -36 MHz | 0.400000 | -40.3437 | -4.34375 | 10.8594 | fail |  |  |
+| sr87+.hyperfine_constant.5p_2p3_2_a.palmes2026 | -36.1 MHz | 0.200000 | -40.3437 | -4.24375 | 21.2187 | fail |  |  |
+| sr87+.hyperfine_constant.5s_2s1_2_a.palmes2026 | -1000.51 MHz | 0.0400000 | -1013.14 | -12.6349 | 315.873 | fail |  |  |
+| sr87+.hyperfine_constant.5s_2s1_2_a.sunaoshi1993 | -1000.473673 MHz | 1.10000e-5 | -1013.14 | -12.6712 | 1.15193e6 | fail |  |  |
 
 ## isotope_shift
 
@@ -83,6 +98,27 @@ N = 15, median r = 1.27164e7, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr84+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026 | 274589968.8 MHz | 1.50000 | 2.74589e8 | -537.412 | 358.274 | info |  |  |
+| sr84+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026 | 298616955.4 MHz | 1.30000 | 2.98617e8 | -357.046 | 274.651 | info |  |  |
+| sr84+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026 | 290211603 MHz | 1.50000 | 2.90212e8 | 609.969 | 406.646 | info |  |  |
+| sr84+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026 | 436372494.1 MHz | 1.40000 | 4.36374e8 | 1209.05 | 863.604 | info |  |  |
+| sr84+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026 | 444777846.5 MHz | 1.70000 | 4.44778e8 | 242.030 | 142.370 | info |  |  |
+| sr84+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026 | 710962462.8 MHz | 0.600000 | 7.10963e8 | 671.734 | 1119.56 | info |  |  |
+| sr84+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026 | 734989449.5 MHz | 0.600000 | 7.34990e8 | 851.999 | 1420.00 | info |  |  |
+| sr86+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026 | 274589543.8 MHz | 1.00000 | 2.74589e8 | -537.122 | 537.122 | info |  |  |
+| sr86+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026 | 298616530.7 MHz | 0.600000 | 2.98616e8 | -357.321 | 595.534 | info |  |  |
+| sr86+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026 | 290211179.3 MHz | 0.600000 | 2.90212e8 | 610.732 | 1017.89 | info |  |  |
+| sr86+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026 | 436373122.8 MHz | 0.900000 | 4.36374e8 | 1209.28 | 1343.64 | info |  |  |
+| sr86+.transition_frequency.5s_2s1_2-4d_2d5_2.lybarger2011 | 444778473814 kHz | 4.00000 | 4.44779e11 | 241613 | 60403.2 | info |  |  |
+| sr86+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026 | 444778474.2 MHz | 0.900000 | 4.44779e8 | 241.227 | 268.030 | info |  |  |
+| sr86+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026 | 710962666.6 MHz | 0.600000 | 7.10963e8 | 672.158 | 1120.26 | info |  |  |
+| sr86+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026 | 734989653.5 MHz | 0.600000 | 7.34991e8 | 851.959 | 1419.93 | info |  |  |
+| sr87+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026 | 274589334.9 MHz | 1.50000 | 2.74589e8 | -537.061 | 358.041 | info |  |  |
+| sr87+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026 | 298616322 MHz | 1.30000 | 2.98616e8 | -357.514 | 275.011 | info |  |  |
+| sr87+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026 | 290210970 MHz | 2.30000 | 2.90212e8 | 612.371 | 266.248 | info |  |  |
+| sr87+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2003 | 444778796.11 MHz | 0.0400000 | 4.44779e8 | 241.609 | 6040.24 | info |  |  |
+| sr87+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026 | 710962781.1 MHz | 0.600000 | 7.10963e8 | 672.343 | 1120.57 | info |  |  |
+| sr87+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026 | 734989768.4 MHz | 0.600000 | 7.34991e8 | 851.691 | 1419.48 | info |  |  |
 | sr88+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026 | 274589143.7 MHz | 1.10000 | 2.74589e8 | -537.437 | 488.579 | fail | n/a | -464.17 |
 | sr88+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026 | 298616129.9 MHz | 0.600000 | 2.98616e8 | -357.298 | 595.496 | fail | n/a | -555.69 |
 | sr88+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026 | 290210780.4 MHz | 0.600000 | 2.90211e8 | 610.435 | 1017.39 | fail | n/a | 1090.36 |
@@ -106,7 +142,7 @@ N = 15, median r = 1.27164e7, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 | --- | ---: | ---: | ---: | --- |
 | branching_ratio | 13 | 12 | 0 |  |
 | decay_rate | 4 | 4 | 0 |  |
-| hyperfine_constant | 13 | 0 | 0 | 13 rows |
+| hyperfine_constant | 13 | 8 | 0 | 5 rows |
 | isotope_shift | 34 | 31 | 0 | 2 rows |
 | lifetime | 11 | 2 | 0 |  |
 | other:bbr_shift_coefficient | 1 | 0 | 0 |  |
@@ -116,7 +152,7 @@ N = 15, median r = 1.27164e7, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 | other:quadrupole_moment | 2 | 0 | 0 |  |
 | other:zeeman_susceptibility_isotope_shift | 1 | 0 | 0 |  |
 | polarizability | 3 | 0 | 0 |  |
-| transition_frequency | 40 | 16 | 0 |  |
+| transition_frequency | 40 | 37 | 0 |  |
 
 ## Skip reasons
 
@@ -125,16 +161,8 @@ N = 15, median r = 1.27164e7, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 
 - `sr84+.isotope_shift.4d_2d3_2-5p_2p1_2.dubost2014`. combines isotope-pair measurements across holdout groups
 - `sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.dubost2014`. combines isotope-pair measurements across holdout groups
-- `sr87+.hyperfine_constant.4d_2d3_2_a.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
-- `sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
-- `sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003`. Isotope '87Sr+' is outside the fugu catalog
-- `sr87+.hyperfine_constant.4d_2d5_2_a.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
-- `sr87+.hyperfine_constant.4d_2d5_2_b.barwood2003`. Isotope '87Sr+' is outside the fugu catalog
-- `sr87+.hyperfine_constant.4d_2d5_2_b.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
-- `sr87+.hyperfine_constant.5p_2p1_2_a.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
-- `sr87+.hyperfine_constant.5p_2p3_2_a.buchinger1990`. Isotope '87Sr+' is outside the fugu catalog
-- `sr87+.hyperfine_constant.5p_2p3_2_a.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
-- `sr87+.hyperfine_constant.5p_2p3_2_b.buchinger1990`. Isotope '87Sr+' is outside the fugu catalog
-- `sr87+.hyperfine_constant.5p_2p3_2_b.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
-- `sr87+.hyperfine_constant.5s_2s1_2_a.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
-- `sr87+.hyperfine_constant.5s_2s1_2_a.sunaoshi1993`. Isotope '87Sr+' is outside the fugu catalog
+- `sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026`. The electric-quadrupole operator for B is unavailable
+- `sr87+.hyperfine_constant.4d_2d5_2_b.barwood2003`. The electric-quadrupole operator for B is unavailable
+- `sr87+.hyperfine_constant.4d_2d5_2_b.palmes2026`. The electric-quadrupole operator for B is unavailable
+- `sr87+.hyperfine_constant.5p_2p3_2_b.buchinger1990`. The electric-quadrupole operator for B is unavailable
+- `sr87+.hyperfine_constant.5p_2p3_2_b.palmes2026`. The electric-quadrupole operator for B is unavailable

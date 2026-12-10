@@ -616,7 +616,7 @@ impl AlkaliAtom {
         self.level(n, l, j).binding_energy_cm
     }
 
-    /// Include the magnetic-dipole shift if the state specifies F.
+    /// Resolve F when the magnetic-dipole interaction suffices.
     pub fn level_resolved(&self, state: &StateSpec, ab_initio: bool) -> Result<AlkaliLevel> {
         let mut level = if ab_initio {
             self.level_ab_initio_dfcp(state.n, state.l, state.j)
@@ -629,6 +629,9 @@ impl AlkaliAtom {
         })?;
         let i = nucleus.spin.value;
         state.check_hyperfine_f(i, false)?;
+        if state.j >= 1.0 && i != 0.5 {
+            bail!("F-resolved energy of a J >= 1 state needs the quadrupole constant B, which fugu cannot compute yet");
+        }
         let (a_mhz, source, kind) = if let Some(stored) =
             stored_hyperfine(&self.data, state, nucleus)
         {
@@ -1721,6 +1724,14 @@ impl AlkaliAtom {
     /// Ground-state hyperfine shift `Delta E_F` in atomic units for `F` if specified.
     pub fn ground_hfs_shift_au(&self, f_opt: Option<f64>) -> f64 {
         let Some(fv) = f_opt else { return 0.0 };
+        let state =
+            StateSpec { n: self.data.n_base(0), l: 0, s: 0.5, j: 0.5, f: f_opt, nu_target: None };
+        if let Some(nucleus) = self.data.nuclear_record() {
+            if let Some(stored) = stored_hyperfine(&self.data, &state, nucleus) {
+                return magnetic_dipole_shift(stored.a_mhz, fv, nucleus.spin.value, state.j)
+                    / HA_TO_MHZ;
+            }
+        }
         let Some(ref hfs) = self.data.ground_hfs_ghz else { return 0.0 };
         let i_nuc = self.data.nuclear_spin_i.value;
         if i_nuc <= 0.0 {

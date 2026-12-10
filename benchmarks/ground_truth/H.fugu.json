@@ -7,13 +7,9 @@
  "unreviewed": {
   "h1.other.fine_structure_4p_f1.beyer2017": "Need the isotope and the full interval between hyperfine centres of gravity",
   "h1.other.fine_structure_6p_f1.maisenbacher2026": "Need the isotope and the full interval between hyperfine centres of gravity",
-  "h1.transition_frequency.1s_1_2_f1-3s_1_2_f1.grinin2020": "State '1S1/2 F=1' needs an unambiguous fine-structure J and no resolved F",
   "h1.transition_frequency.2s_1_2-4p.beyer2017": "State '4P' needs an unambiguous fine-structure J and no resolved F",
-  "h1.transition_frequency.2s_1_2_f0-2p_1_2_f1.bezginov2019": "State '2S1/2 F=0' needs an unambiguous fine-structure J and no resolved F",
-  "h1.transition_frequency.2s_1_2_f0-4p_1_2_f1.beyer2017": "State '2S1/2 F=0' needs an unambiguous fine-structure J and no resolved F",
-  "h1.transition_frequency.2s_1_2_f0-4p_3_2_f1.beyer2017": "State '2S1/2 F=0' needs an unambiguous fine-structure J and no resolved F",
-  "h1.transition_frequency.2s_1_2_f0-6p_1_2_f1.maisenbacher2026": "State '2S1/2 F=0 mF=0' needs an unambiguous fine-structure J and no resolved F",
-  "h1.transition_frequency.2s_1_2_f0-6p_3_2_f1.maisenbacher2026": "State '2S1/2 F=0 mF=0' needs an unambiguous fine-structure J and no resolved F",
+  "h1.transition_frequency.2s_1_2_f0-6p_1_2_f1.maisenbacher2026": "State '2S1/2 F=0 m' needs an unambiguous fine-structure J and no resolved F",
+  "h1.transition_frequency.2s_1_2_f0-6p_3_2_f1.maisenbacher2026": "State '2S1/2 F=0 m' needs an unambiguous fine-structure J and no resolved F",
   "h1.transition_frequency_combination.2s_1_2-4d_5_2_minus_quarter_1s-2s.weitz1995": "Need to identify the fugu output and verify its other:transition_frequency_combination convention",
   "h1.transition_frequency_combination.2s_1_2-4p_1_2_minus_quarter_1s-2s.berkeland1995": "Need to identify the fugu output and verify its other:transition_frequency_combination convention",
   "h1.transition_frequency_combination.2s_1_2-4p_3_2_minus_quarter_1s-2s.berkeland1995": "Need to identify the fugu output and verify its other:transition_frequency_combination convention",
@@ -231,6 +227,23 @@
    "generated": true
   },
   {
+   "id": "h1.transition_frequency.1s_1_2_f1-3s_1_2_f1.grinin2020",
+   "row": "h1.transition_frequency.1s_1_2_f1-3s_1_2_f1.grinin2020",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "1H",
+    "1S1/2_F1",
+    "3S1/2_F1"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "h1.transition_frequency.2p_1_2-2s_1_2.bezginov2019",
    "row": "h1.transition_frequency.2p_1_2-2s_1_2.bezginov2019",
    "class": "transition_frequency",
@@ -410,6 +423,57 @@
     "1H",
     "2S1/2",
     "8S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2_f0-2p_1_2_f1.bezginov2019",
+   "row": "h1.transition_frequency.2s_1_2_f0-2p_1_2_f1.bezginov2019",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "1H",
+    "2S1/2_F0",
+    "2P1/2_F1"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2_f0-4p_1_2_f1.beyer2017",
+   "row": "h1.transition_frequency.2s_1_2_f0-4p_1_2_f1.beyer2017",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "1H",
+    "2S1/2_F0",
+    "4P1/2_F1"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "h1.transition_frequency.2s_1_2_f0-4p_3_2_f1.beyer2017",
+   "row": "h1.transition_frequency.2s_1_2_f0-4p_3_2_f1.beyer2017",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "1H",
+    "2S1/2_F0",
+    "4P3/2_F1"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",

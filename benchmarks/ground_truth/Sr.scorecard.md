@@ -1,4 +1,4 @@
-170 judged: 33 pass, 123 fail, 14 no answer. 30 shown for information. 378 not yet mapped.
+302 judged: 117 pass, 147 fail, 38 no answer. 30 shown for information. 246 not yet mapped.
 
 ## branching_ratio
 
@@ -176,6 +176,152 @@ N = 35, median r = 5.29934, within 1: 5 (14.3%), within 3: 14 (40.0%), within 10
 | sr87.isotope_shift.5s5p_3p2-5s6d_3d3 | 53 MHz | 5.00000 | 19.0102 | -33.9898 | 6.79796 | fail |  |  |
 | sr87.isotope_shift.5s5p_3p2-5s6s_3s1 | 8 MHz | 0.300000 | 40.2538 | 32.2538 | 107.513 | fail |  |  |
 
+## level_energy
+
+N = 73, median r = 2.06584, within 1: 3 (4.1%), within 3: 59 (80.8%), within 10: 65 (89.0%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr87.level_energy.5s30s_3s1_f11_2.ding2018 | 45777.3637 cm^-1 | 0.00200000 | 45777.4 | 0.00322930 | 1.61465 | pass |  |  |
+| sr87.level_energy.5s31s_3s1_f11_2.ding2018 | 45788.3644 cm^-1 | 0.00210000 | 45788.4 | 0.00296389 | 1.41138 | pass |  |  |
+| sr87.level_energy.5s32s_3s1_f11_2.ding2018 | 45798.2325 cm^-1 | 0.00220000 | 45798.2 | 0.00273367 | 1.24258 | pass |  |  |
+| sr87.level_energy.5s33s_3s1_f11_2.ding2018 | 45807.1179 cm^-1 | 0.00190000 | 45807.1 | 0.00294544 | 1.55023 | pass |  |  |
+| sr87.level_energy.5s34s_3s1_f11_2.ding2018 | 45815.1469 cm^-1 | 0.00210000 | 45815.2 | 0.00347299 | 1.65380 | pass |  |  |
+| sr87.level_energy.5s35s_3s1_f11_2.ding2018 | 45822.4253 cm^-1 | 0.00210000 | 45822.4 | 0.00506203 | 2.41049 | pass |  |  |
+| sr87.level_energy.5s36s_3s1_f11_2.ding2018 | 45829.0469 cm^-1 | 0.00200000 | 45829.1 | 0.00438359 | 2.19179 | pass |  |  |
+| sr87.level_energy.5s37s_3s1_f11_2.ding2018 | 45835.0865 cm^-1 | 0.00210000 | 45835.1 | 0.00385894 | 1.83759 | pass |  |  |
+| sr87.level_energy.5s38s_3s1_f11_2.ding2018 | 45840.6098 cm^-1 | 0.00140000 | 45840.6 | 0.00402185 | 2.87275 | pass |  |  |
+| sr87.level_energy.5s39s_3s1_f11_2.ding2018 | 45845.6759 cm^-1 | 0.00220000 | 45845.7 | 0.00284264 | 1.29211 | pass |  |  |
+| sr87.level_energy.5s40s_1s0_f9_2.ding2018 | 45850.8762 cm^-1 | 0.00210000 | 45850.9 | 0.00183624 | 0.874402 | pass |  |  |
+| sr87.level_energy.5s40s_3s1_f11_2.ding2018 | 45850.3308 cm^-1 | 0.00150000 | 45850.3 | 0.00370847 | 2.47232 | pass |  |  |
+| sr87.level_energy.5s40s_3s1_f7_2.ding2018 | 45850.4974 cm^-1 | 0.00210000 | 45850.5 | 0.00397236 | 1.89160 | pass |  |  |
+| sr87.level_energy.5s40s_3s1_f9_2.ding2018 | 45850.4078 cm^-1 | 0.00210000 | 45850.4 | 0.00375303 | 1.78716 | pass |  |  |
+| sr87.level_energy.5s42s_3s1_f11_2.ding2018 | 45858.5807 cm^-1 | 0.00210000 | 45858.6 | 0.00404408 | 1.92575 | pass |  |  |
+| sr87.level_energy.5s43s_3s1_f11_2.ding2018 | 45862.2455 cm^-1 | 0.00200000 | 45862.2 | 0.00391264 | 1.95632 | pass |  |  |
+| sr87.level_energy.5s44s_3s1_f11_2.ding2018 | 45865.6435 cm^-1 | 0.00210000 | 45865.6 | 0.00332325 | 1.58250 | pass |  |  |
+| sr87.level_energy.5s45s_3s1_f11_2.ding2018 | 45868.7988 cm^-1 | 0.00150000 | 45868.8 | 0.00354591 | 2.36394 | pass |  |  |
+| sr87.level_energy.5s49s_3s1_f11_2.ding2018 | 45879.414 cm^-1 | 0.00190000 | 45879.4 | 0.00400968 | 2.11036 | pass |  |  |
+| sr87.level_energy.5s50d_3d1_f11_2.ding2018 | 45883.2972 cm^-1 | 0.00210000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_energy.5s50d_3d1_f7_2.ding2018 | 45883.144 cm^-1 | 0.00220000 | 45883.2 | 0.0282713 | 12.8506 | fail |  |  |
+| sr87.level_energy.5s50d_3d1_f9_2.ding2018 | 45883.1538 cm^-1 | 0.00220000 | 45883.2 | 0.0308140 | 14.0064 | fail |  |  |
+| sr87.level_energy.5s50d_3d2_f11_2.ding2018 | 45883.1685 cm^-1 | 0.00220000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_energy.5s50d_3d2_f7_2.ding2018 | 45883.2882 cm^-1 | 0.00210000 | 45883.3 | -0.000441614 | 0.210292 | pass |  |  |
+| sr87.level_energy.5s50d_3d2_f9_2.ding2018 | 45883.2922 cm^-1 | 0.00210000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_energy.5s50d_3d3_f11_2.ding2018 | 45883.3849 cm^-1 | 0.00220000 | 45883.3 | -0.104334 | 47.4244 | fail |  |  |
+| sr87.level_energy.5s50d_3d3_f7_2.ding2018 | 45883.4374 cm^-1 | 0.00220000 | 45883.4 | -0.0557102 | 25.3228 | fail |  |  |
+| sr87.level_energy.5s50d_3d3_f9_2.ding2018 | 45883.4146 cm^-1 | 0.00220000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_energy.5s50s_3s1_f11_2.ding2018 | 45881.651 cm^-1 | 0.00210000 | 45881.7 | 0.00348595 | 1.65998 | pass |  |  |
+| sr87.level_energy.5s50s_3s1_f9_2.ding2018 | 45881.7138 cm^-1 | 0.00220000 | 45881.7 | 0.00377202 | 1.71455 | pass |  |  |
+| sr87.level_energy.5s55s_3s1_f11_2.ding2018 | 45890.9526 cm^-1 | 0.00200000 | 45891.0 | 0.00421154 | 2.10577 | pass |  |  |
+| sr87.level_energy.5s60d_3d1_f11_2.ding2018 | 45898.9223 cm^-1 | 0.00220000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_energy.5s60d_3d1_f7_2.ding2018 | 45898.7367 cm^-1 | 0.00210000 | 45898.8 | 0.0204994 | 9.76162 | fail |  |  |
+| sr87.level_energy.5s60d_3d1_f9_2.ding2018 | 45898.7428 cm^-1 | 0.00210000 | 45898.8 | 0.0219101 | 10.4334 | fail |  |  |
+| sr87.level_energy.5s60d_3d2_f11_2.ding2018 | 45898.7521 cm^-1 | 0.00210000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_energy.5s60d_3d2_f7_2.ding2018 | 45898.8568 cm^-1 | 0.00220000 | 45898.8 | -0.00709800 | 3.22636 | fail |  |  |
+| sr87.level_energy.5s60d_3d2_f9_2.ding2018 | 45898.8594 cm^-1 | 0.00220000 | 45898.9 | 0.0829118 | 37.6872 | fail |  |  |
+| sr87.level_energy.5s60d_3d3_f11_2.ding2018 | 45898.8618 cm^-1 | 0.00220000 | 45898.8 | -0.0149749 | 6.80676 | fail |  |  |
+| sr87.level_energy.5s60d_3d3_f7_2.ding2018 | 45898.9608 cm^-1 | 0.00220000 | 45898.9 | -0.0138749 | 6.30676 | fail |  |  |
+| sr87.level_energy.5s60d_3d3_f9_2.ding2018 | 45898.9432 cm^-1 | 0.00220000 | 45898.8 | -0.0961778 | 43.7172 | fail |  |  |
+| sr87.level_energy.5s60s_1s0_f9_2.ding2018 | 45898.1444 cm^-1 | 0.00220000 | 45898.1 | 0.00345754 | 1.57161 | pass |  |  |
+| sr87.level_energy.5s60s_3s1_f11_2.ding2018 | 45897.9014 cm^-1 | 0.00190000 | 45897.9 | 0.00432065 | 2.27403 | pass |  |  |
+| sr87.level_energy.5s60s_3s1_f7_2.ding2018 | 45898.0688 cm^-1 | 0.00210000 | 45898.1 | 0.00378247 | 1.80117 | pass |  |  |
+| sr87.level_energy.5s65s_3s1_f11_2.ding2018 | 45903.2294 cm^-1 | 0.00190000 | 45903.2 | 0.00357537 | 1.88177 | pass |  |  |
+| sr87.level_energy.5s72s_1s0_f9_2.ding2018 | 45909.0252 cm^-1 | 0.00200000 | 45909.0 | 0.00461181 | 2.30590 | pass |  |  |
+| sr87.level_energy.5s72s_3s1_f11_2.ding2018 | 45908.8216 cm^-1 | 0.00220000 | 45908.8 | 0.00466335 | 2.11971 | pass |  |  |
+| sr87.level_energy.5s72s_3s1_f9_2.ding2018 | 45908.8546 cm^-1 | 0.00210000 | 45908.9 | 0.00397306 | 1.89193 | pass |  |  |
+| sr87.level_energy.5s74s_1s0_f9_2.ding2018 | 45910.323 cm^-1 | 0.00210000 | 45910.3 | 0.00394993 | 1.88092 | pass |  |  |
+| sr87.level_energy.5s74s_3s1_f11_2.ding2018 | 45910.1236 cm^-1 | 0.00220000 | 45910.1 | 0.00348778 | 1.58535 | pass |  |  |
+| sr87.level_energy.5s74s_3s1_f9_2.ding2018 | 45910.1518 cm^-1 | 0.00220000 | 45910.2 | 0.00558594 | 2.53906 | pass |  |  |
+| sr87.level_energy.5s76s_1s0_f9_2.ding2018 | 45911.5148 cm^-1 | 0.00200000 | 45911.5 | 0.00377731 | 1.88865 | pass |  |  |
+| sr87.level_energy.5s76s_3s1_f11_2.ding2018 | 45911.3178 cm^-1 | 0.00190000 | 45911.3 | 0.00413541 | 2.17653 | pass |  |  |
+| sr87.level_energy.5s76s_3s1_f9_2.ding2018 | 45911.346 cm^-1 | 0.00190000 | 45911.4 | 0.00436591 | 2.29785 | pass |  |  |
+| sr87.level_energy.5s77s_1s0_f9_2.ding2018 | 45912.0738 cm^-1 | 0.00200000 | 45912.1 | 0.00456240 | 2.28120 | pass |  |  |
+| sr87.level_energy.5s77s_3s1_f11_2.ding2018 | 45911.879 cm^-1 | 0.00210000 | 45911.9 | 0.00417916 | 1.99008 | pass |  |  |
+| sr87.level_energy.5s77s_3s1_f9_2.ding2018 | 45911.9068 cm^-1 | 0.00210000 | 45911.9 | 0.00392775 | 1.87036 | pass |  |  |
+| sr87.level_energy.5s78s_1s0_f9_2.ding2018 | 45912.6114 cm^-1 | 0.00200000 | 45912.6 | 0.00442782 | 2.21391 | pass |  |  |
+| sr87.level_energy.5s78s_3s1_f9_2.ding2018 | 45912.4444 cm^-1 | 0.00190000 | 45912.4 | 0.00431308 | 2.27004 | pass |  |  |
+| sr87.level_energy.5s82s_1s0_f9_2.ding2018 | 45914.5606 cm^-1 | 0.00220000 | 45914.6 | 0.00419687 | 1.90767 | pass |  |  |
+| sr87.level_energy.5s82s_3s1_f11_2.ding2018 | 45914.3718 cm^-1 | 0.00220000 | 45914.4 | 0.00388707 | 1.76685 | pass |  |  |
+| sr87.level_energy.5s82s_3s1_f9_2.ding2018 | 45914.3958 cm^-1 | 0.00210000 | 45914.4 | 0.00350828 | 1.67061 | pass |  |  |
+| sr87.level_energy.5s86s_1s0_f9_2.ding2018 | 45916.2336 cm^-1 | 0.00210000 | 45916.2 | 0.00433826 | 2.06584 | pass |  |  |
+| sr87.level_energy.5s86s_3s1_f11_2.ding2018 | 45916.0482 cm^-1 | 0.00190000 | 45916.1 | 0.00436088 | 2.29520 | pass |  |  |
+| sr87.level_energy.5s86s_3s1_f9_2.ding2018 | 45916.0696 cm^-1 | 0.00210000 | 45916.1 | 0.00396274 | 1.88702 | pass |  |  |
+| sr87.level_energy.5s90s_1s0_f9_2.ding2018 | 45917.6802 cm^-1 | 0.00190000 | 45917.7 | 0.00471368 | 2.48089 | pass |  |  |
+| sr87.level_energy.5s90s_3s1_f11_2.ding2018 | 45917.4982 cm^-1 | 0.00190000 | 45917.5 | 0.00435806 | 2.29372 | pass |  |  |
+| sr87.level_energy.5s90s_3s1_f9_2.ding2018 | 45917.5172 cm^-1 | 0.00210000 | 45917.5 | 0.00414527 | 1.97394 | pass |  |  |
+| sr87.level_energy.5s94s_1s0_f9_2.ding2018 | 45918.9402 cm^-1 | 0.00190000 | 45918.9 | 0.00448385 | 2.35992 | pass |  |  |
+| sr87.level_energy.5s94s_3s1_f11_2.ding2018 | 45918.76 cm^-1 | 0.00210000 | 45918.8 | 0.00483423 | 2.30201 | pass |  |  |
+| sr87.level_energy.5s94s_3s1_f9_2.ding2018 | 45918.7774 cm^-1 | 0.00220000 | 45918.8 | 0.00436828 | 1.98558 | pass |  |  |
+| sr87.level_energy.5s97d_1d2_f11_2.ding2018 | 45919.9925 cm^-1 | 0.00220000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_energy.5s97d_1d2_f13_2.ding2018 | 45919.9946 cm^-1 | 0.00220000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_energy.5s97d_1d2_f9_2.ding2018 | 45919.9896 cm^-1 | 0.00220000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_energy.5s97d_3d1_f11_2.ding2018 | 45919.9565 cm^-1 | 0.00220000 | 45920.0 | 0.00907091 | 4.12314 | fail |  |  |
+| sr87.level_energy.5s97d_3d2_f9_2.ding2018 | 45919.9593 cm^-1 | 0.00220000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_energy.5s98d_3d1_f9_2.ding2018 | 45920.0474 cm^-1 | 0.00220000 | 45920.1 | 0.00898201 | 4.08273 | fail |  |  |
+| sr87.level_energy.5s98d_3d2_f11_2.ding2018 | 45920.0501 cm^-1 | 0.00220000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_energy.5s98d_3d2_f13_2.ding2018 | 45920.0544 cm^-1 | 0.00220000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_energy.5s98d_3d3_f11_2.ding2018 | 45920.0956 cm^-1 | 0.00220000 | 45920.1 | 0.00465152 | 2.11433 | pass |  |  |
+| sr87.level_energy.5s98d_3d3_f13_2.ding2018 | 45920.0916 cm^-1 | 0.00220000 | 45920.1 | -0.0322029 | 14.6377 | fail |  |  |
+| sr87.level_energy.5s98d_3d3_f9_2.ding2018 | 45920.0982 cm^-1 | 0.00220000 | 45920.1 | 0.00199294 | 0.905881 | pass |  |  |
+| sr87.level_energy.5s98s_1s0_f9_2.ding2018 | 45920.0438 cm^-1 | 0.00220000 | 45920.0 | 0.00434720 | 1.97600 | pass |  |  |
+| sr87.level_energy.5s98s_3s1_f11_2.ding2018 | 45919.8662 cm^-1 | 0.00220000 | 45919.9 | 0.00424839 | 1.93109 | pass |  |  |
+| sr87.level_energy.5s98s_3s1_f9_2.ding2018 | 45919.8816 cm^-1 | 0.00220000 | 45919.9 | 0.00426744 | 1.93975 | pass |  |  |
+| sr87.level_energy.5s99s_3s1_f11_2.ding2018 | 45920.121 cm^-1 | 0.00220000 | 45920.1 | 0.00440408 | 2.00185 | pass |  |  |
+
+## level_separation
+
+N = 35, median r = 0.220108, within 1: 24 (68.6%), within 3: 25 (71.4%), within 10: 25 (71.4%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr87.level_separation.5s40s_3s1_f11_2-1s0_f9_2.ding2018 | 16.35 GHz | 0.0800000 | 16.2946 | -0.0554474 | 0.693092 | pass |  |  |
+| sr87.level_separation.5s40s_3s1_f11_2-3s1_f7_2.ding2018 | 4.99 GHz | 0.0800000 | 5.00245 | 0.0124535 | 0.155668 | pass |  |  |
+| sr87.level_separation.5s40s_3s1_f11_2-3s1_f9_2.ding2018 | 2.31 GHz | 0.0800000 | 2.30974 | -0.000262261 | 0.00327826 | pass |  |  |
+| sr87.level_separation.5s50d_3d1_f11_2.ding2018 | 269.12 MHz | 0.0700000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_separation.5s50d_3d1_f7_2.ding2018 | -295.6 MHz | 0.0700000 | -370.027 | -74.4271 | 1063.24 | fail |  |  |
+| sr87.level_separation.5s50d_3d2_f11_2.ding2018 | 439.39 MHz | 0.0700000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_separation.5s50d_3d2_f9_2.ding2018 | 118.91 MHz | 0.0700000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_separation.5s50d_3d3_f11_2.ding2018 | -890.64 MHz | 0.0700000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_separation.5s50s_3s1_f11_2-3s1_f9_2.ding2018 | 1.88 GHz | 0.0900000 | 1.89127 | 0.0112727 | 0.125252 | pass |  |  |
+| sr87.level_separation.5s60d_3d1_f11_2.ding2018 | -626.4 MHz | 0.0700000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_separation.5s60d_3d1_f7_2.ding2018 | -183.64 MHz | 0.0700000 | -225.166 | -41.5262 | 593.231 | fail |  |  |
+| sr87.level_separation.5s60d_3d2_f11_2.ding2018 | 277.34 MHz | 0.0700000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_separation.5s60d_3d2_f7_2.ding2018 | -79.4 MHz | 0.0700000 | -2776.37 | -2696.97 | 38528.2 | fail |  |  |
+| sr87.level_separation.5s60d_3d3_f11_2.ding2018 | 71.37 MHz | 0.0700000 | -2862.62 | -2933.99 | 41914.1 | fail |  |  |
+| sr87.level_separation.5s60d_3d3_f7_2.ding2018 | 526.18 MHz | 0.0700000 | 2995.01 | 2468.83 | 35269.1 | fail |  |  |
+| sr87.level_separation.5s60s_3s1_f11_2-1s0_f9_2.ding2018 | 7.28 GHz | 0.0900000 | 7.25908 | -0.0209187 | 0.232430 | pass |  |  |
+| sr87.level_separation.5s60s_3s1_f11_2-3s1_f7_2.ding2018 | 5.02 GHz | 0.0800000 | 5.00239 | -0.0176086 | 0.220108 | pass |  |  |
+| sr87.level_separation.5s72s_3s1_f11_2-1s0_f9_2.ding2018 | 6.1 GHz | 0.0900000 | 6.10223 | 0.00222919 | 0.0247688 | pass |  |  |
+| sr87.level_separation.5s72s_3s1_f11_2-3s1_f9_2.ding2018 | 0.99 GHz | 0.0900000 | 0.968621 | -0.0213793 | 0.237548 | pass |  |  |
+| sr87.level_separation.5s74s_3s1_f11_2-1s0_f9_2.ding2018 | 5.98 GHz | 0.0900000 | 5.99172 | 0.0117166 | 0.130185 | pass |  |  |
+| sr87.level_separation.5s74s_3s1_f11_2-3s1_f9_2.ding2018 | 0.85 GHz | 0.0900000 | 0.908316 | 0.0583160 | 0.647955 | pass |  |  |
+| sr87.level_separation.5s76s_3s1_f11_2-1s0_f9_2.ding2018 | 5.91 GHz | 0.0800000 | 5.89518 | -0.0148241 | 0.185301 | pass |  |  |
+| sr87.level_separation.5s76s_3s1_f11_2-3s1_f9_2.ding2018 | 0.85 GHz | 0.0800000 | 0.852325 | 0.00232513 | 0.0290641 | pass |  |  |
+| sr87.level_separation.5s77s_3s1_f11_2-1s0_f9_2.ding2018 | 5.84 GHz | 0.0900000 | 5.85145 | 0.0114461 | 0.127179 | pass |  |  |
+| sr87.level_separation.5s77s_3s1_f11_2-3s1_f9_2.ding2018 | 0.83 GHz | 0.0900000 | 0.825886 | -0.00411428 | 0.0457143 | pass |  |  |
+| sr87.level_separation.5s82s_3s1_f11_2-1s0_f9_2.ding2018 | 5.66 GHz | 0.0900000 | 5.66937 | 0.00936908 | 0.104101 | pass |  |  |
+| sr87.level_separation.5s82s_3s1_f11_2-3s1_f9_2.ding2018 | 0.72 GHz | 0.0900000 | 0.708146 | -0.0118539 | 0.131710 | pass |  |  |
+| sr87.level_separation.5s86s_3s1_f11_2-1s0_f9_2.ding2018 | 5.56 GHz | 0.0800000 | 5.55747 | -0.00252596 | 0.0315745 | pass |  |  |
+| sr87.level_separation.5s86s_3s1_f11_2-3s1_f9_2.ding2018 | 0.64 GHz | 0.0800000 | 0.629620 | -0.0103799 | 0.129749 | pass |  |  |
+| sr87.level_separation.5s90s_3s1_f11_2-1s0_f9_2.ding2018 | 5.46 GHz | 0.0800000 | 5.46688 | 0.00688392 | 0.0860491 | pass |  |  |
+| sr87.level_separation.5s90s_3s1_f11_2-3s1_f9_2.ding2018 | 0.57 GHz | 0.0800000 | 0.563226 | -0.00677365 | 0.0846707 | pass |  |  |
+| sr87.level_separation.5s94s_3s1_f11_2-1s0_f9_2.ding2018 | 5.4 GHz | 0.0800000 | 5.39176 | -0.00824398 | 0.103050 | pass |  |  |
+| sr87.level_separation.5s94s_3s1_f11_2-3s1_f9_2.ding2018 | 0.52 GHz | 0.0900000 | 0.507670 | -0.0123300 | 0.137000 | pass |  |  |
+| sr87.level_separation.5s97d_1d2_f11_2.ding2018 | 3785 MHz | 4.00000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_separation.5s97d_1d2_f13_2.ding2018 | 3850 MHz | 4.00000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_separation.5s97d_1d2_f9_2.ding2018 | 3701 MHz | 4.00000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_separation.5s97d_3d1_f11_2.ding2018 | 2707.6 MHz | 3.50000 | 2851.70 | 144.101 | 41.1718 | fail |  |  |
+| sr87.level_separation.5s97d_3d2_f9_2.ding2018 | 2792.4 MHz | 3.50000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_separation.5s98d_3d1_f9_2.ding2018 | 5432 MHz | 5.00000 | 5574.15 | 142.150 | 28.4299 | fail |  |  |
+| sr87.level_separation.5s98d_3d2_f11_2.ding2018 | 5512 MHz | 5.00000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_separation.5s98d_3d2_f13_2.ding2018 | 5641 MHz | 5.00000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.level_separation.5s98d_3d3_f11_2.ding2018 | 6877 MHz | 6.00000 | 6889.32 | 12.3245 | 2.05408 | pass |  |  |
+| sr87.level_separation.5s98d_3d3_f13_2.ding2018 | 6756 MHz | 6.00000 | 5664.54 | -1091.46 | 181.910 | fail |  |  |
+| sr87.level_separation.5s98d_3d3_f9_2.ding2018 | 6954 MHz | 6.00000 | 6887.57 | -66.4318 | 11.0720 | fail |  |  |
+| sr87.level_separation.5s98s_3s1_f11_2-1s0_f9_2.ding2018 | 5.325 GHz | 0.00500000 | 5.32728 | 0.00227633 | 0.455267 | pass |  |  |
+| sr87.level_separation.5s98s_3s1_f11_2-3s1_f9_2.ding2018 | 0.46302 GHz | 7.00000e-5 | 0.462251 | -0.000768502 | 10.9786 | fail |  |  |
+| sr87.level_separation.5s98s_3s1_f11_2-5s99s_3s1_f11_2.ding2018 | 7639 MHz | 6.00000 | 7643.38 | 4.37917 | 0.729861 | pass |  |  |
+
 ## low_decay
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
@@ -326,7 +472,7 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 | hyperfine_splitting | 3 | 0 | 0 | 2 rows |
 | ionization_energy | 3 | 2 | 1 |  |
 | isotope_shift | 44 | 40 | 0 | 1 row |
-| level_energy | 233 | 14 | 0 |  |
+| level_energy | 233 | 99 | 0 |  |
 | lifetime | 41 | 32 | 4 |  |
 | linewidth | 8 | 0 | 0 | follows from the lifetime row |
 | magic_wavelength | 11 | 1 | 10 |  |
@@ -356,7 +502,7 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 | other:hyperfine_shift | 2 | 0 | 0 |  |
 | other:hyperpolarizability | 1 | 0 | 0 | No lattice hyperpolarizability output |
 | other:hyperpolarizability_shift_coefficient | 2 | 0 | 0 | No two-photon lattice hyperpolarizability output |
-| other:level_separation | 47 | 0 | 0 |  |
+| other:level_separation | 47 | 47 | 0 |  |
 | other:m1e2_shift_coefficient | 1 | 0 | 0 | No M1/E2 clock shift coefficient output |
 | other:magic_angle | 4 | 0 | 0 | No magic lattice polarization angle output |
 | other:magic_frequency | 1 | 1 | 0 |  |
@@ -468,6 +614,30 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 - `sr84.isotope_shift.5s4d_1d2-5s8p_1p1`. Error: Sr level 4_1D2 is not connected to ground 5_1S0 by retained transitions
 - `sr86.isotope_shift.5s4d_1d2-5s8p_1p1`. Error: Sr level 4_1D2 is not connected to ground 5_1S0 by retained transitions
 - `sr87.isotope_shift.5s4d_1d2-5s8p_1p1`. Error: Sr level 4_1D2 is not connected to ground 5_1S0 by retained transitions
+- `sr87.level_energy.5s50d_3d1_f11_2.ding2018`. Error: FJ label 50_3D1_F11/2 has 0 matching roots near centroid nu=47.286988; candidate roots: nu=47.279136 (3D2=0.518, 3D1=0.345, 3D3=0.137, 1D2=0.000); nu=47.318090 (3D3=0.568, 3D1=0.404, 3D2=0.018, 1D2=0.010); nu=47.357182 (3D2=0.464, 3D3=0.287, 3D1=0.248, 1D2=0.001); nu=47.595998 (1D2=0.988, 3D3=0.008, 3D1=0.003, 3D2=0.001)
+- `sr87.level_energy.5s50d_3d2_f11_2.ding2018`. Error: FJ label 50_3D2_F11/2 has 2 matching roots near centroid nu=47.302732; candidate roots: nu=47.279136 (3D2=0.518, 3D1=0.345, 3D3=0.137, 1D2=0.000); nu=47.318090 (3D3=0.568, 3D1=0.404, 3D2=0.018, 1D2=0.010); nu=47.357182 (3D2=0.464, 3D3=0.287, 3D1=0.248, 1D2=0.001); nu=47.595998 (1D2=0.988, 3D3=0.008, 3D1=0.003, 3D2=0.001)
+- `sr87.level_energy.5s50d_3d2_f9_2.ding2018`. Error: FJ label 50_3D2_F9/2 has 0 matching roots near centroid nu=47.302732; candidate roots: nu=47.271840 (3D1=0.653, 3D2=0.312, 3D3=0.035, 1D2=0.000); nu=47.319120 (3D3=0.474, 3D2=0.258, 3D1=0.257, 1D2=0.011); nu=47.363516 (3D3=0.485, 3D2=0.429, 3D1=0.086, 1D2=0.001); nu=47.595967 (1D2=0.988, 3D3=0.007, 3D1=0.004, 3D2=0.001)
+- `sr87.level_energy.5s50d_3d3_f9_2.ding2018`. Error: FJ label 50_3D3_F9/2 has 2 matching roots near centroid nu=47.362963; candidate roots: nu=47.271840 (3D1=0.653, 3D2=0.312, 3D3=0.035, 1D2=0.000); nu=47.319120 (3D3=0.474, 3D2=0.258, 3D1=0.257, 1D2=0.011); nu=47.363516 (3D3=0.485, 3D2=0.429, 3D1=0.086, 1D2=0.001); nu=47.595967 (1D2=0.988, 3D3=0.007, 3D1=0.004, 3D2=0.001)
+- `sr87.level_energy.5s60d_3d1_f11_2.ding2018`. Error: FJ label 60_3D1_F11/2 has 0 matching roots near centroid nu=57.250112; candidate roots: nu=57.217776 (3D2=0.556, 3D1=0.259, 3D3=0.185, 1D2=0.000); nu=57.280821 (3D3=0.588, 3D1=0.376, 1D2=0.036, 3D2=0.000); nu=57.355640 (3D2=0.441, 3D1=0.355, 3D3=0.201, 1D2=0.002); nu=57.565572 (1D2=0.963, 3D3=0.025, 3D1=0.010, 3D2=0.002)
+- `sr87.level_energy.5s60d_3d2_f11_2.ding2018`. Error: FJ label 60_3D2_F11/2 has 2 matching roots near centroid nu=57.265010; candidate roots: nu=57.217776 (3D2=0.556, 3D1=0.259, 3D3=0.185, 1D2=0.000); nu=57.280821 (3D3=0.588, 3D1=0.376, 1D2=0.036, 3D2=0.000); nu=57.355640 (3D2=0.441, 3D1=0.355, 3D3=0.201, 1D2=0.002); nu=57.565572 (1D2=0.963, 3D3=0.025, 3D1=0.010, 3D2=0.002)
+- `sr87.level_energy.5s97d_1d2_f11_2.ding2018`. Error: FJ label 97_1D2_F11/2 has no centre-of-gravity level; candidate roots: unavailable
+- `sr87.level_energy.5s97d_1d2_f13_2.ding2018`. Error: FJ label 97_1D2_F13/2 has no centre-of-gravity level; candidate roots: unavailable
+- `sr87.level_energy.5s97d_1d2_f9_2.ding2018`. Error: FJ label 97_1D2_F9/2 has no centre-of-gravity level; candidate roots: unavailable
+- `sr87.level_energy.5s97d_3d2_f9_2.ding2018`. Error: FJ label 97_3D2_F9/2 has no centre-of-gravity level; candidate roots: unavailable
+- `sr87.level_energy.5s98d_3d2_f11_2.ding2018`. Error: FJ label 98_3D2_F11/2 has no centre-of-gravity level; candidate roots: unavailable
+- `sr87.level_energy.5s98d_3d2_f13_2.ding2018`. Error: FJ label 98_3D2_F13/2 has no centre-of-gravity level; candidate roots: unavailable
+- `sr87.level_separation.5s50d_3d1_f11_2.ding2018`. Error: FJ label 50_3D1_F11/2 has 0 matching roots near centroid nu=47.286988; candidate roots: nu=47.279136 (3D2=0.518, 3D1=0.345, 3D3=0.137, 1D2=0.000); nu=47.318090 (3D3=0.568, 3D1=0.404, 3D2=0.018, 1D2=0.010); nu=47.357182 (3D2=0.464, 3D3=0.287, 3D1=0.248, 1D2=0.001); nu=47.595998 (1D2=0.988, 3D3=0.008, 3D1=0.003, 3D2=0.001)
+- `sr87.level_separation.5s50d_3d2_f11_2.ding2018`. Error: FJ label 50_3D2_F11/2 has 2 matching roots near centroid nu=47.302732; candidate roots: nu=47.279136 (3D2=0.518, 3D1=0.345, 3D3=0.137, 1D2=0.000); nu=47.318090 (3D3=0.568, 3D1=0.404, 3D2=0.018, 1D2=0.010); nu=47.357182 (3D2=0.464, 3D3=0.287, 3D1=0.248, 1D2=0.001); nu=47.595998 (1D2=0.988, 3D3=0.008, 3D1=0.003, 3D2=0.001)
+- `sr87.level_separation.5s50d_3d2_f9_2.ding2018`. Error: FJ label 50_3D2_F9/2 has 0 matching roots near centroid nu=47.302732; candidate roots: nu=47.271840 (3D1=0.653, 3D2=0.312, 3D3=0.035, 1D2=0.000); nu=47.319120 (3D3=0.474, 3D2=0.258, 3D1=0.257, 1D2=0.011); nu=47.363516 (3D3=0.485, 3D2=0.429, 3D1=0.086, 1D2=0.001); nu=47.595967 (1D2=0.988, 3D3=0.007, 3D1=0.004, 3D2=0.001)
+- `sr87.level_separation.5s50d_3d3_f11_2.ding2018`. Error: FJ label 50_3D3_F9/2 has 2 matching roots near centroid nu=47.362963; candidate roots: nu=47.271840 (3D1=0.653, 3D2=0.312, 3D3=0.035, 1D2=0.000); nu=47.319120 (3D3=0.474, 3D2=0.258, 3D1=0.257, 1D2=0.011); nu=47.363516 (3D3=0.485, 3D2=0.429, 3D1=0.086, 1D2=0.001); nu=47.595967 (1D2=0.988, 3D3=0.007, 3D1=0.004, 3D2=0.001)
+- `sr87.level_separation.5s60d_3d1_f11_2.ding2018`. Error: FJ label 60_3D1_F11/2 has 0 matching roots near centroid nu=57.250112; candidate roots: nu=57.217776 (3D2=0.556, 3D1=0.259, 3D3=0.185, 1D2=0.000); nu=57.280821 (3D3=0.588, 3D1=0.376, 1D2=0.036, 3D2=0.000); nu=57.355640 (3D2=0.441, 3D1=0.355, 3D3=0.201, 1D2=0.002); nu=57.565572 (1D2=0.963, 3D3=0.025, 3D1=0.010, 3D2=0.002)
+- `sr87.level_separation.5s60d_3d2_f11_2.ding2018`. Error: FJ label 60_3D2_F11/2 has 2 matching roots near centroid nu=57.265010; candidate roots: nu=57.217776 (3D2=0.556, 3D1=0.259, 3D3=0.185, 1D2=0.000); nu=57.280821 (3D3=0.588, 3D1=0.376, 1D2=0.036, 3D2=0.000); nu=57.355640 (3D2=0.441, 3D1=0.355, 3D3=0.201, 1D2=0.002); nu=57.565572 (1D2=0.963, 3D3=0.025, 3D1=0.010, 3D2=0.002)
+- `sr87.level_separation.5s97d_1d2_f11_2.ding2018`. Error: FJ label 97_1D2_F11/2 has no centre-of-gravity level; candidate roots: unavailable
+- `sr87.level_separation.5s97d_1d2_f13_2.ding2018`. Error: FJ label 97_1D2_F13/2 has no centre-of-gravity level; candidate roots: unavailable
+- `sr87.level_separation.5s97d_1d2_f9_2.ding2018`. Error: FJ label 97_1D2_F9/2 has no centre-of-gravity level; candidate roots: unavailable
+- `sr87.level_separation.5s97d_3d2_f9_2.ding2018`. Error: FJ label 97_3D2_F9/2 has no centre-of-gravity level; candidate roots: unavailable
+- `sr87.level_separation.5s98d_3d2_f11_2.ding2018`. Error: FJ label 98_3D2_F11/2 has no centre-of-gravity level; candidate roots: unavailable
+- `sr87.level_separation.5s98d_3d2_f13_2.ding2018`. Error: FJ label 98_3D2_F13/2 has no centre-of-gravity level; candidate roots: unavailable
 - `sr88.branching_ratio.5s2_1s0-5s5p_3p2`. Error: no decay channel in the model for this state
 - `sr88.branching_ratio.5s4d_1d2-5s5p_3p1`. Error: no decay channel in the model for this state
 - `sr88.branching_ratio.5s5p_1p1-5s6s_3s1`. no matching element at "top_channels[final_state=5_1P1].rate_s_inv"

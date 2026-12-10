@@ -344,6 +344,58 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertIn("quadrupole", reasons["large-j-suffix"])
         self.assertIn("outside the fugu catalog", reasons["uncatalogued"])
 
+    def test_hyperfine_A_uses_evaluated_isotope_outside_catalog(self):
+        requested = row("a", species="210Fr", quantity="hyperfine_constant",
+                        states=["7s 2S1/2"], convention="A")
+        atom = {"class": "alkali", "nuclear_spin_I": 1.5}
+        nucleus = {
+            "spin": {"value": "6"}, "mu_N": {"value": "4.38"}, "r_rms_fm": {"value": "5.55"},
+        }
+        entry = rules.hyperfine_mapping(requested, {"223Fr": atom}, {"210Fr": nucleus})
+        self.assertEqual(entry["cmd"], ["hyperfine", "210Fr", "7S1/2"])
+        self.assertEqual(entry["value"], "a_mhz")
+        with self.assertRaisesRegex(rules.Unreviewed, "no level model for hyperfine intervals"):
+            rules.hyperfine_mapping({**requested, "quantity": "hyperfine_splitting"},
+                                    {"223Fr": atom}, {"210Fr": nucleus})
+
+    def test_resolved_frequency_needs_both_endpoints_and_complete_hyperfine(self):
+        reference = row("interval", species="87Rb", quantity="transition_frequency",
+                        states=["5S1/2 F=2", "5P1/2 (F'=1)"], convention=None)
+        atom = {"class": "alkali", "nuclear_spin_I": 1.5}
+        entry = rules.transition_frequency(reference, atom)
+        self.assertEqual(entry["cmd"], ["transition", "87Rb", "5S1/2_F2", "5P1/2_F1"])
+        with self.assertRaisesRegex(rules.Unreviewed, "other endpoint"):
+            rules.transition_frequency({**reference, "states": ["5S1/2 F=2", "5P1/2"]}, atom)
+        with self.assertRaisesRegex(rules.Unreviewed, "quadrupole constant B"):
+            rules.transition_frequency({**reference, "states": ["5S1/2 F=2", "5P3/2 F=3"]}, atom)
+        entry = rules.transition_frequency(
+            {**reference, "states": ["5S1/2 F=2", "5P3/2 (center of gravity)"]}, atom
+        )
+        self.assertEqual(entry["cmd"][-1], "5P3/2")
+
+    def test_principal_fj_separation_uses_the_printed_reference_and_sign(self):
+        reference = row("interval", species="87Sr", quantity="other:level_separation",
+                        states=["5s40s 3S1 F=11/2", "5s40s 1S0 F=9/2"],
+                        convention="DeltaE = E(state) - E(5sns 3S1, F=11/2) of the same n")
+        entry = rules.level_separation(reference, {"class": "divalent", "nuclear_spin_I": 4.5})
+        self.assertEqual(entry["cmd"], ["level", "87Sr", "40_1S0_F9/2"])
+        self.assertEqual(entry["minus"]["cmd"], ["level", "87Sr", "40_3S1_F11/2"])
+
+    def test_mqdt_inputs_are_identified_by_paper_and_fitted_spectrum(self):
+        atom = {"class": "divalent", "nuclear_spin_I": 0.5}
+        source = {"identifier": "arXiv:2406.01482v2", "locator": "Table S25, row 1"}
+        reference = row("energy", species="171Yb", states=["|nu_Fc=1=26.7220724, L=0, F=1/2>"],
+                        convention="energy above the 6s2 1S0 ground state", source=source)
+        sources = {"arXiv:2406.01482": {"171Yb": ["S25"]}}
+        results = rules.build({"element": "Yb", "rows": [reference]}, {}, {"171Yb": atom}, {},
+                              mqdt_sources=sources)
+        entry, = results["mappings"]
+        self.assertFalse(entry["judge"])
+        self.assertEqual(entry["class"], "catalog_input")
+        self.assertEqual(entry["why_not_judge"], "the model's parameters come from this paper")
+        self.assertFalse(rules.mqdt_fit_input({**reference, "quantity": "g_factor"}, sources))
+        self.assertFalse(rules.mqdt_fit_input({**reference, "species": "174Yb"}, sources))
+
     def test_ion_ground_referenced_level_uses_binding_energy_difference(self):
         result = rules.level_energy(
             row("level", species="40Ca+", states=["38S1/2"], unit="GHz",

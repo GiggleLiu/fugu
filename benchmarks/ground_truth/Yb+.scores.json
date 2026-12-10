@@ -36,6 +36,23 @@
       "r": 5.74248
     },
     {
+      "id": "yb168+.transition_frequency.2s1_2-2d5_2.counts2020",
+      "row": "yb168+.transition_frequency.2s1_2-2d5_2.counts2020",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model, centroid isotope shift from 171Yb+",
+      "quantity": "transition_frequency",
+      "unit": "kHz",
+      "judge": false,
+      "status": "info",
+      "reference": 729481090980.86,
+      "s_ref": 0.36,
+      "calc": 729478604467.24,
+      "s_calc": 2595520.0,
+      "pull": -0.958001,
+      "absolute_miss": 2486510.0,
+      "r": 6906980.0
+    },
+    {
       "id": "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020",
       "row": "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020",
       "class": "isotope_shift",
@@ -68,6 +85,23 @@
       "pull": -1.38225,
       "absolute_miss": 1.15487,
       "r": 3.32815
+    },
+    {
+      "id": "yb170+.transition_frequency.2s1_2-2d5_2.counts2020",
+      "row": "yb170+.transition_frequency.2s1_2-2d5_2.counts2020",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model, centroid isotope shift from 171Yb+",
+      "quantity": "transition_frequency",
+      "unit": "kHz",
+      "judge": false,
+      "status": "info",
+      "reference": 729478911881.93,
+      "s_ref": 0.3,
+      "calc": 729476425368.2148,
+      "s_calc": 2595520.0,
+      "pull": -0.958001,
+      "absolute_miss": 2486510.0,
+      "r": 8288380.0
     },
     {
       "id": "yb171+.hyperfine_constant.2d5_2.a.roberts1999.via_tan2021",
@@ -257,6 +291,23 @@
       "r": 3.57939
     },
     {
+      "id": "yb172+.transition_frequency.2s1_2-2d5_2.furst2020.via_counts2020",
+      "row": "yb172+.transition_frequency.2s1_2-2d5_2.furst2020.via_counts2020",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model, centroid isotope shift from 171Yb+",
+      "quantity": "transition_frequency",
+      "unit": "kHz",
+      "judge": false,
+      "status": "info",
+      "reference": 729476867027.2068,
+      "s_ref": 0.0044,
+      "calc": 729474380513.7808,
+      "s_calc": 2595520.0,
+      "pull": -0.958001,
+      "absolute_miss": 2486510.0,
+      "r": 565117000.0
+    },
+    {
       "id": "yb174+.branching_ratio.2p1_2-2d3_2.olmschenk2007",
       "row": "yb174+.branching_ratio.2p1_2-2d3_2.olmschenk2007",
       "class": "branching_ratio",
@@ -306,6 +357,40 @@
       "pull": -1.56563,
       "absolute_miss": 1.23495,
       "r": 4.31802
+    },
+    {
+      "id": "yb174+.transition_frequency.2s1_2-2d5_2.counts2020",
+      "row": "yb174+.transition_frequency.2s1_2-2d5_2.counts2020",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model, centroid isotope shift from 171Yb+",
+      "quantity": "transition_frequency",
+      "unit": "kHz",
+      "judge": false,
+      "status": "info",
+      "reference": 729475283958.85,
+      "s_ref": 0.31,
+      "calc": 729472797444.7865,
+      "s_calc": 2595520.0,
+      "pull": -0.958001,
+      "absolute_miss": 2486510.0,
+      "r": 8021010.0
+    },
+    {
+      "id": "yb176+.transition_frequency.2s1_2-2d5_2.counts2020",
+      "row": "yb176+.transition_frequency.2s1_2-2d5_2.counts2020",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model, centroid isotope shift from 171Yb+",
+      "quantity": "transition_frequency",
+      "unit": "kHz",
+      "judge": false,
+      "status": "info",
+      "reference": 729473774903.56,
+      "s_ref": 0.42,
+      "calc": 729471288389.7891,
+      "s_calc": 2595520.0,
+      "pull": -0.958001,
+      "absolute_miss": 2486510.0,
+      "r": 5920270.0
     }
   ]
 }

@@ -4,14 +4,15 @@ use anyhow::{bail, ensure, Result};
 use clap::Args as ClapArgs;
 use serde::Serialize;
 
-use fugu::constants::{omega_au_to_wavelength_nm, HA_TO_GHZ};
+use fugu::constants::{omega_au_to_wavelength_nm, CM_TO_GHZ, HA_TO_GHZ};
 use fugu::isotope_fit::IsotopeShiftData;
 use fugu::uncertainty::{
-    divalent_single_photon_drive_unc, single_photon_drive_unc, TransitionUncertainty,
+    alkali_level_unc, divalent_level_unc, divalent_single_photon_drive_unc, hyperfine_level_unc,
+    single_photon_drive_unc, TransitionUncertainty,
 };
 use fugu::{
-    compute_single_photon_drive, AlkaliAtom, AtomData, DivalentAtom, SinglePhotonDriveResult,
-    StateSpec,
+    compute_single_photon_drive, AlkaliAtom, AtomData, DivalentAtom, HyperfineMqdtAtom,
+    SinglePhotonDriveResult, StateSpec,
 };
 
 use crate::{load_species, Cli};
@@ -190,6 +191,19 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         }
     };
 
+    let is_hyperfine = [label1, label2].iter().any(|label| label.contains("_F"));
+    if is_hyperfine {
+        crate::refuse_f(
+            "transition",
+            isotope_model.is_none()
+                && !args.isotope_shift_only
+                && args.isotope_reference.is_none()
+                && args.e_field_v_m.is_none(),
+            &[label1, label2],
+        )?;
+        return resolved_frequency(cli, data, label1, label2);
+    }
+
     let parsed = if args.isotope_shift_only {
         None
     } else {
@@ -288,6 +302,66 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         println!("{}", serde_json::to_string_pretty(&out)?);
     } else {
         print_output(&out, is_one_valence, is_e2);
+    }
+    Ok(())
+}
+
+fn resolved_frequency(cli: &Cli, data: AtomData, label1: &str, label2: &str) -> Result<()> {
+    let s1 = StateSpec::parse_for_atom(label1, &data)?;
+    let s2 = StateSpec::parse_for_atom(label2, &data)?;
+    let (frequency, sigma) = if data.is_one_valence() {
+        let atom = AlkaliAtom::new_with_cache(data.clone(), crate::cache_dir_for(cli).as_deref())?;
+        let lv1 = atom.level_resolved(&s1, false)?;
+        let lv2 = atom.level_resolved(&s2, false)?;
+        let u1 = alkali_level_unc(&atom.data, &lv1);
+        let u2 = alkali_level_unc(&atom.data, &lv2);
+        (
+            (lv1.binding_energy_ghz - lv2.binding_energy_ghz).abs(),
+            u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc),
+        )
+    } else {
+        let hf = HyperfineMqdtAtom::new(data.clone())?;
+        let level = |state: &StateSpec| -> Result<(f64, f64)> {
+            if state.f.is_some() {
+                let lv = hf.level_resolved(state)?;
+                Ok((lv.energy_cm, hyperfine_level_unc(&lv).binding_energy_ghz_unc))
+            } else {
+                let atom = DivalentAtom::new(data.clone())?;
+                let lv = atom.level(state.n, state.l, state.s.round() as usize, state.j)?;
+                Ok((lv.energy_cm, divalent_level_unc(&atom.data, &lv).binding_energy_ghz_unc))
+            }
+        };
+        let (energy1, sigma1) = level(&s1)?;
+        let (energy2, sigma2) = level(&s2)?;
+        ((energy2 - energy1).abs() * CM_TO_GHZ, sigma1.hypot(sigma2))
+    };
+    let wavelength = (frequency > 0.0).then(|| omega_au_to_wavelength_nm(frequency / HA_TO_GHZ));
+    if cli.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&serde_json::json!({
+                "species": data.species,
+                "state1": s1.display_label(),
+                "state2": s2.display_label(),
+                "frequency_ghz": frequency,
+                "wavelength_nm": wavelength,
+                "uncertainty": {
+                    "frequency_ghz_unc": sigma,
+                    "wavelength_nm_unc": wavelength.map(|nm| nm * sigma / frequency),
+                },
+            }))?
+        );
+    } else {
+        println!(
+            "Hyperfine transition {}  {} ↔ {}",
+            data.species,
+            s1.display_label(),
+            s2.display_label()
+        );
+        println!("  frequency        {frequency:.9} ± {sigma:.9} GHz");
+        if let Some(wavelength) = wavelength {
+            println!("  wavelength       {wavelength:.9} nm");
+        }
     }
     Ok(())
 }

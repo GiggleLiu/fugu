@@ -1026,3 +1026,119 @@ fn level_fj_shorthand_requires_nonzero_nuclear_spin() {
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("FJ shorthand requires"));
 }
+
+#[test]
+fn hyperfine_transition_matches_resolved_levels() {
+    let lower = run_json(&["level", "87Rb", "5S1/2_F2"]);
+    let upper = run_json(&["level", "87Rb", "5P1/2_F1"]);
+    let tr = run_json(&["transition", "87Rb", "5S1/2_F2", "5P1/2_F1"]);
+    let expected = lower["binding_energy_ghz"].as_f64().unwrap()
+        - upper["binding_energy_ghz"].as_f64().unwrap();
+    let frequency = tr["frequency_ghz"].as_f64().unwrap();
+    assert!((frequency - expected).abs() < 1e-9, "{frequency} vs {expected}");
+    assert!(tr.get("reduced_e1_ea0").is_none());
+}
+
+#[test]
+fn hyperfine_labels_are_used_or_refused() {
+    for (species, state) in
+        [("87Rb", "5S1/2_F2"), ("87Rb", "5P1/2_F1"), ("87Sr", "30_3S1_F11/2"), ("171Yb", "54_F1/2")]
+    {
+        for command in
+            ["level", "transition", "lifetime", "pol", "stark", "zeeman", "pair", "forster"]
+        {
+            // Use the one-valence model for pair and Forster refusal checks.
+            if matches!(command, "pair" | "forster") && species != "87Rb" {
+                continue;
+            }
+            let mut args = vec!["--json", command, species, state];
+            if command == "transition" {
+                args.push(state);
+            }
+            if matches!(command, "stark" | "zeeman") {
+                args.extend(["--steps", "1", "--dn", "0"]);
+            }
+            let output = run_raw(&args);
+            if output.status.success() {
+                let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+                assert!(
+                    value.get("hyperfine").is_some()
+                        || value.get("f").is_some()
+                        || value["state"].as_str().is_some_and(|s| s.contains("_F"))
+                        || value["state1"].as_str().is_some_and(|s| s.contains("_F")),
+                    "{args:?}: {value}"
+                );
+            } else {
+                let stderr = String::from_utf8_lossy(&output.stderr);
+                assert!(stderr.contains('F'), "{args:?}: {stderr}");
+            }
+        }
+    }
+}
+
+#[test]
+fn hyperfine_energy_requires_quadrupole_when_both_spins_allow_it() {
+    let state = "5P3/2_F3";
+    for args in [
+        vec!["level", "87Rb", state, "--json"],
+        vec!["transition", "87Rb", "5S1/2_F2", state, "--json"],
+    ] {
+        let output = run_raw(&args);
+        assert!(!output.status.success(), "{args:?}");
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            stderr.contains("F-resolved energy of a J >= 1 state needs the quadrupole constant B, which fugu cannot compute yet"),
+            "{stderr}"
+        );
+    }
+
+    let allowed = run_json(&["level", "1H", "2P3/2_F2"]);
+    assert_eq!(allowed["hyperfine"]["f"], 2.0);
+}
+
+#[test]
+fn principal_hyperfine_labels_resolve_the_named_term() {
+    for (species, parent, state, character) in [
+        ("87Sr", "30_3S1", "30_3S1_F11/2", "triplet_fraction"),
+        ("87Sr", "30_1S0", "30_1S0_F9/2", "singlet_fraction"),
+        ("171Yb", "60_3S1", "60_3S1_F3/2", "triplet_fraction"),
+        ("173Yb", "60_3S1", "60_3S1_F7/2", "triplet_fraction"),
+    ] {
+        let centre = run_json(&["level", species, parent]);
+        let level = run_json(&["level", species, state]);
+        let nu = level["nu"].as_f64().unwrap();
+        let centre_nu = centre["nu"].as_f64().unwrap();
+        assert!((nu - centre_nu).abs() < 0.5, "{species} {state}: {nu} vs {centre_nu}");
+        assert!(level[character].as_f64().unwrap() > 0.5, "{species} {state}: {level}");
+        assert_eq!(level["input_number_kind"], "principal_quantum_number");
+    }
+    let invalid = run_raw(&["level", "87Sr", "30_1S0_F11/2", "--json"]);
+    assert!(!invalid.status.success());
+    assert!(String::from_utf8_lossy(&invalid.stderr).contains("allowed F values are 9/2"));
+    let effective = run_json(&["level", "87Sr", "50_F9/2"]);
+    assert_eq!(effective["input_number_kind"], "effective_quantum_number");
+    assert!((50.0..51.0).contains(&effective["nu"].as_f64().unwrap()));
+}
+
+#[test]
+fn principal_hyperfine_label_refuses_alias_across_ionic_thresholds() {
+    let output = run_raw(&["level", "87Sr", "120_3S1_F11/2", "--json"]);
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("principal-n window") && stderr.contains("candidate roots: nu="),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn principal_hyperfine_transition_matches_resolved_levels() {
+    let args = ["87Sr", "30_3S1_F11/2", "30_1S0_F9/2"];
+    let first = run_json(&["level", args[0], args[1]]);
+    let second = run_json(&["level", args[0], args[2]]);
+    let transition = run_json(&["transition", args[0], args[1], args[2]]);
+    let interval = (second["energy_cm"].as_f64().unwrap() - first["energy_cm"].as_f64().unwrap())
+        .abs()
+        * fugu::constants::CM_TO_GHZ;
+    assert!((transition["frequency_ghz"].as_f64().unwrap() - interval).abs() < 1e-9);
+}

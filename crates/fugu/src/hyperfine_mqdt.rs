@@ -18,7 +18,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::f64::consts::PI;
 
-use anyhow::{bail, Result};
+use anyhow::{bail, ensure, Context, Result};
 use colmat::{Mat, Par, Scale};
 use serde::{Deserialize, Serialize};
 
@@ -28,9 +28,9 @@ use crate::angular::{
 };
 use crate::atoms::AtomData;
 use crate::constants::{
-    l_letter, A0_UM, ALPHA_FS, B_AU_GAUSS, C3_AU_TO_GHZ_UM3, C5_AU_TO_GHZ_UM5, C6_AU_TO_GHZ_UM6,
-    C8_AU_TO_GHZ_UM8, CM_TO_GHZ, C_AU, E_AU_V_PER_CM, HA_TO_CM, HA_TO_GHZ, HA_TO_MHZ,
-    MU_B_MHZ_PER_G, POL_AU_TO_MHZ_PER_VCM2, TIME_AU_S,
+    l_letter, StateSpec, A0_UM, ALPHA_FS, B_AU_GAUSS, C3_AU_TO_GHZ_UM3, C5_AU_TO_GHZ_UM5,
+    C6_AU_TO_GHZ_UM6, C8_AU_TO_GHZ_UM8, CM_TO_GHZ, C_AU, E_AU_V_PER_CM, HA_TO_CM, HA_TO_GHZ,
+    HA_TO_MHZ, MU_B_MHZ_PER_G, POL_AU_TO_MHZ_PER_VCM2, TIME_AU_S,
 };
 use crate::fields::{StarkPoint, StarkResult, ZeemanPoint, ZeemanResult};
 use crate::numerov::{radial_e1_rydberg, radial_e2_rydberg, RydbergRadialCache};
@@ -170,6 +170,31 @@ impl HyperfineMqdtLevel {
         };
         format!("{:.2}_{}_{}", self.nu, l_letter(self.l), f_str)
     }
+}
+
+/// Project the open-channel amplitudes onto LSJ states of orbital momentum L.
+fn ls_weights(
+    l: usize,
+    f: f64,
+    i: f64,
+    channels: &[FjOpenChannel],
+    amps: &[f64],
+) -> Vec<((usize, f64), f64)> {
+    let (fj, ls, u) = u_ls_to_fj_matrix(l, i, f);
+    ls.into_iter()
+        .enumerate()
+        .map(|(column, term)| {
+            let mut projection = 0.0;
+            for channel in channels.iter().filter(|channel| channel.lr == l) {
+                if let Some(row) = fj.iter().position(|&(fc, jr)| {
+                    (fc - channel.fc).abs() < 1e-6 && (jr - channel.jr).abs() < 1e-6
+                }) {
+                    projection += u[(row, column)] * amps[channel.idx];
+                }
+            }
+            (term, projection * projection)
+        })
+        .collect()
 }
 
 /// Fano `(U, mu(eps), R(theta))` multichannel MQDT specification for one `(L, F)` symmetry block.
@@ -328,23 +353,13 @@ impl FanoMqdtSpec {
                 let mut sf = 0.0;
                 let mut tf = 0.0;
                 for &lr_val in l_weights.keys() {
-                    let (fj_c, ls_c, u_ls) = u_ls_to_fj_matrix(lr_val, self.i_nuc, self.f);
-                    for (c_idx, &(s_val, _)) in ls_c.iter().enumerate() {
-                        let mut proj = 0.0;
-                        for ch in &self.open_channels {
-                            if ch.lr != lr_val {
-                                continue;
-                            }
-                            if let Some(r_idx) = fj_c.iter().position(|&(fc0, jr0)| {
-                                (fc0 - ch.fc).abs() < 1.0e-6 && (jr0 - ch.jr).abs() < 1.0e-6
-                            }) {
-                                proj += u_ls[(r_idx, c_idx)] * amps[ch.idx];
-                            }
-                        }
-                        if s_val == 0 {
-                            sf += proj * proj;
+                    for ((spin, _), weight) in
+                        ls_weights(lr_val, self.f, self.i_nuc, &self.open_channels, &amps)
+                    {
+                        if spin == 0 {
+                            sf += weight;
                         } else {
-                            tf += proj * proj;
+                            tf += weight;
                         }
                     }
                 }
@@ -1558,6 +1573,80 @@ impl HyperfineMqdtAtom {
             }
         }
         Ok(out)
+    }
+
+    /// Resolve a state label in its FJ manifold. An LSJ label identifies a
+    /// principal-n series member by position and dominant open LSJ character.
+    pub fn level_resolved(&self, state: &StateSpec) -> Result<HyperfineMqdtLevel> {
+        let f = state.f.ok_or_else(|| anyhow::anyhow!("FJ level requires an F label"))?;
+        let i = self.data.nuclear_spin_i.value;
+        state.check_hyperfine_f(i, state.nu_target.is_some())?;
+        if let Some(nu) = state.nu_target {
+            let target = (nu.fract() > 1e-6).then_some(nu);
+            return self.find_level(state.l, f, target, state.n);
+        }
+
+        ensure!(state.s == 0.0 || state.s == 1.0, "FJ level requires an LSJ singlet or triplet");
+        let centroid = crate::DivalentAtom::new(self.data.clone())?
+            .level(state.n, state.l, state.s as usize, state.j)
+            .with_context(|| {
+                format!(
+                    "FJ label {} has no centre-of-gravity level; candidate roots: unavailable",
+                    state.display_label()
+                )
+            })?;
+        let threshold = self.i_fc_hi_cm;
+        ensure!(
+            centroid.energy_cm < threshold,
+            "{} centroid is above the FJ ionization threshold",
+            state.display_label()
+        );
+        let nu = (self.data.r_mu_cm.value / (threshold - centroid.energy_cm)).sqrt();
+        let lo = (nu - 0.5).max(8.0);
+        let hi = nu + 0.5;
+        let levels = if lo < hi { self.series_nu(state.l, f, lo, hi)? } else { Vec::new() };
+
+        let term = (state.s as usize, state.j);
+        let mut candidates = Vec::new();
+        let mut matching = Vec::new();
+        for level in levels {
+            let mut weights = ls_weights(level.l, f, i, &level.open_channels, &level.channel_amps);
+            weights.sort_by(|a, b| b.1.total_cmp(&a.1));
+            let character = weights
+                .iter()
+                .map(|&((spin, j), weight)| {
+                    format!("{}{}{j}={weight:.3}", 2 * spin + 1, l_letter(level.l))
+                })
+                .collect::<Vec<_>>()
+                .join(", ");
+            candidates.push(format!("nu={:.6} ({character})", level.nu));
+            if weights.first().is_some_and(|&(t, w)| {
+                t == term
+                    && w > f64::EPSILON
+                    && weights.get(1).is_none_or(|other| w - other.1 > f64::EPSILON)
+            }) {
+                matching.push(level);
+            }
+        }
+        let candidates = if candidates.is_empty() { "none".into() } else { candidates.join("; ") };
+        // At large n, a core-threshold displacement can exceed half a Rydberg
+        // spacing. A root in the centroid window could then be a neighboring n.
+        let ion_centroid =
+            (i * self.i_fc_minus_cm + (i + 1.0) * self.i_fc_plus_cm) / (2.0 * i + 1.0);
+        let energy_at = |nu: f64| threshold - self.data.r_mu_cm.value / nu.powi(2);
+        ensure!(
+            centroid.energy_cm + (self.i_fc_lo_cm - ion_centroid) >= energy_at(lo)
+                && centroid.energy_cm + (self.i_fc_hi_cm - ion_centroid) <= energy_at(hi),
+            "FJ label {} cannot use an isolated principal-n window across the ionic thresholds; candidate roots: {candidates}",
+            state.display_label()
+        );
+        ensure!(
+            matching.len() == 1,
+            "FJ label {} has {} matching roots near centroid nu={nu:.6}; candidate roots: {candidates}",
+            state.display_label(),
+            matching.len()
+        );
+        Ok(matching.pop().unwrap())
     }
 
     /// Resolve a specific `FJ` level closest to `nu_target` (or the dominant triplet-connected

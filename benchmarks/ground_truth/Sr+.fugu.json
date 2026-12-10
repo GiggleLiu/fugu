@@ -5,19 +5,11 @@
  "not_available": {
   "sr84+.isotope_shift.4d_2d3_2-5p_2p1_2.dubost2014": "combines isotope-pair measurements across holdout groups",
   "sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.dubost2014": "combines isotope-pair measurements across holdout groups",
-  "sr87+.hyperfine_constant.4d_2d3_2_a.palmes2026": "Isotope '87Sr+' is outside the fugu catalog",
-  "sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026": "Isotope '87Sr+' is outside the fugu catalog",
-  "sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003": "Isotope '87Sr+' is outside the fugu catalog",
-  "sr87+.hyperfine_constant.4d_2d5_2_a.palmes2026": "Isotope '87Sr+' is outside the fugu catalog",
-  "sr87+.hyperfine_constant.4d_2d5_2_b.barwood2003": "Isotope '87Sr+' is outside the fugu catalog",
-  "sr87+.hyperfine_constant.4d_2d5_2_b.palmes2026": "Isotope '87Sr+' is outside the fugu catalog",
-  "sr87+.hyperfine_constant.5p_2p1_2_a.palmes2026": "Isotope '87Sr+' is outside the fugu catalog",
-  "sr87+.hyperfine_constant.5p_2p3_2_a.buchinger1990": "Isotope '87Sr+' is outside the fugu catalog",
-  "sr87+.hyperfine_constant.5p_2p3_2_a.palmes2026": "Isotope '87Sr+' is outside the fugu catalog",
-  "sr87+.hyperfine_constant.5p_2p3_2_b.buchinger1990": "Isotope '87Sr+' is outside the fugu catalog",
-  "sr87+.hyperfine_constant.5p_2p3_2_b.palmes2026": "Isotope '87Sr+' is outside the fugu catalog",
-  "sr87+.hyperfine_constant.5s_2s1_2_a.palmes2026": "Isotope '87Sr+' is outside the fugu catalog",
-  "sr87+.hyperfine_constant.5s_2s1_2_a.sunaoshi1993": "Isotope '87Sr+' is outside the fugu catalog"
+  "sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026": "The electric-quadrupole operator for B is unavailable",
+  "sr87+.hyperfine_constant.4d_2d5_2_b.barwood2003": "The electric-quadrupole operator for B is unavailable",
+  "sr87+.hyperfine_constant.4d_2d5_2_b.palmes2026": "The electric-quadrupole operator for B is unavailable",
+  "sr87+.hyperfine_constant.5p_2p3_2_b.buchinger1990": "The electric-quadrupole operator for B is unavailable",
+  "sr87+.hyperfine_constant.5p_2p3_2_b.palmes2026": "The electric-quadrupole operator for B is unavailable"
  },
  "skip": {},
  "unreviewed": {
@@ -31,32 +23,11 @@
   "sr+.lifetime.4d_2d5_2.madej1990": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "sr+.lifetime.5p_2p1_2.pinnington1995": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "sr+.other.field_shift_ratio_d2_d1.palmes2026": "Need to identify the fugu output and verify its other:field_shift_ratio convention",
-  "sr84+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026": "Isotope/species '84Sr+' is unspecified or absent from the fugu catalog",
-  "sr84+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026": "Isotope/species '84Sr+' is unspecified or absent from the fugu catalog",
-  "sr84+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026": "Isotope/species '84Sr+' is unspecified or absent from the fugu catalog",
-  "sr84+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026": "Isotope/species '84Sr+' is unspecified or absent from the fugu catalog",
-  "sr84+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026": "Isotope/species '84Sr+' is unspecified or absent from the fugu catalog",
-  "sr84+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026": "Isotope/species '84Sr+' is unspecified or absent from the fugu catalog",
-  "sr84+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026": "Isotope/species '84Sr+' is unspecified or absent from the fugu catalog",
   "sr86+.isotope_shift.5s_2s1_2-4d_2d5_2.manovitz2019": "the source does not state an unambiguous sign and observable",
-  "sr86+.other.d5_2_susceptibility_isotope_shift.manovitz2019": "Isotope/species '86Sr+' is unspecified or absent from the fugu catalog",
-  "sr86+.other.g_d5_2_relative_isotope_shift.manovitz2019": "Isotope/species '86Sr+' is unspecified or absent from the fugu catalog",
-  "sr86+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026": "Isotope/species '86Sr+' is unspecified or absent from the fugu catalog",
-  "sr86+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026": "Isotope/species '86Sr+' is unspecified or absent from the fugu catalog",
-  "sr86+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026": "Isotope/species '86Sr+' is unspecified or absent from the fugu catalog",
-  "sr86+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026": "Isotope/species '86Sr+' is unspecified or absent from the fugu catalog",
-  "sr86+.transition_frequency.5s_2s1_2-4d_2d5_2.lybarger2011": "Isotope/species '86Sr+' is unspecified or absent from the fugu catalog",
-  "sr86+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026": "Isotope/species '86Sr+' is unspecified or absent from the fugu catalog",
-  "sr86+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026": "Isotope/species '86Sr+' is unspecified or absent from the fugu catalog",
-  "sr86+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026": "Isotope/species '86Sr+' is unspecified or absent from the fugu catalog",
-  "sr87+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026": "Isotope/species '87Sr+' is unspecified or absent from the fugu catalog",
-  "sr87+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026": "Isotope/species '87Sr+' is unspecified or absent from the fugu catalog",
-  "sr87+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026": "Isotope/species '87Sr+' is unspecified or absent from the fugu catalog",
-  "sr87+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026": "Isotope/species '87Sr+' is unspecified or absent from the fugu catalog",
-  "sr87+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2003": "Isotope/species '87Sr+' is unspecified or absent from the fugu catalog",
-  "sr87+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026": "Isotope/species '87Sr+' is unspecified or absent from the fugu catalog",
-  "sr87+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026": "Isotope/species '87Sr+' is unspecified or absent from the fugu catalog",
-  "sr87+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026": "Isotope/species '87Sr+' is unspecified or absent from the fugu catalog",
+  "sr86+.other.d5_2_susceptibility_isotope_shift.manovitz2019": "No isotope-specific other:zeeman_susceptibility_isotope_shift output for 86Sr+; the shift fit models centroid transition intervals",
+  "sr86+.other.g_d5_2_relative_isotope_shift.manovitz2019": "No isotope-specific other:g_factor_relative_isotope_shift output for 86Sr+; the shift fit models centroid transition intervals",
+  "sr87+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "sr87+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "sr88+.lifetime.5p_2p3_2.pinnington1995": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "sr88+.other.frequency_ratio_sr88_yb171e3.filzinger2026": "Need to identify the fugu output and verify its other:frequency_ratio convention",
   "sr88+.other.frequency_ratio_sr88_yb171e3.steinel2023": "Need to identify the fugu output and verify its other:frequency_ratio convention",
@@ -468,6 +439,132 @@
    "generated": true
   },
   {
+   "id": "sr84+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026",
+   "row": "sr84+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "84Sr+",
+    "4D3/2",
+    "5P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr84+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
+   "row": "sr84+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "84Sr+",
+    "4D3/2",
+    "5P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr84+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026",
+   "row": "sr84+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "84Sr+",
+    "4D5/2",
+    "5P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr84+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026",
+   "row": "sr84+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "84Sr+",
+    "5S1/2",
+    "4D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr84+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026",
+   "row": "sr84+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "84Sr+",
+    "5S1/2",
+    "4D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr84+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
+   "row": "sr84+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "84Sr+",
+    "5S1/2",
+    "5P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr84+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
+   "row": "sr84+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "84Sr+",
+    "5S1/2",
+    "5P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
    "id": "sr86+.isotope_shift.4d_2d3_2-5p_2p1_2.dubost2014",
    "row": "sr86+.isotope_shift.4d_2d3_2-5p_2p1_2.dubost2014",
    "class": "isotope_shift",
@@ -732,6 +829,270 @@
    "generated": true
   },
   {
+   "id": "sr86+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026",
+   "row": "sr86+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "86Sr+",
+    "4D3/2",
+    "5P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr86+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
+   "row": "sr86+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "86Sr+",
+    "4D3/2",
+    "5P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr86+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026",
+   "row": "sr86+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "86Sr+",
+    "4D5/2",
+    "5P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr86+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026",
+   "row": "sr86+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "86Sr+",
+    "5S1/2",
+    "4D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr86+.transition_frequency.5s_2s1_2-4d_2d5_2.lybarger2011",
+   "row": "sr86+.transition_frequency.5s_2s1_2-4d_2d5_2.lybarger2011",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "86Sr+",
+    "5S1/2",
+    "4D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr86+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026",
+   "row": "sr86+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "86Sr+",
+    "5S1/2",
+    "4D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr86+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
+   "row": "sr86+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "86Sr+",
+    "5S1/2",
+    "5P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr86+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
+   "row": "sr86+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "86Sr+",
+    "5S1/2",
+    "5P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr87+.hyperfine_constant.4d_2d3_2_a.palmes2026",
+   "row": "sr87+.hyperfine_constant.4d_2d3_2_a.palmes2026",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr+",
+    "4D3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003",
+   "row": "sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr+",
+    "4D5/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87+.hyperfine_constant.4d_2d5_2_a.palmes2026",
+   "row": "sr87+.hyperfine_constant.4d_2d5_2_a.palmes2026",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr+",
+    "4D5/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87+.hyperfine_constant.5p_2p1_2_a.palmes2026",
+   "row": "sr87+.hyperfine_constant.5p_2p1_2_a.palmes2026",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr+",
+    "5P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87+.hyperfine_constant.5p_2p3_2_a.buchinger1990",
+   "row": "sr87+.hyperfine_constant.5p_2p3_2_a.buchinger1990",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr+",
+    "5P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87+.hyperfine_constant.5p_2p3_2_a.palmes2026",
+   "row": "sr87+.hyperfine_constant.5p_2p3_2_a.palmes2026",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr+",
+    "5P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87+.hyperfine_constant.5s_2s1_2_a.palmes2026",
+   "row": "sr87+.hyperfine_constant.5s_2s1_2_a.palmes2026",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr+",
+    "5S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87+.hyperfine_constant.5s_2s1_2_a.sunaoshi1993",
+   "row": "sr87+.hyperfine_constant.5s_2s1_2_a.sunaoshi1993",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr+",
+    "5S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "sr87+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026",
    "row": "sr87+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026",
    "class": "isotope_shift",
@@ -950,6 +1311,114 @@
    "scale": 1.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "sr87+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026",
+   "row": "sr87+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "87Sr+",
+    "4D3/2",
+    "5P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr87+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
+   "row": "sr87+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "87Sr+",
+    "4D3/2",
+    "5P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr87+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026",
+   "row": "sr87+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "87Sr+",
+    "4D5/2",
+    "5P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr87+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2003",
+   "row": "sr87+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2003",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "87Sr+",
+    "5S1/2",
+    "4D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr87+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
+   "row": "sr87+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "87Sr+",
+    "5S1/2",
+    "5P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "sr87+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
+   "row": "sr87+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 88Sr+",
+   "cmd": [
+    "transition",
+    "87Sr+",
+    "5S1/2",
+    "5P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
   },
   {
    "id": "sr88+.decay_rate.5p_2p3_2-4d_2d5_2.zhang2016",

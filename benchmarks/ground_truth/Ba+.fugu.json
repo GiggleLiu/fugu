@@ -3,32 +3,17 @@
  "element": "Ba+",
  "ground_truth": "Ba+.json",
  "not_available": {
-  "ba135+.hyperfine_constant.5d_3_2.a.via_hucul2017": "Isotope '135Ba+' is outside the fugu catalog",
-  "ba135+.hyperfine_constant.5d_3_2.b.via_hucul2017": "Isotope '135Ba+' is outside the fugu catalog",
-  "ba135+.hyperfine_constant.6p_1_2.a.via_hucul2017": "Isotope '135Ba+' is outside the fugu catalog",
-  "ba135+.hyperfine_constant.6s_1_2.a.via_hucul2017": "Isotope '135Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.5d_3_2.a.vanhove1985.via_sherman2007": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.5d_3_2.a.via_hucul2017": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.5d_3_2.b.vanhove1985.via_sherman2007": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.5d_3_2.b.via_hucul2017": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.5d_5_2.a.silverans1986.via_sherman2007": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.5d_5_2.a.uncorr.lewty2013": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.5d_5_2.b.silverans1986.via_sherman2007": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.5d_5_2.b.uncorr.lewty2013": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.5d_5_2.c.uncorr.lewty2013": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.6p_1_2.a.via_hucul2017": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.6p_1_2.a.villemoes1993.via_sherman2007": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.6p_1_2.a.wendt1984.via_sherman2007": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.6p_3_2.a.villemoes1993.via_sherman2007": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.6p_3_2.a.wendt1984.via_sherman2007": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.6p_3_2.b.villemoes1993.via_sherman2007": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.6p_3_2.b.wendt1984.via_sherman2007": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.6s_1_2.a.trapp2000.via_sherman2007": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.6s_1_2.a.via_hucul2017": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_constant.6s_1_2.a.wendt1984.via_sherman2007": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_splitting.5d_3_2.f0_f1.lewty2012": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_splitting.5d_3_2.f1_f2.lewty2012": "Isotope '137Ba+' is outside the fugu catalog",
-  "ba137+.hyperfine_splitting.5d_3_2.f2_f3.lewty2012": "Isotope '137Ba+' is outside the fugu catalog"
+  "ba135+.hyperfine_constant.5d_3_2.b.via_hucul2017": "The electric-quadrupole operator for B is unavailable",
+  "ba137+.hyperfine_constant.5d_3_2.b.vanhove1985.via_sherman2007": "The electric-quadrupole operator for B is unavailable",
+  "ba137+.hyperfine_constant.5d_3_2.b.via_hucul2017": "The electric-quadrupole operator for B is unavailable",
+  "ba137+.hyperfine_constant.5d_5_2.b.silverans1986.via_sherman2007": "The electric-quadrupole operator for B is unavailable",
+  "ba137+.hyperfine_constant.5d_5_2.b.uncorr.lewty2013": "The electric-quadrupole operator for B is unavailable",
+  "ba137+.hyperfine_constant.5d_5_2.c.uncorr.lewty2013": "The magnetic-octupole operator for C is unavailable",
+  "ba137+.hyperfine_constant.6p_3_2.b.villemoes1993.via_sherman2007": "The electric-quadrupole operator for B is unavailable",
+  "ba137+.hyperfine_constant.6p_3_2.b.wendt1984.via_sherman2007": "The electric-quadrupole operator for B is unavailable",
+  "ba137+.hyperfine_splitting.5d_3_2.f0_f1.lewty2012": "This isotope has no level model for hyperfine intervals; hyperfine supplies A",
+  "ba137+.hyperfine_splitting.5d_3_2.f1_f2.lewty2012": "This isotope has no level model for hyperfine intervals; hyperfine supplies A",
+  "ba137+.hyperfine_splitting.5d_3_2.f2_f3.lewty2012": "This isotope has no level model for hyperfine intervals; hyperfine supplies A"
  },
  "skip": {},
  "unreviewed": {
@@ -58,8 +43,8 @@
   "ba+.lifetime.6p3_2.kuske1978.via_kaur2020": "Unit 'x10^-9 s' has no verified conversion for this output",
   "ba+.lifetime.7p1_2.pinnington1995.via_kaur2020": "Unit 'x10^-9 s' has no verified conversion for this output",
   "ba+.lifetime.7p3_2.pinnington1995.via_kaur2020": "Unit 'x10^-9 s' has no verified conversion for this output",
-  "ba+.transition_frequency.5d_3_2-5d_5_2.whitford1994.via_arnold2020": "needs the isotope-shift model",
-  "ba+.transition_frequency.6s_1_2-5d_3_2.dijck2015.via_arnold2020": "needs the isotope-shift model",
+  "ba+.transition_frequency.5d_3_2-5d_5_2.whitford1994.via_arnold2020": "Which isotope or isotopic mixture did the source measure?",
+  "ba+.transition_frequency.6s_1_2-5d_3_2.dijck2015.via_arnold2020": "Which isotope or isotopic mixture did the source measure?",
   "ba137+.isotope_shift.5d_3_2-6p_1_2.villemoes1993.via_sherman2007": "the source does not state an unambiguous sign and observable",
   "ba137+.isotope_shift.5d_3_2-6p_3_2.villemoes1993.via_sherman2007": "the source does not state an unambiguous sign and observable",
   "ba137+.isotope_shift.5d_5_2-6p_3_2.villemoes1993.via_sherman2007": "the source does not state an unambiguous sign and observable",
@@ -430,6 +415,51 @@
    "generated": true
   },
   {
+   "id": "ba135+.hyperfine_constant.5d_3_2.a.via_hucul2017",
+   "row": "ba135+.hyperfine_constant.5d_3_2.a.via_hucul2017",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "135Ba+",
+    "5D3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba135+.hyperfine_constant.6p_1_2.a.via_hucul2017",
+   "row": "ba135+.hyperfine_constant.6p_1_2.a.via_hucul2017",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "135Ba+",
+    "6P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba135+.hyperfine_constant.6s_1_2.a.via_hucul2017",
+   "row": "ba135+.hyperfine_constant.6s_1_2.a.via_hucul2017",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "135Ba+",
+    "6S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "ba135+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017",
    "row": "ba135+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017",
    "class": "isotope_shift",
@@ -513,6 +543,186 @@
    ],
    "value": "isotope_shift_mhz",
    "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_3_2.a.vanhove1985.via_sherman2007",
+   "row": "ba137+.hyperfine_constant.5d_3_2.a.vanhove1985.via_sherman2007",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "137Ba+",
+    "5D3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_3_2.a.via_hucul2017",
+   "row": "ba137+.hyperfine_constant.5d_3_2.a.via_hucul2017",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "137Ba+",
+    "5D3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_5_2.a.silverans1986.via_sherman2007",
+   "row": "ba137+.hyperfine_constant.5d_5_2.a.silverans1986.via_sherman2007",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "137Ba+",
+    "5D5/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba137+.hyperfine_constant.5d_5_2.a.uncorr.lewty2013",
+   "row": "ba137+.hyperfine_constant.5d_5_2.a.uncorr.lewty2013",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "137Ba+",
+    "5D5/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6p_1_2.a.via_hucul2017",
+   "row": "ba137+.hyperfine_constant.6p_1_2.a.via_hucul2017",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "137Ba+",
+    "6P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6p_1_2.a.villemoes1993.via_sherman2007",
+   "row": "ba137+.hyperfine_constant.6p_1_2.a.villemoes1993.via_sherman2007",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "137Ba+",
+    "6P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6p_1_2.a.wendt1984.via_sherman2007",
+   "row": "ba137+.hyperfine_constant.6p_1_2.a.wendt1984.via_sherman2007",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "137Ba+",
+    "6P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6p_3_2.a.villemoes1993.via_sherman2007",
+   "row": "ba137+.hyperfine_constant.6p_3_2.a.villemoes1993.via_sherman2007",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "137Ba+",
+    "6P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6p_3_2.a.wendt1984.via_sherman2007",
+   "row": "ba137+.hyperfine_constant.6p_3_2.a.wendt1984.via_sherman2007",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "137Ba+",
+    "6P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6s_1_2.a.trapp2000.via_sherman2007",
+   "row": "ba137+.hyperfine_constant.6s_1_2.a.trapp2000.via_sherman2007",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "137Ba+",
+    "6S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6s_1_2.a.via_hucul2017",
+   "row": "ba137+.hyperfine_constant.6s_1_2.a.via_hucul2017",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "137Ba+",
+    "6S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba137+.hyperfine_constant.6s_1_2.a.wendt1984.via_sherman2007",
+   "row": "ba137+.hyperfine_constant.6s_1_2.a.wendt1984.via_sherman2007",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "137Ba+",
+    "6S1/2"
+   ],
+   "value": "a_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true

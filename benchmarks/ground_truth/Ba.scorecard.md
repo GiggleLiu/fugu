@@ -94,20 +94,20 @@ N = 1, median r = 1.89103, within 1: 0, within 3: 1, within 10: 1.
 
 ## Why rows are unavailable
 
-- `ba135.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024`. Isotope '135Ba' is outside the fugu catalog
-- `ba135.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024`. Isotope '135Ba' is outside the fugu catalog
-- `ba135.hyperfine_constant.6s6p_1p1_a.nowicki1978`. Isotope '135Ba' is outside the fugu catalog
-- `ba135.hyperfine_constant.6s6p_1p1_b.nowicki1978`. Isotope '135Ba' is outside the fugu catalog
+- `ba135.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024`. The magnetic-dipole calculation requires one valence electron
+- `ba135.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024`. The magnetic-dipole calculation requires one valence electron
+- `ba135.hyperfine_constant.6s6p_1p1_a.nowicki1978`. The magnetic-dipole calculation requires one valence electron
+- `ba135.hyperfine_constant.6s6p_1p1_b.nowicki1978`. The magnetic-dipole calculation requires one valence electron
 - `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.baird.nowicki1978`. resolved hyperfine component
 - `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.nowicki1978`. resolved hyperfine component
 - `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.baird.nowicki1978`. resolved hyperfine component
 - `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.nowicki1978`. resolved hyperfine component
 - `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.baird.nowicki1978`. resolved hyperfine component
 - `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.nowicki1978`. resolved hyperfine component
-- `ba137.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024`. Isotope '137Ba' is outside the fugu catalog
-- `ba137.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024`. Isotope '137Ba' is outside the fugu catalog
-- `ba137.hyperfine_constant.6s6p_1p1_a.nowicki1978`. Isotope '137Ba' is outside the fugu catalog
-- `ba137.hyperfine_constant.6s6p_1p1_b.nowicki1978`. Isotope '137Ba' is outside the fugu catalog
+- `ba137.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024`. The magnetic-dipole calculation requires one valence electron
+- `ba137.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024`. The magnetic-dipole calculation requires one valence electron
+- `ba137.hyperfine_constant.6s6p_1p1_a.nowicki1978`. The magnetic-dipole calculation requires one valence electron
+- `ba137.hyperfine_constant.6s6p_1p1_b.nowicki1978`. The magnetic-dipole calculation requires one valence electron
 - `ba137.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.baird.nowicki1978`. resolved hyperfine component
 - `ba137.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.nowicki1978`. resolved hyperfine component
 - `ba137.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.baird.nowicki1978`. resolved hyperfine component

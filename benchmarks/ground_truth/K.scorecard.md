@@ -1,4 +1,4 @@
-143 judged: 28 pass, 78 fail, 37 no answer. 4 shown for information. 155 not yet mapped.
+144 judged: 28 pass, 79 fail, 37 no answer. 4 shown for information. 154 not yet mapped.
 
 ## hyperfine_constant
 
@@ -192,10 +192,11 @@ N = 6, median r = 1.26003, within 1: 3, within 3: 5, within 10: 6.
 
 ## transition_frequency
 
-N = 6, median r = 753.563, within 1: 0, within 3: 0, within 10: 0.
+N = 7, median r = 255.846, within 1: 0, within 3: 0, within 10: 1.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| k39.transition_frequency.4s-5p1_2.zhu2022 | 24701.399 cm^-1 | 0.00200000 | 24701.4 | -0.00775599 | 3.87800 | fail |  |  |
 | k39.transition_frequency.4s1_2-4p1_2.tiecke | 389.286058716 THz | 6.20000e-8 | 389.286 | 1.58624e-5 | 255.846 | fail | 76168.13 | 255.86 |
 | k39.transition_frequency.4s1_2-4p3_2.tiecke | 391.01617003 THz | 1.20000e-7 | 391.016 | 1.59073e-5 | 132.561 | fail | 21352.81 | 132.57 |
 | k40.transition_frequency.4s1_2-4p1_2.tiecke | 389.286184353 THz | 7.30000e-8 | 389.286 | -0.000109775 | 1503.76 | fail | 64848.98 | n/a |
@@ -225,7 +226,7 @@ N = 6, median r = 753.563, within 1: 0, within 3: 0, within 10: 0.
 | polarizability | 7 | 0 | 0 |  |
 | quantum_defect | 26 | 0 | 0 |  |
 | reduced_e1 | 2 | 0 | 0 |  |
-| transition_frequency | 46 | 6 | 0 |  |
+| transition_frequency | 46 | 7 | 0 |  |
 | tuneout_wavelength | 2 | 0 | 0 |  |
 
 ## Skip reasons

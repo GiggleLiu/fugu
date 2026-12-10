@@ -100,123 +100,123 @@
   "sr.decay_rate.5s5p_3p1-5p2_3p1.nist2010": "State '5p2 3P1' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "sr.decay_rate.5s5p_3p1-5p2_3p2.nist2010": "State '5p2 3P2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "sr.decay_rate.5s5p_3p2-5p2_3p2.nist2010": "State '5p2 3P2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr.level_energy.5s10f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s10f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s10f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s10f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s10p_1p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s10p_3p0.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s10p_3p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s10p_3p2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s11f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s11f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s11f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s11f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s11p_1p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s11p_3p0.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s11p_3p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s11p_3p2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s12f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s12f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s12f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s12f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s12p_1p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s12p_3p0.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s12p_3p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s12p_3p2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s13f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s13f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s13f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s13f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s13p_1p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s13p_3p0.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s13p_3p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s13p_3p2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s14f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s14f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s14f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s14f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s14p_1p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s14p_3p0.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s14p_3p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s14p_3p2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s15f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s15f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s15f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s15f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s15p_1p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s15p_3p0.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s15p_3p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s15p_3p2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s16f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s16f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s16f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s16f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s16p_1p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s16p_3p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s16p_3p2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s17f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s17f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s17f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s17f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s17p_1p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s17p_3p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s17p_3p2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s18f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s18f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s18f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s18f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s18p_1p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s18p_3p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s18p_3p2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s19f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s19f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s19f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s19f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s19p_1p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s19p_3p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s19p_3p2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s20f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s20f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s20f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s20p_1p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s20p_3p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s20p_3p2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s5f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s5f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s5f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s5f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s6f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s6f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s6f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s6f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s7f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s7f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s7f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s7f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s8f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s8f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s8f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s8f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s8p_1p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s8p_3p0.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s8p_3p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s8p_3p2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s9f_1f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s9f_3f2.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s9f_3f3.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s9f_3f4.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s9p_1p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s9p_3p0.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s9p_3p1.nist2010": "needs the isotope-shift model",
-  "sr.level_energy.5s9p_3p2.nist2010": "needs the isotope-shift model",
+  "sr.level_energy.5s10f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s10f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s10f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s10f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s10p_1p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s10p_3p0.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s10p_3p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s10p_3p2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s11f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s11f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s11f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s11f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s11p_1p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s11p_3p0.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s11p_3p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s11p_3p2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s12f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s12f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s12f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s12f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s12p_1p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s12p_3p0.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s12p_3p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s12p_3p2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s13f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s13f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s13f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s13f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s13p_1p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s13p_3p0.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s13p_3p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s13p_3p2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s14f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s14f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s14f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s14f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s14p_1p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s14p_3p0.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s14p_3p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s14p_3p2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s15f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s15f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s15f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s15f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s15p_1p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s15p_3p0.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s15p_3p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s15p_3p2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s16f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s16f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s16f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s16f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s16p_1p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s16p_3p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s16p_3p2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s17f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s17f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s17f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s17f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s17p_1p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s17p_3p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s17p_3p2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s18f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s18f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s18f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s18f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s18p_1p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s18p_3p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s18p_3p2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s19f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s19f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s19f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s19f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s19p_1p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s19p_3p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s19p_3p2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s20f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s20f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s20f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s20p_1p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s20p_3p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s20p_3p2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s5f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s5f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s5f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s5f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s6f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s6f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s6f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s6f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s7f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s7f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s7f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s7f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s8f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s8f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s8f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s8f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s8p_1p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s8p_3p0.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s8p_3p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s8p_3p2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s9f_1f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s9f_3f2.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s9f_3f3.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s9f_3f4.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s9p_1p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s9p_3p0.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s9p_3p1.nist2010": "Which isotope or isotopic mixture did the source measure?",
+  "sr.level_energy.5s9p_3p2.nist2010": "Which isotope or isotopic mixture did the source measure?",
   "sr.lifetime.5s19s_3s1.kunze1993": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "sr.lifetime.5s23s_3s1.kunze1993": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "sr.other.c10.x1sigmag_ground.stein2010_free": "Need to identify the fugu output and verify its other:c10 convention",
   "sr.other.c8.x1sigmag_ground.stein2010_free": "Need to identify the fugu output and verify its other:c8 convention",
   "sr.other_density.20c": "Need to identify the fugu output and verify its other:density convention",
   "sr.other_electron_spin_g_factor": "Need to identify the fugu output and verify its other:electron_spin_g_factor convention",
-  "sr.other_magic_wavelength_frequency.5s2_1s0-5s5p_3p0-3p1_3p2.813nm": "needs the isotope-shift model",
+  "sr.other_magic_wavelength_frequency.5s2_1s0-5s5p_3p0-3p1_3p2.813nm": "Which isotope or isotopic mixture did the source measure?",
   "sr.other_molar_volume.20c": "Need to identify the fugu output and verify its other:molar_volume convention",
   "sr.quantum_defect.5snd_1d2_delta0.vaillant2012": "Needs isotope-specific quantum defects",
   "sr.quantum_defect.5snd_1d2_delta2.vaillant2012": "Needs isotope-specific quantum defects",
@@ -237,14 +237,14 @@
   "sr.quantum_defect.5sns_3s1_delta2.vaillant2012": "Needs isotope-specific quantum defects",
   "sr.quantum_defect.5sns_3s1_delta4.vaillant2012": "Needs isotope-specific quantum defects",
   "sr.scattering_length.84-84": "No scattering calculation for the ground-state molecular potential",
-  "sr.scattering_length.84-86": "Isotope/species '84Sr+86Sr' is unspecified or absent from the fugu catalog",
-  "sr.scattering_length.84-87": "Isotope/species '84Sr+87Sr' is unspecified or absent from the fugu catalog",
-  "sr.scattering_length.84-88": "Isotope/species '84Sr+88Sr' is unspecified or absent from the fugu catalog",
+  "sr.scattering_length.84-86": "No scattering calculation for the ground-state molecular potential",
+  "sr.scattering_length.84-87": "No scattering calculation for the ground-state molecular potential",
+  "sr.scattering_length.84-88": "No scattering calculation for the ground-state molecular potential",
   "sr.scattering_length.86-86": "No scattering calculation for the ground-state molecular potential",
-  "sr.scattering_length.86-87": "Isotope/species '86Sr+87Sr' is unspecified or absent from the fugu catalog",
-  "sr.scattering_length.86-88": "Isotope/species '86Sr+88Sr' is unspecified or absent from the fugu catalog",
+  "sr.scattering_length.86-87": "No scattering calculation for the ground-state molecular potential",
+  "sr.scattering_length.86-88": "No scattering calculation for the ground-state molecular potential",
   "sr.scattering_length.87-87": "No scattering calculation for the ground-state molecular potential",
-  "sr.scattering_length.87-88": "Isotope/species '87Sr+88Sr' is unspecified or absent from the fugu catalog",
+  "sr.scattering_length.87-88": "No scattering calculation for the ground-state molecular potential",
   "sr.scattering_length.88-88": "No scattering calculation for the ground-state molecular potential",
   "sr84.polarizability.3p1_tensor_1064.journet2024": "Need a static dipole component with a verified frequency and response convention",
   "sr84.polarizability.3p1_vector_1064.journet2024": "Need a static dipole component with a verified frequency and response convention",
@@ -263,138 +263,6 @@
   "sr84.quantum_defect.1s0_delta2.brienza2023": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
   "sr84.quantum_defect.1s0_delta4.brienza2023": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
   "sr87.isotope_shift.5s2_1s0-5s6s_3s1": "the source does not state an unambiguous sign and observable",
-  "sr87.level_energy.5s30s_3s1_f11_2.ding2018": "State '5s30s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s31s_3s1_f11_2.ding2018": "State '5s31s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s32s_3s1_f11_2.ding2018": "State '5s32s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s33s_3s1_f11_2.ding2018": "State '5s33s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s34s_3s1_f11_2.ding2018": "State '5s34s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s35s_3s1_f11_2.ding2018": "State '5s35s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s36s_3s1_f11_2.ding2018": "State '5s36s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s37s_3s1_f11_2.ding2018": "State '5s37s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s38s_3s1_f11_2.ding2018": "State '5s38s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s39s_3s1_f11_2.ding2018": "State '5s39s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s40s_1s0_f9_2.ding2018": "State '5s40s 1S0 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s40s_3s1_f11_2.ding2018": "State '5s40s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s40s_3s1_f7_2.ding2018": "State '5s40s 3S1 F=7/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s40s_3s1_f9_2.ding2018": "State '5s40s 3S1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s42s_3s1_f11_2.ding2018": "State '5s42s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s43s_3s1_f11_2.ding2018": "State '5s43s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s44s_3s1_f11_2.ding2018": "State '5s44s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s45s_3s1_f11_2.ding2018": "State '5s45s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s49s_3s1_f11_2.ding2018": "State '5s49s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s50d_3d1_f11_2.ding2018": "State '5s50d 3D1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s50d_3d1_f7_2.ding2018": "State '5s50d 3D1 F=7/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s50d_3d1_f9_2.ding2018": "State '5s50d 3D1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s50d_3d2_f11_2.ding2018": "State '5s50d 3D2 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s50d_3d2_f7_2.ding2018": "State '5s50d 3D2 F=7/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s50d_3d2_f9_2.ding2018": "State '5s50d 3D2 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s50d_3d3_f11_2.ding2018": "State '5s50d 3D3 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s50d_3d3_f7_2.ding2018": "State '5s50d 3D3 F=7/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s50d_3d3_f9_2.ding2018": "State '5s50d 3D3 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s50s_3s1_f11_2.ding2018": "State '5s50s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s50s_3s1_f9_2.ding2018": "State '5s50s 3S1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s55s_3s1_f11_2.ding2018": "State '5s55s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s60d_3d1_f11_2.ding2018": "State '5s60d 3D1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s60d_3d1_f7_2.ding2018": "State '5s60d 3D1 F=7/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s60d_3d1_f9_2.ding2018": "State '5s60d 3D1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s60d_3d2_f11_2.ding2018": "State '5s60d 3D2 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s60d_3d2_f7_2.ding2018": "State '5s60d 3D2 F=7/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s60d_3d2_f9_2.ding2018": "State '5s60d 3D2 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s60d_3d3_f11_2.ding2018": "State '5s60d 3D3 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s60d_3d3_f7_2.ding2018": "State '5s60d 3D3 F=7/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s60d_3d3_f9_2.ding2018": "State '5s60d 3D3 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s60s_1s0_f9_2.ding2018": "State '5s60s 1S0 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s60s_3s1_f11_2.ding2018": "State '5s60s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s60s_3s1_f7_2.ding2018": "State '5s60s 3S1 F=7/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s65s_3s1_f11_2.ding2018": "State '5s65s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s72s_1s0_f9_2.ding2018": "State '5s72s 1S0 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s72s_3s1_f11_2.ding2018": "State '5s72s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s72s_3s1_f9_2.ding2018": "State '5s72s 3S1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s74s_1s0_f9_2.ding2018": "State '5s74s 1S0 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s74s_3s1_f11_2.ding2018": "State '5s74s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s74s_3s1_f9_2.ding2018": "State '5s74s 3S1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s76s_1s0_f9_2.ding2018": "State '5s76s 1S0 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s76s_3s1_f11_2.ding2018": "State '5s76s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s76s_3s1_f9_2.ding2018": "State '5s76s 3S1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s77s_1s0_f9_2.ding2018": "State '5s77s 1S0 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s77s_3s1_f11_2.ding2018": "State '5s77s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s77s_3s1_f9_2.ding2018": "State '5s77s 3S1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s78s_1s0_f9_2.ding2018": "State '5s78s 1S0 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s78s_3s1_f9_2.ding2018": "State '5s78s 3S1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s82s_1s0_f9_2.ding2018": "State '5s82s 1S0 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s82s_3s1_f11_2.ding2018": "State '5s82s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s82s_3s1_f9_2.ding2018": "State '5s82s 3S1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s86s_1s0_f9_2.ding2018": "State '5s86s 1S0 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s86s_3s1_f11_2.ding2018": "State '5s86s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s86s_3s1_f9_2.ding2018": "State '5s86s 3S1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s90s_1s0_f9_2.ding2018": "State '5s90s 1S0 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s90s_3s1_f11_2.ding2018": "State '5s90s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s90s_3s1_f9_2.ding2018": "State '5s90s 3S1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s94s_1s0_f9_2.ding2018": "State '5s94s 1S0 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s94s_3s1_f11_2.ding2018": "State '5s94s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s94s_3s1_f9_2.ding2018": "State '5s94s 3S1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s97d_1d2_f11_2.ding2018": "State '5s97d 1D2 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s97d_1d2_f13_2.ding2018": "State '5s97d 1D2 F=13/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s97d_1d2_f9_2.ding2018": "State '5s97d 1D2 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s97d_3d1_f11_2.ding2018": "State '5s97d 3D1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s97d_3d2_f9_2.ding2018": "State '5s97d 3D2 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s98d_3d1_f9_2.ding2018": "State '5s98d 3D1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s98d_3d2_f11_2.ding2018": "State '5s98d 3D2 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s98d_3d2_f13_2.ding2018": "State '5s98d 3D2 F=13/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s98d_3d3_f11_2.ding2018": "State '5s98d 3D3 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s98d_3d3_f13_2.ding2018": "State '5s98d 3D3 F=13/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s98d_3d3_f9_2.ding2018": "State '5s98d 3D3 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s98s_1s0_f9_2.ding2018": "State '5s98s 1S0 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s98s_3s1_f11_2.ding2018": "State '5s98s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s98s_3s1_f9_2.ding2018": "State '5s98s 3S1 F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_energy.5s99s_3s1_f11_2.ding2018": "State '5s99s 3S1 F=11/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "sr87.level_separation.5s40s_3s1_f11_2-1s0_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s40s_3s1_f11_2-3s1_f7_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s40s_3s1_f11_2-3s1_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s50d_3d1_f11_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s50d_3d1_f7_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s50d_3d2_f11_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s50d_3d2_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s50d_3d3_f11_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s50s_3s1_f11_2-3s1_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s60d_3d1_f11_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s60d_3d1_f7_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s60d_3d2_f11_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s60d_3d2_f7_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s60d_3d3_f11_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s60d_3d3_f7_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s60s_3s1_f11_2-1s0_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s60s_3s1_f11_2-3s1_f7_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s72s_3s1_f11_2-1s0_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s72s_3s1_f11_2-3s1_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s74s_3s1_f11_2-1s0_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s74s_3s1_f11_2-3s1_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s76s_3s1_f11_2-1s0_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s76s_3s1_f11_2-3s1_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s77s_3s1_f11_2-1s0_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s77s_3s1_f11_2-3s1_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s82s_3s1_f11_2-1s0_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s82s_3s1_f11_2-3s1_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s86s_3s1_f11_2-1s0_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s86s_3s1_f11_2-3s1_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s90s_3s1_f11_2-1s0_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s90s_3s1_f11_2-3s1_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s94s_3s1_f11_2-1s0_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s94s_3s1_f11_2-3s1_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s97d_1d2_f11_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s97d_1d2_f13_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s97d_1d2_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s97d_3d1_f11_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s97d_3d2_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s98d_3d1_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s98d_3d2_f11_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s98d_3d2_f13_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s98d_3d3_f11_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s98d_3d3_f13_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s98d_3d3_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s98s_3s1_f11_2-1s0_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s98s_3s1_f11_2-3s1_f9_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
-  "sr87.level_separation.5s98s_3s1_f11_2-5s99s_3s1_f11_2.ding2018": "Need a unique CLI label for both states, including hyperfine branch and signed interval convention",
   "sr87.other_hyperfine_shift.5s5p_3p2_f7_2": "Need the resolved component, centroid zero and signed shift convention",
   "sr87.other_hyperfine_shift.5s6s_3s1_f7_2": "Need the resolved component, centroid zero and signed shift convention",
   "sr87.other_magic_wavelength_frequency.5s2_1s0-5s5p_3p0.497nm": "Need to establish the E1 clock crossing, isotope and branch rather than a sublevel-specific or multipolar crossing",
@@ -3346,6 +3214,2541 @@
    "value": "isotope_shift_mhz",
    "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s30s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s30s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "30_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s31s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s31s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "31_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s32s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s32s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "32_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s33s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s33s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "33_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s34s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s34s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "34_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s35s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s35s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "35_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s36s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s36s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "36_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s37s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s37s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "37_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s38s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s38s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "38_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s39s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s39s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "39_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s40s_1s0_f9_2.ding2018",
+   "row": "sr87.level_energy.5s40s_1s0_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "40_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s40s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s40s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "40_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s40s_3s1_f7_2.ding2018",
+   "row": "sr87.level_energy.5s40s_3s1_f7_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "40_3S1_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s40s_3s1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s40s_3s1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "40_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s42s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s42s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "42_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s43s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s43s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "43_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s44s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s44s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "44_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s45s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s45s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "45_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s49s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s49s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "49_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s50d_3d1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s50d_3d1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3D1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s50d_3d1_f7_2.ding2018",
+   "row": "sr87.level_energy.5s50d_3d1_f7_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3D1_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s50d_3d1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s50d_3d1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3D1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s50d_3d2_f11_2.ding2018",
+   "row": "sr87.level_energy.5s50d_3d2_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3D2_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s50d_3d2_f7_2.ding2018",
+   "row": "sr87.level_energy.5s50d_3d2_f7_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3D2_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s50d_3d2_f9_2.ding2018",
+   "row": "sr87.level_energy.5s50d_3d2_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3D2_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s50d_3d3_f11_2.ding2018",
+   "row": "sr87.level_energy.5s50d_3d3_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3D3_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s50d_3d3_f7_2.ding2018",
+   "row": "sr87.level_energy.5s50d_3d3_f7_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3D3_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s50d_3d3_f9_2.ding2018",
+   "row": "sr87.level_energy.5s50d_3d3_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3D3_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s50s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s50s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s50s_3s1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s50s_3s1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s55s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s55s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "55_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s60d_3d1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s60d_3d1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s60d_3d1_f7_2.ding2018",
+   "row": "sr87.level_energy.5s60d_3d1_f7_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D1_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s60d_3d1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s60d_3d1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s60d_3d2_f11_2.ding2018",
+   "row": "sr87.level_energy.5s60d_3d2_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D2_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s60d_3d2_f7_2.ding2018",
+   "row": "sr87.level_energy.5s60d_3d2_f7_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D2_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s60d_3d2_f9_2.ding2018",
+   "row": "sr87.level_energy.5s60d_3d2_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D2_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s60d_3d3_f11_2.ding2018",
+   "row": "sr87.level_energy.5s60d_3d3_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D3_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s60d_3d3_f7_2.ding2018",
+   "row": "sr87.level_energy.5s60d_3d3_f7_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D3_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s60d_3d3_f9_2.ding2018",
+   "row": "sr87.level_energy.5s60d_3d3_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D3_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s60s_1s0_f9_2.ding2018",
+   "row": "sr87.level_energy.5s60s_1s0_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s60s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s60s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s60s_3s1_f7_2.ding2018",
+   "row": "sr87.level_energy.5s60s_3s1_f7_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3S1_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s65s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s65s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "65_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s72s_1s0_f9_2.ding2018",
+   "row": "sr87.level_energy.5s72s_1s0_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "72_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s72s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s72s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "72_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s72s_3s1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s72s_3s1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "72_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s74s_1s0_f9_2.ding2018",
+   "row": "sr87.level_energy.5s74s_1s0_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "74_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s74s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s74s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "74_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s74s_3s1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s74s_3s1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "74_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s76s_1s0_f9_2.ding2018",
+   "row": "sr87.level_energy.5s76s_1s0_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "76_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s76s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s76s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "76_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s76s_3s1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s76s_3s1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "76_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s77s_1s0_f9_2.ding2018",
+   "row": "sr87.level_energy.5s77s_1s0_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "77_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s77s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s77s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "77_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s77s_3s1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s77s_3s1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "77_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s78s_1s0_f9_2.ding2018",
+   "row": "sr87.level_energy.5s78s_1s0_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "78_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s78s_3s1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s78s_3s1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "78_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s82s_1s0_f9_2.ding2018",
+   "row": "sr87.level_energy.5s82s_1s0_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "82_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s82s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s82s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "82_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s82s_3s1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s82s_3s1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "82_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s86s_1s0_f9_2.ding2018",
+   "row": "sr87.level_energy.5s86s_1s0_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "86_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s86s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s86s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "86_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s86s_3s1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s86s_3s1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "86_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s90s_1s0_f9_2.ding2018",
+   "row": "sr87.level_energy.5s90s_1s0_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "90_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s90s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s90s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "90_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s90s_3s1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s90s_3s1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "90_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s94s_1s0_f9_2.ding2018",
+   "row": "sr87.level_energy.5s94s_1s0_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "94_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s94s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s94s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "94_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s94s_3s1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s94s_3s1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "94_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s97d_1d2_f11_2.ding2018",
+   "row": "sr87.level_energy.5s97d_1d2_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "97_1D2_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s97d_1d2_f13_2.ding2018",
+   "row": "sr87.level_energy.5s97d_1d2_f13_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "97_1D2_F13/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s97d_1d2_f9_2.ding2018",
+   "row": "sr87.level_energy.5s97d_1d2_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "97_1D2_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s97d_3d1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s97d_3d1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "97_3D1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s97d_3d2_f9_2.ding2018",
+   "row": "sr87.level_energy.5s97d_3d2_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "97_3D2_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s98d_3d1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s98d_3d1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3D1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s98d_3d2_f11_2.ding2018",
+   "row": "sr87.level_energy.5s98d_3d2_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3D2_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s98d_3d2_f13_2.ding2018",
+   "row": "sr87.level_energy.5s98d_3d2_f13_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3D2_F13/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s98d_3d3_f11_2.ding2018",
+   "row": "sr87.level_energy.5s98d_3d3_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3D3_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s98d_3d3_f13_2.ding2018",
+   "row": "sr87.level_energy.5s98d_3d3_f13_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3D3_F13/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s98d_3d3_f9_2.ding2018",
+   "row": "sr87.level_energy.5s98d_3d3_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3D3_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s98s_1s0_f9_2.ding2018",
+   "row": "sr87.level_energy.5s98s_1s0_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s98s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s98s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s98s_3s1_f9_2.ding2018",
+   "row": "sr87.level_energy.5s98s_3s1_f9_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_energy.5s99s_3s1_f11_2.ding2018",
+   "row": "sr87.level_energy.5s99s_3s1_f11_2.ding2018",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "99_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s40s_3s1_f11_2-1s0_f9_2.ding2018",
+   "row": "sr87.level_separation.5s40s_3s1_f11_2-1s0_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "40_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "40_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s40s_3s1_f11_2-3s1_f7_2.ding2018",
+   "row": "sr87.level_separation.5s40s_3s1_f11_2-3s1_f7_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "40_3S1_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "40_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s40s_3s1_f11_2-3s1_f9_2.ding2018",
+   "row": "sr87.level_separation.5s40s_3s1_f11_2-3s1_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "40_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "40_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s50d_3d1_f11_2.ding2018",
+   "row": "sr87.level_separation.5s50d_3d1_f11_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3D1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "50_3D2_F7/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s50d_3d1_f7_2.ding2018",
+   "row": "sr87.level_separation.5s50d_3d1_f7_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3D1_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "50_3D1_F9/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s50d_3d2_f11_2.ding2018",
+   "row": "sr87.level_separation.5s50d_3d2_f11_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3D2_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "50_3D1_F9/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s50d_3d2_f9_2.ding2018",
+   "row": "sr87.level_separation.5s50d_3d2_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3D2_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "50_3D2_F7/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s50d_3d3_f11_2.ding2018",
+   "row": "sr87.level_separation.5s50d_3d3_f11_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3D3_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "50_3D3_F9/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s50s_3s1_f11_2-3s1_f9_2.ding2018",
+   "row": "sr87.level_separation.5s50s_3s1_f11_2-3s1_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "50_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "50_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s60d_3d1_f11_2.ding2018",
+   "row": "sr87.level_separation.5s60d_3d1_f11_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "60_3D3_F9/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s60d_3d1_f7_2.ding2018",
+   "row": "sr87.level_separation.5s60d_3d1_f7_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D1_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "60_3D1_F9/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s60d_3d2_f11_2.ding2018",
+   "row": "sr87.level_separation.5s60d_3d2_f11_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D2_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "60_3D1_F9/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s60d_3d2_f7_2.ding2018",
+   "row": "sr87.level_separation.5s60d_3d2_f7_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D2_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "60_3D2_F9/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s60d_3d3_f11_2.ding2018",
+   "row": "sr87.level_separation.5s60d_3d3_f11_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D3_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "60_3D2_F9/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s60d_3d3_f7_2.ding2018",
+   "row": "sr87.level_separation.5s60d_3d3_f7_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3D3_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "60_3D3_F9/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s60s_3s1_f11_2-1s0_f9_2.ding2018",
+   "row": "sr87.level_separation.5s60s_3s1_f11_2-1s0_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "60_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s60s_3s1_f11_2-3s1_f7_2.ding2018",
+   "row": "sr87.level_separation.5s60s_3s1_f11_2-3s1_f7_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "60_3S1_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "60_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s72s_3s1_f11_2-1s0_f9_2.ding2018",
+   "row": "sr87.level_separation.5s72s_3s1_f11_2-1s0_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "72_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "72_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s72s_3s1_f11_2-3s1_f9_2.ding2018",
+   "row": "sr87.level_separation.5s72s_3s1_f11_2-3s1_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "72_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "72_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s74s_3s1_f11_2-1s0_f9_2.ding2018",
+   "row": "sr87.level_separation.5s74s_3s1_f11_2-1s0_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "74_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "74_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s74s_3s1_f11_2-3s1_f9_2.ding2018",
+   "row": "sr87.level_separation.5s74s_3s1_f11_2-3s1_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "74_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "74_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s76s_3s1_f11_2-1s0_f9_2.ding2018",
+   "row": "sr87.level_separation.5s76s_3s1_f11_2-1s0_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "76_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "76_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s76s_3s1_f11_2-3s1_f9_2.ding2018",
+   "row": "sr87.level_separation.5s76s_3s1_f11_2-3s1_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "76_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "76_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s77s_3s1_f11_2-1s0_f9_2.ding2018",
+   "row": "sr87.level_separation.5s77s_3s1_f11_2-1s0_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "77_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "77_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s77s_3s1_f11_2-3s1_f9_2.ding2018",
+   "row": "sr87.level_separation.5s77s_3s1_f11_2-3s1_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "77_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "77_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s82s_3s1_f11_2-1s0_f9_2.ding2018",
+   "row": "sr87.level_separation.5s82s_3s1_f11_2-1s0_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "82_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "82_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s82s_3s1_f11_2-3s1_f9_2.ding2018",
+   "row": "sr87.level_separation.5s82s_3s1_f11_2-3s1_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "82_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "82_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s86s_3s1_f11_2-1s0_f9_2.ding2018",
+   "row": "sr87.level_separation.5s86s_3s1_f11_2-1s0_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "86_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "86_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s86s_3s1_f11_2-3s1_f9_2.ding2018",
+   "row": "sr87.level_separation.5s86s_3s1_f11_2-3s1_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "86_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "86_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s90s_3s1_f11_2-1s0_f9_2.ding2018",
+   "row": "sr87.level_separation.5s90s_3s1_f11_2-1s0_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "90_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "90_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s90s_3s1_f11_2-3s1_f9_2.ding2018",
+   "row": "sr87.level_separation.5s90s_3s1_f11_2-3s1_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "90_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "90_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s94s_3s1_f11_2-1s0_f9_2.ding2018",
+   "row": "sr87.level_separation.5s94s_3s1_f11_2-1s0_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "94_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "94_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s94s_3s1_f11_2-3s1_f9_2.ding2018",
+   "row": "sr87.level_separation.5s94s_3s1_f11_2-3s1_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "94_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "94_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s97d_1d2_f11_2.ding2018",
+   "row": "sr87.level_separation.5s97d_1d2_f11_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "97_1D2_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "98_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s97d_1d2_f13_2.ding2018",
+   "row": "sr87.level_separation.5s97d_1d2_f13_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "97_1D2_F13/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "98_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s97d_1d2_f9_2.ding2018",
+   "row": "sr87.level_separation.5s97d_1d2_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "97_1D2_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "98_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s97d_3d1_f11_2.ding2018",
+   "row": "sr87.level_separation.5s97d_3d1_f11_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "97_3D1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "98_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s97d_3d2_f9_2.ding2018",
+   "row": "sr87.level_separation.5s97d_3d2_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "97_3D2_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "98_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s98d_3d1_f9_2.ding2018",
+   "row": "sr87.level_separation.5s98d_3d1_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3D1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "98_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s98d_3d2_f11_2.ding2018",
+   "row": "sr87.level_separation.5s98d_3d2_f11_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3D2_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "98_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s98d_3d2_f13_2.ding2018",
+   "row": "sr87.level_separation.5s98d_3d2_f13_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3D2_F13/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "98_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s98d_3d3_f11_2.ding2018",
+   "row": "sr87.level_separation.5s98d_3d3_f11_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3D3_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "98_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s98d_3d3_f13_2.ding2018",
+   "row": "sr87.level_separation.5s98d_3d3_f13_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3D3_F13/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "98_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s98d_3d3_f9_2.ding2018",
+   "row": "sr87.level_separation.5s98d_3d3_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3D3_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "98_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s98s_3s1_f11_2-1s0_f9_2.ding2018",
+   "row": "sr87.level_separation.5s98s_3s1_f11_2-1s0_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_1S0_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "98_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s98s_3s1_f11_2-3s1_f9_2.ding2018",
+   "row": "sr87.level_separation.5s98s_3s1_f11_2-3s1_f9_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "98_3S1_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29.9792458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "98_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.level_separation.5s98s_3s1_f11_2-5s99s_3s1_f11_2.ding2018",
+   "row": "sr87.level_separation.5s98s_3s1_f11_2-5s99s_3s1_f11_2.ding2018",
+   "class": "level_separation",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "87Sr",
+    "99_3S1_F11/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "87Sr",
+     "98_3S1_F11/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
    "judge": true,
    "generated": true
   },

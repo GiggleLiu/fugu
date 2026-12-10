@@ -59,10 +59,10 @@ N = 6, median r = 1.12311e6, within 1: 0, within 3: 0, within 10: 0.
 
 ## Why rows are unavailable
 
-- `mg25.hyperfine_constant.3s4s_3s1_a.crawford1949`. Isotope '25Mg' is outside the fugu catalog
-- `mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978`. Isotope '25Mg' is outside the fugu catalog
-- `mg25.hyperfine_constant.3s4s_3s1_a.he2009`. Isotope '25Mg' is outside the fugu catalog
-- `mg25.hyperfine_constant.3s4s_3s1_a.novero1990`. Isotope '25Mg' is outside the fugu catalog
+- `mg25.hyperfine_constant.3s4s_3s1_a.crawford1949`. The magnetic-dipole calculation requires one valence electron
+- `mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978`. The magnetic-dipole calculation requires one valence electron
+- `mg25.hyperfine_constant.3s4s_3s1_a.he2009`. The magnetic-dipole calculation requires one valence electron
+- `mg25.hyperfine_constant.3s4s_3s1_a.novero1990`. The magnetic-dipole calculation requires one valence electron
 - `mg25.isotope_shift.3s2_1s0-3s3p_3p1_f3_2.sterr1993`. resolved hyperfine component
 - `mg25.isotope_shift.3s2_1s0-3s3p_3p1_f5_2.sterr1993`. resolved hyperfine component
 - `mg25.isotope_shift.3s2_1s0-3s3p_3p1_f7_2.sterr1993`. resolved hyperfine component

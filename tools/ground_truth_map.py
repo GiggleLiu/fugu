@@ -97,6 +97,11 @@ FINE_STRUCTURE = re.compile(r"(\d+)\s*(?:\^?2)?([spdfghik])(\d+)/2", re.I)
 DOUBLE_LABEL = re.compile(r"(\d+)([spdfghik])\s+2\2(\d+)/2", re.I)
 LS_STATE = re.compile(r"(\d+)\s*[sS](2|\d+[spdfghik])?\s+([13])([SPDFGHIK])(\d+)", re.I)
 FJ_STATE = re.compile(r"\|nu_Fc=(\d+(?:/2)?)=(\d+\.\d+), [Ll]=([0-7]), F=(\d+/2)>")
+F_SUFFIX = re.compile(r"(.+?)\s*(?:\(F'*\s*=\s*(\d+(?:/2)?)\)|F'*\s*=\s*(\d+(?:/2)?))")
+CENTROID = re.compile(
+    r"cent(?:ers?|res?) of (?:gravity|mass)|\bcentroids?\b|hyperfine-free|hyperfine-averaged"
+    r"|unresolved hyperfine|hyperfine (?:structure )?(?:is )?unresolved", re.I
+)
 LEVEL_SIGMA = "uncertainty.binding_energy_cm_unc"
 FREQUENCY_SIGMA = "uncertainty.frequency_ghz_unc"
 POL_SIGMA = "uncertainty.alpha_scalar_au_unc"
@@ -247,7 +252,31 @@ def exact_state(label, family, nuclear_spin=0.0):
     raise Unreviewed(f"State {label!r} needs a unique supported LSJ or upper-threshold (nu, L, F) label")
 
 
-def states(row, atom, count):
+def hyperfine_state_label(label, atom):
+    """Translate an explicit F at a fully identified fine-structure or LSJ level."""
+    match = F_SUFFIX.fullmatch(label)
+    if match is None:
+        return exact_state(label, atom["class"], atom["nuclear_spin_I"])
+    parent = match[1].rstrip(" ,")
+    if atom["class"] != "divalent" and re.fullmatch(r"\d+S", parent, re.I):
+        parent += "1/2"  # S has only one possible J for a single valence electron.
+    state = exact_state(parent, atom["class"], atom["nuclear_spin_I"])
+    if atom["class"] == "divalent":
+        j = float(state.split("_")[1][2:])
+    else:
+        j = int(FINE_STRUCTURE.fullmatch(state)[3]) / 2
+    i = atom["nuclear_spin_I"]
+    f = match[2] or match[3]
+    numerator, _, denominator = f.partition("/")
+    steps = int(numerator) / int(denominator or "1") - abs(i - j)
+    if i <= 0 or not steps.is_integer() or not 0 <= steps <= 2 * min(i, j):
+        raise Unreviewed(f"F={f} is incompatible with nuclear spin {i:g} and electronic J={j:g}")
+    if atom["class"] != "divalent" and j >= 1 and i != 0.5:
+        raise Unreviewed("F-resolved energy requires the unavailable electric-quadrupole constant B")
+    return f"{state}_F{f}"
+
+
+def states(row, atom, count, *, resolved_f=False):
     if len(row["states"]) != count:
         raise Unreviewed(f"Need {count} explicitly identified state(s) for this output")
     labels = row["states"]
@@ -263,6 +292,8 @@ def states(row, atom, count):
                     raise Unreviewed(f"Which principal quantum number does the ion term {label!r} denote in this source?")
                 label = f"{n}{term[1]}{term[2]}"
             labels.append(label)
+    if resolved_f:
+        return [hyperfine_state_label(label, atom) for label in labels]
     return [exact_state(label, atom["class"], atom["nuclear_spin_I"]) for label in labels]
 
 
@@ -289,7 +320,7 @@ def level_energy(row, atom):
     At fixed threshold the energy and binding-energy uncertainties have the same magnitude.
     """
     family = atom["class"]
-    state, = states(row, atom, 1)
+    state, = states(row, atom, 1, resolved_f=True)
     meta = metadata(row)
     scale = HZ_PER_WAVENUMBER / checked_scale(row["unit"], FREQUENCY_HZ)
     if family == "divalent":
@@ -309,6 +340,11 @@ def level_energy(row, atom):
 def ground_level_zero(row, atom):
     """Ground-referenced terms are B_ground − B_level on fugu's positive binding axis."""
     meta = metadata(row)
+    if re.search(r"ground(?:[- ]state)? hyperfine cent(?:er|re) of gravity"
+                 r"|ground[- ]state cent(?:er|re) of gravity", meta):
+        anchors = (atom.get("quantum_defects") or {}).get("low_n_anchors", {})
+        if anchors:
+            return max(anchors, key=lambda label: anchors[label][0])
     if atom["class"] == "ion" and not atom["nuclear_spin_I"]:
         match = re.search(r"from the (\d+s1/2) ground state|centroid frequency above (\d+s1/2)\b", meta)
         if match:
@@ -343,7 +379,7 @@ def transition_frequency(row, atom):
     subtraction order. A table in 2π THz is already in THz when it explicitly gives omega/2π.
     """
     family = atom["class"]
-    first, second = states(row, atom, 2)
+    first, second = states(row, atom, 2, resolved_f=True)
     meta = metadata(row)
     if first == second:
         raise Unreviewed("The row lists the same state twice for a nonzero interval. Which endpoint is intended?")
@@ -368,12 +404,17 @@ def transition_frequency(row, atom):
     signed = ("states listed [i, f]" in meta or "final state lies below initial state" in meta
               or "negative sign: final state lower" in meta)
     initial_minus_final = row["species"] == "24Mg" and "nu(1s0->3p0) - nu(1s0->3p1)" in meta
-    centroid = re.search(r"cent(?:ers?|res?) of (?:gravity|mass)|centroid|hyperfine-free|hyperfine-averaged",
-                         " ".join(row["states"]).lower() + " " + meta) or hydrogen_codata_centroid(row)
-    if atom["nuclear_spin_I"]:
-        if family != "divalent" and not centroid:
+    resolved = ["_F" in state for state in (first, second)]
+    centroid = CENTROID.search(" ".join(row["states"]) + " " + meta) or hydrogen_codata_centroid(row)
+    if any(resolved):
+        if re.search(r"\bb\s*=\s*\d|finite[- ]field|clock point", row.get("conditions") or "", re.I):
+            raise Unreviewed("The source resolves magnetic sublevels at finite field")
+        if not all(resolved) and not centroid:
+            raise Unreviewed("Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?")
+    elif atom["nuclear_spin_I"] and not centroid:
+        if family != "divalent":
             raise Unreviewed("Does the frequency join the hyperfine centres of gravity or specific F components?")
-        if family == "divalent" and not centroid and not both_terms_have_j_zero(first, second):
+        if not both_terms_have_j_zero(first, second):
             raise Unreviewed("Does the odd-isotope transition join LSJ centroids or resolved F levels?")
     scale_hz = checked_scale(unit, FREQUENCY_HZ)
     if signed or initial_minus_final:
@@ -386,6 +427,24 @@ def transition_frequency(row, atom):
     return mapping("transition_frequency",
                    output(["transition", row["species"], first, second], "frequency_ghz",
                           FREQUENCY_SIGMA), HZ_PER_GHZ / scale_hz)
+
+
+def level_separation(row, atom):
+    """Use the source's explicit reference-state subtraction for signed FJ intervals."""
+    first, second = states(row, atom, 2, resolved_f=True)
+    convention = row.get("convention") or ""
+    reference = re.match(r"deltae = e\(state\) - e\(([^)]+)\)", convention, re.I)
+    if atom["class"] != "divalent" or not all("_F" in state for state in (first, second)) or not reference:
+        raise Unreviewed("Need both F-resolved levels and the signed reference-state subtraction")
+    reference_label = reference[1]
+    if "of the same n" in convention:
+        first_n = first.split("_")[0]
+        reference_label = re.sub(r"(?<=s)n(?=[spdfghik])", first_n, reference_label)
+    if hyperfine_state_label(reference_label, atom) != first:
+        raise Unreviewed("Which endpoint is the energy reference in the printed separation?")
+    scale = HZ_PER_WAVENUMBER / checked_scale(row["unit"], FREQUENCY_HZ)
+    return mapping("level_separation", level_output(row["species"], second, "divalent"),
+                   scale, minus=level_output(row["species"], first, "divalent"))
 
 
 def both_terms_have_j_zero(first, second):
@@ -788,7 +847,8 @@ RULES = {
     "alkali": ONE_VALENCE_RULES,
     "ion": {**ONE_VALENCE_RULES, "reduced_e2": reduced_e2},
     "divalent": {**COMMON, "magic_wavelength": magic_wavelength,
-                 "other:magic_frequency": magic_wavelength, "c6": c6},
+                 "other:magic_frequency": magic_wavelength, "c6": c6,
+                 "other:level_separation": level_separation},
 }
 
 NOT_AVAILABLE = {
@@ -904,11 +964,32 @@ def hyperfine_state(row, atom):
     return resolved[0]
 
 
+def nuclear_spin(record):
+    numerator, _, denominator = str(record["spin"]["value"]).partition("/")
+    return float(numerator) / float(denominator or "1")
+
+
 def hyperfine_mapping(row, atoms, nuclear):
     species = row["species"]
-    if species not in atoms:
-        raise Unreviewed(f"Isotope {species!r} is outside the fugu catalog")
-    atom = atoms[species]
+    atom = atoms.get(species)
+    if atom is None:
+        record = nuclear.get(species.removesuffix("+"))
+        if record is None:
+            raise Unreviewed(f"Isotope {species!r} is outside the fugu catalog and has no evaluated nuclear data")
+        if row["quantity"] == "hyperfine_splitting":
+            raise Unreviewed("This isotope has no level model for hyperfine intervals; hyperfine supplies A")
+        element = species.lstrip("0123456789")
+        atom = next((model for isotope, model in atoms.items()
+                     if isotope.lstrip("0123456789") == element), None)
+        if atom is None:
+            raise Unreviewed("No electronic family for this isotope in the mapping catalog")
+        if row["quantity"] == "hyperfine_constant" and hyperfine_component(row)[0] == "a":
+            if not record.get("spin") or nuclear_spin(record) == 0:
+                raise Unreviewed("The isotope has no nonzero evaluated nuclear spin")
+            if not record.get("mu_N") or float(record["mu_N"]["value"]) == 0:
+                raise Unreviewed("The isotope has no nonzero evaluated nuclear magnetic moment")
+            if not record.get("r_rms_fm"):
+                raise Unreviewed("The isotope has no evaluated nuclear charge radius")
     if atom["class"] not in {"alkali", "ion"}:
         raise Unreviewed("The magnetic-dipole calculation requires one valence electron")
     quantity = row["quantity"]
@@ -943,9 +1024,7 @@ def hyperfine_mapping(row, atoms, nuclear):
     record = nuclear.get(species.removesuffix("+"))
     if not record:
         raise Unreviewed("No evaluated nuclear spin for the interval")
-    spin = record["spin"]["value"]
-    numerator, _, denominator = spin.partition("/")
-    i = float(numerator) / float(denominator or "1")
+    i = nuclear_spin(record)
     if i <= 0:
         raise Unreviewed("Nuclear spin zero has no hyperfine interval")
     expr = f"({i:g} + 0.5) * a.a_mhz"
@@ -997,7 +1076,97 @@ def isotope_shift_mapping(row, selected, holdout):
                    scale, basis="fitted, leave one measurement group out")
 
 
-def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, isotope_fits=None):
+def isotope_named_by_source(row, nuclear):
+    element = row["species"]
+    meta = " ".join(row.get(field) or "" for field in ("conditions", "convention"))
+    if re.search(r"abundance.weighted|terrestrial isotopic abundances|natural isotopic mixture", meta, re.I):
+        raise Unreviewed("The source gives an isotope-mixture observable; fugu's fit gives individual isotope shifts")
+    symbol = element.removesuffix("+")
+    names = set(re.findall(rf"(?<![\w])([0-9]+{re.escape(symbol)})\b", meta))
+    names &= nuclear.keys()
+    if len(names) != 1:
+        raise Unreviewed("Which isotope or isotopic mixture did the source measure?")
+    return names.pop() + ("+" if element.endswith("+") else "")
+
+
+def derived_isotope_transition(row, atoms, nuclear, isotope_fits, references):
+    """Use transition's fitted centroid correction only where both levels are constrained."""
+    species = row["species"]
+    element = species.lstrip("0123456789")
+    record = nuclear.get(species.removesuffix("+"))
+    candidates = {
+        isotope: atom for isotope, atom in atoms.items()
+        if isotope.lstrip("0123456789") == element
+    }
+    if not candidates:
+        raise Unreviewed(f"No catalog electronic reference for {species}")
+    if not record:
+        raise Unreviewed(f"No evaluated nuclear mass and spin for {species}")
+    if row["quantity"] != "transition_frequency":
+        raise Unreviewed(f"No isotope-specific {row['quantity']} output for {species}; the shift fit models centroid transition intervals")
+    if re.search(r"\bF'*\s*=|\bmF\s*=", " ".join(row["states"])):
+        raise Unreviewed("The isotope-shift fit cannot correct a resolved hyperfine component")
+    fit = (isotope_fits or {}).get("fit")
+    if not fit:
+        raise Unreviewed(f"No fitted centroid transition contrasts for {species}")
+
+    groups = {shift_group(item) for item in isotope_fits["rows"]}
+    reference = max(candidates, key=lambda label: (
+        sum(nuclear[label.removesuffix("+")]["A"] in group[-2:] for group in groups),
+        nuclear[label.removesuffix("+")]["A"],
+    ))
+    mass = record["A"]
+    reference_mass = nuclear[reference.removesuffix("+")]["A"]
+    atom = {**candidates[reference], "nuclear_spin_I": nuclear_spin(record)}
+    levels = fit["levels"].get(element, {})
+    labels = []
+    for label in row["states"]:
+        if atom["class"] == "ion" and (bare := re.fullmatch(r"2([SPDFGHIK]\d+/2)", label)):
+            anchors = (atom.get("quantum_defects") or {}).get("low_n_anchors", {})
+            matching = [anchor for anchor in anchors if anchor.lstrip("0123456789") == bare[1]]
+            if len(matching) == 1:
+                label = matching[0]
+        labels.append(label)
+    entry = transition_frequency({**row, "states": labels}, atom)
+    if entry["cmd"][0] != "transition":
+        raise Unreviewed("The signed interval needs isotope-specific level energies")
+    _, _, lower, upper = entry["cmd"]
+    if any(level not in levels for level in (lower, upper)):
+        raise Unreviewed("The fitted isotope shifts do not connect both transition levels to ground")
+    if any(str(a) not in fit["lambda"] for a in (mass, reference_mass)):
+        raise Unreviewed("The isotope-shift fit does not determine both nuclear radii")
+    group = (element, *sorted((lower, upper)), *sorted((mass, reference_mass)))
+    if fit["information_only"] and group not in groups:
+        raise Unreviewed("The one-pair fit can only reconstruct retained transition groups")
+
+    entry["basis"] += f", centroid isotope shift from {reference}"
+    paper = row["source"]["identifier"]
+    reused = any(
+        {lower, upper}.intersection((item["lower"], item["upper"]))
+        and mass in (item["iso_a"], item["iso_b"])
+        and references[item["id"]]["source"]["identifier"] == paper
+        for item in isotope_fits["rows"]
+        if item["id"] in references
+    )
+    info = (
+        "The absolute frequency and a fitted isotope shift share a source" if reused else
+        "Only one isotope pair in the species fit" if fit["information_only"] else None
+    )
+    return entry, info
+
+
+def mqdt_fit_input(row, sources):
+    """Identify the spectroscopy tables used to fit the model for this isotope."""
+    if row["quantity"] not in {"level_energy", "transition_frequency", "other:level_separation"}:
+        return False
+    source = row.get("source", {})
+    paper = re.sub(r"v\d+$", "", source.get("identifier", ""))
+    table = re.match(r"Table (S\d+)\b", source.get("locator", ""))
+    return bool(table and not row.get("origin")
+                and table[1] in sources.get(paper, {}).get(row["species"], ()))
+
+
+def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, isotope_fits=None, mqdt_sources=None):
     generated = []
     # Older mappings used require_sigma to identify generated entries.
     handwritten = [entry for entry in existing.get("mappings", [])
@@ -1005,7 +1174,11 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
     skip = existing.get("skip", {})
     not_available = dict(existing.get("not_available", {}))
     unreviewed = {row_id: reason for row_id, reason in existing.get("unreviewed", {}).items()
-                  if isinstance(reason, dict)}
+                  if isinstance(reason, dict) and not any(
+                      text in reason["reason"] for text in (
+                          "needs the isotope-shift model", "absent from the fugu catalog",
+                      )
+                  )}
     nuclear = nuclear or {}
     partial = partial or {}
     hyperfine_ids = {row["id"] for row in database["rows"] if row["quantity"] in HYPERFINE_QUANTITIES}
@@ -1019,6 +1192,7 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
     reviewed_quantities = {row["quantity"] for row in database["rows"] if row["id"] in unreviewed}
     covered = {e["row"] for e in handwritten} | skip.keys() | not_available.keys() | unreviewed.keys()
     pending = defaultdict(list)
+    references = {row["id"]: row for row in database["rows"]}
     flagged_frequencies = {}
     reference_isotope_rows = set()
     for row in database["rows"]:
@@ -1082,8 +1256,21 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
         not_available.pop(quantity, None)
         for row in sorted(rows, key=lambda r: r["id"]):
             try:
-                isotope = resolve_isotope(row, atoms, nuclear)
-                atom = atoms[isotope]
+                reference_isotope = False
+                try:
+                    isotope = resolve_isotope(row, atoms, nuclear)
+                    reference_isotope = isotope != row["species"]
+                except Unreviewed as exc:
+                    if not row.get("source") or not (
+                        str(exc) == "needs the isotope-shift model"
+                        or "absent from the fugu catalog" in str(exc)
+                    ):
+                        raise
+                    if reason:
+                        raise Unreviewed(reason) from None
+                    isotope = row["species"]
+                    if ELEMENT.fullmatch(isotope):
+                        isotope = isotope_named_by_source(row, nuclear)
                 if reason:
                     raise Unreviewed(reason)
                 if source_needs_clarification(row):
@@ -1092,26 +1279,45 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
                     frequency = flagged_frequencies.get(frequency_table_key(row))
                     if frequency:
                         raise Unreviewed(f"The conversion uses flagged frequency {frequency}; which source value is correct?")
-                rule = RULES[atom["class"]].get(quantity)
-                if rule is None:
-                    raise Unreviewed(PENDING.get(quantity, f"Need to identify the fugu output and verify its {quantity} convention"))
-                entry = rule({**row, "species": isotope}, atom)
+                resolved_row = {**row, "species": isotope}
+                info = None
+                if isotope not in atoms:
+                    entry, info = derived_isotope_transition(
+                        resolved_row, atoms, nuclear, isotope_fits, references,
+                    )
+                else:
+                    atom = atoms[isotope]
+                    rule = RULES[atom["class"]].get(quantity)
+                    if rule is None:
+                        raise Unreviewed(PENDING.get(quantity, f"Need to identify the fugu output and verify its {quantity} convention"))
+                    entry = rule(resolved_row, atom)
                 if isotope != row["species"]:
                     reference_isotope_rows.add(row["id"])
-                    entry["basis"] += f", reference isotope {isotope} (highest catalog natural abundance)"
+                    basis = "highest catalog natural abundance" if reference_isotope else "identified by source"
+                    entry["basis"] += f", reference isotope {isotope} ({basis})"
             except Unreviewed as exc:
                 unreviewed[row["id"]] = str(exc)
             else:
-                add_mapping(row, entry)
+                add_mapping(row, entry, info)
 
     batch_levels([e for e in generated if e['row'] not in reference_isotope_rows], atoms)
+    entries = handwritten + sorted(generated, key=lambda e: e["id"])
+    if mqdt_sources:
+        inputs = {row["id"] for row in database["rows"] if mqdt_fit_input(row, mqdt_sources)}
+        reason = "the model's parameters come from this paper"
+        entries = [
+            {**entry, "class": "catalog_input", "basis": reason, "judge": False,
+             "why_not_judge": reason}
+            if entry["row"] in inputs else entry
+            for entry in entries
+        ]
     return {
         **existing,
         "schema_version": 1, "element": database["element"],
         "ground_truth": f"{database['element']}.json",
         "not_available": dict(sorted(not_available.items())),
         "skip": skip, "unreviewed": dict(sorted(unreviewed.items())),
-        "mappings": handwritten + sorted(generated, key=lambda e: e["id"]),
+        "mappings": entries,
     }
 
 
@@ -1133,14 +1339,17 @@ def main():
     atoms = {}
     for atom in catalog:
         species = atom["species"]
-        if species in species_in_database or species.lstrip("0123456789") in species_in_database:
+        if species in species_in_database or species.lstrip("0123456789") == element:
             details = json.loads((ROOT / "atoms" / f"{species}.json").read_text(encoding="utf-8"))
             atoms[species] = {**details, **atom, "Ip_cm": details["Ip_cm"]}
     nuclear = {r["isotope"]: r for r in json.loads((ROOT / "atoms/nuclear.json").read_text(encoding="utf-8"))}
     partial = json.loads((directory / "partial_uncertainty.json").read_text(encoding="utf-8"))
     fits_path = ROOT / "atoms" / "isotope_shifts" / f"{element}.json"
     isotope_fits = json.loads(fits_path.read_text(encoding="utf-8")) if fits_path.exists() else None
-    result = build(database, existing, atoms, known["cannot_judge"], nuclear, partial, isotope_fits)
+    mqdt_sources_path = ROOT / "atoms" / "refs" / "hyperfine_mqdt_fit_sources.json"
+    mqdt_sources = json.loads(mqdt_sources_path.read_text(encoding="utf-8")) if mqdt_sources_path.exists() else None
+    result = build(database, existing, atoms, known["cannot_judge"], nuclear, partial,
+                   isotope_fits, mqdt_sources)
     path.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

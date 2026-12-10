@@ -1,4 +1,4 @@
-18 judged: 1 pass, 15 fail, 2 no answer. 0 shown for information. 68 not yet mapped.
+18 judged: 1 pass, 15 fail, 2 no answer. 5 shown for information. 63 not yet mapped.
 
 ## branching_ratio
 
@@ -46,6 +46,18 @@ N = 8, median r = 3.94870, within 1: 0, within 3: 1, within 10: 8.
 | yb174+.isotope_shift.2s1_2-2d3_2.yb176.counts2020 | 1534144.06 kHz | 0.245000 | 1.53415e6 | 1.24904 | 5.09813 | fail |  |  |
 | yb174+.isotope_shift.2s1_2-2d5_2.yb176.counts2020 | 1509055.29 kHz | 0.286000 | 1.50905e6 | -1.23495 | 4.31802 | fail |  |  |
 
+## transition_frequency
+
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb168+.transition_frequency.2s1_2-2d5_2.counts2020 | 729481090980.86 kHz | 0.360000 | 7.29479e11 | -2.48651e6 | 6.90698e6 | info |  |  |
+| yb170+.transition_frequency.2s1_2-2d5_2.counts2020 | 729478911881.93 kHz | 0.300000 | 7.29476e11 | -2.48651e6 | 8.28838e6 | info |  |  |
+| yb172+.transition_frequency.2s1_2-2d5_2.furst2020.via_counts2020 | 729476867027.2068 kHz | 0.00440000 | 7.29474e11 | -2.48651e6 | 5.65117e8 | info |  |  |
+| yb174+.transition_frequency.2s1_2-2d5_2.counts2020 | 729475283958.85 kHz | 0.310000 | 7.29473e11 | -2.48651e6 | 8.02101e6 | info |  |  |
+| yb176+.transition_frequency.2s1_2-2d5_2.counts2020 | 729473774903.56 kHz | 0.420000 | 7.29471e11 | -2.48651e6 | 5.92027e6 | info |  |  |
+
 ## Coverage
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
@@ -64,7 +76,7 @@ N = 8, median r = 3.94870, within 1: 0, within 3: 1, within 10: 8.
 | other:quadratic_zeeman_ratio | 1 | 0 | 0 |  |
 | polarizability | 4 | 0 | 0 |  |
 | reduced_e2 | 1 | 0 | 0 |  |
-| transition_frequency | 43 | 0 | 0 |  |
+| transition_frequency | 43 | 5 | 0 |  |
 
 ## Skip reasons
 

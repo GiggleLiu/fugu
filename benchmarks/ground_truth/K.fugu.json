@@ -43,12 +43,8 @@
   "k.polarizability.4s.gregoire2015.au": "Need a static dipole component with a verified frequency and response convention",
   "k.polarizability.4s.holmgren2010.abs": "Unit 'x10^-24 cm^3' has no verified conversion for this output",
   "k.polarizability.4s.holmgren2010.rec": "Unit 'x10^-24 cm^3' has no verified conversion for this output",
-  "k.tuneout_wavelength.4s.holmgren2012": {
-   "reason": "The reference species needs the isotope-shift model, and the source does not identify F"
-  },
-  "k.tuneout_wavelength.4s.trubko2017": {
-   "reason": "The reference species needs the isotope-shift model, and the source does not identify F"
-  },
+  "k.tuneout_wavelength.4s.holmgren2012": "Which isotope or isotopic mixture did the source measure?",
+  "k.tuneout_wavelength.4s.trubko2017": "Which isotope or isotopic mixture did the source measure?",
   "k39.g_factor.nuclear_gi.tiecke": "State 'nucleus (g_I)' needs an unambiguous fine-structure J and no resolved F",
   "k39.ionization_energy.4s.zhu2022": "State '4S(F=1)' needs an unambiguous fine-structure J and no resolved F",
   "k39.ionization_energy.4s1_2.lorenzen1981": "Does the ionization limit start from the ground hyperfine centre of gravity?",
@@ -171,7 +167,6 @@
   "k39.transition_frequency.44p3_2-42fj.peper2019": "State '42fj' needs an unambiguous fine-structure J and no resolved F",
   "k39.transition_frequency.47p3_2-45fj.peper2019": "State '45fj' needs an unambiguous fine-structure J and no resolved F",
   "k39.transition_frequency.49p3_2-47fj.peper2019": "State '47fj' needs an unambiguous fine-structure J and no resolved F",
-  "k39.transition_frequency.4s-5p1_2.zhu2022": "State '4S(F=1)' needs an unambiguous fine-structure J and no resolved F",
   "k39.transition_frequency.4s1_2-5p1_2.xu2016": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "k39.transition_frequency.4s1_2-6s1_2.stalnaker2017": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "k39.transition_frequency.4s1_2-6s1_2.thompson1983": "Does the frequency join the hyperfine centres of gravity or specific F components?",
@@ -1958,6 +1953,23 @@
    "value": "tau_radiative_us",
    "sigma": "uncertainty.tau_radiative_us_unc",
    "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k39.transition_frequency.4s-5p1_2.zhu2022",
+   "row": "k39.transition_frequency.4s-5p1_2.zhu2022",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "39K",
+    "4S1/2_F1",
+    "5P1/2_F1"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.03335640951981521,
    "judge": true,
    "generated": true
   },

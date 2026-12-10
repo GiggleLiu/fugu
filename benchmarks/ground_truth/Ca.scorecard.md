@@ -64,13 +64,13 @@ N = 6, median r = 291849, within 1: 0, within 3: 0, within 10: 0.
 
 ## Why rows are unavailable
 
-- `ca43.hyperfine_constant.3d4s_1d2_a.tang2025`. Isotope '43Ca' is outside the fugu catalog
-- `ca43.hyperfine_constant.3d4s_1d2_b.tang2025`. Isotope '43Ca' is outside the fugu catalog
-- `ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998`. Isotope '43Ca' is outside the fugu catalog
-- `ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998`. Isotope '43Ca' is outside the fugu catalog
-- `ca43.hyperfine_constant.4s4p_3p1_a.tang2025`. Isotope '43Ca' is outside the fugu catalog
-- `ca43.hyperfine_constant.4s4p_3p1_b.tang2025`. Isotope '43Ca' is outside the fugu catalog
-- `ca43.hyperfine_constant.4s4p_3p2_a.tang2025`. Isotope '43Ca' is outside the fugu catalog
-- `ca43.hyperfine_constant.4s4p_3p2_b.tang2025`. Isotope '43Ca' is outside the fugu catalog
-- `ca43.hyperfine_constant.4s5p_1p1_a.mortensen2004`. Isotope '43Ca' is outside the fugu catalog
-- `ca43.hyperfine_constant.4s5p_1p1_b.mortensen2004`. Isotope '43Ca' is outside the fugu catalog
+- `ca43.hyperfine_constant.3d4s_1d2_a.tang2025`. The magnetic-dipole calculation requires one valence electron
+- `ca43.hyperfine_constant.3d4s_1d2_b.tang2025`. The magnetic-dipole calculation requires one valence electron
+- `ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998`. The magnetic-dipole calculation requires one valence electron
+- `ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998`. The magnetic-dipole calculation requires one valence electron
+- `ca43.hyperfine_constant.4s4p_3p1_a.tang2025`. The magnetic-dipole calculation requires one valence electron
+- `ca43.hyperfine_constant.4s4p_3p1_b.tang2025`. The magnetic-dipole calculation requires one valence electron
+- `ca43.hyperfine_constant.4s4p_3p2_a.tang2025`. The magnetic-dipole calculation requires one valence electron
+- `ca43.hyperfine_constant.4s4p_3p2_b.tang2025`. The magnetic-dipole calculation requires one valence electron
+- `ca43.hyperfine_constant.4s5p_1p1_a.mortensen2004`. The magnetic-dipole calculation requires one valence electron
+- `ca43.hyperfine_constant.4s5p_1p1_b.mortensen2004`. The magnetic-dipole calculation requires one valence electron

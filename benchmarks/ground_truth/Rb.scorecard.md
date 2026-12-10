@@ -1,4 +1,4 @@
-318 judged: 112 pass, 125 fail, 81 no answer. 28 shown for information. 278 not yet mapped.
+332 judged: 113 pass, 138 fail, 81 no answer. 28 shown for information. 264 not yet mapped.
 
 ## effective_lifetime
 
@@ -405,7 +405,7 @@ N = 1, median r = 0.295976, within 1: 1, within 3: 1, within 10: 1.
 
 ## transition_frequency
 
-N = 18, median r = 2.13283, within 1: 3 (16.7%), within 3: 13 (72.2%), within 10: 18 (100.0%).
+N = 32, median r = 3.32727, within 1: 3 (9.4%), within 3: 14 (43.8%), within 10: 20 (62.5%).
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -425,8 +425,22 @@ N = 18, median r = 2.13283, within 1: 3 (16.7%), within 3: 13 (72.2%), within 10
 | rb85.transition_frequency.5s1_2-70f7_2.johnson2010 | 1009353011 MHz | 8.00000 | 1.00935e9 | 21.3136 | 2.66419 | pass | -2.52 | n/a |
 | rb85.transition_frequency.5s1_2-80f7_2.johnson2010 | 1009510477 MHz | 8.00000 | 1.00951e9 | 17.4423 | 2.18028 | pass | -3.00 | n/a |
 | rb85.transition_frequency.5s1_2-90f7_2.johnson2010 | 1009618416 MHz | 8.00000 | 1.00962e9 | 25.4554 | 3.18193 | fail | -2.00 | n/a |
+| rb85.transition_frequency.5s1_2f2-6p1_2f2.glaser2019 | 710.96227673 THz | 4.50000e-7 | 710.962 | -0.000331765 | 737.255 | fail |  |  |
+| rb85.transition_frequency.5s1_2f2-6p1_2f3.glaser2019 | 710.9623952 THz | 4.50000e-7 | 710.962 | -0.000333073 | 740.162 | fail |  |  |
+| rb85.transition_frequency.5s1_2f3-5p1_2f3.banerjee2002 | 377106271.606 MHz | 0.0327000 | 3.77106e8 | 77.7977 | 2379.13 | fail |  |  |
+| rb85.transition_frequency.5s1_2f3-6p1_2f2.glaser2019 | 710.9592422 THz | 4.50000e-7 | 710.959 | -0.000332967 | 739.927 | fail |  |  |
+| rb85.transition_frequency.5s1_2f3-6p1_2f3.glaser2019 | 710.95936053 THz | 4.50000e-7 | 710.959 | -0.000334135 | 742.523 | fail |  |  |
 | rb87.transition_frequency.5s1_2-5p1_2.steck | 377.10746338 THz | 1.10000e-8 | 377.107 | 1.05467e-7 | 9.58791 | fail | -2739.74 | n/a |
 | rb87.transition_frequency.5s1_2-5p3_2.steck | 384.2304844685 THz | 6.20000e-9 | 384.230 | 2.14999e-9 | 0.346772 | pass | -21171.39 | n/a |
+| rb87.transition_frequency.5s1_2f1-6p1_2f1.glaser2019 | 710.9648073 THz | 4.50000e-7 | 710.964 | -0.000457399 | 1016.44 | fail |  |  |
+| rb87.transition_frequency.5s1_2f1-6p1_2f2.glaser2019 | 710.96507276 THz | 4.50000e-7 | 710.965 | -0.000458154 | 1018.12 | fail |  |  |
+| rb87.transition_frequency.5s1_2f1-7s1_2f1.marian2005 | 788800964199 kHz | 122.000 | 7.88801e11 | -75548.3 | 619.248 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-5p1_2f2.banerjee2002 | 377105205.093 MHz | 0.0350000 | 3.77105e8 | 1.11948 | 31.9851 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-5p1_2f2.marian2005-1ph | 377105206563 kHz | 184.000 | 3.77105e11 | -350.523 | 1.90502 | pass |  |  |
+| rb87.transition_frequency.5s1_2f2-5p1_2f2.marian2005-2ph | 377105206939 kHz | 179.000 | 3.77105e11 | -726.523 | 4.05879 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-6p1_2f1.glaser2019 | 710.95797053 THz | 4.50000e-7 | 710.958 | -0.000455312 | 1011.80 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-6p1_2f2.glaser2019 | 710.95823892 THz | 4.50000e-7 | 710.958 | -0.000458996 | 1019.99 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-7s1_2f2.marian2005 | 788794768921 kHz | 44.0000 | 7.88795e11 | -40714.0 | 925.318 | fail |  |  |
 
 ## tuneout_wavelength
 
@@ -468,7 +482,7 @@ N = 1, median r = 27.6018, within 1: 0, within 3: 0, within 10: 0.
 | quantum_defect | 61 | 0 | 0 |  |
 | reduced_e1 | 11 | 2 | 0 |  |
 | stark_polarizability | 20 | 0 | 0 |  |
-| transition_frequency | 191 | 18 | 0 |  |
+| transition_frequency | 191 | 32 | 0 |  |
 | tuneout_wavelength | 5 | 1 | 0 | 3 rows |
 
 ## Skip reasons

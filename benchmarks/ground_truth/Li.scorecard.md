@@ -1,4 +1,4 @@
-103 judged: 28 pass, 72 fail, 3 no answer. 21 shown for information. 108 not yet mapped.
+108 judged: 28 pass, 77 fail, 3 no answer. 21 shown for information. 103 not yet mapped.
 
 ## hyperfine_constant
 
@@ -139,7 +139,7 @@ N = 3, median r = 0.0688093, within 1: 3, within 3: 3, within 10: 3.
 
 ## transition_frequency
 
-N = 13, median r = 584.047, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 2 (15.4%).
+N = 18, median r = 16271.7, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 2 (11.1%).
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -152,6 +152,11 @@ N = 13, median r = 584.047, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 2
 | li6.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009 | 815606726.6 MHz | 2.70000 | 8.15607e8 | -139.061 | 51.5042 | fail | 4532.14 | n/a |
 | li6.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009 | 27205.7129 cm^-1 | 0.00100000 | 27205.7 | -0.00555900 | 5.55900 | fail | 407.25 | n/a |
 | li6.transition_frequency.2s1_2-3s1_2.sanchez2009 | 815606727.71 MHz | 0.240000 | 8.15607e8 | -140.171 | 584.047 | fail | 50981.96 | n/a |
+| li6.transition_frequency.2s1_2_f1_2-2p1_2_f1_2.li2020 | 446789730.8424 MHz | 0.00230000 | 4.46799e8 | 9696.83 | 4.21601e6 | fail |  |  |
+| li6.transition_frequency.2s1_2_f1_2-2p1_2_f3_2.li2020 | 446789756.9439 MHz | 0.000800000 | 4.46799e8 | 9697.35 | 1.21217e7 | fail |  |  |
+| li6.transition_frequency.2s1_2_f3_2-2p1_2_f1_2.li2020 | 446789502.6393 MHz | 0.000900000 | 4.46799e8 | 9696.83 | 1.07743e7 | fail |  |  |
+| li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.li2020 | 446789528.7442 MHz | 0.000900000 | 4.46799e8 | 9697.35 | 1.07748e7 | fail |  |  |
+| li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.sansonetti2011.via_li2020 | 446789528.716 MHz | 0.0100000 | 4.46799e8 | 9697.38 | 969738 | fail |  |  |
 | li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023 | 14903.6481005 cm^-1 | 2.00000e-7 | 14903.7 | 0.0172995 | 86497.5 | fail | 45830.40 | 90821.54 |
 | li7.transition_frequency.2s1_2-2p3_2.cog.brown2013 | 446810183.163 MHz | 0.0160000 | 4.46811e8 | 508.232 | 31764.5 | fail | 23556.60 | 22539.80 |
 | li7.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009 | 815618185 MHz | 3.00000 | 8.15618e8 | -143.621 | 47.8735 | fail | 259.46 | 249.91 |
@@ -177,7 +182,7 @@ N = 13, median r = 584.047, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 2
 | other:two_photon_hyperfine_interval | 4 | 0 | 0 |  |
 | polarizability | 7 | 3 | 0 |  |
 | quantum_defect | 8 | 0 | 0 |  |
-| transition_frequency | 60 | 15 | 0 |  |
+| transition_frequency | 60 | 20 | 0 |  |
 | tuneout_wavelength | 2 | 0 | 0 | 2 rows |
 
 ## Skip reasons

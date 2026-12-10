@@ -237,86 +237,6 @@
   "cs133.transition_frequency.51d5_2-49f7_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "cs133.transition_frequency.52d5_2-50f5_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "cs133.transition_frequency.52d5_2-50f7_2.bai2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
-  "cs133.transition_frequency.6s1_2f3-21d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-21d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-23d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-23d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-23s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-25d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-25d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-25s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-28d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-28d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-28f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-28f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-28s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-30d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-30d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-30f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-30f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-30s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-32f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-32f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-35d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-35d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-35f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-35f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-35s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-38f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-38f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-40d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-40d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-40f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-40f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-40s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-43f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-43f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-45d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-45d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-45f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-45f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-45s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-48f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-48f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-50d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-50d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-50f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-50f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-50s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-53f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-53f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-55d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-55d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-55f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-55f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-55s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-58f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-58f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-60d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-60d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-60f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-60f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-60s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-64f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-64f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-65d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-65d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-65s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-68f5_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-68f7_2.shen2025": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-70d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-70d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-70s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-75d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-75d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-75s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-80d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-80d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-80s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-85s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-90d3_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-90d5_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s1_2f3-90s1_2.shen2024": "State '6S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
   "cs133.transition_frequency.6s_2s1_2-7d_2d3_2.stalnaker2010": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "cs133.transition_frequency.6s_2s1_2-7d_2d3_2.weber4650_stalnaker": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "cs133.transition_frequency.6s_2s1_2-7d_2d5_2.stalnaker2010": "Does the frequency join the hyperfine centres of gravity or specific F components?",
@@ -325,11 +245,7 @@
   "cs133.transition_frequency.6s_2s1_2-8s_2s1_2.hagel1999_stalnaker": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "cs133.transition_frequency.6s_2s1_2-8s_2s1_2.stalnaker2010": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "cs133.transition_frequency.6s_2s1_2-9s_2s1_2.stalnaker2010": "Does the frequency join the hyperfine centres of gravity or specific F components?",
-  "cs133.transition_frequency.6s_2s1_2-9s_2s1_2.weber4650_stalnaker": "Does the frequency join the hyperfine centres of gravity or specific F components?",
-  "cs133.transition_frequency.6s_f3-6p1_2_f3.gerginov2006": "State '6s 2S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s_f3-6p1_2_f4.gerginov2006": "State '6s 2S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s_f4-6p1_2_f3.gerginov2006": "State '6s 2S1/2 F=4' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s_f4-6p1_2_f4.gerginov2006": "State '6s 2S1/2 F=4' needs an unambiguous fine-structure J and no resolved F"
+  "cs133.transition_frequency.6s_2s1_2-9s_2s1_2.weber4650_stalnaker": "Does the frequency join the hyperfine centres of gravity or specific F components?"
  },
  "mappings": [
   {
@@ -4236,6 +4152,1366 @@
    "generated": true
   },
   {
+   "id": "cs133.transition_frequency.6s1_2f3-21d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-21d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "21D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-21d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-21d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "21D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-23d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-23d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "23D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-23d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-23d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "23D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-23s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-23s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "23S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-25d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-25d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "25D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-25d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-25d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "25D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-25s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-25s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "25S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-28d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-28d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "28D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-28d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-28d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "28D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-28f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-28f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "28F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-28f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-28f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "28F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-28s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-28s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "28S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-30d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-30d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "30D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-30d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-30d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "30D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-30f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-30f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "30F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-30f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-30f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "30F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-30s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-30s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "30S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-32f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-32f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "32F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-32f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-32f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "32F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-35d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-35d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "35D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-35d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-35d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "35D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-35f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-35f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "35F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-35f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-35f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "35F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-35s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-35s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "35S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-38f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-38f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "38F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-38f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-38f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "38F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-40d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-40d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "40D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-40d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-40d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "40D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-40f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-40f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "40F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-40f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-40f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "40F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-40s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-40s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "40S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-43f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-43f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "43F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-43f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-43f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "43F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-45d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-45d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "45D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-45d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-45d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "45D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-45f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-45f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "45F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-45f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-45f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "45F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-45s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-45s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "45S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-48f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-48f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "48F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-48f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-48f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "48F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-50d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-50d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "50D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-50d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-50d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "50D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-50f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-50f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "50F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-50f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-50f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "50F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-50s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-50s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "50S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-53f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-53f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "53F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-53f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-53f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "53F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-55d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-55d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "55D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-55d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-55d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "55D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-55f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-55f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "55F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-55f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-55f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "55F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-55s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-55s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "55S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-58f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-58f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "58F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-58f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-58f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "58F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-60d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-60d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "60D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-60d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-60d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "60D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-60f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-60f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "60F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-60f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-60f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "60F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-60s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-60s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "60S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-64f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-64f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "64F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-64f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-64f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "64F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-65d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-65d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "65D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-65d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-65d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "65D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-65s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-65s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "65S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-68f5_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-68f5_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "68F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-68f7_2.shen2025",
+   "row": "cs133.transition_frequency.6s1_2f3-68f7_2.shen2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "68F7/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-70d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-70d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "70D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-70d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-70d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "70D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-70s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-70s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "70S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-75d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-75d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "75D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-75d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-75d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "75D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-75s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-75s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "75S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-80d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-80d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "80D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-80d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-80d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "80D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-80s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-80s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "80S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-85s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-85s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "85S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-90d3_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-90d3_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "90D3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-90d5_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-90d5_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "90D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s1_2f3-90s1_2.shen2024",
+   "row": "cs133.transition_frequency.6s1_2f3-90s1_2.shen2024",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "90S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.gerginov2006",
    "row": "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.gerginov2006",
    "class": "transition_frequency",
@@ -4283,6 +5559,74 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s_f3-6p1_2_f3.gerginov2006",
+   "row": "cs133.transition_frequency.6s_f3-6p1_2_f3.gerginov2006",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "6P1/2_F3"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s_f3-6p1_2_f4.gerginov2006",
+   "row": "cs133.transition_frequency.6s_f3-6p1_2_f4.gerginov2006",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F3",
+    "6P1/2_F4"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s_f4-6p1_2_f3.gerginov2006",
+   "row": "cs133.transition_frequency.6s_f4-6p1_2_f3.gerginov2006",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F4",
+    "6P1/2_F3"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.transition_frequency.6s_f4-6p1_2_f4.gerginov2006",
+   "row": "cs133.transition_frequency.6s_f4-6p1_2_f4.gerginov2006",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "133Cs",
+    "6S1/2_F4",
+    "6P1/2_F4"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
    "judge": true,
    "generated": true
   },

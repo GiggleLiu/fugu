@@ -233,6 +233,7 @@ pub struct StateSpec {
     pub s: f64,
     pub j: f64,
     pub f: Option<f64>,
+    /// Input effective quantum number for FJ shorthand, including integer bins.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nu_target: Option<f64>,
 }
@@ -258,6 +259,12 @@ impl StateSpec {
                 if shorthand && (!atom.is_divalent() || nucleus.spin.value == 0.0) {
                     bail!("FJ shorthand requires a divalent isotope with nonzero nuclear spin; specify an electronic J");
                 }
+                if !shorthand && atom.is_divalent() == (spec.s == 0.5) {
+                    bail!(
+                        "F-resolved state syntax does not match the electronic model for {}",
+                        atom.species
+                    );
+                }
                 spec.check_hyperfine_f(nucleus.spin.value, shorthand)?;
             }
             Ok(spec)
@@ -274,13 +281,24 @@ impl StateSpec {
         };
 
         // Check odd-isotope FJ divalent shorthand when `_F<val>` was present:
-        //   - `<n_or_nu>_F<F>` (defaults to L=0 S-series, e.g. `54_F1/2`, `54.28_F1/2`, `54_F3/2`)
-        //   - `<n_or_nu>_<L>_F<F>` (e.g. `54_S_F1/2`, `54_P_F3/2`, `50_S_F9/2`, `54.28_S_F1/2`)
+        //   - `<nu>_F<F>` (defaults to L=0 S-series, e.g. `54_F1/2`, `54.28_F1/2`, `54_F3/2`)
+        //   - `<nu>_<L>_F<F>` (e.g. `54_S_F1/2`, `54_P_F3/2`, `50_S_F9/2`, `54.28_S_F1/2`)
         if f_val.is_some() {
             if let Ok(nf) = main.parse::<f64>() {
-                let n = nf.floor().max(1.0) as usize;
-                let nu_t = if (nf - nf.floor()).abs() > 1.0e-6 { Some(nf) } else { None };
-                return checked(Self { n, l: 0, s: 0.0, j: 0.0, f: f_val, nu_target: nu_t }, true);
+                if !nf.is_finite() || nf <= 0.0 {
+                    bail!("invalid FJ effective quantum number in '{raw}'");
+                }
+                return checked(
+                    Self {
+                        n: nf.floor() as usize,
+                        l: 0,
+                        s: 0.0,
+                        j: 0.0,
+                        f: f_val,
+                        nu_target: Some(nf),
+                    },
+                    true,
+                );
             }
             if let Some((n_part, l_part)) = main.split_once('_') {
                 let lt = l_part.trim();
@@ -288,10 +306,18 @@ impl StateSpec {
                     if let (Ok(nf), Some(l)) =
                         (n_part.trim().parse::<f64>(), parse_l_letter(lt.chars().next().unwrap()))
                     {
-                        let n = nf.floor().max(1.0) as usize;
-                        let nu_t = if (nf - nf.floor()).abs() > 1.0e-6 { Some(nf) } else { None };
+                        if !nf.is_finite() || nf <= 0.0 {
+                            bail!("invalid FJ effective quantum number in '{raw}'");
+                        }
                         return checked(
-                            Self { n, l, s: 0.0, j: 0.0, f: f_val, nu_target: nu_t },
+                            Self {
+                                n: nf.floor() as usize,
+                                l,
+                                s: 0.0,
+                                j: 0.0,
+                                f: f_val,
+                                nu_target: Some(nf),
+                            },
                             true,
                         );
                     }
@@ -402,9 +428,10 @@ impl StateSpec {
                 format!("F{}/2", (2.0 * fv).round() as i32)
             };
             if let Some(nu) = self.nu_target {
-                format!("{:.2}_{}_{}", nu, l_letter(self.l), f_str)
+                format!("{nu}_{}_{f_str}", l_letter(self.l))
             } else {
-                format!("{}_{}_{}", self.n, l_letter(self.l), f_str)
+                let mult = (2.0 * self.s + 1.0).round() as i32;
+                format!("{}_{mult}{}{}_{f_str}", self.n, l_letter(self.l), self.j.round() as i32)
             }
         } else {
             let mult = (2.0 * self.s + 1.0).round() as i32;

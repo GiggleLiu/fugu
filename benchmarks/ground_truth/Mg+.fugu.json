@@ -3,33 +3,29 @@
  "element": "Mg+",
  "ground_truth": "Mg+.json",
  "not_available": {
-  "mg25+.hyperfine_constant.2s1_2.a.brewer2019": "Isotope '25Mg+' is outside the fugu catalog",
-  "mg25+.hyperfine_constant.2s1_2.a.itano1981.via_brewer2019": "Isotope '25Mg+' is outside the fugu catalog",
-  "mg25+.hyperfine_constant.2s1_2.a.xu2017.via_brewer2019": "Isotope '25Mg+' is outside the fugu catalog",
-  "mg25+.hyperfine_splitting.2s1_2.brewer2019": "Isotope '25Mg+' is outside the fugu catalog"
+  "mg25+.hyperfine_constant.2s1_2.a.brewer2019": "scaled or effective hyperfine constant",
+  "mg25+.hyperfine_constant.2s1_2.a.itano1981.via_brewer2019": "scaled or effective hyperfine constant",
+  "mg25+.hyperfine_constant.2s1_2.a.xu2017.via_brewer2019": "scaled or effective hyperfine constant",
+  "mg25+.hyperfine_splitting.2s1_2.brewer2019": "This isotope has no level model for hyperfine intervals; hyperfine supplies A"
  },
  "skip": {},
  "unreviewed": {
   "mg+.lifetime.3p1_2.ansbacher1989.via_kaur2020": "Unit 'x10^-9 s' has no verified conversion for this output",
   "mg+.lifetime.3p3_2.ansbacher1989.via_kaur2020": "Unit 'x10^-9 s' has no verified conversion for this output",
   "mg+.lifetime.3p3_2.smith1966.via_kaur2020": "Unit 'x10^-9 s' has no verified conversion for this output",
-  "mg+.linewidth.3p1_2.ansbacher1989.via_clos2014.b": "needs the isotope-shift model",
-  "mg+.linewidth.3p3_2.ansbacher1989.via_clos2014.a": "needs the isotope-shift model",
+  "mg+.linewidth.3p1_2.ansbacher1989.via_clos2014.b": "Which isotope or isotopic mixture did the source measure?",
+  "mg+.linewidth.3p3_2.ansbacher1989.via_clos2014.a": "Which isotope or isotopic mixture did the source measure?",
   "mg24+.linewidth.3p3_2.herrmann2009": "Need a free-atom natural linewidth with the stated FWHM and Γ versus Γ/2π normalization",
-  "mg25+.other_g_factor_ratio.2s1_2.brewer2019": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
-  "mg25+.other_g_factor_ratio.2s1_2.itano1981.via_brewer2019": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
-  "mg25+.transition_frequency.3s1_2-3d5_2.centroid.clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
-  "mg25+.transition_frequency.3s1_2-3d5_2.centroid.goorvitch.via_clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
-  "mg25+.transition_frequency.3s1_2-3d5_2.centroid.martin.via_clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
-  "mg25+.transition_frequency.3s1_2-3p1_2.centroid.clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
-  "mg25+.transition_frequency.3s1_2-3p3_2.centroid.clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
-  "mg25+.transition_frequency.3s1_2-4p3_2.centroid.clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
-  "mg25+.transition_frequency.3s1_2-4p3_2.centroid.goorvitch.via_clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
-  "mg25+.transition_frequency.3s1_2-4p3_2.centroid.martin.via_clos2014": "Isotope/species '25Mg+' is unspecified or absent from the fugu catalog",
-  "mg26+.transition_frequency.3p1_2-3p3_2.batteiger2009": "Isotope/species '26Mg+' is unspecified or absent from the fugu catalog",
-  "mg26+.transition_frequency.3s1_2-3p1_2.batteiger2009": "Isotope/species '26Mg+' is unspecified or absent from the fugu catalog",
-  "mg26+.transition_frequency.3s1_2-3p3_2.batteiger2009": "Isotope/species '26Mg+' is unspecified or absent from the fugu catalog",
-  "mg26+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009": "Isotope/species '26Mg+' is unspecified or absent from the fugu catalog"
+  "mg25+.other_g_factor_ratio.2s1_2.brewer2019": "No isotope-specific other:g_factor_ratio output for 25Mg+; the shift fit models centroid transition intervals",
+  "mg25+.other_g_factor_ratio.2s1_2.itano1981.via_brewer2019": "No isotope-specific other:g_factor_ratio output for 25Mg+; the shift fit models centroid transition intervals",
+  "mg25+.transition_frequency.3s1_2-3d5_2.centroid.clos2014": "The fitted isotope shifts do not connect both transition levels to ground",
+  "mg25+.transition_frequency.3s1_2-3d5_2.centroid.goorvitch.via_clos2014": "The fitted isotope shifts do not connect both transition levels to ground",
+  "mg25+.transition_frequency.3s1_2-3d5_2.centroid.martin.via_clos2014": "The fitted isotope shifts do not connect both transition levels to ground",
+  "mg25+.transition_frequency.3s1_2-3p1_2.centroid.clos2014": "The one-pair fit can only reconstruct retained transition groups",
+  "mg25+.transition_frequency.3s1_2-3p3_2.centroid.clos2014": "The one-pair fit can only reconstruct retained transition groups",
+  "mg25+.transition_frequency.3s1_2-4p3_2.centroid.clos2014": "The fitted isotope shifts do not connect both transition levels to ground",
+  "mg25+.transition_frequency.3s1_2-4p3_2.centroid.goorvitch.via_clos2014": "The fitted isotope shifts do not connect both transition levels to ground",
+  "mg25+.transition_frequency.3s1_2-4p3_2.centroid.martin.via_clos2014": "The fitted isotope shifts do not connect both transition levels to ground"
  },
  "mappings": [
   {
@@ -237,6 +233,78 @@
    "judge": false,
    "generated": true,
    "why_not_judge": "Only one isotope pair in the species fit"
+  },
+  {
+   "id": "mg26+.transition_frequency.3p1_2-3p3_2.batteiger2009",
+   "row": "mg26+.transition_frequency.3p1_2-3p3_2.batteiger2009",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 24Mg+",
+   "cmd": [
+    "transition",
+    "26Mg+",
+    "3P1/2",
+    "3P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "mg26+.transition_frequency.3s1_2-3p1_2.batteiger2009",
+   "row": "mg26+.transition_frequency.3s1_2-3p1_2.batteiger2009",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 24Mg+",
+   "cmd": [
+    "transition",
+    "26Mg+",
+    "3S1/2",
+    "3P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "mg26+.transition_frequency.3s1_2-3p3_2.batteiger2009",
+   "row": "mg26+.transition_frequency.3s1_2-3p3_2.batteiger2009",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 24Mg+",
+   "cmd": [
+    "transition",
+    "26Mg+",
+    "3S1/2",
+    "3P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "mg26+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009",
+   "row": "mg26+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 24Mg+",
+   "cmd": [
+    "transition",
+    "26Mg+",
+    "3S1/2",
+    "3P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
   }
  ]
 }

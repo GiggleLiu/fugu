@@ -54,11 +54,6 @@
   "li6.transition_frequency.2s1_2-2p3_2.radziemski1995.via_nasiri2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "li6.transition_frequency.2s1_2-3p1_2.radziemski1995.via_nasiri2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "li6.transition_frequency.2s1_2-3p3_2.radziemski1995.via_nasiri2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
-  "li6.transition_frequency.2s1_2_f1_2-2p1_2_f1_2.li2020": "State '2S1/2 F=1/2' needs an unambiguous fine-structure J and no resolved F",
-  "li6.transition_frequency.2s1_2_f1_2-2p1_2_f3_2.li2020": "State '2S1/2 F=1/2' needs an unambiguous fine-structure J and no resolved F",
-  "li6.transition_frequency.2s1_2_f3_2-2p1_2_f1_2.li2020": "State '2S1/2 F=3/2' needs an unambiguous fine-structure J and no resolved F",
-  "li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.li2020": "State '2S1/2 F=3/2' needs an unambiguous fine-structure J and no resolved F",
-  "li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.sansonetti2011.via_li2020": "State '2S1/2 F=3/2' needs an unambiguous fine-structure J and no resolved F",
   "li6.transition_frequency.3p1_2-4s1_2.radziemski1995.via_nasiri2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "li6.transition_frequency.3p1_2-5s1_2.radziemski1995.via_nasiri2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "li6.transition_frequency.3p1_2-6s1_2.radziemski1995.via_nasiri2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
@@ -793,6 +788,91 @@
     "6Li",
     "2S1/2",
     "3S1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li6.transition_frequency.2s1_2_f1_2-2p1_2_f1_2.li2020",
+   "row": "li6.transition_frequency.2s1_2_f1_2-2p1_2_f1_2.li2020",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "6Li",
+    "2S1/2_F1/2",
+    "2P1/2_F1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li6.transition_frequency.2s1_2_f1_2-2p1_2_f3_2.li2020",
+   "row": "li6.transition_frequency.2s1_2_f1_2-2p1_2_f3_2.li2020",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "6Li",
+    "2S1/2_F1/2",
+    "2P1/2_F3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li6.transition_frequency.2s1_2_f3_2-2p1_2_f1_2.li2020",
+   "row": "li6.transition_frequency.2s1_2_f3_2-2p1_2_f1_2.li2020",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "6Li",
+    "2S1/2_F3/2",
+    "2P1/2_F1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.li2020",
+   "row": "li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.li2020",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "6Li",
+    "2S1/2_F3/2",
+    "2P1/2_F3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.sansonetti2011.via_li2020",
+   "row": "li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.sansonetti2011.via_li2020",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "6Li",
+    "2S1/2_F3/2",
+    "2P1/2_F3/2"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",

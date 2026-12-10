@@ -1668,6 +1668,23 @@
       "r": 0.5511
     },
     {
+      "id": "k39.transition_frequency.4s-5p1_2.zhu2022",
+      "row": "k39.transition_frequency.4s-5p1_2.zhu2022",
+      "class": "transition_frequency",
+      "basis": "fugu CLI model",
+      "quantity": "transition_frequency",
+      "unit": "cm^-1",
+      "judge": true,
+      "status": "fail",
+      "reference": 24701.399,
+      "s_ref": 0.002,
+      "calc": 24701.391244008148,
+      "s_calc": 0.00500001,
+      "pull": -1.44025,
+      "absolute_miss": 0.00775599,
+      "r": 3.878
+    },
+    {
       "id": "k39.transition_frequency.4s1_2-4p1_2.tiecke",
       "row": "k39.transition_frequency.4s1_2-4p1_2.tiecke",
       "class": "transition_frequency",

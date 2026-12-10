@@ -3,239 +3,280 @@
  "element": "Fr",
  "ground_truth": "Fr.json",
  "not_available": {
-  "fr208.hyperfine_constant.7p_2p1_2.a.collister2014": "Isotope '208Fr' is outside the fugu catalog",
-  "fr208.hyperfine_constant.7p_2p1_2.a.grossman1999": "Isotope '208Fr' is outside the fugu catalog",
-  "fr208.hyperfine_constant.7p_2p3_2.a.coc1985": "Isotope '208Fr' is outside the fugu catalog",
-  "fr208.hyperfine_constant.7p_2p3_2.a.liberman1980": "Isotope '208Fr' is outside the fugu catalog",
-  "fr208.hyperfine_constant.7p_2p3_2.a.voss2015": "Isotope '208Fr' is outside the fugu catalog",
-  "fr208.hyperfine_constant.7p_2p3_2.b.coc1985": "Isotope '208Fr' is outside the fugu catalog",
-  "fr208.hyperfine_constant.7p_2p3_2.b.liberman1980": "Isotope '208Fr' is outside the fugu catalog",
-  "fr208.hyperfine_constant.7p_2p3_2.b.voss2015": "Isotope '208Fr' is outside the fugu catalog",
-  "fr208.hyperfine_constant.7s_2s1_2.a.coc1985": "Isotope '208Fr' is outside the fugu catalog",
-  "fr208.hyperfine_constant.7s_2s1_2.a.liberman1980": "Isotope '208Fr' is outside the fugu catalog",
-  "fr208.hyperfine_constant.7s_2s1_2.a.voss2015": "Isotope '208Fr' is outside the fugu catalog",
+  "fr208.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable",
+  "fr208.hyperfine_constant.7p_2p3_2.b.liberman1980": "The electric-quadrupole operator for B is unavailable",
+  "fr208.hyperfine_constant.7p_2p3_2.b.voss2015": "The electric-quadrupole operator for B is unavailable",
   "fr208.isotope_shift.7s_2s1_2-8s_2s1_2.kalita2018": "requires a measurement-only value with positive sigma",
-  "fr209.hyperfine_constant.7d_2d5_2.a.agustsson2017": "Isotope '209Fr' is outside the fugu catalog",
-  "fr209.hyperfine_constant.7d_2d5_2.b.agustsson2017": "Isotope '209Fr' is outside the fugu catalog",
-  "fr209.hyperfine_constant.7p_2p1_2.a.collister2014": "Isotope '209Fr' is outside the fugu catalog",
-  "fr209.hyperfine_constant.7p_2p1_2.a.grossman1999": "Isotope '209Fr' is outside the fugu catalog",
-  "fr209.hyperfine_constant.7p_2p1_2.a.zhang2015": "Isotope '209Fr' is outside the fugu catalog",
-  "fr209.hyperfine_constant.7p_2p3_2.a.coc1985": "Isotope '209Fr' is outside the fugu catalog",
-  "fr209.hyperfine_constant.7p_2p3_2.a.liberman1980": "Isotope '209Fr' is outside the fugu catalog",
-  "fr209.hyperfine_constant.7p_2p3_2.b.coc1985": "Isotope '209Fr' is outside the fugu catalog",
-  "fr209.hyperfine_constant.7p_2p3_2.b.liberman1980": "Isotope '209Fr' is outside the fugu catalog",
-  "fr209.hyperfine_constant.7s_2s1_2.a.coc1985": "Isotope '209Fr' is outside the fugu catalog",
-  "fr209.hyperfine_constant.7s_2s1_2.a.liberman1980": "Isotope '209Fr' is outside the fugu catalog",
+  "fr209.hyperfine_constant.7d_2d5_2.b.agustsson2017": "The electric-quadrupole operator for B is unavailable",
+  "fr209.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable",
+  "fr209.hyperfine_constant.7p_2p3_2.b.liberman1980": "The electric-quadrupole operator for B is unavailable",
   "fr209.isotope_shift.7s_2s1_2-8s_2s1_2.kalita2018": "requires a measurement-only value with positive sigma",
-  "fr210.hyperfine_constant.7d_2d3_2.a.grossman2000": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_constant.7d_2d5_2.a.grossman2000": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_constant.7d_2d5_2.b.grossman2000": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_constant.7p_2p1_2.a.coc1987": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_constant.7p_2p1_2.a.collister2014": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_constant.7p_2p1_2.a.grossman1999": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_constant.7p_2p3_2.a.coc1985": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_constant.7p_2p3_2.a.liberman1980": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_constant.7p_2p3_2.b.coc1985": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_constant.7p_2p3_2.b.liberman1980": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_constant.7s_2s1_2.a.coc1985": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_constant.7s_2s1_2.a.liberman1980": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_constant.8s_2s1_2.a.simsarian1999": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_constant.9s_2s1_2.a.gomez2008": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_constant.9s_2s1_2.a.gomez2008.table1": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_splitting.7d_2d3_2.f15_2-f13_2.grossman2000": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_splitting.7d_2d5_2.f15_2-f13_2.grossman2000": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_splitting.7d_2d5_2.f17_2-f15_2.grossman2000": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_splitting.8s_2s1_2.f11_2-f13_2.simsarian1999": "Isotope '210Fr' is outside the fugu catalog",
-  "fr210.hyperfine_splitting.9s_2s1_2.gomez2008": "Isotope '210Fr' is outside the fugu catalog",
+  "fr210.hyperfine_constant.7d_2d5_2.b.grossman2000": "The electric-quadrupole operator for B is unavailable",
+  "fr210.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable",
+  "fr210.hyperfine_constant.7p_2p3_2.b.liberman1980": "The electric-quadrupole operator for B is unavailable",
+  "fr210.hyperfine_splitting.7d_2d3_2.f15_2-f13_2.grossman2000": "This isotope has no level model for hyperfine intervals; hyperfine supplies A",
+  "fr210.hyperfine_splitting.7d_2d5_2.f15_2-f13_2.grossman2000": "This isotope has no level model for hyperfine intervals; hyperfine supplies A",
+  "fr210.hyperfine_splitting.7d_2d5_2.f17_2-f15_2.grossman2000": "This isotope has no level model for hyperfine intervals; hyperfine supplies A",
+  "fr210.hyperfine_splitting.8s_2s1_2.f11_2-f13_2.simsarian1999": "This isotope has no level model for hyperfine intervals; hyperfine supplies A",
+  "fr210.hyperfine_splitting.9s_2s1_2.gomez2008": "This isotope has no level model for hyperfine intervals; hyperfine supplies A",
   "fr210.isotope_shift.7s_2s1_2-8s_2s1_2.kalita2018": "requires a measurement-only value with positive sigma",
-  "fr211.hyperfine_constant.7p_2p1_2.a.collister2014": "Isotope '211Fr' is outside the fugu catalog",
-  "fr211.hyperfine_constant.7p_2p1_2.a.grossman1999": "Isotope '211Fr' is outside the fugu catalog",
-  "fr211.hyperfine_constant.7p_2p3_2.a.coc1985": "Isotope '211Fr' is outside the fugu catalog",
-  "fr211.hyperfine_constant.7p_2p3_2.a.liberman1980": "Isotope '211Fr' is outside the fugu catalog",
-  "fr211.hyperfine_constant.7p_2p3_2.b.coc1985": "Isotope '211Fr' is outside the fugu catalog",
-  "fr211.hyperfine_constant.7p_2p3_2.b.liberman1980": "Isotope '211Fr' is outside the fugu catalog",
-  "fr211.hyperfine_constant.7s_2s1_2.a.coc1985": "Isotope '211Fr' is outside the fugu catalog",
-  "fr211.hyperfine_constant.7s_2s1_2.a.liberman1980": "Isotope '211Fr' is outside the fugu catalog",
-  "fr211.hyperfine_constant.7s_2s1_2.a.lynch2014": "Isotope '211Fr' is outside the fugu catalog",
+  "fr211.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable",
+  "fr211.hyperfine_constant.7p_2p3_2.b.liberman1980": "The electric-quadrupole operator for B is unavailable",
   "fr211.isotope_shift.7s_2s1_2-8s_2s1_2.kalita2018": "requires a measurement-only value with positive sigma",
-  "fr212.hyperfine_constant.10s_2s1_2.a.arnold1990": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.11s_2s1_2.a.arnold1990": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.7p_2p1_2.a.coc1987": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.7p_2p1_2.a.collister2014": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.7p_2p1_2.a.duong1987": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.7p_2p1_2.a.grossman1999": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.7p_2p3_2.a.coc1985": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.7p_2p3_2.a.duong1987": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.7p_2p3_2.a.liberman1980": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.7p_2p3_2.b.coc1985": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.7p_2p3_2.b.duong1987": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.7p_2p3_2.b.liberman1980": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.7s_2s1_2.a.coc1985": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.7s_2s1_2.a.duong1987": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.7s_2s1_2.a.liberman1980": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.8d_2d3_2.a.arnold1990": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.8d_2d5_2.a.arnold1990": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.8p_2p1_2.a.duong1987": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.8p_2p3_2.a.duong1987": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.8p_2p3_2.b.duong1987": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.9d_2d3_2.a.arnold1990": "Isotope '212Fr' is outside the fugu catalog",
-  "fr212.hyperfine_constant.9d_2d5_2.a.arnold1990": "Isotope '212Fr' is outside the fugu catalog",
-  "fr213.hyperfine_constant.7p_2p1_2.a.coc1987": "Isotope '213Fr' is outside the fugu catalog",
-  "fr213.hyperfine_constant.7p_2p1_2.a.collister2014": "Isotope '213Fr' is outside the fugu catalog",
-  "fr213.hyperfine_constant.7p_2p1_2.a.zhang2015": "Isotope '213Fr' is outside the fugu catalog",
-  "fr213.hyperfine_constant.7p_2p3_2.a.coc1985": "Isotope '213Fr' is outside the fugu catalog",
-  "fr213.hyperfine_constant.7p_2p3_2.a.duong1987": "Isotope '213Fr' is outside the fugu catalog",
-  "fr213.hyperfine_constant.7p_2p3_2.a.liberman1980": "Isotope '213Fr' is outside the fugu catalog",
-  "fr213.hyperfine_constant.7p_2p3_2.b.coc1985": "Isotope '213Fr' is outside the fugu catalog",
-  "fr213.hyperfine_constant.7p_2p3_2.b.duong1987": "Isotope '213Fr' is outside the fugu catalog",
-  "fr213.hyperfine_constant.7p_2p3_2.b.liberman1980": "Isotope '213Fr' is outside the fugu catalog",
-  "fr213.hyperfine_constant.7s_2s1_2.a.coc1985": "Isotope '213Fr' is outside the fugu catalog",
-  "fr213.hyperfine_constant.7s_2s1_2.a.duong1987": "Isotope '213Fr' is outside the fugu catalog",
-  "fr213.hyperfine_constant.7s_2s1_2.a.liberman1980": "Isotope '213Fr' is outside the fugu catalog",
-  "fr213.hyperfine_constant.8p_2p3_2.a.duong1987": "Isotope '213Fr' is outside the fugu catalog",
-  "fr213.hyperfine_constant.8p_2p3_2.b.duong1987": "Isotope '213Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7p_2p1_2.a.coc1987": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7p_2p1_2.a.collister2014": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7p_2p1_2.a.lu1997": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7p_2p1_2.a.zhang2015": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7p_2p3_2.a.coc1985": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7p_2p3_2.a.coc1987": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7p_2p3_2.a.lu1997": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7p_2p3_2.b.coc1985": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7p_2p3_2.b.coc1987": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7p_2p3_2.b.lu1997": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7s_2s1_2.a.andreev1986": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7s_2s1_2.a.coc1985": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7s_2s1_2.a.coc1987": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7s_2s1_2.a.degroote2015": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7s_2s1_2.a.duong1987": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7s_2s1_2.a.lassegues2026": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.7s_2s1_2.a.lynch2014": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.8p_2p3_2.a.degroote2015": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.8p_2p3_2.a.duong1987": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.8p_2p3_2.b.degroote2015": "Isotope '221Fr' is outside the fugu catalog",
-  "fr221.hyperfine_constant.8p_2p3_2.b.duong1987": "Isotope '221Fr' is outside the fugu catalog",
+  "fr212.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable",
+  "fr212.hyperfine_constant.7p_2p3_2.b.duong1987": "The electric-quadrupole operator for B is unavailable",
+  "fr212.hyperfine_constant.7p_2p3_2.b.liberman1980": "The electric-quadrupole operator for B is unavailable",
+  "fr212.hyperfine_constant.8p_2p3_2.b.duong1987": "The electric-quadrupole operator for B is unavailable",
+  "fr213.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable",
+  "fr213.hyperfine_constant.7p_2p3_2.b.duong1987": "The electric-quadrupole operator for B is unavailable",
+  "fr213.hyperfine_constant.7p_2p3_2.b.liberman1980": "The electric-quadrupole operator for B is unavailable",
+  "fr213.hyperfine_constant.8p_2p3_2.b.duong1987": "The electric-quadrupole operator for B is unavailable",
+  "fr221.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable",
+  "fr221.hyperfine_constant.7p_2p3_2.b.coc1987": "The electric-quadrupole operator for B is unavailable",
+  "fr221.hyperfine_constant.7p_2p3_2.b.lu1997": "The electric-quadrupole operator for B is unavailable",
+  "fr221.hyperfine_constant.8p_2p3_2.b.degroote2015": "The electric-quadrupole operator for B is unavailable",
+  "fr221.hyperfine_constant.8p_2p3_2.b.duong1987": "The electric-quadrupole operator for B is unavailable",
   "fr223.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable"
  },
  "skip": {},
  "unreviewed": {
-  "fr208.transition_frequency.7s_2s1_2-8s_2s1_2.kalita2018": "Isotope/species '208Fr' is unspecified or absent from the fugu catalog",
-  "fr209.transition_frequency.7s_2s1_2-8s_2s1_2.kalita2018": "Isotope/species '209Fr' is unspecified or absent from the fugu catalog",
-  "fr210.level_energy.7d_2d3_2.f13_2.grossman2000": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.level_energy.7d_2d3_2.f15_2.grossman2000": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.level_energy.7d_2d3_2.grossman2000": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.level_energy.7d_2d5_2.f13_2.grossman2000": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.level_energy.7d_2d5_2.f15_2.grossman2000": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.level_energy.7d_2d5_2.f17_2.grossman2000": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.level_energy.7d_2d5_2.grossman2000": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.level_energy.8s_2s1_2.simsarian1999": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.level_energy.9s_2s1_2.simsarian1996": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.lifetime.7d_2d3_2.grossman2000": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.lifetime.7d_2d5_2.grossman2000": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.lifetime.7p_2p1_2.simsarian1998": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.lifetime.7p_2p3_2.simsarian1998": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.lifetime.8p_2p1_2.aubin2004": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.lifetime.8p_2p3_2.aubin2004": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.lifetime.8s_2s1_2.gomez2005": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.lifetime.9s_2s1_2.aubin2003": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.lifetime.9s_2s1_2.aubin2004": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.other.branching_ratio_product.9s-8p.aubin2004": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.other.fine_structure_7d.grossman2000": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.other.line_strength_ratio.7p.simsarian1998": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.reduced_e1.7s_2s1_2-7p_2p1_2.simsarian1998": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.reduced_e1.7s_2s1_2-7p_2p3_2.simsarian1998": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr210.transition_frequency.7s_2s1_2-8s_2s1_2.kalita2018": "Isotope/species '210Fr' is unspecified or absent from the fugu catalog",
-  "fr211.transition_frequency.7s_2s1_2-8s_2s1_2.kalita2018": "Isotope/species '211Fr' is unspecified or absent from the fugu catalog",
-  "fr212.ionization_energy.7s_2s1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.10d_2d3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.10d_2d5_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.10s_2s1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.11d_2d3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.11d_2d5_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.11s_2s1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.12d_2d3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.12d_2d5_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.12s_2s1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.13d_2d3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.13d_2d5_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.13s_2s1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.14d_2d3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.14d_2d5_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.14s_2s1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.15d_2d3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.15d_2d5_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.15s_2s1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.16d_2d3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.16d_2d5_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.16s_2s1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.17d_2d3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.17d_2d5_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.17s_2s1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.18d_2d3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.18d_2d5_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.18s_2s1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.19d_2d3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.19d_2d5_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.19s_2s1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.20d_2d3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.20d_2d5_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.20s_2s1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.21s_2s1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.22s_2s1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.7p_2p1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.7p_2p3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.8d_2d3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.8d_2d5_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.8p_2p1_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.8p_2p3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.9d_2d3_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.level_energy.9d_2d5_2.sansonetti2007": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.quantum_defect.ns_2s1_2.d0.arnold1990.fit1": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.quantum_defect.ns_2s1_2.d0.arnold1990.fit2": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.quantum_defect.ns_2s1_2.d0.simsarian1999": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.quantum_defect.ns_2s1_2.d2.arnold1990.fit1": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.quantum_defect.ns_2s1_2.d2.arnold1990.fit2": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.quantum_defect.ns_2s1_2.d2.simsarian1999": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.quantum_defect.ns_2s1_2.d4.arnold1990.fit1": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.quantum_defect.ns_2s1_2.d4.arnold1990.fit2": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.quantum_defect.ns_2s1_2.d4.simsarian1999": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr212.quantum_defect.ns_2s1_2.d6.simsarian1999": "Isotope/species '212Fr' is unspecified or absent from the fugu catalog",
-  "fr213.transition_frequency.7s_2s1_2-8s_2s1_2.kalita2018": "Isotope/species '213Fr' is unspecified or absent from the fugu catalog",
-  "fr221.ionization_energy.7s_2s1_2.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.10p_2p1_2.lassegues2026": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.10p_2p3_2.lassegues2026": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.22d.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.23d.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.23s.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.24d.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.25d.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.25s.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.26d.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.26s.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.27d.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.27s.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.28d.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.29d.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.29s.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.30d.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.30s.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.31d.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.31s.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.32d.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.33d.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.7p_2p1_2.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.7p_2p3_2.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.8p_2p3_2.lassegues2026": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.8p_2p3_2.sansonetti2007": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.9p_2p1_2.lassegues2026": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.level_energy.9p_2p3_2.lassegues2026": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.lifetime.10p_2p1_2.lassegues2026": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.lifetime.10p_2p3_2.lassegues2026": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.lifetime.8p_2p3_2.lassegues2026": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.lifetime.9p_2p1_2.lassegues2026": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog",
-  "fr221.lifetime.9p_2p3_2.lassegues2026": "Isotope/species '221Fr' is unspecified or absent from the fugu catalog"
+  "fr208.transition_frequency.7s_2s1_2-8s_2s1_2.kalita2018": "Unit 'cm-1' has no verified conversion for this output",
+  "fr209.transition_frequency.7s_2s1_2-8s_2s1_2.kalita2018": "Unit 'cm-1' has no verified conversion for this output",
+  "fr210.level_energy.7d_2d3_2.f13_2.grossman2000": "No isotope-specific level_energy output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.level_energy.7d_2d3_2.f15_2.grossman2000": "No isotope-specific level_energy output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.level_energy.7d_2d3_2.grossman2000": "No isotope-specific level_energy output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.level_energy.7d_2d5_2.f13_2.grossman2000": "No isotope-specific level_energy output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.level_energy.7d_2d5_2.f15_2.grossman2000": "No isotope-specific level_energy output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.level_energy.7d_2d5_2.f17_2.grossman2000": "No isotope-specific level_energy output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.level_energy.7d_2d5_2.grossman2000": "No isotope-specific level_energy output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.level_energy.8s_2s1_2.simsarian1999": "No isotope-specific level_energy output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.level_energy.9s_2s1_2.simsarian1996": "No isotope-specific level_energy output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.lifetime.7d_2d3_2.grossman2000": "No isotope-specific lifetime output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.lifetime.7d_2d5_2.grossman2000": "No isotope-specific lifetime output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.lifetime.7p_2p1_2.simsarian1998": "No isotope-specific lifetime output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.lifetime.7p_2p3_2.simsarian1998": "No isotope-specific lifetime output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.lifetime.8p_2p1_2.aubin2004": "No isotope-specific lifetime output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.lifetime.8p_2p3_2.aubin2004": "No isotope-specific lifetime output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.lifetime.8s_2s1_2.gomez2005": "No isotope-specific lifetime output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.lifetime.9s_2s1_2.aubin2003": "No isotope-specific lifetime output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.lifetime.9s_2s1_2.aubin2004": "No isotope-specific lifetime output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.other.branching_ratio_product.9s-8p.aubin2004": "No isotope-specific other:branching_ratio_product_ratio output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.other.fine_structure_7d.grossman2000": "No isotope-specific other:fine_structure_splitting output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.other.line_strength_ratio.7p.simsarian1998": "No isotope-specific other:line_strength_ratio output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.reduced_e1.7s_2s1_2-7p_2p1_2.simsarian1998": "No isotope-specific reduced_e1 output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.reduced_e1.7s_2s1_2-7p_2p3_2.simsarian1998": "No isotope-specific reduced_e1 output for 210Fr; the shift fit models centroid transition intervals",
+  "fr210.transition_frequency.7s_2s1_2-8s_2s1_2.kalita2018": "Unit 'cm-1' has no verified conversion for this output",
+  "fr211.transition_frequency.7s_2s1_2-8s_2s1_2.kalita2018": "Unit 'cm-1' has no verified conversion for this output",
+  "fr212.ionization_energy.7s_2s1_2.sansonetti2007": "No isotope-specific ionization_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.10d_2d3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.10d_2d5_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.10s_2s1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.11d_2d3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.11d_2d5_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.11s_2s1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.12d_2d3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.12d_2d5_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.12s_2s1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.13d_2d3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.13d_2d5_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.13s_2s1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.14d_2d3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.14d_2d5_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.14s_2s1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.15d_2d3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.15d_2d5_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.15s_2s1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.16d_2d3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.16d_2d5_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.16s_2s1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.17d_2d3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.17d_2d5_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.17s_2s1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.18d_2d3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.18d_2d5_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.18s_2s1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.19d_2d3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.19d_2d5_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.19s_2s1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.20d_2d3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.20d_2d5_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.20s_2s1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.21s_2s1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.22s_2s1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.7p_2p1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.7p_2p3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.8d_2d3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.8d_2d5_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.8p_2p1_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.8p_2p3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.9d_2d3_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.level_energy.9d_2d5_2.sansonetti2007": "No isotope-specific level_energy output for 212Fr; the shift fit models centroid transition intervals",
+  "fr212.quantum_defect.ns_2s1_2.d0.arnold1990.fit1": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
+  "fr212.quantum_defect.ns_2s1_2.d0.arnold1990.fit2": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
+  "fr212.quantum_defect.ns_2s1_2.d0.simsarian1999": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
+  "fr212.quantum_defect.ns_2s1_2.d2.arnold1990.fit1": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
+  "fr212.quantum_defect.ns_2s1_2.d2.arnold1990.fit2": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
+  "fr212.quantum_defect.ns_2s1_2.d2.simsarian1999": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
+  "fr212.quantum_defect.ns_2s1_2.d4.arnold1990.fit1": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
+  "fr212.quantum_defect.ns_2s1_2.d4.arnold1990.fit2": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
+  "fr212.quantum_defect.ns_2s1_2.d4.simsarian1999": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
+  "fr212.quantum_defect.ns_2s1_2.d6.simsarian1999": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
+  "fr213.transition_frequency.7s_2s1_2-8s_2s1_2.kalita2018": "Unit 'cm-1' has no verified conversion for this output",
+  "fr221.ionization_energy.7s_2s1_2.sansonetti2007": "No isotope-specific ionization_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.10p_2p1_2.lassegues2026": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.10p_2p3_2.lassegues2026": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.22d.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.23d.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.23s.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.24d.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.25d.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.25s.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.26d.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.26s.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.27d.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.27s.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.28d.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.29d.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.29s.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.30d.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.30s.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.31d.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.31s.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.32d.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.33d.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.7p_2p1_2.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.7p_2p3_2.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.8p_2p3_2.lassegues2026": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.8p_2p3_2.sansonetti2007": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.9p_2p1_2.lassegues2026": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.level_energy.9p_2p3_2.lassegues2026": "No isotope-specific level_energy output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.lifetime.10p_2p1_2.lassegues2026": "No isotope-specific lifetime output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.lifetime.10p_2p3_2.lassegues2026": "No isotope-specific lifetime output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.lifetime.8p_2p3_2.lassegues2026": "No isotope-specific lifetime output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.lifetime.9p_2p1_2.lassegues2026": "No isotope-specific lifetime output for 221Fr; the shift fit models centroid transition intervals",
+  "fr221.lifetime.9p_2p3_2.lassegues2026": "No isotope-specific lifetime output for 221Fr; the shift fit models centroid transition intervals"
  },
  "mappings": [
+  {
+   "id": "fr208.hyperfine_constant.7p_2p1_2.a.collister2014",
+   "row": "fr208.hyperfine_constant.7p_2p1_2.a.collister2014",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "208Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr208.hyperfine_constant.7p_2p1_2.a.grossman1999",
+   "row": "fr208.hyperfine_constant.7p_2p1_2.a.grossman1999",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "208Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr208.hyperfine_constant.7p_2p3_2.a.coc1985",
+   "row": "fr208.hyperfine_constant.7p_2p3_2.a.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "208Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr208.hyperfine_constant.7p_2p3_2.a.liberman1980",
+   "row": "fr208.hyperfine_constant.7p_2p3_2.a.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "208Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr208.hyperfine_constant.7p_2p3_2.a.voss2015",
+   "row": "fr208.hyperfine_constant.7p_2p3_2.a.voss2015",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "208Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr208.hyperfine_constant.7s_2s1_2.a.coc1985",
+   "row": "fr208.hyperfine_constant.7s_2s1_2.a.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "208Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr208.hyperfine_constant.7s_2s1_2.a.liberman1980",
+   "row": "fr208.hyperfine_constant.7s_2s1_2.a.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "208Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr208.hyperfine_constant.7s_2s1_2.a.voss2015",
+   "row": "fr208.hyperfine_constant.7s_2s1_2.a.voss2015",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "208Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
   {
    "id": "fr208.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
    "row": "fr208.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
@@ -276,6 +317,126 @@
    ],
    "value": "isotope_shift_mhz",
    "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr209.hyperfine_constant.7d_2d5_2.a.agustsson2017",
+   "row": "fr209.hyperfine_constant.7d_2d5_2.a.agustsson2017",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "209Fr",
+    "7D5/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr209.hyperfine_constant.7p_2p1_2.a.collister2014",
+   "row": "fr209.hyperfine_constant.7p_2p1_2.a.collister2014",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "209Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr209.hyperfine_constant.7p_2p1_2.a.grossman1999",
+   "row": "fr209.hyperfine_constant.7p_2p1_2.a.grossman1999",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "209Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr209.hyperfine_constant.7p_2p1_2.a.zhang2015",
+   "row": "fr209.hyperfine_constant.7p_2p1_2.a.zhang2015",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "209Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr209.hyperfine_constant.7p_2p3_2.a.coc1985",
+   "row": "fr209.hyperfine_constant.7p_2p3_2.a.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "209Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr209.hyperfine_constant.7p_2p3_2.a.liberman1980",
+   "row": "fr209.hyperfine_constant.7p_2p3_2.a.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "209Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr209.hyperfine_constant.7s_2s1_2.a.coc1985",
+   "row": "fr209.hyperfine_constant.7s_2s1_2.a.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "209Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr209.hyperfine_constant.7s_2s1_2.a.liberman1980",
+   "row": "fr209.hyperfine_constant.7s_2s1_2.a.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "209Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -325,6 +486,186 @@
    "generated": true
   },
   {
+   "id": "fr210.hyperfine_constant.7d_2d3_2.a.grossman2000",
+   "row": "fr210.hyperfine_constant.7d_2d3_2.a.grossman2000",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "7D3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_constant.7d_2d5_2.a.grossman2000",
+   "row": "fr210.hyperfine_constant.7d_2d5_2.a.grossman2000",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "7D5/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_constant.7p_2p1_2.a.coc1987",
+   "row": "fr210.hyperfine_constant.7p_2p1_2.a.coc1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_constant.7p_2p1_2.a.collister2014",
+   "row": "fr210.hyperfine_constant.7p_2p1_2.a.collister2014",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_constant.7p_2p1_2.a.grossman1999",
+   "row": "fr210.hyperfine_constant.7p_2p1_2.a.grossman1999",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_constant.7p_2p3_2.a.coc1985",
+   "row": "fr210.hyperfine_constant.7p_2p3_2.a.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_constant.7p_2p3_2.a.liberman1980",
+   "row": "fr210.hyperfine_constant.7p_2p3_2.a.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_constant.7s_2s1_2.a.coc1985",
+   "row": "fr210.hyperfine_constant.7s_2s1_2.a.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_constant.7s_2s1_2.a.liberman1980",
+   "row": "fr210.hyperfine_constant.7s_2s1_2.a.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_constant.8s_2s1_2.a.simsarian1999",
+   "row": "fr210.hyperfine_constant.8s_2s1_2.a.simsarian1999",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "8S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_constant.9s_2s1_2.a.gomez2008",
+   "row": "fr210.hyperfine_constant.9s_2s1_2.a.gomez2008",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "9S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_constant.9s_2s1_2.a.gomez2008.table1",
+   "row": "fr210.hyperfine_constant.9s_2s1_2.a.gomez2008.table1",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "9S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "fr210.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
    "row": "fr210.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
    "class": "isotope_shift",
@@ -364,6 +705,111 @@
    ],
    "value": "isotope_shift_mhz",
    "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr211.hyperfine_constant.7p_2p1_2.a.collister2014",
+   "row": "fr211.hyperfine_constant.7p_2p1_2.a.collister2014",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "211Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr211.hyperfine_constant.7p_2p1_2.a.grossman1999",
+   "row": "fr211.hyperfine_constant.7p_2p1_2.a.grossman1999",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "211Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr211.hyperfine_constant.7p_2p3_2.a.coc1985",
+   "row": "fr211.hyperfine_constant.7p_2p3_2.a.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "211Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr211.hyperfine_constant.7p_2p3_2.a.liberman1980",
+   "row": "fr211.hyperfine_constant.7p_2p3_2.a.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "211Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr211.hyperfine_constant.7s_2s1_2.a.coc1985",
+   "row": "fr211.hyperfine_constant.7s_2s1_2.a.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "211Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr211.hyperfine_constant.7s_2s1_2.a.liberman1980",
+   "row": "fr211.hyperfine_constant.7s_2s1_2.a.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "211Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr211.hyperfine_constant.7s_2s1_2.a.lynch2014",
+   "row": "fr211.hyperfine_constant.7s_2s1_2.a.lynch2014",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "211Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -413,6 +859,276 @@
    "generated": true
   },
   {
+   "id": "fr212.hyperfine_constant.10s_2s1_2.a.arnold1990",
+   "row": "fr212.hyperfine_constant.10s_2s1_2.a.arnold1990",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "10S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.11s_2s1_2.a.arnold1990",
+   "row": "fr212.hyperfine_constant.11s_2s1_2.a.arnold1990",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "11S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.7p_2p1_2.a.coc1987",
+   "row": "fr212.hyperfine_constant.7p_2p1_2.a.coc1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.7p_2p1_2.a.collister2014",
+   "row": "fr212.hyperfine_constant.7p_2p1_2.a.collister2014",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.7p_2p1_2.a.duong1987",
+   "row": "fr212.hyperfine_constant.7p_2p1_2.a.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.7p_2p1_2.a.grossman1999",
+   "row": "fr212.hyperfine_constant.7p_2p1_2.a.grossman1999",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.7p_2p3_2.a.coc1985",
+   "row": "fr212.hyperfine_constant.7p_2p3_2.a.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.7p_2p3_2.a.duong1987",
+   "row": "fr212.hyperfine_constant.7p_2p3_2.a.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.7p_2p3_2.a.liberman1980",
+   "row": "fr212.hyperfine_constant.7p_2p3_2.a.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.7s_2s1_2.a.coc1985",
+   "row": "fr212.hyperfine_constant.7s_2s1_2.a.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.7s_2s1_2.a.duong1987",
+   "row": "fr212.hyperfine_constant.7s_2s1_2.a.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.7s_2s1_2.a.liberman1980",
+   "row": "fr212.hyperfine_constant.7s_2s1_2.a.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.8d_2d3_2.a.arnold1990",
+   "row": "fr212.hyperfine_constant.8d_2d3_2.a.arnold1990",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "8D3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.8d_2d5_2.a.arnold1990",
+   "row": "fr212.hyperfine_constant.8d_2d5_2.a.arnold1990",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "8D5/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.8p_2p1_2.a.duong1987",
+   "row": "fr212.hyperfine_constant.8p_2p1_2.a.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "8P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.8p_2p3_2.a.duong1987",
+   "row": "fr212.hyperfine_constant.8p_2p3_2.a.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "8P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.9d_2d3_2.a.arnold1990",
+   "row": "fr212.hyperfine_constant.9d_2d3_2.a.arnold1990",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "9D3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.9d_2d5_2.a.arnold1990",
+   "row": "fr212.hyperfine_constant.9d_2d5_2.a.arnold1990",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "9D5/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "fr212.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
    "row": "fr212.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
    "class": "isotope_shift",
@@ -430,6 +1146,156 @@
    ],
    "value": "isotope_shift_mhz",
    "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr213.hyperfine_constant.7p_2p1_2.a.coc1987",
+   "row": "fr213.hyperfine_constant.7p_2p1_2.a.coc1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "213Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr213.hyperfine_constant.7p_2p1_2.a.collister2014",
+   "row": "fr213.hyperfine_constant.7p_2p1_2.a.collister2014",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "213Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr213.hyperfine_constant.7p_2p1_2.a.zhang2015",
+   "row": "fr213.hyperfine_constant.7p_2p1_2.a.zhang2015",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "213Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr213.hyperfine_constant.7p_2p3_2.a.coc1985",
+   "row": "fr213.hyperfine_constant.7p_2p3_2.a.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "213Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr213.hyperfine_constant.7p_2p3_2.a.duong1987",
+   "row": "fr213.hyperfine_constant.7p_2p3_2.a.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "213Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr213.hyperfine_constant.7p_2p3_2.a.liberman1980",
+   "row": "fr213.hyperfine_constant.7p_2p3_2.a.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "213Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr213.hyperfine_constant.7s_2s1_2.a.coc1985",
+   "row": "fr213.hyperfine_constant.7s_2s1_2.a.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "213Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr213.hyperfine_constant.7s_2s1_2.a.duong1987",
+   "row": "fr213.hyperfine_constant.7s_2s1_2.a.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "213Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr213.hyperfine_constant.7s_2s1_2.a.liberman1980",
+   "row": "fr213.hyperfine_constant.7s_2s1_2.a.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "213Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr213.hyperfine_constant.8p_2p3_2.a.duong1987",
+   "row": "fr213.hyperfine_constant.8p_2p3_2.a.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "213Fr",
+    "8P3/2"
+   ],
+   "value": "a_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -496,6 +1362,246 @@
    ],
    "value": "isotope_shift_mhz",
    "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7p_2p1_2.a.coc1987",
+   "row": "fr221.hyperfine_constant.7p_2p1_2.a.coc1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7p_2p1_2.a.collister2014",
+   "row": "fr221.hyperfine_constant.7p_2p1_2.a.collister2014",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7p_2p1_2.a.lu1997",
+   "row": "fr221.hyperfine_constant.7p_2p1_2.a.lu1997",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7p_2p1_2.a.zhang2015",
+   "row": "fr221.hyperfine_constant.7p_2p1_2.a.zhang2015",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7p_2p3_2.a.coc1985",
+   "row": "fr221.hyperfine_constant.7p_2p3_2.a.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7p_2p3_2.a.coc1987",
+   "row": "fr221.hyperfine_constant.7p_2p3_2.a.coc1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7p_2p3_2.a.lu1997",
+   "row": "fr221.hyperfine_constant.7p_2p3_2.a.lu1997",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7s_2s1_2.a.andreev1986",
+   "row": "fr221.hyperfine_constant.7s_2s1_2.a.andreev1986",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7s_2s1_2.a.coc1985",
+   "row": "fr221.hyperfine_constant.7s_2s1_2.a.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7s_2s1_2.a.coc1987",
+   "row": "fr221.hyperfine_constant.7s_2s1_2.a.coc1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7s_2s1_2.a.degroote2015",
+   "row": "fr221.hyperfine_constant.7s_2s1_2.a.degroote2015",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7s_2s1_2.a.duong1987",
+   "row": "fr221.hyperfine_constant.7s_2s1_2.a.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7s_2s1_2.a.lassegues2026",
+   "row": "fr221.hyperfine_constant.7s_2s1_2.a.lassegues2026",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7s_2s1_2.a.lynch2014",
+   "row": "fr221.hyperfine_constant.7s_2s1_2.a.lynch2014",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.8p_2p3_2.a.degroote2015",
+   "row": "fr221.hyperfine_constant.8p_2p3_2.a.degroote2015",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "8P3/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.8p_2p3_2.a.duong1987",
+   "row": "fr221.hyperfine_constant.8p_2p3_2.a.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "8P3/2"
+   ],
+   "value": "a_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true

@@ -653,6 +653,19 @@ fn resolve_species_and_state(
     }
 }
 
+fn refuse_f(command: &str, supported: bool, labels: &[&str]) -> Result<()> {
+    ensure!(
+        supported || labels.iter().all(|label| !label.contains("_F")),
+        "F is not supported by {command} for these states or options"
+    );
+    Ok(())
+}
+
+fn parse_field_state(command: &str, label: &str, data: &fugu::AtomData) -> Result<StateSpec> {
+    refuse_f(command, !data.is_one_valence() && data.nuclear_spin_i.value > 0.0, &[label])?;
+    StateSpec::parse_for_atom(label, data)
+}
+
 fn cache_dir_for(cli: &Cli) -> Option<PathBuf> {
     if cli.no_cache {
         None
@@ -793,20 +806,30 @@ fn main() -> Result<()> {
                         println!("  caveat           {c}");
                     }
                 }
-            } else if sp.f.is_some() && data.nuclear_record().is_some_and(|n| n.spin.value > 0.0) {
+            } else if sp.f.is_some() {
                 let hf = HyperfineMqdtAtom::new(data)?;
-                let lv = hf.find_level(sp.l, sp.f.unwrap(), sp.nu_target, sp.n)?;
+                let lv = hf.level_resolved(&sp)?;
                 let unc = hyperfine_level_unc(&lv);
+                let input_number_kind = if sp.nu_target.is_some() {
+                    "effective_quantum_number"
+                } else {
+                    "principal_quantum_number"
+                };
                 if cli.json {
                     #[derive(Serialize)]
                     struct HfLevelWrap {
                         #[serde(flatten)]
                         level: fugu::HyperfineMqdtLevel,
+                        input_number_kind: &'static str,
                         uncertainty: fugu::uncertainty::LevelUncertainty,
                     }
                     println!(
                         "{}",
-                        serde_json::to_string_pretty(&HfLevelWrap { level: lv, uncertainty: unc })?
+                        serde_json::to_string_pretty(&HfLevelWrap {
+                            level: lv,
+                            input_number_kind,
+                            uncertainty: unc
+                        })?
                     );
                 } else {
                     println!("Hyperfine FJ MQDT level {} {}", lv.species, lv.display_label());
@@ -825,6 +848,7 @@ fn main() -> Result<()> {
                         unc.binding_energy_ghz_unc
                     );
                     println!("  effective ν      {:.7}  (ref upper Fc threshold)", lv.nu);
+                    println!("  input number     {}", input_number_kind.replace('_', " "));
                     println!(
                         "  spin character   singlet = {:.4},  triplet = {:.4},  open = {:.4}",
                         lv.singlet_fraction, lv.triplet_fraction, lv.open_channel_fraction
@@ -1110,7 +1134,7 @@ fn main() -> Result<()> {
         Commands::Transition(args) => transition::run(&cli, args)?,
         Commands::Lifetime { species, state, temp } => {
             let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
-            let sp = StateSpec::parse(&state_str)?;
+            let sp = parse_field_state("lifetime", &state_str, &data)?;
             let (res, unc) = if data.is_one_valence() {
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 let res = compute_lifetime(&atom, sp.n, sp.l, sp.j, *temp);
@@ -1120,7 +1144,7 @@ fn main() -> Result<()> {
                 (res, unc)
             } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
                 let hf = HyperfineMqdtAtom::new(data)?;
-                let lv = hf.find_level(sp.l, sp.f.unwrap(), sp.nu_target, sp.n)?;
+                let lv = hf.level_resolved(&sp)?;
                 let res = hf.compute_lifetime(&lv, *temp)?;
                 let unc = divalent_lifetime_unc(&res);
                 (res, unc)
@@ -1280,6 +1304,7 @@ fn main() -> Result<()> {
         }
         Commands::Pol { species, state, wavelength, density, waist_um, beam, mj, power_mw } => {
             let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
+            refuse_f("pol", false, &[&state_str])?;
             let sp = StateSpec::parse(&state_str)?;
             if !data.is_one_valence() || (cli.ab_initio_z == Some(2) && cli.charge == 0) {
                 if waist_um.is_some() {
@@ -1505,6 +1530,26 @@ fn main() -> Result<()> {
                 || (!data.is_one_valence()
                     && data.atomic_number() != 38
                     && data.atomic_number() != 70);
+            let f_opt = if let Some(label) = state {
+                refuse_f("tuneout", data.is_one_valence() && !use_ci, &[label])?;
+                let sp = StateSpec::parse_for_atom(label, &data)?;
+                if sp.f.is_some() {
+                    refuse_f(
+                        "tuneout",
+                        sp.n == data.n_base(0)
+                            && sp.l == 0
+                            && sp.j == 0.5
+                            && data.ground_hfs_ghz.is_some()
+                            && data
+                                .nuclear_record()
+                                .is_some_and(|n| n.spin.value > 0.0 && n.mu_n.is_some()),
+                        &[label],
+                    )?;
+                }
+                sp.f
+            } else {
+                None
+            };
             if use_ci {
                 let lvls =
                     if *zero_shot { None } else { data.mqdt.as_ref().map(|m| &m.low_n_levels_cm) };
@@ -1621,7 +1666,6 @@ fn main() -> Result<()> {
                     }
                 }
             } else if data.is_one_valence() {
-                let f_opt = if let Some(ref s) = state { StateSpec::parse(s)?.f } else { None };
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 let res = atom.find_tune_out_nm(f_opt)?;
                 let unc = alkali_tuneout_unc(&atom.data, &res);
@@ -1712,7 +1756,7 @@ fn main() -> Result<()> {
         }
         Commands::Stark { species, state, e_min, e_max, steps, mj, dn, l_max } => {
             let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
-            let sp = StateSpec::parse(&state_str)?;
+            let sp = parse_field_state("stark", &state_str, &data)?;
             let res = if data.is_one_valence() {
                 let mj_v = mj.unwrap_or(sp.j);
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
@@ -1721,7 +1765,7 @@ fn main() -> Result<()> {
                 )
             } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
                 let hf = HyperfineMqdtAtom::new(data)?;
-                let lv = hf.find_level(sp.l, sp.f.unwrap(), sp.nu_target, sp.n)?;
+                let lv = hf.level_resolved(&sp)?;
                 let mf_v = mj.unwrap_or(lv.f);
                 hf.compute_stark_map(&lv, mf_v, *e_min, *e_max, *steps, *dn)?
             } else {
@@ -1780,14 +1824,14 @@ fn main() -> Result<()> {
         }
         Commands::Zeeman { species, state, b_min, b_max, steps, mj, dn } => {
             let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
-            let sp = StateSpec::parse(&state_str)?;
+            let sp = parse_field_state("zeeman", &state_str, &data)?;
             let res = if data.is_one_valence() {
                 let mj_v = mj.unwrap_or(sp.j);
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 compute_zeeman_map(&atom, sp.n, sp.l, sp.j, mj_v, *b_min, *b_max, *steps, *dn)
             } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
                 let hf = HyperfineMqdtAtom::new(data)?;
-                let lv = hf.find_level(sp.l, sp.f.unwrap(), sp.nu_target, sp.n)?;
+                let lv = hf.level_resolved(&sp)?;
                 let mf_v = mj.unwrap_or(lv.f);
                 hf.compute_zeeman_map(&lv, mf_v, *b_min, *b_max, *steps)?
             } else {
@@ -1872,7 +1916,8 @@ fn main() -> Result<()> {
             if *forster {
                 let (data1, state_str) =
                     resolve_species_and_state(&cli, species, state.as_deref())?;
-                let sp1 = StateSpec::parse(&state_str)?;
+                let sp1 = parse_field_state("pair", &state_str, &data1)?;
+                refuse_f("pair --forster", false, &[state2.as_deref().unwrap_or_default()])?;
                 let res = if data1.is_one_valence() {
                     let sp2 = if let Some(ref s2_str) = state2 {
                         StateSpec::parse(s2_str)?
@@ -1917,7 +1962,7 @@ fn main() -> Result<()> {
                     )
                 } else if sp1.f.is_some() && data1.nuclear_spin_i.value > 0.0 {
                     let hf = HyperfineMqdtAtom::new(data1)?;
-                    let lv = hf.find_level(sp1.l, sp1.f.unwrap(), sp1.nu_target, sp1.n)?;
+                    let lv = hf.level_resolved(&sp1)?;
                     let mf_v = mj.unwrap_or(lv.f);
                     hf.scan_forster_resonances(&lv, mf_v, *theta, *max_defect_mhz, *dn, 15)?
                 } else {
@@ -1997,7 +2042,7 @@ fn main() -> Result<()> {
             let is_non_collinear = !geom_3d.is_collinear_fields();
 
             let (data1, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
-            let sp1 = StateSpec::parse(&state_str)?;
+            let sp1 = parse_field_state("pair", &state_str, &data1)?;
             let data2 = if let Some(ref sp2_name) = species2 {
                 if sp2_name != &data1.species {
                     load_atom(sp2_name)?
@@ -2007,8 +2052,11 @@ fn main() -> Result<()> {
             } else {
                 data1.clone()
             };
-            let sp2_parsed =
-                if let Some(ref s2_str) = state2 { StateSpec::parse(s2_str)? } else { sp1.clone() };
+            let sp2_parsed = if let Some(ref s2_str) = state2 {
+                parse_field_state("pair", s2_str, &data2)?
+            } else {
+                parse_field_state("pair", &state_str, &data2)?
+            };
             let is_isotropic_ground_ss = data1.is_one_valence()
                 && data2.is_one_valence()
                 && sp1.n == data1.n_base(0)
@@ -2022,12 +2070,13 @@ fn main() -> Result<()> {
                 && (is_non_collinear
                     || (is_hetero_species && (!data1.is_one_valence() || !data2.is_one_valence())));
 
+            refuse_f(
+                "pair",
+                use_pair_3d || sp1.f.is_some(),
+                &[state2.as_deref().unwrap_or_default()],
+            )?;
             if use_pair_3d {
-                let sp2 = if let Some(ref s2_str) = state2 {
-                    StateSpec::parse(s2_str)?
-                } else {
-                    sp1.clone()
-                };
+                let sp2 = sp2_parsed;
                 let order = (*multipole_order).clamp(3, 5);
                 let need_d2 = order >= 4 || geom_3d.b_mag_gauss() > 1.0e-12;
                 let build_manifold = |data: &fugu::AtomData,
@@ -2050,7 +2099,7 @@ fn main() -> Result<()> {
                         ))
                     } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
                         let hf = HyperfineMqdtAtom::new(data.clone())?;
-                        let lv = hf.find_level(sp.l, sp.f.unwrap(), sp.nu_target, sp.n)?;
+                        let lv = hf.level_resolved(sp)?;
                         let mv = m_opt.unwrap_or(-lv.f);
                         let l_max = (lv.l + 2).max(3);
                         Ok((
@@ -2344,20 +2393,14 @@ fn main() -> Result<()> {
                     }
                 }
             } else {
-                let sp2 = if let Some(ref s2_str) = state2 {
-                    StateSpec::parse(s2_str)?
-                } else {
-                    sp1.clone()
-                };
+                let sp2 = sp2_parsed;
                 let is_fj = sp1.f.is_some() && data1.nuclear_spin_i.value > 0.0;
                 let res = if is_fj {
                     let hf = HyperfineMqdtAtom::new(data1)?;
-                    let lv1 = hf.find_level(sp1.l, sp1.f.unwrap(), sp1.nu_target, sp1.n)?;
+                    let lv1 = hf.level_resolved(&sp1)?;
                     let lv2 = if state2.is_some() {
-                        let f2 = sp2.f.ok_or_else(|| {
-                            anyhow::anyhow!("second hyperfine state must specify _F<val>")
-                        })?;
-                        hf.find_level(sp2.l, f2, sp2.nu_target, sp2.n)?
+                        ensure!(sp2.f.is_some(), "second hyperfine state must specify _F<val>");
+                        hf.level_resolved(&sp2)?
                     } else {
                         lv1.clone()
                     };
@@ -2525,7 +2568,8 @@ fn main() -> Result<()> {
             top,
         } => {
             let (data1, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
-            let sp1 = StateSpec::parse(&state_str)?;
+            let sp1 = parse_field_state("forster", &state_str, &data1)?;
+            refuse_f("forster", false, &[state2.as_deref().unwrap_or_default()])?;
             let res = if data1.is_one_valence() {
                 let sp2 = if let Some(ref s2_str) = state2 {
                     StateSpec::parse(s2_str)?
@@ -2570,7 +2614,7 @@ fn main() -> Result<()> {
                 )
             } else if sp1.f.is_some() && data1.nuclear_spin_i.value > 0.0 {
                 let hf = HyperfineMqdtAtom::new(data1)?;
-                let lv = hf.find_level(sp1.l, sp1.f.unwrap(), sp1.nu_target, sp1.n)?;
+                let lv = hf.level_resolved(&sp1)?;
                 let mf_v = mj.unwrap_or(lv.f);
                 hf.scan_forster_resonances(&lv, mf_v, *theta, *max_defect_mhz, *dn, *top)?
             } else {

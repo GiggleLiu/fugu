@@ -7,18 +7,8 @@
  },
  "skip": {},
  "unreviewed": {
-  "be10+.transition_frequency.2p_1_2-2p_3_2.krieger2016": "Isotope/species '10Be+' is unspecified or absent from the fugu catalog",
-  "be10+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016": "Isotope/species '10Be+' is unspecified or absent from the fugu catalog",
-  "be10+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016": "Isotope/species '10Be+' is unspecified or absent from the fugu catalog",
-  "be11+.transition_frequency.2p_1_2-2p_3_2.krieger2016": "Isotope/species '11Be+' is unspecified or absent from the fugu catalog",
-  "be11+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016": "Isotope/species '11Be+' is unspecified or absent from the fugu catalog",
-  "be11+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016": "Isotope/species '11Be+' is unspecified or absent from the fugu catalog",
-  "be12+.transition_frequency.2p_1_2-2p_3_2.krieger2016": "Isotope/species '12Be+' is unspecified or absent from the fugu catalog",
-  "be12+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016": "Isotope/species '12Be+' is unspecified or absent from the fugu catalog",
-  "be12+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016": "Isotope/species '12Be+' is unspecified or absent from the fugu catalog",
-  "be7+.transition_frequency.2p_1_2-2p_3_2.krieger2016": "Isotope/species '7Be+' is unspecified or absent from the fugu catalog",
-  "be7+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016": "Isotope/species '7Be+' is unspecified or absent from the fugu catalog",
-  "be7+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016": "Isotope/species '7Be+' is unspecified or absent from the fugu catalog",
+  "be11+.transition_frequency.2p_1_2-2p_3_2.krieger2016": "Does the frequency join the hyperfine centres of gravity or specific F components?",
+  "be7+.transition_frequency.2p_1_2-2p_3_2.krieger2016": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "be9+.g_factor.2s_2s1_2.wineland1983.via_shiga2011": "State '1s2 2s 2S1/2' needs an unambiguous fine-structure J and no resolved F",
   "be9+.other_diamagnetic_coefficient.2s_2s1_2.shiga2011": "Need to identify the fugu output and verify its other:hyperfine_diamagnetic_coefficient convention",
   "be9+.other_g_factor_ratio.2s_2s1_2.shiga2011": "Need to identify the fugu output and verify its other:g_factor_ratio convention",
@@ -73,6 +63,60 @@
    "generated": true
   },
   {
+   "id": "be10+.transition_frequency.2p_1_2-2p_3_2.krieger2016",
+   "row": "be10+.transition_frequency.2p_1_2-2p_3_2.krieger2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 9Be+",
+   "cmd": [
+    "transition",
+    "10Be+",
+    "2P1/2",
+    "2P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "be10+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "row": "be10+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 9Be+",
+   "cmd": [
+    "transition",
+    "10Be+",
+    "2S1/2",
+    "2P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "be10+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "row": "be10+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 9Be+",
+   "cmd": [
+    "transition",
+    "10Be+",
+    "2S1/2",
+    "2P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
    "id": "be11+.isotope_shift.d1.be9.krieger2016",
    "row": "be11+.isotope_shift.d1.be9.krieger2016",
    "class": "isotope_shift",
@@ -115,6 +159,42 @@
    "scale": 1.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "be11+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "row": "be11+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 9Be+",
+   "cmd": [
+    "transition",
+    "11Be+",
+    "2S1/2",
+    "2P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "be11+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "row": "be11+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 9Be+",
+   "cmd": [
+    "transition",
+    "11Be+",
+    "2S1/2",
+    "2P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
   },
   {
    "id": "be12+.isotope_shift.d1.be9.krieger2016",
@@ -161,6 +241,60 @@
    "generated": true
   },
   {
+   "id": "be12+.transition_frequency.2p_1_2-2p_3_2.krieger2016",
+   "row": "be12+.transition_frequency.2p_1_2-2p_3_2.krieger2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 9Be+",
+   "cmd": [
+    "transition",
+    "12Be+",
+    "2P1/2",
+    "2P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "be12+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "row": "be12+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 9Be+",
+   "cmd": [
+    "transition",
+    "12Be+",
+    "2S1/2",
+    "2P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "be12+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "row": "be12+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 9Be+",
+   "cmd": [
+    "transition",
+    "12Be+",
+    "2S1/2",
+    "2P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
    "id": "be7+.isotope_shift.d1.be9.krieger2016",
    "row": "be7+.isotope_shift.d1.be9.krieger2016",
    "class": "isotope_shift",
@@ -203,6 +337,42 @@
    "scale": 1.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "be7+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "row": "be7+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 9Be+",
+   "cmd": [
+    "transition",
+    "7Be+",
+    "2S1/2",
+    "2P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "be7+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "row": "be7+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 9Be+",
+   "cmd": [
+    "transition",
+    "7Be+",
+    "2S1/2",
+    "2P3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
   },
   {
    "id": "be9+.hyperfine_constant.2p1_2.a.bollinger1985.via_nortershauser2009",

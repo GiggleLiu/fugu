@@ -98,7 +98,7 @@
  },
  "unreviewed": {
   "yb.decay_rate.6s6p_3p1.xu2014.neon": "Need a free-atom total spontaneous rate or an identified partial Einstein A multipole",
-  "yb.ionization_energy.6s.aymar1984": "needs the isotope-shift model",
+  "yb.ionization_energy.6s.aymar1984": "Which isotope or isotopic mixture did the source measure?",
   "yb.lifetime.5d6s_1d2.bowers1996.porsev1999": "State '5d6s 1D2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb.lifetime.5d6s_3d1.bowers1996.porsev1999": "State '5d6s 3D1' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb.lifetime.5d6s_3d1.kroeze2025": "State '5d6s 3D1' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
@@ -124,8 +124,8 @@
   "yb.other_hyperfine_anomaly.6s6p_3p1.kawasaki2024": "No hyperfine anomaly output",
   "yb.other_hyperfine_anomaly.6s6p_3p2.kawasaki2024": "No hyperfine anomaly output",
   "yb.other_hyperfine_anomaly.6s7s_3s1.kawasaki2024": "No hyperfine anomaly output",
-  "yb.other_line_separation.6s2_1s0-6s6p_3p1.171f3_2-173f3_2.atkinson2019": "needs the isotope-shift model",
-  "yb.other_magic_frequency_difference.6s2_1s0-6s6p_3p0.lemke2009": "needs the isotope-shift model",
+  "yb.other_line_separation.6s2_1s0-6s6p_3p1.171f3_2-173f3_2.atkinson2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.other_magic_frequency_difference.6s2_1s0-6s6p_3p0.lemke2009": "No isotope-resolved clock magic frequency difference",
   "yb.other_polarizability_ratio.6s6p_3p0-6s2_1s0.670nm.hohn2023": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
   "yb.other_polarizability_ratio.6s6p_3p0-6s2_1s0.671p5nm.hohn2023": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
   "yb.other_polarizability_ratio.6s6p_3p0-6s2_1s0.690p1nm.hohn2023": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
@@ -149,26 +149,24 @@
   "yb.reduced_e1.6s6p_3p0-6s7s_3s1.baumann1985": "Does the reduced radial element include the full Wigner–Eckart angular factor?",
   "yb.reduced_e1.6s6p_3p0-6s8s_3s1.baumann1985": "Does the reduced radial element include the full Wigner–Eckart angular factor?",
   "yb.reduced_e1.6s6p_3p1-5d6s_3d1.bowers1996.porsev1999": "State '5d6s 3D1' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb.transition_frequency.6s31d-6s28g.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s32d-6s29g.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s32d-6s29h.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s32d-6s29i.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s33d-6s30g.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s33d-6s30h.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s33d-6s30i.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s34d-6s31g.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s34d-6s31h.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s34d-6s31i.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s35d-6s32g.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s35d-6s32h.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s35d-6s32i.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s36d-6s33g.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s36d-6s33h.niyaz2019": "needs the isotope-shift model",
-  "yb.transition_frequency.6s36d-6s33i.niyaz2019": "needs the isotope-shift model",
-  "yb168.transition_frequency.6s2_1s0-4f13_5d6s2_j2.ishiyama2023.kawasaki2024": "Isotope/species '168Yb' is unspecified or absent from the fugu catalog",
-  "yb168.transition_frequency.6s2_1s0-6s6p_3p0.ono2022": "Isotope/species '168Yb' is unspecified or absent from the fugu catalog",
-  "yb170.transition_frequency.6s2_1s0-4f13_5d6s2_j2.kawasaki2024": "Isotope/species '170Yb' is unspecified or absent from the fugu catalog",
-  "yb170.transition_frequency.6s2_1s0-6s6p_3p0.ono2022": "Isotope/species '170Yb' is unspecified or absent from the fugu catalog",
+  "yb.transition_frequency.6s31d-6s28g.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s32d-6s29g.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s32d-6s29h.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s32d-6s29i.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s33d-6s30g.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s33d-6s30h.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s33d-6s30i.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s34d-6s31g.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s34d-6s31h.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s34d-6s31i.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s35d-6s32g.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s35d-6s32h.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s35d-6s32i.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s36d-6s33g.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s36d-6s33h.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb.transition_frequency.6s36d-6s33i.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
+  "yb168.transition_frequency.6s2_1s0-4f13_5d6s2_j2.ishiyama2023.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "yb170.transition_frequency.6s2_1s0-4f13_5d6s2_j2.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.decay_rate.6s6p_3p0.xu2014.neon": "Need a free-atom total spontaneous rate or an identified partial Einstein A multipole",
   "yb171.g_factor.lodd_f3-2.nu33.0043773.kuroda2025": "State '|nu_Fc=1=33.0043773, l=odd (1 or 3), F=3/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.g_factor.lodd_f3-2.nu38.0640952.kuroda2025": "State '|nu_Fc=1=38.0640952, l=odd (1 or 3), F=3/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
@@ -284,106 +282,44 @@
   "yb171.stark_polarizability.d_f5-2.nu48.2813279.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
   "yb171.stark_polarizability.d_f5-2.nu48.2813279.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
   "yb171.transition_frequency.6s2_1s0-4f13_5d6s2_j2.cg.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb171.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f3_2.kawasaki2023.kawasaki2024": "State '4f13 5d6s2 (J = 2) F=3/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb171.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f5_2.kawasaki2023.kawasaki2024": "State '4f13 5d6s2 (J = 2) F=5/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.enomoto2016.kleinert2016": "State '6s2 1S0 F=1/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.kleinert2016": "State '6s2 1S0 F=1/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb171.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005": "State '6s2 1S0 F=1/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "yb171.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f3_2.kawasaki2023.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "yb171.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f5_2.kawasaki2023.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.6s2_1s0-6s6p_3p2.kroeze2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.6s2_1s0-6s75s_3s1_f3-2.ma2022": "State '6s75s 3S1 F=3/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "yb171.transition_frequency.6s2_1s0-6s75s_3s1_f3-2.ma2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
   "yb171.transition_frequency.6s6p_3p0-5d6s_3d1.kroeze2025": "State '5d6s 3D1' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.6s6p_3p0-6s7s_3s1.kroeze2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb171.transition_frequency.6s6p_3p2-6s7s_3s1.kroeze2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.d_f5-2.nu42.2815828-s_f3-2.nu43.5614817.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.d_f5-2.nu43.2815256-s_f3-2.nu44.5614339.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb171.transition_frequency.l2_f5-2.nu30.2830951-lodd_f5-2.nu29.7236865.kuroda2025": "State '|nu_Fc=1=29.7236865, l=odd (1 or 3), F=5/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb171.transition_frequency.l2_f5-2.nu31.2828519-l3_f7-2.nu30.8850837.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu32.2826465-l3_f7-2.nu32.9406224.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb171.transition_frequency.l2_f5-2.nu34.2823173-lodd_f5-2.nu33.7108892.kuroda2025": "State '|nu_Fc=1=33.7108892, l=odd (1 or 3), F=5/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.l2_f5-2.nu35.2821834-lodd_f5-2.nu35.9372538.kuroda2025": "State '|nu_Fc=1=35.9372538, l=odd (1 or 3), F=5/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb171.transition_frequency.l2_f5-2.nu36.2820652-l3_f7-2.nu35.7003420.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f5-2.nu34.9739907.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f7-2.nu34.8924287.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f7-2.nu34.9742708.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f9-2.nu34.8924458.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f9-2.nu34.9746256.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu37.2819603-l3_f7-2.nu37.9374692.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu39.2817828-l4_f5-2.nu37.9739744.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu39.2817828-l4_f7-2.nu37.9738150.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu39.2817828-l4_f9-2.nu37.9742421.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb171.transition_frequency.l2_f5-2.nu39.2817828-lodd_f3-2.nu37.9288214.kuroda2025": "State '|nu_Fc=1=37.9288214, l=odd (1 or 3), F=3/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.l2_f5-2.nu39.2817828-lodd_f5-2.nu40.8508844.kuroda2025": "State '|nu_Fc=1=40.8508844, l=odd (1 or 3), F=5/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb171.transition_frequency.l2_f5-2.nu40.2817072-l3_f7-2.nu41.6696716.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb171.transition_frequency.l2_f5-2.nu40.2817072-lodd_f3-2.nu38.9287576.kuroda2025": "State '|nu_Fc=1=38.9287576, l=odd (1 or 3), F=3/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.l2_f5-2.nu40.2817072-lodd_f3-2.nu41.9348011.kuroda2025": "State '|nu_Fc=1=41.9348011, l=odd (1 or 3), F=3/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.l2_f5-2.nu41.2523228-lodd_f3-2.nu42.9294755.kuroda2025": "State '|nu_Fc=1=42.9294755, l=odd (1 or 3), F=3/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb171.transition_frequency.l2_f5-2.nu42.2815767-l4_f5-2.nu40.9739616.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu42.2815767-l4_f7-2.nu40.9738020.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu42.2815767-l4_f9-2.nu40.9742257.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb171.transition_frequency.l2_f5-2.nu42.2815767-lodd_f3-2.nu43.9289701.kuroda2025": "State '|nu_Fc=1=43.9289701, l=odd (1 or 3), F=3/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb171.transition_frequency.l2_f5-2.nu44.2522700-l3_f7-2.nu45.6399140.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu45.2814210-l3_f7-2.nu46.9350276.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu45.2814210-l4_f7-2.nu42.9737948.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu45.2814210-l4_f9-2.nu42.9742167.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb171.transition_frequency.l2_f5-2.nu45.2814210-lodd_f5-2.nu44.0784706.kuroda2025": "State '|nu_Fc=1=44.0784706, l=odd (1 or 3), F=5/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.l2_f5-2.nu46.2813773-lodd_f3-2.nu47.9286853.kuroda2025": "State '|nu_Fc=1=47.9286853, l=odd (1 or 3), F=3/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.l2_f5-2.nu46.2813773-lodd_f5-2.nu47.8200539.kuroda2025": "State '|nu_Fc=1=47.8200539, l=odd (1 or 3), F=5/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb171.transition_frequency.l2_f5-2.nu48.2812995-l3_f7-2.nu50.8068865.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu48.2812995-l4_f7-2.nu45.9737858.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.l2_f5-2.nu48.2812995-l4_f9-2.nu45.9745851.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb171.transition_frequency.l2_f5-2.nu48.2812995-lodd_f3-2.nu50.9286044.kuroda2025": "State '|nu_Fc=1=50.9286044, l=odd (1 or 3), F=3/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.l2_f5-2.nu49.2812647-lodd_f3-2.nu46.9287222.kuroda2025": "State '|nu_Fc=1=46.9287222, l=odd (1 or 3), F=3/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.l2_f5-2.nu54.2811206-lodd_f5-2.nu51.8054911.kuroda2025": "State '|nu_Fc=1=51.8054911, l=odd (1 or 3), F=5/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb171.transition_frequency.l2_f5-2.nu55.2810962-l3_f7-2.nu57.9337365.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb171.transition_frequency.l2_f5-2.nu55.2810962-lodd_f3-2.nu57.9284857.kuroda2025": "State '|nu_Fc=1=57.9284857, l=odd (1 or 3), F=3/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.l2_f5-2.nu55.2810962-lodd_f5-2.nu58.4813282.kuroda2025": "State '|nu_Fc=1=58.4813282, l=odd (1 or 3), F=5/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb171.transition_frequency.l2_f5-2.nu65.2808887-l3_f7-2.nu70.9328247.kuroda2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb171.transition_frequency.l2_f5-2.nu65.2808887-lodd_f3-2.nu69.9283674.kuroda2025": "State '|nu_Fc=1=69.9283674, l=odd (1 or 3), F=3/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.l2_f5-2.nu65.2808887-lodd_f5-2.nu70.9336134.kuroda2025": "State '|nu_Fc=1=70.9336134, l=odd (1 or 3), F=5/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.l2_f5-2.nu68.2808237-lodd_f5-2.nu77.0757889.kuroda2025": "State '|nu_Fc=1=77.0757889, l=odd (1 or 3), F=5/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb171.transition_frequency.s_f1-2.nu27.7206406-p_f1-2.nu28.0560523.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu27.7206406-p_f3-2.nu28.0307908.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu32.7140304-p_f1-2.nu33.0502594.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu33.7127811-p_f3-2.nu32.8005012.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu35.7103372-p_f1-2.nu35.4386363.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu35.7103372-p_f3-2.nu34.7547035.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu36.7091415-p_f3-2.nu36.9772711.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu37.7079633-p_f1-2.nu38.0434931.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu37.7079633-p_f3-2.nu38.6500458.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu39.7056598-p_f1-2.nu40.5374385.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu39.7056598-p_f3-2.nu40.5956930.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu41.7034283-s_f3-2.nu42.5615357.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu42.7023397-p_f1-2.nu43.3347572.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu42.7023397-p_f3-2.nu43.0621619.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu44.7002163-p_f1-2.nu45.2984995.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu45.6991806-p_f3-2.nu46.0612539.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu46.6981613-p_f1-2.nu47.2593707.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu46.6981613-p_f3-2.nu48.0607306.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu48.6961678-p_f1-2.nu49.2212676.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu48.6961678-p_f3-2.nu50.3885434.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu50.6942249-p_f1-2.nu51.3828638.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu51.6932679-p_f3-2.nu53.3515758.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu53.6913712-p_f1-2.nu55.1361553.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu58.6865772-p_f3-2.nu60.0584707.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu59.6855734-p_f1-2.nu60.8342455.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu61.6834680-p_f1-2.nu63.3401043.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu61.6834680-p_f3-2.nu63.0580502.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu63.6811634-p_f1-2.nu65.3352055.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu63.6811634-p_f3-2.nu65.0577851.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu64.6799012-p_f1-2.nu67.0812637.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
-  "yb171.transition_frequency.s_f1-2.nu64.6799012-p_f3-2.nu67.0575256.peper2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb172.transition_frequency.6s2_1s0-4f13_5d6s2_j2.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb173.g_factor.4f13_5d6s2_j2.gj.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb173.g_factor.4f13_5d6s2_j2_f3_2.kawasaki2024": "State '4f13 5d6s2 (J = 2) F=3/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb173.g_factor.4f13_5d6s2_j2_f5_2.kawasaki2024": "State '4f13 5d6s2 (J = 2) F=5/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb173.g_factor.4f13_5d6s2_j2_f7_2.kawasaki2024": "State '4f13 5d6s2 (J = 2) F=7/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb173.transition_frequency.6s2_1s0-4f13_5d6s2_j2.cg.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb173.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f1_2.kawasaki2024": "State '4f13 5d6s2 (J = 2) F=1/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb173.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f3_2.kawasaki2024": "State '4f13 5d6s2 (J = 2) F=3/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb173.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f5_2.kawasaki2024": "State '4f13 5d6s2 (J = 2) F=5/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb173.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f7_2.kawasaki2024": "State '4f13 5d6s2 (J = 2) F=7/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb173.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f9_2.kawasaki2024": "State '4f13 5d6s2 (J = 2) F=9/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb173.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005": "State '6s2 1S0 F=5/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "yb173.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f1_2.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "yb173.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f3_2.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "yb173.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f5_2.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "yb173.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f7_2.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "yb173.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f9_2.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb174.c6.6s50s_3s1.burgers2022": {
    "reason": "Burgers note [35] and Ma Appendix C give the n=50 blockade coefficient, but neither identifies the quantization-to-pair angle for that measurement"
   },
@@ -501,25 +437,23 @@
   "yb174.transition_frequency.6s45d_1d2-6s41g_-_g4.kuroda2025": "State '6s41g - G4' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb174.transition_frequency.6s51d_1d2-6s46g_+_g4.kuroda2025": "State '6s46g + G4' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb174.transition_frequency.6s51d_1d2-6s46g_-_g4.kuroda2025": "State '6s46g - G4' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb176.level_energy.6s100p_1p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s121p_1p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s13p_1p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s13p_3p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s20p_1p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s20p_3p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s30p_1p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s30p_3p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s40p_1p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s40p_3p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s50p_1p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s50p_3p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s60p_1p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s60p_3p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s76p_3p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.level_energy.6s80p_1p1.majewski1985": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.transition_frequency.6s2_1s0-4f13_5d6s2_j2.kawasaki2024": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.transition_frequency.6s2_1s0-6s6p_3p0.ono2022": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog",
-  "yb176.transition_frequency.6s2_1s0-6s6p_3p1.atkinson2019": "Isotope/species '176Yb' is unspecified or absent from the fugu catalog"
+  "yb176.level_energy.6s100p_1p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s121p_1p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s13p_1p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s13p_3p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s20p_1p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s20p_3p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s30p_1p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s30p_3p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s40p_1p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s40p_3p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s50p_1p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s50p_3p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s60p_1p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s60p_3p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s76p_3p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.level_energy.6s80p_1p1.majewski1985": "No isotope-specific level_energy output for 176Yb; the shift fit models centroid transition intervals",
+  "yb176.transition_frequency.6s2_1s0-4f13_5d6s2_j2.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label"
  },
  "mappings": [
   {
@@ -1041,6 +975,24 @@
    "generated": true
   },
   {
+   "id": "yb168.transition_frequency.6s2_1s0-6s6p_3p0.ono2022",
+   "row": "yb168.transition_frequency.6s2_1s0-6s6p_3p0.ono2022",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 174Yb",
+   "cmd": [
+    "transition",
+    "168Yb",
+    "6_1S0",
+    "6_3P0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
    "id": "yb170-172.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
    "row": "yb170-172.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
    "class": "isotope_shift",
@@ -1369,6 +1321,24 @@
    "scale": 1.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "yb170.transition_frequency.6s2_1s0-6s6p_3p0.ono2022",
+   "row": "yb170.transition_frequency.6s2_1s0-6s6p_3p0.ono2022",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 174Yb",
+   "cmd": [
+    "transition",
+    "170Yb",
+    "6_1S0",
+    "6_3P0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
   },
   {
    "id": "yb171-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022",
@@ -2885,8 +2855,8 @@
   {
    "id": "yb171.level_energy.d_f3-2.nu108.2851572.peper2025",
    "row": "yb171.level_energy.d_f3-2.nu108.2851572.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -2895,14 +2865,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f3-2.nu120.2851607.peper2025",
    "row": "yb171.level_energy.d_f3-2.nu120.2851607.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -2911,14 +2882,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f3-2.nu30.1979349.peper2025",
    "row": "yb171.level_energy.d_f3-2.nu30.1979349.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -2927,14 +2899,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f3-2.nu33.2870262.peper2025",
    "row": "yb171.level_energy.d_f3-2.nu33.2870262.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -2943,14 +2916,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f3-2.nu37.2865448.peper2025",
    "row": "yb171.level_energy.d_f3-2.nu37.2865448.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -2959,14 +2933,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f3-2.nu42.2861525.peper2025",
    "row": "yb171.level_energy.d_f3-2.nu42.2861525.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -2975,14 +2950,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f3-2.nu48.0369755.peper2025",
    "row": "yb171.level_energy.d_f3-2.nu48.0369755.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -2991,14 +2967,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f3-2.nu53.9472525.peper2025",
    "row": "yb171.level_energy.d_f3-2.nu53.9472525.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3007,14 +2984,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f3-2.nu59.8356318.peper2025",
    "row": "yb171.level_energy.d_f3-2.nu59.8356318.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3023,14 +3001,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f3-2.nu65.2853303.peper2025",
    "row": "yb171.level_energy.d_f3-2.nu65.2853303.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3039,14 +3018,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f3-2.nu70.5667202.peper2025",
    "row": "yb171.level_energy.d_f3-2.nu70.5667202.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3055,14 +3035,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f3-2.nu75.4142054.peper2025",
    "row": "yb171.level_energy.d_f3-2.nu75.4142054.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3071,14 +3052,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f3-2.nu84.2855291.peper2025",
    "row": "yb171.level_energy.d_f3-2.nu84.2855291.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3087,14 +3069,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f3-2.nu95.2850329.peper2025",
    "row": "yb171.level_energy.d_f3-2.nu95.2850329.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3103,14 +3086,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f5-2.nu103.1033074.peper2025",
    "row": "yb171.level_energy.d_f5-2.nu103.1033074.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3119,14 +3103,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f5-2.nu109.6520011.peper2025",
    "row": "yb171.level_energy.d_f5-2.nu109.6520011.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3135,14 +3120,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f5-2.nu117.2809751.peper2025",
    "row": "yb171.level_energy.d_f5-2.nu117.2809751.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3151,14 +3137,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f5-2.nu30.2221074.peper2025",
    "row": "yb171.level_energy.d_f5-2.nu30.2221074.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3167,14 +3154,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f5-2.nu37.1768992.peper2025",
    "row": "yb171.level_energy.d_f5-2.nu37.1768992.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3183,14 +3171,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f5-2.nu44.1104621.peper2025",
    "row": "yb171.level_energy.d_f5-2.nu44.1104621.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3199,14 +3188,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f5-2.nu51.0193437.peper2025",
    "row": "yb171.level_energy.d_f5-2.nu51.0193437.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3215,14 +3205,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f5-2.nu57.2810347.peper2025",
    "row": "yb171.level_energy.d_f5-2.nu57.2810347.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3231,14 +3222,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f5-2.nu64.2808809.peper2025",
    "row": "yb171.level_energy.d_f5-2.nu64.2808809.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3247,14 +3239,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f5-2.nu71.2807022.peper2025",
    "row": "yb171.level_energy.d_f5-2.nu71.2807022.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3263,14 +3256,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f5-2.nu78.3374854.peper2025",
    "row": "yb171.level_energy.d_f5-2.nu78.3374854.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3279,14 +3273,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f5-2.nu85.2810452.peper2025",
    "row": "yb171.level_energy.d_f5-2.nu85.2810452.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3295,14 +3290,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f5-2.nu92.2807596.peper2025",
    "row": "yb171.level_energy.d_f5-2.nu92.2807596.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3311,14 +3307,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.d_f5-2.nu97.2804680.peper2025",
    "row": "yb171.level_energy.d_f5-2.nu97.2804680.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3327,14 +3324,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu107.1548531.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu107.1548531.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3343,14 +3341,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu112.7840452.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu112.7840452.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3359,14 +3358,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu120.1256365.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu120.1256365.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3375,14 +3375,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu26.7220724.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu26.7220724.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3391,14 +3392,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu32.5092738.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu32.5092738.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3407,14 +3409,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu38.4704128.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu38.4704128.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3423,14 +3426,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu43.7012692.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu43.7012692.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3439,14 +3443,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu49.3570751.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu49.3570751.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3455,14 +3460,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu59.6855734.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu59.6855734.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3471,14 +3477,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu65.0688651.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu65.0688651.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3487,14 +3494,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu70.6688628.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu70.6688628.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3503,14 +3511,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu76.6310624.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu76.6310624.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3519,14 +3528,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu82.7043100.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu82.7043100.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3535,14 +3545,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu88.2450112.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu88.2450112.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3551,14 +3562,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu93.9743364.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu93.9743364.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3567,14 +3579,15 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.level_energy.s_f1-2.nu99.7332930.peper2025",
    "row": "yb171.level_energy.s_f1-2.nu99.7332930.peper2025",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "level",
     "171Yb",
@@ -3583,8 +3596,9 @@
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171.magic_wavelength.6s2_1s0-6s6p_3p0.nemitz2016",
@@ -4397,6 +4411,40 @@
    "generated": true
   },
   {
+   "id": "yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.enomoto2016.kleinert2016",
+   "row": "yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.enomoto2016.kleinert2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "171Yb",
+    "6_1S0_F1/2",
+    "6_1P1_F3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.kleinert2016",
+   "row": "yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.kleinert2016",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "171Yb",
+    "6_1S0_F1/2",
+    "6_1P1_F3/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb171.transition_frequency.6s2_1s0-6s6p_3p0.cipm2018.ono2022",
    "row": "yb171.transition_frequency.6s2_1s0-6s6p_3p0.cipm2018.ono2022",
    "class": "transition_frequency",
@@ -4427,6 +4475,23 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005",
+   "row": "yb171.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "171Yb",
+    "6_1S0_F1/2",
+    "6_3P0_F1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
    "judge": true,
    "generated": true
   },
@@ -4463,6 +4528,1511 @@
    "scale": 0.001,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "yb171.transition_frequency.d_f5-2.nu42.2815828-s_f3-2.nu43.5614817.peper2025",
+   "row": "yb171.transition_frequency.d_f5-2.nu42.2815828-s_f3-2.nu43.5614817.peper2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "171Yb",
+    "43.5614817_S_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "42.2815828_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.transition_frequency.d_f5-2.nu43.2815256-s_f3-2.nu44.5614339.peper2025",
+   "row": "yb171.transition_frequency.d_f5-2.nu43.2815256-s_f3-2.nu44.5614339.peper2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "171Yb",
+    "44.5614339_S_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "43.2815256_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu31.2828519-l3_f7-2.nu30.8850837.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu31.2828519-l3_f7-2.nu30.8850837.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "30.8850837_F_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "31.2828519_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu32.2826465-l3_f7-2.nu32.9406224.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu32.2826465-l3_f7-2.nu32.9406224.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "32.9406224_F_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "32.2826465_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu36.2820652-l3_f7-2.nu35.7003420.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu36.2820652-l3_f7-2.nu35.7003420.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "35.7003420_F_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "36.2820652_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f5-2.nu34.9739907.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f5-2.nu34.9739907.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "34.9739907_G_F5/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "36.2820652_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f7-2.nu34.8924287.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f7-2.nu34.8924287.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "34.8924287_G_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "36.2820652_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f7-2.nu34.9742708.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f7-2.nu34.9742708.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "34.9742708_G_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "36.2820652_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f9-2.nu34.8924458.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f9-2.nu34.8924458.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "34.8924458_G_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "36.2820652_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f9-2.nu34.9746256.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu36.2820652-l4_f9-2.nu34.9746256.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "34.9746256_G_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "36.2820652_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu37.2819603-l3_f7-2.nu37.9374692.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu37.2819603-l3_f7-2.nu37.9374692.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "37.9374692_F_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "37.2819603_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu39.2817828-l4_f5-2.nu37.9739744.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu39.2817828-l4_f5-2.nu37.9739744.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "37.9739744_G_F5/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "39.2817828_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu39.2817828-l4_f7-2.nu37.9738150.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu39.2817828-l4_f7-2.nu37.9738150.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "37.9738150_G_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "39.2817828_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu39.2817828-l4_f9-2.nu37.9742421.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu39.2817828-l4_f9-2.nu37.9742421.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "37.9742421_G_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "39.2817828_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu40.2817072-l3_f7-2.nu41.6696716.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu40.2817072-l3_f7-2.nu41.6696716.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "41.6696716_F_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "40.2817072_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu42.2815767-l4_f5-2.nu40.9739616.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu42.2815767-l4_f5-2.nu40.9739616.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "40.9739616_G_F5/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "42.2815767_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu42.2815767-l4_f7-2.nu40.9738020.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu42.2815767-l4_f7-2.nu40.9738020.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "40.9738020_G_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "42.2815767_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu42.2815767-l4_f9-2.nu40.9742257.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu42.2815767-l4_f9-2.nu40.9742257.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "40.9742257_G_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "42.2815767_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu44.2522700-l3_f7-2.nu45.6399140.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu44.2522700-l3_f7-2.nu45.6399140.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "45.6399140_F_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "44.2522700_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu45.2814210-l3_f7-2.nu46.9350276.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu45.2814210-l3_f7-2.nu46.9350276.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "46.9350276_F_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "45.2814210_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu45.2814210-l4_f7-2.nu42.9737948.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu45.2814210-l4_f7-2.nu42.9737948.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "42.9737948_G_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "45.2814210_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu45.2814210-l4_f9-2.nu42.9742167.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu45.2814210-l4_f9-2.nu42.9742167.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "42.9742167_G_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "45.2814210_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu48.2812995-l3_f7-2.nu50.8068865.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu48.2812995-l3_f7-2.nu50.8068865.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "50.8068865_F_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "48.2812995_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu48.2812995-l4_f7-2.nu45.9737858.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu48.2812995-l4_f7-2.nu45.9737858.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "45.9737858_G_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "48.2812995_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu48.2812995-l4_f9-2.nu45.9745851.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu48.2812995-l4_f9-2.nu45.9745851.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "45.9745851_G_F9/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "48.2812995_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu55.2810962-l3_f7-2.nu57.9337365.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu55.2810962-l3_f7-2.nu57.9337365.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "57.9337365_F_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "55.2810962_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.l2_f5-2.nu65.2808887-l3_f7-2.nu70.9328247.kuroda2025",
+   "row": "yb171.transition_frequency.l2_f5-2.nu65.2808887-l3_f7-2.nu70.9328247.kuroda2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "70.9328247_F_F7/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "65.2808887_D_F5/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu27.7206406-p_f1-2.nu28.0560523.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu27.7206406-p_f1-2.nu28.0560523.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "28.0560523_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "27.7206406_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu27.7206406-p_f3-2.nu28.0307908.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu27.7206406-p_f3-2.nu28.0307908.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "28.0307908_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "27.7206406_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu32.7140304-p_f1-2.nu33.0502594.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu32.7140304-p_f1-2.nu33.0502594.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "33.0502594_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "32.7140304_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu33.7127811-p_f3-2.nu32.8005012.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu33.7127811-p_f3-2.nu32.8005012.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "32.8005012_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "33.7127811_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu35.7103372-p_f1-2.nu35.4386363.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu35.7103372-p_f1-2.nu35.4386363.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "35.4386363_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "35.7103372_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu35.7103372-p_f3-2.nu34.7547035.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu35.7103372-p_f3-2.nu34.7547035.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "34.7547035_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "35.7103372_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu36.7091415-p_f3-2.nu36.9772711.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu36.7091415-p_f3-2.nu36.9772711.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "36.9772711_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "36.7091415_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu37.7079633-p_f1-2.nu38.0434931.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu37.7079633-p_f1-2.nu38.0434931.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "38.0434931_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "37.7079633_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu37.7079633-p_f3-2.nu38.6500458.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu37.7079633-p_f3-2.nu38.6500458.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "38.6500458_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "37.7079633_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu39.7056598-p_f1-2.nu40.5374385.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu39.7056598-p_f1-2.nu40.5374385.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "40.5374385_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "39.7056598_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu39.7056598-p_f3-2.nu40.5956930.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu39.7056598-p_f3-2.nu40.5956930.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "40.5956930_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "39.7056598_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu41.7034283-s_f3-2.nu42.5615357.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu41.7034283-s_f3-2.nu42.5615357.peper2025",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "171Yb",
+    "42.5615357_S_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "41.7034283_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu42.7023397-p_f1-2.nu43.3347572.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu42.7023397-p_f1-2.nu43.3347572.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "43.3347572_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "42.7023397_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu42.7023397-p_f3-2.nu43.0621619.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu42.7023397-p_f3-2.nu43.0621619.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "43.0621619_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "42.7023397_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu44.7002163-p_f1-2.nu45.2984995.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu44.7002163-p_f1-2.nu45.2984995.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "45.2984995_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "44.7002163_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu45.6991806-p_f3-2.nu46.0612539.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu45.6991806-p_f3-2.nu46.0612539.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "46.0612539_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "45.6991806_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu46.6981613-p_f1-2.nu47.2593707.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu46.6981613-p_f1-2.nu47.2593707.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "47.2593707_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "46.6981613_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu46.6981613-p_f3-2.nu48.0607306.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu46.6981613-p_f3-2.nu48.0607306.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "48.0607306_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "46.6981613_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu48.6961678-p_f1-2.nu49.2212676.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu48.6961678-p_f1-2.nu49.2212676.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "49.2212676_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "48.6961678_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu48.6961678-p_f3-2.nu50.3885434.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu48.6961678-p_f3-2.nu50.3885434.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "50.3885434_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "48.6961678_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu50.6942249-p_f1-2.nu51.3828638.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu50.6942249-p_f1-2.nu51.3828638.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "51.3828638_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "50.6942249_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu51.6932679-p_f3-2.nu53.3515758.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu51.6932679-p_f3-2.nu53.3515758.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "53.3515758_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "51.6932679_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu53.6913712-p_f1-2.nu55.1361553.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu53.6913712-p_f1-2.nu55.1361553.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "55.1361553_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "53.6913712_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu58.6865772-p_f3-2.nu60.0584707.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu58.6865772-p_f3-2.nu60.0584707.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "60.0584707_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "58.6865772_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu59.6855734-p_f1-2.nu60.8342455.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu59.6855734-p_f1-2.nu60.8342455.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "60.8342455_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "59.6855734_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu61.6834680-p_f1-2.nu63.3401043.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu61.6834680-p_f1-2.nu63.3401043.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "63.3401043_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "61.6834680_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu61.6834680-p_f3-2.nu63.0580502.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu61.6834680-p_f3-2.nu63.0580502.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "63.0580502_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "61.6834680_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu63.6811634-p_f1-2.nu65.3352055.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu63.6811634-p_f1-2.nu65.3352055.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "65.3352055_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "63.6811634_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu63.6811634-p_f3-2.nu65.0577851.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu63.6811634-p_f3-2.nu65.0577851.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "65.0577851_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "63.6811634_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu64.6799012-p_f1-2.nu67.0812637.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu64.6799012-p_f1-2.nu67.0812637.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "67.0812637_P_F1/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "64.6799012_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb171.transition_frequency.s_f1-2.nu64.6799012-p_f3-2.nu67.0575256.peper2025",
+   "row": "yb171.transition_frequency.s_f1-2.nu64.6799012-p_f3-2.nu67.0575256.peper2025",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
+   "cmd": [
+    "level",
+    "171Yb",
+    "67.0575256_P_F3/2"
+   ],
+   "value": "energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "171Yb",
+     "64.6799012_S_F1/2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb171c.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
@@ -5047,6 +6617,23 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb173.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005",
+   "row": "yb173.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "173Yb",
+    "6_1S0_F5/2",
+    "6_3P0_F5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
    "judge": true,
    "generated": true
   },
@@ -6325,8 +7912,8 @@
   {
    "id": "yb174.transition_frequency.6s30s_1s0-6s30p_1p1.peper2025",
    "row": "yb174.transition_frequency.6s30s_1s0-6s30p_1p1.peper2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -6362,14 +7949,15 @@
     "value": "[n=30].energy_cm",
     "sigma": "[n=30].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s31d_1d2-6s29f_1f3.kuroda2025",
    "row": "yb174.transition_frequency.6s31d_1d2-6s29f_1f3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -6405,14 +7993,15 @@
     "value": "[n=31].energy_cm",
     "sigma": "[n=31].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s31d_1d2-6s29f_3f2.kuroda2025",
    "row": "yb174.transition_frequency.6s31d_1d2-6s29f_3f2.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -6448,8 +8037,9 @@
     "value": "[n=31].energy_cm",
     "sigma": "[n=31].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s31d_3d2-6s32p_3p0.peper2025",
@@ -6497,8 +8087,8 @@
   {
    "id": "yb174.transition_frequency.6s31s_1s0-6s31p_1p1.peper2025",
    "row": "yb174.transition_frequency.6s31s_1s0-6s31p_1p1.peper2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -6534,14 +8124,15 @@
     "value": "[n=31].energy_cm",
     "sigma": "[n=31].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s32s_1s0-6s32p_1p1.peper2025",
    "row": "yb174.transition_frequency.6s32s_1s0-6s32p_1p1.peper2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -6577,14 +8168,15 @@
     "value": "[n=32].energy_cm",
     "sigma": "[n=32].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s33d_1d2-6s31f_3f2.kuroda2025",
    "row": "yb174.transition_frequency.6s33d_1d2-6s31f_3f2.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -6620,14 +8212,15 @@
     "value": "[n=33].energy_cm",
     "sigma": "[n=33].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s33d_1d2-6s31f_3f3.kuroda2025",
    "row": "yb174.transition_frequency.6s33d_1d2-6s31f_3f3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -6663,8 +8256,9 @@
     "value": "[n=33].energy_cm",
     "sigma": "[n=33].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s33d_3d2-6s34p_3p0.peper2025",
@@ -6712,8 +8306,8 @@
   {
    "id": "yb174.transition_frequency.6s33s_1s0-6s33p_1p1.peper2025",
    "row": "yb174.transition_frequency.6s33s_1s0-6s33p_1p1.peper2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -6749,8 +8343,9 @@
     "value": "[n=33].energy_cm",
     "sigma": "[n=33].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s34d_3d2-6s35p_3p0.peper2025",
@@ -6841,8 +8436,8 @@
   {
    "id": "yb174.transition_frequency.6s35d_1d2-6s33f_1f3.kuroda2025",
    "row": "yb174.transition_frequency.6s35d_1d2-6s33f_1f3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -6878,14 +8473,15 @@
     "value": "[n=35].energy_cm",
     "sigma": "[n=35].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s35d_1d2-6s33f_3f2.kuroda2025",
    "row": "yb174.transition_frequency.6s35d_1d2-6s33f_3f2.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -6921,8 +8517,9 @@
     "value": "[n=35].energy_cm",
     "sigma": "[n=35].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s35d_3d2-6s36p_3p0.peper2025",
@@ -7013,8 +8610,8 @@
   {
    "id": "yb174.transition_frequency.6s36d_1d2-6s34f_3f2.kuroda2025",
    "row": "yb174.transition_frequency.6s36d_1d2-6s34f_3f2.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -7050,8 +8647,9 @@
     "value": "[n=36].energy_cm",
     "sigma": "[n=36].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s36d_3d2-6s38p_3p2.peper2025",
@@ -7142,8 +8740,8 @@
   {
    "id": "yb174.transition_frequency.6s38d_1d2-6s34g_3g3.kuroda2025",
    "row": "yb174.transition_frequency.6s38d_1d2-6s34g_3g3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -7179,8 +8777,9 @@
     "value": "[n=38].energy_cm",
     "sigma": "[n=38].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s38d_3d2-6s40p_3p2.peper2025",
@@ -7228,8 +8827,8 @@
   {
    "id": "yb174.transition_frequency.6s38s_1s0-6s37p_1p1.peper2025",
    "row": "yb174.transition_frequency.6s38s_1s0-6s37p_1p1.peper2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -7265,8 +8864,9 @@
     "value": "[n=38].energy_cm",
     "sigma": "[n=38].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s39d_1d2-6s40d_1d2.maeda1992",
@@ -7314,8 +8914,8 @@
   {
    "id": "yb174.transition_frequency.6s39d_3d2-6s37f_1f3.kuroda2025",
    "row": "yb174.transition_frequency.6s39d_3d2-6s37f_1f3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -7351,14 +8951,15 @@
     "value": "[n=39].energy_cm",
     "sigma": "[n=39].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s39s_1s0-6s38p_1p1.peper2025",
    "row": "yb174.transition_frequency.6s39s_1s0-6s38p_1p1.peper2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -7394,14 +8995,15 @@
     "value": "[n=39].energy_cm",
     "sigma": "[n=39].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s40d_1d2-6s38f_3f3.kuroda2025",
    "row": "yb174.transition_frequency.6s40d_1d2-6s38f_3f3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -7437,8 +9039,9 @@
     "value": "[n=40].energy_cm",
     "sigma": "[n=40].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s40d_1d2-6s41s_1s0.maeda1992",
@@ -7529,8 +9132,8 @@
   {
    "id": "yb174.transition_frequency.6s40s_1s0-6s39p_1p1.peper2025",
    "row": "yb174.transition_frequency.6s40s_1s0-6s39p_1p1.peper2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -7566,8 +9169,9 @@
     "value": "[n=40].energy_cm",
     "sigma": "[n=40].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s40s_1s0-6s41s_1s0.maeda1992",
@@ -7615,8 +9219,8 @@
   {
    "id": "yb174.transition_frequency.6s41d_1d2-6s37g_3g3.kuroda2025",
    "row": "yb174.transition_frequency.6s41d_1d2-6s37g_3g3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -7652,14 +9256,15 @@
     "value": "[n=41].energy_cm",
     "sigma": "[n=41].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s41d_1d2-6s38f_3f2.kuroda2025",
    "row": "yb174.transition_frequency.6s41d_1d2-6s38f_3f2.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -7695,14 +9300,15 @@
     "value": "[n=41].energy_cm",
     "sigma": "[n=41].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s41d_1d2-6s39f_3f2.kuroda2025",
    "row": "yb174.transition_frequency.6s41d_1d2-6s39f_3f2.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -7738,8 +9344,9 @@
     "value": "[n=41].energy_cm",
     "sigma": "[n=41].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s41d_1d2-6s42d_1d2.maeda1992",
@@ -7873,8 +9480,8 @@
   {
    "id": "yb174.transition_frequency.6s41s_1s0-6s42p_3p1.peper2025",
    "row": "yb174.transition_frequency.6s41s_1s0-6s42p_3p1.peper2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -7910,8 +9517,9 @@
     "value": "[n=41].energy_cm",
     "sigma": "[n=41].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s41s_1s0-6s42s_1s0.maeda1992",
@@ -7959,8 +9567,8 @@
   {
    "id": "yb174.transition_frequency.6s42d_1d2-6s42f_1f3.kuroda2025",
    "row": "yb174.transition_frequency.6s42d_1d2-6s42f_1f3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -7996,14 +9604,15 @@
     "value": "[n=42].energy_cm",
     "sigma": "[n=42].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s42d_3d2-6s45p_1p1.peper2025",
    "row": "yb174.transition_frequency.6s42d_3d2-6s45p_1p1.peper2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -8039,14 +9648,15 @@
     "value": "[n=42].energy_cm",
     "sigma": "[n=42].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s42s_1s0-6s43p_3p1.peper2025",
    "row": "yb174.transition_frequency.6s42s_1s0-6s43p_3p1.peper2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -8082,14 +9692,15 @@
     "value": "[n=42].energy_cm",
     "sigma": "[n=42].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s43d_1d2-6s40f_3f3.kuroda2025",
    "row": "yb174.transition_frequency.6s43d_1d2-6s40f_3f3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -8125,14 +9736,15 @@
     "value": "[n=43].energy_cm",
     "sigma": "[n=43].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s43d_1d2-6s43f_3f2.kuroda2025",
    "row": "yb174.transition_frequency.6s43d_1d2-6s43f_3f2.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -8168,8 +9780,9 @@
     "value": "[n=43].energy_cm",
     "sigma": "[n=43].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s43d_1d2-6s44d_1d2.maeda1992",
@@ -8260,8 +9873,8 @@
   {
    "id": "yb174.transition_frequency.6s43s_1s0-6s44p_3p1.peper2025",
    "row": "yb174.transition_frequency.6s43s_1s0-6s44p_3p1.peper2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -8297,8 +9910,9 @@
     "value": "[n=43].energy_cm",
     "sigma": "[n=43].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s43s_1s0-6s44s_1s0.maeda1992",
@@ -8346,8 +9960,8 @@
   {
    "id": "yb174.transition_frequency.6s44d_1d2-6s41f_3f2.kuroda2025",
    "row": "yb174.transition_frequency.6s44d_1d2-6s41f_3f2.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -8383,14 +9997,15 @@
     "value": "[n=44].energy_cm",
     "sigma": "[n=44].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s44d_1d2-6s44f_3f2.kuroda2025",
    "row": "yb174.transition_frequency.6s44d_1d2-6s44f_3f2.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -8426,14 +10041,15 @@
     "value": "[n=44].energy_cm",
     "sigma": "[n=44].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s44d_1d2-6s44f_3f3.kuroda2025",
    "row": "yb174.transition_frequency.6s44d_1d2-6s44f_3f3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -8469,8 +10085,9 @@
     "value": "[n=44].energy_cm",
     "sigma": "[n=44].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s44d_1d2-6s45s_1s0.maeda1992",
@@ -8561,8 +10178,8 @@
   {
    "id": "yb174.transition_frequency.6s44s_1s0-6s45p_3p1.peper2025",
    "row": "yb174.transition_frequency.6s44s_1s0-6s45p_3p1.peper2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -8598,14 +10215,15 @@
     "value": "[n=44].energy_cm",
     "sigma": "[n=44].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s45d_1d2-6s41g_3g3.kuroda2025",
    "row": "yb174.transition_frequency.6s45d_1d2-6s41g_3g3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -8641,8 +10259,9 @@
     "value": "[n=45].energy_cm",
     "sigma": "[n=45].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s45d_1d2-6s46d_1d2.maeda1992",
@@ -8690,8 +10309,8 @@
   {
    "id": "yb174.transition_frequency.6s45d_3d2-6s45f_3f2.kuroda2025",
    "row": "yb174.transition_frequency.6s45d_3d2-6s45f_3f2.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -8727,14 +10346,15 @@
     "value": "[n=45].energy_cm",
     "sigma": "[n=45].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s45d_3d2-6s46d_3d3.kuroda2025",
    "row": "yb174.transition_frequency.6s45d_3d2-6s46d_3d3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -8770,8 +10390,9 @@
     "value": "[n=45].energy_cm",
     "sigma": "[n=45].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s45s_1s0-6s46p_3p1.lehec2017thesis",
@@ -8862,8 +10483,8 @@
   {
    "id": "yb174.transition_frequency.6s46d_1d2-6s46f_3f2.kuroda2025",
    "row": "yb174.transition_frequency.6s46d_1d2-6s46f_3f2.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -8899,8 +10520,9 @@
     "value": "[n=46].energy_cm",
     "sigma": "[n=46].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s46d_1d2-6s47s_1s0.maeda1992",
@@ -8948,8 +10570,8 @@
   {
    "id": "yb174.transition_frequency.6s46d_3d2-6s47d_3d3.kuroda2025",
    "row": "yb174.transition_frequency.6s46d_3d2-6s47d_3d3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -8985,14 +10607,15 @@
     "value": "[n=46].energy_cm",
     "sigma": "[n=46].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s46d_3d3-6s46f_3f4.kuroda2025",
    "row": "yb174.transition_frequency.6s46d_3d3-6s46f_3f4.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9028,14 +10651,15 @@
     "value": "[n=46].energy_cm",
     "sigma": "[n=46].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s47d_1d2-6s47f_3f3.kuroda2025",
    "row": "yb174.transition_frequency.6s47d_1d2-6s47f_3f3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9071,8 +10695,9 @@
     "value": "[n=47].energy_cm",
     "sigma": "[n=47].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s47d_1d2-6s48d_1d2.maeda1992",
@@ -9120,8 +10745,8 @@
   {
    "id": "yb174.transition_frequency.6s47d_3d2-6s48d_3d3.kuroda2025",
    "row": "yb174.transition_frequency.6s47d_3d2-6s48d_3d3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9157,8 +10782,9 @@
     "value": "[n=47].energy_cm",
     "sigma": "[n=47].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s47d_3d2-6s50p_3p0.peper2025",
@@ -9206,8 +10832,8 @@
   {
    "id": "yb174.transition_frequency.6s47d_3d3-6s47f_3f4.kuroda2025",
    "row": "yb174.transition_frequency.6s47d_3d3-6s47f_3f4.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9243,8 +10869,9 @@
     "value": "[n=47].energy_cm",
     "sigma": "[n=47].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s47s_1s0-6s48s_1s0.maeda1992",
@@ -9292,8 +10919,8 @@
   {
    "id": "yb174.transition_frequency.6s48d_1d2-6s46f_1f3.kuroda2025",
    "row": "yb174.transition_frequency.6s48d_1d2-6s46f_1f3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9329,14 +10956,15 @@
     "value": "[n=48].energy_cm",
     "sigma": "[n=48].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s48d_1d2-6s48f_3f2.kuroda2025",
    "row": "yb174.transition_frequency.6s48d_1d2-6s48f_3f2.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9372,14 +11000,15 @@
     "value": "[n=48].energy_cm",
     "sigma": "[n=48].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s48d_1d2-6s48f_3f3.kuroda2025",
    "row": "yb174.transition_frequency.6s48d_1d2-6s48f_3f3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9415,8 +11044,9 @@
     "value": "[n=48].energy_cm",
     "sigma": "[n=48].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s48d_1d2-6s49s_1s0.maeda1992",
@@ -9464,8 +11094,8 @@
   {
    "id": "yb174.transition_frequency.6s48d_3d2-6s49d_3d3.kuroda2025",
    "row": "yb174.transition_frequency.6s48d_3d2-6s49d_3d3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9501,8 +11131,9 @@
     "value": "[n=48].energy_cm",
     "sigma": "[n=48].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s48d_3d2-6s50p_3p2.lehec2017thesis",
@@ -9550,8 +11181,8 @@
   {
    "id": "yb174.transition_frequency.6s48d_3d3-6s48f_3f4.kuroda2025",
    "row": "yb174.transition_frequency.6s48d_3d3-6s48f_3f4.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9587,8 +11218,9 @@
     "value": "[n=48].energy_cm",
     "sigma": "[n=48].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s49d_1d2-6s50d_1d2.maeda1992",
@@ -9636,8 +11268,8 @@
   {
    "id": "yb174.transition_frequency.6s49d_3d2-6s50d_3d3.kuroda2025",
    "row": "yb174.transition_frequency.6s49d_3d2-6s50d_3d3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9673,14 +11305,15 @@
     "value": "[n=49].energy_cm",
     "sigma": "[n=49].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s49d_3d2-6s52p_1p1.peper2025",
    "row": "yb174.transition_frequency.6s49d_3d2-6s52p_1p1.peper2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9716,14 +11349,15 @@
     "value": "[n=49].energy_cm",
     "sigma": "[n=49].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s49d_3d3-6s49f_3f4.kuroda2025",
    "row": "yb174.transition_frequency.6s49d_3d3-6s49f_3f4.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9759,8 +11393,9 @@
     "value": "[n=49].energy_cm",
     "sigma": "[n=49].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s49s_1s0-6s50p_1p1.lehec2017thesis",
@@ -9851,8 +11486,8 @@
   {
    "id": "yb174.transition_frequency.6s50d_1d2-6s50f_3f3.kuroda2025",
    "row": "yb174.transition_frequency.6s50d_1d2-6s50f_3f3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9888,14 +11523,15 @@
     "value": "[n=50].energy_cm",
     "sigma": "[n=50].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s50d_3d3-6s50f_3f4.kuroda2025",
    "row": "yb174.transition_frequency.6s50d_3d3-6s50f_3f4.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9931,14 +11567,15 @@
     "value": "[n=50].energy_cm",
     "sigma": "[n=50].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s51d_1d2-6s46g_3g3.kuroda2025",
    "row": "yb174.transition_frequency.6s51d_1d2-6s46g_3g3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -9974,8 +11611,9 @@
     "value": "[n=51].energy_cm",
     "sigma": "[n=51].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s51d_1d2-6s52d_1d2.maeda1992",
@@ -10023,8 +11661,8 @@
   {
    "id": "yb174.transition_frequency.6s51d_3d2-6s52d_3d3.kuroda2025",
    "row": "yb174.transition_frequency.6s51d_3d2-6s52d_3d3.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -10060,14 +11698,15 @@
     "value": "[n=51].energy_cm",
     "sigma": "[n=51].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s51d_3d3-6s51f_3f4.kuroda2025",
    "row": "yb174.transition_frequency.6s51d_3d3-6s51f_3f4.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -10103,8 +11742,9 @@
     "value": "[n=51].energy_cm",
     "sigma": "[n=51].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s51s_1s0-6s52s_1s0.maeda1992",
@@ -10195,8 +11835,8 @@
   {
    "id": "yb174.transition_frequency.6s52d_3d3-6s52f_3f4.kuroda2025",
    "row": "yb174.transition_frequency.6s52d_3d3-6s52f_3f4.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -10232,14 +11872,15 @@
     "value": "[n=52].energy_cm",
     "sigma": "[n=52].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s52d_3d3-6s53f_3f4.kuroda2025",
    "row": "yb174.transition_frequency.6s52d_3d3-6s53f_3f4.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -10275,8 +11916,9 @@
     "value": "[n=52].energy_cm",
     "sigma": "[n=52].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s52s_1s0-6s53s_1s0.maeda1992",
@@ -10410,8 +12052,8 @@
   {
    "id": "yb174.transition_frequency.6s53d_3d3-6s54f_3f4.kuroda2025",
    "row": "yb174.transition_frequency.6s53d_3d3-6s54f_3f4.kuroda2025",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "series",
     "174Yb",
@@ -10447,8 +12089,9 @@
     "value": "[n=53].energy_cm",
     "sigma": "[n=53].uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s53s_1s0-6s55p_3p1.lehec2017thesis",
@@ -11012,6 +12655,42 @@
    "scale": 1.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "yb176.transition_frequency.6s2_1s0-6s6p_3p0.ono2022",
+   "row": "yb176.transition_frequency.6s2_1s0-6s6p_3p0.ono2022",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 174Yb",
+   "cmd": [
+    "transition",
+    "176Yb",
+    "6_1S0",
+    "6_3P0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "yb176.transition_frequency.6s2_1s0-6s6p_3p1.atkinson2019",
+   "row": "yb176.transition_frequency.6s2_1s0-6s6p_3p1.atkinson2019",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 174Yb",
+   "cmd": [
+    "transition",
+    "176Yb",
+    "6_1S0",
+    "6_3P1"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
   }
  ]
 }

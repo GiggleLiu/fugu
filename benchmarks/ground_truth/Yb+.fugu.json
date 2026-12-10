@@ -21,22 +21,20 @@
  },
  "unreviewed": {
   "yb+.lifetime.2p1_2.pinnington1997.via_olmschenk2007": "Which principal quantum number does the ion term '2P1/2' denote in this source?",
-  "yb+.linewidth.1_1_2_1_2.diepeveen2024": "needs the isotope-shift model",
+  "yb+.linewidth.1_1_2_1_2.diepeveen2024": "Which isotope or isotopic mixture did the source measure?",
   "yb+.other_branching_ratio_ratio.3_1_2_3_2.diepeveen2024": "Need to identify the fugu output and verify its other:branching_ratio_ratio convention",
-  "yb168+.transition_frequency.2s1_2-2d5_2.counts2020": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
-  "yb168+.transition_frequency.399nm.diepeveen2024": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
-  "yb168+.transition_frequency.410nm.diepeveen2024": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
-  "yb168+.transition_frequency.411nm.diepeveen2024": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
-  "yb168+.transition_frequency.412nm.diepeveen2024": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
-  "yb168+.transition_frequency.760nm.diepeveen2024": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
-  "yb168+.transition_frequency.935nm.diepeveen2024": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
-  "yb170+.transition_frequency.2s1_2-2d5_2.counts2020": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
-  "yb170+.transition_frequency.399nm.diepeveen2024": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
-  "yb170+.transition_frequency.410nm.diepeveen2024": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
-  "yb170+.transition_frequency.411nm.diepeveen2024": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
-  "yb170+.transition_frequency.412nm.diepeveen2024": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
-  "yb170+.transition_frequency.760nm.diepeveen2024": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
-  "yb170+.transition_frequency.935nm.diepeveen2024": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
+  "yb168+.transition_frequency.399nm.diepeveen2024": "State '3[1/2]3/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb168+.transition_frequency.410nm.diepeveen2024": "State '1[5/2]5/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb168+.transition_frequency.411nm.diepeveen2024": "Which principal quantum number does the ion term '2F7/2' denote in this source?",
+  "yb168+.transition_frequency.412nm.diepeveen2024": "State '1[1/2]1/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb168+.transition_frequency.760nm.diepeveen2024": "Which principal quantum number does the ion term '2F7/2' denote in this source?",
+  "yb168+.transition_frequency.935nm.diepeveen2024": "State '3[3/2]1/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb170+.transition_frequency.399nm.diepeveen2024": "State '3[1/2]3/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb170+.transition_frequency.410nm.diepeveen2024": "State '1[5/2]5/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb170+.transition_frequency.411nm.diepeveen2024": "Which principal quantum number does the ion term '2F7/2' denote in this source?",
+  "yb170+.transition_frequency.412nm.diepeveen2024": "State '1[1/2]1/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb170+.transition_frequency.760nm.diepeveen2024": "Which principal quantum number does the ion term '2F7/2' denote in this source?",
+  "yb170+.transition_frequency.935nm.diepeveen2024": "State '3[3/2]1/2' needs an unambiguous fine-structure J and no resolved F",
   "yb171+.branching_ratio.2d5_2_f2-2f7_2.tan2021": {
    "reason": "lifetime collapses the initial F components and has no 4f13 6s2 2F7/2 final state"
   },
@@ -65,39 +63,36 @@
   "yb171+.reduced_e2.2s1_2-2d5_2.tan2021": "Which principal quantum number does the ion term '2S1/2' denote in this source?",
   "yb171+.transition_frequency.2f7_2_f3-1d_3_2_3_2_f1.tan2021": "State '2F7/2 |F=3>' needs an unambiguous fine-structure J and no resolved F",
   "yb171+.transition_frequency.2f7_2_f4-1d_3_2_3_2_f2.tan2021": "State '2F7/2 |F=4>' needs an unambiguous fine-structure J and no resolved F",
-  "yb171+.transition_frequency.2s1_2_f0-2d3_2_f2.godun2014": "State '2S1/2 (F=0)' needs an unambiguous fine-structure J and no resolved F",
-  "yb171+.transition_frequency.2s1_2_f0-2d3_2_f2.lange2021b": "State '2S1/2 (F=0)' needs an unambiguous fine-structure J and no resolved F",
-  "yb171+.transition_frequency.2s1_2_f0-2d3_2_f2.tamm2014": "State '2S1/2 (F=0)' needs an unambiguous fine-structure J and no resolved F",
+  "yb171+.transition_frequency.2s1_2_f0-2d3_2_f2.godun2014": "State '2D3/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb171+.transition_frequency.2s1_2_f0-2d3_2_f2.lange2021b": "State '2D3/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb171+.transition_frequency.2s1_2_f0-2d3_2_f2.tamm2014": "State '2D3/2' needs an unambiguous fine-structure J and no resolved F",
   "yb171+.transition_frequency.2s1_2_f0-2d5_2_f2.tan2021": "State '2S1/2 |F=0>' needs an unambiguous fine-structure J and no resolved F",
-  "yb171+.transition_frequency.2s1_2_f0-2f7_2_f3.godun2014": "State '2S1/2 (F=0)' needs an unambiguous fine-structure J and no resolved F",
-  "yb171+.transition_frequency.2s1_2_f0-2f7_2_f3.lange2021b": "State '2S1/2 (F=0)' needs an unambiguous fine-structure J and no resolved F",
+  "yb171+.transition_frequency.2s1_2_f0-2f7_2_f3.godun2014": "State '2F7/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb171+.transition_frequency.2s1_2_f0-2f7_2_f3.lange2021b": "State '2F7/2' needs an unambiguous fine-structure J and no resolved F",
   "yb172+.branching_ratio.2d5_2-2f7_2.taylor1997.via_tan2021": {
    "reason": "The isotope is absent and the one-valence model has no 4f13 6s2 2F7/2 final state"
   },
-  "yb172+.lifetime.2d5_2.taylor1997.via_tan2021": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
-  "yb172+.transition_frequency.2s1_2-2d5_2.furst2020.via_counts2020": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
-  "yb172+.transition_frequency.399nm.diepeveen2024": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
-  "yb172+.transition_frequency.410nm.diepeveen2024": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
-  "yb172+.transition_frequency.411nm.diepeveen2024": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
-  "yb172+.transition_frequency.412nm.diepeveen2024": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
-  "yb172+.transition_frequency.760nm.diepeveen2024": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
-  "yb172+.transition_frequency.935nm.diepeveen2024": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
-  "yb174+.lifetime.2d5_2.yu2000.via_tan2021": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
-  "yb174+.lifetime.6p_2p1_2.olmschenk2009": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
-  "yb174+.transition_frequency.2s1_2-2d5_2.counts2020": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
-  "yb174+.transition_frequency.399nm.diepeveen2024": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
-  "yb174+.transition_frequency.410nm.diepeveen2024": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
-  "yb174+.transition_frequency.411nm.diepeveen2024": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
-  "yb174+.transition_frequency.412nm.diepeveen2024": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
-  "yb174+.transition_frequency.760nm.diepeveen2024": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
-  "yb174+.transition_frequency.935nm.diepeveen2024": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
-  "yb176+.transition_frequency.2s1_2-2d5_2.counts2020": "Isotope/species '176Yb+' is unspecified or absent from the fugu catalog",
-  "yb176+.transition_frequency.399nm.diepeveen2024": "Isotope/species '176Yb+' is unspecified or absent from the fugu catalog",
-  "yb176+.transition_frequency.410nm.diepeveen2024": "Isotope/species '176Yb+' is unspecified or absent from the fugu catalog",
-  "yb176+.transition_frequency.411nm.diepeveen2024": "Isotope/species '176Yb+' is unspecified or absent from the fugu catalog",
-  "yb176+.transition_frequency.412nm.diepeveen2024": "Isotope/species '176Yb+' is unspecified or absent from the fugu catalog",
-  "yb176+.transition_frequency.760nm.diepeveen2024": "Isotope/species '176Yb+' is unspecified or absent from the fugu catalog",
-  "yb176+.transition_frequency.935nm.diepeveen2024": "Isotope/species '176Yb+' is unspecified or absent from the fugu catalog"
+  "yb172+.lifetime.2d5_2.taylor1997.via_tan2021": "No isotope-specific lifetime output for 172Yb+; the shift fit models centroid transition intervals",
+  "yb172+.transition_frequency.399nm.diepeveen2024": "State '3[1/2]3/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb172+.transition_frequency.410nm.diepeveen2024": "State '1[5/2]5/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb172+.transition_frequency.411nm.diepeveen2024": "Which principal quantum number does the ion term '2F7/2' denote in this source?",
+  "yb172+.transition_frequency.412nm.diepeveen2024": "State '1[1/2]1/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb172+.transition_frequency.760nm.diepeveen2024": "Which principal quantum number does the ion term '2F7/2' denote in this source?",
+  "yb172+.transition_frequency.935nm.diepeveen2024": "State '3[3/2]1/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb174+.lifetime.2d5_2.yu2000.via_tan2021": "No isotope-specific lifetime output for 174Yb+; the shift fit models centroid transition intervals",
+  "yb174+.lifetime.6p_2p1_2.olmschenk2009": "No isotope-specific lifetime output for 174Yb+; the shift fit models centroid transition intervals",
+  "yb174+.transition_frequency.399nm.diepeveen2024": "State '3[1/2]3/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb174+.transition_frequency.410nm.diepeveen2024": "State '1[5/2]5/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb174+.transition_frequency.411nm.diepeveen2024": "Which principal quantum number does the ion term '2F7/2' denote in this source?",
+  "yb174+.transition_frequency.412nm.diepeveen2024": "State '1[1/2]1/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb174+.transition_frequency.760nm.diepeveen2024": "Which principal quantum number does the ion term '2F7/2' denote in this source?",
+  "yb174+.transition_frequency.935nm.diepeveen2024": "State '3[3/2]1/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb176+.transition_frequency.399nm.diepeveen2024": "State '3[1/2]3/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb176+.transition_frequency.410nm.diepeveen2024": "State '1[5/2]5/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb176+.transition_frequency.411nm.diepeveen2024": "Which principal quantum number does the ion term '2F7/2' denote in this source?",
+  "yb176+.transition_frequency.412nm.diepeveen2024": "State '1[1/2]1/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb176+.transition_frequency.760nm.diepeveen2024": "Which principal quantum number does the ion term '2F7/2' denote in this source?",
+  "yb176+.transition_frequency.935nm.diepeveen2024": "State '3[3/2]1/2' needs an unambiguous fine-structure J and no resolved F"
  },
  "mappings": [
   {
@@ -167,6 +162,24 @@
    "generated": true
   },
   {
+   "id": "yb168+.transition_frequency.2s1_2-2d5_2.counts2020",
+   "row": "yb168+.transition_frequency.2s1_2-2d5_2.counts2020",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 171Yb+",
+   "cmd": [
+    "transition",
+    "168Yb+",
+    "6S1/2",
+    "5D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
    "id": "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020",
    "row": "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020",
    "class": "isotope_shift",
@@ -209,6 +222,24 @@
    "scale": 1000.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "yb170+.transition_frequency.2s1_2-2d5_2.counts2020",
+   "row": "yb170+.transition_frequency.2s1_2-2d5_2.counts2020",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 171Yb+",
+   "cmd": [
+    "transition",
+    "170Yb+",
+    "6S1/2",
+    "5D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
   },
   {
    "id": "yb171+.hyperfine_constant.2d5_2.a.roberts1999.via_tan2021",
@@ -357,6 +388,24 @@
    "generated": true
   },
   {
+   "id": "yb172+.transition_frequency.2s1_2-2d5_2.furst2020.via_counts2020",
+   "row": "yb172+.transition_frequency.2s1_2-2d5_2.furst2020.via_counts2020",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 171Yb+",
+   "cmd": [
+    "transition",
+    "172Yb+",
+    "6S1/2",
+    "5D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
    "id": "yb174+.isotope_shift.2s1_2-2d3_2.yb176.counts2020",
    "row": "yb174+.isotope_shift.2s1_2-2d3_2.yb176.counts2020",
    "class": "isotope_shift",
@@ -399,6 +448,42 @@
    "scale": 1000.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "yb174+.transition_frequency.2s1_2-2d5_2.counts2020",
+   "row": "yb174+.transition_frequency.2s1_2-2d5_2.counts2020",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 171Yb+",
+   "cmd": [
+    "transition",
+    "174Yb+",
+    "6S1/2",
+    "5D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
+  },
+  {
+   "id": "yb176+.transition_frequency.2s1_2-2d5_2.counts2020",
+   "row": "yb176+.transition_frequency.2s1_2-2d5_2.counts2020",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model, centroid isotope shift from 171Yb+",
+   "cmd": [
+    "transition",
+    "176Yb+",
+    "6S1/2",
+    "5D5/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "The absolute frequency and a fitted isotope shift share a source"
   }
  ]
 }

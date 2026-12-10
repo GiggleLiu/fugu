@@ -1,4 +1,4 @@
-83 judged: 16 pass, 65 fail, 2 no answer. 10 shown for information. 46 not yet mapped.
+97 judged: 21 pass, 74 fail, 2 no answer. 10 shown for information. 46 not yet mapped.
 
 ## branching_ratio
 
@@ -24,6 +24,27 @@ N = 3, median r = 12.1153, within 1: 0, within 3: 0, within 10: 1.
 | ca40+.decay_rate.4p_2p3_2-3d_2d3_2.gerritsma2008 | 0.955 x10^6 s^-1 | 0.00600000 | 1.00605 | 0.0510492 | 8.50819 | fail | n/a | n/a |
 | ca40+.decay_rate.4p_2p3_2-3d_2d5_2.gerritsma2008 | 8.48 x10^6 s^-1 | 0.0400000 | 8.96461 | 0.484611 | 12.1153 | fail | n/a | n/a |
 | ca40+.decay_rate.4p_2p3_2-4s_2s1_2.gerritsma2008 | 135 x10^6 s^-1 | 0.400000 | 139.853 | 4.85256 | 12.1314 | fail | n/a | n/a |
+
+## hyperfine_constant
+
+N = 14, median r = 4.27244, within 1: 2 (14.3%), within 3: 5 (35.7%), within 10: 8 (57.1%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ca43+.hyperfine_constant.3d_2d3_2_a.kurth1995 | -48.3 MHz | 1.60000 | -42.8236 | 5.47636 | 3.42272 | fail |  |  |
+| ca43+.hyperfine_constant.3d_2d3_2_a.nortershauser1998 | -47.3 MHz | 0.200000 | -42.8236 | 4.47636 | 22.3818 | fail |  |  |
+| ca43+.hyperfine_constant.3d_2d5_2_a.benhelm2007 | -3.8931 MHz | 0.000200000 | 3.03763 | 6.93073 | 34653.7 | fail |  |  |
+| ca43+.hyperfine_constant.3d_2d5_2_a.nortershauser1998 | -3.8 MHz | 0.600000 | 3.03763 | 6.83763 | 11.3961 | fail |  |  |
+| ca43+.hyperfine_constant.4p_2p1_2_a.goble1990 | -158 MHz | 3.30000 | -148.902 | 9.09761 | 2.75685 | pass |  |  |
+| ca43+.hyperfine_constant.4p_2p1_2_a.kurth1995 | -142 MHz | 8.00000 | -148.902 | -6.90239 | 0.862798 | pass |  |  |
+| ca43+.hyperfine_constant.4p_2p1_2_a.nortershauser1998 | 145.4 MHz | 0.100000 | -148.902 | -294.302 | 2943.02 | fail |  |  |
+| ca43+.hyperfine_constant.4p_2p1_2_a.silverans1991 | -145.5 MHz | 1.00000 | -148.902 | -3.40239 | 3.40239 | fail |  |  |
+| ca43+.hyperfine_constant.4p_2p3_2_a.goble1990 | -29.7 MHz | 1.60000 | -34.3893 | -4.68929 | 2.93080 | pass |  |  |
+| ca43+.hyperfine_constant.4p_2p3_2_a.nortershauser1998 | -31 MHz | 0.200000 | -34.3893 | -3.38929 | 16.9464 | fail |  |  |
+| ca43+.hyperfine_constant.4p_2p3_2_a.silverans1991 | -31.9 MHz | 0.200000 | -34.3893 | -2.48929 | 12.4464 | fail |  |  |
+| ca43+.hyperfine_constant.4s_2s1_2_a.goble1990 | -797.5 MHz | 2.40000 | -809.793 | -12.2932 | 5.12215 | fail |  |  |
+| ca43+.hyperfine_constant.4s_2s1_2_a.kelly1954 | -817 MHz | 15.0000 | -809.793 | 7.20684 | 0.480456 | pass |  |  |
+| ca43+.hyperfine_constant.4s_2s1_2_a.silverans1991 | -805 MHz | 2.00000 | -809.793 | -4.79316 | 2.39658 | pass |  |  |
 
 ## ionization_energy
 
@@ -170,7 +191,7 @@ N = 15, median r = 2.40102e8, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 | branching_ratio | 9 | 8 | 0 |  |
 | decay_rate | 7 | 3 | 0 |  |
 | g_factor | 6 | 4 | 0 |  |
-| hyperfine_constant | 19 | 0 | 0 | 19 rows |
+| hyperfine_constant | 19 | 14 | 0 | 5 rows |
 | hyperfine_splitting | 1 | 0 | 0 | 1 row |
 | ionization_energy | 9 | 6 | 0 |  |
 | isotope_shift | 14 | 11 | 0 |  |
@@ -197,26 +218,12 @@ N = 15, median r = 2.40102e8, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 
 ## Why rows are unavailable
 
-- `ca43+.hyperfine_constant.3d_2d3_2_a.kurth1995`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.3d_2d3_2_a.nortershauser1998`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.3d_2d3_2_b.nortershauser1998`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.3d_2d5_2_a.benhelm2007`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.3d_2d5_2_a.nortershauser1998`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.3d_2d5_2_b.benhelm2007`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.3d_2d5_2_b.nortershauser1998`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.4p_2p1_2_a.goble1990`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.4p_2p1_2_a.kurth1995`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.4p_2p1_2_a.nortershauser1998`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.4p_2p1_2_a.silverans1991`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.4p_2p3_2_a.goble1990`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.4p_2p3_2_a.nortershauser1998`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.4p_2p3_2_a.silverans1991`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.4p_2p3_2_b.nortershauser1998`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.4p_2p3_2_b.silverans1991`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.4s_2s1_2_a.goble1990`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.4s_2s1_2_a.kelly1954`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_constant.4s_2s1_2_a.silverans1991`. Isotope '43Ca+' is outside the fugu catalog
-- `ca43+.hyperfine_splitting.4s_2s1_2.arbes1992`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.3d_2d3_2_b.nortershauser1998`. The electric-quadrupole operator for B is unavailable
+- `ca43+.hyperfine_constant.3d_2d5_2_b.benhelm2007`. The electric-quadrupole operator for B is unavailable
+- `ca43+.hyperfine_constant.3d_2d5_2_b.nortershauser1998`. The electric-quadrupole operator for B is unavailable
+- `ca43+.hyperfine_constant.4p_2p3_2_b.nortershauser1998`. The electric-quadrupole operator for B is unavailable
+- `ca43+.hyperfine_constant.4p_2p3_2_b.silverans1991`. The electric-quadrupole operator for B is unavailable
+- `ca43+.hyperfine_splitting.4s_2s1_2.arbes1992`. This isotope has no level model for hyperfine intervals; hyperfine supplies A
 
 ## No answer reasons
 

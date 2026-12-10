@@ -832,6 +832,12 @@ pub fn render_scorecard(
     let mut notes = Vec::new();
     for (class, mut scores) in classes {
         writeln!(report, "\n## {class}\n").unwrap();
+        if class == "catalog_input" && scores.iter().all(|score| !score.judge) {
+            let mut reasons: Vec<_> = scores.iter().map(|score| score.basis.as_str()).collect();
+            reasons.sort_unstable();
+            reasons.dedup();
+            writeln!(report, "Shown for information because {}.\n", reasons.join(" or ")).unwrap();
+        }
         render_distance_summary(&mut report, &scores);
         report.push_str(
             "| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |\n\
