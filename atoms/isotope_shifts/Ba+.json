@@ -1,0 +1,290 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "Ba+",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 56,
+  "grounds": {
+    "Ba+": "6S1/2"
+  },
+  "rows": [
+    {
+      "species": "Ba+",
+      "id": "ba130+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+      "lower": "6S1/2",
+      "upper": "6P1/2",
+      "iso_a": 138,
+      "iso_b": 130,
+      "mhz": 355.3,
+      "sigma_mhz": 4.4,
+      "value": 355.3,
+      "sigma": 4.4,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(138)"
+    },
+    {
+      "species": "Ba+",
+      "id": "ba132+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+      "lower": "6S1/2",
+      "upper": "6P1/2",
+      "iso_a": 138,
+      "iso_b": 132,
+      "mhz": 278.9,
+      "sigma_mhz": 0.4,
+      "value": 278.9,
+      "sigma": 0.4,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(138)"
+    },
+    {
+      "species": "Ba+",
+      "id": "ba134+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+      "lower": "6S1/2",
+      "upper": "6P1/2",
+      "iso_a": 138,
+      "iso_b": 134,
+      "mhz": 222.6,
+      "sigma_mhz": 0.3,
+      "value": 222.6,
+      "sigma": 0.3,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(138)"
+    },
+    {
+      "species": "Ba+",
+      "id": "ba134+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017",
+      "lower": "5D3/2",
+      "upper": "6P1/2",
+      "iso_a": 138,
+      "iso_b": 134,
+      "mhz": 174.5,
+      "sigma_mhz": 0.8,
+      "value": 174.5,
+      "sigma": 0.8,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(138)"
+    },
+    {
+      "species": "Ba+",
+      "id": "ba135+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+      "lower": "6S1/2",
+      "upper": "6P1/2",
+      "iso_a": 138,
+      "iso_b": 135,
+      "mhz": 348.6,
+      "sigma_mhz": 2.1,
+      "value": 348.6,
+      "sigma": 2.1,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(138)"
+    },
+    {
+      "species": "Ba+",
+      "id": "ba135+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017",
+      "lower": "5D3/2",
+      "upper": "6P1/2",
+      "iso_a": 138,
+      "iso_b": 135,
+      "mhz": 82.7,
+      "sigma_mhz": 0.6,
+      "value": 82.7,
+      "sigma": 0.6,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(138)"
+    },
+    {
+      "species": "Ba+",
+      "id": "ba136+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+      "lower": "6S1/2",
+      "upper": "6P1/2",
+      "iso_a": 138,
+      "iso_b": 136,
+      "mhz": 179.4,
+      "sigma_mhz": 1.8,
+      "value": 179.4,
+      "sigma": 1.8,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(138)"
+    },
+    {
+      "species": "Ba+",
+      "id": "ba136+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017",
+      "lower": "5D3/2",
+      "upper": "6P1/2",
+      "iso_a": 138,
+      "iso_b": 136,
+      "mhz": 68.0,
+      "sigma_mhz": 0.5,
+      "value": 68.0,
+      "sigma": 0.5,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(138)"
+    },
+    {
+      "species": "Ba+",
+      "id": "ba137+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+      "lower": "6S1/2",
+      "upper": "6P1/2",
+      "iso_a": 138,
+      "iso_b": 137,
+      "mhz": 271.1,
+      "sigma_mhz": 1.7,
+      "value": 271.1,
+      "sigma": 1.7,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(138)"
+    },
+    {
+      "species": "Ba+",
+      "id": "ba137+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017",
+      "lower": "5D3/2",
+      "upper": "6P1/2",
+      "iso_a": 138,
+      "iso_b": 137,
+      "mhz": -13.0,
+      "sigma_mhz": 0.4,
+      "value": -13.0,
+      "sigma": 0.4,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(138)"
+    }
+  ],
+  "excluded": {
+    "sign": [
+      {
+        "species": "Ba+",
+        "id": "ba137+.isotope_shift.6s_1_2-6p_1_2.wendt1984.via_sherman2007",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba+",
+        "id": "ba137+.isotope_shift.6s_1_2-6p_3_2.wendt1984.via_sherman2007",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba+",
+        "id": "ba137+.isotope_shift.5d_3_2-6p_1_2.villemoes1993.via_sherman2007",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba+",
+        "id": "ba137+.isotope_shift.5d_3_2-6p_3_2.villemoes1993.via_sherman2007",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba+",
+        "id": "ba137+.isotope_shift.5d_5_2-6p_3_2.villemoes1993.via_sherman2007",
+        "reason": "the source does not state an unambiguous sign and observable"
+      }
+    ]
+  },
+  "fit": {
+    "reference": 138,
+    "grounds": {
+      "Ba+": "6S1/2"
+    },
+    "levels": {
+      "Ba+": {
+        "5D3/2": {
+          "k_mhz_u": -1244174.2413903316,
+          "f_mhz_per_fm2": -5702.594209948235,
+          "sigma_k_mhz_u": 1028165.0829547085,
+          "sigma_f_mhz_per_fm2": 5296.690175660881
+        },
+        "6P1/2": {
+          "k_mhz_u": -139332.3811228712,
+          "f_mhz_per_fm2": -4537.022360378885,
+          "sigma_k_mhz_u": 818012.4467438142,
+          "sigma_f_mhz_per_fm2": 4214.1053155319105
+        },
+        "6S1/2": {
+          "k_mhz_u": 0.0,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": 0.0,
+          "sigma_f_mhz_per_fm2": 0.0
+        }
+      }
+    },
+    "lambda": {
+      "130": 23.31245946365253,
+      "132": 23.332880845195326,
+      "134": 23.348766896729728,
+      "135": 23.322656013842444,
+      "136": 23.361651032156654,
+      "137": 23.34313032611199,
+      "138": 23.40448274828304
+    },
+    "sigma_lambda": {
+      "130": 0.0351161975545853,
+      "132": 0.024851695459024103,
+      "134": 0.01837861433563642,
+      "135": 0.03125525328532736,
+      "136": 0.019621445704858517,
+      "137": 0.03181272634780329,
+      "138": 0.03928115933733948
+    },
+    "chi2": 0.03880403685888841,
+    "chi2_shifts": 0.036939898300588886,
+    "dof": 6,
+    "rows_used": [
+      "ba130+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+      "ba132+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+      "ba134+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+      "ba134+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017",
+      "ba135+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+      "ba135+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017",
+      "ba136+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+      "ba136+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017",
+      "ba137+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017",
+      "ba137+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017"
+    ],
+    "disconnected_levels": {
+      "Ba+": []
+    },
+    "information_only": false
+  },
+  "fit_quality": {
+    "birge_ratio": 0.08041977043290661,
+    "prediction_sigma_scale": 1.0,
+    "statement": "Chi-square 0.038804037, degrees of freedom 6, Birge ratio 0.08041977."
+  },
+  "masses_u": {
+    "130": 129.906326002,
+    "132": 131.905061231,
+    "134": 133.904508249,
+    "135": 134.905688447,
+    "136": 135.9045758,
+    "137": 136.905827207,
+    "138": 137.905247059
+  },
+  "r2_prior_fm2": {
+    "130": [
+      23.312480889999996,
+      0.04538602
+    ],
+    "132": [
+      23.331798090000003,
+      0.045404820000000005
+    ],
+    "134": [
+      23.350156840000004,
+      0.04542268000000001
+    ],
+    "135": [
+      23.32310436,
+      0.04539636
+    ],
+    "136": [
+      23.361755560000002,
+      0.04446728
+    ],
+    "137": [
+      23.342425960000003,
+      0.04541516
+    ],
+    "138": [
+      23.404308839999995,
+      0.04450775999999999
+    ]
+  }
+}

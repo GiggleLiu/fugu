@@ -1,0 +1,300 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "Ca+",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 20,
+  "grounds": {
+    "Ca+": "4S1/2"
+  },
+  "rows": [
+    {
+      "species": "Ca+",
+      "id": "ca42+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015",
+      "lower": "4S1/2",
+      "upper": "4P1/2",
+      "iso_a": 40,
+      "iso_b": 42,
+      "mhz": 425.706,
+      "sigma_mhz": 0.094,
+      "value": 425.706,
+      "sigma": 0.094,
+      "unit": "MHz",
+      "convention": "delta nu^{A,40} of the paper, Table I 'referenced to 40Ca+' (positive = isotope A line above 40Ca+ line)"
+    },
+    {
+      "species": "Ca+",
+      "id": "ca42+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015",
+      "lower": "3D3/2",
+      "upper": "4P1/2",
+      "iso_a": 40,
+      "iso_b": 42,
+      "mhz": -2349.974,
+      "sigma_mhz": 0.099,
+      "value": -2349.974,
+      "sigma": 0.099,
+      "unit": "MHz",
+      "convention": "delta nu^{A,40} of the paper, Table I 'referenced to 40Ca+'"
+    },
+    {
+      "species": "Ca+",
+      "id": "ca44+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015",
+      "lower": "4S1/2",
+      "upper": "4P1/2",
+      "iso_a": 40,
+      "iso_b": 44,
+      "mhz": 849.534,
+      "sigma_mhz": 0.074,
+      "value": 849.534,
+      "sigma": 0.074,
+      "unit": "MHz",
+      "convention": "delta nu^{A,40} of the paper, Table I 'referenced to 40Ca+' (positive = isotope A line above 40Ca+ line)"
+    },
+    {
+      "species": "Ca+",
+      "id": "ca44+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015",
+      "lower": "3D3/2",
+      "upper": "4P1/2",
+      "iso_a": 40,
+      "iso_b": 44,
+      "mhz": -4498.883,
+      "sigma_mhz": 0.08,
+      "value": -4498.883,
+      "sigma": 0.08,
+      "unit": "MHz",
+      "convention": "delta nu^{A,40} of the paper, Table I 'referenced to 40Ca+'"
+    },
+    {
+      "species": "Ca+",
+      "id": "ca48+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015",
+      "lower": "4S1/2",
+      "upper": "4P1/2",
+      "iso_a": 40,
+      "iso_b": 48,
+      "mhz": 1705.389,
+      "sigma_mhz": 0.06,
+      "value": 1705.389,
+      "sigma": 0.06,
+      "unit": "MHz",
+      "convention": "delta nu^{A,40} of the paper, Table I 'referenced to 40Ca+' (positive = isotope A line above 40Ca+ line)"
+    },
+    {
+      "species": "Ca+",
+      "id": "ca48+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015",
+      "lower": "3D3/2",
+      "upper": "4P1/2",
+      "iso_a": 40,
+      "iso_b": 48,
+      "mhz": -8297.769,
+      "sigma_mhz": 0.081,
+      "value": -8297.769,
+      "sigma": 0.081,
+      "unit": "MHz",
+      "convention": "delta nu^{A,40} of the paper, Table I 'referenced to 40Ca+'"
+    },
+    {
+      "species": "Ca+",
+      "id": "ca42+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017",
+      "lower": "4S1/2",
+      "upper": "4P3/2",
+      "iso_a": 40,
+      "iso_b": 42,
+      "mhz": 425.932,
+      "sigma_mhz": 0.071,
+      "value": 425.932,
+      "sigma": 0.071,
+      "unit": "MHz",
+      "convention": "delta nu^{A,40}_{D2}, 'referenced to 40Ca+' (Table 3)"
+    },
+    {
+      "species": "Ca+",
+      "id": "ca44+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017",
+      "lower": "4S1/2",
+      "upper": "4P3/2",
+      "iso_a": 40,
+      "iso_b": 44,
+      "mhz": 850.231,
+      "sigma_mhz": 0.065,
+      "value": 850.231,
+      "sigma": 0.065,
+      "unit": "MHz",
+      "convention": "delta nu^{A,40}_{D2}, 'referenced to 40Ca+' (Table 3)"
+    },
+    {
+      "species": "Ca+",
+      "id": "ca48+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017",
+      "lower": "4S1/2",
+      "upper": "4P3/2",
+      "iso_a": 40,
+      "iso_b": 48,
+      "mhz": 1707.945,
+      "sigma_mhz": 0.067,
+      "value": 1707.945,
+      "sigma": 0.067,
+      "unit": "MHz",
+      "convention": "delta nu^{A,40}_{D2}, 'referenced to 40Ca+' (Table 3)"
+    },
+    {
+      "species": "Ca+",
+      "id": "ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.benhelm2007",
+      "lower": "4S1/2",
+      "upper": "3D5/2",
+      "iso_a": 40,
+      "iso_b": 43,
+      "mhz": 4134.713,
+      "sigma_mhz": 0.005,
+      "value": 4134.713,
+      "sigma": 0.005,
+      "unit": "MHz",
+      "convention": "Delta_iso^{43,40} = nu43 - nu40 (hyperfine-free line centre)"
+    },
+    {
+      "species": "Ca+",
+      "id": "ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.arbes1994",
+      "lower": "4S1/2",
+      "upper": "3D5/2",
+      "iso_a": 40,
+      "iso_b": 43,
+      "mhz": 4129.0,
+      "sigma_mhz": 18.0,
+      "value": 4129,
+      "sigma": 18,
+      "unit": "MHz",
+      "convention": "Delta_iso^{43,40} = nu43 - nu40"
+    }
+  ],
+  "excluded": {
+    "sign": [
+      {
+        "species": "Ca+",
+        "id": "ca42+.isotope_shift.4s_2s1_2-3d_2d5_2.knollmann2019",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca+",
+        "id": "ca44+.isotope_shift.4s_2s1_2-3d_2d5_2.knollmann2019",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca+",
+        "id": "ca48+.isotope_shift.4s_2s1_2-3d_2d5_2.knollmann2019",
+        "reason": "the source does not state an unambiguous sign and observable"
+      }
+    ]
+  },
+  "fit": {
+    "reference": 48,
+    "grounds": {
+      "Ca+": "4S1/2"
+    },
+    "levels": {
+      "Ca+": {
+        "3D3/2": {
+          "k_mhz_u": -2398902.493322204,
+          "f_mhz_per_fm2": -371.84984816988805,
+          "sigma_k_mhz_u": 1660.9490577306824,
+          "sigma_f_mhz_per_fm2": 20.808699133627126
+        },
+        "3D5/2": {
+          "k_mhz_u": -1184550.441752551,
+          "f_mhz_per_fm2": 16600.401989425885,
+          "sigma_k_mhz_u": null,
+          "sigma_f_mhz_per_fm2": null
+        },
+        "4P1/2": {
+          "k_mhz_u": -408823.9405545521,
+          "f_mhz_per_fm2": -283.6289131078731,
+          "sigma_k_mhz_u": 1266.8396719651907,
+          "sigma_f_mhz_per_fm2": 15.871238414890499
+        },
+        "4P3/2": {
+          "k_mhz_u": -409434.8707934243,
+          "f_mhz_per_fm2": -286.0494935255952,
+          "sigma_k_mhz_u": 1277.667750211102,
+          "sigma_f_mhz_per_fm2": 16.006262394976613
+        },
+        "4S1/2": {
+          "k_mhz_u": 0.0,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": 0.0,
+          "sigma_f_mhz_per_fm2": 0.0
+        }
+      }
+    },
+    "lambda": {
+      "40": 12.093284627625895,
+      "42": 12.308176227286223,
+      "43": 12.217821160000017,
+      "44": 12.374538506143276,
+      "46": 12.217122089999998,
+      "48": 12.090388203215083
+    },
+    "sigma_lambda": {
+      "40": 0.012787716218355878,
+      "42": 0.009490413733137682,
+      "43": 0.013282519999999997,
+      "44": 0.011982678812909242,
+      "46": 0.0139812,
+      "48": 0.01384669490201119
+    },
+    "chi2": 0.5252782205473545,
+    "chi2_shifts": 0.5096154305545895,
+    "dof": 4,
+    "rows_used": [
+      "ca42+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015",
+      "ca42+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015",
+      "ca44+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015",
+      "ca44+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015",
+      "ca48+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015",
+      "ca48+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015",
+      "ca42+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017",
+      "ca44+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017",
+      "ca48+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017",
+      "ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.benhelm2007",
+      "ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.arbes1994"
+    ],
+    "disconnected_levels": {
+      "Ca+": []
+    },
+    "information_only": false
+  },
+  "fit_quality": {
+    "birge_ratio": 0.3623804011489013,
+    "prediction_sigma_scale": 1.0,
+    "statement": "Chi-square 0.52527822, degrees of freedom 4, Birge ratio 0.3623804."
+  },
+  "masses_u": {
+    "40": 39.96259085,
+    "42": 41.95861778,
+    "43": 42.958766381,
+    "44": 43.955481489,
+    "46": 45.953687726,
+    "48": 47.952522654
+  },
+  "r2_prior_fm2": {
+    "40": [
+      12.093701759999998,
+      0.01321488
+    ],
+    "42": [
+      12.306765610000001,
+      0.01473402
+    ],
+    "43": [
+      12.21782116,
+      0.01328252
+    ],
+    "44": [
+      12.37562041,
+      0.014775179999999999
+    ],
+    "46": [
+      12.217122089999998,
+      0.0139812
+    ],
+    "48": [
+      12.090224410000001,
+      0.013908400000000001
+    ]
+  }
+}

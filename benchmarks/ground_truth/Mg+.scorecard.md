@@ -1,4 +1,14 @@
-8 judged: 1 pass, 7 fail, 0 no answer. 0 shown for information. 23 not yet mapped.
+8 judged: 1 pass, 7 fail, 0 no answer. 3 shown for information. 20 not yet mapped.
+
+## isotope_shift
+
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| mg26+.isotope_shift.3p1_2-3p3_2.mg24.batteiger2009 | 2.66 MHz | 0.130000 | n/a | n/a | n/a | info |  |  |
+| mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009 | 3084.905 MHz | 0.0930000 | n/a | n/a | n/a | info |  |  |
+| mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009 | 3087.56 MHz | 0.0870000 | n/a | n/a | n/a | info |  |  |
 
 ## radiative_lifetime
 
@@ -29,7 +39,7 @@ N = 7, median r = 4184.04, within 1: 0, within 3: 0, within 10: 0.
 | g_factor | 1 | 0 | 0 |  |
 | hyperfine_constant | 3 | 0 | 0 | 3 rows |
 | hyperfine_splitting | 1 | 0 | 0 | 1 row |
-| isotope_shift | 3 | 0 | 0 |  |
+| isotope_shift | 3 | 3 | 0 |  |
 | lifetime | 4 | 1 | 0 |  |
 | linewidth | 3 | 0 | 0 |  |
 | other:g_factor_ratio | 2 | 0 | 0 |  |
@@ -44,3 +54,9 @@ N = 7, median r = 4184.04, within 1: 0, within 3: 0, within 10: 0.
 - `mg25+.hyperfine_constant.2s1_2.a.itano1981.via_brewer2019`. Isotope '25Mg+' is outside the fugu catalog
 - `mg25+.hyperfine_constant.2s1_2.a.xu2017.via_brewer2019`. Isotope '25Mg+' is outside the fugu catalog
 - `mg25+.hyperfine_splitting.2s1_2.brewer2019`. Isotope '25Mg+' is outside the fugu catalog
+
+## No answer reasons
+
+- `mg26+.isotope_shift.3p1_2-3p3_2.mg24.batteiger2009`. Error: one isotope pair in the fit, so it can only reconstruct retained groups
+- `mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009`. Error: one isotope pair in the fit, so it can only reconstruct retained groups
+- `mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009`. Error: one isotope pair in the fit, so it can only reconstruct retained groups

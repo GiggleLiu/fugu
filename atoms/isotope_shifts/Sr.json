@@ -1,0 +1,781 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "Sr",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 38,
+  "grounds": {
+    "Sr": "5_1S0"
+  },
+  "rows": [
+    {
+      "species": "Sr",
+      "id": "sr84.isotope_shift.5s2_1s0-5s5p_1p1",
+      "lower": "5_1S0",
+      "upper": "5_1P1",
+      "iso_a": 88,
+      "iso_b": 84,
+      "mhz": -275.0,
+      "sigma_mhz": 3.0,
+      "value": -275,
+      "sigma": 3,
+      "unit": "MHz",
+      "convention": "nu(ASr) - nu(88Sr) (table row label, Sec. 5.1)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr86.isotope_shift.5s2_1s0-5s5p_1p1",
+      "lower": "5_1S0",
+      "upper": "5_1P1",
+      "iso_a": 88,
+      "iso_b": 86,
+      "mhz": -126.0,
+      "sigma_mhz": 2.0,
+      "value": -126,
+      "sigma": 2,
+      "unit": "MHz",
+      "convention": "nu(ASr) - nu(88Sr) (table row label, Sec. 5.1)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr87.isotope_shift.5s2_1s0-5s5p_1p1",
+      "lower": "5_1S0",
+      "upper": "5_1P1",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": -47.0,
+      "sigma_mhz": 2.0,
+      "value": -47,
+      "sigma": 2,
+      "unit": "MHz",
+      "convention": "nu(ASr) - nu(88Sr) (table row label); for 87Sr the shift of the hyperfine center-of-gravity frequency (Sec. 5.1, text before Sec. 5.2); no numbered equation"
+    },
+    {
+      "species": "Sr",
+      "id": "sr84.isotope_shift.5s2_1s0-5s5p_3p1",
+      "lower": "5_1S0",
+      "upper": "5_3P1",
+      "iso_a": 88,
+      "iso_b": 84,
+      "mhz": -351.496,
+      "sigma_mhz": 0.005,
+      "value": -351.496,
+      "sigma": 0.005,
+      "unit": "MHz",
+      "convention": "nu(ASr) - nu(88Sr) (table row label, Sec. 5.1)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr86.isotope_shift.5s2_1s0-5s5p_3p1",
+      "lower": "5_1S0",
+      "upper": "5_3P1",
+      "iso_a": 88,
+      "iso_b": 86,
+      "mhz": -163.8174,
+      "sigma_mhz": 0.0002,
+      "value": -163.8174,
+      "sigma": 0.0002,
+      "unit": "MHz",
+      "convention": "nu(ASr) - nu(88Sr) (table row label, Sec. 5.1)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr87.isotope_shift.5s2_1s0-5s5p_3p1",
+      "lower": "5_1S0",
+      "upper": "5_3P1",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": -62.186,
+      "sigma_mhz": 0.012,
+      "value": -62.186,
+      "sigma": 0.012,
+      "unit": "MHz",
+      "convention": "nu(ASr) - nu(88Sr) (table row label); for 87Sr the shift of the hyperfine center-of-gravity frequency (Sec. 5.1, text before Sec. 5.2); no numbered equation"
+    },
+    {
+      "species": "Sr",
+      "id": "sr87.isotope_shift.5s5p_3p0-5s6s_3s1",
+      "lower": "5_3P0",
+      "upper": "6_3S1",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": 7.29,
+      "sigma_mhz": 0.3,
+      "value": 7.29,
+      "sigma": 0.3,
+      "unit": "MHz",
+      "convention": "nu(ASr) - nu(88Sr) (table row label); for 87Sr the shift of the hyperfine center-of-gravity frequency (Sec. 5.1, text before Sec. 5.2); no numbered equation"
+    },
+    {
+      "species": "Sr",
+      "id": "sr87.isotope_shift.5s5p_3p1-5s6s_3s1",
+      "lower": "5_3P1",
+      "upper": "6_3S1",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": 7.29,
+      "sigma_mhz": 0.3,
+      "value": 7.29,
+      "sigma": 0.3,
+      "unit": "MHz",
+      "convention": "nu(ASr) - nu(88Sr) (table row label); for 87Sr the shift of the hyperfine center-of-gravity frequency (Sec. 5.1, text before Sec. 5.2); no numbered equation"
+    },
+    {
+      "species": "Sr",
+      "id": "sr87.isotope_shift.5s5p_3p2-5s6s_3s1",
+      "lower": "5_3P2",
+      "upper": "6_3S1",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": 8.0,
+      "sigma_mhz": 0.3,
+      "value": 8.0,
+      "sigma": 0.3,
+      "unit": "MHz",
+      "convention": "nu(ASr) - nu(88Sr) (table row label); for 87Sr the shift of the hyperfine center-of-gravity frequency (Sec. 5.1, text before Sec. 5.2); no numbered equation"
+    },
+    {
+      "species": "Sr",
+      "id": "sr84.isotope_shift.5s2_1s0-5s5p_3p0",
+      "lower": "5_1S0",
+      "upper": "5_3P0",
+      "iso_a": 88,
+      "iso_b": 84,
+      "mhz": -349.656,
+      "sigma_mhz": 0.01,
+      "value": -349.656,
+      "sigma": 0.01,
+      "unit": "MHz",
+      "convention": "nu(ASr) - nu(88Sr) (table row label, Sec. 5.1)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr86.isotope_shift.5s2_1s0-5s5p_3p0",
+      "lower": "5_1S0",
+      "upper": "5_3P0",
+      "iso_a": 88,
+      "iso_b": 86,
+      "mhz": -162.939,
+      "sigma_mhz": 0.011,
+      "value": -162.939,
+      "sigma": 0.011,
+      "unit": "MHz",
+      "convention": "nu(ASr) - nu(88Sr) (table row label, Sec. 5.1)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr87.isotope_shift.5s2_1s0-5s5p_3p0",
+      "lower": "5_1S0",
+      "upper": "5_3P0",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": -62.188134004,
+      "sigma_mhz": 1e-08,
+      "value": -62.188134004,
+      "sigma": 1e-08,
+      "unit": "MHz",
+      "convention": "nu(ASr) - nu(88Sr) (table row label); for 87Sr the shift of the hyperfine center-of-gravity frequency (Sec. 5.1, text before Sec. 5.2); no numbered equation"
+    },
+    {
+      "species": "Sr",
+      "id": "sr84.isotope_shift.5s5p_3p2-5s5d_3d1",
+      "lower": "5_3P2",
+      "upper": "5_3D1",
+      "iso_a": 84,
+      "iso_b": 88,
+      "mhz": 94.0,
+      "sigma_mhz": 0.2,
+      "value": 94.0,
+      "sigma": 0.2,
+      "unit": "MHz",
+      "convention": "Delta^88_84 = nu(88Sr) - nu(84Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr86.isotope_shift.5s5p_3p2-5s5d_3d1",
+      "lower": "5_3P2",
+      "upper": "5_3D1",
+      "iso_a": 86,
+      "iso_b": 88,
+      "mhz": 48.8,
+      "sigma_mhz": 0.2,
+      "value": 48.8,
+      "sigma": 0.2,
+      "unit": "MHz",
+      "convention": "Delta^88_86 = nu(88Sr) - nu(86Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr87.isotope_shift.5s5p_3p2-5s5d_3d1",
+      "lower": "5_3P2",
+      "upper": "5_3D1",
+      "iso_a": 87,
+      "iso_b": 88,
+      "mhz": 38.0,
+      "sigma_mhz": 2.0,
+      "value": 38,
+      "sigma": 2,
+      "unit": "MHz",
+      "convention": "Delta^88_87 = nu(88Sr) - nu(87Sr) (hyperfine-free centroid)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr84.isotope_shift.5s5p_3p2-5s5d_3d2",
+      "lower": "5_3P2",
+      "upper": "5_3D2",
+      "iso_a": 84,
+      "iso_b": 88,
+      "mhz": 92.8,
+      "sigma_mhz": 0.2,
+      "value": 92.8,
+      "sigma": 0.2,
+      "unit": "MHz",
+      "convention": "Delta^88_84 = nu(88Sr) - nu(84Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr86.isotope_shift.5s5p_3p2-5s5d_3d2",
+      "lower": "5_3P2",
+      "upper": "5_3D2",
+      "iso_a": 86,
+      "iso_b": 88,
+      "mhz": 47.5,
+      "sigma_mhz": 0.2,
+      "value": 47.5,
+      "sigma": 0.2,
+      "unit": "MHz",
+      "convention": "Delta^88_86 = nu(88Sr) - nu(86Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr87.isotope_shift.5s5p_3p2-5s5d_3d2",
+      "lower": "5_3P2",
+      "upper": "5_3D2",
+      "iso_a": 87,
+      "iso_b": 88,
+      "mhz": 17.0,
+      "sigma_mhz": 2.0,
+      "value": 17,
+      "sigma": 2,
+      "unit": "MHz",
+      "convention": "Delta^88_87 = nu(88Sr) - nu(87Sr) (hyperfine-free centroid)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr84.isotope_shift.5s5p_3p2-5s5d_3d3",
+      "lower": "5_3P2",
+      "upper": "5_3D3",
+      "iso_a": 84,
+      "iso_b": 88,
+      "mhz": 91.6,
+      "sigma_mhz": 0.2,
+      "value": 91.6,
+      "sigma": 0.2,
+      "unit": "MHz",
+      "convention": "Delta^88_84 = nu(88Sr) - nu(84Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr86.isotope_shift.5s5p_3p2-5s5d_3d3",
+      "lower": "5_3P2",
+      "upper": "5_3D3",
+      "iso_a": 86,
+      "iso_b": 88,
+      "mhz": 46.6,
+      "sigma_mhz": 0.2,
+      "value": 46.6,
+      "sigma": 0.2,
+      "unit": "MHz",
+      "convention": "Delta^88_86 = nu(88Sr) - nu(86Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr87.isotope_shift.5s5p_3p2-5s5d_3d3",
+      "lower": "5_3P2",
+      "upper": "5_3D3",
+      "iso_a": 87,
+      "iso_b": 88,
+      "mhz": 27.0,
+      "sigma_mhz": 2.0,
+      "value": 27,
+      "sigma": 2,
+      "unit": "MHz",
+      "convention": "Delta^88_87 = nu(88Sr) - nu(87Sr) (hyperfine-free centroid)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr84.isotope_shift.5s5p_3p2-5s6d_3d1",
+      "lower": "5_3P2",
+      "upper": "6_3D1",
+      "iso_a": 84,
+      "iso_b": 88,
+      "mhz": 77.0,
+      "sigma_mhz": 10.0,
+      "value": 77,
+      "sigma": 10,
+      "unit": "MHz",
+      "convention": "Delta^88_84 = nu(88Sr) - nu(84Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr86.isotope_shift.5s5p_3p2-5s6d_3d1",
+      "lower": "5_3P2",
+      "upper": "6_3D1",
+      "iso_a": 86,
+      "iso_b": 88,
+      "mhz": 30.0,
+      "sigma_mhz": 10.0,
+      "value": 30,
+      "sigma": 10,
+      "unit": "MHz",
+      "convention": "Delta^88_86 = nu(88Sr) - nu(86Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr87.isotope_shift.5s5p_3p2-5s6d_3d1",
+      "lower": "5_3P2",
+      "upper": "6_3D1",
+      "iso_a": 87,
+      "iso_b": 88,
+      "mhz": 18.0,
+      "sigma_mhz": 2.0,
+      "value": 18,
+      "sigma": 2,
+      "unit": "MHz",
+      "convention": "Delta^88_87 = nu(88Sr) - nu(87Sr) (hyperfine-free centroid)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr84.isotope_shift.5s5p_3p2-5s6d_3d2",
+      "lower": "5_3P2",
+      "upper": "6_3D2",
+      "iso_a": 84,
+      "iso_b": 88,
+      "mhz": 81.0,
+      "sigma_mhz": 2.0,
+      "value": 81,
+      "sigma": 2,
+      "unit": "MHz",
+      "convention": "Delta^88_84 = nu(88Sr) - nu(84Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr86.isotope_shift.5s5p_3p2-5s6d_3d2",
+      "lower": "5_3P2",
+      "upper": "6_3D2",
+      "iso_a": 86,
+      "iso_b": 88,
+      "mhz": 49.0,
+      "sigma_mhz": 2.0,
+      "value": 49,
+      "sigma": 2,
+      "unit": "MHz",
+      "convention": "Delta^88_86 = nu(88Sr) - nu(86Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr87.isotope_shift.5s5p_3p2-5s6d_3d2",
+      "lower": "5_3P2",
+      "upper": "6_3D2",
+      "iso_a": 87,
+      "iso_b": 88,
+      "mhz": 20.0,
+      "sigma_mhz": 5.0,
+      "value": 20,
+      "sigma": 5,
+      "unit": "MHz",
+      "convention": "Delta^88_87 = nu(88Sr) - nu(87Sr) (hyperfine-free centroid)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr84.isotope_shift.5s5p_3p2-5s6d_3d3",
+      "lower": "5_3P2",
+      "upper": "6_3D3",
+      "iso_a": 84,
+      "iso_b": 88,
+      "mhz": 85.0,
+      "sigma_mhz": 10.0,
+      "value": 85,
+      "sigma": 10,
+      "unit": "MHz",
+      "convention": "Delta^88_84 = nu(88Sr) - nu(84Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr86.isotope_shift.5s5p_3p2-5s6d_3d3",
+      "lower": "5_3P2",
+      "upper": "6_3D3",
+      "iso_a": 86,
+      "iso_b": 88,
+      "mhz": 41.0,
+      "sigma_mhz": 10.0,
+      "value": 41,
+      "sigma": 10,
+      "unit": "MHz",
+      "convention": "Delta^88_86 = nu(88Sr) - nu(86Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr87.isotope_shift.5s5p_3p2-5s6d_3d3",
+      "lower": "5_3P2",
+      "upper": "6_3D3",
+      "iso_a": 87,
+      "iso_b": 88,
+      "mhz": 53.0,
+      "sigma_mhz": 5.0,
+      "value": 53,
+      "sigma": 5,
+      "unit": "MHz",
+      "convention": "Delta^88_87 = nu(88Sr) - nu(87Sr) (hyperfine-free centroid)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr84.isotope_shift.5s5p_3p2-5s4d_3d2",
+      "lower": "5_3P2",
+      "upper": "4_3D2",
+      "iso_a": 84,
+      "iso_b": 88,
+      "mhz": 600.0,
+      "sigma_mhz": 50.0,
+      "value": 600,
+      "sigma": 50,
+      "unit": "MHz",
+      "convention": "Delta^88_84 = nu(88Sr) - nu(84Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr86.isotope_shift.5s5p_3p2-5s4d_3d2",
+      "lower": "5_3P2",
+      "upper": "4_3D2",
+      "iso_a": 86,
+      "iso_b": 88,
+      "mhz": 270.0,
+      "sigma_mhz": 40.0,
+      "value": 270,
+      "sigma": 40,
+      "unit": "MHz",
+      "convention": "Delta^88_86 = nu(88Sr) - nu(86Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr87.isotope_shift.5s5p_3p2-5s4d_3d2",
+      "lower": "5_3P2",
+      "upper": "4_3D2",
+      "iso_a": 87,
+      "iso_b": 88,
+      "mhz": 110.0,
+      "sigma_mhz": 30.0,
+      "value": 110,
+      "sigma": 30,
+      "unit": "MHz",
+      "convention": "Delta^88_87 = nu(88Sr) - nu(87Sr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr84.isotope_shift.5s5p_3p0-5s6d_3d1",
+      "lower": "5_3P0",
+      "upper": "6_3D1",
+      "iso_a": 84,
+      "iso_b": 88,
+      "mhz": 91.052,
+      "sigma_mhz": 0.035,
+      "value": 91.052,
+      "sigma": 0.035,
+      "unit": "MHz",
+      "convention": "isotope shift relative to 88Sr; Table I absolute frequencies give nu(88Sr) - nu(ASr) for the sign"
+    },
+    {
+      "species": "Sr",
+      "id": "sr86.isotope_shift.5s5p_3p0-5s6d_3d1",
+      "lower": "5_3P0",
+      "upper": "6_3D1",
+      "iso_a": 86,
+      "iso_b": 88,
+      "mhz": 54.6,
+      "sigma_mhz": 0.033,
+      "value": 54.6,
+      "sigma": 0.033,
+      "unit": "MHz",
+      "convention": "isotope shift relative to 88Sr; Table I absolute frequencies give nu(88Sr) - nu(ASr) for the sign"
+    },
+    {
+      "species": "Sr",
+      "id": "sr84.isotope_shift.5s4d_1d2-5s8p_1p1",
+      "lower": "4_1D2",
+      "upper": "8_1P1",
+      "iso_a": 84,
+      "iso_b": 88,
+      "mhz": -344.8,
+      "sigma_mhz": 6.6,
+      "value": -344.8,
+      "sigma": 6.6,
+      "unit": "MHz",
+      "convention": "delta nu^(A,88); Table II absolute frequencies show it equals nu(88Sr) - nu(ASr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr86.isotope_shift.5s4d_1d2-5s8p_1p1",
+      "lower": "4_1D2",
+      "upper": "8_1P1",
+      "iso_a": 86,
+      "iso_b": 88,
+      "mhz": -167.0,
+      "sigma_mhz": 6.6,
+      "value": -167.0,
+      "sigma": 6.6,
+      "unit": "MHz",
+      "convention": "delta nu^(A,88); Table II absolute frequencies show it equals nu(88Sr) - nu(ASr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr87.isotope_shift.5s4d_1d2-5s8p_1p1",
+      "lower": "4_1D2",
+      "upper": "8_1P1",
+      "iso_a": 87,
+      "iso_b": 88,
+      "mhz": -83.5,
+      "sigma_mhz": 16.4,
+      "value": -83.5,
+      "sigma": 16.4,
+      "unit": "MHz",
+      "convention": "delta nu^(A,88); Table II absolute frequencies show it equals nu(88Sr) - nu(ASr)"
+    },
+    {
+      "species": "Sr",
+      "id": "sr.isotope_shift.core_5s1_2-5p1_2_86-88.odahara2026",
+      "lower": "Sr+ core 5s1/2 nl",
+      "upper": "Sr+ core 5p1/2 nl",
+      "iso_a": 88,
+      "iso_b": 86,
+      "mhz": -172.0,
+      "sigma_mhz": 16.0,
+      "value": -172,
+      "sigma": 16,
+      "unit": "MHz",
+      "convention": "nu(86) - nu(88) of the ionic-core 5s1/2-5p1/2 transition"
+    },
+    {
+      "species": "Sr",
+      "id": "sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026",
+      "lower": "Sr+ core 5s1/2 nl",
+      "upper": "Sr+ core 5p1/2 nl",
+      "iso_a": 88,
+      "iso_b": 84,
+      "mhz": -387.0,
+      "sigma_mhz": 6.0,
+      "value": -387,
+      "sigma": 6,
+      "unit": "MHz",
+      "convention": "nu(84) - nu(88) of the ionic-core 5s1/2-5p1/2 transition"
+    }
+  ],
+  "excluded": {
+    "eligibility": [
+      {
+        "species": "Sr",
+        "id": "sr87.isotope_shift.5s5p_3p0-5s6d_3d1",
+        "reason": "the hyperfine centroid uses a calculated second-order correction"
+      }
+    ],
+    "sign": [
+      {
+        "species": "Sr",
+        "id": "sr87.isotope_shift.5s2_1s0-5s6s_3s1",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Sr",
+        "id": "sr+.isotope_shift.sr+_5s1_2-5p1_2_86-88.odahara2026_quoted",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Sr",
+        "id": "sr+.isotope_shift.sr+_5s1_2-5p1_2_84-88.odahara2026_quoted",
+        "reason": "the source does not state an unambiguous sign and observable"
+      }
+    ]
+  },
+  "fit": {
+    "reference": 88,
+    "grounds": {
+      "Sr": "5_1S0"
+    },
+    "levels": {
+      "Sr": {
+        "4_3D2": {
+          "k_mhz_u": -1171318.7144025995,
+          "f_mhz_per_fm2": -2531.617524316094,
+          "sigma_k_mhz_u": 628980.5395001565,
+          "sigma_f_mhz_per_fm2": 2558.9204685347895
+        },
+        "5_1P1": {
+          "k_mhz_u": -309130.5031340464,
+          "f_mhz_per_fm2": -816.6503434280312,
+          "sigma_k_mhz_u": 179282.20350363324,
+          "sigma_f_mhz_per_fm2": 704.7400420069961
+        },
+        "5_1S0": {
+          "k_mhz_u": 0.0,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": 0.0,
+          "sigma_f_mhz_per_fm2": 0.0
+        },
+        "5_3D1": {
+          "k_mhz_u": -691358.5782075138,
+          "f_mhz_per_fm2": -686.9738448029857,
+          "sigma_k_mhz_u": 150162.90678347315,
+          "sigma_f_mhz_per_fm2": 596.3031240028673
+        },
+        "5_3D2": {
+          "k_mhz_u": -651866.8441449617,
+          "f_mhz_per_fm2": -842.8277153673636,
+          "sigma_k_mhz_u": 184119.59201457453,
+          "sigma_f_mhz_per_fm2": 728.2220718613689
+        },
+        "5_3D3": {
+          "k_mhz_u": -650468.9367267737,
+          "f_mhz_per_fm2": -838.5321071217652,
+          "sigma_k_mhz_u": 183183.43659215333,
+          "sigma_f_mhz_per_fm2": 724.5787710600069
+        },
+        "5_3P0": {
+          "k_mhz_u": -421759.31876747985,
+          "f_mhz_per_fm2": -928.5559420841018,
+          "sigma_k_mhz_u": 202605.4769610703,
+          "sigma_f_mhz_per_fm2": 794.9053508230252
+        },
+        "5_3P1": {
+          "k_mhz_u": -421056.2292784986,
+          "f_mhz_per_fm2": -945.8746200279724,
+          "sigma_k_mhz_u": 206384.34187973046,
+          "sigma_f_mhz_per_fm2": 809.7314214510392
+        },
+        "5_3P2": {
+          "k_mhz_u": -427655.4582285886,
+          "f_mhz_per_fm2": -1060.292151458704,
+          "sigma_k_mhz_u": 231445.69137551193,
+          "sigma_f_mhz_per_fm2": 912.6619641484853
+        },
+        "6_3D1": {
+          "k_mhz_u": -882919.1993578374,
+          "f_mhz_per_fm2": 284.2951182599816,
+          "sigma_k_mhz_u": 62040.60486768528,
+          "sigma_f_mhz_per_fm2": 243.4172454537507
+        },
+        "6_3D2": {
+          "k_mhz_u": -687657.7288859611,
+          "f_mhz_per_fm2": -618.2701909624341,
+          "sigma_k_mhz_u": 140785.58978968576,
+          "sigma_f_mhz_per_fm2": 563.7223313618766
+        },
+        "6_3D3": {
+          "k_mhz_u": -908241.8179125033,
+          "f_mhz_per_fm2": 310.18553265977084,
+          "sigma_k_mhz_u": 84861.93798723507,
+          "sigma_f_mhz_per_fm2": 366.04502888863
+        },
+        "6_3S1": {
+          "k_mhz_u": -211841.01773995574,
+          "f_mhz_per_fm2": -3582.207788441996,
+          "sigma_k_mhz_u": null,
+          "sigma_f_mhz_per_fm2": null
+        }
+      }
+    },
+    "lambda": {
+      "84": 17.97306363003986,
+      "86": 17.89787902362718,
+      "87": 17.850077147789936,
+      "88": 17.842363351778523
+    },
+    "sigma_lambda": {
+      "84": 0.01854736662504844,
+      "86": 0.009006346644645436,
+      "87": 0.01540773507145891,
+      "88": 0.014937667372961929
+    },
+    "chi2": 422.9265785310435,
+    "chi2_shifts": 422.92224209355015,
+    "dof": 13,
+    "rows_used": [
+      "sr84.isotope_shift.5s2_1s0-5s5p_1p1",
+      "sr86.isotope_shift.5s2_1s0-5s5p_1p1",
+      "sr87.isotope_shift.5s2_1s0-5s5p_1p1",
+      "sr84.isotope_shift.5s2_1s0-5s5p_3p1",
+      "sr86.isotope_shift.5s2_1s0-5s5p_3p1",
+      "sr87.isotope_shift.5s2_1s0-5s5p_3p1",
+      "sr87.isotope_shift.5s5p_3p0-5s6s_3s1",
+      "sr87.isotope_shift.5s5p_3p1-5s6s_3s1",
+      "sr87.isotope_shift.5s5p_3p2-5s6s_3s1",
+      "sr84.isotope_shift.5s2_1s0-5s5p_3p0",
+      "sr86.isotope_shift.5s2_1s0-5s5p_3p0",
+      "sr87.isotope_shift.5s2_1s0-5s5p_3p0",
+      "sr84.isotope_shift.5s5p_3p2-5s5d_3d1",
+      "sr86.isotope_shift.5s5p_3p2-5s5d_3d1",
+      "sr87.isotope_shift.5s5p_3p2-5s5d_3d1",
+      "sr84.isotope_shift.5s5p_3p2-5s5d_3d2",
+      "sr86.isotope_shift.5s5p_3p2-5s5d_3d2",
+      "sr87.isotope_shift.5s5p_3p2-5s5d_3d2",
+      "sr84.isotope_shift.5s5p_3p2-5s5d_3d3",
+      "sr86.isotope_shift.5s5p_3p2-5s5d_3d3",
+      "sr87.isotope_shift.5s5p_3p2-5s5d_3d3",
+      "sr84.isotope_shift.5s5p_3p2-5s6d_3d1",
+      "sr86.isotope_shift.5s5p_3p2-5s6d_3d1",
+      "sr87.isotope_shift.5s5p_3p2-5s6d_3d1",
+      "sr84.isotope_shift.5s5p_3p2-5s6d_3d2",
+      "sr86.isotope_shift.5s5p_3p2-5s6d_3d2",
+      "sr87.isotope_shift.5s5p_3p2-5s6d_3d2",
+      "sr84.isotope_shift.5s5p_3p2-5s6d_3d3",
+      "sr86.isotope_shift.5s5p_3p2-5s6d_3d3",
+      "sr87.isotope_shift.5s5p_3p2-5s6d_3d3",
+      "sr84.isotope_shift.5s5p_3p2-5s4d_3d2",
+      "sr86.isotope_shift.5s5p_3p2-5s4d_3d2",
+      "sr87.isotope_shift.5s5p_3p2-5s4d_3d2",
+      "sr84.isotope_shift.5s5p_3p0-5s6d_3d1",
+      "sr86.isotope_shift.5s5p_3p0-5s6d_3d1",
+      "sr84.isotope_shift.5s4d_1d2-5s8p_1p1",
+      "sr86.isotope_shift.5s4d_1d2-5s8p_1p1",
+      "sr87.isotope_shift.5s4d_1d2-5s8p_1p1",
+      "sr.isotope_shift.core_5s1_2-5p1_2_86-88.odahara2026",
+      "sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026"
+    ],
+    "disconnected_levels": {
+      "Sr": [
+        "4_1D2",
+        "8_1P1",
+        "Sr+ core 5p1/2 nl",
+        "Sr+ core 5s1/2 nl"
+      ]
+    },
+    "information_only": false
+  },
+  "fit_quality": {
+    "birge_ratio": 5.703754354208918,
+    "prediction_sigma_scale": 5.703754354208918,
+    "statement": "Chi-square 422.92658, degrees of freedom 13, Birge ratio 5.7037544. Prediction uncertainties are multiplied by the Birge ratio."
+  },
+  "masses_u": {
+    "84": 83.913419118,
+    "86": 85.90926072473,
+    "87": 86.90887749454,
+    "88": 87.905612253
+  },
+  "r2_prior_fm2": {
+    "84": [
+      17.97251236,
+      0.02034912
+    ],
+    "86": [
+      17.898822489999997,
+      0.016922799999999998
+    ],
+    "87": [
+      17.84978001,
+      0.01605462
+    ],
+    "88": [
+      17.842176000000002,
+      0.0152064
+    ]
+  }
+}

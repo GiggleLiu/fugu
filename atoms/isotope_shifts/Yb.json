@@ -1,0 +1,1473 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "Yb",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 70,
+  "grounds": {
+    "Yb": "6_1S0"
+  },
+  "rows": [
+    {
+      "species": "Yb",
+      "id": "yb176.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 176,
+      "mhz": -508.89,
+      "sigma_mhz": 0.09,
+      "value": -508.89,
+      "sigma": 0.09,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb176.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 176,
+      "mhz": -509.31,
+      "sigma_mhz": 0.05,
+      "value": -509.31,
+      "sigma": 0.05,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 172,
+      "mhz": 531.11,
+      "sigma_mhz": 0.09,
+      "value": 531.11,
+      "sigma": 0.09,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 172,
+      "mhz": 533.309,
+      "sigma_mhz": 0.053,
+      "value": 533.309,
+      "sigma": 0.053,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 170,
+      "mhz": 1190.36,
+      "sigma_mhz": 0.49,
+      "value": 1190.36,
+      "sigma": 0.49,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 170,
+      "mhz": 1192.393,
+      "sigma_mhz": 0.055,
+      "value": 1192.393,
+      "sigma": 0.055,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 170,
+      "mhz": 1172.5,
+      "sigma_mhz": 5.7,
+      "value": 1172.5,
+      "sigma": 5.7,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb168.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 168,
+      "mhz": 1888.8,
+      "sigma_mhz": 0.11,
+      "value": 1888.8,
+      "sigma": 0.11,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb168.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 168,
+      "mhz": 1887.4,
+      "sigma_mhz": 0.05,
+      "value": 1887.4,
+      "sigma": 0.05,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb168.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 168,
+      "mhz": 1870.2,
+      "sigma_mhz": 5.2,
+      "value": 1870.2,
+      "sigma": 5.2,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb176.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 176,
+      "mhz": -507.2,
+      "sigma_mhz": 2.5,
+      "value": -507.2,
+      "sigma": 2.5,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb176.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 176,
+      "mhz": -509.4,
+      "sigma_mhz": 4.0,
+      "value": -509.4,
+      "sigma": 4.0,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 172,
+      "mhz": 527.8,
+      "sigma_mhz": 2.8,
+      "value": 527.8,
+      "sigma": 2.8,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 172,
+      "mhz": 529.9,
+      "sigma_mhz": 4.0,
+      "value": 529.9,
+      "sigma": 4.0,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 170,
+      "mhz": 1175.7,
+      "sigma_mhz": 8.1,
+      "value": 1175.7,
+      "sigma": 8.1,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.kleinert2016",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 170,
+      "mhz": 1195.0,
+      "sigma_mhz": 10.8,
+      "value": 1195.0,
+      "sigma": 10.8,
+      "unit": "MHz",
+      "convention": "isotope shift nu(A) - nu(174Yb) of the line component; for odd isotopes the shift of the named hyperfine component F' of 6s6p 1P1, not the centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb176.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 176,
+      "mhz": -509.98,
+      "sigma_mhz": 0.75,
+      "value": -509.98,
+      "sigma": 0.75,
+      "unit": "MHz",
+      "convention": "isotope shift from the 174Yb transition, nu(A) - nu(174Yb); odd isotopes: named hyperfine component F' of 6s6p 1P1, or centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 172,
+      "mhz": 533.9,
+      "sigma_mhz": 0.7,
+      "value": 533.9,
+      "sigma": 0.7,
+      "unit": "MHz",
+      "convention": "isotope shift from the 174Yb transition, nu(A) - nu(174Yb); odd isotopes: named hyperfine component F' of 6s6p 1P1, or centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 170,
+      "mhz": 1192.48,
+      "sigma_mhz": 0.9,
+      "value": 1192.48,
+      "sigma": 0.9,
+      "unit": "MHz",
+      "convention": "isotope shift from the 174Yb transition, nu(A) - nu(174Yb); odd isotopes: named hyperfine component F' of 6s6p 1P1, or centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb168.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 168,
+      "mhz": 1886.57,
+      "sigma_mhz": 1.0,
+      "value": 1886.57,
+      "sigma": 1.0,
+      "unit": "MHz",
+      "convention": "isotope shift from the 174Yb transition, nu(A) - nu(174Yb); odd isotopes: named hyperfine component F' of 6s6p 1P1, or centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb173c.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 173,
+      "mhz": 291.61,
+      "sigma_mhz": 0.351,
+      "value": 291.61,
+      "sigma": 0.351,
+      "unit": "MHz",
+      "convention": "isotope shift from the 174Yb transition, nu(A) - nu(174Yb); odd isotopes: named hyperfine component F' of 6s6p 1P1, or centroid; this row: hyperfine centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb171c.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 171,
+      "mhz": 939.78,
+      "sigma_mhz": 0.541,
+      "value": 939.78,
+      "sigma": 0.541,
+      "unit": "MHz",
+      "convention": "isotope shift from the 174Yb transition, nu(A) - nu(174Yb); odd isotopes: named hyperfine component F' of 6s6p 1P1, or centroid; this row: hyperfine centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb171c.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.banerjee2003",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 171,
+      "mhz": 938.8,
+      "sigma_mhz": 4.2,
+      "value": 938.8,
+      "sigma": 4.2,
+      "unit": "MHz",
+      "convention": "isotope shift from the 174Yb transition, nu(A) - nu(174Yb); odd isotopes: named hyperfine component F' of 6s6p 1P1, or centroid; this row: hyperfine centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb171c.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.banerjee2003",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 171,
+      "mhz": 935.0,
+      "sigma_mhz": 3.3,
+      "value": 935.0,
+      "sigma": 3.3,
+      "unit": "MHz",
+      "convention": "isotope shift from the 174Yb transition, nu(A) - nu(174Yb); odd isotopes: named hyperfine component F' of 6s6p 1P1, or centroid; this row: hyperfine centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb171c.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.banerjee2003",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 171,
+      "mhz": 943.7,
+      "sigma_mhz": 7.0,
+      "value": 943.7,
+      "sigma": 7.0,
+      "unit": "MHz",
+      "convention": "isotope shift from the 174Yb transition, nu(A) - nu(174Yb); odd isotopes: named hyperfine component F' of 6s6p 1P1, or centroid; this row: hyperfine centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb173c.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.banerjee2003",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 174,
+      "iso_b": 173,
+      "mhz": 291.2,
+      "sigma_mhz": 10.0,
+      "value": 291.2,
+      "sigma": 10.0,
+      "unit": "MHz",
+      "convention": "isotope shift from the 174Yb transition, nu(A) - nu(174Yb); odd isotopes: named hyperfine component F' of 6s6p 1P1, or centroid; this row: hyperfine centroid"
+    },
+    {
+      "species": "Yb",
+      "id": "yb174.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 174,
+      "mhz": 954.734,
+      "sigma_mhz": 0.031,
+      "value": 954.734,
+      "sigma": 0.031,
+      "unit": "MHz",
+      "convention": "shift from 176Yb, nu(line) - nu(176Yb), of the named hyperfine line (F -> F') for odd isotopes"
+    },
+    {
+      "species": "Yb",
+      "id": "yb174.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 174,
+      "mhz": 954.832,
+      "sigma_mhz": 0.06,
+      "value": 954.832,
+      "sigma": 0.06,
+      "unit": "MHz",
+      "convention": "shift from 176Yb, nu(line) - nu(176Yb), of the named hyperfine line (F -> F') for odd isotopes"
+    },
+    {
+      "species": "Yb",
+      "id": "yb174.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 174,
+      "mhz": 954.2,
+      "sigma_mhz": 0.9,
+      "value": 954.2,
+      "sigma": 0.9,
+      "unit": "MHz",
+      "convention": "shift from 176Yb, nu(line) - nu(176Yb), of the named hyperfine line (F -> F') for odd isotopes"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 172,
+      "mhz": 1955.526,
+      "sigma_mhz": 0.036,
+      "value": 1955.526,
+      "sigma": 0.036,
+      "unit": "MHz",
+      "convention": "shift from 176Yb, nu(line) - nu(176Yb), of the named hyperfine line (F -> F') for odd isotopes"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 172,
+      "mhz": 1954.852,
+      "sigma_mhz": 0.06,
+      "value": 1954.852,
+      "sigma": 0.06,
+      "unit": "MHz",
+      "convention": "shift from 176Yb, nu(line) - nu(176Yb), of the named hyperfine line (F -> F') for odd isotopes"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 172,
+      "mhz": 1954.8,
+      "sigma_mhz": 1.6,
+      "value": 1954.8,
+      "sigma": 1.6,
+      "unit": "MHz",
+      "convention": "shift from 176Yb, nu(line) - nu(176Yb), of the named hyperfine line (F -> F') for odd isotopes"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 170,
+      "mhz": 3241.342,
+      "sigma_mhz": 0.043,
+      "value": 3241.342,
+      "sigma": 0.043,
+      "unit": "MHz",
+      "convention": "shift from 176Yb, nu(line) - nu(176Yb), of the named hyperfine line (F -> F') for odd isotopes"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 170,
+      "mhz": 3241.177,
+      "sigma_mhz": 0.06,
+      "value": 3241.177,
+      "sigma": 0.06,
+      "unit": "MHz",
+      "convention": "shift from 176Yb, nu(line) - nu(176Yb), of the named hyperfine line (F -> F') for odd isotopes"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 170,
+      "mhz": 3241.5,
+      "sigma_mhz": 2.8,
+      "value": 3241.5,
+      "sigma": 2.8,
+      "unit": "MHz",
+      "convention": "shift from 176Yb, nu(line) - nu(176Yb), of the named hyperfine line (F -> F') for odd isotopes"
+    },
+    {
+      "species": "Yb",
+      "id": "yb168.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 168,
+      "mhz": 4609.96,
+      "sigma_mhz": 0.08,
+      "value": 4609.96,
+      "sigma": 0.08,
+      "unit": "MHz",
+      "convention": "shift from 176Yb, nu(line) - nu(176Yb), of the named hyperfine line (F -> F') for odd isotopes"
+    },
+    {
+      "species": "Yb",
+      "id": "yb168.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 168,
+      "mhz": 4611.9,
+      "sigma_mhz": 4.4,
+      "value": 4611.9,
+      "sigma": 4.4,
+      "unit": "MHz",
+      "convention": "shift from 176Yb, nu(line) - nu(176Yb), of the named hyperfine line (F -> F') for odd isotopes"
+    },
+    {
+      "species": "Yb",
+      "id": "yb171.isotope_shift.6s2_1s0-6s6p_3p1.cg.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 171,
+      "mhz": 2781.369,
+      "sigma_mhz": 0.066,
+      "value": 2781.369,
+      "sigma": 0.066,
+      "unit": "MHz",
+      "convention": "center of gravity of the 171Yb hyperfine lines relative to 176Yb, nu(171 c.g.) - nu(176)"
+    },
+    {
+      "species": "Yb",
+      "id": "yb173.isotope_shift.6s2_1s0-6s6p_3p1.cg.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 173,
+      "mhz": 1511.129,
+      "sigma_mhz": 0.088,
+      "value": 1511.129,
+      "sigma": 0.088,
+      "unit": "MHz",
+      "convention": "center of gravity relative to 176Yb"
+    },
+    {
+      "species": "Yb",
+      "id": "yb171.isotope_shift.6s2_1s0-6s6p_3p1.cg.pandey2009.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 171,
+      "mhz": 2780.55,
+      "sigma_mhz": 0.056,
+      "value": 2780.55,
+      "sigma": 0.056,
+      "unit": "MHz",
+      "convention": "center of gravity relative to 176Yb"
+    },
+    {
+      "species": "Yb",
+      "id": "yb173.isotope_shift.6s2_1s0-6s6p_3p1.cg.pandey2009.atkinson2019",
+      "lower": "6_1S0",
+      "upper": "6_3P1",
+      "iso_a": 176,
+      "iso_b": 173,
+      "mhz": 1510.607,
+      "sigma_mhz": 0.039,
+      "value": 1510.607,
+      "sigma": 0.039,
+      "unit": "MHz",
+      "convention": "center of gravity relative to 176Yb"
+    },
+    {
+      "species": "Yb",
+      "id": "yb168-170.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
+      "lower": "6_1S0",
+      "upper": "5_1D2",
+      "iso_a": 170,
+      "iso_b": 168,
+      "mhz": 1781.78536,
+      "sigma_mhz": 0.00071,
+      "value": 1781785.36,
+      "sigma": 0.71,
+      "unit": "kHz",
+      "convention": "delta nu^{AA'} = nu_A - nu_A' for pair (A-A'); pair 168Yb minus 170Yb"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170-172.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
+      "lower": "6_1S0",
+      "upper": "5_1D2",
+      "iso_a": 172,
+      "iso_b": 170,
+      "mhz": 1672.02151,
+      "sigma_mhz": 0.0003,
+      "value": 1672021.51,
+      "sigma": 0.3,
+      "unit": "kHz",
+      "convention": "delta nu^{AA'} = nu_A - nu_A' for pair (A-A'); pair 170Yb minus 172Yb"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172-174.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
+      "lower": "6_1S0",
+      "upper": "5_1D2",
+      "iso_a": 174,
+      "iso_b": 172,
+      "mhz": 1294.45444,
+      "sigma_mhz": 0.00024,
+      "value": 1294454.44,
+      "sigma": 0.24,
+      "unit": "kHz",
+      "convention": "delta nu^{AA'} = nu_A - nu_A' for pair (A-A'); pair 172Yb minus 174Yb"
+    },
+    {
+      "species": "Yb",
+      "id": "yb174-176.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
+      "lower": "6_1S0",
+      "upper": "5_1D2",
+      "iso_a": 176,
+      "iso_b": 174,
+      "mhz": 1233.94219,
+      "sigma_mhz": 0.00031,
+      "value": 1233942.19,
+      "sigma": 0.31,
+      "unit": "kHz",
+      "convention": "delta nu^{AA'} = nu_A - nu_A' for pair (A-A'); pair 174Yb minus 176Yb"
+    },
+    {
+      "species": "Yb",
+      "id": "yb168-172.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
+      "lower": "6_1S0",
+      "upper": "5_1D2",
+      "iso_a": 172,
+      "iso_b": 168,
+      "mhz": 3453.8052700000003,
+      "sigma_mhz": 0.00083,
+      "value": 3453805.27,
+      "sigma": 0.83,
+      "unit": "kHz",
+      "convention": "delta nu^{AA'} = nu_A - nu_A' for pair (A-A'); pair 168Yb minus 172Yb"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172-176.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
+      "lower": "6_1S0",
+      "upper": "5_1D2",
+      "iso_a": 176,
+      "iso_b": 172,
+      "mhz": 2528.3965,
+      "sigma_mhz": 0.00034,
+      "value": 2528396.5,
+      "sigma": 0.34,
+      "unit": "kHz",
+      "convention": "delta nu^{AA'} = nu_A - nu_A' for pair (A-A'); pair 172Yb minus 176Yb"
+    },
+    {
+      "species": "Yb",
+      "id": "yb168-170.isotope_shift.6s2_1s0-6s6p_3p0.ono2022",
+      "lower": "6_1S0",
+      "upper": "6_3P0",
+      "iso_a": 170,
+      "iso_b": 168,
+      "mhz": 1358.4844762,
+      "sigma_mhz": 2.2e-06,
+      "value": 1358484476.2,
+      "sigma": 2.2,
+      "unit": "Hz",
+      "convention": "nu^{A'A} = nu(A') - nu(A) for isotope pair (A', A); pair 168Yb minus 170Yb"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022",
+      "lower": "6_1S0",
+      "upper": "6_3P0",
+      "iso_a": 174,
+      "iso_b": 170,
+      "mhz": 2268.4865925999998,
+      "sigma_mhz": 1.8999999999999998e-06,
+      "value": 2268486592.6,
+      "sigma": 1.9,
+      "unit": "Hz",
+      "convention": "nu^{A'A} = nu(A') - nu(A) for isotope pair (A', A); pair 170Yb minus 174Yb"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022",
+      "lower": "6_1S0",
+      "upper": "6_3P0",
+      "iso_a": 174,
+      "iso_b": 172,
+      "mhz": 992.7145866,
+      "sigma_mhz": 2.1e-06,
+      "value": 992714586.6,
+      "sigma": 2.1,
+      "unit": "Hz",
+      "convention": "nu^{A'A} = nu(A') - nu(A) for isotope pair (A', A); pair 172Yb minus 174Yb"
+    },
+    {
+      "species": "Yb",
+      "id": "yb174-176.isotope_shift.6s2_1s0-6s6p_3p0.ono2022",
+      "lower": "6_1S0",
+      "upper": "6_3P0",
+      "iso_a": 176,
+      "iso_b": 174,
+      "mhz": 946.9217749,
+      "sigma_mhz": 2.8999999999999998e-06,
+      "value": 946921774.9,
+      "sigma": 2.9,
+      "unit": "Hz",
+      "convention": "nu^{A'A} = nu(A') - nu(A) for isotope pair (A', A); pair 174Yb minus 176Yb"
+    },
+    {
+      "species": "Yb",
+      "id": "yb171-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022",
+      "lower": "6_1S0",
+      "upper": "6_3P0",
+      "iso_a": 174,
+      "iso_b": 171,
+      "mhz": 1811.2816467,
+      "sigma_mhz": 2.2999999999999996e-06,
+      "value": 1811281646.7,
+      "sigma": 2.3,
+      "unit": "Hz",
+      "convention": "nu^{A'A} = nu(A') - nu(A) for isotope pair (A', A); pair 171Yb minus 174Yb"
+    },
+    {
+      "species": "Yb",
+      "id": "yb171-174.isotope_shift.6s2_1s0-6s6p_3p0.poli2008cipm.ono2022",
+      "lower": "6_1S0",
+      "upper": "6_3P0",
+      "iso_a": 174,
+      "iso_b": 171,
+      "mhz": 1811.2816458,
+      "sigma_mhz": 9e-07,
+      "value": 1811281645.8,
+      "sigma": 0.9,
+      "unit": "Hz",
+      "convention": "nu^{A'A} = nu(A') - nu(A) for isotope pair (A', A)"
+    },
+    {
+      "species": "Yb",
+      "id": "yb168-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024",
+      "lower": "6_1S0",
+      "upper": "4f13 5d6s2 (J = 2)",
+      "iso_a": 176,
+      "iso_b": 168,
+      "mhz": -5680.383,
+      "sigma_mhz": 0.025,
+      "value": -5680383,
+      "sigma": 25,
+      "unit": "kHz",
+      "convention": "nu_431^(A176) = nu(A) - nu(176Yb); odd isotopes: center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024",
+      "lower": "6_1S0",
+      "upper": "4f13 5d6s2 (J = 2)",
+      "iso_a": 176,
+      "iso_b": 170,
+      "mhz": -3926.431,
+      "sigma_mhz": 0.026000000000000002,
+      "value": -3926431,
+      "sigma": 26,
+      "unit": "kHz",
+      "convention": "nu_431^(A176) = nu(A) - nu(176Yb); odd isotopes: center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb171-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024",
+      "lower": "6_1S0",
+      "upper": "4f13 5d6s2 (J = 2)",
+      "iso_a": 176,
+      "iso_b": 171,
+      "mhz": -3406.789,
+      "sigma_mhz": 0.03,
+      "value": -3406789,
+      "sigma": 30,
+      "unit": "kHz",
+      "convention": "nu_431^(A176) = nu(A) - nu(176Yb); odd isotopes: center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024",
+      "lower": "6_1S0",
+      "upper": "4f13 5d6s2 (J = 2)",
+      "iso_a": 176,
+      "iso_b": 172,
+      "mhz": -2296.4030000000002,
+      "sigma_mhz": 0.025,
+      "value": -2296403,
+      "sigma": 25,
+      "unit": "kHz",
+      "convention": "nu_431^(A176) = nu(A) - nu(176Yb); odd isotopes: center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb173-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024",
+      "lower": "6_1S0",
+      "upper": "4f13 5d6s2 (J = 2)",
+      "iso_a": 176,
+      "iso_b": 173,
+      "mhz": -1797.8020000000001,
+      "sigma_mhz": 0.026000000000000002,
+      "value": -1797802,
+      "sigma": 26,
+      "unit": "kHz",
+      "convention": "nu_431^(A176) = nu(A) - nu(176Yb); odd isotopes: center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb174-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024",
+      "lower": "6_1S0",
+      "upper": "4f13 5d6s2 (J = 2)",
+      "iso_a": 176,
+      "iso_b": 174,
+      "mhz": -1115.787,
+      "sigma_mhz": 0.025,
+      "value": -1115787,
+      "sigma": 25,
+      "unit": "kHz",
+      "convention": "nu_431^(A176) = nu(A) - nu(176Yb); odd isotopes: center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "5_3D1",
+      "iso_a": 174,
+      "iso_b": 170,
+      "mhz": 2542.0,
+      "sigma_mhz": 12.0,
+      "value": 2542,
+      "sigma": 12,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb171.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "5_3D1",
+      "iso_a": 174,
+      "iso_b": 171,
+      "mhz": 2038.9,
+      "sigma_mhz": 1.2,
+      "value": 2038.9,
+      "sigma": 1.2,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "5_3D1",
+      "iso_a": 174,
+      "iso_b": 172,
+      "mhz": 1112.0,
+      "sigma_mhz": 8.0,
+      "value": 1112,
+      "sigma": 8,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb173.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "5_3D1",
+      "iso_a": 174,
+      "iso_b": 173,
+      "mhz": 619.4,
+      "sigma_mhz": 0.8,
+      "value": 619.4,
+      "sigma": 0.8,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb176.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "5_3D1",
+      "iso_a": 174,
+      "iso_b": 176,
+      "mhz": -1063.0,
+      "sigma_mhz": 6.0,
+      "value": -1063,
+      "sigma": 6,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "5_3D2",
+      "iso_a": 174,
+      "iso_b": 170,
+      "mhz": 2531.0,
+      "sigma_mhz": 5.0,
+      "value": 2531,
+      "sigma": 5,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb171.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "5_3D2",
+      "iso_a": 174,
+      "iso_b": 171,
+      "mhz": 2019.0,
+      "sigma_mhz": 6.0,
+      "value": 2019,
+      "sigma": 6,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "5_3D2",
+      "iso_a": 174,
+      "iso_b": 172,
+      "mhz": 1100.0,
+      "sigma_mhz": 4.0,
+      "value": 1100,
+      "sigma": 4,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb173.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "5_3D2",
+      "iso_a": 174,
+      "iso_b": 173,
+      "mhz": 609.0,
+      "sigma_mhz": 6.0,
+      "value": 609,
+      "sigma": 6,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb176.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "5_3D2",
+      "iso_a": 174,
+      "iso_b": 176,
+      "mhz": -1059.0,
+      "sigma_mhz": 11.0,
+      "value": -1059,
+      "sigma": 11,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb168.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "7_3S1",
+      "iso_a": 174,
+      "iso_b": 168,
+      "mhz": 2100.0,
+      "sigma_mhz": 8.0,
+      "value": 2100,
+      "sigma": 8,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb170.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "7_3S1",
+      "iso_a": 174,
+      "iso_b": 170,
+      "mhz": 1321.2,
+      "sigma_mhz": 0.1,
+      "value": 1321.2,
+      "sigma": 0.1,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb171.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "7_3S1",
+      "iso_a": 174,
+      "iso_b": 171,
+      "mhz": 1057.34,
+      "sigma_mhz": 0.15,
+      "value": 1057.34,
+      "sigma": 0.15,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb172.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "7_3S1",
+      "iso_a": 174,
+      "iso_b": 172,
+      "mhz": 579.0,
+      "sigma_mhz": 1.9,
+      "value": 579.0,
+      "sigma": 1.9,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb173.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "7_3S1",
+      "iso_a": 174,
+      "iso_b": 173,
+      "mhz": 320.97,
+      "sigma_mhz": 0.12,
+      "value": 320.97,
+      "sigma": 0.12,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    },
+    {
+      "species": "Yb",
+      "id": "yb176.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025",
+      "lower": "6_1S0",
+      "upper": "7_3S1",
+      "iso_a": 174,
+      "iso_b": 176,
+      "mhz": -543.1,
+      "sigma_mhz": 2.9,
+      "value": -543.1,
+      "sigma": 2.9,
+      "unit": "MHz",
+      "convention": "Delta E_iso/h for the 1S0 -> state transition, nu(A) - nu(174Yb); odd isotopes presumably center of gravity"
+    }
+  ],
+  "excluded": {
+    "component": [
+      {
+        "species": "Yb",
+        "id": "yb168-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026",
+        "reason": "specified Zeeman component at finite field"
+      },
+      {
+        "species": "Yb",
+        "id": "yb170-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026",
+        "reason": "specified Zeeman component at finite field"
+      },
+      {
+        "species": "Yb",
+        "id": "yb172-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026",
+        "reason": "specified Zeeman component at finite field"
+      },
+      {
+        "species": "Yb",
+        "id": "yb176-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026",
+        "reason": "specified Zeeman component at finite field"
+      }
+    ],
+    "hyperfine": [
+      {
+        "species": "Yb",
+        "id": "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.kleinert2016",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.kleinert2016",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f32.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.banerjee2003",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f52_72.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f52_72.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f52_72.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f12_12.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f12_12.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f12_12.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f52_52.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f52_52.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f52_52.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f12_32.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f12_32.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171f12_32.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f52_32.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f52_32.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb173f52_32.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Yb",
+        "id": "yb171-173.isotope_shift.6s2_1s0-6s6p_3p0.hoyt2005",
+        "reason": "resolved hyperfine component"
+      }
+    ]
+  },
+  "fit": {
+    "reference": 176,
+    "grounds": {
+      "Yb": "6_1S0"
+    },
+    "levels": {
+      "Yb": {
+        "4f13 5d6s2 (J = 2)": {
+          "k_mhz_u": 9246646.815771382,
+          "f_mhz_per_fm2": 15060.912735046883,
+          "sigma_k_mhz_u": 65912988.02960308,
+          "sigma_f_mhz_per_fm2": 32554.355492722476
+        },
+        "5_1D2": {
+          "k_mhz_u": -2800683.468318493,
+          "f_mhz_per_fm2": -12401.649578179875,
+          "sigma_k_mhz_u": 54274916.42704158,
+          "sigma_f_mhz_per_fm2": 26806.324162956924
+        },
+        "5_3D1": {
+          "k_mhz_u": -2585331.508091465,
+          "f_mhz_per_fm2": -10742.77232185571,
+          "sigma_k_mhz_u": 47015872.993367516,
+          "sigma_f_mhz_per_fm2": 23221.064756983942
+        },
+        "5_3D2": {
+          "k_mhz_u": -2477769.202237459,
+          "f_mhz_per_fm2": -10612.937406776899,
+          "sigma_k_mhz_u": 46449059.34731458,
+          "sigma_f_mhz_per_fm2": 22941.20301034966
+        },
+        "6_1P1": {
+          "k_mhz_u": 693910.5475732826,
+          "f_mhz_per_fm2": -4065.860397881717,
+          "sigma_k_mhz_u": 17793942.29648335,
+          "sigma_f_mhz_per_fm2": 8788.409392937348
+        },
+        "6_1S0": {
+          "k_mhz_u": 0.0,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": 0.0,
+          "sigma_f_mhz_per_fm2": 0.0
+        },
+        "6_3P0": {
+          "k_mhz_u": -1733557.582888773,
+          "f_mhz_per_fm2": -9278.739653759592,
+          "sigma_k_mhz_u": 40607728.51880429,
+          "sigma_f_mhz_per_fm2": 20056.11442367962
+        },
+        "6_3P1": {
+          "k_mhz_u": -1739034.9448214164,
+          "f_mhz_per_fm2": -9349.088921632758,
+          "sigma_k_mhz_u": 40915607.02881076,
+          "sigma_f_mhz_per_fm2": 20208.175300601302
+        },
+        "7_3S1": {
+          "k_mhz_u": -1391687.383562658,
+          "f_mhz_per_fm2": -5595.654201926352,
+          "sigma_k_mhz_u": 24488986.54537363,
+          "sigma_f_mhz_per_fm2": 12095.084765101414
+        }
+      }
+    },
+    "lambda": {
+      "168": 27.77504010799393,
+      "170": 27.934547728607008,
+      "171": 27.990264058198342,
+      "172": 28.084840972552797,
+      "173": 28.138640974598722,
+      "174": 28.20433894010211,
+      "176": 28.318624304871037
+    },
+    "sigma_lambda": {
+      "168": 0.05001494781015332,
+      "170": 0.03249475233141414,
+      "171": 0.029037281326562154,
+      "172": 0.04654129320072004,
+      "173": 0.0276438688842788,
+      "174": 0.03192816455739605,
+      "176": 0.056366716559843204
+    },
+    "chi2": 7475.983366770198,
+    "chi2_shifts": 7475.983308196781,
+    "dof": 59,
+    "rows_used": [
+      "yb176.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+      "yb176.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "yb172.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+      "yb172.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "yb170.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+      "yb170.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "yb170.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.kleinert2016",
+      "yb168.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016",
+      "yb168.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
+      "yb168.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.kleinert2016",
+      "yb176.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016",
+      "yb176.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.kleinert2016",
+      "yb172.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016",
+      "yb172.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.kleinert2016",
+      "yb170.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016",
+      "yb170.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.kleinert2016",
+      "yb176.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+      "yb172.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+      "yb170.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+      "yb168.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+      "yb173c.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+      "yb171c.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
+      "yb171c.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.banerjee2003",
+      "yb171c.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.banerjee2003",
+      "yb171c.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.banerjee2003",
+      "yb173c.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.banerjee2003",
+      "yb174.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019",
+      "yb174.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019",
+      "yb174.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019",
+      "yb172.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019",
+      "yb172.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019",
+      "yb172.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019",
+      "yb170.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019",
+      "yb170.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019",
+      "yb170.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019",
+      "yb168.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019",
+      "yb168.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019",
+      "yb171.isotope_shift.6s2_1s0-6s6p_3p1.cg.atkinson2019",
+      "yb173.isotope_shift.6s2_1s0-6s6p_3p1.cg.atkinson2019",
+      "yb171.isotope_shift.6s2_1s0-6s6p_3p1.cg.pandey2009.atkinson2019",
+      "yb173.isotope_shift.6s2_1s0-6s6p_3p1.cg.pandey2009.atkinson2019",
+      "yb168-170.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
+      "yb170-172.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
+      "yb172-174.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
+      "yb174-176.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
+      "yb168-172.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
+      "yb172-176.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
+      "yb168-170.isotope_shift.6s2_1s0-6s6p_3p0.ono2022",
+      "yb170-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022",
+      "yb172-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022",
+      "yb174-176.isotope_shift.6s2_1s0-6s6p_3p0.ono2022",
+      "yb171-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022",
+      "yb171-174.isotope_shift.6s2_1s0-6s6p_3p0.poli2008cipm.ono2022",
+      "yb168-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024",
+      "yb170-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024",
+      "yb171-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024",
+      "yb172-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024",
+      "yb173-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024",
+      "yb174-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024",
+      "yb170.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025",
+      "yb171.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025",
+      "yb172.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025",
+      "yb173.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025",
+      "yb176.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025",
+      "yb170.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025",
+      "yb171.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025",
+      "yb172.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025",
+      "yb173.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025",
+      "yb176.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025",
+      "yb168.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025",
+      "yb170.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025",
+      "yb171.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025",
+      "yb172.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025",
+      "yb173.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025",
+      "yb176.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025"
+    ],
+    "disconnected_levels": {
+      "Yb": []
+    },
+    "information_only": false
+  },
+  "fit_quality": {
+    "birge_ratio": 11.256623938269879,
+    "prediction_sigma_scale": 11.256623938269879,
+    "statement": "Chi-square 7475.9834, degrees of freedom 59, Birge ratio 11.256624. Prediction uncertainties are multiplied by the Birge ratio."
+  },
+  "masses_u": {
+    "168": 167.933891297,
+    "170": 169.934767242,
+    "171": 170.936331515,
+    "172": 171.936386654,
+    "173": 172.938216211,
+    "174": 173.938867545,
+    "176": 175.942574706
+  },
+  "r2_prior_fm2": {
+    "168": [
+      27.77500804,
+      0.05902624
+    ],
+    "170": [
+      27.934396090000003,
+      0.05919536
+    ],
+    "171": [
+      27.990448360000006,
+      0.060312840000000006
+    ],
+    "172": [
+      28.08470025,
+      0.0614742
+    ],
+    "173": [
+      28.138781159999997,
+      0.06259428
+    ],
+    "174": [
+      28.204596640000005,
+      0.06372960000000001
+    ],
+    "176": [
+      28.318362250000003,
+      0.0659866
+    ]
+  }
+}

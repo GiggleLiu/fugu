@@ -46,6 +46,7 @@ pub mod fedvr;
 pub mod fields;
 pub mod hyperfine_a;
 pub mod hyperfine_mqdt;
+pub mod isotope_fit;
 pub(crate) mod linalg;
 pub mod mqdt_fit;
 pub mod nuclear_data;

@@ -85,6 +85,86 @@ checks for disputes. Ineligible rows are shown for information when mapped.
 Before comparing, read `conditions`, `convention` and the isotope in `species`. Isotope-shift sign
 conventions differ between papers, and each row states its own.
 
+## Rows used for isotope-shift fits
+
+Run `make isotope-shifts` to generate the files in
+`atoms/isotope_shifts/`. Each species file contains an independent fit, the selected rows,
+and the first rule that excluded each remaining row.
+The builder fits by species because the library's optional shared-λ fit across charge states
+improved no species' median absolute holdout error and raised Yb⁺'s from 1.2 to 27 kHz when
+sub-kHz measurements that depart from the linear model pulled the shared parameters.
+The rules, in order, are as follows.
+
+1. Exclude resolved hyperfine components, identified by the states' `F=` or `F'=` labels or
+   the convention text. When the convention names components only for odd isotopes, use the
+   row's isotope to apply that qualifier. An explicit centroid annotation applies to its row.
+   Exclude a specified Zeeman component at finite field.
+2. Require a positive uncertainty and a measured value or a value derived from measurements
+   alone, using the mapping generator's eligibility rule. A note that identifies a centroid
+   computed with a second-order hyperfine correction also disqualifies that shift.
+   [Zhang et al., Table I and Appendix D](https://arxiv.org/pdf/2306.11082)
+3. Require an explicit direction for the frequency difference. Read named frequency
+   subtractions, ordered pairs or frequency order in the convention, and reference isotope
+   statements. The ordered pair can also come from the table locator when the convention
+   defines the subscript order. Text that says the sign was unstated or implied is excluded.
+   The printed value and its sign are retained, and the pair is ordered so that the value
+   means frequency at `iso_b` minus frequency at `iso_a`.
+4. Exclude pooled pair measurements where the note identifies correlated improved values
+   using another direct pair or a sum of two measurements without independent pair data.
+   A group holdout would otherwise reuse a measured shift through another pair's row.
+5. Normalize the state labels with the mapping generator. Drop parity typography, expand
+   ion term symbols missing a principal quantum number to the lowest catalog anchor with the
+   matching term, and use configuration labels for identified levels outside the mapping
+   grammar. An explicitly labeled upper-state optical shift uses the ground as its lower
+   level. Require two identified levels and a convertible frequency unit.
+
+The direction of the lighter/heavier notation follows Eq. (1) of
+[Behrle et al.](https://arxiv.org/pdf/1103.2908). The signed between-isotope values follow the
+frequency order used in [Halloran et al.](https://trinat.triumf.ca/publications-1/halloran405nmsms5p1-2_opticscommunications.pdf).
+The upper-state optical shift label also appears in
+[Barmes et al.](https://arxiv.org/pdf/1306.4368).
+
+The fit minimizes the sum of squared standardized shift and radius residuals. The radius
+prior is the squared RMS radius with standard uncertainty `2 r sigma_r`. The reported
+degrees of freedom are the number of shift and prior residuals minus the Jacobian rank.
+Level constants are relative to the catalog ground of their species, where K and F are zero.
+The greatest input mass number sets the numerical origin of the fit, including in holdout fits. A disconnected component supplies
+differences for the fit but has no ground-relative constants. Null uncertainties identify
+underdetermined constants. If only one isotope pair was retained, the fit uses a mass-only
+representative of the identifiable shift and marks its rows as information. Conflicting
+repeated measurements of that shift contribute to chi-square.
+
+Each species file reports the full fit's chi-square, degrees of freedom, and Birge ratio
+`sqrt(chi2/dof)`, which is undefined at zero degrees of freedom. The leave-one-out TSV
+repeats these statistics in footer lines starting with `# ` and multiplies every prediction
+uncertainty for the species by its full-fit ratio when it exceeds one.
+[Birge, Phys. Rev. 40, 207 (1932)](https://doi.org/10.1103/PhysRev.40.207)
+[Particle Data Group scale factor](https://pdg.lbl.gov/2025/reviews/rpp2025-rev-rpp-intro.pdf#page=15)
+
+The CLI takes `{"z": ..., "grounds": {"Sr": "...", "Sr+": "..."}, "rows": [...]}` as input.
+Each row has a `species` field. The `grounds` map is optional. The CLI uses the nuclear data embedded from `atoms/nuclear.json`. With `--holdout id,...`, it removes every row sharing a species,
+unordered isotope pair, and transition with any listed ID before fitting. The JSON includes each resulting
+prediction or the reason the retained fit could not supply one. That diagnostic reports
+the raw uncertainty from the joint linearized covariance of the electronic constants and
+radii. The scorecard and transition output apply the species Birge factor. Row
+uncertainties enter as independent weights. Repeated reports of the same measurement
+carry separate weights in the full fit and share a single holdout group.
+
+`fugu transition` reports a signed shift, relative by default to the catalog isotope that
+participates in the most selected measurement groups. Ties favor the larger mass number and
+the choice stays fixed across holdouts. For a non-reference isotope with both levels in the
+fit, the displayed frequency uses the reference electronic model and the fitted shift.
+`unshifted_frequency_ghz` gives the reference frequency. Levels outside the fit use the
+electronic model, including its reduced-mass term. If the requested transition isotope has
+evaluated nuclear data but no catalog record, the command uses the reference electronic model
+with the requested mass and spin.
+
+The scorecard calls `transition --isotope-shift-only` with the signed isotope pair from the
+source and holds out all selected rows in its measurement group. The flag also supports
+identified configurations outside the electronic state parser. An undetermined contrast
+reports a reason. One-pair fits contribute informational rows. The score distance `r` uses
+the reference uncertainty. The prediction uncertainty enters the separate pull statistic.
+
 ## Checking the database against itself
 
 Run `make ground-truth-consistency` to compare rows for the same quantity and check whether

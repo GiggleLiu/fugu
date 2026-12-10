@@ -1,4 +1,4 @@
-10 judged: 1 pass, 9 fail, 0 no answer. 0 shown for information. 27 not yet mapped.
+18 judged: 9 pass, 9 fail, 0 no answer. 0 shown for information. 19 not yet mapped.
 
 ## hyperfine_constant
 
@@ -15,6 +15,21 @@ N = 8, median r = 24370.6, within 1: 1, within 3: 1, within 10: 1.
 | be9+.hyperfine_constant.2s1_2.a.wineland1983.via_ao2026 | -625.008837048 MHz | 1.00000e-8 | -626.512 | -1.50354 | 1.50354e8 | fail |  |  |
 | be9+.hyperfine_constant.2s_2s1_2.a0.shiga2011 | -625008837.044 Hz | 0.0120000 | -6.26512e8 | -1.50354e6 | 1.25295e8 | fail |  |  |
 
+## isotope_shift
+
+N = 8, median r = 0.994710, within 1: 4, within 3: 8, within 10: 8.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| be10+.isotope_shift.d1.be9.krieger2016 | 17323.57 MHz | 0.840000 | 17326.1 | 2.50221 | 2.97883 | pass |  |  |
+| be10+.isotope_shift.d2.be9.krieger2016 | 17326.1 MHz | 1.60000 | 17325.1 | -0.960897 | 0.600560 | pass |  |  |
+| be11+.isotope_shift.d1.be9.krieger2016 | 31564.82 MHz | 0.740000 | 31566.3 | 1.44746 | 1.95602 | pass |  |  |
+| be11+.isotope_shift.d2.be9.krieger2016 | 31568.6 MHz | 2.20000 | 31568.7 | 0.143529 | 0.0652405 | pass |  |  |
+| be12+.isotope_shift.d1.be9.krieger2016 | 43391.58 MHz | 0.800000 | 43392.6 | 1.04614 | 1.30768 | pass |  |  |
+| be12+.isotope_shift.d2.be9.krieger2016 | 43397 MHz | 1.60000 | 43395.9 | -1.09078 | 0.681738 | pass |  |  |
+| be7+.isotope_shift.d1.be9.krieger2016 | -49237.1 MHz | 1.10000 | -49234.6 | 2.45045 | 2.22768 | pass |  |  |
+| be7+.isotope_shift.d2.be9.krieger2016 | -49242.1 MHz | 1.80000 | -49243.0 | -0.895057 | 0.497254 | pass |  |  |
+
 ## transition_frequency
 
 N = 2, median r = 54.8171, within 1: 0, within 3: 0, within 10: 0.
@@ -30,7 +45,7 @@ N = 2, median r = 54.8171, within 1: 0, within 3: 0, within 10: 0.
 | --- | ---: | ---: | ---: | --- |
 | g_factor | 1 | 0 | 0 |  |
 | hyperfine_constant | 10 | 8 | 0 | 1 row |
-| isotope_shift | 8 | 0 | 0 |  |
+| isotope_shift | 8 | 8 | 0 |  |
 | other:g_factor_ratio | 1 | 0 | 0 |  |
 | other:hyperfine_diamagnetic_coefficient | 1 | 0 | 0 |  |
 | transition_frequency | 20 | 2 | 0 |  |

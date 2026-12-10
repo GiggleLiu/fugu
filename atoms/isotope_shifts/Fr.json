@@ -1,0 +1,388 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "Fr",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 87,
+  "grounds": {
+    "Fr": "7S1/2"
+  },
+  "rows": [
+    {
+      "species": "Fr",
+      "id": "fr208.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",
+      "lower": "7S1/2",
+      "upper": "7P3/2",
+      "iso_a": 212,
+      "iso_b": 208,
+      "mhz": 5003.0,
+      "sigma_mhz": 3.0,
+      "value": 5003,
+      "sigma": 3,
+      "unit": "MHz",
+      "convention": "delta nu = nu(isotope) - nu(212Fr) (stated in Sec. 2 text)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr209.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",
+      "lower": "7S1/2",
+      "upper": "7P3/2",
+      "iso_a": 212,
+      "iso_b": 209,
+      "mhz": 3133.0,
+      "sigma_mhz": 2.0,
+      "value": 3133,
+      "sigma": 2,
+      "unit": "MHz",
+      "convention": "delta nu = nu(isotope) - nu(212Fr) (stated in Sec. 2 text)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr210.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",
+      "lower": "7S1/2",
+      "upper": "7P3/2",
+      "iso_a": 212,
+      "iso_b": 210,
+      "mhz": 2603.0,
+      "sigma_mhz": 1.0,
+      "value": 2603,
+      "sigma": 1,
+      "unit": "MHz",
+      "convention": "delta nu = nu(isotope) - nu(212Fr) (stated in Sec. 2 text)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr211.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",
+      "lower": "7S1/2",
+      "upper": "7P3/2",
+      "iso_a": 212,
+      "iso_b": 211,
+      "mhz": 901.0,
+      "sigma_mhz": 3.0,
+      "value": 901,
+      "sigma": 3,
+      "unit": "MHz",
+      "convention": "delta nu = nu(isotope) - nu(212Fr) (stated in Sec. 2 text)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr213.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",
+      "lower": "7S1/2",
+      "upper": "7P3/2",
+      "iso_a": 212,
+      "iso_b": 213,
+      "mhz": -1641.0,
+      "sigma_mhz": 0.2,
+      "value": -1641.0,
+      "sigma": 0.2,
+      "unit": "MHz",
+      "convention": "delta nu = nu(isotope) - nu(212Fr) (stated in Sec. 2 text)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr221.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",
+      "lower": "7S1/2",
+      "upper": "7P3/2",
+      "iso_a": 212,
+      "iso_b": 221,
+      "mhz": -23570.0,
+      "sigma_mhz": 0.2,
+      "value": -23570.0,
+      "sigma": 0.2,
+      "unit": "MHz",
+      "convention": "delta nu = nu(isotope) - nu(212Fr) (stated in Sec. 2 text)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr223.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",
+      "lower": "7S1/2",
+      "upper": "7P3/2",
+      "iso_a": 212,
+      "iso_b": 223,
+      "mhz": -27922.0,
+      "sigma_mhz": 2.0,
+      "value": -27922,
+      "sigma": 2,
+      "unit": "MHz",
+      "convention": "delta nu = nu(isotope) - nu(212Fr) (stated in Sec. 2 text)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr221.isotope_shift.7s_2s1_2-7p_2p1_2.sansonetti2007",
+      "lower": "7S1/2",
+      "upper": "7P1/2",
+      "iso_a": 212,
+      "iso_b": 221,
+      "mhz": -22452.0,
+      "sigma_mhz": 1.0,
+      "value": -22452,
+      "sigma": 1,
+      "unit": "MHz",
+      "convention": "delta nu = nu(isotope) - nu(212Fr)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr213.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007",
+      "lower": "7S1/2",
+      "upper": "8P3/2",
+      "iso_a": 212,
+      "iso_b": 213,
+      "mhz": -1615.0,
+      "sigma_mhz": 0.3,
+      "value": -1615.0,
+      "sigma": 0.3,
+      "unit": "MHz",
+      "convention": "delta nu = nu(isotope) - nu(212Fr)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr221.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007",
+      "lower": "7S1/2",
+      "upper": "8P3/2",
+      "iso_a": 212,
+      "iso_b": 221,
+      "mhz": -23298.0,
+      "sigma_mhz": 0.8,
+      "value": -23298.0,
+      "sigma": 0.8,
+      "unit": "MHz",
+      "convention": "delta nu = nu(isotope) - nu(212Fr)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr208.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
+      "lower": "7S1/2",
+      "upper": "7P1/2",
+      "iso_a": 221,
+      "iso_b": 208,
+      "mhz": 27210.0,
+      "sigma_mhz": 4.0,
+      "value": 27210,
+      "sigma": 4,
+      "unit": "MHz",
+      "convention": "D1 isotope shift with respect to 221Fr, delta nu = nu(A) - nu(221Fr) (sign consistent with the D2 literature column)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr209.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
+      "lower": "7S1/2",
+      "upper": "7P1/2",
+      "iso_a": 221,
+      "iso_b": 209,
+      "mhz": 25432.0,
+      "sigma_mhz": 3.0,
+      "value": 25432,
+      "sigma": 3,
+      "unit": "MHz",
+      "convention": "D1 isotope shift with respect to 221Fr, delta nu = nu(A) - nu(221Fr) (sign consistent with the D2 literature column)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr210.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
+      "lower": "7S1/2",
+      "upper": "7P1/2",
+      "iso_a": 221,
+      "iso_b": 210,
+      "mhz": 24927.0,
+      "sigma_mhz": 3.0,
+      "value": 24927,
+      "sigma": 3,
+      "unit": "MHz",
+      "convention": "D1 isotope shift with respect to 221Fr, delta nu = nu(A) - nu(221Fr) (sign consistent with the D2 literature column)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr211.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
+      "lower": "7S1/2",
+      "upper": "7P1/2",
+      "iso_a": 221,
+      "iso_b": 211,
+      "mhz": 23300.0,
+      "sigma_mhz": 5.0,
+      "value": 23300,
+      "sigma": 5,
+      "unit": "MHz",
+      "convention": "D1 isotope shift with respect to 221Fr, delta nu = nu(A) - nu(221Fr) (sign consistent with the D2 literature column)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr212.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
+      "lower": "7S1/2",
+      "upper": "7P1/2",
+      "iso_a": 221,
+      "iso_b": 212,
+      "mhz": 22437.0,
+      "sigma_mhz": 4.0,
+      "value": 22437,
+      "sigma": 4,
+      "unit": "MHz",
+      "convention": "D1 isotope shift with respect to 221Fr, delta nu = nu(A) - nu(221Fr) (sign consistent with the D2 literature column)"
+    },
+    {
+      "species": "Fr",
+      "id": "fr213.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
+      "lower": "7S1/2",
+      "upper": "7P1/2",
+      "iso_a": 221,
+      "iso_b": 213,
+      "mhz": 20869.0,
+      "sigma_mhz": 7.0,
+      "value": 20869,
+      "sigma": 7,
+      "unit": "MHz",
+      "convention": "D1 isotope shift with respect to 221Fr, delta nu = nu(A) - nu(221Fr) (sign consistent with the D2 literature column)"
+    }
+  ],
+  "excluded": {
+    "eligibility": [
+      {
+        "species": "Fr",
+        "id": "fr208.isotope_shift.7s_2s1_2-8s_2s1_2.kalita2018",
+        "reason": "requires a measurement-only value with positive sigma"
+      },
+      {
+        "species": "Fr",
+        "id": "fr209.isotope_shift.7s_2s1_2-8s_2s1_2.kalita2018",
+        "reason": "requires a measurement-only value with positive sigma"
+      },
+      {
+        "species": "Fr",
+        "id": "fr210.isotope_shift.7s_2s1_2-8s_2s1_2.kalita2018",
+        "reason": "requires a measurement-only value with positive sigma"
+      },
+      {
+        "species": "Fr",
+        "id": "fr211.isotope_shift.7s_2s1_2-8s_2s1_2.kalita2018",
+        "reason": "requires a measurement-only value with positive sigma"
+      }
+    ]
+  },
+  "fit": {
+    "reference": 223,
+    "grounds": {
+      "Fr": "7S1/2"
+    },
+    "levels": {
+      "Fr": {
+        "7P1/2": {
+          "k_mhz_u": 431335.3201680267,
+          "f_mhz_per_fm2": -22676.02596292029,
+          "sigma_k_mhz_u": 95376830.48178004,
+          "sigma_f_mhz_per_fm2": 21270.4355164545
+        },
+        "7P3/2": {
+          "k_mhz_u": 550739.1228673215,
+          "f_mhz_per_fm2": -23787.637889102945,
+          "sigma_k_mhz_u": 100052330.73651022,
+          "sigma_f_mhz_per_fm2": 22313.14118115201
+        },
+        "7S1/2": {
+          "k_mhz_u": 0.0,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": 0.0,
+          "sigma_f_mhz_per_fm2": 0.0
+        },
+        "8P3/2": {
+          "k_mhz_u": -261305.56555657415,
+          "f_mhz_per_fm2": -23670.336763069077,
+          "sigma_k_mhz_u": 99558962.74588634,
+          "sigma_f_mhz_per_fm2": 22203.112487108683
+        }
+      }
+    },
+    "lambda": {
+      "208": 31.057053067745628,
+      "209": 31.135099372662417,
+      "210": 31.156870317380704,
+      "211": 31.22797492740471,
+      "212": 31.26525411756057,
+      "213": 31.333727444124573,
+      "221": 32.25164876549544,
+      "223": 32.433658961201495
+    },
+    "sigma_lambda": {
+      "208": 0.13785887355362714,
+      "209": 0.11581579182372198,
+      "210": 0.0828013204259379,
+      "211": 0.08185152539924057,
+      "212": 0.11367001213362914,
+      "213": 0.135508142784291,
+      "221": 0.13169075160828803,
+      "223": 0.15334739753508805
+    },
+    "chi2": 23.038066510164473,
+    "chi2_shifts": 23.038035210922168,
+    "dof": 10,
+    "rows_used": [
+      "fr208.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",
+      "fr209.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",
+      "fr210.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",
+      "fr211.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",
+      "fr213.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",
+      "fr221.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",
+      "fr223.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",
+      "fr221.isotope_shift.7s_2s1_2-7p_2p1_2.sansonetti2007",
+      "fr213.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007",
+      "fr221.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007",
+      "fr208.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
+      "fr209.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
+      "fr210.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
+      "fr211.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
+      "fr212.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
+      "fr213.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014"
+    ],
+    "disconnected_levels": {
+      "Fr": []
+    },
+    "information_only": false
+  },
+  "fit_quality": {
+    "birge_ratio": 1.5178295856308925,
+    "prediction_sigma_scale": 1.5178295856308925,
+    "statement": "Chi-square 23.038067, degrees of freedom 10, Birge ratio 1.5178296. Prediction uncertainties are multiplied by the Birge ratio."
+  },
+  "masses_u": {
+    "208": 207.997139082,
+    "209": 208.995939701,
+    "210": 209.996410596,
+    "211": 210.995555189,
+    "212": 211.99622542,
+    "213": 212.99618441,
+    "221": 221.014253714,
+    "223": 223.019734241
+  },
+  "r2_prior_fm2": {
+    "208": [
+      31.057214409999997,
+      0.19616608
+    ],
+    "209": [
+      31.135284010000003,
+      0.19641248000000003
+    ],
+    "210": [
+      31.156491240000005,
+      0.19647936000000002
+    ],
+    "211": [
+      31.227979239999996,
+      0.19670464
+    ],
+    "212": [
+      31.26487225,
+      0.19682080000000002
+    ],
+    "213": [
+      31.334245289999995,
+      0.19703904
+    ],
+    "221": [
+      32.251041,
+      0.2010366
+    ],
+    "223": [
+      32.43416401,
+      0.20274556
+    ]
+  }
+}

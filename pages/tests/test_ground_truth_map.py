@@ -64,6 +64,46 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(self.mapping_path.read_bytes())
 
+    def test_isotope_shifts_use_the_whole_signed_holdout_group(self):
+        shifts = [
+            row("forward", quantity="isotope_shift", unit="kHz"),
+            row("reverse", quantity="isotope_shift"),
+            row("other-pair", quantity="isotope_shift"),
+            row("component", quantity="isotope_shift"),
+            row("sign", quantity="isotope_shift"),
+        ]
+        def selected(id, a, b, lower="5S1/2", upper="5P1/2"):
+            return {"id": id, "species": "Sr+", "iso_a": a, "iso_b": b,
+                    "lower": lower, "upper": upper}
+        isotope_fits = {
+            "rows": [selected("forward", 88, 86), selected("reverse", 86, 88, "5P1/2", "5S1/2"),
+                     selected("other-pair", 86, 84)],
+            "fit": {"information_only": False},
+            "excluded": {
+                "hyperfine": [{"id": "component", "reason": "resolved hyperfine component"}],
+                "sign": [{"id": "sign", "reason": "ambiguous sign"}],
+            },
+        }
+        database = {"element": "Sr+", "rows": shifts}
+        existing = {"not_available": {"isotope_shift": "obsolete"}}
+        result = rules.build(database, existing, {}, {}, isotope_fits=isotope_fits)
+        mapped = {entry["row"]: entry for entry in result["mappings"]}
+        self.assertEqual(mapped["forward"]["cmd"],
+                         ["transition", "86Sr+", "5S1/2", "5P1/2", "--isotope-reference", "88",
+                          "--isotope-shift-only", "--holdout", "forward,reverse"])
+        self.assertEqual(mapped["forward"]["value"], "isotope_shift_mhz")
+        self.assertEqual(mapped["forward"]["sigma"], "isotope_shift_sigma_mhz")
+        self.assertEqual(mapped["forward"]["scale"], 1000.0)
+        self.assertEqual(mapped["reverse"]["cmd"][1:4], ["88Sr+", "5P1/2", "5S1/2"])
+        self.assertEqual(mapped["reverse"]["cmd"][-1], "forward,reverse")
+        self.assertEqual(mapped["other-pair"]["cmd"][-1], "other-pair")
+        self.assertEqual(result["not_available"], {"component": "resolved hyperfine component"})
+        self.assertEqual(result["unreviewed"], {"sign": "ambiguous sign"})
+
+        isotope_fits["fit"]["information_only"] = True
+        result = rules.build(database, result, {}, {}, isotope_fits=isotope_fits)
+        self.assertFalse(any(entry["judge"] for entry in result["mappings"]))
+
     def test_units_convert_source_values_to_fugu_units(self):
         c, h, hartree, bohr = (
             rules.CODATA_2022[name] for name in ("c_m_s", "h_j_s", "hartree_j", "bohr_m")

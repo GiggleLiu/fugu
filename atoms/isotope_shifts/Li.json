@@ -1,0 +1,323 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "Li",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 3,
+  "grounds": {
+    "Li": "2S1/2"
+  },
+  "rows": [
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-2p3_2.brown2013",
+      "lower": "2S1/2",
+      "upper": "2P3/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 10534.293,
+      "sigma_mhz": 0.022,
+      "value": 10534.293,
+      "sigma": 0.022,
+      "unit": "MHz",
+      "convention": "nu(7Li) - nu(6Li) (Table IV '7,6Li isotope shifts', positive), centres of gravity"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013",
+      "lower": "2S1/2",
+      "upper": "2P3/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 10534.357,
+      "sigma_mhz": 0.029,
+      "value": 10534.357,
+      "sigma": 0.029,
+      "unit": "MHz",
+      "convention": "nu(7Li) - nu(6Li) (Table IV '7,6Li isotope shifts', positive), centres of gravity"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013",
+      "lower": "2S1/2",
+      "upper": "2P3/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 10533.59,
+      "sigma_mhz": 0.14,
+      "value": 10533.59,
+      "sigma": 0.14,
+      "unit": "MHz",
+      "convention": "nu(7Li) - nu(6Li) (Table IV '7,6Li isotope shifts', positive), centres of gravity"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013",
+      "lower": "2S1/2",
+      "upper": "2P3/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 10534.194,
+      "sigma_mhz": 0.104,
+      "value": 10534.194,
+      "sigma": 0.104,
+      "unit": "MHz",
+      "convention": "nu(7Li) - nu(6Li) (Table IV '7,6Li isotope shifts', positive), centres of gravity"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013",
+      "lower": "2S1/2",
+      "upper": "2P3/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 10533.352,
+      "sigma_mhz": 0.068,
+      "value": 10533.352,
+      "sigma": 0.068,
+      "unit": "MHz",
+      "convention": "nu(7Li) - nu(6Li) (Table IV '7,6Li isotope shifts', positive), centres of gravity"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011",
+      "lower": "2S1/2",
+      "upper": "3S1/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 11453.97,
+      "sigma_mhz": 0.034,
+      "value": 11453970,
+      "sigma": 34,
+      "unit": "kHz",
+      "convention": "delta nu^(6,7) = nu(7Li) - nu(6Li) (shifts given relative to 6Li, positive), centres of gravity"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011",
+      "lower": "2S1/2",
+      "upper": "3S1/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 11453.734,
+      "sigma_mhz": 0.03,
+      "value": 11453734,
+      "sigma": 30,
+      "unit": "kHz",
+      "convention": "delta nu^(6,7) = nu(7Li) - nu(6Li) (shifts given relative to 6Li, positive), centres of gravity"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-3s1_2.gsi2003.via_noertershaeuser2011",
+      "lower": "2S1/2",
+      "upper": "3S1/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 11453.95,
+      "sigma_mhz": 0.13,
+      "value": 11453950,
+      "sigma": 130,
+      "unit": "kHz",
+      "convention": "delta nu^(6,7) = nu(7Li) - nu(6Li) (shifts given relative to 6Li, positive), centres of gravity"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-2p1_2.sansonetti1995.via_noertershaeuser2011",
+      "lower": "2S1/2",
+      "upper": "2P1/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 10532.9,
+      "sigma_mhz": 0.6,
+      "value": 10532.9,
+      "sigma": 0.6,
+      "unit": "MHz",
+      "convention": "delta nu^(6,7)_Exp = nu(7Li) - nu(6Li) (positive), MHz"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-2p1_2.scherf1996.via_noertershaeuser2011",
+      "lower": "2S1/2",
+      "upper": "2P1/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 10533.13,
+      "sigma_mhz": 0.15,
+      "value": 10533.13,
+      "sigma": 0.15,
+      "unit": "MHz",
+      "convention": "delta nu^(6,7)_Exp = nu(7Li) - nu(6Li) (positive), MHz"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-2p1_2.walls2003.via_noertershaeuser2011",
+      "lower": "2S1/2",
+      "upper": "2P1/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 10534.26,
+      "sigma_mhz": 0.13,
+      "value": 10534.26,
+      "sigma": 0.13,
+      "unit": "MHz",
+      "convention": "delta nu^(6,7)_Exp = nu(7Li) - nu(6Li) (positive), MHz"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-2p1_2.noble2006.via_noertershaeuser2011",
+      "lower": "2S1/2",
+      "upper": "2P1/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 10534.039,
+      "sigma_mhz": 0.07,
+      "value": 10534.039,
+      "sigma": 0.07,
+      "unit": "MHz",
+      "convention": "delta nu^(6,7)_Exp = nu(7Li) - nu(6Li) (positive), MHz"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-2p1_2.das2007.via_noertershaeuser2011",
+      "lower": "2S1/2",
+      "upper": "2P1/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 10534.215,
+      "sigma_mhz": 0.032,
+      "value": 10534.215,
+      "sigma": 0.032,
+      "unit": "MHz",
+      "convention": "delta nu^(6,7)_Exp = nu(7Li) - nu(6Li) (positive), MHz"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011",
+      "lower": "2S1/2",
+      "upper": "2P3/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 10533.5,
+      "sigma_mhz": 0.5,
+      "value": 10533.5,
+      "sigma": 0.5,
+      "unit": "MHz",
+      "convention": "delta nu^(6,7)_Exp = nu(7Li) - nu(6Li) (positive), MHz"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011",
+      "lower": "2S1/2",
+      "upper": "2P3/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 10534.9,
+      "sigma_mhz": 0.15,
+      "value": 10534.9,
+      "sigma": 0.15,
+      "unit": "MHz",
+      "convention": "delta nu^(6,7)_Exp = nu(7Li) - nu(6Li) (positive), MHz"
+    },
+    {
+      "species": "Li",
+      "id": "li7.isotope_shift.2s1_2-3s1_2.sanchez2009",
+      "lower": "2S1/2",
+      "upper": "3S1/2",
+      "iso_a": 6,
+      "iso_b": 7,
+      "mhz": 11453.85,
+      "sigma_mhz": 0.19,
+      "value": 11453.85,
+      "sigma": 0.19,
+      "unit": "MHz",
+      "convention": "nu(7Li) - nu(6Li)"
+    }
+  ],
+  "excluded": {},
+  "fit": {
+    "reference": 7,
+    "grounds": {
+      "Li": "2S1/2"
+    },
+    "levels": {
+      "Li": {
+        "2P1/2": {
+          "k_mhz_u": -444172.3294222183,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": null,
+          "sigma_f_mhz_per_fm2": null
+        },
+        "2P3/2": {
+          "k_mhz_u": -444176.6966947505,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": null,
+          "sigma_f_mhz_per_fm2": null
+        },
+        "2S1/2": {
+          "k_mhz_u": 0.0,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": 0.0,
+          "sigma_f_mhz_per_fm2": 0.0
+        },
+        "3S1/2": {
+          "k_mhz_u": -482951.13149251766,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": null,
+          "sigma_f_mhz_per_fm2": null
+        }
+      }
+    },
+    "lambda": {
+      "6": 6.702921,
+      "7": 5.973135999999999
+    },
+    "sigma_lambda": {
+      "6": 0.20194199999999998,
+      "7": 0.205296
+    },
+    "chi2": 321.1062500361648,
+    "chi2_shifts": 321.1062500361648,
+    "dof": 13,
+    "rows_used": [
+      "li7.isotope_shift.2s1_2-2p3_2.brown2013",
+      "li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013",
+      "li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013",
+      "li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013",
+      "li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013",
+      "li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-3s1_2.gsi2003.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-2p1_2.sansonetti1995.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-2p1_2.scherf1996.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-2p1_2.walls2003.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-2p1_2.noble2006.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-2p1_2.das2007.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-3s1_2.sanchez2009"
+    ],
+    "disconnected_levels": {
+      "Li": []
+    },
+    "information_only": true
+  },
+  "fit_quality": {
+    "birge_ratio": 4.969957823967189,
+    "prediction_sigma_scale": 4.969957823967189,
+    "statement": "Chi-square 321.10625, degrees of freedom 13, Birge ratio 4.9699578. Prediction uncertainties are multiplied by the Birge ratio."
+  },
+  "masses_u": {
+    "6": 6.01512288742,
+    "7": 7.01600343426
+  },
+  "r2_prior_fm2": {
+    "6": [
+      6.702921,
+      0.201942
+    ],
+    "7": [
+      5.973135999999999,
+      0.205296
+    ]
+  }
+}

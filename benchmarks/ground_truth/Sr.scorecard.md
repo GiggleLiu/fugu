@@ -1,4 +1,4 @@
-131 judged: 19 pass, 102 fail, 10 no answer. 29 shown for information. 419 not yet mapped.
+170 judged: 33 pass, 123 fail, 14 no answer. 30 shown for information. 378 not yet mapped.
 
 ## branching_ratio
 
@@ -128,6 +128,53 @@ N = 18, median r = 140.660, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 2
 | sr88.lifetime.5s21d_1d2.grafstrom1983 | 1023 ns | 51.0000 | 11249.3 | 10226.3 | 200.515 | fail | 90.35[^2] | 190.96[^1] |
 | sr88.lifetime.5s22d_1d2.grafstrom1983 | 1190 ns | 60.0000 | 12561.0 | 11371.0 | 189.516 | fail | 85.82[^2] | 181.74[^1] |
 | sr88.lifetime.5s7f_1f3.grafstrom1983 | 126 ns | 5.00000 | 48.7871 | -77.2129 | 15.4426 | fail | 105.43[^1] | 26.07[^1] |
+
+## isotope_shift
+
+N = 35, median r = 5.29934, within 1: 5 (14.3%), within 3: 14 (40.0%), within 10: 20 (57.1%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026 | -387 MHz | 6.00000 | n/a | n/a | n/a | no_answer |  |  |
+| sr.isotope_shift.core_5s1_2-5p1_2_86-88.odahara2026 | -172 MHz | 16.0000 | n/a | n/a | n/a | info |  |  |
+| sr84.isotope_shift.5s2_1s0-5s5p_1p1 | -275 MHz | 3.00000 | -271.108 | 3.89229 | 1.29743 | pass |  |  |
+| sr84.isotope_shift.5s2_1s0-5s5p_3p0 | -349.656 MHz | 0.0100000 | -349.324 | 0.332429 | 33.2429 | fail |  |  |
+| sr84.isotope_shift.5s2_1s0-5s5p_3p1 | -351.496 MHz | 0.00500000 | -351.848 | -0.351785 | 70.3571 | fail |  |  |
+| sr84.isotope_shift.5s4d_1d2-5s8p_1p1 | -344.8 MHz | 6.60000 | n/a | n/a | n/a | no_answer |  |  |
+| sr84.isotope_shift.5s5p_3p0-5s6d_3d1 | 91.052 MHz | 0.0350000 | 118.973 | 27.9210 | 797.744 | fail |  |  |
+| sr84.isotope_shift.5s5p_3p2-5s4d_3d2 | 600 MHz | 50.0000 | 572.906 | -27.0941 | 0.541881 | pass |  |  |
+| sr84.isotope_shift.5s5p_3p2-5s5d_3d1 | 94 MHz | 0.200000 | 87.8611 | -6.13891 | 30.6945 | fail |  |  |
+| sr84.isotope_shift.5s5p_3p2-5s5d_3d2 | 92.8 MHz | 0.200000 | 102.825 | 10.0251 | 50.1256 | fail |  |  |
+| sr84.isotope_shift.5s5p_3p2-5s5d_3d3 | 91.6 MHz | 0.200000 | 91.9404 | 0.340416 | 1.70208 | pass |  |  |
+| sr84.isotope_shift.5s5p_3p2-5s6d_3d1 | 77 MHz | 10.0000 | 31.7873 | -45.2127 | 4.52127 | fail |  |  |
+| sr84.isotope_shift.5s5p_3p2-5s6d_3d2 | 81 MHz | 2.00000 | 103.940 | 22.9397 | 11.4699 | fail |  |  |
+| sr84.isotope_shift.5s5p_3p2-5s6d_3d3 | 85 MHz | 10.0000 | 55.5729 | -29.4271 | 2.94271 | pass |  |  |
+| sr86.isotope_shift.5s2_1s0-5s5p_1p1 | -126 MHz | 2.00000 | -127.573 | -1.57290 | 0.786448 | pass |  |  |
+| sr86.isotope_shift.5s2_1s0-5s5p_3p0 | -162.939 MHz | 0.0110000 | -163.073 | -0.134401 | 12.2183 | fail |  |  |
+| sr86.isotope_shift.5s2_1s0-5s5p_3p1 | -163.8174 MHz | 0.000200000 | -163.676 | 0.141697 | 708.483 | fail |  |  |
+| sr86.isotope_shift.5s4d_1d2-5s8p_1p1 | -167 MHz | 6.60000 | n/a | n/a | n/a | no_answer |  |  |
+| sr86.isotope_shift.5s5p_3p0-5s6d_3d1 | 54.6 MHz | 0.0330000 | 43.3167 | -11.2833 | 341.918 | fail |  |  |
+| sr86.isotope_shift.5s5p_3p2-5s4d_3d2 | 270 MHz | 40.0000 | 280.949 | 10.9489 | 0.273723 | pass |  |  |
+| sr86.isotope_shift.5s5p_3p2-5s5d_3d1 | 48.8 MHz | 0.200000 | 51.2808 | 2.48077 | 12.4039 | fail |  |  |
+| sr86.isotope_shift.5s5p_3p2-5s5d_3d2 | 47.5 MHz | 0.200000 | 43.4488 | -4.05123 | 20.2561 | fail |  |  |
+| sr86.isotope_shift.5s5p_3p2-5s5d_3d3 | 46.6 MHz | 0.200000 | 46.4624 | -0.137565 | 0.687825 | pass |  |  |
+| sr86.isotope_shift.5s5p_3p2-5s6d_3d1 | 30 MHz | 10.0000 | 48.2708 | 18.2708 | 1.82708 | pass |  |  |
+| sr86.isotope_shift.5s5p_3p2-5s6d_3d2 | 49 MHz | 2.00000 | 39.7299 | -9.27012 | 4.63506 | fail |  |  |
+| sr86.isotope_shift.5s5p_3p2-5s6d_3d3 | 41 MHz | 10.0000 | 52.8917 | 11.8917 | 1.18917 | pass |  |  |
+| sr87.isotope_shift.5s2_1s0-5s5p_1p1 | -47 MHz | 2.00000 | -42.5042 | 4.49580 | 2.24790 | pass |  |  |
+| sr87.isotope_shift.5s2_1s0-5s5p_3p0 | -62.188134004 MHz | 1.00000e-8 | -61.8005 | 0.387638 | 3.87638e7 | fail |  |  |
+| sr87.isotope_shift.5s2_1s0-5s5p_3p1 | -62.186 MHz | 0.0120000 | -62.5871 | -0.401095 | 33.4246 | fail |  |  |
+| sr87.isotope_shift.5s4d_1d2-5s8p_1p1 | -83.5 MHz | 16.4000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.isotope_shift.5s5p_3p0-5s6s_3s1 | 7.29 MHz | 0.300000 | 6.55268 | -0.737318 | 2.45773 | pass |  |  |
+| sr87.isotope_shift.5s5p_3p1-5s6s_3s1 | 7.29 MHz | 0.300000 | 6.63549 | -0.654510 | 2.18170 | pass |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s4d_3d2 | 110 MHz | 30.0000 | 78.7049 | -31.2951 | 1.04317 | pass |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s5d_3d1 | 38 MHz | 2.00000 | 30.9093 | -7.09074 | 3.54537 | fail |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s5d_3d2 | 17 MHz | 2.00000 | 28.5796 | 11.5796 | 5.78981 | fail |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s5d_3d3 | 27 MHz | 2.00000 | 27.3932 | 0.393200 | 0.196600 | pass |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s6d_3d1 | 18 MHz | 2.00000 | 50.1568 | 32.1568 | 16.0784 | fail |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s6d_3d2 | 20 MHz | 5.00000 | 46.4967 | 26.4967 | 5.29934 | fail |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s6d_3d3 | 53 MHz | 5.00000 | 19.0102 | -33.9898 | 6.79796 | fail |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s6s_3s1 | 8 MHz | 0.300000 | 40.2538 | 32.2538 | 107.513 | fail |  |  |
 
 ## low_decay
 
@@ -278,7 +325,7 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 | hyperfine_constant | 30 | 0 | 0 | 22 rows |
 | hyperfine_splitting | 3 | 0 | 0 | 2 rows |
 | ionization_energy | 3 | 2 | 1 |  |
-| isotope_shift | 44 | 0 | 0 |  |
+| isotope_shift | 44 | 40 | 0 | 1 row |
 | level_energy | 233 | 14 | 0 |  |
 | lifetime | 41 | 32 | 4 |  |
 | linewidth | 8 | 0 | 0 | follows from the lifetime row |
@@ -403,6 +450,7 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 - `sr87.hyperfine_constant.5s8p_1p1_b`. The magnetic-dipole calculation requires one valence electron
 - `sr87.hyperfine_splitting.core_5p1_2.odahara2026`. The magnetic-dipole calculation requires one valence electron
 - `sr87.hyperfine_splitting.core_5s1_2.odahara2026`. The magnetic-dipole calculation requires one valence electron
+- `sr87.isotope_shift.5s5p_3p0-5s6d_3d1`. the hyperfine centroid uses a calculated second-order correction
 
 ## No answer reasons
 
@@ -415,6 +463,11 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 - `rate.4_1D2.total`. Error: no decay channel in the model for this state
 - `sr.decay_rate.5s5p_3p1-5s5d_3d2.nist2010`. Error: no MQDT channel for 88Sr (n=5, l=2, s=1, j=2)
 - `sr.decay_rate.5s5p_3p2-5s5d_3d2.nist2010`. Error: no MQDT channel for 88Sr (n=5, l=2, s=1, j=2)
+- `sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026`. Error: Sr level Sr+ core 5s1/2 nl is not connected to ground 5_1S0 by retained transitions
+- `sr.isotope_shift.core_5s1_2-5p1_2_86-88.odahara2026`. Error: Sr level Sr+ core 5s1/2 nl is not connected to ground 5_1S0 by retained transitions
+- `sr84.isotope_shift.5s4d_1d2-5s8p_1p1`. Error: Sr level 4_1D2 is not connected to ground 5_1S0 by retained transitions
+- `sr86.isotope_shift.5s4d_1d2-5s8p_1p1`. Error: Sr level 4_1D2 is not connected to ground 5_1S0 by retained transitions
+- `sr87.isotope_shift.5s4d_1d2-5s8p_1p1`. Error: Sr level 4_1D2 is not connected to ground 5_1S0 by retained transitions
 - `sr88.branching_ratio.5s2_1s0-5s5p_3p2`. Error: no decay channel in the model for this state
 - `sr88.branching_ratio.5s4d_1d2-5s5p_3p1`. Error: no decay channel in the model for this state
 - `sr88.branching_ratio.5s5p_1p1-5s6s_3s1`. no matching element at "top_channels[final_state=5_1P1].rate_s_inv"

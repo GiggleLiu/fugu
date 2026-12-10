@@ -1,0 +1,183 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "Rb",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 37,
+  "grounds": {
+    "Rb": "5S1/2"
+  },
+  "rows": [
+    {
+      "species": "Rb",
+      "id": "rb87.isotope_shift.5s1_2-5p3_2.steck",
+      "lower": "5S1/2",
+      "upper": "5P3/2",
+      "iso_a": 85,
+      "iso_b": 87,
+      "mhz": 78.095,
+      "sigma_mhz": 0.012,
+      "value": 78.095,
+      "sigma": 0.012,
+      "unit": "MHz",
+      "convention": "omega_0(87Rb) - omega_0(85Rb), value is the shift / 2pi"
+    },
+    {
+      "species": "Rb",
+      "id": "rb87.isotope_shift.5s1_2-5p1_2.steck",
+      "lower": "5S1/2",
+      "upper": "5P1/2",
+      "iso_a": 85,
+      "iso_b": 87,
+      "mhz": 77.583,
+      "sigma_mhz": 0.012,
+      "value": 77.583,
+      "sigma": 0.012,
+      "unit": "MHz",
+      "convention": "omega_0(87Rb) - omega_0(85Rb), value is the shift / 2pi"
+    },
+    {
+      "species": "Rb",
+      "id": "rb.isotope_shift.7s1_2.barmes2013",
+      "lower": "5S1/2",
+      "upper": "7S1/2",
+      "iso_a": 87,
+      "iso_b": 85,
+      "mhz": 131.53320000000002,
+      "sigma_mhz": 0.01479,
+      "value": 131533.2,
+      "sigma": 14.79,
+      "unit": "kHz",
+      "convention": "upper (7S) state isotope shift labelled 85Rb-87Rb"
+    },
+    {
+      "species": "Rb",
+      "id": "rb.isotope_shift.5s1_2-5p1_2.banerjee2002",
+      "lower": "5S1/2",
+      "upper": "5P1/2",
+      "iso_a": 85,
+      "iso_b": 87,
+      "mhz": 77.586,
+      "sigma_mhz": 0.07,
+      "value": 77.586,
+      "sigma": 0.07,
+      "unit": "MHz",
+      "convention": "nu(87Rb) - nu(85Rb) (difference of the tabulated centroids)"
+    },
+    {
+      "species": "Rb",
+      "id": "rb.isotope_shift.5s1_2-5p3_2.banerjee2002",
+      "lower": "5S1/2",
+      "upper": "5P3/2",
+      "iso_a": 85,
+      "iso_b": 87,
+      "mhz": 77.94,
+      "sigma_mhz": 0.05,
+      "value": 77.94,
+      "sigma": 0.05,
+      "unit": "MHz",
+      "convention": "nu(87Rb) - nu(85Rb) (difference of the tabulated centroids)"
+    }
+  ],
+  "excluded": {
+    "eligibility": [
+      {
+        "species": "Rb",
+        "id": "rb.isotope_shift.5s-6p3_2.glaser2019",
+        "reason": "requires a measurement-only value with positive sigma"
+      },
+      {
+        "species": "Rb",
+        "id": "rb.isotope_shift.5s-6p1_2.glaser2019",
+        "reason": "requires a measurement-only value with positive sigma"
+      }
+    ],
+    "sign": [
+      {
+        "species": "Rb",
+        "id": "rb.isotope_shift.5s1_2-5p1_2.rupasinghe2022",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Rb",
+        "id": "rb.isotope_shift.5s1_2-7s1_2.morzynski2013",
+        "reason": "the source does not state an unambiguous sign and observable"
+      }
+    ]
+  },
+  "fit": {
+    "reference": 87,
+    "grounds": {
+      "Rb": "5S1/2"
+    },
+    "levels": {
+      "Rb": {
+        "5P1/2": {
+          "k_mhz_u": -286640.56724437966,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": null,
+          "sigma_f_mhz_per_fm2": null
+        },
+        "5P3/2": {
+          "k_mhz_u": -288500.71072928247,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": null,
+          "sigma_f_mhz_per_fm2": null
+        },
+        "5S1/2": {
+          "k_mhz_u": 0.0,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": 0.0,
+          "sigma_f_mhz_per_fm2": 0.0
+        },
+        "7S1/2": {
+          "k_mhz_u": 485966.11935942597,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": null,
+          "sigma_f_mhz_per_fm2": null
+        }
+      }
+    },
+    "lambda": {
+      "85": 17.67025296,
+      "87": 17.63076121
+    },
+    "sigma_lambda": {
+      "85": 0.020177280000000002,
+      "87": 0.017635380000000003
+    },
+    "chi2": 9.088395493335033,
+    "chi2_shifts": 9.088395493335033,
+    "dof": 2,
+    "rows_used": [
+      "rb87.isotope_shift.5s1_2-5p3_2.steck",
+      "rb87.isotope_shift.5s1_2-5p1_2.steck",
+      "rb.isotope_shift.7s1_2.barmes2013",
+      "rb.isotope_shift.5s1_2-5p1_2.banerjee2002",
+      "rb.isotope_shift.5s1_2-5p3_2.banerjee2002"
+    ],
+    "disconnected_levels": {
+      "Rb": []
+    },
+    "information_only": true
+  },
+  "fit_quality": {
+    "birge_ratio": 2.131712397737443,
+    "prediction_sigma_scale": 2.131712397737443,
+    "statement": "Chi-square 9.0883955, degrees of freedom 2, Birge ratio 2.1317124. Prediction uncertainties are multiplied by the Birge ratio."
+  },
+  "masses_u": {
+    "85": 84.91178973604,
+    "87": 86.909180529
+  },
+  "r2_prior_fm2": {
+    "85": [
+      17.67025296,
+      0.02017728
+    ],
+    "87": [
+      17.63076121,
+      0.01763538
+    ]
+  }
+}

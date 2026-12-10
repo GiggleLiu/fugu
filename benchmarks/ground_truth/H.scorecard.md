@@ -1,4 +1,4 @@
-25 judged: 0 pass, 25 fail, 0 no answer. 0 shown for information. 16 not yet mapped.
+25 judged: 0 pass, 25 fail, 0 no answer. 1 shown for information. 15 not yet mapped.
 
 ## hyperfine_splitting
 
@@ -12,6 +12,14 @@ N = 6, median r = 3872.97, within 1: 0, within 3: 0, within 10: 0.
 | h1.hyperfine_splitting.2s_1_2.kolachevsky2004 | 177556860 Hz | 15.0000 | 1.77521e8 | -35891.8 | 2392.79 | fail |  |  |
 | h1.hyperfine_splitting.2s_1_2.kolachevsky2009 | 177556834.3 Hz | 6.70000 | 1.77521e8 | -35866.1 | 5353.15 | fail |  |  |
 | h1.hyperfine_splitting.2s_1_2.rothery2000 | 177556785 Hz | 29.0000 | 1.77521e8 | -35816.8 | 1235.06 | fail |  |  |
+
+## isotope_shift
+
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010 | 670994334.606 kHz | 0.0150000 | n/a | n/a | n/a | info |  |  |
 
 ## transition_frequency
 
@@ -44,7 +52,7 @@ N = 19, median r = 6.27709e6, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
 | --- | ---: | ---: | ---: | --- |
 | hyperfine_splitting | 7 | 6 | 0 |  |
-| isotope_shift | 1 | 0 | 0 |  |
+| isotope_shift | 1 | 1 | 0 |  |
 | other:fine_structure_splitting | 2 | 0 | 0 |  |
 | other:lamb_shift | 1 | 0 | 0 |  |
 | other:transition_frequency_combination | 6 | 0 | 0 |  |
@@ -52,3 +60,7 @@ N = 19, median r = 6.27709e6, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 
 ## Skip reasons
 
+
+## No answer reasons
+
+- `h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010`. Error: no isotope-shift rows remain in the fit

@@ -1,4 +1,4 @@
-10 judged: 0 pass, 8 fail, 2 no answer. 0 shown for information. 82 not yet mapped.
+18 judged: 1 pass, 15 fail, 2 no answer. 0 shown for information. 68 not yet mapped.
 
 ## branching_ratio
 
@@ -31,6 +31,21 @@ N = 6, median r = 2.52083e10, within 1: 0, within 3: 0, within 10: 0.
 | yb171+.hyperfine_splitting.2s1_2.tamm1995.via_han2023 | 12642812118471 mHz | 9.00000 | 1.26115e13 | -3.12931e10 | 3.47701e9 | fail |  |  |
 | yb171+.hyperfine_splitting.2s1_2.warrington2002.via_han2023 | 12642812118468.5 mHz | 0.900000 | 1.26115e13 | -3.12931e10 | 3.47701e10 | fail |  |  |
 
+## isotope_shift
+
+N = 8, median r = 3.94870, within 1: 0, within 3: 1, within 10: 8.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb168+.isotope_shift.2s1_2-2d3_2.yb170.counts2020 | 2212391.85 kHz | 0.377000 | 2.21239e6 | -1.24291 | 3.29684 | fail |  |  |
+| yb168+.isotope_shift.2s1_2-2d5_2.yb170.counts2020 | 2179098.93 kHz | 0.214000 | 2.17910e6 | 1.22889 | 5.74248 | fail |  |  |
+| yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020 | 2076421.58 kHz | 0.398000 | 2.07642e6 | 1.16805 | 2.93479 | pass |  |  |
+| yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020 | 2044854.78 kHz | 0.347000 | 2.04485e6 | -1.15487 | 3.32815 | fail |  |  |
+| yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020 | 1609181.47 kHz | 0.224000 | 1.60918e6 | -1.32863 | 5.93137 | fail |  |  |
+| yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020 | 1583068.42 kHz | 0.367000 | 1.58307e6 | 1.31364 | 3.57939 | fail |  |  |
+| yb174+.isotope_shift.2s1_2-2d3_2.yb176.counts2020 | 1534144.06 kHz | 0.245000 | 1.53415e6 | 1.24904 | 5.09813 | fail |  |  |
+| yb174+.isotope_shift.2s1_2-2d5_2.yb176.counts2020 | 1509055.29 kHz | 0.286000 | 1.50905e6 | -1.23495 | 4.31802 | fail |  |  |
+
 ## Coverage
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
@@ -38,7 +53,7 @@ N = 6, median r = 2.52083e10, within 1: 0, within 3: 0, within 10: 0.
 | branching_ratio | 7 | 2 | 0 |  |
 | hyperfine_constant | 2 | 2 | 0 |  |
 | hyperfine_splitting | 14 | 6 | 1 | 6 rows |
-| isotope_shift | 14 | 0 | 0 |  |
+| isotope_shift | 14 | 8 | 0 | 6 rows |
 | lifetime | 7 | 0 | 0 |  |
 | linewidth | 1 | 0 | 0 |  |
 | other:bbr_dynamic_correction | 1 | 0 | 0 |  |
@@ -57,12 +72,18 @@ N = 6, median r = 2.52083e10, within 1: 0, within 3: 0, within 10: 0.
 
 ## Why rows are unavailable
 
+- `yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020.improved`. combines isotope-pair measurements across holdout groups
+- `yb170+.isotope_shift.2s1_2-2d3_2.yb174.counts2020.improved`. combines isotope-pair measurements across holdout groups
+- `yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020.improved`. combines isotope-pair measurements across holdout groups
+- `yb170+.isotope_shift.2s1_2-2d5_2.yb174.counts2020.improved`. combines isotope-pair measurements across holdout groups
 - `yb171+.hyperfine_splitting.1_5_2_5_2.diepeveen2024`. State '1[5/2]5/2' needs an unambiguous fine-structure J and no resolved F
 - `yb171+.hyperfine_splitting.2d3_2.f1_f2.tamm2014`. Hyperfine intervals with J above 1/2 require the quadrupole operator
 - `yb171+.hyperfine_splitting.2d5_2.tan2021`. Hyperfine intervals with J above 1/2 require the quadrupole operator
 - `yb171+.hyperfine_splitting.3_1_2_3_2.diepeveen2024`. State '3[1/2]3/2' needs an unambiguous fine-structure J and no resolved F
 - `yb171+.hyperfine_splitting.3_3_2_3_2.diepeveen2024`. State '3[3/2]3/2' needs an unambiguous fine-structure J and no resolved F
 - `yb171+.hyperfine_splitting.3d_3_2_1_2.olmschenk2007`. State '3D[3/2]1/2' needs an unambiguous fine-structure J and no resolved F
+- `yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020.improved`. combines isotope-pair measurements across holdout groups
+- `yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020.improved`. combines isotope-pair measurements across holdout groups
 
 ## No answer reasons
 

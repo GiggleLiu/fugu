@@ -19,8 +19,7 @@
   "h1.transition_frequency_combination.2s_1_2-4p_3_2_minus_quarter_1s-2s.berkeland1995": "Need to identify the fugu output and verify its other:transition_frequency_combination convention",
   "h1.transition_frequency_combination.2s_1_2-4s_1_2_minus_quarter_1s-2s.weitz1995": "Need to identify the fugu output and verify its other:transition_frequency_combination convention",
   "h1.transition_frequency_combination.2s_1_2-6d_5_2_minus_quarter_1s-3s.bourzeix1996": "Need to identify the fugu output and verify its other:transition_frequency_combination convention",
-  "h1.transition_frequency_combination.2s_1_2-6s_1_2_minus_quarter_1s-3s.bourzeix1996": "Need to identify the fugu output and verify its other:transition_frequency_combination convention",
-  "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010": "Isotope/species '2H' is unspecified or absent from the fugu catalog"
+  "h1.transition_frequency_combination.2s_1_2-6s_1_2_minus_quarter_1s-3s.bourzeix1996": "Need to identify the fugu output and verify its other:transition_frequency_combination convention"
  },
  "mappings": [
   {
@@ -417,6 +416,29 @@
    "scale": 1000000.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010",
+   "row": "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "2H",
+    "1S1/2",
+    "2S1/2",
+    "--isotope-reference",
+    "1",
+    "--isotope-shift-only",
+    "--holdout",
+    "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1000.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "Only one isotope pair in the species fit"
   }
  ]
 }

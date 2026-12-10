@@ -1,4 +1,4 @@
-20 judged: 8 pass, 12 fail, 0 no answer. 0 shown for information. 62 not yet mapped.
+38 judged: 26 pass, 12 fail, 0 no answer. 0 shown for information. 33 not yet mapped.
 
 ## decay_rate
 
@@ -20,6 +20,31 @@ N = 14, median r = 6.20000, within 1: 2 (14.3%), within 3: 4 (28.6%), within 10:
 | ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.de2015 | 0.0123 10^7 s^-1 | 0.00120000 | 0.0207410 | 0.00844095 | 7.03413 | fail |  |  |
 | ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.dammalapati2009 | 0.0032 10^8 s^-1 | 0.000300000 | 0.00533884 | 0.00213884 | 7.12946 | fail |  |  |
 | ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.de2015 | 0.0318 10^7 s^-1 | 0.00320000 | 0.0533884 | 0.0215884 | 6.74637 | fail |  |  |
+
+## isotope_shift
+
+N = 18, median r = 1.18438, within 1: 8 (44.4%), within 3: 18 (100.0%), within 10: 18 (100.0%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ba134.isotope_shift.6s2_1s0-5d6p_3d1.choi2024 | 124.3 MHz | 1.30000 | 122.101 | -2.19855 | 1.69119 | pass |  |  |
+| ba134.isotope_shift.6s2_1s0-6s6p_1p1.baird.nowicki1978 | 142.8 MHz | 1.20000 | 144.123 | 1.32251 | 1.10209 | pass |  |  |
+| ba134.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024 | 143 MHz | 0.500000 | 144.123 | 1.12251 | 2.24503 | pass |  |  |
+| ba134.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978 | 143 MHz | 0.500000 | 144.123 | 1.12251 | 2.24503 | pass |  |  |
+| ba134.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024 | 125 MHz | 2.00000 | 124.572 | -0.427998 | 0.213999 | pass |  |  |
+| ba135.isotope_shift.6s2_1s0-5d6p_3d1.choi2024 | 401.4 MHz | 1.20000 | 402.949 | 1.54869 | 1.29058 | pass |  |  |
+| ba135.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024 | 260.9 MHz | 0.700000 | 260.013 | -0.886668 | 1.26667 | pass |  |  |
+| ba135.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978 | 260.9 MHz | 0.700000 | 260.013 | -0.886668 | 1.26667 | pass |  |  |
+| ba135.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024 | 228.3 MHz | 1.00000 | 228.755 | 0.454506 | 0.454506 | pass |  |  |
+| ba136.isotope_shift.6s2_1s0-5d6p_3d1.choi2024 | 178.1 MHz | 0.800000 | 178.278 | 0.178023 | 0.222529 | pass |  |  |
+| ba136.isotope_shift.6s2_1s0-6s6p_1p1.baird.nowicki1978 | 127.5 MHz | 1.30000 | 128.756 | 1.25608 | 0.966213 | pass |  |  |
+| ba136.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024 | 128.9 MHz | 0.500000 | 128.756 | -0.143923 | 0.287845 | pass |  |  |
+| ba136.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978 | 128.9 MHz | 0.500000 | 128.756 | -0.143923 | 0.287845 | pass |  |  |
+| ba136.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024 | 112.9 MHz | 1.00000 | 112.721 | -0.178900 | 0.178900 | pass |  |  |
+| ba137.isotope_shift.6s2_1s0-5d6p_3d1.choi2024 | 392.9 MHz | 0.900000 | 390.718 | -2.18181 | 2.42424 | pass |  |  |
+| ba137.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024 | 215 MHz | 0.700000 | 216.193 | 1.19251 | 1.70359 | pass |  |  |
+| ba137.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978 | 215 MHz | 0.700000 | 216.193 | 1.19251 | 1.70359 | pass |  |  |
+| ba137.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024 | 189.2 MHz | 1.00000 | 188.664 | -0.536402 | 0.536402 | pass |  |  |
 
 ## radiative_lifetime
 
@@ -56,7 +81,7 @@ N = 1, median r = 1.89103, within 1: 0, within 3: 1, within 10: 1.
 | decay_rate | 30 | 14 | 0 |  |
 | hyperfine_constant | 8 | 0 | 0 | 8 rows |
 | ionization_energy | 2 | 0 | 0 |  |
-| isotope_shift | 47 | 0 | 0 |  |
+| isotope_shift | 47 | 18 | 0 | 11 rows |
 | level_energy | 65 | 0 | 0 |  |
 | lifetime | 6 | 4 | 0 |  |
 | other:cascade_fraction | 1 | 0 | 0 |  |
@@ -73,7 +98,18 @@ N = 1, median r = 1.89103, within 1: 0, within 3: 1, within 10: 1.
 - `ba135.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024`. Isotope '135Ba' is outside the fugu catalog
 - `ba135.hyperfine_constant.6s6p_1p1_a.nowicki1978`. Isotope '135Ba' is outside the fugu catalog
 - `ba135.hyperfine_constant.6s6p_1p1_b.nowicki1978`. Isotope '135Ba' is outside the fugu catalog
+- `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.baird.nowicki1978`. resolved hyperfine component
+- `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.nowicki1978`. resolved hyperfine component
+- `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.baird.nowicki1978`. resolved hyperfine component
+- `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.nowicki1978`. resolved hyperfine component
+- `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.baird.nowicki1978`. resolved hyperfine component
+- `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.nowicki1978`. resolved hyperfine component
 - `ba137.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024`. Isotope '137Ba' is outside the fugu catalog
 - `ba137.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024`. Isotope '137Ba' is outside the fugu catalog
 - `ba137.hyperfine_constant.6s6p_1p1_a.nowicki1978`. Isotope '137Ba' is outside the fugu catalog
 - `ba137.hyperfine_constant.6s6p_1p1_b.nowicki1978`. Isotope '137Ba' is outside the fugu catalog
+- `ba137.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.baird.nowicki1978`. resolved hyperfine component
+- `ba137.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.nowicki1978`. resolved hyperfine component
+- `ba137.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.baird.nowicki1978`. resolved hyperfine component
+- `ba137.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.nowicki1978`. resolved hyperfine component
+- `ba137.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.baird.nowicki1978`. resolved hyperfine component

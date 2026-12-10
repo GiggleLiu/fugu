@@ -1,4 +1,12 @@
-12 judged: 0 pass, 8 fail, 4 no answer. 0 shown for information. 67 not yet mapped.
+12 judged: 0 pass, 8 fail, 4 no answer. 1 shown for information. 63 not yet mapped.
+
+## isotope_shift
+
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| mg26.isotope_shift.3s2_1s0-3s3p_3p1.sterr1993 | 2683.18 MHz | 0.0200000 | n/a | n/a | n/a | info |  |  |
 
 ## radiative_lifetime
 
@@ -34,7 +42,7 @@ N = 6, median r = 1.12311e6, within 1: 0, within 3: 0, within 10: 0.
 | decay_rate | 3 | 0 | 0 |  |
 | hyperfine_constant | 4 | 0 | 0 | 4 rows |
 | ionization_energy | 3 | 0 | 0 |  |
-| isotope_shift | 25 | 0 | 0 |  |
+| isotope_shift | 25 | 1 | 0 | 3 rows |
 | level_energy | 56 | 0 | 0 |  |
 | lifetime | 25 | 6 | 0 |  |
 | magic_wavelength | 1 | 0 | 0 |  |
@@ -55,6 +63,9 @@ N = 6, median r = 1.12311e6, within 1: 0, within 3: 0, within 10: 0.
 - `mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978`. Isotope '25Mg' is outside the fugu catalog
 - `mg25.hyperfine_constant.3s4s_3s1_a.he2009`. Isotope '25Mg' is outside the fugu catalog
 - `mg25.hyperfine_constant.3s4s_3s1_a.novero1990`. Isotope '25Mg' is outside the fugu catalog
+- `mg25.isotope_shift.3s2_1s0-3s3p_3p1_f3_2.sterr1993`. resolved hyperfine component
+- `mg25.isotope_shift.3s2_1s0-3s3p_3p1_f5_2.sterr1993`. resolved hyperfine component
+- `mg25.isotope_shift.3s2_1s0-3s3p_3p1_f7_2.sterr1993`. resolved hyperfine component
 
 ## No answer reasons
 
@@ -62,3 +73,4 @@ N = 6, median r = 1.12311e6, within 1: 0, within 3: 0, within 10: 0.
 - `mg.lifetime.3s4s_3s1.andersen1972`. Error: no decay channel in the model for this state
 - `mg.lifetime.3s4s_3s1.kwiatkowski1980`. Error: no decay channel in the model for this state
 - `mg.lifetime.3s4s_3s1.schaefer1971`. Error: no decay channel in the model for this state
+- `mg26.isotope_shift.3s2_1s0-3s3p_3p1.sterr1993`. Error: no isotope-shift rows remain in the fit

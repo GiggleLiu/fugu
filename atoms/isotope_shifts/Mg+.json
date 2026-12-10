@@ -1,0 +1,129 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "Mg+",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 12,
+  "grounds": {
+    "Mg+": "3S1/2"
+  },
+  "rows": [
+    {
+      "species": "Mg+",
+      "id": "mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009",
+      "lower": "3S1/2",
+      "upper": "3P1/2",
+      "iso_a": 24,
+      "iso_b": 26,
+      "mhz": 3084.905,
+      "sigma_mhz": 0.093,
+      "value": 3084.905,
+      "sigma": 0.093,
+      "unit": "MHz",
+      "convention": "delta nu^{A',A} := nu^{A'} - nu^{A}"
+    },
+    {
+      "species": "Mg+",
+      "id": "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009",
+      "lower": "3S1/2",
+      "upper": "3P3/2",
+      "iso_a": 24,
+      "iso_b": 26,
+      "mhz": 3087.56,
+      "sigma_mhz": 0.087,
+      "value": 3087.56,
+      "sigma": 0.087,
+      "unit": "MHz",
+      "convention": "delta nu^{A',A} := nu^{A'} - nu^{A}"
+    },
+    {
+      "species": "Mg+",
+      "id": "mg26+.isotope_shift.3p1_2-3p3_2.mg24.batteiger2009",
+      "lower": "3P1/2",
+      "upper": "3P3/2",
+      "iso_a": 24,
+      "iso_b": 26,
+      "mhz": 2.66,
+      "sigma_mhz": 0.13,
+      "value": 2.66,
+      "sigma": 0.13,
+      "unit": "MHz",
+      "convention": "delta nu^{A',A} := nu^{A'} - nu^{A} for the fine-structure splitting"
+    }
+  ],
+  "excluded": {},
+  "fit": {
+    "reference": 26,
+    "grounds": {
+      "Mg+": "3S1/2"
+    },
+    "levels": {
+      "Mg+": {
+        "3P1/2": {
+          "k_mhz_u": -962424.4343599784,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": null,
+          "sigma_f_mhz_per_fm2": null
+        },
+        "3P3/2": {
+          "k_mhz_u": -963253.5018576176,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": null,
+          "sigma_f_mhz_per_fm2": null
+        },
+        "3S1/2": {
+          "k_mhz_u": 0.0,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": 0.0,
+          "sigma_f_mhz_per_fm2": 0.0
+        }
+      }
+    },
+    "lambda": {
+      "24": 9.345248999999999,
+      "25": 9.17120656,
+      "26": 9.203335690000001
+    },
+    "sigma_lambda": {
+      "24": 0.0097824,
+      "25": 0.013324960000000002,
+      "26": 0.01092132
+    },
+    "chi2": 0.0007548765022811765,
+    "chi2_shifts": 0.0007548765022811765,
+    "dof": 1,
+    "rows_used": [
+      "mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009",
+      "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009",
+      "mg26+.isotope_shift.3p1_2-3p3_2.mg24.batteiger2009"
+    ],
+    "disconnected_levels": {
+      "Mg+": []
+    },
+    "information_only": true
+  },
+  "fit_quality": {
+    "birge_ratio": 0.027475015965075917,
+    "prediction_sigma_scale": 1.0,
+    "statement": "Chi-square 0.0007548765, degrees of freedom 1, Birge ratio 0.027475016."
+  },
+  "masses_u": {
+    "24": 23.985041689,
+    "25": 24.985836966,
+    "26": 25.982592972
+  },
+  "r2_prior_fm2": {
+    "24": [
+      9.345248999999999,
+      0.0097824
+    ],
+    "25": [
+      9.17120656,
+      0.01332496
+    ],
+    "26": [
+      9.203335690000001,
+      0.01092132
+    ]
+  }
+}

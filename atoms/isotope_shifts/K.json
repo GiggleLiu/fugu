@@ -1,0 +1,174 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "K",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 19,
+  "grounds": {
+    "K": "4S1/2"
+  },
+  "rows": [
+    {
+      "species": "K",
+      "id": "k41.isotope_shift.4s-5p1_2.39_41.behrle2011",
+      "lower": "4S1/2",
+      "upper": "5P1/2",
+      "iso_a": 39,
+      "iso_b": 41,
+      "mhz": 454.2,
+      "sigma_mhz": 0.8,
+      "value": 454.2,
+      "sigma": 0.8,
+      "unit": "MHz",
+      "convention": "isotope shift delta nu_(i,j) with i the lighter and j the heavier isotope, sign convention of Behrle Eq. (1) (positive value as printed); pair 39K-41K"
+    },
+    {
+      "species": "K",
+      "id": "k40.isotope_shift.4s-5p1_2.39_40.behrle2011",
+      "lower": "4S1/2",
+      "upper": "5P1/2",
+      "iso_a": 39,
+      "iso_b": 40,
+      "mhz": 235.0,
+      "sigma_mhz": 2.0,
+      "value": 235.0,
+      "sigma": 2.0,
+      "unit": "MHz",
+      "convention": "isotope shift delta nu_(i,j) with i the lighter and j the heavier isotope, sign convention of Behrle Eq. (1) (positive value as printed); pair 39K-40K"
+    },
+    {
+      "species": "K",
+      "id": "k40.isotope_shift.4s-5p1_2.39_40.iwata2010",
+      "lower": "4S1/2",
+      "upper": "5P1/2",
+      "iso_a": 39,
+      "iso_b": 40,
+      "mhz": 207.0,
+      "sigma_mhz": 13.0,
+      "value": 207,
+      "sigma": 13,
+      "unit": "MHz",
+      "convention": "isotope shift delta nu_(i,j) with i the lighter and j the heavier isotope, sign convention of Behrle Eq. (1) (positive value as printed); pair 39K-40K"
+    },
+    {
+      "species": "K",
+      "id": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009",
+      "lower": "4S1/2",
+      "upper": "5P1/2",
+      "iso_a": 39,
+      "iso_b": 41,
+      "mhz": 456.1,
+      "sigma_mhz": 0.8,
+      "value": 456.1,
+      "sigma": 0.8,
+      "unit": "MHz",
+      "convention": "delta nu between 41K and 39K (41K line at higher frequency, Fig. 2/Sec. 2.1); pair 39K-41K"
+    },
+    {
+      "species": "K",
+      "id": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot",
+      "lower": "4S1/2",
+      "upper": "5P1/2",
+      "iso_a": 39,
+      "iso_b": 41,
+      "mhz": 456.6,
+      "sigma_mhz": 1.6,
+      "value": 456.6,
+      "sigma": 1.6,
+      "unit": "MHz",
+      "convention": "delta nu between 41K and 39K; pair 39K-41K"
+    },
+    {
+      "species": "K",
+      "id": "k41.isotope_shift.4s-4p1_2.39_41.bendali1981",
+      "lower": "4S1/2",
+      "upper": "4P1/2",
+      "iso_a": 39,
+      "iso_b": 41,
+      "mhz": 235.27,
+      "sigma_mhz": 0.33,
+      "value": 235.27,
+      "sigma": 0.33,
+      "unit": "MHz",
+      "convention": "delta nu between 41K and 39K (as Halloran Table 2); pair 39K-41K"
+    }
+  ],
+  "excluded": {},
+  "fit": {
+    "reference": 41,
+    "grounds": {
+      "K": "4S1/2"
+    },
+    "levels": {
+      "K": {
+        "4P1/2": {
+          "k_mhz_u": -93962.55569616654,
+          "f_mhz_per_fm2": 1010.7382182429802,
+          "sigma_k_mhz_u": null,
+          "sigma_f_mhz_per_fm2": null
+        },
+        "4S1/2": {
+          "k_mhz_u": 0.0,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": 0.0,
+          "sigma_f_mhz_per_fm2": 0.0
+        },
+        "5P1/2": {
+          "k_mhz_u": -365472.73554669385,
+          "f_mhz_per_fm2": -19.220228779952013,
+          "sigma_k_mhz_u": 4998.815064925011,
+          "sigma_f_mhz_per_fm2": 54.80328687025294
+        }
+      }
+    },
+    "lambda": {
+      "39": 11.79853801,
+      "40": 11.82053161,
+      "41": 11.91492324
+    },
+    "sigma_lambda": {
+      "39": 0.013052619999999997,
+      "40": 0.01925335999999999,
+      "41": 0.03796979999999999
+    },
+    "chi2": 8.082139129736792,
+    "chi2_shifts": 8.082139129736792,
+    "dof": 3,
+    "rows_used": [
+      "k41.isotope_shift.4s-5p1_2.39_41.behrle2011",
+      "k40.isotope_shift.4s-5p1_2.39_40.behrle2011",
+      "k40.isotope_shift.4s-5p1_2.39_40.iwata2010",
+      "k41.isotope_shift.4s-5p1_2.39_41.halloran2009",
+      "k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot",
+      "k41.isotope_shift.4s-4p1_2.39_41.bendali1981"
+    ],
+    "disconnected_levels": {
+      "K": []
+    },
+    "information_only": false
+  },
+  "fit_quality": {
+    "birge_ratio": 1.6413550428164316,
+    "prediction_sigma_scale": 1.6413550428164316,
+    "statement": "Chi-square 8.0821391, degrees of freedom 3, Birge ratio 1.641355. Prediction uncertainties are multiplied by the Birge ratio."
+  },
+  "masses_u": {
+    "39": 38.96370648482,
+    "40": 39.963998165,
+    "41": 40.96182525611
+  },
+  "r2_prior_fm2": {
+    "39": [
+      11.79853801,
+      0.01305262
+    ],
+    "40": [
+      11.82053161,
+      0.01925336
+    ],
+    "41": [
+      11.91492324,
+      0.0379698
+    ]
+  }
+}

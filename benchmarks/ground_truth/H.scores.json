@@ -425,6 +425,23 @@
       "pull": -149048.0,
       "absolute_miss": 12342600.0,
       "r": 1435190.0
+    },
+    {
+      "id": "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010",
+      "row": "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010",
+      "class": "isotope_shift",
+      "basis": "fitted, leave one measurement group out",
+      "quantity": "isotope_shift",
+      "unit": "kHz",
+      "judge": false,
+      "status": "info",
+      "reference": 670994334.606,
+      "s_ref": 0.015,
+      "calc": null,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": null,
+      "r": null
     }
   ]
 }

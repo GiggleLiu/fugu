@@ -1,0 +1,99 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "Ca",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 20,
+  "grounds": {
+    "Ca": "4_1S0"
+  },
+  "rows": [],
+  "excluded": {
+    "sign": [
+      {
+        "species": "Ca",
+        "id": "ca42.isotope_shift.1s0-1p1.salumbides2011",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca",
+        "id": "ca43.isotope_shift.1s0-1p1.salumbides2011",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca",
+        "id": "ca44.isotope_shift.1s0-1p1.salumbides2011",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca",
+        "id": "ca48.isotope_shift.1s0-1p1.salumbides2011",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca",
+        "id": "ca42.isotope_shift.1s0-1p1.nortershauser1998",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca",
+        "id": "ca43.isotope_shift.1s0-1p1.nortershauser1998",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca",
+        "id": "ca44.isotope_shift.1s0-1p1.nortershauser1998",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca",
+        "id": "ca48.isotope_shift.1s0-1p1.nortershauser1998",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca",
+        "id": "ca42.isotope_shift.1s0-1p1.andl1982",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca",
+        "id": "ca43.isotope_shift.1s0-1p1.andl1982",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca",
+        "id": "ca44.isotope_shift.1s0-1p1.andl1982",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca",
+        "id": "ca48.isotope_shift.1s0-1p1.andl1982",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca",
+        "id": "ca42.isotope_shift.1s0-1p1.roeser2024",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca",
+        "id": "ca44.isotope_shift.1s0-1p1.roeser2024",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ca",
+        "id": "ca48.isotope_shift.1s0-1p1.roeser2024",
+        "reason": "the source does not state an unambiguous sign and observable"
+      }
+    ]
+  },
+  "fit": null,
+  "fit_quality": {
+    "birge_ratio": null,
+    "prediction_sigma_scale": 1.0,
+    "statement": "No eligible rows. Chi-square, degrees of freedom and Birge ratio are unavailable."
+  },
+  "masses_u": {},
+  "r2_prior_fm2": {},
+  "reason": "no eligible isotope-shift rows"
+}

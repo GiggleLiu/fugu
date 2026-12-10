@@ -1,4 +1,4 @@
-103 judged: 28 pass, 72 fail, 3 no answer. 5 shown for information. 108 not yet mapped.
+103 judged: 28 pass, 72 fail, 3 no answer. 21 shown for information. 108 not yet mapped.
 
 ## hyperfine_constant
 
@@ -104,6 +104,29 @@ N = 7, median r = 285.370, within 1: 0, within 3: 0, within 10: 0.
 | li7.hyperfine_splitting.3s1_2.kumar2017 | 186.19 MHz | 0.105000 | 187.786 | 1.59600 | 15.2000 | fail |  |  |
 | li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017 | 189.36 MHz | 0.430000 | 187.786 | -1.57400 | 3.66047 | info |  |  |
 
+## isotope_shift
+
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| li7.isotope_shift.2s1_2-2p1_2.das2007.via_noertershaeuser2011 | 10534.215 MHz | 0.0320000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-2p1_2.noble2006.via_noertershaeuser2011 | 10534.039 MHz | 0.0700000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-2p1_2.sansonetti1995.via_noertershaeuser2011 | 10532.9 MHz | 0.600000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-2p1_2.scherf1996.via_noertershaeuser2011 | 10533.13 MHz | 0.150000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-2p1_2.walls2003.via_noertershaeuser2011 | 10534.26 MHz | 0.130000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-2p3_2.brown2013 | 10534.293 MHz | 0.0220000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013 | 10533.352 MHz | 0.0680000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013 | 10534.194 MHz | 0.104000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011 | 10533.5 MHz | 0.500000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013 | 10534.357 MHz | 0.0290000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011 | 10534.9 MHz | 0.150000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013 | 10533.59 MHz | 0.140000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011 | 11453734 kHz | 30.0000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-3s1_2.gsi2003.via_noertershaeuser2011 | 11453950 kHz | 130.000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011 | 11453970 kHz | 34.0000 | n/a | n/a | n/a | info |  |  |
+| li7.isotope_shift.2s1_2-3s1_2.sanchez2009 | 11453.85 MHz | 0.190000 | n/a | n/a | n/a | info |  |  |
+
 ## scalar_polarizability
 
 N = 3, median r = 0.0688093, within 1: 3, within 3: 3, within 10: 3.
@@ -116,19 +139,19 @@ N = 3, median r = 0.0688093, within 1: 3, within 3: 3, within 10: 3.
 
 ## transition_frequency
 
-N = 13, median r = 3688.78, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 1 (7.7%).
+N = 13, median r = 584.047, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 2 (15.4%).
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| li6.transition_frequency.2s1_2-2p1_2.cog.li2020 | 446789596.1094 MHz | 0.000800000 | 4.46799e8 | 9697.18 | 1.21215e7 | info | 13510505.43 | n/a |
-| li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023 | 14903.296732 cm^-1 | 2.00000e-7 | 14903.6 | 0.323468 | 1.61734e6 | info | 1802672.90 | n/a |
-| li6.transition_frequency.2s1_2-2p3_2.cog.brown2013 | 446799648.87 MHz | 0.0150000 | 4.46809e8 | 9687.46 | 645831 | fail | 727413.24 | n/a |
-| li6.transition_frequency.2s1_2-2p3_2.cog.li2020 | 446799648.8898 MHz | 0.00160000 | 4.46809e8 | 9687.44 | 6.05465e6 | fail | 6819486.72 | n/a |
-| li6.transition_frequency.2s1_2-3s1_2.7li_plus_is.sanchez2009 | 815606727.59 MHz | 0.180000 | 8.15617e8 | 9958.73 | 55326.3 | fail | 67976.62 | n/a |
-| li6.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009 | 815606731 MHz | 3.00000 | 8.15617e8 | 9955.32 | 3318.44 | fail | 4077.46 | n/a |
-| li6.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009 | 815606726.6 MHz | 2.70000 | 8.15617e8 | 9959.72 | 3688.78 | fail | 4532.14 | n/a |
-| li6.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009 | 27205.7129 cm^-1 | 0.00100000 | 27206.0 | 0.331300 | 331.300 | fail | 407.25 | n/a |
-| li6.transition_frequency.2s1_2-3s1_2.sanchez2009 | 815606727.71 MHz | 0.240000 | 8.15617e8 | 9958.61 | 41494.2 | fail | 50981.96 | n/a |
+| li6.transition_frequency.2s1_2-2p1_2.cog.li2020 | 446789596.1094 MHz | 0.000800000 | 4.46790e8 | 518.089 | 647612 | info | 13510505.43 | n/a |
+| li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023 | 14903.296732 cm^-1 | 2.00000e-7 | 14903.3 | 0.0172866 | 86433.1 | info | 1802672.90 | n/a |
+| li6.transition_frequency.2s1_2-2p3_2.cog.brown2013 | 446799648.87 MHz | 0.0150000 | 4.46800e8 | 508.272 | 33884.8 | fail | 727413.24 | n/a |
+| li6.transition_frequency.2s1_2-2p3_2.cog.li2020 | 446799648.8898 MHz | 0.00160000 | 4.46800e8 | 508.253 | 317658 | fail | 6819486.72 | n/a |
+| li6.transition_frequency.2s1_2-3s1_2.7li_plus_is.sanchez2009 | 815606727.59 MHz | 0.180000 | 8.15607e8 | -140.051 | 778.063 | fail | 67976.62 | n/a |
+| li6.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009 | 815606731 MHz | 3.00000 | 8.15607e8 | -143.461 | 47.8204 | fail | 4077.46 | n/a |
+| li6.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009 | 815606726.6 MHz | 2.70000 | 8.15607e8 | -139.061 | 51.5042 | fail | 4532.14 | n/a |
+| li6.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009 | 27205.7129 cm^-1 | 0.00100000 | 27205.7 | -0.00555900 | 5.55900 | fail | 407.25 | n/a |
+| li6.transition_frequency.2s1_2-3s1_2.sanchez2009 | 815606727.71 MHz | 0.240000 | 8.15607e8 | -140.171 | 584.047 | fail | 50981.96 | n/a |
 | li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023 | 14903.6481005 cm^-1 | 2.00000e-7 | 14903.7 | 0.0172995 | 86497.5 | fail | 45830.40 | 90821.54 |
 | li7.transition_frequency.2s1_2-2p3_2.cog.brown2013 | 446810183.163 MHz | 0.0160000 | 4.46811e8 | 508.232 | 31764.5 | fail | 23556.60 | 22539.80 |
 | li7.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009 | 815618185 MHz | 3.00000 | 8.15618e8 | -143.621 | 47.8735 | fail | 259.46 | 249.91 |
@@ -143,7 +166,7 @@ N = 13, median r = 3688.78, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 1
 | hyperfine_constant | 94 | 82 | 0 | 10 rows |
 | hyperfine_splitting | 8 | 8 | 0 |  |
 | ionization_energy | 1 | 0 | 0 |  |
-| isotope_shift | 16 | 0 | 0 | No isotope-shift output with resolved hyperfine components and isotope sign |
+| isotope_shift | 16 | 16 | 0 |  |
 | level_energy | 10 | 0 | 0 |  |
 | lifetime | 12 | 0 | 0 |  |
 | other:fine_structure_interval | 14 | 0 | 0 |  |
@@ -180,3 +203,19 @@ N = 13, median r = 3688.78, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 1
 - `li7.hyperfine_constant.4p3_2.a.isler1969.via_allegrini2022`. Error: 4P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.03163 Ha, probability 1.041e-3)
 - `li7.hyperfine_constant.6s1_2.a.otto2002.via_allegrini2022`. Error: 6S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00289 Ha, probability 2.986e-2)
 - `li7.hyperfine_constant.7s1_2.a.otto2002.via_allegrini2022`. Error: 7S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.02238 Ha, probability 9.397e-2)
+- `li7.isotope_shift.2s1_2-2p1_2.das2007.via_noertershaeuser2011`. Error: Li level 2P1/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-2p1_2.noble2006.via_noertershaeuser2011`. Error: Li level 2P1/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-2p1_2.sansonetti1995.via_noertershaeuser2011`. Error: Li level 2P1/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-2p1_2.scherf1996.via_noertershaeuser2011`. Error: Li level 2P1/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-2p1_2.walls2003.via_noertershaeuser2011`. Error: Li level 2P1/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-2p3_2.brown2013`. Error: Li level 2P3/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013`. Error: Li level 2P3/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013`. Error: Li level 2P3/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011`. Error: Li level 2P3/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013`. Error: Li level 2P3/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011`. Error: Li level 2P3/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013`. Error: Li level 2P3/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011`. Error: Li level 3S1/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-3s1_2.gsi2003.via_noertershaeuser2011`. Error: Li level 3S1/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011`. Error: Li level 3S1/2 is not connected to ground 2S1/2 by retained transitions
+- `li7.isotope_shift.2s1_2-3s1_2.sanchez2009`. Error: Li level 3S1/2 is not connected to ground 2S1/2 by retained transitions

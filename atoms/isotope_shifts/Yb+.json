@@ -1,0 +1,265 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "Yb+",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 70,
+  "grounds": {
+    "Yb+": "6S1/2"
+  },
+  "rows": [
+    {
+      "species": "Yb+",
+      "id": "yb168+.isotope_shift.2s1_2-2d5_2.yb170.counts2020",
+      "lower": "6S1/2",
+      "upper": "5D5/2",
+      "iso_a": 170,
+      "iso_b": 168,
+      "mhz": 2179.09893,
+      "sigma_mhz": 0.000214,
+      "value": 2179098.93,
+      "sigma": 0.214,
+      "unit": "kHz",
+      "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (168,170)"
+    },
+    {
+      "species": "Yb+",
+      "id": "yb168+.isotope_shift.2s1_2-2d3_2.yb170.counts2020",
+      "lower": "6S1/2",
+      "upper": "5D3/2",
+      "iso_a": 170,
+      "iso_b": 168,
+      "mhz": 2212.39185,
+      "sigma_mhz": 0.000377,
+      "value": 2212391.85,
+      "sigma": 0.377,
+      "unit": "kHz",
+      "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (168,170)"
+    },
+    {
+      "species": "Yb+",
+      "id": "yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020",
+      "lower": "6S1/2",
+      "upper": "5D5/2",
+      "iso_a": 172,
+      "iso_b": 170,
+      "mhz": 2044.8547800000001,
+      "sigma_mhz": 0.000347,
+      "value": 2044854.78,
+      "sigma": 0.347,
+      "unit": "kHz",
+      "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (170,172)"
+    },
+    {
+      "species": "Yb+",
+      "id": "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020",
+      "lower": "6S1/2",
+      "upper": "5D3/2",
+      "iso_a": 172,
+      "iso_b": 170,
+      "mhz": 2076.42158,
+      "sigma_mhz": 0.000398,
+      "value": 2076421.58,
+      "sigma": 0.398,
+      "unit": "kHz",
+      "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (170,172)"
+    },
+    {
+      "species": "Yb+",
+      "id": "yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020",
+      "lower": "6S1/2",
+      "upper": "5D5/2",
+      "iso_a": 174,
+      "iso_b": 172,
+      "mhz": 1583.06842,
+      "sigma_mhz": 0.000367,
+      "value": 1583068.42,
+      "sigma": 0.367,
+      "unit": "kHz",
+      "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (172,174)"
+    },
+    {
+      "species": "Yb+",
+      "id": "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020",
+      "lower": "6S1/2",
+      "upper": "5D3/2",
+      "iso_a": 174,
+      "iso_b": 172,
+      "mhz": 1609.18147,
+      "sigma_mhz": 0.000224,
+      "value": 1609181.47,
+      "sigma": 0.224,
+      "unit": "kHz",
+      "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (172,174)"
+    },
+    {
+      "species": "Yb+",
+      "id": "yb174+.isotope_shift.2s1_2-2d5_2.yb176.counts2020",
+      "lower": "6S1/2",
+      "upper": "5D5/2",
+      "iso_a": 176,
+      "iso_b": 174,
+      "mhz": 1509.05529,
+      "sigma_mhz": 0.00028599999999999996,
+      "value": 1509055.29,
+      "sigma": 0.286,
+      "unit": "kHz",
+      "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (174,176)"
+    },
+    {
+      "species": "Yb+",
+      "id": "yb174+.isotope_shift.2s1_2-2d3_2.yb176.counts2020",
+      "lower": "6S1/2",
+      "upper": "5D3/2",
+      "iso_a": 176,
+      "iso_b": 174,
+      "mhz": 1534.14406,
+      "sigma_mhz": 0.000245,
+      "value": 1534144.06,
+      "sigma": 0.245,
+      "unit": "kHz",
+      "convention": "nu_ji = nu(j) - nu(i), j lighter isotope (positive values; consistent with Table II absolute frequencies); pair (174,176)"
+    }
+  ],
+  "excluded": {
+    "pooled": [
+      {
+        "species": "Yb+",
+        "id": "yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020.improved",
+        "reason": "combines isotope-pair measurements across holdout groups"
+      },
+      {
+        "species": "Yb+",
+        "id": "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020.improved",
+        "reason": "combines isotope-pair measurements across holdout groups"
+      },
+      {
+        "species": "Yb+",
+        "id": "yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020.improved",
+        "reason": "combines isotope-pair measurements across holdout groups"
+      },
+      {
+        "species": "Yb+",
+        "id": "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020.improved",
+        "reason": "combines isotope-pair measurements across holdout groups"
+      },
+      {
+        "species": "Yb+",
+        "id": "yb170+.isotope_shift.2s1_2-2d5_2.yb174.counts2020.improved",
+        "reason": "combines isotope-pair measurements across holdout groups"
+      },
+      {
+        "species": "Yb+",
+        "id": "yb170+.isotope_shift.2s1_2-2d3_2.yb174.counts2020.improved",
+        "reason": "combines isotope-pair measurements across holdout groups"
+      }
+    ]
+  },
+  "fit": {
+    "reference": 176,
+    "grounds": {
+      "Yb+": "6S1/2"
+    },
+    "levels": {
+      "Yb+": {
+        "5D3/2": {
+          "k_mhz_u": -3303805.73521629,
+          "f_mhz_per_fm2": -15320.157156008188,
+          "sigma_k_mhz_u": 70116812.68625493,
+          "sigma_f_mhz_per_fm2": 34773.68177695121
+        },
+        "5D5/2": {
+          "k_mhz_u": -3385379.3398598926,
+          "f_mhz_per_fm2": -15147.31775968477,
+          "sigma_k_mhz_u": 69325766.78160751,
+          "sigma_f_mhz_per_fm2": 34381.37103855143
+        },
+        "6S1/2": {
+          "k_mhz_u": 0.0,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": 0.0,
+          "sigma_f_mhz_per_fm2": 0.0
+        }
+      }
+    },
+    "lambda": {
+      "168": 27.774960161326558,
+      "170": 27.93449062888546,
+      "171": 27.990448360000006,
+      "172": 28.084799402570297,
+      "173": 28.138781159999997,
+      "174": 28.20427586843785,
+      "176": 28.31853426232402
+    },
+    "sigma_lambda": {
+      "168": 0.0549205256244247,
+      "170": 0.034885112449743384,
+      "171": 0.06031284000000001,
+      "172": 0.049481794804401485,
+      "173": 0.06259427999999999,
+      "174": 0.035971496748801526,
+      "176": 0.05977122109625748
+    },
+    "chi2": 8.205391715304831,
+    "chi2_shifts": 8.205353775634944,
+    "dof": 4,
+    "rows_used": [
+      "yb168+.isotope_shift.2s1_2-2d5_2.yb170.counts2020",
+      "yb168+.isotope_shift.2s1_2-2d3_2.yb170.counts2020",
+      "yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020",
+      "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020",
+      "yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020",
+      "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020",
+      "yb174+.isotope_shift.2s1_2-2d5_2.yb176.counts2020",
+      "yb174+.isotope_shift.2s1_2-2d3_2.yb176.counts2020"
+    ],
+    "disconnected_levels": {
+      "Yb+": []
+    },
+    "information_only": false
+  },
+  "fit_quality": {
+    "birge_ratio": 1.4322527461402221,
+    "prediction_sigma_scale": 1.4322527461402221,
+    "statement": "Chi-square 8.2053917, degrees of freedom 4, Birge ratio 1.4322527. Prediction uncertainties are multiplied by the Birge ratio."
+  },
+  "masses_u": {
+    "168": 167.933891297,
+    "170": 169.934767242,
+    "171": 170.936331515,
+    "172": 171.936386654,
+    "173": 172.938216211,
+    "174": 173.938867545,
+    "176": 175.942574706
+  },
+  "r2_prior_fm2": {
+    "168": [
+      27.77500804,
+      0.05902624
+    ],
+    "170": [
+      27.934396090000003,
+      0.05919536
+    ],
+    "171": [
+      27.990448360000006,
+      0.060312840000000006
+    ],
+    "172": [
+      28.08470025,
+      0.0614742
+    ],
+    "173": [
+      28.138781159999997,
+      0.06259428
+    ],
+    "174": [
+      28.204596640000005,
+      0.06372960000000001
+    ],
+    "176": [
+      28.318362250000003,
+      0.0659866
+    ]
+  }
+}

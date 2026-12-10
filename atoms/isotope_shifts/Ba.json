@@ -1,0 +1,538 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "Ba",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 56,
+  "grounds": {
+    "Ba": "6_1S0"
+  },
+  "rows": [
+    {
+      "species": "Ba",
+      "id": "ba137.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
+      "lower": "6_1S0",
+      "upper": "5d6p 3D1",
+      "iso_a": 138,
+      "iso_b": 137,
+      "mhz": 392.9,
+      "sigma_mhz": 0.9,
+      "value": 392.9,
+      "sigma": 0.9,
+      "unit": "MHz",
+      "convention": "delta_A = f_A - f_138 (Sec. III fit model, 'delta = f - f138')"
+    },
+    {
+      "species": "Ba",
+      "id": "ba136.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
+      "lower": "6_1S0",
+      "upper": "5d6p 3D1",
+      "iso_a": 138,
+      "iso_b": 136,
+      "mhz": 178.1,
+      "sigma_mhz": 0.8,
+      "value": 178.1,
+      "sigma": 0.8,
+      "unit": "MHz",
+      "convention": "delta_A = f_A - f_138 (Sec. III fit model, 'delta = f - f138')"
+    },
+    {
+      "species": "Ba",
+      "id": "ba135.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
+      "lower": "6_1S0",
+      "upper": "5d6p 3D1",
+      "iso_a": 138,
+      "iso_b": 135,
+      "mhz": 401.4,
+      "sigma_mhz": 1.2,
+      "value": 401.4,
+      "sigma": 1.2,
+      "unit": "MHz",
+      "convention": "delta_A = f_A - f_138 (Sec. III fit model, 'delta = f - f138')"
+    },
+    {
+      "species": "Ba",
+      "id": "ba134.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
+      "lower": "6_1S0",
+      "upper": "5d6p 3D1",
+      "iso_a": 138,
+      "iso_b": 134,
+      "mhz": 124.3,
+      "sigma_mhz": 1.3,
+      "value": 124.3,
+      "sigma": 1.3,
+      "unit": "MHz",
+      "convention": "delta_A = f_A - f_138 (Sec. III fit model, 'delta = f - f138')"
+    },
+    {
+      "species": "Ba",
+      "id": "ba137.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 138,
+      "iso_b": 137,
+      "mhz": 215.0,
+      "sigma_mhz": 0.7,
+      "value": 215.0,
+      "sigma": 0.7,
+      "unit": "MHz",
+      "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5"
+    },
+    {
+      "species": "Ba",
+      "id": "ba136.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 138,
+      "iso_b": 136,
+      "mhz": 128.9,
+      "sigma_mhz": 0.5,
+      "value": 128.9,
+      "sigma": 0.5,
+      "unit": "MHz",
+      "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5"
+    },
+    {
+      "species": "Ba",
+      "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 138,
+      "iso_b": 135,
+      "mhz": 260.9,
+      "sigma_mhz": 0.7,
+      "value": 260.9,
+      "sigma": 0.7,
+      "unit": "MHz",
+      "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5"
+    },
+    {
+      "species": "Ba",
+      "id": "ba134.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 138,
+      "iso_b": 134,
+      "mhz": 143.0,
+      "sigma_mhz": 0.5,
+      "value": 143.0,
+      "sigma": 0.5,
+      "unit": "MHz",
+      "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5"
+    },
+    {
+      "species": "Ba",
+      "id": "ba137.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024",
+      "lower": "5_3D1",
+      "upper": "5d6p 3D1",
+      "iso_a": 138,
+      "iso_b": 137,
+      "mhz": 189.2,
+      "sigma_mhz": 1.0,
+      "value": 189.2,
+      "sigma": 1.0,
+      "unit": "MHz",
+      "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5"
+    },
+    {
+      "species": "Ba",
+      "id": "ba136.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024",
+      "lower": "5_3D1",
+      "upper": "5d6p 3D1",
+      "iso_a": 138,
+      "iso_b": 136,
+      "mhz": 112.9,
+      "sigma_mhz": 1.0,
+      "value": 112.9,
+      "sigma": 1.0,
+      "unit": "MHz",
+      "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5"
+    },
+    {
+      "species": "Ba",
+      "id": "ba135.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024",
+      "lower": "5_3D1",
+      "upper": "5d6p 3D1",
+      "iso_a": 138,
+      "iso_b": 135,
+      "mhz": 228.3,
+      "sigma_mhz": 1.0,
+      "value": 228.3,
+      "sigma": 1.0,
+      "unit": "MHz",
+      "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5"
+    },
+    {
+      "species": "Ba",
+      "id": "ba134.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024",
+      "lower": "5_3D1",
+      "upper": "5d6p 3D1",
+      "iso_a": 138,
+      "iso_b": 134,
+      "mhz": 125.0,
+      "sigma_mhz": 2.0,
+      "value": 125.0,
+      "sigma": 2.0,
+      "unit": "MHz",
+      "convention": "Table II header Delta nu^{AA'} (A=138); the quoting paper lists shifts for A'=137..134 relative to 138; it re-signs the Dammalapati 2009 values relative to that paper's own Table 5"
+    },
+    {
+      "species": "Ba",
+      "id": "ba137.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 138,
+      "iso_b": 137,
+      "mhz": 215.0,
+      "sigma_mhz": 0.7,
+      "value": 215.0,
+      "sigma": 0.7,
+      "unit": "MHz",
+      "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba)"
+    },
+    {
+      "species": "Ba",
+      "id": "ba136.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 138,
+      "iso_b": 136,
+      "mhz": 128.9,
+      "sigma_mhz": 0.5,
+      "value": 128.9,
+      "sigma": 0.5,
+      "unit": "MHz",
+      "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba)"
+    },
+    {
+      "species": "Ba",
+      "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 138,
+      "iso_b": 135,
+      "mhz": 260.9,
+      "sigma_mhz": 0.7,
+      "value": 260.9,
+      "sigma": 0.7,
+      "unit": "MHz",
+      "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba)"
+    },
+    {
+      "species": "Ba",
+      "id": "ba134.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 138,
+      "iso_b": 134,
+      "mhz": 143.0,
+      "sigma_mhz": 0.5,
+      "value": 143.0,
+      "sigma": 0.5,
+      "unit": "MHz",
+      "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba)"
+    },
+    {
+      "species": "Ba",
+      "id": "ba136.isotope_shift.6s2_1s0-6s6p_1p1.baird.nowicki1978",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 138,
+      "iso_b": 136,
+      "mhz": 127.5,
+      "sigma_mhz": 1.3,
+      "value": 127.5,
+      "sigma": 1.3,
+      "unit": "MHz",
+      "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba)"
+    },
+    {
+      "species": "Ba",
+      "id": "ba134.isotope_shift.6s2_1s0-6s6p_1p1.baird.nowicki1978",
+      "lower": "6_1S0",
+      "upper": "6_1P1",
+      "iso_a": 138,
+      "iso_b": 134,
+      "mhz": 142.8,
+      "sigma_mhz": 1.2,
+      "value": 142.8,
+      "sigma": 1.2,
+      "unit": "MHz",
+      "convention": "Delta nu = nu(A) - nu(138Ba) (Tab. 1 title: transition frequencies relative to the transition on 138Ba)"
+    }
+  ],
+  "excluded": {
+    "hyperfine": [
+      {
+        "species": "Ba",
+        "id": "ba137.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.nowicki1978",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Ba",
+        "id": "ba137.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.baird.nowicki1978",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Ba",
+        "id": "ba137.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.nowicki1978",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Ba",
+        "id": "ba137.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.baird.nowicki1978",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Ba",
+        "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.nowicki1978",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Ba",
+        "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.baird.nowicki1978",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Ba",
+        "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.nowicki1978",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Ba",
+        "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.baird.nowicki1978",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Ba",
+        "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.nowicki1978",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Ba",
+        "id": "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.baird.nowicki1978",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Ba",
+        "id": "ba137.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.baird.nowicki1978",
+        "reason": "resolved hyperfine component"
+      }
+    ],
+    "sign": [
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s2_1s0-6s6p_1p1.138-137.vanwijngaarden1995",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s2_1s0-6s6p_3p1.138-137.grundevik1983",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s2_1s0-6s6p_1p1.138-136.vanwijngaarden1995",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s2_1s0-6s6p_3p1.138-136.grundevik1983",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s2_1s0-6s6p_1p1.138-135.vanwijngaarden1995",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s2_1s0-6s6p_3p1.138-135.grundevik1983",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s2_1s0-6s6p_1p1.138-134.vanwijngaarden1995",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s2_1s0-6s6p_3p1.138-134.grundevik1983",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s5d_3d1-6s6p_1p1.138-136.dammalapati2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s5d_3d2-6s6p_1p1.138-136.dammalapati2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s5d_3d1-6s6p_1p1.138-134.dammalapati2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s5d_3d2-6s6p_1p1.138-134.dammalapati2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s5d_3d1-6s6p_1p1.136-134.dammalapati2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s5d_3d2-6s6p_1p1.136-134.dammalapati2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s5d_3d1-6s6p_1p1.138-137.dammalapati2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s5d_3d2-6s6p_1p1.138-137.dammalapati2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s5d_3d1-6s6p_1p1.138-135.dammalapati2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Ba",
+        "id": "ba.isotope_shift.6s5d_3d1-6s6p_1p1.137-135.dammalapati2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      }
+    ]
+  },
+  "fit": {
+    "reference": 138,
+    "grounds": {
+      "Ba": "6_1S0"
+    },
+    "levels": {
+      "Ba": {
+        "5_3D1": {
+          "k_mhz_u": -1053187.993300058,
+          "f_mhz_per_fm2": -4218.960311011751,
+          "sigma_k_mhz_u": 1491456.5958573706,
+          "sigma_f_mhz_per_fm2": 4197.773871593703
+        },
+        "5d6p 3D1": {
+          "k_mhz_u": -1293507.0118819526,
+          "f_mhz_per_fm2": -7502.950625179096,
+          "sigma_k_mhz_u": 2652286.19747792,
+          "sigma_f_mhz_per_fm2": 7465.116155064793
+        },
+        "6_1P1": {
+          "k_mhz_u": -267683.7814795946,
+          "f_mhz_per_fm2": -3733.2424685008377,
+          "sigma_k_mhz_u": 1319694.4479804067,
+          "sigma_f_mhz_per_fm2": 3714.4142753589863
+        },
+        "6_1S0": {
+          "k_mhz_u": 0.0,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": 0.0,
+          "sigma_f_mhz_per_fm2": 0.0
+        }
+      }
+    },
+    "lambda": {
+      "130": 23.312480889999996,
+      "132": 23.331798090000003,
+      "134": 23.350262552380027,
+      "135": 23.32273846866242,
+      "136": 23.361964842995807,
+      "137": 23.342668579028718,
+      "138": 23.404116365776332
+    },
+    "sigma_lambda": {
+      "130": 0.045386019999999964,
+      "132": 0.04540482000000001,
+      "134": 0.04028909172381264,
+      "135": 0.03243365647608576,
+      "136": 0.020797138131889027,
+      "137": 0.03632092519121282,
+      "138": 0.040900652405410555
+    },
+    "chi2": 2.2669158281233743,
+    "chi2_shifts": 2.2667760577056915,
+    "dof": 12,
+    "rows_used": [
+      "ba137.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
+      "ba136.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
+      "ba135.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
+      "ba134.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
+      "ba137.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024",
+      "ba136.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024",
+      "ba135.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024",
+      "ba134.isotope_shift.6s2_1s0-6s6p_1p1.bekk1979.choi2024",
+      "ba137.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024",
+      "ba136.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024",
+      "ba135.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024",
+      "ba134.isotope_shift.6s5d_3d1-5d6p_3d1.grundevik1983.choi2024",
+      "ba137.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978",
+      "ba136.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978",
+      "ba135.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978",
+      "ba134.isotope_shift.6s2_1s0-6s6p_1p1.nowicki1978",
+      "ba136.isotope_shift.6s2_1s0-6s6p_1p1.baird.nowicki1978",
+      "ba134.isotope_shift.6s2_1s0-6s6p_1p1.baird.nowicki1978"
+    ],
+    "disconnected_levels": {
+      "Ba": []
+    },
+    "information_only": false
+  },
+  "fit_quality": {
+    "birge_ratio": 0.43463738028799886,
+    "prediction_sigma_scale": 1.0,
+    "statement": "Chi-square 2.2669158, degrees of freedom 12, Birge ratio 0.43463738."
+  },
+  "masses_u": {
+    "130": 129.906326002,
+    "132": 131.905061231,
+    "134": 133.904508249,
+    "135": 134.905688447,
+    "136": 135.9045758,
+    "137": 136.905827207,
+    "138": 137.905247059
+  },
+  "r2_prior_fm2": {
+    "130": [
+      23.312480889999996,
+      0.04538602
+    ],
+    "132": [
+      23.331798090000003,
+      0.045404820000000005
+    ],
+    "134": [
+      23.350156840000004,
+      0.04542268000000001
+    ],
+    "135": [
+      23.32310436,
+      0.04539636
+    ],
+    "136": [
+      23.361755560000002,
+      0.04446728
+    ],
+    "137": [
+      23.342425960000003,
+      0.04541516
+    ],
+    "138": [
+      23.404308839999995,
+      0.04450775999999999
+    ]
+  }
+}

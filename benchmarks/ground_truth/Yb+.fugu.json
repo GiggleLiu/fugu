@@ -3,12 +3,18 @@
  "element": "Yb+",
  "ground_truth": "Yb+.json",
  "not_available": {
+  "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020.improved": "combines isotope-pair measurements across holdout groups",
+  "yb170+.isotope_shift.2s1_2-2d3_2.yb174.counts2020.improved": "combines isotope-pair measurements across holdout groups",
+  "yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020.improved": "combines isotope-pair measurements across holdout groups",
+  "yb170+.isotope_shift.2s1_2-2d5_2.yb174.counts2020.improved": "combines isotope-pair measurements across holdout groups",
   "yb171+.hyperfine_splitting.1_5_2_5_2.diepeveen2024": "State '1[5/2]5/2' needs an unambiguous fine-structure J and no resolved F",
   "yb171+.hyperfine_splitting.2d3_2.f1_f2.tamm2014": "Hyperfine intervals with J above 1/2 require the quadrupole operator",
   "yb171+.hyperfine_splitting.2d5_2.tan2021": "Hyperfine intervals with J above 1/2 require the quadrupole operator",
   "yb171+.hyperfine_splitting.3_1_2_3_2.diepeveen2024": "State '3[1/2]3/2' needs an unambiguous fine-structure J and no resolved F",
   "yb171+.hyperfine_splitting.3_3_2_3_2.diepeveen2024": "State '3[3/2]3/2' needs an unambiguous fine-structure J and no resolved F",
-  "yb171+.hyperfine_splitting.3d_3_2_1_2.olmschenk2007": "State '3D[3/2]1/2' needs an unambiguous fine-structure J and no resolved F"
+  "yb171+.hyperfine_splitting.3d_3_2_1_2.olmschenk2007": "State '3D[3/2]1/2' needs an unambiguous fine-structure J and no resolved F",
+  "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020.improved": "combines isotope-pair measurements across holdout groups",
+  "yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020.improved": "combines isotope-pair measurements across holdout groups"
  },
  "skip": {
   "yb171+.hyperfine_splitting.760nm_upper.diepeveen2024": "Diepeveen et al. (arXiv:2408.07380v1, Sec. III D) labels 8877(10) MHz as 3[3/2]3/2. Table II gives 394424969 and 394433848 MHz from the same lower F at 760 nm, a difference of 8879 MHz for 1[3/2]3/2. The 411 nm 3[3/2]3/2 lines differ by 3652 MHz. Fugu has no corresponding core-excited hyperfine state."
@@ -17,8 +23,6 @@
   "yb+.lifetime.2p1_2.pinnington1997.via_olmschenk2007": "Which principal quantum number does the ion term '2P1/2' denote in this source?",
   "yb+.linewidth.1_1_2_1_2.diepeveen2024": "needs the isotope-shift model",
   "yb+.other_branching_ratio_ratio.3_1_2_3_2.diepeveen2024": "Need to identify the fugu output and verify its other:branching_ratio_ratio convention",
-  "yb168+.isotope_shift.2s1_2-2d3_2.yb170.counts2020": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
-  "yb168+.isotope_shift.2s1_2-2d5_2.yb170.counts2020": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
   "yb168+.transition_frequency.2s1_2-2d5_2.counts2020": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
   "yb168+.transition_frequency.399nm.diepeveen2024": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
   "yb168+.transition_frequency.410nm.diepeveen2024": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
@@ -26,12 +30,6 @@
   "yb168+.transition_frequency.412nm.diepeveen2024": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
   "yb168+.transition_frequency.760nm.diepeveen2024": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
   "yb168+.transition_frequency.935nm.diepeveen2024": "Isotope/species '168Yb+' is unspecified or absent from the fugu catalog",
-  "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
-  "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020.improved": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
-  "yb170+.isotope_shift.2s1_2-2d3_2.yb174.counts2020.improved": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
-  "yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
-  "yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020.improved": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
-  "yb170+.isotope_shift.2s1_2-2d5_2.yb174.counts2020.improved": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
   "yb170+.transition_frequency.2s1_2-2d5_2.counts2020": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
   "yb170+.transition_frequency.399nm.diepeveen2024": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
   "yb170+.transition_frequency.410nm.diepeveen2024": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
@@ -76,10 +74,6 @@
   "yb172+.branching_ratio.2d5_2-2f7_2.taylor1997.via_tan2021": {
    "reason": "The isotope is absent and the one-valence model has no 4f13 6s2 2F7/2 final state"
   },
-  "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
-  "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020.improved": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
-  "yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
-  "yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020.improved": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
   "yb172+.lifetime.2d5_2.taylor1997.via_tan2021": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
   "yb172+.transition_frequency.2s1_2-2d5_2.furst2020.via_counts2020": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
   "yb172+.transition_frequency.399nm.diepeveen2024": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
@@ -88,8 +82,6 @@
   "yb172+.transition_frequency.412nm.diepeveen2024": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
   "yb172+.transition_frequency.760nm.diepeveen2024": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
   "yb172+.transition_frequency.935nm.diepeveen2024": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
-  "yb174+.isotope_shift.2s1_2-2d3_2.yb176.counts2020": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
-  "yb174+.isotope_shift.2s1_2-2d5_2.yb176.counts2020": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
   "yb174+.lifetime.2d5_2.yu2000.via_tan2021": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
   "yb174+.lifetime.6p_2p1_2.olmschenk2009": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
   "yb174+.transition_frequency.2s1_2-2d5_2.counts2020": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
@@ -129,6 +121,94 @@
    },
    "expr": "a.top_channels[final_state=5D3/2].rate_s_inv / a.rate_radiative_s_inv",
    "judge": true
+  },
+  {
+   "id": "yb168+.isotope_shift.2s1_2-2d3_2.yb170.counts2020",
+   "row": "yb168+.isotope_shift.2s1_2-2d3_2.yb170.counts2020",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "168Yb+",
+    "6S1/2",
+    "5D3/2",
+    "--isotope-reference",
+    "170",
+    "--isotope-shift-only",
+    "--holdout",
+    "yb168+.isotope_shift.2s1_2-2d3_2.yb170.counts2020"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb168+.isotope_shift.2s1_2-2d5_2.yb170.counts2020",
+   "row": "yb168+.isotope_shift.2s1_2-2d5_2.yb170.counts2020",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "168Yb+",
+    "6S1/2",
+    "5D5/2",
+    "--isotope-reference",
+    "170",
+    "--isotope-shift-only",
+    "--holdout",
+    "yb168+.isotope_shift.2s1_2-2d5_2.yb170.counts2020"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020",
+   "row": "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "170Yb+",
+    "6S1/2",
+    "5D3/2",
+    "--isotope-reference",
+    "172",
+    "--isotope-shift-only",
+    "--holdout",
+    "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020",
+   "row": "yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "170Yb+",
+    "6S1/2",
+    "5D5/2",
+    "--isotope-reference",
+    "172",
+    "--isotope-shift-only",
+    "--holdout",
+    "yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
   },
   {
    "id": "yb171+.hyperfine_constant.2d5_2.a.roberts1999.via_tan2021",
@@ -229,6 +309,94 @@
     "a": "hyperfine 171Yb+ 6S1/2"
    },
    "expr": "(0.5 + 0.5) * a.a_mhz / 1e-09",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020",
+   "row": "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "172Yb+",
+    "6S1/2",
+    "5D3/2",
+    "--isotope-reference",
+    "174",
+    "--isotope-shift-only",
+    "--holdout",
+    "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020",
+   "row": "yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "172Yb+",
+    "6S1/2",
+    "5D5/2",
+    "--isotope-reference",
+    "174",
+    "--isotope-shift-only",
+    "--holdout",
+    "yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174+.isotope_shift.2s1_2-2d3_2.yb176.counts2020",
+   "row": "yb174+.isotope_shift.2s1_2-2d3_2.yb176.counts2020",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "174Yb+",
+    "6S1/2",
+    "5D3/2",
+    "--isotope-reference",
+    "176",
+    "--isotope-shift-only",
+    "--holdout",
+    "yb174+.isotope_shift.2s1_2-2d3_2.yb176.counts2020"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174+.isotope_shift.2s1_2-2d5_2.yb176.counts2020",
+   "row": "yb174+.isotope_shift.2s1_2-2d5_2.yb176.counts2020",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "174Yb+",
+    "6S1/2",
+    "5D5/2",
+    "--isotope-reference",
+    "176",
+    "--isotope-shift-only",
+    "--holdout",
+    "yb174+.isotope_shift.2s1_2-2d5_2.yb176.counts2020"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1000.0,
    "judge": true,
    "generated": true
   }

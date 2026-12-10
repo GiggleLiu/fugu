@@ -136,6 +136,57 @@
       "pull": 0.636367,
       "absolute_miss": 1349.54,
       "r": 22.4924
+    },
+    {
+      "id": "mg26+.isotope_shift.3p1_2-3p3_2.mg24.batteiger2009",
+      "row": "mg26+.isotope_shift.3p1_2-3p3_2.mg24.batteiger2009",
+      "class": "isotope_shift",
+      "basis": "fitted, leave one measurement group out",
+      "quantity": "isotope_shift",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 2.66,
+      "s_ref": 0.13,
+      "calc": null,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": null,
+      "r": null
+    },
+    {
+      "id": "mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009",
+      "row": "mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009",
+      "class": "isotope_shift",
+      "basis": "fitted, leave one measurement group out",
+      "quantity": "isotope_shift",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 3084.905,
+      "s_ref": 0.093,
+      "calc": null,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": null,
+      "r": null
+    },
+    {
+      "id": "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009",
+      "row": "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009",
+      "class": "isotope_shift",
+      "basis": "fitted, leave one measurement group out",
+      "quantity": "isotope_shift",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 3087.56,
+      "s_ref": 0.087,
+      "calc": null,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": null,
+      "r": null
     }
   ]
 }

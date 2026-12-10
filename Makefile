@@ -2,7 +2,7 @@
 .PHONY: help build install uninstall test fmt fmt-check clippy check \
         manual tutorial note docs pages wasm catalog clean compare-baselines pages-test \
         ground-truth ground-truth-report validate-ground-truth compare-ground-truth baselines-venv \
-        ground-truth-consistency check-ground-truth-consistency
+        ground-truth-consistency check-ground-truth-consistency isotope-shifts
 
 DOCS_OUT := docs/build
 PYTHON ?= python3
@@ -32,6 +32,7 @@ clippy:
 	cargo clippy --workspace --all-targets -- -D warnings
 
 check: fmt-check clippy test pages-test validate-ground-truth check-ground-truth-consistency  ## fmt, clippy, tests, and ground-truth checks
+	$(PYTHON) tools/build_isotope_shifts.py --check
 
 validate-ground-truth:
 	$(PYTHON) benchmarks/ground_truth/validate.py
@@ -41,6 +42,10 @@ ground-truth-consistency:  ## Regenerate the frozen database consistency report 
 
 check-ground-truth-consistency:
 	$(PYTHON) tools/ground_truth_consistency.py
+
+isotope-shifts:  ## Regenerate isotope-shift fits with the catalog nuclear table
+	cargo build --release -p fugu-cli
+	$(PYTHON) tools/build_isotope_shifts.py
 
 ground-truth: validate-ground-truth  ## Validate ground truth and regenerate baseline scorecards and snapshots
 	FUGU_GROUND_TRUTH_OUT="$(CURDIR)/benchmarks/ground_truth" cargo test --release -p fugu-cli --test ground_truth

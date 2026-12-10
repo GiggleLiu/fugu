@@ -1,4 +1,4 @@
-318 judged: 110 pass, 127 fail, 81 no answer. 23 shown for information. 283 not yet mapped.
+318 judged: 111 pass, 126 fail, 81 no answer. 28 shown for information. 278 not yet mapped.
 
 ## effective_lifetime
 
@@ -314,6 +314,18 @@ N = 3, median r = 2.80268, within 1: 1, within 3: 2, within 10: 3.
 | rb85.ionization_energy.5s1_2.johnson2010.m3 | 1010024717 MHz | 8.00000 | 1.01002e9 | 24.4215 | 3.05268 | fail | -2.13 | n/a |
 | rb87.ionization_energy.5s1_2.steck | 33690.8048 cm^-1 | 0.000200000 | 33690.8 | 4.00000e-5 | 0.200000 | pass | -4.24 | n/a |
 
+## isotope_shift
+
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| rb.isotope_shift.5s1_2-5p1_2.banerjee2002 | 77.586 MHz | 0.0700000 | n/a | n/a | n/a | info |  |  |
+| rb.isotope_shift.5s1_2-5p3_2.banerjee2002 | 77.94 MHz | 0.0500000 | n/a | n/a | n/a | info |  |  |
+| rb.isotope_shift.7s1_2.barmes2013 | 131533.2 kHz | 14.7900 | n/a | n/a | n/a | info |  |  |
+| rb87.isotope_shift.5s1_2-5p1_2.steck | 77.583 MHz | 0.0120000 | n/a | n/a | n/a | info |  |  |
+| rb87.isotope_shift.5s1_2-5p3_2.steck | 78.095 MHz | 0.0120000 | n/a | n/a | n/a | info |  |  |
+
 ## lande_g_factor
 
 N = 2, median r = 226.278, within 1: 1, within 3: 1, within 10: 1.
@@ -363,12 +375,12 @@ N = 31, median r = 1.23070, within 1: 15 (48.4%), within 3: 24 (77.4%), within 1
 
 ## reduced_e1
 
-N = 2, median r = 2.93556, within 1: 0, within 3: 1, within 10: 2.
+N = 2, median r = 2.93553, within 1: 0, within 3: 1, within 10: 2.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb.reduced_e1.5s1_2-5p1_2.leonard2015-expavg | 4.233 a.u. | 0.00200000 | 4.24107 | 0.00806507 | 4.03254 | fail |  |  |
-| rb.reduced_e1.5s1_2-5p3_2.leonard2015-expavg | 5.978 a.u. | 0.00400000 | 5.98535 | 0.00735430 | 1.83858 | pass |  |  |
+| rb.reduced_e1.5s1_2-5p1_2.leonard2015-expavg | 4.233 a.u. | 0.00200000 | 4.24107 | 0.00806501 | 4.03251 | fail |  |  |
+| rb.reduced_e1.5s1_2-5p3_2.leonard2015-expavg | 5.978 a.u. | 0.00400000 | 5.98535 | 0.00735423 | 1.83856 | pass |  |  |
 
 ## scalar_polarizability
 
@@ -393,7 +405,7 @@ N = 1, median r = 78.7709, within 1: 0, within 3: 0, within 10: 0.
 
 ## transition_frequency
 
-N = 18, median r = 2.42224, within 1: 2 (11.1%), within 3: 12 (66.7%), within 10: 16 (88.9%).
+N = 18, median r = 2.13283, within 1: 3 (16.7%), within 3: 13 (72.2%), within 10: 18 (100.0%).
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -406,8 +418,8 @@ N = 18, median r = 2.42224, within 1: 2 (11.1%), within 3: 12 (66.7%), within 10
 | rb85.transition_frequency.5s1_2-46f7_2.johnson2010 | 1008468875 MHz | 8.00000 | 1.00847e9 | 14.5790 | 1.82237 | pass | -3.36 | n/a |
 | rb85.transition_frequency.5s1_2-50f7_2.johnson2010 | 1008707917 MHz | 8.00000 | 1.00871e9 | 26.7075 | 3.33844 | fail | -1.84 | n/a |
 | rb85.transition_frequency.5s1_2-55f7_2.johnson2010 | 1008936522 MHz | 8.00000 | 1.00894e9 | 21.9625 | 2.74531 | pass | -2.44 | n/a |
-| rb85.transition_frequency.5s1_2-5p1_2.steck | 377.10738569 THz | 4.60000e-8 | 377.107 | 7.82452e-5 | 1700.98 | fail | 1033.76 | n/a |
-| rb85.transition_frequency.5s1_2-5p3_2.steck | 384.230406373 THz | 1.40000e-8 | 384.230 | 7.83974e-5 | 5599.82 | fail | -3797.65 | n/a |
+| rb85.transition_frequency.5s1_2-5p1_2.steck | 377.10738569 THz | 4.60000e-8 | 377.107 | 2.12381e-7 | 4.61699 | fail | 1033.76 | n/a |
+| rb85.transition_frequency.5s1_2-5p3_2.steck | 384.230406373 THz | 1.40000e-8 | 384.230 | 1.10918e-8 | 0.792271 | pass | -3797.65 | n/a |
 | rb85.transition_frequency.5s1_2-60f7_2.johnson2010 | 1009110376 MHz | 8.00000 | 1.00911e9 | 22.9140 | 2.86425 | pass | -2.32 | n/a |
 | rb85.transition_frequency.5s1_2-65f7_2.johnson2010 | 1009245673 MHz | 8.00000 | 1.00925e9 | 16.6055 | 2.07568 | pass | -3.11 | n/a |
 | rb85.transition_frequency.5s1_2-70f7_2.johnson2010 | 1009353011 MHz | 8.00000 | 1.00935e9 | 21.3136 | 2.66419 | pass | -2.52 | n/a |
@@ -436,7 +448,7 @@ N = 1, median r = 27.6018, within 1: 0, within 3: 0, within 10: 0.
 | hyperfine_constant | 272 | 197 | 0 | 71 rows |
 | hyperfine_splitting | 32 | 26 | 0 | 6 rows |
 | ionization_energy | 11 | 3 | 0 |  |
-| isotope_shift | 9 | 0 | 0 |  |
+| isotope_shift | 9 | 5 | 0 | 2 rows |
 | lifetime | 97 | 78 | 0 |  |
 | magic_wavelength | 1 | 0 | 0 |  |
 | other:dipolar_exchange_coupling | 2 | 0 | 0 |  |
@@ -464,6 +476,8 @@ N = 1, median r = 27.6018, within 1: 0, within 3: 0, within 10: 0.
 
 ## Why rows are unavailable
 
+- `rb.isotope_shift.5s-6p1_2.glaser2019`. requires a measurement-only value with positive sigma
+- `rb.isotope_shift.5s-6p3_2.glaser2019`. requires a measurement-only value with positive sigma
 - `rb85.hyperfine_constant.10d3_2.allegrini-gkm93-b`. The electric-quadrupole operator for B is unavailable
 - `rb85.hyperfine_constant.11d3_2.allegrini-gkm93-b`. The electric-quadrupole operator for B is unavailable
 - `rb85.hyperfine_constant.4d3_2.allegrini-moon09-b`. The electric-quadrupole operator for B is unavailable
@@ -549,6 +563,9 @@ N = 1, median r = 27.6018, within 1: 0, within 3: 0, within 10: 0.
 
 ## No answer reasons
 
+- `rb.isotope_shift.5s1_2-5p1_2.banerjee2002`. Error: Rb level 5P1/2 is not connected to ground 5S1/2 by retained transitions
+- `rb.isotope_shift.5s1_2-5p3_2.banerjee2002`. Error: Rb level 5P3/2 is not connected to ground 5S1/2 by retained transitions
+- `rb.isotope_shift.7s1_2.barmes2013`. Error: Rb level 7S1/2 is not connected to ground 5S1/2 by retained transitions
 - `rb85.hyperfine_constant.10d3_2.allegrini-gkm93-a`. Error: 10D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.09803 Ha, probability 2.323e-2)
 - `rb85.hyperfine_constant.10s1_2.allegrini-otto02-a`. Error: 10S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03240 Ha, probability 1.057e-1)
 - `rb85.hyperfine_constant.10s1_2.allegrini-sw79-a`. Error: 10S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03240 Ha, probability 1.057e-1)
@@ -640,6 +657,8 @@ N = 1, median r = 27.6018, within 1: 0, within 3: 0, within 10: 0.
 - `rb87.hyperfine_splitting.22s1_2.tauschinsky2013`. Error: 22S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 35634.57337 Ha, probability 5.507e-9)
 - `rb87.hyperfine_splitting.23s1_2.tauschinsky2013`. Error: 23S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 64188.02961 Ha, probability 1.718e-9)
 - `rb87.hyperfine_splitting.24s1_2.tauschinsky2013`. Error: 24S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 109596.86673 Ha, probability 5.666e-10)
+- `rb87.isotope_shift.5s1_2-5p1_2.steck`. Error: Rb level 5P1/2 is not connected to ground 5S1/2 by retained transitions
+- `rb87.isotope_shift.5s1_2-5p3_2.steck`. Error: Rb level 5P3/2 is not connected to ground 5S1/2 by retained transitions
 
 [^1]: the temperature matches, but direct blackbody photoionization is not covered
 [^2]: the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision.

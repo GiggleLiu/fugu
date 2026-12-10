@@ -3,7 +3,6 @@
  "element": "K",
  "ground_truth": "K.json",
  "not_available": {
-  "isotope_shift": "No isotope-shift output with resolved hyperfine components and isotope sign",
   "k39.hyperfine_constant.3d3_2_b.sieradzan1997": "The electric-quadrupole operator for B is unavailable",
   "k39.hyperfine_constant.4p3_2_b.allegrini2022_wa": "The electric-quadrupole operator for B is unavailable",
   "k39.hyperfine_constant.4p3_2_b.das2008": "The electric-quadrupole operator for B is unavailable",
@@ -2149,6 +2148,50 @@
    "generated": true
   },
   {
+   "id": "k40.isotope_shift.4s-5p1_2.39_40.behrle2011",
+   "row": "k40.isotope_shift.4s-5p1_2.39_40.behrle2011",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "40K",
+    "4S1/2",
+    "5P1/2",
+    "--isotope-reference",
+    "39",
+    "--isotope-shift-only",
+    "--holdout",
+    "k40.isotope_shift.4s-5p1_2.39_40.behrle2011,k40.isotope_shift.4s-5p1_2.39_40.iwata2010"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k40.isotope_shift.4s-5p1_2.39_40.iwata2010",
+   "row": "k40.isotope_shift.4s-5p1_2.39_40.iwata2010",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "40K",
+    "4S1/2",
+    "5P1/2",
+    "--isotope-reference",
+    "39",
+    "--isotope-shift-only",
+    "--holdout",
+    "k40.isotope_shift.4s-5p1_2.39_40.behrle2011,k40.isotope_shift.4s-5p1_2.39_40.iwata2010"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "k40.transition_frequency.4s1_2-4p1_2.tiecke",
    "row": "k40.transition_frequency.4s1_2-4p1_2.tiecke",
    "class": "transition_frequency",
@@ -2586,6 +2629,94 @@
     "9S1/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k41.isotope_shift.4s-4p1_2.39_41.bendali1981",
+   "row": "k41.isotope_shift.4s-4p1_2.39_41.bendali1981",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "41K",
+    "4S1/2",
+    "4P1/2",
+    "--isotope-reference",
+    "39",
+    "--isotope-shift-only",
+    "--holdout",
+    "k41.isotope_shift.4s-4p1_2.39_41.bendali1981"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k41.isotope_shift.4s-5p1_2.39_41.behrle2011",
+   "row": "k41.isotope_shift.4s-5p1_2.39_41.behrle2011",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "41K",
+    "4S1/2",
+    "5P1/2",
+    "--isotope-reference",
+    "39",
+    "--isotope-shift-only",
+    "--holdout",
+    "k41.isotope_shift.4s-5p1_2.39_41.behrle2011,k41.isotope_shift.4s-5p1_2.39_41.halloran2009,k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009",
+   "row": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "41K",
+    "4S1/2",
+    "5P1/2",
+    "--isotope-reference",
+    "39",
+    "--isotope-shift-only",
+    "--holdout",
+    "k41.isotope_shift.4s-5p1_2.39_41.behrle2011,k41.isotope_shift.4s-5p1_2.39_41.halloran2009,k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot",
+   "row": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot",
+   "class": "isotope_shift",
+   "basis": "fitted, leave one measurement group out",
+   "cmd": [
+    "transition",
+    "41K",
+    "4S1/2",
+    "5P1/2",
+    "--isotope-reference",
+    "39",
+    "--isotope-shift-only",
+    "--holdout",
+    "k41.isotope_shift.4s-5p1_2.39_41.behrle2011,k41.isotope_shift.4s-5p1_2.39_41.halloran2009,k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot"
+   ],
+   "value": "isotope_shift_mhz",
+   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true

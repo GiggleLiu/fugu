@@ -1,0 +1,588 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "Sr+",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 38,
+  "grounds": {
+    "Sr+": "5S1/2"
+  },
+  "rows": [
+    {
+      "species": "Sr+",
+      "id": "sr87+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026",
+      "lower": "5S1/2",
+      "upper": "5P1/2",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": -56.73,
+      "sigma_mhz": 0.22,
+      "value": -56.73,
+      "sigma": 0.22,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr87+.isotope_shift.5s_2s1_2-5p_2p3_2.palmes2026",
+      "lower": "5S1/2",
+      "upper": "5P3/2",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": -56.45,
+      "sigma_mhz": 0.23,
+      "value": -56.45,
+      "sigma": 0.23,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr87+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026",
+      "lower": "4D3/2",
+      "upper": "5P1/2",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": 191.4,
+      "sigma_mhz": 1.7,
+      "value": 191.4,
+      "sigma": 1.7,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr87+.isotope_shift.4d_2d3_2-5p_2p3_2.palmes2026",
+      "lower": "4D3/2",
+      "upper": "5P3/2",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": 193.7,
+      "sigma_mhz": 2.3,
+      "value": 193.7,
+      "sigma": 2.3,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr87+.isotope_shift.4d_2d5_2-5p_2p3_2.palmes2026",
+      "lower": "4D5/2",
+      "upper": "5P3/2",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": 189.6,
+      "sigma_mhz": 2.3,
+      "value": 189.6,
+      "sigma": 2.3,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr87+.isotope_shift.5s_2s1_2-4d_2d3_2.palmes2026",
+      "lower": "5S1/2",
+      "upper": "4D3/2",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": -248.1,
+      "sigma_mhz": 1.7,
+      "value": -248.1,
+      "sigma": 1.7,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr87+.isotope_shift.5s_2s1_2-4d_2d5_2.palmes2026",
+      "lower": "5S1/2",
+      "upper": "4D5/2",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": -245.7,
+      "sigma_mhz": 2.5,
+      "value": -245.7,
+      "sigma": 2.5,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026",
+      "lower": "5S1/2",
+      "upper": "5P1/2",
+      "iso_a": 88,
+      "iso_b": 86,
+      "mhz": -171.53,
+      "sigma_mhz": 0.21,
+      "value": -171.53,
+      "sigma": 0.21,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr86+.isotope_shift.5s_2s1_2-5p_2p3_2.palmes2026",
+      "lower": "5S1/2",
+      "upper": "5P3/2",
+      "iso_a": 88,
+      "iso_b": 86,
+      "mhz": -171.07,
+      "sigma_mhz": 0.21,
+      "value": -171.07,
+      "sigma": 0.21,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr86+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026",
+      "lower": "4D3/2",
+      "upper": "5P1/2",
+      "iso_a": 88,
+      "iso_b": 86,
+      "mhz": 400.2,
+      "sigma_mhz": 1.2,
+      "value": 400.2,
+      "sigma": 1.2,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr86+.isotope_shift.4d_2d3_2-5p_2p3_2.palmes2026",
+      "lower": "4D3/2",
+      "upper": "5P3/2",
+      "iso_a": 88,
+      "iso_b": 86,
+      "mhz": 400.4,
+      "sigma_mhz": 0.7,
+      "value": 400.4,
+      "sigma": 0.7,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr86+.isotope_shift.4d_2d5_2-5p_2p3_2.palmes2026",
+      "lower": "4D5/2",
+      "upper": "5P3/2",
+      "iso_a": 88,
+      "iso_b": 86,
+      "mhz": 400.2,
+      "sigma_mhz": 1.9,
+      "value": 400.2,
+      "sigma": 1.9,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr86+.isotope_shift.5s_2s1_2-4d_2d3_2.palmes2026",
+      "lower": "5S1/2",
+      "upper": "4D3/2",
+      "iso_a": 88,
+      "iso_b": 86,
+      "mhz": -571.8,
+      "sigma_mhz": 1.2,
+      "value": -571.8,
+      "sigma": 1.2,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr86+.isotope_shift.5s_2s1_2-4d_2d5_2.palmes2026",
+      "lower": "5S1/2",
+      "upper": "4D5/2",
+      "iso_a": 88,
+      "iso_b": 86,
+      "mhz": -569.9,
+      "sigma_mhz": 1.2,
+      "value": -569.9,
+      "sigma": 1.2,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026",
+      "lower": "5S1/2",
+      "upper": "5P1/2",
+      "iso_a": 88,
+      "iso_b": 84,
+      "mhz": -375.3,
+      "sigma_mhz": 0.8,
+      "value": -375.3,
+      "sigma": 0.8,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr84+.isotope_shift.5s_2s1_2-5p_2p3_2.palmes2026",
+      "lower": "5S1/2",
+      "upper": "5P3/2",
+      "iso_a": 88,
+      "iso_b": 84,
+      "mhz": -375.07,
+      "sigma_mhz": 0.23,
+      "value": -375.07,
+      "sigma": 0.23,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr84+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026",
+      "lower": "4D3/2",
+      "upper": "5P1/2",
+      "iso_a": 88,
+      "iso_b": 84,
+      "mhz": 825.2,
+      "sigma_mhz": 1.8,
+      "value": 825.2,
+      "sigma": 1.8,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr84+.isotope_shift.4d_2d3_2-5p_2p3_2.palmes2026",
+      "lower": "4D3/2",
+      "upper": "5P3/2",
+      "iso_a": 88,
+      "iso_b": 84,
+      "mhz": 827.1,
+      "sigma_mhz": 2.1,
+      "value": 827.1,
+      "sigma": 2.1,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr84+.isotope_shift.4d_2d5_2-5p_2p3_2.palmes2026",
+      "lower": "4D5/2",
+      "upper": "5P3/2",
+      "iso_a": 88,
+      "iso_b": 84,
+      "mhz": 822.5,
+      "sigma_mhz": 1.4,
+      "value": 822.5,
+      "sigma": 1.4,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr84+.isotope_shift.5s_2s1_2-4d_2d3_2.palmes2026",
+      "lower": "5S1/2",
+      "upper": "4D3/2",
+      "iso_a": 88,
+      "iso_b": 84,
+      "mhz": -1200.5,
+      "sigma_mhz": 1.7,
+      "value": -1200.5,
+      "sigma": 1.7,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr84+.isotope_shift.5s_2s1_2-4d_2d5_2.palmes2026",
+      "lower": "5S1/2",
+      "upper": "4D5/2",
+      "iso_a": 88,
+      "iso_b": 84,
+      "mhz": -1197.6,
+      "sigma_mhz": 1.8,
+      "value": -1197.6,
+      "sigma": 1.8,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr87+.isotope_shift.5s_2s1_2-4d_2d5_2.barwood2003",
+      "lower": "5S1/2",
+      "upper": "4D5/2",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": -247.99,
+      "sigma_mhz": 0.04,
+      "value": -247.99,
+      "sigma": 0.04,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr87+.isotope_shift.5s_2s1_2-5p_2p1_2.borghs1983",
+      "lower": "5S1/2",
+      "upper": "5P1/2",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": -59.0,
+      "sigma_mhz": 7.0,
+      "value": -59,
+      "sigma": 7,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr87+.isotope_shift.5s_2s1_2-5p_2p3_2.buchinger1990",
+      "lower": "5S1/2",
+      "upper": "5P3/2",
+      "iso_a": 88,
+      "iso_b": 87,
+      "mhz": -56.0,
+      "sigma_mhz": 3.0,
+      "value": -56,
+      "sigma": 3,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr86+.isotope_shift.5s_2s1_2-5p_2p3_2.buchinger1990",
+      "lower": "5S1/2",
+      "upper": "5P3/2",
+      "iso_a": 88,
+      "iso_b": 86,
+      "mhz": -171.0,
+      "sigma_mhz": 3.0,
+      "value": -171,
+      "sigma": 3,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr84+.isotope_shift.5s_2s1_2-5p_2p3_2.buchinger1990",
+      "lower": "5S1/2",
+      "upper": "5P3/2",
+      "iso_a": 88,
+      "iso_b": 84,
+      "mhz": -373.0,
+      "sigma_mhz": 5.0,
+      "value": -373,
+      "sigma": 5,
+      "unit": "MHz",
+      "convention": "delta nu = nu(A) - nu(88)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr86+.isotope_shift.5s_2s1_2-4d_2d5_2.lybarger2011",
+      "lower": "5S1/2",
+      "upper": "4D5/2",
+      "iso_a": 86,
+      "iso_b": 88,
+      "mhz": 570.281,
+      "sigma_mhz": 0.004,
+      "value": 570.281,
+      "sigma": 0.004,
+      "unit": "MHz",
+      "convention": "Delta nu^{88,86}_meas, positive (88 above 86)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.dubost2014",
+      "lower": "5S1/2",
+      "upper": "5P1/2",
+      "iso_a": 86,
+      "iso_b": 88,
+      "mhz": 170.0,
+      "sigma_mhz": 3.0,
+      "value": 170,
+      "sigma": 3,
+      "unit": "MHz",
+      "convention": "Delta88 = nu(88Sr+) - nu(ASr+) (opposite sign to Palmes et al.)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr86+.isotope_shift.4d_2d3_2-5p_2p1_2.dubost2014",
+      "lower": "4D3/2",
+      "upper": "5P1/2",
+      "iso_a": 86,
+      "iso_b": 88,
+      "mhz": -402.0,
+      "sigma_mhz": 2.0,
+      "value": -402,
+      "sigma": 2,
+      "unit": "MHz",
+      "convention": "Delta88 = nu(88Sr+) - nu(ASr+) (opposite sign to Palmes et al.)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.prev_lorenzen1982",
+      "lower": "5S1/2",
+      "upper": "5P1/2",
+      "iso_a": 86,
+      "iso_b": 88,
+      "mhz": 168.0,
+      "sigma_mhz": 8.0,
+      "value": 168,
+      "sigma": 8,
+      "unit": "MHz",
+      "convention": "Delta88 = nu(88Sr+) - nu(ASr+)"
+    },
+    {
+      "species": "Sr+",
+      "id": "sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.prev_hughes_heilig",
+      "lower": "5S1/2",
+      "upper": "5P1/2",
+      "iso_a": 84,
+      "iso_b": 88,
+      "mhz": 378.0,
+      "sigma_mhz": 12.0,
+      "value": 378,
+      "sigma": 12,
+      "unit": "MHz",
+      "convention": "Delta88 = nu(88Sr+) - nu(ASr+)"
+    }
+  ],
+  "excluded": {
+    "pooled": [
+      {
+        "species": "Sr+",
+        "id": "sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.dubost2014",
+        "reason": "combines isotope-pair measurements across holdout groups"
+      },
+      {
+        "species": "Sr+",
+        "id": "sr84+.isotope_shift.4d_2d3_2-5p_2p1_2.dubost2014",
+        "reason": "combines isotope-pair measurements across holdout groups"
+      }
+    ],
+    "sign": [
+      {
+        "species": "Sr+",
+        "id": "sr86+.isotope_shift.5s_2s1_2-4d_2d5_2.manovitz2019",
+        "reason": "the source does not state an unambiguous sign and observable"
+      }
+    ]
+  },
+  "fit": {
+    "reference": 88,
+    "grounds": {
+      "Sr+": "5S1/2"
+    },
+    "levels": {
+      "Sr+": {
+        "4D3/2": {
+          "k_mhz_u": -1800861.8534135045,
+          "f_mhz_per_fm2": -1729.7369706150587,
+          "sigma_k_mhz_u": 377686.9276430282,
+          "sigma_f_mhz_per_fm2": 1481.9971049215571
+        },
+        "4D5/2": {
+          "k_mhz_u": -1799509.1239233864,
+          "f_mhz_per_fm2": -1707.675277265016,
+          "sigma_k_mhz_u": 372746.968772371,
+          "sigma_f_mhz_per_fm2": 1462.4766139636415
+        },
+        "5P1/2": {
+          "k_mhz_u": -350763.3546768914,
+          "f_mhz_per_fm2": -1421.3429818813543,
+          "sigma_k_mhz_u": 310254.91930761735,
+          "sigma_f_mhz_per_fm2": 1217.3007312737886
+        },
+        "5P3/2": {
+          "k_mhz_u": -348007.45671764185,
+          "f_mhz_per_fm2": -1427.9597570264455,
+          "sigma_k_mhz_u": 311698.87294359057,
+          "sigma_f_mhz_per_fm2": 1222.9521321170848
+        },
+        "5S1/2": {
+          "k_mhz_u": 0.0,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": 0.0,
+          "sigma_f_mhz_per_fm2": 0.0
+        }
+      }
+    },
+    "lambda": {
+      "84": 17.973126964224356,
+      "86": 17.897766480790896,
+      "87": 17.850118811086027,
+      "88": 17.84238150583618
+    },
+    "sigma_lambda": {
+      "84": 0.01856280158361335,
+      "86": 0.009009827873707346,
+      "87": 0.01538273387399745,
+      "88": 0.014948686591390746
+    },
+    "chi2": 5.266668323286614,
+    "chi2_shifts": 5.2612341698618135,
+    "dof": 23,
+    "rows_used": [
+      "sr87+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026",
+      "sr87+.isotope_shift.5s_2s1_2-5p_2p3_2.palmes2026",
+      "sr87+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026",
+      "sr87+.isotope_shift.4d_2d3_2-5p_2p3_2.palmes2026",
+      "sr87+.isotope_shift.4d_2d5_2-5p_2p3_2.palmes2026",
+      "sr87+.isotope_shift.5s_2s1_2-4d_2d3_2.palmes2026",
+      "sr87+.isotope_shift.5s_2s1_2-4d_2d5_2.palmes2026",
+      "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026",
+      "sr86+.isotope_shift.5s_2s1_2-5p_2p3_2.palmes2026",
+      "sr86+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026",
+      "sr86+.isotope_shift.4d_2d3_2-5p_2p3_2.palmes2026",
+      "sr86+.isotope_shift.4d_2d5_2-5p_2p3_2.palmes2026",
+      "sr86+.isotope_shift.5s_2s1_2-4d_2d3_2.palmes2026",
+      "sr86+.isotope_shift.5s_2s1_2-4d_2d5_2.palmes2026",
+      "sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026",
+      "sr84+.isotope_shift.5s_2s1_2-5p_2p3_2.palmes2026",
+      "sr84+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026",
+      "sr84+.isotope_shift.4d_2d3_2-5p_2p3_2.palmes2026",
+      "sr84+.isotope_shift.4d_2d5_2-5p_2p3_2.palmes2026",
+      "sr84+.isotope_shift.5s_2s1_2-4d_2d3_2.palmes2026",
+      "sr84+.isotope_shift.5s_2s1_2-4d_2d5_2.palmes2026",
+      "sr87+.isotope_shift.5s_2s1_2-4d_2d5_2.barwood2003",
+      "sr87+.isotope_shift.5s_2s1_2-5p_2p1_2.borghs1983",
+      "sr87+.isotope_shift.5s_2s1_2-5p_2p3_2.buchinger1990",
+      "sr86+.isotope_shift.5s_2s1_2-5p_2p3_2.buchinger1990",
+      "sr84+.isotope_shift.5s_2s1_2-5p_2p3_2.buchinger1990",
+      "sr86+.isotope_shift.5s_2s1_2-4d_2d5_2.lybarger2011",
+      "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.dubost2014",
+      "sr86+.isotope_shift.4d_2d3_2-5p_2p1_2.dubost2014",
+      "sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.prev_lorenzen1982",
+      "sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.prev_hughes_heilig"
+    ],
+    "disconnected_levels": {
+      "Sr+": []
+    },
+    "information_only": false
+  },
+  "fit_quality": {
+    "birge_ratio": 0.47852437688516036,
+    "prediction_sigma_scale": 1.0,
+    "statement": "Chi-square 5.2666683, degrees of freedom 23, Birge ratio 0.47852438."
+  },
+  "masses_u": {
+    "84": 83.913419118,
+    "86": 85.90926072473,
+    "87": 86.90887749454,
+    "88": 87.905612253
+  },
+  "r2_prior_fm2": {
+    "84": [
+      17.97251236,
+      0.02034912
+    ],
+    "86": [
+      17.898822489999997,
+      0.016922799999999998
+    ],
+    "87": [
+      17.84978001,
+      0.01605462
+    ],
+    "88": [
+      17.842176000000002,
+      0.0152064
+    ]
+  }
+}

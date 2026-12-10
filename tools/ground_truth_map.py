@@ -982,7 +982,22 @@ def batch_levels(mappings, atoms):
                 out["sigma"] = f"[n={n}].{out['sigma']}"
 
 
-def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None):
+def shift_group(row):
+    return (row["species"], *sorted((row["lower"], row["upper"])),
+            *sorted((row["iso_a"], row["iso_b"])))
+
+
+def isotope_shift_mapping(row, selected, holdout):
+    species = f"{selected['iso_b']}{selected['species']}"
+    cmd = ["transition", species, selected["lower"], selected["upper"],
+           "--isotope-reference", str(selected["iso_a"]), "--isotope-shift-only",
+           "--holdout", ",".join(holdout)]
+    scale = FREQUENCY_HZ["MHz"] / FREQUENCY_HZ[row["unit"]]
+    return mapping("isotope_shift", output(cmd, "isotope_shift_mhz", "isotope_shift_sigma_mhz"),
+                   scale, basis="fitted, leave one measurement group out")
+
+
+def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, isotope_fits=None):
     generated = []
     # Older mappings used require_sigma to identify generated entries.
     handwritten = [entry for entry in existing.get("mappings", [])
@@ -996,13 +1011,19 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None):
     hyperfine_ids = {row["id"] for row in database["rows"] if row["quantity"] in HYPERFINE_QUANTITIES}
     for key in HYPERFINE_QUANTITIES | hyperfine_ids:
         not_available.pop(key, None)
+    if isotope_fits is not None:
+        shift_ids = {row["id"] for row in database["rows"] if row["quantity"] == "isotope_shift"}
+        for key in shift_ids | {"isotope_shift"}:
+            not_available.pop(key, None)
+            unreviewed.pop(key, None)
     reviewed_quantities = {row["quantity"] for row in database["rows"] if row["id"] in unreviewed}
     covered = {e["row"] for e in handwritten} | skip.keys() | not_available.keys() | unreviewed.keys()
     pending = defaultdict(list)
     flagged_frequencies = {}
     reference_isotope_rows = set()
     for row in database["rows"]:
-        if can_judge(row) and row["id"] not in covered:
+        uses_shift_fit = isotope_fits is not None and row["quantity"] == "isotope_shift"
+        if (uses_shift_fit or can_judge(row)) and row["id"] not in covered:
             pending[row["quantity"]].append(row)
         if row["quantity"] == "transition_frequency" and source_needs_clarification(row):
             key = frequency_table_key(row)
@@ -1018,6 +1039,25 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None):
         generated.append(result)
 
     for quantity, rows in sorted(pending.items()):
+        if quantity == "isotope_shift" and isotope_fits is not None:
+            training = {row["id"]: row for row in isotope_fits["rows"]}
+            groups = defaultdict(list)
+            for row in training.values():
+                groups[shift_group(row)].append(row["id"])
+            omissions = {entry["id"]: (rule, entry["reason"])
+                         for rule, entries in isotope_fits["excluded"].items() for entry in entries}
+            fit = isotope_fits["fit"]
+            info = "Only one isotope pair in the species fit" if fit and fit["information_only"] else None
+            for row in rows:
+                row_id = row["id"]
+                if row_id in training:
+                    selected = training[row_id]
+                    holdout = sorted(groups[shift_group(selected)])
+                    add_mapping(row, isotope_shift_mapping(row, selected, holdout), info or partial.get(row_id))
+                else:
+                    rule, reason = omissions[row_id]
+                    (unreviewed if rule == "sign" else not_available)[row_id] = reason
+            continue
         if quantity in HYPERFINE_QUANTITIES:
             for row in sorted(rows, key=lambda row: row["id"]):
                 row_id = row["id"]
@@ -1098,7 +1138,9 @@ def main():
             atoms[species] = {**details, **atom, "Ip_cm": details["Ip_cm"]}
     nuclear = {r["isotope"]: r for r in json.loads((ROOT / "atoms/nuclear.json").read_text(encoding="utf-8"))}
     partial = json.loads((directory / "partial_uncertainty.json").read_text(encoding="utf-8"))
-    result = build(database, existing, atoms, known["cannot_judge"], nuclear, partial)
+    fits_path = ROOT / "atoms" / "isotope_shifts" / f"{element}.json"
+    isotope_fits = json.loads(fits_path.read_text(encoding="utf-8")) if fits_path.exists() else None
+    result = build(database, existing, atoms, known["cannot_judge"], nuclear, partial, isotope_fits)
     path.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

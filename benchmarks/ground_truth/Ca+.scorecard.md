@@ -1,4 +1,4 @@
-72 judged: 9 pass, 63 fail, 0 no answer. 10 shown for information. 57 not yet mapped.
+83 judged: 16 pass, 65 fail, 2 no answer. 10 shown for information. 46 not yet mapped.
 
 ## branching_ratio
 
@@ -37,6 +37,24 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | ca40+.ionization_energy.mokhberi2019 | 95751.916 cm^-1 | 0.0320000 | 95751.9 | -0.0460000 | 1.43750 | info | n/a | n/a |
 | ca40+.ionization_energy.nist.andrijauskas2021 | 2870568.8 GHz | 0.900000 | 2.87057e6 | 0.0465396 | 0.0517107 | info | n/a | n/a |
 | ca40+.ionization_energy.s.andrijauskas2021 | 2870575.571 GHz | 0.0200000 | 2.87057e6 | -6.72446 | 336.223 | info | n/a | n/a |
+
+## isotope_shift
+
+N = 9, median r = 0.895982, within 1: 5, within 3: 7, within 10: 9.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ca42+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015 | -2349.974 MHz | 0.0990000 | -2350.05 | -0.0722761 | 0.730062 | pass |  |  |
+| ca42+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015 | 425.706 MHz | 0.0940000 | 425.721 | 0.0152956 | 0.162719 | pass |  |  |
+| ca42+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017 | 425.932 MHz | 0.0710000 | 425.888 | -0.0444383 | 0.625892 | pass |  |  |
+| ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.arbes1994 | 4129 MHz | 18.0000 | n/a | n/a | n/a | no_answer |  |  |
+| ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.benhelm2007 | 4134.713 MHz | 0.00500000 | n/a | n/a | n/a | no_answer |  |  |
+| ca44+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015 | -4498.883 MHz | 0.0800000 | -4498.79 | 0.0947741 | 1.18468 | pass |  |  |
+| ca44+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015 | 849.534 MHz | 0.0740000 | 849.514 | -0.0200562 | 0.271030 | pass |  |  |
+| ca44+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017 | 850.231 MHz | 0.0650000 | 850.289 | 0.0582389 | 0.895982 | pass |  |  |
+| ca48+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015 | -8297.769 MHz | 0.0810000 | -8298.32 | -0.554860 | 6.85012 | fail |  |  |
+| ca48+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015 | 1705.389 MHz | 0.0600000 | 1705.51 | 0.117413 | 1.95688 | pass |  |  |
+| ca48+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017 | 1707.945 MHz | 0.0670000 | 1707.60 | -0.340551 | 5.08285 | fail |  |  |
 
 ## lande_g_factor
 
@@ -155,7 +173,7 @@ N = 15, median r = 2.40102e8, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 | hyperfine_constant | 19 | 0 | 0 | 19 rows |
 | hyperfine_splitting | 1 | 0 | 0 | 1 row |
 | ionization_energy | 9 | 6 | 0 |  |
-| isotope_shift | 14 | 0 | 0 |  |
+| isotope_shift | 14 | 11 | 0 |  |
 | level_energy | 36 | 35 | 0 |  |
 | lifetime | 9 | 2 | 0 |  |
 | magic_wavelength | 3 | 0 | 0 |  |
@@ -199,3 +217,8 @@ N = 15, median r = 2.40102e8, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 - `ca43+.hyperfine_constant.4s_2s1_2_a.kelly1954`. Isotope '43Ca+' is outside the fugu catalog
 - `ca43+.hyperfine_constant.4s_2s1_2_a.silverans1991`. Isotope '43Ca+' is outside the fugu catalog
 - `ca43+.hyperfine_splitting.4s_2s1_2.arbes1992`. Isotope '43Ca+' is outside the fugu catalog
+
+## No answer reasons
+
+- `ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.arbes1994`. Error: Ca+ level 3D5/2 is not connected to ground 4S1/2 by retained transitions
+- `ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.benhelm2007`. Error: Ca+ level 3D5/2 is not connected to ground 4S1/2 by retained transitions

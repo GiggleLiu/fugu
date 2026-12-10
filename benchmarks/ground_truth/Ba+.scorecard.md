@@ -1,4 +1,4 @@
-20 judged: 14 pass, 6 fail, 0 no answer. 6 shown for information. 72 not yet mapped.
+30 judged: 22 pass, 8 fail, 0 no answer. 6 shown for information. 62 not yet mapped.
 
 ## branching_ratio
 
@@ -23,6 +23,23 @@ N = 13, median r = 2.54835, within 1: 4 (30.8%), within 3: 8 (61.5%), within 10:
 | ba138+.branching_ratio.6p_3_2-6s_1_2.dutta2016 | 0.738 | 0.00170000 | 0.737930 | -6.98396e-5 | 0.0410821 | pass |  |  |
 | ba138+.branching_ratio.6p_3_2-6s_1_2.kurz2008 | 0.756 | 0.0460000 | 0.737930 | -0.0180698 | 0.392823 | pass |  |  |
 | ba138+.branching_ratio.6p_3_2-6s_1_2.zhang2020 | 0.741717 | 7.10000e-5 | 0.737930 | -0.00378684 | 53.3358 | fail |  |  |
+
+## isotope_shift
+
+N = 10, median r = 0.321266, within 1: 8 (80.0%), within 3: 8 (80.0%), within 10: 9 (90.0%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ba130+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017 | 355.3 MHz | 4.40000 | 355.058 | -0.242231 | 0.0550526 | pass |  |  |
+| ba132+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017 | 278.9 MHz | 0.400000 | 285.882 | 6.98155 | 17.4539 | fail |  |  |
+| ba134+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017 | 174.5 MHz | 0.800000 | 174.227 | -0.272918 | 0.341148 | pass |  |  |
+| ba134+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017 | 222.6 MHz | 0.300000 | 221.531 | -1.06879 | 3.56263 | fail |  |  |
+| ba135+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017 | 82.7 MHz | 0.600000 | 82.8627 | 0.162693 | 0.271156 | pass |  |  |
+| ba135+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017 | 348.6 MHz | 2.10000 | 349.233 | 0.632908 | 0.301385 | pass |  |  |
+| ba136+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017 | 68 MHz | 0.500000 | 68.0369 | 0.0368927 | 0.0737854 | pass |  |  |
+| ba136+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017 | 179.4 MHz | 1.80000 | 179.544 | 0.143503 | 0.0797239 | pass |  |  |
+| ba137+.isotope_shift.5d_3_2-6p_1_2.via_hucul2017 | -13 MHz | 0.400000 | -13.2316 | -0.231612 | 0.579030 | pass |  |  |
+| ba137+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017 | 271.1 MHz | 1.70000 | 270.203 | -0.896712 | 0.527477 | pass |  |  |
 
 ## radiative_lifetime
 
@@ -56,7 +73,7 @@ N = 3, median r = 1.79595, within 1: 1, within 3: 2, within 10: 3.
 | g_factor | 2 | 0 | 0 |  |
 | hyperfine_constant | 32 | 0 | 0 | 23 rows |
 | hyperfine_splitting | 6 | 0 | 0 | 3 rows |
-| isotope_shift | 15 | 0 | 0 |  |
+| isotope_shift | 15 | 10 | 0 |  |
 | lifetime | 23 | 4 | 0 |  |
 | linewidth | 1 | 0 | 0 |  |
 | magic_wavelength | 1 | 0 | 0 |  |

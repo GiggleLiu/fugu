@@ -1,0 +1,84 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "H",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 1,
+  "grounds": {},
+  "rows": [
+    {
+      "species": "H",
+      "id": "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010",
+      "lower": "1S1/2",
+      "upper": "2S1/2",
+      "iso_a": 1,
+      "iso_b": 2,
+      "mhz": 670994.334606,
+      "sigma_mhz": 1.5e-05,
+      "value": 670994334.606,
+      "sigma": 0.015,
+      "unit": "kHz",
+      "convention": "Delta E_D(1S1/2-2S1/2) - Delta E_H(1S1/2-2S1/2), divided by h (deuterium minus hydrogen)"
+    }
+  ],
+  "excluded": {},
+  "fit": {
+    "reference": 2,
+    "grounds": {
+      "H": "1S1/2"
+    },
+    "levels": {
+      "H": {
+        "1S1/2": {
+          "k_mhz_u": 0.0,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": 0.0,
+          "sigma_f_mhz_per_fm2": 0.0
+        },
+        "2S1/2": {
+          "k_mhz_u": -1353530.2629248062,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": null,
+          "sigma_f_mhz_per_fm2": null
+        }
+      }
+    },
+    "lambda": {
+      "1": 0.7714108899999998,
+      "2": 4.58859241
+    },
+    "sigma_lambda": {
+      "1": 0.015106760000000002,
+      "2": 0.03770096000000001
+    },
+    "chi2": 0.0,
+    "chi2_shifts": 0.0,
+    "dof": 0,
+    "rows_used": [
+      "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010"
+    ],
+    "disconnected_levels": {
+      "H": []
+    },
+    "information_only": true
+  },
+  "fit_quality": {
+    "birge_ratio": null,
+    "prediction_sigma_scale": 1.0,
+    "statement": "Chi-square 0, degrees of freedom 0, Birge ratio undefined with zero degrees of freedom."
+  },
+  "masses_u": {
+    "1": 1.007825031898,
+    "2": 2.014101777844
+  },
+  "r2_prior_fm2": {
+    "1": [
+      0.77141089,
+      0.01510676
+    ],
+    "2": [
+      4.58859241,
+      0.037700960000000006
+    ]
+  }
+}

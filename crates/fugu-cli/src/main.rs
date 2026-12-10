@@ -15,9 +15,8 @@ use fugu::seaton::SeatonInterpolator;
 use fugu::uncertainty::{
     alkali_level_unc, alkali_pair_unc, alkali_tuneout_unc, ci_rpa_magic_unc, ci_rpa_pol_unc,
     divalent_level_unc, divalent_lifetime_unc, divalent_magic_unc, divalent_pair_ext_unc,
-    divalent_single_photon_drive_unc, forster_scan_unc, hyperfine_level_unc, lifetime_unc,
-    mqdt_fit_unc, polarizability_unc, single_photon_drive_unc, stark_unc, tweezer_pol_unc,
-    zeeman_unc,
+    forster_scan_unc, hyperfine_level_unc, lifetime_unc, mqdt_fit_unc, polarizability_unc,
+    stark_unc, tweezer_pol_unc, zeeman_unc,
 };
 use fugu::{
     build_anchor_mqdt_fit_input, build_builtin_mqdt_fit_input, clausius_mossotti,
@@ -37,6 +36,8 @@ use fugu::{
 };
 
 mod datasheet;
+mod isotope_fit;
+mod transition;
 
 const CONTRACT_VERSION: &str = "0.6.0";
 
@@ -82,6 +83,10 @@ struct Cli {
     /// Ionic charge used with --ab-initio-z: 0 for neutral (Z_net=1), 1 for singly charged ion (Z_net=2)
     #[arg(long, global = true, default_value_t = 0)]
     charge: u32,
+
+    /// Comma-delimited isotope-shift row IDs. Withhold their full measurement groups.
+    #[arg(long, global = true, value_delimiter = ',')]
+    holdout: Vec<String>,
 
     #[command(subcommand)]
     command: Commands,
@@ -135,20 +140,7 @@ enum Commands {
         n_max: usize,
     },
     /// Compute transition frequency, vacuum wavelength, E1/E2 matrix element, and microwave Rabi drive
-    Transition {
-        /// Isotope name (or state1 when --ab-initio-z is set)
-        species: String,
-        /// Initial state label (or state2 when --ab-initio-z is set)
-        state1: String,
-        /// Final state label (e.g. 5P3/2, 4D5/2, 70P3/2, 15_1D2)
-        state2: Option<String>,
-        /// Multipole order: e1 (electric dipole) or e2 (electric quadrupole)
-        #[arg(long, default_value = "e1")]
-        multipole: String,
-        /// Optional oscillating electric field amplitude in V/m for single-photon microwave/optical Rabi rate
-        #[arg(long)]
-        e_field_v_m: Option<f64>,
-    },
+    Transition(transition::Args),
     /// Compute radiative (T=0) and blackbody-radiation (T>0) lifetime and dominant decay channels
     Lifetime {
         /// Isotope name (or state label when --ab-initio-z is set)
@@ -391,6 +383,11 @@ enum Commands {
         /// Hold out levels with n > N from the fit and report their prediction residuals
         #[arg(long)]
         train_n_max: Option<usize>,
+    },
+    /// Fit measured isotope shifts and charge-radius priors, sharing radii for joint inputs
+    FitIsotopeShifts {
+        /// JSON with z, optional grounds by species, and shift rows tagged with species
+        rows: PathBuf,
     },
     /// Run built-in numerical and literature physics verification checks
     Verify {
@@ -656,23 +653,6 @@ fn resolve_species_and_state(
     }
 }
 
-fn resolve_species_and_two_states(
-    cli: &Cli,
-    species: &str,
-    state1: &str,
-    state2: Option<&str>,
-) -> Result<(fugu::AtomData, String, String)> {
-    if cli.ab_initio_z.is_some() && state2.is_none() {
-        let data = load_species(cli, None)?;
-        Ok((data, species.to_string(), state1.to_string()))
-    } else if let Some(st2) = state2 {
-        let data = load_species(cli, Some(species))?;
-        Ok((data, state1.to_string(), st2.to_string()))
-    } else {
-        bail!("missing <STATE2> argument for species '{species}'")
-    }
-}
-
 fn cache_dir_for(cli: &Cli) -> Option<PathBuf> {
     if cli.no_cache {
         None
@@ -686,6 +666,7 @@ fn main() -> Result<()> {
     let cache = cache_dir_for(&cli);
 
     match &cli.command {
+        Commands::FitIsotopeShifts { rows } => isotope_fit::run(rows, &cli.holdout)?,
         Commands::Reference => {
             println!("{}", serde_json::to_string_pretty(&build_reference())?);
         }
@@ -1126,223 +1107,7 @@ fn main() -> Result<()> {
                 }
             }
         }
-        Commands::Transition { species, state1, state2, multipole, e_field_v_m } => {
-            let (data, st1, st2) =
-                resolve_species_and_two_states(&cli, species, state1, state2.as_deref())?;
-            let s1 = StateSpec::parse(&st1)?;
-            let s2 = StateSpec::parse(&st2)?;
-            if data.is_one_valence() {
-                let is_e2 = multipole.eq_ignore_ascii_case("e2");
-                if !is_e2 && !multipole.eq_ignore_ascii_case("e1") {
-                    bail!("unsupported --multipole '{}'; expected 'e1' or 'e2'", multipole);
-                }
-                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-                let drv = compute_single_photon_drive(
-                    &atom,
-                    (s1.n, s1.l, s1.j),
-                    (s2.n, s2.l, s2.j),
-                    multipole,
-                    *e_field_v_m,
-                );
-                let unc =
-                    single_photon_drive_unc(&atom, (s1.n, s1.l, s1.j), (s2.n, s2.l, s2.j), &drv);
-                #[derive(Serialize)]
-                struct TransOut {
-                    species: String,
-                    state1: String,
-                    state2: String,
-                    multipole: String,
-                    frequency_ghz: f64,
-                    wavelength_nm: f64,
-                    #[serde(skip_serializing_if = "Option::is_none")]
-                    reduced_e1_ea0: Option<f64>,
-                    #[serde(skip_serializing_if = "Option::is_none")]
-                    reduced_e2_ea02: Option<f64>,
-                    max_m_coupling_au: f64,
-                    einstein_a_s_inv: f64,
-                    #[serde(skip_serializing_if = "Option::is_none")]
-                    e_field_v_m: Option<f64>,
-                    #[serde(skip_serializing_if = "Option::is_none")]
-                    intensity_mw_cm2: Option<f64>,
-                    #[serde(skip_serializing_if = "Option::is_none")]
-                    omega_rabi_mhz: Option<f64>,
-                    #[serde(skip_serializing_if = "Option::is_none")]
-                    pi_pulse_us: Option<f64>,
-                    uncertainty: fugu::uncertainty::TransitionUncertainty,
-                }
-                let out = TransOut {
-                    species: drv.species,
-                    state1: s1.display_label(),
-                    state2: s2.display_label(),
-                    multipole: drv.multipole,
-                    frequency_ghz: drv.frequency_ghz,
-                    wavelength_nm: drv.wavelength_nm,
-                    reduced_e1_ea0: if is_e2 { None } else { Some(drv.reduced_me_au) },
-                    reduced_e2_ea02: if is_e2 { Some(drv.reduced_me_au) } else { None },
-                    max_m_coupling_au: drv.max_m_coupling_au,
-                    einstein_a_s_inv: drv.einstein_a_s_inv,
-                    e_field_v_m: drv.e_field_v_m,
-                    intensity_mw_cm2: drv.intensity_mw_cm2,
-                    omega_rabi_mhz: drv.omega_rabi_mhz,
-                    pi_pulse_us: drv.pi_pulse_us,
-                    uncertainty: unc,
-                };
-                if cli.json {
-                    println!("{}", serde_json::to_string_pretty(&out)?);
-                } else {
-                    println!(
-                        "Transition {}  {} ↔ {}  ({})",
-                        out.species, out.state1, out.state2, out.multipole
-                    );
-                    println!(
-                        "──────────────────────────────────────────────────────────────────────"
-                    );
-                    println!(
-                        "  frequency        {:.6} ± {:.6} GHz",
-                        out.frequency_ghz, out.uncertainty.frequency_ghz_unc
-                    );
-                    println!(
-                        "  wavelength       {:.6} ± {:.6} nm",
-                        out.wavelength_nm, out.uncertainty.wavelength_nm_unc
-                    );
-                    if is_e2 {
-                        println!(
-                            "  reduced ⟨‖Q‖⟩    {:.6} ± {:.6} e a₀²",
-                            out.reduced_e2_ea02.unwrap_or(0.0),
-                            out.uncertainty.reduced_e2_ea02_unc.unwrap_or(0.0)
-                        );
-                    } else {
-                        println!(
-                            "  reduced ⟨‖d‖⟩    {:.6} ± {:.6} e a₀",
-                            out.reduced_e1_ea0.unwrap_or(0.0),
-                            out.uncertainty.reduced_e1_ea0_unc.unwrap_or(0.0)
-                        );
-                    }
-                    println!(
-                        "  max |m⟩ coupling {:.6} {}   (Einstein A = {:.3e} s⁻¹)",
-                        out.max_m_coupling_au,
-                        if is_e2 { "e a₀²" } else { "e a₀" },
-                        out.einstein_a_s_inv
-                    );
-                    if let (Some(ef), Some(int), Some(rabi), Some(tpi)) =
-                        (out.e_field_v_m, out.intensity_mw_cm2, out.omega_rabi_mhz, out.pi_pulse_us)
-                    {
-                        println!("  drive field E₀   {:.4} V/m   (I = {:.4e} mW/cm²)", ef, int);
-                        println!(
-                            "  Rabi Ω/2π        {:.6} ± {:.6} MHz   (π-pulse = {:.4} μs)",
-                            rabi,
-                            out.uncertainty.omega_rabi_mhz_unc.unwrap_or(0.0),
-                            tpi
-                        );
-                    }
-                    println!("  est. 1σ          {}", out.uncertainty.basis);
-                }
-            } else {
-                let is_e2 = multipole.eq_ignore_ascii_case("e2");
-                if !is_e2 && !multipole.eq_ignore_ascii_case("e1") {
-                    bail!("unsupported --multipole '{}'; expected 'e1' or 'e2'", multipole);
-                }
-                let atom = DivalentAtom::new(data)?;
-                let lv1 = atom.level(s1.n, s1.l, s1.s.round() as usize, s1.j)?;
-                let lv2 = atom.level(s2.n, s2.l, s2.s.round() as usize, s2.j)?;
-                let drv = atom.compute_single_photon_drive(&lv1, &lv2, multipole, *e_field_v_m);
-                let unc = divalent_single_photon_drive_unc(&atom.data, &lv1, &lv2, &drv);
-                #[derive(Serialize)]
-                struct DivTransOut {
-                    species: String,
-                    state1: String,
-                    state2: String,
-                    multipole: String,
-                    frequency_ghz: f64,
-                    wavelength_nm: f64,
-                    #[serde(skip_serializing_if = "Option::is_none")]
-                    reduced_e1_ea0: Option<f64>,
-                    #[serde(skip_serializing_if = "Option::is_none")]
-                    reduced_e2_ea02: Option<f64>,
-                    max_m_coupling_au: f64,
-                    einstein_a_s_inv: f64,
-                    #[serde(skip_serializing_if = "Option::is_none")]
-                    e_field_v_m: Option<f64>,
-                    #[serde(skip_serializing_if = "Option::is_none")]
-                    intensity_mw_cm2: Option<f64>,
-                    #[serde(skip_serializing_if = "Option::is_none")]
-                    omega_rabi_mhz: Option<f64>,
-                    #[serde(skip_serializing_if = "Option::is_none")]
-                    pi_pulse_us: Option<f64>,
-                    uncertainty: fugu::uncertainty::TransitionUncertainty,
-                }
-                let out = DivTransOut {
-                    species: drv.species,
-                    state1: drv.state1,
-                    state2: drv.state2,
-                    multipole: drv.multipole,
-                    frequency_ghz: drv.frequency_ghz,
-                    wavelength_nm: drv.wavelength_nm,
-                    reduced_e1_ea0: if is_e2 { None } else { Some(drv.reduced_me_au) },
-                    reduced_e2_ea02: if is_e2 { Some(drv.reduced_me_au) } else { None },
-                    max_m_coupling_au: drv.max_m_coupling_au,
-                    einstein_a_s_inv: drv.einstein_a_s_inv,
-                    e_field_v_m: drv.e_field_v_m,
-                    intensity_mw_cm2: drv.intensity_mw_cm2,
-                    omega_rabi_mhz: drv.omega_rabi_mhz,
-                    pi_pulse_us: drv.pi_pulse_us,
-                    uncertainty: unc,
-                };
-                if cli.json {
-                    println!("{}", serde_json::to_string_pretty(&out)?);
-                } else {
-                    println!(
-                        "Divalent transition {}  {} ↔ {}  ({})",
-                        out.species, out.state1, out.state2, out.multipole
-                    );
-                    println!(
-                        "──────────────────────────────────────────────────────────────────────"
-                    );
-                    println!(
-                        "  frequency        {:.6} ± {:.4} GHz",
-                        out.frequency_ghz, out.uncertainty.frequency_ghz_unc
-                    );
-                    println!(
-                        "  wavelength       {:.6} ± {:.6} nm",
-                        out.wavelength_nm, out.uncertainty.wavelength_nm_unc
-                    );
-                    if is_e2 {
-                        println!(
-                            "  reduced ⟨‖Q‖⟩    {:.6} ± {:.6} e a₀²",
-                            out.reduced_e2_ea02.unwrap_or(0.0),
-                            out.uncertainty.reduced_e2_ea02_unc.unwrap_or(0.0)
-                        );
-                    } else {
-                        println!(
-                            "  reduced ⟨‖d‖⟩    {:.6} ± {:.6} e a₀",
-                            out.reduced_e1_ea0.unwrap_or(0.0),
-                            out.uncertainty.reduced_e1_ea0_unc.unwrap_or(0.0)
-                        );
-                    }
-                    println!(
-                        "  max |m⟩ coupling {:.6} {}   (Einstein A = {:.3e} s⁻¹)",
-                        out.max_m_coupling_au,
-                        if is_e2 { "e a₀²" } else { "e a₀" },
-                        out.einstein_a_s_inv
-                    );
-                    if let (Some(ef), Some(int), Some(rabi), Some(tpi)) =
-                        (out.e_field_v_m, out.intensity_mw_cm2, out.omega_rabi_mhz, out.pi_pulse_us)
-                    {
-                        println!("  drive field E₀   {:.4} V/m   (I = {:.4e} mW/cm²)", ef, int);
-                        println!(
-                            "  Rabi Ω/2π        {:.6} ± {:.6} MHz   (π-pulse = {:.4} μs)",
-                            rabi,
-                            out.uncertainty.omega_rabi_mhz_unc.unwrap_or(0.0),
-                            tpi
-                        );
-                    }
-                    println!("  est. 1σ          {}", out.uncertainty.basis);
-                    if let Some(ref c) = out.uncertainty.caveat {
-                        println!("  caveat           {c}");
-                    }
-                }
-            }
-        }
+        Commands::Transition(args) => transition::run(&cli, args)?,
         Commands::Lifetime { species, state, temp } => {
             let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
             let sp = StateSpec::parse(&state_str)?;

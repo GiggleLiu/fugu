@@ -1,4 +1,4 @@
-30 judged: 8 pass, 22 fail, 0 no answer. 4 shown for information. 76 not yet mapped.
+61 judged: 37 pass, 24 fail, 0 no answer. 4 shown for information. 43 not yet mapped.
 
 ## branching_ratio
 
@@ -29,6 +29,44 @@ N = 4, median r = 0.649190, within 1: 3, within 3: 4, within 10: 4.
 | sr+.decay_rate.5p_2p3_2-5s_2s1_2.gallagher1967 | 1.43 x10^8 s^-1 | 0.0600000 | 1.40909 | -0.0209101 | 0.348502 | pass |  |  |
 | sr88+.decay_rate.5p_2p3_2-4d_2d5_2.zhang2016 | 8.01 x10^6 s^-1 | 0.0890000 | 8.08932 | 0.0793222 | 0.891261 | pass | n/a | -2.32 |
 | sr88+.decay_rate.5p_2p3_2-5s_2s1_2.zhang2016 | 1.425 x10^8 s^-1 | 0.0150000 | 1.40909 | -0.0159101 | 1.06067 | pass | n/a | -0.22 |
+
+## isotope_shift
+
+N = 31, median r = 0.403303, within 1: 26 (83.9%), within 3: 29 (93.5%), within 10: 29 (93.5%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr84+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026 | 825.2 MHz | 1.80000 | 825.096 | -0.103785 | 0.0576585 | pass |  |  |
+| sr84+.isotope_shift.4d_2d3_2-5p_2p3_2.palmes2026 | 827.1 MHz | 2.10000 | 825.435 | -1.66496 | 0.792836 | pass |  |  |
+| sr84+.isotope_shift.4d_2d5_2-5p_2p3_2.palmes2026 | 822.5 MHz | 1.40000 | 822.080 | -0.419889 | 0.299920 | pass |  |  |
+| sr84+.isotope_shift.5s_2s1_2-4d_2d3_2.palmes2026 | -1200.5 MHz | 1.70000 | -1200.92 | -0.416496 | 0.244998 | pass |  |  |
+| sr84+.isotope_shift.5s_2s1_2-4d_2d5_2.palmes2026 | -1197.6 MHz | 1.80000 | -1197.14 | 0.463164 | 0.257314 | pass |  |  |
+| sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026 | -375.3 MHz | 0.800000 | -375.949 | -0.649338 | 0.811672 | pass |  |  |
+| sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.prev_hughes_heilig | 378 MHz | 12.0000 | 375.949 | -2.05066 | 0.170889 | pass |  |  |
+| sr84+.isotope_shift.5s_2s1_2-5p_2p3_2.buchinger1990 | -373 MHz | 5.00000 | -374.712 | -1.71232 | 0.342464 | pass |  |  |
+| sr84+.isotope_shift.5s_2s1_2-5p_2p3_2.palmes2026 | -375.07 MHz | 0.230000 | -374.712 | 0.357681 | 1.55514 | pass |  |  |
+| sr86+.isotope_shift.4d_2d3_2-5p_2p1_2.dubost2014 | -402 MHz | 2.00000 | -400.365 | 1.63480 | 0.817399 | pass |  |  |
+| sr86+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026 | 400.2 MHz | 1.20000 | 400.365 | 0.165201 | 0.137668 | pass |  |  |
+| sr86+.isotope_shift.4d_2d3_2-5p_2p3_2.palmes2026 | 400.4 MHz | 0.700000 | 400.952 | 0.551502 | 0.787860 | pass |  |  |
+| sr86+.isotope_shift.4d_2d5_2-5p_2p3_2.palmes2026 | 400.2 MHz | 1.90000 | 399.190 | -1.01025 | 0.531712 | pass |  |  |
+| sr86+.isotope_shift.5s_2s1_2-4d_2d3_2.palmes2026 | -571.8 MHz | 1.20000 | -571.868 | -0.0684777 | 0.0570647 | pass |  |  |
+| sr86+.isotope_shift.5s_2s1_2-4d_2d5_2.lybarger2011 | 570.281 MHz | 0.00400000 | 570.535 | 0.254195 | 63.5487 | fail |  |  |
+| sr86+.isotope_shift.5s_2s1_2-4d_2d5_2.palmes2026 | -569.9 MHz | 1.20000 | -570.535 | -0.635195 | 0.529329 | pass |  |  |
+| sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.dubost2014 | 170 MHz | 3.00000 | 171.226 | 1.22642 | 0.408808 | pass |  |  |
+| sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026 | -171.53 MHz | 0.210000 | -171.226 | 0.303576 | 1.44560 | pass |  |  |
+| sr86+.isotope_shift.5s_2s1_2-5p_2p1_2.prev_lorenzen1982 | 168 MHz | 8.00000 | 171.226 | 3.22642 | 0.403303 | pass |  |  |
+| sr86+.isotope_shift.5s_2s1_2-5p_2p3_2.buchinger1990 | -171 MHz | 3.00000 | -171.107 | -0.107152 | 0.0357172 | pass |  |  |
+| sr86+.isotope_shift.5s_2s1_2-5p_2p3_2.palmes2026 | -171.07 MHz | 0.210000 | -171.107 | -0.0371516 | 0.176913 | pass |  |  |
+| sr87+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026 | 191.4 MHz | 1.70000 | 191.653 | 0.252890 | 0.148759 | pass |  |  |
+| sr87+.isotope_shift.4d_2d3_2-5p_2p3_2.palmes2026 | 193.7 MHz | 2.30000 | 191.515 | -2.18488 | 0.949950 | pass |  |  |
+| sr87+.isotope_shift.4d_2d5_2-5p_2p3_2.palmes2026 | 189.6 MHz | 2.30000 | 191.555 | 1.95510 | 0.850041 | pass |  |  |
+| sr87+.isotope_shift.5s_2s1_2-4d_2d3_2.palmes2026 | -248.1 MHz | 1.70000 | -248.438 | -0.338255 | 0.198973 | pass |  |  |
+| sr87+.isotope_shift.5s_2s1_2-4d_2d5_2.barwood2003 | -247.99 MHz | 0.0400000 | -247.040 | 0.950004 | 23.7501 | fail |  |  |
+| sr87+.isotope_shift.5s_2s1_2-4d_2d5_2.palmes2026 | -245.7 MHz | 2.50000 | -247.040 | -1.34000 | 0.535998 | pass |  |  |
+| sr87+.isotope_shift.5s_2s1_2-5p_2p1_2.borghs1983 | -59 MHz | 7.00000 | -57.3757 | 1.62429 | 0.232042 | pass |  |  |
+| sr87+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026 | -56.73 MHz | 0.220000 | -57.3757 | -0.645709 | 2.93504 | pass |  |  |
+| sr87+.isotope_shift.5s_2s1_2-5p_2p3_2.buchinger1990 | -56 MHz | 3.00000 | -56.5089 | -0.508860 | 0.169620 | pass |  |  |
+| sr87+.isotope_shift.5s_2s1_2-5p_2p3_2.palmes2026 | -56.45 MHz | 0.230000 | -56.5089 | -0.0588597 | 0.255912 | pass |  |  |
 
 ## radiative_lifetime
 
@@ -69,7 +107,7 @@ N = 15, median r = 1.27164e7, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 | branching_ratio | 13 | 12 | 0 |  |
 | decay_rate | 4 | 4 | 0 |  |
 | hyperfine_constant | 13 | 0 | 0 | 13 rows |
-| isotope_shift | 34 | 0 | 0 |  |
+| isotope_shift | 34 | 31 | 0 | 2 rows |
 | lifetime | 11 | 2 | 0 |  |
 | other:bbr_shift_coefficient | 1 | 0 | 0 |  |
 | other:field_shift_ratio | 1 | 0 | 0 |  |
@@ -85,6 +123,8 @@ N = 15, median r = 1.27164e7, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 
 ## Why rows are unavailable
 
+- `sr84+.isotope_shift.4d_2d3_2-5p_2p1_2.dubost2014`. combines isotope-pair measurements across holdout groups
+- `sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.dubost2014`. combines isotope-pair measurements across holdout groups
 - `sr87+.hyperfine_constant.4d_2d3_2_a.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
 - `sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
 - `sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003`. Isotope '87Sr+' is outside the fugu catalog

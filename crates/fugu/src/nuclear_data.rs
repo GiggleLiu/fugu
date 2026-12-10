@@ -53,9 +53,21 @@ pub struct NuclearRecord {
     pub abundance_percent: Option<NuclearValue>,
 }
 
+impl NuclearRecord {
+    pub fn squared_radius_prior(&self) -> Option<(f64, f64)> {
+        let radius = self.r_rms_fm.as_ref()?;
+        let r = radius.value;
+        Some((r * r, 2.0 * r * radius.sigma?))
+    }
+}
+
 pub struct NuclearData;
 
 impl NuclearData {
+    pub fn isotopes(&self, z: u32) -> impl Iterator<Item = &'static NuclearRecord> {
+        Self::records().iter().filter(move |row| row.z == z)
+    }
+
     pub fn get(z: u32, a: u32) -> Option<&'static NuclearRecord> {
         Self::records().iter().find(|row| row.z == z && row.a == a)
     }

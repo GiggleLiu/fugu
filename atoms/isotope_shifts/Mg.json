@@ -1,0 +1,218 @@
+{
+  "schema": "isotope-shifts-v2",
+  "element": "Mg",
+  "database_freeze": "2026-12-09",
+  "nuclear_sha256": "aa88be0b500a9085891974b677bc6fe15842bba5e8e03b86f4a06cd7b52d161a",
+  "z": 12,
+  "grounds": {
+    "Mg": "3_1S0"
+  },
+  "rows": [
+    {
+      "species": "Mg",
+      "id": "mg26.isotope_shift.3s2_1s0-3s3p_3p1.sterr1993",
+      "lower": "3_1S0",
+      "upper": "3_3P1",
+      "iso_a": 24,
+      "iso_b": 26,
+      "mhz": 2683.18,
+      "sigma_mhz": 0.02,
+      "value": 2683.18,
+      "sigma": 0.02,
+      "unit": "MHz",
+      "convention": "nu(26Mg) - nu(24Mg)"
+    }
+  ],
+  "excluded": {
+    "hyperfine": [
+      {
+        "species": "Mg",
+        "id": "mg25.isotope_shift.3s2_1s0-3s3p_3p1_f7_2.sterr1993",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Mg",
+        "id": "mg25.isotope_shift.3s2_1s0-3s3p_3p1_f5_2.sterr1993",
+        "reason": "resolved hyperfine component"
+      },
+      {
+        "species": "Mg",
+        "id": "mg25.isotope_shift.3s2_1s0-3s3p_3p1_f3_2.sterr1993",
+        "reason": "resolved hyperfine component"
+      }
+    ],
+    "sign": [
+      {
+        "species": "Mg",
+        "id": "mg26.isotope_shift.3s3p_3p0-3s4s_3s1.he2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg25.isotope_shift.3s3p_3p0-3s4s_3s1.he2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg26.isotope_shift.3s3p_3p1-3s4s_3s1.he2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg25.isotope_shift.3s3p_3p1-3s4s_3s1.he2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg26.isotope_shift.3s3p_3p2-3s4s_3s1.he2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg25.isotope_shift.3s3p_3p2-3s4s_3s1.he2009",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg26.isotope_shift.3s3p_3p0-3s4s_3s1.crawford1949",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg26.isotope_shift.3s3p_3p1-3s4s_3s1.crawford1949",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg26.isotope_shift.3s3p_3p2-3s4s_3s1.crawford1949",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg26.isotope_shift.3s3p_3p0-3s4s_3s1.hallstadius1978",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg25.isotope_shift.3s3p_3p0-3s4s_3s1.hallstadius1978",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg26.isotope_shift.3s3p_3p1-3s4s_3s1.hallstadius1978",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg25.isotope_shift.3s3p_3p1-3s4s_3s1.hallstadius1978",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg26.isotope_shift.3s3p_3p2-3s4s_3s1.hallstadius1978",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg25.isotope_shift.3s3p_3p2-3s4s_3s1.hallstadius1978",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg26.isotope_shift.3s3p_3p0-3s4s_3s1.novero1990",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg25.isotope_shift.3s3p_3p0-3s4s_3s1.novero1990",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg26.isotope_shift.3s3p_3p1-3s4s_3s1.novero1990",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg25.isotope_shift.3s3p_3p1-3s4s_3s1.novero1990",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg26.isotope_shift.3s3p_3p2-3s4s_3s1.novero1990",
+        "reason": "the source does not state an unambiguous sign and observable"
+      },
+      {
+        "species": "Mg",
+        "id": "mg25.isotope_shift.3s3p_3p2-3s4s_3s1.novero1990",
+        "reason": "the source does not state an unambiguous sign and observable"
+      }
+    ]
+  },
+  "fit": {
+    "reference": 26,
+    "grounds": {
+      "Mg": "3_1S0"
+    },
+    "levels": {
+      "Mg": {
+        "3_1S0": {
+          "k_mhz_u": 0.0,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": 0.0,
+          "sigma_f_mhz_per_fm2": 0.0
+        },
+        "3_3P1": {
+          "k_mhz_u": -837095.1737096088,
+          "f_mhz_per_fm2": 0.0,
+          "sigma_k_mhz_u": null,
+          "sigma_f_mhz_per_fm2": null
+        }
+      }
+    },
+    "lambda": {
+      "24": 9.345248999999999,
+      "25": 9.17120656,
+      "26": 9.203335690000001
+    },
+    "sigma_lambda": {
+      "24": 0.0097824,
+      "25": 0.013324960000000004,
+      "26": 0.01092132
+    },
+    "chi2": 0.0,
+    "chi2_shifts": 0.0,
+    "dof": 0,
+    "rows_used": [
+      "mg26.isotope_shift.3s2_1s0-3s3p_3p1.sterr1993"
+    ],
+    "disconnected_levels": {
+      "Mg": []
+    },
+    "information_only": true
+  },
+  "fit_quality": {
+    "birge_ratio": null,
+    "prediction_sigma_scale": 1.0,
+    "statement": "Chi-square 0, degrees of freedom 0, Birge ratio undefined with zero degrees of freedom."
+  },
+  "masses_u": {
+    "24": 23.985041689,
+    "25": 24.985836966,
+    "26": 25.982592972
+  },
+  "r2_prior_fm2": {
+    "24": [
+      9.345248999999999,
+      0.0097824
+    ],
+    "25": [
+      9.17120656,
+      0.01332496
+    ],
+    "26": [
+      9.203335690000001,
+      0.01092132
+    ]
+  }
+}

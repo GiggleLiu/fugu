@@ -204,6 +204,23 @@
       "pull": 0.172903,
       "absolute_miss": 76533600.0,
       "r": 765336000.0
+    },
+    {
+      "id": "mg26.isotope_shift.3s2_1s0-3s3p_3p1.sterr1993",
+      "row": "mg26.isotope_shift.3s2_1s0-3s3p_3p1.sterr1993",
+      "class": "isotope_shift",
+      "basis": "fitted, leave one measurement group out",
+      "quantity": "isotope_shift",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 2683.18,
+      "s_ref": 0.02,
+      "calc": null,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": null,
+      "r": null
     }
   ]
 }

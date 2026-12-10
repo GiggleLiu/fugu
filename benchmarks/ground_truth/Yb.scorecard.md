@@ -1,4 +1,4 @@
-364 judged: 173 pass, 191 fail, 0 no answer. 1 shown for information. 532 not yet mapped.
+435 judged: 208 pass, 227 fail, 0 no answer. 5 shown for information. 419 not yet mapped.
 
 ## c6
 
@@ -28,6 +28,88 @@ N = 3, median r = 2.00000, within 1: 1, within 3: 2, within 10: 3.
 | yb171.ionization_energy.6s2_1s0.kroeze2025 | 50443.0676 cm^-1 | 0.00120000 | 50443.1 | 0.00240000 | 2.00000 | pass | n/a | n/a |
 | yb174.ionization_energy.6s.lehec2018 | 50443.07041 cm^-1 | 0.000250000 | 50443.1 | -1.70000e-5 | 0.0680000 | pass | -0.01 | n/a |
 | yb174.ionization_energy.6s.wilson2022 | 50443.07074 cm^-1 | 4.00000e-5 | 50443.1 | -0.000347000 | 8.67500 | fail | -8.30 | n/a |
+
+## isotope_shift
+
+N = 71, median r = 3.16551, within 1: 17 (23.9%), within 3: 35 (49.3%), within 10: 49 (69.0%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb168-170.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022 | 1781785.36 kHz | 0.710000 | 1.78179e6 | 8.68250 | 12.2289 | fail |  |  |
+| yb168-170.isotope_shift.6s2_1s0-6s6p_3p0.ono2022 | 1358484476.2 Hz | 2.20000 | 1.35847e9 | -9738.24 | 4426.47 | fail |  |  |
+| yb168-172.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022 | 3453805.27 kHz | 0.830000 | 3.45382e6 | 10.2838 | 12.3902 | fail |  |  |
+| yb168-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024 | -5680383 kHz | 25.0000 | -5.68109e6 | -702.067 | 28.0827 | fail |  |  |
+| yb168.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003 | 1886.57 MHz | 1.00000 | 1891.70 | 5.13395 | 5.13395 | fail |  |  |
+| yb168.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016 | 1887.4 MHz | 0.0500000 | 1891.70 | 4.30395 | 86.0790 | info |  |  |
+| yb168.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.kleinert2016 | 1870.2 MHz | 5.20000 | 1891.70 | 21.5039 | 4.13537 | fail |  |  |
+| yb168.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016 | 1888.8 MHz | 0.110000 | 1891.70 | 2.90395 | 26.3995 | info |  |  |
+| yb168.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019 | 4609.96 MHz | 0.0800000 | 4611.03 | 1.06831 | 13.3539 | fail |  |  |
+| yb168.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019 | 4611.9 MHz | 4.40000 | 4611.03 | -0.871690 | 0.198111 | pass |  |  |
+| yb168.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025 | 2100 MHz | 8.00000 | 2116.12 | 16.1213 | 2.01516 | pass |  |  |
+| yb170-172.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022 | 1672021.51 kHz | 0.300000 | 1.67202e6 | -4.71842 | 15.7281 | fail |  |  |
+| yb170-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022 | 2268486592.6 Hz | 1.90000 | 2.26849e9 | 3753.63 | 1975.60 | fail |  |  |
+| yb170-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024 | -3926431 kHz | 26.0000 | -3.92658e6 | -147.600 | 5.67693 | fail |  |  |
+| yb170.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025 | 2542 MHz | 12.0000 | 2548.31 | 6.30553 | 0.525461 | pass |  |  |
+| yb170.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025 | 2531 MHz | 5.00000 | 2523.35 | -7.64925 | 1.52985 | pass |  |  |
+| yb170.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003 | 1192.48 MHz | 0.900000 | 1190.54 | -1.93658 | 2.15175 | pass |  |  |
+| yb170.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016 | 1192.393 MHz | 0.0550000 | 1190.54 | -1.84958 | 33.6287 | fail |  |  |
+| yb170.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.kleinert2016 | 1172.5 MHz | 5.70000 | 1190.54 | 18.0434 | 3.16551 | fail |  |  |
+| yb170.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.kleinert2016 | 1195 MHz | 10.8000 | 1190.54 | -4.45658 | 0.412646 | pass |  |  |
+| yb170.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016 | 1190.36 MHz | 0.490000 | 1190.54 | 0.183422 | 0.374330 | pass |  |  |
+| yb170.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016 | 1175.7 MHz | 8.10000 | 1190.54 | 14.8434 | 1.83252 | pass |  |  |
+| yb170.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019 | 3241.342 MHz | 0.0430000 | 3241.35 | 0.0121221 | 0.281910 | pass |  |  |
+| yb170.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019 | 3241.177 MHz | 0.0600000 | 3241.35 | 0.177122 | 2.95204 | pass |  |  |
+| yb170.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019 | 3241.5 MHz | 2.80000 | 3241.35 | -0.145878 | 0.0520992 | pass |  |  |
+| yb170.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025 | 1321.2 MHz | 0.100000 | 1320.03 | -1.17454 | 11.7454 | fail |  |  |
+| yb171-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022 | 1811281646.7 Hz | 2.30000 | 1.81173e9 | 451261 | 196200 | fail |  |  |
+| yb171-174.isotope_shift.6s2_1s0-6s6p_3p0.poli2008cipm.ono2022 | 1811281645.8 Hz | 0.900000 | 1.81173e9 | 451262 | 501402 | fail |  |  |
+| yb171-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024 | -3406789 kHz | 30.0000 | -3.40613e6 | 663.585 | 22.1195 | fail |  |  |
+| yb171.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025 | 2038.9 MHz | 1.20000 | 2032.71 | -6.19202 | 5.16001 | fail |  |  |
+| yb171.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025 | 2019 MHz | 6.00000 | 2025.30 | 6.29556 | 1.04926 | pass |  |  |
+| yb171.isotope_shift.6s2_1s0-6s6p_3p1.cg.atkinson2019 | 2781.369 MHz | 0.0660000 | 2780.15 | -1.21982 | 18.4821 | fail |  |  |
+| yb171.isotope_shift.6s2_1s0-6s6p_3p1.cg.pandey2009.atkinson2019 | 2780.55 MHz | 0.0560000 | 2780.15 | -0.400819 | 7.15748 | fail |  |  |
+| yb171.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025 | 1057.34 MHz | 0.150000 | 1057.99 | 0.653322 | 4.35548 | fail |  |  |
+| yb171c.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003 | 939.78 MHz | 0.541000 | 940.475 | 0.694862 | 1.28440 | pass |  |  |
+| yb171c.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.banerjee2003 | 935 MHz | 3.30000 | 940.475 | 5.47486 | 1.65905 | pass |  |  |
+| yb171c.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.banerjee2003 | 943.7 MHz | 7.00000 | 940.475 | -3.22514 | 0.460734 | pass |  |  |
+| yb171c.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.banerjee2003 | 938.8 MHz | 4.20000 | 940.475 | 1.67486 | 0.398777 | pass |  |  |
+| yb172-174.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022 | 1294454.44 kHz | 0.240000 | 1.29444e6 | -15.3735 | 64.0563 | fail |  |  |
+| yb172-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022 | 992714586.6 Hz | 2.10000 | 9.92725e8 | 10324.1 | 4916.25 | fail |  |  |
+| yb172-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024 | -2296403 kHz | 25.0000 | -2.29650e6 | -95.9584 | 3.83834 | fail |  |  |
+| yb172-176.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022 | 2528396.5 kHz | 0.340000 | 2.52840e6 | 5.98523 | 17.6036 | fail |  |  |
+| yb172.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025 | 1112 MHz | 8.00000 | 1110.42 | -1.57605 | 0.197006 | pass |  |  |
+| yb172.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025 | 1100 MHz | 4.00000 | 1108.61 | 8.61008 | 2.15252 | pass |  |  |
+| yb172.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003 | 533.9 MHz | 0.700000 | 532.062 | -1.83809 | 2.62585 | pass |  |  |
+| yb172.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016 | 533.309 MHz | 0.0530000 | 532.062 | -1.24709 | 23.5301 | info |  |  |
+| yb172.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.kleinert2016 | 529.9 MHz | 4.00000 | 532.062 | 2.16191 | 0.540477 | pass |  |  |
+| yb172.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016 | 531.11 MHz | 0.0900000 | 532.062 | 0.951907 | 10.5767 | info |  |  |
+| yb172.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016 | 527.8 MHz | 2.80000 | 532.062 | 4.26191 | 1.52211 | pass |  |  |
+| yb172.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019 | 1955.526 MHz | 0.0360000 | 1955.37 | -0.153763 | 4.27118 | fail |  |  |
+| yb172.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019 | 1954.852 MHz | 0.0600000 | 1955.37 | 0.520237 | 8.67062 | fail |  |  |
+| yb172.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019 | 1954.8 MHz | 1.60000 | 1955.37 | 0.572237 | 0.357648 | pass |  |  |
+| yb172.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025 | 579 MHz | 1.90000 | 575.445 | -3.55532 | 1.87122 | pass |  |  |
+| yb173-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024 | -1797802 kHz | 26.0000 | -1.79717e6 | 629.429 | 24.2088 | fail |  |  |
+| yb173.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025 | 619.4 MHz | 0.800000 | 620.314 | 0.914402 | 1.14300 | pass |  |  |
+| yb173.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025 | 609 MHz | 6.00000 | 614.959 | 5.95868 | 0.993114 | pass |  |  |
+| yb173.isotope_shift.6s2_1s0-6s6p_3p1.cg.atkinson2019 | 1511.129 MHz | 0.0880000 | 1511.08 | -0.0530818 | 0.603203 | pass |  |  |
+| yb173.isotope_shift.6s2_1s0-6s6p_3p1.cg.pandey2009.atkinson2019 | 1510.607 MHz | 0.0390000 | 1511.08 | 0.468918 | 12.0235 | fail |  |  |
+| yb173.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025 | 320.97 MHz | 0.120000 | 321.350 | 0.379988 | 3.16656 | fail |  |  |
+| yb173c.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003 | 291.61 MHz | 0.351000 | 290.201 | -1.40893 | 4.01405 | fail |  |  |
+| yb173c.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.banerjee2003 | 291.2 MHz | 10.0000 | 290.201 | -0.998933 | 0.0998933 | pass |  |  |
+| yb174-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024 | -1115787 kHz | 25.0000 | -1.11584e6 | -52.5319 | 2.10128 | pass |  |  |
+| yb174-176.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022 | 1233942.19 kHz | 0.310000 | 1.23396e6 | 16.8735 | 54.4306 | fail |  |  |
+| yb174-176.isotope_shift.6s2_1s0-6s6p_3p0.ono2022 | 946921774.9 Hz | 2.90000 | 9.46902e8 | -19598.6 | 6758.13 | fail |  |  |
+| yb174.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019 | 954.734 MHz | 0.0310000 | 954.559 | -0.174712 | 5.63588 | fail |  |  |
+| yb174.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019 | 954.832 MHz | 0.0600000 | 954.559 | -0.272712 | 4.54521 | fail |  |  |
+| yb174.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019 | 954.2 MHz | 0.900000 | 954.559 | 0.359288 | 0.399208 | pass |  |  |
+| yb176.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025 | -1063 MHz | 6.00000 | -1056.70 | 6.30000 | 1.05000 | pass |  |  |
+| yb176.isotope_shift.6s2_1s0-5d6s_3d2.kroeze2025 | -1059 MHz | 11.0000 | -1049.50 | 9.49956 | 0.863596 | pass |  |  |
+| yb176.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003 | -509.98 MHz | 0.750000 | -511.056 | -1.07601 | 1.43468 | pass |  |  |
+| yb176.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016 | -509.31 MHz | 0.0500000 | -511.056 | -1.74601 | 34.9203 | fail |  |  |
+| yb176.isotope_shift.6s2_1s0-6s6p_1p1.grundevik1979.kleinert2016 | -509.4 MHz | 4.00000 | -511.056 | -1.65601 | 0.414003 | pass |  |  |
+| yb176.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016 | -508.89 MHz | 0.0900000 | -511.056 | -2.16601 | 24.0668 | fail |  |  |
+| yb176.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016 | -507.2 MHz | 2.50000 | -511.056 | -3.85601 | 1.54241 | pass |  |  |
+| yb176.isotope_shift.6s2_1s0-6s7s_3s1.kroeze2025 | -543.1 MHz | 2.90000 | -548.415 | -5.31541 | 1.83290 | pass |  |  |
 
 ## lande_g_factor
 
@@ -322,13 +404,13 @@ N = 118, median r = 1.68511, within 1: 42 (35.6%), within 3: 67 (56.8%), within 
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb171.transition_frequency.6s2_1s0-6s6p_1p1.kroeze2025 | 751.5274711 THz | 8.00000e-7 | 751.526 | -0.00108199 | 1352.49 | fail | n/a | n/a |
-| yb171.transition_frequency.6s2_1s0-6s6p_3p0.cipm2018.ono2022 | 518295836590863.6 Hz | 0.300000 | 5.18294e14 | -1.47431e9 | 4.91437e9 | fail | n/a | n/a |
-| yb171.transition_frequency.6s2_1s0-6s6p_3p0.goti2023 | 518295836590863.44 Hz | 0.140000 | 5.18294e14 | -1.47431e9 | 1.05308e10 | fail | n/a | n/a |
-| yb171.transition_frequency.6s2_1s0-6s6p_3p0.lemke2009 | 518295836590865.2 Hz | 0.700000 | 5.18294e14 | -1.47431e9 | 2.10616e9 | fail | n/a | n/a |
-| yb171.transition_frequency.6s2_1s0-6s6p_3p1.kroeze2025 | 539.38842684 THz | 1.20000e-7 | 539.387 | -0.00162655 | 13554.6 | fail | n/a | n/a |
-| yb172.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518295018023803.6 Hz | 3.10000 | 5.18294e14 | -6.55744e8 | 2.11530e8 | fail | n/a | n/a |
-| yb173.transition_frequency.6s2_1s0-6s6p_3p0.clivati2016.ono2022 | 518294576845268 Hz | 10.0000 | 5.18294e14 | -2.14566e8 | 2.14566e7 | fail | n/a | n/a |
+| yb171.transition_frequency.6s2_1s0-6s6p_1p1.kroeze2025 | 751.5274711 THz | 8.00000e-7 | 751.527 | -0.000141520 | 176.900 | fail | n/a | n/a |
+| yb171.transition_frequency.6s2_1s0-6s6p_3p0.cipm2018.ono2022 | 518295836590863.6 Hz | 0.300000 | 5.18296e14 | 3.36970e8 | 1.12323e9 | fail | n/a | n/a |
+| yb171.transition_frequency.6s2_1s0-6s6p_3p0.goti2023 | 518295836590863.44 Hz | 0.140000 | 5.18296e14 | 3.36970e8 | 2.40693e9 | fail | n/a | n/a |
+| yb171.transition_frequency.6s2_1s0-6s6p_3p0.lemke2009 | 518295836590865.2 Hz | 0.700000 | 5.18296e14 | 3.36970e8 | 4.81386e8 | fail | n/a | n/a |
+| yb171.transition_frequency.6s2_1s0-6s6p_3p1.kroeze2025 | 539.38842684 THz | 1.20000e-7 | 539.389 | 0.000199237 | 1660.31 | fail | n/a | n/a |
+| yb172.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518295018023803.6 Hz | 3.10000 | 5.18295e14 | 3.36970e8 | 1.08700e8 | fail | n/a | n/a |
+| yb173.transition_frequency.6s2_1s0-6s6p_3p0.clivati2016.ono2022 | 518294576845268 Hz | 10.0000 | 5.18295e14 | 3.37361e8 | 3.37361e7 | fail | n/a | n/a |
 | yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016 | 751525987.761 MHz | 0.0600000 | 7.51526e8 | 401.346 | 6689.10 | info | 6688.56 | -2541.72 |
 | yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016 | 751526533.49 MHz | 0.330000 | 7.51526e8 | -144.383 | 437.524 | fail | -437.62 | -2115.85 |
 | yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016 | 751526650 MHz | 60.0000 | 7.51526e8 | -260.893 | 4.34822 | fail | -4.35 | -13.58 |
@@ -453,7 +535,7 @@ N = 118, median r = 1.68511, within 1: 42 (35.6%), within 3: 67 (56.8%), within 
 | hyperfine_constant | 29 | 0 | 0 | 29 rows |
 | hyperfine_splitting | 6 | 0 | 0 | 2 rows |
 | ionization_energy | 12 | 3 | 0 |  |
-| isotope_shift | 114 | 0 | 0 |  |
+| isotope_shift | 114 | 75 | 0 | 39 rows |
 | level_energy | 181 | 56 | 0 |  |
 | lifetime | 40 | 6 | 0 |  |
 | linewidth | 3 | 0 | 0 |  |
@@ -509,6 +591,9 @@ N = 118, median r = 1.68511, within 1: 42 (35.6%), within 3: 67 (56.8%), within 
 
 ## Why rows are unavailable
 
+- `yb168-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026`. specified Zeeman component at finite field
+- `yb170-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026`. specified Zeeman component at finite field
+- `yb171-173.isotope_shift.6s2_1s0-6s6p_3p0.hoyt2005`. resolved hyperfine component
 - `yb171.hyperfine_constant.4f13_5d6s2_j2.a.kawasaki2023.kawasaki2024`. The magnetic-dipole calculation requires one valence electron
 - `yb171.hyperfine_constant.5d6s_3d1.a.kroeze2025`. The magnetic-dipole calculation requires one valence electron
 - `yb171.hyperfine_constant.5d6s_3d2.a.kroeze2025`. The magnetic-dipole calculation requires one valence electron
@@ -529,6 +614,24 @@ N = 118, median r = 1.68511, within 1: 42 (35.6%), within 3: 67 (56.8%), within 
 - `yb171.hyperfine_constant.6s7s_3s1.a.kroeze2025`. The magnetic-dipole calculation requires one valence electron
 - `yb171.hyperfine_splitting.5d6s_3d1.beloy2012`. The magnetic-dipole calculation requires one valence electron
 - `yb171.hyperfine_splitting.6s5f_3f2.barber2008`. The magnetic-dipole calculation requires one valence electron
+- `yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003`. resolved hyperfine component
+- `yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016`. resolved hyperfine component
+- `yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.banerjee2003`. resolved hyperfine component
+- `yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.kleinert2016`. resolved hyperfine component
+- `yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016`. resolved hyperfine component
+- `yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016`. resolved hyperfine component
+- `yb171f12_12.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019`. resolved hyperfine component
+- `yb171f12_12.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019`. resolved hyperfine component
+- `yb171f12_12.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019`. resolved hyperfine component
+- `yb171f12_32.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019`. resolved hyperfine component
+- `yb171f12_32.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019`. resolved hyperfine component
+- `yb171f12_32.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019`. resolved hyperfine component
+- `yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003`. resolved hyperfine component
+- `yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016`. resolved hyperfine component
+- `yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.kleinert2016`. resolved hyperfine component
+- `yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016`. resolved hyperfine component
+- `yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016`. resolved hyperfine component
+- `yb172-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026`. specified Zeeman component at finite field
 - `yb173.hyperfine_constant.4f13_5d6s2_j2.a.abc.kawasaki2024`. The magnetic-dipole calculation requires one valence electron
 - `yb173.hyperfine_constant.4f13_5d6s2_j2.a.kawasaki2024`. The magnetic-dipole calculation requires one valence electron
 - `yb173.hyperfine_constant.4f13_5d6s2_j2.b.abc.kawasaki2024`. The magnetic-dipole calculation requires one valence electron
@@ -540,3 +643,21 @@ N = 118, median r = 1.68511, within 1: 42 (35.6%), within 3: 67 (56.8%), within 
 - `yb173.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019`. The magnetic-dipole calculation requires one valence electron
 - `yb173.hyperfine_constant.6s6p_3p1.b.atkinson2019`. The magnetic-dipole calculation requires one valence electron
 - `yb173.hyperfine_constant.6s6p_3p1.b.pandey2009.atkinson2019`. The magnetic-dipole calculation requires one valence electron
+- `yb173f32.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003`. resolved hyperfine component
+- `yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003`. resolved hyperfine component
+- `yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016`. resolved hyperfine component
+- `yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016`. resolved hyperfine component
+- `yb173f52_32.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019`. resolved hyperfine component
+- `yb173f52_32.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019`. resolved hyperfine component
+- `yb173f52_32.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019`. resolved hyperfine component
+- `yb173f52_52.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019`. resolved hyperfine component
+- `yb173f52_52.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019`. resolved hyperfine component
+- `yb173f52_52.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019`. resolved hyperfine component
+- `yb173f52_72.isotope_shift.6s2_1s0-6s6p_3p1.atkinson2019`. resolved hyperfine component
+- `yb173f52_72.isotope_shift.6s2_1s0-6s6p_3p1.pandey2009.atkinson2019`. resolved hyperfine component
+- `yb173f52_72.isotope_shift.6s2_1s0-6s6p_3p1.vanwijngaarden1994.atkinson2019`. resolved hyperfine component
+- `yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003`. resolved hyperfine component
+- `yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016`. resolved hyperfine component
+- `yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016`. resolved hyperfine component
+- `yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016`. resolved hyperfine component
+- `yb176-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026`. specified Zeeman component at finite field
