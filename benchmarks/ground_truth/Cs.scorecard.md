@@ -1,29 +1,171 @@
-119 judged: 94 pass, 25 fail, 0 no answer. 2 shown for information. 277 not yet mapped.
+218 judged: 79 pass, 63 fail, 76 no answer. 31 shown for information. 274 not yet mapped.
 
 ## effective_lifetime
 
-N = 18, median r = 0.350025, within 1: 16 (88.9%), within 3: 17 (94.4%), within 10: 18 (100.0%).
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| cs133.lifetime.60d5_2.song2022 | 75.7 us | 0.700000 | 76.3686 | 0.668559 | 0.955085 | pass | 1.49[^1] | 1.61[^2] |
-| cs133.lifetime.60s1_2.song2022 | 95.4 us | 2.70000 | 93.7846 | -1.61539 | 0.598292 | pass | -0.54[^1] | -0.20[^2] |
-| cs133.lifetime.63d5_2.song2022 | 85.3 us | 0.300000 | 86.9084 | 1.60837 | 5.36124 | fail | 6.93[^1] | 7.28[^2] |
-| cs133.lifetime.63s1_2.song2022 | 107.4 us | 2.40000 | 106.289 | -1.11090 | 0.462877 | pass | -0.37[^1] | 0.05[^2] |
-| cs133.lifetime.65d5_2.song2022 | 94.6 us | 2.40000 | 94.3694 | -0.230607 | 0.0960860 | pass | 0.13[^1] | 0.18[^2] |
-| cs133.lifetime.65s1_2.song2022 | 115.7 us | 1.80000 | 115.098 | -0.601789 | 0.334327 | pass | -0.19[^1] | 0.41[^2] |
-| cs133.lifetime.67d5_2.song2022 | 102 us | 6.30000 | 102.182 | 0.181522 | 0.0288130 | pass | 0.13[^1] | 0.15[^2] |
-| cs133.lifetime.67s1_2.song2022 | 124.4 us | 1.80000 | 124.287 | -0.112588 | 0.0625487 | pass | 0.10[^1] | 0.74[^2] |
-| cs133.lifetime.70d5_2.song2022 | 115.4 us | 2.20000 | 114.564 | -0.835669 | 0.379850 | pass | -0.05[^1] | 0.03[^2] |
-| cs133.lifetime.70s1_2.song2022 | 138.6 us | 2.40000 | 138.787 | 0.186829 | 0.0778456 | pass | 0.23[^1] | 0.76[^2] |
-| cs133.lifetime.73d5_2.song2022 | 127 us | 2.50000 | 127.753 | 0.752741 | 0.301096 | pass | 0.65[^1] | 0.73[^2] |
-| cs133.lifetime.73s1_2.song2022 | 153.5 us | 4.20000 | 154.149 | 0.648943 | 0.154510 | pass | 0.26[^1] | 0.59[^2] |
-| cs133.lifetime.76d5_2.song2022 | 141.5 us | 2.70000 | 141.755 | 0.255090 | 0.0944777 | pass | 0.47[^1] | 0.56[^2] |
-| cs133.lifetime.76s1_2.song2022 | 169.5 us | 2.40000 | 170.378 | 0.877734 | 0.365723 | pass | 0.59[^1] | 1.21[^2] |
-| cs133.lifetime.80d5_2.song2022 | 161 us | 3.50000 | 161.704 | 0.704374 | 0.201250 | pass | 0.55[^1] | 0.64[^2] |
-| cs133.lifetime.80s1_2.song2022 | 191.5 us | 4.40000 | 193.370 | 1.87037 | 0.425084 | pass | 0.57[^1] | 0.95[^2] |
-| cs133.lifetime.83d5_2.song2022 | 176.6 us | 1.80000 | 177.635 | 1.03498 | 0.574987 | pass | 1.35[^1] | 1.67[^2] |
-| cs133.lifetime.83s1_2.song2022 | 209.8 us | 1.00000 | 211.634 | 1.83445 | 1.83445 | pass | 2.60[^1] | 4.54[^2] |
+| cs133.lifetime.60d5_2.song2022 | 75.7 us | 0.700000 | 76.3686 | 0.668559 | 0.955085 | info | 1.49[^1] | 1.61[^2] |
+| cs133.lifetime.60s1_2.song2022 | 95.4 us | 2.70000 | 93.7846 | -1.61539 | 0.598292 | info | -0.54[^1] | -0.20[^2] |
+| cs133.lifetime.63d5_2.song2022 | 85.3 us | 0.300000 | 86.9084 | 1.60837 | 5.36124 | info | 6.93[^1] | 7.28[^2] |
+| cs133.lifetime.63s1_2.song2022 | 107.4 us | 2.40000 | 106.289 | -1.11090 | 0.462877 | info | -0.37[^1] | 0.05[^2] |
+| cs133.lifetime.65d5_2.song2022 | 94.6 us | 2.40000 | 94.3694 | -0.230607 | 0.0960860 | info | 0.13[^1] | 0.18[^2] |
+| cs133.lifetime.65s1_2.song2022 | 115.7 us | 1.80000 | 115.098 | -0.601789 | 0.334327 | info | -0.19[^1] | 0.41[^2] |
+| cs133.lifetime.67d5_2.song2022 | 102 us | 6.30000 | 102.182 | 0.181522 | 0.0288130 | info | 0.13[^1] | 0.15[^2] |
+| cs133.lifetime.67s1_2.song2022 | 124.4 us | 1.80000 | 124.287 | -0.112588 | 0.0625487 | info | 0.10[^1] | 0.74[^2] |
+| cs133.lifetime.70d5_2.song2022 | 115.4 us | 2.20000 | 114.564 | -0.835669 | 0.379850 | info | -0.05[^1] | 0.03[^2] |
+| cs133.lifetime.70s1_2.song2022 | 138.6 us | 2.40000 | 138.787 | 0.186829 | 0.0778456 | info | 0.23[^1] | 0.76[^2] |
+| cs133.lifetime.73d5_2.song2022 | 127 us | 2.50000 | 127.753 | 0.752741 | 0.301096 | info | 0.65[^1] | 0.73[^2] |
+| cs133.lifetime.73s1_2.song2022 | 153.5 us | 4.20000 | 154.149 | 0.648943 | 0.154510 | info | 0.26[^1] | 0.59[^2] |
+| cs133.lifetime.76d5_2.song2022 | 141.5 us | 2.70000 | 141.755 | 0.255090 | 0.0944777 | info | 0.47[^1] | 0.56[^2] |
+| cs133.lifetime.76s1_2.song2022 | 169.5 us | 2.40000 | 170.378 | 0.877734 | 0.365723 | info | 0.59[^1] | 1.21[^2] |
+| cs133.lifetime.80d5_2.song2022 | 161 us | 3.50000 | 161.704 | 0.704374 | 0.201250 | info | 0.55[^1] | 0.64[^2] |
+| cs133.lifetime.80s1_2.song2022 | 191.5 us | 4.40000 | 193.370 | 1.87037 | 0.425084 | info | 0.57[^1] | 0.95[^2] |
+| cs133.lifetime.83d5_2.song2022 | 176.6 us | 1.80000 | 177.635 | 1.03498 | 0.574987 | info | 1.35[^1] | 1.67[^2] |
+| cs133.lifetime.83s1_2.song2022 | 209.8 us | 1.00000 | 211.634 | 1.83445 | 1.83445 | info | 2.60[^1] | 4.54[^2] |
+
+## hyperfine_constant
+
+N = 43, median r = 130.891, within 1: 1 (2.3%), within 3: 2 (4.7%), within 10: 5 (11.6%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| cs133.hyperfine_constant.10d_2d3_2.a.aao2022_wa | 1.524 MHz | 0.0130000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.10d_2d3_2.a.deech1977 | 1.51 MHz | 0.0200000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.10d_2d3_2.a.otto2002 | 1.503 MHz | 0.0910000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.10d_2d3_2.a.sagle1991 | 1.54 MHz | 0.0200000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.10d_2d3_2.a.svanberg1975 | 1.52 MHz | 0.0300000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.10d_2d5_2.a.auzinsh2007 | -0.34 MHz | 0.0300000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.10p_2p1_2.a.farley1977 | 13.9 MHz | 0.200000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.10p_2p3_2.a.rydberg1972 | 2.481 MHz | 0.00900000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.10s_2s1_2.a.tsekeris1974 | 63.2 MHz | 0.300000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.11d_2d3_2.a.deech1977 | 1.05 MHz | 0.0400000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.11d_2d3_2.a.otto2002 | 1.11 MHz | 0.110000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.11d_2d3_2.a.quirk2022 | 1.053 MHz | 0.00690000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.11d_2d3_2.a.svanberg1974 | 1.055 MHz | 0.0150000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.11d_2d5_2.a.aao2022_wa | -0.225 MHz | 0.0410000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.11d_2d5_2.a.quirk2022 | -0.21 MHz | 0.0600000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.11d_2d5_2.a.svanberg1974 | -0.24 MHz | 0.0600000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.11p_2p3_2.a.belin1974 | 1.6 MHz | 0.0150000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.11s_2s1_2.a.aao2022_wawee | 39.15 MHz | 0.150000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.11s_2s1_2.a.he2012 | 38.81 MHz | 0.230000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.11s_2s1_2.a.otto2002 | 39.4 MHz | 1.70000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.11s_2s1_2.a.tsekeris1974 | 39.4 MHz | 0.200000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.12d_2d3_2.a.deech1977 | 0.75 MHz | 0.0200000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.12d_2d3_2.a.svanberg1974 | 0.758 MHz | 0.0120000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.12d_2d5_2.a.svanberg1974 | -0.19 MHz | 0.0500000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.12p_2p3_2.a.belin1976a | 1.1 MHz | 0.0300000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.12s_2s1_2.a.otto2002 | 26.4 MHz | 1.60000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.12s_2s1_2.a.quirk2022 | 26.318 MHz | 0.0150000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.12s_2s1_2.a.tsekeris1975b | 26.31 MHz | 0.100000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.5d_2d3_2.a.fredriksson1980 | 48.6 MHz | 0.200000 | 37.4695 | -11.1305 | 55.6524 | fail |  |  |
+| cs133.hyperfine_constant.5d_2d3_2.a.ryschka1981 | 48.8 MHz | 0.300000 | 37.4695 | -11.3305 | 37.7682 | fail |  |  |
+| cs133.hyperfine_constant.5d_2d3_2.a.yei1998 | 48.78 MHz | 0.0700000 | 37.4695 | -11.3105 | 161.578 | fail |  |  |
+| cs133.hyperfine_constant.5d_2d5_2.a.fredriksson1980 | -21.2 MHz | 0.200000 | -39.3138 | -18.1138 | 90.5691 | fail |  |  |
+| cs133.hyperfine_constant.5d_2d5_2.a.lam1980 | -22.1 MHz | 0.500000 | -39.3138 | -17.2138 | 34.4276 | fail |  |  |
+| cs133.hyperfine_constant.5d_2d5_2.a.yei1998 | -21.24 MHz | 0.0500000 | -39.3138 | -18.0738 | 361.476 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d3_2.a.chen2018 | 16.338 MHz | 0.00300000 | 13.6714 | -2.66665 | 888.883 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d3_2.a.cheng2017 | 16.3331 MHz | 0.00800000 | 13.6714 | -2.66175 | 332.719 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d3_2.a.kortyna2006 | 16.34 MHz | 0.0300000 | 13.6714 | -2.66865 | 88.9550 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d3_2.a.ohtsuka2005 | 16.17 MHz | 0.170000 | 13.6714 | -2.49865 | 14.6979 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d3_2.a.tai1975 | 16.3 MHz | 0.150000 | 13.6714 | -2.62865 | 17.5243 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.a.aao2022_rec | -4.629 MHz | 0.0110000 | -9.89565 | -5.26665 | 478.786 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.a.georgiades1994 | -4.69 MHz | 0.0400000 | -9.89565 | -5.20565 | 130.141 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.a.herd2021 | -4.629 MHz | 0.0140000 | -9.89565 | -5.26665 | 376.189 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.a.kortyna2006 | -4.66 MHz | 0.0400000 | -9.89565 | -5.23565 | 130.891 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.a.ohtsuka2005 | -4.56 MHz | 0.0900000 | -9.89565 | -5.33565 | 59.2849 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.a.wang2020a | -4.59 MHz | 0.0600000 | -9.89565 | -5.30565 | 88.4274 | fail |  |  |
+| cs133.hyperfine_constant.6p_2p1_2.a.aao2022_wawee | 291.9263 MHz | 0.00250000 | 293.131 | 1.20430 | 481.720 | fail |  |  |
+| cs133.hyperfine_constant.6p_2p1_2.a.abele1975a | 291.9 MHz | 0.120000 | 293.131 | 1.23060 | 10.2550 | fail |  |  |
+| cs133.hyperfine_constant.6p_2p1_2.a.coc1987 | 291.3 MHz | 0.700000 | 293.131 | 1.83060 | 2.61514 | pass |  |  |
+| cs133.hyperfine_constant.6p_2p1_2.a.das2006a | 291.918 MHz | 0.00800000 | 293.131 | 1.21260 | 151.575 | fail |  |  |
+| cs133.hyperfine_constant.6p_2p1_2.a.das2006b | 291.9135 MHz | 0.00150000 | 293.131 | 1.21710 | 811.399 | info |  |  |
+| cs133.hyperfine_constant.6p_2p1_2.a.gerginov2006 | 291.9309 MHz | 0.00120000 | 293.131 | 1.19970 | 999.749 | fail |  |  |
+| cs133.hyperfine_constant.6p_2p1_2.a.rafac1997 | 291.885 MHz | 0.0800000 | 293.131 | 1.24560 | 15.5700 | fail |  |  |
+| cs133.hyperfine_constant.6p_2p1_2.a.truong2015 | 291.929 MHz | 0.00100000 | 293.131 | 1.20160 | 1201.60 | fail |  |  |
+| cs133.hyperfine_constant.6p_2p1_2.a.udem1999 | 291.922 MHz | 0.0200000 | 293.131 | 1.20860 | 60.4300 | fail |  |  |
+| cs133.hyperfine_constant.6p_2p1_2.rafac1997_steck | 291.89 MHz | 0.0800000 | 293.131 | 1.24060 | 15.5075 | fail |  |  |
+| cs133.hyperfine_constant.6p_2p1_2.steck_wa | 291.9201 MHz | 0.00750000 | 293.131 | 1.21050 | 161.400 | fail |  |  |
+| cs133.hyperfine_constant.6p_2p3_2.a.aao2022_wawee | 50.2878 MHz | 0.00110000 | 60.7021 | 10.4143 | 9467.56 | fail |  |  |
+| cs133.hyperfine_constant.6p_2p3_2.a.das2005 | 50.28163 MHz | 0.000860000 | 60.7021 | 10.4205 | 12116.8 | info |  |  |
+| cs133.hyperfine_constant.6p_2p3_2.a.gerginov2003 | 50.28827 MHz | 0.000230000 | 60.7021 | 10.4138 | 45277.6 | info |  |  |
+| cs133.hyperfine_constant.6p_2p3_2.a.tanner1988 | 50.275 MHz | 0.00300000 | 60.7021 | 10.4271 | 3475.71 | fail |  |  |
+| cs133.hyperfine_constant.6p_2p3_2.a.thibault1981 | 50.15 MHz | 0.0800000 | 60.7021 | 10.5521 | 131.901 | fail |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.a.aao2022_wa | 7.38 MHz | 0.00800000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.a.jin2013 | 7.38 MHz | 0.190000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.a.kirankumar2013 | 7.38 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.a.kortyna2008 | 7.36 MHz | 0.0300000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.a.lee2011 | 7.36 MHz | 0.0700000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.a.stalnaker2010 | 7.386 MHz | 0.0150000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.a.wang2021 | 7.39 MHz | 0.0600000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.7d_2d5_2.a.auzinsh2007 | -1.56 MHz | 0.0900000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.7d_2d5_2.a.lee2011 | -1.81 MHz | 0.0500000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.7d_2d5_2.a.stalnaker2010 | -1.717 MHz | 0.0150000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.7d_2d5_2.a.wang2020b | -1.7 MHz | 0.0300000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.7d_2d5_2.a.wang2021 | -1.79 MHz | 0.0500000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.7p_2p1_2.a.aao2022_wa | 94.37 MHz | 0.0300000 | 94.5973 | 0.227342 | 7.57808 | fail |  |  |
+| cs133.hyperfine_constant.7p_2p1_2.a.feiertag1972 | 94.35 MHz | 0.0400000 | 94.5973 | 0.247342 | 6.18356 | fail |  |  |
+| cs133.hyperfine_constant.7p_2p1_2.a.gerhardt1978 | 94.2 MHz | 0.500000 | 94.5973 | 0.397342 | 0.794685 | pass |  |  |
+| cs133.hyperfine_constant.7p_2p1_2.a.williams2018 | 94.4 MHz | 0.0500000 | 94.5973 | 0.197342 | 3.94685 | fail |  |  |
+| cs133.hyperfine_constant.7p_2p3_2.a.aao2022_wa | 16.605 MHz | 0.00400000 | 19.9667 | 3.36166 | 840.416 | fail |  |  |
+| cs133.hyperfine_constant.7p_2p3_2.a.aiv1977 | 16.605 MHz | 0.00600000 | 19.9667 | 3.36166 | 560.277 | fail |  |  |
+| cs133.hyperfine_constant.7p_2p3_2.a.deech1977 | 16.6 MHz | 0.300000 | 19.9667 | 3.36666 | 11.2222 | fail |  |  |
+| cs133.hyperfine_constant.7p_2p3_2.a.williams2018 | 16.605 MHz | 0.00600000 | 19.9667 | 3.36166 | 560.277 | fail |  |  |
+| cs133.hyperfine_constant.7s_2s1_2.a.aao2022_wawee | 545.856 MHz | 0.0140000 | 560.510 | 14.6537 | 1046.69 | fail |  |  |
+| cs133.hyperfine_constant.7s_2s1_2.a.gilbert1983 | 545.9 MHz | 0.0900000 | 560.510 | 14.6097 | 162.330 | fail |  |  |
+| cs133.hyperfine_constant.7s_2s1_2.a.he2020 | 545.87 MHz | 0.0100000 | 560.510 | 14.6397 | 1463.97 | fail |  |  |
+| cs133.hyperfine_constant.7s_2s1_2.a.tian2019 | 545.9 MHz | 0.320000 | 560.510 | 14.6097 | 45.6552 | fail |  |  |
+| cs133.hyperfine_constant.7s_2s1_2.a.yang2016 | 545.818 MHz | 0.0160000 | 560.510 | 14.6917 | 918.229 | fail |  |  |
+| cs133.hyperfine_constant.8d_2d3_2.a.aiv1977 | 3.94 MHz | 0.0800000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8d_2d3_2.a.deech1977 | 3.92 MHz | 0.0700000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8d_2d3_2.a.sagle1991 | 3.95 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8d_2d3_2.a.vanwijngaarden1991b | 3.92 MHz | 0.100000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8d_2d5_2.a.aiv1977 | -0.85 MHz | 0.200000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8p_2p1_2.a.aao2022_wa | 42.96 MHz | 0.0900000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8p_2p1_2.a.cataliotti1996 | 42.9 MHz | 0.300000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8p_2p1_2.a.tai1973 | 42.97 MHz | 0.100000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.a.aao2022_rec_wa | 7.58 MHz | 0.0300000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.a.abele1975b | 7.644 MHz | 0.0250000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.a.barbey1962 | 7.55 MHz | 0.0500000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.a.bayram2014 | 7.42 MHz | 0.0600000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.a.bucka1962 | 7.626 MHz | 0.00500000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.a.faist1964 | 7.58 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.aao2022_wa | 219.125 MHz | 0.00300000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.bellini1997 | 205 MHz | 15.0000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.campani1978 | 225 MHz | 15.0000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.fendel2007 | 219.125 MHz | 0.00400000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.fort1995a | 219 MHz | 1.00000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.fort1995b | 220 MHz | 1.00000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.hagel1999 | 219.12 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.herrmann1985 | 219.3 MHz | 0.200000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.jin2013 | 219.137 MHz | 0.0110000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.stalnaker2010 | 219.14 MHz | 0.110000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.wang2013 | 219.08 MHz | 0.120000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.wu2013 | 219.124 MHz | 0.00700000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.9d_2d3_2.a.aao2022_wa | 2.375 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.9d_2d3_2.a.aiv1977 | 2.35 MHz | 0.0400000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.9d_2d3_2.a.deech1977 | 2.32 MHz | 0.0400000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.9d_2d3_2.a.sagle1991 | 2.38 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.9d_2d5_2.a.auzinsh2007 | -0.43 MHz | 0.0400000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.9p_2p1_2.a.tsekeris1975a | 23.19 MHz | 0.150000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.9p_2p3_2.a.rydberg1972 | 4.123 MHz | 0.00300000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.9s_2s1_2.a.aao2022_rec9s | 110.999 MHz | 0.00300000 | n/a | n/a | n/a | info |  |  |
+| cs133.hyperfine_constant.9s_2s1_2.a.farley1977 | 110.1 MHz | 0.500000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.9s_2s1_2.a.jin2013 | 110.15 MHz | 0.0130000 | n/a | n/a | n/a | info |  |  |
+| cs133.hyperfine_constant.9s_2s1_2.a.kirankumar2012 | 109.7 MHz | 0.300000 | n/a | n/a | n/a | no_answer |  |  |
+| cs133.hyperfine_constant.9s_2s1_2.a.morgenweg2014 | 109.999 MHz | 0.00300000 | n/a | n/a | n/a | info |  |  |
+| cs133.hyperfine_constant.9s_2s1_2.a.stalnaker2010 | 109.93 MHz | 0.0900000 | n/a | n/a | n/a | no_answer |  |  |
+
+## hyperfine_splitting
+
+N = 3, median r = 59.6839, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| cs133.hyperfine_splitting.6p_2p1_2.gerginov2006 | 1167723.6 kHz | 4.80000 | 1.17252e6 | 4798.80 | 999.749 | fail |  |  |
+| cs133.hyperfine_splitting.6p_2p1_2.rafac1997_gerginov | 1167540 kHz | 320.000 | 1.17252e6 | 4982.40 | 15.5700 | fail |  |  |
+| cs133.hyperfine_splitting.6p_2p1_2.udem1999_gerginov | 1167688 kHz | 81.0000 | 1.17252e6 | 4834.40 | 59.6839 | fail |  |  |
 
 ## ionization_energy
 
@@ -125,15 +267,15 @@ N = 7, median r = 1.62003, within 1: 1, within 3: 5, within 10: 5.
 
 ## stark_polarizability
 
-N = 5, median r = 22.1677, within 1: 0, within 3: 0, within 10: 2.
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| cs133.stark_polarizability.65s1_2.bai2020 | 301.25 MHz cm^2 V^-2 | 6.01000 | 350.244 | 48.9936 | 8.15201 | fail | 8.87 | 8.06 |
-| cs133.stark_polarizability.67s1_2.bai2020 | 373.72 MHz cm^2 V^-2 | 7.68000 | 434.595 | 60.8754 | 7.92648 | fail | 8.33 | 8.29 |
-| cs133.stark_polarizability.70s1_2.bai2020 | 457.57 MHz cm^2 V^-2 | 6.13000 | 593.458 | 135.888 | 22.1677 | fail | 24.00 | 22.48 |
-| cs133.stark_polarizability.73s1_2.bai2020 | 667.76 MHz cm^2 V^-2 | 5.74000 | 799.580 | 131.820 | 22.9651 | fail | n/a | 22.74 |
-| cs133.stark_polarizability.75s1_2.bai2020 | 727.32 MHz cm^2 V^-2 | 3.97000 | 968.676 | 241.356 | 60.7950 | fail | n/a | n/a |
+| cs133.stark_polarizability.65s1_2.bai2020 | 301.25 MHz cm^2 V^-2 | 6.01000 | 350.244 | 48.9936 | 8.15201 | info | 8.87 | 8.06 |
+| cs133.stark_polarizability.67s1_2.bai2020 | 373.72 MHz cm^2 V^-2 | 7.68000 | 434.595 | 60.8754 | 7.92648 | info | 8.33 | 8.29 |
+| cs133.stark_polarizability.70s1_2.bai2020 | 457.57 MHz cm^2 V^-2 | 6.13000 | 593.458 | 135.888 | 22.1677 | info | 24.00 | 22.48 |
+| cs133.stark_polarizability.73s1_2.bai2020 | 667.76 MHz cm^2 V^-2 | 5.74000 | 799.580 | 131.820 | 22.9651 | info | n/a | 22.74 |
+| cs133.stark_polarizability.75s1_2.bai2020 | 727.32 MHz cm^2 V^-2 | 3.97000 | 968.676 | 241.356 | 60.7950 | info | n/a | n/a |
 
 ## tensor_polarizability
 
@@ -145,7 +287,7 @@ N = 1, median r = 261.632, within 1: 0, within 3: 0, within 10: 0.
 
 ## transition_frequency
 
-N = 40, median r = 0.633291, within 1: 30 (75.0%), within 3: 36 (90.0%), within 10: 40 (100.0%).
+N = 40, median r = 0.583678, within 1: 30 (75.0%), within 3: 36 (90.0%), within 10: 40 (100.0%).
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -153,38 +295,38 @@ N = 40, median r = 0.633291, within 1: 30 (75.0%), within 3: 36 (90.0%), within 
 | cs133.transition_frequency.59p3_2-66d5_2.sassmannshausen2013.via_deiglmayr2016 | 255306.92 MHz | 0.0100000 | 255307 | -0.0124454 | 1.24454 | pass | -1.19 | -1.18 |
 | cs133.transition_frequency.59p3_2-68s1_2.sassmannshausen2013.via_deiglmayr2016 | 265898.688 MHz | 0.0100000 | 265899 | 0.0497689 | 4.97689 | fail | 4.97 | 4.98 |
 | cs133.transition_frequency.67p3_2-81s1_2.sassmannshausen2013.via_deiglmayr2016 | 261818.142 MHz | 0.0100000 | 261818 | 0.0494769 | 4.94769 | fail | 4.95 | 4.95 |
-| cs133.transition_frequency.6s1_2-27p1_2.deiglmayr2016 | 31206.1897698 cm^-1 | 2.00000e-6 | 31206.2 | -5.05413e-7 | 0.252707 | pass | -0.61 | -23097.36 |
-| cs133.transition_frequency.6s1_2-27p3_2.deiglmayr2016 | 31206.7447505 cm^-1 | 2.00000e-6 | 31206.7 | -1.22975e-6 | 0.614877 | pass | -0.95 | -23097.71 |
-| cs133.transition_frequency.6s1_2-30p1_2.deiglmayr2016 | 31249.111102 cm^-1 | 2.00000e-6 | 31249.1 | 1.07946e-6 | 0.539729 | pass | -0.01 | -23096.77 |
-| cs133.transition_frequency.6s1_2-30p3_2.deiglmayr2016 | 31249.49775 cm^-1 | 2.00000e-6 | 31249.5 | -1.87005e-6 | 0.935026 | pass | -1.48 | -23098.24 |
-| cs133.transition_frequency.6s1_2-33p1_2.deiglmayr2016 | 31279.5793802 cm^-1 | 2.00000e-6 | 31279.6 | 1.36521e-6 | 0.682603 | pass | 0.06 | -23096.70 |
-| cs133.transition_frequency.6s1_2-33p3_2.deiglmayr2016 | 31279.8594324 cm^-1 | 2.00000e-6 | 31279.9 | 1.14298e-6 | 0.571488 | pass | -0.05 | -23096.80 |
-| cs133.transition_frequency.6s1_2-36p1_2.deiglmayr2016 | 31301.9845798 cm^-1 | 2.00000e-6 | 31302.0 | -2.21880e-7 | 0.110940 | pass | -0.76 | -23097.52 |
-| cs133.transition_frequency.6s1_2-36p3_2.deiglmayr2016 | 31302.1938823 cm^-1 | 2.00000e-6 | 31302.2 | -1.70058e-6 | 0.850292 | pass | -1.50 | -23098.25 |
-| cs133.transition_frequency.6s1_2-39p1_2.deiglmayr2016 | 31318.9397918 cm^-1 | 2.00000e-6 | 31318.9 | -9.05322e-7 | 0.452661 | pass | -1.12 | -23097.87 |
-| cs133.transition_frequency.6s1_2-39p3_2.deiglmayr2016 | 31319.1003008 cm^-1 | 2.00000e-6 | 31319.1 | -7.71641e-7 | 0.385820 | pass | -1.05 | -23097.80 |
-| cs133.transition_frequency.6s1_2-42p1_2.deiglmayr2016 | 31332.0793048 cm^-1 | 2.00000e-6 | 31332.1 | 3.92316e-7 | 0.196158 | pass | -0.48 | -23097.23 |
-| cs133.transition_frequency.6s1_2-42p3_2.deiglmayr2016 | 31332.2050829 cm^-1 | 2.00000e-6 | 31332.2 | -5.03020e-7 | 0.251510 | pass | -0.92 | -23097.67 |
-| cs133.transition_frequency.6s1_2-45p1_2.deiglmayr2016 | 31342.4677584 cm^-1 | 2.00000e-6 | 31342.5 | -1.30341e-6 | 0.651706 | pass | -1.33 | -23098.08 |
-| cs133.transition_frequency.6s1_2-45p3_2.deiglmayr2016 | 31342.5681411 cm^-1 | 2.00000e-6 | 31342.6 | 6.78298e-7 | 0.339149 | pass | -0.34 | -23097.09 |
-| cs133.transition_frequency.6s1_2-47p1_2.deiglmayr2016 | 31348.2294489 cm^-1 | 2.00000e-6 | 31348.2 | -1.35465e-6 | 0.677323 | pass | -1.35 | -23098.10 |
-| cs133.transition_frequency.6s1_2-47p3_2.deiglmayr2016 | 31348.3165898 cm^-1 | 2.00000e-6 | 31348.3 | 2.63469e-6 | 1.31735 | pass | 0.64 | -23096.11 |
-| cs133.transition_frequency.6s1_2-50p3_2.deiglmayr2016 | 31355.5869323 cm^-1 | 2.00000e-6 | 31355.6 | 5.42015e-7 | 0.271008 | pass | -0.41 | -23097.16 |
-| cs133.transition_frequency.6s1_2-54p3_2.deiglmayr2016 | 31363.3367992 cm^-1 | 2.00000e-6 | 31363.3 | -8.22420e-7 | 0.411210 | pass | -1.09 | -23097.84 |
-| cs133.transition_frequency.6s1_2-56p1_2.deiglmayr2016 | 31366.5144268 cm^-1 | 2.00000e-6 | 31366.5 | 5.13697e-7 | 0.256849 | pass | -0.42 | -23097.17 |
-| cs133.transition_frequency.6s1_2-56p3_2.deiglmayr2016 | 31366.5639566 cm^-1 | 2.00000e-6 | 31366.6 | 5.31774e-7 | 0.265887 | pass | -0.41 | -23097.16 |
-| cs133.transition_frequency.6s1_2-59p1_2.deiglmayr2016 | 31370.7237488 cm^-1 | 2.00000e-6 | 31370.7 | -1.45066e-6 | 0.725331 | pass | -1.40 | -23098.15 |
-| cs133.transition_frequency.6s1_2-59p3_2.deiglmayr2016 | 31370.7656641 cm^-1 | 2.00000e-6 | 31370.8 | -1.72240e-6 | 0.861199 | pass | -1.54 | -23098.29 |
-| cs133.transition_frequency.6s1_2-62p1_2.deiglmayr2016 | 31374.3012688 cm^-1 | 2.00000e-6 | 31374.3 | 6.11453e-7 | 0.305727 | pass | -0.37 | -23097.12 |
-| cs133.transition_frequency.6s1_2-62p3_2.deiglmayr2016 | 31374.3370559 cm^-1 | 2.00000e-6 | 31374.3 | -1.99968e-6 | 0.999838 | pass | -1.68 | -23098.43 |
-| cs133.transition_frequency.6s1_2-64p1_2.deiglmayr2016 | 31376.3959535 cm^-1 | 2.00000e-6 | 31376.4 | 2.27777e-7 | 0.113889 | pass | -0.57 | -23097.31 |
-| cs133.transition_frequency.6s1_2-64p3_2.deiglmayr2016 | 31376.4283018 cm^-1 | 2.00000e-6 | 31376.4 | -3.71274e-7 | 0.185637 | pass | -0.86 | -23097.61 |
-| cs133.transition_frequency.6s1_2-66p1_2.deiglmayr2016 | 31378.2924948 cm^-1 | 2.00000e-6 | 31378.3 | 1.87811e-6 | 0.939055 | pass | 0.26 | -23096.49 |
-| cs133.transition_frequency.6s1_2-66p3_2.deiglmayr2016 | 31378.3218357 cm^-1 | 2.00000e-6 | 31378.3 | -1.73593e-6 | 0.867965 | pass | -1.55 | -23098.30 |
-| cs133.transition_frequency.6s1_2-70p1_2.deiglmayr2016 | 31381.584461 cm^-1 | 2.00000e-6 | 31381.6 | 3.70238e-6 | 1.85119 | pass | 1.17 | -23095.58 |
-| cs133.transition_frequency.6s1_2-70p3_2.deiglmayr2016 | 31381.6088174 cm^-1 | 2.00000e-6 | 31381.6 | -2.37561e-6 | 1.18781 | pass | -1.87 | -23098.62 |
-| cs133.transition_frequency.6s1_2-74p1_2.deiglmayr2016 | 31384.3314669 cm^-1 | 2.00000e-6 | 31384.3 | 1.22638e-6 | 0.613190 | pass | -0.07 | -23096.82 |
-| cs133.transition_frequency.6s1_2-74p3_2.deiglmayr2016 | 31384.3519001 cm^-1 | 2.00000e-6 | 31384.4 | 5.50335e-7 | 0.275168 | pass | -0.40 | -23097.15 |
+| cs133.transition_frequency.6s1_2-27p1_2.deiglmayr2016 | 31206.1897698 cm^-1 | 2.17000e-6 | 31206.2 | -5.05413e-7 | 0.232909 | pass | -0.56 | -21287.89 |
+| cs133.transition_frequency.6s1_2-27p3_2.deiglmayr2016 | 31206.7447505 cm^-1 | 2.17000e-6 | 31206.7 | -1.22975e-6 | 0.566707 | pass | -0.88 | -21288.21 |
+| cs133.transition_frequency.6s1_2-30p1_2.deiglmayr2016 | 31249.111102 cm^-1 | 2.17000e-6 | 31249.1 | 1.07946e-6 | 0.497446 | pass | -0.01 | -21287.34 |
+| cs133.transition_frequency.6s1_2-30p3_2.deiglmayr2016 | 31249.49775 cm^-1 | 2.17000e-6 | 31249.5 | -1.87005e-6 | 0.861775 | pass | -1.37 | -21288.70 |
+| cs133.transition_frequency.6s1_2-33p1_2.deiglmayr2016 | 31279.5793802 cm^-1 | 2.17000e-6 | 31279.6 | 1.36521e-6 | 0.629127 | pass | 0.05 | -21287.28 |
+| cs133.transition_frequency.6s1_2-33p3_2.deiglmayr2016 | 31279.8594324 cm^-1 | 2.17000e-6 | 31279.9 | 1.14298e-6 | 0.526717 | pass | -0.05 | -21287.38 |
+| cs133.transition_frequency.6s1_2-36p1_2.deiglmayr2016 | 31301.9845798 cm^-1 | 2.17000e-6 | 31302.0 | -2.21880e-7 | 0.102249 | pass | -0.70 | -21288.03 |
+| cs133.transition_frequency.6s1_2-36p3_2.deiglmayr2016 | 31302.1938823 cm^-1 | 2.17000e-6 | 31302.2 | -1.70058e-6 | 0.783679 | pass | -1.39 | -21288.71 |
+| cs133.transition_frequency.6s1_2-39p1_2.deiglmayr2016 | 31318.9397918 cm^-1 | 2.17000e-6 | 31318.9 | -9.05322e-7 | 0.417199 | pass | -1.03 | -21288.36 |
+| cs133.transition_frequency.6s1_2-39p3_2.deiglmayr2016 | 31319.1003008 cm^-1 | 2.17000e-6 | 31319.1 | -7.71641e-7 | 0.355595 | pass | -0.97 | -21288.30 |
+| cs133.transition_frequency.6s1_2-42p1_2.deiglmayr2016 | 31332.0793048 cm^-1 | 2.17000e-6 | 31332.1 | 3.92316e-7 | 0.180791 | pass | -0.44 | -21287.77 |
+| cs133.transition_frequency.6s1_2-42p3_2.deiglmayr2016 | 31332.2050829 cm^-1 | 2.17000e-6 | 31332.2 | -5.03020e-7 | 0.231806 | pass | -0.85 | -21288.18 |
+| cs133.transition_frequency.6s1_2-45p1_2.deiglmayr2016 | 31342.4677584 cm^-1 | 2.17000e-6 | 31342.5 | -1.30341e-6 | 0.600650 | pass | -1.22 | -21288.55 |
+| cs133.transition_frequency.6s1_2-45p3_2.deiglmayr2016 | 31342.5681411 cm^-1 | 2.17000e-6 | 31342.6 | 6.78298e-7 | 0.312579 | pass | -0.31 | -21287.64 |
+| cs133.transition_frequency.6s1_2-47p1_2.deiglmayr2016 | 31348.2294489 cm^-1 | 2.17000e-6 | 31348.2 | -1.35465e-6 | 0.624260 | pass | -1.25 | -21288.58 |
+| cs133.transition_frequency.6s1_2-47p3_2.deiglmayr2016 | 31348.3165898 cm^-1 | 2.17000e-6 | 31348.3 | 2.63469e-6 | 1.21414 | pass | 0.59 | -21286.74 |
+| cs133.transition_frequency.6s1_2-50p3_2.deiglmayr2016 | 31355.5869323 cm^-1 | 2.17000e-6 | 31355.6 | 5.42015e-7 | 0.249777 | pass | -0.37 | -21287.70 |
+| cs133.transition_frequency.6s1_2-54p3_2.deiglmayr2016 | 31363.3367992 cm^-1 | 2.17000e-6 | 31363.3 | -8.22420e-7 | 0.378995 | pass | -1.00 | -21288.33 |
+| cs133.transition_frequency.6s1_2-56p1_2.deiglmayr2016 | 31366.5144268 cm^-1 | 2.17000e-6 | 31366.5 | 5.13697e-7 | 0.236727 | pass | -0.39 | -21287.72 |
+| cs133.transition_frequency.6s1_2-56p3_2.deiglmayr2016 | 31366.5639566 cm^-1 | 2.17000e-6 | 31366.6 | 5.31774e-7 | 0.245057 | pass | -0.38 | -21287.71 |
+| cs133.transition_frequency.6s1_2-59p1_2.deiglmayr2016 | 31370.7237488 cm^-1 | 2.17000e-6 | 31370.7 | -1.45066e-6 | 0.668508 | pass | -1.29 | -21288.62 |
+| cs133.transition_frequency.6s1_2-59p3_2.deiglmayr2016 | 31370.7656641 cm^-1 | 2.17000e-6 | 31370.8 | -1.72240e-6 | 0.793732 | pass | -1.42 | -21288.75 |
+| cs133.transition_frequency.6s1_2-62p1_2.deiglmayr2016 | 31374.3012688 cm^-1 | 2.17000e-6 | 31374.3 | 6.11453e-7 | 0.281776 | pass | -0.34 | -21287.67 |
+| cs133.transition_frequency.6s1_2-62p3_2.deiglmayr2016 | 31374.3370559 cm^-1 | 2.17000e-6 | 31374.3 | -1.99968e-6 | 0.921510 | pass | -1.55 | -21288.87 |
+| cs133.transition_frequency.6s1_2-64p1_2.deiglmayr2016 | 31376.3959535 cm^-1 | 2.17000e-6 | 31376.4 | 2.27777e-7 | 0.104967 | pass | -0.52 | -21287.85 |
+| cs133.transition_frequency.6s1_2-64p3_2.deiglmayr2016 | 31376.4283018 cm^-1 | 2.17000e-6 | 31376.4 | -3.71274e-7 | 0.171094 | pass | -0.80 | -21288.12 |
+| cs133.transition_frequency.6s1_2-66p1_2.deiglmayr2016 | 31378.2924948 cm^-1 | 2.17000e-6 | 31378.3 | 1.87811e-6 | 0.865489 | pass | 0.24 | -21287.09 |
+| cs133.transition_frequency.6s1_2-66p3_2.deiglmayr2016 | 31378.3218357 cm^-1 | 2.17000e-6 | 31378.3 | -1.73593e-6 | 0.799968 | pass | -1.43 | -21288.75 |
+| cs133.transition_frequency.6s1_2-70p1_2.deiglmayr2016 | 31381.584461 cm^-1 | 2.17000e-6 | 31381.6 | 3.70238e-6 | 1.70617 | pass | 1.08 | -21286.25 |
+| cs133.transition_frequency.6s1_2-70p3_2.deiglmayr2016 | 31381.6088174 cm^-1 | 2.17000e-6 | 31381.6 | -2.37561e-6 | 1.09475 | pass | -1.72 | -21289.05 |
+| cs133.transition_frequency.6s1_2-74p1_2.deiglmayr2016 | 31384.3314669 cm^-1 | 2.17000e-6 | 31384.3 | 1.22638e-6 | 0.565152 | pass | -0.06 | -21287.39 |
+| cs133.transition_frequency.6s1_2-74p3_2.deiglmayr2016 | 31384.3519001 cm^-1 | 2.17000e-6 | 31384.4 | 5.50335e-7 | 0.253611 | pass | -0.37 | -21287.70 |
 | cs133.transition_frequency.6s_2s1_2-6p_2p1_2.gerginov2006 | 335116048748.1 kHz | 2.40000 | 3.35116e11 | -6.11493 | 2.54789 | pass | -6.07 | -0.05 |
 | cs133.transition_frequency.6s_2s1_2-6p_2p1_2.udem1999 | 335.116048807 THz | 4.10000e-8 | 335.116 | -6.50149e-8 | 1.58573 | pass | -1.79 | -1.44 |
 | cs133.transition_frequency.6s_2s1_2-6p_2p3_2.udem2000 | 351.7257185 THz | 1.10000e-7 | 351.726 | -1.31082e-8 | 0.119166 | pass | -0.37 | -0.23 |
@@ -205,8 +347,8 @@ N = 1, median r = 10.6638, within 1: 0, within 3: 0, within 10: 0.
 | decay_rate | 1 | 0 | 0 |  |
 | forster_defect | 0 | 0 | 0 |  |
 | g_factor | 6 | 5 | 0 |  |
-| hyperfine_constant | 169 | 0 | 0 | No resolved electronic hyperfine A or B constants in the CLI outputs |
-| hyperfine_splitting | 3 | 0 | 0 |  |
+| hyperfine_constant | 169 | 125 | 0 | 44 rows |
+| hyperfine_splitting | 3 | 3 | 0 |  |
 | ionization_energy | 24 | 1 | 0 |  |
 | lifetime | 64 | 51 | 0 |  |
 | magic_wavelength | 1 | 0 | 0 |  |
@@ -236,8 +378,134 @@ N = 1, median r = 10.6638, within 1: 0, within 3: 0, within 10: 0.
 
 ## Why rows are unavailable
 
+- `cs133.hyperfine_constant.10p_2p3_2.b.rydberg1972`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.5d_2d3_2.b.fredriksson1980`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.5d_2d3_2.b.yei1998`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.5d_2d5_2.b.fredriksson1980`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.5d_2d5_2.b.yei1998`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6d_2d3_2.b.chen2018`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6d_2d3_2.b.cheng2017`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6d_2d3_2.b.kortyna2006`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6d_2d3_2.b.ohtsuka2005`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6d_2d3_2.c.chen2018`. The magnetic-octupole operator for C is unavailable
+- `cs133.hyperfine_constant.6d_2d5_2.b.aao2022_rec`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6d_2d5_2.b.georgiades1994`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6d_2d5_2.b.herd2021`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6d_2d5_2.b.kortyna2006`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6d_2d5_2.b.ohtsuka2005`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6d_2d5_2.b.wang2020a`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6p_2p3_2.b.aao2022_wawee`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6p_2p3_2.b.das2005`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6p_2p3_2.b.gerginov2003`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6p_2p3_2.b.tanner1988`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6p_2p3_2.b.thibault1981`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.6p_2p3_2.c.das2005`. The magnetic-octupole operator for C is unavailable
+- `cs133.hyperfine_constant.6p_2p3_2.c.gerginov2003`. The magnetic-octupole operator for C is unavailable
+- `cs133.hyperfine_constant.7d_2d3_2.b.aao2022_wa`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.7d_2d3_2.b.jin2013`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.7d_2d3_2.b.kirankumar2013`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.7d_2d3_2.b.kortyna2008`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.7d_2d3_2.b.lee2011`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.7d_2d3_2.b.stalnaker2010`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.7d_2d3_2.b.wang2021`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.7d_2d5_2.b.lee2011`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.7d_2d5_2.b.stalnaker2010`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.7d_2d5_2.b.wang2020b`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.7d_2d5_2.b.wang2021`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.7p_2p3_2.b.aao2022_wa`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.7p_2p3_2.b.aiv1977`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.7p_2p3_2.b.williams2018`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.8p_2p3_2.b.aao2022_rec_wa`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.8p_2p3_2.b.barbey1962`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.8p_2p3_2.b.bayram2014`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.8p_2p3_2.b.bucka1962`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.8p_2p3_2.b.faist1964`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.9p_2p3_2.b.rydberg1972`. The electric-quadrupole operator for B is unavailable
+- `cs133.hyperfine_constant.ns1_2.reduced_a.sassmannshausen2013.via_shen2024`. scaled or effective hyperfine constant
 - `cs133.tuneout_wavelength.6s_2s1_2.par.ratkata2021`. This polarization-specific value precedes the tensor and applied-field corrections. tuneout gives a scalar zero
 - `cs133.tuneout_wavelength.6s_2s1_2.perp.ratkata2021`. This polarization-specific value precedes the tensor and applied-field corrections. tuneout gives a scalar zero
+
+## No answer reasons
+
+- `cs133.hyperfine_constant.10d_2d3_2.a.aao2022_wa`. Error: 10D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.04322 Ha, probability 1.052e-1)
+- `cs133.hyperfine_constant.10d_2d3_2.a.deech1977`. Error: 10D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.04322 Ha, probability 1.052e-1)
+- `cs133.hyperfine_constant.10d_2d3_2.a.otto2002`. Error: 10D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.04322 Ha, probability 1.052e-1)
+- `cs133.hyperfine_constant.10d_2d3_2.a.sagle1991`. Error: 10D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.04322 Ha, probability 1.052e-1)
+- `cs133.hyperfine_constant.10d_2d3_2.a.svanberg1975`. Error: 10D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.04322 Ha, probability 1.052e-1)
+- `cs133.hyperfine_constant.10d_2d5_2.a.auzinsh2007`. Error: 10D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.04335 Ha, probability 1.054e-1)
+- `cs133.hyperfine_constant.10p_2p1_2.a.farley1977`. Error: 10P1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01581 Ha, probability 4.971e-2)
+- `cs133.hyperfine_constant.10p_2p3_2.a.rydberg1972`. Error: 10P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01656 Ha, probability 5.134e-2)
+- `cs133.hyperfine_constant.10s_2s1_2.a.tsekeris1974`. Error: 10S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.00666 Ha, probability 3.575e-2)
+- `cs133.hyperfine_constant.11d_2d3_2.a.deech1977`. Error: 11D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.09002 Ha, probability 3.025e-2)
+- `cs133.hyperfine_constant.11d_2d3_2.a.otto2002`. Error: 11D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.09002 Ha, probability 3.025e-2)
+- `cs133.hyperfine_constant.11d_2d3_2.a.quirk2022`. Error: 11D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.09002 Ha, probability 3.025e-2)
+- `cs133.hyperfine_constant.11d_2d3_2.a.svanberg1974`. Error: 11D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.09002 Ha, probability 3.025e-2)
+- `cs133.hyperfine_constant.11d_2d5_2.a.aao2022_wa`. Error: 11D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.09063 Ha, probability 2.987e-2)
+- `cs133.hyperfine_constant.11d_2d5_2.a.quirk2022`. Error: 11D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.09063 Ha, probability 2.987e-2)
+- `cs133.hyperfine_constant.11d_2d5_2.a.svanberg1974`. Error: 11D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.09063 Ha, probability 2.987e-2)
+- `cs133.hyperfine_constant.11p_2p3_2.a.belin1974`. Error: 11P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.04605 Ha, probability 1.125e-1)
+- `cs133.hyperfine_constant.11s_2s1_2.a.aao2022_wawee`. Error: 11S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03540 Ha, probability 1.100e-1)
+- `cs133.hyperfine_constant.11s_2s1_2.a.he2012`. Error: 11S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03540 Ha, probability 1.100e-1)
+- `cs133.hyperfine_constant.11s_2s1_2.a.otto2002`. Error: 11S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03540 Ha, probability 1.100e-1)
+- `cs133.hyperfine_constant.11s_2s1_2.a.tsekeris1974`. Error: 11S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03540 Ha, probability 1.100e-1)
+- `cs133.hyperfine_constant.12d_2d3_2.a.deech1977`. Error: 12D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.28284 Ha, probability 4.309e-3)
+- `cs133.hyperfine_constant.12d_2d3_2.a.svanberg1974`. Error: 12D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.28284 Ha, probability 4.309e-3)
+- `cs133.hyperfine_constant.12d_2d5_2.a.svanberg1974`. Error: 12D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.28588 Ha, probability 4.259e-3)
+- `cs133.hyperfine_constant.12p_2p3_2.a.belin1976a`. Error: 12P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.12099 Ha, probability 1.778e-2)
+- `cs133.hyperfine_constant.12s_2s1_2.a.otto2002`. Error: 12S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.07815 Ha, probability 4.406e-2)
+- `cs133.hyperfine_constant.12s_2s1_2.a.quirk2022`. Error: 12S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.07815 Ha, probability 4.406e-2)
+- `cs133.hyperfine_constant.12s_2s1_2.a.tsekeris1975b`. Error: 12S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.07815 Ha, probability 4.406e-2)
+- `cs133.hyperfine_constant.7d_2d3_2.a.aao2022_wa`. Error: 7D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02121 Ha, probability 5.273e-3)
+- `cs133.hyperfine_constant.7d_2d3_2.a.jin2013`. Error: 7D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02121 Ha, probability 5.273e-3)
+- `cs133.hyperfine_constant.7d_2d3_2.a.kirankumar2013`. Error: 7D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02121 Ha, probability 5.273e-3)
+- `cs133.hyperfine_constant.7d_2d3_2.a.kortyna2008`. Error: 7D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02121 Ha, probability 5.273e-3)
+- `cs133.hyperfine_constant.7d_2d3_2.a.lee2011`. Error: 7D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02121 Ha, probability 5.273e-3)
+- `cs133.hyperfine_constant.7d_2d3_2.a.stalnaker2010`. Error: 7D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02121 Ha, probability 5.273e-3)
+- `cs133.hyperfine_constant.7d_2d3_2.a.wang2021`. Error: 7D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02121 Ha, probability 5.273e-3)
+- `cs133.hyperfine_constant.7d_2d5_2.a.auzinsh2007`. Error: 7D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02120 Ha, probability 5.290e-3)
+- `cs133.hyperfine_constant.7d_2d5_2.a.lee2011`. Error: 7D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02120 Ha, probability 5.290e-3)
+- `cs133.hyperfine_constant.7d_2d5_2.a.stalnaker2010`. Error: 7D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02120 Ha, probability 5.290e-3)
+- `cs133.hyperfine_constant.7d_2d5_2.a.wang2020b`. Error: 7D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02120 Ha, probability 5.290e-3)
+- `cs133.hyperfine_constant.7d_2d5_2.a.wang2021`. Error: 7D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02120 Ha, probability 5.290e-3)
+- `cs133.hyperfine_constant.8d_2d3_2.a.aiv1977`. Error: 8D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00537 Ha, probability 1.943e-2)
+- `cs133.hyperfine_constant.8d_2d3_2.a.deech1977`. Error: 8D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00537 Ha, probability 1.943e-2)
+- `cs133.hyperfine_constant.8d_2d3_2.a.sagle1991`. Error: 8D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00537 Ha, probability 1.943e-2)
+- `cs133.hyperfine_constant.8d_2d3_2.a.vanwijngaarden1991b`. Error: 8D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00537 Ha, probability 1.943e-2)
+- `cs133.hyperfine_constant.8d_2d5_2.a.aiv1977`. Error: 8D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00532 Ha, probability 1.949e-2)
+- `cs133.hyperfine_constant.8p_2p1_2.a.aao2022_wa`. Error: 8P1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02404 Ha, probability 4.594e-3)
+- `cs133.hyperfine_constant.8p_2p1_2.a.cataliotti1996`. Error: 8P1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02404 Ha, probability 4.594e-3)
+- `cs133.hyperfine_constant.8p_2p1_2.a.tai1973`. Error: 8P1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02404 Ha, probability 4.594e-3)
+- `cs133.hyperfine_constant.8p_2p3_2.a.aao2022_rec_wa`. Error: 8P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02364 Ha, probability 4.923e-3)
+- `cs133.hyperfine_constant.8p_2p3_2.a.abele1975b`. Error: 8P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02364 Ha, probability 4.923e-3)
+- `cs133.hyperfine_constant.8p_2p3_2.a.barbey1962`. Error: 8P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02364 Ha, probability 4.923e-3)
+- `cs133.hyperfine_constant.8p_2p3_2.a.bayram2014`. Error: 8P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02364 Ha, probability 4.923e-3)
+- `cs133.hyperfine_constant.8p_2p3_2.a.bucka1962`. Error: 8P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02364 Ha, probability 4.923e-3)
+- `cs133.hyperfine_constant.8p_2p3_2.a.faist1964`. Error: 8P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02364 Ha, probability 4.923e-3)
+- `cs133.hyperfine_constant.8s_2s1_2.a.aao2022_wa`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.03068 Ha, probability 1.367e-3)
+- `cs133.hyperfine_constant.8s_2s1_2.a.bellini1997`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.03068 Ha, probability 1.367e-3)
+- `cs133.hyperfine_constant.8s_2s1_2.a.campani1978`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.03068 Ha, probability 1.367e-3)
+- `cs133.hyperfine_constant.8s_2s1_2.a.fendel2007`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.03068 Ha, probability 1.367e-3)
+- `cs133.hyperfine_constant.8s_2s1_2.a.fort1995a`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.03068 Ha, probability 1.367e-3)
+- `cs133.hyperfine_constant.8s_2s1_2.a.fort1995b`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.03068 Ha, probability 1.367e-3)
+- `cs133.hyperfine_constant.8s_2s1_2.a.hagel1999`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.03068 Ha, probability 1.367e-3)
+- `cs133.hyperfine_constant.8s_2s1_2.a.herrmann1985`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.03068 Ha, probability 1.367e-3)
+- `cs133.hyperfine_constant.8s_2s1_2.a.jin2013`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.03068 Ha, probability 1.367e-3)
+- `cs133.hyperfine_constant.8s_2s1_2.a.stalnaker2010`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.03068 Ha, probability 1.367e-3)
+- `cs133.hyperfine_constant.8s_2s1_2.a.wang2013`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.03068 Ha, probability 1.367e-3)
+- `cs133.hyperfine_constant.8s_2s1_2.a.wu2013`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.03068 Ha, probability 1.367e-3)
+- `cs133.hyperfine_constant.9d_2d3_2.a.aao2022_wa`. Error: 9D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01583 Ha, probability 4.428e-2)
+- `cs133.hyperfine_constant.9d_2d3_2.a.aiv1977`. Error: 9D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01583 Ha, probability 4.428e-2)
+- `cs133.hyperfine_constant.9d_2d3_2.a.deech1977`. Error: 9D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01583 Ha, probability 4.428e-2)
+- `cs133.hyperfine_constant.9d_2d3_2.a.sagle1991`. Error: 9D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01583 Ha, probability 4.428e-2)
+- `cs133.hyperfine_constant.9d_2d5_2.a.auzinsh2007`. Error: 9D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01591 Ha, probability 4.449e-2)
+- `cs133.hyperfine_constant.9p_2p1_2.a.tsekeris1975a`. Error: 9P1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00706 Ha, probability 2.031e-2)
+- `cs133.hyperfine_constant.9p_2p3_2.a.rydberg1972`. Error: 9P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00650 Ha, probability 2.081e-2)
+- `cs133.hyperfine_constant.9s_2s1_2.a.aao2022_rec9s`. Error: 9S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01462 Ha, probability 1.450e-2)
+- `cs133.hyperfine_constant.9s_2s1_2.a.farley1977`. Error: 9S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01462 Ha, probability 1.450e-2)
+- `cs133.hyperfine_constant.9s_2s1_2.a.jin2013`. Error: 9S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01462 Ha, probability 1.450e-2)
+- `cs133.hyperfine_constant.9s_2s1_2.a.kirankumar2012`. Error: 9S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01462 Ha, probability 1.450e-2)
+- `cs133.hyperfine_constant.9s_2s1_2.a.morgenweg2014`. Error: 9S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01462 Ha, probability 1.450e-2)
+- `cs133.hyperfine_constant.9s_2s1_2.a.stalnaker2010`. Error: 9S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01462 Ha, probability 1.450e-2)
 
 [^1]: the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision.
 [^2]: the temperature matches, but direct blackbody photoionization is not covered

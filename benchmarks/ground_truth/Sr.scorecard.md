@@ -1,4 +1,4 @@
-84 judged: 17 pass, 59 fail, 8 no answer. 29 shown for information. 469 not yet mapped.
+131 judged: 19 pass, 102 fail, 10 no answer. 29 shown for information. 419 not yet mapped.
 
 ## branching_ratio
 
@@ -19,6 +19,14 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | sr88.branching_ratio.5s5p_3p1-5s6s_3s1 | 0.3405 dimensionless | 0.00240000 | 0.333440 | -0.00706009 | 2.94170 | info |  |  |
 | sr88.branching_ratio.5s5p_3p2-5s4d_1d2 | 19.6 % | 5.60000 | n/a | n/a | n/a | info |  |  |
 | sr88.branching_ratio.5s5p_3p2-5s6s_3s1 | 0.5432 dimensionless | 0.00250000 | 0.555364 | 0.0121641 | 4.86565 | info |  |  |
+
+## c6
+
+N = 1, median r = 46.2726, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr.c6.x1sigmag_ground.stein2010_free | 1.527 10^7 cm^-1 A^6 | 0.0330000 | 4.42388e-6 | -1.52700 | 46.2726 | fail |  |  |
 
 ## catalog_input
 
@@ -44,6 +52,57 @@ N = 1, median r = 1231.54, within 1: 0, within 3: 0, within 10: 0.
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | pol.clock_differential_static | 247.374 a.u. | 0.00700000 | 238.753 | -8.62079 | 1231.54 | fail | n/a | n/a |
+
+## decay_rate
+
+N = 42, median r = 5.87970, within 1: 0 (0.0%), within 3: 1 (2.4%), within 10: 33 (78.6%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr.decay_rate.5s2_1s0-5s10p_1p1.nist2010 | 6.6 x10^6 s^-1 | 0.800000 | 2.56508 | -4.03492 | 5.04365 | fail |  |  |
+| sr.decay_rate.5s2_1s0-5s11p_1p1.nist2010 | 3.7 x10^6 s^-1 | 0.400000 | 1.61667 | -2.08333 | 5.20833 | fail |  |  |
+| sr.decay_rate.5s2_1s0-5s12p_1p1.nist2010 | 2.4 x10^6 s^-1 | 0.300000 | 1.06627 | -1.33373 | 4.44578 | fail |  |  |
+| sr.decay_rate.5s2_1s0-5s13p_1p1.nist2010 | 1.57 x10^6 s^-1 | 0.190000 | 0.736452 | -0.833548 | 4.38709 | fail |  |  |
+| sr.decay_rate.5s2_1s0-5s14p_1p1.nist2010 | 1.17 x10^6 s^-1 | 0.140000 | 0.530300 | -0.639700 | 4.56929 | fail |  |  |
+| sr.decay_rate.5s2_1s0-5s15p_1p1.nist2010 | 8.5 x10^5 s^-1 | 1.00000 | 3.94854 | -4.55146 | 4.55146 | fail |  |  |
+| sr.decay_rate.5s2_1s0-5s16p_1p1.nist2010 | 6.4 x10^5 s^-1 | 0.800000 | 3.02077 | -3.37923 | 4.22404 | fail |  |  |
+| sr.decay_rate.5s2_1s0-5s17p_1p1.nist2010 | 5 x10^5 s^-1 | 0.600000 | 2.36581 | -2.63419 | 4.39031 | fail |  |  |
+| sr.decay_rate.5s2_1s0-5s18p_1p1.nist2010 | 4.2 x10^5 s^-1 | 0.500000 | 1.89024 | -2.30976 | 4.61952 | fail |  |  |
+| sr.decay_rate.5s2_1s0-5s19p_1p1.nist2010 | 3.2 x10^5 s^-1 | 0.400000 | 1.53435 | -1.66565 | 4.16412 | fail |  |  |
+| sr.decay_rate.5s2_1s0-5s20p_1p1.nist2010 | 2.56 x10^5 s^-1 | 0.150000 | 1.26381 | -1.29619 | 8.64126 | fail |  |  |
+| sr.decay_rate.5s2_1s0-5s6p_1p1.nist2010 | 1.9 x10^6 s^-1 | 0.300000 | 2.56777 | 0.667769 | 2.22590 | pass |  |  |
+| sr.decay_rate.5s2_1s0-5s7p_1p1.nist2010 | 5.3 x10^6 s^-1 | 0.600000 | 0.309803 | -4.99020 | 8.31699 | fail |  |  |
+| sr.decay_rate.5s2_1s0-5s8p_1p1.nist2010 | 1.8 x10^7 s^-1 | 0.300000 | 0.517224 | -1.28278 | 4.27592 | fail |  |  |
+| sr.decay_rate.5s2_1s0-5s9p_1p1.nist2010 | 1.15 x10^7 s^-1 | 0.170000 | 0.405048 | -0.744952 | 4.38207 | fail |  |  |
+| sr.decay_rate.5s4d_1d2-5s6p_1p1.nist2010 | 9.4 x10^6 s^-1 | 1.90000 | 35.9377 | 26.5377 | 13.9672 | fail |  |  |
+| sr.decay_rate.5s4d_1d2-5s6p_3p1.nist2010 | 1.6 x10^6 s^-1 | 0.300000 | 0.00000 | -1.60000 | 5.33333 | fail |  |  |
+| sr.decay_rate.5s4d_1d2-5s6p_3p2.nist2010 | 6 x10^6 s^-1 | 1.20000 | 0.00000 | -6.00000 | 5.00000 | fail |  |  |
+| sr.decay_rate.5s4d_1d2-5s7p_1p1.nist2010 | 1.7 x10^7 s^-1 | 0.300000 | 2.73287 | 1.03287 | 3.44289 | fail |  |  |
+| sr.decay_rate.5s4d_1d2-5s8p_1p1.nist2010 | 1.9 x10^7 s^-1 | 0.400000 | 0.193653 | -1.70635 | 4.26587 | fail |  |  |
+| sr.decay_rate.5s4d_1d2-5s9p_1p1.nist2010 | 1.3 x10^7 s^-1 | 0.400000 | 0.000153263 | -1.29985 | 3.24962 | fail |  |  |
+| sr.decay_rate.5s4d_3d1-5s4f_3f2.nist2010 | 2.63 x10^7 s^-1 | 0.180000 | 0.833143 | -1.79686 | 9.98254 | fail |  |  |
+| sr.decay_rate.5s4d_3d1-5s6p_1p1.nist2010 | 1.4 x10^4 s^-1 | 0.300000 | 0.00000 | -1.40000 | 4.66667 | fail |  |  |
+| sr.decay_rate.5s4d_3d1-5s6p_3p0.nist2010 | 1.8 x10^7 s^-1 | 0.400000 | 5.35441 | 3.55441 | 8.88603 | fail |  |  |
+| sr.decay_rate.5s4d_3d1-5s6p_3p1.nist2010 | 3.7 x10^6 s^-1 | 0.800000 | 13.2963 | 9.59628 | 11.9953 | fail |  |  |
+| sr.decay_rate.5s4d_3d2-5s4f_3f2.nist2010 | 7.5 x10^6 s^-1 | 0.500000 | 1.53976 | -5.96024 | 11.9205 | fail |  |  |
+| sr.decay_rate.5s4d_3d2-5s4f_3f3.nist2010 | 3.4 x10^7 s^-1 | 0.200000 | 0.605380 | -2.79462 | 13.9731 | fail |  |  |
+| sr.decay_rate.5s4d_3d2-5s6p_3p1.nist2010 | 1.4 x10^7 s^-1 | 0.300000 | 3.96683 | 2.56683 | 8.55610 | fail |  |  |
+| sr.decay_rate.5s4d_3d2-5s6p_3p2.nist2010 | 2.1 x10^6 s^-1 | 0.400000 | 7.47670 | 5.37670 | 13.4418 | fail |  |  |
+| sr.decay_rate.5s4d_3d3-5s4f_3f3.nist2010 | 4.3 x10^6 s^-1 | 0.300000 | 0.752578 | -3.54742 | 11.8247 | fail |  |  |
+| sr.decay_rate.5s4d_3d3-5s4f_3f4.nist2010 | 3.8 x10^7 s^-1 | 0.400000 | 21.7045 | 17.9045 | 44.7613 | fail |  |  |
+| sr.decay_rate.5s4d_3d3-5s6p_3p2.nist2010 | 1.1 x10^7 s^-1 | 0.200000 | 4.14980 | 3.04980 | 15.2490 | fail |  |  |
+| sr.decay_rate.5s5p_3p0-5s5d_3d1.nist2010 | 3.3 x10^7 s^-1 | 0.200000 | 1.81321 | -1.48679 | 7.43393 | fail |  |  |
+| sr.decay_rate.5s5p_3p0-5s6s_3s1.nist2010 | 8.9 x10^6 s^-1 | 0.800000 | 3.94843 | -4.95157 | 6.18947 | fail |  |  |
+| sr.decay_rate.5s5p_3p0-5s7s_3s1.nist2010 | 3.1 x10^6 s^-1 | 0.200000 | 1.17767 | -1.92233 | 9.61165 | fail |  |  |
+| sr.decay_rate.5s5p_3p1-5s5d_3d1.nist2010 | 2.63 x10^7 s^-1 | 0.180000 | 1.37325 | -1.25675 | 6.98197 | fail |  |  |
+| sr.decay_rate.5s5p_3p1-5s5d_3d2.nist2010 | 4.8 x10^7 s^-1 | 0.300000 | n/a | n/a | n/a | no_answer |  |  |
+| sr.decay_rate.5s5p_3p1-5s6s_3s1.nist2010 | 2.7 x10^7 s^-1 | 0.200000 | 1.18400 | -1.51600 | 7.57999 | fail |  |  |
+| sr.decay_rate.5s5p_3p1-5s7s_3s1.nist2010 | 9.7 x10^6 s^-1 | 0.800000 | 3.53772 | -6.16228 | 7.70284 | fail |  |  |
+| sr.decay_rate.5s5p_3p2-5s5d_3d1.nist2010 | 1.3 x10^6 s^-1 | 0.100000 | 0.935761 | -0.364239 | 3.64239 | fail |  |  |
+| sr.decay_rate.5s5p_3p2-5s5d_3d2.nist2010 | 1.28 x10^7 s^-1 | 0.0900000 | n/a | n/a | n/a | no_answer |  |  |
+| sr.decay_rate.5s5p_3p2-5s5d_3d3.nist2010 | 6.14 x10^7 s^-1 | 0.0900000 | 3.69623 | -2.44377 | 27.1530 | fail |  |  |
+| sr.decay_rate.5s5p_3p2-5s6s_3s1.nist2010 | 4.2 x10^7 s^-1 | 0.400000 | 1.97203 | -2.22797 | 5.56993 | fail |  |  |
+| sr.decay_rate.5s5p_3p2-5s7s_3s1.nist2010 | 1.55 x10^7 s^-1 | 0.120000 | 0.591202 | -0.958798 | 7.98998 | fail |  |  |
 
 ## effective_lifetime
 
@@ -138,6 +197,15 @@ N = 4, median r = 6091.82, within 1: 0, within 3: 0, within 10: 0.
 | magic.813.default | 813.427373 nm | 9.60000e-5 | 813.423 | -0.00485758 | 50.5998 | fail | n/a | n/a |
 | sr87.other.magic_frequency_e1.ushijima2018 | 368554465.1 MHz | 1.00000 | 3.68557e8 | 2405.61 | 2405.61 | fail | n/a | n/a |
 
+## radiative_lifetime
+
+N = 2, median r = 3.28682, within 1: 0, within 3: 1, within 10: 2.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr.lifetime.5s5p_1p1.puljic2025 | 5.216 ns | 0.0143200 | 5.25855 | 0.0425499 | 2.97136 | pass |  |  |
+| sr.lifetime.5s5p_1p1_zero_density.puljic2025 | 5.211 ns | 0.0132000 | 5.25855 | 0.0475499 | 3.60227 | fail |  |  |
+
 ## rydberg_level
 
 N = 14, median r = 3.36769, within 1: 2 (14.3%), within 3: 7 (50.0%), within 10: 9 (64.3%).
@@ -203,16 +271,16 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 | --- | ---: | ---: | ---: | --- |
 | abundance | 1 | 0 | 0 | input data, not a fugu output |
 | branching_ratio | 4 | 4 | 0 |  |
-| c6 | 2 | 0 | 0 |  |
-| decay_rate | 70 | 7 | 12 |  |
+| c6 | 2 | 1 | 0 |  |
+| decay_rate | 70 | 51 | 12 |  |
 | doppler_temperature | 2 | 0 | 0 | follows from the linewidth |
 | g_factor | 7 | 0 | 0 | fugu prints g_J with no uncertainty; the 88Sr rows here are formula values, and fugu has no differential clock g-factor |
-| hyperfine_constant | 30 | 0 | 0 | fugu has no hyperfine A or B output for divalent atoms |
-| hyperfine_splitting | 3 | 0 | 0 |  |
+| hyperfine_constant | 30 | 0 | 0 | 22 rows |
+| hyperfine_splitting | 3 | 0 | 0 | 2 rows |
 | ionization_energy | 3 | 2 | 1 |  |
 | isotope_shift | 44 | 0 | 0 |  |
 | level_energy | 233 | 14 | 0 |  |
-| lifetime | 41 | 30 | 4 |  |
+| lifetime | 41 | 32 | 4 |  |
 | linewidth | 8 | 0 | 0 | follows from the lifetime row |
 | magic_wavelength | 11 | 1 | 10 |  |
 | mass | 2 | 0 | 0 | input data, not a fugu output |
@@ -309,6 +377,33 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 - `sr88.transition_frequency.5s2_1s0-5s5p_3p0.weighted_mean`. second value for the clock frequency; the table value is mapped
 - `sr88.transition_frequency.5s5p_3p0-5s5p_3p1`. printed as approximate, no uncertainty
 
+## Why rows are unavailable
+
+- `sr87.hyperfine_constant.5s5d_3d1_a.stellmer2014`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s5d_3d1_b.stellmer2014`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s5d_3d2_a.stellmer2014`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s5d_3d2_b.stellmer2014`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s5d_3d3_a.stellmer2014`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s5d_3d3_b.stellmer2014`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s5p_1p1_a.bushaw2000`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s5p_1p1_a.kluge1974`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s5p_3p1_a`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s5p_3p1_b`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s5p_3p2_a`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s5p_3p2_b`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s6d_3d1_a.stellmer2014`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s6d_3d1_b.stellmer2014`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s6d_3d2_a.stellmer2014`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s6d_3d2_b.stellmer2014`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s6d_3d3_a.stellmer2014`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s6d_3d3_b.stellmer2014`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s6s_3s1_a`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s6s_3s1_b`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s8p_1p1_a`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_constant.5s8p_1p1_b`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_splitting.core_5p1_2.odahara2026`. The magnetic-dipole calculation requires one valence electron
+- `sr87.hyperfine_splitting.core_5s1_2.odahara2026`. The magnetic-dipole calculation requires one valence electron
+
 ## No answer reasons
 
 - `branching.4_1D2-5_3P2`. Error: no decay channel in the model for this state
@@ -318,6 +413,8 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 - `lifetime.87Sr.5_3P0.dorscher`. Error: no decay channel in the model for this state
 - `lifetime.87Sr.5_3P0.muniz`. Error: no decay channel in the model for this state
 - `rate.4_1D2.total`. Error: no decay channel in the model for this state
+- `sr.decay_rate.5s5p_3p1-5s5d_3d2.nist2010`. Error: no MQDT channel for 88Sr (n=5, l=2, s=1, j=2)
+- `sr.decay_rate.5s5p_3p2-5s5d_3d2.nist2010`. Error: no MQDT channel for 88Sr (n=5, l=2, s=1, j=2)
 - `sr88.branching_ratio.5s2_1s0-5s5p_3p2`. Error: no decay channel in the model for this state
 - `sr88.branching_ratio.5s4d_1d2-5s5p_3p1`. Error: no decay channel in the model for this state
 - `sr88.branching_ratio.5s5p_1p1-5s6s_3s1`. no matching element at "top_channels[final_state=5_1P1].rate_s_inv"

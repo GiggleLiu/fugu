@@ -1,4 +1,4 @@
-26 judged: 4 pass, 22 fail, 0 no answer. 4 shown for information. 93 not yet mapped.
+30 judged: 8 pass, 22 fail, 0 no answer. 4 shown for information. 76 not yet mapped.
 
 ## branching_ratio
 
@@ -21,12 +21,23 @@ N = 9, median r = 4.42903, within 1: 2, within 3: 2, within 10: 6.
 
 ## decay_rate
 
-N = 2, median r = 0.975968, within 1: 1, within 3: 2, within 10: 2.
+N = 4, median r = 0.649190, within 1: 3, within 3: 4, within 10: 4.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr+.decay_rate.5p_2p3_2-4d_2d5_2.gallagher1967 | 8.7 x10^6 s^-1 | 1.50000 | 8.08932 | -0.610678 | 0.407119 | pass |  |  |
+| sr+.decay_rate.5p_2p3_2-5s_2s1_2.gallagher1967 | 1.43 x10^8 s^-1 | 0.0600000 | 1.40909 | -0.0209101 | 0.348502 | pass |  |  |
 | sr88+.decay_rate.5p_2p3_2-4d_2d5_2.zhang2016 | 8.01 x10^6 s^-1 | 0.0890000 | 8.08932 | 0.0793222 | 0.891261 | pass | n/a | -2.32 |
 | sr88+.decay_rate.5p_2p3_2-5s_2s1_2.zhang2016 | 1.425 x10^8 s^-1 | 0.0150000 | 1.40909 | -0.0159101 | 1.06067 | pass | n/a | -0.22 |
+
+## radiative_lifetime
+
+N = 2, median r = 0.698947, within 1: 1, within 3: 2, within 10: 2.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr+.lifetime.5p_2p1_2.kuske1978 | 7.47 ns | 0.0700000 | 7.39358 | -0.0764205 | 1.09172 | pass |  |  |
+| sr+.lifetime.5p_2p3_2.kuske1978 | 6.69 ns | 0.0700000 | 6.66857 | -0.0214321 | 0.306173 | pass |  |  |
 
 ## transition_frequency
 
@@ -56,10 +67,10 @@ N = 15, median r = 1.27164e7, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
 | --- | ---: | ---: | ---: | --- |
 | branching_ratio | 13 | 12 | 0 |  |
-| decay_rate | 4 | 2 | 0 |  |
-| hyperfine_constant | 13 | 0 | 0 |  |
+| decay_rate | 4 | 4 | 0 |  |
+| hyperfine_constant | 13 | 0 | 0 | 13 rows |
 | isotope_shift | 34 | 0 | 0 |  |
-| lifetime | 11 | 0 | 0 |  |
+| lifetime | 11 | 2 | 0 |  |
 | other:bbr_shift_coefficient | 1 | 0 | 0 |  |
 | other:field_shift_ratio | 1 | 0 | 0 |  |
 | other:frequency_ratio | 2 | 0 | 0 |  |
@@ -71,3 +82,19 @@ N = 15, median r = 1.27164e7, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 
 ## Skip reasons
 
+
+## Why rows are unavailable
+
+- `sr87+.hyperfine_constant.4d_2d3_2_a.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
+- `sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
+- `sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003`. Isotope '87Sr+' is outside the fugu catalog
+- `sr87+.hyperfine_constant.4d_2d5_2_a.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
+- `sr87+.hyperfine_constant.4d_2d5_2_b.barwood2003`. Isotope '87Sr+' is outside the fugu catalog
+- `sr87+.hyperfine_constant.4d_2d5_2_b.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
+- `sr87+.hyperfine_constant.5p_2p1_2_a.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
+- `sr87+.hyperfine_constant.5p_2p3_2_a.buchinger1990`. Isotope '87Sr+' is outside the fugu catalog
+- `sr87+.hyperfine_constant.5p_2p3_2_a.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
+- `sr87+.hyperfine_constant.5p_2p3_2_b.buchinger1990`. Isotope '87Sr+' is outside the fugu catalog
+- `sr87+.hyperfine_constant.5p_2p3_2_b.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
+- `sr87+.hyperfine_constant.5s_2s1_2_a.palmes2026`. Isotope '87Sr+' is outside the fugu catalog
+- `sr87+.hyperfine_constant.5s_2s1_2_a.sunaoshi1993`. Isotope '87Sr+' is outside the fugu catalog

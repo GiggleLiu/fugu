@@ -461,6 +461,12 @@ impl AtomData {
         self.atom_class == "divalent"
     }
 
+    /// Evaluated nuclear data for this isotope, if present in the table.
+    pub fn nuclear_record(&self) -> Option<&'static crate::nuclear_data::NuclearRecord> {
+        let (record, _) = crate::nuclear_data::NuclearData::for_species(&self.species)?;
+        (record.z == self.atomic_number()).then_some(record)
+    }
+
     /// Lowest valence principal quantum number for angular momentum `l`.
     pub fn n_base(&self, l: usize) -> usize {
         l + 1 + crate::constants::core_shells_by_l_znet(self.atomic_number(), self.z_net.max(1), l)

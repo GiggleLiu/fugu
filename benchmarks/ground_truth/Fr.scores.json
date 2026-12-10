@@ -1,4 +1,39 @@
 {
   "element": "Fr",
-  "scores": []
+  "scores": [
+    {
+      "id": "fr223.hyperfine_constant.7p_2p3_2.a.coc1985",
+      "row": "fr223.hyperfine_constant.7p_2p3_2.a.coc1985",
+      "class": "hyperfine_constant",
+      "basis": "fugu CLI model",
+      "quantity": "hyperfine_constant",
+      "unit": "MHz",
+      "judge": true,
+      "status": "fail",
+      "reference": 83.3,
+      "s_ref": 0.9,
+      "calc": 104.47152756430546,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 21.1715,
+      "r": 23.5239
+    },
+    {
+      "id": "fr223.hyperfine_constant.7s_2s1_2.a.coc1985",
+      "row": "fr223.hyperfine_constant.7s_2s1_2.a.coc1985",
+      "class": "hyperfine_constant",
+      "basis": "fugu CLI model",
+      "quantity": "hyperfine_constant",
+      "unit": "MHz",
+      "judge": true,
+      "status": "fail",
+      "reference": 7654.0,
+      "s_ref": 2.0,
+      "calc": 7944.889298224908,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 290.889,
+      "r": 145.445
+    }
+  ]
 }

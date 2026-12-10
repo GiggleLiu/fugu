@@ -241,6 +241,27 @@ impl StateSpec {
     /// Parse a state label string such as `70S1/2`, `53D3/2`, `5S1/2_F1`, `15_1D2`, `60_1S0`,
     /// `54_F1/2`, `54.28_S_F1/2`, `54_P_F3/2`, or `50_S_F9/2`.
     pub fn parse(raw: &str) -> Result<Self> {
+        Self::parse_with_atom(raw, None)
+    }
+
+    /// Parse a state label and check any F suffix using the isotope's nuclear spin.
+    pub fn parse_for_atom(raw: &str, atom: &crate::AtomData) -> Result<Self> {
+        Self::parse_with_atom(raw, Some(atom))
+    }
+
+    fn parse_with_atom(raw: &str, atom: Option<&crate::AtomData>) -> Result<Self> {
+        let checked = |spec: Self, shorthand: bool| {
+            if let Some(atom) = atom.filter(|_| spec.f.is_some()) {
+                let nucleus = atom.nuclear_record().ok_or_else(|| {
+                    anyhow::anyhow!("no evaluated nuclear spin for {}", atom.species)
+                })?;
+                if shorthand && (!atom.is_divalent() || nucleus.spin.value == 0.0) {
+                    bail!("FJ shorthand requires a divalent isotope with nonzero nuclear spin; specify an electronic J");
+                }
+                spec.check_hyperfine_f(nucleus.spin.value, shorthand)?;
+            }
+            Ok(spec)
+        };
         let s = raw.trim();
         // Split optional `_F<val>` suffix for hyperfine levels (use rfind so `_F_F3/2`
         // for orbital L=3 splits on the hyperfine `_F3/2` suffix rather than orbital `_F`).
@@ -259,7 +280,7 @@ impl StateSpec {
             if let Ok(nf) = main.parse::<f64>() {
                 let n = nf.floor().max(1.0) as usize;
                 let nu_t = if (nf - nf.floor()).abs() > 1.0e-6 { Some(nf) } else { None };
-                return Ok(Self { n, l: 0, s: 0.0, j: 0.0, f: f_val, nu_target: nu_t });
+                return checked(Self { n, l: 0, s: 0.0, j: 0.0, f: f_val, nu_target: nu_t }, true);
             }
             if let Some((n_part, l_part)) = main.split_once('_') {
                 let lt = l_part.trim();
@@ -269,7 +290,10 @@ impl StateSpec {
                     {
                         let n = nf.floor().max(1.0) as usize;
                         let nu_t = if (nf - nf.floor()).abs() > 1.0e-6 { Some(nf) } else { None };
-                        return Ok(Self { n, l, s: 0.0, j: 0.0, f: f_val, nu_target: nu_t });
+                        return checked(
+                            Self { n, l, s: 0.0, j: 0.0, f: f_val, nu_target: nu_t },
+                            true,
+                        );
                     }
                 }
             }
@@ -299,7 +323,10 @@ impl StateSpec {
             if mult == 0 {
                 bail!("spin multiplicity must be >= 1 in '{raw}'");
             }
-            return Ok(Self { n, l, s: (mult as f64 - 1.0) * 0.5, j, f: f_val, nu_target: None });
+            return checked(
+                Self { n, l, s: (mult as f64 - 1.0) * 0.5, j, f: f_val, nu_target: None },
+                false,
+            );
         }
 
         // Alkali syntax: `<n><L><2J>/2` or `<n><L><J>`
@@ -314,7 +341,44 @@ impl StateSpec {
             .ok_or_else(|| anyhow::anyhow!("invalid orbital letter '{l_c}' in '{raw}'"))?;
         let j_str = &main[pos + 1..];
         let j = if j_str.is_empty() { l as f64 + 0.5 } else { parse_half_int(j_str)? };
-        Ok(Self { n, l, s: 0.5, j, f: f_val, nu_target: None })
+        checked(Self { n, l, s: 0.5, j, f: f_val, nu_target: None }, false)
+    }
+
+    pub(crate) fn check_hyperfine_f(&self, i: f64, mixed_j: bool) -> Result<()> {
+        let Some(f) = self.f else { return Ok(()) };
+        // FJ shorthand gives L but no electronic J. Its two spin-1/2 electrons
+        // allow S = 0 or 1, so test the union over their accessible J values.
+        let js: Vec<_> = if mixed_j {
+            (self.l.saturating_sub(1)..=self.l + 1).map(|j| j as f64).collect()
+        } else {
+            vec![self.j]
+        };
+        let mut allowed = Vec::new();
+        for j in js {
+            if !j.is_finite() || j < 0.0 || (2.0 * j).fract() != 0.0 {
+                bail!("electronic J must be a nonnegative integer or half integer");
+            }
+            let lowest = (i - j).abs();
+            let steps = (2.0 * i.min(j)) as u32;
+            allowed.extend((0..=steps).map(|step| lowest + f64::from(step)));
+        }
+        allowed.sort_by(f64::total_cmp);
+        allowed.dedup();
+        if !allowed.contains(&f) {
+            let values = allowed
+                .iter()
+                .map(|&value| {
+                    if value.fract() == 0.0 {
+                        value.to_string()
+                    } else {
+                        format!("{}/2", 2.0 * value)
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join(", ");
+            bail!("F={f} is invalid; allowed F values are {values}");
+        }
+        Ok(())
     }
 
     /// Format concisely for display (`70S1/2` for alkali, `15_1D2` for divalent, `54_S_F1/2` for FJ).

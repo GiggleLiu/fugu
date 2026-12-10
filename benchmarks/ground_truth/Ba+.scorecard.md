@@ -1,4 +1,4 @@
-17 judged: 11 pass, 6 fail, 0 no answer. 6 shown for information. 101 not yet mapped.
+20 judged: 14 pass, 6 fail, 0 no answer. 6 shown for information. 72 not yet mapped.
 
 ## branching_ratio
 
@@ -26,10 +26,13 @@ N = 13, median r = 2.54835, within 1: 4 (30.8%), within 3: 8 (61.5%), within 10:
 
 ## radiative_lifetime
 
-N = 1, median r = 1.25409, within 1: 0, within 3: 1, within 10: 1.
+N = 4, median r = 1.03326, within 1: 1, within 3: 4, within 10: 4.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ba+.lifetime.6p_1_2.kuske1978.via_demunshi2015 | 7.92 ns | 0.0800000 | 7.83538 | -0.0846160 | 1.05770 | pass |  |  |
+| ba+.lifetime.6p_3_2.andra1973.via_dutta2016 | 6.21 ns | 0.0600000 | 6.27053 | 0.0605295 | 1.00882 | pass |  |  |
+| ba+.lifetime.6p_3_2.pinnington1995.via_kurz2008 | 6.32 ns | 0.100000 | 6.27053 | -0.0494705 | 0.494705 | pass |  |  |
 | ba138+.lifetime.6p_3_2.zhang2020 | 6.2615 ns | 0.00720000 | 6.27053 | 0.00902946 | 1.25409 | pass | n/a | n/a |
 
 ## reduced_e1
@@ -51,10 +54,10 @@ N = 3, median r = 1.79595, within 1: 1, within 3: 2, within 10: 3.
 | branching_ratio | 21 | 17 | 0 |  |
 | decay_rate | 16 | 0 | 0 |  |
 | g_factor | 2 | 0 | 0 |  |
-| hyperfine_constant | 32 | 0 | 0 |  |
-| hyperfine_splitting | 6 | 0 | 0 |  |
+| hyperfine_constant | 32 | 0 | 0 | 23 rows |
+| hyperfine_splitting | 6 | 0 | 0 | 3 rows |
 | isotope_shift | 15 | 0 | 0 |  |
-| lifetime | 23 | 1 | 0 |  |
+| lifetime | 23 | 4 | 0 |  |
 | linewidth | 1 | 0 | 0 |  |
 | magic_wavelength | 1 | 0 | 0 |  |
 | other:bbr_shift | 1 | 0 | 0 |  |
@@ -68,3 +71,32 @@ N = 3, median r = 1.79595, within 1: 1, within 3: 2, within 10: 3.
 
 ## Skip reasons
 
+
+## Why rows are unavailable
+
+- `ba135+.hyperfine_constant.5d_3_2.a.via_hucul2017`. Isotope '135Ba+' is outside the fugu catalog
+- `ba135+.hyperfine_constant.5d_3_2.b.via_hucul2017`. Isotope '135Ba+' is outside the fugu catalog
+- `ba135+.hyperfine_constant.6p_1_2.a.via_hucul2017`. Isotope '135Ba+' is outside the fugu catalog
+- `ba135+.hyperfine_constant.6s_1_2.a.via_hucul2017`. Isotope '135Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.5d_3_2.a.vanhove1985.via_sherman2007`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.5d_3_2.a.via_hucul2017`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.5d_3_2.b.vanhove1985.via_sherman2007`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.5d_3_2.b.via_hucul2017`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.5d_5_2.a.silverans1986.via_sherman2007`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.5d_5_2.a.uncorr.lewty2013`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.5d_5_2.b.silverans1986.via_sherman2007`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.5d_5_2.b.uncorr.lewty2013`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.5d_5_2.c.uncorr.lewty2013`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.6p_1_2.a.via_hucul2017`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.6p_1_2.a.villemoes1993.via_sherman2007`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.6p_1_2.a.wendt1984.via_sherman2007`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.6p_3_2.a.villemoes1993.via_sherman2007`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.6p_3_2.a.wendt1984.via_sherman2007`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.6p_3_2.b.villemoes1993.via_sherman2007`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.6p_3_2.b.wendt1984.via_sherman2007`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.6s_1_2.a.trapp2000.via_sherman2007`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.6s_1_2.a.via_hucul2017`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_constant.6s_1_2.a.wendt1984.via_sherman2007`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_splitting.5d_3_2.f0_f1.lewty2012`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_splitting.5d_3_2.f1_f2.lewty2012`. Isotope '137Ba+' is outside the fugu catalog
+- `ba137+.hyperfine_splitting.5d_3_2.f2_f3.lewty2012`. Isotope '137Ba+' is outside the fugu catalog

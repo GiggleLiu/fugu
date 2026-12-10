@@ -44,9 +44,11 @@ pub mod dcb;
 pub mod divalent;
 pub mod fedvr;
 pub mod fields;
+pub mod hyperfine_a;
 pub mod hyperfine_mqdt;
 pub(crate) mod linalg;
 pub mod mqdt_fit;
+pub mod nuclear_data;
 pub mod numerov;
 pub mod pair;
 pub mod pair_3d;
@@ -121,6 +123,7 @@ pub use fields::{
     CoolingTransition, DielectricEstimate, LifetimeResult, SinglePhotonDriveResult, StarkResult,
     ZeemanResult,
 };
+pub use hyperfine_a::{hyperfine_a, HyperfineAOutput, NuclearInputs, StoredHyperfine};
 pub use hyperfine_mqdt::{
     core_polarization_mu_poly, core_polarization_quantum_defect, hydrogenic_fs_mu_shift,
     HyperfineMqdtAtom, HyperfineMqdtLevel, HyperfinePairConfig,

@@ -5,12 +5,6 @@
  "not_available": {},
  "skip": {},
  "unreviewed": {
-  "h1.hyperfine_splitting.1s_1_2.ramsey1993": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
-  "h1.hyperfine_splitting.2s_1_2.bullis2023": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
-  "h1.hyperfine_splitting.2s_1_2.heberle1956": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
-  "h1.hyperfine_splitting.2s_1_2.kolachevsky2004": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
-  "h1.hyperfine_splitting.2s_1_2.kolachevsky2009": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
-  "h1.hyperfine_splitting.2s_1_2.rothery2000": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
   "h1.other.fine_structure_4p_f1.beyer2017": "Need the isotope and the full interval between hyperfine centres of gravity",
   "h1.other.fine_structure_6p_f1.maisenbacher2026": "Need the isotope and the full interval between hyperfine centres of gravity",
   "h1.transition_frequency.1s_1_2_f1-3s_1_2_f1.grinin2020": "State '1S1/2 F=1' needs an unambiguous fine-structure J and no resolved F",
@@ -29,6 +23,78 @@
   "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010": "Isotope/species '2H' is unspecified or absent from the fugu catalog"
  },
  "mappings": [
+  {
+   "id": "h1.hyperfine_splitting.1s_1_2.ramsey1993",
+   "row": "h1.hyperfine_splitting.1s_1_2.ramsey1993",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 1H 1S1/2"
+   },
+   "expr": "(0.5 + 0.5) * a.a_mhz / 1e-06",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "h1.hyperfine_splitting.2s_1_2.bullis2023",
+   "row": "h1.hyperfine_splitting.2s_1_2.bullis2023",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 1H 2S1/2"
+   },
+   "expr": "(0.5 + 0.5) * a.a_mhz / 1e-06",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "h1.hyperfine_splitting.2s_1_2.heberle1956",
+   "row": "h1.hyperfine_splitting.2s_1_2.heberle1956",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 1H 2S1/2"
+   },
+   "expr": "(0.5 + 0.5) * a.a_mhz / 1e-06",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "h1.hyperfine_splitting.2s_1_2.kolachevsky2004",
+   "row": "h1.hyperfine_splitting.2s_1_2.kolachevsky2004",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 1H 2S1/2"
+   },
+   "expr": "(0.5 + 0.5) * a.a_mhz / 1e-06",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "h1.hyperfine_splitting.2s_1_2.kolachevsky2009",
+   "row": "h1.hyperfine_splitting.2s_1_2.kolachevsky2009",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 1H 2S1/2"
+   },
+   "expr": "(0.5 + 0.5) * a.a_mhz / 1e-06",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "h1.hyperfine_splitting.2s_1_2.rothery2000",
+   "row": "h1.hyperfine_splitting.2s_1_2.rothery2000",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 1H 2S1/2"
+   },
+   "expr": "(0.5 + 0.5) * a.a_mhz / 1e-06",
+   "judge": true,
+   "generated": true
+  },
   {
    "id": "h1.transition_frequency.1s_1_2-2s_1_2.matveev2013",
    "row": "h1.transition_frequency.1s_1_2-2s_1_2.matveev2013",

@@ -49,6 +49,21 @@ pub struct DcbConfig {
 }
 
 impl DcbConfig {
+    pub const COMMAND_L_MAX: usize = 4;
+    pub const COMMAND_N_SPANS: usize = 32;
+    pub const COMMAND_R_MAX: f64 = 45.0;
+    pub const COMMAND_N_VIRT: usize = 20;
+    pub const COMMAND_CORE_MIN_HA: f64 = -50.0;
+
+    /// The radial basis used by the standard `dcb` command.
+    pub fn set_command_basis(&mut self, r_max: f64, n_spans: usize, l_max: usize) {
+        self.r_max = r_max;
+        self.n_spans = n_spans;
+        self.l_max = l_max;
+        self.order_k = (l_max + 3).max(7);
+        self.n_gauss = self.order_k + 2;
+    }
+
     /// Standard production Tier-1 configuration (`Fermi nucleus + full static Breit + FG2005 QED`,
     /// fully relaxed in core SCF) for atomic number `z`, isotope `mass_number_a`, and net charge `z_net`.
     pub fn standard(z: u32, mass_number_a: Option<u32>, z_net: u32) -> Self {

@@ -104,6 +104,13 @@ enum Commands {
         #[arg(long)]
         ab_initio: bool,
     },
+    /// Compute the magnetic-dipole hyperfine constant of a one-valence state
+    Hyperfine {
+        /// Isotope and optional ionic charge (e.g. 87Rb or 43Ca+)
+        species: String,
+        /// Fine-structure state (e.g. 5S1/2)
+        state: String,
+    },
     /// Tabulate a Rydberg series over principal quantum numbers n_min..=n_max
     Series {
         /// Isotope name (optional when --ab-initio-z is set)
@@ -418,19 +425,19 @@ enum Commands {
         #[arg(long)]
         df_only: bool,
         /// Maximum orbital angular momentum l_max for DKB basis and LCCSD
-        #[arg(long, default_value_t = 4, default_value_if("divalent_e1", "true", "6"))]
+        #[arg(long, default_value_t = DcbConfig::COMMAND_L_MAX, default_value_if("divalent_e1", "true", "6"))]
         l_max: usize,
         /// Number of sinh B-spline knot spans
-        #[arg(long, default_value_t = 32, default_value_if("divalent_e1", "true", "36"))]
+        #[arg(long, default_value_t = DcbConfig::COMMAND_N_SPANS, default_value_if("divalent_e1", "true", "36"))]
         n_spans: usize,
         /// Number of virtual orbitals per kappa kept in LCCSD active space
-        #[arg(long, default_value_t = 20)]
+        #[arg(long, default_value_t = DcbConfig::COMMAND_N_VIRT)]
         n_virt: usize,
         /// Cavity radius R in Bohr radii
-        #[arg(long, default_value_t = 45.0, default_value_if("divalent_e1", "true", "26"))]
+        #[arg(long, default_value_t = DcbConfig::COMMAND_R_MAX, default_value_if("divalent_e1", "true", "26"))]
         r_max: f64,
         /// Minimum core orbital energy (Ha) correlated in LCCSD (0.0 correlates all core shells)
-        #[arg(long, default_value_t = -50.0, allow_hyphen_values = true)]
+        #[arg(long, default_value_t = DcbConfig::COMMAND_CORE_MIN_HA, allow_hyphen_values = true)]
         core_min_ha: f64,
         /// Run 4c relativistic divalent clock solver (`V^{N-2}` CI + Sigma_1^(inf) + Sigma_2^(RPA) + 4c RPA + open-core 3p1h)
         #[arg(long)]
@@ -758,16 +765,12 @@ fn main() -> Result<()> {
         }
         Commands::Level { species, state, ab_initio } => {
             let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
-            let sp = StateSpec::parse(&state_str)?;
+            let sp = StateSpec::parse_for_atom(&state_str, &data)?;
             if data.is_one_valence() {
                 // `--ab-initio` uses the unscaled solver: the calibrated one fits its low-n
                 // eigenvalues to the measured anchors and would just echo them.
                 let atom = AlkaliAtom::new_with_options(data, cache.as_deref(), !*ab_initio)?;
-                let lv = if *ab_initio {
-                    atom.level_ab_initio_dfcp(sp.n, sp.l, sp.j)
-                } else {
-                    atom.level(sp.n, sp.l, sp.j)
-                };
+                let lv = atom.level_resolved(&sp, *ab_initio)?;
                 let unc = alkali_level_unc(&atom.data, &lv);
                 if cli.json {
                     #[derive(Serialize)]
@@ -796,13 +799,20 @@ fn main() -> Result<()> {
                     println!("  effective n*     {:.7}", lv.nu);
                     println!("  quantum defect   {:.7}", lv.quantum_defect);
                     println!("  RPA core α_d     {:.4} a₀³", atom.core.alpha_d_rpa_0);
+                    if let Some(hf) = &lv.hyperfine {
+                        println!(
+                            "  hyperfine A      {:.8} MHz ({}, {})",
+                            hf.a_mhz, hf.kind, hf.source
+                        );
+                        println!("  hyperfine shift  {:+.8} MHz", hf.shift_mhz);
+                    }
                     println!("  method           {}", lv.method);
                     println!("  est. 1σ          {}", unc.basis);
                     if let Some(ref c) = unc.caveat {
                         println!("  caveat           {c}");
                     }
                 }
-            } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
+            } else if sp.f.is_some() && data.nuclear_record().is_some_and(|n| n.spin.value > 0.0) {
                 let hf = HyperfineMqdtAtom::new(data)?;
                 let lv = hf.find_level(sp.l, sp.f.unwrap(), sp.nu_target, sp.n)?;
                 let unc = hyperfine_level_unc(&lv);
@@ -893,6 +903,63 @@ fn main() -> Result<()> {
                         println!("  caveat           {c}");
                     }
                 }
+            }
+        }
+        Commands::Hyperfine { species, state } => {
+            let hfs = fugu::hyperfine_a(species, state).map_err(anyhow::Error::msg)?;
+            let levels = &hfs.levels_of_theory;
+            let values = [
+                ("a_df_mhz", levels.a_df_mhz, "Dirac-Fock"),
+                ("a_rpa_mhz", levels.a_rpa_mhz, "Dirac-Fock + M1 core polarization"),
+                ("a_brueckner_bare_mhz", levels.a_brueckner_bare_mhz, "Brueckner"),
+                (
+                    "a_brueckner_rpa_mhz",
+                    levels.a_brueckner_rpa_mhz,
+                    "Brueckner + M1 core polarization",
+                ),
+                (
+                    "a_brueckner_rpa_znorm_mhz",
+                    levels.a_brueckner_rpa_znorm_mhz,
+                    "Brueckner + M1 core polarization + residue",
+                ),
+            ];
+            let b_reason = "quadrupole operator not implemented";
+            if cli.json {
+                let theory: std::collections::BTreeMap<_, _> =
+                    values.into_iter().map(|(key, value, _)| (key, value)).collect();
+                let mut output = serde_json::json!({
+                    "species": hfs.species,
+                    "state": hfs.state,
+                    "a_mhz": hfs.a_mhz,
+                    "levels_of_theory": theory,
+                    "bohr_weisskopf_rel_shift": levels.bohr_weisskopf_rel_shift,
+                    "rpa_converged": levels.rpa_converged,
+                    "nuclear": hfs.nuclear,
+                    "b_mhz": null,
+                    "b_reason": b_reason,
+                });
+                if let Some(stored) = hfs.stored_measurement {
+                    output["stored"] = serde_json::to_value(stored)?;
+                }
+                println!("{}", serde_json::to_string_pretty(&output)?);
+            } else {
+                println!("Hyperfine {} {}", hfs.species, hfs.state);
+                println!("  A = {:.8} MHz", hfs.a_mhz);
+                for (_, value, description) in values {
+                    println!("  {description:<49} {value:>14.8} MHz");
+                }
+                println!(
+                    "  Bohr-Weisskopf shift  {:+.6}%",
+                    100.0 * levels.bohr_weisskopf_rel_shift
+                );
+                println!(
+                    "  nuclear spin I = {}, μ = {} μ_N ({})",
+                    hfs.nuclear.spin, hfs.nuclear.mu_n, hfs.nuclear.source
+                );
+                if let Some(stored) = hfs.stored_measurement {
+                    println!("  stored measurement  {:.8} MHz ({})", stored.a_mhz, stored.source);
+                }
+                println!("  B unavailable ({b_reason})");
             }
         }
         Commands::Series { species, l, j, s, f, n_min, n_max } => {
@@ -4509,11 +4576,7 @@ fn main() -> Result<()> {
                 df_cfg.n_gauss = 9;
                 df_cfg.l_max = l_eff;
             } else {
-                df_cfg.r_max = *r_max;
-                df_cfg.n_spans = *n_spans;
-                df_cfg.order_k = (*l_max + 3).max(7);
-                df_cfg.n_gauss = df_cfg.order_k + 2;
-                df_cfg.l_max = *l_max;
+                df_cfg.set_command_basis(*r_max, *n_spans, *l_max);
             }
             if *no_breit {
                 df_cfg.breit_mode = BreitMode::None;

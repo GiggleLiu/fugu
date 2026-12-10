@@ -818,7 +818,7 @@
         "li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017"
       ],
       "kind": "sources disagree",
-      "d": -7.180477780730821,
+      "d": -7.16167047919486,
       "class": "literature",
       "reason": "Kumar and Natarajan (2017), Introduction, quote Stevens’s ⁷Li 3S₁/₂ F=2−F=1 interval as “189.36(43) MHz.” Their Measurement section “yields the HFS as 186.19(10) MHz.” The later two-step measurement “is consistent with the more recent measurement,” Bushaw’s lower value.\n\nSettled li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017: Contradicted by independent measurements that agree with one another: Bushaw 2003 and Kumar 2017."
     },

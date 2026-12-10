@@ -7922,7 +7922,7 @@
     "locator": "Supplement Table 1, Na D2 row, nu_CM (printed 508,848.718(16))"
    },
    "origin": null,
-   "note": "uncertainty is the statistical fit uncertainty (Supplement Sec. 1.2); Table 1 'Offset' column prints 276 MHz relative to literature, while the main text says the D1 centre is red-shifted by 43(25) MHz relative to Juncar et al. 1981; the D2 offset 276 MHz and D1 offset -4376 MHz do not match the difference with Steck's values (+1.8 MHz, -43.8 MHz); possible typesetting error"
+   "note": "uncertainty is the statistical fit uncertainty (Supplement Sec. 1.2); Table 1 'Offset' column prints 276 MHz relative to literature, while the main text says the D1 centre is red-shifted by 43(25) MHz relative to Juncar et al. 1981; the D2 offset 276 MHz and D1 offset -4376 MHz do not match the difference with Steck's values (+1.8 MHz, -43.8 MHz); possible typesetting error. sigma is confirmed as the total uncertainty: sigma_total = sqrt(sigma_fit^2 + (1e-5 GHz)^2): the only systematic quantified is the comb/spectrometer frequency uncertainty of 10 kHz, negligible against the 16-25 MHz fit uncertainty. Caveat: Table 1 offsets to literature (276 MHz, -4376 MHz) are inconsistent with the text (43(25) MHz) and no model/baseline systematic is quantified, so the total may be underestimated."
   },
   {
    "id": "na23.transition_frequency.3s1_2-3p1_2.mashburn2026",
@@ -7947,7 +7947,7 @@
     "locator": "Supplement Table 1, Na D1 row, nu_CM (printed 508,333.152(25))"
    },
    "origin": null,
-   "note": "uncertainty is the statistical fit uncertainty (Supplement Sec. 1.2); Table 1 'Offset' column prints -4376 MHz relative to literature, while the main text says the D1 centre is red-shifted by 43(25) MHz relative to Juncar et al. 1981; the D2 offset 276 MHz and D1 offset -4376 MHz do not match the difference with Steck's values (+1.8 MHz, -43.8 MHz); possible typesetting error"
+   "note": "uncertainty is the statistical fit uncertainty (Supplement Sec. 1.2); Table 1 'Offset' column prints -4376 MHz relative to literature, while the main text says the D1 centre is red-shifted by 43(25) MHz relative to Juncar et al. 1981; the D2 offset 276 MHz and D1 offset -4376 MHz do not match the difference with Steck's values (+1.8 MHz, -43.8 MHz); possible typesetting error. sigma is confirmed as the total uncertainty: sigma_total = sqrt(sigma_fit^2 + (1e-5 GHz)^2): the only systematic quantified is the comb/spectrometer frequency uncertainty of 10 kHz, negligible against the 16-25 MHz fit uncertainty. Caveat: Table 1 offsets to literature (276 MHz, -4376 MHz) are inconsistent with the text (43(25) MHz) and no model/baseline systematic is quantified, so the total may be underestimated."
   },
   {
    "id": "na23.hyperfine_splitting.3p1_2f1-3p1_2f2.das2008",

@@ -1,4 +1,4 @@
-2 judged: 0 pass, 0 fail, 2 no answer. 0 shown for information. 94 not yet mapped.
+10 judged: 0 pass, 8 fail, 2 no answer. 0 shown for information. 82 not yet mapped.
 
 ## branching_ratio
 
@@ -9,13 +9,35 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | yb172+.branching_ratio.2d5_2-2s1_2.taylor1997.via_tan2021 | 17 % | 4.00000 | n/a | n/a | n/a | no_answer |  |  |
 | yb174+.branching_ratio.2p1_2-2d3_2.olmschenk2007 | 0.00501 | 0.000150000 | n/a | n/a | n/a | no_answer |  |  |
 
+## hyperfine_constant
+
+N = 2, median r = 53352.9, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb171+.hyperfine_constant.2d5_2.a.roberts1999.via_tan2021 | -63.6 MHz | 0.700000 | -169.922 | -106.322 | 151.889 | fail |  |  |
+| yb171+.hyperfine_constant.2d5_2.a.tan2021 | -63.368 MHz | 0.00100000 | -169.922 | -106.554 | 106554 | fail |  |  |
+
+## hyperfine_splitting
+
+N = 6, median r = 2.52083e10, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb171+.hyperfine_splitting.2s1_2.fisk1995.via_han2023 | 12642812118466 mHz | 2.00000 | 1.26115e13 | -3.12931e10 | 1.56465e10 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.han2023 | 12642812118468.9 mHz | 0.800000 | 1.26115e13 | -3.12931e10 | 3.91163e10 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.phoonthong2014.via_han2023 | 12642812118468.2 mHz | 0.400000 | 1.26115e13 | -3.12931e10 | 7.82327e10 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.sellars1995.via_han2023 | 12642812118468 mHz | 16.0000 | 1.26115e13 | -3.12931e10 | 1.95582e9 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.tamm1995.via_han2023 | 12642812118471 mHz | 9.00000 | 1.26115e13 | -3.12931e10 | 3.47701e9 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.warrington2002.via_han2023 | 12642812118468.5 mHz | 0.900000 | 1.26115e13 | -3.12931e10 | 3.47701e10 | fail |  |  |
+
 ## Coverage
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
 | --- | ---: | ---: | ---: | --- |
 | branching_ratio | 7 | 2 | 0 |  |
-| hyperfine_constant | 2 | 0 | 0 | No resolved electronic hyperfine A or B constants in the CLI outputs |
-| hyperfine_splitting | 14 | 0 | 1 |  |
+| hyperfine_constant | 2 | 2 | 0 |  |
+| hyperfine_splitting | 14 | 6 | 1 | 6 rows |
 | isotope_shift | 14 | 0 | 0 |  |
 | lifetime | 7 | 0 | 0 |  |
 | linewidth | 1 | 0 | 0 |  |
@@ -32,6 +54,15 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 ## Skip reasons
 
 - `yb171+.hyperfine_splitting.760nm_upper.diepeveen2024`. Diepeveen et al. (arXiv:2408.07380v1, Sec. III D) labels 8877(10) MHz as 3[3/2]3/2. Table II gives 394424969 and 394433848 MHz from the same lower F at 760 nm, a difference of 8879 MHz for 1[3/2]3/2. The 411 nm 3[3/2]3/2 lines differ by 3652 MHz. Fugu has no corresponding core-excited hyperfine state.
+
+## Why rows are unavailable
+
+- `yb171+.hyperfine_splitting.1_5_2_5_2.diepeveen2024`. State '1[5/2]5/2' needs an unambiguous fine-structure J and no resolved F
+- `yb171+.hyperfine_splitting.2d3_2.f1_f2.tamm2014`. Hyperfine intervals with J above 1/2 require the quadrupole operator
+- `yb171+.hyperfine_splitting.2d5_2.tan2021`. Hyperfine intervals with J above 1/2 require the quadrupole operator
+- `yb171+.hyperfine_splitting.3_1_2_3_2.diepeveen2024`. State '3[1/2]3/2' needs an unambiguous fine-structure J and no resolved F
+- `yb171+.hyperfine_splitting.3_3_2_3_2.diepeveen2024`. State '3[3/2]3/2' needs an unambiguous fine-structure J and no resolved F
+- `yb171+.hyperfine_splitting.3d_3_2_1_2.olmschenk2007`. State '3D[3/2]1/2' needs an unambiguous fine-structure J and no resolved F
 
 ## No answer reasons
 

@@ -1,4 +1,4 @@
-8 judged: 1 pass, 7 fail, 0 no answer. 0 shown for information. 27 not yet mapped.
+8 judged: 1 pass, 7 fail, 0 no answer. 0 shown for information. 23 not yet mapped.
 
 ## radiative_lifetime
 
@@ -27,8 +27,8 @@ N = 7, median r = 4184.04, within 1: 0, within 3: 0, within 10: 0.
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
 | --- | ---: | ---: | ---: | --- |
 | g_factor | 1 | 0 | 0 |  |
-| hyperfine_constant | 3 | 0 | 0 |  |
-| hyperfine_splitting | 1 | 0 | 0 |  |
+| hyperfine_constant | 3 | 0 | 0 | 3 rows |
+| hyperfine_splitting | 1 | 0 | 0 | 1 row |
 | isotope_shift | 3 | 0 | 0 |  |
 | lifetime | 4 | 1 | 0 |  |
 | linewidth | 3 | 0 | 0 |  |
@@ -37,3 +37,10 @@ N = 7, median r = 4184.04, within 1: 0, within 3: 0, within 10: 0.
 
 ## Skip reasons
 
+
+## Why rows are unavailable
+
+- `mg25+.hyperfine_constant.2s1_2.a.brewer2019`. Isotope '25Mg+' is outside the fugu catalog
+- `mg25+.hyperfine_constant.2s1_2.a.itano1981.via_brewer2019`. Isotope '25Mg+' is outside the fugu catalog
+- `mg25+.hyperfine_constant.2s1_2.a.xu2017.via_brewer2019`. Isotope '25Mg+' is outside the fugu catalog
+- `mg25+.hyperfine_splitting.2s1_2.brewer2019`. Isotope '25Mg+' is outside the fugu catalog

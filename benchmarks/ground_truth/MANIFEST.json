@@ -22,7 +22,7 @@
    "rows": 146
   },
   "Cs.json": {
-   "sha256": "ecefa149647e0398543bdccc8b578b60c641c28a8b92e9677d1fc6740b474b46",
+   "sha256": "85239a3a4fdf0e81d4bd2de0535817017fea6dc7fc750e5631beabfc0b10636a",
    "rows": 670
   },
   "Fr.json": {
@@ -34,15 +34,15 @@
    "rows": 48
   },
   "K.json": {
-   "sha256": "a7ebf88f44f43046fb019f2843970f668ad6bc4580ee5548a92444888d36448f",
+   "sha256": "f1b09df1c545e1c147537e96c4128f0967dc1c4ef20cbb2f3c9f6a82d49390e2",
    "rows": 342
   },
   "Li.json": {
-   "sha256": "f784c404f2f1e8b3bebee634d151a7e032076be9be26dd9082264efab625bc14",
+   "sha256": "001372f5e618a6199a7be18e13128af79e19d2a14fb82588e046f3e04df17bd0",
    "rows": 246
   },
   "Mg+.json": {
-   "sha256": "c8ed468f4b99a8a0f1808e811f36b52e8f5d0cb5891c791f2cfd0ac153a960c8",
+   "sha256": "fdc7b260eab767f2552acada188f792ff9be0688006e0ba50b3ed1590efd654f",
    "rows": 41
   },
   "Mg.json": {
@@ -50,11 +50,11 @@
    "rows": 156
   },
   "Na.json": {
-   "sha256": "8a6fd931d78a4f77b454ad9b921103eace39a87c15684ae5bddd204af186bbb2",
+   "sha256": "6a8ecd3d5a256affbd0a049d93dc240fa6e81d5650d9386b6b288edc657dd395",
    "rows": 343
   },
   "Rb.json": {
-   "sha256": "d45d32cba4f73b03e33cd5dbc275d809c76a5a97a8077095c3860e323a8297da",
+   "sha256": "91007da46f1a9b2b9dea4e6f482972a10aaecb3a0fd8049b76f797ff8a94a705",
    "rows": 795
   },
   "Sr+.json": {
@@ -62,15 +62,15 @@
    "rows": 127
   },
   "Sr.json": {
-   "sha256": "8fd4f71cb7c53ff2f08c480b89df6e7acf714c079bea5c3731e89c301c9c0a89",
+   "sha256": "879fd60cbaa49204bbb74a4952e7ab6d9597d1021c9156b65f5727cbd8f21bec",
    "rows": 919
   },
   "Yb+.json": {
-   "sha256": "c69d67e7a2a4dad9440acd09f2e727adef23eef9257188e5da44828c9042ecba",
+   "sha256": "2f8e6fbed5545139ad2b5ebc25fe7a62f08cd5781cad56267ce334214ae9e499",
    "rows": 102
   },
   "Yb.json": {
-   "sha256": "35f97a3b3d1214498d70c53407570ec1a31146bb3b6ef549a19cf7a81ba5e678",
+   "sha256": "ace8f0fb3bcb3dc22d686e33145e9c76215ef4c7a00810a383843aaacdbf228f",
    "rows": 1205
   }
  }

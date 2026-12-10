@@ -12,6 +12,7 @@ The database is frozen. MANIFEST.json stores the SHA-256 of every element file, 
 check fails when a file no longer matches it. `--freeze` rewrites the manifest and is run
 only after a correction has been recorded in ERRATA.md.
 """
+from decimal import Decimal
 import hashlib
 import json
 import pathlib
@@ -84,7 +85,16 @@ def close(a, b, rel=1e-12):
     return abs(a - b) <= rel * max(abs(a), abs(b), 1e-300)
 
 
-def check_file(path):
+def load_total_uncertainties(here):
+    totals = {}
+    for path in sorted((here / "errata").glob("*.json")):
+        totals.update(json.loads(path.read_text(), parse_float=Decimal).get("new_sigma", {}))
+    return totals
+
+
+def check_file(path, totals=None):
+    if totals is None:
+        totals = load_total_uncertainties(path.parent)
     doc = json.loads(path.read_text())
     errors, unparsed, seen = [], [], set()
     for row in doc["rows"]:
@@ -110,6 +120,14 @@ def check_file(path):
         ten_unit = re.findall(r"(?<![\d.])10\^\(?(-?\d+)\)?(?![\d.])", (row["unit"] or "").replace("\u2212", "-"))
         if ten_printed and ten_printed[-1:] != ten_unit[:1]:
             errors.append(f"{rid}: unit {row['unit']!r} but printed {row['printed']!r}")
+        # The printed row still contains the independently read statistical part.
+        sigma = row["sigma"]
+        if rid in totals:
+            erratum = totals[rid]
+            total = float(format(erratum["new_sigma"], ".3g"))
+            if sigma != total:
+                errors.append(f"{rid}: sigma {sigma} but the erratum gives {total}")
+            sigma = float(erratum["old_sigma"])
         parsed = parse_printed(row["printed"])
         if parsed is None:
             unparsed.append(rid)
@@ -118,13 +136,13 @@ def check_file(path):
         if not close(pv, float(row["value"])):
             errors.append(f"{rid}: value {row['value']} but printed {row['printed']!r}")
         # A quadrature sum is stored to four significant digits.
-        if ps is not None and (row["sigma"] is None or not close(ps, row["sigma"], 1e-3)):
-            errors.append(f"{rid}: sigma {row['sigma']} but printed {row['printed']!r}")
-        if ps is None and row["sigma"] is not None:
+        if ps is not None and (sigma is None or not close(ps, sigma, 1e-3)):
+            errors.append(f"{rid}: sigma {sigma} but printed {row['printed']!r}")
+        if ps is None and sigma is not None:
             # The uncertainty is printed apart from the number. Its second reading is sigma_printed.
             apart = parse_printed(re.sub(r"^\s*(\u00b1|\+-)\s*", "", row.get("sigma_printed") or ""))
-            if apart is None or not close(apart[0], row["sigma"]):
-                errors.append(f"{rid}: sigma {row['sigma']} has no matching second reading "
+            if apart is None or not close(apart[0], sigma):
+                errors.append(f"{rid}: sigma {sigma} has no matching second reading "
                               f"(printed {row['printed']!r}, sigma_printed {row.get('sigma_printed')!r})")
     return doc, errors, unparsed
 
@@ -145,9 +163,9 @@ def check_v2(row):
     return errors
 
 
-def can_judge(row):
+def can_judge(row, exclusions=()):
     """A row may judge a calculation only if it is a measurement, or follows from measurements alone, and has an error bar."""
-    if row.get("sigma") is None:
+    if row.get("sigma") is None or row.get("id") in exclusions:
         return False
     return row.get("kind") == "measured" or (row.get("kind") == "derived" and row.get("theory_input") is False)
 
@@ -185,11 +203,11 @@ def check_manifest(here, files):
     return errors
 
 
-def check_rows(files):
+def check_rows(files, exclusions, totals):
     """Print the row checks for each file. Return True if any file has an error."""
     failed = False
     for path in files:
-        doc, errors, unparsed = check_file(path)
+        doc, errors, unparsed = check_file(path, totals)
         if doc.get("schema_version") != 2:
             errors.append(f"schema_version is {doc.get('schema_version')!r}, expected 2")
         for row in doc["rows"]:
@@ -197,7 +215,7 @@ def check_rows(files):
         kinds = {}
         for row in doc["rows"]:
             kinds[row.get("kind")] = kinds.get(row.get("kind"), 0) + 1
-        judges = sum(1 for row in doc["rows"] if can_judge(row))
+        judges = sum(1 for row in doc["rows"] if can_judge(row, exclusions))
         print(f"{path.name}: {len(doc['rows'])} rows {kinds}; {judges} can judge; {len(errors)} errors; "
               f"{len(unparsed)} printed strings without a leading number")
         for rid in unparsed:
@@ -210,17 +228,21 @@ def check_rows(files):
 
 def main(argv):
     here = pathlib.Path(__file__).parent
+    partial = json.loads((here / "partial_uncertainty.json").read_text())
+    disputed = json.loads((here / "known_disagreements.json").read_text())["cannot_judge"]
+    exclusions = partial.keys() | disputed.keys()
+    totals = load_total_uncertainties(here)
     if argv[:1] == ["--freeze"]:
         if len(argv) != 2 or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", argv[1]):
             print("usage: validate.py --freeze YYYY-MM-DD")
             return 2
-        if check_rows(element_files(here)):
+        if check_rows(element_files(here), exclusions, totals):
             print("not frozen: fix the errors above first")
             return 1
         write_manifest(here, argv[1])
         return 0
     files = [pathlib.Path(a) for a in argv] or element_files(here)
-    failed = check_rows(files)
+    failed = check_rows(files, exclusions, totals)
     if not argv:
         errors = check_manifest(here, files)
         for e in errors:

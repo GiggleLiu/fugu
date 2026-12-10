@@ -18530,7 +18530,7 @@
     "5s5p 1P1"
    ],
    "value": 5.211,
-   "sigma": 0.002,
+   "sigma": 0.0132,
    "unit": "ns",
    "printed": "5.211 ns",
    "sigma_printed": "0.002 ns (Sec. V text: fitting uncertainty of the zero-density extrapolation, stated apart from the value; recorded by reader 2 in a comment)",
@@ -18544,7 +18544,7 @@
     "locator": "Sec. V, Fig. 5 caption: extrapolated lifetime 5.211 ns for zero Sr density, fitting uncertainty 0.002 ns"
    },
    "origin": null,
-   "note": "Fit-only uncertainty; the paper's final result is 5.216 ns (correction 0.096%). The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept."
+   "note": "Fit-only uncertainty; the paper's final result is 5.216 ns (correction 0.096%). The two readers labelled this row 'derived' and 'measured'; the more cautious label is kept. sigma is the total uncertainty (quadrature): sigma_total = sqrt(0.002^2 + (0.0025*5.211)^2) ns = 0.0132 ns; the paper gives a total systematic of 0.25% (TAC nonlinearity 0.2, radiation trapping 0.096, magnetic field 0.004) for the final 5.216 ns; the statistical part alone is 0.002."
   },
   {
    "id": "sr.level_energy.5s5f_3f2.nist2010",

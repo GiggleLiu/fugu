@@ -2213,7 +2213,7 @@
     "3S1/2 F=2"
    ],
    "value": 186.19,
-   "sigma": 0.1,
+   "sigma": 0.105,
    "unit": "MHz",
    "printed": "186.19(10) MHz",
    "sigma_printed": null,
@@ -2227,7 +2227,7 @@
     "locator": "Introduction and 'Measurement' section: 'yields the HFS as 186.19(10) MHz'"
    },
    "origin": null,
-   "note": "uncertainty is the curve-fit (statistical) error only; total error budget given for A (52 kHz)"
+   "note": "uncertainty is the curve-fit (statistical) error only; total error budget given for A (52 kHz). sigma is the total uncertainty (stated total): Error budget in A: fit 50, Doppler 10, AC Stark 5, Zeeman 10, radiation pressure 5, collisions 1, AOM 0.3 kHz, total 52.45 kHz; the interval is 2A, so sigma = 2*52.45 kHz = 0.105 MHz; the statistical part alone is 0.1."
   },
   {
    "id": "li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017",

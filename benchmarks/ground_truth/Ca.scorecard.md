@@ -1,4 +1,4 @@
-7 judged: 1 pass, 6 fail, 0 no answer. 2 shown for information. 76 not yet mapped.
+12 judged: 2 pass, 10 fail, 0 no answer. 2 shown for information. 61 not yet mapped.
 
 ## c6
 
@@ -11,10 +11,15 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## radiative_lifetime
 
-N = 1, median r = 1.80118, within 1: 0, within 3: 1, within 10: 1.
+N = 6, median r = 10.8530, within 1: 1, within 3: 2, within 10: 2.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ca.lifetime.4s4d_3d1.jonsson1984 | 13 ns | 0.500000 | 18.3976 | 5.39757 | 10.7951 | fail |  |  |
+| ca.lifetime.4s4d_3d2.jonsson1984 | 13 ns | 0.500000 | 18.4555 | 5.45545 | 10.9109 | fail |  |  |
+| ca.lifetime.4s4d_3d3.jonsson1984 | 13 ns | 0.500000 | 18.5876 | 5.58758 | 11.1752 | fail |  |  |
+| ca.lifetime.4s4p_1p1.salumbides2011_mean | 4.6 ns | 0.140000 | 4.58543 | -0.0145669 | 0.104049 | pass |  |  |
+| ca.lifetime.4s8s_3s1.hansen1983 | 118.3 ns | 6.30000 | 200.012 | 81.7123 | 12.9702 | fail |  |  |
 | ca40.lifetime.4s4p_1p1.zinner2000 | 4.535 ns | 0.0280000 | 4.58543 | 0.0504331 | 1.80118 | pass | n/a | n/a |
 
 ## transition_frequency
@@ -37,11 +42,11 @@ N = 6, median r = 291849, within 1: 0, within 3: 0, within 10: 0.
 | c3 | 1 | 0 | 0 |  |
 | c6 | 2 | 2 | 0 |  |
 | decay_rate | 1 | 0 | 0 |  |
-| hyperfine_constant | 10 | 0 | 0 |  |
+| hyperfine_constant | 10 | 0 | 0 | 10 rows |
 | ionization_energy | 4 | 0 | 0 |  |
 | isotope_shift | 15 | 0 | 0 |  |
 | level_energy | 35 | 0 | 0 |  |
-| lifetime | 17 | 1 | 0 |  |
+| lifetime | 17 | 6 | 0 |  |
 | linewidth | 2 | 0 | 0 |  |
 | magic_wavelength | 3 | 0 | 0 |  |
 | other:ac_stark_coefficient | 1 | 0 | 0 |  |
@@ -56,3 +61,16 @@ N = 6, median r = 291849, within 1: 0, within 3: 0, within 10: 0.
 
 ## Skip reasons
 
+
+## Why rows are unavailable
+
+- `ca43.hyperfine_constant.3d4s_1d2_a.tang2025`. Isotope '43Ca' is outside the fugu catalog
+- `ca43.hyperfine_constant.3d4s_1d2_b.tang2025`. Isotope '43Ca' is outside the fugu catalog
+- `ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998`. Isotope '43Ca' is outside the fugu catalog
+- `ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998`. Isotope '43Ca' is outside the fugu catalog
+- `ca43.hyperfine_constant.4s4p_3p1_a.tang2025`. Isotope '43Ca' is outside the fugu catalog
+- `ca43.hyperfine_constant.4s4p_3p1_b.tang2025`. Isotope '43Ca' is outside the fugu catalog
+- `ca43.hyperfine_constant.4s4p_3p2_a.tang2025`. Isotope '43Ca' is outside the fugu catalog
+- `ca43.hyperfine_constant.4s4p_3p2_b.tang2025`. Isotope '43Ca' is outside the fugu catalog
+- `ca43.hyperfine_constant.4s5p_1p1_a.mortensen2004`. Isotope '43Ca' is outside the fugu catalog
+- `ca43.hyperfine_constant.4s5p_1p1_b.mortensen2004`. Isotope '43Ca' is outside the fugu catalog

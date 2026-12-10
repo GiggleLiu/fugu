@@ -8794,7 +8794,7 @@
     "locator": "Sec. IV, zero crossing of differential light shift; Sec. I"
    },
    "origin": null,
-   "note": "statistical uncertainty; corresponds to the printed zero crossing 281885(1) GHz"
+   "note": "statistical uncertainty; corresponds to the printed zero crossing 281885(1) GHz. sigma is confirmed as the total uncertainty: Paper bounds any systematic shift of the 5s-18s transition at <100 kHz (vdW shift <150 Hz, no density dependence seen); 100 kHz at 281885 GHz is 3.8e-7 nm. sigma_total = sqrt(0.004^2 + (3.8e-7)^2) nm = 0.004 nm, unchanged."
   },
   {
    "id": "rb87.magic_wavelength.5s-18s.goldschmidt2015-theory",
@@ -10502,7 +10502,7 @@
     "5P1/2"
    ],
    "value": 816.680,
-   "sigma": 0.02,
+   "sigma": 0.038,
    "unit": "MHz",
    "printed": "816.680 +- 0.020 MHz",
    "sigma_printed": null,
@@ -10516,7 +10516,7 @@
     "locator": "Sec. III, 'value of the interval as 816.680 +/- 0.020 MHz'"
    },
    "origin": null,
-   "note": "uncertainty here is from the curve fit; the paper then quotes A = 408.340 +/- 0.010 MHz and, after the error budget, +/- 0.019 MHz"
+   "note": "uncertainty here is from the curve fit; the paper then quotes A = 408.340 +/- 0.010 MHz and, after the error budget, +/- 0.019 MHz. sigma is the total uncertainty (stated total): 87Rb: paper total for A is 19 kHz and the interval is 2A, so sigma = 2*0.019 = 0.038 MHz. 85Rb: total for A is 26 kHz and the interval is 3A (361.53 = 3*120.510), so sigma = 3*0.026 = 0.078 MHz; the statistical part alone is 0.02."
   },
   {
    "id": "rb87.hyperfine_constant.5p1_2.datar2017",
@@ -10550,7 +10550,7 @@
     "5P1/2 F=2 - F=3"
    ],
    "value": 361.53,
-   "sigma": 0.06,
+   "sigma": 0.078,
    "unit": "MHz",
    "printed": "361.53 +- 0.06 MHz",
    "sigma_printed": null,
@@ -10564,7 +10564,7 @@
     "locator": "Sec. IV, 'zero crossing of 361.53 +/- 0.06 MHz'"
    },
    "origin": null,
-   "note": "statistical (fit) uncertainty only"
+   "note": "statistical (fit) uncertainty only. sigma is the total uncertainty (stated total): 87Rb: paper total for A is 19 kHz and the interval is 2A, so sigma = 2*0.019 = 0.038 MHz. 85Rb: total for A is 26 kHz and the interval is 3A (361.53 = 3*120.510), so sigma = 3*0.026 = 0.078 MHz; the statistical part alone is 0.06."
   },
   {
    "id": "rb85.hyperfine_constant.5p1_2.datar2017",
@@ -10722,7 +10722,7 @@
     "5P1/2 F'=2"
    ],
    "value": 377105205.093,
-   "sigma": 0.018,
+   "sigma": 0.035,
    "unit": "MHz",
    "printed": "377 105 205.093(18) MHz",
    "sigma_printed": null,
@@ -10736,7 +10736,7 @@
     "locator": "Table I, measurement 6"
    },
    "origin": null,
-   "note": "statistical uncertainty; preprint value"
+   "note": "statistical uncertainty; preprint value. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + 0.030 MHz^2); 30 kHz systematic applies to each individual frequency; the statistical part alone is 0.018."
   },
   {
    "id": "rb85.transition_frequency.5s1_2f3-5p1_2f3.banerjee2002",
@@ -10747,7 +10747,7 @@
     "5P1/2 F'=3"
    ],
    "value": 377106271.606,
-   "sigma": 0.013,
+   "sigma": 0.0327,
    "unit": "MHz",
    "printed": "377 106 271.606(13) MHz",
    "sigma_printed": null,
@@ -10761,7 +10761,7 @@
     "locator": "Table I, measurement 1"
    },
    "origin": null,
-   "note": "statistical uncertainty; measurement 2 of the same line gives 377 106 271.560(21) MHz; Barwood et al. reported 377 106 271.6 MHz (error 0.4 MHz)"
+   "note": "statistical uncertainty; measurement 2 of the same line gives 377 106 271.560(21) MHz; Barwood et al. reported 377 106 271.6 MHz (error 0.4 MHz). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + 0.030 MHz^2); 30 kHz systematic applies to each individual frequency; the statistical part alone is 0.013."
   },
   {
    "id": "rb.isotope_shift.5s1_2-5p1_2.banerjee2002",
@@ -16451,7 +16451,7 @@
     "20S1/2 (F=2)"
    ],
    "value": 7782,
-   "sigma": 4,
+   "sigma": 57.1,
    "unit": "kHz",
    "printed": "7 782 kHz",
    "sigma_printed": "4 kHz (same table row, column sigma_fit)",
@@ -16465,7 +16465,7 @@
     "locator": "Table I, row n=20, columns nu_hfs and sigma_fit"
    },
    "origin": null,
-   "note": "sigma is the fit standard error; additional asymmetric piezo-nonlinearity error +57/-17 kHz printed separately"
+   "note": "sigma is the fit standard error; additional asymmetric piezo-nonlinearity error +57/-17 kHz printed separately. sigma is the total uncertainty (quadrature): Table I lists sigma_fit and an asymmetric piezo-nonlinearity error sigma_piezo (kHz). sigma_total = sqrt(sigma_fit^2 + max(|+up|,|-down|)^2) (symmetrised, conservative); the paper calls the piezo nonlinearity \"the biggest uncertainty identified in the frequency calibration\" and uses it for the plotted error bars; the statistical part alone is 4."
   },
   {
    "id": "rb87.hyperfine_splitting.21s1_2.tauschinsky2013",
@@ -16476,7 +16476,7 @@
     "21S1/2 (F=2)"
    ],
    "value": 6497,
-   "sigma": 3,
+   "sigma": 40.1,
    "unit": "kHz",
    "printed": "6 497 kHz",
    "sigma_printed": "3 kHz (same table row, column sigma_fit)",
@@ -16490,7 +16490,7 @@
     "locator": "Table I, row n=21, columns nu_hfs and sigma_fit"
    },
    "origin": null,
-   "note": "sigma is the fit standard error; additional asymmetric piezo-nonlinearity error +40/-20 kHz printed separately"
+   "note": "sigma is the fit standard error; additional asymmetric piezo-nonlinearity error +40/-20 kHz printed separately. sigma is the total uncertainty (quadrature): Table I lists sigma_fit and an asymmetric piezo-nonlinearity error sigma_piezo (kHz). sigma_total = sqrt(sigma_fit^2 + max(|+up|,|-down|)^2) (symmetrised, conservative); the paper calls the piezo nonlinearity \"the biggest uncertainty identified in the frequency calibration\" and uses it for the plotted error bars; the statistical part alone is 3."
   },
   {
    "id": "rb87.hyperfine_splitting.22s1_2.tauschinsky2013",
@@ -16501,7 +16501,7 @@
     "22S1/2 (F=2)"
    ],
    "value": 5442,
-   "sigma": 5,
+   "sigma": 61.2,
    "unit": "kHz",
    "printed": "5 442 kHz",
    "sigma_printed": "5 kHz (same table row, column sigma_fit)",
@@ -16515,7 +16515,7 @@
     "locator": "Table I, row n=22, columns nu_hfs and sigma_fit"
    },
    "origin": null,
-   "note": "sigma is the fit standard error; additional asymmetric piezo-nonlinearity error +22/-61 kHz printed separately"
+   "note": "sigma is the fit standard error; additional asymmetric piezo-nonlinearity error +22/-61 kHz printed separately. sigma is the total uncertainty (quadrature): Table I lists sigma_fit and an asymmetric piezo-nonlinearity error sigma_piezo (kHz). sigma_total = sqrt(sigma_fit^2 + max(|+up|,|-down|)^2) (symmetrised, conservative); the paper calls the piezo nonlinearity \"the biggest uncertainty identified in the frequency calibration\" and uses it for the plotted error bars; the statistical part alone is 5."
   },
   {
    "id": "rb87.hyperfine_splitting.23s1_2.tauschinsky2013",
@@ -16526,7 +16526,7 @@
     "23S1/2 (F=2)"
    ],
    "value": 4780,
-   "sigma": 7,
+   "sigma": 106,
    "unit": "kHz",
    "printed": "4 780 kHz",
    "sigma_printed": "7 kHz (same table row, column sigma_fit)",
@@ -16540,7 +16540,7 @@
     "locator": "Table I, row n=23, columns nu_hfs and sigma_fit"
    },
    "origin": null,
-   "note": "sigma is the fit standard error; additional asymmetric piezo-nonlinearity error +45/-106 kHz printed separately"
+   "note": "sigma is the fit standard error; additional asymmetric piezo-nonlinearity error +45/-106 kHz printed separately. sigma is the total uncertainty (quadrature): Table I lists sigma_fit and an asymmetric piezo-nonlinearity error sigma_piezo (kHz). sigma_total = sqrt(sigma_fit^2 + max(|+up|,|-down|)^2) (symmetrised, conservative); the paper calls the piezo nonlinearity \"the biggest uncertainty identified in the frequency calibration\" and uses it for the plotted error bars; the statistical part alone is 7."
   },
   {
    "id": "rb87.hyperfine_splitting.24s1_2.tauschinsky2013",
@@ -16551,7 +16551,7 @@
     "24S1/2 (F=2)"
    ],
    "value": 4229,
-   "sigma": 9,
+   "sigma": 281,
    "unit": "kHz",
    "printed": "4 229 kHz",
    "sigma_printed": "9 kHz (same table row, column sigma_fit)",
@@ -16565,7 +16565,7 @@
     "locator": "Table I, row n=24, columns nu_hfs and sigma_fit"
    },
    "origin": null,
-   "note": "sigma is the fit standard error; additional asymmetric piezo-nonlinearity error +47/-281 kHz printed separately"
+   "note": "sigma is the fit standard error; additional asymmetric piezo-nonlinearity error +47/-281 kHz printed separately. sigma is the total uncertainty (quadrature): Table I lists sigma_fit and an asymmetric piezo-nonlinearity error sigma_piezo (kHz). sigma_total = sqrt(sigma_fit^2 + max(|+up|,|-down|)^2) (symmetrised, conservative); the paper calls the piezo nonlinearity \"the biggest uncertainty identified in the frequency calibration\" and uses it for the plotted error bars; the statistical part alone is 9."
   },
   {
    "id": "rb87.other.hfs_scaling.ns1_2.tauschinsky2013",
@@ -18215,7 +18215,7 @@
     "30S1/2"
    ],
    "value": 14.3,
-   "sigma": 0.6,
+   "sigma": 1.17,
    "unit": "µs",
    "printed": "14.3(6) us",
    "sigma_printed": null,
@@ -18229,7 +18229,7 @@
     "locator": "Sec. III text and Fig. 4 legend"
    },
    "origin": null,
-   "note": "additional common systematic uncertainty ±1.0 us not included in sigma"
+   "note": "additional common systematic uncertainty ±1.0 us not included in sigma. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_fit^2 + 1.0 us^2) (common systematic error for absolute uncertainty). Caveat: the two t300/t20 tof12 rows are not single-atom lifetimes (ionising collisions); the temperature-dependent systematics (BBR, detection volume) discussed in Sec. IV are not quantified; the statistical part alone is 0.6."
   },
   {
    "id": "rb87.lifetime.30s1_2.t135.mack2015",
@@ -18239,7 +18239,7 @@
     "30S1/2"
    ],
    "value": 15.4,
-   "sigma": 0.4,
+   "sigma": 1.08,
    "unit": "µs",
    "printed": "15.4(4) us",
    "sigma_printed": null,
@@ -18253,7 +18253,7 @@
     "locator": "Fig. 4 legend"
    },
    "origin": null,
-   "note": "additional common systematic uncertainty ±1.0 us not included in sigma"
+   "note": "additional common systematic uncertainty ±1.0 us not included in sigma. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_fit^2 + 1.0 us^2) (common systematic error for absolute uncertainty). Caveat: the two t300/t20 tof12 rows are not single-atom lifetimes (ionising collisions); the temperature-dependent systematics (BBR, detection volume) discussed in Sec. IV are not quantified; the statistical part alone is 0.4."
   },
   {
    "id": "rb87.lifetime.30s1_2.t100.mack2015",
@@ -18263,7 +18263,7 @@
     "30S1/2"
    ],
    "value": 17.4,
-   "sigma": 1.4,
+   "sigma": 1.72,
    "unit": "µs",
    "printed": "17.4(14) us",
    "sigma_printed": null,
@@ -18277,7 +18277,7 @@
     "locator": "Fig. 4 legend"
    },
    "origin": null,
-   "note": "additional common systematic uncertainty ±1.0 us not included in sigma"
+   "note": "additional common systematic uncertainty ±1.0 us not included in sigma. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_fit^2 + 1.0 us^2) (common systematic error for absolute uncertainty). Caveat: the two t300/t20 tof12 rows are not single-atom lifetimes (ionising collisions); the temperature-dependent systematics (BBR, detection volume) discussed in Sec. IV are not quantified; the statistical part alone is 1.4."
   },
   {
    "id": "rb87.lifetime.30s1_2.t20.mack2015",
@@ -18287,7 +18287,7 @@
     "30S1/2"
    ],
    "value": 17.0,
-   "sigma": 0.8,
+   "sigma": 1.28,
    "unit": "µs",
    "printed": "17.0(8) us",
    "sigma_printed": null,
@@ -18301,7 +18301,7 @@
     "locator": "Sec. III text"
    },
    "origin": null,
-   "note": "additional common systematic uncertainty ±1.0 us not included in sigma; Fig. 4 legend prints 17.0(9) us for the same measurement"
+   "note": "additional common systematic uncertainty ±1.0 us not included in sigma; Fig. 4 legend prints 17.0(9) us for the same measurement. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_fit^2 + 1.0 us^2) (common systematic error for absolute uncertainty). Caveat: the two t300/t20 tof12 rows are not single-atom lifetimes (ionising collisions); the temperature-dependent systematics (BBR, detection volume) discussed in Sec. IV are not quantified; the statistical part alone is 0.8."
   },
   {
    "id": "rb87.lifetime.30s1_2.t300.tof12.mack2015",
@@ -18311,7 +18311,7 @@
     "30S1/2"
    ],
    "value": 14.1,
-   "sigma": 1.4,
+   "sigma": 1.72,
    "unit": "µs",
    "printed": "14.1(14) us",
    "sigma_printed": null,
@@ -18325,7 +18325,7 @@
     "locator": "Sec. III text"
    },
    "origin": null,
-   "note": "additional common systematic uncertainty ±1.0 us not included in sigma"
+   "note": "additional common systematic uncertainty ±1.0 us not included in sigma. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_fit^2 + 1.0 us^2) (common systematic error for absolute uncertainty). Caveat: the two t300/t20 tof12 rows are not single-atom lifetimes (ionising collisions); the temperature-dependent systematics (BBR, detection volume) discussed in Sec. IV are not quantified; the statistical part alone is 1.4."
   },
   {
    "id": "rb87.lifetime.30s1_2.t20.tof12.mack2015",
@@ -18335,7 +18335,7 @@
     "30S1/2"
    ],
    "value": 16.0,
-   "sigma": 0.7,
+   "sigma": 1.22,
    "unit": "µs",
    "printed": "16.0(7) us",
    "sigma_printed": null,
@@ -18349,7 +18349,7 @@
     "locator": "Sec. III text"
    },
    "origin": null,
-   "note": "additional common systematic uncertainty ±1.0 us not included in sigma"
+   "note": "additional common systematic uncertainty ±1.0 us not included in sigma. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_fit^2 + 1.0 us^2) (common systematic error for absolute uncertainty). Caveat: the two t300/t20 tof12 rows are not single-atom lifetimes (ionising collisions); the temperature-dependent systematics (BBR, detection volume) discussed in Sec. IV are not quantified; the statistical part alone is 0.7."
   },
   {
    "id": "rb87.lifetime.38d5_2.t160.mack2015",
@@ -18359,7 +18359,7 @@
     "38D5/2"
    ],
    "value": 13,
-   "sigma": 4,
+   "sigma": 4.12,
    "unit": "µs",
    "printed": "13(4) us",
    "sigma_printed": null,
@@ -18373,7 +18373,7 @@
     "locator": "Sec. III text"
    },
    "origin": null,
-   "note": "additional common systematic uncertainty ±1.0 us not included in sigma; reduced by interaction-induced ionizing collisions (attractive vdW); not a single-atom lifetime"
+   "note": "additional common systematic uncertainty ±1.0 us not included in sigma; reduced by interaction-induced ionizing collisions (attractive vdW); not a single-atom lifetime. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_fit^2 + 1.0 us^2) (common systematic error for absolute uncertainty). Caveat: the two t300/t20 tof12 rows are not single-atom lifetimes (ionising collisions); the temperature-dependent systematics (BBR, detection volume) discussed in Sec. IV are not quantified; the statistical part alone is 4."
   },
   {
    "id": "rb87.lifetime.38d5_2.t20.mack2015",
@@ -18383,7 +18383,7 @@
     "38D5/2"
    ],
    "value": 19,
-   "sigma": 3,
+   "sigma": 3.16,
    "unit": "µs",
    "printed": "19(3) us",
    "sigma_printed": null,
@@ -18397,7 +18397,7 @@
     "locator": "Sec. III text"
    },
    "origin": null,
-   "note": "additional common systematic uncertainty ±1.0 us not included in sigma; reduced by interaction-induced ionizing collisions (attractive vdW); not a single-atom lifetime"
+   "note": "additional common systematic uncertainty ±1.0 us not included in sigma; reduced by interaction-induced ionizing collisions (attractive vdW); not a single-atom lifetime. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_fit^2 + 1.0 us^2) (common systematic error for absolute uncertainty). Caveat: the two t300/t20 tof12 rows are not single-atom lifetimes (ionising collisions); the temperature-dependent systematics (BBR, detection volume) discussed in Sec. IV are not quantified; the statistical part alone is 3."
   },
   {
    "id": "rb.lifetime.30s1_2.nascimento2006",
@@ -18503,7 +18503,7 @@
     "53D3/2 mj=3/2 + 53D3/2 mj=3/2"
    ],
    "value": 13.7,
-   "sigma": 1.2,
+   "sigma": 4.28,
    "unit": "GHz·µm^6",
    "printed": "13.7 +- 1.2 GHz um^6",
    "sigma_printed": null,
@@ -18517,7 +18517,7 @@
     "locator": "Table I, row n=53, column |C6|exp"
    },
    "origin": null,
-   "note": "error from fit; additional ~5% systematic uncertainty in R"
+   "note": "error from fit; additional ~5% systematic uncertainty in R. sigma is the total uncertainty (quadrature): C6 = U_vdW * R^6, so the stated 5% systematic in R gives 6*5% = 30% in C6. sigma_total = sqrt(sigma_fit^2 + (0.30*C6)^2). Derived by exact propagation of the stated R calibration uncertainty (the text says \"below 5%\"); the statistical part alone is 1.2."
   },
   {
    "id": "rb87.c6.53d3_2mj3_2.beguin2013.theory",
@@ -18551,7 +18551,7 @@
     "62D3/2 mj=3/2 + 62D3/2 mj=3/2"
    ],
    "value": 730,
-   "sigma": 20,
+   "sigma": 220,
    "unit": "GHz·µm^6",
    "printed": "730 +- 20 GHz um^6",
    "sigma_printed": null,
@@ -18565,7 +18565,7 @@
     "locator": "Table I, row n=62, column |C6|exp"
    },
    "origin": null,
-   "note": "error from fit; additional ~5% systematic uncertainty in R"
+   "note": "error from fit; additional ~5% systematic uncertainty in R. sigma is the total uncertainty (quadrature): C6 = U_vdW * R^6, so the stated 5% systematic in R gives 6*5% = 30% in C6. sigma_total = sqrt(sigma_fit^2 + (0.30*C6)^2). Derived by exact propagation of the stated R calibration uncertainty (the text says \"below 5%\"); the statistical part alone is 20."
   },
   {
    "id": "rb87.c6.62d3_2mj3_2.beguin2013.theory",
@@ -18599,7 +18599,7 @@
     "82D3/2 mj=3/2 + 82D3/2 mj=3/2"
    ],
    "value": 8500,
-   "sigma": 300,
+   "sigma": 2.57e+3,
    "unit": "GHz·µm^6",
    "printed": "8500 +- 300 GHz um^6",
    "sigma_printed": null,
@@ -18613,7 +18613,7 @@
     "locator": "Table I, row n=82, column |C6|exp"
    },
    "origin": null,
-   "note": "error from fit; additional ~5% systematic uncertainty in R"
+   "note": "error from fit; additional ~5% systematic uncertainty in R. sigma is the total uncertainty (quadrature): C6 = U_vdW * R^6, so the stated 5% systematic in R gives 6*5% = 30% in C6. sigma_total = sqrt(sigma_fit^2 + (0.30*C6)^2). Derived by exact propagation of the stated R calibration uncertainty (the text says \"below 5%\"); the statistical part alone is 300."
   },
   {
    "id": "rb87.c6.82d3_2mj3_2.beguin2013.theory",
@@ -18648,7 +18648,7 @@
     "61P1/2 mJ=1/2 + 57F5/2 mJ=5/2"
    ],
    "value": 2.1,
-   "sigma": 0.1,
+   "sigma": 0.33,
    "unit": "GHz·µm^3",
    "printed": "2.1 +- 0.1 GHz um^3",
    "sigma_printed": null,
@@ -18662,7 +18662,7 @@
     "locator": "p. 2 text: 'We measure C3 = 2.1 ± 0.1 GHz·um^3' (spectroscopic splitting vs R)"
    },
    "origin": null,
-   "note": "error statistical; ~5% systematic in R calibration and possible light shifts"
+   "note": "error statistical; ~5% systematic in R calibration and possible light shifts. sigma is the total uncertainty (quadrature): C3 = Delta_E * R^3, so the stated ~5% systematic in R gives 15% in C3. sigma_total = sqrt(0.1^2 + (0.15*2.1)^2) = 0.33 GHz um^3. Possible residual light shifts are named but not quantified, so this is partial; the statistical part alone is 0.1."
   },
   {
    "id": "rb87.c3.59d3_2x2-61p1_2+57f5_2.ravets2014.oscillation",

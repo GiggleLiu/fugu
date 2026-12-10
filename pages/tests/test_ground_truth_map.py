@@ -44,7 +44,7 @@ class GroundTruthMapTest(unittest.TestCase):
         self.generator = root / "tools" / GENERATOR.name
         shutil.copyfile(GENERATOR, self.generator)
         (root / "atoms").mkdir()
-        for name in ["index.json", "88Sr+.json"]:
+        for name in ["index.json", "88Sr+.json", "nuclear.json"]:
             shutil.copyfile(ROOT / "atoms" / name, root / "atoms" / name)
         self.database = root / "benchmarks" / "ground_truth"
         self.database.mkdir(parents=True)
@@ -52,6 +52,7 @@ class GroundTruthMapTest(unittest.TestCase):
         (self.database / "known_disagreements.json").write_text(
             '{"flags": [], "cannot_judge": {}}', encoding="utf-8",
         )
+        (self.database / "partial_uncertainty.json").write_text("{}", encoding="utf-8")
         (self.database / "Sr+.json").write_text(
             json.dumps({"element": "Sr+", "rows": ROWS}), encoding="utf-8",
         )
@@ -70,6 +71,10 @@ class GroundTruthMapTest(unittest.TestCase):
         atomic_c6 = (hartree / h) * (bohr / 1e-6)**6 / 1e9
         spectroscopic_c6 = (100 * c) * (1e-10 / 1e-6)**6 / 1e9
         expected = {
+            "MHz": {
+                "Hz": 1e-6, "kHz": 1e-3, "MHz": 1, "GHz": 1e3,
+                "THz": 1e6, "cm^-1": 29979.2458, "mHz": 1e-9, "MHz (h x MHz)": 1,
+            },
             "GHz um^6": {
                 "a.u.": atomic_c6, "a.u. (C6 n^-11)": atomic_c6,
                 "10^-58 J m^6": 1e-58 / h / (1e-6)**6 / 1e9,
@@ -93,22 +98,23 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(rules.unit_factor("fraction", "10^4 (printed as 1 : N x 10^4)"), 10_000)
         self.assertEqual(rules.unit_factor("fraction", "1:N (branching ratio printed as 1 : 20 538(342))"), 1)
 
-    def test_reference_isotope_requires_catalog_abundances(self):
-        atoms = {
-            "86Sr": {"natural_abundance": {"value": 0.1}},
-            "88Sr": {"natural_abundance": {"value": 0.8}},
-            "88Sr+": {"natural_abundance": {"value": 0.01}},
+    def test_reference_isotope_uses_nuclear_abundances_for_catalog_isotopes(self):
+        atoms = {"86Sr": {}, "88Sr": {}, "88Sr+": {}}
+        nuclear = {
+            "86Sr": {"abundance_percent": {"value": "9.86"}},
+            "88Sr": {"abundance_percent": {"value": "82.58"}},
+            "90Sr": {"abundance_percent": {"value": "99"}},
         }
         lifetime = row("lifetime", species="Sr", quantity="lifetime", unit="ns",
                        states=["5s5p 1P1"], convention="natural lifetime")
         catalog = {species: {**atom, "class": "divalent", "nuclear_spin_I": 0}
                    for species, atom in atoms.items()}
-        entry, = rules.build({"element": "Sr", "rows": [lifetime]}, {}, catalog, {})["mappings"]
+        entry, = rules.build({"element": "Sr", "rows": [lifetime]}, {}, catalog, {}, nuclear)["mappings"]
         self.assertEqual(entry["cmd"], ["lifetime", "88Sr", "5_1P1", "--temp", "0"])
         self.assertIn("highest catalog natural abundance", entry["basis"])
-        self.assertEqual(rules.resolve_isotope(lifetime, atoms), "88Sr")
-        self.assertEqual(rules.resolve_isotope({**lifetime, "species": "86Sr"}, atoms), "86Sr")
-        self.assertEqual(rules.resolve_isotope({**lifetime, "species": "Sr+"}, atoms), "88Sr+")
+        self.assertEqual(rules.resolve_isotope(lifetime, atoms, nuclear), "88Sr")
+        self.assertEqual(rules.resolve_isotope({**lifetime, "species": "86Sr"}, atoms, nuclear), "86Sr")
+        self.assertEqual(rules.resolve_isotope({**lifetime, "species": "Sr+"}, atoms, nuclear), "88Sr+")
         for quantity, unit in [
             ("transition_frequency", "MHz, offset from 30 MHz"),
             ("ionization_energy", "eV"),
@@ -116,17 +122,28 @@ class GroundTruthMapTest(unittest.TestCase):
         ]:
             with self.subTest(quantity=quantity):
                 with self.assertRaisesRegex(rules.Unreviewed, "needs the isotope-shift model"):
-                    rules.resolve_isotope({**lifetime, "quantity": quantity, "unit": unit}, atoms)
+                    rules.resolve_isotope({**lifetime, "quantity": quantity, "unit": unit}, atoms, nuclear)
         with self.assertRaisesRegex(rules.Unreviewed, "quantum defects"):
-            rules.resolve_isotope({**lifetime, "quantity": "quantum_defect", "unit": None}, atoms)
+            rules.resolve_isotope({**lifetime, "quantity": "quantum_defect", "unit": None}, atoms, nuclear)
+        self.assertEqual(rules.resolve_isotope(lifetime, atoms, {"86Sr": nuclear["86Sr"]}), "86Sr")
         with self.assertRaisesRegex(rules.Unreviewed, "natural abundance"):
-            rules.resolve_isotope(lifetime, {**atoms, "88Sr": {}})
-        for tie in [0.1, 0.0]:
+            rules.resolve_isotope(lifetime, atoms, {})
+        for tie in ["9.86", "0"]:
             with self.assertRaisesRegex(rules.Unreviewed, "unique"):
-                rules.resolve_isotope(lifetime, {
-                    "86Sr": {"natural_abundance": {"value": tie}},
-                    "88Sr": {"natural_abundance": {"value": tie}},
+                rules.resolve_isotope(lifetime, atoms, {
+                    "86Sr": {"abundance_percent": {"value": tie}},
+                    "88Sr": {"abundance_percent": {"value": tie}},
                 })
+
+    def test_generator_reads_abundances_from_the_nuclear_file(self):
+        lifetime = row("lifetime", species="Sr+", quantity="lifetime", unit="ns",
+                       states=["5P1/2"], convention="natural lifetime")
+        (self.database / "Sr+.json").write_text(
+            json.dumps({"element": "Sr+", "rows": [lifetime]}), encoding="utf-8",
+        )
+        entry, = self.generate()["mappings"]
+        self.assertEqual(entry["cmd"], ["lifetime", "88Sr+", "5P1/2", "--temp", "0"])
+        self.assertIn("highest catalog natural abundance", entry["basis"])
 
     def test_generator_proposes_a_reviewable_ground_pair_and_branching_fraction(self):
         branch = row("fraction", species="88Sr+", quantity="branching_ratio",
@@ -191,8 +208,8 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertIn("state", mapping["unreviewed"]["ambiguous"].lower())
         self.assertIn("zero", mapping["unreviewed"]["unknown-zero"])
         self.assertIn("isotope", mapping["unreviewed"]["bare-isotope"].lower())
-        self.assertIn("hyperfine_constant", mapping["not_available"])
-        self.assertIn("hyperfine", mapping["not_available"]["hyperfine_constant"])
+        self.assertIn("hyperfine constant A, B or C unspecified",
+                      mapping["not_available"]["unavailable"])
 
     def test_regeneration_preserves_measured_and_informational_source_reviews(self):
         reviewed = {
@@ -237,13 +254,55 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertNotIn("converted", {entry["row"] for entry in mapping["mappings"]})
         self.assertIn("frequency", mapping["unreviewed"]["converted"])
 
-    def test_missing_isotope_takes_precedence_over_unavailable_quantity(self):
+    def test_catalog_and_hyperfine_component_errors_are_distinct(self):
         rows = [row("missing", species="87Sr+", quantity="hyperfine_constant"),
                 row("supported", quantity="hyperfine_constant")]
         result = rules.build({"element": "Sr+", "rows": rows}, {}, {"88Sr+": {"class": "ion"}}, {})
-        self.assertIn("absent from the fugu catalog", result["unreviewed"]["missing"])
-        self.assertIn("No resolved", result["unreviewed"]["supported"])
+        self.assertIn("outside the fugu catalog", result["not_available"]["missing"])
+        self.assertIn("hyperfine constant A, B or C unspecified",
+                      result["not_available"]["supported"])
         self.assertNotIn("hyperfine_constant", result["not_available"])
+
+    def test_hyperfine_a_and_intervals_use_the_calculated_mhz(self):
+        atoms = {"87Rb": {"class": "alkali", "nuclear_spin_I": 99}}
+        nuclear = {"87Rb": {"spin": {"value": "3/2"}}}
+        rows = [
+            row("a", species="87Rb", quantity="hyperfine_constant", states=["5^2S1/2"], convention="A", unit="kHz"),
+            row("magnitude", species="87Rb", quantity="hyperfine_constant", states=["5^2S1/2"],
+                convention="A", printed="|10(1)| MHz"),
+            row("assigned-sign", species="87Rb", quantity="hyperfine_constant", states=["5^2S1/2"],
+                convention="A", value=-10, printed="-10(1) MHz",
+                note="sign assigned by the survey from a scaling law"),
+            row("splitting", species="87Rb", quantity="hyperfine_splitting", states=["5S1/2"], unit="mHz"),
+            row("b", species="87Rb", quantity="hyperfine_constant", states=["5P3/2"], convention="B"),
+            row("c", species="87Rb", quantity="other:hyperfine_constant_C", states=["5P3/2"], convention="C"),
+            row("large-j", species="87Rb", quantity="hyperfine_splitting", states=["5P3/2"]),
+            row("large-j-suffix", species="87Rb", quantity="hyperfine_splitting", states=["6H11/2"]),
+            row("uncatalogued", species="85Rb", quantity="hyperfine_constant", states=["5S1/2"], convention="A"),
+        ]
+        result = rules.build({"element": "Rb", "rows": rows}, {}, atoms, {}, nuclear, {"a": "only statistical"})
+        a, assigned, magnitude, split = result["mappings"]
+        self.assertEqual(a["cmd"], ["hyperfine", "87Rb", "5S1/2"])
+        self.assertEqual(a["value"], "a_mhz")
+        self.assertEqual(a["scale"], 1000)
+        self.assertFalse(a["judge"])
+        self.assertEqual(a["why_not_judge"], "only statistical")
+        self.assertNotIn("abs", a)
+        self.assertTrue(magnitude["abs"])
+        self.assertEqual(magnitude["value"], "a_mhz")
+        self.assertTrue(assigned["abs"])
+        self.assertEqual(assigned["scale"], -1)
+        self.assertEqual(split["cmds"], {"a": "hyperfine 87Rb 5S1/2"})
+        self.assertEqual(split["expr"], "(1.5 + 0.5) * a.a_mhz / 1e-09")
+        padded = row("padded-j", species="87Rb", quantity="hyperfine_splitting",
+                     states=["5S01/2"], unit="MHz")
+        self.assertEqual(rules.hyperfine_mapping(padded, atoms, nuclear)["expr"], "(1.5 + 0.5) * a.a_mhz")
+        reasons = result["not_available"]
+        self.assertIn("quadrupole", reasons["b"])
+        self.assertIn("octupole", reasons["c"])
+        self.assertIn("quadrupole", reasons["large-j"])
+        self.assertIn("quadrupole", reasons["large-j-suffix"])
+        self.assertIn("outside the fugu catalog", reasons["uncatalogued"])
 
     def test_ion_ground_referenced_level_uses_binding_energy_difference(self):
         result = rules.level_energy(

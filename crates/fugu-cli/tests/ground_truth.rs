@@ -12,7 +12,9 @@ use std::process::{self, Command};
 #[path = "ground_truth/mod.rs"]
 mod ground_truth;
 
-use ground_truth::{lookup, render_scorecard, render_snapshot, Score, Status};
+use ground_truth::{
+    lookup, render_scorecard, render_snapshot, CommandCache, ReferenceExclusions, Score, Status,
+};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
@@ -132,14 +134,15 @@ fn score_element(
     dir: &Path,
     element: &str,
     out: Option<&Path>,
-    cannot_judge: &BTreeMap<String, String>,
+    exclusions: &ReferenceExclusions,
+    outputs: &mut CommandCache,
 ) -> Result<Vec<Score>, String> {
     let reference = read_json(&dir.join(format!("{element}.json")))?;
     let mapping = read_json(&dir.join(format!("{element}.fugu.json")))?;
-    ground_truth::check_accounting(&reference, &mapping, cannot_judge)?;
+    ground_truth::check_accounting(&reference, &mapping, exclusions)?;
     let cache =
         FreshCache::create().map_err(|err| format!("could not create a fresh cache: {err}"))?;
-    let scores = ground_truth::score_all(&reference, &mapping, cannot_judge, &mut |args| {
+    let scores = ground_truth::score_all(&reference, &mapping, exclusions, outputs, &mut |args| {
         cache.run_fugu(args)
     })?;
     if let Some(out) = out {
@@ -167,6 +170,13 @@ fn ground_truth_failing_sets_match_open_failures() {
         read_json(&dir.join("known_disagreements.json")).unwrap_or_else(|err| panic!("{err}")),
     )
     .expect("invalid known_disagreements.json");
+    let exclusions = ReferenceExclusions {
+        disputed: disagreements.cannot_judge,
+        partial_uncertainty: serde_json::from_value(
+            read_json(&dir.join("partial_uncertainty.json")).unwrap_or_else(|err| panic!("{err}")),
+        )
+        .expect("invalid partial_uncertainty.json"),
+    };
     let mut databases = BTreeSet::new();
     let mut mappings = BTreeSet::new();
     for entry in fs::read_dir(&dir).expect("could not list ground-truth files") {
@@ -192,8 +202,9 @@ fn ground_truth_failing_sets_match_open_failures() {
     }
     let empty = OpenFailures::default();
     let mut differences = String::new();
+    let mut outputs = CommandCache::new();
     for element in mappings {
-        let result = score_element(&dir, &element, out.as_deref(), &disagreements.cannot_judge)
+        let result = score_element(&dir, &element, out.as_deref(), &exclusions, &mut outputs)
             .and_then(|scores| {
                 check_open_failures(&scores, expected.get(&element).unwrap_or(&empty))
             });
@@ -220,11 +231,17 @@ fn score_all(
     mapping: &Value,
     run: &mut dyn FnMut(&[String]) -> Result<Value, String>,
 ) -> Result<Vec<Score>, String> {
-    ground_truth::score_all(reference, mapping, &BTreeMap::new(), run)
+    ground_truth::score_all(
+        reference,
+        mapping,
+        &ReferenceExclusions::default(),
+        &mut CommandCache::new(),
+        run,
+    )
 }
 
 fn check_accounting(reference: &Value, mapping: &Value) -> Result<(), String> {
-    ground_truth::check_accounting(reference, mapping, &BTreeMap::new())
+    ground_truth::check_accounting(reference, mapping, &ReferenceExclusions::default())
 }
 
 fn score_one(mapping: &Value, output: Value) -> Score {
@@ -602,18 +619,29 @@ fn judge_true_on_a_row_that_cannot_judge_is_a_hard_error() {
 #[test]
 fn disputed_reference_can_neither_pass_nor_fail() {
     let (reference, mut mapping) = fixtures();
-    let cannot_judge = BTreeMap::from([("test.ref".into(), "disputed with test.other".into())]);
-    let error = ground_truth::score_all(&reference, &mapping, &cannot_judge, &mut |_| {
-        panic!("a disputed judge should be rejected before the command")
-    })
+    let exclusions = ReferenceExclusions {
+        disputed: BTreeMap::from([("test.ref".into(), "disputed with test.other".into())]),
+        ..Default::default()
+    };
+    let error = ground_truth::score_all(
+        &reference,
+        &mapping,
+        &exclusions,
+        &mut CommandCache::new(),
+        &mut |_| panic!("a disputed judge should be rejected before the command"),
+    )
     .unwrap_err();
     assert!(error.contains("test.ref") && error.contains("cannot judge"), "{error}");
 
     mapping["mappings"][0]["judge"] = json!(false);
     for (calc, pull) in [(10, 0.0), (100, 90.0)] {
-        let scores = ground_truth::score_all(&reference, &mapping, &cannot_judge, &mut |_| {
-            Ok(json!({"tau": calc, "uncertainty": {"tau_unc": 0}}))
-        })
+        let scores = ground_truth::score_all(
+            &reference,
+            &mapping,
+            &exclusions,
+            &mut CommandCache::new(),
+            &mut |_| Ok(json!({"tau": calc, "uncertainty": {"tau_unc": 0}})),
+        )
         .unwrap();
         assert_eq!(scores[0].pull, Some(pull));
         assert_eq!(scores[0].status, Status::Info);
@@ -860,4 +888,45 @@ fn scorecard_marks_comparison_values_with_notes() {
     let scorecard = render_scorecard(&reference, &mapping, &scores, Some(&comparisons));
     assert!(scorecard.contains("| pass | 1.00[^1] | -1.00[^1] |"), "{scorecard}");
     assert_eq!(scorecard.matches(&format!("[^1]: {note}")).count(), 1);
+}
+
+#[test]
+fn a_partial_reference_uncertainty_cannot_judge() {
+    let (reference, mapping) = fixtures();
+    let exclusions = ReferenceExclusions {
+        partial_uncertainty: BTreeMap::from([("test.ref".into(), "only statistical".into())]),
+        ..Default::default()
+    };
+    let scores = ground_truth::score_all(
+        &reference,
+        &mapping,
+        &exclusions,
+        &mut CommandCache::new(),
+        &mut |_| Ok(json!({"tau": 100, "uncertainty": {"tau_unc": 0}})),
+    )
+    .unwrap();
+    assert_eq!(scores[0].status, Status::Info);
+    assert_eq!(scores[0].r, Some(90.0));
+}
+
+#[test]
+fn ground_truth_command_cache_reuses_outputs_between_elements() {
+    let (reference, mapping) = fixtures();
+    let mut cache = ground_truth::CommandCache::new();
+    let mut calls = 0;
+    for _ in 0..2 {
+        let scores = ground_truth::score_all(
+            &reference,
+            &mapping,
+            &ReferenceExclusions::default(),
+            &mut cache,
+            &mut |_| {
+                calls += 1;
+                Ok(json!({"tau": 10, "uncertainty": {"tau_unc": 0}}))
+            },
+        )
+        .unwrap();
+        assert_eq!(scores[0].status, Status::Pass);
+    }
+    assert_eq!(calls, 1);
 }

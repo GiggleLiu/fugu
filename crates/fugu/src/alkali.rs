@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::angular::{ck_j, spin_orbit_polar_density, wigner6j};
 use crate::atoms::AtomData;
+use crate::constants::StateSpec;
 use crate::constants::{
     l_letter, omega_au_to_wavelength_nm, wavelength_nm_to_omega_au, A0_UM, ALPHA_FS, CM_TO_GHZ,
     C_AU, C_SI, EPS0_SI, HA_TO_CM, HA_TO_GHZ, HA_TO_MHZ, H_SI, POL_AU_TO_SI, TIME_AU_S,
@@ -18,6 +19,7 @@ use crate::core_df::{
     load_or_solve_core_znet, solve_rel_rpa_core_full, RelativisticCoreData,
 };
 use crate::fedvr::FeDvr;
+use crate::hyperfine_a::{hyperfine_a, stored_hyperfine};
 use crate::numerov::{
     integrate_rydberg_wf_sqrt_znet, radial_e1_rydberg_znet, radial_e2_rydberg_znet,
 };
@@ -35,6 +37,21 @@ pub struct AlkaliLevel {
     pub nu: f64,
     pub quantum_defect: f64,
     pub method: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hyperfine: Option<AlkaliHyperfineShift>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AlkaliHyperfineShift {
+    pub f: f64,
+    pub a_mhz: f64,
+    pub shift_mhz: f64,
+    pub kind: String,
+    pub source: String,
+}
+
+fn magnetic_dipole_shift(a: f64, f: f64, i: f64, j: f64) -> f64 {
+    0.5 * a * (f * (f + 1.0) - i * (i + 1.0) - j * (j + 1.0))
 }
 
 /// Dynamic polarizability result for either ground or Rydberg states.
@@ -570,6 +587,49 @@ impl AlkaliAtom {
         self.level(n, l, j).binding_energy_cm
     }
 
+    /// Include the magnetic-dipole shift if the state specifies F.
+    pub fn level_resolved(&self, state: &StateSpec, ab_initio: bool) -> Result<AlkaliLevel> {
+        let mut level = if ab_initio {
+            self.level_ab_initio_dfcp(state.n, state.l, state.j)
+        } else {
+            self.level(state.n, state.l, state.j)
+        };
+        let Some(f) = state.f else { return Ok(level) };
+        let nucleus = self.data.nuclear_record().ok_or_else(|| {
+            anyhow::anyhow!("no evaluated nuclear spin for {}", self.data.species)
+        })?;
+        let i = nucleus.spin.value;
+        state.check_hyperfine_f(i, false)?;
+        let (a_mhz, source, kind) = if let Some(stored) =
+            stored_hyperfine(&self.data, state, nucleus)
+        {
+            (stored.a_mhz, stored.source, stored.kind)
+        } else {
+            let mut fine = state.clone();
+            fine.f = None;
+            let result = hyperfine_a(&self.data.species, &fine.display_label()).map_err(|reason| {
+                anyhow::anyhow!("no hyperfine constant for this state; give the state without F for the centre of gravity ({reason})")
+            })?;
+            (
+                result.a_mhz,
+                "four-component Brueckner orbital with M1 core polarization and residue".into(),
+                "calculated",
+            )
+        };
+        let shift_mhz = magnetic_dipole_shift(a_mhz, f, i, state.j);
+        level.energy_au += shift_mhz / HA_TO_MHZ;
+        if !level.energy_au.is_finite() || level.energy_au >= 0.0 {
+            bail!("F={f} is unbound after the magnetic-dipole shift");
+        }
+        level.binding_energy_cm = -level.energy_au * HA_TO_CM;
+        level.binding_energy_ghz = level.binding_energy_cm * CM_TO_GHZ;
+        level.nu = self.data.z_net_f() * (self.data.r_mu_cm.value / level.binding_energy_cm).sqrt();
+        level.quantum_defect = level.n as f64 - level.nu;
+        level.hyperfine =
+            Some(AlkaliHyperfineShift { f, a_mhz, shift_mhz, kind: kind.into(), source });
+        Ok(level)
+    }
+
     /// Full level prediction with metadata on which physical branch produced it.
     pub fn level(&self, n: usize, l: usize, j: f64) -> AlkaliLevel {
         let rmu = self.data.r_mu_cm.value;
@@ -597,6 +657,7 @@ impl AlkaliAtom {
                         binding_energy_ghz: eb_cm * CM_TO_GHZ,
                         nu,
                         quantum_defect: (n as f64) - nu,
+                        hyperfine: None,
                         method: "ab_initio_brueckner_fedvr".to_string(),
                     };
                 }
@@ -618,6 +679,7 @@ impl AlkaliAtom {
                     binding_energy_ghz: eb_cm * CM_TO_GHZ,
                     nu,
                     quantum_defect: (n as f64) - nu,
+                    hyperfine: None,
                     method: if is_dcb {
                         "ab_initio_4c_bloch_qdt_ground".to_string()
                     } else {
@@ -669,6 +731,7 @@ impl AlkaliAtom {
                     binding_energy_ghz: eb_cm * CM_TO_GHZ,
                     nu,
                     quantum_defect: (n as f64) - nu,
+                    hyperfine: None,
                     method: if is_computed_series {
                         if out_of_domain {
                             "ab_initio_4c_bloch_qdt_extrapolated".to_string()
@@ -750,6 +813,7 @@ impl AlkaliAtom {
             binding_energy_ghz: eb_cm * CM_TO_GHZ,
             nu,
             quantum_defect: nf - nu,
+            hyperfine: None,
             method: "ab_initio_rpa_pol_dirac".to_string(),
         }
     }
@@ -775,6 +839,7 @@ impl AlkaliAtom {
                 binding_energy_ghz: eb_cm * CM_TO_GHZ,
                 nu,
                 quantum_defect: (n as f64) - nu,
+                hyperfine: None,
                 method: "ab_initio_zora_dfcp".to_string(),
             });
         }
@@ -1633,8 +1698,7 @@ impl AlkaliAtom {
             return 0.0;
         }
         let a_ghz = hfs.value / (i_nuc + 0.5);
-        let k_casimir = fv * (fv + 1.0) - i_nuc * (i_nuc + 1.0) - 0.75;
-        (0.5 * a_ghz * k_casimir) / HA_TO_GHZ
+        magnetic_dipole_shift(a_ghz, fv, i_nuc, 0.5) / HA_TO_GHZ
     }
 
     /// Find the primary ground-state tune-out wavelength in nm between the `D1` and `D2` lines.

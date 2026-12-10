@@ -2367,7 +2367,7 @@
     "locator": "Table I, row 176Yb, column 'This work'"
    },
    "origin": null,
-   "note": "error is the statistical error of the mean of 6 measurements; printed as +-"
+   "note": "error is the statistical error of the mean of 6 measurements; printed as +-. sigma is confirmed as the total uncertainty: Isotope shifts are differences, so the dominant systematic classes cancel; only differential Doppler remains: 120 kHz for a 10 mrad misalignment, and the measured misalignment is <2 mrad, so <=24 kHz. sigma_total = sqrt(sigma_stat^2 + 0.024 MHz^2) (changes the value by <0.1% at printed precision)."
   },
   {
    "id": "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
@@ -2417,7 +2417,7 @@
     "locator": "Table I, row 173Yb F'=3/2, column 'This work'"
    },
    "origin": null,
-   "note": "error is the statistical error of the mean of 6 measurements; printed as +-"
+   "note": "error is the statistical error of the mean of 6 measurements; printed as +-. sigma is confirmed as the total uncertainty: Isotope shifts are differences, so the dominant systematic classes cancel; only differential Doppler remains: 120 kHz for a 10 mrad misalignment, and the measured misalignment is <2 mrad, so <=24 kHz. sigma_total = sqrt(sigma_stat^2 + 0.024 MHz^2) (changes the value by <0.1% at printed precision)."
   },
   {
    "id": "yb172.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
@@ -2442,7 +2442,7 @@
     "locator": "Table I, row 172Yb, column 'This work'"
    },
    "origin": null,
-   "note": "error is the statistical error of the mean of 6 measurements; printed as +-"
+   "note": "error is the statistical error of the mean of 6 measurements; printed as +-. sigma is confirmed as the total uncertainty: Isotope shifts are differences, so the dominant systematic classes cancel; only differential Doppler remains: 120 kHz for a 10 mrad misalignment, and the measured misalignment is <2 mrad, so <=24 kHz. sigma_total = sqrt(sigma_stat^2 + 0.024 MHz^2) (changes the value by <0.1% at printed precision)."
   },
   {
    "id": "yb173f72.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
@@ -2453,7 +2453,7 @@
     "6s6p 1P1 F'=7/2"
    ],
    "value": 589.00,
-   "sigma": 0.45,
+   "sigma": 0.451,
    "unit": "MHz",
    "printed": "589.00 +- 0.45 MHz",
    "sigma_printed": null,
@@ -2467,7 +2467,7 @@
     "locator": "Table I, row 173Yb F'=7/2, column 'This work'"
    },
    "origin": null,
-   "note": "error is the statistical error of the mean of 6 measurements; printed as +-"
+   "note": "error is the statistical error of the mean of 6 measurements; printed as +-. sigma is the total uncertainty (bound): Isotope shifts are differences, so the dominant systematic classes cancel; only differential Doppler remains: 120 kHz for a 10 mrad misalignment, and the measured misalignment is <2 mrad, so <=24 kHz. sigma_total = sqrt(sigma_stat^2 + 0.024 MHz^2) (changes the value by <0.1% at printed precision); the statistical part alone is 0.45."
   },
   {
    "id": "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
@@ -2492,7 +2492,7 @@
     "locator": "Table I, row 171Yb F'=3/2, column 'This work'"
    },
    "origin": null,
-   "note": "error is the statistical error of the mean of 6 measurements; printed as +-"
+   "note": "error is the statistical error of the mean of 6 measurements; printed as +-. sigma is confirmed as the total uncertainty: Isotope shifts are differences, so the dominant systematic classes cancel; only differential Doppler remains: 120 kHz for a 10 mrad misalignment, and the measured misalignment is <2 mrad, so <=24 kHz. sigma_total = sqrt(sigma_stat^2 + 0.024 MHz^2) (changes the value by <0.1% at printed precision)."
   },
   {
    "id": "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
@@ -2517,7 +2517,7 @@
     "locator": "Table I, row 171Yb F'=1/2, column 'This work'"
    },
    "origin": null,
-   "note": "error is the statistical error of the mean of 6 measurements; printed as +-"
+   "note": "error is the statistical error of the mean of 6 measurements; printed as +-. sigma is confirmed as the total uncertainty: Isotope shifts are differences, so the dominant systematic classes cancel; only differential Doppler remains: 120 kHz for a 10 mrad misalignment, and the measured misalignment is <2 mrad, so <=24 kHz. sigma_total = sqrt(sigma_stat^2 + 0.024 MHz^2) (changes the value by <0.1% at printed precision)."
   },
   {
    "id": "yb170.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
@@ -2542,7 +2542,7 @@
     "locator": "Table I, row 170Yb, column 'This work'"
    },
    "origin": null,
-   "note": "error is the statistical error of the mean of 6 measurements; printed as +-"
+   "note": "error is the statistical error of the mean of 6 measurements; printed as +-. sigma is confirmed as the total uncertainty: Isotope shifts are differences, so the dominant systematic classes cancel; only differential Doppler remains: 120 kHz for a 10 mrad misalignment, and the measured misalignment is <2 mrad, so <=24 kHz. sigma_total = sqrt(sigma_stat^2 + 0.024 MHz^2) (changes the value by <0.1% at printed precision)."
   },
   {
    "id": "yb168.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
@@ -2567,7 +2567,7 @@
     "locator": "Table I, row 168Yb, column 'This work'"
    },
    "origin": null,
-   "note": "error is the statistical error of the mean of 6 measurements; printed as +-"
+   "note": "error is the statistical error of the mean of 6 measurements; printed as +-. sigma is confirmed as the total uncertainty: Isotope shifts are differences, so the dominant systematic classes cancel; only differential Doppler remains: 120 kHz for a 10 mrad misalignment, and the measured misalignment is <2 mrad, so <=24 kHz. sigma_total = sqrt(sigma_stat^2 + 0.024 MHz^2) (changes the value by <0.1% at printed precision)."
   },
   {
    "id": "yb173c.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
@@ -2578,7 +2578,7 @@
     "6s6p 1P1"
    ],
    "value": 291.61,
-   "sigma": 0.35,
+   "sigma": 0.351,
    "unit": "MHz",
    "printed": "291.61 +- 0.35 MHz",
    "sigma_printed": null,
@@ -2592,7 +2592,7 @@
     "locator": "Table I, row 173Yb centroid, column 'This work'"
    },
    "origin": null,
-   "note": "error is the statistical error of the mean of 6 measurements; printed as +-"
+   "note": "error is the statistical error of the mean of 6 measurements; printed as +-. sigma is the total uncertainty (bound): Isotope shifts are differences, so the dominant systematic classes cancel; only differential Doppler remains: 120 kHz for a 10 mrad misalignment, and the measured misalignment is <2 mrad, so <=24 kHz. sigma_total = sqrt(sigma_stat^2 + 0.024 MHz^2) (changes the value by <0.1% at printed precision); the statistical part alone is 0.35."
   },
   {
    "id": "yb171c.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003",
@@ -2603,7 +2603,7 @@
     "6s6p 1P1"
    ],
    "value": 939.78,
-   "sigma": 0.54,
+   "sigma": 0.541,
    "unit": "MHz",
    "printed": "939.78 +- 0.54 MHz",
    "sigma_printed": null,
@@ -2617,7 +2617,7 @@
     "locator": "Table I, row 171Yb centroid, column 'This work'"
    },
    "origin": null,
-   "note": "error is the statistical error of the mean of 6 measurements; printed as +-"
+   "note": "error is the statistical error of the mean of 6 measurements; printed as +-. sigma is the total uncertainty (bound): Isotope shifts are differences, so the dominant systematic classes cancel; only differential Doppler remains: 120 kHz for a 10 mrad misalignment, and the measured misalignment is <2 mrad, so <=24 kHz. sigma_total = sqrt(sigma_stat^2 + 0.024 MHz^2) (changes the value by <0.1% at printed precision); the statistical part alone is 0.54."
   },
   {
    "id": "yb171c.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.banerjee2003",
@@ -5164,7 +5164,7 @@
     "4f13 5d6s2 (J = 2)"
    ],
    "value": -309449.1,
-   "sigma": 2.0,
+   "sigma": 6.94,
    "unit": "kHz",
    "printed": "-309 449.1(2.0) kHz",
    "sigma_printed": null,
@@ -5178,7 +5178,7 @@
     "locator": "Table IV, row A173_h, column (A_h, B_h)"
    },
    "origin": null,
-   "note": "chi2/ndf = 24.1/2 for this fit; uncertainty not inflated; fits including C or eta/zeta give -309446.1(2.1) and -309441.0(2.6)"
+   "note": "chi2/ndf = 24.1/2 for this fit; uncertainty not inflated; fits including C or eta/zeta give -309446.1(2.1) and -309441.0(2.6). sigma is the total uncertainty (stated total): The paper quotes its hyperfine results with the uncertainty inflated by sqrt(chi2/ndf) (Table IV column 1: chi2/ndf = 24.1/2). sigma_total = 2.0 kHz * sqrt(24.1/2) = 6.94 kHz. Other systematics (AC Stark, Zeeman, time base) are stated well below 1 kHz; second-order hyperfine and octupole changes shift A by 3-8 kHz (model dependence, not added); the statistical part alone is 2.0."
   },
   {
    "id": "yb173.hyperfine_constant.4f13_5d6s2_j2.b.kawasaki2024",
@@ -9604,7 +9604,7 @@
     "6s35s 1S0"
    ],
    "value": 119119.66,
-   "sigma": 0.06,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "119119.66(6) MHz",
    "sigma_printed": null,
@@ -9618,7 +9618,7 @@
     "locator": "Table I (6sns-6s(n+1)s), row n = 34, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.06."
   },
   {
    "id": "yb174.transition_frequency.6s35s_1s0-6s36s_1s0.half.lehec2018",
@@ -9629,7 +9629,7 @@
     "6s36s 1S0"
    ],
    "value": 108044.35,
-   "sigma": 0.07,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "108044.35(7) MHz",
    "sigma_printed": null,
@@ -9643,7 +9643,7 @@
     "locator": "Table I (6sns-6s(n+1)s), row n = 35, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.07."
   },
   {
    "id": "yb174.transition_frequency.6s36s_1s0-6s37s_1s0.half.lehec2018",
@@ -9654,7 +9654,7 @@
     "6s37s 1S0"
    ],
    "value": 98299.99,
-   "sigma": 0.06,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "98299.99(6) MHz",
    "sigma_printed": null,
@@ -9668,7 +9668,7 @@
     "locator": "Table I (6sns-6s(n+1)s), row n = 36, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.06."
   },
   {
    "id": "yb174.transition_frequency.6s37s_1s0-6s38s_1s0.half.lehec2018",
@@ -9679,7 +9679,7 @@
     "6s38s 1S0"
    ],
    "value": 89692.36,
-   "sigma": 0.06,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "89692.36(6) MHz",
    "sigma_printed": null,
@@ -9693,7 +9693,7 @@
     "locator": "Table I (6sns-6s(n+1)s), row n = 37, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.06."
   },
   {
    "id": "yb174.transition_frequency.6s38s_1s0-6s39s_1s0.half.lehec2018",
@@ -9704,7 +9704,7 @@
     "6s39s 1S0"
    ],
    "value": 82060.74,
-   "sigma": 0.06,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "82060.74(6) MHz",
    "sigma_printed": null,
@@ -9718,7 +9718,7 @@
     "locator": "Table I (6sns-6s(n+1)s), row n = 38, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.06."
   },
   {
    "id": "yb174.transition_frequency.6s39s_1s0-6s40s_1s0.half.lehec2018",
@@ -9729,7 +9729,7 @@
     "6s40s 1S0"
    ],
    "value": 75270.32,
-   "sigma": 0.05,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "75270.32(5) MHz",
    "sigma_printed": null,
@@ -9743,7 +9743,7 @@
     "locator": "Table I (6sns-6s(n+1)s), row n = 39, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.05."
   },
   {
    "id": "yb174.transition_frequency.6s42s_1s0-6s43s_1s0.half.lehec2018",
@@ -9754,7 +9754,7 @@
     "6s43s 1S0"
    ],
    "value": 58907.08,
-   "sigma": 0.05,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "58907.08(5) MHz",
    "sigma_printed": null,
@@ -9768,7 +9768,7 @@
     "locator": "Table I (6sns-6s(n+1)s), row n = 42, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.05."
   },
   {
    "id": "yb174.transition_frequency.6s28d_1d2-6s29s_1s0.half.lehec2018",
@@ -9779,7 +9779,7 @@
     "6s29s 1S0"
    ],
    "value": 117774.09,
-   "sigma": 0.11,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "117774.09(11) MHz",
    "sigma_printed": null,
@@ -9793,7 +9793,7 @@
     "locator": "Table IV (6s(n+1)s-6snd), row n = 28, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.11."
   },
   {
    "id": "yb174.transition_frequency.6s29d_1d2-6s30s_1s0.half.lehec2018",
@@ -9804,7 +9804,7 @@
     "6s30s 1S0"
    ],
    "value": 104637.58,
-   "sigma": 0.11,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "104637.58(11) MHz",
    "sigma_printed": null,
@@ -9818,7 +9818,7 @@
     "locator": "Table IV (6s(n+1)s-6snd), row n = 29, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.11."
   },
   {
    "id": "yb174.transition_frequency.6s30d_1d2-6s31s_1s0.half.lehec2018",
@@ -9829,7 +9829,7 @@
     "6s31s 1S0"
    ],
    "value": 93459.24,
-   "sigma": 0.06,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "93459.24(6) MHz",
    "sigma_printed": null,
@@ -9843,7 +9843,7 @@
     "locator": "Table IV (6s(n+1)s-6snd), row n = 30, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.06."
   },
   {
    "id": "yb174.transition_frequency.6s31d_1d2-6s32s_1s0.half.lehec2018",
@@ -9854,7 +9854,7 @@
     "6s32s 1S0"
    ],
    "value": 83840.26,
-   "sigma": 0.08,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "83840.26(8) MHz",
    "sigma_printed": null,
@@ -9868,7 +9868,7 @@
     "locator": "Table IV (6s(n+1)s-6snd), row n = 31, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.08."
   },
   {
    "id": "yb174.transition_frequency.6s32d_1d2-6s33s_1s0.half.lehec2018",
@@ -9879,7 +9879,7 @@
     "6s33s 1S0"
    ],
    "value": 75504.60,
-   "sigma": 0.07,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "75504.60(7) MHz",
    "sigma_printed": null,
@@ -9893,7 +9893,7 @@
     "locator": "Table IV (6s(n+1)s-6snd), row n = 32, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.07."
   },
   {
    "id": "yb174.transition_frequency.6s33d_1d2-6s34s_1s0.half.lehec2018",
@@ -9904,7 +9904,7 @@
     "6s34s 1S0"
    ],
    "value": 68241.11,
-   "sigma": 0.05,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "68241.11(5) MHz",
    "sigma_printed": null,
@@ -9918,7 +9918,7 @@
     "locator": "Table IV (6s(n+1)s-6snd), row n = 33, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.05."
   },
   {
    "id": "yb174.transition_frequency.6s34d_1d2-6s35s_1s0.half.lehec2018",
@@ -9929,7 +9929,7 @@
     "6s35s 1S0"
    ],
    "value": 61881.20,
-   "sigma": 0.08,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "61881.20(8) MHz",
    "sigma_printed": null,
@@ -9943,7 +9943,7 @@
     "locator": "Table IV (6s(n+1)s-6snd), row n = 34, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.08."
   },
   {
    "id": "yb174.transition_frequency.6s35d_1d2-6s36s_1s0.half.lehec2018",
@@ -9954,7 +9954,7 @@
     "6s36s 1S0"
    ],
    "value": 56288.03,
-   "sigma": 0.09,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "56288.03(9) MHz",
    "sigma_printed": null,
@@ -9968,7 +9968,7 @@
     "locator": "Table IV (6s(n+1)s-6snd), row n = 35, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.09."
   },
   {
    "id": "yb174.transition_frequency.6s36d_1d2-6s37s_1s0.half.lehec2018",
@@ -9979,7 +9979,7 @@
     "6s37s 1S0"
    ],
    "value": 51348.53,
-   "sigma": 0.07,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "51348.53(7) MHz",
    "sigma_printed": null,
@@ -9993,7 +9993,7 @@
     "locator": "Table IV (6s(n+1)s-6snd), row n = 36, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.07."
   },
   {
    "id": "yb174.transition_frequency.6s37d_1d2-6s38s_1s0.half.lehec2018",
@@ -10004,7 +10004,7 @@
     "6s38s 1S0"
    ],
    "value": 46970.16,
-   "sigma": 0.05,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "46970.16(5) MHz",
    "sigma_printed": null,
@@ -10018,7 +10018,7 @@
     "locator": "Table IV (6s(n+1)s-6snd), row n = 37, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.05."
   },
   {
    "id": "yb174.transition_frequency.6s38d_1d2-6s39s_1s0.half.lehec2018",
@@ -10029,7 +10029,7 @@
     "6s39s 1S0"
    ],
    "value": 43075.55,
-   "sigma": 0.08,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "43075.55(8) MHz",
    "sigma_printed": null,
@@ -10043,7 +10043,7 @@
     "locator": "Table IV (6s(n+1)s-6snd), row n = 38, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.08."
   },
   {
    "id": "yb174.transition_frequency.6s39d_1d2-6s40s_1s0.half.lehec2018",
@@ -10054,7 +10054,7 @@
     "6s40s 1S0"
    ],
    "value": 39599.77,
-   "sigma": 0.07,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "39599.77(7) MHz",
    "sigma_printed": null,
@@ -10068,7 +10068,7 @@
     "locator": "Table IV (6s(n+1)s-6snd), row n = 39, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.07."
   },
   {
    "id": "yb174.transition_frequency.6s42d_1d2-6s43s_1s0.half.lehec2018",
@@ -10079,7 +10079,7 @@
     "6s43s 1S0"
    ],
    "value": 31175.94,
-   "sigma": 0.06,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "31175.94(6) MHz",
    "sigma_printed": null,
@@ -10093,7 +10093,7 @@
     "locator": "Table IV (6s(n+1)s-6snd), row n = 42, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.06."
   },
   {
    "id": "yb174.transition_frequency.6s43d_1d2-6s44s_1s0.half.lehec2018",
@@ -10104,7 +10104,7 @@
     "6s44s 1S0"
    ],
    "value": 28903.64,
-   "sigma": 0.05,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "28903.64(5) MHz",
    "sigma_printed": null,
@@ -10118,7 +10118,7 @@
     "locator": "Table IV (6s(n+1)s-6snd), row n = 43, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.05."
   },
   {
    "id": "yb174.transition_frequency.6s32d_1d2-6s33d_1d2.half.lehec2018",
@@ -10129,7 +10129,7 @@
     "6s33d 1D2"
    ],
    "value": 124498.32,
-   "sigma": 0.14,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "124498.32(14) MHz",
    "sigma_printed": null,
@@ -10143,7 +10143,7 @@
     "locator": "Table VII (6snd-6s(n+1)d), row n = 32, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.14."
   },
   {
    "id": "yb174.transition_frequency.6s33d_1d2-6s34d_1d2.half.lehec2018",
@@ -10154,7 +10154,7 @@
     "6s34d 1D2"
    ],
    "value": 112759.83,
-   "sigma": 0.06,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "112759.83(6) MHz",
    "sigma_printed": null,
@@ -10168,7 +10168,7 @@
     "locator": "Table VII (6snd-6s(n+1)d), row n = 33, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.06."
   },
   {
    "id": "yb174.transition_frequency.6s34d_1d2-6s35d_1d2.half.lehec2018",
@@ -10179,7 +10179,7 @@
     "6s35d 1D2"
    ],
    "value": 102451.05,
-   "sigma": 0.06,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "102451.05(6) MHz",
    "sigma_printed": null,
@@ -10193,7 +10193,7 @@
     "locator": "Table VII (6snd-6s(n+1)d), row n = 34, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.06."
   },
   {
    "id": "yb174.transition_frequency.6s35d_1d2-6s36d_1d2.half.lehec2018",
@@ -10204,7 +10204,7 @@
     "6s36d 1D2"
    ],
    "value": 93360.74,
-   "sigma": 0.06,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "93360.74(6) MHz",
    "sigma_printed": null,
@@ -10218,7 +10218,7 @@
     "locator": "Table VII (6snd-6s(n+1)d), row n = 35, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.06."
   },
   {
    "id": "yb174.transition_frequency.6s36d_1d2-6s37d_1d2.half.lehec2018",
@@ -10229,7 +10229,7 @@
     "6s37d 1D2"
    ],
    "value": 85314.28,
-   "sigma": 0.07,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "85314.28(7) MHz",
    "sigma_printed": null,
@@ -10243,7 +10243,7 @@
     "locator": "Table VII (6snd-6s(n+1)d), row n = 36, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.07."
   },
   {
    "id": "yb174.transition_frequency.6s37d_1d2-6s38d_1d2.half.lehec2018",
@@ -10254,7 +10254,7 @@
     "6s38d 1D2"
    ],
    "value": 78166.60,
-   "sigma": 0.07,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "78166.60(7) MHz",
    "sigma_printed": null,
@@ -10268,7 +10268,7 @@
     "locator": "Table VII (6snd-6s(n+1)d), row n = 37, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.07."
   },
   {
    "id": "yb174.transition_frequency.6s38d_1d2-6s39d_1d2.half.lehec2018",
@@ -10279,7 +10279,7 @@
     "6s39d 1D2"
    ],
    "value": 71794.73,
-   "sigma": 0.04,
+   "sigma": 0.2,
    "unit": "MHz",
    "printed": "71794.73(4) MHz",
    "sigma_printed": null,
@@ -10293,7 +10293,7 @@
     "locator": "Table VII (6snd-6s(n+1)d), row n = 38, column fExp"
    },
    "origin": null,
-   "note": "new UVA measurement with observed statistical uncertainty"
+   "note": "new UVA measurement with observed statistical uncertainty. sigma is the total uncertainty (bound): paper total on each microwave frequency is \"less than 200 kHz\"; use sigma_total = 0.20 MHz for every row (the row values are the microwave frequencies, \"half\" of the two-photon interval; itemised quadrature sum 60 stat, 20+20 line centre/AC, 30 synthesiser, 100 DC Stark = about 0.13 MHz, so 0.20 is conservative); the statistical part alone is 0.04."
   },
   {
    "id": "yb174.ionization_energy.6s.wilson2022",

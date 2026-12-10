@@ -76,6 +76,8 @@ impl Rpa4cM1Solution {
 /// Contributions to the signed magnetic dipole constant in H_hfs = A I·J.
 #[derive(Debug, Clone)]
 pub struct HyperfineAResult {
+    pub(crate) brueckner_energy_au: f64,
+    pub(crate) brueckner_box_edge_weight: f64,
     pub a_df_mhz: f64,
     pub a_rpa_mhz: f64,
     pub a_brueckner_bare_mhz: f64,
@@ -92,6 +94,21 @@ pub struct HyperfineAResult {
     pub rpa_iterations: usize,
     /// Larger of the last fixed-point residuals for those solves.
     pub rpa_residual: f64,
+}
+
+/// Fraction of the orbital norm inside the outer tenth of the radial box.
+pub(crate) fn orbital_box_edge_weight(df: &DiracFockAtom, orbital: &DiracSpinor) -> f64 {
+    let edge = 0.9 * df.cfg.r_max;
+    let mut total = 0.0;
+    let mut outer = 0.0;
+    for (i, (&r, &w)) in df.grid.r.iter().zip(&df.grid.w).enumerate() {
+        let probability = w * (orbital.p[i].powi(2) + orbital.q[i].powi(2));
+        total += probability;
+        if r >= edge {
+            outer += probability;
+        }
+    }
+    outer / total
 }
 
 fn quasiparticle_residue(eng: &SigmaInfEngine, state: &BruecknerState, ord: usize) -> f64 {
@@ -143,6 +160,8 @@ pub fn compute_hfs_a_4c(
     let rpa = Rpa4cM1Solution::solve(df, mag_model);
     let dressed = rpa.reduced_matrix_element(df, &br.spinor, &br.spinor);
     let mut result = HyperfineAResult {
+        brueckner_energy_au: br.spinor.energy_au,
+        brueckner_box_edge_weight: orbital_box_edge_weight(df, &br.spinor),
         a_df_mhz: mhz(reduced_m1(df, bare, bare, mag_model)),
         a_rpa_mhz: mhz(rpa.reduced_matrix_element(df, bare, bare)),
         a_brueckner_bare_mhz: mhz(reduced_m1(df, &br.spinor, &br.spinor, mag_model)),

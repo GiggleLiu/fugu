@@ -1,4 +1,17 @@
-19 judged: 0 pass, 19 fail, 0 no answer. 0 shown for information. 22 not yet mapped.
+25 judged: 0 pass, 25 fail, 0 no answer. 0 shown for information. 16 not yet mapped.
+
+## hyperfine_splitting
+
+N = 6, median r = 3872.97, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| h1.hyperfine_splitting.1s_1_2.ramsey1993 | 1420405751.768 Hz | 0.00100000 | 1.42032e9 | -89251.4 | 8.92514e7 | fail |  |  |
+| h1.hyperfine_splitting.2s_1_2.bullis2023 | 177556838.87 Hz | 0.850000 | 1.77521e8 | -35870.7 | 42200.8 | fail |  |  |
+| h1.hyperfine_splitting.2s_1_2.heberle1956 | 177556860 Hz | 50.0000 | 1.77521e8 | -35891.8 | 717.837 | fail |  |  |
+| h1.hyperfine_splitting.2s_1_2.kolachevsky2004 | 177556860 Hz | 15.0000 | 1.77521e8 | -35891.8 | 2392.79 | fail |  |  |
+| h1.hyperfine_splitting.2s_1_2.kolachevsky2009 | 177556834.3 Hz | 6.70000 | 1.77521e8 | -35866.1 | 5353.15 | fail |  |  |
+| h1.hyperfine_splitting.2s_1_2.rothery2000 | 177556785 Hz | 29.0000 | 1.77521e8 | -35816.8 | 1235.06 | fail |  |  |
 
 ## transition_frequency
 
@@ -30,7 +43,7 @@ N = 19, median r = 6.27709e6, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
 | --- | ---: | ---: | ---: | --- |
-| hyperfine_splitting | 7 | 0 | 0 |  |
+| hyperfine_splitting | 7 | 6 | 0 |  |
 | isotope_shift | 1 | 0 | 0 |  |
 | other:fine_structure_splitting | 2 | 0 | 0 |  |
 | other:lamb_shift | 1 | 0 | 0 |  |

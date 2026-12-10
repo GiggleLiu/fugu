@@ -58,13 +58,21 @@ struct ReferenceRow {
     theory_input: Option<bool>,
 }
 
+#[derive(Default)]
+pub struct ReferenceExclusions {
+    pub disputed: BTreeMap<String, String>,
+    pub partial_uncertainty: BTreeMap<String, String>,
+}
+
 impl ReferenceRow {
-    fn can_judge(&self, cannot_judge: &BTreeMap<String, String>) -> bool {
-        self.is_eligible_reference(cannot_judge) && self.sigma.is_some_and(|sigma| sigma > 0.0)
+    fn can_judge(&self, exclusions: &ReferenceExclusions) -> bool {
+        self.is_eligible_reference(exclusions)
+            && !exclusions.partial_uncertainty.contains_key(&self.id)
+            && self.sigma.is_some_and(|sigma| sigma > 0.0)
     }
 
-    fn is_eligible_reference(&self, cannot_judge: &BTreeMap<String, String>) -> bool {
-        !cannot_judge.contains_key(&self.id)
+    fn is_eligible_reference(&self, exclusions: &ReferenceExclusions) -> bool {
+        !exclusions.disputed.contains_key(&self.id)
             && (self.kind == "measured"
                 || (self.kind == "derived" && self.theory_input == Some(false)))
     }
@@ -451,7 +459,7 @@ pub fn eval(expr: &str, outputs: &Outputs<'_>) -> Result<f64, String> {
     })
 }
 
-type CommandCache = HashMap<Vec<String>, Result<Value, String>>;
+pub type CommandCache = HashMap<Vec<String>, Result<Value, String>>;
 
 fn legacy_answer(
     source: &LegacyMapping,
@@ -549,14 +557,17 @@ pub fn distance(calc: Option<f64>, reference: f64, s_ref: Option<f64>) -> Option
 fn score_mapping(
     mapping: &Mapping,
     reference: &ReferenceRow,
-    cannot_judge: &BTreeMap<String, String>,
+    exclusions: &ReferenceExclusions,
     cache: &mut CommandCache,
     run: &mut dyn FnMut(&[String]) -> Result<Value, String>,
 ) -> Result<Score, String> {
-    if mapping.judge && !reference.is_eligible_reference(cannot_judge) {
+    if mapping.judge
+        && !exclusions.partial_uncertainty.contains_key(&reference.id)
+        && !reference.is_eligible_reference(exclusions)
+    {
         return Err(format!("reference row {:?} cannot judge", reference.id));
     }
-    let judge = mapping.judge && reference.can_judge(cannot_judge);
+    let judge = mapping.judge && reference.can_judge(exclusions);
     let mut score = Score {
         id: mapping.id.clone(),
         row: mapping.row.clone(),
@@ -599,13 +610,13 @@ fn score_mapping(
 pub fn score_all(
     ground_truth: &Value,
     mapping: &Value,
-    cannot_judge: &BTreeMap<String, String>,
+    exclusions: &ReferenceExclusions,
+    cache: &mut CommandCache,
     run: &mut dyn FnMut(&[String]) -> Result<Value, String>,
 ) -> Result<Vec<Score>, String> {
     let reference = ReferenceFile::deserialize(ground_truth).map_err(|err| err.to_string())?;
     let mapping = MappingFile::deserialize(mapping).map_err(|err| err.to_string())?;
     let rows: HashMap<_, _> = reference.rows.iter().map(|row| (row.id.as_str(), row)).collect();
-    let mut cache = CommandCache::new();
     mapping
         .mappings
         .iter()
@@ -613,7 +624,7 @@ pub fn score_all(
             let row = rows.get(mapping.row.as_str()).ok_or_else(|| {
                 format!("{}: unknown reference row {:?}", mapping.id, mapping.row)
             })?;
-            score_mapping(mapping, row, cannot_judge, &mut cache, run)
+            score_mapping(mapping, row, exclusions, cache, run)
                 .map_err(|err| format!("{}: {err}", mapping.id))
         })
         .collect()
@@ -622,7 +633,7 @@ pub fn score_all(
 pub fn check_accounting(
     ground_truth: &Value,
     mapping: &Value,
-    cannot_judge: &BTreeMap<String, String>,
+    exclusions: &ReferenceExclusions,
 ) -> Result<(), String> {
     let reference = ReferenceFile::deserialize(ground_truth).map_err(|err| err.to_string())?;
     let mapping = MappingFile::deserialize(mapping).map_err(|err| err.to_string())?;
@@ -654,7 +665,7 @@ pub fn check_accounting(
                 ));
             }
         } else if reviewed.is_none()
-            && row.can_judge(cannot_judge)
+            && row.can_judge(exclusions)
             && !row.quantity.starts_with("other:")
         {
             uncovered.push(row.id.as_str());

@@ -30,6 +30,10 @@
     purpose: [Compute the binding energy, total energy, effective principal quantum number $n^*$, and quantum defect of a single hydrogenic, alkali, singly charged trapped-ion, even divalent, or odd-isotope `FJ` hyperfine divalent state, or any arbitrary atomic number $Z$ via `--ab-initio-z`. For divalent MQDT states, also reports the open-channel normalization $|Z_o|^2$, singlet and triplet amplitudes, and perturbed Lande $g_J$ or $g_F$.],
     outputs: [Binding energy in cm#super[-1], GHz, and Hartree atomic units; quantum defect; Lande $g$-factor; calculation method tag.],
   ),
+  "hyperfine": (
+    purpose: [Compute the magnetic-dipole constant $A$ of a bound fine-structure state outside a closed-shell core using the four-component calculation. The command requires nonzero nuclear spin and a localized orbital.],
+    outputs: [Signed $A$ in MHz and its values at Dirac-Fock, Dirac-Fock plus M1 core polarization, Brueckner, Brueckner plus M1 core polarization, and with the quasiparticle residue. JSON includes the relative Bohr-Weisskopf shift, nuclear inputs, and the stored measurement when available. The quadrupole constant $B$ is unavailable.],
+  ),
   "series": (
     purpose: [Tabulate an entire Rydberg series over principal quantum numbers `n_min..=n_max`. Supports alkali $(l, j)$ ladders, even divalent $(l, s, j)$ MQDT ladders across avoided crossings, and odd-isotope `171Yb`/`87Sr` $(l, F)$ hyperfine MQDT ladders via `--f`.],
     outputs: [Multi-row table or JSON array of `AlkaliLevel`, `DivalentLevel`, or `HyperfineMqdtLevel` records.],

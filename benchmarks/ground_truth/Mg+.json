@@ -161,7 +161,7 @@
     "3p3/2"
    ],
    "value": 41.5,
-   "sigma": 0.2,
+   "sigma": 1.02,
    "unit": "MHz",
    "printed": "41.5(2) MHz",
    "sigma_printed": null,
@@ -175,7 +175,7 @@
     "locator": "text p.3: 'Lorentzian and Gaussian contribution amount to 41.5(2) MHz and 11.5(3) MHz'"
    },
    "origin": null,
-   "note": "statistical uncertainty; method systematic 14 kHz; micromotion may overestimate width by up to 54 kHz"
+   "note": "statistical uncertainty; method systematic 14 kHz; micromotion may overestimate width by up to 54 kHz. sigma is the total uncertainty (quadrature): sigma_total = sqrt(0.2^2 + 0.014^2 + 1.0^2 + 0.054^2) MHz = 1.02 MHz: statistical 0.2, method-inherent line-shape systematic 14 kHz (Lorentzian), magnetic-field systematic about 1 MHz, micromotion overestimate up to 54 kHz (one-sided, added as bound); the statistical part alone is 0.2."
   },
   {
    "id": "mg24+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009",

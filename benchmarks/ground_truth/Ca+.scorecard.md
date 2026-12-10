@@ -1,4 +1,4 @@
-72 judged: 9 pass, 63 fail, 0 no answer. 10 shown for information. 77 not yet mapped.
+72 judged: 9 pass, 63 fail, 0 no answer. 10 shown for information. 57 not yet mapped.
 
 ## branching_ratio
 
@@ -152,8 +152,8 @@ N = 15, median r = 2.40102e8, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 | branching_ratio | 9 | 8 | 0 |  |
 | decay_rate | 7 | 3 | 0 |  |
 | g_factor | 6 | 4 | 0 |  |
-| hyperfine_constant | 19 | 0 | 0 |  |
-| hyperfine_splitting | 1 | 0 | 0 |  |
+| hyperfine_constant | 19 | 0 | 0 | 19 rows |
+| hyperfine_splitting | 1 | 0 | 0 | 1 row |
 | ionization_energy | 9 | 6 | 0 |  |
 | isotope_shift | 14 | 0 | 0 |  |
 | level_energy | 36 | 35 | 0 |  |
@@ -176,3 +176,26 @@ N = 15, median r = 2.40102e8, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 
 ## Skip reasons
 
+
+## Why rows are unavailable
+
+- `ca43+.hyperfine_constant.3d_2d3_2_a.kurth1995`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.3d_2d3_2_a.nortershauser1998`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.3d_2d3_2_b.nortershauser1998`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.3d_2d5_2_a.benhelm2007`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.3d_2d5_2_a.nortershauser1998`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.3d_2d5_2_b.benhelm2007`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.3d_2d5_2_b.nortershauser1998`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.4p_2p1_2_a.goble1990`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.4p_2p1_2_a.kurth1995`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.4p_2p1_2_a.nortershauser1998`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.4p_2p1_2_a.silverans1991`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.4p_2p3_2_a.goble1990`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.4p_2p3_2_a.nortershauser1998`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.4p_2p3_2_a.silverans1991`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.4p_2p3_2_b.nortershauser1998`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.4p_2p3_2_b.silverans1991`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.4s_2s1_2_a.goble1990`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.4s_2s1_2_a.kelly1954`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_constant.4s_2s1_2_a.silverans1991`. Isotope '43Ca+' is outside the fugu catalog
+- `ca43+.hyperfine_splitting.4s_2s1_2.arbes1992`. Isotope '43Ca+' is outside the fugu catalog

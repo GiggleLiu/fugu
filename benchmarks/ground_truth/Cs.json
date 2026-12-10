@@ -6606,7 +6606,7 @@
     "7p 2P1/2"
    ],
    "value": 3.6405,
-   "sigma": 0.0006,
+   "sigma": 0.00586,
    "unit": "MHz/(kV/cm)^2",
    "printed": "3.6405(6) MHz/(kV/cm)^2",
    "sigma_printed": null,
@@ -6620,7 +6620,7 @@
     "locator": "Sec. II.A text, weighted average of four slopes"
    },
    "origin": null,
-   "note": "Statistical uncertainty only; overall uncertainty dominated by field-plate spacing (~0.16% on polarizabilities)."
+   "note": "Statistical uncertainty only; overall uncertainty dominated by field-plate spacing (~0.16% on polarizabilities). sigma is the total uncertainty (quadrature): Table I total systematic = 0.16% of alpha (field-plate spacing 0.16, voltage divider 0.01, voltage 0.01, line centre 0.02, AOM 0.01, EOM 0.01, alignment 0.01); same relative size taken for the Stark slope. sigma_total = sqrt(0.0006^2 + (0.0016*3.6405)^2) = 0.00586 MHz/(kV/cm)^2; the statistical part alone is 0.0006."
   },
   {
    "id": "cs133.stark_polarizability.6s_2s1_2-7p_2p3_2.toh2014_example",
@@ -7706,7 +7706,7 @@
     "27p1/2"
    ],
    "value": 31206.1897698,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 206.189 769 8 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -7720,7 +7720,7 @@
     "locator": "Table I, n = 27, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-27p3_2.deiglmayr2016",
@@ -7731,7 +7731,7 @@
     "27p3/2"
    ],
    "value": 31206.7447505,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 206.744 750 5 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -7745,7 +7745,7 @@
     "locator": "Table I, n = 27, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-30p1_2.deiglmayr2016",
@@ -7756,7 +7756,7 @@
     "30p1/2"
    ],
    "value": 31249.1111020,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 249.111 102 0 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -7770,7 +7770,7 @@
     "locator": "Table I, n = 30, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-30p3_2.deiglmayr2016",
@@ -7781,7 +7781,7 @@
     "30p3/2"
    ],
    "value": 31249.4977500,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 249.497 750 0 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -7795,7 +7795,7 @@
     "locator": "Table I, n = 30, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-33p1_2.deiglmayr2016",
@@ -7806,7 +7806,7 @@
     "33p1/2"
    ],
    "value": 31279.5793802,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 279.579 380 2 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -7820,7 +7820,7 @@
     "locator": "Table I, n = 33, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-33p3_2.deiglmayr2016",
@@ -7831,7 +7831,7 @@
     "33p3/2"
    ],
    "value": 31279.8594324,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 279.859 432 4 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -7845,7 +7845,7 @@
     "locator": "Table I, n = 33, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-36p1_2.deiglmayr2016",
@@ -7856,7 +7856,7 @@
     "36p1/2"
    ],
    "value": 31301.9845798,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 301.984 579 8 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -7870,7 +7870,7 @@
     "locator": "Table I, n = 36, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-36p3_2.deiglmayr2016",
@@ -7881,7 +7881,7 @@
     "36p3/2"
    ],
    "value": 31302.1938823,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 302.193 882 3 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -7895,7 +7895,7 @@
     "locator": "Table I, n = 36, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-39p1_2.deiglmayr2016",
@@ -7906,7 +7906,7 @@
     "39p1/2"
    ],
    "value": 31318.9397918,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 318.939 791 8 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -7920,7 +7920,7 @@
     "locator": "Table I, n = 39, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-39p3_2.deiglmayr2016",
@@ -7931,7 +7931,7 @@
     "39p3/2"
    ],
    "value": 31319.1003008,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 319.100 300 8 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -7945,7 +7945,7 @@
     "locator": "Table I, n = 39, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-42p1_2.deiglmayr2016",
@@ -7956,7 +7956,7 @@
     "42p1/2"
    ],
    "value": 31332.0793048,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 332.079 304 8 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -7970,7 +7970,7 @@
     "locator": "Table I, n = 42, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-42p3_2.deiglmayr2016",
@@ -7981,7 +7981,7 @@
     "42p3/2"
    ],
    "value": 31332.2050829,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 332.205 082 9 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -7995,7 +7995,7 @@
     "locator": "Table I, n = 42, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-45p1_2.deiglmayr2016",
@@ -8006,7 +8006,7 @@
     "45p1/2"
    ],
    "value": 31342.4677584,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 342.467 758 4 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8020,7 +8020,7 @@
     "locator": "Table I, n = 45, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-45p3_2.deiglmayr2016",
@@ -8031,7 +8031,7 @@
     "45p3/2"
    ],
    "value": 31342.5681411,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 342.568 141 1 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8045,7 +8045,7 @@
     "locator": "Table I, n = 45, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-47p1_2.deiglmayr2016",
@@ -8056,7 +8056,7 @@
     "47p1/2"
    ],
    "value": 31348.2294489,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 348.229 448 9 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8070,7 +8070,7 @@
     "locator": "Table I, n = 47, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-47p3_2.deiglmayr2016",
@@ -8081,7 +8081,7 @@
     "47p3/2"
    ],
    "value": 31348.3165898,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 348.316 589 8 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8095,7 +8095,7 @@
     "locator": "Table I, n = 47, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-50p3_2.deiglmayr2016",
@@ -8106,7 +8106,7 @@
     "50p3/2"
    ],
    "value": 31355.5869323,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 355.586 932 3 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8120,7 +8120,7 @@
     "locator": "Table I, n = 50, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-54p3_2.deiglmayr2016",
@@ -8131,7 +8131,7 @@
     "54p3/2"
    ],
    "value": 31363.3367992,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 363.336 799 2 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8145,7 +8145,7 @@
     "locator": "Table I, n = 54, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-56p1_2.deiglmayr2016",
@@ -8156,7 +8156,7 @@
     "56p1/2"
    ],
    "value": 31366.5144268,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 366.514 426 8 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8170,7 +8170,7 @@
     "locator": "Table I, n = 56, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-56p3_2.deiglmayr2016",
@@ -8181,7 +8181,7 @@
     "56p3/2"
    ],
    "value": 31366.5639566,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 366.563 956 6 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8195,7 +8195,7 @@
     "locator": "Table I, n = 56, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-59p1_2.deiglmayr2016",
@@ -8206,7 +8206,7 @@
     "59p1/2"
    ],
    "value": 31370.7237488,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 370.723 748 8 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8220,7 +8220,7 @@
     "locator": "Table I, n = 59, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-59p3_2.deiglmayr2016",
@@ -8231,7 +8231,7 @@
     "59p3/2"
    ],
    "value": 31370.7656641,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 370.765 664 1 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8245,7 +8245,7 @@
     "locator": "Table I, n = 59, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-62p1_2.deiglmayr2016",
@@ -8256,7 +8256,7 @@
     "62p1/2"
    ],
    "value": 31374.3012688,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 374.301 268 8 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8270,7 +8270,7 @@
     "locator": "Table I, n = 62, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-62p3_2.deiglmayr2016",
@@ -8281,7 +8281,7 @@
     "62p3/2"
    ],
    "value": 31374.3370559,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 374.337 055 9 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8295,7 +8295,7 @@
     "locator": "Table I, n = 62, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-64p1_2.deiglmayr2016",
@@ -8306,7 +8306,7 @@
     "64p1/2"
    ],
    "value": 31376.3959535,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 376.395 953 5 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8320,7 +8320,7 @@
     "locator": "Table I, n = 64, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-64p3_2.deiglmayr2016",
@@ -8331,7 +8331,7 @@
     "64p3/2"
    ],
    "value": 31376.4283018,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 376.428 301 8 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8345,7 +8345,7 @@
     "locator": "Table I, n = 64, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-66p1_2.deiglmayr2016",
@@ -8356,7 +8356,7 @@
     "66p1/2"
    ],
    "value": 31378.2924948,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 378.292 494 8 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8370,7 +8370,7 @@
     "locator": "Table I, n = 66, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-66p3_2.deiglmayr2016",
@@ -8381,7 +8381,7 @@
     "66p3/2"
    ],
    "value": 31378.3218357,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 378.321 835 7 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8395,7 +8395,7 @@
     "locator": "Table I, n = 66, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-70p1_2.deiglmayr2016",
@@ -8406,7 +8406,7 @@
     "70p1/2"
    ],
    "value": 31381.5844610,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 381.584 461 0 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8420,7 +8420,7 @@
     "locator": "Table I, n = 70, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-70p3_2.deiglmayr2016",
@@ -8431,7 +8431,7 @@
     "70p3/2"
    ],
    "value": 31381.6088174,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 381.608 817 4 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8445,7 +8445,7 @@
     "locator": "Table I, n = 70, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-74p1_2.deiglmayr2016",
@@ -8456,7 +8456,7 @@
     "74p1/2"
    ],
    "value": 31384.3314669,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 384.331 466 9 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8470,7 +8470,7 @@
     "locator": "Table I, n = 74, column nu~p1/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.transition_frequency.6s1_2-74p3_2.deiglmayr2016",
@@ -8481,7 +8481,7 @@
     "74p3/2"
    ],
    "value": 31384.3519001,
-   "sigma": 2e-06,
+   "sigma": 0.00000217,
    "unit": "cm^-1",
    "printed": "31 384.351 900 1 cm^-1",
    "sigma_printed": "0.000002 cm^-1 (printed as 2 x 10^-6 cm^-1 in Sec. III: 'The estimated standard deviation of all line positions is 2 x 10^-6 cm^-1.')",
@@ -8495,7 +8495,7 @@
     "locator": "Table I, n = 74, column nu~p3/2"
    },
    "origin": null,
-   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1)"
+   "note": "wavenumber of the npJ <- 6s1/2 transition referred to the 6s1/2 hyperfine center of gravity; sigma is the caption's estimated standard deviation of all line positions (2e-6 cm^-1). sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + (16 kHz)^2 + (20 kHz)^2), i.e. + 25.6 kHz = 8.5e-7 cm^-1 in quadrature: 16 kHz = uncertainty of the subtracted ODT AC-Stark shift (0.485(16) MHz), 20 kHz = upper limit sigma_ryd of Rydberg-interaction/field-gradient shifts (stated for the highest n, so an upper bound at low n). Note the paper says the line sigmas underestimate the true uncertainty by about a factor of two (not applied); the statistical part alone is 0.000002."
   },
   {
    "id": "cs133.quantum_defect.np1_2.d0.deiglmayr2016",
@@ -10268,7 +10268,7 @@
     "23S1/2 (center of gravity)"
    ],
    "value": 932386112252.8,
-   "sigma": 10.9,
+   "sigma": 19.3,
    "unit": "kHz",
    "printed": "932386112252.8(10.9) kHz",
    "sigma_printed": null,
@@ -10282,7 +10282,7 @@
     "locator": "Supplemental Table S4, n = 23, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 10.9."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-25s1_2.shen2024",
@@ -10293,7 +10293,7 @@
     "25S1/2 (center of gravity)"
    ],
    "value": 934051877594.8,
-   "sigma": 6.0,
+   "sigma": 17.0,
    "unit": "kHz",
    "printed": "934051877594.8(6.0) kHz",
    "sigma_printed": null,
@@ -10307,7 +10307,7 @@
     "locator": "Supplemental Table S4, n = 25, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 6.0."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-28s1_2.shen2024",
@@ -10318,7 +10318,7 @@
     "28S1/2 (center of gravity)"
    ],
    "value": 935812114821.2,
-   "sigma": 6.6,
+   "sigma": 17.2,
    "unit": "kHz",
    "printed": "935812114821.2(6.6) kHz",
    "sigma_printed": null,
@@ -10332,7 +10332,7 @@
     "locator": "Supplemental Table S4, n = 28, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 6.6."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-30s1_2.shen2024",
@@ -10343,7 +10343,7 @@
     "30S1/2 (center of gravity)"
    ],
    "value": 936662113134.8,
-   "sigma": 23.2,
+   "sigma": 28.1,
    "unit": "kHz",
    "printed": "936662113134.8(23.2) kHz",
    "sigma_printed": null,
@@ -10357,7 +10357,7 @@
     "locator": "Supplemental Table S4, n = 30, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 23.2."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-35s1_2.shen2024",
@@ -10368,7 +10368,7 @@
     "35S1/2 (center of gravity)"
    ],
    "value": 938113065775.6,
-   "sigma": 5.9,
+   "sigma": 17.0,
    "unit": "kHz",
    "printed": "938113065775.6(5.9) kHz",
    "sigma_printed": null,
@@ -10382,7 +10382,7 @@
     "locator": "Supplemental Table S4, n = 35, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 5.9."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-40s1_2.shen2024",
@@ -10393,7 +10393,7 @@
     "40S1/2 (center of gravity)"
    ],
    "value": 939001938005.6,
-   "sigma": 4.9,
+   "sigma": 16.7,
    "unit": "kHz",
    "printed": "939001938005.6(4.9) kHz",
    "sigma_printed": null,
@@ -10407,7 +10407,7 @@
     "locator": "Supplemental Table S4, n = 40, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 4.9."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-45s1_2.shen2024",
@@ -10418,7 +10418,7 @@
     "45S1/2 (center of gravity)"
    ],
    "value": 939585586643.1,
-   "sigma": 5.6,
+   "sigma": 16.9,
    "unit": "kHz",
    "printed": "939585586643.1(5.6) kHz",
    "sigma_printed": null,
@@ -10432,7 +10432,7 @@
     "locator": "Supplemental Table S4, n = 45, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 5.6."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-50s1_2.shen2024",
@@ -10443,7 +10443,7 @@
     "50S1/2 (center of gravity)"
    ],
    "value": 939989298297.8,
-   "sigma": 3.1,
+   "sigma": 16.2,
    "unit": "kHz",
    "printed": "939989298297.8(3.1) kHz",
    "sigma_printed": null,
@@ -10457,7 +10457,7 @@
     "locator": "Supplemental Table S4, n = 50, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 3.1."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-55s1_2.shen2024",
@@ -10468,7 +10468,7 @@
     "55S1/2 (center of gravity)"
    ],
    "value": 940280098714.1,
-   "sigma": 2.8,
+   "sigma": 16.2,
    "unit": "kHz",
    "printed": "940280098714.1(2.8) kHz",
    "sigma_printed": null,
@@ -10482,7 +10482,7 @@
     "locator": "Supplemental Table S4, n = 55, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 2.8."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-60s1_2.shen2024",
@@ -10493,7 +10493,7 @@
     "60S1/2 (center of gravity)"
    ],
    "value": 940496480189.1,
-   "sigma": 2.9,
+   "sigma": 16.2,
    "unit": "kHz",
    "printed": "940496480189.1(2.9) kHz",
    "sigma_printed": null,
@@ -10507,7 +10507,7 @@
     "locator": "Supplemental Table S4, n = 60, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 2.9."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-65s1_2.shen2024",
@@ -10518,7 +10518,7 @@
     "65S1/2 (center of gravity)"
    ],
    "value": 940661828075.4,
-   "sigma": 2.9,
+   "sigma": 16.2,
    "unit": "kHz",
    "printed": "940661828075.4(2.9) kHz",
    "sigma_printed": null,
@@ -10532,7 +10532,7 @@
     "locator": "Supplemental Table S4, n = 65, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 2.9."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-70s1_2.shen2024",
@@ -10543,7 +10543,7 @@
     "70S1/2 (center of gravity)"
    ],
    "value": 940791014390.2,
-   "sigma": 2.6,
+   "sigma": 16.1,
    "unit": "kHz",
    "printed": "940791014390.2(2.6) kHz",
    "sigma_printed": null,
@@ -10557,7 +10557,7 @@
     "locator": "Supplemental Table S4, n = 70, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 2.6."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-75s1_2.shen2024",
@@ -10568,7 +10568,7 @@
     "75S1/2 (center of gravity)"
    ],
    "value": 940893863785.4,
-   "sigma": 2.6,
+   "sigma": 16.1,
    "unit": "kHz",
    "printed": "940893863785.4(2.6) kHz",
    "sigma_printed": null,
@@ -10582,7 +10582,7 @@
     "locator": "Supplemental Table S4, n = 75, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 2.6."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-80s1_2.shen2024",
@@ -10593,7 +10593,7 @@
     "80S1/2 (center of gravity)"
    ],
    "value": 940977077468.5,
-   "sigma": 3.0,
+   "sigma": 16.2,
    "unit": "kHz",
    "printed": "940977077468.5(3.0) kHz",
    "sigma_printed": null,
@@ -10607,7 +10607,7 @@
     "locator": "Supplemental Table S4, n = 80, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 3.0."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-85s1_2.shen2024",
@@ -10618,7 +10618,7 @@
     "85S1/2 (center of gravity)"
    ],
    "value": 941045353362.2,
-   "sigma": 2.8,
+   "sigma": 16.2,
    "unit": "kHz",
    "printed": "941045353362.2(2.8) kHz",
    "sigma_printed": null,
@@ -10632,7 +10632,7 @@
     "locator": "Supplemental Table S4, n = 85, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 2.8."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-90s1_2.shen2024",
@@ -10643,7 +10643,7 @@
     "90S1/2 (center of gravity)"
    ],
    "value": 941102064029.3,
-   "sigma": 3.1,
+   "sigma": 16.3,
    "unit": "kHz",
    "printed": "941102064029.3(3.1) kHz",
    "sigma_printed": null,
@@ -10657,7 +10657,7 @@
     "locator": "Supplemental Table S4, n = 90, column nuS1/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 3.1."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-21d5_2.shen2024",
@@ -10668,7 +10668,7 @@
     "21D5/2 (center of gravity)"
    ],
    "value": 931969904159.4,
-   "sigma": 6.2,
+   "sigma": 17.1,
    "unit": "kHz",
    "printed": "931969904159.4(6.2) kHz",
    "sigma_printed": null,
@@ -10682,7 +10682,7 @@
     "locator": "Supplemental Table S4, n = 21, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 6.2."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-23d5_2.shen2024",
@@ -10693,7 +10693,7 @@
     "23D5/2 (center of gravity)"
    ],
    "value": 933744762535.1,
-   "sigma": 6.1,
+   "sigma": 17.0,
    "unit": "kHz",
    "printed": "933744762535.1(6.1) kHz",
    "sigma_printed": null,
@@ -10707,7 +10707,7 @@
     "locator": "Supplemental Table S4, n = 23, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 6.1."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-25d5_2.shen2024",
@@ -10718,7 +10718,7 @@
     "25D5/2 (center of gravity)"
    ],
    "value": 935068360508.0,
-   "sigma": 5.3,
+   "sigma": 16.8,
    "unit": "kHz",
    "printed": "935068360508.0(5.3) kHz",
    "sigma_printed": null,
@@ -10732,7 +10732,7 @@
     "locator": "Supplemental Table S4, n = 25, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 5.3."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-28d5_2.shen2024",
@@ -10743,7 +10743,7 @@
     "28D5/2 (center of gravity)"
    ],
    "value": 936501390829.7,
-   "sigma": 11.6,
+   "sigma": 19.7,
    "unit": "kHz",
    "printed": "936501390829.7(11.6) kHz",
    "sigma_printed": null,
@@ -10757,7 +10757,7 @@
     "locator": "Supplemental Table S4, n = 28, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 11.6."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-30d5_2.shen2024",
@@ -10768,7 +10768,7 @@
     "30D5/2 (center of gravity)"
    ],
    "value": 937207833091.9,
-   "sigma": 3.5,
+   "sigma": 16.3,
    "unit": "kHz",
    "printed": "937207833091.9(3.5) kHz",
    "sigma_printed": null,
@@ -10782,7 +10782,7 @@
     "locator": "Supplemental Table S4, n = 30, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 3.5."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-35d5_2.shen2024",
@@ -10793,7 +10793,7 @@
     "35D5/2 (center of gravity)"
    ],
    "value": 938439200875.3,
-   "sigma": 7.1,
+   "sigma": 17.4,
    "unit": "kHz",
    "printed": "938439200875.3(7.1) kHz",
    "sigma_printed": null,
@@ -10807,7 +10807,7 @@
     "locator": "Supplemental Table S4, n = 35, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 7.1."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-40d5_2.shen2024",
@@ -10818,7 +10818,7 @@
     "40D5/2 (center of gravity)"
    ],
    "value": 939212149979.8,
-   "sigma": 5.3,
+   "sigma": 16.8,
    "unit": "kHz",
    "printed": "939212149979.8(5.3) kHz",
    "sigma_printed": null,
@@ -10832,7 +10832,7 @@
     "locator": "Supplemental Table S4, n = 40, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 5.3."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-45d5_2.shen2024",
@@ -10843,7 +10843,7 @@
     "45D5/2 (center of gravity)"
    ],
    "value": 939728912110.0,
-   "sigma": 2.2,
+   "sigma": 16.1,
    "unit": "kHz",
    "printed": "939728912110.0(2.2) kHz",
    "sigma_printed": null,
@@ -10857,7 +10857,7 @@
     "locator": "Supplemental Table S4, n = 45, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 2.2."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-50d5_2.shen2024",
@@ -10868,7 +10868,7 @@
     "50D5/2 (center of gravity)"
    ],
    "value": 940091356980.5,
-   "sigma": 2.3,
+   "sigma": 16.1,
    "unit": "kHz",
    "printed": "940091356980.5(2.3) kHz",
    "sigma_printed": null,
@@ -10882,7 +10882,7 @@
     "locator": "Supplemental Table S4, n = 50, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 2.3."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-55d5_2.shen2024",
@@ -10893,7 +10893,7 @@
     "55D5/2 (center of gravity)"
    ],
    "value": 940355328595.1,
-   "sigma": 2.5,
+   "sigma": 16.2,
    "unit": "kHz",
    "printed": "940355328595.1(2.5) kHz",
    "sigma_printed": null,
@@ -10907,7 +10907,7 @@
     "locator": "Supplemental Table S4, n = 55, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 2.5."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-60d5_2.shen2024",
@@ -10918,7 +10918,7 @@
     "60D5/2 (center of gravity)"
    ],
    "value": 940553518755.5,
-   "sigma": 2.8,
+   "sigma": 16.4,
    "unit": "kHz",
    "printed": "940553518755.5(2.8) kHz",
    "sigma_printed": null,
@@ -10932,7 +10932,7 @@
     "locator": "Supplemental Table S4, n = 60, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 2.8."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-65d5_2.shen2024",
@@ -10943,7 +10943,7 @@
     "65D5/2 (center of gravity)"
    ],
    "value": 940706098240.3,
-   "sigma": 3.0,
+   "sigma": 16.9,
    "unit": "kHz",
    "printed": "940706098240.3(3.0) kHz",
    "sigma_printed": null,
@@ -10957,7 +10957,7 @@
     "locator": "Supplemental Table S4, n = 65, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 3.0."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-70d5_2.shen2024",
@@ -10968,7 +10968,7 @@
     "70D5/2 (center of gravity)"
    ],
    "value": 940826059993.4,
-   "sigma": 2.9,
+   "sigma": 18.0,
    "unit": "kHz",
    "printed": "940826059993.4(2.9) kHz",
    "sigma_printed": null,
@@ -10982,7 +10982,7 @@
     "locator": "Supplemental Table S4, n = 70, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 2.9."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-75d5_2.shen2024",
@@ -10993,7 +10993,7 @@
     "75D5/2 (center of gravity)"
    ],
    "value": 940922079455.2,
-   "sigma": 3.8,
+   "sigma": 21.0,
    "unit": "kHz",
    "printed": "940922079455.2(3.8) kHz",
    "sigma_printed": null,
@@ -11007,7 +11007,7 @@
     "locator": "Supplemental Table S4, n = 75, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 3.8."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-80d5_2.shen2024",
@@ -11018,7 +11018,7 @@
     "80D5/2 (center of gravity)"
    ],
    "value": 941000129023.3,
-   "sigma": 2.8,
+   "sigma": 26.5,
    "unit": "kHz",
    "printed": "941000129023.3(2.8) kHz",
    "sigma_printed": null,
@@ -11032,7 +11032,7 @@
     "locator": "Supplemental Table S4, n = 80, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 2.8."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-90d5_2.shen2024",
@@ -11043,7 +11043,7 @@
     "90D5/2 (center of gravity)"
    ],
    "value": 941118026228.4,
-   "sigma": 4.7,
+   "sigma": 51.7,
    "unit": "kHz",
    "printed": "941118026228.4(4.7) kHz",
    "sigma_printed": null,
@@ -11057,7 +11057,7 @@
     "locator": "Supplemental Table S4, n = 90, column nuD5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 4.7."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-21d3_2.shen2024",
@@ -11068,7 +11068,7 @@
     "21D3/2 (center of gravity)"
    ],
    "value": 931960462840.3,
-   "sigma": 16.9,
+   "sigma": 23.2,
    "unit": "kHz",
    "printed": "931960462840.3(16.9) kHz",
    "sigma_printed": null,
@@ -11082,7 +11082,7 @@
     "locator": "Supplemental Table S4, n = 21, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 16.9."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-23d3_2.shen2024",
@@ -11093,7 +11093,7 @@
     "23D3/2 (center of gravity)"
    ],
    "value": 933737818429.9,
-   "sigma": 5.3,
+   "sigma": 16.8,
    "unit": "kHz",
    "printed": "933737818429.9(5.3) kHz",
    "sigma_printed": null,
@@ -11107,7 +11107,7 @@
     "locator": "Supplemental Table S4, n = 23, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 5.3."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-25d3_2.shen2024",
@@ -11118,7 +11118,7 @@
     "25D3/2 (center of gravity)"
    ],
    "value": 935063105302.8,
-   "sigma": 7.6,
+   "sigma": 17.6,
    "unit": "kHz",
    "printed": "935063105302.8(7.6) kHz",
    "sigma_printed": null,
@@ -11132,7 +11132,7 @@
     "locator": "Supplemental Table S4, n = 25, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 7.6."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-28d3_2.shen2024",
@@ -11143,7 +11143,7 @@
     "28D3/2 (center of gravity)"
    ],
    "value": 936497778401.0,
-   "sigma": 9.4,
+   "sigma": 18.5,
    "unit": "kHz",
    "printed": "936497778401.0(9.4) kHz",
    "sigma_printed": null,
@@ -11157,7 +11157,7 @@
     "locator": "Supplemental Table S4, n = 28, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 9.4."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-30d3_2.shen2024",
@@ -11168,7 +11168,7 @@
     "30D3/2 (center of gravity)"
    ],
    "value": 937204951761.9,
-   "sigma": 9.0,
+   "sigma": 18.3,
    "unit": "kHz",
    "printed": "937204951761.9(9.0) kHz",
    "sigma_printed": null,
@@ -11182,7 +11182,7 @@
     "locator": "Supplemental Table S4, n = 30, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 9.0."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-35d3_2.shen2024",
@@ -11193,7 +11193,7 @@
     "35D3/2 (center of gravity)"
    ],
    "value": 938437453971.2,
-   "sigma": 10.3,
+   "sigma": 19.0,
    "unit": "kHz",
    "printed": "938437453971.2(10.3) kHz",
    "sigma_printed": null,
@@ -11207,7 +11207,7 @@
     "locator": "Supplemental Table S4, n = 35, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 10.3."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-40d3_2.shen2024",
@@ -11218,7 +11218,7 @@
     "40D3/2 (center of gravity)"
    ],
    "value": 939211012223.6,
-   "sigma": 11.8,
+   "sigma": 19.8,
    "unit": "kHz",
    "printed": "939211012223.6(11.8) kHz",
    "sigma_printed": null,
@@ -11232,7 +11232,7 @@
     "locator": "Supplemental Table S4, n = 40, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 11.8."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-45d3_2.shen2024",
@@ -11243,7 +11243,7 @@
     "45D3/2 (center of gravity)"
    ],
    "value": 939728130311.4,
-   "sigma": 4.1,
+   "sigma": 16.4,
    "unit": "kHz",
    "printed": "939728130311.4(4.1) kHz",
    "sigma_printed": null,
@@ -11257,7 +11257,7 @@
     "locator": "Supplemental Table S4, n = 45, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 4.1."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-50d3_2.shen2024",
@@ -11268,7 +11268,7 @@
     "50D3/2 (center of gravity)"
    ],
    "value": 940090796847.7,
-   "sigma": 6.3,
+   "sigma": 17.1,
    "unit": "kHz",
    "printed": "940090796847.7(6.3) kHz",
    "sigma_printed": null,
@@ -11282,7 +11282,7 @@
     "locator": "Supplemental Table S4, n = 50, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 6.3."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-55d3_2.shen2024",
@@ -11293,7 +11293,7 @@
     "55D3/2 (center of gravity)"
    ],
    "value": 940354913714.3,
-   "sigma": 3.4,
+   "sigma": 16.3,
    "unit": "kHz",
    "printed": "940354913714.3(3.4) kHz",
    "sigma_printed": null,
@@ -11307,7 +11307,7 @@
     "locator": "Supplemental Table S4, n = 55, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 3.4."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-60d3_2.shen2024",
@@ -11318,7 +11318,7 @@
     "60D3/2 (center of gravity)"
    ],
    "value": 940553202814.9,
-   "sigma": 3.7,
+   "sigma": 16.5,
    "unit": "kHz",
    "printed": "940553202814.9(3.7) kHz",
    "sigma_printed": null,
@@ -11332,7 +11332,7 @@
     "locator": "Supplemental Table S4, n = 60, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 3.7."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-65d3_2.shen2024",
@@ -11343,7 +11343,7 @@
     "65D3/2 (center of gravity)"
    ],
    "value": 940705852154.6,
-   "sigma": 3.6,
+   "sigma": 17.0,
    "unit": "kHz",
    "printed": "940705852154.6(3.6) kHz",
    "sigma_printed": null,
@@ -11357,7 +11357,7 @@
     "locator": "Supplemental Table S4, n = 65, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 3.6."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-70d3_2.shen2024",
@@ -11368,7 +11368,7 @@
     "70D3/2 (center of gravity)"
    ],
    "value": 940825864543.3,
-   "sigma": 4.0,
+   "sigma": 18.2,
    "unit": "kHz",
    "printed": "940825864543.3(4.0) kHz",
    "sigma_printed": null,
@@ -11382,7 +11382,7 @@
     "locator": "Supplemental Table S4, n = 70, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 4.0."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-75d3_2.shen2024",
@@ -11393,7 +11393,7 @@
     "75D3/2 (center of gravity)"
    ],
    "value": 940921921920.8,
-   "sigma": 4.3,
+   "sigma": 21.1,
    "unit": "kHz",
    "printed": "940921921920.8(4.3) kHz",
    "sigma_printed": null,
@@ -11407,7 +11407,7 @@
     "locator": "Supplemental Table S4, n = 75, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 4.3."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-80d3_2.shen2024",
@@ -11418,7 +11418,7 @@
     "80D3/2 (center of gravity)"
    ],
    "value": 940999999914.6,
-   "sigma": 5.0,
+   "sigma": 26.8,
    "unit": "kHz",
    "printed": "940999999914.6(5.0) kHz",
    "sigma_printed": null,
@@ -11432,7 +11432,7 @@
     "locator": "Supplemental Table S4, n = 80, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 5.0."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-90d3_2.shen2024",
@@ -11443,7 +11443,7 @@
     "90D3/2 (center of gravity)"
    ],
    "value": 941117936446.0,
-   "sigma": 7.2,
+   "sigma": 52.0,
    "unit": "kHz",
    "printed": "941117936446.0(7.2) kHz",
    "sigma_printed": null,
@@ -11457,7 +11457,7 @@
     "locator": "Supplemental Table S4, n = 90, column nuD3/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz"
+   "note": "sigma is the statistical uncertainty only; total uncertainty < 59 kHz (Table S2); fit residual std 46.9 (S), 71.2 (D5/2), 59.1 (D3/2) kHz. sigma is the total uncertainty (bound): Supplement Table S2 maxima over all states (kHz): ground-state AC Stark <5.0, Zeeman <14.3, DC Stark <49.0, hyperfine <4.0, pressure <2.8, statistical <28.0, total <59.0 (the total is the quadrature sum). sigma_total = sqrt(sigma_stat^2 + 5.0^2 + 14.3^2 + DC(n,l)^2 + 4.0^2 + 2.8^2) kHz. The DC Stark bound is state dependent in the paper (49 kHz at 90D5/2, 1.5 kHz at 90S1/2, 30 Hz at n=27); it is scaled here as n*^7 (polarizability scaling) from those anchors, so the systematic part is about 16 kHz for most rows and 51 kHz for 90D; the statistical part alone is 7.2."
   },
   {
    "id": "cs133.ionization_energy.6s1_2.from_nf5_2.shen2025",
@@ -11930,7 +11930,7 @@
     "28F7/2 (center of gravity)"
    ],
    "value": 937336006858.3,
-   "sigma": 13.4,
+   "sigma": 23.3,
    "unit": "kHz",
    "printed": "937336006858.3(13.4) kHz",
    "sigma_printed": null,
@@ -11944,7 +11944,7 @@
     "locator": "Table I, n = 28, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 13.4."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-28f5_2.shen2025",
@@ -11955,7 +11955,7 @@
     "28F5/2 (center of gravity)"
    ],
    "value": 937336050416.9,
-   "sigma": 16.2,
+   "sigma": 35.2,
    "unit": "kHz",
    "printed": "937336050416.9(16.2) kHz",
    "sigma_printed": null,
@@ -11969,7 +11969,7 @@
     "locator": "Table I, n = 28, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 16.2."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-30f7_2.shen2025",
@@ -11980,7 +11980,7 @@
     "30F7/2 (center of gravity)"
    ],
    "value": 937878713869.0,
-   "sigma": 13.5,
+   "sigma": 23.4,
    "unit": "kHz",
    "printed": "937878713869.0(13.5) kHz",
    "sigma_printed": null,
@@ -11994,7 +11994,7 @@
     "locator": "Table I, n = 30, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 13.5."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-30f5_2.shen2025",
@@ -12005,7 +12005,7 @@
     "30F5/2 (center of gravity)"
    ],
    "value": 937878749474.3,
-   "sigma": 11.1,
+   "sigma": 33.1,
    "unit": "kHz",
    "printed": "937878749474.3(11.1) kHz",
    "sigma_printed": null,
@@ -12019,7 +12019,7 @@
     "locator": "Table I, n = 30, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 11.1."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-32f7_2.shen2025",
@@ -12030,7 +12030,7 @@
     "32F7/2 (center of gravity)"
    ],
    "value": 938322783490.2,
-   "sigma": 10.1,
+   "sigma": 21.6,
    "unit": "kHz",
    "printed": "938322783490.2(10.1) kHz",
    "sigma_printed": null,
@@ -12044,7 +12044,7 @@
     "locator": "Table I, n = 32, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 10.1."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-32f5_2.shen2025",
@@ -12055,7 +12055,7 @@
     "32F5/2 (center of gravity)"
    ],
    "value": 938322812859.1,
-   "sigma": 7.3,
+   "sigma": 32.0,
    "unit": "kHz",
    "printed": "938322812859.1(7.3) kHz",
    "sigma_printed": null,
@@ -12069,7 +12069,7 @@
     "locator": "Table I, n = 32, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 7.3."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-35f7_2.shen2025",
@@ -12080,7 +12080,7 @@
     "35F7/2 (center of gravity)"
    ],
    "value": 938851509582.6,
-   "sigma": 12.8,
+   "sigma": 23.0,
    "unit": "kHz",
    "printed": "938851509582.6(12.8) kHz",
    "sigma_printed": null,
@@ -12094,7 +12094,7 @@
     "locator": "Table I, n = 35, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 12.8."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-35f5_2.shen2025",
@@ -12105,7 +12105,7 @@
     "35F5/2 (center of gravity)"
    ],
    "value": 938851532073.1,
-   "sigma": 16.1,
+   "sigma": 35.1,
    "unit": "kHz",
    "printed": "938851532073.1(16.1) kHz",
    "sigma_printed": null,
@@ -12119,7 +12119,7 @@
     "locator": "Table I, n = 35, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 16.1."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-38f7_2.shen2025",
@@ -12130,7 +12130,7 @@
     "38F7/2 (center of gravity)"
    ],
    "value": 939259928990.1,
-   "sigma": 13.2,
+   "sigma": 23.2,
    "unit": "kHz",
    "printed": "939259928990.1(13.2) kHz",
    "sigma_printed": null,
@@ -12144,7 +12144,7 @@
     "locator": "Table I, n = 38, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 13.2."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-38f5_2.shen2025",
@@ -12155,7 +12155,7 @@
     "38F5/2 (center of gravity)"
    ],
    "value": 939259946508.2,
-   "sigma": 7.2,
+   "sigma": 32.0,
    "unit": "kHz",
    "printed": "939259946508.2(7.2) kHz",
    "sigma_printed": null,
@@ -12169,7 +12169,7 @@
     "locator": "Table I, n = 38, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 7.2."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-40f7_2.shen2025",
@@ -12180,7 +12180,7 @@
     "40F7/2 (center of gravity)"
    ],
    "value": 939482631848.9,
-   "sigma": 11.7,
+   "sigma": 22.4,
    "unit": "kHz",
    "printed": "939482631848.9(11.7) kHz",
    "sigma_printed": null,
@@ -12194,7 +12194,7 @@
     "locator": "Table I, n = 40, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 11.7."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-40f5_2.shen2025",
@@ -12205,7 +12205,7 @@
     "40F5/2 (center of gravity)"
    ],
    "value": 939482647095.1,
-   "sigma": 7.9,
+   "sigma": 32.2,
    "unit": "kHz",
    "printed": "939482647095.1(7.9) kHz",
    "sigma_printed": null,
@@ -12219,7 +12219,7 @@
     "locator": "Table I, n = 40, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 7.9."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-43f7_2.shen2025",
@@ -12230,7 +12230,7 @@
     "43F7/2 (center of gravity)"
    ],
    "value": 939760197476.4,
-   "sigma": 21.5,
+   "sigma": 28.8,
    "unit": "kHz",
    "printed": "939760197476.4(21.5) kHz",
    "sigma_printed": null,
@@ -12244,7 +12244,7 @@
     "locator": "Table I, n = 43, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 21.5."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-43f5_2.shen2025",
@@ -12255,7 +12255,7 @@
     "43F5/2 (center of gravity)"
    ],
    "value": 939760209691.2,
-   "sigma": 10.5,
+   "sigma": 32.9,
    "unit": "kHz",
    "printed": "939760209691.2(10.5) kHz",
    "sigma_printed": null,
@@ -12269,7 +12269,7 @@
     "locator": "Table I, n = 43, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 10.5."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-45f7_2.shen2025",
@@ -12280,7 +12280,7 @@
     "45F7/2 (center of gravity)"
    ],
    "value": 939915190973.8,
-   "sigma": 19.4,
+   "sigma": 27.3,
    "unit": "kHz",
    "printed": "939915190973.8(19.4) kHz",
    "sigma_printed": null,
@@ -12294,7 +12294,7 @@
     "locator": "Table I, n = 45, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 19.4."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-45f5_2.shen2025",
@@ -12305,7 +12305,7 @@
     "45F5/2 (center of gravity)"
    ],
    "value": 939915201670.7,
-   "sigma": 13.1,
+   "sigma": 33.8,
    "unit": "kHz",
    "printed": "939915201670.7(13.1) kHz",
    "sigma_printed": null,
@@ -12319,7 +12319,7 @@
     "locator": "Table I, n = 45, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 13.1."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-48f7_2.shen2025",
@@ -12330,7 +12330,7 @@
     "48F7/2 (center of gravity)"
    ],
    "value": 940112345863.2,
-   "sigma": 14.1,
+   "sigma": 23.8,
    "unit": "kHz",
    "printed": "940112345863.2(14.1) kHz",
    "sigma_printed": null,
@@ -12344,7 +12344,7 @@
     "locator": "Table I, n = 48, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 14.1."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-48f5_2.shen2025",
@@ -12355,7 +12355,7 @@
     "48F5/2 (center of gravity)"
    ],
    "value": 940112354580.7,
-   "sigma": 10.4,
+   "sigma": 32.9,
    "unit": "kHz",
    "printed": "940112354580.7(10.4) kHz",
    "sigma_printed": null,
@@ -12369,7 +12369,7 @@
     "locator": "Table I, n = 48, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 10.4."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-50f7_2.shen2025",
@@ -12380,7 +12380,7 @@
     "50F7/2 (center of gravity)"
    ],
    "value": 940224521028.7,
-   "sigma": 15.4,
+   "sigma": 24.7,
    "unit": "kHz",
    "printed": "940224521028.7(15.4) kHz",
    "sigma_printed": null,
@@ -12394,7 +12394,7 @@
     "locator": "Table I, n = 50, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 15.4."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-50f5_2.shen2025",
@@ -12405,7 +12405,7 @@
     "50F5/2 (center of gravity)"
    ],
    "value": 940224528606.5,
-   "sigma": 7.6,
+   "sigma": 32.1,
    "unit": "kHz",
    "printed": "940224528606.5(7.6) kHz",
    "sigma_printed": null,
@@ -12419,7 +12419,7 @@
     "locator": "Table I, n = 50, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 7.6."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-53f7_2.shen2025",
@@ -12430,7 +12430,7 @@
     "53F7/2 (center of gravity)"
    ],
    "value": 940369560752.2,
-   "sigma": 21.5,
+   "sigma": 29.1,
    "unit": "kHz",
    "printed": "940369560752.2(21.5) kHz",
    "sigma_printed": null,
@@ -12444,7 +12444,7 @@
     "locator": "Table I, n = 53, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 21.5."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-53f5_2.shen2025",
@@ -12455,7 +12455,7 @@
     "53F5/2 (center of gravity)"
    ],
    "value": 940369567207.8,
-   "sigma": 13.3,
+   "sigma": 34.0,
    "unit": "kHz",
    "printed": "940369567207.8(13.3) kHz",
    "sigma_printed": null,
@@ -12469,7 +12469,7 @@
     "locator": "Table I, n = 53, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 13.3."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-55f7_2.shen2025",
@@ -12480,7 +12480,7 @@
     "55F7/2 (center of gravity)"
    ],
    "value": 940453344017.7,
-   "sigma": 8.3,
+   "sigma": 21.6,
    "unit": "kHz",
    "printed": "940453344017.7(8.3) kHz",
    "sigma_printed": null,
@@ -12494,7 +12494,7 @@
     "locator": "Table I, n = 55, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 8.3."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-55f5_2.shen2025",
@@ -12505,7 +12505,7 @@
     "55F5/2 (center of gravity)"
    ],
    "value": 940453349894.7,
-   "sigma": 15.9,
+   "sigma": 35.1,
    "unit": "kHz",
    "printed": "940453349894.7(15.9) kHz",
    "sigma_printed": null,
@@ -12519,7 +12519,7 @@
     "locator": "Table I, n = 55, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 15.9."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-58f7_2.shen2025",
@@ -12530,7 +12530,7 @@
     "58F7/2 (center of gravity)"
    ],
    "value": 940563134272.9,
-   "sigma": 7.5,
+   "sigma": 22.1,
    "unit": "kHz",
    "printed": "940563134272.9(7.5) kHz",
    "sigma_printed": null,
@@ -12544,7 +12544,7 @@
     "locator": "Table I, n = 58, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 7.5."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-58f5_2.shen2025",
@@ -12555,7 +12555,7 @@
     "58F5/2 (center of gravity)"
    ],
    "value": 940563139277.9,
-   "sigma": 9.5,
+   "sigma": 32.8,
    "unit": "kHz",
    "printed": "940563139277.9(9.5) kHz",
    "sigma_printed": null,
@@ -12569,7 +12569,7 @@
     "locator": "Table I, n = 58, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 9.5."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-60f7_2.shen2025",
@@ -12580,7 +12580,7 @@
     "60F7/2 (center of gravity)"
    ],
    "value": 940627353554.7,
-   "sigma": 7.6,
+   "sigma": 23.0,
    "unit": "kHz",
    "printed": "940627353554.7(7.6) kHz",
    "sigma_printed": null,
@@ -12594,7 +12594,7 @@
     "locator": "Table I, n = 60, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 7.6."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-60f5_2.shen2025",
@@ -12605,7 +12605,7 @@
     "60F5/2 (center of gravity)"
    ],
    "value": 940627358173.1,
-   "sigma": 14.9,
+   "sigma": 34.8,
    "unit": "kHz",
    "printed": "940627358173.1(14.9) kHz",
    "sigma_printed": null,
@@ -12619,7 +12619,7 @@
     "locator": "Table I, n = 60, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 14.9."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-64f7_2.shen2025",
@@ -12630,7 +12630,7 @@
     "64F7/2 (center of gravity)"
    ],
    "value": 940738193903.3,
-   "sigma": 10.3,
+   "sigma": 27.2,
    "unit": "kHz",
    "printed": "940738193903.3(10.3) kHz",
    "sigma_printed": null,
@@ -12644,7 +12644,7 @@
     "locator": "Table I, n = 64, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 10.3."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-64f5_2.shen2025",
@@ -12655,7 +12655,7 @@
     "64F5/2 (center of gravity)"
    ],
    "value": 940738197442.9,
-   "sigma": 8.7,
+   "sigma": 33.0,
    "unit": "kHz",
    "printed": "940738197442.9(8.7) kHz",
    "sigma_printed": null,
@@ -12669,7 +12669,7 @@
     "locator": "Table I, n = 64, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 8.7."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-68f7_2.shen2025",
@@ -12680,7 +12680,7 @@
     "68F7/2 (center of gravity)"
    ],
    "value": 940830046480.2,
-   "sigma": 14.6,
+   "sigma": 34.7,
    "unit": "kHz",
    "printed": "940830046480.2(14.6) kHz",
    "sigma_printed": null,
@@ -12694,7 +12694,7 @@
     "locator": "Table I, n = 68, column nuF7/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 14.6."
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-68f5_2.shen2025",
@@ -12705,7 +12705,7 @@
     "68F5/2 (center of gravity)"
    ],
    "value": 940830049498.7,
-   "sigma": 11.9,
+   "sigma": 34.9,
    "unit": "kHz",
    "printed": "940830049498.7(11.9) kHz",
    "sigma_printed": null,
@@ -12719,7 +12719,7 @@
     "locator": "Table I, n = 68, column nuF5/2"
    },
    "origin": null,
-   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II)"
+   "note": "sigma is the statistical uncertainty only; total < 50 kHz (Table II). sigma is the total uncertainty (bound): Table II maxima (kHz): ground-state AC Stark <5.0, Rydberg AC Stark <26.3, Zeeman <14.3, DC Stark <25.0, hyperfine <4.0, pressure <6.0, statistical <24.0, total <50.0. sigma_total = sqrt(sigma_stat^2 + 5.0^2 + AC_J^2 + 14.3^2 + DC_J(n)^2 + 4.0^2 + 6.0^2) kHz with series-specific values from the text: Rydberg AC Stark 26.3 (nF5/2) or 9.1 (nF7/2); DC Stark bound at n=68 of 10 kHz (F5/2) or 25 kHz (F7/2), scaled as n*^7 to other n. Systematic part is 28-33 kHz; all other terms are the paper maxima, so conservative; the statistical part alone is 11.9."
   },
   {
    "id": "cs133.transition_frequency.47d5_2-45f5_2.bai2023",
@@ -12730,7 +12730,7 @@
     "45F5/2"
    ],
    "value": 31.7931217,
-   "sigma": 1.3e-06,
+   "sigma": 0.00000192,
    "unit": "GHz",
    "printed": "31.793 121 7(13) GHz",
    "sigma_printed": null,
@@ -12744,7 +12744,7 @@
     "locator": "Table I, n = 45, column F5/2"
    },
    "origin": null,
-   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each"
+   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + 2 kHz^2) (systematic 1 kHz DC Stark + 1 kHz Zeeman, each added in quadrature; AC shift already inside sigma_stat); unit of row is GHz so add 2e-12 GHz^2; the statistical part alone is 0.0000013."
   },
   {
    "id": "cs133.transition_frequency.47d5_2-45f7_2.bai2023",
@@ -12755,7 +12755,7 @@
     "45F7/2"
    ],
    "value": 31.7824486,
-   "sigma": 3e-06,
+   "sigma": 0.00000332,
    "unit": "GHz",
    "printed": "31.782 448 6(30) GHz",
    "sigma_printed": null,
@@ -12769,7 +12769,7 @@
     "locator": "Table I, n = 45, column F7/2"
    },
    "origin": null,
-   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each"
+   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + 2 kHz^2) (systematic 1 kHz DC Stark + 1 kHz Zeeman, each added in quadrature; AC shift already inside sigma_stat); unit of row is GHz so add 2e-12 GHz^2; the statistical part alone is 0.000003."
   },
   {
    "id": "cs133.transition_frequency.48d5_2-46f5_2.bai2023",
@@ -12780,7 +12780,7 @@
     "46F5/2"
    ],
    "value": 29.7532231,
-   "sigma": 1.3e-06,
+   "sigma": 0.00000192,
    "unit": "GHz",
    "printed": "29.753 223 1(13) GHz",
    "sigma_printed": null,
@@ -12794,7 +12794,7 @@
     "locator": "Table I, n = 46, column F5/2"
    },
    "origin": null,
-   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each"
+   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + 2 kHz^2) (systematic 1 kHz DC Stark + 1 kHz Zeeman, each added in quadrature; AC shift already inside sigma_stat); unit of row is GHz so add 2e-12 GHz^2; the statistical part alone is 0.0000013."
   },
   {
    "id": "cs133.transition_frequency.48d5_2-46f7_2.bai2023",
@@ -12805,7 +12805,7 @@
     "46F7/2"
    ],
    "value": 29.7432386,
-   "sigma": 3.9e-06,
+   "sigma": 0.00000415,
    "unit": "GHz",
    "printed": "29.743 238 6(39) GHz",
    "sigma_printed": null,
@@ -12819,7 +12819,7 @@
     "locator": "Table I, n = 46, column F7/2"
    },
    "origin": null,
-   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each"
+   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + 2 kHz^2) (systematic 1 kHz DC Stark + 1 kHz Zeeman, each added in quadrature; AC shift already inside sigma_stat); unit of row is GHz so add 2e-12 GHz^2; the statistical part alone is 0.0000039."
   },
   {
    "id": "cs133.transition_frequency.49d5_2-47f5_2.bai2023",
@@ -12830,7 +12830,7 @@
     "47F5/2"
    ],
    "value": 27.8841485,
-   "sigma": 1.1e-06,
+   "sigma": 0.00000179,
    "unit": "GHz",
    "printed": "27.884 148 5(11) GHz",
    "sigma_printed": null,
@@ -12844,7 +12844,7 @@
     "locator": "Table I, n = 47, column F5/2"
    },
    "origin": null,
-   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each"
+   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + 2 kHz^2) (systematic 1 kHz DC Stark + 1 kHz Zeeman, each added in quadrature; AC shift already inside sigma_stat); unit of row is GHz so add 2e-12 GHz^2; the statistical part alone is 0.0000011."
   },
   {
    "id": "cs133.transition_frequency.49d5_2-47f7_2.bai2023",
@@ -12855,7 +12855,7 @@
     "47F7/2"
    ],
    "value": 27.8747898,
-   "sigma": 1.8e-06,
+   "sigma": 0.00000229,
    "unit": "GHz",
    "printed": "27.874 789 8(18) GHz",
    "sigma_printed": null,
@@ -12869,7 +12869,7 @@
     "locator": "Table I, n = 47, column F7/2"
    },
    "origin": null,
-   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each"
+   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + 2 kHz^2) (systematic 1 kHz DC Stark + 1 kHz Zeeman, each added in quadrature; AC shift already inside sigma_stat); unit of row is GHz so add 2e-12 GHz^2; the statistical part alone is 0.0000018."
   },
   {
    "id": "cs133.transition_frequency.50d5_2-48f5_2.bai2023",
@@ -12880,7 +12880,7 @@
     "48F5/2"
    ],
    "value": 26.1684110,
-   "sigma": 9e-07,
+   "sigma": 0.00000168,
    "unit": "GHz",
    "printed": "26.168 411 0(09) GHz",
    "sigma_printed": null,
@@ -12894,7 +12894,7 @@
     "locator": "Table I, n = 48, column F5/2"
    },
    "origin": null,
-   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each; inconsistent inside the paper: Fig. 2 caption and Sec. III give 26.1596142(23) GHz (48F7/2) and 26.1684193(14) GHz (48F5/2) for single spectra, which differ from this table value by about 6-8 kHz"
+   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each; inconsistent inside the paper: Fig. 2 caption and Sec. III give 26.1596142(23) GHz (48F7/2) and 26.1684193(14) GHz (48F5/2) for single spectra, which differ from this table value by about 6-8 kHz. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + 2 kHz^2) (systematic 1 kHz DC Stark + 1 kHz Zeeman, each added in quadrature; AC shift already inside sigma_stat); unit of row is GHz so add 2e-12 GHz^2; the statistical part alone is 9E-7."
   },
   {
    "id": "cs133.transition_frequency.50d5_2-48f7_2.bai2023",
@@ -12905,7 +12905,7 @@
     "48F7/2"
    ],
    "value": 26.1596197,
-   "sigma": 2.7e-06,
+   "sigma": 0.00000305,
    "unit": "GHz",
    "printed": "26.159 619 7(27) GHz",
    "sigma_printed": null,
@@ -12919,7 +12919,7 @@
     "locator": "Table I, n = 48, column F7/2"
    },
    "origin": null,
-   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each; inconsistent inside the paper: Fig. 2 caption and Sec. III give 26.1596142(23) GHz (48F7/2) and 26.1684193(14) GHz (48F5/2) for single spectra, which differ from this table value by about 6-8 kHz"
+   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each; inconsistent inside the paper: Fig. 2 caption and Sec. III give 26.1596142(23) GHz (48F7/2) and 26.1684193(14) GHz (48F5/2) for single spectra, which differ from this table value by about 6-8 kHz. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + 2 kHz^2) (systematic 1 kHz DC Stark + 1 kHz Zeeman, each added in quadrature; AC shift already inside sigma_stat); unit of row is GHz so add 2e-12 GHz^2; the statistical part alone is 0.0000027."
   },
   {
    "id": "cs133.transition_frequency.51d5_2-49f5_2.bai2023",
@@ -12930,7 +12930,7 @@
     "49F5/2"
    ],
    "value": 24.5906056,
-   "sigma": 3.7e-06,
+   "sigma": 0.00000396,
    "unit": "GHz",
    "printed": "24.590 605 6(37) GHz",
    "sigma_printed": null,
@@ -12944,7 +12944,7 @@
     "locator": "Table I, n = 49, column F5/2"
    },
    "origin": null,
-   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each"
+   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + 2 kHz^2) (systematic 1 kHz DC Stark + 1 kHz Zeeman, each added in quadrature; AC shift already inside sigma_stat); unit of row is GHz so add 2e-12 GHz^2; the statistical part alone is 0.0000037."
   },
   {
    "id": "cs133.transition_frequency.51d5_2-49f7_2.bai2023",
@@ -12955,7 +12955,7 @@
     "49F7/2"
    ],
    "value": 24.5823252,
-   "sigma": 1.6e-06,
+   "sigma": 0.00000214,
    "unit": "GHz",
    "printed": "24.582 325 2(16) GHz",
    "sigma_printed": null,
@@ -12969,7 +12969,7 @@
     "locator": "Table I, n = 49, column F7/2"
    },
    "origin": null,
-   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each"
+   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + 2 kHz^2) (systematic 1 kHz DC Stark + 1 kHz Zeeman, each added in quadrature; AC shift already inside sigma_stat); unit of row is GHz so add 2e-12 GHz^2; the statistical part alone is 0.0000016."
   },
   {
    "id": "cs133.transition_frequency.52d5_2-50f5_2.bai2023",
@@ -12980,7 +12980,7 @@
     "50F5/2"
    ],
    "value": 23.1371463,
-   "sigma": 1.3e-06,
+   "sigma": 0.00000192,
    "unit": "GHz",
    "printed": "23.137 146 3(13) GHz",
    "sigma_printed": null,
@@ -12994,7 +12994,7 @@
     "locator": "Table I, n = 50, column F5/2"
    },
    "origin": null,
-   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each"
+   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + 2 kHz^2) (systematic 1 kHz DC Stark + 1 kHz Zeeman, each added in quadrature; AC shift already inside sigma_stat); unit of row is GHz so add 2e-12 GHz^2; the statistical part alone is 0.0000013."
   },
   {
    "id": "cs133.transition_frequency.52d5_2-50f7_2.bai2023",
@@ -13005,7 +13005,7 @@
     "50F7/2"
    ],
    "value": 23.1293529,
-   "sigma": 3.3e-06,
+   "sigma": 0.00000359,
    "unit": "GHz",
    "printed": "23.129 352 9(33) GHz",
    "sigma_printed": null,
@@ -13019,7 +13019,7 @@
     "locator": "Table I, n = 50, column F7/2"
    },
    "origin": null,
-   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each"
+   "note": "unit GHz (header gives none; text quotes GHz for the n = 48 lines); sigma statistical incl. AC shift; DC-field and Zeeman systematics 1 kHz each. sigma is the total uncertainty (quadrature): sigma_total = sqrt(sigma_stat^2 + 2 kHz^2) (systematic 1 kHz DC Stark + 1 kHz Zeeman, each added in quadrature; AC shift already inside sigma_stat); unit of row is GHz so add 2e-12 GHz^2; the statistical part alone is 0.0000033."
   },
   {
    "id": "cs133.transition_frequency.50d5_2-48f7_2.bai2023.fig2",

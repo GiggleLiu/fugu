@@ -10,7 +10,8 @@ use crate::dcb::nucleus::{gauss_legendre_nodes_weights, NuclearModel, FM_TO_BOHR
 
 /// Spatial distribution of the nuclear magnetic moment, independent of the
 /// charge potential used to obtain the electronic orbitals.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
 pub enum NuclearMagnetizationModel {
     /// A magnetic dipole at the origin.
     Point,

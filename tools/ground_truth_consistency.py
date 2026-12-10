@@ -343,41 +343,14 @@ def conditions_key(row):
     return conditions.strip(" ;,")
 
 
-def hyperfine_label(row):
-    if len(row["states"]) == 1:
-        return re.fullmatch(r"(.+?) \(([ABC])\)", row["states"][0], re.I)
-    return None
+hyperfine_label = parsing.hyperfine_label
 
 
 def hyperfine_component(row):
-    text = compact(row.get("convention"))
-    if row["quantity"] == "other:hyperfine_constant_C":
-        component = "c"
-    elif "scaled by" in text or "uncorrected a'" in text or "a'_hfs" in text:
-        raise Uncertain("scaled or effective hyperfine constant")
-    else:
-        match = re.search(r"\bthis row ([abc])\b", text) or re.match(r"([abc])\b", text)
-        if match:
-            component = match[1]
-        else:
-            names = {component for component, pattern in (
-                ("a", r"\ba0\b|magnetic[- ]dipole"), ("b", "electric quadrupole"), ("c", "magnetic octupole"),
-            ) if re.search(pattern, text)}
-            if label := hyperfine_label(row):
-                names.add(label[2].lower())
-            if len(names) != 1:
-                raise Uncertain("hyperfine constant A, B or C unspecified")
-            component = names.pop()
-    if (label := hyperfine_label(row)) and component != label[2].lower():
-        raise Uncertain("hyperfine constant labels conflict")
-    treatment = ""
-    if "before second-order" in text:
-        treatment = "first-order"
-    elif "fit with a and b only" in text:
-        treatment = "AB fit"
-    elif "fit including octupole" in text:
-        treatment = "ABC fit"
-    return component, treatment
+    try:
+        return parsing.hyperfine_component(row)
+    except parsing.Unreviewed as exc:
+        raise Uncertain(str(exc)) from exc
 
 
 def g_component(row, states, family):
@@ -1279,9 +1252,11 @@ def main():
     parser.add_argument("--regenerate", action="store_true", help="write the report and update the baseline")
     args = parser.parse_args()
     results = {}
+    partial = json.loads((DIRECTORY / "partial_uncertainty.json").read_text(encoding="utf-8"))
     for path in sorted(DIRECTORY.glob("*.json")):
         if parsing.ELEMENT.fullmatch(path.stem):
-            results[path.stem] = audit(json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)["rows"])
+            rows = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)["rows"]
+            results[path.stem] = audit(row for row in rows if row["id"] not in partial)
     flags = [flag for result in results.values() for flag in result.flags]
     baseline_path = DIRECTORY / "known_disagreements.json"
     saved = json.loads(baseline_path.read_text(encoding="utf-8")) if baseline_path.exists() else {}

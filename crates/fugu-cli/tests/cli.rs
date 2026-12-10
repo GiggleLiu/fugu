@@ -912,3 +912,117 @@ fn cli_pair_forster_and_tuneout_provenance_contracts() {
     let lv = run_json(&["level", "87Rb", "60S1/2"]);
     assert_eq!(lv["uncertainty"]["components"]["model_discrepancy_status"], "derived_input_only");
 }
+
+#[test]
+fn hyperfine_reports_theory_and_the_separate_stored_measurement() {
+    let result = run_json(&["hyperfine", "7Li", "2S1/2"]);
+    let levels = result["levels_of_theory"].as_object().unwrap();
+    assert_eq!(levels.len(), 5);
+    for name in [
+        "a_df_mhz",
+        "a_rpa_mhz",
+        "a_brueckner_bare_mhz",
+        "a_brueckner_rpa_mhz",
+        "a_brueckner_rpa_znorm_mhz",
+    ] {
+        assert!(levels[name].as_f64().unwrap().is_finite());
+    }
+    assert_eq!(result["a_mhz"], levels["a_brueckner_rpa_znorm_mhz"]);
+    assert!(result["bohr_weisskopf_rel_shift"].is_number());
+    assert_eq!(result["rpa_converged"], true);
+    assert_eq!(result["nuclear"]["spin"], 1.5);
+    assert!(result["nuclear"]["mu_n"].is_number());
+    assert!(result["nuclear"]["sigma"].is_number());
+    assert_eq!(result["nuclear"]["magnetization_model"]["kind"], "uniform_ball");
+    let stored = &result["stored"];
+    assert_eq!(stored["kind"], "stored measurement");
+    let interval = fugu::load_atom("7Li").unwrap().ground_hfs_ghz.unwrap();
+    let value = interval.value * 1000.0 / 2.0;
+    // Compare like with like. The JSON reader can round a decimal at the
+    // last bit, so exercise the same wire conversion on the expected value.
+    let expected: Value = serde_json::from_str(&serde_json::to_string(&value).unwrap()).unwrap();
+    assert_eq!(stored["a_mhz"], expected);
+    assert_eq!(stored["source"], interval.source);
+    assert_ne!(result["a_mhz"], stored["a_mhz"]);
+    assert_eq!(result.get("b_mhz"), Some(&Value::Null));
+    assert_eq!(result["b_reason"], "quadrupole operator not implemented");
+    let reference = run_json(&["reference"]);
+    assert!(reference["commands"].as_array().unwrap().iter().any(|cmd| cmd["name"] == "hyperfine"));
+}
+
+#[test]
+fn hyperfine_refuses_unsupported_species_and_states() {
+    for (species, state, reason) in [
+        ("88Sr", "5S1/2", "2 valence electrons"),
+        ("88Sr+", "5S1/2", "nuclear spin is zero"),
+        ("87Rb", "100S1/2", "radial box"),
+        ("87Rb", "5S1/2_F2", "requires a fine-structure state"),
+        ("135Cs", "6S1/2", "no evaluated nuclear data"),
+    ] {
+        let output = run_raw(&["hyperfine", species, state, "--json"]);
+        assert!(!output.status.success(), "{species} {state}");
+        assert!(output.stdout.is_empty(), "{species} {state}");
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(stderr.contains(reason), "{species} {state}: {stderr}");
+    }
+}
+
+#[test]
+fn level_checks_hyperfine_f_values() {
+    for (species, state, allowed) in [
+        ("87Rb", "5S1/2_F0", "1, 2"),
+        ("87Rb", "5S1/2_F3/2", "1, 2"),
+        ("87Sr", "50_F4", "7/2, 9/2, 11/2"),
+    ] {
+        let output = run_raw(&["level", species, state, "--json"]);
+        assert!(!output.status.success(), "{species} {state}");
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(stderr.contains("allowed F values") && stderr.contains(allowed), "{stderr}");
+    }
+}
+
+#[test]
+fn ground_hyperfine_levels_use_the_stored_interval() {
+    let centre = run_json(&["level", "87Rb", "5S1/2"]);
+    let lower = run_json(&["level", "87Rb", "5S1/2_F1"]);
+    let upper = run_json(&["level", "87Rb", "5S1/2_F2"]);
+    let lj = lower["binding_energy_ghz"].as_f64().unwrap();
+    let uj = upper["binding_energy_ghz"].as_f64().unwrap();
+    let cj = centre["binding_energy_ghz"].as_f64().unwrap();
+    assert!((lj - uj - 6.8346826109).abs() < 1e-9);
+    assert!(((3.0 * lj + 5.0 * uj) / 8.0 - cj).abs() < 1e-9);
+    assert_eq!(lower["hyperfine"]["kind"], "stored measurement");
+    assert_eq!(upper["hyperfine"]["kind"], "stored measurement");
+    assert!(centre.get("hyperfine").is_none());
+}
+
+#[test]
+fn a_supported_excited_hyperfine_level_uses_the_calculated_a() {
+    let result = run_json(&["level", "87Rb", "5P1/2_F2"]);
+    let hfs = run_json(&["hyperfine", "87Rb", "5P1/2"]);
+    assert_eq!(result["hyperfine"]["kind"], "calculated");
+    let observed = result["hyperfine"]["a_mhz"].as_f64().unwrap();
+    let expected = hfs["a_mhz"].as_f64().unwrap();
+    assert!((observed - expected).abs() <= 8.0 * f64::EPSILON * expected.abs());
+    assert!(hfs.get("stored").is_none());
+}
+
+#[test]
+fn valid_f_needs_a_hyperfine_constant() {
+    for state in ["20S1/2_F1", "20S1/2_F2"] {
+        let output = run_raw(&["level", "87Rb", state, "--json"]);
+        assert!(!output.status.success(), "{state}");
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            stderr.contains("no hyperfine constant for this state; give the state without F for the centre of gravity"),
+            "{stderr}",
+        );
+    }
+}
+
+#[test]
+fn level_fj_shorthand_requires_nonzero_nuclear_spin() {
+    let output = run_raw(&["level", "88Sr", "50_F1", "--json"]);
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("FJ shorthand requires"));
+}

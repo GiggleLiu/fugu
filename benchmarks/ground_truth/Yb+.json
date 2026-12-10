@@ -482,7 +482,7 @@
     "2D5/2"
    ],
    "value": 2179098.93,
-   "sigma": 0.21,
+   "sigma": 0.214,
    "unit": "kHz",
    "printed": "2 179 098.93(21) kHz",
    "sigma_printed": null,
@@ -496,7 +496,7 @@
     "locator": "Table I, row (168, 170), column nu_alpha"
    },
    "origin": null,
-   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption). sigma is the total uncertainty (bound): systematic <20% of statistical: sigma_total = sqrt(1+0.2^2) * sigma_stat = 1.0198 * sigma_stat (upper bound; Supplement Table S3 total differential systematic <10 Hz suggests it is smaller); the statistical part alone is 0.21."
   },
   {
    "id": "yb168+.isotope_shift.2s1_2-2d3_2.yb170.counts2020",
@@ -507,7 +507,7 @@
     "2D3/2"
    ],
    "value": 2212391.85,
-   "sigma": 0.37,
+   "sigma": 0.377,
    "unit": "kHz",
    "printed": "2 212 391.85(37) kHz",
    "sigma_printed": null,
@@ -521,7 +521,7 @@
     "locator": "Table I, row (168, 170), column nu_beta"
    },
    "origin": null,
-   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption). sigma is the total uncertainty (bound): systematic <20% of statistical: sigma_total = sqrt(1+0.2^2) * sigma_stat = 1.0198 * sigma_stat (upper bound; Supplement Table S3 total differential systematic <10 Hz suggests it is smaller); the statistical part alone is 0.37."
   },
   {
    "id": "yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020",
@@ -532,7 +532,7 @@
     "2D5/2"
    ],
    "value": 2044854.78,
-   "sigma": 0.34,
+   "sigma": 0.347,
    "unit": "kHz",
    "printed": "2 044 854.78(34) kHz",
    "sigma_printed": null,
@@ -546,7 +546,7 @@
     "locator": "Table I, row (170, 172), column nu_alpha"
    },
    "origin": null,
-   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption). sigma is the total uncertainty (bound): systematic <20% of statistical: sigma_total = sqrt(1+0.2^2) * sigma_stat = 1.0198 * sigma_stat (upper bound; Supplement Table S3 total differential systematic <10 Hz suggests it is smaller); the statistical part alone is 0.34."
   },
   {
    "id": "yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020",
@@ -557,7 +557,7 @@
     "2D3/2"
    ],
    "value": 2076421.58,
-   "sigma": 0.39,
+   "sigma": 0.398,
    "unit": "kHz",
    "printed": "2 076 421.58(39) kHz",
    "sigma_printed": null,
@@ -571,7 +571,7 @@
     "locator": "Table I, row (170, 172), column nu_beta"
    },
    "origin": null,
-   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption). sigma is the total uncertainty (bound): systematic <20% of statistical: sigma_total = sqrt(1+0.2^2) * sigma_stat = 1.0198 * sigma_stat (upper bound; Supplement Table S3 total differential systematic <10 Hz suggests it is smaller); the statistical part alone is 0.39."
   },
   {
    "id": "yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020",
@@ -582,7 +582,7 @@
     "2D5/2"
    ],
    "value": 1583068.42,
-   "sigma": 0.36,
+   "sigma": 0.367,
    "unit": "kHz",
    "printed": "1 583 068.42(36) kHz",
    "sigma_printed": null,
@@ -596,7 +596,7 @@
     "locator": "Table I, row (172, 174), column nu_alpha"
    },
    "origin": null,
-   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption). sigma is the total uncertainty (bound): systematic <20% of statistical: sigma_total = sqrt(1+0.2^2) * sigma_stat = 1.0198 * sigma_stat (upper bound; Supplement Table S3 total differential systematic <10 Hz suggests it is smaller); the statistical part alone is 0.36."
   },
   {
    "id": "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020",
@@ -607,7 +607,7 @@
     "2D3/2"
    ],
    "value": 1609181.47,
-   "sigma": 0.22,
+   "sigma": 0.224,
    "unit": "kHz",
    "printed": "1 609 181.47(22) kHz",
    "sigma_printed": null,
@@ -621,7 +621,7 @@
     "locator": "Table I, row (172, 174), column nu_beta"
    },
    "origin": null,
-   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption). sigma is the total uncertainty (bound): systematic <20% of statistical: sigma_total = sqrt(1+0.2^2) * sigma_stat = 1.0198 * sigma_stat (upper bound; Supplement Table S3 total differential systematic <10 Hz suggests it is smaller); the statistical part alone is 0.22."
   },
   {
    "id": "yb174+.isotope_shift.2s1_2-2d5_2.yb176.counts2020",
@@ -632,7 +632,7 @@
     "2D5/2"
    ],
    "value": 1509055.29,
-   "sigma": 0.28,
+   "sigma": 0.286,
    "unit": "kHz",
    "printed": "1 509 055.29(28) kHz",
    "sigma_printed": null,
@@ -646,7 +646,7 @@
     "locator": "Table I, row (174, 176), column nu_alpha"
    },
    "origin": null,
-   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption). sigma is the total uncertainty (bound): systematic <20% of statistical: sigma_total = sqrt(1+0.2^2) * sigma_stat = 1.0198 * sigma_stat (upper bound; Supplement Table S3 total differential systematic <10 Hz suggests it is smaller); the statistical part alone is 0.28."
   },
   {
    "id": "yb174+.isotope_shift.2s1_2-2d3_2.yb176.counts2020",
@@ -657,7 +657,7 @@
     "2D3/2"
    ],
    "value": 1534144.06,
-   "sigma": 0.24,
+   "sigma": 0.245,
    "unit": "kHz",
    "printed": "1 534 144.06(24) kHz",
    "sigma_printed": null,
@@ -671,7 +671,7 @@
     "locator": "Table I, row (174, 176), column nu_beta"
    },
    "origin": null,
-   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption)"
+   "note": "1 sigma statistical; systematic estimated < 20% of statistical (caption). sigma is the total uncertainty (bound): systematic <20% of statistical: sigma_total = sqrt(1+0.2^2) * sigma_stat = 1.0198 * sigma_stat (upper bound; Supplement Table S3 total differential systematic <10 Hz suggests it is smaller); the statistical part alone is 0.24."
   },
   {
    "id": "yb170+.isotope_shift.2s1_2-2d5_2.yb172.counts2020.improved",

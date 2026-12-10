@@ -1218,7 +1218,7 @@
     "22p1/2"
    ],
    "value": 34743.1426469,
-   "sigma": 3e-07,
+   "sigma": 0.00000154,
    "unit": "cm^-1",
    "printed": "34 743.142 646 9(3) cm^-1",
    "sigma_printed": null,
@@ -1232,7 +1232,7 @@
     "locator": "Table II, n=22, column nu~p1/2 (label II)"
    },
    "origin": null,
-   "note": "configuration II: statistical uncertainty (Sec. IV text)"
+   "note": "configuration II: statistical uncertainty (Sec. IV text). sigma is the total uncertainty (bound): Table I systematic bounds (kHz): DC Stark <27, excitation power <10, Zeeman <2, pressure <2, 1st-order Doppler <35, 2nd-order Doppler <1, frequency calibration 50, total 67. The 50 kHz calibration error belongs to configuration I only (\"removed in configuration II\"), so for these configuration-II rows sigma_total = sqrt(sigma_stat^2 + (45.4 kHz)^2), 1.515e-06 cm^-1 (stated total incl. calibration would be 67 kHz = 2.2e-6 cm^-1); the statistical part alone is 3E-7."
   },
   {
    "id": "k39.level_energy.25p1_2.peper2019",
@@ -1242,7 +1242,7 @@
     "25p1/2"
    ],
    "value": 34807.4321004,
-   "sigma": 7e-07,
+   "sigma": 0.00000167,
    "unit": "cm^-1",
    "printed": "34 807.432 100 4(7) cm^-1",
    "sigma_printed": null,
@@ -1256,7 +1256,7 @@
     "locator": "Table II, n=25, column nu~p1/2 (label II)"
    },
    "origin": null,
-   "note": "configuration II: statistical uncertainty (Sec. IV text)"
+   "note": "configuration II: statistical uncertainty (Sec. IV text). sigma is the total uncertainty (bound): Table I systematic bounds (kHz): DC Stark <27, excitation power <10, Zeeman <2, pressure <2, 1st-order Doppler <35, 2nd-order Doppler <1, frequency calibration 50, total 67. The 50 kHz calibration error belongs to configuration I only (\"removed in configuration II\"), so for these configuration-II rows sigma_total = sqrt(sigma_stat^2 + (45.4 kHz)^2), 1.515e-06 cm^-1 (stated total incl. calibration would be 67 kHz = 2.2e-6 cm^-1); the statistical part alone is 7E-7."
   },
   {
    "id": "k39.level_energy.28p1_2.peper2019",
@@ -1266,7 +1266,7 @@
     "28p1/2"
    ],
    "value": 34850.9930019,
-   "sigma": 4e-07,
+   "sigma": 0.00000157,
    "unit": "cm^-1",
    "printed": "34 850.993 001 9(4) cm^-1",
    "sigma_printed": null,
@@ -1280,7 +1280,7 @@
     "locator": "Table II, n=28, column nu~p1/2 (label II)"
    },
    "origin": null,
-   "note": "configuration II: statistical uncertainty (Sec. IV text)"
+   "note": "configuration II: statistical uncertainty (Sec. IV text). sigma is the total uncertainty (bound): Table I systematic bounds (kHz): DC Stark <27, excitation power <10, Zeeman <2, pressure <2, 1st-order Doppler <35, 2nd-order Doppler <1, frequency calibration 50, total 67. The 50 kHz calibration error belongs to configuration I only (\"removed in configuration II\"), so for these configuration-II rows sigma_total = sqrt(sigma_stat^2 + (45.4 kHz)^2), 1.515e-06 cm^-1 (stated total incl. calibration would be 67 kHz = 2.2e-6 cm^-1); the statistical part alone is 4E-7."
   },
   {
    "id": "k39.level_energy.32p1_2.peper2019",
@@ -1290,7 +1290,7 @@
     "32p1/2"
    ],
    "value": 34890.1758731,
-   "sigma": 6e-07,
+   "sigma": 0.00000163,
    "unit": "cm^-1",
    "printed": "34 890.175 873 1(6) cm^-1",
    "sigma_printed": null,
@@ -1304,7 +1304,7 @@
     "locator": "Table II, n=32, column nu~p1/2 (label II)"
    },
    "origin": null,
-   "note": "configuration II: statistical uncertainty (Sec. IV text)"
+   "note": "configuration II: statistical uncertainty (Sec. IV text). sigma is the total uncertainty (bound): Table I systematic bounds (kHz): DC Stark <27, excitation power <10, Zeeman <2, pressure <2, 1st-order Doppler <35, 2nd-order Doppler <1, frequency calibration 50, total 67. The 50 kHz calibration error belongs to configuration I only (\"removed in configuration II\"), so for these configuration-II rows sigma_total = sqrt(sigma_stat^2 + (45.4 kHz)^2), 1.515e-06 cm^-1 (stated total incl. calibration would be 67 kHz = 2.2e-6 cm^-1); the statistical part alone is 6E-7."
   },
   {
    "id": "k39.level_energy.37p1_2.peper2019",
@@ -1314,7 +1314,7 @@
     "37p1/2"
    ],
    "value": 34921.6794350,
-   "sigma": 1e-06,
+   "sigma": 0.00000182,
    "unit": "cm^-1",
    "printed": "34 921.679 435 0(10) cm^-1",
    "sigma_printed": null,
@@ -1328,7 +1328,7 @@
     "locator": "Table II, n=37, column nu~p1/2 (label II)"
    },
    "origin": null,
-   "note": "configuration II: statistical uncertainty (Sec. IV text)"
+   "note": "configuration II: statistical uncertainty (Sec. IV text). sigma is the total uncertainty (bound): Table I systematic bounds (kHz): DC Stark <27, excitation power <10, Zeeman <2, pressure <2, 1st-order Doppler <35, 2nd-order Doppler <1, frequency calibration 50, total 67. The 50 kHz calibration error belongs to configuration I only (\"removed in configuration II\"), so for these configuration-II rows sigma_total = sqrt(sigma_stat^2 + (45.4 kHz)^2), 1.515e-06 cm^-1 (stated total incl. calibration would be 67 kHz = 2.2e-6 cm^-1); the statistical part alone is 0.000001."
   },
   {
    "id": "k39.level_energy.50p1_2.peper2019",
@@ -1578,7 +1578,7 @@
     "22p3/2"
    ],
    "value": 34743.2226878,
-   "sigma": 5e-07,
+   "sigma": 0.0000016,
    "unit": "cm^-1",
    "printed": "34 743.222 687 8(5) cm^-1",
    "sigma_printed": null,
@@ -1592,7 +1592,7 @@
     "locator": "Table II, n=22, column nu~p3/2 (label II)"
    },
    "origin": null,
-   "note": "configuration II: statistical uncertainty (Sec. IV text)"
+   "note": "configuration II: statistical uncertainty (Sec. IV text). sigma is the total uncertainty (bound): Table I systematic bounds (kHz): DC Stark <27, excitation power <10, Zeeman <2, pressure <2, 1st-order Doppler <35, 2nd-order Doppler <1, frequency calibration 50, total 67. The 50 kHz calibration error belongs to configuration I only (\"removed in configuration II\"), so for these configuration-II rows sigma_total = sqrt(sigma_stat^2 + (45.4 kHz)^2), 1.515e-06 cm^-1 (stated total incl. calibration would be 67 kHz = 2.2e-6 cm^-1); the statistical part alone is 5E-7."
   },
   {
    "id": "k39.level_energy.23p3_2.peper2019",
@@ -1602,7 +1602,7 @@
     "23p3/2"
    ],
    "value": 34767.6811325,
-   "sigma": 9e-07,
+   "sigma": 0.00000176,
    "unit": "cm^-1",
    "printed": "34 767.681 132 5(9) cm^-1",
    "sigma_printed": null,
@@ -1616,7 +1616,7 @@
     "locator": "Table II, n=23, column nu~p3/2 (label II)"
    },
    "origin": null,
-   "note": "configuration II: statistical uncertainty (Sec. IV text)"
+   "note": "configuration II: statistical uncertainty (Sec. IV text). sigma is the total uncertainty (bound): Table I systematic bounds (kHz): DC Stark <27, excitation power <10, Zeeman <2, pressure <2, 1st-order Doppler <35, 2nd-order Doppler <1, frequency calibration 50, total 67. The 50 kHz calibration error belongs to configuration I only (\"removed in configuration II\"), so for these configuration-II rows sigma_total = sqrt(sigma_stat^2 + (45.4 kHz)^2), 1.515e-06 cm^-1 (stated total incl. calibration would be 67 kHz = 2.2e-6 cm^-1); the statistical part alone is 9E-7."
   },
   {
    "id": "k39.level_energy.25p3_2.peper2019",
@@ -1626,7 +1626,7 @@
     "25p3/2"
    ],
    "value": 34807.4850300,
-   "sigma": 7e-07,
+   "sigma": 0.00000167,
    "unit": "cm^-1",
    "printed": "34 807.485 030 0(7) cm^-1",
    "sigma_printed": null,
@@ -1640,7 +1640,7 @@
     "locator": "Table II, n=25, column nu~p3/2 (label II)"
    },
    "origin": null,
-   "note": "configuration II: statistical uncertainty (Sec. IV text)"
+   "note": "configuration II: statistical uncertainty (Sec. IV text). sigma is the total uncertainty (bound): Table I systematic bounds (kHz): DC Stark <27, excitation power <10, Zeeman <2, pressure <2, 1st-order Doppler <35, 2nd-order Doppler <1, frequency calibration 50, total 67. The 50 kHz calibration error belongs to configuration I only (\"removed in configuration II\"), so for these configuration-II rows sigma_total = sqrt(sigma_stat^2 + (45.4 kHz)^2), 1.515e-06 cm^-1 (stated total incl. calibration would be 67 kHz = 2.2e-6 cm^-1); the statistical part alone is 7E-7."
   },
   {
    "id": "k39.level_energy.28p3_2.peper2019",
@@ -1650,7 +1650,7 @@
     "28p3/2"
    ],
    "value": 34851.0298046,
-   "sigma": 3e-07,
+   "sigma": 0.00000154,
    "unit": "cm^-1",
    "printed": "34 851.029 804 6(3) cm^-1",
    "sigma_printed": null,
@@ -1664,7 +1664,7 @@
     "locator": "Table II, n=28, column nu~p3/2 (label II)"
    },
    "origin": null,
-   "note": "configuration II: statistical uncertainty (Sec. IV text)"
+   "note": "configuration II: statistical uncertainty (Sec. IV text). sigma is the total uncertainty (bound): Table I systematic bounds (kHz): DC Stark <27, excitation power <10, Zeeman <2, pressure <2, 1st-order Doppler <35, 2nd-order Doppler <1, frequency calibration 50, total 67. The 50 kHz calibration error belongs to configuration I only (\"removed in configuration II\"), so for these configuration-II rows sigma_total = sqrt(sigma_stat^2 + (45.4 kHz)^2), 1.515e-06 cm^-1 (stated total incl. calibration would be 67 kHz = 2.2e-6 cm^-1); the statistical part alone is 3E-7."
   },
   {
    "id": "k39.level_energy.32p3_2.peper2019",
@@ -1674,7 +1674,7 @@
     "32p3/2"
    ],
    "value": 34890.1999393,
-   "sigma": 5e-07,
+   "sigma": 0.0000016,
    "unit": "cm^-1",
    "printed": "34 890.199 939 3(5) cm^-1",
    "sigma_printed": null,
@@ -1688,7 +1688,7 @@
     "locator": "Table II, n=32, column nu~p3/2 (label II)"
    },
    "origin": null,
-   "note": "configuration II: statistical uncertainty (Sec. IV text)"
+   "note": "configuration II: statistical uncertainty (Sec. IV text). sigma is the total uncertainty (bound): Table I systematic bounds (kHz): DC Stark <27, excitation power <10, Zeeman <2, pressure <2, 1st-order Doppler <35, 2nd-order Doppler <1, frequency calibration 50, total 67. The 50 kHz calibration error belongs to configuration I only (\"removed in configuration II\"), so for these configuration-II rows sigma_total = sqrt(sigma_stat^2 + (45.4 kHz)^2), 1.515e-06 cm^-1 (stated total incl. calibration would be 67 kHz = 2.2e-6 cm^-1); the statistical part alone is 5E-7."
   },
   {
    "id": "k39.level_energy.37p3_2.peper2019",
@@ -1698,7 +1698,7 @@
     "37p3/2"
    ],
    "value": 34921.6946544,
-   "sigma": 4e-07,
+   "sigma": 0.00000157,
    "unit": "cm^-1",
    "printed": "34 921.694 654 4(4) cm^-1",
    "sigma_printed": null,
@@ -1712,7 +1712,7 @@
     "locator": "Table II, n=37, column nu~p3/2 (label II)"
    },
    "origin": null,
-   "note": "configuration II: statistical uncertainty (Sec. IV text)"
+   "note": "configuration II: statistical uncertainty (Sec. IV text). sigma is the total uncertainty (bound): Table I systematic bounds (kHz): DC Stark <27, excitation power <10, Zeeman <2, pressure <2, 1st-order Doppler <35, 2nd-order Doppler <1, frequency calibration 50, total 67. The 50 kHz calibration error belongs to configuration I only (\"removed in configuration II\"), so for these configuration-II rows sigma_total = sqrt(sigma_stat^2 + (45.4 kHz)^2), 1.515e-06 cm^-1 (stated total incl. calibration would be 67 kHz = 2.2e-6 cm^-1); the statistical part alone is 4E-7."
   },
   {
    "id": "k39.level_energy.50p3_2.peper2019",
@@ -1818,7 +1818,7 @@
     "70p3/2"
    ],
    "value": 34986.2826766,
-   "sigma": 8e-07,
+   "sigma": 0.00000171,
    "unit": "cm^-1",
    "printed": "34 986.282 676 6(8) cm^-1",
    "sigma_printed": null,
@@ -1832,7 +1832,7 @@
     "locator": "Table II, n=70, column nu~p3/2 (label II)"
    },
    "origin": null,
-   "note": "configuration II: statistical uncertainty (Sec. IV text); Table II prints two lines for 70p3/2 (configurations I and II), both entered"
+   "note": "configuration II: statistical uncertainty (Sec. IV text); Table II prints two lines for 70p3/2 (configurations I and II), both entered. sigma is the total uncertainty (bound): Table I systematic bounds (kHz): DC Stark <27, excitation power <10, Zeeman <2, pressure <2, 1st-order Doppler <35, 2nd-order Doppler <1, frequency calibration 50, total 67. The 50 kHz calibration error belongs to configuration I only (\"removed in configuration II\"), so for these configuration-II rows sigma_total = sqrt(sigma_stat^2 + (45.4 kHz)^2), 1.515e-06 cm^-1 (stated total incl. calibration would be 67 kHz = 2.2e-6 cm^-1); the statistical part alone is 8E-7."
   },
   {
    "id": "k39.level_energy.76p3_2.peper2019",

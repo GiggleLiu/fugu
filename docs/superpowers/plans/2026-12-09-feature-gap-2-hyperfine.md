@@ -16,8 +16,8 @@ F. The mapping generator learns the quantity.
 **Inputs prepared by the reviewer:**
 `/private/tmp/claude-501/s/121546893988/scratchpad/nuclear/nuclear_data.json` (51 isotopes: mass
 from AME2020, spin from NUBASE2020, magnetic and quadrupole moments from the IAEA recommended
-tables, charge radii from Angeli and Marinova 2013, each with uncertainty, printed string and
-locator). The facts about today's code are in
+tables, charge radii from Angeli and Marinova 2013, natural abundance from NUBASE2020, each with
+printed string and locator). The facts about today's code are in
 `/private/tmp/claude-501/s/121546893988/scratchpad/gap2/` (tables `hfs_table.txt`,
 `is_table.txt` and the classifier scripts). Treat both as leads and check them.
 
@@ -56,8 +56,8 @@ locator). The facts about today's code are in
 `crates/fugu/src/dcb/hyperfine/benchmarks.rs`; `atoms/README.md` if present.
 
 **Interfaces:** `NuclearData::get(z: u32, a: u32) -> Option<&NuclearRecord>` with fields
-`mass_u`, `spin`, `parity`, `mu_n`, `q_barn`, `r_rms_fm`, each a value with `sigma` and `source`
-(moments and radius are `Option`).
+`mass_u`, `spin`, `parity`, `mu_n`, `q_barn`, `r_rms_fm`, `abundance_percent`, each a value with
+`sigma` where the source gives one and `source` (moments, radius and abundance are `Option`).
 
 - [ ] Copy the prepared table into `atoms/nuclear.json`, keeping `printed` and `locator`.
 - [ ] Failing tests: the loader returns 87Sr with spin 9/2 and a negative moment; an isotope
@@ -145,6 +145,20 @@ regenerated snapshots and scorecards.
   nuclear table. Intervals of states with J above 1/2 need B and stay `not_available`.
 - [ ] Regenerate. Report against the previous snapshots must show no regression on rows that
   existed before.
+
+### Task 6: rows whose species has no mass number
+
+**Files:** `tools/ground_truth_map.py` and tests, `<El>.fugu.json`, regenerated snapshots.
+
+Step 1 of the gap stopped here because fugu held no abundances: 479 rows wait for them.
+
+- [ ] The generator takes the reference isotope of an element from `atoms/nuclear.json`: the
+  isotope of highest natural abundance that fugu's catalog holds. An element with no abundance
+  in the table has no reference isotope and its rows stay unreviewed.
+- [ ] Apply the rule of step 1 (unit is not a frequency, an energy or a wavelength, and the
+  quantity is not a quantum defect) and map the proposed rows whose command already exists for
+  the same quantity. Regenerate. Report rows mapped per quantity with median `r` and share
+  within 3.
 
 ## Final message, per task
 

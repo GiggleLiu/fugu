@@ -1,0 +1,2255 @@
+[
+ {
+  "isotope": "1H",
+  "Z": 1,
+  "A": 1,
+  "mass_u": {
+   "value": "1.007825031898",
+   "sigma": "0.000000000014",
+   "printed": "1 007825.031898(0.000014) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=1 A=1, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "1/2+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 1H, cols 89-102 Jpi",
+   "value": "1/2",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+2.792847351",
+   "sigma": "0.000000009",
+   "printed": "+2.792847351(9)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=1&A=1",
+   "locator": "Recommended magnetic dipole moments, row 1 H, energy 0 keV, method R",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 1/2): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "0.8783",
+   "sigma": "0.0086",
+   "printed": "0.8783 +/- 0.0086",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=1h",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "99.9855",
+   "printed": "IS=99.9855 78",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 27"
+  }
+ },
+ {
+  "isotope": "2H",
+  "Z": 1,
+  "A": 2,
+  "mass_u": {
+   "value": "2.014101777844",
+   "sigma": "0.000000000015",
+   "printed": "2 014101.777844(0.000015) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=1 A=2, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "1+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 2H, cols 89-102 Jpi",
+   "value": "1",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+0.857438231",
+   "sigma": "0.000000005",
+   "printed": "+0.857438231(5)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=1&A=2",
+   "locator": "Recommended magnetic dipole moments, row 2 H, energy 0 keV, method R",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "+0.0028578",
+   "sigma": "0.0000003",
+   "printed": "+0.0028578(3)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=1&A=2",
+   "locator": "Recommended electric quadrupole moments, row 2 H, energy 0 keV, method MB,R",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "2.1421",
+   "sigma": "0.0088",
+   "printed": "2.1421 +/- 0.0088",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=2h",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "0.0145",
+   "printed": "IS=0.0145 78",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 28"
+  }
+ },
+ {
+  "isotope": "6Li",
+  "Z": 3,
+  "A": 6,
+  "mass_u": {
+   "value": "6.01512288742",
+   "sigma": "0.00000000155",
+   "printed": "6 015122.88742(0.00155) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=3 A=6, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "1+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 6Li, cols 89-102 Jpi",
+   "value": "1",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+0.822043",
+   "sigma": "0.000003",
+   "printed": "+0.822043(3)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=3&A=6",
+   "locator": "Recommended magnetic dipole moments, row 6 Li, energy 0 keV, method NMR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "-0.000806",
+   "sigma": "0.000006",
+   "printed": "-0.000806(6)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=3&A=6",
+   "locator": "Recommended electric quadrupole moments, row 6 Li, energy 0 keV, method MB",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "2.5890",
+   "sigma": "0.0390",
+   "printed": "2.5890 +/- 0.0390",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=6li",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "4.85",
+   "printed": "IS=4.85 171",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 41"
+  }
+ },
+ {
+  "isotope": "7Li",
+  "Z": 3,
+  "A": 7,
+  "mass_u": {
+   "value": "7.01600343426",
+   "sigma": "0.0000000045",
+   "printed": "7 016003.43426(0.00450) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=3 A=7, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "3/2-*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 7Li, cols 89-102 Jpi",
+   "value": "3/2",
+   "parity": "-",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+3.256407",
+   "sigma": "0.000012",
+   "printed": "+3.256407(12)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=3&A=7",
+   "locator": "Recommended magnetic dipole moments, row 7 Li, energy 0 keV, method NMR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "-0.0400",
+   "sigma": "0.0003",
+   "printed": "-0.0400(3)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=3&A=7",
+   "locator": "Recommended electric quadrupole moments, row 7 Li, energy 0 keV, method MB",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "2.4440",
+   "sigma": "0.0420",
+   "printed": "2.4440 +/- 0.0420",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=7li",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "95.15",
+   "printed": "IS=95.15 171",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 47"
+  }
+ },
+ {
+  "isotope": "7Be",
+  "Z": 4,
+  "A": 7,
+  "mass_u": {
+   "value": "7.016928714",
+   "sigma": "0.000000076",
+   "printed": "7 016928.714(0.076) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=4 A=7, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "3/2-",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 7Be, cols 89-102 Jpi",
+   "value": "3/2",
+   "parity": "-",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "-1.399280",
+   "sigma": "0.000004",
+   "printed": "-1.399280(4)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=4&A=7",
+   "locator": "Recommended magnetic dipole moments, row 7 Be, energy 0 keV, method LMDR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": null,
+  "Q_barn_reason": "no ground-state row in IAEA recommended quadrupole table (INDC(NDS)-0833)",
+  "r_rms_fm": {
+   "value": "2.6460",
+   "sigma": "0.0160",
+   "printed": "2.6460 +/- 0.0160",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=7be",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": null,
+  "abundance_reason": "no IS field in NUBASE2020: not found in nature in a fixed abundance"
+ },
+ {
+  "isotope": "9Be",
+  "Z": 4,
+  "A": 9,
+  "mass_u": {
+   "value": "9.012183062",
+   "sigma": "0.000000082",
+   "printed": "9 012183.062(0.082) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=4 A=9, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "3/2-*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 9Be, cols 89-102 Jpi",
+   "value": "3/2",
+   "parity": "-",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "-1.177430",
+   "sigma": "0.000005",
+   "printed": "-1.177430(5)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=4&A=9",
+   "locator": "Recommended magnetic dipole moments, row 9 Be, energy 0 keV, method NMR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "+0.0529",
+   "sigma": "0.0004",
+   "printed": "+0.0529(4)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=4&A=9",
+   "locator": "Recommended electric quadrupole moments, row 9 Be, energy 0 keV, method AB",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "2.5190",
+   "sigma": "0.0120",
+   "printed": "2.5190 +/- 0.0120",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=9be",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "100",
+   "printed": "IS=100",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 63"
+  }
+ },
+ {
+  "isotope": "10Be",
+  "Z": 4,
+  "A": 10,
+  "mass_u": {
+   "value": "10.013534692",
+   "sigma": "0.000000086",
+   "printed": "10 013534.692(0.086) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=4 A=10, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 10Be, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "2.3550",
+   "sigma": "0.0170",
+   "printed": "2.3550 +/- 0.0170",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=10be",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": null,
+  "abundance_reason": "no IS field in NUBASE2020: not found in nature in a fixed abundance"
+ },
+ {
+  "isotope": "11Be",
+  "Z": 4,
+  "A": 11,
+  "mass_u": {
+   "value": "11.02166108",
+   "sigma": "0.000000255",
+   "printed": "11 021661.080(0.255) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=4 A=11, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "1/2+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 11Be, cols 89-102 Jpi",
+   "value": "1/2",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "-1.6816",
+   "sigma": "0.0008",
+   "printed": "-1.6816(8)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=4&A=11",
+   "locator": "Recommended magnetic dipole moments, row 11 Be, energy 0 keV, method b-NMR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 1/2): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "2.4630",
+   "sigma": "0.0150",
+   "printed": "2.4630 +/- 0.0150",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=11be",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": null,
+  "abundance_reason": "no IS field in NUBASE2020: not found in nature in a fixed abundance"
+ },
+ {
+  "isotope": "12Be",
+  "Z": 4,
+  "A": 12,
+  "mass_u": {
+   "value": "12.026922082",
+   "sigma": "0.000002048",
+   "printed": "12 026922.082(2.048) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=4 A=12, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 12Be, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": null,
+  "r_rms_fm_reason": "no radius in the Angeli-Marinova data served by IAEA relnsd (empty field)",
+  "abundance_percent": null,
+  "abundance_reason": "no IS field in NUBASE2020: not found in nature in a fixed abundance"
+ },
+ {
+  "isotope": "23Na",
+  "Z": 11,
+  "A": 23,
+  "mass_u": {
+   "value": "22.98976928195",
+   "sigma": "0.00000000194",
+   "printed": "22 989769.28195(0.00194) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=11 A=23, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "3/2+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 23Na, cols 89-102 Jpi",
+   "value": "3/2",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+2.21750",
+   "sigma": "0.00003",
+   "printed": "+2.21750(3)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=11&A=23",
+   "locator": "Recommended magnetic dipole moments, row 23 Na, energy 0 keV, method NMR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "+0.104",
+   "sigma": "0.001",
+   "printed": "+0.104(1)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=11&A=23",
+   "locator": "Recommended electric quadrupole moments, row 23 Na, energy 0 keV, method O",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "2.9936",
+   "sigma": "0.0021",
+   "printed": "2.9936 +/- 0.0021",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=23na",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "100",
+   "printed": "IS=100",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 211"
+  }
+ },
+ {
+  "isotope": "24Mg",
+  "Z": 12,
+  "A": 24,
+  "mass_u": {
+   "value": "23.985041689",
+   "sigma": "0.000000013",
+   "printed": "23 985041.689(0.013) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=12 A=24, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 24Mg, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "3.0570",
+   "sigma": "0.0016",
+   "printed": "3.0570 +/- 0.0016",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=24mg",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "78.965",
+   "printed": "IS=78.965 49",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 226"
+  }
+ },
+ {
+  "isotope": "25Mg",
+  "Z": 12,
+  "A": 25,
+  "mass_u": {
+   "value": "24.985836966",
+   "sigma": "0.00000005",
+   "printed": "24 985836.966(0.050) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=12 A=25, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "5/2+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 25Mg, cols 89-102 Jpi",
+   "value": "5/2",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "-0.85533",
+   "sigma": "0.00003",
+   "printed": "-0.85533(3)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=12&A=25",
+   "locator": "Recommended magnetic dipole moments, row 25 Mg, energy 0 keV, method NMR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "+0.199",
+   "sigma": "0.002",
+   "printed": "+0.199(2)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=12&A=25",
+   "locator": "Recommended electric quadrupole moments, row 25 Mg, energy 0 keV, method AB",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "3.0284",
+   "sigma": "0.0022",
+   "printed": "3.0284 +/- 0.0022",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=25mg",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "10.011",
+   "printed": "IS=10.011 13",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 239"
+  }
+ },
+ {
+  "isotope": "26Mg",
+  "Z": 12,
+  "A": 26,
+  "mass_u": {
+   "value": "25.982592972",
+   "sigma": "0.000000031",
+   "printed": "25 982592.972(0.031) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=12 A=26, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 26Mg, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "3.0337",
+   "sigma": "0.0018",
+   "printed": "3.0337 +/- 0.0018",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=26mg",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "11.025",
+   "printed": "IS=11.025 38",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 251"
+  }
+ },
+ {
+  "isotope": "39K",
+  "Z": 19,
+  "A": 39,
+  "mass_u": {
+   "value": "38.96370648482",
+   "sigma": "0.00000000489",
+   "printed": "38 963706.48482(0.00489) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=19 A=39, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "3/2+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 39K, cols 89-102 Jpi",
+   "value": "3/2",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+0.391470",
+   "sigma": "0.000008",
+   "printed": "+0.391470(8)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=19&A=39",
+   "locator": "Recommended magnetic dipole moments, row 39 K, energy 0 keV, method NMR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "+0.603",
+   "sigma": "0.006",
+   "printed": "+0.603(6)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=19&A=39",
+   "locator": "Recommended electric quadrupole moments, row 39 K, energy 0 keV, method AB",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "3.4349",
+   "sigma": "0.0019",
+   "printed": "3.4349 +/- 0.0019",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=39k",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "93.2581",
+   "printed": "IS=93.2581 44",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 440"
+  }
+ },
+ {
+  "isotope": "40K",
+  "Z": 19,
+  "A": 40,
+  "mass_u": {
+   "value": "39.963998165",
+   "sigma": "0.00000006",
+   "printed": "39 963998.165(0.060) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=19 A=40, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "4-*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 40K, cols 89-102 Jpi",
+   "value": "4",
+   "parity": "-",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "-1.29797",
+   "sigma": "0.00003",
+   "printed": "-1.29797(3)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=19&A=40",
+   "locator": "Recommended magnetic dipole moments, row 40 K, energy 0 keV, method N",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "-0.750",
+   "sigma": "0.008",
+   "printed": "-0.750(8)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=19&A=40",
+   "locator": "Recommended electric quadrupole moments, row 40 K, energy 0 keV, method AB",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "3.4381",
+   "sigma": "0.0028",
+   "printed": "3.4381 +/- 0.0028",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=40k",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "0.0117",
+   "printed": "IS=0.0117 1",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 455"
+  }
+ },
+ {
+  "isotope": "41K",
+  "Z": 19,
+  "A": 41,
+  "mass_u": {
+   "value": "40.96182525611",
+   "sigma": "0.00000000403",
+   "printed": "40 961825.25611(0.00403) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=19 A=41, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "3/2+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 41K, cols 89-102 Jpi",
+   "value": "3/2",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+0.214872",
+   "sigma": "0.000005",
+   "printed": "+0.214872(5)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=19&A=41",
+   "locator": "Recommended magnetic dipole moments, row 41 K, energy 0 keV, method NMR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": null,
+  "Q_barn_reason": "no ground-state row in IAEA recommended quadrupole table (INDC(NDS)-0833); IAEA relnsd/ENSDF service lists 0.734 (not the Stone 0833 table), left null",
+  "r_rms_fm": {
+   "value": "3.4518",
+   "sigma": "0.0055",
+   "printed": "3.4518 +/- 0.0055",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=41k",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "6.7302",
+   "printed": "IS=6.7302 44",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 472"
+  }
+ },
+ {
+  "isotope": "40Ca",
+  "Z": 20,
+  "A": 40,
+  "mass_u": {
+   "value": "39.96259085",
+   "sigma": "0.000000022",
+   "printed": "39 962590.850(0.022) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=20 A=40, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 40Ca, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "3.4776",
+   "sigma": "0.0019",
+   "printed": "3.4776 +/- 0.0019",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=40ca",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "96.941",
+   "printed": "IS=96.941 156",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 458"
+  }
+ },
+ {
+  "isotope": "42Ca",
+  "Z": 20,
+  "A": 42,
+  "mass_u": {
+   "value": "41.95861778",
+   "sigma": "0.000000159",
+   "printed": "41 958617.780(0.159) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=20 A=42, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 42Ca, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "3.5081",
+   "sigma": "0.0021",
+   "printed": "3.5081 +/- 0.0021",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=42ca",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "0.647",
+   "printed": "IS=0.647 23",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 490"
+  }
+ },
+ {
+  "isotope": "43Ca",
+  "Z": 20,
+  "A": 43,
+  "mass_u": {
+   "value": "42.958766381",
+   "sigma": "0.000000244",
+   "printed": "42 958766.381(0.244) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=20 A=43, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "7/2-*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 43Ca, cols 89-102 Jpi",
+   "value": "7/2",
+   "parity": "-",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "-1.31733",
+   "sigma": "0.00006",
+   "printed": "-1.31733(6)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=20&A=43",
+   "locator": "Recommended magnetic dipole moments, row 43 Ca, energy 0 keV, method NMR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "-0.0408",
+   "sigma": "0.0008",
+   "printed": "-0.0408(8)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=20&A=43",
+   "locator": "Recommended electric quadrupole moments, row 43 Ca, energy 0 keV, method AB",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "3.4954",
+   "sigma": "0.0019",
+   "printed": "3.4954 +/- 0.0019",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=43ca",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "0.135",
+   "printed": "IS=0.135 10",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 507"
+  }
+ },
+ {
+  "isotope": "44Ca",
+  "Z": 20,
+  "A": 44,
+  "mass_u": {
+   "value": "43.955481489",
+   "sigma": "0.000000348",
+   "printed": "43 955481.489(0.348) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=20 A=44, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 44Ca, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "3.5179",
+   "sigma": "0.0021",
+   "printed": "3.5179 +/- 0.0021",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=44ca",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "2.086",
+   "printed": "IS=2.086 110",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 528"
+  }
+ },
+ {
+  "isotope": "46Ca",
+  "Z": 20,
+  "A": 46,
+  "mass_u": {
+   "value": "45.953687726",
+   "sigma": "0.000002398",
+   "printed": "45 953687.726(2.398) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=20 A=46, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 46Ca, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "3.4953",
+   "sigma": "0.0020",
+   "printed": "3.4953 +/- 0.0020",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=46ca",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "0.004",
+   "printed": "IS=0.004 3",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 569"
+  }
+ },
+ {
+  "isotope": "48Ca",
+  "Z": 20,
+  "A": 48,
+  "mass_u": {
+   "value": "47.952522654",
+   "sigma": "0.000000018",
+   "printed": "47 952522.654(0.018) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=20 A=48, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 48Ca, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "3.4771",
+   "sigma": "0.0020",
+   "printed": "3.4771 +/- 0.0020",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=48ca",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "0.187",
+   "printed": "IS=0.187 21",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 608"
+  }
+ },
+ {
+  "isotope": "85Rb",
+  "Z": 37,
+  "A": 85,
+  "mass_u": {
+   "value": "84.91178973604",
+   "sigma": "0.00000000537",
+   "printed": "84 911789.73604(0.00537) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=37 A=85, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "5/2-*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 85Rb, cols 89-102 Jpi",
+   "value": "5/2",
+   "parity": "-",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+1.35306",
+   "sigma": "0.00004",
+   "printed": "+1.35306(4)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=37&A=85",
+   "locator": "Recommended magnetic dipole moments, row 85 Rb, energy 0 keV, method NMR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "+0.276",
+   "sigma": "0.001",
+   "printed": "+0.276(1)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=37&A=85",
+   "locator": "Recommended electric quadrupole moments, row 85 Rb, energy 0 keV, method MS",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "4.2036",
+   "sigma": "0.0024",
+   "printed": "4.2036 +/- 0.0024",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=85rb",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "72.17",
+   "printed": "IS=72.17 2",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 1348"
+  }
+ },
+ {
+  "isotope": "87Rb",
+  "Z": 37,
+  "A": 87,
+  "mass_u": {
+   "value": "86.909180529",
+   "sigma": "0.000000006",
+   "printed": "86 909180.529(0.006) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=37 A=87, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "3/2-*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 87Rb, cols 89-102 Jpi",
+   "value": "3/2",
+   "parity": "-",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+2.75129",
+   "sigma": "0.00008",
+   "printed": "+2.75129(8)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=37&A=87",
+   "locator": "Recommended magnetic dipole moments, row 87 Rb, energy 0 keV, method NMR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "+0.1335",
+   "sigma": "0.0005",
+   "printed": "+0.1335(5)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=37&A=87",
+   "locator": "Recommended electric quadrupole moments, row 87 Rb, energy 0 keV, method MS",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "4.1989",
+   "sigma": "0.0021",
+   "printed": "4.1989 +/- 0.0021",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=87rb",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "27.83",
+   "printed": "IS=27.83 2",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 1391"
+  }
+ },
+ {
+  "isotope": "84Sr",
+  "Z": 38,
+  "A": 84,
+  "mass_u": {
+   "value": "83.913419118",
+   "sigma": "0.000001334",
+   "printed": "83 913419.118(1.334) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=38 A=84, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 84Sr, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "4.2394",
+   "sigma": "0.0024",
+   "printed": "4.2394 +/- 0.0024",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=84sr",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "00.56",
+   "printed": "IS=00.56 2",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 1329"
+  }
+ },
+ {
+  "isotope": "86Sr",
+  "Z": 38,
+  "A": 86,
+  "mass_u": {
+   "value": "85.90926072473",
+   "sigma": "0.00000000563",
+   "printed": "85 909260.72473(0.00563) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=38 A=86, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 86Sr, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "4.2307",
+   "sigma": "0.0020",
+   "printed": "4.2307 +/- 0.0020",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=86sr",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "9.86",
+   "printed": "IS=9.86 20",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 1372"
+  }
+ },
+ {
+  "isotope": "87Sr",
+  "Z": 38,
+  "A": 87,
+  "mass_u": {
+   "value": "86.90887749454",
+   "sigma": "0.0000000055",
+   "printed": "86 908877.49454(0.00550) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=38 A=87, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "9/2+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 87Sr, cols 89-102 Jpi",
+   "value": "9/2",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "-1.09316",
+   "sigma": "0.00011",
+   "printed": "-1.09316(11)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=38&A=87",
+   "locator": "Recommended magnetic dipole moments, row 87 Sr, energy 0 keV, method NMR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "+0.305",
+   "sigma": "0.002",
+   "printed": "+0.305(2)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=38&A=87",
+   "locator": "Recommended electric quadrupole moments, row 87 Sr, energy 0 keV, method AB",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "4.2249",
+   "sigma": "0.0019",
+   "printed": "4.2249 +/- 0.0019",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=87sr",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "7.00",
+   "printed": "IS=7.00 20",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 1392"
+  }
+ },
+ {
+  "isotope": "88Sr",
+  "Z": 38,
+  "A": 88,
+  "mass_u": {
+   "value": "87.905612253",
+   "sigma": "0.000000006",
+   "printed": "87 905612.253(0.006) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=38 A=88, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 88Sr, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "4.2240",
+   "sigma": "0.0018",
+   "printed": "4.2240 +/- 0.0018",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=88sr",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "82.58",
+   "printed": "IS=82.58 35",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 1414"
+  }
+ },
+ {
+  "isotope": "133Cs",
+  "Z": 55,
+  "A": 133,
+  "mass_u": {
+   "value": "132.905451958",
+   "sigma": "0.000000008",
+   "printed": "132 905451.958(0.008) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=55 A=133, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "7/2+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 133Cs, cols 89-102 Jpi",
+   "value": "7/2",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+2.5778",
+   "sigma": "0.0014",
+   "printed": "+2.5778(14)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=55&A=133",
+   "locator": "Recommended magnetic dipole moments, row 133 Cs, energy 0 keV, method OP/RD",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "-0.00343",
+   "sigma": "0.00010",
+   "printed": "-0.00343(10)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=55&A=133",
+   "locator": "Recommended electric quadrupole moments, row 133 Cs, energy 0 keV, method MB",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "4.8041",
+   "sigma": "0.0046",
+   "printed": "4.8041 +/- 0.0046",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=133cs",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "100",
+   "printed": "IS=100",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 2671"
+  }
+ },
+ {
+  "isotope": "130Ba",
+  "Z": 56,
+  "A": 130,
+  "mass_u": {
+   "value": "129.906326002",
+   "sigma": "0.000000308",
+   "printed": "129 906326.002(0.308) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=56 A=130, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 130Ba, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "4.8283",
+   "sigma": "0.0047",
+   "printed": "4.8283 +/- 0.0047",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=130ba",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "0.11",
+   "printed": "IS=0.11 1",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 2578"
+  }
+ },
+ {
+  "isotope": "132Ba",
+  "Z": 56,
+  "A": 132,
+  "mass_u": {
+   "value": "131.905061231",
+   "sigma": "0.00000113",
+   "printed": "131 905061.231(1.130) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=56 A=132, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 132Ba, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "4.8303",
+   "sigma": "0.0047",
+   "printed": "4.8303 +/- 0.0047",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=132ba",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "0.10",
+   "printed": "IS=0.10 1",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 2641"
+  }
+ },
+ {
+  "isotope": "134Ba",
+  "Z": 56,
+  "A": 134,
+  "mass_u": {
+   "value": "133.904508249",
+   "sigma": "0.000000269",
+   "printed": "133 904508.249(0.269) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=56 A=134, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 134Ba, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "4.8322",
+   "sigma": "0.0047",
+   "printed": "4.8322 +/- 0.0047",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=134ba",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "2.42",
+   "printed": "IS=2.42 15",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 2704"
+  }
+ },
+ {
+  "isotope": "135Ba",
+  "Z": 56,
+  "A": 135,
+  "mass_u": {
+   "value": "134.905688447",
+   "sigma": "0.000000263",
+   "printed": "134 905688.447(0.263) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=56 A=135, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "3/2+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 135Ba, cols 89-102 Jpi",
+   "value": "3/2",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+0.8381",
+   "sigma": "0.0002",
+   "printed": "+0.8381(2)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=56&A=135",
+   "locator": "Recommended magnetic dipole moments, row 135 Ba, energy 0 keV, method NMR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "+0.153",
+   "sigma": "0.002",
+   "printed": "+0.153(2)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=56&A=135",
+   "locator": "Recommended electric quadrupole moments, row 135 Ba, energy 0 keV, method CFBLS",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "4.8294",
+   "sigma": "0.0047",
+   "printed": "4.8294 +/- 0.0047",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=135ba",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "6.59",
+   "printed": "IS=6.59 10",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 2731"
+  }
+ },
+ {
+  "isotope": "136Ba",
+  "Z": 56,
+  "A": 136,
+  "mass_u": {
+   "value": "135.9045758",
+   "sigma": "0.000000262",
+   "printed": "135 904575.800(0.262) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=56 A=136, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 136Ba, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "4.8334",
+   "sigma": "0.0046",
+   "printed": "4.8334 +/- 0.0046",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=136ba",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "7.85",
+   "printed": "IS=7.85 24",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 2758"
+  }
+ },
+ {
+  "isotope": "137Ba",
+  "Z": 56,
+  "A": 137,
+  "mass_u": {
+   "value": "136.905827207",
+   "sigma": "0.000000266",
+   "printed": "136 905827.207(0.266) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=56 A=137, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "3/2+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 137Ba, cols 89-102 Jpi",
+   "value": "3/2",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+0.9375",
+   "sigma": "0.0002",
+   "printed": "+0.9375(2)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=56&A=137",
+   "locator": "Recommended magnetic dipole moments, row 137 Ba, energy 0 keV, method NMR",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "+0.236",
+   "sigma": "0.003",
+   "printed": "+0.236(3)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=56&A=137",
+   "locator": "Recommended electric quadrupole moments, row 137 Ba, energy 0 keV, method CFBLS",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "4.8314",
+   "sigma": "0.0047",
+   "printed": "4.8314 +/- 0.0047",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=137ba",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "11.23",
+   "printed": "IS=11.23 23",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 2784"
+  }
+ },
+ {
+  "isotope": "138Ba",
+  "Z": 56,
+  "A": 138,
+  "mass_u": {
+   "value": "137.905247059",
+   "sigma": "0.000000267",
+   "printed": "137 905247.059(0.267) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=56 A=138, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 138Ba, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "4.8378",
+   "sigma": "0.0046",
+   "printed": "4.8378 +/- 0.0046",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=138ba",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "71.70",
+   "printed": "IS=71.70 29",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 2811"
+  }
+ },
+ {
+  "isotope": "168Yb",
+  "Z": 70,
+  "A": 168,
+  "mass_u": {
+   "value": "167.933891297",
+   "sigma": "0.0000001",
+   "printed": "167 933891.297(0.100) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=70 A=168, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 168Yb, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "5.2702",
+   "sigma": "0.0056",
+   "printed": "5.2702 +/- 0.0056",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=168yb",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "0.123",
+   "printed": "IS=0.123 3",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 3647"
+  }
+ },
+ {
+  "isotope": "170Yb",
+  "Z": 70,
+  "A": 170,
+  "mass_u": {
+   "value": "169.934767242",
+   "sigma": "0.000000011",
+   "printed": "169 934767.242(0.011) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=70 A=170, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 170Yb, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "5.2853",
+   "sigma": "0.0056",
+   "printed": "5.2853 +/- 0.0056",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=170yb",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "2.982",
+   "printed": "IS=2.982 39",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 3695"
+  }
+ },
+ {
+  "isotope": "171Yb",
+  "Z": 70,
+  "A": 171,
+  "mass_u": {
+   "value": "170.936331515",
+   "sigma": "0.000000013",
+   "printed": "170 936331.515(0.013) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=70 A=171, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "1/2-*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 171Yb, cols 89-102 Jpi",
+   "value": "1/2",
+   "parity": "-",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+0.4923",
+   "sigma": "0.0004",
+   "printed": "+0.4923(4)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=70&A=171",
+   "locator": "Recommended magnetic dipole moments, row 171 Yb, energy 0 keV, method OP/RD",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 1/2): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "5.2906",
+   "sigma": "0.0057",
+   "printed": "5.2906 +/- 0.0057",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=171yb",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "14.086",
+   "printed": "IS=14.086 140",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 3721"
+  }
+ },
+ {
+  "isotope": "172Yb",
+  "Z": 70,
+  "A": 172,
+  "mass_u": {
+   "value": "171.936386654",
+   "sigma": "0.000000014",
+   "printed": "171 936386.654(0.014) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=70 A=172, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 172Yb, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "5.2995",
+   "sigma": "0.0058",
+   "printed": "5.2995 +/- 0.0058",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=172yb",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "21.686",
+   "printed": "IS=21.686 130",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 3748"
+  }
+ },
+ {
+  "isotope": "173Yb",
+  "Z": 70,
+  "A": 173,
+  "mass_u": {
+   "value": "172.938216211",
+   "sigma": "0.000000012",
+   "printed": "172 938216.211(0.012) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=70 A=173, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "5/2-*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 173Yb, cols 89-102 Jpi",
+   "value": "5/2",
+   "parity": "-",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "-0.6780",
+   "sigma": "0.0006",
+   "printed": "-0.6780(6)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=70&A=173",
+   "locator": "Recommended magnetic dipole moments, row 173 Yb, energy 0 keV, method OP/RD",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "+2.80",
+   "sigma": "0.04",
+   "printed": "+2.80(4)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=70&A=173",
+   "locator": "Recommended electric quadrupole moments, row 173 Yb, energy 0 keV, method Mu-X",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "5.3046",
+   "sigma": "0.0059",
+   "printed": "5.3046 +/- 0.0059",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=173yb",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "16.103",
+   "printed": "IS=16.103 63",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 3777"
+  }
+ },
+ {
+  "isotope": "174Yb",
+  "Z": 70,
+  "A": 174,
+  "mass_u": {
+   "value": "173.938867545",
+   "sigma": "0.000000011",
+   "printed": "173 938867.545(0.011) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=70 A=174, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 174Yb, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "5.3108",
+   "sigma": "0.0060",
+   "printed": "5.3108 +/- 0.0060",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=174yb",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "32.025",
+   "printed": "IS=32.025 80",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 3804"
+  }
+ },
+ {
+  "isotope": "176Yb",
+  "Z": 70,
+  "A": 176,
+  "mass_u": {
+   "value": "175.942574706",
+   "sigma": "0.000000015",
+   "printed": "175 942574.706(0.015) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=70 A=176, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "0+",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 176Yb, cols 89-102 Jpi",
+   "value": "0",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": null,
+  "mu_N_reason": "I=0: no moment tabulated in IAEA recommended magnetic table",
+  "Q_barn": null,
+  "Q_barn_reason": "I<1 (spin 0): no spectroscopic quadrupole moment",
+  "r_rms_fm": {
+   "value": "5.3215",
+   "sigma": "0.0062",
+   "printed": "5.3215 +/- 0.0062",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=176yb",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": {
+   "value": "12.995",
+   "printed": "IS=12.995 83",
+   "source": "NUBASE2020 (Kondev et al., Chinese Physics C 45, 030001, 2021), nubase_4.mas20.txt",
+   "locator": "line 3869"
+  }
+ },
+ {
+  "isotope": "208Fr",
+  "Z": 87,
+  "A": 208,
+  "mass_u": {
+   "value": "207.997139082",
+   "sigma": "0.000012514",
+   "printed": "207 997139.082(12.514) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=87 A=208, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "7+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 208Fr, cols 89-102 Jpi",
+   "value": "7",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+4.71",
+   "sigma": "0.04",
+   "printed": "+4.71(4)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=208",
+   "locator": "Recommended magnetic dipole moments, row 208 Fr, energy 0 keV, method CLS",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "+0.052",
+   "sigma": "0.011",
+   "printed": "+0.052(11)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=208",
+   "locator": "Recommended electric quadrupole moments, row 208 Fr, energy 0 keV, method CLS",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "5.5729",
+   "sigma": "0.0176",
+   "printed": "5.5729 +/- 0.0176",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=208fr",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": null,
+  "abundance_reason": "no IS field in NUBASE2020: not found in nature in a fixed abundance"
+ },
+ {
+  "isotope": "209Fr",
+  "Z": 87,
+  "A": 209,
+  "mass_u": {
+   "value": "208.995939701",
+   "sigma": "0.000012349",
+   "printed": "208 995939.701(12.349) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=87 A=209, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "9/2-*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 209Fr, cols 89-102 Jpi",
+   "value": "9/2",
+   "parity": "-",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+3.93",
+   "sigma": "0.05",
+   "printed": "+3.93(5)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=209",
+   "locator": "Recommended magnetic dipole moments, row 209 Fr, energy 0 keV, method ABLS",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "-0.26",
+   "sigma": "0.02",
+   "printed": "-0.26(2)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=209",
+   "locator": "Recommended electric quadrupole moments, row 209 Fr, energy 0 keV, method ABLS",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "5.5799",
+   "sigma": "0.0176",
+   "printed": "5.5799 +/- 0.0176",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=209fr",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": null,
+  "abundance_reason": "no IS field in NUBASE2020: not found in nature in a fixed abundance"
+ },
+ {
+  "isotope": "210Fr",
+  "Z": 87,
+  "A": 210,
+  "mass_u": {
+   "value": "209.996410596",
+   "sigma": "0.000014407",
+   "printed": "209 996410.596(14.407) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=87 A=210, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "6+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 210Fr, cols 89-102 Jpi",
+   "value": "6",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+4.38",
+   "sigma": "0.05",
+   "printed": "+4.38(5)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=210",
+   "locator": "Recommended magnetic dipole moments, row 210 Fr, energy 0 keV, method TLS",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "+0.21",
+   "sigma": "0.02",
+   "printed": "+0.21(2)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=210",
+   "locator": "Recommended electric quadrupole moments, row 210 Fr, energy 0 keV, method ABLS",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "5.5818",
+   "sigma": "0.0176",
+   "printed": "5.5818 +/- 0.0176",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=210fr",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": null,
+  "abundance_reason": "no IS field in NUBASE2020: not found in nature in a fixed abundance"
+ },
+ {
+  "isotope": "211Fr",
+  "Z": 87,
+  "A": 211,
+  "mass_u": {
+   "value": "210.995555189",
+   "sigma": "0.000012872",
+   "printed": "210 995555.189(12.872) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=87 A=211, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "9/2-*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 211Fr, cols 89-102 Jpi",
+   "value": "9/2",
+   "parity": "-",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+3.97",
+   "sigma": "0.05",
+   "printed": "+3.97(5)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=211",
+   "locator": "Recommended magnetic dipole moments, row 211 Fr, energy 0 keV, method CLS",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "-0.21",
+   "sigma": "0.02",
+   "printed": "-0.21(2)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=211",
+   "locator": "Recommended electric quadrupole moments, row 211 Fr, energy 0 keV, method ABLS",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "5.5882",
+   "sigma": "0.0176",
+   "printed": "5.5882 +/- 0.0176",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=211fr",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": null,
+  "abundance_reason": "no IS field in NUBASE2020: not found in nature in a fixed abundance"
+ },
+ {
+  "isotope": "212Fr",
+  "Z": 87,
+  "A": 212,
+  "mass_u": {
+   "value": "211.99622542",
+   "sigma": "0.000009419",
+   "printed": "211 996225.420(9.419) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=87 A=212, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "5+*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 212Fr, cols 89-102 Jpi",
+   "value": "5",
+   "parity": "+",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+4.59",
+   "sigma": "0.05",
+   "printed": "+4.59(5)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=212",
+   "locator": "Recommended magnetic dipole moments, row 212 Fr, energy 0 keV, method ABLS",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "-0.100",
+   "sigma": "0.002",
+   "printed": "-0.100(2)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=212",
+   "locator": "Recommended electric quadrupole moments, row 212 Fr, energy 0 keV, method CLS",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "5.5915",
+   "sigma": "0.0176",
+   "printed": "5.5915 +/- 0.0176",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=212fr",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": null,
+  "abundance_reason": "no IS field in NUBASE2020: not found in nature in a fixed abundance"
+ },
+ {
+  "isotope": "213Fr",
+  "Z": 87,
+  "A": 213,
+  "mass_u": {
+   "value": "212.99618441",
+   "sigma": "0.000005053",
+   "printed": "212 996184.410(5.053) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=87 A=213, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "9/2-*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 213Fr, cols 89-102 Jpi",
+   "value": "9/2",
+   "parity": "-",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+3.99",
+   "sigma": "0.01",
+   "printed": "+3.99(1)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=213",
+   "locator": "Recommended magnetic dipole moments, row 213 Fr, energy 0 keV, method ABLS",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "-0.138",
+   "sigma": "0.003",
+   "printed": "-0.138(3)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=213",
+   "locator": "Recommended electric quadrupole moments, row 213 Fr, energy 0 keV, method CLS",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "5.5977",
+   "sigma": "0.0176",
+   "printed": "5.5977 +/- 0.0176",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=213fr",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": null,
+  "abundance_reason": "no IS field in NUBASE2020: not found in nature in a fixed abundance"
+ },
+ {
+  "isotope": "221Fr",
+  "Z": 87,
+  "A": 221,
+  "mass_u": {
+   "value": "221.014253714",
+   "sigma": "0.000005245",
+   "printed": "221 014253.714(5.245) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=87 A=221, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "5/2-*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 221Fr, cols 89-102 Jpi",
+   "value": "5/2",
+   "parity": "-",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+1.57",
+   "sigma": "0.02",
+   "printed": "+1.57(2)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=221",
+   "locator": "Recommended magnetic dipole moments, row 221 Fr, energy 0 keV, method CLS",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "-1.02",
+   "sigma": "0.03",
+   "printed": "-1.02(3)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=221",
+   "locator": "Recommended electric quadrupole moments, row 221 Fr, energy 0 keV, method CLS",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "5.6790",
+   "sigma": "0.0177",
+   "printed": "5.6790 +/- 0.0177",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=221fr",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": null,
+  "abundance_reason": "no IS field in NUBASE2020: not found in nature in a fixed abundance"
+ },
+ {
+  "isotope": "223Fr",
+  "Z": 87,
+  "A": 223,
+  "mass_u": {
+   "value": "223.019734241",
+   "sigma": "0.000002073",
+   "printed": "223 019734.241(2.073) micro-u",
+   "source": "AME2020 (Wang et al., Chin. Phys. C 45, 030003), https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt",
+   "locator": "mass_1.mas20.txt, row Z=87 A=223, column ATOMIC MASS (micro-u)",
+   "estimated_from_systematics": false
+  },
+  "spin": {
+   "printed": "3/2-*",
+   "source": "NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001), https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
+   "locator": "nubase_4.mas20.txt, ground-state row 223Fr, cols 89-102 Jpi",
+   "value": "3/2",
+   "parity": "-",
+   "assignment_uncertain": false
+  },
+  "mu_N": {
+   "value": "+1.16",
+   "sigma": "0.01",
+   "printed": "+1.16(1)",
+   "source": "IAEA nuclear moments database serving Stone recommended tables INDC(NDS)-0915 (INDC(NDS)-0794 successor, Rev.), https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=223",
+   "locator": "Recommended magnetic dipole moments, row 223 Fr, energy 0 keV, method ABLS",
+   "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
+  },
+  "Q_barn": {
+   "value": "+1.18",
+   "sigma": "0.02",
+   "printed": "+1.18(2)",
+   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=87&A=223",
+   "locator": "Recommended electric quadrupole moments, row 223 Fr, energy 0 keV, method ABLS",
+   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+  },
+  "r_rms_fm": {
+   "value": "5.6951",
+   "sigma": "0.0178",
+   "printed": "5.6951 +/- 0.0178",
+   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=223fr",
+   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
+   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+  },
+  "abundance_percent": null,
+  "abundance_reason": "no IS field in NUBASE2020: not found in nature in a fixed abundance"
+ }
+]

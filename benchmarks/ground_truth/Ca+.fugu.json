@@ -2,17 +2,38 @@
  "schema_version": 1,
  "element": "Ca+",
  "ground_truth": "Ca+.json",
- "not_available": {},
+ "not_available": {
+  "ca43+.hyperfine_constant.3d_2d3_2_a.kurth1995": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.3d_2d3_2_a.nortershauser1998": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.3d_2d3_2_b.nortershauser1998": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.3d_2d5_2_a.benhelm2007": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.3d_2d5_2_a.nortershauser1998": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.3d_2d5_2_b.benhelm2007": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.3d_2d5_2_b.nortershauser1998": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.4p_2p1_2_a.goble1990": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.4p_2p1_2_a.kurth1995": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.4p_2p1_2_a.nortershauser1998": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.4p_2p1_2_a.silverans1991": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.4p_2p3_2_a.goble1990": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.4p_2p3_2_a.nortershauser1998": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.4p_2p3_2_a.silverans1991": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.4p_2p3_2_b.nortershauser1998": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.4p_2p3_2_b.silverans1991": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.4s_2s1_2_a.goble1990": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.4s_2s1_2_a.kelly1954": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_constant.4s_2s1_2_a.silverans1991": "Isotope '43Ca+' is outside the fugu catalog",
+  "ca43+.hyperfine_splitting.4s_2s1_2.arbes1992": "Isotope '43Ca+' is outside the fugu catalog"
+ },
  "skip": {},
  "unreviewed": {
-  "ca+.branching_ratio.4p_2p3_2-s_over_d.gallagher1967": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
-  "ca+.ionization_energy.edlen1956": "Isotope/species 'Ca+' is unspecified or absent from the fugu catalog",
-  "ca+.ionization_energy.nist1999": "Isotope/species 'Ca+' is unspecified or absent from the fugu catalog",
-  "ca+.ionization_energy.xu1998": "Isotope/species 'Ca+' is unspecified or absent from the fugu catalog",
-  "ca+.level_energy.5p_2p3_2.sugar1979": "Isotope/species 'Ca+' is unspecified or absent from the fugu catalog",
-  "ca+.lifetime.3d_2d5_2.knoop2004_cloud": "Isotope/species 'Ca+' is unspecified or absent from the fugu catalog",
-  "ca+.lifetime.3d_2d5_2.knoop2004_single_lsf": "Isotope/species 'Ca+' is unspecified or absent from the fugu catalog",
-  "ca+.lifetime.3d_2d5_2.knoop2004_single_mle": "Isotope/species 'Ca+' is unspecified or absent from the fugu catalog",
+  "ca+.branching_ratio.4p_2p3_2-s_over_d.gallagher1967": "Need the upper and lower states and a fraction, odds or channel ratio convention",
+  "ca+.ionization_energy.edlen1956": "needs the isotope-shift model",
+  "ca+.ionization_energy.nist1999": "needs the isotope-shift model",
+  "ca+.ionization_energy.xu1998": "needs the isotope-shift model",
+  "ca+.level_energy.5p_2p3_2.sugar1979": "needs the isotope-shift model",
+  "ca+.lifetime.3d_2d5_2.knoop2004_cloud": "State '3d2 D5/2' needs an unambiguous fine-structure J and no resolved F",
+  "ca+.lifetime.3d_2d5_2.knoop2004_single_lsf": "State '3d2 D5/2' needs an unambiguous fine-structure J and no resolved F",
+  "ca+.lifetime.3d_2d5_2.knoop2004_single_mle": "State '3d2 D5/2' needs an unambiguous fine-structure J and no resolved F",
   "ca40+.decay_rate.3d_2d5_2-4s_2s1_2.shao2017": "Need a free-atom total spontaneous rate or an identified partial Einstein A multipole",
   "ca40+.decay_rate.4p_2p1_2-3d_2d3_2.hettrich2015": "Need an inverse-time unit and a spontaneous rate, not Γ/2π or a linewidth",
   "ca40+.decay_rate.4p_2p1_2-4s_2s1_2.hettrich2015": "Need an inverse-time unit and a spontaneous rate, not Γ/2π or a linewidth",
@@ -48,26 +69,6 @@
   "ca42+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017": "Isotope/species '42Ca+' is unspecified or absent from the fugu catalog",
   "ca42+.other.splitting_isotope_shift_4p.shi2017": "Isotope/species '42Ca+' is unspecified or absent from the fugu catalog",
   "ca43+.g_factor.3d_2d5_2.benhelm2007": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.3d_2d3_2_a.kurth1995": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.3d_2d3_2_a.nortershauser1998": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.3d_2d3_2_b.nortershauser1998": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.3d_2d5_2_a.benhelm2007": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.3d_2d5_2_a.nortershauser1998": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.3d_2d5_2_b.benhelm2007": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.3d_2d5_2_b.nortershauser1998": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.4p_2p1_2_a.goble1990": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.4p_2p1_2_a.kurth1995": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.4p_2p1_2_a.nortershauser1998": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.4p_2p1_2_a.silverans1991": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.4p_2p3_2_a.goble1990": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.4p_2p3_2_a.nortershauser1998": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.4p_2p3_2_a.silverans1991": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.4p_2p3_2_b.nortershauser1998": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.4p_2p3_2_b.silverans1991": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.4s_2s1_2_a.goble1990": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.4s_2s1_2_a.kelly1954": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_constant.4s_2s1_2_a.silverans1991": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
-  "ca43+.hyperfine_splitting.4s_2s1_2.arbes1992": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
   "ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.arbes1994": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
   "ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.benhelm2007": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
   "ca43+.other.nuclear_magnetic_moment.hanley2021": "Isotope/species '43Ca+' is unspecified or absent from the fugu catalog",
@@ -84,6 +85,94 @@
   "ca48+.other.splitting_isotope_shift_4p.shi2017": "Isotope/species '48Ca+' is unspecified or absent from the fugu catalog"
  },
  "mappings": [
+  {
+   "id": "ca40+.branching_ratio.3d_2d5_2-4s_2s1_2.shao2017",
+   "row": "ca40+.branching_ratio.3d_2d5_2-4s_2s1_2.shao2017",
+   "class": "branching_ratio",
+   "basis": "spontaneous 3D5/2 to 4S1/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 40Ca+ 3D5/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=4S1/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ca40+.branching_ratio.4p_2p1_2-3d_2d3_2.ramm2013",
+   "row": "ca40+.branching_ratio.4p_2p1_2-3d_2d3_2.ramm2013",
+   "class": "branching_ratio",
+   "basis": "spontaneous 4P1/2 to 3D3/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 40Ca+ 4P1/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=3D3/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.hettrich2015",
+   "row": "ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.hettrich2015",
+   "class": "branching_ratio",
+   "basis": "spontaneous 4P1/2 to 4S1/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 40Ca+ 4P1/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=4S1/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.ramm2013",
+   "row": "ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.ramm2013",
+   "class": "branching_ratio",
+   "basis": "spontaneous 4P1/2 to 4S1/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 40Ca+ 4P1/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=4S1/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ca40+.branching_ratio.4p_2p3_2-3d_2d3_2.gerritsma2008",
+   "row": "ca40+.branching_ratio.4p_2p3_2-3d_2d3_2.gerritsma2008",
+   "class": "branching_ratio",
+   "basis": "spontaneous 4P3/2 to 3D3/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 40Ca+ 4P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=3D3/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ca40+.branching_ratio.4p_2p3_2-3d_2d5_2.gerritsma2008",
+   "row": "ca40+.branching_ratio.4p_2p3_2-3d_2d5_2.gerritsma2008",
+   "class": "branching_ratio",
+   "basis": "spontaneous 4P3/2 to 3D5/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 40Ca+ 4P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=3D5/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ca40+.branching_ratio.4p_2p3_2-4s_2s1_2.gerritsma2008",
+   "row": "ca40+.branching_ratio.4p_2p3_2-4s_2s1_2.gerritsma2008",
+   "class": "branching_ratio",
+   "basis": "spontaneous 4P3/2 to 4S1/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 40Ca+ 4P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=4S1/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ca40+.branching_ratio.4p_2p3_2-s_over_d.gerritsma2008",
+   "row": "ca40+.branching_ratio.4p_2p3_2-s_over_d.gerritsma2008",
+   "class": "branching_ratio",
+   "basis": "Gerritsma reports the S-channel rate divided by the sum of the two D-channel rates",
+   "cmds": {
+    "a": "lifetime 40Ca+ 4P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=4S1/2].rate_s_inv / (a.top_channels[final_state=3D3/2].rate_s_inv + a.top_channels[final_state=3D5/2].rate_s_inv)",
+   "judge": true
+  },
   {
    "id": "ca40+.decay_rate.4p_2p3_2-3d_2d3_2.gerritsma2008",
    "row": "ca40+.decay_rate.4p_2p3_2-3d_2d3_2.gerritsma2008",
@@ -206,8 +295,8 @@
    "sigma": "Ip_cm.uncertainty",
    "scale": 29.9792458,
    "judge": false,
-   "why_not_judge": "disputed measurement, see known_disagreements.json",
-   "generated": true
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "ca40+.ionization_energy.d.andrijauskas2021",
@@ -223,8 +312,8 @@
    "sigma": "Ip_cm.uncertainty",
    "scale": 29.9792458,
    "judge": false,
-   "why_not_judge": "disputed measurement, see known_disagreements.json",
-   "generated": true
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "ca40+.ionization_energy.highs.andrijauskas2021",
@@ -240,8 +329,8 @@
    "sigma": "Ip_cm.uncertainty",
    "scale": 29.9792458,
    "judge": false,
-   "why_not_judge": "disputed measurement, see known_disagreements.json",
-   "generated": true
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "ca40+.ionization_energy.mokhberi2019",
@@ -257,8 +346,8 @@
    "sigma": "Ip_cm.uncertainty",
    "scale": 1.0,
    "judge": false,
-   "why_not_judge": "disputed measurement, see known_disagreements.json",
-   "generated": true
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "ca40+.ionization_energy.nist.andrijauskas2021",
@@ -274,8 +363,8 @@
    "sigma": "Ip_cm.uncertainty",
    "scale": 29.9792458,
    "judge": false,
-   "why_not_judge": "disputed measurement, see known_disagreements.json",
-   "generated": true
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "ca40+.ionization_energy.s.andrijauskas2021",
@@ -291,8 +380,8 @@
    "sigma": "Ip_cm.uncertainty",
    "scale": 29.9792458,
    "judge": false,
-   "why_not_judge": "disputed measurement, see known_disagreements.json",
-   "generated": true
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "ca40+.level_energy.22f_2f5_2.mokhberi2019q",
@@ -1346,8 +1435,8 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": false,
-   "why_not_judge": "disputed measurement, see known_disagreements.json",
-   "generated": true
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.guevarabertsch2026",
@@ -1381,8 +1470,8 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": false,
-   "why_not_judge": "disputed measurement, see known_disagreements.json",
-   "generated": true
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_may2011",
@@ -1399,8 +1488,8 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": false,
-   "why_not_judge": "disputed measurement, see known_disagreements.json",
-   "generated": true
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_mean",
@@ -1417,8 +1506,8 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": false,
-   "why_not_judge": "disputed measurement, see known_disagreements.json",
-   "generated": true
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2016_a",
@@ -1623,94 +1712,6 @@
    "scale": 1000.0,
    "judge": true,
    "generated": true
-  },
-  {
-   "id": "ca40+.branching_ratio.3d_2d5_2-4s_2s1_2.shao2017",
-   "row": "ca40+.branching_ratio.3d_2d5_2-4s_2s1_2.shao2017",
-   "class": "branching_ratio",
-   "basis": "spontaneous 3D5/2 to 4S1/2 rate divided by total radiative rate",
-   "cmds": {
-    "a": "lifetime 40Ca+ 3D5/2 --temp 0"
-   },
-   "expr": "a.top_channels[final_state=4S1/2].rate_s_inv / a.rate_radiative_s_inv",
-   "judge": true
-  },
-  {
-   "id": "ca40+.branching_ratio.4p_2p1_2-3d_2d3_2.ramm2013",
-   "row": "ca40+.branching_ratio.4p_2p1_2-3d_2d3_2.ramm2013",
-   "class": "branching_ratio",
-   "basis": "spontaneous 4P1/2 to 3D3/2 rate divided by total radiative rate",
-   "cmds": {
-    "a": "lifetime 40Ca+ 4P1/2 --temp 0"
-   },
-   "expr": "a.top_channels[final_state=3D3/2].rate_s_inv / a.rate_radiative_s_inv",
-   "judge": true
-  },
-  {
-   "id": "ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.hettrich2015",
-   "row": "ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.hettrich2015",
-   "class": "branching_ratio",
-   "basis": "spontaneous 4P1/2 to 4S1/2 rate divided by total radiative rate",
-   "cmds": {
-    "a": "lifetime 40Ca+ 4P1/2 --temp 0"
-   },
-   "expr": "a.top_channels[final_state=4S1/2].rate_s_inv / a.rate_radiative_s_inv",
-   "judge": true
-  },
-  {
-   "id": "ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.ramm2013",
-   "row": "ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.ramm2013",
-   "class": "branching_ratio",
-   "basis": "spontaneous 4P1/2 to 4S1/2 rate divided by total radiative rate",
-   "cmds": {
-    "a": "lifetime 40Ca+ 4P1/2 --temp 0"
-   },
-   "expr": "a.top_channels[final_state=4S1/2].rate_s_inv / a.rate_radiative_s_inv",
-   "judge": true
-  },
-  {
-   "id": "ca40+.branching_ratio.4p_2p3_2-3d_2d3_2.gerritsma2008",
-   "row": "ca40+.branching_ratio.4p_2p3_2-3d_2d3_2.gerritsma2008",
-   "class": "branching_ratio",
-   "basis": "spontaneous 4P3/2 to 3D3/2 rate divided by total radiative rate",
-   "cmds": {
-    "a": "lifetime 40Ca+ 4P3/2 --temp 0"
-   },
-   "expr": "a.top_channels[final_state=3D3/2].rate_s_inv / a.rate_radiative_s_inv",
-   "judge": true
-  },
-  {
-   "id": "ca40+.branching_ratio.4p_2p3_2-3d_2d5_2.gerritsma2008",
-   "row": "ca40+.branching_ratio.4p_2p3_2-3d_2d5_2.gerritsma2008",
-   "class": "branching_ratio",
-   "basis": "spontaneous 4P3/2 to 3D5/2 rate divided by total radiative rate",
-   "cmds": {
-    "a": "lifetime 40Ca+ 4P3/2 --temp 0"
-   },
-   "expr": "a.top_channels[final_state=3D5/2].rate_s_inv / a.rate_radiative_s_inv",
-   "judge": true
-  },
-  {
-   "id": "ca40+.branching_ratio.4p_2p3_2-4s_2s1_2.gerritsma2008",
-   "row": "ca40+.branching_ratio.4p_2p3_2-4s_2s1_2.gerritsma2008",
-   "class": "branching_ratio",
-   "basis": "spontaneous 4P3/2 to 4S1/2 rate divided by total radiative rate",
-   "cmds": {
-    "a": "lifetime 40Ca+ 4P3/2 --temp 0"
-   },
-   "expr": "a.top_channels[final_state=4S1/2].rate_s_inv / a.rate_radiative_s_inv",
-   "judge": true
-  },
-  {
-   "id": "ca40+.branching_ratio.4p_2p3_2-s_over_d.gerritsma2008",
-   "row": "ca40+.branching_ratio.4p_2p3_2-s_over_d.gerritsma2008",
-   "class": "branching_ratio",
-   "basis": "Gerritsma reports the S-channel rate divided by the sum of the two D-channel rates",
-   "cmds": {
-    "a": "lifetime 40Ca+ 4P3/2 --temp 0"
-   },
-   "expr": "a.top_channels[final_state=4S1/2].rate_s_inv / (a.top_channels[final_state=3D3/2].rate_s_inv + a.top_channels[final_state=3D5/2].rate_s_inv)",
-   "judge": true
   }
  ]
 }

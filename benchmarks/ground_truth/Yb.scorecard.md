@@ -1,11 +1,12 @@
-349 judged: 167 pass, 182 fail, 0 no answer. 1 shown for information. 551 not yet mapped.
+364 judged: 173 pass, 191 fail, 0 no answer. 1 shown for information. 532 not yet mapped.
 
 ## c6
 
-N = 1, median r = 1.44278, within 1: 0, within 3: 1, within 10: 1.
+N = 2, median r = 28.3214, within 1: 0, within 3: 1, within 10: 1.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb.c6.6s2_1s0-6s2_1s0.kitagawa2008.safronova2012 | 1932 a.u. | 35.0000 | 0.000761538 | -1932.00 | 55.2000 | fail |  |  |
 | yb171.c6.6s75s_3s1_f3-2.ma2022 | 5 THz um^6 | 3.00000 | 0.671648 | -4.32835 | 1.44278 | pass |  |  |
 
 ## clock_polarizability
@@ -30,10 +31,14 @@ N = 3, median r = 2.00000, within 1: 1, within 3: 2, within 10: 3.
 
 ## lande_g_factor
 
-N = 90, median r = 5.30675, within 1: 18 (20.0%), within 3: 28 (31.1%), within 10: 57 (63.3%).
+N = 94, median r = 5.38600, within 1: 19 (20.2%), within 3: 29 (30.9%), within 10: 60 (63.8%).
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb.g_factor.6s6p_1p1.baumann1968.kroeze2025 | 1.035 | 0.00500000 | 1.00000 | -0.0350000 | 7.00000 | fail |  |  |
+| yb.g_factor.6s6p_1p1.grundevik1979.banerjee2003 | 1.035 | 0.00500000 | 1.00000 | -0.0350000 | 7.00000 | fail |  |  |
+| yb.g_factor.6s6p_3p1.kroeze2025 | 1.49282 | 3.10000e-5 | 1.50116 | 0.00833965 | 269.021 | fail |  |  |
+| yb.g_factor.6s7s_3s1.kroeze2025 | 2.01 | 0.0100000 | 2.00232 | -0.00768070 | 0.768070 | pass |  |  |
 | yb171.g_factor.6s6p_1p1.banerjee2003 | 1.034 | 0.00700000 | 1.00000 | -0.0340000 | 4.85714 | fail | n/a | n/a |
 | yb171.g_factor.d_f3-2.nu30.1979349.peper2025 | 0.761 dimensionless | 0.0200000 | 0.748701 | -0.0122990 | 0.614949 | pass | n/a | n/a |
 | yb171.g_factor.d_f3-2.nu34.2868850.peper2025 | 1.222 dimensionless | 0.0200000 | 1.33130 | 0.109304 | 5.46521 | fail | n/a | n/a |
@@ -205,12 +210,29 @@ N = 1, median r = 2.78053, within 1: 0, within 3: 1, within 10: 1.
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | yb171.other_blockade_radius.6s75s_3s1.ma2022 | 14 um | 1.40000 | 10.1073 | -3.89274 | 2.78053 | pass |  |  |
 
-## reduced_e1
+## radiative_lifetime
 
-N = 1, median r = 1.00000, within 1: 0, within 3: 1, within 10: 1.
+N = 6, median r = 4.97041, within 1: 1, within 3: 2, within 10: 6.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb.lifetime.6s6p_1p1.kroeze2025 | 5.464 ns | 0.0110000 | 5.46269 | -0.00131041 | 0.119128 | pass |  |  |
+| yb.lifetime.6s6p_3p1.kroeze2025 | 872.6 ns | 1.90000 | 859.049 | -13.5509 | 7.13206 | fail |  |  |
+| yb.lifetime.6s7s_1s0.bai1987.porsev1999 | 45.8 ns | 1.00000 | 36.2998 | -9.50022 | 9.50022 | fail |  |  |
+| yb.lifetime.6s7s_3s1.baumann1985.porsev1999 | 15.9 ns | 1.90000 | 21.0310 | 5.13096 | 2.70051 | pass |  |  |
+| yb.lifetime.6s7s_3s1.kroeze2025 | 13.8 ns | 1.70000 | 21.0310 | 7.23096 | 4.25351 | fail |  |  |
+| yb.lifetime.6s7s_3s1.lange1970.porsev1999 | 12.5 ns | 1.50000 | 21.0310 | 8.53096 | 5.68731 | fail |  |  |
+
+## reduced_e1
+
+N = 5, median r = 1.00000, within 1: 2, within 3: 4, within 10: 4.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999 | 4.13 a.u. | 0.100000 | 4.14800 | 0.0180000 | 0.180000 | pass |  |  |
+| yb.reduced_e1.6s2_1s0-6s6p_3p1.baumann1966.porsev1999 | 0.553 a.u. | 0.0130000 | 0.544000 | -0.00900000 | 0.692308 | pass |  |  |
+| yb.reduced_e1.6s2_1s0-6s6p_3p1.bowers1998.porsev1999 | 0.549 a.u. | 0.00400000 | 0.544000 | -0.00500000 | 1.25000 | pass |  |  |
+| yb.reduced_e1.6s6p_3p1-6s7s_1s0.bai1987.porsev1999 | 0.22 a.u. | 0.0200000 | 0.00000 | -0.220000 | 11.0000 | fail |  |  |
 | yb171.reduced_e1.6s2_1s0-6s6p_3p1.beloy2012 | 0.542 a.u. | 0.00200000 | 0.544000 | 0.00200000 | 1.00000 | pass | n/a | n/a |
 
 ## stark_polarizability
@@ -425,15 +447,15 @@ N = 118, median r = 1.68511, within 1: 42 (35.6%), within 3: 67 (56.8%), within 
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
 | --- | ---: | ---: | ---: | --- |
 | branching_ratio | 0 | 0 | 0 |  |
-| c6 | 4 | 1 | 0 |  |
+| c6 | 4 | 2 | 0 |  |
 | decay_rate | 3 | 0 | 0 |  |
-| g_factor | 155 | 90 | 0 |  |
-| hyperfine_constant | 29 | 0 | 0 | No resolved electronic hyperfine A or B constants in the CLI outputs |
-| hyperfine_splitting | 6 | 0 | 0 |  |
+| g_factor | 155 | 94 | 0 |  |
+| hyperfine_constant | 29 | 0 | 0 | 29 rows |
+| hyperfine_splitting | 6 | 0 | 0 | 2 rows |
 | ionization_energy | 12 | 3 | 0 |  |
 | isotope_shift | 114 | 0 | 0 |  |
 | level_energy | 181 | 56 | 0 |  |
-| lifetime | 40 | 0 | 0 |  |
+| lifetime | 40 | 6 | 0 |  |
 | linewidth | 3 | 0 | 0 |  |
 | magic_wavelength | 14 | 2 | 0 |  |
 | other:autoionization_width_scaling | 1 | 0 | 0 |  |
@@ -467,7 +489,7 @@ N = 118, median r = 1.68511, within 1: 42 (35.6%), within 3: 67 (56.8%), within 
 | other:two_photon_resonance_lattice_frequency | 2 | 0 | 0 |  |
 | polarizability | 7 | 3 | 0 |  |
 | quantum_defect | 54 | 0 | 0 |  |
-| reduced_e1 | 16 | 1 | 0 |  |
+| reduced_e1 | 16 | 5 | 0 |  |
 | stark_polarizability | 156 | 74 | 0 |  |
 | transition_frequency | 293 | 119 | 10 |  |
 | tuneout_wavelength | 2 | 0 | 0 | Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output |
@@ -484,3 +506,37 @@ N = 118, median r = 1.68511, within 1: 42 (35.6%), within 3: 67 (56.8%), within 
 - `yb174.transition_frequency.6s38d_3d2-6s39p_1p1.peper2025`. The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.
 - `yb174.transition_frequency.6s39d_3d2-6s40p_1p1.peper2025`. The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.
 - `yb174.transition_frequency.6s40d_3d2-6s41p_1p1.peper2025`. The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.
+
+## Why rows are unavailable
+
+- `yb171.hyperfine_constant.4f13_5d6s2_j2.a.kawasaki2023.kawasaki2024`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.5d6s_3d1.a.kroeze2025`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.5d6s_3d2.a.kroeze2025`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s6p_1p1.a.banerjee2003`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s6p_1p1.a.berends1992.kleinert2016`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s6p_1p1.a.budick1969.kleinert2016`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s6p_1p1.a.chaiko1966.kleinert2016`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s6p_1p1.a.deilamian1993.kleinert2016`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s6p_1p1.a.grundevik1979.kleinert2016`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s6p_1p1.a.kleinert2016`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s6p_1p1.a.kroeze2025`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s6p_1p1.a.liening1985.kleinert2016`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s6p_3p1.a.atkinson2019`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s6p_3p1.a.kroeze2025`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s6p_3p2.a.kroeze2025`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_constant.6s7s_3s1.a.kroeze2025`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_splitting.5d6s_3d1.beloy2012`. The magnetic-dipole calculation requires one valence electron
+- `yb171.hyperfine_splitting.6s5f_3f2.barber2008`. The magnetic-dipole calculation requires one valence electron
+- `yb173.hyperfine_constant.4f13_5d6s2_j2.a.abc.kawasaki2024`. The magnetic-dipole calculation requires one valence electron
+- `yb173.hyperfine_constant.4f13_5d6s2_j2.a.kawasaki2024`. The magnetic-dipole calculation requires one valence electron
+- `yb173.hyperfine_constant.4f13_5d6s2_j2.b.abc.kawasaki2024`. The magnetic-dipole calculation requires one valence electron
+- `yb173.hyperfine_constant.4f13_5d6s2_j2.b.kawasaki2024`. The magnetic-dipole calculation requires one valence electron
+- `yb173.hyperfine_constant.4f13_5d6s2_j2.c.kawasaki2024`. The magnetic-dipole calculation requires one valence electron
+- `yb173.hyperfine_constant.6s6p_1p1.a.banerjee2003`. The magnetic-dipole calculation requires one valence electron
+- `yb173.hyperfine_constant.6s6p_1p1.b.banerjee2003`. The magnetic-dipole calculation requires one valence electron
+- `yb173.hyperfine_constant.6s6p_3p1.a.atkinson2019`. The magnetic-dipole calculation requires one valence electron
+- `yb173.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019`. The magnetic-dipole calculation requires one valence electron
+- `yb173.hyperfine_constant.6s6p_3p1.b.atkinson2019`. The magnetic-dipole calculation requires one valence electron
+- `yb173.hyperfine_constant.6s6p_3p1.b.pandey2009.atkinson2019`. The magnetic-dipole calculation requires one valence electron

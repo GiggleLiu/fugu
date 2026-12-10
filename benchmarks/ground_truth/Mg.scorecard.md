@@ -1,4 +1,17 @@
-6 judged: 0 pass, 6 fail, 0 no answer. 0 shown for information. 80 not yet mapped.
+12 judged: 0 pass, 8 fail, 4 no answer. 0 shown for information. 67 not yet mapped.
+
+## radiative_lifetime
+
+N = 2, median r = 48.0372, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| mg.lifetime.3s4s_3s1.aldenius2007 | 11.5 ns | 1.00000 | n/a | n/a | n/a | no_answer |  |  |
+| mg.lifetime.3s4s_3s1.andersen1972 | 10.1 ns | 0.800000 | n/a | n/a | n/a | no_answer |  |  |
+| mg.lifetime.3s4s_3s1.kwiatkowski1980 | 9.7 ns | 0.600000 | n/a | n/a | n/a | no_answer |  |  |
+| mg.lifetime.3s4s_3s1.schaefer1971 | 14.8 ns | 0.700000 | n/a | n/a | n/a | no_answer |  |  |
+| mg.lifetime.3s5s_3s1.aldenius2007 | 29 ns | 3.00000 | 145.680 | 116.680 | 38.8934 | fail |  |  |
+| mg.lifetime.3s5s_3s1.schaefer1971 | 25.6 ns | 2.10000 | 145.680 | 120.080 | 57.1810 | fail |  |  |
 
 ## transition_frequency
 
@@ -19,11 +32,11 @@ N = 6, median r = 1.12311e6, within 1: 0, within 3: 0, within 10: 0.
 | --- | ---: | ---: | ---: | --- |
 | branching_ratio | 3 | 0 | 0 |  |
 | decay_rate | 3 | 0 | 0 |  |
-| hyperfine_constant | 4 | 0 | 0 |  |
+| hyperfine_constant | 4 | 0 | 0 | 4 rows |
 | ionization_energy | 3 | 0 | 0 |  |
 | isotope_shift | 25 | 0 | 0 |  |
 | level_energy | 56 | 0 | 0 |  |
-| lifetime | 25 | 0 | 0 |  |
+| lifetime | 25 | 6 | 0 |  |
 | magic_wavelength | 1 | 0 | 0 |  |
 | oscillator_strength | 9 | 0 | 0 |  |
 | other:effective_decay_constant | 1 | 0 | 0 |  |
@@ -35,3 +48,17 @@ N = 6, median r = 1.12311e6, within 1: 0, within 3: 0, within 10: 0.
 
 ## Skip reasons
 
+
+## Why rows are unavailable
+
+- `mg25.hyperfine_constant.3s4s_3s1_a.crawford1949`. Isotope '25Mg' is outside the fugu catalog
+- `mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978`. Isotope '25Mg' is outside the fugu catalog
+- `mg25.hyperfine_constant.3s4s_3s1_a.he2009`. Isotope '25Mg' is outside the fugu catalog
+- `mg25.hyperfine_constant.3s4s_3s1_a.novero1990`. Isotope '25Mg' is outside the fugu catalog
+
+## No answer reasons
+
+- `mg.lifetime.3s4s_3s1.aldenius2007`. Error: no decay channel in the model for this state
+- `mg.lifetime.3s4s_3s1.andersen1972`. Error: no decay channel in the model for this state
+- `mg.lifetime.3s4s_3s1.kwiatkowski1980`. Error: no decay channel in the model for this state
+- `mg.lifetime.3s4s_3s1.schaefer1971`. Error: no decay channel in the model for this state

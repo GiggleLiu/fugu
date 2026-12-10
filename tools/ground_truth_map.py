@@ -10,6 +10,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 ELEMENT = re.compile(r"[A-Z][a-z]?\+?")
 ORBITALS = "SPDFGHIK"
+HYPERFINE_QUANTITIES = {"hyperfine_constant", "hyperfine_splitting", "other:hyperfine_constant_C"}
 UNCHANGED = 1.0
 HZ_PER_KHZ = 1_000
 HZ_PER_MHZ = 1_000_000
@@ -72,6 +73,10 @@ UNIT_FACTORS = {
         "cm^-1 A^6": C6_WAVENUMBER_TO_GHZ_UM6,  # 100 c Hz per cm^-1 times (A/um)^6.
         "10^7 cm^-1 A^6": 1e7 * C6_WAVENUMBER_TO_GHZ_UM6,  # Printed units of 10^7 cm^-1 A^6.
     },
+    "MHz": {
+        unit: hz / HZ_PER_MHZ
+        for unit, hz in {**FREQUENCY_HZ, "mHz": 1e-3, "MHz (h x MHz)": HZ_PER_MHZ}.items()
+    },
     "fraction": {
         None: 1,  # Unscaled dimensionless number.
         "": 1,  # Unscaled dimensionless number.
@@ -119,6 +124,43 @@ def metadata(row):
     return " ".join(row.get(field) or "" for field in ("convention", "conditions", "note")).lower()
 
 
+def hyperfine_label(row):
+    if len(row["states"]) == 1:
+        return re.fullmatch(r"(.+?) \(([ABC])\)", row["states"][0], re.I)
+    return None
+
+
+def hyperfine_component(row):
+    text = " ".join((row.get("convention") or "").lower().replace("−", "-").split())
+    if row["quantity"] == "other:hyperfine_constant_C":
+        component = "c"
+    elif "scaled by" in text or "uncorrected a'" in text or "a'_hfs" in text:
+        raise Unreviewed("scaled or effective hyperfine constant")
+    else:
+        match = re.search(r"\bthis row ([abc])\b", text) or re.match(r"([abc])\b", text)
+        if match:
+            component = match[1]
+        else:
+            names = {component for component, pattern in (
+                ("a", r"\ba0\b|magnetic[- ]dipole"), ("b", "electric quadrupole"), ("c", "magnetic octupole"),
+            ) if re.search(pattern, text)}
+            if label := hyperfine_label(row):
+                names.add(label[2].lower())
+            if len(names) != 1:
+                raise Unreviewed("hyperfine constant A, B or C unspecified")
+            component = names.pop()
+    if (label := hyperfine_label(row)) and component != label[2].lower():
+        raise Unreviewed("hyperfine constant labels conflict")
+    treatment = ""
+    if "before second-order" in text:
+        treatment = "first-order"
+    elif "fit with a and b only" in text:
+        treatment = "AB fit"
+    elif "fit including octupole" in text:
+        treatment = "ABC fit"
+    return component, treatment
+
+
 def checked_scale(unit, scales):
     if unit not in scales:
         raise Unreviewed(f"Unit {unit!r} has no verified conversion for this output")
@@ -133,7 +175,7 @@ def unit_factor(output_unit, source_unit):
     return checked_scale(source_unit, UNIT_FACTORS[output_unit])
 
 
-def resolve_isotope(row, atoms):
+def resolve_isotope(row, atoms, nuclear=None):
     species = row["species"]
     if species in atoms:
         return species
@@ -143,23 +185,25 @@ def resolve_isotope(row, atoms):
     if row["quantity"] == "quantum_defect":
         raise Unreviewed("Needs isotope-specific quantum defects")
     unit = (row["unit"] or "").partition(",")[0]
-    if unit in ISOTOPE_SHIFT_UNITS or (unit in WAVELENGTH_UNITS and "wavelength" in row["quantity"]):
+    if unit in ISOTOPE_SHIFT_UNITS | WAVELENGTH_UNITS:
         raise Unreviewed("needs the isotope-shift model")
 
-    abundances = []
-    for isotope, atom in atoms.items():
-        if isotope.lstrip("0123456789") != species:
-            continue
-        abundance = (atom.get("natural_abundance") or {}).get("value")
-        if not isinstance(abundance, (int, float)) or not 0 <= abundance <= 1:
-            raise Unreviewed(f"Fugu's atom data lacks a natural abundance for {isotope}")
-        abundances.append((abundance, isotope))
-    if not abundances:
+    nuclear = nuclear or {}
+    candidates = [isotope for isotope in atoms if isotope.lstrip("0123456789") == species]
+    if not candidates:
         raise Unreviewed(missing)
+    abundances = []
+    for isotope in candidates:
+        record = nuclear.get(isotope.removesuffix("+"), {})
+        datum = record.get("abundance_percent")
+        if datum is not None:
+            abundances.append((float(datum["value"]), isotope))
+    if not abundances:
+        raise Unreviewed(f"No evaluated natural abundance for a catalog isotope of {species}")
     abundances.sort(reverse=True)
     abundance, isotope = abundances[0]
     if abundance == 0 or len(abundances) > 1 and abundances[1][0] == abundance:
-        raise Unreviewed(f"Fugu's atom data does not identify a unique natural-abundance maximum for {species}")
+        raise Unreviewed(f"The nuclear table does not identify a unique natural-abundance maximum for {species}")
     return isotope
 
 
@@ -748,13 +792,11 @@ RULES = {
 }
 
 NOT_AVAILABLE = {
-    "hyperfine_constant": "No resolved electronic hyperfine A or B constants in the CLI outputs",
     "isotope_shift": "No isotope-shift output with resolved hyperfine components and isotope sign",
     "scattering_length": "No scattering calculation for the ground-state molecular potential",
     "quantum_defect": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
     "wavelength_air": "transition prints vacuum wavelength; no air-index model for the specified atmosphere",
     "other:hyperfine_anomaly": "No hyperfine anomaly output",
-    "other:hyperfine_constant_C": "No magnetic-octupole hyperfine constant output",
     "other:hyperfine_scaling_coefficient": "No fitted hyperfine scaling coefficient output",
     "other:hyperpolarizability": "No lattice hyperpolarizability output",
     "other:hyperpolarizability_fit_coefficient": "No thermally averaged lattice hyperpolarizability output",
@@ -784,7 +826,6 @@ NOT_AVAILABLE = {
 }
 
 PENDING = {
-    "hyperfine_splitting": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
     "c3": "Need to match exchange versus ordered-pair coupling, symmetrization, and the electric and magnetic fields",
     "other:forster_field": "Need to match an isolated-channel zero of the Stark defect to the finite-R resonant pair measurement",
     "other:blockade_radius": "Need the same finite-distance blockade criterion, angle and asymptotic C6 branch",
@@ -840,6 +881,79 @@ def source_needs_clarification(row):
     return "do not use this row as a judge until the source is clarified" in metadata(row)
 
 
+def hyperfine_state(row, atom):
+    labels = row["states"]
+    if label := hyperfine_label(row):
+        labels = [label[1]]
+    normalized = []
+    for label in labels:
+        label = re.sub(r"\s*\(?\bF'?\s*=.*$", "", label, flags=re.I).strip()
+        label = re.sub(r"^(?:\d+[spdfghik]\d+\s+)+", "", label, flags=re.I)
+        # A bare ionic term symbol specifies multiplicity and J. An
+        # unambiguous corresponding catalog term supplies n.
+        if atom["class"] == "ion" and re.fullmatch(r"2[SPDFGHIK]\d+/2", label):
+            qd = atom.get("quantum_defects") or {}
+            matches = [state for state in qd.get("low_n_anchors", {})
+                       if state.lstrip("0123456789") == label[1:]]
+            if len(matches) == 1:
+                label = matches[0]
+        normalized.append(label)
+    resolved = states({**row, "states": normalized}, atom, len(normalized))
+    if len(set(resolved)) != 1:
+        raise Unreviewed("Need one fine-structure state for a hyperfine constant or interval")
+    return resolved[0]
+
+
+def hyperfine_mapping(row, atoms, nuclear):
+    species = row["species"]
+    if species not in atoms:
+        raise Unreviewed(f"Isotope {species!r} is outside the fugu catalog")
+    atom = atoms[species]
+    if atom["class"] not in {"alkali", "ion"}:
+        raise Unreviewed("The magnetic-dipole calculation requires one valence electron")
+    quantity = row["quantity"]
+    if quantity != "hyperfine_splitting":
+        component, _ = hyperfine_component(row)
+        if component == "b":
+            raise Unreviewed("The electric-quadrupole operator for B is unavailable")
+        if component == "c":
+            raise Unreviewed("The magnetic-octupole operator for C is unavailable")
+        if "includes diamagnetic shift" in (row.get("conditions") or "").lower():
+            raise Unreviewed("The reported A includes a finite-field diamagnetic shift")
+    state = hyperfine_state(row, atom)
+    factor = unit_factor("MHz", row["unit"])
+    cmd = ["hyperfine", species, state]
+    if quantity != "hyperfine_splitting":
+        entry = mapping(quantity, output(cmd, "a_mhz"), scale=1 / factor)
+        printed_magnitude = re.match(r"\s*\|[^|]+\|", row.get("printed") or "")
+        assigned_sign = re.search(
+            r"\bsign (?:is )?(?:assigned|determined) by [^;]+ from (?:a )?scaling laws?\b",
+            metadata(row),
+        )
+        if printed_magnitude or assigned_sign:
+            entry["abs"] = True
+            # Keep the sign convention of the stored reference. The resulting
+            # distance is between magnitudes even when the survey assigned a sign.
+            if row["value"] < 0:
+                entry["scale"] = -entry["scale"]
+        return entry
+    _, _, twice_j = FINE_STRUCTURE.fullmatch(state).groups()
+    if int(twice_j) != 1:
+        raise Unreviewed("Hyperfine intervals with J above 1/2 require the quadrupole operator")
+    record = nuclear.get(species.removesuffix("+"))
+    if not record:
+        raise Unreviewed("No evaluated nuclear spin for the interval")
+    spin = record["spin"]["value"]
+    numerator, _, denominator = spin.partition("/")
+    i = float(numerator) / float(denominator or "1")
+    if i <= 0:
+        raise Unreviewed("Nuclear spin zero has no hyperfine interval")
+    expr = f"({i:g} + 0.5) * a.a_mhz"
+    if factor != 1:
+        expr += f" / {factor:.16g}"
+    return expression_mapping(quantity, cmd, expr)
+
+
 def batch_levels(mappings, atoms):
     """Use one series call for a group of states; series calls the same level solver."""
     groups = defaultdict(list)
@@ -868,7 +982,7 @@ def batch_levels(mappings, atoms):
                 out["sigma"] = f"[n={n}].{out['sigma']}"
 
 
-def build(database, existing, atoms, cannot_judge):
+def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None):
     generated = []
     # Older mappings used require_sigma to identify generated entries.
     handwritten = [entry for entry in existing.get("mappings", [])
@@ -877,10 +991,16 @@ def build(database, existing, atoms, cannot_judge):
     not_available = dict(existing.get("not_available", {}))
     unreviewed = {row_id: reason for row_id, reason in existing.get("unreviewed", {}).items()
                   if isinstance(reason, dict)}
+    nuclear = nuclear or {}
+    partial = partial or {}
+    hyperfine_ids = {row["id"] for row in database["rows"] if row["quantity"] in HYPERFINE_QUANTITIES}
+    for key in HYPERFINE_QUANTITIES | hyperfine_ids:
+        not_available.pop(key, None)
     reviewed_quantities = {row["quantity"] for row in database["rows"] if row["id"] in unreviewed}
     covered = {e["row"] for e in handwritten} | skip.keys() | not_available.keys() | unreviewed.keys()
     pending = defaultdict(list)
     flagged_frequencies = {}
+    reference_isotope_rows = set()
     for row in database["rows"]:
         if can_judge(row) and row["id"] not in covered:
             pending[row["quantity"]].append(row)
@@ -889,7 +1009,28 @@ def build(database, existing, atoms, cannot_judge):
             if key is not None:
                 flagged_frequencies[key] = row["id"]
 
+    def add_mapping(row, entry, partial_reason=None):
+        row_id = row["id"]
+        judge = row_id not in cannot_judge and partial_reason is None
+        result = {"id": row_id, "row": row_id, **entry, "judge": judge, "generated": True}
+        if not judge:
+            result["why_not_judge"] = partial_reason or "disputed measurement, see known_disagreements.json"
+        generated.append(result)
+
     for quantity, rows in sorted(pending.items()):
+        if quantity in HYPERFINE_QUANTITIES:
+            for row in sorted(rows, key=lambda row: row["id"]):
+                row_id = row["id"]
+                if ELEMENT.fullmatch(row["species"]):
+                    unreviewed[row_id] = "Hyperfine structure requires an explicit isotope"
+                    continue
+                try:
+                    entry = hyperfine_mapping(row, atoms, nuclear)
+                except Unreviewed as exc:
+                    not_available[row_id] = str(exc)
+                else:
+                    add_mapping(row, entry, partial.get(row_id))
+            continue
         supported = [atoms[r["species"]] for r in rows if r["species"] in atoms]
         reason = not_available.get(quantity) or unavailable(quantity, supported)
         if reason and len(supported) == len(rows) and quantity not in reviewed_quantities:
@@ -901,7 +1042,7 @@ def build(database, existing, atoms, cannot_judge):
         not_available.pop(quantity, None)
         for row in sorted(rows, key=lambda r: r["id"]):
             try:
-                isotope = resolve_isotope(row, atoms)
+                isotope = resolve_isotope(row, atoms, nuclear)
                 atom = atoms[isotope]
                 if reason:
                     raise Unreviewed(reason)
@@ -916,18 +1057,14 @@ def build(database, existing, atoms, cannot_judge):
                     raise Unreviewed(PENDING.get(quantity, f"Need to identify the fugu output and verify its {quantity} convention"))
                 entry = rule({**row, "species": isotope}, atom)
                 if isotope != row["species"]:
+                    reference_isotope_rows.add(row["id"])
                     entry["basis"] += f", reference isotope {isotope} (highest catalog natural abundance)"
             except Unreviewed as exc:
                 unreviewed[row["id"]] = str(exc)
             else:
-                row_id = row["id"]
-                mapping = {"id": row_id, "row": row_id, **entry, "judge": row_id not in cannot_judge,
-                           "generated": True}
-                if not mapping["judge"]:
-                    mapping["why_not_judge"] = "disputed measurement, see known_disagreements.json"
-                generated.append(mapping)
+                add_mapping(row, entry)
 
-    batch_levels(generated, atoms)
+    batch_levels([e for e in generated if e['row'] not in reference_isotope_rows], atoms)
     return {
         **existing,
         "schema_version": 1, "element": database["element"],
@@ -959,7 +1096,9 @@ def main():
         if species in species_in_database or species.lstrip("0123456789") in species_in_database:
             details = json.loads((ROOT / "atoms" / f"{species}.json").read_text(encoding="utf-8"))
             atoms[species] = {**details, **atom, "Ip_cm": details["Ip_cm"]}
-    result = build(database, existing, atoms, known["cannot_judge"])
+    nuclear = {r["isotope"]: r for r in json.loads((ROOT / "atoms/nuclear.json").read_text(encoding="utf-8"))}
+    partial = json.loads((directory / "partial_uncertainty.json").read_text(encoding="utf-8"))
+    result = build(database, existing, atoms, known["cannot_judge"], nuclear, partial)
     path.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

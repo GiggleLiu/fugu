@@ -1,4 +1,72 @@
-88 judged: 29 pass, 59 fail, 0 no answer. 0 shown for information. 113 not yet mapped.
+138 judged: 37 pass, 88 fail, 13 no answer. 4 shown for information. 110 not yet mapped.
+
+## hyperfine_constant
+
+N = 36, median r = 11.6111, within 1: 6 (16.7%), within 3: 8 (22.2%), within 10: 16 (44.4%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| na23.hyperfine_constant.3d3_2.allegrini-burghardt1988 | 0.527 MHz | 0.0250000 | 0.510509 | -0.0164914 | 0.659657 | pass |  |  |
+| na23.hyperfine_constant.3d5_2.allegrini-burghardt1988 | 0.1085 MHz | 0.00240000 | 0.0929419 | -0.0155581 | 6.48256 | fail |  |  |
+| na23.hyperfine_constant.3p1_2.allegrini-carlsson1992 | 94.42 MHz | 0.190000 | 93.0330 | -1.38699 | 7.29992 | fail |  |  |
+| na23.hyperfine_constant.3p1_2.allegrini-das2008 | 94.349 MHz | 0.00700000 | 93.0330 | -1.31599 | 187.998 | info |  |  |
+| na23.hyperfine_constant.3p1_2.allegrini-griffith1977 | 94.47 MHz | 0.0100000 | 93.0330 | -1.43699 | 143.699 | info |  |  |
+| na23.hyperfine_constant.3p1_2.allegrini-pescht1977 | 94.25 MHz | 0.150000 | 93.0330 | -1.21699 | 8.11324 | fail |  |  |
+| na23.hyperfine_constant.3p1_2.allegrini-scherf1996 | 94.7 MHz | 0.200000 | 93.0330 | -1.66699 | 8.33493 | fail |  |  |
+| na23.hyperfine_constant.3p1_2.allegrini-umfer1992 | 94.05 MHz | 0.200000 | 93.0330 | -1.01699 | 5.08493 | fail |  |  |
+| na23.hyperfine_constant.3p1_2.allegrini-vanwijngaarden1994 | 94.44 MHz | 0.130000 | 93.0330 | -1.40699 | 10.8230 | fail |  |  |
+| na23.hyperfine_constant.3p1_2.allegrini-wa | 94.39 MHz | 0.0200000 | 93.0330 | -1.35699 | 67.8493 | fail |  |  |
+| na23.hyperfine_constant.3p1_2.das2008 | 94.3485 MHz | 0.00500000 | 93.0330 | -1.31549 | 263.097 | info |  |  |
+| na23.hyperfine_constant.3p1_2.steck | 94.44 MHz | 0.130000 | 93.0330 | -1.40699 | 10.8230 | fail |  |  |
+| na23.hyperfine_constant.3p2p1_2.sansonetti2008 | 94.465 MHz | 0.0100000 | 93.0330 | -1.43199 | 143.199 | info |  |  |
+| na23.hyperfine_constant.3p3_2.allegrini-carlsson1989 | 18.69 MHz | 0.0600000 | 20.2779 | 1.58791 | 26.4651 | fail |  |  |
+| na23.hyperfine_constant.3p3_2.allegrini-das2006 | 18.53 MHz | 0.00300000 | 20.2779 | 1.74791 | 582.635 | fail |  |  |
+| na23.hyperfine_constant.3p3_2.allegrini-gangrsky1998 | 18.572 MHz | 0.0240000 | 20.2779 | 1.70591 | 71.0794 | fail |  |  |
+| na23.hyperfine_constant.3p3_2.allegrini-krist1977 | 18.64 MHz | 0.0600000 | 20.2779 | 1.63791 | 27.2984 | fail |  |  |
+| na23.hyperfine_constant.3p3_2.allegrini-scherf1996 | 18.8 MHz | 0.100000 | 20.2779 | 1.47791 | 14.7791 | fail |  |  |
+| na23.hyperfine_constant.3p3_2.allegrini-umfer1992 | 18.78 MHz | 0.0800000 | 20.2779 | 1.49791 | 18.7238 | fail |  |  |
+| na23.hyperfine_constant.3p3_2.allegrini-vanwijngaarden1994 | 18.62 MHz | 0.210000 | 20.2779 | 1.65791 | 7.89479 | fail |  |  |
+| na23.hyperfine_constant.3p3_2.allegrini-volz1996 | 18.79 MHz | 0.120000 | 20.2779 | 1.48791 | 12.3992 | fail |  |  |
+| na23.hyperfine_constant.3p3_2.allegrini-wa | 18.532 MHz | 0.00600000 | 20.2779 | 1.74591 | 290.984 | fail |  |  |
+| na23.hyperfine_constant.3p3_2.allegrini-yei1993 | 18.534 MHz | 0.0150000 | 20.2779 | 1.74391 | 116.260 | fail |  |  |
+| na23.hyperfine_constant.3p3_2.das2008 | 18.53 MHz | 0.00300000 | 20.2779 | 1.74791 | 582.635 | fail |  |  |
+| na23.hyperfine_constant.3p3_2.steck | 18.534 MHz | 0.0150000 | 20.2779 | 1.74391 | 116.260 | fail |  |  |
+| na23.hyperfine_constant.3s1_2.allegrini-aiv1977 | 885.8130644 MHz | 5.00000e-7 | 863.347 | -22.4666 | 4.49331e7 | fail |  |  |
+| na23.hyperfine_constant.3s1_2.allegrini-kasevich1989 | 885.813065 MHz | 1.00000e-6 | 863.347 | -22.4666 | 2.24666e7 | fail |  |  |
+| na23.hyperfine_constant.3s1_2.allegrini-pescht1977 | 885.7 MHz | 0.250000 | 863.347 | -22.3535 | 89.4140 | fail |  |  |
+| na23.hyperfine_constant.3s1_2.allegrini-rec | 885.8130644 MHz | 5.00000e-7 | 863.347 | -22.4666 | 4.49331e7 | fail |  |  |
+| na23.hyperfine_constant.3s1_2.steck | 885.8130644 MHz | 5.00000e-7 | 863.347 | -22.4666 | 4.49331e7 | fail |  |  |
+| na23.hyperfine_constant.4d3_2.allegrini-biraben1978 | 0.23 MHz | 0.120000 | 0.212590 | -0.0174103 | 0.145086 | pass |  |  |
+| na23.hyperfine_constant.4d3_2.allegrini-burghardt1978 | 0.215 MHz | 0.0150000 | 0.212590 | -0.00241026 | 0.160684 | pass |  |  |
+| na23.hyperfine_constant.4d5_2.allegrini-burghardt1978 | 0.029 MHz | 0.00600000 | 0.0150939 | -0.0139061 | 2.31768 | pass |  |  |
+| na23.hyperfine_constant.4p1_2.allegrini-bhattacharya2003 | 30.6 MHz | 0.100000 | 30.1679 | -0.432065 | 4.32065 | fail |  |  |
+| na23.hyperfine_constant.4p1_2.allegrini-grundevik1978 | 30.4 MHz | 0.500000 | 30.1679 | -0.232065 | 0.464130 | pass |  |  |
+| na23.hyperfine_constant.4p3_2.allegrini-aiv1977 | 6.022 MHz | 0.0610000 | 6.53721 | 0.515210 | 8.44607 | fail |  |  |
+| na23.hyperfine_constant.4s1_2.allegrini-arqueros1988 | 203.6 MHz | 0.200000 | 200.989 | -2.61073 | 13.0536 | fail |  |  |
+| na23.hyperfine_constant.5p1_2.allegrini-grundevik1978 | 13.3 MHz | 0.200000 | n/a | n/a | n/a | no_answer |  |  |
+| na23.hyperfine_constant.5p1_2.allegrini-zhu1993 | 13.4687 MHz | 0.00420000 | n/a | n/a | n/a | no_answer |  |  |
+| na23.hyperfine_constant.5p3_2.allegrini-grundevik1979 | 2.64 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
+| na23.hyperfine_constant.5p3_2.allegrini-zhu1993 | 2.636 MHz | 0.00230000 | n/a | n/a | n/a | no_answer |  |  |
+| na23.hyperfine_constant.5s1_2.allegrini-marcassa1998 | 77.2 MHz | 0.200000 | 77.3886 | 0.188631 | 0.943156 | pass |  |  |
+| na23.hyperfine_constant.5s1_2.allegrini-tsekeris1976 | 77.6 MHz | 0.200000 | 77.3886 | -0.211369 | 1.05684 | pass |  |  |
+| na23.hyperfine_constant.5s1_2.allegrini-wa | 77.4 MHz | 0.140000 | 77.3886 | -0.0113687 | 0.0812050 | pass |  |  |
+| na23.hyperfine_constant.6p3_2.allegrini-grundevik1979 | 1.39 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
+| na23.hyperfine_constant.6s1_2.allegrini-hawkins1977 | 34.5 MHz | 4.50000 | n/a | n/a | n/a | no_answer |  |  |
+| na23.hyperfine_constant.6s1_2.allegrini-lundberg1977 | 37.5 MHz | 0.200000 | n/a | n/a | n/a | no_answer |  |  |
+| na23.hyperfine_constant.7p3_2.allegrini-jiang1982 | 0.82 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
+| na23.hyperfine_constant.7s1_2.allegrini-hawkins1977 | 23.3 MHz | 6.50000 | n/a | n/a | n/a | no_answer |  |  |
+| na23.hyperfine_constant.7s1_2.allegrini-lundberg1977 | 20.9 MHz | 0.100000 | n/a | n/a | n/a | no_answer |  |  |
+| na23.hyperfine_constant.8p3_2.allegrini-jiang1982 | 0.535 MHz | 0.0150000 | n/a | n/a | n/a | no_answer |  |  |
+| na23.hyperfine_constant.8s1_2.allegrini-lundberg1977 | 12.85 MHz | 0.100000 | n/a | n/a | n/a | no_answer |  |  |
+| na23.hyperfine_constant.9p3_2.allegrini-jiang1982 | 0.36 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
+
+## hyperfine_splitting
+
+N = 1, median r = 187.927, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| na23.hyperfine_splitting.3p1_2f1-3p1_2f2.das2008 | 188.697 MHz | 0.0140000 | 186.066 | -2.63097 | 187.927 | fail |  |  |
 
 ## lande_g_factor
 
@@ -123,8 +191,8 @@ N = 14, median r = 14.3836, within 1: 1 (7.1%), within 3: 2 (14.3%), within 10: 
 | c3 | 0 | 0 | 0 |  |
 | decay_rate | 2 | 0 | 0 |  |
 | g_factor | 4 | 3 | 0 |  |
-| hyperfine_constant | 72 | 0 | 0 | No resolved electronic hyperfine A or B constants in the CLI outputs |
-| hyperfine_splitting | 3 | 0 | 0 |  |
+| hyperfine_constant | 72 | 53 | 0 | 19 rows |
+| hyperfine_splitting | 3 | 1 | 0 | 2 rows |
 | ionization_energy | 4 | 0 | 0 |  |
 | level_energy | 99 | 68 | 0 |  |
 | lifetime | 29 | 3 | 0 |  |
@@ -143,3 +211,43 @@ N = 14, median r = 14.3836, within 1: 1 (7.1%), within 3: 2 (14.3%), within 10: 
 
 ## Skip reasons
 
+
+## Why rows are unavailable
+
+- `na23.hyperfine_constant.3p3_2.allegrini-carlsson1989-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.3p3_2.allegrini-das2006-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.3p3_2.allegrini-gangrsky1998-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.3p3_2.allegrini-krist1977-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.3p3_2.allegrini-scherf1996-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.3p3_2.allegrini-umfer1992-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.3p3_2.allegrini-vanwijngaarden1994-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.3p3_2.allegrini-volz1996-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.3p3_2.allegrini-wa-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.3p3_2.allegrini-yei1993-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.3p3_2.das2008-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.3p3_2.steck-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.4p3_2.allegrini-aiv1977-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.5p3_2.allegrini-grundevik1979-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.5p3_2.allegrini-zhu1993-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.6p3_2.allegrini-grundevik1979-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.7p3_2.allegrini-jiang1982-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.8p3_2.allegrini-jiang1982-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_constant.9p3_2.allegrini-jiang1982-b`. The electric-quadrupole operator for B is unavailable
+- `na23.hyperfine_splitting.3p3_2f1-3p3_2f2.das2008`. Hyperfine intervals with J above 1/2 require the quadrupole operator
+- `na23.hyperfine_splitting.3p3_2f2-3p3_2f3.das2008`. Hyperfine intervals with J above 1/2 require the quadrupole operator
+
+## No answer reasons
+
+- `na23.hyperfine_constant.5p1_2.allegrini-grundevik1978`. Error: 5P1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02858 Ha, probability 2.079e-3)
+- `na23.hyperfine_constant.5p1_2.allegrini-zhu1993`. Error: 5P1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02858 Ha, probability 2.079e-3)
+- `na23.hyperfine_constant.5p3_2.allegrini-grundevik1979`. Error: 5P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02857 Ha, probability 2.085e-3)
+- `na23.hyperfine_constant.5p3_2.allegrini-zhu1993`. Error: 5P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02857 Ha, probability 2.085e-3)
+- `na23.hyperfine_constant.6p3_2.allegrini-grundevik1979`. Error: 6P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01295 Ha, probability 1.687e-2)
+- `na23.hyperfine_constant.6s1_2.allegrini-hawkins1977`. Error: 6S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02050 Ha, probability 9.913e-3)
+- `na23.hyperfine_constant.6s1_2.allegrini-lundberg1977`. Error: 6S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02050 Ha, probability 9.913e-3)
+- `na23.hyperfine_constant.7p3_2.allegrini-jiang1982`. Error: 7P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.00789 Ha, probability 4.164e-2)
+- `na23.hyperfine_constant.7s1_2.allegrini-hawkins1977`. Error: 7S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00140 Ha, probability 2.946e-2)
+- `na23.hyperfine_constant.7s1_2.allegrini-lundberg1977`. Error: 7S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00140 Ha, probability 2.946e-2)
+- `na23.hyperfine_constant.8p3_2.allegrini-jiang1982`. Error: 8P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03568 Ha, probability 1.182e-1)
+- `na23.hyperfine_constant.8s1_2.allegrini-lundberg1977`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.02437 Ha, probability 9.069e-2)
+- `na23.hyperfine_constant.9p3_2.allegrini-jiang1982`. Error: 9P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.08352 Ha, probability 3.470e-2)

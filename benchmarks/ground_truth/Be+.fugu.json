@@ -3,7 +3,7 @@
  "element": "Be+",
  "ground_truth": "Be+.json",
  "not_available": {
-  "hyperfine_constant": "No resolved electronic hyperfine A or B constants in the CLI outputs"
+  "be9+.hyperfine_constant.2s_2s1_2.a.b4p46t.shiga2011": "The reported A includes a finite-field diamagnetic shift"
  },
  "skip": {},
  "unreviewed": {
@@ -36,6 +36,126 @@
   "be9+.transition_frequency.2s_2s1_2-2p_3_2.bollinger1985.via_krieger2016": "Does the frequency join the hyperfine centres of gravity or specific F components?"
  },
  "mappings": [
+  {
+   "id": "be9+.hyperfine_constant.2p1_2.a.bollinger1985.via_nortershauser2009",
+   "row": "be9+.hyperfine_constant.2p1_2.a.bollinger1985.via_nortershauser2009",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "9Be+",
+    "2P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "be9+.hyperfine_constant.2p1_2.a.nortershauser2009",
+   "row": "be9+.hyperfine_constant.2p1_2.a.nortershauser2009",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "9Be+",
+    "2P1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "be9+.hyperfine_constant.2s1_2.a.ao2026",
+   "row": "be9+.hyperfine_constant.2s1_2.a.ao2026",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "9Be+",
+    "2S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "be9+.hyperfine_constant.2s1_2.a.nakamura2002.via_ao2026",
+   "row": "be9+.hyperfine_constant.2s1_2.a.nakamura2002.via_ao2026",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "9Be+",
+    "2S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "be9+.hyperfine_constant.2s1_2.a.nortershauser2009",
+   "row": "be9+.hyperfine_constant.2s1_2.a.nortershauser2009",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "9Be+",
+    "2S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "be9+.hyperfine_constant.2s1_2.a.okada1998.via_ao2026",
+   "row": "be9+.hyperfine_constant.2s1_2.a.okada1998.via_ao2026",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "9Be+",
+    "2S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "be9+.hyperfine_constant.2s1_2.a.wineland1983.via_ao2026",
+   "row": "be9+.hyperfine_constant.2s1_2.a.wineland1983.via_ao2026",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "9Be+",
+    "2S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "be9+.hyperfine_constant.2s_2s1_2.a0.shiga2011",
+   "row": "be9+.hyperfine_constant.2s_2s1_2.a0.shiga2011",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "9Be+",
+    "2S1/2"
+   ],
+   "value": "a_mhz",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
   {
    "id": "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
    "row": "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",

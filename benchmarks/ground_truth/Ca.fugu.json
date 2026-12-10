@@ -2,41 +2,47 @@
  "schema_version": 1,
  "element": "Ca",
  "ground_truth": "Ca.json",
- "not_available": {},
+ "not_available": {
+  "ca43.hyperfine_constant.3d4s_1d2_a.tang2025": "Isotope '43Ca' is outside the fugu catalog",
+  "ca43.hyperfine_constant.3d4s_1d2_b.tang2025": "Isotope '43Ca' is outside the fugu catalog",
+  "ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998": "Isotope '43Ca' is outside the fugu catalog",
+  "ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998": "Isotope '43Ca' is outside the fugu catalog",
+  "ca43.hyperfine_constant.4s4p_3p1_a.tang2025": "Isotope '43Ca' is outside the fugu catalog",
+  "ca43.hyperfine_constant.4s4p_3p1_b.tang2025": "Isotope '43Ca' is outside the fugu catalog",
+  "ca43.hyperfine_constant.4s4p_3p2_a.tang2025": "Isotope '43Ca' is outside the fugu catalog",
+  "ca43.hyperfine_constant.4s4p_3p2_b.tang2025": "Isotope '43Ca' is outside the fugu catalog",
+  "ca43.hyperfine_constant.4s5p_1p1_a.mortensen2004": "Isotope '43Ca' is outside the fugu catalog",
+  "ca43.hyperfine_constant.4s5p_1p1_b.mortensen2004": "Isotope '43Ca' is outside the fugu catalog"
+ },
  "skip": {},
  "unreviewed": {
-  "ca.ionization_energy.miyabe2006": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.ionization_energy.nistasd": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.ionization_energy.pak2022": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.level_energy.4s4p_1p1_cg.risberg1968": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.level_energy.4s4p_1p1_cg.salumbides2011": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.lifetime.3d4s_1d2.husain1986": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.lifetime.3d4s_1d2.pasternack1980": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.lifetime.4p2_1s0.jonsson1984": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.lifetime.4p2_3p0.jonsson1984": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.lifetime.4p2_3p1.jonsson1984": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.lifetime.4p2_3p2.jonsson1984": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.lifetime.4s4d_3d1.jonsson1984": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.lifetime.4s4d_3d2.jonsson1984": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.lifetime.4s4d_3d3.jonsson1984": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.lifetime.4s4p_1p1.salumbides2011_mean": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.lifetime.4s4p_3p1.drozdowski1997": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.lifetime.4s8s_3s1.hansen1983": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.other_einstein_a.4s4p_3p-4s5s_3s.smith1975": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.other_quadratic_zeeman.1s0-3p1.measured_degenhardt2005": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.polarizability.1s0-3p1_dalpha_avg.sterr2004": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.polarizability.1s0-3p1_dalpha_par.zeiske1995": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.polarizability.1s0-3p1_dalpha_perp.zeiske1995": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.polarizability.4s2_1s0.miller1976": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.polarizability.4s4p_3p1_tensor.yanagimachi2002": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.quantum_defect.4snp_3p2_d0.vaillant2012": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.quantum_defect.4snp_3p2_d2.vaillant2012": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.quantum_defect.4snp_3p2_d4.vaillant2012": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.quantum_defect.4sns_1s0_d0.gentile1990_zel": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.quantum_defect.4sns_1s0_d1.gentile1990_zel": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.transition_frequency.1s0-3p1.stenger2000": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.transition_frequency.4s4p_3p1-4s5s_3s1.sugarcorliss": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
-  "ca.transition_frequency.4s4p_3p2-4s5s_3s1.sugarcorliss": "Isotope/species 'Ca' is unspecified or absent from the fugu catalog",
+  "ca.ionization_energy.miyabe2006": "needs the isotope-shift model",
+  "ca.ionization_energy.nistasd": "needs the isotope-shift model",
+  "ca.ionization_energy.pak2022": "needs the isotope-shift model",
+  "ca.level_energy.4s4p_1p1_cg.risberg1968": "needs the isotope-shift model",
+  "ca.level_energy.4s4p_1p1_cg.salumbides2011": "needs the isotope-shift model",
+  "ca.lifetime.3d4s_1d2.husain1986": "State '3d4s 1D2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "ca.lifetime.3d4s_1d2.pasternack1980": "State '3d4s 1D2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "ca.lifetime.4p2_1s0.jonsson1984": "State '4p2 1S0' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "ca.lifetime.4p2_3p0.jonsson1984": "State '4p2 3P0' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "ca.lifetime.4p2_3p1.jonsson1984": "State '4p2 3P1' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "ca.lifetime.4p2_3p2.jonsson1984": "State '4p2 3P2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "ca.lifetime.4s4p_3p1.drozdowski1997": "Unit 'x10^5 ns' has no verified conversion for this output",
+  "ca.other_einstein_a.4s4p_3p-4s5s_3s.smith1975": "Need to identify the fugu output and verify its other:einstein_a_multiplet convention",
+  "ca.other_quadratic_zeeman.1s0-3p1.measured_degenhardt2005": "Need to identify the fugu output and verify its other:quadratic_zeeman_coefficient convention",
+  "ca.polarizability.1s0-3p1_dalpha_avg.sterr2004": "Need a static dipole component with a verified frequency and response convention",
+  "ca.polarizability.1s0-3p1_dalpha_par.zeiske1995": "Unit 'x10^-6 Hz/(V/m)^2' has no verified conversion for this output",
+  "ca.polarizability.1s0-3p1_dalpha_perp.zeiske1995": "Unit 'x10^-6 Hz/(V/m)^2' has no verified conversion for this output",
+  "ca.polarizability.4s2_1s0.miller1976": "Unit 'kHz/(kV/cm)^2' has no verified conversion for this output",
+  "ca.polarizability.4s4p_3p1_tensor.yanagimachi2002": "Unit 'kHz/(kV/cm)^2' has no verified conversion for this output",
+  "ca.quantum_defect.4snp_3p2_d0.vaillant2012": "Needs isotope-specific quantum defects",
+  "ca.quantum_defect.4snp_3p2_d2.vaillant2012": "Needs isotope-specific quantum defects",
+  "ca.quantum_defect.4snp_3p2_d4.vaillant2012": "Needs isotope-specific quantum defects",
+  "ca.quantum_defect.4sns_1s0_d0.gentile1990_zel": "Needs isotope-specific quantum defects",
+  "ca.quantum_defect.4sns_1s0_d1.gentile1990_zel": "Needs isotope-specific quantum defects",
+  "ca.transition_frequency.1s0-3p1.stenger2000": "needs the isotope-shift model",
+  "ca.transition_frequency.4s4p_3p1-4s5s_3s1.sugarcorliss": "needs the isotope-shift model",
+  "ca.transition_frequency.4s4p_3p2-4s5s_3s1.sugarcorliss": "needs the isotope-shift model",
   "ca40.ionization_energy.zelener2019": "Need a single identified initial ground state or first ionization limit",
   "ca40.level_energy.4s4p_1p1.salumbides2011": "Does the term value use the isotope's 1S0 ground state as its energy zero?",
   "ca40.lifetime.4s4p_3p1.degenhardt2005": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
@@ -60,16 +66,6 @@
   "ca42.isotope_shift.1s0-1p1.nortershauser1998": "Isotope/species '42Ca' is unspecified or absent from the fugu catalog",
   "ca42.isotope_shift.1s0-1p1.roeser2024": "Isotope/species '42Ca' is unspecified or absent from the fugu catalog",
   "ca42.isotope_shift.1s0-1p1.salumbides2011": "Isotope/species '42Ca' is unspecified or absent from the fugu catalog",
-  "ca43.hyperfine_constant.3d4s_1d2_a.tang2025": "Isotope/species '43Ca' is unspecified or absent from the fugu catalog",
-  "ca43.hyperfine_constant.3d4s_1d2_b.tang2025": "Isotope/species '43Ca' is unspecified or absent from the fugu catalog",
-  "ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998": "Isotope/species '43Ca' is unspecified or absent from the fugu catalog",
-  "ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998": "Isotope/species '43Ca' is unspecified or absent from the fugu catalog",
-  "ca43.hyperfine_constant.4s4p_3p1_a.tang2025": "Isotope/species '43Ca' is unspecified or absent from the fugu catalog",
-  "ca43.hyperfine_constant.4s4p_3p1_b.tang2025": "Isotope/species '43Ca' is unspecified or absent from the fugu catalog",
-  "ca43.hyperfine_constant.4s4p_3p2_a.tang2025": "Isotope/species '43Ca' is unspecified or absent from the fugu catalog",
-  "ca43.hyperfine_constant.4s4p_3p2_b.tang2025": "Isotope/species '43Ca' is unspecified or absent from the fugu catalog",
-  "ca43.hyperfine_constant.4s5p_1p1_a.mortensen2004": "Isotope/species '43Ca' is unspecified or absent from the fugu catalog",
-  "ca43.hyperfine_constant.4s5p_1p1_b.mortensen2004": "Isotope/species '43Ca' is unspecified or absent from the fugu catalog",
   "ca43.isotope_shift.1s0-1p1.andl1982": "Isotope/species '43Ca' is unspecified or absent from the fugu catalog",
   "ca43.isotope_shift.1s0-1p1.nortershauser1998": "Isotope/species '43Ca' is unspecified or absent from the fugu catalog",
   "ca43.isotope_shift.1s0-1p1.salumbides2011": "Isotope/species '43Ca' is unspecified or absent from the fugu catalog",
@@ -83,6 +79,120 @@
   "ca48.isotope_shift.1s0-1p1.salumbides2011": "Isotope/species '48Ca' is unspecified or absent from the fugu catalog"
  },
  "mappings": [
+  {
+   "id": "ca40.c6.1s0_1s0.allard",
+   "row": "ca40.c6.1s0_1s0.allard",
+   "class": "c6",
+   "basis": "Pachomow Table II and Eq. (18), isotropic J=0 pair with attractive -C6/R^6 and 10^7 cm^-1 A^6",
+   "cmds": {
+    "a": "pair 40Ca 4_1S0"
+   },
+   "expr": "-a.c6_ghz_um6 / 2.997924580000001e-16",
+   "judge": false,
+   "why_not_judge": "no symmetric positive reference uncertainty"
+  },
+  {
+   "id": "ca40.c6.1s0_1s0.pachomow2017",
+   "row": "ca40.c6.1s0_1s0.pachomow2017",
+   "class": "c6",
+   "basis": "Pachomow Table II and Eq. (18), isotropic J=0 pair with attractive -C6/R^6 and 10^7 cm^-1 A^6",
+   "cmds": {
+    "a": "pair 40Ca 4_1S0"
+   },
+   "expr": "-a.c6_ghz_um6 / 2.997924580000001e-16",
+   "judge": false,
+   "why_not_judge": "no symmetric positive reference uncertainty"
+  },
+  {
+   "id": "ca.lifetime.4s4d_3d1.jonsson1984",
+   "row": "ca.lifetime.4s4d_3d1.jonsson1984",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 40Ca (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "40Ca",
+    "4_3D1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca.lifetime.4s4d_3d2.jonsson1984",
+   "row": "ca.lifetime.4s4d_3d2.jonsson1984",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 40Ca (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "40Ca",
+    "4_3D2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca.lifetime.4s4d_3d3.jonsson1984",
+   "row": "ca.lifetime.4s4d_3d3.jonsson1984",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 40Ca (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "40Ca",
+    "4_3D3",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca.lifetime.4s4p_1p1.salumbides2011_mean",
+   "row": "ca.lifetime.4s4p_1p1.salumbides2011_mean",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 40Ca (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "40Ca",
+    "4_1P1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca.lifetime.4s8s_3s1.hansen1983",
+   "row": "ca.lifetime.4s8s_3s1.hansen1983",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 40Ca (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "40Ca",
+    "8_3S1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
   {
    "id": "ca40.lifetime.4s4p_1p1.zinner2000",
    "row": "ca40.lifetime.4s4p_1p1.zinner2000",
@@ -202,30 +312,6 @@
    "scale": 1000.0,
    "judge": true,
    "generated": true
-  },
-  {
-   "id": "ca40.c6.1s0_1s0.allard",
-   "row": "ca40.c6.1s0_1s0.allard",
-   "class": "c6",
-   "basis": "Pachomow Table II and Eq. (18), isotropic J=0 pair with attractive -C6/R^6 and 10^7 cm^-1 A^6",
-   "cmds": {
-    "a": "pair 40Ca 4_1S0"
-   },
-   "expr": "-a.c6_ghz_um6 / 2.997924580000001e-16",
-   "judge": false,
-   "why_not_judge": "no symmetric positive reference uncertainty"
-  },
-  {
-   "id": "ca40.c6.1s0_1s0.pachomow2017",
-   "row": "ca40.c6.1s0_1s0.pachomow2017",
-   "class": "c6",
-   "basis": "Pachomow Table II and Eq. (18), isotropic J=0 pair with attractive -C6/R^6 and 10^7 cm^-1 A^6",
-   "cmds": {
-    "a": "pair 40Ca 4_1S0"
-   },
-   "expr": "-a.c6_ghz_um6 / 2.997924580000001e-16",
-   "judge": false,
-   "why_not_judge": "no symmetric positive reference uncertainty"
   }
  ]
 }
