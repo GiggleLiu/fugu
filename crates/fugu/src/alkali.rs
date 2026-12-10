@@ -144,6 +144,35 @@ fn kappa_for(l: usize, j: f64) -> i32 {
     }
 }
 
+fn polarizability_channels(
+    data: &AtomData,
+    n: usize,
+    l: usize,
+    j: f64,
+) -> impl Iterator<Item = (usize, f64, std::ops::RangeInclusive<usize>)> + '_ {
+    let n_hi = n + 14;
+    [l.checked_sub(1), l.checked_add(1)].into_iter().flatten().flat_map(move |lp| {
+        // Include the full lower spectrum of each dipole-allowed partial wave.
+        let levels = data.n_base(lp)..=n_hi;
+        [lp as f64 - 0.5, lp as f64 + 0.5]
+            .into_iter()
+            .filter(move |&jp| jp > 0.0 && (jp - j).abs() <= 1.0 + 1.0e-9)
+            .map(move |jp| (lp, jp, levels.clone()))
+    })
+}
+
+fn tensor_polarizability_weight(j: f64, jp: f64) -> f64 {
+    // Mitroy, Safronova & Clark, J. Phys. B 43, 202001 (2010), Eqs. (14), (23).
+    // Robertson et al., Comput. Phys. Commun. 261, 107814 (2021), Eq. (16).
+    // alpha_2 = C(J) sum (-1)^(J+J') {1 1 2; J J J'} |D|^2 Δ/(Δ^2 - ω^2).
+    // C(J) = sqrt(40 J (2J-1) / [3 (J+1) (2J+1) (2J+3)]).
+    // Δ = E' - E, and D is the reduced E1 matrix element.
+    let prefactor =
+        (40.0 * j * (2.0 * j - 1.0) / (3.0 * (j + 1.0) * (2.0 * j + 1.0) * (2.0 * j + 3.0))).sqrt();
+    let phase = if ((j + jp).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+    phase * prefactor * wigner6j(1.0, 1.0, 2.0, j, j, jp)
+}
+
 fn rho_seed_for_z(z: u32) -> f64 {
     match z {
         0..=6 => 1.05,
@@ -1844,72 +1873,52 @@ impl AlkaliAtom {
         let mut v_val = 0.0;
         let mut t_val = 0.0;
 
-        let n_lo = n.saturating_sub(14).max(self.data.n_base(0));
-        let n_hi = n + 14;
         let high_freq = omega_au > 0.01; // Optical laser (e.g. 1064 nm -> omega = 0.0428 au)
 
-        for dl in [-1i32, 1i32] {
-            let lp_i = l as i32 + dl;
-            if lp_i < 0 {
-                continue;
-            }
-            let lp = lp_i as usize;
-            let js: Vec<f64> =
-                if lp == 0 { vec![0.5] } else { vec![lp as f64 - 0.5, lp as f64 + 0.5] };
-            for jp in js {
-                if (jp - j).abs() > 1.0 + 1.0e-9 {
+        for (lp, jp, levels) in polarizability_channels(&self.data, n, l, j) {
+            let w6_1 = wigner6j(1.0, 1.0, 1.0, j, j, jp);
+            let tensor_weight = (j >= 1.0).then(|| tensor_polarizability_weight(j, jp));
+            let vector_phase =
+                if ((j + jp + 1.0).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+            for np in levels {
+                let ep = self.energy_au(np, lp, jp);
+                let de = ep - e0;
+                if de.abs() < 1.0e-11 {
                     continue;
                 }
-                let w6_1 = wigner6j(1.0, 1.0, 1.0, j, j, jp);
-                let w6_2 = wigner6j(1.0, 1.0, 2.0, j, j, jp);
-                let phase =
-                    if ((j + jp + 1.0).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-
-                for np in n_lo.max(self.data.n_base(lp))..=n_hi {
-                    let ep = self.energy_au(np, lp, jp);
-                    let de = ep - e0;
-                    if de.abs() < 1.0e-11 {
-                        continue;
-                    }
-                    let d = self.reduced_e1(n, l, j, np, lp, jp);
-                    let d2 = d * d;
-                    if d2 < 1.0e-14 {
-                        continue;
-                    }
-                    let denom = de * de - omega_au * omega_au;
-                    if denom.abs() < 1.0e-12 {
-                        continue;
-                    }
-
-                    if high_freq {
-                        // Sum-rule subtracted form: 2*de/(de^2 - w^2) = -2/w^2 * [de/(1 - de^2/w^2)]
-                        // Subtract leading 1/w^2 (sum_k 2 de d^2 / (3(2j+1)) = 1 -> -1/w^2 free electron)
-                        // Residual term: 2 * de^3 * d^2 / (w^2 * (de^2 - w^2))
-                        s_val += (2.0 / (3.0 * (2.0 * j + 1.0))) * (de.powi(3) * d2)
-                            / (omega_au * omega_au * denom);
-                        // Vector sum-rule subtraction: cancels O(w^-1) dipole commutator -> O(w^-3) exact scaling
-                        v_val += phase
+                let d = self.reduced_e1(n, l, j, np, lp, jp);
+                let d2 = d * d;
+                if d2 < 1.0e-14 {
+                    continue;
+                }
+                let denom = de * de - omega_au * omega_au;
+                if denom.abs() < 1.0e-12 {
+                    continue;
+                }
+                if high_freq {
+                    // Sum-rule subtracted form: 2*de/(de^2 - w^2) = -2/w^2 * [de/(1 - de^2/w^2)]
+                    // Subtract leading 1/w^2 (sum_k 2 de d^2 / (3(2j+1)) = 1 -> -1/w^2 free electron)
+                    // Residual term: 2 * de^3 * d^2 / (w^2 * (de^2 - w^2))
+                    s_val += (2.0 / (3.0 * (2.0 * j + 1.0))) * (de.powi(3) * d2)
+                        / (omega_au * omega_au * denom);
+                    // Vector sum-rule subtraction: cancels O(w^-1) dipole commutator -> O(w^-3) exact scaling
+                    v_val += vector_phase
+                        * (6.0 * j / ((j + 1.0) * (2.0 * j + 1.0))).sqrt()
+                        * w6_1
+                        * (de * de * d2)
+                        / (omega_au * denom);
+                } else {
+                    s_val += (2.0 / (3.0 * (2.0 * j + 1.0))) * (de * d2) / denom;
+                    if omega_au > 0.0 {
+                        v_val += -vector_phase
                             * (6.0 * j / ((j + 1.0) * (2.0 * j + 1.0))).sqrt()
                             * w6_1
-                            * (de * de * d2)
-                            / (omega_au * denom);
-                    } else {
-                        s_val += (2.0 / (3.0 * (2.0 * j + 1.0))) * (de * d2) / denom;
-                        if omega_au > 0.0 {
-                            v_val += -phase
-                                * (6.0 * j / ((j + 1.0) * (2.0 * j + 1.0))).sqrt()
-                                * w6_1
-                                * (omega_au * d2)
-                                / denom;
-                        }
+                            * (omega_au * d2)
+                            / denom;
                     }
-
-                    if j >= 1.0 {
-                        let t_pref = (40.0 * j * (2.0 * j - 1.0)
-                            / (3.0 * (j + 1.0) * (2.0 * j + 1.0) * (2.0 * j + 3.0)))
-                            .sqrt();
-                        t_val += phase * t_pref * w6_2 * (de * d2) / denom;
-                    }
+                }
+                if let Some(weight) = tensor_weight {
+                    t_val += weight * (de * d2) / denom;
                 }
             }
         }
@@ -3177,6 +3186,105 @@ fn sturmian_second_order_r4_sum(n: usize, l: usize, z_net: f64) -> f64 {
 mod tests {
     use super::*;
     use crate::atoms::load_atom;
+
+    #[test]
+    fn polarizability_sum_includes_lower_allowed_valence_levels() {
+        use std::collections::BTreeSet;
+
+        for data in crate::atoms::list_atoms().unwrap().into_iter().filter(AtomData::is_one_valence)
+        {
+            for n in 1..=data.n_base(0) + 3 {
+                for l in (0..n).filter(|&l| n >= data.n_base(l)) {
+                    for j2 in [(2 * l).saturating_sub(1), 2 * l + 1].into_iter().filter(|&j| j > 0)
+                    {
+                        let included: BTreeSet<_> =
+                            polarizability_channels(&data, n, l, j2 as f64 / 2.0)
+                                .flat_map(|(lp, jp, levels)| {
+                                    levels.map(move |np| (np, lp, (2.0 * jp) as usize))
+                                })
+                                .collect();
+
+                        // Check every allowed bound level up to the upper cutoff, including
+                        // same-n and higher-n levels that can lie lower in energy.
+                        for lp in (0..=n).filter(|&lp| l.abs_diff(lp) == 1) {
+                            for jp2 in [(2 * lp).saturating_sub(1), 2 * lp + 1]
+                                .into_iter()
+                                .filter(|&jp| jp > 0 && j2.abs_diff(jp) <= 2)
+                            {
+                                for np in data.n_base(lp)..=n + 14 {
+                                    assert!(
+                                        included.contains(&(np, lp, jp2)),
+                                        "{} {n}{}{j2}/2 omitted {np}{}{jp2}/2",
+                                        data.species,
+                                        l_letter(l),
+                                        l_letter(lp),
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn polarizability_cs_6p_half_includes_the_measured_scalar_scale() {
+        let cs = AlkaliAtom::new(load_atom("133Cs").unwrap()).unwrap();
+        // Gregoire et al., Phys. Rev. A 92, 052513 (2015), Table VII.
+        // Frozen row cs133.polarizability.6p_2p1_2.gregoire2015: 196.81(9) Å^3.
+        let measured = 196.81;
+        let au_to_angstrom_cubed = (crate::constants::A0_M * 1.0e10).powi(3);
+        let calc = cs.polarizability(6, 1, 0.5, None, 0.0).alpha_scalar_au * au_to_angstrom_cubed;
+        let de = cs.energy_au(5, 2, 1.5) - cs.energy_au(6, 1, 0.5);
+        let from_5d =
+            cs.reduced_e1(6, 1, 0.5, 5, 2, 1.5).powi(2) / (3.0 * de) * au_to_angstrom_cubed;
+        // Omitting or double-counting the dominant 5D contribution must worsen the agreement.
+        // The ground-truth score separately tests agreement at the experimental uncertainty.
+        for wrong in [calc - from_5d, calc + from_5d] {
+            assert!(
+                (calc - measured).abs() < (wrong - measured).abs(),
+                "Cs 6P1/2 scalar = {calc:.8} Å^3, 5D contribution = {from_5d:.8} Å^3, measured = {measured} Å^3"
+            );
+        }
+    }
+
+    #[test]
+    fn tensor_polarizability_weight_matches_stretched_state_response() {
+        for j in [1.5, 2.5] {
+            let scalar = 1.0 / (3.0 * (2.0 * j + 1.0));
+            // q=0 squared angular matrix elements for M=J and J'=J-1, J, J+1.
+            let lines = [
+                (j - 1.0, 0.0),
+                (j, j / ((j + 1.0) * (2.0 * j + 1.0))),
+                (j + 1.0, 1.0 / ((j + 1.0) * (2.0 * j + 3.0))),
+            ];
+            for (jp, stretched) in lines {
+                // For a unit gap and reduced dipole, alpha_2 = alpha(J, J) - alpha_0.
+                let expected = 2.0 * (stretched - scalar);
+                let weight = tensor_polarizability_weight(j, jp);
+                assert!(
+                    (weight - expected).abs() < 1.0e-14,
+                    "J={j}, J'={jp}: tensor weight {weight:.16e}, expected {expected:.16e}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn tensor_polarizability_cs_6p_three_halves_matches_frozen_measurement() {
+        let cs = AlkaliAtom::new(load_atom("133Cs").unwrap()).unwrap();
+        // Tanner and Wieman, Phys. Rev. A 38, 162 (1988), quoted in Steck, Table 6.
+        // Frozen row cs133.polarizability.6p_2p3_2.tensor.tannerwieman1988.
+        let measured = -0.06529; // alpha/h in Hz/(V/cm)^2.
+        let sigma = 0.00037;
+        let au_to_hz_per_vcm2 = 1.0e6 * crate::constants::POL_AU_TO_MHZ_PER_VCM2;
+        let calc = cs.polarizability(6, 1, 1.5, None, 0.0).alpha_tensor_au * au_to_hz_per_vcm2;
+        assert!(
+            (calc - measured).abs() <= 3.0 * sigma,
+            "Cs 6P3/2 tensor = {calc:.8}, measured = {measured:.5} ± {sigma:.5} in h Hz/(V/cm)^2"
+        );
+    }
 
     #[test]
     fn sturmian_second_order_polarization_matches_berl_and_allinson() {

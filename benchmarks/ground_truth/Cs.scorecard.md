@@ -1,4 +1,4 @@
-218 judged: 79 pass, 63 fail, 76 no answer. 31 shown for information. 274 not yet mapped.
+218 judged: 80 pass, 62 fail, 76 no answer. 31 shown for information. 274 not yet mapped.
 
 ## effective_lifetime
 
@@ -255,7 +255,7 @@ N = 7, median r = 1.62003, within 1: 1, within 3: 5, within 10: 5.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| cs133.polarizability.6p_2p1_2.gregoire2015 | 196.81 4 pi eps0 Angstrom^3 | 0.0900000 | 32.6635 | -164.147 | 1823.85 | fail | n/a | n/a |
+| cs133.polarizability.6p_2p1_2.gregoire2015 | 196.81 4 pi eps0 Angstrom^3 | 0.0900000 | 195.325 | -1.48509 | 16.5010 | fail | n/a | n/a |
 | cs133.polarizability.6s_2s1_2.aminigould2003_gregoire | 59.42 4 pi eps0 Angstrom^3 | 0.0800000 | 59.2837 | -0.136338 | 1.70423 | pass | -1.56 | n/a |
 | cs133.polarizability.6s_2s1_2.aminigould2003_steck | 0.09977 h Hz/(V/cm)^2 | 0.000140000 | 0.0995492 | -0.000220844 | 1.57745 | pass | -1.44 | n/a |
 | cs133.polarizability.6s_2s1_2.au.gregoire2015 | 401.2 a0^3 | 0.700000 | 400.066 | -1.13402 | 1.62003 | pass | -1.51 | n/a |
@@ -279,11 +279,11 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## tensor_polarizability
 
-N = 1, median r = 261.632, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 2.75987, within 1: 0, within 3: 1, within 10: 1.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| cs133.polarizability.6p_2p3_2.tensor.tannerwieman1988 | -0.06529 h Hz/(V/cm)^2 | 0.000370000 | 0.0315138 | 0.0968038 | 261.632 | fail | n/a | n/a |
+| cs133.polarizability.6p_2p3_2.tensor.tannerwieman1988 | -0.06529 h Hz/(V/cm)^2 | 0.000370000 | -0.0642688 | 0.00102115 | 2.75987 | pass | n/a | n/a |
 
 ## transition_frequency
 

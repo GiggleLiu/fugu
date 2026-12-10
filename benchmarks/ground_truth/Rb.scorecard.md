@@ -1,4 +1,4 @@
-318 judged: 111 pass, 126 fail, 81 no answer. 28 shown for information. 278 not yet mapped.
+318 judged: 112 pass, 125 fail, 81 no answer. 28 shown for information. 278 not yet mapped.
 
 ## effective_lifetime
 
@@ -389,7 +389,7 @@ N = 6, median r = 0.630065, within 1: 4, within 3: 5, within 10: 5.
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | rb.polarizability.10s1_2.walls2001 | 1095310 a0^3 | 640.000 | 1.09384e6 | -1471.38 | 2.29902 | pass |  |  |
-| rb.polarizability.5p1_2.gregoire2015 | 120.33 4 pi eps0 x Angstrom^3 | 0.0800000 | 14.7340 | -105.596 | 1319.95 | fail |  |  |
+| rb.polarizability.5p1_2.gregoire2015 | 120.33 4 pi eps0 x Angstrom^3 | 0.0800000 | 118.287 | -2.04308 | 25.5385 | fail |  |  |
 | rb.polarizability.5s1_2.hallzorn1974 | 329 a0^3 | 23.0000 | 319.231 | -9.76850 | 0.424718 | pass |  |  |
 | rb.polarizability.5s1_2.molof1974 | 319 a0^3 | 6.00000 | 319.231 | 0.231496 | 0.0385827 | pass |  |  |
 | rb.polarizability.5s1_2.steck | 0.0794 h Hz/(V/cm)^2 | 0.00160000 | 0.0794350 | 3.49628e-5 | 0.0218518 | pass |  |  |
@@ -397,11 +397,11 @@ N = 6, median r = 0.630065, within 1: 4, within 3: 5, within 10: 5.
 
 ## tensor_polarizability
 
-N = 1, median r = 78.7709, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 0.295976, within 1: 1, within 3: 1, within 10: 1.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb.polarizability.5p3_2.steck-tensor | -0.0406 h Hz/(V/cm)^2 | 0.000800000 | 0.0224168 | 0.0630168 | 78.7709 | fail |  |  |
+| rb.polarizability.5p3_2.steck-tensor | -0.0406 h Hz/(V/cm)^2 | 0.000800000 | -0.0408368 | -0.000236781 | 0.295976 | pass |  |  |
 
 ## transition_frequency
 

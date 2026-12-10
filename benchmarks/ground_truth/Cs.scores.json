@@ -3157,11 +3157,11 @@
       "status": "fail",
       "reference": 196.81,
       "s_ref": 0.09,
-      "calc": 32.66349092973937,
-      "s_calc": 0.196875,
-      "pull": -758.282,
-      "absolute_miss": 164.147,
-      "r": 1823.85
+      "calc": 195.32490879997286,
+      "s_calc": 1.1721,
+      "pull": -1.26332,
+      "absolute_miss": 1.48509,
+      "r": 16.501
     },
     {
       "id": "cs133.polarizability.6p_2p3_2.tensor.tannerwieman1988",
@@ -3171,14 +3171,14 @@
       "quantity": "polarizability",
       "unit": "h Hz/(V/cm)^2",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": -0.06529,
       "s_ref": 0.00037,
-      "calc": 0.031513760418512476,
+      "calc": -0.06426884838681982,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0968038,
-      "r": 261.632
+      "absolute_miss": 0.00102115,
+      "r": 2.75987
     },
     {
       "id": "cs133.polarizability.6s_2s1_2.aminigould2003_gregoire",

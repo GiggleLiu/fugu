@@ -641,11 +641,11 @@
       "status": "fail",
       "reference": 120.33,
       "s_ref": 0.08,
-      "calc": 14.734021672323882,
-      "s_calc": 0.0890565,
-      "pull": -882.08,
-      "absolute_miss": 105.596,
-      "r": 1319.95
+      "calc": 118.28691862622009,
+      "s_calc": 0.709803,
+      "pull": -2.86027,
+      "absolute_miss": 2.04308,
+      "r": 25.5385
     },
     {
       "id": "rb.polarizability.5p3_2.steck-tensor",
@@ -655,14 +655,14 @@
       "quantity": "polarizability",
       "unit": "h Hz/(V/cm)^2",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": -0.0406,
       "s_ref": 0.0008,
-      "calc": 0.02241675322960508,
+      "calc": -0.0408367810680352,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0630168,
-      "r": 78.7709
+      "absolute_miss": 0.000236781,
+      "r": 0.295976
     },
     {
       "id": "rb.polarizability.5s1_2.hallzorn1974",
