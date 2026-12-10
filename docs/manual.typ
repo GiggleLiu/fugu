@@ -237,7 +237,7 @@ Built-in isotopes live in `atoms/*.json` at `schema_version = 2` and compile int
 }
 ```
 
-Alkali and trapped-ion records include `quantum_defects` with published or certified 4c Dirac-Bloch Ritz coefficients (such as computed `40Ca+` `F5/2` and `F7/2` series), per-series `series_meta` blocks (`source`, `convention`, `sigma_mu`, `threshold_unc_cm`, `n_min`, `n_max`), and low-$n$ calibration anchors. Legacy `schema_version = 1` files migrate automatically on load. Divalent records include `excited_core_thresholds_cm` and an `mqdt` block storing single-series and coupled `1D2`/`3D2` reaction-matrix parameters plus anchor energies. Users can pass any custom isotope JSON matching this schema via `--atom-file`.
+Alkali and trapped-ion records include `quantum_defects` with published or certified 4c Dirac-Bloch Ritz coefficients (such as computed `40Ca+` `F5/2` and `F7/2` series), nonempty coefficient lists ordered as $delta_0, delta_2, delta_4, dots$, per-series `series_meta` blocks (`source`, `convention`, `sigma_mu`, `threshold_unc_cm`, `n_min`, `n_max`), and low-$n$ calibration anchors. Legacy `schema_version = 1` files migrate automatically on load. Divalent records include `excited_core_thresholds_cm` and an `mqdt` block storing single-series and coupled `1D2`/`3D2` reaction-matrix parameters plus anchor energies. Users can pass any custom isotope JSON matching this schema via `--atom-file`.
 
 = Rust library API
 

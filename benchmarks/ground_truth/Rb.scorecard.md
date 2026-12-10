@@ -1,6 +1,33 @@
-332 judged: 113 pass, 138 fail, 81 no answer. 28 shown for information. 264 not yet mapped.
+331 judged: 112 pass, 138 fail, 81 no answer. 41 shown for information. 252 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
+
+## catalog_input
+
+Shown for information because this row is the source of a catalog number.
+
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| quantum_defect | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| rb85.quantum_defect.nd3_2.delta0.li2003 | 1.3480917 dimensionless | 4.00000e-7 | 1.34809 | 0.00000 | 0.00000 | info |  |  |
+| rb85.quantum_defect.nd3_2.delta2.li2003 | -0.6029 dimensionless | 0.000300000 | -0.602900 | 0.00000 | 0.00000 | info |  |  |
+| rb85.quantum_defect.nd5_2.delta0.li2003 | 1.3464657 dimensionless | 3.00000e-7 | 1.34647 | 0.00000 | 0.00000 | info |  |  |
+| rb85.quantum_defect.nd5_2.delta2.li2003 | -0.596 dimensionless | 0.000200000 | -0.596000 | 0.00000 | 0.00000 | info |  |  |
+| rb85.quantum_defect.ns1_2.delta0.li2003 | 3.1311804 dimensionless | 1.00000e-6 | 3.13118 | 0.00000 | 0.00000 | info |  |  |
+| rb85.quantum_defect.ns1_2.delta2.li2003 | 0.1784 dimensionless | 0.000600000 | 0.178400 | 0.00000 | 0.00000 | info |  |  |
+| rb87.quantum_defect.nd3_2.delta0.mack2011 | 1.3480948 dimensionless | 1.10000e-6 | 1.34809 | 0.00000 | 0.00000 | info |  |  |
+| rb87.quantum_defect.nd3_2.delta2.mack2011 | -0.6054 dimensionless | 0.000400000 | -0.605400 | 0.00000 | 0.00000 | info |  |  |
+| rb87.quantum_defect.nd5_2.delta0.mack2011 | 1.3464622 dimensionless | 1.10000e-6 | 1.34646 | 0.00000 | 0.00000 | info |  |  |
+| rb87.quantum_defect.nd5_2.delta2.mack2011 | -0.594 dimensionless | 0.000400000 | -0.594000 | 0.00000 | 0.00000 | info |  |  |
+| rb87.quantum_defect.ns1_2.delta0.mack2011 | 3.1311807 dimensionless | 8.00000e-7 | 3.13118 | 0.00000 | 0.00000 | info |  |  |
+| rb87.quantum_defect.ns1_2.delta2.mack2011 | 0.1787 dimensionless | 0.000200000 | 0.178700 | 0.00000 | 0.00000 | info |  |  |
+| rb87.transition_frequency.5s1_2-5p3_2.steck | 384.2304844685 THz | 6.20000e-9 | 384.230 | 1.13687e-13 | 1.83366e-5 | info | -21171.39 | n/a |
 
 ## effective_lifetime
 
@@ -451,11 +478,11 @@ N = 1, median r = 0.295976, within 1: 1, within 3: 1, within 10: 1.
 
 ## transition_frequency
 
-N = 32, median r = 3.32727, within 1: 3 (9.4%), within 3: 14 (43.8%), within 10: 20 (62.5%).
+N = 31, median r = 3.33844, within 1: 2 (6.5%), within 3: 13 (41.9%), within 10: 19 (61.3%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | rel 2.14420e-8 | 32 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | rel 2.17680e-8 | 31 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -469,7 +496,7 @@ N = 32, median r = 3.32727, within 1: 3 (9.4%), within 3: 14 (43.8%), within 10:
 | rb85.transition_frequency.5s1_2-50f7_2.johnson2010 | 1008707917 MHz | 8.00000 | 1.00871e9 | 26.7075 | 3.33844 | fail | -1.84 | n/a |
 | rb85.transition_frequency.5s1_2-55f7_2.johnson2010 | 1008936522 MHz | 8.00000 | 1.00894e9 | 21.9625 | 2.74531 | pass | -2.44 | n/a |
 | rb85.transition_frequency.5s1_2-5p1_2.steck | 377.10738569 THz | 4.60000e-8 | 377.107 | 2.12381e-7 | 4.61699 | fail | 1033.76 | n/a |
-| rb85.transition_frequency.5s1_2-5p3_2.steck | 384.230406373 THz | 1.40000e-8 | 384.230 | 1.10918e-8 | 0.792271 | pass | -3797.65 | n/a |
+| rb85.transition_frequency.5s1_2-5p3_2.steck | 384.230406373 THz | 1.40000e-8 | 384.230 | 8.94181e-9 | 0.638701 | pass | -3797.65 | n/a |
 | rb85.transition_frequency.5s1_2-60f7_2.johnson2010 | 1009110376 MHz | 8.00000 | 1.00911e9 | 22.9140 | 2.86425 | pass | -2.32 | n/a |
 | rb85.transition_frequency.5s1_2-65f7_2.johnson2010 | 1009245673 MHz | 8.00000 | 1.00925e9 | 16.6055 | 2.07568 | pass | -3.11 | n/a |
 | rb85.transition_frequency.5s1_2-70f7_2.johnson2010 | 1009353011 MHz | 8.00000 | 1.00935e9 | 21.3136 | 2.66419 | pass | -2.52 | n/a |
@@ -481,7 +508,6 @@ N = 32, median r = 3.32727, within 1: 3 (9.4%), within 3: 14 (43.8%), within 10:
 | rb85.transition_frequency.5s1_2f3-6p1_2f2.glaser2019 | 710.9592422 THz | 4.50000e-7 | 710.959 | -0.000332967 | 739.927 | fail |  |  |
 | rb85.transition_frequency.5s1_2f3-6p1_2f3.glaser2019 | 710.95936053 THz | 4.50000e-7 | 710.959 | -0.000334135 | 742.523 | fail |  |  |
 | rb87.transition_frequency.5s1_2-5p1_2.steck | 377.10746338 THz | 1.10000e-8 | 377.107 | 1.05467e-7 | 9.58791 | fail | -2739.74 | n/a |
-| rb87.transition_frequency.5s1_2-5p3_2.steck | 384.2304844685 THz | 6.20000e-9 | 384.230 | 2.14999e-9 | 0.346772 | pass | -21171.39 | n/a |
 | rb87.transition_frequency.5s1_2f1-6p1_2f1.glaser2019 | 710.9648073 THz | 4.50000e-7 | 710.964 | -0.000457399 | 1016.44 | fail |  |  |
 | rb87.transition_frequency.5s1_2f1-6p1_2f2.glaser2019 | 710.96507276 THz | 4.50000e-7 | 710.965 | -0.000458154 | 1018.12 | fail |  |  |
 | rb87.transition_frequency.5s1_2f1-7s1_2f1.marian2005 | 788800964199 kHz | 122.000 | 7.88801e11 | -75548.3 | 619.248 | fail |  |  |
@@ -494,16 +520,16 @@ N = 32, median r = 3.32727, within 1: 3 (9.4%), within 3: 14 (43.8%), within 10:
 
 ## tuneout_wavelength
 
-N = 1, median r = 27.6020, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 27.6018, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| tuneout_wavelength | rel 1.11801e-6 | 0 | 1 | 0 | 0 | 0 | — |
+| tuneout_wavelength | rel 1.11800e-6 | 0 | 1 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb87.tuneout_wavelength.5s1_2f2.leonard2015 | 790.032388 nm | 3.20000e-5 | 790.032 | -0.000883264 | 27.6020 | fail |  |  |
-| rb87.tuneout_wavelength.5s1_2f2.leonard2015-theory | 790.0312 nm | 0.000700000 | 790.032 | 0.000304736 | 0.435337 | info |  |  |
+| rb87.tuneout_wavelength.5s1_2f2.leonard2015 | 790.032388 nm | 3.20000e-5 | 790.032 | -0.000883256 | 27.6018 | fail |  |  |
+| rb87.tuneout_wavelength.5s1_2f2.leonard2015-theory | 790.0312 nm | 0.000700000 | 790.032 | 0.000304744 | 0.435348 | info |  |  |
 
 ## Coverage
 
@@ -517,11 +543,12 @@ N = 1, median r = 27.6020, within 1: 0, within 3: 0, within 10: 0.
 | isotope_shift | 9 | 5 | 0 | 2 rows | abs n/a | — | — | — | — | — | 0 |
 | lifetime | 97 | 78 | 0 |  | rel 0.0368453 | 0 | 0 | 22 | 45 | 11 | — |
 | polarizability | 22 | 7 | 0 |  | rel 0.00134334 | 0 | 0 | 5 | 2 | 0 | — |
+| quantum_defect | 61 | 12 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | reduced_e1 | 11 | 2 | 0 |  | rel 0.00156774 | 0 | 0 | 2 | 0 | 0 | — |
-| transition_frequency | 191 | 32 | 0 |  | rel 2.14420e-8 | 32 | 0 | 0 | 0 | 0 | — |
-| tuneout_wavelength | 5 | 1 | 0 | 3 rows | rel 1.11801e-6 | 0 | 1 | 0 | 0 | 0 | — |
+| transition_frequency | 191 | 32 | 0 |  | rel 2.17680e-8 | 31 | 0 | 0 | 0 | 0 | — |
+| tuneout_wavelength | 5 | 1 | 0 | 3 rows | rel 1.11800e-6 | 0 | 1 | 0 | 0 | 0 | — |
 
-Unmapped quantities: 18. Unmapped measured rows: 306.
+Unmapped quantities: 17. Unmapped measured rows: 294.
 
 ## Skip reasons
 

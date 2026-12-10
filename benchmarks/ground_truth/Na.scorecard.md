@@ -1,6 +1,21 @@
-138 judged: 37 pass, 88 fail, 13 no answer. 4 shown for information. 110 not yet mapped.
+136 judged: 39 pass, 84 fail, 13 no answer. 6 shown for information. 110 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
+
+## catalog_input
+
+Shown for information because this row is the source of a catalog number.
+
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| transition_frequency | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| na23.transition_frequency.3s1_2-3p1_2.mashburn2026 | 508333.152 GHz | 0.0250000 | 508333 | 0.00000 | 0.00000 | info | -59.08 | 1.75 |
+| na23.transition_frequency.3s1_2-3p3_2.mashburn2026 | 508848.718 GHz | 0.0160000 | 508849 | 0.00000 | 0.00000 | info | -67.69 | -0.06 |
 
 ## hyperfine_constant
 
@@ -94,7 +109,7 @@ N = 3, median r = 0.696377, within 1: 2, within 3: 2, within 10: 2.
 
 ## level_energy
 
-N = 68, median r = 5.46041, within 1: 13 (19.1%), within 3: 25 (36.8%), within 10: 48 (70.6%).
+N = 68, median r = 5.02408, within 1: 14 (20.6%), within 3: 26 (38.2%), within 10: 49 (72.1%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -140,8 +155,8 @@ N = 68, median r = 5.46041, within 1: 13 (19.1%), within 3: 25 (36.8%), within 1
 | na23.level_energy.20s2s1_2.sansonetti2008 | 41134.023 cm^-1 | 0.00200000 | 41134.0 | 0.000466099 | 0.233050 | pass | -34.39 | 12.40 |
 | na23.level_energy.3d2d3_2.sansonetti2008 | 29172.887 cm^-1 | 0.00200000 | 29172.9 | -0.0140000 | 7.00000 | fail | -31.88 | -0.05 |
 | na23.level_energy.3d2d5_2.sansonetti2008 | 29172.837 cm^-1 | 0.00200000 | 29172.8 | -0.0130000 | 6.50000 | fail | -6.88 | 0.04 |
-| na23.level_energy.3p2p1_2.sansonetti2008 | 16956.17025 cm^-1 | 4.00000e-5 | 16956.2 | -0.00125000 | 31.2500 | fail | -1268.22 | -0.02 |
-| na23.level_energy.3p2p3_2.sansonetti2008 | 16973.36619 cm^-1 | 5.00000e-5 | 16973.4 | -0.00119000 | 23.8000 | fail | -721.94 | -0.01 |
+| na23.level_energy.3p2p1_2.sansonetti2008 | 16956.17025 cm^-1 | 4.00000e-5 | 16956.2 | -0.00145939 | 36.4847 | fail | -1268.22 | -0.02 |
+| na23.level_energy.3p2p3_2.sansonetti2008 | 16973.36619 cm^-1 | 5.00000e-5 | 16973.4 | 3.12410e-5 | 0.624819 | pass | -721.94 | -0.01 |
 | na23.level_energy.4d2d3_2.sansonetti2008 | 34548.764 cm^-1 | 0.00200000 | 34556.0 | 7.22064 | 3610.32 | fail | -108.22 | -0.04 |
 | na23.level_energy.4d2d5_2.sansonetti2008 | 34548.729 cm^-1 | 0.00200000 | 34556.0 | 7.25564 | 3627.82 | fail | -90.72 | 0.01 |
 | na23.level_energy.4p2p1_2.sansonetti2008 | 30266.99 cm^-1 | 0.0200000 | 30270.2 | 3.25414 | 162.707 | fail | -2.66 | -0.04 |
@@ -173,25 +188,25 @@ N = 68, median r = 5.46041, within 1: 13 (19.1%), within 3: 25 (36.8%), within 1
 
 ## radiative_lifetime
 
-N = 3, median r = 4.25861, within 1: 0, within 3: 0, within 10: 2.
+N = 3, median r = 4.25858, within 1: 0, within 3: 0, within 10: 2.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.00548689 | 0 | 0 | 3 | 0 | 0 | — |
+| lifetime | rel 0.00548685 | 0 | 0 | 3 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| na23.lifetime.3p1_2.steck | 16.299 ns | 0.0210000 | 16.2096 | -0.0894309 | 4.25861 | fail | -2.81 | -7.18 |
-| na23.lifetime.3p3_2.steck | 16.2492 ns | 0.00770000 | 16.1634 | -0.0858390 | 11.1479 | fail | -7.94 | -19.05 |
-| na23.lifetime.3p3_2.steck-volz | 16.254 ns | 0.0220000 | 16.1634 | -0.0906390 | 4.11995 | fail | -3.00 | -6.89 |
+| na23.lifetime.3p1_2.steck | 16.299 ns | 0.0210000 | 16.2096 | -0.0894302 | 4.25858 | fail | -2.81 | -7.18 |
+| na23.lifetime.3p3_2.steck | 16.2492 ns | 0.00770000 | 16.1634 | -0.0858424 | 11.1484 | fail | -7.94 | -19.05 |
+| na23.lifetime.3p3_2.steck-volz | 16.254 ns | 0.0220000 | 16.1634 | -0.0906424 | 4.12011 | fail | -3.00 | -6.89 |
 
 ## transition_frequency
 
-N = 14, median r = 14.3836, within 1: 1 (7.1%), within 3: 2 (14.3%), within 10: 3 (21.4%).
+N = 12, median r = 12.9830, within 1: 1 (8.3%), within 3: 3 (25.0%), within 10: 4 (33.3%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | rel 7.37673e-8 | 14 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | rel 2.56976e-7 | 12 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -200,14 +215,12 @@ N = 14, median r = 14.3836, within 1: 1 (7.1%), within 3: 2 (14.3%), within 10: 
 | na23.transition_frequency.34s1_2-35s1_2.fabre1980 | 180661460 kHz | 7.00000 | 1.80661e8 | -102.104 | 14.5863 | fail | -14.47 | -2.48 |
 | na23.transition_frequency.36s1_2-37s1_2.fabre1980 | 151538237 kHz | 6.00000 | 1.51538e8 | -79.7442 | 13.2907 | fail | -13.21 | -2.34 |
 | na23.transition_frequency.39s1_2-40s1_2.fabre1980 | 118520443 kHz | 4.00000 | 1.18520e8 | -50.7015 | 12.6754 | fail | -12.61 | -1.16 |
-| na23.transition_frequency.3s1_2-3p1_2.mashburn2026 | 508333.152 GHz | 0.0250000 | 508333 | 0.00627734 | 0.251094 | pass | -59.08 | 1.75 |
-| na23.transition_frequency.3s1_2-3p1_2.steck | 508.3331958 THz | 1.30000e-6 | 508.333 | -3.75227e-5 | 28.8636 | fail | -1169.89 | -0.06 |
-| na23.transition_frequency.3s1_2-3p1_2.steck.2 | 16956.17025 cm^-1 | 4.30000e-5 | 16956.2 | -0.00125000 | 29.0698 | fail | -1179.74 | -0.02 |
-| na23.transition_frequency.3s1_2-3p3_2.mashburn2026 | 508848.718 GHz | 0.0160000 | 508849 | -0.0366119 | 2.28824 | pass | -67.69 | -0.06 |
-| na23.transition_frequency.3s1_2-3p3_2.steck | 508.8487162 THz | 1.30000e-6 | 508.849 | -3.48119e-5 | 26.7784 | fail | -831.77 | 0.65 |
-| na23.transition_frequency.3s1_2-3p3_2.steck.2 | 16973.36616 cm^-1 | 4.30000e-5 | 16973.4 | -0.00116000 | 26.9767 | fail | -838.77 | 0.69 |
-| na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014 | 16956.170247 cm^-1 | 4.30000e-5 | 16956.2 | -0.00124700 | 29.0000 | fail | -1179.67 | 0.05 |
-| na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014 | 16973.366206 cm^-1 | 4.30000e-5 | 16973.4 | -0.00120600 | 28.0465 | fail | -839.84 | -0.38 |
+| na23.transition_frequency.3s1_2-3p1_2.steck | 508.3331958 THz | 1.30000e-6 | 508.333 | -4.38000e-5 | 33.6923 | fail | -1169.89 | -0.06 |
+| na23.transition_frequency.3s1_2-3p1_2.steck.2 | 16956.17025 cm^-1 | 4.30000e-5 | 16956.2 | -0.00145939 | 33.9393 | fail | -1179.74 | -0.02 |
+| na23.transition_frequency.3s1_2-3p3_2.steck | 508.8487162 THz | 1.30000e-6 | 508.849 | 1.80000e-6 | 1.38462 | pass | -831.77 | 0.65 |
+| na23.transition_frequency.3s1_2-3p3_2.steck.2 | 16973.36616 cm^-1 | 4.30000e-5 | 16973.4 | 6.12410e-5 | 1.42421 | pass | -838.77 | 0.69 |
+| na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014 | 16956.170247 cm^-1 | 4.30000e-5 | 16956.2 | -0.00145639 | 33.8695 | fail | -1179.67 | 0.05 |
+| na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014 | 16973.366206 cm^-1 | 4.30000e-5 | 16973.4 | 1.52410e-5 | 0.354441 | pass | -839.84 | -0.38 |
 | na23.transition_frequency.40s1_2-41s1_2.fabre1980 | 109666928 kHz | 4.00000 | 1.09667e8 | -49.5525 | 12.3881 | fail | -12.33 | -2.10 |
 
 ## Coverage
@@ -218,8 +231,8 @@ N = 14, median r = 14.3836, within 1: 1 (7.1%), within 3: 2 (14.3%), within 10: 
 | hyperfine_constant | 72 | 53 | 0 | 19 rows | rel 0.0253626 | 0 | 0 | 4 | 30 | 2 | — |
 | hyperfine_splitting | 3 | 1 | 0 | 2 rows | rel 0.0139428 | 0 | 0 | 0 | 1 | 0 | — |
 | level_energy | 99 | 68 | 0 |  | rel 3.23493e-7 | 50 | 14 | 4 | 0 | 0 | — |
-| lifetime | 29 | 3 | 0 |  | rel 0.00548689 | 0 | 0 | 3 | 0 | 0 | — |
-| transition_frequency | 41 | 14 | 0 |  | rel 7.37673e-8 | 14 | 0 | 0 | 0 | 0 | — |
+| lifetime | 29 | 3 | 0 |  | rel 0.00548685 | 0 | 0 | 3 | 0 | 0 | — |
+| transition_frequency | 41 | 14 | 0 |  | rel 2.56976e-7 | 12 | 0 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 14. Unmapped measured rows: 141.
 

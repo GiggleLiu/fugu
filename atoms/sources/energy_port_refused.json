@@ -1,0 +1,89 @@
+{
+  "refusals": [
+    {
+      "species": "40Ca",
+      "item": "Ip_cm",
+      "reason": "no independent judges with paired r values"
+    },
+    {
+      "species": "173Yb",
+      "item": "anchor/6_3P0",
+      "reason": "no independent judges with paired r values"
+    },
+    {
+      "species": "9Be+",
+      "item": "anchor/2P3/2",
+      "reason": "no independent judges with paired r values"
+    },
+    {
+      "species": "24Mg+",
+      "item": "anchor/3P1/2",
+      "reason": "median r worsened from 3459.2367 to 7257.313 on 2 independent judges"
+    },
+    {
+      "species": "88Sr+",
+      "item": "anchor/5P3/2",
+      "reason": "median r worsened from 1.06067 to 1.061 on 13 independent judges"
+    },
+    {
+      "species": "133Cs",
+      "item": "series/D3/2",
+      "reason": "median r worsened from 27.3082 to 88.955 on 21 independent judges"
+    },
+    {
+      "species": "133Cs",
+      "item": "series/D5/2",
+      "reason": "median r worsened from 34.3429 to 88.5196 on 23 independent judges"
+    },
+    {
+      "species": "133Cs",
+      "item": "series/S1/2",
+      "reason": "median r worsened from 24.1464 to 49.6911 on 20 independent judges"
+    },
+    {
+      "species": "87Rb",
+      "item": "Ip_cm",
+      "reason": "independent Steck threshold r worsened from 0.2 to 4.23898, crossing 3 after the anchor rebase"
+    },
+    {
+      "species": "85Rb",
+      "item": "series/F7/2",
+      "reason": "no independent judges with paired r values after excluding the source paper"
+    },
+    {
+      "species": "39K",
+      "item": "series/D3/2",
+      "reason": "no independent judges with paired r values"
+    },
+    {
+      "species": "39K",
+      "item": "series/D5/2",
+      "reason": "no independent judges with paired r values"
+    },
+    {
+      "species": "39K",
+      "item": "series/P1/2",
+      "reason": "no independent judges with paired r values"
+    },
+    {
+      "species": "39K",
+      "item": "series/P3/2",
+      "reason": "no independent judges with paired r values"
+    },
+    {
+      "species": "39K",
+      "item": "series/S1/2",
+      "reason": "no independent judges with paired r values"
+    },
+    {
+      "species": "133Cs",
+      "item": "series/P1/2",
+      "reason": "no independent judges with paired r values"
+    },
+    {
+      "species": "133Cs",
+      "item": "series/P3/2",
+      "reason": "median r worsened from 4.26101 to 4.28225 on 5 independent judges"
+    }
+  ]
+}

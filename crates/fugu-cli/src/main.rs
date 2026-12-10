@@ -4978,6 +4978,7 @@ fn main() -> Result<()> {
                         convention: fugu::atoms::RitzConvention::IterativeNStar,
                         sigma_mu: Some(ser.fit_rms_mu.max(5.0e-4)),
                         n_min: Some(ser.validated_n_min),
+                        n_max: None,
                         threshold_cm: Some(atom.ip_cm.value),
                         threshold_unc_cm: atom.ip_cm.uncertainty,
                         citation: Some(tag.to_string()),

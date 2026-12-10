@@ -150,7 +150,7 @@
       "z_net": 1,
       "class": "divalent",
       "core": "[Kr]5s+",
-      "Ip_cm": 45932.2002,
+      "Ip_cm": 45932.20023567104,
       "nuclear_spin_I": 0.0
     },
     {
@@ -168,7 +168,7 @@
       "z_net": 1,
       "class": "divalent",
       "core": "[Xe]4f14.6s+",
-      "Ip_cm": 50443.07,
+      "Ip_cm": 50443.0676,
       "nuclear_spin_I": 0.5
     },
     {

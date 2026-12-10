@@ -125,12 +125,29 @@ fn ci_sign_follows_the_coulomb_convention() {
 
 #[test]
 fn rydberg_and_mixed_values_are_bitwise_unchanged() {
+    // Evaluate the frozen numbers with the catalog inputs that produced them.
+    let frozen = serde_json::from_str(include_str!("fixtures/sr-e1-c5ca1ef.json")).unwrap();
+    let frozen = DivalentAtom::new(frozen).unwrap();
+
+    // Resolve live levels once, then compare dispatch with the Coulomb fallback.
+    let live = sr();
+    let mut data = live.data.clone();
+    data.mqdt.as_mut().unwrap().low_n_levels_cm.clear();
+    let coulomb = DivalentAtom::new_data_free(data).unwrap();
     for (a, b, old) in [
         ("5_3P2", "7_3S1", -0.8751154599402995_f64),
         ("40_3S1", "41_3P0", 109.95464927459031_f64),
         ("5_1P1", "30_1D2", 0.02788767906840622_f64),
     ] {
-        assert_eq!(amplitude(sr(), a, b).to_bits(), old.to_bits(), "{a} {b}");
+        assert_eq!(amplitude(&frozen, a, b).to_bits(), old.to_bits(), "{a} {b}");
+        let (a, b) = (level(live, a), level(live, b));
+        assert_eq!(
+            live.reduced_e1(&a, &b).to_bits(),
+            coulomb.reduced_e1(&a, &b).to_bits(),
+            "{} {}",
+            a.display_label(),
+            b.display_label()
+        );
     }
 }
 

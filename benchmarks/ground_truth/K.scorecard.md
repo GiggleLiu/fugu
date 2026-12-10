@@ -1,6 +1,30 @@
-144 judged: 28 pass, 79 fail, 37 no answer. 4 shown for information. 154 not yet mapped.
+138 judged: 28 pass, 73 fail, 37 no answer. 13 shown for information. 151 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
+
+## catalog_input
+
+Shown for information because this row is the source of a catalog number.
+
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| ionization_energy | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
+| level_energy | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| k39.ionization_energy.4s1_2.peper2019 | 35009.813971 cm^-1 | 2.22000e-6 | 35009.8 | 0.00000 | 0.00000 | info | -15.77 | n/a |
+| k39.level_energy.4p3_2.falke2006 | 13042.8954964 cm^-1 | 3.90000e-6 | 13042.9 | 0.00000 | 0.00000 | info |  |  |
+| k39.level_energy.5p1_2.johansson1972 | 24701.382 cm^-1 | 0.00500000 | 24701.4 | 0.00000 | 0.00000 | info |  |  |
+| k39.level_energy.5p3_2.johansson1972 | 24720.139 cm^-1 | 0.00500000 | 24720.1 | 0.00000 | 0.00000 | info |  |  |
+| k39.transition_frequency.4s1_2-4p1_2.tiecke | 389.286058716 THz | 6.20000e-8 | 389.286 | 0.00000 | 0.00000 | info | 76168.13 | 255.86 |
+| k40.transition_frequency.4s1_2-4p1_2.tiecke | 389.286184353 THz | 7.30000e-8 | 389.286 | -8.69398e-7 | 11.9096 | info | 64848.98 | n/a |
+| k40.transition_frequency.4s1_2-4p3_2.tiecke | 391.01629605 THz | 8.80000e-8 | 391.016 | -8.69398e-7 | 9.87952 | info | 29251.30 | n/a |
+| k41.transition_frequency.4s1_2-4p1_2.tiecke | 389.286294205 THz | 6.20000e-8 | 389.286 | -2.19000e-7 | 3.53226 | info | 76682.24 | n/a |
+| k41.transition_frequency.4s1_2-4p3_2.tiecke | 391.01640621 THz | 1.20000e-7 | 391.016 | -5.68434e-14 | 4.73695e-7 | info | 21622.56 | n/a |
 
 ## hyperfine_constant
 
@@ -121,18 +145,6 @@ N = 6, median r = 150416, within 1: 0, within 3: 0, within 10: 0.
 | k39.hyperfine_splitting.4s1_2.peper2019.ramsey | 461.7197 MHz | 5.00000e-6 | 460.516 | -1.20333 | 240666 | fail |  |  |
 | k39.hyperfine_splitting.4s1_2.peper2019.rf | 461.7197 MHz | 2.00000e-5 | 460.516 | -1.20333 | 60166.4 | fail |  |  |
 
-## ionization_energy
-
-N = 1, median r = 0.00000, within 1: 1, within 3: 1, within 10: 1.
-
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| ionization_energy | rel 0.00000 | 1 | 0 | 0 | 0 | 0 | — |
-
-| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
-| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| k39.ionization_energy.4s1_2.peper2019 | 35009.813971 cm^-1 | 2.22000e-6 | 35009.8 | 0.00000 | 0.00000 | pass | -15.77 | n/a |
-
 ## isotope_shift
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
@@ -205,38 +217,33 @@ N = 30, median r = 21.0831, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 9
 
 ## radiative_lifetime
 
-N = 6, median r = 1.26003, within 1: 3, within 3: 5, within 10: 6.
+N = 6, median r = 1.25999, within 1: 3, within 3: 5, within 10: 6.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.00398119 | 0 | 0 | 5 | 1 | 0 | — |
+| lifetime | rel 0.00398107 | 0 | 0 | 5 | 1 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| k.lifetime.5p1_2.behrends1988 | 137 ns | 2.00000 | 136.884 | -0.116429 | 0.0582147 | pass |  |  |
-| k.lifetime.5p3_2.behrends1988 | 134 ns | 2.00000 | 133.689 | -0.310643 | 0.155322 | pass |  |  |
-| k.lifetime.5p3_2.happer1968 | 140.8 ns | 1.00000 | 133.689 | -7.11064 | 7.11064 | fail |  |  |
-| k39.lifetime.4p1_2.tiecke | 26.72 ns | 0.0500000 | 26.6070 | -0.113000 | 2.26000 | pass | 2.49 | 2.28 |
-| k39.lifetime.4p3_2.tiecke | 26.37 ns | 0.0500000 | 26.2716 | -0.0984480 | 1.96896 | pass | 2.67 | 2.53 |
-| k39.lifetime.5p1_2.mills2005 | 137.6 ns | 1.30000 | 136.884 | -0.716429 | 0.551100 | pass | -1.28 | 0.71 |
+| k.lifetime.5p1_2.behrends1988 | 137 ns | 2.00000 | 136.884 | -0.116419 | 0.0582096 | pass |  |  |
+| k.lifetime.5p3_2.behrends1988 | 134 ns | 2.00000 | 133.689 | -0.310633 | 0.155317 | pass |  |  |
+| k.lifetime.5p3_2.happer1968 | 140.8 ns | 1.00000 | 133.689 | -7.11063 | 7.11063 | fail |  |  |
+| k39.lifetime.4p1_2.tiecke | 26.72 ns | 0.0500000 | 26.6070 | -0.112997 | 2.25994 | pass | 2.49 | 2.28 |
+| k39.lifetime.4p3_2.tiecke | 26.37 ns | 0.0500000 | 26.2716 | -0.0984449 | 1.96890 | pass | 2.67 | 2.53 |
+| k39.lifetime.5p1_2.mills2005 | 137.6 ns | 1.30000 | 136.884 | -0.716419 | 0.551092 | pass | -1.28 | 0.71 |
 
 ## transition_frequency
 
-N = 7, median r = 255.846, within 1: 0, within 3: 0, within 10: 1.
+N = 2, median r = 1.94020, within 1: 1, within 3: 1, within 10: 2.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | rel 2.81606e-7 | 7 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | rel 1.56995e-7 | 2 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | k39.transition_frequency.4s-5p1_2.zhu2022 | 24701.399 cm^-1 | 0.00200000 | 24701.4 | -0.00775599 | 3.87800 | fail |  |  |
-| k39.transition_frequency.4s1_2-4p1_2.tiecke | 389.286058716 THz | 6.20000e-8 | 389.286 | 1.58624e-5 | 255.846 | fail | 76168.13 | 255.86 |
-| k39.transition_frequency.4s1_2-4p3_2.tiecke | 391.01617003 THz | 1.20000e-7 | 391.016 | 1.59073e-5 | 132.561 | fail | 21352.81 | 132.57 |
-| k40.transition_frequency.4s1_2-4p1_2.tiecke | 389.286184353 THz | 7.30000e-8 | 389.286 | -0.000109775 | 1503.76 | fail | 64848.98 | n/a |
-| k40.transition_frequency.4s1_2-4p3_2.tiecke | 391.01629605 THz | 8.80000e-8 | 391.016 | -0.000110113 | 1251.28 | fail | 29251.30 | n/a |
-| k41.transition_frequency.4s1_2-4p1_2.tiecke | 389.286294205 THz | 6.20000e-8 | 389.286 | 1.56434e-5 | 252.314 | fail | 76682.24 | n/a |
-| k41.transition_frequency.4s1_2-4p3_2.tiecke | 391.01640621 THz | 1.20000e-7 | 391.016 | -0.000219403 | 1828.36 | fail | 21622.56 | n/a |
+| k39.transition_frequency.4s1_2-4p3_2.tiecke | 391.01617003 THz | 1.20000e-7 | 391.016 | 2.88651e-10 | 0.00240542 | pass | 21352.81 | 132.57 |
 
 ## Coverage
 
@@ -245,13 +252,13 @@ N = 7, median r = 255.846, within 1: 0, within 3: 0, within 10: 1.
 | g_factor | 4 | 1 | 0 |  | rel 1.25328e-5 | 0 | 1 | 0 | 0 | 0 | — |
 | hyperfine_constant | 110 | 90 | 0 | 20 rows | rel 0.0263317 | 0 | 0 | 11 | 24 | 21 | — |
 | hyperfine_splitting | 7 | 7 | 0 |  | rel 0.00260621 | 0 | 0 | 6 | 0 | 0 | — |
-| ionization_energy | 4 | 1 | 0 |  | rel 0.00000 | 1 | 0 | 0 | 0 | 0 | — |
+| ionization_energy | 4 | 1 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | isotope_shift | 6 | 6 | 0 |  | abs n/a | — | — | — | — | — | 0 |
-| level_energy | 94 | 30 | 0 |  | rel 1.08505e-9 | 30 | 0 | 0 | 0 | 0 | — |
-| lifetime | 16 | 6 | 0 |  | rel 0.00398119 | 0 | 0 | 5 | 1 | 0 | — |
-| transition_frequency | 46 | 7 | 0 |  | rel 2.81606e-7 | 7 | 0 | 0 | 0 | 0 | — |
+| level_energy | 94 | 33 | 0 |  | rel 1.08505e-9 | 30 | 0 | 0 | 0 | 0 | — |
+| lifetime | 16 | 6 | 0 |  | rel 0.00398107 | 0 | 0 | 5 | 1 | 0 | — |
+| transition_frequency | 46 | 7 | 0 |  | rel 1.56995e-7 | 2 | 0 | 0 | 0 | 0 | — |
 
-Unmapped quantities: 12. Unmapped measured rows: 166.
+Unmapped quantities: 12. Unmapped measured rows: 163.
 
 ## Skip reasons
 

@@ -472,3 +472,90 @@ class GroundTruthMapTest(unittest.TestCase):
         result = rules.reduced_e2(ref, {"class": "ion", "nuclear_spin_I": 0})
         self.assertEqual(result["cmd"], ["transition", "40Ca+", "4S1/2", "3D5/2", "--multipole", "e2"])
         self.assertEqual(result["sigma"], "uncertainty.reduced_e2_ea02_unc")
+
+    def test_catalog_inputs_exclude_only_the_source_and_matching_series(self):
+        source = {"identifier": "arXiv:1000.0001v2", "citation": "Paper A"}
+        rows = [
+            row("coefficient", quantity="quantum_defect", states=["nD5/2", "delta0"],
+                unit="dimensionless", source=source),
+            row("fitted-level", source={**source, "identifier": "arXiv:1000.0001v3"}),
+            row("fitted-transition", quantity="transition_frequency",
+                states=["5S1/2", "8D5/2"], source=source),
+            row("other-series", states=["4D3/2"], source=source),
+            row("other-paper", source={**source, "identifier": "arXiv:1000.0002v1"}),
+            row("quoted", source=source, origin="Independent paper"),
+        ]
+        atom = {"class": "ion", "nuclear_spin_I": 0, "quantum_defects": {
+            "low_n_anchors": {"5S1/2": [1.0, "old"]},
+        }}
+        provenance = {"ports": [{"species": "88Sr+", "item": "series/D5/2", "data": [
+            {"row": "coefficient", "order": 0, "paper": ["identifier", "arXiv:1000.0001"],
+             "scale": 1},
+        ]}]}
+        results = rules.build({"element": "Sr+", "rows": rows}, {}, {"88Sr+": atom}, {},
+                              energy_provenance=provenance)
+        entries = {entry["row"]: entry for entry in results["mappings"]}
+        self.assertEqual(entries["coefficient"]["why_not_judge"],
+                         "this row is the source of a catalog number")
+        self.assertEqual(entries["coefficient"]["value"], "quantum_defects.series.D5/2.0")
+        for key in ("fitted-level", "fitted-transition"):
+            self.assertEqual(entries[key]["why_not_judge"],
+                             "the catalog's series parameters were fitted to this paper's levels")
+            self.assertEqual(entries[key]["class"], "catalog_input")
+            self.assertFalse(entries[key]["judge"])
+        for key in ("other-series", "other-paper", "quoted"):
+            self.assertTrue(entries[key]["judge"])
+
+    def test_catalog_reversion_restores_handwritten_judging(self):
+        source = {"identifier": "arXiv:1000.0001v2", "citation": "Paper A"}
+        reference = row("level", source=source)
+        database = {"element": "Sr+", "rows": [reference]}
+        atom = {"class": "ion", "nuclear_spin_I": 0}
+        handwritten = {"id": "level", "row": "level", "cmd": ["level", "88Sr+", "4D5/2"],
+                       "value": "binding_energy_cm", "scale": 1, "class": "level_energy",
+                       "basis": "handwritten conversion", "judge": True}
+        provenance = {"ports": [{"species": "88Sr+", "item": "series/D5/2", "data": [
+            {"row": "coefficient", "order": 0, "paper": ["identifier", "arXiv:1000.0001"]},
+        ]}]}
+        masked = rules.build(database, {"mappings": [handwritten]}, {"88Sr+": atom}, {},
+                             energy_provenance=provenance)
+        self.assertFalse(masked["mappings"][0]["judge"])
+        restored = rules.build(database, masked, {"88Sr+": atom}, {}, energy_provenance={"ports": []})
+        entry, = restored["mappings"]
+        self.assertTrue(entry["judge"])
+        self.assertEqual((entry["class"], entry["basis"]), ("level_energy", "handwritten conversion"))
+        self.assertNotIn("why_not_judge", entry)
+
+    def test_catalog_reversion_restores_generated_judging(self):
+        reference = row("level")
+        existing = {"mappings": [{"id": "level", "row": "level", "class": "catalog_input",
+                                  "judge": False, "generated": True}]}
+        results = rules.build({"element": "Sr+", "rows": [reference]}, existing,
+                              {"88Sr+": {"class": "ion", "nuclear_spin_I": 0}}, {},
+                              energy_provenance={"ports": []})
+        entry, = results["mappings"]
+        self.assertTrue(entry["judge"])
+        self.assertEqual(entry["class"], "level_energy")
+
+    def test_catalog_ionization_input_keeps_same_paper_levels_judging(self):
+        source = {"identifier": "arXiv:1000.0001v2", "citation": "Paper A"}
+        rows = [
+            row("threshold", quantity="ionization_energy", states=["5S1/2"], source=source),
+            row("quoted-threshold", quantity="ionization_energy", states=["5S1/2"], source={},
+                origin="Paper A", convention="first ground-state ionization limit"),
+            row("d3", states=["4D3/2"], source=source),
+            row("d5", states=["4D5/2"], source=source),
+            row("other", states=["5P1/2"], source=source),
+            row("transition", quantity="transition_frequency", states=["5S1/2", "4D3/2"],
+                source=source, convention="hyperfine-free line centre"),
+        ]
+        atom = {"class": "ion", "nuclear_spin_I": 0, "Ip_cm": {"uncertainty": 1.0}}
+        provenance = {"ports": [{"species": "88Sr+", "item": "Ip_cm", "aliases": ["quoted-threshold"], "data": [
+            {"row": "threshold", "paper": ["identifier", "arXiv:1000.0001"], "scale": 1, "fit_series": ["D"]},
+        ]}]}
+        result = rules.build({"element": "Sr+", "rows": rows}, {}, {"88Sr+": atom}, {},
+                             energy_provenance=provenance)
+        entries = {entry["row"]: entry for entry in result["mappings"]}
+        self.assertFalse(entries["threshold"]["judge"])
+        for key in ("d3", "d5", "other", "transition", "quoted-threshold"):
+            self.assertTrue(entries[key]["judge"], key)

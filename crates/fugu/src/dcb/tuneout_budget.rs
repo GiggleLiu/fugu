@@ -590,7 +590,7 @@ pub(crate) mod tests {
 
     #[test]
     fn potassium_budget() {
-        species_budget(&measurements()[0], -0.622393);
+        species_budget(&measurements()[0], -0.5910765);
     }
     #[test]
     #[ignore = "heavy full 87Rb tune-out diagnostic sweep"]

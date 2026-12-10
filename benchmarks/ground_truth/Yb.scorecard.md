@@ -1,4 +1,4 @@
-341 judged: 198 pass, 139 fail, 4 no answer. 170 shown for information. 348 not yet mapped.
+337 judged: 202 pass, 131 fail, 4 no answer. 174 shown for information. 348 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -17,17 +17,19 @@ N = 2, median r = 28.2051, within 1: 0, within 3: 1, within 10: 1.
 
 ## catalog_input
 
-Shown for information because the model's parameters come from this paper.
+Shown for information because the model's parameters come from this paper or this row is the source of a catalog number.
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| ionization_energy | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | level_energy | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | transition_frequency | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb171.ionization_energy.6s2_1s0.kroeze2025 | 50443.0676 cm^-1 | 0.00120000 | 50443.1 | 0.00000 | 0.00000 | info | n/a | n/a |
 | yb171.level_energy.d_f3-2.nu108.2851572.peper2025 | 50433.85882 cm^-1 | 0.000100000 | 50433.9 | -2.49593e-5 | 0.249593 | info | n/a | -0.28 |
 | yb171.level_energy.d_f3-2.nu120.2851607.peper2025 | 50435.63293 cm^-1 | 0.000100000 | 50435.6 | 1.65661e-5 | 0.165661 | info | n/a | n/a |
 | yb171.level_energy.d_f3-2.nu30.1979349.peper2025 | 50322.88083 cm^-1 | 0.000100000 | 50322.9 | -0.000261542 | 2.61542 | info | n/a | -2.29 |
@@ -72,6 +74,7 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | yb171.level_energy.s_f1-2.nu88.2450112.peper2025 | 50429.12551 cm^-1 | 0.000100000 | 50429.1 | -4.50649e-5 | 0.450649 | info | n/a | -0.74 |
 | yb171.level_energy.s_f1-2.nu93.9743364.peper2025 | 50430.79146 cm^-1 | 0.000100000 | 50430.8 | -8.23868e-5 | 0.823868 | info | n/a | -1.05 |
 | yb171.level_energy.s_f1-2.nu99.7332930.peper2025 | 50432.18508 cm^-1 | 0.000100000 | 50432.2 | -7.92412e-5 | 0.792412 | info | n/a | -0.96 |
+| yb171.transition_frequency.6s2_1s0-6s6p_3p0.goti2023 | 518295836590863.44 Hz | 0.140000 | 5.18296e14 | 0.250000 | 1.78571 | info | n/a | n/a |
 | yb171.transition_frequency.l2_f5-2.nu31.2828519-l3_f7-2.nu30.8850837.kuroda2025 | -87145.34 MHz | 0.100000 | -87145.3 | 0.0896130 | 0.896130 | info |  |  |
 | yb171.transition_frequency.l2_f5-2.nu32.2826465-l3_f7-2.nu32.9406224.kuroda2025 | 124849.84 MHz | 0.100000 | 124849 | -0.796350 | 7.96350 | info |  |  |
 | yb171.transition_frequency.l2_f5-2.nu36.2820652-l3_f7-2.nu35.7003420.kuroda2025 | -82108.64 MHz | 0.100000 | -82108.3 | 0.315905 | 3.15905 | info |  |  |
@@ -127,6 +130,8 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | yb171.transition_frequency.s_f1-2.nu63.6811634-p_f3-2.nu65.0577851.peper2025 | 33970.77 MHz | 0.100000 | 33968.4 | -2.35490 | 23.5490 | info |  |  |
 | yb171.transition_frequency.s_f1-2.nu64.6799012-p_f1-2.nu67.0812637.peper2025 | 55297.41 MHz | 0.100000 | 55294.1 | -3.27252 | 32.7252 | info |  |  |
 | yb171.transition_frequency.s_f1-2.nu64.6799012-p_f3-2.nu67.0575256.peper2025 | 54778.7 MHz | 0.100000 | 54776.2 | -2.54627 | 25.4627 | info |  |  |
+| yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016 | 751526533.49 MHz | 0.330000 | 7.51527e8 | 0.00000 | 0.00000 | info | -437.62 | -2115.85 |
+| yb174.transition_frequency.6s2_1s0-6s6p_3p0.poli2008.ono2022 | 518294025309217.8 Hz | 0.900000 | 5.18294e14 | 0.00000 | 0.00000 | info | 374386275.42 | n/a |
 | yb174.transition_frequency.6s30s_1s0-6s30p_1p1.peper2025 | 125083.25 MHz | 0.100000 | 125083 | -0.00363885 | 0.0363885 | info | -922.72 | 0.24 |
 | yb174.transition_frequency.6s31d_1d2-6s29f_1f3.kuroda2025 | -164206.72 MHz | 0.100000 | -164207 | 0.0565443 | 0.565443 | info | 3632346.90 | n/a |
 | yb174.transition_frequency.6s31d_1d2-6s29f_3f2.kuroda2025 | -106543.58 MHz | 0.100000 | -106543 | 0.170092 | 1.70092 | info | 3055715.50 | n/a |
@@ -200,15 +205,14 @@ N = 3, median r = 285.498, within 1: 0, within 3: 0, within 10: 0.
 
 ## ionization_energy
 
-N = 3, median r = 2.00000, within 1: 1, within 3: 2, within 10: 3.
+N = 2, median r = 4.37150, within 1: 1, within 3: 1, within 10: 2.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| ionization_energy | rel 6.87904e-9 | 3 | 0 | 0 | 0 | 0 | — |
+| ionization_energy | rel 3.60803e-9 | 2 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb171.ionization_energy.6s2_1s0.kroeze2025 | 50443.0676 cm^-1 | 0.00120000 | 50443.1 | 0.00240000 | 2.00000 | pass | n/a | n/a |
 | yb174.ionization_energy.6s.lehec2018 | 50443.07041 cm^-1 | 0.000250000 | 50443.1 | -1.70000e-5 | 0.0680000 | pass | -0.01 | n/a |
 | yb174.ionization_energy.6s.wilson2022 | 50443.07074 cm^-1 | 4.00000e-5 | 50443.1 | -0.000347000 | 8.67500 | fail | -8.30 | n/a |
 
@@ -461,13 +465,13 @@ N = 8, median r = 4.97041, within 1: 0, within 3: 3, within 10: 8.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb.lifetime.5d6s_1d2.bowers1996.porsev1999 | 6700 ns | 500.000 | 2683.58 | -4016.42 | 8.03284 | fail |  |  |
-| yb.lifetime.5d6s_3d1.bowers1996.porsev1999 | 380 ns | 30.0000 | 314.901 | -65.0993 | 2.16998 | pass |  |  |
-| yb.lifetime.5d6s_3d1.kroeze2025 | 332 ns | 11.0000 | 314.901 | -17.0993 | 1.55448 | pass |  |  |
+| yb.lifetime.5d6s_1d2.bowers1996.porsev1999 | 6700 ns | 500.000 | 2683.59 | -4016.41 | 8.03282 | fail |  |  |
+| yb.lifetime.5d6s_3d1.bowers1996.porsev1999 | 380 ns | 30.0000 | 314.900 | -65.0998 | 2.16999 | pass |  |  |
+| yb.lifetime.5d6s_3d1.kroeze2025 | 332 ns | 11.0000 | 314.900 | -17.0998 | 1.55453 | pass |  |  |
 | yb.lifetime.5d6s_3d2.bowers1996.porsev1999 | 460 ns | 30.0000 | 279.352 | -180.648 | 6.02161 | fail |  |  |
-| yb.lifetime.6s6p_1p1.kroeze2025 | 5.464 ns | 0.0110000 | 5.46269 | -0.00131041 | 0.119128 | info |  |  |
+| yb.lifetime.6s6p_1p1.kroeze2025 | 5.464 ns | 0.0110000 | 5.46269 | -0.00131356 | 0.119414 | info |  |  |
 | yb.lifetime.6s6p_3p1.kroeze2025 | 872.6 ns | 1.90000 | 859.049 | -13.5509 | 7.13206 | info |  |  |
-| yb.lifetime.6s7s_1s0.bai1987.porsev1999 | 45.8 ns | 1.00000 | 36.2998 | -9.50022 | 9.50022 | fail |  |  |
+| yb.lifetime.6s7s_1s0.bai1987.porsev1999 | 45.8 ns | 1.00000 | 36.2998 | -9.50020 | 9.50020 | fail |  |  |
 | yb.lifetime.6s7s_3s1.baumann1985.porsev1999 | 15.9 ns | 1.90000 | 21.0310 | 5.13096 | 2.70051 | pass |  |  |
 | yb.lifetime.6s7s_3s1.kroeze2025 | 13.8 ns | 1.70000 | 21.0310 | 7.23096 | 4.25351 | fail |  |  |
 | yb.lifetime.6s7s_3s1.lange1970.porsev1999 | 12.5 ns | 1.50000 | 21.0310 | 8.53096 | 5.68731 | fail |  |  |
@@ -576,35 +580,32 @@ N = 74, median r = 4.64012, within 1: 18 (24.3%), within 3: 36 (48.6%), within 1
 
 ## transition_frequency
 
-N = 65, median r = 82.4829, within 1: 20 (30.8%), within 3: 29 (44.6%), within 10: 31 (47.7%).
+N = 62, median r = 2.17778, within 1: 23 (37.1%), within 3: 34 (54.8%), within 10: 36 (58.1%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | rel 1.04087e-5 | 14 | 28 | 6 | 14 | 3 | — |
+| transition_frequency | rel 1.22841e-5 | 11 | 28 | 6 | 14 | 3 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb168.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518297652280285.8 Hz | 3.70000 | 5.18298e14 | 3.36970e8 | 9.10730e7 | info |  |  |
-| yb170.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518296293795809.6 Hz | 3.00000 | 5.18297e14 | 3.36970e8 | 1.12323e8 | info |  |  |
-| yb171.transition_frequency.6s2_1s0-6s6p_1p1.kroeze2025 | 751.5274711 THz | 8.00000e-7 | 751.527 | -0.000141520 | 176.900 | fail | n/a | n/a |
+| yb168.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518297652280285.8 Hz | 3.70000 | 5.18298e14 | 0.750000 | 0.202703 | info |  |  |
+| yb170.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518296293795809.6 Hz | 3.00000 | 5.18296e14 | 0.875000 | 0.291667 | info |  |  |
+| yb171.transition_frequency.6s2_1s0-6s6p_1p1.kroeze2025 | 751.5274711 THz | 8.00000e-7 | 751.527 | 2.86320e-6 | 3.57900 | fail | n/a | n/a |
 | yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.enomoto2016.kleinert2016 | 751527480 MHz | 100.000 | n/a | n/a | n/a | no_answer |  |  |
 | yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.kleinert2016 | 751527368.68 MHz | 0.390000 | n/a | n/a | n/a | no_answer |  |  |
-| yb171.transition_frequency.6s2_1s0-6s6p_3p0.cipm2018.ono2022 | 518295836590863.6 Hz | 0.300000 | 5.18296e14 | 3.36970e8 | 1.12323e9 | fail | n/a | n/a |
-| yb171.transition_frequency.6s2_1s0-6s6p_3p0.goti2023 | 518295836590863.44 Hz | 0.140000 | 5.18296e14 | 3.36970e8 | 2.40693e9 | fail | n/a | n/a |
+| yb171.transition_frequency.6s2_1s0-6s6p_3p0.cipm2018.ono2022 | 518295836590863.6 Hz | 0.300000 | 5.18296e14 | 0.0625000 | 0.208333 | pass | n/a | n/a |
 | yb171.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005 | 518295836593.2 kHz | 4.40000 | n/a | n/a | n/a | no_answer |  |  |
-| yb171.transition_frequency.6s2_1s0-6s6p_3p0.lemke2009 | 518295836590865.2 Hz | 0.700000 | 5.18296e14 | 3.36970e8 | 4.81386e8 | fail | n/a | n/a |
+| yb171.transition_frequency.6s2_1s0-6s6p_3p0.lemke2009 | 518295836590865.2 Hz | 0.700000 | 5.18296e14 | -1.50000 | 2.14286 | pass | n/a | n/a |
 | yb171.transition_frequency.6s2_1s0-6s6p_3p1.kroeze2025 | 539.38842684 THz | 1.20000e-7 | 539.389 | 0.000199237 | 1660.31 | fail | n/a | n/a |
 | yb171.transition_frequency.d_f5-2.nu42.2815828-s_f3-2.nu43.5614817.peper2025 | 106550.02 MHz | 0.100000 | 106549 | -1.10905 | 11.0905 | fail |  |  |
 | yb171.transition_frequency.d_f5-2.nu43.2815256-s_f3-2.nu44.5614339.peper2025 | 99434.19 MHz | 0.100000 | 99434.7 | 0.527136 | 5.27136 | fail |  |  |
 | yb171.transition_frequency.s_f1-2.nu41.7034283-s_f3-2.nu42.5615357.peper2025 | 75510.49 MHz | 0.100000 | 75502.2 | -8.24829 | 82.4829 | fail |  |  |
-| yb172.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518295018023803.6 Hz | 3.10000 | 5.18295e14 | 3.36970e8 | 1.08700e8 | fail | n/a | n/a |
-| yb173.transition_frequency.6s2_1s0-6s6p_3p0.clivati2016.ono2022 | 518294576845268 Hz | 10.0000 | 5.18295e14 | 3.37361e8 | 3.37361e7 | fail | n/a | n/a |
+| yb172.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518295018023803.6 Hz | 3.10000 | 5.18295e14 | 1.68750 | 0.544355 | pass | n/a | n/a |
+| yb173.transition_frequency.6s2_1s0-6s6p_3p0.clivati2016.ono2022 | 518294576845268 Hz | 10.0000 | 5.18295e14 | 390460 | 39046.0 | fail | n/a | n/a |
 | yb173.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005 | 518294576850 kHz | 4.40000 | n/a | n/a | n/a | no_answer |  |  |
-| yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016 | 751525987.761 MHz | 0.0600000 | 7.51526e8 | 401.346 | 6689.10 | info | 6688.56 | -2541.72 |
-| yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016 | 751526533.49 MHz | 0.330000 | 7.51526e8 | -144.383 | 437.524 | fail | -437.62 | -2115.85 |
-| yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016 | 751526650 MHz | 60.0000 | 7.51526e8 | -260.893 | 4.34822 | fail | -4.35 | -13.58 |
-| yb174.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518294025309216.9 Hz | 2.30000 | 5.18294e14 | 3.36970e8 | 1.46509e8 | fail | 146498977.74 | n/a |
-| yb174.transition_frequency.6s2_1s0-6s6p_3p0.poli2008.ono2022 | 518294025309217.8 Hz | 0.900000 | 5.18294e14 | 3.36970e8 | 3.74411e8 | fail | 374386275.42 | n/a |
+| yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016 | 751525987.761 MHz | 0.0600000 | 7.51527e8 | 545.729 | 9095.48 | info | 6688.56 | -2541.72 |
+| yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016 | 751526650 MHz | 60.0000 | 7.51527e8 | -116.510 | 1.94183 | pass | -4.35 | -13.58 |
+| yb174.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518294025309216.9 Hz | 2.30000 | 5.18294e14 | 0.937500 | 0.407609 | pass | 146498977.74 | n/a |
 | yb174.transition_frequency.6s30d_3d2-6s31p_3p0.peper2025 | -218431 MHz | 1.00000 | -245649 | -27218.2 | 27218.2 | fail | n/a | n/a |
 | yb174.transition_frequency.6s30d_3d2-6s31p_3p2.peper2025 | -54957.4 MHz | 0.100000 | -51090.8 | 3866.59 | 38665.9 | fail | n/a | 1.23 |
 | yb174.transition_frequency.6s31d_3d2-6s32p_3p0.peper2025 | -202698.6 MHz | 1.00000 | -222146 | -19447.0 | 19447.0 | fail | n/a | n/a |
@@ -656,7 +657,7 @@ N = 65, median r = 82.4829, within 1: 20 (30.8%), within 3: 29 (44.6%), within 1
 | yb174.transition_frequency.6s62s_1s0-6s65p_3p1.lehec2017thesis | 82870.6 MHz | 0.500000 | 111970 | 29099.9 | 58199.8 | fail | n/a | n/a |
 | yb174.transition_frequency.6s66d_3d2-6s70p_3p2.lehec2017thesis | 68806.7 MHz | 0.500000 | 69259.5 | 452.800 | 905.600 | fail | n/a | n/a |
 | yb174.transition_frequency.6s72d_3d2-6s76p_3p2.lehec2017thesis | 52712 MHz | 0.500000 | 53066.8 | 354.823 | 709.647 | fail | n/a | n/a |
-| yb176.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518293078387442.1 Hz | 3.70000 | 5.18293e14 | 3.36970e8 | 9.10730e7 | info |  |  |
+| yb176.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518293078387442.1 Hz | 3.70000 | 5.18293e14 | 2.62500 | 0.709459 | info |  |  |
 | yb176.transition_frequency.6s2_1s0-6s6p_3p1.atkinson2019 | 539385645457 kHz | 87.0000 | 5.39386e11 | 200228 | 2301.47 | info |  |  |
 
 ## Coverage
@@ -665,7 +666,7 @@ N = 65, median r = 82.4829, within 1: 20 (30.8%), within 3: 29 (44.6%), within 1
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | c6 | 4 | 2 | 0 |  | rel 0.863066 | 0 | 0 | 0 | 0 | 2 | — |
 | g_factor | 155 | 94 | 0 |  | rel 0.0138423 | 0 | 0 | 34 | 59 | 1 | — |
-| ionization_energy | 12 | 3 | 0 |  | rel 6.87904e-9 | 3 | 0 | 0 | 0 | 0 | — |
+| ionization_energy | 12 | 3 | 0 |  | rel 3.60803e-9 | 2 | 0 | 0 | 0 | 0 | — |
 | isotope_shift | 114 | 75 | 0 | 39 rows | abs 0.914402 MHz | — | — | — | — | — | 0 |
 | level_energy | 181 | 56 | 0 |  | rel 2.51769e-6 | 2 | 9 | 1 | 0 | 0 | — |
 | lifetime | 40 | 10 | 0 |  | rel 0.357708 | 0 | 0 | 0 | 1 | 7 | — |
@@ -674,7 +675,7 @@ N = 65, median r = 82.4829, within 1: 20 (30.8%), within 3: 29 (44.6%), within 1
 | polarizability | 7 | 3 | 0 |  | rel 0.00587552 | 0 | 0 | 3 | 0 | 0 | — |
 | reduced_e1 | 16 | 6 | 0 |  | rel 0.506870 | 0 | 0 | 0 | 1 | 1 | — |
 | stark_polarizability | 156 | 74 | 0 |  | rel 0.0469460 | 0 | 0 | 13 | 38 | 23 | — |
-| transition_frequency | 293 | 185 | 10 |  | rel 1.04087e-5 | 14 | 28 | 6 | 14 | 3 | — |
+| transition_frequency | 293 | 185 | 10 |  | rel 1.22841e-5 | 11 | 28 | 6 | 14 | 3 | — |
 
 Unmapped quantities: 35. Unmapped measured rows: 592.
 

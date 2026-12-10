@@ -20,9 +20,10 @@
   },
   "Ip_cm": {
     "value": 31406.4677325,
-    "unit": "cm^-1",
     "uncertainty": 1.4e-06,
-    "source": "Deiglmayr et al., PRA 93, 013424 (2016); NIST ASD L19479"
+    "source": "Deiglmayr, Herburger, Sassmannshausen, Jansen, Schmutz, and Merkt, Phys. Rev. A 93, 013424 (2016)",
+    "row": "cs133.ionization_energy.6s_2s1_2.deiglmayr2016",
+    "unit": "cm^-1"
   },
   "R_mu_cm": {
     "value": 109736.8627303497,
@@ -68,21 +69,23 @@
       },
       "F5/2": {
         "source": "measured",
-        "convention": "iterative_n_star",
+        "convention": "fixed_n_minus_delta0",
         "sigma_mu": 1e-05,
-        "n_min": 8,
+        "n_min": 45,
         "threshold_cm": 31406.4677325,
-        "citation": "Deiglmayr et al., PRA 93, 013424 (2016); Weber & Sansonetti, PRA 35, 4650 (1987); Allinson et al. (2025)",
-        "threshold_unc_cm": 1.4e-06
+        "citation": "Bai, Song, Fan, Jiao, Zhao, Jia, Raithel, Phys. Rev. A 108, 022804 (2023)",
+        "threshold_unc_cm": 1.4e-06,
+        "n_max": 50
       },
       "F7/2": {
         "source": "measured",
-        "convention": "iterative_n_star",
+        "convention": "fixed_n_minus_delta0",
         "sigma_mu": 1e-05,
-        "n_min": 8,
+        "n_min": 45,
         "threshold_cm": 31406.4677325,
-        "citation": "Deiglmayr et al., PRA 93, 013424 (2016); Weber & Sansonetti, PRA 35, 4650 (1987); Allinson et al. (2025)",
-        "threshold_unc_cm": 1.4e-06
+        "citation": "Bai, Song, Fan, Jiao, Zhao, Jia, Raithel, Phys. Rev. A 108, 022804 (2023)",
+        "threshold_unc_cm": 1.4e-06,
+        "n_max": 50
       },
       "P1/2": {
         "source": "measured",
@@ -139,14 +142,32 @@
         0.0
       ],
       "F5/2": [
-        0.03341537,
-        -0.2014,
-        0.0
+        {
+          "value": 0.03341537,
+          "uncertainty": 7e-07,
+          "source": "Bai, Song, Fan, Jiao, Zhao, Jia, Raithel, Phys. Rev. A 108, 022804 (2023)",
+          "row": "cs133.quantum_defect.nf5_2.d0.bai2023"
+        },
+        {
+          "value": -0.2014,
+          "uncertainty": 0.0016,
+          "source": "Bai, Song, Fan, Jiao, Zhao, Jia, Raithel, Phys. Rev. A 108, 022804 (2023)",
+          "row": "cs133.quantum_defect.nf5_2.d2.bai2023"
+        }
       ],
       "F7/2": [
-        0.0335646,
-        -0.2052,
-        0.0
+        {
+          "value": 0.0335646,
+          "uncertainty": 1.3e-06,
+          "source": "Bai, Song, Fan, Jiao, Zhao, Jia, Raithel, Phys. Rev. A 108, 022804 (2023)",
+          "row": "cs133.quantum_defect.nf7_2.d0.bai2023"
+        },
+        {
+          "value": -0.2052,
+          "uncertainty": 0.0029,
+          "source": "Bai, Song, Fan, Jiao, Zhao, Jia, Raithel, Phys. Rev. A 108, 022804 (2023)",
+          "row": "cs133.quantum_defect.nf7_2.d2.bai2023"
+        }
       ]
     },
     "low_n_anchors": {
@@ -154,14 +175,18 @@
         31406.4677325,
         "Deiglmayr et al., PRA 93, 013424 (2016); NIST ASD L19479"
       ],
-      "6P1/2": [
-        20228.199574,
-        "NIST ASD"
-      ],
-      "6P3/2": [
-        19674.160628,
-        "NIST ASD"
-      ],
+      "6P1/2": {
+        "value": 20228.199573796024,
+        "uncertainty": 1.4022870121066046e-06,
+        "source": "Gerginov, Calkins, Tanner, McFerran, Diddams, Bartels, and Hollberg, Phys. Rev. A 73, 032504 (2006)",
+        "row": "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.gerginov2006"
+      },
+      "6P3/2": {
+        "value": 19674.160627562756,
+        "uncertainty": 3.927221114000176e-06,
+        "source": "Udem, Reichert, Haensch, and Kourogi, Phys. Rev. A 62, 031801 (2000)",
+        "row": "cs133.transition_frequency.6s_2s1_2-6p_2p3_2.udem2000"
+      },
       "7S1/2": [
         12870.939132,
         "NIST ASD"

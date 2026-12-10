@@ -158,14 +158,18 @@
         28583.494,
         "NIST ASD"
       ],
-      "2P3/2": [
-        28583.159,
-        "NIST ASD"
-      ],
-      "3S1/2": [
-        16281.07,
-        "NIST ASD"
-      ],
+      "2P3/2": {
+        "value": 28583.482138322186,
+        "uncertainty": 4.000003560478595e-05,
+        "source": "R. Li, Y. Wu, Y. Rui, B. Li, Y. Jiang, L. Ma, H. Wu, Phys. Rev. Lett. 124, 063002 (2020)",
+        "row": "li6.transition_frequency.2s1_2-2p3_2.cog.li2020"
+      },
+      "3S1/2": {
+        "value": 16281.402183388833,
+        "uncertainty": 4.0793242617236116e-05,
+        "source": "R. Sanchez et al., New J. Phys. 11, 073016 (2009)",
+        "row": "li6.transition_frequency.2s1_2-3s1_2.sanchez2009"
+      },
       "3P1/2": [
         12561.75,
         "NIST ASD"

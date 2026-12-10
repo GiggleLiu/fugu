@@ -33,6 +33,8 @@ clippy:
 
 check: fmt-check clippy test pages-test validate-ground-truth check-ground-truth-consistency check-ground-truth-summary  ## fmt, clippy, tests, and ground-truth checks
 	$(PYTHON) tools/build_isotope_shifts.py --check
+	$(PYTHON) tools/build_catalog_energies.py --check
+	$(PYTHON) tools/build_atoms_db.py --check
 
 validate-ground-truth:
 	$(PYTHON) benchmarks/ground_truth/validate.py

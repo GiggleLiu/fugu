@@ -147,10 +147,12 @@
         95751.87,
         "NIST ASD Ca II"
       ],
-      "4P1/2": [
-        70560.36,
-        "NIST ASD Ca II"
-      ],
+      "4P1/2": {
+        "value": 70560.35013194515,
+        "uncertainty": 0.05000003215557628,
+        "source": "Wolf et al., Phys. Rev. A 78, 032511 (2008)",
+        "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008"
+      },
       "4P3/2": [
         70337.47,
         "NIST ASD Ca II"
@@ -159,10 +161,12 @@
         82101.68,
         "NIST ASD Ca II"
       ],
-      "3D5/2": [
-        82040.99,
-        "NIST ASD Ca II"
-      ]
+      "3D5/2": {
+        "value": 82040.98038928137,
+        "uncertainty": 0.05,
+        "source": "Zhang et al., Metrologia 60, 035004 (2023)",
+        "row": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.zhang2023"
+      }
     }
   }
 }

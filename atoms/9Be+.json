@@ -45,7 +45,7 @@
     "convention": "iterative_n_star",
     "series_meta": {
       "D3/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0002,
         "n_min": 5,
@@ -54,7 +54,7 @@
         "threshold_unc_cm": 0.05
       },
       "D5/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0002,
         "n_min": 5,
@@ -63,7 +63,7 @@
         "threshold_unc_cm": 0.05
       },
       "F5/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0005,
         "n_min": 5,
@@ -72,7 +72,7 @@
         "threshold_unc_cm": 0.05
       },
       "F7/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0005,
         "n_min": 5,
@@ -81,7 +81,7 @@
         "threshold_unc_cm": 0.05
       },
       "P1/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0002,
         "n_min": 6,
@@ -90,7 +90,7 @@
         "threshold_unc_cm": 0.05
       },
       "P3/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0002,
         "n_min": 6,
@@ -99,7 +99,7 @@
         "threshold_unc_cm": 0.05
       },
       "S1/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0002,
         "n_min": 6,
@@ -143,10 +143,12 @@
         146882.84,
         "NIST ASD Be II"
       ],
-      "2P1/2": [
-        114954.1,
-        "NIST ASD Be II"
-      ],
+      "2P1/2": {
+        "value": 114954.09970860815,
+        "uncertainty": 0.050000003169224365,
+        "source": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+        "row": "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016"
+      },
       "2P3/2": [
         114947.52,
         "NIST ASD Be II"

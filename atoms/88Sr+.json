@@ -45,7 +45,7 @@
     "convention": "iterative_n_star",
     "series_meta": {
       "D3/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0005,
         "n_min": 8,
@@ -54,7 +54,7 @@
         "threshold_unc_cm": 0.05
       },
       "D5/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0005,
         "n_min": 8,
@@ -63,7 +63,7 @@
         "threshold_unc_cm": 0.05
       },
       "F5/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0005,
         "n_min": 7,
@@ -72,7 +72,7 @@
         "threshold_unc_cm": 0.05
       },
       "F7/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0005,
         "n_min": 7,
@@ -81,7 +81,7 @@
         "threshold_unc_cm": 0.05
       },
       "P1/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0005,
         "n_min": 9,
@@ -90,7 +90,7 @@
         "threshold_unc_cm": 0.05
       },
       "P3/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0005,
         "n_min": 9,
@@ -99,7 +99,7 @@
         "threshold_unc_cm": 0.05
       },
       "S1/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0003,
         "n_min": 9,
@@ -143,10 +143,12 @@
         88965.18,
         "NIST ASD Sr II"
       ],
-      "5P1/2": [
-        65249.99,
-        "NIST ASD Sr II"
-      ],
+      "5P1/2": {
+        "value": 65250.01241229504,
+        "uncertainty": 0.05000000400554004,
+        "source": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+        "row": "sr88+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026"
+      },
       "5P3/2": [
         64448.53,
         "NIST ASD Sr II"
@@ -155,10 +157,12 @@
         74409.28,
         "NIST ASD Sr II"
       ],
-      "4D5/2": [
-        74128.94,
-        "NIST ASD Sr II"
-      ]
+      "4D5/2": {
+        "value": 74128.94805931904,
+        "uncertainty": 0.05,
+        "source": "Lindvall, Fordell, Hanhijarvi, Dolezal, Rahm, Weyers, Wallin, Phys. Rev. Applied (2025), DOI 10.1103/czlf-bfvp",
+        "row": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_tai"
+      }
     }
   }
 }

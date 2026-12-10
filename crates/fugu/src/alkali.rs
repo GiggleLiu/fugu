@@ -725,16 +725,31 @@ impl AlkaliAtom {
                 let d0 = *coefs.first().unwrap_or(&0.0);
                 let d2 = *coefs.get(1).unwrap_or(&0.0);
                 let d4 = *coefs.get(2).unwrap_or(&0.0);
-                let nu = match qd.convention {
+                let defect = |denom: f64| {
+                    let denom_sq = denom * denom;
+                    // Retain the operation order of the original three-term evaluator.
+                    let mut mu = d0 + d2 / denom_sq + d4 / denom.powi(4);
+                    if let Some(higher) = coefs.get(3..) {
+                        let mut power = denom.powi(6);
+                        for coefficient in higher {
+                            mu += coefficient / power;
+                            power *= denom_sq;
+                        }
+                    }
+                    mu
+                };
+                let convention =
+                    qd.series_meta.get(&ser_key).map_or(qd.convention, |m| m.convention);
+                let nu = match convention {
                     crate::atoms::RitzConvention::FixedNMinusDelta0 => {
                         let base = ((n as f64) - d0).max(0.8);
-                        let mu = d0 + d2 / (base * base) + d4 / base.powi(4);
+                        let mu = defect(base);
                         ((n as f64) - mu).max(0.8)
                     }
                     crate::atoms::RitzConvention::IterativeNStar => {
                         let mut nu = ((n as f64) - d0).max(0.8);
                         for _ in 0..16 {
-                            let mu = d0 + d2 / (nu * nu) + d4 / (nu.powi(4));
+                            let mu = defect(nu);
                             let nu_next = ((n as f64) - mu).max(0.8);
                             if (nu_next - nu).abs() < 1.0e-13 {
                                 nu = nu_next;
@@ -3197,6 +3212,52 @@ fn sturmian_second_order_r4_sum(n: usize, l: usize, z_net: f64) -> f64 {
 mod tests {
     use super::*;
     use crate::atoms::load_atom;
+
+    #[test]
+    fn catalog_ritz_reads_four_terms_and_preserves_three_term_energy_bits() {
+        let mut file: serde_json::Value =
+            serde_json::from_str(include_str!("../../../atoms/39K.json")).unwrap();
+        let qd = &mut file["quantum_defects"];
+        qd["convention"] = serde_json::json!("fixed_n_minus_delta0");
+        qd["series_meta"]["P1/2"]["convention"] = qd["convention"].clone();
+        qd["series"]["P1/2"] = serde_json::json!([1.5, 0.25, -0.75, 12.5]);
+        let data: AtomData = serde_json::from_value(file.clone()).unwrap();
+        let mut atom = AlkaliAtom::new(data).unwrap();
+        let n = 12;
+        let x: f64 = 10.5;
+        let rmu = atom.data.r_mu_cm.value;
+        let nu = n as f64 - (1.5 + 0.25 / x.powi(2) - 0.75 / x.powi(4) + 12.5 / x.powi(6));
+        let expected = -rmu / (nu * nu) / HA_TO_CM;
+        let energy = atom.level(n, 1, 0.5).energy_au;
+        assert_eq!(energy.to_bits(), expected.to_bits(), "{energy:.17} != {expected:.17}");
+
+        file["quantum_defects"]["series"]["P1/2"] = serde_json::json!([1.5, 0.25, -0.75]);
+        atom.data = serde_json::from_value(file.clone()).unwrap();
+        let legacy = |nu: f64| 1.5 + 0.25 / (nu * nu) + -0.75 / nu.powi(4);
+        let fixed = n as f64 - legacy(x);
+        assert_eq!(
+            atom.level(n, 1, 0.5).energy_au.to_bits(),
+            (-rmu / (fixed * fixed) / HA_TO_CM).to_bits(),
+        );
+
+        // A series can use a different form from the table default.
+        file["quantum_defects"]["series_meta"]["P1/2"]["convention"] =
+            serde_json::json!("iterative_n_star");
+        atom.data = serde_json::from_value(file).unwrap();
+        let mut iterative = x;
+        for _ in 0..16 {
+            let next = n as f64 - legacy(iterative);
+            let converged = (next - iterative).abs() < 1.0e-13;
+            iterative = next;
+            if converged {
+                break;
+            }
+        }
+        assert_eq!(
+            atom.level(n, 1, 0.5).energy_au.to_bits(),
+            (-rmu / (iterative * iterative) / HA_TO_CM).to_bits(),
+        );
+    }
 
     #[test]
     fn polarizability_sum_includes_lower_allowed_valence_levels() {

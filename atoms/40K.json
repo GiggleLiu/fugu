@@ -154,14 +154,18 @@
         35009.813971,
         "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]"
       ],
-      "4P1/2": [
-        22024.628247,
-        "NIST ASD"
-      ],
-      "4P3/2": [
-        21966.917944,
-        "NIST ASD"
-      ],
+      "4P1/2": {
+        "value": 22024.624614315053,
+        "uncertainty": 0.0001000296421674531,
+        "source": "S. Falke, E. Tiemann, C. Lisdat, H. Schnatz, G. Grosche, Phys. Rev. A 74, 032503 (2006)",
+        "row": "k40.transition_frequency.4s1_2-4p1_2.tiecke"
+      },
+      "4P3/2": {
+        "value": 21966.9143000349,
+        "uncertainty": 0.0001000430725339545,
+        "source": "S. Falke, E. Tiemann, C. Lisdat, H. Schnatz, G. Grosche, Phys. Rev. A 74, 032503 (2006)",
+        "row": "k40.transition_frequency.4s1_2-4p3_2.tiecke"
+      },
       "5S1/2": [
         13983.262971,
         "NIST ASD"

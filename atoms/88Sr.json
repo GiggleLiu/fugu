@@ -19,10 +19,11 @@
     "source": "NIST / Steck"
   },
   "Ip_cm": {
-    "value": 45932.2002,
-    "unit": "cm^-1",
-    "uncertainty": 0.0001,
-    "source": "Vaillant, Jones & Potvliege, JPB 57 (2024) [arXiv:2403.08742]"
+    "value": 45932.20023567104,
+    "uncertainty": 0.00033356409519815205,
+    "source": "Couturier et al., Measurement of the strontium triplet Rydberg series by depletion spectroscopy of ultracold atoms, PRA 99, 022503 (2019)",
+    "row": "sr88.ionization_energy.couturier2019",
+    "unit": "cm^-1"
   },
   "R_mu_cm": {
     "value": 109736.6308596918,
@@ -52,9 +53,24 @@
     "energy_scale": "e_ip",
     "low_n_levels_cm": {
       "5_1S0": 0.0,
-      "5_3P0": 14317.507,
-      "5_3P1": 14504.334,
-      "5_3P2": 14898.545,
+      "5_3P0": {
+        "value": 14317.507160837482,
+        "uncertainty": 3.0020768567833684e-12,
+        "source": "[37] BIPM, Recommended value of the frequency of the 1S0-3P0 transition of 88Sr (CIPM 2021)",
+        "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p0"
+      },
+      "5_3P1": {
+        "value": 14504.338241524409,
+        "uncertainty": 3.0020768567833684e-07,
+        "source": "[34] Courtillot et al., Eur. Phys. J. D 33, 161 (2005); [112] Ferrari et al., Phys. Rev. Lett. 91, 243002 (2003)",
+        "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p1"
+      },
+      "5_3P2": {
+        "value": 14898.548338530918,
+        "uncertainty": 6.671281903963042e-08,
+        "source": "[39] Trautmann et al., Phys. Rev. Research 5, 013219 (2023)",
+        "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p2"
+      },
       "4_3D1": 18159.04,
       "4_3D2": 18218.784,
       "4_3D3": 18319.261,

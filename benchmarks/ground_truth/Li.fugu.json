@@ -696,8 +696,8 @@
   {
    "id": "li6.transition_frequency.2s1_2-2p3_2.cog.li2020",
    "row": "li6.transition_frequency.2s1_2-2p3_2.cog.li2020",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "6Li",
@@ -707,8 +707,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "li6.transition_frequency.2s1_2-3s1_2.7li_plus_is.sanchez2009",
@@ -781,8 +782,8 @@
   {
    "id": "li6.transition_frequency.2s1_2-3s1_2.sanchez2009",
    "row": "li6.transition_frequency.2s1_2-3s1_2.sanchez2009",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "6Li",
@@ -792,8 +793,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "li6.transition_frequency.2s1_2_f1_2-2p1_2_f1_2.li2020",
@@ -2128,8 +2130,8 @@
   {
    "id": "li7.transition_frequency.2s1_2-2p3_2.cog.brown2013",
    "row": "li7.transition_frequency.2s1_2-2p3_2.cog.brown2013",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "7Li",
@@ -2139,8 +2141,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "li7.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009",
@@ -2196,8 +2199,8 @@
   {
    "id": "li7.transition_frequency.2s1_2-3s1_2.sanchez2009",
    "row": "li7.transition_frequency.2s1_2-3s1_2.sanchez2009",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "7Li",
@@ -2207,8 +2210,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   }
  ]
 }

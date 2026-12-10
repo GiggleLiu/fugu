@@ -19,10 +19,11 @@
     "source": "NIST / Steck"
   },
   "Ip_cm": {
-    "value": 50443.07,
-    "unit": "cm^-1",
-    "uncertainty": 0.001,
-    "source": "Peper et al., PRX 15, 011009 (2025) [arXiv:2406.01482]; Kuroda et al. [arXiv:2507.11487]"
+    "value": 50443.0676,
+    "uncertainty": 0.0012,
+    "source": "refs [21-29] of the data sheet (Kaja 2020, Lehec 2018, Chhetri, Aymar 1984, Camus 1980, Camus and Tomkins 1969, ...)",
+    "row": "yb171.ionization_energy.6s2_1s0.kroeze2025",
+    "unit": "cm^-1"
   },
   "R_mu_cm": {
     "value": 109736.963505493,
@@ -57,7 +58,12 @@
     "energy_scale": "eps_rmu",
     "low_n_levels_cm": {
       "6_1S0": 0.0,
-      "6_3P0": 17288.439,
+      "6_3P0": {
+        "value": 17288.488177740062,
+        "uncertainty": 4.66989733277413e-12,
+        "source": "Goti et al., Metrologia (2023), doi:10.1088/1681-7575/accbc5",
+        "row": "yb171.transition_frequency.6s2_1s0-6s6p_3p0.goti2023"
+      },
       "6_3P1": 17992.007,
       "6_3P2": 19710.388,
       "5_3D1": 24489.102,

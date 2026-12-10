@@ -271,12 +271,13 @@ fn e1_scoring_judges_yb_frequency_and_excludes_the_stored_dipole() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../benchmarks/ground_truth");
     let reference = read_json(&dir.join("Yb.json")).unwrap();
     let mut mapping = read_json(&dir.join("Yb.fugu.json")).unwrap();
-    let frequency = "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016";
+    let frequency = "yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016";
+    let catalog_input = "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016";
     let dipole = "yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999";
     mapping["mappings"]
         .as_array_mut()
         .unwrap()
-        .retain(|row| row["id"] == frequency || row["id"] == dipole);
+        .retain(|row| row["id"] == frequency || row["id"] == catalog_input || row["id"] == dipole);
     let cache = GroundTruthCache::create().unwrap();
     let mut calls = 0;
     let scores = score_all(&reference, &mapping, &mut |args| {
@@ -287,11 +288,24 @@ fn e1_scoring_judges_yb_frequency_and_excludes_the_stored_dipole() {
     assert_eq!(calls, 1);
     let score = |id| scores.iter().find(|row| row.id == id).unwrap();
     assert!(score(frequency).judge);
-    assert_eq!(score(frequency).status, Status::Fail);
+    assert_eq!(score(frequency).status, Status::Pass);
     assert_eq!(score(frequency).message, None);
+    assert!(!score(catalog_input).judge);
+    assert_eq!(score(catalog_input).status, Status::Info);
     assert!(!score(dipole).judge);
     assert_eq!(score(dipole).status, Status::Info);
     assert_eq!(score(dipole).message.as_deref(), Some("fugu returns a stored literature value"));
+}
+
+#[test]
+fn catalog_ritz_upper_range_survives_atom_show() {
+    let atom = GroundTruthCache::create()
+        .unwrap()
+        .run_fugu(&["atom".into(), "show".into(), "87Rb".into()])
+        .unwrap();
+    let series = &atom["quantum_defects"]["series_meta"]["S1/2"];
+    assert_eq!(series["n_min"], 19);
+    assert_eq!(series["n_max"], 65);
 }
 
 #[test]

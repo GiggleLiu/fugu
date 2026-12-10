@@ -128,27 +128,15 @@
   "cs133.quantum_defect.nd5_2.d4.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
   "cs133.quantum_defect.nd5_2.d4.shen2024": "The reference and catalog use different denominators for the Ritz expansion",
   "cs133.quantum_defect.nd5_2.d6.deiglmayr2016": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
-  "cs133.quantum_defect.nf5_2.d0.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
-  "cs133.quantum_defect.nf5_2.d0.bai2023": "The reference and catalog use different denominators for the Ritz expansion",
   "cs133.quantum_defect.nf5_2.d0.goy1982.via_bai2023": "Does the Ritz denominator use the full defect or only delta0?",
-  "cs133.quantum_defect.nf5_2.d0.shen2025": "The reference and catalog use different denominators for the Ritz expansion",
   "cs133.quantum_defect.nf5_2.d0.weber1987.via_shen2025": "Does the Ritz denominator use the full defect or only delta0?",
-  "cs133.quantum_defect.nf5_2.d2.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
-  "cs133.quantum_defect.nf5_2.d2.bai2023": "The reference and catalog use different denominators for the Ritz expansion",
   "cs133.quantum_defect.nf5_2.d2.goy1982.via_bai2023": "Does the Ritz denominator use the full defect or only delta0?",
-  "cs133.quantum_defect.nf5_2.d2.shen2025": "The reference and catalog use different denominators for the Ritz expansion",
-  "cs133.quantum_defect.nf5_2.d4.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
-  "cs133.quantum_defect.nf5_2.d4.shen2025": "The reference and catalog use different denominators for the Ritz expansion",
-  "cs133.quantum_defect.nf7_2.d0.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
-  "cs133.quantum_defect.nf7_2.d0.bai2023": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf5_2.d4.allinson2025": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
+  "cs133.quantum_defect.nf5_2.d4.shen2025": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
   "cs133.quantum_defect.nf7_2.d0.goy1982.via_bai2023": "Does the Ritz denominator use the full defect or only delta0?",
-  "cs133.quantum_defect.nf7_2.d0.shen2025": "The reference and catalog use different denominators for the Ritz expansion",
-  "cs133.quantum_defect.nf7_2.d2.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
-  "cs133.quantum_defect.nf7_2.d2.bai2023": "The reference and catalog use different denominators for the Ritz expansion",
   "cs133.quantum_defect.nf7_2.d2.goy1982.via_bai2023": "Does the Ritz denominator use the full defect or only delta0?",
-  "cs133.quantum_defect.nf7_2.d2.shen2025": "The reference and catalog use different denominators for the Ritz expansion",
-  "cs133.quantum_defect.nf7_2.d4.allinson2025": "The reference and catalog use different denominators for the Ritz expansion",
-  "cs133.quantum_defect.nf7_2.d4.shen2025": "The reference and catalog use different denominators for the Ritz expansion",
+  "cs133.quantum_defect.nf7_2.d4.allinson2025": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
+  "cs133.quantum_defect.nf7_2.d4.shen2025": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
   "cs133.quantum_defect.ng7_2.d0.allinson2025": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
   "cs133.quantum_defect.ng7_2.d2.allinson2025": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
   "cs133.quantum_defect.ng7_2.d4.allinson2025": "Does the catalog supply this Ritz coefficient for the stated fine-structure series?",
@@ -2259,8 +2247,8 @@
   {
    "id": "cs133.ionization_energy.6s_2s1_2.deiglmayr2016",
    "row": "cs133.ionization_energy.6s_2s1_2.deiglmayr2016",
-   "class": "ionization_energy",
-   "basis": "embedded catalog input",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "atom",
     "show",
@@ -2269,8 +2257,9 @@
    "value": "Ip_cm.value",
    "sigma": "Ip_cm.uncertainty",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "cs133.lifetime.5d_2d5_2.bouchiat1992_pucher",
@@ -3374,6 +3363,190 @@
     "133Cs"
    ],
    "value": "quantum_defects.series.D5/2.2",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.quantum_defect.nf5_2.d0.allinson2025",
+   "row": "cs133.quantum_defect.nf5_2.d0.allinson2025",
+   "class": "ritz_coefficient",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.F5/2.0",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.quantum_defect.nf5_2.d0.bai2023",
+   "row": "cs133.quantum_defect.nf5_2.d0.bai2023",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.F5/2.0",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "cs133.quantum_defect.nf5_2.d0.shen2025",
+   "row": "cs133.quantum_defect.nf5_2.d0.shen2025",
+   "class": "ritz_coefficient",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.F5/2.0",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.quantum_defect.nf5_2.d2.allinson2025",
+   "row": "cs133.quantum_defect.nf5_2.d2.allinson2025",
+   "class": "ritz_coefficient",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.F5/2.1",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.quantum_defect.nf5_2.d2.bai2023",
+   "row": "cs133.quantum_defect.nf5_2.d2.bai2023",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.F5/2.1",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "cs133.quantum_defect.nf5_2.d2.shen2025",
+   "row": "cs133.quantum_defect.nf5_2.d2.shen2025",
+   "class": "ritz_coefficient",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.F5/2.1",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.quantum_defect.nf7_2.d0.allinson2025",
+   "row": "cs133.quantum_defect.nf7_2.d0.allinson2025",
+   "class": "ritz_coefficient",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.F7/2.0",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.quantum_defect.nf7_2.d0.bai2023",
+   "row": "cs133.quantum_defect.nf7_2.d0.bai2023",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.F7/2.0",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "cs133.quantum_defect.nf7_2.d0.shen2025",
+   "row": "cs133.quantum_defect.nf7_2.d0.shen2025",
+   "class": "ritz_coefficient",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.F7/2.0",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.quantum_defect.nf7_2.d2.allinson2025",
+   "row": "cs133.quantum_defect.nf7_2.d2.allinson2025",
+   "class": "ritz_coefficient",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.F7/2.1",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.quantum_defect.nf7_2.d2.bai2023",
+   "row": "cs133.quantum_defect.nf7_2.d2.bai2023",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.F7/2.1",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "cs133.quantum_defect.nf7_2.d2.shen2025",
+   "row": "cs133.quantum_defect.nf7_2.d2.shen2025",
+   "class": "ritz_coefficient",
+   "basis": "embedded catalog input",
+   "cmd": [
+    "atom",
+    "show",
+    "133Cs"
+   ],
+   "value": "quantum_defects.series.F7/2.1",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -5514,8 +5687,8 @@
   {
    "id": "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.gerginov2006",
    "row": "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.gerginov2006",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "133Cs",
@@ -5525,8 +5698,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.udem1999",
@@ -5548,8 +5722,8 @@
   {
    "id": "cs133.transition_frequency.6s_2s1_2-6p_2p3_2.udem2000",
    "row": "cs133.transition_frequency.6s_2s1_2-6p_2p3_2.udem2000",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "133Cs",
@@ -5559,8 +5733,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "cs133.transition_frequency.6s_f3-6p1_2_f3.gerginov2006",

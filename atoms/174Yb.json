@@ -52,13 +52,23 @@
     "energy_scale": "eps_rmu",
     "low_n_levels_cm": {
       "6_1S0": 0.0,
-      "6_3P0": 17288.439,
+      "6_3P0": {
+        "value": 17288.427759887738,
+        "uncertainty": 3.002076856783369e-11,
+        "source": "Poli et al., Phys. Rev. A 77, 050501(R) (2008)",
+        "row": "yb174.transition_frequency.6s2_1s0-6s6p_3p0.poli2008.ono2022"
+      },
       "6_3P1": 17992.007,
       "6_3P2": 19710.388,
       "5_3D1": 24489.102,
       "5_3D2": 24751.948,
       "5_3D3": 25270.902,
-      "6_1P1": 25068.222,
+      "6_1P1": {
+        "value": 25068.22681609956,
+        "uncertainty": 1.1007615141539018e-05,
+        "source": "Kleinert et al., Phys. Rev. A 94, 052511 (2016)",
+        "row": "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016"
+      },
       "5_1D2": 27677.665,
       "7_3S1": 32694.692,
       "7_1S0": 34350.65

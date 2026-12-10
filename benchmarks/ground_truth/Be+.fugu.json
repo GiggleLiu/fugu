@@ -497,8 +497,8 @@
   {
    "id": "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
    "row": "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "9Be+",
@@ -508,8 +508,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",

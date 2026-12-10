@@ -42,6 +42,9 @@ def validate_record(rec: dict) -> None:
             raise ValueError(
                 f"{sp}: series_meta keys {sorted(meta)} != series keys {sorted(series)}"
             )
+        for skey, coefficients in series.items():
+            if not isinstance(coefficients, list) or not coefficients:
+                raise ValueError(f"{sp} {skey}: expected a nonempty Ritz coefficient list")
         for skey, sm in meta.items():
             src = sm.get("source")
             if src not in VALID_SERIES_SOURCES:

@@ -333,6 +333,20 @@ The test requires both lists to match the live results. When a fix makes a row p
 its ID by hand. Also remove IDs whose scores become informational. Add an ID only with a
 reviewer's agreement.
 
+The catalog energy build records its inputs in `atoms/sources/energy_provenance.json`.
+The mapper scores each cited input and explicitly identified quotations of
+anchor measurements as `catalog_input` for information only. It also excludes level and frequency rows of
+the same paper, isotope, and series when catalog coefficient provenance names
+that paper or the MQDT fit-source table identifies the rows. Porting an ionization
+energy gives no series-level exclusion. Handwritten mappings recover their original\nclassification and judging fields when a port is reverted.
+Paper matching uses the source identifier without its version suffix, or the primary
+citation for a quoted measurement.
+
+For catalog ports, the regression gate uses independent database rows and tests
+with stated measurement tolerances. A test that pins a previous fugu residual
+can refresh the pin when the absolute residual stays the same or decreases.
+Keep the existing tolerance width and record both residuals in the port report.
+
 `make ground-truth` validates the frozen database and regenerates `<El>.scorecard.md` and
 `<El>.scores.json` in this directory for each scored element. It also writes [SUMMARY.md](SUMMARY.md)
 with one table across all elements and one per element. The measured count includes database

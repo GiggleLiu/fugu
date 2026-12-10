@@ -100,8 +100,8 @@
   {
    "id": "mg24+.transition_frequency.3s1_2-3p3_2.batteiger2009",
    "row": "mg24+.transition_frequency.3s1_2-3p3_2.batteiger2009",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row quotes the measurement used by the catalog",
    "cmd": [
     "transition",
     "24Mg+",
@@ -111,8 +111,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row quotes the measurement used by the catalog"
   },
   {
    "id": "mg24+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009",
@@ -134,8 +135,8 @@
   {
    "id": "mg24+.transition_frequency.3s1_2-3p3_2.herrmann2009",
    "row": "mg24+.transition_frequency.3s1_2-3p3_2.herrmann2009",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "24Mg+",
@@ -145,8 +146,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "mg24+.transition_frequency.3s1_2-3p3_2.pickering.via_batteiger2009",

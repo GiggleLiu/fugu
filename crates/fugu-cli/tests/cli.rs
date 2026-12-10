@@ -118,13 +118,26 @@ fn divalent_e1_json_preserves_rydberg_transition() {
             "basis": "MQDT level quadrature + channel-weighted E1 dipole (5%)"
         }
     }"#).unwrap();
-    let mut output = run_json(&["transition", "88Sr", "40_3S1", "41_3P0"]);
-    let fields = output.as_object_mut().unwrap();
-    assert_eq!(fields.remove("e1_source").unwrap(), "coulomb");
-    assert!(fields.remove("e1_note").is_some());
-    assert_eq!(fields.remove("stored_literature").unwrap(), false);
-    assert_eq!(fields.remove("stored_literature_fields").unwrap(), serde_json::json!([]));
-    assert_eq!(output, before);
+    let command = ["transition", "88Sr", "40_3S1", "41_3P0"];
+    let frozen_atom =
+        concat!(env!("CARGO_MANIFEST_DIR"), "/../fugu/tests/fixtures/sr-e1-c5ca1ef.json");
+    let mut frozen_command = vec!["--atom-file", frozen_atom];
+    frozen_command.extend(command);
+
+    let mut frozen = run_json(&frozen_command);
+    let mut live = run_json(&command);
+    for output in [&mut frozen, &mut live] {
+        let fields = output.as_object_mut().unwrap();
+        assert_eq!(fields.remove("e1_source").unwrap(), "coulomb");
+        assert!(fields.remove("e1_note").is_some());
+        assert_eq!(fields.remove("stored_literature").unwrap(), false);
+        assert_eq!(fields.remove("stored_literature_fields").unwrap(), serde_json::json!([]));
+    }
+    // An external atom file has no isotope-shift fit. Check the live diagnostic separately.
+    assert_eq!(frozen["isotope_shift_reason"], "no isotope-shift fit for this electronic model");
+    assert_eq!(live["isotope_shift_reason"], before["isotope_shift_reason"]);
+    frozen["isotope_shift_reason"] = live["isotope_shift_reason"].take();
+    assert_eq!(frozen, before);
 }
 
 #[test]

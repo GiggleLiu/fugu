@@ -20,9 +20,10 @@
   },
   "Ip_cm": {
     "value": 35009.813971,
-    "unit": "cm^-1",
-    "uncertainty": 2.2e-06,
-    "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]"
+    "uncertainty": 2.22e-06,
+    "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+    "row": "k39.ionization_energy.4s1_2.peper2019",
+    "unit": "cm^-1"
   },
   "R_mu_cm": {
     "value": 109735.7706620612,
@@ -154,26 +155,34 @@
         35009.813971,
         "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]"
       ],
-      "4P1/2": [
-        22024.628247,
-        "NIST ASD"
-      ],
-      "4P3/2": [
-        21966.917944,
-        "NIST ASD"
-      ],
+      "4P1/2": {
+        "value": 22024.62877611428,
+        "uncertainty": 3.034044629775592e-06,
+        "source": "S. Falke, E. Tiemann, C. Lisdat, H. Schnatz, G. Grosche, Phys. Rev. A 74, 032503 (2006)",
+        "row": "k39.transition_frequency.4s1_2-4p1_2.tiecke"
+      },
+      "4P3/2": {
+        "value": 21966.918474600003,
+        "uncertainty": 4.487582868315637e-06,
+        "source": "S. Falke, E. Tiemann, C. Lisdat, H. Schnatz, G. Grosche, Phys. Rev. A 74, 032503 (2006)",
+        "row": "k39.level_energy.4p3_2.falke2006"
+      },
       "5S1/2": [
         13983.262971,
         "NIST ASD"
       ],
-      "5P1/2": [
-        10308.431971,
-        "NIST ASD"
-      ],
-      "5P3/2": [
-        10289.674971,
-        "NIST ASD"
-      ],
+      "5P1/2": {
+        "value": 10308.431971000002,
+        "uncertainty": 0.0050000004928399755,
+        "source": "I. Johansson and N. Svendenius, Phys. Scr. 5, 129 (1972)",
+        "row": "k39.level_energy.5p1_2.johansson1972"
+      },
+      "5P3/2": {
+        "value": 10289.674971000004,
+        "uncertainty": 0.0050000004928399755,
+        "source": "I. Johansson and N. Svendenius, Phys. Scr. 5, 129 (1972)",
+        "row": "k39.level_energy.5p3_2.johansson1972"
+      },
       "3D3/2": [
         13472.825971,
         "NIST ASD"
