@@ -110,6 +110,7 @@ pub struct DivalentAtom {
     /// in data-free builds (`--no-default-features`) or when constructed via [`Self::new_data_free`].
     pub allow_embedded_tables: bool,
     single_ladders: BTreeMap<(usize, usize, i32), BTreeMap<usize, DivalentLevel>>,
+    s0_fano_model: Option<crate::hyperfine_mqdt::FanoMqdtSpec>,
     s0_singlet: BTreeMap<usize, DivalentLevel>,
     d2_singlet: BTreeMap<usize, DivalentLevel>,
     d2_triplet: BTreeMap<usize, DivalentLevel>,
@@ -119,6 +120,33 @@ pub struct DivalentAtom {
     f3_triplet: BTreeMap<usize, DivalentLevel>,
     g4_plus: BTreeMap<usize, DivalentLevel>,
     g4_minus: BTreeMap<usize, DivalentLevel>,
+}
+
+/// Build a `1S0` `DivalentLevel` from a solved 6-channel Fano MQDT root.
+fn fano_s0_level_from_root(
+    ip_cm: f64,
+    e_ref_cm: f64,
+    n: usize,
+    a_s0: f64,
+    lv: &crate::hyperfine_mqdt::HyperfineMqdtLevel,
+) -> DivalentLevel {
+    let eb_cm = e_ref_cm - lv.energy_cm;
+    let closed: Vec<f64> = lv.channel_amps.iter().skip(1).map(|a| a * a).collect();
+    DivalentLevel {
+        n,
+        l: 0,
+        s: 0,
+        j: 0.0,
+        energy_cm: ip_cm - eb_cm,
+        binding_energy_cm: eb_cm,
+        nu: lv.nu,
+        quantum_defect: (n as f64) - lv.nu,
+        open_channel_fraction: a_s0 * a_s0,
+        closed_channel_fractions: closed,
+        ls_singlet_amp: a_s0,
+        ls_triplet_amp: 0.0,
+        lande_gj: 0.0,
+    }
 }
 
 /// Solve single-channel Rydberg-Ritz equation `nu = n - (mu_int + mu0 + mu2/nu^2 + mu4/nu^4)`
@@ -182,6 +210,7 @@ impl DivalentAtom {
         // For Yb (Z = 70), enrich 6sns 1S0 (Peper 2025 Table S1 6-channel model) and coupled
         // 1P1/3P1, 1D2/3D2, 1F3/3F3, and jj-coupled +-G4 with Peper 2025 (Tables S1-S3) and
         // Kuroda 2025 (Tables S6-S8) Fano MQDT channel vectors.
+        let mut s0_fano_model: Option<crate::hyperfine_mqdt::FanoMqdtSpec> = None;
         let mut s0_singlet = BTreeMap::new();
         let mut p1_singlet = BTreeMap::new();
         let mut p1_triplet = BTreeMap::new();
@@ -202,23 +231,7 @@ impl DivalentAtom {
                     if n_est < 16 {
                         continue;
                     }
-                    let eb_cm = s0_model.e_ref_cm - lv.energy_cm;
-                    let closed: Vec<f64> = lv.channel_amps.iter().skip(1).map(|a| a * a).collect();
-                    let dl = DivalentLevel {
-                        n: n_est,
-                        l: 0,
-                        s: 0,
-                        j: 0.0,
-                        energy_cm: ip - eb_cm,
-                        binding_energy_cm: eb_cm,
-                        nu: lv.nu,
-                        quantum_defect: (n_est as f64) - lv.nu,
-                        open_channel_fraction: zo2,
-                        closed_channel_fractions: closed,
-                        ls_singlet_amp: a_s0,
-                        ls_triplet_amp: 0.0,
-                        lande_gj: 0.0,
-                    };
+                    let dl = fano_s0_level_from_root(ip, s0_model.e_ref_cm, n_est, a_s0, &lv);
                     // If a perturber falls in the same integer-n bin, keep the root with larger open fraction.
                     let replace = s0_singlet
                         .get(&n_est)
@@ -227,6 +240,7 @@ impl DivalentAtom {
                         s0_singlet.insert(n_est, dl);
                     }
                 }
+                s0_fano_model = Some(s0_model);
             }
             if let Some(p1_model) = build_yb174_fano_model(rmu, 1, 0, 1.0) {
                 let p1_roots = p1_model.solve_range(&data.species, 12.0, 78.0, 0.005);
@@ -427,6 +441,7 @@ impl DivalentAtom {
             data,
             allow_embedded_tables,
             single_ladders,
+            s0_fano_model,
             s0_singlet,
             d2_singlet,
             d2_triplet,
@@ -441,13 +456,13 @@ impl DivalentAtom {
 
     /// Predict a divalent bound level `(n, l, s, j)` with exact channel-mixing amplitudes and Lande `g_J`.
     pub fn level(&self, n: usize, l: usize, s: usize, j: f64) -> Result<DivalentLevel> {
-        // Check 6-channel 174Yb 6sns 1S0 (Peper 2025 Table S1) first
+        // Check cached 6-channel Fano 1S0 model first (falling back to local window solve above n=86).
         if l == 0 && s == 0 && j.abs() < 1.0e-6 {
             if let Some(lv) = self.s0_singlet.get(&n) {
                 return Ok(lv.clone());
             }
-            if self.allow_embedded_tables && self.data.atomic_number() == 70 && n >= 16 {
-                if let Some(s0_model) = build_yb174_fano_model(self.data.r_mu_cm.value, 0, 0, 0.0) {
+            if n >= 16 {
+                if let Some(s0_model) = self.s0_fano_model.as_ref() {
                     let nu_est = (n as f64) - 4.275;
                     let roots = s0_model.solve_range(
                         &self.data.species,
@@ -455,10 +470,10 @@ impl DivalentAtom {
                         nu_est + 0.45,
                         0.005,
                     );
-                    if let Some((zo2, a_s0, lv)) = roots
+                    if let Some((_, a_s0, lv)) = roots
                         .into_iter()
                         .map(|lv| {
-                            let a_s0 = project_fano_alpha(&s0_model, &lv.channel_amps, 0);
+                            let a_s0 = project_fano_alpha(s0_model, &lv.channel_amps, 0);
                             (a_s0 * a_s0, a_s0, lv)
                         })
                         .filter(|(zo2, _, lv)| {
@@ -466,24 +481,13 @@ impl DivalentAtom {
                         })
                         .max_by(|a, b| a.0.total_cmp(&b.0))
                     {
-                        let eb_cm = s0_model.e_ref_cm - lv.energy_cm;
-                        let closed: Vec<f64> =
-                            lv.channel_amps.iter().skip(1).map(|a| a * a).collect();
-                        return Ok(DivalentLevel {
+                        return Ok(fano_s0_level_from_root(
+                            self.data.ip_cm.value,
+                            s0_model.e_ref_cm,
                             n,
-                            l: 0,
-                            s: 0,
-                            j: 0.0,
-                            energy_cm: self.data.ip_cm.value - eb_cm,
-                            binding_energy_cm: eb_cm,
-                            nu: lv.nu,
-                            quantum_defect: (n as f64) - lv.nu,
-                            open_channel_fraction: zo2,
-                            closed_channel_fractions: closed,
-                            ls_singlet_amp: a_s0,
-                            ls_triplet_amp: 0.0,
-                            lande_gj: 0.0,
-                        });
+                            a_s0,
+                            &lv,
+                        ));
                     }
                 }
             }
@@ -572,26 +576,11 @@ impl DivalentAtom {
         }
         // High-L spectroscopic models & core-polarization fallback for l >= 3
         if l >= 3 && n > l {
-            let z = self.data.atomic_number();
             let ji = j.round() as usize;
-            // Exact Kuroda 2025 Table S1 single-channel models for 174Yb (3F2, 3F4, 3G3, 3G5)
-            // and ARC 3.0 / Sansonetti-Nave Rydberg-Ritz defects for Sr (3F2, 3F3, 3F4).
-            let rr_spec: Option<(f64, &[f64])> = match (z, l, s, ji) {
-                (70, 3, 1, 2) => Some((1.0, &[0.0718252326, -1.00091963, -106.291066])),
-                (70, 3, 0, 3) => Some((1.0, &[0.276158949, -12.7258012])),
-                (70, 3, 1, 3) => Some((1.0, &[0.0715123712, -0.768462937])),
-                (70, 3, 1, 4) => Some((1.0, &[0.0839027969, -2.91009023])),
-                (70, 4, 1, 3) => Some((0.0, &[0.0260964574, -0.14139526])),
-                (70, 4, 0, 4) => Some((0.0, &[0.0262659964, -0.148808463])),
-                (70, 4, 1, 4) => Some((0.0, &[0.0254568575, -0.134219071])),
-                (70, 4, 1, 5) => Some((0.0, &[0.02529201, -0.11588052])),
-                (38, 3, 1, 2) => Some((0.0, &[0.120, -2.2, 100.0])),
-                (38, 3, 1, 3) => Some((0.0, &[0.119, -2.0, 100.0])),
-                (38, 3, 1, 4) => Some((0.0, &[0.120, -2.4, 120.0])),
-                _ => None,
-            };
-            let (nu, mu) = if let Some((mu_int, poly)) = rr_spec {
-                solve_single_channel_rydberg_ritz(n, mu_int, poly)
+            let series_key = format!("{}{}{}", 2 * s + 1, l_letter(l), ji);
+            let rr_spec = self.data.mqdt.as_ref().and_then(|m| m.high_l_ritz.get(&series_key));
+            let (nu, mu) = if let Some(spec) = rr_spec {
+                solve_single_channel_rydberg_ritz(n, spec.mu_int, &spec.poly)
             } else {
                 // Non-penetrating Bockasten / Freeman-Kleppner core polarization + hydrogenic FS
                 let ad = self.data.alpha_d_core_au.value;
@@ -701,25 +690,8 @@ impl DivalentAtom {
         #[cfg(feature = "embedded-data")]
         {
             let (a, b) = if lv1.energy_cm <= lv2.energy_cm { (lv1, lv2) } else { (lv2, lv1) };
-            let z = self.data.atomic_number();
-            match (z, a.n, a.l, a.s, a.j.round() as i32, b.n, b.l, b.s, b.j.round() as i32) {
-                // 24Mg: Porsev et al., PRA 64, 012508 (2001) & NIST ASD (285 nm 1P1, 457 nm 3P1)
-                (12, 3, 0, 0, 0, 3, 1, 0, 1) => Some(4.12),
-                (12, 3, 0, 0, 0, 3, 1, 1, 1) => Some(0.00561),
-                // 40Ca: Safronova / NIST ASD (423 nm 1P1, 657 nm 3P1)
-                (20, 4, 0, 0, 0, 4, 1, 0, 1) => Some(4.94),
-                (20, 4, 0, 0, 0, 4, 1, 1, 1) => Some(0.0315),
-                // 88Sr / 87Sr: Safronova et al., PRA 87, 012509 (2013)
-                (38, 5, 0, 0, 0, 5, 1, 0, 1) => Some(5.248),
-                (38, 5, 0, 0, 0, 5, 1, 1, 1) => Some(0.158),
-                // 138Ba: NIST ASD / Safronova (554 nm 1P1, 791 nm 3P1)
-                (56, 6, 0, 0, 0, 6, 1, 0, 1) => Some(5.47),
-                (56, 6, 0, 0, 0, 6, 1, 1, 1) => Some(0.517),
-                // 174Yb / 171Yb: Beloy (2012) / Porsev et al.
-                (70, 6, 0, 0, 0, 6, 1, 0, 1) => Some(4.148),
-                (70, 6, 0, 0, 0, 6, 1, 1, 1) => Some(0.544),
-                _ => None,
-            }
+            let key = format!("{}-{}", a.display_label(), b.display_label());
+            self.data.mqdt.as_ref().and_then(|m| m.low_n_e1_au.get(&key).copied())
         }
     }
 
@@ -757,13 +729,7 @@ impl DivalentAtom {
 
     /// Ground valence principal quantum number (`3` for Mg, `4` for Ca, `5` for Sr, `6` for Ba/Yb).
     pub fn ground_n(&self) -> usize {
-        match self.data.atomic_number() {
-            12 => 3,
-            20 => 4,
-            38 => 5,
-            56 | 70 => 6,
-            _ => self.data.n_base(0),
-        }
+        self.data.ground_valence_n()
     }
 
     /// Compute broad (`1S0 -> 1P1`) and narrow-line intercombination (`1S0 -> 3P1`) MOT
@@ -941,7 +907,7 @@ impl DivalentAtom {
         let e0 = lv0.energy_au();
         let pref_a = 4.0 / (3.0 * C_AU.powi(3) * (2.0 * j0 + 1.0) * TIME_AU_S);
 
-        let n_base_min = if self.data.atomic_number() == 70 { 5usize } else { 4usize };
+        let n_base_min = self.ground_n().saturating_sub(1);
         let n_max = n0 + 18;
         let mut rate_rad = 0.0;
         let mut rate_bbr = 0.0;
@@ -2648,103 +2614,78 @@ impl DivalentAtom {
         }
         #[cfg(feature = "embedded-data")]
         {
+            let tbl = self
+                .data
+                .mqdt
+                .as_ref()
+                .and_then(|m| m.clock_polarizability.as_ref())
+                .ok_or_else(|| {
+                    anyhow::anyhow!(
+                        "clock polarizability table not available in catalog for {}; pass --ab-initio-ci for first-principles two-electron CI+RPA",
+                        self.data.species
+                    )
+                })?;
             let h_cm = self.data.hartree_mu_cm();
             let w_cm = if wavelength_nm <= 0.0 { 0.0 } else { 1.0e7 / wavelength_nm };
             let w = w_cm / h_cm;
-            if self.data.atomic_number() == 38 {
-                let e_3p0 = 14317.507;
-                let mut a_1s0 = 5.29 + 4.60 / (1.0 - (w_cm / 46500.0).powi(2));
-                for (dw, d) in
-                    [(21698.452, 5.248), (14504.334, 0.158), (34098.404, 0.281), (41172.054, 0.517)]
-                {
-                    let wt = dw / h_cm;
-                    a_1s0 += (2.0 / 3.0) * d * d * wt / (wt * wt - w * w);
-                }
-                let mut a_3p0 = 5.55 + 29.1 / (1.0 - (w_cm / 32120.0).powi(2));
-                for (dw, d) in [
-                    (18159.040 - e_3p0, 2.675),
-                    (29038.773 - e_3p0, 1.962),
-                    (35006.908 - e_3p0, 2.450),
-                    (35400.105 - e_3p0, 2.605),
-                    (37424.713 - e_3p0, 0.516),
-                    (39685.830 - e_3p0, 1.161),
-                ] {
-                    let wt = dw / h_cm;
-                    a_3p0 += (2.0 / 3.0) * d * d * wt / (wt * wt - w * w);
-                }
-                Ok((a_1s0, a_3p0))
-            } else if self.data.atomic_number() == 70 {
-                let e_3p0 = 17288.439;
-                let mut a_1s0 = 6.0 + 9.4 / (1.0 - (w / 0.20).powi(2));
-                for (wi, a0) in
-                    [(0.081978, 2.4), (0.114219, 100.4), (0.131482, 21.1), (0.1735, 1.6)]
-                {
-                    a_1s0 += a0 * wi * wi / (wi * wi - w * w);
-                }
-                let mut a_3p0 = 6.2 + 28.060 / (1.0 - (w_cm / 33500.0).powi(2));
-                for (dw, d) in [
-                    (24489.102 - e_3p0, 2.83),
-                    (32694.692 - e_3p0, 1.96),
-                    (39808.720 - e_3p0, 2.25),
-                    (43805.420 - e_3p0, 2.06),
-                    (41615.040 - e_3p0, 0.50),
-                ] {
-                    let wt = dw / h_cm;
-                    a_3p0 += (2.0 / 3.0) * d * d * wt / (wt * wt - w * w);
-                }
-                Ok((a_1s0, a_3p0))
+
+            let s0_tail_ratio = if let Some(pole_cm) = tbl.s0_tail_pole_cm {
+                w_cm / pole_cm
+            } else if let Some(pole_au) = tbl.s0_tail_pole_au {
+                w / pole_au
             } else {
-                bail!(
-                    "clock polarizability tables are only available for Sr (Z=38) and Yb (Z=70); got {}",
-                    self.data.species
-                )
+                0.0
+            };
+            let mut a_1s0 = tbl.s0_core_au + tbl.s0_tail_au / (1.0 - s0_tail_ratio.powi(2));
+            for &[dw_cm, d] in &tbl.s0_lines_cm_d {
+                let wt = dw_cm / h_cm;
+                a_1s0 += (2.0 / 3.0) * d * d * wt / (wt * wt - w * w);
             }
+            for &[wi, a0] in &tbl.s0_lines_au_a0 {
+                a_1s0 += a0 * wi * wi / (wi * wi - w * w);
+            }
+
+            let mut a_3p0 =
+                tbl.p0_core_au + tbl.p0_tail_au / (1.0 - (w_cm / tbl.p0_tail_pole_cm).powi(2));
+            for &[e_upper_cm, d] in &tbl.p0_lines_upper_cm_d {
+                let wt = (e_upper_cm - tbl.e_3p0_cm) / h_cm;
+                a_3p0 += (2.0 / 3.0) * d * d * wt / (wt * wt - w * w);
+            }
+            Ok((a_1s0, a_3p0))
         }
     }
 
-    /// Compute clock magic wavelength in nm for `1S0 - 3P0` (`Sr` / `Yb`) using published
-    /// Safronova 2013 / Beloy 2012 CI+all-order dipole sums (transparently labeled
-    /// `InputMode::PublishedReference`; disabled in data-free builds).
-    pub fn clock_magic_wavelength_nm(&self) -> Result<(f64, &'static str)> {
+    /// Compute clock magic wavelength in nm for `1S0 - 3P0` using catalogued published
+    /// CI+all-order dipole sums (transparently labeled `InputMode::PublishedReference`;
+    /// disabled in data-free builds).
+    pub fn clock_magic_wavelength_nm(&self) -> Result<(f64, &str)> {
         if !self.allow_embedded_tables {
             bail!(
                 "published clock magic tables are disabled in data-free mode for {}; pass --ab-initio-ci or run `fugu dcb --divalent-clock`",
                 self.data.species
             );
         }
-        if self.data.atomic_number() == 38 {
-            let w_magic = brentq(
-                |w_cm| {
-                    let (a1, a3) = self.dynamic_polarizability_clock_au(1.0e7 / w_cm).unwrap();
-                    a1 - a3
-                },
-                10000.0,
-                14500.0,
-                1.0e-10,
-            );
-            Ok((
-                1.0e7 / w_magic,
-                "Safronova et al., PRA 87, 012509 (2013) tabulated CI+all-order dipole sums",
-            ))
-        } else if self.data.atomic_number() == 70 {
-            let w_magic = brentq(
-                |w_cm| {
-                    let (a1, a3) = self.dynamic_polarizability_clock_au(1.0e7 / w_cm).unwrap();
-                    a1 - a3
-                },
-                10500.0,
-                15000.0,
-                1.0e-10,
-            );
-            Ok((
-                1.0e7 / w_magic,
-                "Beloy (2012) & Safronova et al. (2012) tabulated CI+all-order dipole sums",
-            ))
-        } else {
-            bail!(
-                "clock magic polarizability tables are only available for Sr (Z=38) and Yb (Z=70); pass --ab-initio-ci for first-principles two-electron CI+RPA across Mg, Ca, Sr, Ba, Yb, or any Z"
-            )
-        }
+        let tbl = self
+            .data
+            .mqdt
+            .as_ref()
+            .and_then(|m| m.clock_polarizability.as_ref())
+            .ok_or_else(|| {
+                anyhow::anyhow!(
+                    "clock magic polarizability table not available for {}; pass --ab-initio-ci for first-principles two-electron CI+RPA across Mg, Ca, Sr, Ba, Yb, or any Z",
+                    self.data.species
+                )
+            })?;
+        let w_magic = brentq(
+            |w_cm| {
+                let (a1, a3) = self.dynamic_polarizability_clock_au(1.0e7 / w_cm).unwrap();
+                a1 - a3
+            },
+            tbl.magic_bracket_cm[0],
+            tbl.magic_bracket_cm[1],
+            1.0e-10,
+        );
+        Ok((1.0e7 / w_magic, tbl.source.as_str()))
     }
 
     /// Explicit provenance record for the tabulated clock-magic reproduction path.

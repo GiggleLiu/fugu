@@ -2554,7 +2554,11 @@
             ]
           }
         },
-        "coupled_d2": null
+        "coupled_d2": null,
+        "low_n_e1_au": {
+          "3_1S0-3_1P1": 4.12,
+          "3_1S0-3_3P1": 0.00561
+        }
       }
     },
     {
@@ -2974,7 +2978,11 @@
             ]
           }
         },
-        "coupled_d2": null
+        "coupled_d2": null,
+        "low_n_e1_au": {
+          "4_1S0-4_1P1": 4.94,
+          "4_1S0-4_3P1": 0.0315
+        }
       }
     },
     {
@@ -3635,7 +3643,102 @@
               18,
               45479.87947
             ]
+          ],
+          "fit_n_range": [
+            10,
+            36
           ]
+        },
+        "high_l_ritz": {
+          "3F2": {
+            "mu_int": 0.0,
+            "poly": [
+              0.12,
+              -2.2,
+              100.0
+            ],
+            "source": "ARC 3.0 / Sansonetti-Nave"
+          },
+          "3F3": {
+            "mu_int": 0.0,
+            "poly": [
+              0.119,
+              -2.0,
+              100.0
+            ],
+            "source": "ARC 3.0 / Sansonetti-Nave"
+          },
+          "3F4": {
+            "mu_int": 0.0,
+            "poly": [
+              0.12,
+              -2.4,
+              120.0
+            ],
+            "source": "ARC 3.0 / Sansonetti-Nave"
+          }
+        },
+        "clock_polarizability": {
+          "source": "Safronova et al., PRA 87, 012509 (2013) tabulated CI+all-order dipole sums",
+          "e_3p0_cm": 14317.507,
+          "s0_core_au": 5.29,
+          "s0_tail_au": 4.6,
+          "s0_tail_pole_cm": 46500.0,
+          "s0_lines_cm_d": [
+            [
+              21698.452,
+              5.248
+            ],
+            [
+              14504.334,
+              0.158
+            ],
+            [
+              34098.404,
+              0.281
+            ],
+            [
+              41172.054,
+              0.517
+            ]
+          ],
+          "p0_core_au": 5.55,
+          "p0_tail_au": 29.1,
+          "p0_tail_pole_cm": 32120.0,
+          "p0_lines_upper_cm_d": [
+            [
+              18159.04,
+              2.675
+            ],
+            [
+              29038.773,
+              1.962
+            ],
+            [
+              35006.908,
+              2.45
+            ],
+            [
+              35400.105,
+              2.605
+            ],
+            [
+              37424.713,
+              0.516
+            ],
+            [
+              39685.83,
+              1.161
+            ]
+          ],
+          "magic_bracket_cm": [
+            10000.0,
+            14500.0
+          ]
+        },
+        "low_n_e1_au": {
+          "5_1S0-5_1P1": 5.248,
+          "5_1S0-5_3P1": 0.158
         }
       },
       "z_net": 1
@@ -4298,7 +4401,102 @@
               18,
               45479.87947
             ]
+          ],
+          "fit_n_range": [
+            10,
+            36
           ]
+        },
+        "high_l_ritz": {
+          "3F2": {
+            "mu_int": 0.0,
+            "poly": [
+              0.12,
+              -2.2,
+              100.0
+            ],
+            "source": "ARC 3.0 / Sansonetti-Nave"
+          },
+          "3F3": {
+            "mu_int": 0.0,
+            "poly": [
+              0.119,
+              -2.0,
+              100.0
+            ],
+            "source": "ARC 3.0 / Sansonetti-Nave"
+          },
+          "3F4": {
+            "mu_int": 0.0,
+            "poly": [
+              0.12,
+              -2.4,
+              120.0
+            ],
+            "source": "ARC 3.0 / Sansonetti-Nave"
+          }
+        },
+        "clock_polarizability": {
+          "source": "Safronova et al., PRA 87, 012509 (2013) tabulated CI+all-order dipole sums",
+          "e_3p0_cm": 14317.507,
+          "s0_core_au": 5.29,
+          "s0_tail_au": 4.6,
+          "s0_tail_pole_cm": 46500.0,
+          "s0_lines_cm_d": [
+            [
+              21698.452,
+              5.248
+            ],
+            [
+              14504.334,
+              0.158
+            ],
+            [
+              34098.404,
+              0.281
+            ],
+            [
+              41172.054,
+              0.517
+            ]
+          ],
+          "p0_core_au": 5.55,
+          "p0_tail_au": 29.1,
+          "p0_tail_pole_cm": 32120.0,
+          "p0_lines_upper_cm_d": [
+            [
+              18159.04,
+              2.675
+            ],
+            [
+              29038.773,
+              1.962
+            ],
+            [
+              35006.908,
+              2.45
+            ],
+            [
+              35400.105,
+              2.605
+            ],
+            [
+              37424.713,
+              0.516
+            ],
+            [
+              39685.83,
+              1.161
+            ]
+          ],
+          "magic_bracket_cm": [
+            10000.0,
+            14500.0
+          ]
+        },
+        "low_n_e1_au": {
+          "5_1S0-5_1P1": 5.248,
+          "5_1S0-5_3P1": 0.158
         }
       },
       "z_net": 1
@@ -4966,10 +5164,110 @@
               18,
               45479.87947
             ]
+          ],
+          "fit_n_range": [
+            10,
+            36
           ]
+        },
+        "high_l_ritz": {
+          "3F2": {
+            "mu_int": 0.0,
+            "poly": [
+              0.12,
+              -2.2,
+              100.0
+            ],
+            "source": "ARC 3.0 / Sansonetti-Nave"
+          },
+          "3F3": {
+            "mu_int": 0.0,
+            "poly": [
+              0.119,
+              -2.0,
+              100.0
+            ],
+            "source": "ARC 3.0 / Sansonetti-Nave"
+          },
+          "3F4": {
+            "mu_int": 0.0,
+            "poly": [
+              0.12,
+              -2.4,
+              120.0
+            ],
+            "source": "ARC 3.0 / Sansonetti-Nave"
+          }
+        },
+        "clock_polarizability": {
+          "source": "Safronova et al., PRA 87, 012509 (2013) tabulated CI+all-order dipole sums",
+          "e_3p0_cm": 14317.507,
+          "s0_core_au": 5.29,
+          "s0_tail_au": 4.6,
+          "s0_tail_pole_cm": 46500.0,
+          "s0_lines_cm_d": [
+            [
+              21698.452,
+              5.248
+            ],
+            [
+              14504.334,
+              0.158
+            ],
+            [
+              34098.404,
+              0.281
+            ],
+            [
+              41172.054,
+              0.517
+            ]
+          ],
+          "p0_core_au": 5.55,
+          "p0_tail_au": 29.1,
+          "p0_tail_pole_cm": 32120.0,
+          "p0_lines_upper_cm_d": [
+            [
+              18159.04,
+              2.675
+            ],
+            [
+              29038.773,
+              1.962
+            ],
+            [
+              35006.908,
+              2.45
+            ],
+            [
+              35400.105,
+              2.605
+            ],
+            [
+              37424.713,
+              0.516
+            ],
+            [
+              39685.83,
+              1.161
+            ]
+          ],
+          "magic_bracket_cm": [
+            10000.0,
+            14500.0
+          ]
+        },
+        "low_n_e1_au": {
+          "5_1S0-5_1P1": 5.248,
+          "5_1S0-5_3P1": 0.158
         }
       },
-      "z_net": 1
+      "z_net": 1,
+      "core_hfs_a_GHz": {
+        "value": -1.000473673,
+        "unit": "GHz",
+        "source": "Hummel et al., PRA 110, 042821 (2024) [arXiv:2408.00195]"
+      }
     },
     {
       "schema_version": 2,
@@ -5629,7 +5927,102 @@
               18,
               45479.87947
             ]
+          ],
+          "fit_n_range": [
+            10,
+            36
           ]
+        },
+        "high_l_ritz": {
+          "3F2": {
+            "mu_int": 0.0,
+            "poly": [
+              0.12,
+              -2.2,
+              100.0
+            ],
+            "source": "ARC 3.0 / Sansonetti-Nave"
+          },
+          "3F3": {
+            "mu_int": 0.0,
+            "poly": [
+              0.119,
+              -2.0,
+              100.0
+            ],
+            "source": "ARC 3.0 / Sansonetti-Nave"
+          },
+          "3F4": {
+            "mu_int": 0.0,
+            "poly": [
+              0.12,
+              -2.4,
+              120.0
+            ],
+            "source": "ARC 3.0 / Sansonetti-Nave"
+          }
+        },
+        "clock_polarizability": {
+          "source": "Safronova et al., PRA 87, 012509 (2013) tabulated CI+all-order dipole sums",
+          "e_3p0_cm": 14317.507,
+          "s0_core_au": 5.29,
+          "s0_tail_au": 4.6,
+          "s0_tail_pole_cm": 46500.0,
+          "s0_lines_cm_d": [
+            [
+              21698.452,
+              5.248
+            ],
+            [
+              14504.334,
+              0.158
+            ],
+            [
+              34098.404,
+              0.281
+            ],
+            [
+              41172.054,
+              0.517
+            ]
+          ],
+          "p0_core_au": 5.55,
+          "p0_tail_au": 29.1,
+          "p0_tail_pole_cm": 32120.0,
+          "p0_lines_upper_cm_d": [
+            [
+              18159.04,
+              2.675
+            ],
+            [
+              29038.773,
+              1.962
+            ],
+            [
+              35006.908,
+              2.45
+            ],
+            [
+              35400.105,
+              2.605
+            ],
+            [
+              37424.713,
+              0.516
+            ],
+            [
+              39685.83,
+              1.161
+            ]
+          ],
+          "magic_bracket_cm": [
+            10000.0,
+            14500.0
+          ]
+        },
+        "low_n_e1_au": {
+          "5_1S0-5_1P1": 5.248,
+          "5_1S0-5_3P1": 0.158
         }
       },
       "z_net": 1
@@ -6051,7 +6444,11 @@
             ]
           }
         },
-        "coupled_d2": null
+        "coupled_d2": null,
+        "low_n_e1_au": {
+          "6_1S0-6_1P1": 5.47,
+          "6_1S0-6_3P1": 0.517
+        }
       }
     },
     {
@@ -6808,10 +7205,145 @@
               34,
               50330.710371
             ]
+          ],
+          "fit_n_range": [
+            20,
+            50
           ]
+        },
+        "high_l_ritz": {
+          "3F2": {
+            "mu_int": 1.0,
+            "poly": [
+              0.0718252326,
+              -1.00091963,
+              -106.291066
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "1F3": {
+            "mu_int": 1.0,
+            "poly": [
+              0.276158949,
+              -12.7258012
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3F3": {
+            "mu_int": 1.0,
+            "poly": [
+              0.0715123712,
+              -0.768462937
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3F4": {
+            "mu_int": 1.0,
+            "poly": [
+              0.0839027969,
+              -2.91009023
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3G3": {
+            "mu_int": 0.0,
+            "poly": [
+              0.0260964574,
+              -0.14139526
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "1G4": {
+            "mu_int": 0.0,
+            "poly": [
+              0.0262659964,
+              -0.148808463
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3G4": {
+            "mu_int": 0.0,
+            "poly": [
+              0.0254568575,
+              -0.134219071
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3G5": {
+            "mu_int": 0.0,
+            "poly": [
+              0.02529201,
+              -0.11588052
+            ],
+            "source": "Kuroda 2025 Table S1"
+          }
+        },
+        "clock_polarizability": {
+          "source": "Beloy (2012) & Safronova et al. (2012) tabulated CI+all-order dipole sums",
+          "e_3p0_cm": 17288.439,
+          "s0_core_au": 6.0,
+          "s0_tail_au": 9.4,
+          "s0_tail_pole_au": 0.2,
+          "s0_lines_au_a0": [
+            [
+              0.081978,
+              2.4
+            ],
+            [
+              0.114219,
+              100.4
+            ],
+            [
+              0.131482,
+              21.1
+            ],
+            [
+              0.1735,
+              1.6
+            ]
+          ],
+          "p0_core_au": 6.2,
+          "p0_tail_au": 28.06,
+          "p0_tail_pole_cm": 33500.0,
+          "p0_lines_upper_cm_d": [
+            [
+              24489.102,
+              2.83
+            ],
+            [
+              32694.692,
+              1.96
+            ],
+            [
+              39808.72,
+              2.25
+            ],
+            [
+              43805.42,
+              2.06
+            ],
+            [
+              41615.04,
+              0.5
+            ]
+          ],
+          "magic_bracket_cm": [
+            10500.0,
+            15000.0
+          ]
+        },
+        "low_n_e1_au": {
+          "6_1S0-6_1P1": 4.148,
+          "6_1S0-6_3P1": 0.544
         }
       },
-      "z_net": 1
+      "z_net": 1,
+      "core_hfs_a_GHz": {
+        "value": 12.6428121185,
+        "unit": "GHz",
+        "source": "Peper et al., PRX 15, 011009 (2025) [arXiv:2406.01482]"
+      },
+      "ip_cog_cm": 50443.11203325
     },
     {
       "schema_version": 2,
@@ -7562,7 +8094,136 @@
               34,
               50330.710371
             ]
+          ],
+          "fit_n_range": [
+            20,
+            50
           ]
+        },
+        "high_l_ritz": {
+          "3F2": {
+            "mu_int": 1.0,
+            "poly": [
+              0.0718252326,
+              -1.00091963,
+              -106.291066
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "1F3": {
+            "mu_int": 1.0,
+            "poly": [
+              0.276158949,
+              -12.7258012
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3F3": {
+            "mu_int": 1.0,
+            "poly": [
+              0.0715123712,
+              -0.768462937
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3F4": {
+            "mu_int": 1.0,
+            "poly": [
+              0.0839027969,
+              -2.91009023
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3G3": {
+            "mu_int": 0.0,
+            "poly": [
+              0.0260964574,
+              -0.14139526
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "1G4": {
+            "mu_int": 0.0,
+            "poly": [
+              0.0262659964,
+              -0.148808463
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3G4": {
+            "mu_int": 0.0,
+            "poly": [
+              0.0254568575,
+              -0.134219071
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3G5": {
+            "mu_int": 0.0,
+            "poly": [
+              0.02529201,
+              -0.11588052
+            ],
+            "source": "Kuroda 2025 Table S1"
+          }
+        },
+        "clock_polarizability": {
+          "source": "Beloy (2012) & Safronova et al. (2012) tabulated CI+all-order dipole sums",
+          "e_3p0_cm": 17288.439,
+          "s0_core_au": 6.0,
+          "s0_tail_au": 9.4,
+          "s0_tail_pole_au": 0.2,
+          "s0_lines_au_a0": [
+            [
+              0.081978,
+              2.4
+            ],
+            [
+              0.114219,
+              100.4
+            ],
+            [
+              0.131482,
+              21.1
+            ],
+            [
+              0.1735,
+              1.6
+            ]
+          ],
+          "p0_core_au": 6.2,
+          "p0_tail_au": 28.06,
+          "p0_tail_pole_cm": 33500.0,
+          "p0_lines_upper_cm_d": [
+            [
+              24489.102,
+              2.83
+            ],
+            [
+              32694.692,
+              1.96
+            ],
+            [
+              39808.72,
+              2.25
+            ],
+            [
+              43805.42,
+              2.06
+            ],
+            [
+              41615.04,
+              0.5
+            ]
+          ],
+          "magic_bracket_cm": [
+            10500.0,
+            15000.0
+          ]
+        },
+        "low_n_e1_au": {
+          "6_1S0-6_1P1": 4.148,
+          "6_1S0-6_3P1": 0.544
         }
       },
       "z_net": 1
@@ -8322,10 +8983,144 @@
               34,
               50330.710371
             ]
+          ],
+          "fit_n_range": [
+            20,
+            50
           ]
+        },
+        "high_l_ritz": {
+          "3F2": {
+            "mu_int": 1.0,
+            "poly": [
+              0.0718252326,
+              -1.00091963,
+              -106.291066
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "1F3": {
+            "mu_int": 1.0,
+            "poly": [
+              0.276158949,
+              -12.7258012
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3F3": {
+            "mu_int": 1.0,
+            "poly": [
+              0.0715123712,
+              -0.768462937
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3F4": {
+            "mu_int": 1.0,
+            "poly": [
+              0.0839027969,
+              -2.91009023
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3G3": {
+            "mu_int": 0.0,
+            "poly": [
+              0.0260964574,
+              -0.14139526
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "1G4": {
+            "mu_int": 0.0,
+            "poly": [
+              0.0262659964,
+              -0.148808463
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3G4": {
+            "mu_int": 0.0,
+            "poly": [
+              0.0254568575,
+              -0.134219071
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3G5": {
+            "mu_int": 0.0,
+            "poly": [
+              0.02529201,
+              -0.11588052
+            ],
+            "source": "Kuroda 2025 Table S1"
+          }
+        },
+        "clock_polarizability": {
+          "source": "Beloy (2012) & Safronova et al. (2012) tabulated CI+all-order dipole sums",
+          "e_3p0_cm": 17288.439,
+          "s0_core_au": 6.0,
+          "s0_tail_au": 9.4,
+          "s0_tail_pole_au": 0.2,
+          "s0_lines_au_a0": [
+            [
+              0.081978,
+              2.4
+            ],
+            [
+              0.114219,
+              100.4
+            ],
+            [
+              0.131482,
+              21.1
+            ],
+            [
+              0.1735,
+              1.6
+            ]
+          ],
+          "p0_core_au": 6.2,
+          "p0_tail_au": 28.06,
+          "p0_tail_pole_cm": 33500.0,
+          "p0_lines_upper_cm_d": [
+            [
+              24489.102,
+              2.83
+            ],
+            [
+              32694.692,
+              1.96
+            ],
+            [
+              39808.72,
+              2.25
+            ],
+            [
+              43805.42,
+              2.06
+            ],
+            [
+              41615.04,
+              0.5
+            ]
+          ],
+          "magic_bracket_cm": [
+            10500.0,
+            15000.0
+          ]
+        },
+        "low_n_e1_au": {
+          "6_1S0-6_1P1": 4.148,
+          "6_1S0-6_3P1": 0.544
         }
       },
-      "z_net": 1
+      "z_net": 1,
+      "core_hfs_a_GHz": {
+        "value": -3.49724007985,
+        "unit": "GHz",
+        "source": "Munch et al., PRA 35, 4147 (1987); inverted 6s 2S1/2 Fc=3..2 splitting"
+      }
     },
     {
       "schema_version": 2,
@@ -9076,7 +9871,136 @@
               34,
               50330.710371
             ]
+          ],
+          "fit_n_range": [
+            20,
+            50
           ]
+        },
+        "high_l_ritz": {
+          "3F2": {
+            "mu_int": 1.0,
+            "poly": [
+              0.0718252326,
+              -1.00091963,
+              -106.291066
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "1F3": {
+            "mu_int": 1.0,
+            "poly": [
+              0.276158949,
+              -12.7258012
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3F3": {
+            "mu_int": 1.0,
+            "poly": [
+              0.0715123712,
+              -0.768462937
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3F4": {
+            "mu_int": 1.0,
+            "poly": [
+              0.0839027969,
+              -2.91009023
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3G3": {
+            "mu_int": 0.0,
+            "poly": [
+              0.0260964574,
+              -0.14139526
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "1G4": {
+            "mu_int": 0.0,
+            "poly": [
+              0.0262659964,
+              -0.148808463
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3G4": {
+            "mu_int": 0.0,
+            "poly": [
+              0.0254568575,
+              -0.134219071
+            ],
+            "source": "Kuroda 2025 Table S1"
+          },
+          "3G5": {
+            "mu_int": 0.0,
+            "poly": [
+              0.02529201,
+              -0.11588052
+            ],
+            "source": "Kuroda 2025 Table S1"
+          }
+        },
+        "clock_polarizability": {
+          "source": "Beloy (2012) & Safronova et al. (2012) tabulated CI+all-order dipole sums",
+          "e_3p0_cm": 17288.439,
+          "s0_core_au": 6.0,
+          "s0_tail_au": 9.4,
+          "s0_tail_pole_au": 0.2,
+          "s0_lines_au_a0": [
+            [
+              0.081978,
+              2.4
+            ],
+            [
+              0.114219,
+              100.4
+            ],
+            [
+              0.131482,
+              21.1
+            ],
+            [
+              0.1735,
+              1.6
+            ]
+          ],
+          "p0_core_au": 6.2,
+          "p0_tail_au": 28.06,
+          "p0_tail_pole_cm": 33500.0,
+          "p0_lines_upper_cm_d": [
+            [
+              24489.102,
+              2.83
+            ],
+            [
+              32694.692,
+              1.96
+            ],
+            [
+              39808.72,
+              2.25
+            ],
+            [
+              43805.42,
+              2.06
+            ],
+            [
+              41615.04,
+              0.5
+            ]
+          ],
+          "magic_bracket_cm": [
+            10500.0,
+            15000.0
+          ]
+        },
+        "low_n_e1_au": {
+          "6_1S0-6_1P1": 4.148,
+          "6_1S0-6_3P1": 0.544
         }
       },
       "z_net": 1

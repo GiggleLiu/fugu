@@ -237,6 +237,11 @@ fn brentq(mut f: impl FnMut(f64) -> f64, mut a: f64, mut b: f64, tol: f64) -> f6
 }
 
 impl FanoMqdtSpec {
+    /// True if this model mixes `P` (`l=1`) and `F` (`l=3`) open channels in one coupled block.
+    pub fn has_pf_coupling(&self) -> bool {
+        self.open_channels.iter().any(|c| c.lr == 1) && self.open_channels.iter().any(|c| c.lr == 3)
+    }
+
     fn eval_f_u_nus_mus(&self, e_cm: f64) -> (Mat<f64>, Mat<f64>, Vec<f64>, Vec<f64>) {
         let nch = self.thresholds_cm.len();
         let eps = (self.e_ref_cm - e_cm) / self.r_mu_cm;
@@ -607,20 +612,21 @@ impl HyperfineMqdtAtom {
         self.data.atomic_number() == 70 && (self.data.nuclear_spin_i.value - 0.5).abs() < 1.0e-6
     }
 
+    /// True if `(l, f)` uses a coupled odd-parity `P + F` Fano block on this species.
+    #[inline]
+    pub(crate) fn has_coupled_odd_pf(&self, l: usize, f: f64) -> bool {
+        (l == 1 || l == 3) && self.build_model(l, f).is_ok_and(|model| model.has_pf_coupling())
+    }
+
     /// Construct a nuclear-spin `FJ` MQDT solver for an odd divalent isotope (`171Yb`, `173Yb`, or `87Sr`).
     pub fn new(data: AtomData) -> Result<Self> {
-        let a_core_ghz = match data.atomic_number() {
-            70 if (data.nuclear_spin_i.value - 0.5).abs() < 1.0e-6 => 12.642_812_118_5,
-            // Munch et al., PRA 35, 4147 (1987): Delta nu(6s 2S1/2, Fc=2..3) = 10.49172023955(9) GHz,
-            // inverted ordering (Fc=3 below Fc=2) because mu_I(173Yb) = -0.67989 mu_N < 0.
-            70 if (data.nuclear_spin_i.value - 2.5).abs() < 1.0e-6 => -3.497_240_079_85,
-            38 if (data.nuclear_spin_i.value - 4.5).abs() < 1.0e-6 => -1.000_473_673,
-            _ => bail!(
-                "nuclear-spin FJ MQDT is implemented for 171Yb (I=1/2), 173Yb (I=5/2), and 87Sr (I=9/2); got {} (I={})",
+        let a_core_ghz = data.core_hfs_a_ghz.as_ref().map(|q| q.value).ok_or_else(|| {
+            anyhow::anyhow!(
+                "nuclear-spin FJ MQDT requires signed core_hfs_a_GHz in catalog for {} (I={})",
                 data.species,
                 data.nuclear_spin_i.value
-            ),
-        };
+            )
+        })?;
         Self::with_core_hfs(data, a_core_ghz)
     }
 
@@ -631,11 +637,7 @@ impl HyperfineMqdtAtom {
         if i_nuc < 0.4 {
             bail!("species {} has nuclear spin I = 0; use DivalentAtom", data.species);
         }
-        // Center-of-gravity ionization limit:
-        // For 171Yb, Peper 2025 Tables S6-S10 give I(Fc=0) = 50442.795744, I(Fc=1) = 50443.217463
-        // => I_cog = (1*I_0 + 3*I_1)/4 = 50443.11203325 cm^-1.
-        let is_yb171 = data.atomic_number() == 70 && (i_nuc - 0.5).abs() < 1.0e-6;
-        let i_cog = if is_yb171 { 50_443.112_033_25 } else { data.ip_cm.value };
+        let i_cog = data.ip_cog_cm.unwrap_or(data.ip_cm.value);
         // Core HFS shift: Delta E(Fc) = (A_core / 2) * [Fc(Fc+1) - I(I+1) - 3/4]
         //   Fc = I + 1/2 => +(I / 2) * A_core
         //   Fc = I - 1/2 => -((I + 1) / 2) * A_core
@@ -1519,9 +1521,8 @@ impl HyperfineMqdtAtom {
         nu_max: f64,
     ) -> Result<Vec<HyperfineMqdtLevel>> {
         let model = self.build_model(l, f)?;
-        let f2 = (2.0 * f).round() as i32;
-        let is_yb_pf = self.is_yb171() && (l == 1 || l == 3) && (f2 == 3 || f2 == 5);
-        let step = if is_yb_pf {
+        let is_pf_coupled = model.has_pf_coupling();
+        let step = if is_pf_coupled {
             0.002
         } else if l >= 1 {
             0.004
@@ -1531,7 +1532,7 @@ impl HyperfineMqdtAtom {
             0.01
         };
         let all = model.solve_range(&self.data.species, nu_min, nu_max, step);
-        if is_yb_pf {
+        if is_pf_coupled {
             Ok(all.into_iter().filter(|lv| lv.l == l).collect())
         } else {
             Ok(all)
@@ -1546,10 +1547,10 @@ impl HyperfineMqdtAtom {
         nu_min: f64,
         nu_max: f64,
     ) -> Result<Vec<HyperfineMqdtLevel>> {
-        let f2 = (2.0 * f).round() as i32;
-        if self.is_yb171() && (f2 == 3 || f2 == 5) {
-            let model = self.build_yb171_model(1, f)?;
-            return Ok(model.solve_range(&self.data.species, nu_min, nu_max, 0.002));
+        if let Ok(model) = self.build_model(1, f) {
+            if model.has_pf_coupling() {
+                return Ok(model.solve_range(&self.data.species, nu_min, nu_max, 0.002));
+            }
         }
         let mut out = Vec::new();
         for l in [1usize, 3usize] {
@@ -1849,8 +1850,15 @@ impl HyperfineMqdtAtom {
         if target.l < l_cap {
             l_list.push(target.l + 1);
         }
-        // In 171Yb, p-f mixing couples S (l=0) directly into F (l=3) via odd-parity F=3/2.
-        if self.is_yb171() && target.l == 0 && 3 <= l_cap && !l_list.contains(&3) {
+        // When odd-parity p-f mixing is present, S (l=0) couples directly to F (l=3) via p-f channels.
+        if target.l == 0
+            && 3 <= l_cap
+            && !l_list.contains(&3)
+            && self
+                .allowed_f_for_l(3)
+                .into_iter()
+                .any(|fp| (fp - target.f).abs() <= 1.0 + 1.0e-9 && self.has_coupled_odd_pf(3, fp))
+        {
             l_list.push(3);
         }
 
@@ -1865,7 +1873,7 @@ impl HyperfineMqdtAtom {
                     }
                 }
                 let fp2 = (2.0 * fp).round() as i32;
-                let lvs = if self.is_yb171() && (lp == 1 || lp == 3) && (fp2 == 3 || fp2 == 5) {
+                let lvs = if self.has_coupled_odd_pf(lp, fp) {
                     if visited_yb_odd_f2.contains(&fp2) {
                         continue;
                     }
@@ -2182,23 +2190,23 @@ impl HyperfineMqdtAtom {
         let b_au = cfg.b_field_gauss / B_AU_GAUSS;
         let e_au = cfg.e_field_v_cm / E_AU_V_PER_CM;
         let i_nuc = self.data.nuclear_spin_i.value;
-        let is_yb171 = self.is_yb171();
+        let small_spin = i_nuc <= 0.6;
 
         let same_target = cfg.target_a.l == cfg.target_b.l
             && (cfg.target_a.f - cfg.target_b.f).abs() < 1.0e-9
             && (cfg.target_a.nu - cfg.target_b.nu).abs() < 1.0e-5
             && (cfg.mf_a - cfg.mf_b).abs() < 1.0e-9;
 
-        // 1. Collect bare single-atom FJ MQDT levels across l = 0..=l_max (deduplicating 171Yb odd p-f)
-        let f_reach = if is_yb171 {
-            10.0 // 171Yb has small F (1/2..11/2): keep every allowed F
+        // 1. Collect bare single-atom FJ MQDT levels across l = 0..=l_max (deduplicating coupled odd p-f)
+        let f_reach = if small_spin {
+            10.0 // I=1/2 has small F (1/2..11/2): keep every allowed F
         } else if order >= 4 {
             3.0
         } else {
             2.0
         };
         let mut bare_levels: Vec<HyperfineMqdtLevel> = Vec::new();
-        let mut visited_yb_odd_f2: Vec<i32> = Vec::new();
+        let mut visited_odd_pf_f2: Vec<i32> = Vec::new();
         for l in 0..=l_max {
             for f in self.allowed_f_for_l(l) {
                 if (f - cfg.target_a.f).abs() > f_reach + 1.0e-9
@@ -2207,11 +2215,11 @@ impl HyperfineMqdtAtom {
                     continue;
                 }
                 let f2 = (2.0 * f).round() as i32;
-                let lvs = if is_yb171 && (l == 1 || l == 3) && (f2 == 3 || f2 == 5) {
-                    if visited_yb_odd_f2.contains(&f2) {
+                let lvs = if self.has_coupled_odd_pf(l, f) {
+                    if visited_odd_pf_f2.contains(&f2) {
                         continue;
                     }
-                    visited_yb_odd_f2.push(f2);
+                    visited_odd_pf_f2.push(f2);
                     self.series_odd_parity_nu(f, nu_lo, nu_hi).unwrap_or_default()
                 } else {
                     self.series_nu(l, f, nu_lo, nu_hi).unwrap_or_default()
@@ -2519,8 +2527,8 @@ impl HyperfineMqdtAtom {
         let max_f2 = bare_levels.iter().map(|lv| (2.0 * lv.f).round() as i32).max().unwrap_or(1);
         let mf_a2 = (2.0 * cfg.mf_a).round() as i32;
         let mf_b2 = (2.0 * cfg.mf_b).round() as i32;
-        let m_reach2 = if is_yb171 {
-            max_f2 * 2 // Keep all m_F for 171Yb
+        let m_reach2 = if small_spin {
+            max_f2 * 2 // Keep all m_F for small nuclear spin I=1/2
         } else if order >= 4 {
             6
         } else {
