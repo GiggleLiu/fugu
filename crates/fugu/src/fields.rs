@@ -60,6 +60,8 @@ pub struct ZeemanResult {
 /// One dominant radiative or blackbody-radiation transition channel.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DecayChannel {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub e1_source: Option<crate::divalent::E1Source>,
     pub final_state: String,
     pub frequency_ghz: f64,
     pub rate_s_inv: f64,
@@ -596,6 +598,7 @@ pub fn compute_lifetime(
                     rate_rad += a_rate;
                     if a_rate > 0.0 {
                         channels.push(DecayChannel {
+                            e1_source: None,
                             final_state: lbl.clone(),
                             frequency_ghz: omega * HA_TO_GHZ,
                             rate_s_inv: a_rate,
@@ -611,6 +614,7 @@ pub fn compute_lifetime(
                         rate_bbr += bbr_r;
                         if bbr_r > 0.0 {
                             channels.push(DecayChannel {
+                                e1_source: None,
                                 final_state: lbl,
                                 frequency_ghz: omega * HA_TO_GHZ,
                                 rate_s_inv: bbr_r,
@@ -663,6 +667,7 @@ pub fn compute_lifetime(
                         rate_rad += a_e2;
                         let lbl = format!("{}{}{}/2", np, l_letter(lp), (2.0 * jp).round() as i32);
                         channels.push(DecayChannel {
+                            e1_source: None,
                             final_state: lbl,
                             frequency_ghz: (e0 - ep) * HA_TO_GHZ,
                             rate_s_inv: a_e2,
@@ -688,6 +693,7 @@ pub fn compute_lifetime(
                     rate_rad += a_m1;
                     let lbl = format!("{}{}{}/2", n0, l_letter(l0), (2.0 * jp).round() as i32);
                     channels.push(DecayChannel {
+                        e1_source: None,
                         final_state: lbl,
                         frequency_ghz: omega * HA_TO_GHZ,
                         rate_s_inv: a_m1,

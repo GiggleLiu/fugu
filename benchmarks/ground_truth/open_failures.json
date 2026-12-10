@@ -1,18 +1,10 @@
 {
   "Ba": {
     "fail": [
+      "ba.decay_rate.6s6p_1p1-6s2_1s0.bizzarri1990.de2015",
+      "ba.decay_rate.6s6p_1p1-6s2_1s0.niggli_bizzarri.de2009",
       "ba.decay_rate.6s6p_1p1-6s5d_1d2.bizzarri1990.de2015",
-      "ba.decay_rate.6s6p_1p1-6s5d_1d2.niggli_bizzarri.de2009",
-      "ba.decay_rate.6s6p_1p1-6s5d_3d1.bizzarri1990.de2015",
-      "ba.decay_rate.6s6p_1p1-6s5d_3d1.niggli_bizzarri.de2009",
-      "ba.decay_rate.6s6p_1p1-6s5d_3d2.bizzarri1990.de2015",
-      "ba.decay_rate.6s6p_1p1-6s5d_3d2.niggli_bizzarri.de2009",
-      "ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.dammalapati2009",
-      "ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.de2015",
-      "ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.dammalapati2009",
-      "ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.de2015",
-      "ba.lifetime.6s6p_3p1.scielzo2006.dammalapati2009",
-      "ba.lifetime.6s6p_3p1.scielzo2006.de2015"
+      "ba.decay_rate.6s6p_1p1-6s5d_1d2.niggli_bizzarri.de2009"
     ],
     "no_answer": []
   },
@@ -59,10 +51,13 @@
   },
   "Ca": {
     "fail": [
+      "ca.lifetime.3d4s_1d2.husain1986",
       "ca.lifetime.4s4d_3d1.jonsson1984",
       "ca.lifetime.4s4d_3d2.jonsson1984",
       "ca.lifetime.4s4d_3d3.jonsson1984",
+      "ca.lifetime.4s4p_3p1.drozdowski1997",
       "ca.lifetime.4s8s_3s1.hansen1983",
+      "ca40.lifetime.4s4p_1p1.zinner2000",
       "ca40.transition_frequency.1s0-1p1.salumbides2011",
       "ca40.transition_frequency.1s0-3p1.udem2001",
       "ca40.transition_frequency.1s0-3p1.udem2001_hggap",
@@ -710,6 +705,7 @@
   },
   "Mg": {
     "fail": [
+      "mg.lifetime.3s4s_3s1.schaefer1971",
       "mg.lifetime.3s5s_3s1.aldenius2007",
       "mg.lifetime.3s5s_3s1.schaefer1971",
       "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2008",
@@ -719,12 +715,7 @@
       "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008",
       "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015"
     ],
-    "no_answer": [
-      "mg.lifetime.3s4s_3s1.aldenius2007",
-      "mg.lifetime.3s4s_3s1.andersen1972",
-      "mg.lifetime.3s4s_3s1.kwiatkowski1980",
-      "mg.lifetime.3s4s_3s1.schaefer1971"
-    ]
+    "no_answer": []
   },
   "Mg+": {
     "fail": [
@@ -1092,13 +1083,13 @@
       "level.30_3S1",
       "level.40_3S1",
       "level.50_3S1",
+      "lifetime.4_1D2",
       "lifetime.5_3P1",
-      "lifetime.6_3S1",
-      "lifetime.87Sr.4_3D1",
       "magic.813.ci",
       "magic.813.ci_zero_shot",
       "magic.813.default",
       "pol.clock_differential_static",
+      "rate.4_1D2.total",
       "rydberg_lifetime.19_1D2",
       "rydberg_lifetime.20_1S0",
       "rydberg_lifetime.84Sr.38_3S1",
@@ -1135,16 +1126,12 @@
       "sr.decay_rate.5s4d_3d3-5s4f_3f4.nist2010",
       "sr.decay_rate.5s4d_3d3-5s6p_3p2.nist2010",
       "sr.decay_rate.5s5p_3p0-5s5d_3d1.nist2010",
-      "sr.decay_rate.5s5p_3p0-5s6s_3s1.nist2010",
       "sr.decay_rate.5s5p_3p0-5s7s_3s1.nist2010",
       "sr.decay_rate.5s5p_3p1-5s5d_3d1.nist2010",
-      "sr.decay_rate.5s5p_3p1-5s6s_3s1.nist2010",
       "sr.decay_rate.5s5p_3p1-5s7s_3s1.nist2010",
       "sr.decay_rate.5s5p_3p2-5s5d_3d1.nist2010",
       "sr.decay_rate.5s5p_3p2-5s5d_3d3.nist2010",
-      "sr.decay_rate.5s5p_3p2-5s6s_3s1.nist2010",
       "sr.decay_rate.5s5p_3p2-5s7s_3s1.nist2010",
-      "sr.lifetime.5s5p_1p1_zero_density.puljic2025",
       "sr84.isotope_shift.5s2_1s0-5s5p_3p0",
       "sr84.isotope_shift.5s2_1s0-5s5p_3p1",
       "sr84.isotope_shift.5s5p_3p0-5s6d_3d1",
@@ -1222,9 +1209,7 @@
     ],
     "no_answer": [
       "freq.5_3P2-5_3D2",
-      "lifetime.4_1D2",
       "lifetime.87Sr.5_3P0.muniz",
-      "rate.4_1D2.total",
       "sr.decay_rate.5s5p_3p1-5s5d_3d2.nist2010",
       "sr.decay_rate.5s5p_3p2-5s5d_3d2.nist2010",
       "sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026",
@@ -1304,7 +1289,8 @@
       "yb.g_factor.6s6p_1p1.baumann1968.kroeze2025",
       "yb.g_factor.6s6p_1p1.grundevik1979.banerjee2003",
       "yb.g_factor.6s6p_3p1.kroeze2025",
-      "yb.lifetime.6s6p_3p1.kroeze2025",
+      "yb.lifetime.5d6s_1d2.bowers1996.porsev1999",
+      "yb.lifetime.5d6s_3d2.bowers1996.porsev1999",
       "yb.lifetime.6s7s_1s0.bai1987.porsev1999",
       "yb.lifetime.6s7s_3s1.kroeze2025",
       "yb.lifetime.6s7s_3s1.lange1970.porsev1999",

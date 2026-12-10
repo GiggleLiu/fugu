@@ -14,9 +14,9 @@ use fugu::fedvr::FeDvr;
 use fugu::seaton::SeatonInterpolator;
 use fugu::uncertainty::{
     alkali_level_unc, alkali_pair_unc, alkali_tuneout_unc, ci_rpa_magic_unc, ci_rpa_pol_unc,
-    divalent_level_unc, divalent_lifetime_unc, divalent_magic_unc, divalent_pair_ext_unc,
-    forster_scan_unc, hyperfine_level_unc, lifetime_unc, mqdt_fit_unc, polarizability_unc,
-    stark_unc, tweezer_pol_unc, zeeman_unc,
+    divalent_e1_lifetime_unc, divalent_level_unc, divalent_lifetime_unc, divalent_magic_unc,
+    divalent_pair_ext_unc, forster_scan_unc, hyperfine_level_unc, lifetime_unc, mqdt_fit_unc,
+    polarizability_unc, stark_unc, tweezer_pol_unc, zeeman_unc, E1_UNCERTAINTY_UNAVAILABLE,
 };
 use fugu::{
     build_anchor_mqdt_fit_input, build_builtin_mqdt_fit_input, clausius_mossotti,
@@ -30,7 +30,7 @@ use fugu::{
     try_run_tier1_monovalent_ccsdpt_with_rpa, validate_closed_core, AlkaliAtom, BlochQdtCbsConfig,
     BreitMode, DcbConfig, DiracFockAtom, DirectBlochCcConfig, DivalentAtom,
     DivalentBlochMqdtWorkspace, DivalentCiConfig, DivalentClock4cConfig, DivalentPairConfig,
-    HyperfineMqdtAtom, HyperfinePairConfig, LccsdConfig, MqdtFitInput, NuclearModel,
+    E1Source, HyperfineMqdtAtom, HyperfinePairConfig, LccsdConfig, MqdtFitInput, NuclearModel,
     NuclearRadiusSensitivity, PairConfig, QedConfig, QedModel, Rpa4cSolution, SigmaInfConfig,
     SigmaInfEngine, StateSpec, Tier1CcsdptConfig, TweezerBeam,
 };
@@ -1141,29 +1141,68 @@ fn main() -> Result<()> {
                 let is_ground = sp.n == atom.data.n_base(0) && sp.l == 0 && sp.j == 0.5;
                 fugu::fields::require_modeled_decay(res.rate_radiative_s_inv, is_ground)?;
                 let unc = lifetime_unc(&atom, sp.n, sp.l, &res);
-                (res, unc)
+                (res, Some(unc))
             } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
                 let hf = HyperfineMqdtAtom::new(data)?;
                 let lv = hf.level_resolved(&sp)?;
                 let res = hf.compute_lifetime(&lv, *temp)?;
                 let unc = divalent_lifetime_unc(&res);
-                (res, unc)
+                (res, Some(unc))
             } else {
-                let atom = DivalentAtom::new(data)?;
+                let atom = DivalentAtom::new(data)?.with_cache_dir(cache.clone());
                 let res = atom.compute_lifetime(sp.n, sp.l, sp.s.round() as usize, sp.j, *temp)?;
-                let unc = divalent_lifetime_unc(&res);
+                let unc = divalent_e1_lifetime_unc(&res);
                 (res, unc)
             };
+            let uncertainty_note = unc.is_none().then_some(E1_UNCERTAINTY_UNAVAILABLE);
             if cli.json {
+                let mut channel_fields = Vec::new();
+                let (mut radiative, mut bbr) = (false, false);
+                for (index, ch) in res.top_channels.iter().enumerate() {
+                    if ch.rate_s_inv > 0.0 && ch.e1_source == Some(E1Source::StoredLiterature) {
+                        channel_fields.push(format!("top_channels.{index}.rate_s_inv"));
+                        if ch.kind == "spontaneous" {
+                            radiative = true;
+                        } else {
+                            bbr = true;
+                        }
+                    }
+                }
+                let stored_literature = radiative || bbr;
+                let mut fields = Vec::new();
+                if stored_literature {
+                    fields.extend(["tau_total_us", "tau_total_with_pi_us"]);
+                }
+                if radiative {
+                    fields.extend(["rate_radiative_s_inv", "tau_radiative_us"]);
+                }
+                if bbr {
+                    fields.extend(["rate_bbr_s_inv", "tau_bbr_us"]);
+                }
                 #[derive(Serialize)]
                 struct LifeWrap {
                     #[serde(flatten)]
                     result: fugu::LifetimeResult,
-                    uncertainty: fugu::uncertainty::LifetimeUncertainty,
+                    stored_literature: bool,
+                    stored_literature_fields: Vec<String>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    uncertainty: Option<fugu::uncertainty::LifetimeUncertainty>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    uncertainty_note: Option<&'static str>,
                 }
                 println!(
                     "{}",
-                    serde_json::to_string_pretty(&LifeWrap { result: res, uncertainty: unc })?
+                    serde_json::to_string_pretty(&LifeWrap {
+                        result: res,
+                        stored_literature,
+                        stored_literature_fields: fields
+                            .into_iter()
+                            .map(str::to_owned)
+                            .chain(channel_fields)
+                            .collect(),
+                        uncertainty: unc,
+                        uncertainty_note,
+                    })?
                 );
             } else {
                 println!(
@@ -1171,34 +1210,55 @@ fn main() -> Result<()> {
                     res.species, res.state, res.temperature_k
                 );
                 println!("──────────────────────────────────────────────────────────────────────");
+                let estimate = |value: f64, sigma: Option<f64>| match sigma {
+                    Some(sigma) => format!("{value:.2} ± {sigma:.2}"),
+                    None => format!("{value:.2}"),
+                };
+                let unc = unc.as_ref();
                 println!(
-                    "  radiative τ₀     {:.2} ± {:.2} μs   (rate = {:.1} s⁻¹)",
-                    res.tau_radiative_us, unc.tau_radiative_us_unc, res.rate_radiative_s_inv
+                    "  radiative τ₀     {} μs   (rate = {:.1} s⁻¹)",
+                    estimate(res.tau_radiative_us, unc.map(|u| u.tau_radiative_us_unc)),
+                    res.rate_radiative_s_inv
                 );
-                if let Some(u_bbr) = unc.tau_bbr_us_unc {
+                println!(
+                    "  BBR τ_BBR        {} μs   (rate = {:.1} s⁻¹)",
+                    estimate(res.tau_bbr_us, unc.and_then(|u| u.tau_bbr_us_unc)),
+                    res.rate_bbr_s_inv
+                );
+                if let Some(unc) = unc {
                     println!(
-                        "  BBR τ_BBR        {:.2} ± {:.2} μs   (rate = {:.1} s⁻¹)",
-                        res.tau_bbr_us, u_bbr, res.rate_bbr_s_inv
+                        "  total lifetime   {:.2} ± {:.2} μs   ({:.1}%, bound-bound; excludes BBR PI)",
+                        res.tau_total_us, unc.tau_total_us_unc, 100.0 * unc.rel_unc
                     );
                 } else {
                     println!(
-                        "  BBR τ_BBR        {:.2} μs   (rate = {:.1} s⁻¹)",
-                        res.tau_bbr_us, res.rate_bbr_s_inv
+                        "  total lifetime   {:.2} μs   (bound-bound; excludes BBR PI)",
+                        res.tau_total_us
                     );
                 }
-                println!(
-                    "  total lifetime   {:.2} ± {:.2} μs   ({:.1}%, bound-bound; excludes BBR PI)",
-                    res.tau_total_us,
-                    unc.tau_total_us_unc,
-                    100.0 * unc.rel_unc
-                );
                 if res.rate_bbr_pi_s_inv > 0.0 {
                     println!(
                         "  incl. BBR PI     {:.2} μs   (Γ_PI = {:.1} s⁻¹)",
                         res.tau_total_with_pi_us, res.rate_bbr_pi_s_inv
                     );
                 }
-                println!("  est. 1σ          {}", unc.basis);
+                if let Some(unc) = unc {
+                    println!("  est. 1σ          {}", unc.basis);
+                }
+                if let Some(note) = uncertainty_note {
+                    println!("  {note}");
+                }
+                let sources: std::collections::BTreeSet<_> = res
+                    .top_channels
+                    .iter()
+                    .filter_map(|ch| ch.e1_source.map(E1Source::as_str))
+                    .collect();
+                if !sources.is_empty() {
+                    println!(
+                        "  E1 sources       {}",
+                        sources.into_iter().collect::<Vec<_>>().join(", ")
+                    );
+                }
                 println!("\nDominant channels");
                 println!(
                     "  {:<10} {:>12}  {:>12}  {:<14}",

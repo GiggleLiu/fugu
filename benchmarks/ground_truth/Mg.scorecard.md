@@ -1,4 +1,4 @@
-12 judged: 0 pass, 8 fail, 4 no answer. 1 shown for information. 63 not yet mapped.
+16 judged: 7 pass, 9 fail, 0 no answer. 1 shown for information. 59 not yet mapped.
 
 ## isotope_shift
 
@@ -10,16 +10,20 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## radiative_lifetime
 
-N = 2, median r = 48.0372, within 1: 0, within 3: 0, within 10: 0.
+N = 10, median r = 1.42251, within 1: 4 (40.0%), within 3: 7 (70.0%), within 10: 9 (90.0%).
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| mg.lifetime.3s4s_3s1.aldenius2007 | 11.5 ns | 1.00000 | n/a | n/a | n/a | no_answer |  |  |
-| mg.lifetime.3s4s_3s1.andersen1972 | 10.1 ns | 0.800000 | n/a | n/a | n/a | no_answer |  |  |
-| mg.lifetime.3s4s_3s1.kwiatkowski1980 | 9.7 ns | 0.600000 | n/a | n/a | n/a | no_answer |  |  |
-| mg.lifetime.3s4s_3s1.schaefer1971 | 14.8 ns | 0.700000 | n/a | n/a | n/a | no_answer |  |  |
-| mg.lifetime.3s5s_3s1.aldenius2007 | 29 ns | 3.00000 | 145.680 | 116.680 | 38.8934 | fail |  |  |
-| mg.lifetime.3s5s_3s1.schaefer1971 | 25.6 ns | 2.10000 | 145.680 | 120.080 | 57.1810 | fail |  |  |
+| mg.lifetime.3s3p_3p1.furcinitti1975 | 4.5 ms | 0.500000 | 4.52011 | 0.0201146 | 0.0402291 | pass |  |  |
+| mg.lifetime.3s3p_3p1.godone1992 | 5.3 ms | 0.700000 | 4.52011 | -0.779885 | 1.11412 | pass |  |  |
+| mg.lifetime.3s3p_3p1.kwong1982 | 4.8 ms | 0.800000 | 4.52011 | -0.279885 | 0.349857 | pass |  |  |
+| mg.lifetime.3s3p_3p1.mitchell1975 | 4 ms | 0.200000 | 4.52011 | 0.520115 | 2.60057 | pass |  |  |
+| mg.lifetime.3s4s_3s1.aldenius2007 | 11.5 ns | 1.00000 | 9.76911 | -1.73089 | 1.73089 | pass |  |  |
+| mg.lifetime.3s4s_3s1.andersen1972 | 10.1 ns | 0.800000 | 9.76911 | -0.330890 | 0.413613 | pass |  |  |
+| mg.lifetime.3s4s_3s1.kwiatkowski1980 | 9.7 ns | 0.600000 | 9.76911 | 0.0691095 | 0.115183 | pass |  |  |
+| mg.lifetime.3s4s_3s1.schaefer1971 | 14.8 ns | 0.700000 | 9.76911 | -5.03089 | 7.18699 | fail |  |  |
+| mg.lifetime.3s5s_3s1.aldenius2007 | 29 ns | 3.00000 | 47.4997 | 18.4997 | 6.16656 | fail |  |  |
+| mg.lifetime.3s5s_3s1.schaefer1971 | 25.6 ns | 2.10000 | 47.4997 | 21.8997 | 10.4284 | fail |  |  |
 
 ## transition_frequency
 
@@ -44,7 +48,7 @@ N = 6, median r = 1.12311e6, within 1: 0, within 3: 0, within 10: 0.
 | ionization_energy | 3 | 0 | 0 |  |
 | isotope_shift | 25 | 1 | 0 | 3 rows |
 | level_energy | 56 | 0 | 0 |  |
-| lifetime | 25 | 6 | 0 |  |
+| lifetime | 25 | 10 | 0 |  |
 | magic_wavelength | 1 | 0 | 0 |  |
 | oscillator_strength | 9 | 0 | 0 |  |
 | other:effective_decay_constant | 1 | 0 | 0 |  |
@@ -69,8 +73,4 @@ N = 6, median r = 1.12311e6, within 1: 0, within 3: 0, within 10: 0.
 
 ## No answer reasons
 
-- `mg.lifetime.3s4s_3s1.aldenius2007`. Error: no decay channel in the model for this state
-- `mg.lifetime.3s4s_3s1.andersen1972`. Error: no decay channel in the model for this state
-- `mg.lifetime.3s4s_3s1.kwiatkowski1980`. Error: no decay channel in the model for this state
-- `mg.lifetime.3s4s_3s1.schaefer1971`. Error: no decay channel in the model for this state
 - `mg26.isotope_shift.3s2_1s0-3s3p_3p1.sterr1993`. Error: no isotope-shift rows remain in the fit

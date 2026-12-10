@@ -31,7 +31,8 @@ HZ_PER_WAVENUMBER = SPEED_OF_LIGHT_M_S * CM_PER_M
 FREQUENCY_HZ = {"Hz": 1, "kHz": HZ_PER_KHZ, "MHz": HZ_PER_MHZ,
                 "GHz": HZ_PER_GHZ, "THz": HZ_PER_THZ, "cm^-1": HZ_PER_WAVENUMBER}
 TIME_FROM_US = {
-    "ns": NS_PER_US, "us": UNCHANGED, "µs": UNCHANGED, "μs": UNCHANGED, "s": 1 / US_PER_S,
+    "ns": NS_PER_US, "us": UNCHANGED, "µs": UNCHANGED, "μs": UNCHANGED,
+    "ms": 1 / NS_PER_US, "s": 1 / US_PER_S,
 }
 POL_FROM_AU = {
     "a.u.": UNCHANGED, "a0^3": UNCHANGED,
@@ -237,6 +238,7 @@ def exact_state(label, family, nuclear_spin=0.0):
         if abs(float(nu) - int(float(nu))) > 1e-6:
             return f"{nu}_{ORBITALS[int(l)]}_F{f}"
     label = re.sub(r"^\((\d+s(?:2|\d+[spdfghik]))\) ", r"\1 ", label, flags=re.I)
+    label = re.sub(r"^(\d+[pdfghik])(\d+s)(?=\s)", r"\2\1", label, flags=re.I)
     match = LS_STATE.fullmatch(label)
     if match:
         core, valence, multiplicity, term, j = match.groups()
@@ -500,7 +502,16 @@ def lifetime(row, atom):
         raise Unreviewed("Does the measured decay include medium, trap or collisional loss absent in fugu?")
     if "swap the" in meta and "labels" in meta:
         raise Unreviewed("Did the source assign this lifetime to the J level in the row or to the swapped label?")
-    scale = checked_scale(row["unit"], TIME_FROM_US)
+    low_levels = (atom.get("mqdt") or {}).get("low_n_levels_cm", {})
+    is_catalog_low = atom["class"] == "divalent" and state in low_levels
+    if is_catalog_low and re.search(r"\blifetime[^.;]*\b(?:lower|upper) limit\b", meta):
+        raise Unreviewed("The source describes a bound on the lifetime")
+    printed_unit = row["unit"]
+    scaled_unit = re.fullmatch(r"x?10\^(-?\d+) (.+)", printed_unit or "")
+    base_unit = scaled_unit[2] if scaled_unit else printed_unit
+    scale = checked_scale(base_unit, TIME_FROM_US)
+    if scaled_unit:
+        scale /= 10 ** int(scaled_unit[1])
     if "natural lifetime" in meta or "hyperfine-quenched lifetime" in meta:
         if "hyperfine-quenched" in meta:
             raise Unreviewed("The lifetime requires the odd-isotope hyperfine-induced clock decay channel")
@@ -509,8 +520,9 @@ def lifetime(row, atom):
         raise Unreviewed("What blackbody temperature and spectral distribution did the atoms experience?")
     elif "300 k" in meta and ("trap" not in conditions or "extrapolated to zero trap" in conditions):
         temp = "300"
-    elif row["unit"] == "ns" and int(re.match(r"\d+", state)[0]) < 10 and (
+    elif (is_catalog_low or (base_unit == "ns" and int(re.match(r"\d+", state)[0]) < 10)) and (
         not conditions or any(x in conditions for x in ("vapor cell", "mot", "atomic beam"))
+        or is_catalog_low and "ultracold ensemble" in conditions
     ):
         temp = "0"
     else:

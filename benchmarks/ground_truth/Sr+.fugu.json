@@ -16,7 +16,7 @@
   "sr+.branching_ratio.5p_2p1_2-ratio.gallagher1967": "Need the upper and lower states and a fraction, odds or channel ratio convention",
   "sr+.lifetime.4d_2d3_2.biemont2000_a": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "sr+.lifetime.4d_2d3_2.biemont2000_b": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
-  "sr+.lifetime.4d_2d3_2.mannervik1999": "Unit 'ms' has no verified conversion for this output",
+  "sr+.lifetime.4d_2d3_2.mannervik1999": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "sr+.lifetime.4d_2d3_2.mannervik1999_jiang": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "sr+.lifetime.4d_2d5_2.biemont2000": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "sr+.lifetime.4d_2d5_2.letchumanan2005": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",

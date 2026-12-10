@@ -6,6 +6,8 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::f64::consts::PI;
+use std::path::PathBuf;
+use std::sync::{Arc, OnceLock};
 
 use anyhow::{bail, Result};
 use colmat::{Col, Mat, Scale};
@@ -22,6 +24,7 @@ use crate::constants::{
     E_AU_V_PER_CM, E_CHARGE_SI, HA_TO_CM, HA_TO_GHZ, HA_TO_MHZ, H_SI, KB_AU_PER_K, MU_B_MHZ_PER_G,
     POL_AU_TO_MHZ_PER_VCM2, TIME_AU_S,
 };
+use crate::dcb::divalent_e1::{solve_low_n_e1_cached, LowNE1Config, LowNE1Table};
 use crate::fields::{
     CoolingResult, CoolingTransition, DecayChannel, LifetimeResult, SinglePhotonDriveResult,
     StarkPoint, StarkResult, ZeemanPoint, ZeemanResult,
@@ -106,6 +109,28 @@ impl DivalentLevel {
     }
 }
 
+/// Source of a divalent reduced electric-dipole matrix element.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum E1Source {
+    Ci,
+    StoredLiterature,
+    Coulomb,
+    CoulombLowLevel,
+}
+
+impl E1Source {
+    /// Name used in command output.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Ci => "ci",
+            Self::StoredLiterature => "stored_literature",
+            Self::Coulomb => "coulomb",
+            Self::CoulombLowLevel => "coulomb_low_level",
+        }
+    }
+}
+
 /// Resolved ladder and MQDT evaluator for a divalent species.
 #[derive(Debug, Clone)]
 pub struct DivalentAtom {
@@ -114,6 +139,8 @@ pub struct DivalentAtom {
     /// substitutions, and built-in Peper 2025 Yb Fano parameters) may be used. Always `false`
     /// in data-free builds (`--no-default-features`) or when constructed via [`Self::new_data_free`].
     pub allow_embedded_tables: bool,
+    cache_dir: Option<PathBuf>,
+    low_n_e1: Arc<OnceLock<Result<LowNE1Table, String>>>,
     single_ladders: BTreeMap<(usize, usize, i32), BTreeMap<usize, DivalentLevel>>,
     s0_singlet: BTreeMap<usize, DivalentLevel>,
     d2_singlet: BTreeMap<usize, DivalentLevel>,
@@ -153,13 +180,23 @@ fn solve_single_channel_rydberg_ritz(n: usize, mu_int: f64, mu_poly: &[f64]) -> 
 impl DivalentAtom {
     /// Construct and solve all perturbed MQDT ladders from the species' `atoms/*.json` record.
     pub fn new(data: AtomData) -> Result<Self> {
-        Self::new_with_embedded_policy(data, crate::atoms::HAS_EMBEDDED_DATA)
+        Ok(Self::new_with_embedded_policy(data, crate::atoms::HAS_EMBEDDED_DATA)?
+            .with_cache_dir(crate::core_df::default_cache_dir()))
     }
 
     /// Construct a divalent solver strictly forbidding embedded literature dipole tables,
     /// tabulated clock polarizability sums, and hardcoded species-specific MQDT models.
     pub fn new_data_free(data: AtomData) -> Result<Self> {
         Self::new_with_embedded_policy(data, false)
+    }
+
+    /// Set the disk cache directory for the low-n CI table.
+    pub fn with_cache_dir(mut self, dir: Option<PathBuf>) -> Self {
+        if self.cache_dir != dir {
+            self.cache_dir = dir;
+            self.low_n_e1 = Arc::default();
+        }
+        self
     }
 
     fn new_with_embedded_policy(data: AtomData, allow_embedded_tables: bool) -> Result<Self> {
@@ -431,6 +468,8 @@ impl DivalentAtom {
         Ok(Self {
             data,
             allow_embedded_tables,
+            cache_dir: None,
+            low_n_e1: Arc::default(),
             single_ladders,
             s0_singlet,
             d2_singlet,
@@ -645,22 +684,70 @@ impl DivalentAtom {
         (n_min..=n_max).filter_map(|n| self.level(n, l, s, j).ok()).collect()
     }
 
-    /// Channel-weighted MQDT reduced E1 dipole matrix element `<lv1 || d || lv2>` in `e a0`.
+    /// Reduced E1 dipole matrix element `<lv1 || d || lv2>` in `e a0`.
     ///
-    /// Sums singlet (`S = 0`) and triplet (`S = 1`) open-channel contributions weighted by the
-    /// exact MQDT channel amplitudes `ls_singlet_amp` and `ls_triplet_amp`, so spin-orbit mixed
-    /// states (such as `88Sr 1D2/3D2` across the `4d6s` crossing and `174Yb 1P1/3P1`) carry
-    /// physical intercombination transition amplitudes and reduce smoothly to single-channel
-    /// Coulomb dipoles when closed-channel admixture is zeroed.
+    /// CI supplies the magnitude for tabulated pairs. Its sign follows the channel-weighted
+    /// MQDT Coulomb amplitude for the same pair, with a positive sign when that amplitude is zero.
     pub fn reduced_e1(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
+        self.reduced_e1_with_source(lv1, lv2).0
+    }
+
+    fn reduced_e1_with_source(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> (f64, E1Source) {
+        let (source, amplitude) = self.e1_dispatch(lv1, lv2);
+        let d = match (source, amplitude) {
+            (E1Source::Ci, Some(d)) => {
+                let coulomb = Self::coulomb_e1(lv1, lv2);
+                if coulomb < 0.0 {
+                    -d.abs()
+                } else {
+                    d.abs()
+                }
+            }
+            (_, Some(d)) => d,
+            (_, None) => Self::coulomb_e1(lv1, lv2),
+        };
+        (d, source)
+    }
+
+    /// Report the source selected for the same pair by [`Self::reduced_e1`].
+    pub fn e1_source(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> E1Source {
+        self.e1_dispatch(lv1, lv2).0
+    }
+
+    /// Reason the CI table was unavailable, if a pair has already requested it.
+    pub fn e1_table_error(&self) -> Option<&str> {
+        self.low_n_e1.get()?.as_ref().err().map(String::as_str)
+    }
+
+    fn e1_dispatch(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> (E1Source, Option<f64>) {
         if lv1.l.abs_diff(lv2.l) != 1 || (lv1.j - lv2.j).abs() > 1.0 + 1.0e-9 {
-            return 0.0;
+            return (E1Source::Coulomb, Some(0.0));
         }
-        // Published benchmarked low-lying ground-to-resonance E1 reduced matrix elements
-        // (Safronova 2013 for Sr, Beloy 2012 / Safronova 2012 for Yb) when ground state is involved.
+        let levels =
+            &self.data.mqdt.as_ref().expect("divalent atom requires MQDT data").low_n_levels_cm;
+        let (a, b) = (lv1.display_label(), lv2.display_label());
+        let (low_a, low_b) = (levels.contains_key(&a), levels.contains_key(&b));
+        if low_a && low_b {
+            let table = self.low_n_e1.get_or_init(|| {
+                solve_low_n_e1_cached(
+                    self.data.atomic_number(),
+                    self.data.mass_amu.value.round() as u32,
+                    Some(levels),
+                    &LowNE1Config::default(),
+                    self.cache_dir.as_deref(),
+                )
+            });
+            if let Some(d) = table.as_ref().ok().and_then(|table| table.amplitude(&a, &b)) {
+                return (E1Source::Ci, Some(d));
+            }
+        }
         if let Some(d_known) = self.low_lying_resonance_e1(lv1, lv2) {
-            return d_known;
+            return (E1Source::StoredLiterature, Some(d_known));
         }
+        (if low_a || low_b { E1Source::CoulombLowLevel } else { E1Source::Coulomb }, None)
+    }
+
+    fn coulomb_e1(lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
         let ang_s0 =
             lv1.ls_singlet_amp * lv2.ls_singlet_amp * ck_lsj(lv1.l, 0.0, lv1.j, lv2.l, lv2.j, 1);
         let ang_s1 =
@@ -708,18 +795,6 @@ impl DivalentAtom {
             let (a, b) = if lv1.energy_cm <= lv2.energy_cm { (lv1, lv2) } else { (lv2, lv1) };
             let z = self.data.atomic_number();
             match (z, a.n, a.l, a.s, a.j.round() as i32, b.n, b.l, b.s, b.j.round() as i32) {
-                // 24Mg: Porsev et al., PRA 64, 012508 (2001) & NIST ASD (285 nm 1P1, 457 nm 3P1)
-                (12, 3, 0, 0, 0, 3, 1, 0, 1) => Some(4.12),
-                (12, 3, 0, 0, 0, 3, 1, 1, 1) => Some(0.00561),
-                // 40Ca: Safronova / NIST ASD (423 nm 1P1, 657 nm 3P1)
-                (20, 4, 0, 0, 0, 4, 1, 0, 1) => Some(4.94),
-                (20, 4, 0, 0, 0, 4, 1, 1, 1) => Some(0.0315),
-                // 88Sr / 87Sr: Safronova et al., PRA 87, 012509 (2013)
-                (38, 5, 0, 0, 0, 5, 1, 0, 1) => Some(5.248),
-                (38, 5, 0, 0, 0, 5, 1, 1, 1) => Some(0.158),
-                // 138Ba: NIST ASD / Safronova (554 nm 1P1, 791 nm 3P1)
-                (56, 6, 0, 0, 0, 6, 1, 0, 1) => Some(5.47),
-                (56, 6, 0, 0, 0, 6, 1, 1, 1) => Some(0.517),
                 // 174Yb / 171Yb: Beloy (2012) / Porsev et al.
                 (70, 6, 0, 0, 0, 6, 1, 0, 1) => Some(4.148),
                 (70, 6, 0, 0, 0, 6, 1, 1, 1) => Some(0.544),
@@ -728,8 +803,7 @@ impl DivalentAtom {
         }
     }
 
-    /// Explicit provenance for an E1 matrix element between `lv1` and `lv2`, distinguishing
-    /// computed channel-weighted Numerov amplitudes from embedded literature substitutions.
+    /// Explicit provenance for the selected E1 amplitude.
     pub fn provenance_for_e1(
         &self,
         lv1: &DivalentLevel,
@@ -741,7 +815,8 @@ impl DivalentAtom {
             self.data.mass_amu.value,
             self.data.nuclear_spin_i.value
         );
-        if self.low_lying_resonance_e1(lv1, lv2).is_some() {
+        let source = self.e1_source(lv1, lv2);
+        if source == E1Source::StoredLiterature {
             crate::provenance::CalculationProvenance::published_reference(
                 nuc,
                 "embedded low-n resonance E1 reference table (Porsev/Safronova/Beloy)",
@@ -752,10 +827,15 @@ impl DivalentAtom {
             } else {
                 crate::provenance::ElectronicDataSource::SuppliedExternal
             };
+            let method = match source {
+                E1Source::Ci => "four-component frozen-core Dirac–Fock FE-DVR basis, two-valence CI with Brueckner orbitals and static RPA dressing",
+                E1Source::CoulombLowLevel => "one-electron Coulomb integral used for a low-lying level, outside its tested range",
+                _ => "channel-weighted MQDT + Simpson Numerov E1 integral",
+            };
             crate::provenance::CalculationProvenance::measured_assisted(
                 src,
                 nuc,
-                Some("channel-weighted MQDT + Simpson Numerov E1 integral".to_string()),
+                Some(method.to_string()),
             )
         }
     }
@@ -947,6 +1027,8 @@ impl DivalentAtom {
         let pref_a = e1_rate_prefactor(j0);
 
         let n_base_min = if self.data.atomic_number() == 70 { 5usize } else { 4usize };
+        // Include measured levels below the existing Rydberg search window.
+        let low_levels = self.data.mqdt.as_ref().map(|mqdt| &mqdt.low_n_levels_cm);
         let n_max = n0 + 18;
         let mut rate_rad = 0.0;
         let mut rate_bbr = 0.0;
@@ -969,7 +1051,16 @@ impl DivalentAtom {
                     if j0 == 0.0 && jp == 0.0 {
                         continue;
                     }
-                    for np in n_base_min..=n_max {
+                    let low_candidates = (1..n_base_min).filter(|n| {
+                        low_levels.is_some_and(|levels| {
+                            levels.contains_key(&format!(
+                                "{n}_{}{}{jp_i}",
+                                2 * sp + 1,
+                                l_letter(lp)
+                            ))
+                        })
+                    });
+                    for np in low_candidates.chain(n_base_min..=n_max) {
                         let Ok(lvp) = self.level(np, lp, sp, jp) else {
                             continue;
                         };
@@ -978,7 +1069,7 @@ impl DivalentAtom {
                         if omega < 1.0e-10 {
                             continue;
                         }
-                        let d_red = self.reduced_e1(&lv0, &lvp);
+                        let (d_red, source) = self.reduced_e1_with_source(&lv0, &lvp);
                         if d_red.abs() < 1.0e-8 {
                             continue;
                         }
@@ -988,6 +1079,7 @@ impl DivalentAtom {
                             rate_rad += a_rate;
                             if a_rate > 0.0 {
                                 channels.push(DecayChannel {
+                                    e1_source: Some(source),
                                     final_state: lbl.clone(),
                                     frequency_ghz: omega * HA_TO_GHZ,
                                     rate_s_inv: a_rate,
@@ -1003,6 +1095,7 @@ impl DivalentAtom {
                                 rate_bbr += bbr_r;
                                 if bbr_r > 0.0 {
                                     channels.push(DecayChannel {
+                                        e1_source: Some(source),
                                         final_state: lbl,
                                         frequency_ghz: omega * HA_TO_GHZ,
                                         rate_s_inv: bbr_r,

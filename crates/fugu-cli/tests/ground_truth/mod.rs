@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
 
 use serde::{Deserialize, Serialize};
@@ -40,6 +40,7 @@ pub struct Score {
     pub r: Option<f64>,
     pub status: Status,
     pub message: Option<String>,
+    pub e1_source: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -173,6 +174,14 @@ fn required_key<'a>(json: &'a Value, key: &str, path: &str) -> Result<&'a Value,
 }
 
 pub fn lookup<'a>(json: &'a Value, path: &str) -> Result<Option<&'a Value>, String> {
+    lookup_observing(json, path, |_| {})
+}
+
+fn lookup_observing<'a>(
+    json: &'a Value,
+    path: &str,
+    mut observe: impl FnMut(&'a Value),
+) -> Result<Option<&'a Value>, String> {
     let mut current = json;
     let mut in_filter = false;
     for segment in path.split(|c| match c {
@@ -189,6 +198,7 @@ pub fn lookup<'a>(json: &'a Value, path: &str) -> Result<Option<&'a Value>, Stri
     }) {
         let Some((key, filter)) = segment.split_once('[') else {
             current = required_key(current, segment, path)?;
+            observe(current);
             continue;
         };
         let selectors = filter
@@ -200,6 +210,7 @@ pub fn lookup<'a>(json: &'a Value, path: &str) -> Result<Option<&'a Value>, Stri
             })
             .collect::<Result<Vec<_>, _>>()?;
         let source = if key.is_empty() { current } else { required_key(current, key, path)? };
+        observe(source);
         let array = source
             .as_array()
             .ok_or_else(|| format!("expected an array at {key:?} in path {path:?}"))?;
@@ -207,6 +218,7 @@ pub fn lookup<'a>(json: &'a Value, path: &str) -> Result<Option<&'a Value>, Stri
         'items: for item in array {
             for &(field, expected) in &selectors {
                 let value = required_key(item, field, path)?;
+                observe(value);
                 let matches = match value {
                     Value::String(s) => s == expected,
                     Value::Number(n) => n.to_string() == expected,
@@ -222,6 +234,7 @@ pub fn lookup<'a>(json: &'a Value, path: &str) -> Result<Option<&'a Value>, Stri
         }
         let Some(item) = matched else { return Ok(None) };
         current = item;
+        observe(current);
     }
     Ok(Some(current))
 }
@@ -297,6 +310,21 @@ enum Expr<'a> {
 impl<'a> Expr<'a> {
     fn binary(self, operator: Operator, right: Self) -> Self {
         Self::Binary(operator, Box::new(self), Box::new(right))
+    }
+
+    fn uses_stored_literature(&self, outputs: &Outputs<'_>) -> bool {
+        match self {
+            Self::Literal(_) => false,
+            Self::Path(alias, path) => {
+                outputs.get(alias).is_some_and(|json| reads_stored_literature(json, path))
+            }
+            Self::Negate(expr) | Self::Abs(expr) | Self::PositiveReciprocal(expr) => {
+                expr.uses_stored_literature(outputs)
+            }
+            Self::Binary(_, left, right) => {
+                left.uses_stored_literature(outputs) || right.uses_stored_literature(outputs)
+            }
+        }
     }
 
     fn evaluate(&self, outputs: &Outputs<'_>) -> Result<f64, EvaluationError> {
@@ -448,35 +476,91 @@ impl<'a> Parser<'a> {
     }
 }
 
-pub fn eval(expr: &str, outputs: &Outputs<'_>) -> Result<f64, String> {
+fn parse_expression(expr: &str) -> Result<Expr<'_>, String> {
     let mut parser = Parser { rest: expr };
     let expr = parser.expression(1)?;
     if !parser.rest.trim().is_empty() {
         return Err(format!("unexpected input {:?}", parser.rest));
     }
-    expr.evaluate(outputs).map_err(|error| match error {
+    Ok(expr)
+}
+
+pub fn eval(expr: &str, outputs: &Outputs<'_>) -> Result<f64, String> {
+    parse_expression(expr)?.evaluate(outputs).map_err(|error| match error {
         EvaluationError::Invalid(message) | EvaluationError::NoAnswer(message) => message,
     })
 }
 
 pub type CommandCache = HashMap<Vec<String>, Result<Value, String>>;
 
+fn reads_stored_literature(json: &Value, path: &str) -> bool {
+    if json["stored_literature"].as_bool() != Some(true) {
+        return false;
+    }
+    let Some(fields) = json["stored_literature_fields"].as_array() else {
+        return false;
+    };
+    let fields: Vec<_> = fields
+        .iter()
+        .filter_map(Value::as_str)
+        .filter_map(|field| lookup(json, field).ok().flatten())
+        .collect();
+    let mut reads_field = false;
+    // An index and a filter can refer to the same JSON field.
+    let _ = lookup_observing(json, path, |value| {
+        reads_field |= fields.iter().any(|&field| std::ptr::eq(field, value));
+    });
+    reads_field
+}
+
+#[derive(Default)]
+struct E1Evidence {
+    stored_literature: bool,
+    sources: BTreeSet<String>,
+}
+
+impl E1Evidence {
+    fn observe(&mut self, json: &Value) {
+        if let Some(source) = json["e1_source"].as_str() {
+            self.sources.insert(source.to_owned());
+        }
+        if let Some(channels) = json["top_channels"].as_array() {
+            self.sources.extend(
+                channels.iter().filter_map(|ch| ch["e1_source"].as_str()).map(str::to_owned),
+            );
+        }
+    }
+}
+
 fn legacy_answer(
     source: &LegacyMapping,
     cache: &CommandCache,
+    e1: &mut E1Evidence,
 ) -> Result<(f64, Option<f64>), EvaluationError> {
     use EvaluationError::{Invalid, NoAnswer};
     let json = |output: &Output| cache[&output.cmd].as_ref().map_err(|err| NoAnswer(err.clone()));
     let primary = json(&source.output)?;
     let mut outputs = BTreeMap::from([("primary", primary)]);
     let mut expr = Expr::Path("primary", &source.output.value);
-    let sigma_at = |output: &Output, json| {
-        output.sigma.as_deref().map(|path| number_at(json, path).map_err(Invalid)).transpose().map(
-            |sigma| match sigma {
-                Some(Number::Value(value)) => Some(value),
-                _ => None,
-            },
-        )
+    let sigma_at = |output: &Output, json: &Value| {
+        let Some(path) = output.sigma.as_deref() else { return Ok(None) };
+        let unmodeled_e1 = json["uncertainty_note"].as_str()
+            == Some(fugu::uncertainty::E1_UNCERTAINTY_UNAVAILABLE)
+            && matches!(
+                path,
+                "uncertainty.reduced_e1_ea0_unc"
+                    | "uncertainty.omega_rabi_mhz_unc"
+                    | "uncertainty.tau_radiative_us_unc"
+                    | "uncertainty.tau_bbr_us_unc"
+                    | "uncertainty.tau_total_us_unc"
+                    | "uncertainty.rel_unc"
+            );
+        match number_at(json, path) {
+            Ok(Number::Value(value)) => Ok(Some(value)),
+            Ok(Number::Null | Number::Unmatched) => Ok(None),
+            Err(_) if unmodeled_e1 => Ok(None),
+            Err(err) => Err(Invalid(err)),
+        }
     };
     let mut sigma = sigma_at(&source.output, primary)?;
     if let Some(minus) = &source.minus {
@@ -505,6 +589,7 @@ fn legacy_answer(
     expr = Expr::Literal(source.scale)
         .binary(Operator::Multiply, expr)
         .binary(Operator::Subtract, Expr::Literal(source.offset));
+    e1.stored_literature = expr.uses_stored_literature(&outputs);
     let calc = expr.evaluate(&outputs)?;
     Ok((calc, sigma.map(|sigma| source.scale.abs() * sigma)))
 }
@@ -513,9 +598,12 @@ fn mapping_answer(
     source: &MappingSource,
     cache: &mut CommandCache,
     run: &mut dyn FnMut(&[String]) -> Result<Value, String>,
+    e1: &mut E1Evidence,
 ) -> Result<(f64, Option<f64>), EvaluationError> {
     let mut execute = |cmd: &[String]| {
-        cache.entry(cmd.to_vec()).or_insert_with(|| run(cmd));
+        if let Ok(json) = cache.entry(cmd.to_vec()).or_insert_with(|| run(cmd)) {
+            e1.observe(json);
+        }
     };
     match source {
         MappingSource::Legacy(source) => {
@@ -523,7 +611,7 @@ fn mapping_answer(
             if let Some(minus) = &source.minus {
                 execute(&minus.cmd);
             }
-            legacy_answer(source, cache)
+            legacy_answer(source, cache, e1)
         }
         MappingSource::Expression { cmds, expr } => {
             let args: BTreeMap<_, Vec<_>> = cmds
@@ -544,7 +632,13 @@ fn mapping_answer(
                         .map_err(|err| EvaluationError::NoAnswer(err.clone()))
                 })
                 .collect::<Result<_, _>>()?;
-            eval(expr, &outputs).map(|value| (value, None)).map_err(EvaluationError::NoAnswer)
+            let expr = parse_expression(expr).map_err(EvaluationError::NoAnswer)?;
+            e1.stored_literature = expr.uses_stored_literature(&outputs);
+            expr.evaluate(&outputs).map(|value| (value, None)).map_err(|error| match error {
+                EvaluationError::Invalid(message) | EvaluationError::NoAnswer(message) => {
+                    EvaluationError::NoAnswer(message)
+                }
+            })
         }
     }
 }
@@ -584,11 +678,22 @@ fn score_mapping(
         r: None,
         status: if judge { Status::NoAnswer } else { Status::Info },
         message: None,
+        e1_source: None,
     };
-    let (calc, sigma) = match mapping_answer(&mapping.source, cache, run) {
+    let mut e1 = E1Evidence::default();
+    let answer = mapping_answer(&mapping.source, cache, run, &mut e1);
+    if !e1.sources.is_empty() {
+        score.e1_source = Some(e1.sources.into_iter().collect::<Vec<_>>().join(", "));
+    }
+    if e1.stored_literature {
+        score.judge = false;
+        score.status = Status::Info;
+        score.message = Some("fugu returns a stored literature value".into());
+    }
+    let (calc, sigma) = match answer {
         Ok(answer) => answer,
         Err(EvaluationError::NoAnswer(message)) => {
-            score.message = Some(message);
+            score.message.get_or_insert(message);
             return Ok(score);
         }
         Err(EvaluationError::Invalid(message)) => return Err(message),
@@ -600,7 +705,7 @@ fn score_mapping(
         (combined_sigma > 0.0).then(|| (calc - score.reference) / combined_sigma)
     });
     score.r = distance(score.calc, score.reference, score.s_ref);
-    if let (true, Some(r)) = (judge, score.r) {
+    if let (true, Some(r)) = (score.judge, score.r) {
         score.status = if r <= 3.0 { Status::Pass } else { Status::Fail };
     }
     Ok(score)
@@ -716,6 +821,8 @@ pub fn render_snapshot(element: &str, scores: &[Score]) -> String {
         pull: Option<f64>,
         absolute_miss: Option<f64>,
         r: Option<f64>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        e1_source: Option<&'a str>,
     }
 
     let round = |value| six_significant_digits(value).parse().expect("invalid score number");
@@ -737,6 +844,7 @@ pub fn render_snapshot(element: &str, scores: &[Score]) -> String {
             pull: score.pull.map(round),
             absolute_miss: score.calc.map(|calc| round((calc - score.reference).abs())),
             r: score.r.map(round),
+            e1_source: score.e1_source.as_deref(),
         })
         .collect();
     scores.sort_unstable_by_key(|score| score.id);

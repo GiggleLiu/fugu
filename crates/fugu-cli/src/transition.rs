@@ -8,10 +8,10 @@ use fugu::constants::{omega_au_to_wavelength_nm, CM_TO_GHZ, HA_TO_GHZ};
 use fugu::isotope_fit::IsotopeShiftData;
 use fugu::uncertainty::{
     alkali_level_unc, divalent_level_unc, divalent_single_photon_drive_unc, hyperfine_level_unc,
-    single_photon_drive_unc, TransitionUncertainty,
+    single_photon_drive_unc, TransitionUncertainty, E1_UNCERTAINTY_UNAVAILABLE,
 };
 use fugu::{
-    compute_single_photon_drive, AlkaliAtom, AtomData, DivalentAtom, HyperfineMqdtAtom,
+    compute_single_photon_drive, AlkaliAtom, AtomData, DivalentAtom, E1Source, HyperfineMqdtAtom,
     SinglePhotonDriveResult, StateSpec,
 };
 
@@ -122,7 +122,15 @@ struct Output<'a> {
     omega_rabi_mhz: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pi_pulse_us: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    e1_source: Option<E1Source>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    e1_note: Option<String>,
+    stored_literature: bool,
+    stored_literature_fields: Vec<&'static str>,
     uncertainty: TransitionUncertainty,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    uncertainty_note: Option<&'static str>,
 }
 
 struct Correction {
@@ -244,7 +252,7 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
     );
     let electronic = correction.as_ref().map_or_else(|| data.clone(), |c| c.atom.clone());
     let is_one_valence = electronic.is_one_valence();
-    let (mut drive, mut uncertainty, orientation) = if is_one_valence {
+    let (mut drive, mut uncertainty, orientation, e1) = if is_one_valence {
         let atom = AlkaliAtom::new_with_cache(electronic, crate::cache_dir_for(cli).as_deref())?;
         let lower = (s1.n, s1.l, s1.j);
         let upper = (s2.n, s2.l, s2.j);
@@ -254,17 +262,28 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         let orientation = correction.as_ref().map(|_| {
             (atom.energy_au(s2.n, s2.l, s2.j) - atom.energy_au(s1.n, s1.l, s1.j)).signum()
         });
-        (drive, uncertainty, orientation)
+        (drive, uncertainty, orientation, None)
     } else {
-        let atom = DivalentAtom::new(electronic)?;
+        let atom = DivalentAtom::new(electronic)?.with_cache_dir(crate::cache_dir_for(cli));
         let lower = atom.level(s1.n, s1.l, s1.s.round() as usize, s1.j)?;
         let upper = atom.level(s2.n, s2.l, s2.s.round() as usize, s2.j)?;
         let drive =
             atom.compute_single_photon_drive(&lower, &upper, &args.multipole, args.e_field_v_m);
-        let uncertainty = divalent_single_photon_drive_unc(&atom.data, &lower, &upper, &drive);
+        let mut uncertainty = divalent_single_photon_drive_unc(&atom.data, &lower, &upper, &drive);
+        let e1 = (!is_e2).then(|| {
+            let source = atom.e1_source(&lower, &upper);
+            let mut note = atom.provenance_for_e1(&lower, &upper).notes.unwrap_or_default();
+            if let Some(reason) = atom.e1_table_error() {
+                note.push_str(&format!(". CI table unavailable ({reason})"));
+            }
+            (source, note)
+        });
+        if let Some((source, _)) = &e1 {
+            uncertainty = uncertainty.with_divalent_e1_source(*source);
+        }
         let orientation =
             correction.as_ref().map(|_| (upper.energy_au() - lower.energy_au()).signum());
-        (drive, uncertainty, orientation)
+        (drive, uncertainty, orientation, e1)
     };
     let unshifted = correction.as_ref().map(|_| drive.frequency_ghz);
     if let Some((correction, orientation)) = correction.as_ref().zip(orientation) {
@@ -279,6 +298,22 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
     }
 
     let states = if is_one_valence { (&first, &second) } else { (&drive.state1, &drive.state2) };
+    let (e1_source, e1_note) = e1.unzip();
+    let stored_literature = e1_source == Some(E1Source::StoredLiterature);
+    let mut stored_literature_fields = Vec::new();
+    if stored_literature {
+        stored_literature_fields.extend([
+            "reduced_e1_ea0",
+            "max_m_coupling_au",
+            "einstein_a_s_inv",
+        ]);
+        if drive.omega_rabi_mhz.is_some() {
+            stored_literature_fields.push("omega_rabi_mhz");
+        }
+        if drive.pi_pulse_us.is_some() {
+            stored_literature_fields.push("pi_pulse_us");
+        }
+    }
     let out = Output {
         isotope: out,
         state1: states.0,
@@ -296,7 +331,14 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         intensity_mw_cm2: drive.intensity_mw_cm2,
         omega_rabi_mhz: drive.omega_rabi_mhz,
         pi_pulse_us: drive.pi_pulse_us,
+        e1_source,
+        e1_note,
+        stored_literature,
+        stored_literature_fields,
         uncertainty,
+        uncertainty_note: e1_source
+            .filter(|&source| source != E1Source::Coulomb)
+            .map(|_| E1_UNCERTAINTY_UNAVAILABLE),
     };
     if cli.json {
         println!("{}", serde_json::to_string_pretty(&out)?);
@@ -414,11 +456,20 @@ fn print_output(out: &Output<'_>, one_valence: bool, is_e2: bool) {
             out.reduced_e2_ea02.unwrap_or(0.0),
             out.uncertainty.reduced_e2_ea02_unc.unwrap_or(0.0)
         );
-    } else {
+    } else if let Some(uncertainty) = out.uncertainty.reduced_e1_ea0_unc {
         println!(
             "  reduced ⟨‖d‖⟩    {:.6} ± {:.6} e a₀",
             out.reduced_e1_ea0.unwrap_or(0.0),
-            out.uncertainty.reduced_e1_ea0_unc.unwrap_or(0.0)
+            uncertainty,
+        );
+    } else {
+        println!("  reduced ⟨‖d‖⟩    {:.6} e a₀", out.reduced_e1_ea0.unwrap_or(0.0));
+    }
+    if let Some(source) = out.e1_source {
+        println!(
+            "  E1 source        {} ({})",
+            source.as_str(),
+            out.e1_note.as_deref().unwrap_or("")
         );
     }
     println!(
@@ -431,14 +482,18 @@ fn print_output(out: &Output<'_>, one_valence: bool, is_e2: bool) {
         (out.e_field_v_m, out.intensity_mw_cm2, out.omega_rabi_mhz, out.pi_pulse_us)
     {
         println!("  drive field E₀   {:.4} V/m   (I = {:.4e} mW/cm²)", ef, int);
-        println!(
-            "  Rabi Ω/2π        {:.6} ± {:.6} MHz   (π-pulse = {:.4} μs)",
-            rabi,
-            out.uncertainty.omega_rabi_mhz_unc.unwrap_or(0.0),
-            tpi
-        );
+        if let Some(uncertainty) = out.uncertainty.omega_rabi_mhz_unc {
+            println!(
+                "  Rabi Ω/2π        {rabi:.6} ± {uncertainty:.6} MHz   (π-pulse = {tpi:.4} μs)"
+            );
+        } else {
+            println!("  Rabi Ω/2π        {rabi:.6} MHz   (π-pulse = {tpi:.4} μs)");
+        }
     }
     println!("  est. 1σ          {}", out.uncertainty.basis);
+    if let Some(note) = out.uncertainty_note {
+        println!("  {note}");
+    }
     if !one_valence {
         if let Some(caveat) = &out.uncertainty.caveat {
             println!("  caveat           {caveat}");

@@ -21,13 +21,10 @@
   "ca.ionization_energy.pak2022": "Which isotope or isotopic mixture did the source measure?",
   "ca.level_energy.4s4p_1p1_cg.risberg1968": "Which isotope or isotopic mixture did the source measure?",
   "ca.level_energy.4s4p_1p1_cg.salumbides2011": "The source gives an isotope-mixture observable; fugu's fit gives individual isotope shifts",
-  "ca.lifetime.3d4s_1d2.husain1986": "State '3d4s 1D2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "ca.lifetime.3d4s_1d2.pasternack1980": "State '3d4s 1D2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "ca.lifetime.4p2_1s0.jonsson1984": "State '4p2 1S0' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "ca.lifetime.4p2_3p0.jonsson1984": "State '4p2 3P0' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "ca.lifetime.4p2_3p1.jonsson1984": "State '4p2 3P1' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "ca.lifetime.4p2_3p2.jonsson1984": "State '4p2 3P2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "ca.lifetime.4s4p_3p1.drozdowski1997": "Unit 'x10^5 ns' has no verified conversion for this output",
   "ca.other_einstein_a.4s4p_3p-4s5s_3s.smith1975": "Need to identify the fugu output and verify its other:einstein_a_multiplet convention",
   "ca.other_quadratic_zeeman.1s0-3p1.measured_degenhardt2005": "Need to identify the fugu output and verify its other:quadratic_zeeman_coefficient convention",
   "ca.polarizability.1s0-3p1_dalpha_avg.sterr2004": "Need a static dipole component with a verified frequency and response convention",
@@ -45,8 +42,6 @@
   "ca.transition_frequency.4s4p_3p2-4s5s_3s1.sugarcorliss": "Which isotope or isotopic mixture did the source measure?",
   "ca40.ionization_energy.zelener2019": "Need a single identified initial ground state or first ionization limit",
   "ca40.level_energy.4s4p_1p1.salumbides2011": "Does the term value use the isotope's 1S0 ground state as its energy zero?",
-  "ca40.lifetime.4s4p_3p1.degenhardt2005": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
-  "ca40.lifetime.4s4p_3p1.degenhardt2005_fig15": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "ca40.linewidth.1s0-1p1.salumbides2011": "Need a free-atom natural linewidth with the stated FWHM and Γ versus Γ/2π normalization",
   "ca40.linewidth.1s0-3p1.degenhardt2005": "Need a free-atom natural linewidth with the stated FWHM and Γ versus Γ/2π normalization",
   "ca40.magic_wavelength.1s0-3p1_m0_sigma.degenhardt2004": "State '4s2 1S0 (m=0)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
@@ -102,6 +97,42 @@
    "expr": "-a.c6_ghz_um6 / 2.997924580000001e-16",
    "judge": false,
    "why_not_judge": "no symmetric positive reference uncertainty"
+  },
+  {
+   "id": "ca.lifetime.3d4s_1d2.husain1986",
+   "row": "ca.lifetime.3d4s_1d2.husain1986",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 40Ca (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "40Ca",
+    "3_1D2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca.lifetime.3d4s_1d2.pasternack1980",
+   "row": "ca.lifetime.3d4s_1d2.pasternack1980",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 40Ca (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "40Ca",
+    "3_1D2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
   },
   {
    "id": "ca.lifetime.4s4d_3d1.jonsson1984",
@@ -176,6 +207,24 @@
    "generated": true
   },
   {
+   "id": "ca.lifetime.4s4p_3p1.drozdowski1997",
+   "row": "ca.lifetime.4s4p_3p1.drozdowski1997",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 40Ca (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "40Ca",
+    "4_3P1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 0.01,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "ca.lifetime.4s8s_3s1.hansen1983",
    "row": "ca.lifetime.4s8s_3s1.hansen1983",
    "class": "radiative_lifetime",
@@ -208,6 +257,42 @@
    "value": "tau_radiative_us",
    "sigma": "uncertainty.tau_radiative_us_unc",
    "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca40.lifetime.4s4p_3p1.degenhardt2005",
+   "row": "ca40.lifetime.4s4p_3p1.degenhardt2005",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "40Ca",
+    "4_3P1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca40.lifetime.4s4p_3p1.degenhardt2005_fig15",
+   "row": "ca40.lifetime.4s4p_3p1.degenhardt2005_fig15",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "lifetime",
+    "40Ca",
+    "4_3P1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1.0,
    "judge": true,
    "generated": true
   },

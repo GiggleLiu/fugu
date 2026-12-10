@@ -9,14 +9,15 @@
       "quantity": "decay_rate",
       "unit": "10^7 s^-1",
       "judge": true,
-      "status": "pass",
+      "status": "fail",
       "reference": 11.9,
       "s_ref": 0.1,
-      "calc": 11.903977706902234,
+      "calc": 11.465303049668632,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00397771,
-      "r": 0.0397771
+      "absolute_miss": 0.434697,
+      "r": 4.34697,
+      "e1_source": "ci"
     },
     {
       "id": "ba.decay_rate.6s6p_1p1-6s2_1s0.niggli_bizzarri.de2009",
@@ -26,14 +27,15 @@
       "quantity": "decay_rate",
       "unit": "10^8 s^-1",
       "judge": true,
-      "status": "pass",
+      "status": "fail",
       "reference": 1.19,
       "s_ref": 0.01,
-      "calc": 1.1903977706902233,
+      "calc": 1.1465303049668634,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000397771,
-      "r": 0.0397771
+      "absolute_miss": 0.0434697,
+      "r": 4.34697,
+      "e1_source": "ci"
     },
     {
       "id": "ba.decay_rate.6s6p_1p1-6s5d_1d2.bizzarri1990.de2015",
@@ -46,11 +48,12 @@
       "status": "fail",
       "reference": 0.025,
       "s_ref": 0.002,
-      "calc": 1.0110249356380117,
+      "calc": 0.017136025137035528,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.986025,
-      "r": 493.012
+      "absolute_miss": 0.00786397,
+      "r": 3.93199,
+      "e1_source": "ci"
     },
     {
       "id": "ba.decay_rate.6s6p_1p1-6s5d_1d2.niggli_bizzarri.de2009",
@@ -63,11 +66,12 @@
       "status": "fail",
       "reference": 0.0025,
       "s_ref": 0.0002,
-      "calc": 0.10110249356380116,
+      "calc": 0.0017136025137035528,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0986025,
-      "r": 493.012
+      "absolute_miss": 0.000786397,
+      "r": 3.93199,
+      "e1_source": "ci"
     },
     {
       "id": "ba.decay_rate.6s6p_1p1-6s5d_3d1.bizzarri1990.de2015",
@@ -77,14 +81,15 @@
       "quantity": "decay_rate",
       "unit": "10^7 s^-1",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.00031,
       "s_ref": 0.00005,
-      "calc": 0.0,
+      "calc": 0.00017394336425964588,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00031,
-      "r": 6.2
+      "absolute_miss": 0.000136057,
+      "r": 2.72113,
+      "e1_source": "ci"
     },
     {
       "id": "ba.decay_rate.6s6p_1p1-6s5d_3d1.niggli_bizzarri.de2009",
@@ -94,14 +99,15 @@
       "quantity": "decay_rate",
       "unit": "10^8 s^-1",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.000031,
       "s_ref": 5e-6,
-      "calc": 0.0,
+      "calc": 0.000017394336425964588,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000031,
-      "r": 6.2
+      "absolute_miss": 0.0000136057,
+      "r": 2.72113,
+      "e1_source": "ci"
     },
     {
       "id": "ba.decay_rate.6s6p_1p1-6s5d_3d2.bizzarri1990.de2015",
@@ -111,14 +117,15 @@
       "quantity": "decay_rate",
       "unit": "10^7 s^-1",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.011,
       "s_ref": 0.002,
-      "calc": 0.0,
+      "calc": 0.011686660109681434,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.011,
-      "r": 5.5
+      "absolute_miss": 0.00068666,
+      "r": 0.34333,
+      "e1_source": "ci"
     },
     {
       "id": "ba.decay_rate.6s6p_1p1-6s5d_3d2.niggli_bizzarri.de2009",
@@ -128,14 +135,15 @@
       "quantity": "decay_rate",
       "unit": "10^8 s^-1",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.0011,
       "s_ref": 0.0002,
-      "calc": 0.0,
+      "calc": 0.0011686660109681433,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0011,
-      "r": 5.5
+      "absolute_miss": 0.000068666,
+      "r": 0.34333,
+      "e1_source": "ci"
     },
     {
       "id": "ba.decay_rate.6s6p_3p1-6s2_1s0.brust1995.dammalapati2009",
@@ -148,11 +156,12 @@
       "status": "pass",
       "reference": 0.003,
       "s_ref": 0.0003,
-      "calc": 0.003642667730803174,
+      "calc": 0.0032485626830335316,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000642668,
-      "r": 2.14223
+      "absolute_miss": 0.000248563,
+      "r": 0.828542,
+      "e1_source": "ci"
     },
     {
       "id": "ba.decay_rate.6s6p_3p1-6s2_1s0.brust1995.de2015",
@@ -165,11 +174,12 @@
       "status": "pass",
       "reference": 0.0299,
       "s_ref": 0.0038,
-      "calc": 0.036426677308031744,
+      "calc": 0.03248562683033532,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00652668,
-      "r": 1.71755
+      "absolute_miss": 0.00258563,
+      "r": 0.680428,
+      "e1_source": "ci"
     },
     {
       "id": "ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.dammalapati2009",
@@ -179,14 +189,15 @@
       "quantity": "decay_rate",
       "unit": "10^8 s^-1",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.0012,
       "s_ref": 0.0001,
-      "calc": 0.002074095409269944,
+      "calc": 0.0011840861607240404,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000874095,
-      "r": 8.74095
+      "absolute_miss": 0.0000159138,
+      "r": 0.159138,
+      "e1_source": "ci"
     },
     {
       "id": "ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.de2015",
@@ -196,14 +207,15 @@
       "quantity": "decay_rate",
       "unit": "10^7 s^-1",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.0123,
       "s_ref": 0.0012,
-      "calc": 0.02074095409269944,
+      "calc": 0.011840861607240403,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00844095,
-      "r": 7.03413
+      "absolute_miss": 0.000459138,
+      "r": 0.382615,
+      "e1_source": "ci"
     },
     {
       "id": "ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.dammalapati2009",
@@ -213,14 +225,15 @@
       "quantity": "decay_rate",
       "unit": "10^8 s^-1",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.0032,
       "s_ref": 0.0003,
-      "calc": 0.00533883714919001,
+      "calc": 0.002927738377850524,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00213884,
-      "r": 7.12946
+      "absolute_miss": 0.000272262,
+      "r": 0.907539,
+      "e1_source": "ci"
     },
     {
       "id": "ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.de2015",
@@ -230,14 +243,15 @@
       "quantity": "decay_rate",
       "unit": "10^7 s^-1",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.0318,
       "s_ref": 0.0032,
-      "calc": 0.053388371491900094,
+      "calc": 0.029277383778505237,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0215884,
-      "r": 6.74637
+      "absolute_miss": 0.00252262,
+      "r": 0.788318,
+      "e1_source": "ci"
     },
     {
       "id": "ba.lifetime.6s6p_1p1.dammalapati2006thesis.de2015",
@@ -250,11 +264,12 @@
       "status": "pass",
       "reference": 8.0,
       "s_ref": 0.5,
-      "calc": 7.742932987920089,
-      "s_calc": 0.464576,
-      "pull": -0.376645,
-      "absolute_miss": 0.257067,
-      "r": 0.514134
+      "calc": 8.69996457365442,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.699965,
+      "r": 1.39993,
+      "e1_source": "ci"
     },
     {
       "id": "ba.lifetime.6s6p_1p1.lurio.dammalapati2009",
@@ -267,11 +282,12 @@
       "status": "pass",
       "reference": 8.2,
       "s_ref": 0.2,
-      "calc": 7.742932987920089,
-      "s_calc": 0.464576,
-      "pull": -0.903657,
-      "absolute_miss": 0.457067,
-      "r": 2.28534
+      "calc": 8.69996457365442,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.499965,
+      "r": 2.49982,
+      "e1_source": "ci"
     },
     {
       "id": "ba.lifetime.6s6p_3p1.scielzo2006.dammalapati2009",
@@ -281,14 +297,15 @@
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 1345.0,
       "s_ref": 14.0,
-      "calc": 904.5189531419386,
-      "s_calc": 54.2711,
-      "pull": -7.85902,
-      "absolute_miss": 440.481,
-      "r": 31.4629
+      "calc": 1358.164023153961,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 13.164,
+      "r": 0.940287,
+      "e1_source": "ci"
     },
     {
       "id": "ba.lifetime.6s6p_3p1.scielzo2006.de2015",
@@ -298,14 +315,15 @@
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 1345.0,
       "s_ref": 14.0,
-      "calc": 904.5189531419386,
-      "s_calc": 54.2711,
-      "pull": -7.85902,
-      "absolute_miss": 440.481,
-      "r": 31.4629
+      "calc": 1358.164023153961,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 13.164,
+      "r": 0.940287,
+      "e1_source": "ci"
     },
     {
       "id": "ba.polarizability.6s2_1s0.schwartz1974",
@@ -645,7 +663,8 @@
       "s_calc": 442.638,
       "pull": -0.0128162,
       "absolute_miss": 5.67309,
-      "r": 1.89103
+      "r": 1.89103,
+      "e1_source": "ci"
     }
   ]
 }

@@ -1,4 +1,4 @@
-342 judged: 127 pass, 211 fail, 4 no answer. 164 shown for information. 353 not yet mapped.
+341 judged: 125 pass, 212 fail, 4 no answer. 170 shown for information. 348 not yet mapped.
 
 ## c6
 
@@ -414,12 +414,16 @@ N = 1, median r = 2.78053, within 1: 0, within 3: 1, within 10: 1.
 
 ## radiative_lifetime
 
-N = 6, median r = 4.97041, within 1: 1, within 3: 2, within 10: 6.
+N = 8, median r = 4.97041, within 1: 0, within 3: 3, within 10: 8.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb.lifetime.6s6p_1p1.kroeze2025 | 5.464 ns | 0.0110000 | 5.46269 | -0.00131041 | 0.119128 | pass |  |  |
-| yb.lifetime.6s6p_3p1.kroeze2025 | 872.6 ns | 1.90000 | 859.049 | -13.5509 | 7.13206 | fail |  |  |
+| yb.lifetime.5d6s_1d2.bowers1996.porsev1999 | 6700 ns | 500.000 | 2683.58 | -4016.42 | 8.03284 | fail |  |  |
+| yb.lifetime.5d6s_3d1.bowers1996.porsev1999 | 380 ns | 30.0000 | 314.901 | -65.0993 | 2.16998 | pass |  |  |
+| yb.lifetime.5d6s_3d1.kroeze2025 | 332 ns | 11.0000 | 314.901 | -17.0993 | 1.55448 | pass |  |  |
+| yb.lifetime.5d6s_3d2.bowers1996.porsev1999 | 460 ns | 30.0000 | 279.352 | -180.648 | 6.02161 | fail |  |  |
+| yb.lifetime.6s6p_1p1.kroeze2025 | 5.464 ns | 0.0110000 | 5.46269 | -0.00131041 | 0.119128 | info |  |  |
+| yb.lifetime.6s6p_3p1.kroeze2025 | 872.6 ns | 1.90000 | 859.049 | -13.5509 | 7.13206 | info |  |  |
 | yb.lifetime.6s7s_1s0.bai1987.porsev1999 | 45.8 ns | 1.00000 | 36.2998 | -9.50022 | 9.50022 | fail |  |  |
 | yb.lifetime.6s7s_3s1.baumann1985.porsev1999 | 15.9 ns | 1.90000 | 21.0310 | 5.13096 | 2.70051 | pass |  |  |
 | yb.lifetime.6s7s_3s1.kroeze2025 | 13.8 ns | 1.70000 | 21.0310 | 7.23096 | 4.25351 | fail |  |  |
@@ -427,15 +431,16 @@ N = 6, median r = 4.97041, within 1: 1, within 3: 2, within 10: 6.
 
 ## reduced_e1
 
-N = 5, median r = 1.00000, within 1: 2, within 3: 4, within 10: 4.
+N = 2, median r = 5.65115, within 1: 1, within 3: 1, within 10: 1.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999 | 4.13 a.u. | 0.100000 | 4.14800 | 0.0180000 | 0.180000 | pass |  |  |
-| yb.reduced_e1.6s2_1s0-6s6p_3p1.baumann1966.porsev1999 | 0.553 a.u. | 0.0130000 | 0.544000 | -0.00900000 | 0.692308 | pass |  |  |
-| yb.reduced_e1.6s2_1s0-6s6p_3p1.bowers1998.porsev1999 | 0.549 a.u. | 0.00400000 | 0.544000 | -0.00500000 | 1.25000 | pass |  |  |
+| yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999 | 4.13 a.u. | 0.100000 | 4.14800 | 0.0180000 | 0.180000 | info |  |  |
+| yb.reduced_e1.6s2_1s0-6s6p_3p1.baumann1966.porsev1999 | 0.553 a.u. | 0.0130000 | 0.544000 | -0.00900000 | 0.692308 | info |  |  |
+| yb.reduced_e1.6s2_1s0-6s6p_3p1.bowers1998.porsev1999 | 0.549 a.u. | 0.00400000 | 0.544000 | -0.00500000 | 1.25000 | info |  |  |
+| yb.reduced_e1.6s6p_3p1-5d6s_3d1.bowers1996.porsev1999 | 2.2 a.u. | 0.100000 | 2.23023 | 0.0302293 | 0.302293 | pass |  |  |
 | yb.reduced_e1.6s6p_3p1-6s7s_1s0.bai1987.porsev1999 | 0.22 a.u. | 0.0200000 | 0.00000 | -0.220000 | 11.0000 | fail |  |  |
-| yb171.reduced_e1.6s2_1s0-6s6p_3p1.beloy2012 | 0.542 a.u. | 0.00200000 | 0.544000 | 0.00200000 | 1.00000 | pass | n/a | n/a |
+| yb171.reduced_e1.6s2_1s0-6s6p_3p1.beloy2012 | 0.542 a.u. | 0.00200000 | 0.544000 | 0.00200000 | 1.00000 | info | n/a | n/a |
 
 ## stark_polarizability
 
@@ -612,7 +617,7 @@ N = 65, median r = 82.4829, within 1: 20 (30.8%), within 3: 29 (44.6%), within 1
 | ionization_energy | 12 | 3 | 0 |  |
 | isotope_shift | 114 | 75 | 0 | 39 rows |
 | level_energy | 181 | 56 | 0 |  |
-| lifetime | 40 | 6 | 0 |  |
+| lifetime | 40 | 10 | 0 |  |
 | linewidth | 3 | 0 | 0 |  |
 | magic_wavelength | 14 | 2 | 0 |  |
 | other:autoionization_width_scaling | 1 | 0 | 0 |  |
@@ -646,7 +651,7 @@ N = 65, median r = 82.4829, within 1: 20 (30.8%), within 3: 29 (44.6%), within 1
 | other:two_photon_resonance_lattice_frequency | 2 | 0 | 0 |  |
 | polarizability | 7 | 3 | 0 |  |
 | quantum_defect | 54 | 0 | 0 |  |
-| reduced_e1 | 16 | 5 | 0 |  |
+| reduced_e1 | 16 | 6 | 0 |  |
 | stark_polarizability | 156 | 74 | 0 |  |
 | transition_frequency | 293 | 185 | 10 |  |
 | tuneout_wavelength | 2 | 0 | 0 | Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output |
@@ -739,6 +744,12 @@ N = 65, median r = 82.4829, within 1: 20 (30.8%), within 3: 29 (44.6%), within 1
 
 ## No answer reasons
 
+- `yb.lifetime.6s6p_1p1.kroeze2025`. fugu returns a stored literature value
+- `yb.lifetime.6s6p_3p1.kroeze2025`. fugu returns a stored literature value
+- `yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999`. fugu returns a stored literature value
+- `yb.reduced_e1.6s2_1s0-6s6p_3p1.baumann1966.porsev1999`. fugu returns a stored literature value
+- `yb.reduced_e1.6s2_1s0-6s6p_3p1.bowers1998.porsev1999`. fugu returns a stored literature value
+- `yb171.reduced_e1.6s2_1s0-6s6p_3p1.beloy2012`. fugu returns a stored literature value
 - `yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.enomoto2016.kleinert2016`. Error: FJ label 6_1S0_F1/2 cannot use an isolated principal-n window across the ionic thresholds; candidate roots: none
 - `yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.kleinert2016`. Error: FJ label 6_1S0_F1/2 cannot use an isolated principal-n window across the ionic thresholds; candidate roots: none
 - `yb171.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005`. Error: FJ label 6_1S0_F1/2 cannot use an isolated principal-n window across the ionic thresholds; candidate roots: none

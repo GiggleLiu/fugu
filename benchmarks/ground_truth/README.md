@@ -82,6 +82,16 @@ A row needs a `sigma` and must be either `measured` or `derived` with `theory_in
 a calculation. `validate.py` counts rows that meet these conditions. The scoring test also
 checks for disputes. Ineligible rows are shown for information when mapped.
 
+When a mapped command reports `stored_literature: true`, the scorer marks a row `info`
+with the reason `fugu returns a stored literature value` if the row's value expression
+reads a field in that command's `stored_literature_fields` list. The scorer still shows the value
+and its distance from the reference. That distance uses the reference uncertainty, so a
+computed value can judge even when fugu's method has no tested error model.
+
+Set `FUGU_GROUND_TRUTH_ELEMENT` to an element file stem to run the scoring test for a single
+element. Set `FUGU_GROUND_TRUTH_OUT` to write the generated snapshots. The test passes a shared
+cache under the Cargo target directory to each CLI invocation.
+
 Before comparing, read `conditions`, `convention` and the isotope in `species`. Isotope-shift sign
 conventions differ between papers, and each row states its own.
 

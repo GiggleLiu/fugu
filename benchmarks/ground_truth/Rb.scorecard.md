@@ -444,12 +444,12 @@ N = 32, median r = 3.32727, within 1: 3 (9.4%), within 3: 14 (43.8%), within 10:
 
 ## tuneout_wavelength
 
-N = 1, median r = 27.6018, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 27.6020, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb87.tuneout_wavelength.5s1_2f2.leonard2015 | 790.032388 nm | 3.20000e-5 | 790.032 | -0.000883258 | 27.6018 | fail |  |  |
-| rb87.tuneout_wavelength.5s1_2f2.leonard2015-theory | 790.0312 nm | 0.000700000 | 790.032 | 0.000304742 | 0.435346 | info |  |  |
+| rb87.tuneout_wavelength.5s1_2f2.leonard2015 | 790.032388 nm | 3.20000e-5 | 790.032 | -0.000883264 | 27.6020 | fail |  |  |
+| rb87.tuneout_wavelength.5s1_2f2.leonard2015-theory | 790.0312 nm | 0.000700000 | 790.032 | 0.000304736 | 0.435337 | info |  |  |
 
 ## Coverage
 

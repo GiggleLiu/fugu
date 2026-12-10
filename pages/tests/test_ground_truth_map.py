@@ -36,6 +36,21 @@ ROWS = [
 
 
 class GroundTruthMapTest(unittest.TestCase):
+    def test_labelled_low_level_lifetimes_use_spontaneous_rates(self):
+        atom = {
+            "class": "divalent", "nuclear_spin_I": 0,
+            "mqdt": {"low_n_levels_cm": {"3_3P1": 21870.0, "3_1D2": 45800.0}},
+        }
+        cases = [("3s3p 3P1", "ms", "3_3P1", 0.001),
+                 ("3d4s 1D2", "x10^6 ns", "3_1D2", 0.001)]
+        for term, unit, label, scale in cases:
+            measured = row("lifetime", species="24Mg", quantity="lifetime", states=[term],
+                           unit=unit, convention=None)
+            mapped = rules.lifetime(measured, atom)
+            self.assertEqual(mapped["cmd"], ["lifetime", "24Mg", label, "--temp", "0"])
+            self.assertEqual(mapped["value"], "tau_radiative_us")
+            self.assertEqual(mapped["scale"], scale)
+
     def setUp(self):
         scratch = tempfile.TemporaryDirectory(prefix="fugu-ground-truth-map-")
         self.addCleanup(scratch.cleanup)

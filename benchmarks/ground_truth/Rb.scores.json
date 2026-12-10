@@ -6098,11 +6098,11 @@
       "status": "fail",
       "reference": 790.032388,
       "s_ref": 0.000032,
-      "calc": 790.0315047424201,
+      "calc": 790.0315047358924,
       "s_calc": 0.002,
-      "pull": -0.441572,
-      "absolute_miss": 0.000883258,
-      "r": 27.6018
+      "pull": -0.441576,
+      "absolute_miss": 0.000883264,
+      "r": 27.602
     },
     {
       "id": "rb87.tuneout_wavelength.5s1_2f2.leonard2015-theory",
@@ -6115,11 +6115,11 @@
       "status": "info",
       "reference": 790.0312,
       "s_ref": 0.0007,
-      "calc": 790.0315047424201,
+      "calc": 790.0315047358924,
       "s_calc": 0.002,
-      "pull": 0.143817,
-      "absolute_miss": 0.000304742,
-      "r": 0.435346
+      "pull": 0.143814,
+      "absolute_miss": 0.000304736,
+      "r": 0.435337
     }
   ]
 }

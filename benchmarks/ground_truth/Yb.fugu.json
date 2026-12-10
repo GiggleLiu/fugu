@@ -99,10 +99,6 @@
  "unreviewed": {
   "yb.decay_rate.6s6p_3p1.xu2014.neon": "Need a free-atom total spontaneous rate or an identified partial Einstein A multipole",
   "yb.ionization_energy.6s.aymar1984": "Which isotope or isotopic mixture did the source measure?",
-  "yb.lifetime.5d6s_1d2.bowers1996.porsev1999": "State '5d6s 1D2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb.lifetime.5d6s_3d1.bowers1996.porsev1999": "State '5d6s 3D1' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb.lifetime.5d6s_3d1.kroeze2025": "State '5d6s 3D1' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb.lifetime.5d6s_3d2.bowers1996.porsev1999": "State '5d6s 3D2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb.lifetime.6s12s_1s0.ref71": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "yb.lifetime.6s12s_1s0.ref72": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "yb.lifetime.6s13s_1s0.ref71": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
@@ -148,7 +144,6 @@
   "yb.reduced_e1.6s6p_3p0-6s6d_3d1.baumann1981": "Does the reduced radial element include the full Wigner–Eckart angular factor?",
   "yb.reduced_e1.6s6p_3p0-6s7s_3s1.baumann1985": "Does the reduced radial element include the full Wigner–Eckart angular factor?",
   "yb.reduced_e1.6s6p_3p0-6s8s_3s1.baumann1985": "Does the reduced radial element include the full Wigner–Eckart angular factor?",
-  "yb.reduced_e1.6s6p_3p1-5d6s_3d1.bowers1996.porsev1999": "State '5d6s 3D1' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb.transition_frequency.6s31d-6s28g.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
   "yb.transition_frequency.6s32d-6s29g.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
   "yb.transition_frequency.6s32d-6s29h.niyaz2019": "Which isotope or isotopic mixture did the source measure?",
@@ -219,7 +214,7 @@
   "yb171.g_factor.lodd_f5-2.nu76.0758916.kuroda2025": "State '|nu_Fc=1=76.0758916, l=odd (1 or 3), F=5/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.g_factor.lodd_f5-2.nu77.0757889.kuroda2025": "State '|nu_Fc=1=77.0757889, l=odd (1 or 3), F=5/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.level_energy.6s23s_1s0.hunt2026": "Does the odd-isotope LSJ level denote a hyperfine centroid or a resolved F level?",
-  "yb171.lifetime.5d6s_3d1.beloy2012": "State '5d6s 3D1' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "yb171.lifetime.5d6s_3d1.beloy2012": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "yb171.lifetime.6s59s_3s1_f3-2.ma2023": "State '6s59s 3S1 F=3/2 mF=3/2' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.lifetime.6s6p_3p0.kroeze2025": "The lifetime requires the odd-isotope hyperfine-induced clock decay channel",
   "yb171.lifetime.6s6p_3p0.siegel2024": "The lifetime requires the odd-isotope hyperfine-induced clock decay channel",
@@ -286,7 +281,7 @@
   "yb171.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f5_2.kawasaki2023.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.6s2_1s0-6s6p_3p2.kroeze2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb171.transition_frequency.6s2_1s0-6s75s_3s1_f3-2.ma2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
-  "yb171.transition_frequency.6s6p_3p0-5d6s_3d1.kroeze2025": "State '5d6s 3D1' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
+  "yb171.transition_frequency.6s6p_3p0-5d6s_3d1.kroeze2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb171.transition_frequency.6s6p_3p0-6s7s_3s1.kroeze2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb171.transition_frequency.6s6p_3p2-6s7s_3s1.kroeze2025": "Does the odd-isotope transition join LSJ centroids or resolved F levels?",
   "yb171.transition_frequency.l2_f5-2.nu30.2830951-lodd_f5-2.nu29.7236865.kuroda2025": "State '|nu_Fc=1=29.7236865, l=odd (1 or 3), F=5/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
@@ -551,6 +546,78 @@
    "generated": true
   },
   {
+   "id": "yb.lifetime.5d6s_1d2.bowers1996.porsev1999",
+   "row": "yb.lifetime.5d6s_1d2.bowers1996.porsev1999",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "174Yb",
+    "5_1D2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb.lifetime.5d6s_3d1.bowers1996.porsev1999",
+   "row": "yb.lifetime.5d6s_3d1.bowers1996.porsev1999",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "174Yb",
+    "5_3D1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb.lifetime.5d6s_3d1.kroeze2025",
+   "row": "yb.lifetime.5d6s_3d1.kroeze2025",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "174Yb",
+    "5_3D1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb.lifetime.5d6s_3d2.bowers1996.porsev1999",
+   "row": "yb.lifetime.5d6s_3d2.bowers1996.porsev1999",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "174Yb",
+    "5_3D2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb.lifetime.6s6p_1p1.kroeze2025",
    "row": "yb.lifetime.6s6p_1p1.kroeze2025",
    "class": "radiative_lifetime",
@@ -704,6 +771,24 @@
     "174Yb",
     "6_1S0",
     "6_3P1"
+   ],
+   "value": "reduced_e1_ea0",
+   "sigma": "uncertainty.reduced_e1_ea0_unc",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb.reduced_e1.6s6p_3p1-5d6s_3d1.bowers1996.porsev1999",
+   "row": "yb.reduced_e1.6s6p_3p1-5d6s_3d1.bowers1996.porsev1999",
+   "class": "reduced_e1",
+   "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "6_3P1",
+    "5_3D1"
    ],
    "value": "reduced_e1_ea0",
    "sigma": "uncertainty.reduced_e1_ea0_unc",

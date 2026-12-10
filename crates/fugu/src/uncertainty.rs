@@ -16,7 +16,7 @@ use crate::alkali::{
 use crate::atoms::{AtomData, SeriesSource};
 use crate::ci_rpa::CiRpaResult;
 use crate::constants::{l_letter, CM_TO_GHZ};
-use crate::divalent::DivalentLevel;
+use crate::divalent::{DivalentLevel, E1Source};
 use crate::fields::{LifetimeResult, SinglePhotonDriveResult, StarkResult, ZeemanResult};
 use crate::hyperfine_mqdt::HyperfineMqdtLevel;
 use crate::mqdt_fit::MqdtFitResult;
@@ -193,6 +193,22 @@ pub struct TransitionUncertainty {
     pub basis: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub caveat: Option<String>,
+}
+
+/// Explanation for an omitted low-lying divalent E1 uncertainty.
+pub const E1_UNCERTAINTY_UNAVAILABLE: &str =
+    "uncertainty not available: no tested error model for this method";
+
+impl TransitionUncertainty {
+    /// Keep the frequency and wavelength estimates when the E1 source has no error model.
+    pub fn with_divalent_e1_source(mut self, source: E1Source) -> Self {
+        if source != E1Source::Coulomb {
+            self.reduced_e1_ea0_unc = None;
+            self.omega_rabi_mhz_unc = None;
+            self.basis = "MQDT level quadrature".to_string();
+        }
+        self
+    }
 }
 
 /// Uncertainty estimate for finite-waist ponderomotive optical tweezer polarizability.
@@ -1409,6 +1425,15 @@ pub fn divalent_lifetime_unc(res: &LifetimeResult) -> LifetimeUncertainty {
         rel_unc: rel_tot,
         basis: "MQDT channel-weighted E1 dipoles + low-n valence decay channels (5-6%)".to_string(),
     }
+}
+
+/// A divalent E1 lifetime estimate is available only when every contributing
+/// channel has an error model.
+pub fn divalent_e1_lifetime_unc(res: &LifetimeResult) -> Option<LifetimeUncertainty> {
+    res.top_channels
+        .iter()
+        .all(|ch| ch.e1_source == Some(E1Source::Coulomb))
+        .then(|| divalent_lifetime_unc(res))
 }
 
 /// Uncertainty estimate for a divalent or FJ hyperfine pair interaction result.

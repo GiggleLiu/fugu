@@ -1844,6 +1844,7 @@ impl HyperfineMqdtAtom {
                         rate_rad += a_rate;
                         if a_rate > 0.0 {
                             channels.push(crate::fields::DecayChannel {
+                                e1_source: None,
                                 final_state: lv_p.display_label(),
                                 frequency_ghz: omega * HA_TO_GHZ,
                                 rate_s_inv: a_rate,
@@ -1859,6 +1860,7 @@ impl HyperfineMqdtAtom {
                             rate_bbr += bbr_r;
                             if bbr_r > 0.0 {
                                 channels.push(crate::fields::DecayChannel {
+                                    e1_source: None,
                                     final_state: lv_p.display_label(),
                                     frequency_ghz: omega * HA_TO_GHZ,
                                     rate_s_inv: bbr_r,

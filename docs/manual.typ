@@ -148,7 +148,32 @@ Three unambiguous state label formats are accepted across all commands:
 
 == Uncertainty estimation
 
-Every physics command displays an estimated 1-sigma $plus.minus$ uncertainty inline on the terminal using standard UTF-8 physics notation together with its physical basis and any active regime caveat, while `--json` emits the same numeric error budget under pure-ASCII keys inside an additive `"uncertainty"` object with structured `"components"` (`input_unc`, `numerical_unc`, `truncation_unc`, `model_discrepancy_status`, and optional `pole_proximity`). Calibrated alkali levels propagate per-series `series_meta` uncertainties (`sigma_mu`, `threshold_unc_cm`, and optional correlation) analytically via `propagate_ritz_level_sigma`; pair interactions propagate live discarded-space $Q$-space truncation estimates (`truncation_est_c6_ghz_um6`); divalent MQDT levels flag perturber-crossing proximity (`PoleProximityStatus`); uncalibrated frozen-core regimes and four-component convergence ladders (`compute_dcb_convergence_ladder`) mark `model_discrepancy_unquantified` explicitly rather than hiding systematic gaps inside inflated error bars.
+Where available, physics commands display an estimated 1-sigma $plus.minus$ uncertainty inline on the terminal using standard UTF-8 physics notation together with its physical basis and any active regime caveat, while `--json` emits the same numeric error budget under pure-ASCII keys inside an additive `"uncertainty"` object with structured `"components"` (`input_unc`, `numerical_unc`, `truncation_unc`, `model_discrepancy_status`, and optional `pole_proximity`). Calibrated alkali levels propagate per-series `series_meta` uncertainties (`sigma_mu`, `threshold_unc_cm`, and optional correlation) analytically via `propagate_ritz_level_sigma`; pair interactions propagate live discarded-space $Q$-space truncation estimates (`truncation_est_c6_ghz_um6`); divalent MQDT levels flag perturber-crossing proximity (`PoleProximityStatus`); uncalibrated frozen-core regimes and four-component convergence ladders (`compute_dcb_convergence_ladder`) mark `model_discrepancy_unquantified` explicitly rather than hiding systematic gaps inside inflated error bars.
+
+== Where a two-electron dipole element comes from
+
+For an E1-allowed pair, fugu uses the first source that applies. The CI
+magnitude takes the sign of the Coulomb amplitude for the same pair, with a
+positive sign at zero.
+
+#table(
+  columns: (auto, 1fr, auto),
+  [*Source*], [*Rule*], [*Example*],
+  [`ci`], [Both levels are catalogued and the four-component CI table has the pair.],
+    [`88Sr 5_3P0 6_3S1`],
+  [`stored_literature`], [A published amplitude is embedded for the pair.],
+    [`174Yb 6_1S0 6_1P1`],
+  [`coulomb_low_level`], [At least one level is catalogued. The Coulomb integral is outside its tested range.],
+    [`88Sr 5_3P2 7_3S1`],
+  [`coulomb`], [The remaining pairs use the channel-weighted Coulomb integral.],
+    [`88Sr 40_3S1 41_3P0`],
+)
+
+`transition --json` reports `e1_source` and `e1_note`. In `lifetime --json`,
+each divalent E1 channel reports its source. Both commands set
+`stored_literature` when output values depend on an embedded dipole and list
+their JSON paths in `stored_literature_fields`. The fixed E1 error estimates apply to `coulomb`. A
+lifetime carries an estimate only if every contributing channel has one.
 
 == Global CLI flags
 

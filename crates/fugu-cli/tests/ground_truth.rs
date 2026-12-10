@@ -7,7 +7,7 @@ use std::fs;
 use std::io;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::{self, Command};
+use std::process::Command;
 
 #[path = "ground_truth/mod.rs"]
 mod ground_truth;
@@ -64,28 +64,25 @@ fn check_open_failures(scores: &[Score], expected: &OpenFailures) -> Result<(), 
     Err(differences)
 }
 
-struct FreshCache(PathBuf);
+struct GroundTruthCache(PathBuf);
 
-impl FreshCache {
+impl GroundTruthCache {
     fn create() -> io::Result<Self> {
-        let base = Path::new(env!("CARGO_TARGET_TMPDIR"));
-        fs::create_dir_all(base)?;
-        let mut attempt = 0;
-        loop {
-            let path = base.join(format!("ground-truth-{}-{attempt}", process::id()));
-            match fs::create_dir(&path) {
-                Ok(()) => return Ok(Self(path)),
-                Err(err) if err.kind() == io::ErrorKind::AlreadyExists => attempt += 1,
-                Err(err) => return Err(err),
-            }
-        }
+        let path = Path::new(env!("CARGO_TARGET_TMPDIR")).join("ground-truth-cache");
+        fs::create_dir_all(&path)?;
+        Ok(Self(path))
+    }
+
+    fn command(&self) -> Command {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_fugu"));
+        command.arg("--json").env("FUGU_CACHE_DIR", &self.0);
+        command
     }
 
     fn run_fugu(&self, args: &[String]) -> Result<Value, String> {
-        let output = Command::new(env!("CARGO_BIN_EXE_fugu"))
-            .arg("--json")
+        let output = self
+            .command()
             .args(args)
-            .env("FUGU_CACHE_DIR", &self.0)
             .output()
             .unwrap_or_else(|err| panic!("could not execute fugu --json {args:?}: {err}"));
         if !output.status.success() {
@@ -97,12 +94,6 @@ impl FreshCache {
         }
         Ok(serde_json::from_slice(&output.stdout)
             .unwrap_or_else(|err| panic!("invalid JSON from fugu --json {args:?}: {err}")))
-    }
-}
-
-impl Drop for FreshCache {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
     }
 }
 
@@ -140,8 +131,8 @@ fn score_element(
     let reference = read_json(&dir.join(format!("{element}.json")))?;
     let mapping = read_json(&dir.join(format!("{element}.fugu.json")))?;
     ground_truth::check_accounting(&reference, &mapping, exclusions)?;
-    let cache =
-        FreshCache::create().map_err(|err| format!("could not create a fresh cache: {err}"))?;
+    let cache = GroundTruthCache::create()
+        .map_err(|err| format!("could not create the ground-truth cache: {err}"))?;
     let scores = ground_truth::score_all(&reference, &mapping, exclusions, outputs, &mut |args| {
         cache.run_fugu(args)
     })?;
@@ -193,6 +184,10 @@ fn ground_truth_failing_sets_match_open_failures() {
     }
     for element in databases.difference(&mappings) {
         writeln!(io::stdout().lock(), "{element}: not scored (no mapping file)").unwrap();
+    }
+    if let Ok(element) = env::var("FUGU_GROUND_TRUTH_ELEMENT") {
+        assert!(mappings.contains(&element), "no ground-truth mapping for {element}");
+        mappings.retain(|mapped| mapped == &element);
     }
 
     let out = env::var_os("FUGU_GROUND_TRUTH_OUT").map(PathBuf::from);
@@ -247,6 +242,117 @@ fn check_accounting(reference: &Value, mapping: &Value) -> Result<(), String> {
 fn score_one(mapping: &Value, output: Value) -> Score {
     let (reference, _) = fixtures();
     score_all(&reference, mapping, &mut |_| Ok(output.clone())).unwrap().remove(0)
+}
+
+#[test]
+fn e1_scoring_stored_literature_is_information_only() {
+    let (_, mapping) = fixtures();
+    for stored in [false, true] {
+        let score = score_one(
+            &mapping,
+            json!({
+                "tau": 10.0,
+                "uncertainty": {"tau_unc": 0.0},
+                "stored_literature": stored,
+                "stored_literature_fields": if stored { vec!["tau"] } else { vec![] },
+            }),
+        );
+        assert_eq!(score.calc, Some(10.0));
+        assert_eq!(score.status, if stored { Status::Info } else { Status::Pass });
+        assert_eq!(score.judge, !stored);
+        if stored {
+            assert_eq!(score.message.as_deref(), Some("fugu returns a stored literature value"));
+        }
+    }
+}
+
+#[test]
+fn e1_scoring_judges_yb_frequency_and_excludes_the_stored_dipole() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../benchmarks/ground_truth");
+    let reference = read_json(&dir.join("Yb.json")).unwrap();
+    let mut mapping = read_json(&dir.join("Yb.fugu.json")).unwrap();
+    let frequency = "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016";
+    let dipole = "yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999";
+    mapping["mappings"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|row| row["id"] == frequency || row["id"] == dipole);
+    let cache = GroundTruthCache::create().unwrap();
+    let mut calls = 0;
+    let scores = score_all(&reference, &mapping, &mut |args| {
+        calls += 1;
+        cache.run_fugu(args)
+    })
+    .unwrap();
+    assert_eq!(calls, 1);
+    let score = |id| scores.iter().find(|row| row.id == id).unwrap();
+    assert!(score(frequency).judge);
+    assert_eq!(score(frequency).status, Status::Fail);
+    assert_eq!(score(frequency).message, None);
+    assert!(!score(dipole).judge);
+    assert_eq!(score(dipole).status, Status::Info);
+    assert_eq!(score(dipole).message.as_deref(), Some("fugu returns a stored literature value"));
+}
+
+#[test]
+fn e1_scoring_matches_only_the_fields_read_by_the_value_expression() {
+    let (reference, mut mapping) = fixtures();
+    let output = json!({
+        "tau": 10.0,
+        "stored_literature": true,
+        "stored_literature_fields": ["top_channels.0.rate_s_inv"],
+        "top_channels": [
+            {"final_state": "ground", "frequency_ghz": 10.0, "rate_s_inv": 10.0},
+            {"final_state": "other", "frequency_ghz": 10.0, "rate_s_inv": 10}
+        ]
+    });
+    let row = &mut mapping["mappings"][0];
+    row["cmds"] = json!({"a": "lifetime", "unused": "another-command"});
+    for (expr, status) in [
+        ("abs(-a.top_channels[final_state=ground].rate_s_inv)", Status::Info),
+        ("100 / a.top_channels.0.rate_s_inv", Status::Info),
+        ("a.top_channels[rate_s_inv=10.0].frequency_ghz", Status::Info),
+        ("a.top_channels[final_state=ground].frequency_ghz", Status::Pass),
+        ("a.top_channels[final_state=other].rate_s_inv", Status::Pass),
+        ("a.tau", Status::Pass),
+    ] {
+        mapping["mappings"][0]["expr"] = json!(expr);
+        let score = score_all(&reference, &mapping, &mut |args| {
+            Ok(if args == ["lifetime"] {
+                output.clone()
+            } else {
+                json!({"tau": 10.0, "stored_literature": true, "stored_literature_fields": ["tau"]})
+            })
+        })
+        .unwrap()
+        .remove(0);
+        assert_eq!(score.calc, Some(10.0), "{expr}");
+        assert_eq!(score.status, status, "{expr}");
+    }
+}
+
+#[test]
+fn e1_scoring_accepts_an_explicitly_unavailable_uncertainty() {
+    let (_, mut mapping) = fixtures();
+    mapping["mappings"][0]["sigma"] = json!("uncertainty.tau_radiative_us_unc");
+    let score = score_one(
+        &mapping,
+        json!({"tau": 10.0, "uncertainty_note": fugu::uncertainty::E1_UNCERTAINTY_UNAVAILABLE}),
+    );
+    assert_eq!(score.status, Status::Pass);
+    assert_eq!(score.s_calc, None);
+}
+
+#[test]
+fn e1_scoring_reuses_the_build_cache() {
+    let first = GroundTruthCache::create().unwrap();
+    let second = GroundTruthCache::create().unwrap();
+    assert_eq!(first.0, second.0);
+    assert!(first.0.starts_with(env!("CARGO_TARGET_TMPDIR")) && first.0.is_dir());
+    assert!(second
+        .command()
+        .get_envs()
+        .any(|(name, value)| { name == "FUGU_CACHE_DIR" && value == Some(first.0.as_os_str()) }));
 }
 
 #[test]

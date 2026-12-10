@@ -12,6 +12,10 @@ use crate::constants::{StateSpec, HA_TO_CM};
 use colmat::Mat;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use std::fs;
+use std::io::Write;
+use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// `<Psi_f(J_f), root_f || D^(1) || Psi_i(J_i), root_i>` in e a0, in the
 /// convention of `build_two_elec_dipole_vec_4c`. The sign follows the two
@@ -243,6 +247,11 @@ fn identify(
     Ok(())
 }
 
+/// Whether the low-n E1 solver supports this nuclear charge.
+pub fn low_n_e1_supported(z: u32) -> bool {
+    matches!(z, 2 | 12 | 20 | 38 | 56)
+}
+
 /// Solve the eight J = 0..3 sectors of the frozen-core (or coreless) two-electron CI.
 /// A supplied catalog selects uniquely identified roots. Without it, keep every
 /// requested root and use only CI excitation energies.
@@ -252,12 +261,12 @@ pub fn solve_low_n_e1(
     low_n_levels_cm: Option<&BTreeMap<String, f64>>,
     cfg: &LowNE1Config,
 ) -> Result<LowNE1Table, String> {
-    if !DivalentClock4cConfig::recommended_open_core_shells(z).is_empty() {
-        return Err(
-            "open-core species are outside the validated domain of the low-n E1 table".into()
-        );
-    }
-    if !matches!(z, 2 | 12 | 20 | 38 | 56) {
+    if !low_n_e1_supported(z) {
+        if !DivalentClock4cConfig::recommended_open_core_shells(z).is_empty() {
+            return Err(
+                "open-core species are outside the validated domain of the low-n E1 table".into()
+            );
+        }
         return Err(format!("Z={z} is outside the validated domain of the low-n E1 table"));
     }
     if mass_number == 0
@@ -300,6 +309,61 @@ pub fn solve_low_n_e1(
         table.basis_spread_rel = Some(spread);
     }
     Ok(table)
+}
+
+/// Load the low-n E1 table for these inputs, or solve and cache it on a miss.
+pub fn solve_low_n_e1_cached(
+    z: u32,
+    mass_number: u32,
+    low_n_levels_cm: Option<&BTreeMap<String, f64>>,
+    cfg: &LowNE1Config,
+    cache_dir: Option<&Path>,
+) -> Result<LowNE1Table, String> {
+    let solve = || solve_low_n_e1(z, mass_number, low_n_levels_cm, cfg);
+    let Some(dir) = cache_dir.filter(|_| low_n_e1_supported(z)) else { return solve() };
+    let inputs = serde_json::to_vec(&(cfg, low_n_levels_cm)).map_err(|err| err.to_string())?;
+    let hash = inputs.iter().fold(0xcbf29ce484222325_u64, |hash, &byte| {
+        (hash ^ u64::from(byte)).wrapping_mul(0x100000001b3)
+    });
+    let path = dir.join(format!("divalent_low_n_e1_v1_z{z}_a{mass_number}_{hash:016x}.json"));
+    if let Ok(bytes) = fs::read(&path) {
+        if let Ok(table) = serde_json::from_slice::<LowNE1Table>(&bytes) {
+            if table.z == z
+                && table.mass_number == mass_number
+                && table.amplitudes.iter().all(|&(a, b, _)| a < b && b < table.states.len())
+            {
+                return Ok(table);
+            }
+        }
+    }
+
+    let table = solve()?;
+    if let Ok(bytes) = serde_json::to_vec(&table) {
+        if let Ok(cached) = serde_json::from_slice(&bytes) {
+            let _ = write_cache(&path, dir, &bytes);
+            // Return the same floating-point representation on a cache hit and miss.
+            return Ok(cached);
+        }
+    }
+    Ok(table)
+}
+
+fn write_cache(path: &Path, dir: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    static NEXT_TEMP: AtomicUsize = AtomicUsize::new(0);
+    fs::create_dir_all(dir)?;
+    let temp = path.with_extension(format!(
+        "{}-{}.tmp",
+        std::process::id(),
+        NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
+    ));
+    let mut file = fs::OpenOptions::new().write(true).create_new(true).open(&temp)?;
+    let written = file.write_all(bytes);
+    drop(file);
+    let result = written.and_then(|()| fs::rename(&temp, path));
+    if result.is_err() {
+        let _ = fs::remove_file(temp);
+    }
+    result
 }
 
 fn solve_table(

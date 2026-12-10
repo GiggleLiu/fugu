@@ -23,10 +23,6 @@
   "mg.lifetime.3s3d_3d.andersen1972": "State '3s3d 3D' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "mg.lifetime.3s3d_3d.kwiatkowski1980": "State '3s3d 3D' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "mg.lifetime.3s3d_3d.schaefer1971": "State '3s3d 3D' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "mg.lifetime.3s3p_3p1.furcinitti1975": "Unit 'ms' has no verified conversion for this output",
-  "mg.lifetime.3s3p_3p1.godone1992": "Unit 'ms' has no verified conversion for this output",
-  "mg.lifetime.3s3p_3p1.kwong1982": "Unit 'ms' has no verified conversion for this output",
-  "mg.lifetime.3s3p_3p1.mitchell1975": "Unit 'ms' has no verified conversion for this output",
   "mg.lifetime.3s4d_3d.aldenius2007": "State '3s4d 3D' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "mg.lifetime.3s4d_3d.andersen1972": "State '3s4d 3D' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "mg.lifetime.3s4d_3d.kwiatkowski1980": "State '3s4d 3D' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
@@ -47,7 +43,7 @@
   "mg.transition_frequency.3s4d_3d2-3s4d_3d3.isaksen1979": "Which isotope or isotopic mixture did the source measure?",
   "mg24.decay_rate.3s3d_1d2-3s3p_3p12.therkildsen2009": "Need a free-atom total spontaneous rate or an identified partial Einstein A multipole",
   "mg24.level_energy.3s3p_3p1.risberg1965.friebe2008": "Does the term value use the isotope's 1S0 ground state as its energy zero?",
-  "mg24.lifetime.3s3p_3p1.hansen2008": "Unit 'ms' has no verified conversion for this output",
+  "mg24.lifetime.3s3p_3p1.hansen2008": "The source describes a bound on the lifetime",
   "mg24.lifetime.3s3p_3p2.jensen2009": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "mg24.magic_wavelength.3s2_1s0-3s3p_3p0.kulosa2015": "State '1S0' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "mg24.other_ac_stark_slope.3s2_1s0-3s3p_3p0.kulosa2015": "Need to identify the fugu output and verify its other:lattice_light_shift_slope convention",
@@ -78,6 +74,78 @@
   "mg26.transition_frequency.3s2_1s0-3s3p_3p0.friebe2011": "The fitted isotope shifts do not connect both transition levels to ground"
  },
  "mappings": [
+  {
+   "id": "mg.lifetime.3s3p_3p1.furcinitti1975",
+   "row": "mg.lifetime.3s3p_3p1.furcinitti1975",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 24Mg (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "24Mg",
+    "3_3P1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "mg.lifetime.3s3p_3p1.godone1992",
+   "row": "mg.lifetime.3s3p_3p1.godone1992",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 24Mg (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "24Mg",
+    "3_3P1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "mg.lifetime.3s3p_3p1.kwong1982",
+   "row": "mg.lifetime.3s3p_3p1.kwong1982",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 24Mg (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "24Mg",
+    "3_3P1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "mg.lifetime.3s3p_3p1.mitchell1975",
+   "row": "mg.lifetime.3s3p_3p1.mitchell1975",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 24Mg (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "24Mg",
+    "3_3P1",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
   {
    "id": "mg.lifetime.3s4s_3s1.aldenius2007",
    "row": "mg.lifetime.3s4s_3s1.aldenius2007",

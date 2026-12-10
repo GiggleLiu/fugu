@@ -1,4 +1,4 @@
-12 judged: 2 pass, 10 fail, 0 no answer. 2 shown for information. 61 not yet mapped.
+17 judged: 4 pass, 13 fail, 0 no answer. 2 shown for information. 56 not yet mapped.
 
 ## c6
 
@@ -11,16 +11,21 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## radiative_lifetime
 
-N = 6, median r = 10.8530, within 1: 1, within 3: 2, within 10: 2.
+N = 11, median r = 4.95466, within 1: 2 (18.2%), within 3: 4 (36.4%), within 10: 6 (54.5%).
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ca.lifetime.3d4s_1d2.husain1986 | 1.71 x10^6 ns | 0.0300000 | 2.81081 | 1.10081 | 36.6937 | fail |  |  |
+| ca.lifetime.3d4s_1d2.pasternack1980 | 2.3 x10^6 ns | 0.500000 | 2.81081 | 0.510812 | 1.02162 | pass |  |  |
 | ca.lifetime.4s4d_3d1.jonsson1984 | 13 ns | 0.500000 | 18.3976 | 5.39757 | 10.7951 | fail |  |  |
 | ca.lifetime.4s4d_3d2.jonsson1984 | 13 ns | 0.500000 | 18.4555 | 5.45545 | 10.9109 | fail |  |  |
 | ca.lifetime.4s4d_3d3.jonsson1984 | 13 ns | 0.500000 | 18.5876 | 5.58758 | 11.1752 | fail |  |  |
-| ca.lifetime.4s4p_1p1.salumbides2011_mean | 4.6 ns | 0.140000 | 4.58543 | -0.0145669 | 0.104049 | pass |  |  |
+| ca.lifetime.4s4p_1p1.salumbides2011_mean | 4.6 ns | 0.140000 | 4.65438 | 0.0543822 | 0.388444 | pass |  |  |
+| ca.lifetime.4s4p_3p1.drozdowski1997 | 3.4 x10^5 ns | 0.200000 | 4.39093 | 0.990932 | 4.95466 | fail |  |  |
 | ca.lifetime.4s8s_3s1.hansen1983 | 118.3 ns | 6.30000 | 200.012 | 81.7123 | 12.9702 | fail |  |  |
-| ca40.lifetime.4s4p_1p1.zinner2000 | 4.535 ns | 0.0280000 | 4.58543 | 0.0504331 | 1.80118 | pass | n/a | n/a |
+| ca40.lifetime.4s4p_1p1.zinner2000 | 4.535 ns | 0.0280000 | 4.65438 | 0.119382 | 4.26365 | fail | n/a | n/a |
+| ca40.lifetime.4s4p_3p1.degenhardt2005 | 425 us | 10.0000 | 439.093 | 14.0932 | 1.40932 | pass |  |  |
+| ca40.lifetime.4s4p_3p1.degenhardt2005_fig15 | 430 us | 10.0000 | 439.093 | 9.09325 | 0.909325 | pass |  |  |
 
 ## transition_frequency
 
@@ -46,7 +51,7 @@ N = 6, median r = 291849, within 1: 0, within 3: 0, within 10: 0.
 | ionization_energy | 4 | 0 | 0 |  |
 | isotope_shift | 15 | 0 | 0 |  |
 | level_energy | 35 | 0 | 0 |  |
-| lifetime | 17 | 6 | 0 |  |
+| lifetime | 17 | 11 | 0 |  |
 | linewidth | 2 | 0 | 0 |  |
 | magic_wavelength | 3 | 0 | 0 |  |
 | other:ac_stark_coefficient | 1 | 0 | 0 |  |

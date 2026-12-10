@@ -87,21 +87,94 @@
       "r": 0.76807
     },
     {
-      "id": "yb.lifetime.6s6p_1p1.kroeze2025",
-      "row": "yb.lifetime.6s6p_1p1.kroeze2025",
+      "id": "yb.lifetime.5d6s_1d2.bowers1996.porsev1999",
+      "row": "yb.lifetime.5d6s_1d2.bowers1996.porsev1999",
+      "class": "radiative_lifetime",
+      "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
+      "quantity": "lifetime",
+      "unit": "ns",
+      "judge": true,
+      "status": "fail",
+      "reference": 6700.0,
+      "s_ref": 500.0,
+      "calc": 2683.578782107714,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 4016.42,
+      "r": 8.03284,
+      "e1_source": "coulomb_low_level"
+    },
+    {
+      "id": "yb.lifetime.5d6s_3d1.bowers1996.porsev1999",
+      "row": "yb.lifetime.5d6s_3d1.bowers1996.porsev1999",
       "class": "radiative_lifetime",
       "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
       "status": "pass",
+      "reference": 380.0,
+      "s_ref": 30.0,
+      "calc": 314.90069172587783,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 65.0993,
+      "r": 2.16998,
+      "e1_source": "coulomb_low_level"
+    },
+    {
+      "id": "yb.lifetime.5d6s_3d1.kroeze2025",
+      "row": "yb.lifetime.5d6s_3d1.kroeze2025",
+      "class": "radiative_lifetime",
+      "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
+      "quantity": "lifetime",
+      "unit": "ns",
+      "judge": true,
+      "status": "pass",
+      "reference": 332.0,
+      "s_ref": 11.0,
+      "calc": 314.90069172587783,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 17.0993,
+      "r": 1.55448,
+      "e1_source": "coulomb_low_level"
+    },
+    {
+      "id": "yb.lifetime.5d6s_3d2.bowers1996.porsev1999",
+      "row": "yb.lifetime.5d6s_3d2.bowers1996.porsev1999",
+      "class": "radiative_lifetime",
+      "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
+      "quantity": "lifetime",
+      "unit": "ns",
+      "judge": true,
+      "status": "fail",
+      "reference": 460.0,
+      "s_ref": 30.0,
+      "calc": 279.35155223973794,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 180.648,
+      "r": 6.02161,
+      "e1_source": "coulomb_low_level"
+    },
+    {
+      "id": "yb.lifetime.6s6p_1p1.kroeze2025",
+      "row": "yb.lifetime.6s6p_1p1.kroeze2025",
+      "class": "radiative_lifetime",
+      "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
+      "quantity": "lifetime",
+      "unit": "ns",
+      "judge": false,
+      "status": "info",
       "reference": 5.464,
       "s_ref": 0.011,
       "calc": 5.462689589077088,
-      "s_calc": 0.327761,
-      "pull": -0.00399581,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 0.00131041,
-      "r": 0.119128
+      "r": 0.119128,
+      "e1_source": "stored_literature"
     },
     {
       "id": "yb.lifetime.6s6p_3p1.kroeze2025",
@@ -110,15 +183,16 @@
       "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
       "quantity": "lifetime",
       "unit": "ns",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 872.6,
       "s_ref": 1.9,
       "calc": 859.0490878870535,
-      "s_calc": 51.5429,
-      "pull": -0.262727,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 13.5509,
-      "r": 7.13206
+      "r": 7.13206,
+      "e1_source": "stored_literature"
     },
     {
       "id": "yb.lifetime.6s7s_1s0.bai1987.porsev1999",
@@ -132,10 +206,11 @@
       "reference": 45.8,
       "s_ref": 1.0,
       "calc": 36.29978272528435,
-      "s_calc": 2.17799,
-      "pull": -3.96406,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 9.50022,
-      "r": 9.50022
+      "r": 9.50022,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb.lifetime.6s7s_3s1.baumann1985.porsev1999",
@@ -149,10 +224,11 @@
       "reference": 15.9,
       "s_ref": 1.9,
       "calc": 21.030963846269113,
-      "s_calc": 1.26186,
-      "pull": 2.24958,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 5.13096,
-      "r": 2.70051
+      "r": 2.70051,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb.lifetime.6s7s_3s1.kroeze2025",
@@ -166,10 +242,11 @@
       "reference": 13.8,
       "s_ref": 1.7,
       "calc": 21.030963846269113,
-      "s_calc": 1.26186,
-      "pull": 3.41544,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 7.23096,
-      "r": 4.25351
+      "r": 4.25351,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb.lifetime.6s7s_3s1.lange1970.porsev1999",
@@ -183,10 +260,11 @@
       "reference": 12.5,
       "s_ref": 1.5,
       "calc": 21.030963846269113,
-      "s_calc": 1.26186,
-      "pull": 4.35214,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 8.53096,
-      "r": 5.68731
+      "r": 5.68731,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999",
@@ -195,15 +273,16 @@
       "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
       "quantity": "reduced_e1",
       "unit": "a.u.",
-      "judge": true,
-      "status": "pass",
+      "judge": false,
+      "status": "info",
       "reference": 4.13,
       "s_ref": 0.1,
       "calc": 4.148,
-      "s_calc": 0.2074,
-      "pull": 0.0781761,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 0.018,
-      "r": 0.18
+      "r": 0.18,
+      "e1_source": "stored_literature"
     },
     {
       "id": "yb.reduced_e1.6s2_1s0-6s6p_3p1.baumann1966.porsev1999",
@@ -212,15 +291,16 @@
       "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
       "quantity": "reduced_e1",
       "unit": "a.u.",
-      "judge": true,
-      "status": "pass",
+      "judge": false,
+      "status": "info",
       "reference": 0.553,
       "s_ref": 0.013,
       "calc": 0.544,
-      "s_calc": 0.0272,
-      "pull": -0.298537,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 0.009,
-      "r": 0.692308
+      "r": 0.692308,
+      "e1_source": "stored_literature"
     },
     {
       "id": "yb.reduced_e1.6s2_1s0-6s6p_3p1.bowers1998.porsev1999",
@@ -229,15 +309,34 @@
       "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
       "quantity": "reduced_e1",
       "unit": "a.u.",
-      "judge": true,
-      "status": "pass",
+      "judge": false,
+      "status": "info",
       "reference": 0.549,
       "s_ref": 0.004,
       "calc": 0.544,
-      "s_calc": 0.0272,
-      "pull": -0.181867,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 0.005,
-      "r": 1.25
+      "r": 1.25,
+      "e1_source": "stored_literature"
+    },
+    {
+      "id": "yb.reduced_e1.6s6p_3p1-5d6s_3d1.bowers1996.porsev1999",
+      "row": "yb.reduced_e1.6s6p_3p1-5d6s_3d1.bowers1996.porsev1999",
+      "class": "reduced_e1",
+      "basis": "fugu CLI model, reference isotope 174Yb (highest catalog natural abundance)",
+      "quantity": "reduced_e1",
+      "unit": "a.u.",
+      "judge": true,
+      "status": "pass",
+      "reference": 2.2,
+      "s_ref": 0.1,
+      "calc": 2.2302293195209426,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0302293,
+      "r": 0.302293,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb.reduced_e1.6s6p_3p1-6s7s_1s0.bai1987.porsev1999",
@@ -251,10 +350,11 @@
       "reference": 0.22,
       "s_ref": 0.02,
       "calc": 0.0,
-      "s_calc": 0.0,
-      "pull": -11.0,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 0.22,
-      "r": 11.0
+      "r": 11.0,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb168-170.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
@@ -458,7 +558,8 @@
       "s_calc": 127209000.0,
       "pull": 2.64895,
       "absolute_miss": 336970000.0,
-      "r": 91073000.0
+      "r": 91073000.0,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb170-172.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022",
@@ -730,7 +831,8 @@
       "s_calc": 127209000.0,
       "pull": 2.64895,
       "absolute_miss": 336970000.0,
-      "r": 112323000.0
+      "r": 112323000.0,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb171-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022",
@@ -3255,15 +3357,16 @@
       "basis": "fugu CLI model",
       "quantity": "reduced_e1",
       "unit": "a.u.",
-      "judge": true,
-      "status": "pass",
+      "judge": false,
+      "status": "info",
       "reference": 0.542,
       "s_ref": 0.002,
       "calc": 0.544,
-      "s_calc": 0.0272,
-      "pull": 0.0733314,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 0.002,
-      "r": 1.0
+      "r": 1.0,
+      "e1_source": "stored_literature"
     },
     {
       "id": "yb171.stark_polarizability.s_f1-2.nu27.5326737.peper2025",
@@ -3994,7 +4097,8 @@
       "s_calc": 0.000127209,
       "pull": -1.11248,
       "absolute_miss": 0.00014152,
-      "r": 176.9
+      "r": 176.9,
+      "e1_source": "stored_literature"
     },
     {
       "id": "yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.enomoto2016.kleinert2016",
@@ -4045,7 +4149,8 @@
       "s_calc": 127209000.0,
       "pull": 2.64895,
       "absolute_miss": 336970000.0,
-      "r": 1123230000.0
+      "r": 1123230000.0,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb171.transition_frequency.6s2_1s0-6s6p_3p0.goti2023",
@@ -4062,7 +4167,8 @@
       "s_calc": 127209000.0,
       "pull": 2.64895,
       "absolute_miss": 336970000.0,
-      "r": 2406930000.0
+      "r": 2406930000.0,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb171.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005",
@@ -4096,7 +4202,8 @@
       "s_calc": 127209000.0,
       "pull": 2.64895,
       "absolute_miss": 336970000.0,
-      "r": 481386000.0
+      "r": 481386000.0,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb171.transition_frequency.6s2_1s0-6s6p_3p1.kroeze2025",
@@ -4113,7 +4220,8 @@
       "s_calc": 0.000127209,
       "pull": 1.56621,
       "absolute_miss": 0.000199237,
-      "r": 1660.31
+      "r": 1660.31,
+      "e1_source": "stored_literature"
     },
     {
       "id": "yb171.transition_frequency.d_f5-2.nu42.2815828-s_f3-2.nu43.5614817.peper2025",
@@ -5439,7 +5547,8 @@
       "s_calc": 127209000.0,
       "pull": 2.64895,
       "absolute_miss": 336970000.0,
-      "r": 108700000.0
+      "r": 108700000.0,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb173-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024",
@@ -5558,7 +5667,8 @@
       "s_calc": 127209000.0,
       "pull": 2.65202,
       "absolute_miss": 337361000.0,
-      "r": 33736100.0
+      "r": 33736100.0,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb173.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005",
@@ -6544,7 +6654,8 @@
       "s_calc": 127.209,
       "pull": 3.15502,
       "absolute_miss": 401.346,
-      "r": 6689.1
+      "r": 6689.1,
+      "e1_source": "stored_literature"
     },
     {
       "id": "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016",
@@ -6561,7 +6672,8 @@
       "s_calc": 127.209,
       "pull": -1.135,
       "absolute_miss": 144.383,
-      "r": 437.524
+      "r": 437.524,
+      "e1_source": "stored_literature"
     },
     {
       "id": "yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016",
@@ -6578,7 +6690,8 @@
       "s_calc": 127.209,
       "pull": -1.85493,
       "absolute_miss": 260.893,
-      "r": 4.34822
+      "r": 4.34822,
+      "e1_source": "stored_literature"
     },
     {
       "id": "yb174.transition_frequency.6s2_1s0-6s6p_3p0.ono2022",
@@ -6595,7 +6708,8 @@
       "s_calc": 127209000.0,
       "pull": 2.64895,
       "absolute_miss": 336970000.0,
-      "r": 146509000.0
+      "r": 146509000.0,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb174.transition_frequency.6s2_1s0-6s6p_3p0.poli2008.ono2022",
@@ -6612,7 +6726,8 @@
       "s_calc": 127209000.0,
       "pull": 2.64895,
       "absolute_miss": 336970000.0,
-      "r": 374411000.0
+      "r": 374411000.0,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb174.transition_frequency.6s30d_3d2-6s31p_3p0.peper2025",
@@ -8584,7 +8699,8 @@
       "s_calc": 127209000.0,
       "pull": 2.64895,
       "absolute_miss": 336970000.0,
-      "r": 91073000.0
+      "r": 91073000.0,
+      "e1_source": "coulomb_low_level"
     },
     {
       "id": "yb176.transition_frequency.6s2_1s0-6s6p_3p1.atkinson2019",
@@ -8601,7 +8717,8 @@
       "s_calc": 127209.0,
       "pull": 1.57401,
       "absolute_miss": 200228.0,
-      "r": 2301.47
+      "r": 2301.47,
+      "e1_source": "stored_literature"
     }
   ]
 }

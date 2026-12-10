@@ -1,4 +1,4 @@
-302 judged: 117 pass, 147 fail, 38 no answer. 30 shown for information. 246 not yet mapped.
+302 judged: 123 pass, 143 fail, 36 no answer. 30 shown for information. 246 not yet mapped.
 
 ## branching_ratio
 
@@ -6,19 +6,19 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr88.branching_ratio.5s2_1s0-5s5p_1p1 | 0.99994948 dimensionless | 9.60000e-7 | 0.999276 | -0.000673853 | 701.930 | info |  |  |
+| sr88.branching_ratio.5s2_1s0-5s5p_1p1 | 0.99994948 dimensionless | 9.60000e-7 | 0.999956 | 6.73960e-6 | 7.02042 | info |  |  |
 | sr88.branching_ratio.5s2_1s0-5s5p_3p2 | 0.08 dimensionless | 0.0500000 | n/a | n/a | n/a | info |  |  |
-| sr88.branching_ratio.5s4d_1d2-5s5p_3p1 | 0.82 | 0.0400000 | n/a | n/a | n/a | info |  |  |
-| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.cooper2018 | 20500 1:N (branching ratio printed as 1 : 20 500(900)) | 900.000 | 1379.50 | -19120.5 | 21.2450 | info |  |  |
-| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.cooper2018_theory | 20500 | 900.000 | 1379.50 | -19120.5 | 21.2450 | info |  |  |
-| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.okamoto2025 | 3.6 10^4 (printed as 1 : 3.6(3) x 10^4) | 0.300000 | 0.137950 | -3.46205 | 11.5402 | info |  |  |
-| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.theory | 20538 1:N (branching ratio printed as 1 : 20 538(342)) | 342.000 | 1380.50 | -19157.5 | 56.0161 | info |  |  |
-| sr88.branching_ratio.5s5p_1p1-5s6s_3s1 | 1.31 x10^-4 | 0.220000 | n/a | n/a | n/a | info |  |  |
-| sr88.branching_ratio.5s5p_3p0-5s6s_3s1 | 0.1161 dimensionless | 0.00100000 | 0.111196 | -0.00490404 | 4.90404 | info |  |  |
-| sr88.branching_ratio.5s5p_3p1-5s4d_1d2 | 80.4 % | 5.60000 | n/a | n/a | n/a | info |  |  |
-| sr88.branching_ratio.5s5p_3p1-5s6s_3s1 | 0.3405 dimensionless | 0.00240000 | 0.333440 | -0.00706009 | 2.94170 | info |  |  |
-| sr88.branching_ratio.5s5p_3p2-5s4d_1d2 | 19.6 % | 5.60000 | n/a | n/a | n/a | info |  |  |
-| sr88.branching_ratio.5s5p_3p2-5s6s_3s1 | 0.5432 dimensionless | 0.00250000 | 0.555364 | 0.0121641 | 4.86565 | info |  |  |
+| sr88.branching_ratio.5s4d_1d2-5s5p_3p1 | 0.82 | 0.0400000 | 0.817459 | -0.00254144 | 0.0635359 | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.cooper2018 | 20500 1:N (branching ratio printed as 1 : 20 500(900)) | 900.000 | 23821.5 | 3321.51 | 3.69056 | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.cooper2018_theory | 20500 | 900.000 | 23821.5 | 3321.51 | 3.69056 | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.okamoto2025 | 3.6 10^4 (printed as 1 : 3.6(3) x 10^4) | 0.300000 | 2.38215 | -1.21785 | 4.05950 | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.theory | 20538 1:N (branching ratio printed as 1 : 20 538(342)) | 342.000 | 23822.6 | 3284.55 | 9.60395 | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s6s_3s1 | 1.31 x10^-4 | 0.220000 | 1.25592 | -0.0540847 | 0.245839 | info |  |  |
+| sr88.branching_ratio.5s5p_3p0-5s6s_3s1 | 0.1161 dimensionless | 0.00100000 | 0.116554 | 0.000454134 | 0.454134 | info |  |  |
+| sr88.branching_ratio.5s5p_3p1-5s4d_1d2 | 80.4 % | 5.60000 | 81.7459 | 1.34586 | 0.240331 | info |  |  |
+| sr88.branching_ratio.5s5p_3p1-5s6s_3s1 | 0.3405 dimensionless | 0.00240000 | 0.341271 | 0.000771383 | 0.321409 | info |  |  |
+| sr88.branching_ratio.5s5p_3p2-5s4d_1d2 | 19.6 % | 5.60000 | 18.2541 | -1.34586 | 0.240331 | info |  |  |
+| sr88.branching_ratio.5s5p_3p2-5s6s_3s1 | 0.5432 dimensionless | 0.00250000 | 0.542049 | -0.00115111 | 0.460443 | info |  |  |
 
 ## c6
 
@@ -55,7 +55,7 @@ N = 1, median r = 1231.54, within 1: 0, within 3: 0, within 10: 0.
 
 ## decay_rate
 
-N = 42, median r = 5.87970, within 1: 0 (0.0%), within 3: 1 (2.4%), within 10: 33 (78.6%).
+N = 42, median r = 5.12599, within 1: 2 (4.8%), within 3: 4 (9.5%), within 10: 33 (78.6%).
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -92,16 +92,16 @@ N = 42, median r = 5.87970, within 1: 0 (0.0%), within 3: 1 (2.4%), within 10: 3
 | sr.decay_rate.5s4d_3d3-5s4f_3f4.nist2010 | 3.8 x10^7 s^-1 | 0.400000 | 21.7045 | 17.9045 | 44.7613 | fail |  |  |
 | sr.decay_rate.5s4d_3d3-5s6p_3p2.nist2010 | 1.1 x10^7 s^-1 | 0.200000 | 4.14980 | 3.04980 | 15.2490 | fail |  |  |
 | sr.decay_rate.5s5p_3p0-5s5d_3d1.nist2010 | 3.3 x10^7 s^-1 | 0.200000 | 1.81321 | -1.48679 | 7.43393 | fail |  |  |
-| sr.decay_rate.5s5p_3p0-5s6s_3s1.nist2010 | 8.9 x10^6 s^-1 | 0.800000 | 3.94843 | -4.95157 | 6.18947 | fail |  |  |
+| sr.decay_rate.5s5p_3p0-5s6s_3s1.nist2010 | 8.9 x10^6 s^-1 | 0.800000 | 8.22435 | -0.675649 | 0.844561 | pass |  |  |
 | sr.decay_rate.5s5p_3p0-5s7s_3s1.nist2010 | 3.1 x10^6 s^-1 | 0.200000 | 1.17767 | -1.92233 | 9.61165 | fail |  |  |
 | sr.decay_rate.5s5p_3p1-5s5d_3d1.nist2010 | 2.63 x10^7 s^-1 | 0.180000 | 1.37325 | -1.25675 | 6.98197 | fail |  |  |
 | sr.decay_rate.5s5p_3p1-5s5d_3d2.nist2010 | 4.8 x10^7 s^-1 | 0.300000 | n/a | n/a | n/a | no_answer |  |  |
-| sr.decay_rate.5s5p_3p1-5s6s_3s1.nist2010 | 2.7 x10^7 s^-1 | 0.200000 | 1.18400 | -1.51600 | 7.57999 | fail |  |  |
+| sr.decay_rate.5s5p_3p1-5s6s_3s1.nist2010 | 2.7 x10^7 s^-1 | 0.200000 | 2.40810 | -0.291904 | 1.45952 | pass |  |  |
 | sr.decay_rate.5s5p_3p1-5s7s_3s1.nist2010 | 9.7 x10^6 s^-1 | 0.800000 | 3.53772 | -6.16228 | 7.70284 | fail |  |  |
 | sr.decay_rate.5s5p_3p2-5s5d_3d1.nist2010 | 1.3 x10^6 s^-1 | 0.100000 | 0.935761 | -0.364239 | 3.64239 | fail |  |  |
 | sr.decay_rate.5s5p_3p2-5s5d_3d2.nist2010 | 1.28 x10^7 s^-1 | 0.0900000 | n/a | n/a | n/a | no_answer |  |  |
 | sr.decay_rate.5s5p_3p2-5s5d_3d3.nist2010 | 6.14 x10^7 s^-1 | 0.0900000 | 3.69623 | -2.44377 | 27.1530 | fail |  |  |
-| sr.decay_rate.5s5p_3p2-5s6s_3s1.nist2010 | 4.2 x10^7 s^-1 | 0.400000 | 1.97203 | -2.22797 | 5.56993 | fail |  |  |
+| sr.decay_rate.5s5p_3p2-5s6s_3s1.nist2010 | 4.2 x10^7 s^-1 | 0.400000 | 3.82483 | -0.375168 | 0.937919 | pass |  |  |
 | sr.decay_rate.5s5p_3p2-5s7s_3s1.nist2010 | 1.55 x10^7 s^-1 | 0.120000 | 0.591202 | -0.958798 | 7.98998 | fail |  |  |
 
 ## effective_lifetime
@@ -324,18 +324,18 @@ N = 35, median r = 0.220108, within 1: 24 (68.6%), within 3: 25 (71.4%), within 
 
 ## low_decay
 
-N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 76.0553, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| branching.4_1D2-5_3P2 | 0.177 | 0.00400000 | n/a | n/a | n/a | info | n/a | n/a |
-| rate.4_1D2-5_3P1 | 1.95 10^3 s^-1 | 0.100000 | 0.00000 | -1.95000 | 19.5000 | info | n/a | n/a |
-| rate.4_1D2-5_3P2 | 418 s^-1 | 9.00000 | 0.00000 | -418.000 | 46.4444 | info | n/a | n/a |
-| rate.4_1D2.total | 2.37 10^3 s^-1 | 0.0100000 | n/a | n/a | n/a | no_answer | n/a | n/a |
-| rate.5_1P1-4_1D2.hunter | 3.9 10^3 s^-1 | 1.50000 | 137.752 | 133.852 | 89.2343 | info | -1.86 | 32.70 |
-| rate.5_1P1-4_1D2.okamoto | 5.3 10^3 s^-1 | 0.500000 | 137.752 | 132.452 | 264.903 | info | -8.37 | 95.31 |
-| rate.5_1P1-4_3D1 | 66 s^-1 | 6.00000 | 0.00000 | -66.0000 | 11.0000 | info | n/a | n/a |
-| rate.5_1P1-4_3D2 | 2.4 10^2 s^-1 | 0.200000 | 0.00000 | -2.40000 | 12.0000 | info | n/a | n/a |
+| branching.4_1D2-5_3P2 | 0.177 | 0.00400000 | 0.182541 | 0.00554144 | 1.38536 | info | n/a | n/a |
+| rate.4_1D2-5_3P1 | 1.95 10^3 s^-1 | 0.100000 | 2.55910 | 0.609098 | 6.09098 | info | n/a | n/a |
+| rate.4_1D2-5_3P2 | 418 s^-1 | 9.00000 | 571.456 | 153.456 | 17.0506 | info | n/a | n/a |
+| rate.4_1D2.total | 2.37 10^3 s^-1 | 0.0100000 | 3.13055 | 0.760553 | 76.0553 | fail | n/a | n/a |
+| rate.5_1P1-4_1D2.hunter | 3.9 10^3 s^-1 | 1.50000 | 8.00022 | 4.10022 | 2.73348 | info | -1.86 | 32.70 |
+| rate.5_1P1-4_1D2.okamoto | 5.3 10^3 s^-1 | 0.500000 | 8.00022 | 2.70022 | 5.40045 | info | -8.37 | 95.31 |
+| rate.5_1P1-4_3D1 | 66 s^-1 | 6.00000 | 100.668 | 34.6679 | 5.77799 | info | n/a | n/a |
+| rate.5_1P1-4_3D2 | 2.4 10^2 s^-1 | 0.200000 | 2.43028 | 0.0302799 | 0.151399 | info | n/a | n/a |
 
 ## low_e1
 
@@ -343,24 +343,24 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| e1.5_1S0-5_1P1 | 5.252 e a0 | 0.00600000 | 5.24800 | -0.00400000 | 0.666667 | info | -246.34 | 88.71 |
-| e1.5_1S0-5_3P1 | 0.15102 e a0 | 0.000150000 | 0.158000 | 0.00698000 | 46.5333 | info | n/a | n/a |
-| e1.5_3P0-6_3S1 | 1.97 e a0 | 0.0170000 | 1.35370 | -0.616303 | 36.2531 | info | -30.73 | -21.94 |
-| e1.5_3P1-6_3S1 | 3.439 e a0 | 0.0290000 | 2.38950 | -1.04950 | 36.1898 | info | -30.53 | -21.69 |
-| e1.5_3P2-6_3S1 | 4.526 e a0 | 0.0360000 | 3.21365 | -1.31235 | 36.4540 | info | -30.55 | -21.54 |
+| e1.5_1S0-5_1P1 | 5.252 e a0 | 0.00600000 | 5.25557 | 0.00357025 | 0.595042 | info | -246.34 | 88.71 |
+| e1.5_1S0-5_3P1 | 0.15102 e a0 | 0.000150000 | 0.149326 | -0.00169378 | 11.2919 | info | n/a | n/a |
+| e1.5_3P0-6_3S1 | 1.97 e a0 | 0.0170000 | 1.95371 | -0.0162887 | 0.958159 | info | -30.73 | -21.94 |
+| e1.5_3P1-6_3S1 | 3.439 e a0 | 0.0290000 | 3.40774 | -0.0312572 | 1.07783 | info | -30.53 | -21.69 |
+| e1.5_3P2-6_3S1 | 4.526 e a0 | 0.0360000 | 4.47558 | -0.0504244 | 1.40068 | info | -30.55 | -21.54 |
 
 ## low_lifetime
 
-N = 4, median r = 25.3671, within 1: 1, within 3: 1, within 10: 2.
+N = 5, median r = 2.19442, within 1: 1, within 3: 3, within 10: 4.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| lifetime.4_1D2 | 412 us | 10.0000 | n/a | n/a | n/a | no_answer | n/a | n/a |
-| lifetime.5_1P1 | 5.255 ns | 0.0120000 | 5.25855 | 0.00354992 | 0.295827 | pass | 8333333333333332673684845357956843714982713516862561211908096.00 | -77.02 |
-| lifetime.5_3P1 | 21.28 us | 0.0400000 | 19.4378 | -1.84220 | 46.0550 | fail | n/a | n/a |
+| lifetime.4_1D2 | 412 us | 10.0000 | 319.432 | -92.5677 | 9.25677 | fail | n/a | n/a |
+| lifetime.5_1P1 | 5.255 ns | 0.0120000 | 5.24698 | -0.00801704 | 0.668086 | pass | 8333333333333332673684845357956843714982713516862561211908096.00 | -77.02 |
+| lifetime.5_3P1 | 21.28 us | 0.0400000 | 21.7615 | 0.481514 | 12.0378 | fail | n/a | n/a |
 | lifetime.5_3P2 | 520 s | 310.000 | n/a | n/a | n/a | info | n/a | n/a |
-| lifetime.6_3S1 | 13.89 ns | 0.210000 | 28.1621 | 14.2721 | 67.9623 | fail | 66.35 | 31.58 |
-| lifetime.87Sr.4_3D1 | 2.18 us | 0.0100000 | 2.13321 | -0.0467922 | 4.67922 | fail | n/a | n/a |
+| lifetime.6_3S1 | 13.89 ns | 0.210000 | 14.1718 | 0.281834 | 1.34206 | pass | 66.35 | 31.58 |
+| lifetime.87Sr.4_3D1 | 2.18 us | 0.0100000 | 2.20194 | 0.0219442 | 2.19442 | pass | n/a | n/a |
 | lifetime.87Sr.5_3P0.dorscher | 330 s | 140.000 | n/a | n/a | n/a | info | n/a | n/a |
 | lifetime.87Sr.5_3P0.muniz | 118 s | 3.00000 | n/a | n/a | n/a | no_answer | n/a | n/a |
 
@@ -392,12 +392,12 @@ N = 4, median r = 6091.82, within 1: 0, within 3: 0, within 10: 0.
 
 ## radiative_lifetime
 
-N = 2, median r = 3.28682, within 1: 0, within 3: 1, within 10: 2.
+N = 2, median r = 2.44480, within 1: 0, within 3: 2, within 10: 2.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr.lifetime.5s5p_1p1.puljic2025 | 5.216 ns | 0.0143200 | 5.25855 | 0.0425499 | 2.97136 | pass |  |  |
-| sr.lifetime.5s5p_1p1_zero_density.puljic2025 | 5.211 ns | 0.0132000 | 5.25855 | 0.0475499 | 3.60227 | fail |  |  |
+| sr.lifetime.5s5p_1p1.puljic2025 | 5.216 ns | 0.0143200 | 5.24698 | 0.0309830 | 2.16361 | pass |  |  |
+| sr.lifetime.5s5p_1p1_zero_density.puljic2025 | 5.211 ns | 0.0132000 | 5.24698 | 0.0359830 | 2.72598 | pass |  |  |
 
 ## rydberg_level
 
@@ -600,13 +600,10 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 
 ## No answer reasons
 
-- `branching.4_1D2-5_3P2`. Error: no decay channel in the model for this state
 - `freq.5_3P2-5_3D2`. Error: no MQDT channel for 88Sr (n=5, l=2, s=1, j=2)
-- `lifetime.4_1D2`. Error: no decay channel in the model for this state
 - `lifetime.5_3P2`. Error: no decay channel in the model for this state
 - `lifetime.87Sr.5_3P0.dorscher`. Error: no decay channel in the model for this state
 - `lifetime.87Sr.5_3P0.muniz`. Error: no decay channel in the model for this state
-- `rate.4_1D2.total`. Error: no decay channel in the model for this state
 - `sr.decay_rate.5s5p_3p1-5s5d_3d2.nist2010`. Error: no MQDT channel for 88Sr (n=5, l=2, s=1, j=2)
 - `sr.decay_rate.5s5p_3p2-5s5d_3d2.nist2010`. Error: no MQDT channel for 88Sr (n=5, l=2, s=1, j=2)
 - `sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026`. Error: Sr level Sr+ core 5s1/2 nl is not connected to ground 5_1S0 by retained transitions
@@ -639,10 +636,6 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 - `sr87.level_separation.5s98d_3d2_f11_2.ding2018`. Error: FJ label 98_3D2_F11/2 has no centre-of-gravity level; candidate roots: unavailable
 - `sr87.level_separation.5s98d_3d2_f13_2.ding2018`. Error: FJ label 98_3D2_F13/2 has no centre-of-gravity level; candidate roots: unavailable
 - `sr88.branching_ratio.5s2_1s0-5s5p_3p2`. Error: no decay channel in the model for this state
-- `sr88.branching_ratio.5s4d_1d2-5s5p_3p1`. Error: no decay channel in the model for this state
-- `sr88.branching_ratio.5s5p_1p1-5s6s_3s1`. no matching element at "top_channels[final_state=5_1P1].rate_s_inv"
-- `sr88.branching_ratio.5s5p_3p1-5s4d_1d2`. Error: no decay channel in the model for this state
-- `sr88.branching_ratio.5s5p_3p2-5s4d_1d2`. Error: no decay channel in the model for this state
 - `sr88.transition_frequency.5s123f_1f3-5s126d_1d2.fields2021`. Error: no MQDT channel for 88Sr (n=126, l=2, s=0, j=2)
 - `sr88.transition_frequency.5s137f_1f3-5s141d_1d2.fields2021`. Error: no MQDT channel for 88Sr (n=141, l=2, s=0, j=2)
 - `sr88.transition_frequency.5s148f_1f3-5s152d_1d2.fields2021`. Error: no MQDT channel for 88Sr (n=152, l=2, s=0, j=2)

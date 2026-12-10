@@ -1,25 +1,25 @@
-38 judged: 26 pass, 12 fail, 0 no answer. 0 shown for information. 33 not yet mapped.
+38 judged: 34 pass, 4 fail, 0 no answer. 0 shown for information. 33 not yet mapped.
 
 ## decay_rate
 
-N = 14, median r = 6.20000, within 1: 2 (14.3%), within 3: 4 (28.6%), within 10: 12 (85.7%).
+N = 14, median r = 0.868041, within 1: 8 (57.1%), within 3: 10 (71.4%), within 10: 14 (100.0%).
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ba.decay_rate.6s6p_1p1-6s2_1s0.bizzarri1990.de2015 | 11.9 10^7 s^-1 | 0.100000 | 11.9040 | 0.00397771 | 0.0397771 | pass |  |  |
-| ba.decay_rate.6s6p_1p1-6s2_1s0.niggli_bizzarri.de2009 | 1.19 10^8 s^-1 | 0.0100000 | 1.19040 | 0.000397771 | 0.0397771 | pass |  |  |
-| ba.decay_rate.6s6p_1p1-6s5d_1d2.bizzarri1990.de2015 | 0.025 10^7 s^-1 | 0.00200000 | 1.01102 | 0.986025 | 493.012 | fail |  |  |
-| ba.decay_rate.6s6p_1p1-6s5d_1d2.niggli_bizzarri.de2009 | 0.0025 10^8 s^-1 | 0.000200000 | 0.101102 | 0.0986025 | 493.012 | fail |  |  |
-| ba.decay_rate.6s6p_1p1-6s5d_3d1.bizzarri1990.de2015 | 0.00031 10^7 s^-1 | 5.00000e-5 | 0.00000 | -0.000310000 | 6.20000 | fail |  |  |
-| ba.decay_rate.6s6p_1p1-6s5d_3d1.niggli_bizzarri.de2009 | 0.000031 10^8 s^-1 | 5.00000e-6 | 0.00000 | -3.10000e-5 | 6.20000 | fail |  |  |
-| ba.decay_rate.6s6p_1p1-6s5d_3d2.bizzarri1990.de2015 | 0.011 10^7 s^-1 | 0.00200000 | 0.00000 | -0.0110000 | 5.50000 | fail |  |  |
-| ba.decay_rate.6s6p_1p1-6s5d_3d2.niggli_bizzarri.de2009 | 0.0011 10^8 s^-1 | 0.000200000 | 0.00000 | -0.00110000 | 5.50000 | fail |  |  |
-| ba.decay_rate.6s6p_3p1-6s2_1s0.brust1995.dammalapati2009 | 0.003 10^8 s^-1 | 0.000300000 | 0.00364267 | 0.000642668 | 2.14223 | pass |  |  |
-| ba.decay_rate.6s6p_3p1-6s2_1s0.brust1995.de2015 | 0.0299 10^7 s^-1 | 0.00380000 | 0.0364267 | 0.00652668 | 1.71755 | pass |  |  |
-| ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.dammalapati2009 | 0.0012 10^8 s^-1 | 0.000100000 | 0.00207410 | 0.000874095 | 8.74095 | fail |  |  |
-| ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.de2015 | 0.0123 10^7 s^-1 | 0.00120000 | 0.0207410 | 0.00844095 | 7.03413 | fail |  |  |
-| ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.dammalapati2009 | 0.0032 10^8 s^-1 | 0.000300000 | 0.00533884 | 0.00213884 | 7.12946 | fail |  |  |
-| ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.de2015 | 0.0318 10^7 s^-1 | 0.00320000 | 0.0533884 | 0.0215884 | 6.74637 | fail |  |  |
+| ba.decay_rate.6s6p_1p1-6s2_1s0.bizzarri1990.de2015 | 11.9 10^7 s^-1 | 0.100000 | 11.4653 | -0.434697 | 4.34697 | fail |  |  |
+| ba.decay_rate.6s6p_1p1-6s2_1s0.niggli_bizzarri.de2009 | 1.19 10^8 s^-1 | 0.0100000 | 1.14653 | -0.0434697 | 4.34697 | fail |  |  |
+| ba.decay_rate.6s6p_1p1-6s5d_1d2.bizzarri1990.de2015 | 0.025 10^7 s^-1 | 0.00200000 | 0.0171360 | -0.00786397 | 3.93199 | fail |  |  |
+| ba.decay_rate.6s6p_1p1-6s5d_1d2.niggli_bizzarri.de2009 | 0.0025 10^8 s^-1 | 0.000200000 | 0.00171360 | -0.000786397 | 3.93199 | fail |  |  |
+| ba.decay_rate.6s6p_1p1-6s5d_3d1.bizzarri1990.de2015 | 0.00031 10^7 s^-1 | 5.00000e-5 | 0.000173943 | -0.000136057 | 2.72113 | pass |  |  |
+| ba.decay_rate.6s6p_1p1-6s5d_3d1.niggli_bizzarri.de2009 | 0.000031 10^8 s^-1 | 5.00000e-6 | 1.73943e-5 | -1.36057e-5 | 2.72113 | pass |  |  |
+| ba.decay_rate.6s6p_1p1-6s5d_3d2.bizzarri1990.de2015 | 0.011 10^7 s^-1 | 0.00200000 | 0.0116867 | 0.000686660 | 0.343330 | pass |  |  |
+| ba.decay_rate.6s6p_1p1-6s5d_3d2.niggli_bizzarri.de2009 | 0.0011 10^8 s^-1 | 0.000200000 | 0.00116867 | 6.86660e-5 | 0.343330 | pass |  |  |
+| ba.decay_rate.6s6p_3p1-6s2_1s0.brust1995.dammalapati2009 | 0.003 10^8 s^-1 | 0.000300000 | 0.00324856 | 0.000248563 | 0.828542 | pass |  |  |
+| ba.decay_rate.6s6p_3p1-6s2_1s0.brust1995.de2015 | 0.0299 10^7 s^-1 | 0.00380000 | 0.0324856 | 0.00258563 | 0.680428 | pass |  |  |
+| ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.dammalapati2009 | 0.0012 10^8 s^-1 | 0.000100000 | 0.00118409 | -1.59138e-5 | 0.159138 | pass |  |  |
+| ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.de2015 | 0.0123 10^7 s^-1 | 0.00120000 | 0.0118409 | -0.000459138 | 0.382615 | pass |  |  |
+| ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.dammalapati2009 | 0.0032 10^8 s^-1 | 0.000300000 | 0.00292774 | -0.000272262 | 0.907539 | pass |  |  |
+| ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.de2015 | 0.0318 10^7 s^-1 | 0.00320000 | 0.0292774 | -0.00252262 | 0.788318 | pass |  |  |
 
 ## isotope_shift
 
@@ -48,14 +48,14 @@ N = 18, median r = 1.18438, within 1: 8 (44.4%), within 3: 18 (100.0%), within 1
 
 ## radiative_lifetime
 
-N = 4, median r = 16.8741, within 1: 1, within 3: 2, within 10: 2.
+N = 4, median r = 1.17011, within 1: 2, within 3: 4, within 10: 4.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ba.lifetime.6s6p_1p1.dammalapati2006thesis.de2015 | 8 ns | 0.500000 | 7.74293 | -0.257067 | 0.514134 | pass |  |  |
-| ba.lifetime.6s6p_1p1.lurio.dammalapati2009 | 8.2 ns | 0.200000 | 7.74293 | -0.457067 | 2.28534 | pass |  |  |
-| ba.lifetime.6s6p_3p1.scielzo2006.dammalapati2009 | 1345 ns | 14.0000 | 904.519 | -440.481 | 31.4629 | fail |  |  |
-| ba.lifetime.6s6p_3p1.scielzo2006.de2015 | 1345 ns | 14.0000 | 904.519 | -440.481 | 31.4629 | fail |  |  |
+| ba.lifetime.6s6p_1p1.dammalapati2006thesis.de2015 | 8 ns | 0.500000 | 8.69996 | 0.699965 | 1.39993 | pass |  |  |
+| ba.lifetime.6s6p_1p1.lurio.dammalapati2009 | 8.2 ns | 0.200000 | 8.69996 | 0.499965 | 2.49982 | pass |  |  |
+| ba.lifetime.6s6p_3p1.scielzo2006.dammalapati2009 | 1345 ns | 14.0000 | 1358.16 | 13.1640 | 0.940287 | pass |  |  |
+| ba.lifetime.6s6p_3p1.scielzo2006.de2015 | 1345 ns | 14.0000 | 1358.16 | 13.1640 | 0.940287 | pass |  |  |
 
 ## scalar_polarizability
 

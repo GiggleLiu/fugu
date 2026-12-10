@@ -2,6 +2,42 @@
   "element": "Ca",
   "scores": [
     {
+      "id": "ca.lifetime.3d4s_1d2.husain1986",
+      "row": "ca.lifetime.3d4s_1d2.husain1986",
+      "class": "radiative_lifetime",
+      "basis": "fugu CLI model, reference isotope 40Ca (highest catalog natural abundance)",
+      "quantity": "lifetime",
+      "unit": "x10^6 ns",
+      "judge": true,
+      "status": "fail",
+      "reference": 1.71,
+      "s_ref": 0.03,
+      "calc": 2.8108118755197347,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 1.10081,
+      "r": 36.6937,
+      "e1_source": "ci"
+    },
+    {
+      "id": "ca.lifetime.3d4s_1d2.pasternack1980",
+      "row": "ca.lifetime.3d4s_1d2.pasternack1980",
+      "class": "radiative_lifetime",
+      "basis": "fugu CLI model, reference isotope 40Ca (highest catalog natural abundance)",
+      "quantity": "lifetime",
+      "unit": "x10^6 ns",
+      "judge": true,
+      "status": "pass",
+      "reference": 2.3,
+      "s_ref": 0.5,
+      "calc": 2.8108118755197347,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.510812,
+      "r": 1.02162,
+      "e1_source": "ci"
+    },
+    {
       "id": "ca.lifetime.4s4d_3d1.jonsson1984",
       "row": "ca.lifetime.4s4d_3d1.jonsson1984",
       "class": "radiative_lifetime",
@@ -13,10 +49,11 @@
       "reference": 13.0,
       "s_ref": 0.5,
       "calc": 18.397567832874664,
-      "s_calc": 1.10385,
-      "pull": 4.45412,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 5.39757,
-      "r": 10.7951
+      "r": 10.7951,
+      "e1_source": "coulomb, coulomb_low_level"
     },
     {
       "id": "ca.lifetime.4s4d_3d2.jonsson1984",
@@ -30,10 +67,11 @@
       "reference": 13.0,
       "s_ref": 0.5,
       "calc": 18.455452780783396,
-      "s_calc": 1.10733,
-      "pull": 4.49016,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 5.45545,
-      "r": 10.9109
+      "r": 10.9109,
+      "e1_source": "coulomb, coulomb_low_level"
     },
     {
       "id": "ca.lifetime.4s4d_3d3.jonsson1984",
@@ -47,10 +85,11 @@
       "reference": 13.0,
       "s_ref": 0.5,
       "calc": 18.58758360217615,
-      "s_calc": 1.11526,
-      "pull": 4.57171,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 5.58758,
-      "r": 11.1752
+      "r": 11.1752,
+      "e1_source": "coulomb, coulomb_low_level"
     },
     {
       "id": "ca.lifetime.4s4p_1p1.salumbides2011_mean",
@@ -63,11 +102,30 @@
       "status": "pass",
       "reference": 4.6,
       "s_ref": 0.14,
-      "calc": 4.585433081949983,
-      "s_calc": 0.275126,
-      "pull": -0.0471883,
-      "absolute_miss": 0.0145669,
-      "r": 0.104049
+      "calc": 4.654382197870018,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0543822,
+      "r": 0.388444,
+      "e1_source": "ci"
+    },
+    {
+      "id": "ca.lifetime.4s4p_3p1.drozdowski1997",
+      "row": "ca.lifetime.4s4p_3p1.drozdowski1997",
+      "class": "radiative_lifetime",
+      "basis": "fugu CLI model, reference isotope 40Ca (highest catalog natural abundance)",
+      "quantity": "lifetime",
+      "unit": "x10^5 ns",
+      "judge": true,
+      "status": "fail",
+      "reference": 3.4,
+      "s_ref": 0.2,
+      "calc": 4.390932493962833,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.990932,
+      "r": 4.95466,
+      "e1_source": "ci"
     },
     {
       "id": "ca.lifetime.4s8s_3s1.hansen1983",
@@ -81,10 +139,11 @@
       "reference": 118.3,
       "s_ref": 6.3,
       "calc": 200.01233148207837,
-      "s_calc": 12.0007,
-      "pull": 6.0287,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 81.7123,
-      "r": 12.9702
+      "r": 12.9702,
+      "e1_source": "coulomb, coulomb_low_level"
     },
     {
       "id": "ca40.c6.1s0_1s0.allard",
@@ -128,14 +187,51 @@
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
-      "status": "pass",
+      "status": "fail",
       "reference": 4.535,
       "s_ref": 0.028,
-      "calc": 4.585433081949983,
-      "s_calc": 0.275126,
-      "pull": 0.182367,
-      "absolute_miss": 0.0504331,
-      "r": 1.80118
+      "calc": 4.654382197870018,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.119382,
+      "r": 4.26365,
+      "e1_source": "ci"
+    },
+    {
+      "id": "ca40.lifetime.4s4p_3p1.degenhardt2005",
+      "row": "ca40.lifetime.4s4p_3p1.degenhardt2005",
+      "class": "radiative_lifetime",
+      "basis": "fugu CLI model",
+      "quantity": "lifetime",
+      "unit": "us",
+      "judge": true,
+      "status": "pass",
+      "reference": 425.0,
+      "s_ref": 10.0,
+      "calc": 439.0932493962832,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 14.0932,
+      "r": 1.40932,
+      "e1_source": "ci"
+    },
+    {
+      "id": "ca40.lifetime.4s4p_3p1.degenhardt2005_fig15",
+      "row": "ca40.lifetime.4s4p_3p1.degenhardt2005_fig15",
+      "class": "radiative_lifetime",
+      "basis": "fugu CLI model",
+      "quantity": "lifetime",
+      "unit": "us",
+      "judge": true,
+      "status": "pass",
+      "reference": 430.0,
+      "s_ref": 10.0,
+      "calc": 439.0932493962832,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 9.09325,
+      "r": 0.909325,
+      "e1_source": "ci"
     },
     {
       "id": "ca40.transition_frequency.1s0-1p1.salumbides2011",
@@ -152,7 +248,8 @@
       "s_calc": 442.638,
       "pull": -0.310994,
       "absolute_miss": 137.658,
-      "r": 393.308
+      "r": 393.308,
+      "e1_source": "ci"
     },
     {
       "id": "ca40.transition_frequency.1s0-3p1.udem2001",
@@ -169,7 +266,8 @@
       "s_calc": 442638000.0,
       "pull": -0.0523761,
       "absolute_miss": 23183700.0,
-      "r": 891680.0
+      "r": 891680.0,
+      "e1_source": "ci"
     },
     {
       "id": "ca40.transition_frequency.1s0-3p1.udem2001_hggap",
@@ -186,7 +284,8 @@
       "s_calc": 442638000.0,
       "pull": -0.0523761,
       "absolute_miss": 23183700.0,
-      "r": 579591.0
+      "r": 579591.0,
+      "e1_source": "ci"
     },
     {
       "id": "ca40.transition_frequency.1s0-3p1.wilpers2007",
@@ -203,7 +302,8 @@
       "s_calc": 442638000.0,
       "pull": -0.0523761,
       "absolute_miss": 23183700.0,
-      "r": 6818720.0
+      "r": 6818720.0,
+      "e1_source": "ci"
     },
     {
       "id": "ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007",
@@ -220,7 +320,8 @@
       "s_calc": 442638.0,
       "pull": -0.519636,
       "absolute_miss": 230011.0,
-      "r": 4107.33
+      "r": 4107.33,
+      "e1_source": "ci"
     },
     {
       "id": "ca40.transition_frequency.4s4p_3p2-4s5s_3s1.stalnaker2007",
@@ -237,7 +338,8 @@
       "s_calc": 442.638,
       "pull": -0.55303,
       "absolute_miss": 244.843,
-      "r": 27.2048
+      "r": 27.2048,
+      "e1_source": "ci"
     }
   ]
 }

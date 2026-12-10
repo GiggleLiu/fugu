@@ -26,16 +26,120 @@ fn run_json(args: &[&str]) -> Value {
 }
 
 #[test]
+fn divalent_e1_json_reports_ci_transition() {
+    let output = run_json(&["transition", "88Sr", "5_3P0", "6_3S1"]);
+    assert_eq!(output["e1_source"], "ci");
+    assert_eq!(output["stored_literature"], false);
+    assert!(output["e1_note"].as_str().unwrap().contains("four-component"));
+    assert!(output["uncertainty"].get("reduced_e1_ea0_unc").is_none());
+    assert_eq!(
+        output["uncertainty_note"],
+        "uncertainty not available: no tested error model for this method"
+    );
+}
+
+#[test]
+fn divalent_e1_json_reports_ci_lifetime_channels() {
+    let output = run_json(&["lifetime", "88Sr", "6_3S1", "--temp", "0"]);
+    let channels = output["top_channels"].as_array().unwrap();
+    assert!(!channels.is_empty());
+    assert!(channels.iter().all(|ch| ch["e1_source"] == "ci"));
+    assert_eq!(output["stored_literature"], false);
+    assert!(output.get("uncertainty").is_none());
+    assert_eq!(
+        output["uncertainty_note"],
+        "uncertainty not available: no tested error model for this method"
+    );
+}
+
+#[test]
+fn divalent_e1_json_reports_yb_literature_fallback() {
+    let transition = run_json(&["transition", "174Yb", "6_1S0", "6_1P1"]);
+    assert_eq!(transition["e1_source"], "stored_literature");
+    assert_eq!(transition["stored_literature"], true);
+    assert_eq!(
+        transition["stored_literature_fields"],
+        serde_json::json!(["reduced_e1_ea0", "max_m_coupling_au", "einstein_a_s_inv"])
+    );
+    let note = transition["e1_note"].as_str().unwrap();
+    assert!(note.contains("Beloy") && note.contains("open-core species"));
+    assert!(transition["uncertainty"].get("reduced_e1_ea0_unc").is_none());
+
+    let driven = run_json(&["transition", "174Yb", "6_1S0", "6_1P1", "--e-field-v-m", "1"]);
+    assert_eq!(
+        driven["stored_literature_fields"],
+        serde_json::json!([
+            "reduced_e1_ea0",
+            "max_m_coupling_au",
+            "einstein_a_s_inv",
+            "omega_rabi_mhz",
+            "pi_pulse_us"
+        ])
+    );
+
+    let lifetime = run_json(&["lifetime", "174Yb", "6_1P1", "--temp", "0"]);
+    assert_eq!(lifetime["stored_literature"], true);
+    let ground_channel = lifetime["top_channels"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|ch| ch["final_state"] == "6_1S0" && ch["e1_source"] == "stored_literature")
+        .unwrap();
+    assert_eq!(
+        lifetime["stored_literature_fields"],
+        serde_json::json!([
+            "tau_total_us",
+            "tau_total_with_pi_us",
+            "rate_radiative_s_inv",
+            "tau_radiative_us",
+            format!("top_channels.{ground_channel}.rate_s_inv")
+        ])
+    );
+}
+
+#[test]
+fn divalent_e1_json_preserves_rydberg_transition() {
+    // Unchanged release of eb96eb6, fugu --json transition 88Sr 40_3S1 41_3P0.
+    let before: Value = serde_json::from_str(r#"{
+        "species": "88Sr",
+        "isotope_shift_reason": "Sr level 40_3S1 is not connected to ground 5_1S0 by retained transitions",
+        "state1": "40_3S1",
+        "state2": "41_3P0",
+        "multipole": "E1",
+        "frequency_ghz": 187.05452973682588,
+        "wavelength_nm": 1602700.8724236158,
+        "reduced_e1_ea0": 109.95464927459031,
+        "max_m_coupling_au": 63.482346357335615,
+        "einstein_a_s_inv": 5.950266472436262,
+        "uncertainty": {
+            "frequency_ghz_unc": 0.12726548091808948,
+            "wavelength_nm_unc": 1090.4226568787403,
+            "reduced_e1_ea0_unc": 5.497732463729516,
+            "basis": "MQDT level quadrature + channel-weighted E1 dipole (5%)"
+        }
+    }"#).unwrap();
+    let mut output = run_json(&["transition", "88Sr", "40_3S1", "41_3P0"]);
+    let fields = output.as_object_mut().unwrap();
+    assert_eq!(fields.remove("e1_source").unwrap(), "coulomb");
+    assert!(fields.remove("e1_note").is_some());
+    assert_eq!(fields.remove("stored_literature").unwrap(), false);
+    assert_eq!(fields.remove("stored_literature_fields").unwrap(), serde_json::json!([]));
+    assert_eq!(output, before);
+}
+
+#[test]
 fn lifetime_refuses_excited_states_without_modeled_decay() {
-    for (species, state) in
-        [("171Yb+", "2D5/2"), ("88Sr", "4_1D2"), ("88Sr", "5_3P2"), ("24Mg", "4_3S1")]
-    {
+    for (species, state) in [("171Yb+", "2D5/2"), ("88Sr", "5_3P0"), ("88Sr", "5_3P2")] {
         let args = ["--json", "lifetime", species, state, "--temp", "0"];
         let output = run_raw(&args);
         assert!(!output.status.success(), "{args:?}");
         assert!(output.stdout.is_empty(), "{args:?}");
         let stderr = String::from_utf8_lossy(&output.stderr);
         assert!(stderr.contains("no decay channel in the model for this state"), "{stderr}");
+    }
+    for (species, state) in [("88Sr", "4_1D2"), ("24Mg", "4_3S1")] {
+        let result = run_json(&["lifetime", species, state, "--temp", "0"]);
+        assert!(result["tau_radiative_us"].as_f64().is_some_and(|tau| tau > 0.0));
     }
     for (species, state) in [("87Rb", "5S1/2"), ("88Sr", "5_1S0")] {
         let result = run_json(&["lifetime", species, state, "--temp", "0"]);
@@ -259,7 +363,10 @@ fn cli_every_subcommand_emits_valid_json() {
 
     let sr_lf = run_json(&["lifetime", "88Sr", "61_3S1", "--temp", "300"]);
     assert!((sr_lf["tau_total_us"].as_f64().unwrap() - 96.5).abs() < 8.0);
-    assert!(sr_lf["uncertainty"]["tau_total_us_unc"].as_f64().unwrap() > 0.0);
+    assert!(sr_lf["top_channels"].as_array().unwrap().iter().any(|ch| {
+        ch["e1_source"] == "coulomb_low_level" && ch["rate_s_inv"].as_f64().unwrap() > 0.0
+    }));
+    assert!(sr_lf.get("uncertainty").is_none());
 
     let sr_zm =
         run_json(&["zeeman", "88Sr", "16_1D2", "--b-min", "0", "--b-max", "50", "--steps", "3"]);
