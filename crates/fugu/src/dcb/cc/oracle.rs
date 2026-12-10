@@ -14,6 +14,7 @@ use crate::linalg::{lu_solve_vec, matmul, matmul_tr_a, symmetric_eigen};
 
 mod curvature;
 mod ea;
+mod ee_tensor;
 mod finite_field;
 mod triples;
 
@@ -114,7 +115,17 @@ impl Projection {
     }
 
     fn dbar(&self, terms: &[(Term, f64)], ket: &Self) -> Mat<f64> {
-        let d_bras: Vec<_> = self.bras.iter().map(|b| apply(terms, b)).collect();
+        let transposed: Vec<_> = terms
+            .iter()
+            .map(|&(term, z)| {
+                let adjoint = match term {
+                    Term::One(p, q) => Term::One(q, p),
+                    Term::Two(p, q, r, s) => Term::Two(r, s, p, q),
+                };
+                (adjoint, z)
+            })
+            .collect();
+        let d_bras: Vec<_> = self.bras.iter().map(|b| apply(&transposed, b)).collect();
         Mat::from_fn(self.dets.len(), ket.dets.len(), |i, j| dot(&d_bras[i], &ket.kets[j]))
     }
 
@@ -138,8 +149,13 @@ impl Projection {
 }
 
 fn angular_matrix(o: &Oracle, sector: &EeSector, dets: &[u32]) -> Mat<f64> {
+    angular_matrix_at(o, sector, dets, 0)
+}
+
+fn angular_matrix_at(o: &Oracle, sector: &EeSector, dets: &[u32], m2: i32) -> Mat<f64> {
     let b = &sector.inner.basis;
     let k = b.k as f64;
+    let m = 0.5 * f64::from(m2);
     let mut angular = Mat::zeros(dets.len(), sector.dimension());
     let sign = |x: f64| if x.round() as i32 & 1 == 0 { 1. } else { -1. };
     for (row, &mask) in dets.iter().enumerate() {
@@ -155,7 +171,7 @@ fn angular_matrix(o: &Oracle, sector: &EeSector, dets: &[u32]) -> Mat<f64> {
                 let (p, ja, ma) = spin(*a);
                 if let Some(c) = b.singles.iter().position(|s| s.i == h && s.a == p) {
                     let (_, f) = Term::One(*a, *i).apply(o.reference).unwrap();
-                    angular[(row, c)] = f * sign(ji - mi) * clebsch_gordan(ja, ma, ji, -mi, k, 0.);
+                    angular[(row, c)] = f * sign(ji - mi) * clebsch_gordan(ja, ma, ji, -mi, k, m);
                 }
             }
             ([i, j], [a, bp]) => {
@@ -177,7 +193,7 @@ fn angular_matrix(o: &Oracle, sector: &EeSector, dets: &[u32]) -> Mat<f64> {
                         * sign(h - mi - mj)
                         * clebsch_gordan(ja, ma, jb, mb, p, ma + mb)
                         * clebsch_gordan(ji, mi, jj, mj, h, mi + mj)
-                        * clebsch_gordan(p, ma + mb, h, -mi - mj, k, 0.);
+                        * clebsch_gordan(p, ma + mb, h, -mi - mj, k, m);
                 }
             }
             _ => {}
@@ -554,12 +570,17 @@ fn helium_fci(
     eprintln!("He bare FCI max errors: energy {max_energy:.3e}, E1 {max_dipole:.3e}, alpha {alpha_error:.3e}");
 }
 
-fn check_atom(z: u32, mass: u32, fno_radial_test: bool) {
-    let l_max = if fno_radial_test { 2 } else { 1 };
+fn atom_space(
+    z: u32,
+    mass: u32,
+    l_max: usize,
+    fno_radial_test: bool,
+    r_max: f64,
+) -> (DiracFockAtom, CoulombSpace, LccsdConfig) {
     let mut cfg = DcbConfig::coulomb_only(z, Some(mass), 0);
     cfg.l_max = l_max;
     cfg.n_spans = 20;
-    cfg.r_max = 30.0;
+    cfg.r_max = r_max;
     let mut df = DiracFockAtom::solve(cfg);
     assert!(df.scf_converged);
     // Freeze Mg 1s,2s. Its interacting 2p and 3s holes can both excite to 3p and 4s.
@@ -577,7 +598,7 @@ fn check_atom(z: u32, mass: u32, fno_radial_test: bool) {
         mixing: 0.6,
         core_min_energy_au: freeze,
     };
-    let mut cs = if fno_radial_test {
+    let cs = if fno_radial_test {
         // Two radial orbitals in each of s1/2, p1/2, p3/2 and d3/2.
         // Restrict the d space to one j channel so all determinants fit in 32 bits.
         df.spectrum.remove(&-3);
@@ -599,6 +620,12 @@ fn check_atom(z: u32, mass: u32, fno_radial_test: bool) {
     } else {
         CoulombSpace::build(&df, &cfg)
     };
+    (df, cs, cfg)
+}
+
+fn check_atom(z: u32, mass: u32, fno_radial_test: bool) {
+    let l_max = if fno_radial_test { 2 } else { 1 };
+    let (_, mut cs, cfg) = atom_space(z, mass, l_max, fno_radial_test, 30.0);
     let cc = solve_ccsd_core(&cs, &cfg);
     assert!(
         cc.core.final_residual <= cfg.tol,

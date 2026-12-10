@@ -4,7 +4,7 @@ mod basis;
 mod curvature;
 mod dipole;
 pub mod ea;
-mod ee;
+pub mod ee;
 mod hbar;
 mod ladders;
 mod lambda;
@@ -15,7 +15,7 @@ mod solver;
 mod tensor;
 mod traces;
 mod triples;
-pub use ee::{EePolarizabilities, EeResponse, EeRightRoot, EeRoot, EeSector};
+pub use ee::{EePolarizabilities, EeResponse, EeRightRoot, EeRoot, EeSector, EeTensor};
 
 #[cfg(test)]
 mod benchmarks;

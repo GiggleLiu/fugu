@@ -18,7 +18,7 @@ fn hat(k: usize) -> f64 {
 
 /// Ordered components of a normalized antisymmetric pair, with its first
 /// member exposed for substitution or contraction.
-fn legs(
+pub(super) fn legs(
     cs: &CoulombSpace,
     a: usize,
     b: usize,

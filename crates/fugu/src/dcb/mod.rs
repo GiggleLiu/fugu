@@ -12,6 +12,7 @@ pub mod fno;
 pub mod hyperfine;
 pub mod ip_ccsd;
 pub mod mqdt_bloch;
+pub mod multipole;
 pub mod nucleus;
 pub mod qed;
 pub mod ritz_qdt;

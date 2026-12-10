@@ -1,9 +1,12 @@
-//! Neutral excitation energies and electric response in a radial CCSD basis.
+//! Neutral excitation energies and one-body tensor response in a radial CCSD basis.
 
 use super::{dipole, hbar::RadialHBar, lambda, sector_2p2h::Sector, solver};
 use crate::dcb::all_order::{CcsdCore, CoulombSpace};
 use anyhow::{ensure, Result};
 use std::sync::Arc;
+
+mod tensor;
+pub use tensor::EeTensor;
 
 /// An excitation energy and its unit-norm right eigenvector.
 #[derive(Debug, Clone)]
@@ -31,8 +34,9 @@ impl std::ops::Deref for EeRoot {
 }
 
 /// Connected CCSD Jacobian for one angular momentum and parity.
+#[derive(Clone)]
 pub struct EeSector<'a> {
-    pub(super) inner: Sector<'a>,
+    pub(super) inner: Arc<Sector<'a>>,
     symmetry: (usize, u8),
     key: u64,
 }
@@ -45,12 +49,12 @@ impl<'a> EeSector<'a> {
     fn from_inner(inner: Sector<'a>) -> Self {
         let symmetry = (inner.basis.k, inner.basis.parity);
         let key = inner.hbar.key;
-        Self { inner, symmetry, key }
+        Self { inner: Arc::new(inner), symmetry, key }
     }
 
     pub fn with_symmetry(&self, j: usize, parity: u8) -> Result<Self> {
         Ok(Self {
-            inner: self.inner.with_symmetry(j, parity)?,
+            inner: Arc::new(self.inner.with_symmetry(j, parity)?),
             symmetry: (j, parity),
             key: self.key,
         })
@@ -173,7 +177,7 @@ pub struct EePolarizabilities {
     pub ccsd: f64,
 }
 
-/// Ground-to-excited E1 vertices and static response on a fixed orbital space.
+/// Ground-to-excited one-body tensor vertices and E1 polarizability.
 pub struct EeResponse<'a> {
     pub(super) odd: EeSector<'a>,
     pub(super) even: EeSector<'a>,
@@ -193,36 +197,58 @@ impl<'a> EeResponse<'a> {
 
     pub(super) fn from_dipole_sector(odd: EeSector<'a>) -> Result<Self> {
         ensure!(odd.symmetry == (1, 1), "electric response requires J=1 and odd parity");
+        let z = dipole::dressed(odd.inner.space(), odd.inner.core(), &odd.inner.space().z_e1);
+        Self::with_dressed(odd, &z)
+    }
+
+    /// Ground vertices for a reduced one-body matrix of the sector's rank and parity.
+    pub fn for_operator(sector: &EeSector<'a>, reduced: &[f64]) -> Result<Self> {
+        let (rank, parity) = sector.symmetry;
+        let cs = sector.inner.space();
+        tensor::validate(cs, rank, parity, reduced)?;
+        let z = dipole::dressed(cs, sector.inner.core(), reduced);
+        Self::with_dressed(sector.clone(), &z)
+    }
+
+    fn with_dressed(odd: EeSector<'a>, z: &colmat::Mat<f64>) -> Result<Self> {
         let even = odd.with_symmetry(0, 0)?;
         let lambda = lambda::ground(&even.inner)?;
-        let (drive, deexc) = dipole::vectors(&even.inner, &odd.inner, &lambda);
+        let (drive, deexc) = dipole::vectors_with(&even.inner, &odd.inner, &lambda, z);
         Ok(Self { odd, even, lambda, drive, deexc })
     }
 
-    /// The J=1, odd-parity EE sector used to construct both dipole vertices.
+    /// The excited sector used to construct both ground-state vertices.
     pub fn dipole_sector(&self) -> &EeSector<'a> {
         &self.odd
     }
 
-    /// Signed magnetic-component E1 vertices (〈L₀|D̄₀|Rₖ〉, 〈Lₖ|D̄₀|0〉)
+    /// Signed magnetic-component vertices (〈L₀|Ō₀|Rₖ〉, 〈Lₖ|Ō₀|0〉)
     /// at M = 0 and q = 0 in the phases and normalization of `root`.
     pub fn magnetic_transition_vertices(&self, root: &EeRoot) -> Result<(f64, f64)> {
         ensure!(
-            root.sector == (1, 1)
+            root.sector == self.odd.symmetry
                 && root.basis_key == self.odd.key
                 && root.left.len() == self.odd.dimension()
                 && root.right.len() == self.odd.dimension(),
-            "E1 root belongs to a different sector or reference"
+            "root belongs to a different sector or reference"
         );
         Ok((solver::dot(&self.deexc, &root.right), solver::dot(&root.left, &self.drive)))
     }
-    /// Magnitude of the reduced E1 matrix element. Each M=0, q=0 vertex
-    /// carries a factor sqrt(3) when converted to the J=0 → J=1 convention.
+    /// Signed reduced vertices (〈L₀‖Ō‖Rₖ〉, 〈Lₖ‖Ō‖0〉).
+    pub fn reduced_transition_vertices(&self, root: &EeRoot) -> Result<(f64, f64)> {
+        let (left, right) = self.magnetic_transition_vertices(root)?;
+        let rank = self.odd.symmetry.0 as f64;
+        let scale = super::tensor::hat(rank);
+        Ok((super::tensor::phase(rank) * scale * left, scale * right))
+    }
+
+    /// Geometric mean of the magnitudes of the two reduced vertices.
     pub fn transition(&self, root: &EeRoot) -> Result<f64> {
-        let (d0k, dk0) = self.magnetic_transition_vertices(root)?;
-        Ok((3.0 * (d0k * dk0).abs()).sqrt())
+        let (left, right) = self.reduced_transition_vertices(root)?;
+        Ok(left.abs().sqrt() * right.abs().sqrt())
     }
     pub(super) fn amplitudes(&self, shift: f64) -> Result<Vec<f64>> {
+        ensure!(self.odd.symmetry == (1, 1), "polarizability requires a rank-1 odd tensor");
         ensure!(shift.is_finite(), "nonfinite response frequency");
         let diagonal: Vec<_> = self.odd.inner.basis.diagonal.iter().map(|&d| d - shift).collect();
         solver::linear(&diagonal, &self.drive, 1e-14, |x| {

@@ -4,7 +4,8 @@
 //! matvec, 1 calculates all properties, 2 solves right roots, and 3 calculates
 //! only the response. FUGU_CC_J optionally selects one odd Yb sector.
 
-use super::{EeResponse, EeRightRoot, EeSector};
+use super::{EeResponse, EeRightRoot, EeRoot, EeSector, EeTensor};
+use crate::angular::ck_j;
 use crate::constants::{core_config_for_z_net, HA_TO_CM};
 use crate::dcb::all_order::{solve_ccsd_core, CoulombSpace, LccsdConfig};
 use crate::dcb::bspline::l_from_kappa;
@@ -12,6 +13,8 @@ use crate::dcb::dirac_fock::{DcbConfig, DiracFockAtom};
 use crate::dcb::fno::{
     build_fno_coulomb_space, build_fno_coulomb_space_with_multipoles, FnoConfig,
 };
+use crate::dcb::hyperfine::{a_mhz, b_mhz, reduced_e2_hfs_matrix, reduced_m1_matrix, UniformBall};
+use crate::dcb::multipole::{lande_g, reduced_e2_matrix, reduced_magnetic_dipole_matrix};
 use anyhow::{bail, ensure, Context, Result};
 use serde_json::{json, Value};
 use std::time::Instant;
@@ -43,7 +46,7 @@ impl Point {
         eprintln!("RADIAL_CC {data}");
     }
 
-    fn space(&self, neutral: bool) -> Result<(CoulombSpace, LccsdConfig)> {
+    fn space(&self, neutral: bool) -> Result<(DiracFockAtom, CoulombSpace, LccsdConfig)> {
         let yb = self.z == 70;
         let mut cfg = if neutral {
             let mut cfg = DcbConfig::standard(self.z, Some(self.mass), 0);
@@ -88,7 +91,7 @@ impl Point {
             "df_residual":df.scf_final_dv}),
         );
 
-        if neutral {
+        let (cs, cfg) = if neutral {
             // Keep all transfer multipoles of the correlated core at low virtual l.
             let occupied_l = df.core_orbitals.iter().map(|o| o.l).max().unwrap_or(0);
             let cfg = LccsdConfig {
@@ -117,7 +120,7 @@ impl Point {
                 kernel_rank_tol: cfg.kernel_rank_tol,
                 ..Default::default()
             };
-            Ok((build_fno_coulomb_space_with_multipoles(&df, &full, &fno, cfg.k_max).cs_fno, cfg))
+            (build_fno_coulomb_space_with_multipoles(&df, &full, &fno, cfg.k_max).cs_fno, cfg)
         } else {
             // The ionic response comparison uses balanced ground/attachment MP2
             // densities and protects the first s and both p fine-structure orbitals.
@@ -134,8 +137,9 @@ impl Point {
                 tol: 1e-11,
                 ..Default::default()
             };
-            Ok((build_fno_coulomb_space(&df, &fno).cs_fno, cfg))
-        }
+            (build_fno_coulomb_space(&df, &fno).cs_fno, cfg)
+        };
+        Ok((df, cs, cfg))
     }
 
     fn root(
@@ -211,7 +215,7 @@ fn radial_clock_point() -> Result<()> {
         p.l >= 1 && p.n >= 1 && roots > 0 && solve <= 3 && (only_j <= 2 || only_j == usize::MAX)
     );
     p.record("start", json!({"solve":solve}));
-    let (cs, cfg) = p.space(z == 70)?;
+    let (_, cs, cfg) = p.space(z == 70)?;
     p.record(
         "fno",
         json!({"occupied_radials":cs.core_indices.len(),"virtual_radials":cs.virt_indices.len()}),
@@ -409,7 +413,7 @@ fn radial_ee_triples_clock_point() -> Result<()> {
             && triples <= 1
     );
     p.record("clock_start", json!({"root_count":n_roots,"triples":triples}));
-    let (cs, cfg) = p.space(true)?;
+    let (_, cs, cfg) = p.space(true)?;
     p.record(
         "clock_fno",
         json!({"occupied_radials":cs.core_indices.len(),
@@ -496,5 +500,177 @@ fn radial_ee_triples_clock_point() -> Result<()> {
         }
     }
     p.record("clock_done", json!({"point_seconds":p.started.elapsed().as_secs_f64()}));
+    Ok(())
+}
+
+fn radial_valence_character(
+    df: &DiracFockAtom,
+    cs: &CoulombSpace,
+    sector: &EeSector<'_>,
+    root: &EeRightRoot,
+    j: usize,
+    l: usize,
+) -> (f64, f64) {
+    let ns = cs
+        .core_indices
+        .iter()
+        .map(|&i| &cs.orbs[i])
+        .filter(|o| o.l == 0)
+        .map(|o| o.n)
+        .max()
+        .unwrap();
+    let mut valence = 0.;
+    let mut radial_singlet = vec![0.; df.grid.w.len()];
+    for ((i, a, weight), &amplitude) in sector.single_weights(root).into_iter().zip(&root.right) {
+        let (h, p) = (&cs.orbs[i], &cs.orbs[a]);
+        if (h.n, h.l, p.l) != (ns, 0, l) {
+            continue;
+        }
+        valence += weight;
+        if j == l {
+            // Project the upper spinor component onto the LS singlet before
+            // integrating, since the two κ channels have distinct FNOs.
+            let angular = ck_j(l, p.j, 0, h.j, l).signum();
+            let c = amplitude * angular * ((2. * p.j + 1.) / (4. * l as f64 + 2.)).sqrt();
+            for (out, &v) in radial_singlet.iter_mut().zip(&p.p) {
+                *out += c * v;
+            }
+        }
+    }
+    let singlet = radial_singlet.iter().zip(&df.grid.w).map(|(v, w)| w * v * v).sum();
+    (valence, singlet)
+}
+
+/// Compact neutral CCSD/FNO point. Select the isotope with `FUGU_EE_SPECIES`.
+#[test]
+#[ignore = "timed neutral EE transitions, Zeeman moments and hyperfine constants"]
+fn radial_ee_transitions_and_moments_point() -> Result<()> {
+    let species = std::env::var("FUGU_EE_SPECIES").unwrap_or_else(|_| "24Mg".into());
+    let (z, mass, nuclear_moments) = match species.as_str() {
+        "24Mg" => (12, 24, None),
+        // (I, μ/μ_N, Q/b). Stone, IAEA INDC(NDS)-0594.
+        "25Mg" => (12, 25, Some((2.5, -0.85545, 0.199))),
+        // Stone, IAEA INDC(NDS)-0594 (μ) and Phys. Rev. A 73, 062501 (Q).
+        "87Sr" => (38, 87, Some((4.5, -1.093603, 0.305))),
+        "88Sr" => (38, 88, None),
+        "174Yb" => (70, 174, None),
+        _ => bail!("unsupported FUGU_EE_SPECIES={species}"),
+    };
+    let p = Point { z, mass, n: 3, l: 2, started: Instant::now() };
+    p.record("ee_tensor_start", json!({"species":species}));
+    let (df, cs, cfg) = p.space(true)?;
+    p.record(
+        "ee_tensor_fno",
+        json!({"occupied_radials":cs.core_indices.len(),"virtual_radials":cs.virt_indices.len()}),
+    );
+    let cc = solve_ccsd_core(&cs, &cfg);
+    ensure!(cc.is_converged(), "CCSD residual {:e}", cc.core.final_residual);
+    p.record("ee_tensor_ccsd", json!({"iterations":cc.core.iterations}));
+
+    let p1 = EeSector::new(&cs, &cc, 1, 1)?;
+    let p2 = p1.with_symmetry(2, 1)?;
+    let d2 = p1.with_symmetry(2, 0)?;
+    let solve = |sector: &EeSector<'_>, j, parity| -> Result<Vec<EeRoot>> {
+        let start = Instant::now();
+        let n = 4.min(sector.dimension());
+        ensure!(n >= 2, "too few roots for J={j}, parity={parity}");
+        let roots = sector.solve(n, 1e-9)?;
+        p.record(
+            "ee_tensor_roots",
+            json!({"j":j,"parity":parity,"dimension":sector.dimension(),"roots":n,
+            "seconds":start.elapsed().as_secs_f64()}),
+        );
+        Ok(roots)
+    };
+    let p1_roots = solve(&p1, 1, 1)?;
+    let p2_roots = solve(&p2, 2, 1)?;
+    let d2_roots = solve(&d2, 2, 0)?;
+
+    let e2 = reduced_e2_matrix(&df, &cs);
+    let m1 = reduced_magnetic_dipole_matrix(&df, &cs);
+    let characters = |sector: &EeSector<'_>, roots: &[EeRoot], j, l| {
+        roots
+            .iter()
+            .map(|r| radial_valence_character(&df, &cs, sector, r, j, l))
+            .collect::<Vec<_>>()
+    };
+    let p1_c = characters(&p1, &p1_roots, 1, 1);
+    let p2_c = characters(&p2, &p2_roots, 2, 1);
+    let d2_c = characters(&d2, &d2_roots, 2, 2);
+    let assign = |c: &[(f64, f64)], term, singlet| -> Result<usize> {
+        let i = c
+            .iter()
+            .position(|&(valence, s)| valence > 0.25 && (s > valence / 2.) == singlet)
+            .with_context(|| format!("missing {term} among valence projections {c:?}"))?;
+        p.record(
+            "ee_tensor_assignment",
+            json!({"term":term,"root":i,"valence_weight":c[i].0,"singlet_weight":c[i].1}),
+        );
+        Ok(i)
+    };
+    let t_p1 = &p1_roots[assign(&p1_c, "3P1", false)?];
+    let s_p1 = &p1_roots[assign(&p1_c, "1P1", true)?];
+    let t_p2 = &p2_roots[assign(&p2_c, "3P2", false)?];
+    let t_d2 = &d2_roots[assign(&d2_c, "3D2", false)?];
+    let s_d2 = &d2_roots[assign(&d2_c, "1D2", true)?];
+
+    let e1_ground = EeResponse::for_operator(&p1, &cs.z_e1)?;
+    let e2_ground = EeResponse::for_operator(&d2, &e2)?;
+    for (operator, units, to, root, response) in [
+        ("E1", "e a0", "1P1", s_p1, &e1_ground),
+        ("E1", "e a0", "3P1", t_p1, &e1_ground),
+        ("E2", "e a0^2", "1D2", s_d2, &e2_ground),
+    ] {
+        let (m_0k, m_k0) = response.reduced_transition_vertices(root)?;
+        p.record(
+            "ee_tensor_transition",
+            json!({"operator":operator,"units":units,"from":"1S0","to":to,
+            "omega_cm":root.omega*HA_TO_CM,"strength":response.transition(root)?,
+            "ground_left":m_0k,"ground_right":m_k0}),
+        );
+    }
+
+    for (operator, units, from, to, ket, ki, bra, kf, reduced) in [
+        ("E1", "e a0", "3P1", "3D2", &p1, t_p1, &d2, t_d2, cs.z_e1.as_slice()),
+        ("M1", "mu_B", "3P2", "3P1", &p2, t_p2, &p1, t_p1, m1.as_slice()),
+    ] {
+        let forward = EeTensor::new(bra, ket, 1, reduced)?;
+        let reverse = EeTensor::new(ket, bra, 1, reduced)?;
+        p.record(
+            "ee_tensor_transition",
+            json!({"operator":operator,"units":units,"from":from,"to":to,
+            "omega_cm":(kf.omega-ki.omega)*HA_TO_CM,
+            "strength":EeTensor::transition_strength(&forward,&reverse,kf,ki)?}),
+        );
+    }
+
+    let p1_m1 = EeTensor::new(&p1, &p1, 1, &m1)?;
+    let p2_m1 = EeTensor::new(&p2, &p2, 1, &m1)?;
+    for (term, j, root, tensor) in
+        [("3P1", 1., t_p1, &p1_m1), ("1P1", 1., s_p1, &p1_m1), ("3P2", 2., t_p2, &p2_m1)]
+    {
+        let reduced = tensor.diagonal_moment(root)?;
+        p.record(
+            "ee_tensor_zeeman",
+            json!({"term":term,"omega_cm":root.omega*HA_TO_CM,"m1_mu_b":reduced,
+            "g_j":lande_g(j,reduced)}),
+        );
+    }
+
+    if let Some((spin, mu_nm, q_barn)) = nuclear_moments {
+        let nuclear = &df.cfg.nuclear;
+        let m1_hfs = reduced_m1_matrix(&df, &cs, UniformBall::from_nuclear_model(nuclear));
+        let e2_hfs =
+            reduced_e2_hfs_matrix(&df, &cs, UniformBall::quadrupole_from_nuclear_model(nuclear));
+        for (term, j, sector, root) in [("3P1", 1., &p1, t_p1), ("3P2", 2., &p2, t_p2)] {
+            let m = EeTensor::new(sector, sector, 1, &m1_hfs)?.diagonal_moment(root)?;
+            let q = EeTensor::new(sector, sector, 2, &e2_hfs)?.diagonal_moment(root)?;
+            p.record(
+                "ee_tensor_hyperfine",
+                json!({"term":term,"a_mhz":a_mhz(m,j,spin,mu_nm),"b_mhz":b_mhz(j,q_barn,q)}),
+            );
+        }
+    }
+    p.record("ee_tensor_done", json!({}));
     Ok(())
 }
