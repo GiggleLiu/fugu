@@ -50,6 +50,7 @@ pub mod mqdt_fit;
 pub mod numerov;
 pub mod pair;
 pub mod pair_3d;
+pub(crate) mod pair_collinear;
 pub mod provenance;
 pub mod seaton;
 pub mod solve;

@@ -2258,53 +2258,13 @@ pub fn compute_pair_3d(
     }
 
     // 6. Short-range diagnostics
-    let mut short_range_warnings = Vec::new();
-    if cfg.r_min_um <= le_roy_radius_um {
-        short_range_warnings.push(format!(
-            "r_min ({:.3} um) <= Le Roy radius ({:.3} um): electron clouds overlap; multipole expansion breaks down.",
-            cfg.r_min_um, le_roy_radius_um
-        ));
-    }
-    let target_open0 = pair_open_fracs[0];
-    let intruder_thresh_mhz = (2.0 * cfg.omega_mhz).max(10.0);
-    if let Some(pt) = curve
-        .iter()
-        .filter(|p| !p.beyond_le_roy)
-        .filter_map(|p| p.nearest_intruder_mhz.map(|e| (e.abs(), p)))
-        .min_by(|a, b| a.0.total_cmp(&b.0))
-        .filter(|(abs_e, _)| *abs_e <= intruder_thresh_mhz)
-        .map(|(_, p)| p)
-    {
-        short_range_warnings.push(format!(
-            "Blockade-violating intruder state at {:.2} MHz detuning near R = {:.3} um.",
-            pt.nearest_intruder_mhz.unwrap_or(0.0),
-            pt.r_um
-        ));
-    }
-    if let Some(pt) = curve
-        .iter()
-        .filter(|p| !p.beyond_le_roy)
-        .min_by(|a, b| a.open_channel_fraction.total_cmp(&b.open_channel_fraction))
-        .filter(|p| p.open_channel_fraction < 0.90 * target_open0)
-    {
-        short_range_warnings.push(format!(
-            "Closed-channel / perturber admixture reaches {:.1}% at R = {:.3} um.",
-            100.0 * (1.0 - pt.open_channel_fraction),
-            pt.r_um
-        ));
-    }
-    if let Some(pt) = curve
-        .iter()
-        .filter(|p| !p.beyond_le_roy)
-        .min_by(|a, b| a.target_overlap_sq.total_cmp(&b.target_overlap_sq))
-        .filter(|p| p.target_overlap_sq < 0.50)
-    {
-        short_range_warnings.push(format!(
-            "Strong pair-state mixing (Rydberg spaghetti): target overlap drops to {:.1}% at R = {:.3} um.",
-            100.0 * pt.target_overlap_sq,
-            pt.r_um
-        ));
-    }
+    let short_range_warnings = crate::pair_collinear::collect_short_range_warnings(
+        &curve,
+        cfg.r_min_um,
+        le_roy_radius_um,
+        cfg.omega_mhz,
+        pair_open_fracs[0],
+    );
 
     let shift_a_mhz = (e0_a - manifold_a.bare[manifold_a.target_bare].energy_au) * HA_TO_MHZ;
     let shift_b_mhz = (e0_b - manifold_b.bare[manifold_b.target_bare].energy_au) * HA_TO_MHZ;
