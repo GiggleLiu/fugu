@@ -63,9 +63,10 @@ fn all_28_builtin_atoms_have_schema_v2_and_valid_series_meta() {
                 if atom.species == "1H" {
                     assert_eq!(meta.source, SeriesSource::Analytic);
                     assert_eq!(meta.sigma_mu, Some(0.0));
-                } else if atom.species == "223Fr"
-                    || (atom.species == "40Ca+" && (key == "F5/2" || key == "F7/2"))
-                {
+                } else if meta.citation.as_ref().is_some_and(|citation| {
+                    let citation = citation.to_ascii_lowercase();
+                    citation.contains("ab initio") || citation.contains("bloch-qdt")
+                }) {
                     assert_eq!(meta.source, SeriesSource::Computed);
                 } else {
                     assert_eq!(meta.source, SeriesSource::Measured);

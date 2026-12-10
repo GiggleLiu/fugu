@@ -53,13 +53,23 @@
     "low_n_levels_cm": {
       "4_1S0": 0.0,
       "4_3P0": 15157.901,
-      "4_3P1": 15210.063,
+      "4_3P1": {
+        "value": 15210.063773323338,
+        "uncertainty": 1.134117923673717e-10,
+        "source": "G. Wilpers, C. W. Oates, S. A. Diddams et al., Metrologia 44, 146 (2007)",
+        "row": "ca40.transition_frequency.1s0-3p1.wilpers2007"
+      },
       "4_3P2": 15315.943,
       "3_3D1": 20335.36,
       "3_3D2": 20349.26,
       "3_3D3": 20371.0,
       "3_1D2": 21849.634,
-      "4_1P1": 23652.304,
+      "4_1P1": {
+        "value": 23652.30859176584,
+        "uncertainty": 1.1674743331935322e-05,
+        "source": "E. J. Salumbides, V. Maslinskas, I. M. Dildar, A. L. Wolf, E.-J. van Duijn, K. S. E. Eikema, W. Ubachs, Phys. Rev. A 83, 012502 (2011)",
+        "row": "ca40.transition_frequency.1s0-1p1.salumbides2011"
+      },
       "5_3S1": 31539.495,
       "5_1S0": 33317.264
     },

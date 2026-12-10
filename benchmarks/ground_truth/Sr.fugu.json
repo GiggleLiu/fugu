@@ -1188,8 +1188,8 @@
    "id": "freq.5_1S0-5_3P1",
    "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p1",
    "class": "catalog_input",
-   "basis": "input_echo",
-   "judge": true,
+   "basis": "this row is the source of a catalog number",
+   "judge": false,
    "cmd": [
     "level",
     "88Sr",
@@ -1197,14 +1197,30 @@
    ],
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
-   "scale": 0.0299792458
+   "scale": 0.0299792458,
+   "catalog_input_original": {
+    "id": "freq.5_1S0-5_3P1",
+    "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p1",
+    "class": "catalog_input",
+    "basis": "input_echo",
+    "judge": true,
+    "cmd": [
+     "level",
+     "88Sr",
+     "5_3P1"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc",
+    "scale": 0.0299792458
+   },
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "freq.5_1S0-5_3P0",
    "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p0",
    "class": "catalog_input",
-   "basis": "input_echo",
-   "judge": true,
+   "basis": "this row is the source of a catalog number",
+   "judge": false,
    "cmd": [
     "level",
     "88Sr",
@@ -1212,14 +1228,30 @@
    ],
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
-   "scale": 0.0299792458
+   "scale": 0.0299792458,
+   "catalog_input_original": {
+    "id": "freq.5_1S0-5_3P0",
+    "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p0",
+    "class": "catalog_input",
+    "basis": "input_echo",
+    "judge": true,
+    "cmd": [
+     "level",
+     "88Sr",
+     "5_3P0"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc",
+    "scale": 0.0299792458
+   },
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "freq.5_1S0-5_3P2",
    "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p2",
    "class": "catalog_input",
-   "basis": "input_echo",
-   "judge": true,
+   "basis": "this row is the source of a catalog number",
+   "judge": false,
    "cmd": [
     "level",
     "88Sr",
@@ -1227,7 +1259,23 @@
    ],
    "value": "energy_cm",
    "sigma": "uncertainty.binding_energy_cm_unc",
-   "scale": 0.0299792458
+   "scale": 0.0299792458,
+   "catalog_input_original": {
+    "id": "freq.5_1S0-5_3P2",
+    "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p2",
+    "class": "catalog_input",
+    "basis": "input_echo",
+    "judge": true,
+    "cmd": [
+     "level",
+     "88Sr",
+     "5_3P2"
+    ],
+    "value": "energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc",
+    "scale": 0.0299792458
+   },
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "freq.5_3P0-6_3S1",
@@ -1330,8 +1378,8 @@
    "id": "ip.couturier",
    "row": "sr88.ionization_energy.couturier2019",
    "class": "catalog_input",
-   "basis": "input_echo",
-   "judge": true,
+   "basis": "this row is the source of a catalog number",
+   "judge": false,
    "cmd": [
     "atom",
     "show",
@@ -1339,7 +1387,23 @@
    ],
    "value": "Ip_cm.value",
    "sigma": "Ip_cm.uncertainty",
-   "scale": 29979.2458
+   "scale": 29979.2458,
+   "catalog_input_original": {
+    "id": "ip.couturier",
+    "row": "sr88.ionization_energy.couturier2019",
+    "class": "catalog_input",
+    "basis": "input_echo",
+    "judge": true,
+    "cmd": [
+     "atom",
+     "show",
+     "88Sr"
+    ],
+    "value": "Ip_cm.value",
+    "sigma": "Ip_cm.uncertainty",
+    "scale": 29979.2458
+   },
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "ip.rubbmark",

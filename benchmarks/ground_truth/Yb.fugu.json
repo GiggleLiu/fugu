@@ -2814,8 +2814,8 @@
   {
    "id": "yb171.ionization_energy.6s2_1s0.kroeze2025",
    "row": "yb171.ionization_energy.6s2_1s0.kroeze2025",
-   "class": "ionization_energy",
-   "basis": "embedded catalog input",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "atom",
     "show",
@@ -2824,8 +2824,9 @@
    "value": "Ip_cm.value",
    "sigma": "Ip_cm.uncertainty",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "yb171.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025",
@@ -4549,8 +4550,8 @@
   {
    "id": "yb171.transition_frequency.6s2_1s0-6s6p_3p0.goti2023",
    "row": "yb171.transition_frequency.6s2_1s0-6s6p_3p0.goti2023",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "171Yb",
@@ -4560,8 +4561,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "yb171.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005",
@@ -7843,8 +7845,8 @@
   {
    "id": "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016",
    "row": "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "174Yb",
@@ -7854,8 +7856,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016",
@@ -7894,8 +7897,8 @@
   {
    "id": "yb174.transition_frequency.6s2_1s0-6s6p_3p0.poli2008.ono2022",
    "row": "yb174.transition_frequency.6s2_1s0-6s6p_3p0.poli2008.ono2022",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "174Yb",
@@ -7905,8 +7908,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "yb174.transition_frequency.6s30d_3d2-6s31p_3p0.peper2025",

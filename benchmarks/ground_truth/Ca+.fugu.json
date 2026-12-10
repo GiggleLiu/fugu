@@ -1606,8 +1606,8 @@
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.zhang2023",
    "row": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.zhang2023",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "40Ca+",
@@ -1617,8 +1617,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wan2014",
@@ -1640,8 +1641,8 @@
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008",
    "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "40Ca+",
@@ -1651,8 +1652,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.shi2017",

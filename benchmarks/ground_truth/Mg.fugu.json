@@ -308,8 +308,8 @@
   {
    "id": "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2011",
    "row": "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2011",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "24Mg",
@@ -319,8 +319,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008",

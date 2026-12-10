@@ -154,14 +154,18 @@
         35009.814,
         "NIST ASD / Lorenzen et al., Phys. Scr. 24, 300 (1981)"
       ],
-      "4P1/2": [
-        22024.628247,
-        "NIST ASD"
-      ],
-      "4P3/2": [
-        21966.917944,
-        "NIST ASD"
-      ],
+      "4P1/2": {
+        "value": 22024.620950046752,
+        "uncertainty": 0.0007000030550124874,
+        "source": "S. Falke, E. Tiemann, C. Lisdat, H. Schnatz, G. Grosche, Phys. Rev. A 74, 032503 (2006)",
+        "row": "k41.transition_frequency.4s1_2-4p1_2.tiecke"
+      },
+      "4P3/2": {
+        "value": 21966.910625492827,
+        "uncertainty": 0.000700011444307025,
+        "source": "S. Falke, E. Tiemann, C. Lisdat, H. Schnatz, G. Grosche, Phys. Rev. A 74, 032503 (2006)",
+        "row": "k41.transition_frequency.4s1_2-4p3_2.tiecke"
+      },
       "5S1/2": [
         13983.262971,
         "NIST ASD"

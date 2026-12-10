@@ -61,19 +61,21 @@
         "source": "measured",
         "convention": "fixed_n_minus_delta0",
         "sigma_mu": 2e-06,
-        "n_min": 19,
+        "n_min": 32,
         "threshold_cm": 33690.7989,
-        "citation": "Li et al., PRA 67, 052502 (2003); Mack et al., PRA 83, 052515 (2011) Table I; Han et al., PRA 74, 054502 (2006)",
-        "threshold_unc_cm": 0.0002
+        "citation": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+        "threshold_unc_cm": 0.0002,
+        "n_max": 37
       },
       "D5/2": {
         "source": "measured",
         "convention": "fixed_n_minus_delta0",
         "sigma_mu": 2e-06,
-        "n_min": 19,
+        "n_min": 32,
         "threshold_cm": 33690.7989,
-        "citation": "Li et al., PRA 67, 052502 (2003); Mack et al., PRA 83, 052515 (2011) Table I; Han et al., PRA 74, 054502 (2006)",
-        "threshold_unc_cm": 0.0002
+        "citation": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+        "threshold_unc_cm": 0.0002,
+        "n_max": 37
       },
       "F5/2": {
         "source": "measured",
@@ -115,17 +117,27 @@
         "source": "measured",
         "convention": "fixed_n_minus_delta0",
         "sigma_mu": 2e-06,
-        "n_min": 19,
+        "n_min": 32,
         "threshold_cm": 33690.7989,
-        "citation": "Li et al., PRA 67, 052502 (2003); Mack et al., PRA 83, 052515 (2011) Table I; Han et al., PRA 74, 054502 (2006)",
-        "threshold_unc_cm": 0.0002
+        "citation": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+        "threshold_unc_cm": 0.0002,
+        "n_max": 37
       }
     },
     "series": {
       "S1/2": [
-        3.1311804,
-        0.1784,
-        0.0
+        {
+          "value": 3.1311804,
+          "uncertainty": 1e-06,
+          "source": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+          "row": "rb85.quantum_defect.ns1_2.delta0.li2003"
+        },
+        {
+          "value": 0.1784,
+          "uncertainty": 0.0006,
+          "source": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+          "row": "rb85.quantum_defect.ns1_2.delta2.li2003"
+        }
       ],
       "P1/2": [
         2.6548849,
@@ -138,14 +150,32 @@
         0.0
       ],
       "D3/2": [
-        1.3480917,
-        -0.6029,
-        0.0
+        {
+          "value": 1.3480917,
+          "uncertainty": 4e-07,
+          "source": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+          "row": "rb85.quantum_defect.nd3_2.delta0.li2003"
+        },
+        {
+          "value": -0.6029,
+          "uncertainty": 0.0003,
+          "source": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+          "row": "rb85.quantum_defect.nd3_2.delta2.li2003"
+        }
       ],
       "D5/2": [
-        1.3464657,
-        -0.596,
-        0.0
+        {
+          "value": 1.3464657,
+          "uncertainty": 3e-07,
+          "source": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+          "row": "rb85.quantum_defect.nd5_2.delta0.li2003"
+        },
+        {
+          "value": -0.596,
+          "uncertainty": 0.0002,
+          "source": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+          "row": "rb85.quantum_defect.nd5_2.delta2.li2003"
+        }
       ],
       "F5/2": [
         0.0165192,

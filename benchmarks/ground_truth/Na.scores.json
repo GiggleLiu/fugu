@@ -1627,11 +1627,11 @@
       "status": "fail",
       "reference": 16956.17025,
       "s_ref": 0.00004,
-      "calc": 16956.169,
+      "calc": 16956.16879061047,
       "s_calc": 0.00282843,
-      "pull": -0.441898,
-      "absolute_miss": 0.00125,
-      "r": 31.25
+      "pull": -0.515921,
+      "absolute_miss": 0.00145939,
+      "r": 36.4847
     },
     {
       "id": "na23.level_energy.3p2p3_2.sansonetti2008",
@@ -1641,14 +1641,14 @@
       "quantity": "level_energy",
       "unit": "cm^-1",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 16973.36619,
       "s_ref": 0.00005,
-      "calc": 16973.365,
+      "calc": 16973.36622124096,
       "s_calc": 0.00282843,
-      "pull": -0.420663,
-      "absolute_miss": 0.00119,
-      "r": 23.8
+      "pull": 0.0110436,
+      "absolute_miss": 0.000031241,
+      "r": 0.624819
     },
     {
       "id": "na23.level_energy.4d2d3_2.sansonetti2008",
@@ -2137,11 +2137,11 @@
       "status": "fail",
       "reference": 16.299,
       "s_ref": 0.021,
-      "calc": 16.20956911913065,
+      "calc": 16.209569803411306,
       "s_calc": 0.0972574,
-      "pull": -0.898814,
-      "absolute_miss": 0.0894309,
-      "r": 4.25861
+      "pull": -0.898807,
+      "absolute_miss": 0.0894302,
+      "r": 4.25858
     },
     {
       "id": "na23.lifetime.3p3_2.steck",
@@ -2154,11 +2154,11 @@
       "status": "fail",
       "reference": 16.2492,
       "s_ref": 0.0077,
-      "calc": 16.16336102850068,
-      "s_calc": 0.0969802,
-      "pull": -0.882342,
-      "absolute_miss": 0.085839,
-      "r": 11.1479
+      "calc": 16.163357624655184,
+      "s_calc": 0.0969801,
+      "pull": -0.882377,
+      "absolute_miss": 0.0858424,
+      "r": 11.1484
     },
     {
       "id": "na23.lifetime.3p3_2.steck-volz",
@@ -2171,11 +2171,11 @@
       "status": "fail",
       "reference": 16.254,
       "s_ref": 0.022,
-      "calc": 16.16336102850068,
-      "s_calc": 0.0969802,
-      "pull": -0.911455,
-      "absolute_miss": 0.090639,
-      "r": 4.11995
+      "calc": 16.163357624655184,
+      "s_calc": 0.0969801,
+      "pull": -0.91149,
+      "absolute_miss": 0.0906424,
+      "r": 4.12011
     },
     {
       "id": "na23.transition_frequency.32s1_2-33s1_2.fabre1980",
@@ -2265,19 +2265,19 @@
     {
       "id": "na23.transition_frequency.3s1_2-3p1_2.mashburn2026",
       "row": "na23.transition_frequency.3s1_2-3p1_2.mashburn2026",
-      "class": "transition_frequency",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "this row is the source of a catalog number",
       "quantity": "transition_frequency",
       "unit": "GHz",
-      "judge": true,
-      "status": "pass",
+      "judge": false,
+      "status": "info",
       "reference": 508333.152,
       "s_ref": 0.025,
-      "calc": 508333.1582773402,
+      "calc": 508333.152,
       "s_calc": 0.0847941,
-      "pull": 0.0710084,
-      "absolute_miss": 0.00627734,
-      "r": 0.251094
+      "pull": 0.0,
+      "absolute_miss": 0.0,
+      "r": 0.0
     },
     {
       "id": "na23.transition_frequency.3s1_2-3p1_2.steck",
@@ -2290,11 +2290,11 @@
       "status": "fail",
       "reference": 508.3331958,
       "s_ref": 1.3e-6,
-      "calc": 508.3331582773402,
+      "calc": 508.333152,
       "s_calc": 0.0000847941,
-      "pull": -0.442463,
-      "absolute_miss": 0.0000375227,
-      "r": 28.8636
+      "pull": -0.516485,
+      "absolute_miss": 0.0000438,
+      "r": 33.6923
     },
     {
       "id": "na23.transition_frequency.3s1_2-3p1_2.steck.2",
@@ -2307,28 +2307,28 @@
       "status": "fail",
       "reference": 16956.17025,
       "s_ref": 0.000043,
-      "calc": 16956.169,
+      "calc": 16956.16879061047,
       "s_calc": 0.00282843,
-      "pull": -0.441891,
-      "absolute_miss": 0.00125,
-      "r": 29.0698
+      "pull": -0.515912,
+      "absolute_miss": 0.00145939,
+      "r": 33.9393
     },
     {
       "id": "na23.transition_frequency.3s1_2-3p3_2.mashburn2026",
       "row": "na23.transition_frequency.3s1_2-3p3_2.mashburn2026",
-      "class": "transition_frequency",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "this row is the source of a catalog number",
       "quantity": "transition_frequency",
       "unit": "GHz",
-      "judge": true,
-      "status": "pass",
+      "judge": false,
+      "status": "info",
       "reference": 508848.718,
       "s_ref": 0.016,
-      "calc": 508848.681388117,
+      "calc": 508848.718,
       "s_calc": 0.0847941,
-      "pull": -0.424287,
-      "absolute_miss": 0.0366119,
-      "r": 2.28824
+      "pull": 0.0,
+      "absolute_miss": 0.0,
+      "r": 0.0
     },
     {
       "id": "na23.transition_frequency.3s1_2-3p3_2.steck",
@@ -2338,14 +2338,14 @@
       "quantity": "transition_frequency",
       "unit": "THz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 508.8487162,
       "s_ref": 1.3e-6,
-      "calc": 508.84868138811703,
+      "calc": 508.848718,
       "s_calc": 0.0000847941,
-      "pull": -0.410498,
-      "absolute_miss": 0.0000348119,
-      "r": 26.7784
+      "pull": 0.0212254,
+      "absolute_miss": 1.8e-6,
+      "r": 1.38462
     },
     {
       "id": "na23.transition_frequency.3s1_2-3p3_2.steck.2",
@@ -2355,14 +2355,14 @@
       "quantity": "transition_frequency",
       "unit": "cm^-1",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 16973.36616,
       "s_ref": 0.000043,
-      "calc": 16973.365,
+      "calc": 16973.366221240965,
       "s_calc": 0.00282843,
-      "pull": -0.410075,
-      "absolute_miss": 0.00116,
-      "r": 26.9767
+      "pull": 0.0216494,
+      "absolute_miss": 0.000061241,
+      "r": 1.42421
     },
     {
       "id": "na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014",
@@ -2375,11 +2375,11 @@
       "status": "fail",
       "reference": 16956.170247,
       "s_ref": 0.000043,
-      "calc": 16956.169,
+      "calc": 16956.16879061047,
       "s_calc": 0.00282843,
-      "pull": -0.44083,
-      "absolute_miss": 0.001247,
-      "r": 29.0
+      "pull": -0.514852,
+      "absolute_miss": 0.00145639,
+      "r": 33.8695
     },
     {
       "id": "na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014",
@@ -2389,14 +2389,14 @@
       "quantity": "transition_frequency",
       "unit": "cm^-1",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 16973.366206,
       "s_ref": 0.000043,
-      "calc": 16973.365,
+      "calc": 16973.366221240965,
       "s_calc": 0.00282843,
-      "pull": -0.426336,
-      "absolute_miss": 0.001206,
-      "r": 28.0465
+      "pull": 0.00538787,
+      "absolute_miss": 0.000015241,
+      "r": 0.354441
     },
     {
       "id": "na23.transition_frequency.40s1_2-41s1_2.fabre1980",

@@ -17,7 +17,7 @@ pub struct Quantity {
 }
 
 /// Evaluation convention for a Ritz quantum-defect series
-/// `delta(n) = d0 + d2 / denom^2 + d4 / denom^4`.
+/// `delta(n) = sum_k d[2k] / denom^(2k)`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RitzConvention {
@@ -63,6 +63,9 @@ pub struct SeriesMeta {
     /// Empirically or spectroscopically validated minimum principal quantum number `n_min`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub n_min: Option<usize>,
+    /// Maximum principal quantum number stated for the fitted series.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub n_max: Option<usize>,
     /// Ionization threshold (`cm^-1`) used when fitting or computing this series.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub threshold_cm: Option<f64>,
@@ -86,9 +89,84 @@ pub struct QuantumDefectTable {
     /// Per-series versioned metadata (`source`, `convention`, `sigma_mu`, `n_min`, threshold provenance).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub series_meta: BTreeMap<String, SeriesMeta>,
+    /// Nonempty lists of coefficients in increasing even order, starting with d0.
+    #[serde(deserialize_with = "deserialize_series")]
     pub series: BTreeMap<String, Vec<f64>>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_anchors")]
     pub low_n_anchors: BTreeMap<String, (f64, String)>,
+}
+
+// Decode provenance-bearing inputs while retaining the existing numeric API.
+#[derive(Deserialize)]
+struct CatalogDatum {
+    value: f64,
+    source: String,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum CatalogNumber {
+    Legacy(f64),
+    Sourced(CatalogDatum),
+}
+
+impl CatalogNumber {
+    fn value(self) -> f64 {
+        match self {
+            Self::Legacy(value) => value,
+            Self::Sourced(datum) => datum.value,
+        }
+    }
+}
+
+fn deserialize_series<'de, D>(deserializer: D) -> Result<BTreeMap<String, Vec<f64>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    BTreeMap::<String, Vec<CatalogNumber>>::deserialize(deserializer)?
+        .into_iter()
+        .map(|(key, entries)| {
+            if entries.is_empty() {
+                return Err(serde::de::Error::custom(format!(
+                    "{key}: empty Ritz coefficient list"
+                )));
+            }
+            Ok((key, entries.into_iter().map(CatalogNumber::value).collect()))
+        })
+        .collect()
+}
+
+fn deserialize_anchors<'de, D>(deserializer: D) -> Result<BTreeMap<String, (f64, String)>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Anchor {
+        Legacy(f64, String),
+        Sourced(CatalogDatum),
+    }
+
+    Ok(BTreeMap::<String, Anchor>::deserialize(deserializer)?
+        .into_iter()
+        .map(|(key, anchor)| {
+            let entry = match anchor {
+                Anchor::Legacy(value, source) => (value, source),
+                Anchor::Sourced(datum) => (datum.value, datum.source),
+            };
+            (key, entry)
+        })
+        .collect())
+}
+
+fn deserialize_levels<'de, D>(deserializer: D) -> Result<BTreeMap<String, f64>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Ok(BTreeMap::<String, CatalogNumber>::deserialize(deserializer)?
+        .into_iter()
+        .map(|(key, value)| (key, value.value()))
+        .collect())
 }
 
 /// Single-series Lu-Fano MQDT reaction-matrix parameters.
@@ -127,7 +205,7 @@ pub struct MqdtTable {
     pub coupled_d2: Option<MqdtCoupledD2Data>,
     /// Low-lying NIST valence states below the Rydberg MQDT ladder (e.g. `5_1S0`, `5_3P1`, `5_1P1`)
     /// in `cm^-1` for radiative decay and two-photon excitation ladders.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_levels")]
     pub low_n_levels_cm: BTreeMap<String, f64>,
 }
 
@@ -347,6 +425,7 @@ impl AtomData {
                     convention: RitzConvention::IterativeNStar,
                     sigma_mu: Some(ser.fit_rms_mu.max(5.0e-4)),
                     n_min: Some(ser.validated_n_min),
+                    n_max: None,
                     threshold_cm: Some(atom.ip_cm.value),
                     threshold_unc_cm: atom.ip_cm.uncertainty,
                     citation: Some(tag.to_string()),
@@ -399,6 +478,7 @@ impl AtomData {
                             SeriesSource::Multichannel => None,
                         },
                         n_min,
+                        n_max: None,
                         threshold_cm: Some(ip_val),
                         threshold_unc_cm: ip_unc,
                         citation: Some(qd.source.clone()),

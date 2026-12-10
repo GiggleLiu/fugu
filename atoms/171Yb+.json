@@ -45,7 +45,7 @@
     "convention": "iterative_n_star",
     "series_meta": {
       "D3/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.001,
         "n_min": 9,
@@ -54,7 +54,7 @@
         "threshold_unc_cm": 0.05
       },
       "D5/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.001,
         "n_min": 9,
@@ -63,7 +63,7 @@
         "threshold_unc_cm": 0.05
       },
       "F5/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.001,
         "n_min": 8,
@@ -72,7 +72,7 @@
         "threshold_unc_cm": 0.05
       },
       "F7/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.001,
         "n_min": 8,
@@ -81,7 +81,7 @@
         "threshold_unc_cm": 0.05
       },
       "P1/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.001,
         "n_min": 10,
@@ -90,7 +90,7 @@
         "threshold_unc_cm": 0.05
       },
       "P3/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.001,
         "n_min": 10,
@@ -99,7 +99,7 @@
         "threshold_unc_cm": 0.05
       },
       "S1/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0005,
         "n_min": 10,

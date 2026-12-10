@@ -154,14 +154,18 @@
         41449.451,
         "NIST ASD / Ciocca et al., PRA 46, 7094 (1992)"
       ],
-      "3P1/2": [
-        24493.282,
-        "NIST ASD"
-      ],
-      "3P3/2": [
-        24476.086,
-        "NIST ASD"
-      ],
+      "3P1/2": {
+        "value": 24493.28220938953,
+        "uncertainty": 0.002166888618511231,
+        "source": "C. Mashburn, K. F. Chang, M. J. Wahl et al., 'Visible dual-comb spectroscopy across more than 100 THz with lithium niobate nanophotonic waveguides' (2026)",
+        "row": "na23.transition_frequency.3s1_2-3p1_2.mashburn2026"
+      },
+      "3P3/2": {
+        "value": 24476.08477875904,
+        "uncertainty": 0.0020699851241856126,
+        "source": "C. Mashburn, K. F. Chang, M. J. Wahl et al., 'Visible dual-comb spectroscopy across more than 100 THz with lithium niobate nanophotonic waveguides' (2026)",
+        "row": "na23.transition_frequency.3s1_2-3p3_2.mashburn2026"
+      },
       "4S1/2": [
         15709.498,
         "NIST ASD"

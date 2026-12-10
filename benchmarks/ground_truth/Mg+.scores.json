@@ -12,11 +12,11 @@
       "status": "pass",
       "reference": 3.84,
       "s_ref": 0.1,
-      "calc": 3.831751841656276,
-      "s_calc": 0.0229905,
-      "pull": -0.0803845,
-      "absolute_miss": 0.00824816,
-      "r": 0.0824816
+      "calc": 3.831765773458645,
+      "s_calc": 0.0229906,
+      "pull": -0.0802487,
+      "absolute_miss": 0.00823423,
+      "r": 0.0823423
     },
     {
       "id": "mg24+.transition_frequency.3p1_2-3p3_2.batteiger2009",
@@ -29,11 +29,11 @@
       "status": "fail",
       "reference": 2744591.767,
       "s_ref": 0.088,
-      "calc": 2745199.53790619,
+      "calc": 2743922.323602061,
       "s_calc": 2119.85,
-      "pull": 0.286704,
-      "absolute_miss": 607.771,
-      "r": 6906.49
+      "pull": -0.315797,
+      "absolute_miss": 669.443,
+      "r": 7607.31
     },
     {
       "id": "mg24+.transition_frequency.3s1_2-3p1_2.batteiger2009",
@@ -72,19 +72,19 @@
     {
       "id": "mg24+.transition_frequency.3s1_2-3p3_2.batteiger2009",
       "row": "mg24+.transition_frequency.3s1_2-3p3_2.batteiger2009",
-      "class": "transition_frequency",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "this row quotes the measurement used by the catalog",
       "quantity": "transition_frequency",
       "unit": "MHz",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 1072082934.33,
       "s_ref": 0.16,
-      "calc": 1072084211.5443041,
+      "calc": 1072082934.3299998,
       "s_calc": 2119.85,
-      "pull": 0.602501,
-      "absolute_miss": 1277.21,
-      "r": 7982.59
+      "pull": -1.12469e-10,
+      "absolute_miss": 2.38419e-7,
+      "r": 1.49012e-6
     },
     {
       "id": "mg24+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009",
@@ -94,31 +94,31 @@
       "quantity": "transition_frequency",
       "unit": "MHz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 1072082833.0,
       "s_ref": 120.0,
-      "calc": 1072084211.5443041,
+      "calc": 1072082934.3299998,
       "s_calc": 2119.85,
-      "pull": 0.649262,
-      "absolute_miss": 1378.54,
-      "r": 11.4879
+      "pull": 0.0477241,
+      "absolute_miss": 101.33,
+      "r": 0.844417
     },
     {
       "id": "mg24+.transition_frequency.3s1_2-3p3_2.herrmann2009",
       "row": "mg24+.transition_frequency.3s1_2-3p3_2.herrmann2009",
-      "class": "transition_frequency",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "this row is the source of a catalog number",
       "quantity": "transition_frequency",
       "unit": "MHz",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 1072082934.33,
       "s_ref": 0.16,
-      "calc": 1072084211.5443041,
+      "calc": 1072082934.3299998,
       "s_calc": 2119.85,
-      "pull": 0.602501,
-      "absolute_miss": 1277.21,
-      "r": 7982.59
+      "pull": -1.12469e-10,
+      "absolute_miss": 2.38419e-7,
+      "r": 1.49012e-6
     },
     {
       "id": "mg24+.transition_frequency.3s1_2-3p3_2.pickering.via_batteiger2009",
@@ -128,14 +128,14 @@
       "quantity": "transition_frequency",
       "unit": "MHz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 1072082862.0,
       "s_ref": 60.0,
-      "calc": 1072084211.5443041,
+      "calc": 1072082934.3299998,
       "s_calc": 2119.85,
-      "pull": 0.636367,
-      "absolute_miss": 1349.54,
-      "r": 22.4924
+      "pull": 0.0341066,
+      "absolute_miss": 72.33,
+      "r": 1.2055
     },
     {
       "id": "mg26+.isotope_shift.3p1_2-3p3_2.mg24.batteiger2009",
@@ -199,11 +199,11 @@
       "status": "info",
       "reference": 2744594.422,
       "s_ref": 0.092,
-      "calc": 2745202.1953547075,
+      "calc": 2743924.981050578,
       "s_calc": 2119.85,
-      "pull": 0.286705,
-      "absolute_miss": 607.773,
-      "r": 6606.23
+      "pull": -0.315796,
+      "absolute_miss": 669.441,
+      "r": 7276.53
     },
     {
       "id": "mg26+.transition_frequency.3s1_2-3p1_2.batteiger2009",
@@ -233,11 +233,11 @@
       "status": "info",
       "reference": 1072086021.89,
       "s_ref": 0.16,
-      "calc": 1072087299.1054468,
+      "calc": 1072086021.8911425,
       "s_calc": 2119.85,
-      "pull": 0.602502,
-      "absolute_miss": 1277.22,
-      "r": 7982.6
+      "pull": 5.38953e-7,
+      "absolute_miss": 0.0011425,
+      "r": 0.00714064
     },
     {
       "id": "mg26+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009",
@@ -250,11 +250,11 @@
       "status": "info",
       "reference": 1072085883.0,
       "s_ref": 156.0,
-      "calc": 1072087299.1054468,
+      "calc": 1072086021.8911425,
       "s_calc": 2119.85,
-      "pull": 0.666219,
-      "absolute_miss": 1416.11,
-      "r": 9.0776
+      "pull": 0.0653425,
+      "absolute_miss": 138.891,
+      "r": 0.890328
     }
   ]
 }

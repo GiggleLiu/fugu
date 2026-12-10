@@ -130,6 +130,12 @@ def metadata(row):
     return " ".join(row.get(field) or "" for field in ("convention", "conditions", "note")).lower()
 
 
+def catalog_energy_value(entry):
+    if isinstance(entry, dict):
+        return entry["value"]
+    return entry[0] if isinstance(entry, (list, tuple)) else entry
+
+
 def hyperfine_label(row):
     if len(row["states"]) == 1:
         return re.fullmatch(r"(.+?) \(([ABC])\)", row["states"][0], re.I)
@@ -346,7 +352,7 @@ def ground_level_zero(row, atom):
                  r"|ground[- ]state cent(?:er|re) of gravity", meta):
         anchors = (atom.get("quantum_defects") or {}).get("low_n_anchors", {})
         if anchors:
-            return max(anchors, key=lambda label: anchors[label][0])
+            return max(anchors, key=lambda label: catalog_energy_value(anchors[label]))
     if atom["class"] == "ion" and not atom["nuclear_spin_I"]:
         match = re.search(r"from the (\d+s1/2) ground state|centroid frequency above (\d+s1/2)\b", meta)
         if match:
@@ -1167,23 +1173,75 @@ def derived_isotope_transition(row, atoms, nuclear, isotope_fits, references):
     return entry, info
 
 
+def source_paper(row):
+    source = row.get("source", {})
+    if row.get("origin"):
+        return ("citation", row["origin"])
+    identifier = source.get("identifier")
+    if identifier:
+        return ("identifier", re.sub(r"v\d+$", "", identifier))
+    return ("citation", source.get("citation", ""))
+
+
 def mqdt_fit_input(row, sources):
     """Identify the spectroscopy tables used to fit the model for this isotope."""
     if row["quantity"] not in {"level_energy", "transition_frequency", "other:level_separation"}:
         return False
     source = row.get("source", {})
-    paper = re.sub(r"v\d+$", "", source.get("identifier", ""))
+    _, paper = source_paper(row)
     table = re.match(r"Table (S\d+)\b", source.get("locator", ""))
     return bool(table and not row.get("origin")
                 and table[1] in sources.get(paper, {}).get(row["species"], ()))
 
 
-def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, isotope_fits=None, mqdt_sources=None):
+def fitted_series_input(row, atom, series):
+    if row["quantity"] not in {"level_energy", "transition_frequency"}:
+        return False
+    try:
+        labels = states(row, atom, len(row["states"]), resolved_f=True)
+    except Unreviewed:
+        return False
+    anchors = (atom.get("quantum_defects") or {}).get("low_n_anchors", {})
+    if atom["class"] == "divalent":
+        levels = (atom.get("mqdt") or {}).get("low_n_levels_cm", {})
+        ground = min(levels, key=lambda label: catalog_energy_value(levels[label]), default=None)
+    else:
+        ground = max(anchors, key=lambda label: catalog_energy_value(anchors[label]), default=None)
+    for label in labels:
+        term = label.partition("_F")[0]
+        name = term.lstrip("0123456789").removeprefix("_")
+        if term != ground and name in series:
+            return True
+    return False
+
+
+def catalog_input_mapping(port, datum, atom):
+    species, item = port["species"], port["item"]
+    category, _, key = item.partition("/")
+    cmd = ["atom", "show", species]
+    if category == "Ip_cm" or datum.get("role") == "fit threshold":
+        path = "Ip_cm" if category == "Ip_cm" else f"quantum_defects.series_meta.{key}.threshold_cm"
+        if category == "Ip_cm":
+            return mapping("catalog_input", output(cmd, f"{path}.value", f"{path}.uncertainty"),
+                           datum["scale"], offset=datum.get("offset", 0))
+        return mapping("catalog_input", output(cmd, path), datum["scale"])
+    if category == "series":
+        return mapping("catalog_input", output(cmd, f"quantum_defects.series.{key}.{datum['order'] // 2}"),
+                       datum["scale"])
+    if atom["class"] == "divalent":
+        return mapping("catalog_input", output(cmd, f"mqdt.low_n_levels_cm.{key}"), datum["scale"])
+    return mapping("catalog_input", output(cmd, "Ip_cm.value"), datum["scale"],
+                   minus=output(cmd, f"quantum_defects.low_n_anchors.{key}.0"))
+
+
+def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, isotope_fits=None,
+          mqdt_sources=None, energy_provenance=None):
     generated = []
     # Older mappings used require_sigma to identify generated entries.
-    handwritten = [entry for entry in existing.get("mappings", [])
+    handwritten = [dict(entry.get("catalog_input_original", entry))
+                   for entry in existing.get("mappings", [])
                    if not entry.get("generated", entry.get("require_sigma", False))]
-    skip = existing.get("skip", {})
+    skip = dict(existing.get("skip", {}))
     not_available = dict(existing.get("not_available", {}))
     unreviewed = {row_id: reason for row_id, reason in existing.get("unreviewed", {}).items()
                   if isinstance(reason, dict) and not any(
@@ -1205,6 +1263,20 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
     covered = {e["row"] for e in handwritten} | skip.keys() | not_available.keys() | unreviewed.keys()
     pending = defaultdict(list)
     references = {row["id"]: row for row in database["rows"]}
+    direct_inputs = {}
+    quoted_inputs = set()
+    fitted_series = defaultdict(set)
+    for port in (energy_provenance or {}).get("ports", []):
+        if port["species"] not in atoms:
+            continue
+        series = port["item"].removeprefix("series/") if port["item"].startswith("series/") else None
+        if port["item"] != "Ip_cm":
+            quoted_inputs.update(port.get("aliases", []))
+        for datum in port["data"]:
+            if datum["row"] in references:
+                direct_inputs.setdefault(datum["row"], (port, datum))
+            if series and "order" in datum:
+                fitted_series[port["species"], tuple(datum["paper"])].add(series)
     flagged_frequencies = {}
     reference_isotope_rows = set()
     for row in database["rows"]:
@@ -1314,15 +1386,34 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
 
     batch_levels([e for e in generated if e['row'] not in reference_isotope_rows], atoms)
     entries = handwritten + sorted(generated, key=lambda e: e["id"])
-    if mqdt_sources:
-        inputs = {row["id"] for row in database["rows"] if mqdt_fit_input(row, mqdt_sources)}
-        reason = "the model's parameters come from this paper"
-        entries = [
-            {**entry, "class": "catalog_input", "basis": reason, "judge": False,
-             "why_not_judge": reason}
-            if entry["row"] in inputs else entry
-            for entry in entries
-        ]
+    if direct_inputs or quoted_inputs or fitted_series or mqdt_sources:
+        reasons = {}
+        mapped = {entry["row"] for entry in entries}
+        for row_id, row in references.items():
+            atom = atoms.get(row["species"])
+            series = fitted_series.get((row["species"], source_paper(row)))
+            if row_id in direct_inputs:
+                reasons[row_id] = "this row is the source of a catalog number"
+                if row_id not in mapped:
+                    port, datum = direct_inputs[row_id]
+                    entry = catalog_input_mapping(port, datum, atoms[port["species"]])
+                    entries.append({"id": row_id, "row": row_id, "generated": True, **entry})
+                    skip.pop(row_id, None)
+                    unreviewed.pop(row_id, None)
+                    not_available.pop(row_id, None)
+            elif row_id in quoted_inputs:
+                reasons[row_id] = "this row quotes the measurement used by the catalog"
+            elif series and atom and fitted_series_input(row, atom, series):
+                reasons[row_id] = "the catalog's series parameters were fitted to this paper's levels"
+            elif mqdt_sources and mqdt_fit_input(row, mqdt_sources):
+                reasons[row_id] = "the model's parameters come from this paper"
+        for entry in entries:
+            if reason := reasons.get(entry["row"]):
+                if not entry.get("generated", entry.get("require_sigma", False)):
+                    # Recover the handwritten mapping when its catalog port is reverted.
+                    entry["catalog_input_original"] = dict(entry)
+                entry["class"] = "catalog_input"
+                entry.update(basis=reason, judge=False, why_not_judge=reason)
     return {
         **existing,
         "schema_version": 1, "element": database["element"],
@@ -1360,8 +1451,10 @@ def main():
     isotope_fits = json.loads(fits_path.read_text(encoding="utf-8")) if fits_path.exists() else None
     mqdt_sources_path = ROOT / "atoms" / "refs" / "hyperfine_mqdt_fit_sources.json"
     mqdt_sources = json.loads(mqdt_sources_path.read_text(encoding="utf-8")) if mqdt_sources_path.exists() else None
+    energy_path = ROOT / "atoms" / "sources" / "energy_provenance.json"
+    energy = json.loads(energy_path.read_text(encoding="utf-8")) if energy_path.exists() else None
     result = build(database, existing, atoms, known["cannot_judge"], nuclear, partial,
-                   isotope_fits, mqdt_sources)
+                   isotope_fits, mqdt_sources, energy)
     path.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 

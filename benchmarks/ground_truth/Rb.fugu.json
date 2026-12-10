@@ -153,10 +153,6 @@
   "rb85.quantum_defect.29h.lee2016": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb85.quantum_defect.30g.lee2016": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb85.quantum_defect.30h.lee2016": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "rb85.quantum_defect.nd3_2.delta0.li2003": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "rb85.quantum_defect.nd3_2.delta2.li2003": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "rb85.quantum_defect.nd5_2.delta0.li2003": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "rb85.quantum_defect.nd5_2.delta2.li2003": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb85.quantum_defect.nf.delta0.han2006": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb85.quantum_defect.nf.delta2.han2006": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb85.quantum_defect.nf7_2.a.m2.johnson2010": "Does the reference name a definite fine-structure series and Ritz coefficient?",
@@ -177,8 +173,6 @@
   "rb85.quantum_defect.ng.han2006": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb85.quantum_defect.np1_2.delta0.li2003": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb85.quantum_defect.np1_2.delta2.li2003": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "rb85.quantum_defect.ns1_2.delta0.li2003": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "rb85.quantum_defect.ns1_2.delta2.li2003": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb85.reduced_e1.5s1_2-5p3_2.steck": "Steck's reduced element has an extra 1/sqrt(2J+1) relative to the CLI convention",
   "rb85.stark_polarizability.10s1_2.alpha0.walls2001": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
   "rb85.stark_polarizability.8d5_2.alpha0.walls2001": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
@@ -261,17 +255,11 @@
   "rb87.other.exchange_coupling_ramsey.60s1_2-60p3_2mj3_2.r14p9.emperauger2025": "Need the signed exchange Hamiltonian coefficient, pair geometry, and field conditions",
   "rb87.other.forster_field.59d3_2x2-61p1_2+57f5_2.ravets2014": "Need to match an isolated-channel zero of the Stark defect to the finite-R resonant pair measurement",
   "rb87.other.population_decay_time.52c.cantatmoltrecht2020": "Need to distinguish initial-state depletion from decay of the entire interacting Rydberg population",
-  "rb87.quantum_defect.nd3_2.delta0.mack2011": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb87.quantum_defect.nd3_2.delta0.silpa2022": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "rb87.quantum_defect.nd3_2.delta2.mack2011": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb87.quantum_defect.nd3_2.delta2.silpa2022": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "rb87.quantum_defect.nd5_2.delta0.mack2011": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb87.quantum_defect.nd5_2.delta0.silpa2022": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "rb87.quantum_defect.nd5_2.delta2.mack2011": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb87.quantum_defect.nd5_2.delta2.silpa2022": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "rb87.quantum_defect.ns1_2.delta0.mack2011": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb87.quantum_defect.ns1_2.delta0.silpa2022": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "rb87.quantum_defect.ns1_2.delta2.mack2011": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb87.quantum_defect.ns1_2.delta2.silpa2022": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb87.quantum_defect.ns1_2f2.delta0_nohfs.mack2011": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb87.reduced_e1.5s1_2-5p1_2.steck": "Steck's reduced element has an extra 1/sqrt(2J+1) relative to the CLI convention",
@@ -5887,8 +5875,8 @@
   {
    "id": "rb87.transition_frequency.5s1_2-5p3_2.steck",
    "row": "rb87.transition_frequency.5s1_2-5p3_2.steck",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "87Rb",
@@ -5898,8 +5886,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "rb87.transition_frequency.5s1_2f1-6p1_2f1.glaser2019",
@@ -6053,6 +6042,198 @@
    "scale": 1000000.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "rb87.quantum_defect.ns1_2.delta0.mack2011",
+   "row": "rb87.quantum_defect.ns1_2.delta0.mack2011",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "87Rb"
+   ],
+   "value": "quantum_defects.series.S1/2.0",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "rb87.quantum_defect.ns1_2.delta2.mack2011",
+   "row": "rb87.quantum_defect.ns1_2.delta2.mack2011",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "87Rb"
+   ],
+   "value": "quantum_defects.series.S1/2.1",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "rb85.quantum_defect.ns1_2.delta0.li2003",
+   "row": "rb85.quantum_defect.ns1_2.delta0.li2003",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "85Rb"
+   ],
+   "value": "quantum_defects.series.S1/2.0",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "rb85.quantum_defect.ns1_2.delta2.li2003",
+   "row": "rb85.quantum_defect.ns1_2.delta2.li2003",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "85Rb"
+   ],
+   "value": "quantum_defects.series.S1/2.1",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "rb87.quantum_defect.nd3_2.delta0.mack2011",
+   "row": "rb87.quantum_defect.nd3_2.delta0.mack2011",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "87Rb"
+   ],
+   "value": "quantum_defects.series.D3/2.0",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "rb87.quantum_defect.nd3_2.delta2.mack2011",
+   "row": "rb87.quantum_defect.nd3_2.delta2.mack2011",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "87Rb"
+   ],
+   "value": "quantum_defects.series.D3/2.1",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "rb85.quantum_defect.nd3_2.delta0.li2003",
+   "row": "rb85.quantum_defect.nd3_2.delta0.li2003",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "85Rb"
+   ],
+   "value": "quantum_defects.series.D3/2.0",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "rb85.quantum_defect.nd3_2.delta2.li2003",
+   "row": "rb85.quantum_defect.nd3_2.delta2.li2003",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "85Rb"
+   ],
+   "value": "quantum_defects.series.D3/2.1",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "rb87.quantum_defect.nd5_2.delta0.mack2011",
+   "row": "rb87.quantum_defect.nd5_2.delta0.mack2011",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "87Rb"
+   ],
+   "value": "quantum_defects.series.D5/2.0",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "rb87.quantum_defect.nd5_2.delta2.mack2011",
+   "row": "rb87.quantum_defect.nd5_2.delta2.mack2011",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "87Rb"
+   ],
+   "value": "quantum_defects.series.D5/2.1",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "rb85.quantum_defect.nd5_2.delta0.li2003",
+   "row": "rb85.quantum_defect.nd5_2.delta0.li2003",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "85Rb"
+   ],
+   "value": "quantum_defects.series.D5/2.0",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "rb85.quantum_defect.nd5_2.delta2.li2003",
+   "row": "rb85.quantum_defect.nd5_2.delta2.li2003",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "85Rb"
+   ],
+   "value": "quantum_defects.series.D5/2.1",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
   }
  ]
 }

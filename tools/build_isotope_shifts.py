@@ -13,9 +13,9 @@ import subprocess
 import tempfile
 
 if __package__:
-    from .ground_truth_map import FREQUENCY_HZ, Unreviewed, can_judge, exact_state
+    from .ground_truth_map import FREQUENCY_HZ, Unreviewed, can_judge, catalog_energy_value, exact_state
 else:
-    from ground_truth_map import FREQUENCY_HZ, Unreviewed, can_judge, exact_state
+    from ground_truth_map import FREQUENCY_HZ, Unreviewed, can_judge, catalog_energy_value, exact_state
 
 ROOT = Path(__file__).resolve().parents[1]
 AMBIGUOUS = re.compile(
@@ -164,10 +164,10 @@ def normalize_level(label, atom):
 def ground_level(atom):
     if atom["class"] == "divalent":
         energies = atom["mqdt"]["low_n_levels_cm"]
-        return min(energies, key=energies.get)
+        return min(energies, key=lambda label: catalog_energy_value(energies[label]))
     anchors = atom["quantum_defects"]["low_n_anchors"]
     if anchors:
-        return max(anchors, key=lambda label: anchors[label][0])
+        return max(anchors, key=lambda label: catalog_energy_value(anchors[label]))
     return None
 
 

@@ -317,14 +317,18 @@
             28583.494,
             "NIST ASD"
           ],
-          "2P3/2": [
-            28583.159,
-            "NIST ASD"
-          ],
-          "3S1/2": [
-            16281.07,
-            "NIST ASD"
-          ],
+          "2P3/2": {
+            "value": 28583.482138322186,
+            "uncertainty": 4.000003560478595e-05,
+            "source": "R. Li, Y. Wu, Y. Rui, B. Li, Y. Jiang, L. Ma, H. Wu, Phys. Rev. Lett. 124, 063002 (2020)",
+            "row": "li6.transition_frequency.2s1_2-2p3_2.cog.li2020"
+          },
+          "3S1/2": {
+            "value": 16281.402183388833,
+            "uncertainty": 4.0793242617236116e-05,
+            "source": "R. Sanchez et al., New J. Phys. 11, 073016 (2009)",
+            "row": "li6.transition_frequency.2s1_2-3s1_2.sanchez2009"
+          },
           "3P1/2": [
             12561.75,
             "NIST ASD"
@@ -505,14 +509,18 @@
             28583.494,
             "NIST ASD"
           ],
-          "2P3/2": [
-            28583.159,
-            "NIST ASD"
-          ],
-          "3S1/2": [
-            16281.07,
-            "NIST ASD"
-          ],
+          "2P3/2": {
+            "value": 28583.17595279133,
+            "uncertainty": 0.0001800007912160787,
+            "source": "R. C. Brown, S. Wu, J. V. Porto, C. J. Sansonetti, C. E. Simien, S. M. Brewer, J. N. Tan, J. D. Gillaspy, Phys. Rev. A 87, 032504 (2013)",
+            "row": "li7.transition_frequency.2s1_2-2p3_2.cog.brown2013"
+          },
+          "3S1/2": {
+            "value": 16281.065323744082,
+            "uncertainty": 0.00018010011066575208,
+            "source": "R. Sanchez et al., New J. Phys. 11, 073016 (2009)",
+            "row": "li7.transition_frequency.2s1_2-3s1_2.sanchez2009"
+          },
           "3P1/2": [
             12561.75,
             "NIST ASD"
@@ -689,14 +697,18 @@
             41449.451,
             "NIST ASD / Ciocca et al., PRA 46, 7094 (1992)"
           ],
-          "3P1/2": [
-            24493.282,
-            "NIST ASD"
-          ],
-          "3P3/2": [
-            24476.086,
-            "NIST ASD"
-          ],
+          "3P1/2": {
+            "value": 24493.28220938953,
+            "uncertainty": 0.002166888618511231,
+            "source": "C. Mashburn, K. F. Chang, M. J. Wahl et al., 'Visible dual-comb spectroscopy across more than 100 THz with lithium niobate nanophotonic waveguides' (2026)",
+            "row": "na23.transition_frequency.3s1_2-3p1_2.mashburn2026"
+          },
+          "3P3/2": {
+            "value": 24476.08477875904,
+            "uncertainty": 0.0020699851241856126,
+            "source": "C. Mashburn, K. F. Chang, M. J. Wahl et al., 'Visible dual-comb spectroscopy across more than 100 THz with lithium niobate nanophotonic waveguides' (2026)",
+            "row": "na23.transition_frequency.3s1_2-3p3_2.mashburn2026"
+          },
           "4S1/2": [
             15709.498,
             "NIST ASD"
@@ -735,9 +747,10 @@
       },
       "Ip_cm": {
         "value": 35009.813971,
-        "unit": "cm^-1",
-        "uncertainty": 2.2e-06,
-        "source": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]"
+        "uncertainty": 2.22e-06,
+        "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+        "row": "k39.ionization_energy.4s1_2.peper2019",
+        "unit": "cm^-1"
       },
       "R_mu_cm": {
         "value": 109735.7706620612,
@@ -869,26 +882,34 @@
             35009.813971,
             "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]"
           ],
-          "4P1/2": [
-            22024.628247,
-            "NIST ASD"
-          ],
-          "4P3/2": [
-            21966.917944,
-            "NIST ASD"
-          ],
+          "4P1/2": {
+            "value": 22024.62877611428,
+            "uncertainty": 3.034044629775592e-06,
+            "source": "S. Falke, E. Tiemann, C. Lisdat, H. Schnatz, G. Grosche, Phys. Rev. A 74, 032503 (2006)",
+            "row": "k39.transition_frequency.4s1_2-4p1_2.tiecke"
+          },
+          "4P3/2": {
+            "value": 21966.918474600003,
+            "uncertainty": 4.487582868315637e-06,
+            "source": "S. Falke, E. Tiemann, C. Lisdat, H. Schnatz, G. Grosche, Phys. Rev. A 74, 032503 (2006)",
+            "row": "k39.level_energy.4p3_2.falke2006"
+          },
           "5S1/2": [
             13983.262971,
             "NIST ASD"
           ],
-          "5P1/2": [
-            10308.431971,
-            "NIST ASD"
-          ],
-          "5P3/2": [
-            10289.674971,
-            "NIST ASD"
-          ],
+          "5P1/2": {
+            "value": 10308.431971000002,
+            "uncertainty": 0.0050000004928399755,
+            "source": "I. Johansson and N. Svendenius, Phys. Scr. 5, 129 (1972)",
+            "row": "k39.level_energy.5p1_2.johansson1972"
+          },
+          "5P3/2": {
+            "value": 10289.674971000004,
+            "uncertainty": 0.0050000004928399755,
+            "source": "I. Johansson and N. Svendenius, Phys. Scr. 5, 129 (1972)",
+            "row": "k39.level_energy.5p3_2.johansson1972"
+          },
           "3D3/2": [
             13472.825971,
             "NIST ASD"
@@ -1057,14 +1078,18 @@
             35009.813971,
             "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]"
           ],
-          "4P1/2": [
-            22024.628247,
-            "NIST ASD"
-          ],
-          "4P3/2": [
-            21966.917944,
-            "NIST ASD"
-          ],
+          "4P1/2": {
+            "value": 22024.624614315053,
+            "uncertainty": 0.0001000296421674531,
+            "source": "S. Falke, E. Tiemann, C. Lisdat, H. Schnatz, G. Grosche, Phys. Rev. A 74, 032503 (2006)",
+            "row": "k40.transition_frequency.4s1_2-4p1_2.tiecke"
+          },
+          "4P3/2": {
+            "value": 21966.9143000349,
+            "uncertainty": 0.0001000430725339545,
+            "source": "S. Falke, E. Tiemann, C. Lisdat, H. Schnatz, G. Grosche, Phys. Rev. A 74, 032503 (2006)",
+            "row": "k40.transition_frequency.4s1_2-4p3_2.tiecke"
+          },
           "5S1/2": [
             13983.262971,
             "NIST ASD"
@@ -1245,14 +1270,18 @@
             35009.814,
             "NIST ASD / Lorenzen et al., Phys. Scr. 24, 300 (1981)"
           ],
-          "4P1/2": [
-            22024.628247,
-            "NIST ASD"
-          ],
-          "4P3/2": [
-            21966.917944,
-            "NIST ASD"
-          ],
+          "4P1/2": {
+            "value": 22024.620950046752,
+            "uncertainty": 0.0007000030550124874,
+            "source": "S. Falke, E. Tiemann, C. Lisdat, H. Schnatz, G. Grosche, Phys. Rev. A 74, 032503 (2006)",
+            "row": "k41.transition_frequency.4s1_2-4p1_2.tiecke"
+          },
+          "4P3/2": {
+            "value": 21966.910625492827,
+            "uncertainty": 0.000700011444307025,
+            "source": "S. Falke, E. Tiemann, C. Lisdat, H. Schnatz, G. Grosche, Phys. Rev. A 74, 032503 (2006)",
+            "row": "k41.transition_frequency.4s1_2-4p3_2.tiecke"
+          },
           "5S1/2": [
             13983.262971,
             "NIST ASD"
@@ -1340,19 +1369,21 @@
             "source": "measured",
             "convention": "fixed_n_minus_delta0",
             "sigma_mu": 2e-06,
-            "n_min": 19,
+            "n_min": 32,
             "threshold_cm": 33690.7989,
-            "citation": "Li et al., PRA 67, 052502 (2003); Mack et al., PRA 83, 052515 (2011) Table I; Han et al., PRA 74, 054502 (2006)",
-            "threshold_unc_cm": 0.0002
+            "citation": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+            "threshold_unc_cm": 0.0002,
+            "n_max": 37
           },
           "D5/2": {
             "source": "measured",
             "convention": "fixed_n_minus_delta0",
             "sigma_mu": 2e-06,
-            "n_min": 19,
+            "n_min": 32,
             "threshold_cm": 33690.7989,
-            "citation": "Li et al., PRA 67, 052502 (2003); Mack et al., PRA 83, 052515 (2011) Table I; Han et al., PRA 74, 054502 (2006)",
-            "threshold_unc_cm": 0.0002
+            "citation": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+            "threshold_unc_cm": 0.0002,
+            "n_max": 37
           },
           "F5/2": {
             "source": "measured",
@@ -1394,17 +1425,27 @@
             "source": "measured",
             "convention": "fixed_n_minus_delta0",
             "sigma_mu": 2e-06,
-            "n_min": 19,
+            "n_min": 32,
             "threshold_cm": 33690.7989,
-            "citation": "Li et al., PRA 67, 052502 (2003); Mack et al., PRA 83, 052515 (2011) Table I; Han et al., PRA 74, 054502 (2006)",
-            "threshold_unc_cm": 0.0002
+            "citation": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+            "threshold_unc_cm": 0.0002,
+            "n_max": 37
           }
         },
         "series": {
           "S1/2": [
-            3.1311804,
-            0.1784,
-            0.0
+            {
+              "value": 3.1311804,
+              "uncertainty": 1e-06,
+              "source": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+              "row": "rb85.quantum_defect.ns1_2.delta0.li2003"
+            },
+            {
+              "value": 0.1784,
+              "uncertainty": 0.0006,
+              "source": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+              "row": "rb85.quantum_defect.ns1_2.delta2.li2003"
+            }
           ],
           "P1/2": [
             2.6548849,
@@ -1417,14 +1458,32 @@
             0.0
           ],
           "D3/2": [
-            1.3480917,
-            -0.6029,
-            0.0
+            {
+              "value": 1.3480917,
+              "uncertainty": 4e-07,
+              "source": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+              "row": "rb85.quantum_defect.nd3_2.delta0.li2003"
+            },
+            {
+              "value": -0.6029,
+              "uncertainty": 0.0003,
+              "source": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+              "row": "rb85.quantum_defect.nd3_2.delta2.li2003"
+            }
           ],
           "D5/2": [
-            1.3464657,
-            -0.596,
-            0.0
+            {
+              "value": 1.3464657,
+              "uncertainty": 3e-07,
+              "source": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+              "row": "rb85.quantum_defect.nd5_2.delta0.li2003"
+            },
+            {
+              "value": -0.596,
+              "uncertainty": 0.0002,
+              "source": "W. Li, I. Mourachko, M. W. Noel, T. F. Gallagher, Phys. Rev. A 67, 052502 (2003)",
+              "row": "rb85.quantum_defect.nd5_2.delta2.li2003"
+            }
           ],
           "F5/2": [
             0.0165192,
@@ -1595,8 +1654,9 @@
             "sigma_mu": 1e-06,
             "n_min": 19,
             "threshold_cm": 33690.80484,
-            "citation": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221]; Li et al., PRA 67, 052502 (2003); Han et al., PRA 74, 054502 (2006)",
-            "threshold_unc_cm": 1e-05
+            "citation": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+            "threshold_unc_cm": 1e-05,
+            "n_max": 57
           },
           "D5/2": {
             "source": "measured",
@@ -1604,8 +1664,9 @@
             "sigma_mu": 1e-06,
             "n_min": 19,
             "threshold_cm": 33690.80484,
-            "citation": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221]; Li et al., PRA 67, 052502 (2003); Han et al., PRA 74, 054502 (2006)",
-            "threshold_unc_cm": 1e-05
+            "citation": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+            "threshold_unc_cm": 1e-05,
+            "n_max": 57
           },
           "F5/2": {
             "source": "measured",
@@ -1649,15 +1710,25 @@
             "sigma_mu": 1e-06,
             "n_min": 19,
             "threshold_cm": 33690.80484,
-            "citation": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221]; Li et al., PRA 67, 052502 (2003); Han et al., PRA 74, 054502 (2006)",
-            "threshold_unc_cm": 1e-05
+            "citation": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+            "threshold_unc_cm": 1e-05,
+            "n_max": 65
           }
         },
         "series": {
           "S1/2": [
-            3.1311807,
-            0.1787,
-            0.0
+            {
+              "value": 3.1311807,
+              "uncertainty": 8e-07,
+              "source": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+              "row": "rb87.quantum_defect.ns1_2.delta0.mack2011"
+            },
+            {
+              "value": 0.1787,
+              "uncertainty": 0.0002,
+              "source": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+              "row": "rb87.quantum_defect.ns1_2.delta2.mack2011"
+            }
           ],
           "P1/2": [
             2.6548849,
@@ -1670,14 +1741,32 @@
             0.0
           ],
           "D3/2": [
-            1.3480948,
-            -0.6054,
-            0.0
+            {
+              "value": 1.3480948,
+              "uncertainty": 1.1e-06,
+              "source": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+              "row": "rb87.quantum_defect.nd3_2.delta0.mack2011"
+            },
+            {
+              "value": -0.6054,
+              "uncertainty": 0.0004,
+              "source": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+              "row": "rb87.quantum_defect.nd3_2.delta2.mack2011"
+            }
           ],
           "D5/2": [
-            1.3464622,
-            -0.594,
-            0.0
+            {
+              "value": 1.3464622,
+              "uncertainty": 1.1e-06,
+              "source": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+              "row": "rb87.quantum_defect.nd5_2.delta0.mack2011"
+            },
+            {
+              "value": -0.594,
+              "uncertainty": 0.0004,
+              "source": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+              "row": "rb87.quantum_defect.nd5_2.delta2.mack2011"
+            }
           ],
           "F5/2": [
             0.0165192,
@@ -1699,10 +1788,12 @@
             21111.853855,
             "Barwood et al. (1991) / Steck 87Rb"
           ],
-          "5P3/2": [
-            20874.25545,
-            "Ye et al. (1996) / Steck 87Rb"
-          ],
+          "5P3/2": {
+            "value": 20874.255450071716,
+            "uncertainty": 1.0002138284794643e-05,
+            "source": "J. Ye, S. Swartz, P. Jungner, J. L. Hall, Opt. Lett. 21, 1280 (1996)",
+            "row": "rb87.transition_frequency.5s1_2-5p3_2.steck"
+          },
           "6S1/2": [
             13558.2948,
             "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
@@ -1805,9 +1896,10 @@
       },
       "Ip_cm": {
         "value": 31406.4677325,
-        "unit": "cm^-1",
         "uncertainty": 1.4e-06,
-        "source": "Deiglmayr et al., PRA 93, 013424 (2016); NIST ASD L19479"
+        "source": "Deiglmayr, Herburger, Sassmannshausen, Jansen, Schmutz, and Merkt, Phys. Rev. A 93, 013424 (2016)",
+        "row": "cs133.ionization_energy.6s_2s1_2.deiglmayr2016",
+        "unit": "cm^-1"
       },
       "R_mu_cm": {
         "value": 109736.8627303497,
@@ -1853,21 +1945,23 @@
           },
           "F5/2": {
             "source": "measured",
-            "convention": "iterative_n_star",
+            "convention": "fixed_n_minus_delta0",
             "sigma_mu": 1e-05,
-            "n_min": 8,
+            "n_min": 45,
             "threshold_cm": 31406.4677325,
-            "citation": "Deiglmayr et al., PRA 93, 013424 (2016); Weber & Sansonetti, PRA 35, 4650 (1987); Allinson et al. (2025)",
-            "threshold_unc_cm": 1.4e-06
+            "citation": "Bai, Song, Fan, Jiao, Zhao, Jia, Raithel, Phys. Rev. A 108, 022804 (2023)",
+            "threshold_unc_cm": 1.4e-06,
+            "n_max": 50
           },
           "F7/2": {
             "source": "measured",
-            "convention": "iterative_n_star",
+            "convention": "fixed_n_minus_delta0",
             "sigma_mu": 1e-05,
-            "n_min": 8,
+            "n_min": 45,
             "threshold_cm": 31406.4677325,
-            "citation": "Deiglmayr et al., PRA 93, 013424 (2016); Weber & Sansonetti, PRA 35, 4650 (1987); Allinson et al. (2025)",
-            "threshold_unc_cm": 1.4e-06
+            "citation": "Bai, Song, Fan, Jiao, Zhao, Jia, Raithel, Phys. Rev. A 108, 022804 (2023)",
+            "threshold_unc_cm": 1.4e-06,
+            "n_max": 50
           },
           "P1/2": {
             "source": "measured",
@@ -1924,14 +2018,32 @@
             0.0
           ],
           "F5/2": [
-            0.03341537,
-            -0.2014,
-            0.0
+            {
+              "value": 0.03341537,
+              "uncertainty": 7e-07,
+              "source": "Bai, Song, Fan, Jiao, Zhao, Jia, Raithel, Phys. Rev. A 108, 022804 (2023)",
+              "row": "cs133.quantum_defect.nf5_2.d0.bai2023"
+            },
+            {
+              "value": -0.2014,
+              "uncertainty": 0.0016,
+              "source": "Bai, Song, Fan, Jiao, Zhao, Jia, Raithel, Phys. Rev. A 108, 022804 (2023)",
+              "row": "cs133.quantum_defect.nf5_2.d2.bai2023"
+            }
           ],
           "F7/2": [
-            0.0335646,
-            -0.2052,
-            0.0
+            {
+              "value": 0.0335646,
+              "uncertainty": 1.3e-06,
+              "source": "Bai, Song, Fan, Jiao, Zhao, Jia, Raithel, Phys. Rev. A 108, 022804 (2023)",
+              "row": "cs133.quantum_defect.nf7_2.d0.bai2023"
+            },
+            {
+              "value": -0.2052,
+              "uncertainty": 0.0029,
+              "source": "Bai, Song, Fan, Jiao, Zhao, Jia, Raithel, Phys. Rev. A 108, 022804 (2023)",
+              "row": "cs133.quantum_defect.nf7_2.d2.bai2023"
+            }
           ]
         },
         "low_n_anchors": {
@@ -1939,14 +2051,18 @@
             31406.4677325,
             "Deiglmayr et al., PRA 93, 013424 (2016); NIST ASD L19479"
           ],
-          "6P1/2": [
-            20228.199574,
-            "NIST ASD"
-          ],
-          "6P3/2": [
-            19674.160628,
-            "NIST ASD"
-          ],
+          "6P1/2": {
+            "value": 20228.199573796024,
+            "uncertainty": 1.4022870121066046e-06,
+            "source": "Gerginov, Calkins, Tanner, McFerran, Diddams, Bartels, and Hollberg, Phys. Rev. A 73, 032504 (2006)",
+            "row": "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.gerginov2006"
+          },
+          "6P3/2": {
+            "value": 19674.160627562756,
+            "uncertainty": 3.927221114000176e-06,
+            "source": "Udem, Reichert, Haensch, and Kourogi, Phys. Rev. A 62, 031801 (2000)",
+            "row": "cs133.transition_frequency.6s_2s1_2-6p_2p3_2.udem2000"
+          },
           "7S1/2": [
             12870.939132,
             "NIST ASD"
@@ -2192,7 +2308,12 @@
         "low_n_levels_cm": {
           "3_1S0": 0.0,
           "3_3P0": 21850.405,
-          "3_3P1": 21870.464,
+          "3_3P1": {
+            "value": 21870.460925328884,
+            "uncertainty": 1.60110765695113e-09,
+            "source": "Friebe et al., New J. Phys. 13, 125010 (2011)",
+            "row": "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2011"
+          },
           "3_3P2": 21911.178,
           "3_1P1": 35051.264,
           "4_3S1": 41197.403,
@@ -2612,13 +2733,23 @@
         "low_n_levels_cm": {
           "4_1S0": 0.0,
           "4_3P0": 15157.901,
-          "4_3P1": 15210.063,
+          "4_3P1": {
+            "value": 15210.063773323338,
+            "uncertainty": 1.134117923673717e-10,
+            "source": "G. Wilpers, C. W. Oates, S. A. Diddams et al., Metrologia 44, 146 (2007)",
+            "row": "ca40.transition_frequency.1s0-3p1.wilpers2007"
+          },
           "4_3P2": 15315.943,
           "3_3D1": 20335.36,
           "3_3D2": 20349.26,
           "3_3D3": 20371.0,
           "3_1D2": 21849.634,
-          "4_1P1": 23652.304,
+          "4_1P1": {
+            "value": 23652.30859176584,
+            "uncertainty": 1.1674743331935322e-05,
+            "source": "E. J. Salumbides, V. Maslinskas, I. M. Dildar, A. L. Wolf, E.-J. van Duijn, K. S. E. Eikema, W. Ubachs, Phys. Rev. A 83, 012502 (2011)",
+            "row": "ca40.transition_frequency.1s0-1p1.salumbides2011"
+          },
           "5_3S1": 31539.495,
           "5_1S0": 33317.264
         },
@@ -4992,10 +5123,11 @@
         "source": "NIST / Steck"
       },
       "Ip_cm": {
-        "value": 45932.2002,
-        "unit": "cm^-1",
-        "uncertainty": 0.0001,
-        "source": "Vaillant, Jones & Potvliege, JPB 57 (2024) [arXiv:2403.08742]"
+        "value": 45932.20023567104,
+        "uncertainty": 0.00033356409519815205,
+        "source": "Couturier et al., Measurement of the strontium triplet Rydberg series by depletion spectroscopy of ultracold atoms, PRA 99, 022503 (2019)",
+        "row": "sr88.ionization_energy.couturier2019",
+        "unit": "cm^-1"
       },
       "R_mu_cm": {
         "value": 109736.6308596918,
@@ -5025,9 +5157,24 @@
         "energy_scale": "e_ip",
         "low_n_levels_cm": {
           "5_1S0": 0.0,
-          "5_3P0": 14317.507,
-          "5_3P1": 14504.334,
-          "5_3P2": 14898.545,
+          "5_3P0": {
+            "value": 14317.507160837482,
+            "uncertainty": 3.0020768567833684e-12,
+            "source": "[37] BIPM, Recommended value of the frequency of the 1S0-3P0 transition of 88Sr (CIPM 2021)",
+            "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p0"
+          },
+          "5_3P1": {
+            "value": 14504.338241524409,
+            "uncertainty": 3.0020768567833684e-07,
+            "source": "[34] Courtillot et al., Eur. Phys. J. D 33, 161 (2005); [112] Ferrari et al., Phys. Rev. Lett. 91, 243002 (2003)",
+            "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p1"
+          },
+          "5_3P2": {
+            "value": 14898.548338530918,
+            "uncertainty": 6.671281903963042e-08,
+            "source": "[39] Trautmann et al., Phys. Rev. Research 5, 013219 (2023)",
+            "row": "sr88.transition_frequency.5s2_1s0-5s5p_3p2"
+          },
           "4_3D1": 18159.04,
           "4_3D2": 18218.784,
           "4_3D3": 18319.261,
@@ -6075,10 +6222,11 @@
         "source": "NIST / Steck"
       },
       "Ip_cm": {
-        "value": 50443.07,
-        "unit": "cm^-1",
-        "uncertainty": 0.001,
-        "source": "Peper et al., PRX 15, 011009 (2025) [arXiv:2406.01482]; Kuroda et al. [arXiv:2507.11487]"
+        "value": 50443.0676,
+        "uncertainty": 0.0012,
+        "source": "refs [21-29] of the data sheet (Kaja 2020, Lehec 2018, Chhetri, Aymar 1984, Camus 1980, Camus and Tomkins 1969, ...)",
+        "row": "yb171.ionization_energy.6s2_1s0.kroeze2025",
+        "unit": "cm^-1"
       },
       "R_mu_cm": {
         "value": 109736.963505493,
@@ -6113,7 +6261,12 @@
         "energy_scale": "eps_rmu",
         "low_n_levels_cm": {
           "6_1S0": 0.0,
-          "6_3P0": 17288.439,
+          "6_3P0": {
+            "value": 17288.488177740062,
+            "uncertainty": 4.66989733277413e-12,
+            "source": "Goti et al., Metrologia (2023), doi:10.1088/1681-7575/accbc5",
+            "row": "yb171.transition_frequency.6s2_1s0-6s6p_3p0.goti2023"
+          },
           "6_3P1": 17992.007,
           "6_3P2": 19710.388,
           "5_3D1": 24489.102,
@@ -8381,13 +8534,23 @@
         "energy_scale": "eps_rmu",
         "low_n_levels_cm": {
           "6_1S0": 0.0,
-          "6_3P0": 17288.439,
+          "6_3P0": {
+            "value": 17288.427759887738,
+            "uncertainty": 3.002076856783369e-11,
+            "source": "Poli et al., Phys. Rev. A 77, 050501(R) (2008)",
+            "row": "yb174.transition_frequency.6s2_1s0-6s6p_3p0.poli2008.ono2022"
+          },
           "6_3P1": 17992.007,
           "6_3P2": 19710.388,
           "5_3D1": 24489.102,
           "5_3D2": 24751.948,
           "5_3D3": 25270.902,
-          "6_1P1": 25068.222,
+          "6_1P1": {
+            "value": 25068.22681609956,
+            "uncertainty": 1.1007615141539018e-05,
+            "source": "Kleinert et al., Phys. Rev. A 94, 052511 (2016)",
+            "row": "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016"
+          },
           "5_1D2": 27677.665,
           "7_3S1": 32694.692,
           "7_1S0": 34350.65
@@ -9128,7 +9291,7 @@
         "convention": "iterative_n_star",
         "series_meta": {
           "D3/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0002,
             "n_min": 5,
@@ -9137,7 +9300,7 @@
             "threshold_unc_cm": 0.05
           },
           "D5/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0002,
             "n_min": 5,
@@ -9146,7 +9309,7 @@
             "threshold_unc_cm": 0.05
           },
           "F5/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 5,
@@ -9155,7 +9318,7 @@
             "threshold_unc_cm": 0.05
           },
           "F7/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 5,
@@ -9164,7 +9327,7 @@
             "threshold_unc_cm": 0.05
           },
           "P1/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0002,
             "n_min": 6,
@@ -9173,7 +9336,7 @@
             "threshold_unc_cm": 0.05
           },
           "P3/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0002,
             "n_min": 6,
@@ -9182,7 +9345,7 @@
             "threshold_unc_cm": 0.05
           },
           "S1/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0002,
             "n_min": 6,
@@ -9226,10 +9389,12 @@
             146882.84,
             "NIST ASD Be II"
           ],
-          "2P1/2": [
-            114954.1,
-            "NIST ASD Be II"
-          ],
+          "2P1/2": {
+            "value": 114954.09970860815,
+            "uncertainty": 0.050000003169224365,
+            "source": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
+            "row": "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016"
+          },
           "2P3/2": [
             114947.52,
             "NIST ASD Be II"
@@ -9292,7 +9457,7 @@
         "convention": "iterative_n_star",
         "series_meta": {
           "D3/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0002,
             "n_min": 6,
@@ -9301,7 +9466,7 @@
             "threshold_unc_cm": 0.05
           },
           "D5/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0002,
             "n_min": 6,
@@ -9310,7 +9475,7 @@
             "threshold_unc_cm": 0.05
           },
           "F5/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 5,
@@ -9319,7 +9484,7 @@
             "threshold_unc_cm": 0.05
           },
           "F7/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 5,
@@ -9328,7 +9493,7 @@
             "threshold_unc_cm": 0.05
           },
           "P1/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0002,
             "n_min": 7,
@@ -9337,7 +9502,7 @@
             "threshold_unc_cm": 0.05
           },
           "P3/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0002,
             "n_min": 7,
@@ -9346,7 +9511,7 @@
             "threshold_unc_cm": 0.05
           },
           "S1/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0002,
             "n_min": 7,
@@ -9394,10 +9559,12 @@
             85598.33,
             "NIST ASD Mg II"
           ],
-          "3P3/2": [
-            85506.76,
-            "NIST ASD Mg II"
-          ],
+          "3P3/2": {
+            "value": 85506.80260328337,
+            "uncertainty": 0.05000000028483842,
+            "source": "Herrmann et al., Phys. Rev. Lett. 102, 013006 (2009)",
+            "row": "mg24+.transition_frequency.3s1_2-3p3_2.herrmann2009"
+          },
           "3D3/2": [
             49776.58,
             "NIST ASD Mg II"
@@ -9558,10 +9725,12 @@
             95751.87,
             "NIST ASD Ca II"
           ],
-          "4P1/2": [
-            70560.36,
-            "NIST ASD Ca II"
-          ],
+          "4P1/2": {
+            "value": 70560.35013194515,
+            "uncertainty": 0.05000003215557628,
+            "source": "Wolf et al., Phys. Rev. A 78, 032511 (2008)",
+            "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008"
+          },
           "4P3/2": [
             70337.47,
             "NIST ASD Ca II"
@@ -9570,10 +9739,12 @@
             82101.68,
             "NIST ASD Ca II"
           ],
-          "3D5/2": [
-            82040.99,
-            "NIST ASD Ca II"
-          ]
+          "3D5/2": {
+            "value": 82040.98038928137,
+            "uncertainty": 0.05,
+            "source": "Zhang et al., Metrologia 60, 035004 (2023)",
+            "row": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.zhang2023"
+          }
         }
       }
     },
@@ -9624,7 +9795,7 @@
         "convention": "iterative_n_star",
         "series_meta": {
           "D3/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 8,
@@ -9633,7 +9804,7 @@
             "threshold_unc_cm": 0.05
           },
           "D5/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 8,
@@ -9642,7 +9813,7 @@
             "threshold_unc_cm": 0.05
           },
           "F5/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 7,
@@ -9651,7 +9822,7 @@
             "threshold_unc_cm": 0.05
           },
           "F7/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 7,
@@ -9660,7 +9831,7 @@
             "threshold_unc_cm": 0.05
           },
           "P1/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 9,
@@ -9669,7 +9840,7 @@
             "threshold_unc_cm": 0.05
           },
           "P3/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 9,
@@ -9678,7 +9849,7 @@
             "threshold_unc_cm": 0.05
           },
           "S1/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0003,
             "n_min": 9,
@@ -9722,10 +9893,12 @@
             88965.18,
             "NIST ASD Sr II"
           ],
-          "5P1/2": [
-            65249.99,
-            "NIST ASD Sr II"
-          ],
+          "5P1/2": {
+            "value": 65250.01241229504,
+            "uncertainty": 0.05000000400554004,
+            "source": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+            "row": "sr88+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026"
+          },
           "5P3/2": [
             64448.53,
             "NIST ASD Sr II"
@@ -9734,10 +9907,12 @@
             74409.28,
             "NIST ASD Sr II"
           ],
-          "4D5/2": [
-            74128.94,
-            "NIST ASD Sr II"
-          ]
+          "4D5/2": {
+            "value": 74128.94805931904,
+            "uncertainty": 0.05,
+            "source": "Lindvall, Fordell, Hanhijarvi, Dolezal, Rahm, Weyers, Wallin, Phys. Rev. Applied (2025), DOI 10.1103/czlf-bfvp",
+            "row": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_tai"
+          }
         }
       }
     },
@@ -9788,7 +9963,7 @@
         "convention": "iterative_n_star",
         "series_meta": {
           "D3/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 9,
@@ -9797,7 +9972,7 @@
             "threshold_unc_cm": 0.05
           },
           "D5/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 9,
@@ -9806,7 +9981,7 @@
             "threshold_unc_cm": 0.05
           },
           "F5/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.001,
             "n_min": 8,
@@ -9815,7 +9990,7 @@
             "threshold_unc_cm": 0.05
           },
           "F7/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.001,
             "n_min": 8,
@@ -9824,7 +9999,7 @@
             "threshold_unc_cm": 0.05
           },
           "P1/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 10,
@@ -9833,7 +10008,7 @@
             "threshold_unc_cm": 0.05
           },
           "P3/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 10,
@@ -9842,7 +10017,7 @@
             "threshold_unc_cm": 0.05
           },
           "S1/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 10,
@@ -9952,7 +10127,7 @@
         "convention": "iterative_n_star",
         "series_meta": {
           "D3/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.001,
             "n_min": 9,
@@ -9961,7 +10136,7 @@
             "threshold_unc_cm": 0.05
           },
           "D5/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.001,
             "n_min": 9,
@@ -9970,7 +10145,7 @@
             "threshold_unc_cm": 0.05
           },
           "F5/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.001,
             "n_min": 8,
@@ -9979,7 +10154,7 @@
             "threshold_unc_cm": 0.05
           },
           "F7/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.001,
             "n_min": 8,
@@ -9988,7 +10163,7 @@
             "threshold_unc_cm": 0.05
           },
           "P1/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.001,
             "n_min": 10,
@@ -9997,7 +10172,7 @@
             "threshold_unc_cm": 0.05
           },
           "P3/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.001,
             "n_min": 10,
@@ -10006,7 +10181,7 @@
             "threshold_unc_cm": 0.05
           },
           "S1/2": {
-            "source": "measured",
+            "source": "computed",
             "convention": "iterative_n_star",
             "sigma_mu": 0.0005,
             "n_min": 10,

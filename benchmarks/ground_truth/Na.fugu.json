@@ -2841,8 +2841,8 @@
   {
    "id": "na23.transition_frequency.3s1_2-3p1_2.mashburn2026",
    "row": "na23.transition_frequency.3s1_2-3p1_2.mashburn2026",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "23Na",
@@ -2852,8 +2852,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "na23.transition_frequency.3s1_2-3p1_2.steck",
@@ -2892,8 +2893,8 @@
   {
    "id": "na23.transition_frequency.3s1_2-3p3_2.mashburn2026",
    "row": "na23.transition_frequency.3s1_2-3p3_2.mashburn2026",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "23Na",
@@ -2903,8 +2904,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "na23.transition_frequency.3s1_2-3p3_2.steck",

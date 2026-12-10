@@ -45,7 +45,7 @@
     "convention": "iterative_n_star",
     "series_meta": {
       "D3/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0002,
         "n_min": 6,
@@ -54,7 +54,7 @@
         "threshold_unc_cm": 0.05
       },
       "D5/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0002,
         "n_min": 6,
@@ -63,7 +63,7 @@
         "threshold_unc_cm": 0.05
       },
       "F5/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0005,
         "n_min": 5,
@@ -72,7 +72,7 @@
         "threshold_unc_cm": 0.05
       },
       "F7/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0005,
         "n_min": 5,
@@ -81,7 +81,7 @@
         "threshold_unc_cm": 0.05
       },
       "P1/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0002,
         "n_min": 7,
@@ -90,7 +90,7 @@
         "threshold_unc_cm": 0.05
       },
       "P3/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0002,
         "n_min": 7,
@@ -99,7 +99,7 @@
         "threshold_unc_cm": 0.05
       },
       "S1/2": {
-        "source": "measured",
+        "source": "computed",
         "convention": "iterative_n_star",
         "sigma_mu": 0.0002,
         "n_min": 7,
@@ -147,10 +147,12 @@
         85598.33,
         "NIST ASD Mg II"
       ],
-      "3P3/2": [
-        85506.76,
-        "NIST ASD Mg II"
-      ],
+      "3P3/2": {
+        "value": 85506.80260328337,
+        "uncertainty": 0.05000000028483842,
+        "source": "Herrmann et al., Phys. Rev. Lett. 102, 013006 (2009)",
+        "row": "mg24+.transition_frequency.3s1_2-3p3_2.herrmann2009"
+      },
       "3D3/2": [
         49776.58,
         "NIST ASD Mg II"

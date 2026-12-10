@@ -1,4 +1,14 @@
-18 judged: 9 pass, 9 fail, 0 no answer. 10 shown for information. 9 not yet mapped.
+17 judged: 9 pass, 8 fail, 0 no answer. 11 shown for information. 9 not yet mapped.
+
+## catalog_input
+
+Shown for information because this row is the source of a catalog number.
+
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957199553.28 MHz | 0.533700 | 9.57200e8 | -5.96046e-7 | 1.11682e-6 | info | n/a | n/a |
 
 ## hyperfine_constant
 
@@ -32,21 +42,20 @@ N = 8, median r = 0.994710, within 1: 4, within 3: 8, within 10: 8.
 
 ## transition_frequency
 
-N = 2, median r = 54.8171, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 93.2659, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| be10+.transition_frequency.2p_1_2-2p_3_2.krieger2016 | 197065.3 MHz | 0.900000 | 197265 | 200.145 | 222.384 | info |  |  |
-| be10+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957216876.85 MHz | 0.782300 | 9.57217e8 | -8.51630 | 10.8862 | info |  |  |
+| be10+.transition_frequency.2p_1_2-2p_3_2.krieger2016 | 197065.3 MHz | 0.900000 | 197257 | 191.410 | 212.677 | info |  |  |
+| be10+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957216876.85 MHz | 0.782300 | 9.57217e8 | 0.219406 | 0.280463 | info |  |  |
 | be10+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957413942.74 MHz | 0.801600 | 9.57414e8 | 191.039 | 238.322 | info |  |  |
-| be11+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957231118.11 MHz | 0.529500 | 9.57231e8 | -8.58179 | 16.2073 | info |  |  |
+| be11+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957231118.11 MHz | 0.529500 | 9.57231e8 | 0.153919 | 0.290687 | info |  |  |
 | be11+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957428185.2 MHz | 2.19300 | 9.57428e8 | 191.493 | 87.3203 | info |  |  |
-| be12+.transition_frequency.2p_1_2-2p_3_2.krieger2016 | 197068.7 MHz | 0.900000 | 197269 | 199.882 | 222.091 | info |  |  |
-| be12+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957242944.86 MHz | 0.693500 | 9.57243e8 | -8.68084 | 12.5174 | info |  |  |
+| be12+.transition_frequency.2p_1_2-2p_3_2.krieger2016 | 197068.7 MHz | 0.900000 | 197260 | 191.147 | 212.385 | info |  |  |
+| be12+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957242944.86 MHz | 0.693500 | 9.57243e8 | 0.0548644 | 0.0791123 | info |  |  |
 | be12+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957440013.6 MHz | 0.644000 | 9.57440e8 | 191.161 | 296.835 | info |  |  |
-| be7+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957150316.2 MHz | 1.20400 | 9.57150e8 | -8.29971 | 6.89344 | info |  |  |
+| be7+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957150316.2 MHz | 1.20400 | 9.57150e8 | 0.436001 | 0.362127 | info |  |  |
 | be7+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957347374.5 MHz | 1.42100 | 9.57348e8 | 191.049 | 134.447 | info |  |  |
-| be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957199553.28 MHz | 0.533700 | 9.57200e8 | -8.73571 | 16.3682 | fail | n/a | n/a |
 | be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957396616.6 MHz | 2.05200 | 9.57397e8 | 191.382 | 93.2659 | fail | n/a | n/a |
 
 ## Coverage

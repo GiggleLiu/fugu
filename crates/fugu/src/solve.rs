@@ -353,6 +353,7 @@ fn build_atom_data_from_problem(
                                 convention: RitzConvention::IterativeNStar,
                                 sigma_mu: Some(rms_mu),
                                 n_min: Some(n_min),
+                                n_max: None,
                                 threshold_cm: Some(atom.ip_cm.value),
                                 threshold_unc_cm: atom.ip_cm.uncertainty,
                                 citation: Some(

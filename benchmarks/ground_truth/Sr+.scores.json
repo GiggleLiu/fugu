@@ -12,11 +12,11 @@
       "status": "pass",
       "reference": 8.7,
       "s_ref": 1.5,
-      "calc": 8.089322185194668,
+      "calc": 8.089341326765082,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.610678,
-      "r": 0.407119
+      "absolute_miss": 0.610659,
+      "r": 0.407106
     },
     {
       "id": "sr+.decay_rate.5p_2p3_2-5s_2s1_2.gallagher1967",
@@ -29,7 +29,7 @@
       "status": "pass",
       "reference": 1.43,
       "s_ref": 0.06,
-      "calc": 1.4090898820218232,
+      "calc": 1.4090898670792782,
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0209101,
@@ -46,11 +46,11 @@
       "status": "pass",
       "reference": 7.47,
       "s_ref": 0.07,
-      "calc": 7.3935794978194735,
-      "s_calc": 0.0443615,
-      "pull": -0.922139,
-      "absolute_miss": 0.0764205,
-      "r": 1.09172
+      "calc": 7.393602500725352,
+      "s_calc": 0.0443616,
+      "pull": -0.921861,
+      "absolute_miss": 0.0763975,
+      "r": 1.09139
     },
     {
       "id": "sr+.lifetime.5p_2p3_2.kuske1978",
@@ -63,11 +63,11 @@
       "status": "pass",
       "reference": 6.69,
       "s_ref": 0.07,
-      "calc": 6.668567882405868,
+      "calc": 6.66856710335981,
       "s_calc": 0.0400114,
-      "pull": -0.265814,
-      "absolute_miss": 0.0214321,
-      "r": 0.306173
+      "pull": -0.265824,
+      "absolute_miss": 0.0214329,
+      "r": 0.306184
     },
     {
       "id": "sr84+.isotope_shift.4d_2d3_2-5p_2p1_2.palmes2026",
@@ -233,11 +233,11 @@
       "status": "info",
       "reference": 274589968.8,
       "s_ref": 1.5,
-      "calc": 274589431.38826746,
+      "calc": 274588759.48456544,
       "s_calc": 2119.85,
-      "pull": -0.253514,
-      "absolute_miss": 537.412,
-      "r": 358.274
+      "pull": -0.570471,
+      "absolute_miss": 1209.32,
+      "r": 806.21
     },
     {
       "id": "sr84+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
@@ -267,11 +267,11 @@
       "status": "info",
       "reference": 290211603.0,
       "s_ref": 1.5,
-      "calc": 290212212.96938866,
+      "calc": 290212454.581695,
       "s_calc": 2119.85,
-      "pull": 0.287741,
-      "absolute_miss": 609.969,
-      "r": 406.646
+      "pull": 0.401717,
+      "absolute_miss": 851.582,
+      "r": 567.721
     },
     {
       "id": "sr84+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026",
@@ -301,11 +301,11 @@
       "status": "info",
       "reference": 444777846.5,
       "s_ref": 1.7,
-      "calc": 444778088.5298053,
+      "calc": 444777846.9174988,
       "s_calc": 2119.85,
-      "pull": 0.114173,
-      "absolute_miss": 242.03,
-      "r": 142.37
+      "pull": 0.000196947,
+      "absolute_miss": 0.417499,
+      "r": 0.245588
     },
     {
       "id": "sr84+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
@@ -318,11 +318,11 @@
       "status": "info",
       "reference": 710962462.8,
       "s_ref": 0.6,
-      "calc": 710963134.5339276,
+      "calc": 710962462.6302255,
       "s_calc": 2119.85,
-      "pull": 0.316878,
-      "absolute_miss": 671.734,
-      "r": 1119.56
+      "pull": -0.0000800878,
+      "absolute_miss": 0.169774,
+      "r": 0.282957
     },
     {
       "id": "sr84+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
@@ -556,11 +556,11 @@
       "status": "info",
       "reference": 274589543.8,
       "s_ref": 1.0,
-      "calc": 274589006.6783997,
+      "calc": 274588334.77469766,
       "s_calc": 2119.85,
-      "pull": -0.253377,
-      "absolute_miss": 537.122,
-      "r": 537.122
+      "pull": -0.570334,
+      "absolute_miss": 1209.03,
+      "r": 1209.03
     },
     {
       "id": "sr86+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
@@ -590,11 +590,11 @@
       "status": "info",
       "reference": 290211179.3,
       "s_ref": 0.6,
-      "calc": 290211790.0322679,
+      "calc": 290212031.6445743,
       "s_calc": 2119.85,
-      "pull": 0.288101,
-      "absolute_miss": 610.732,
-      "r": 1017.89
+      "pull": 0.402077,
+      "absolute_miss": 852.345,
+      "r": 1420.57
     },
     {
       "id": "sr86+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026",
@@ -624,11 +624,11 @@
       "status": "info",
       "reference": 444778473814.0,
       "s_ref": 4.0,
-      "calc": 444778715426.7787,
+      "calc": 444778473814.47235,
       "s_calc": 2119850.0,
-      "pull": 0.113976,
-      "absolute_miss": 241613.0,
-      "r": 60403.2
+      "pull": 2.22823e-7,
+      "absolute_miss": 0.472351,
+      "r": 0.118088
     },
     {
       "id": "sr86+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026",
@@ -641,11 +641,11 @@
       "status": "info",
       "reference": 444778474.2,
       "s_ref": 0.9,
-      "calc": 444778715.42677873,
+      "calc": 444778473.8144723,
       "s_calc": 2119.85,
-      "pull": 0.113794,
-      "absolute_miss": 241.227,
-      "r": 268.03
+      "pull": -0.000181865,
+      "absolute_miss": 0.385528,
+      "r": 0.428364
     },
     {
       "id": "sr86+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
@@ -658,11 +658,11 @@
       "status": "info",
       "reference": 710962666.6,
       "s_ref": 0.6,
-      "calc": 710963338.7581251,
+      "calc": 710962666.8544232,
       "s_calc": 2119.85,
-      "pull": 0.317078,
-      "absolute_miss": 672.158,
-      "r": 1120.26
+      "pull": 0.000120019,
+      "absolute_miss": 0.254423,
+      "r": 0.424039
     },
     {
       "id": "sr86+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
@@ -998,11 +998,11 @@
       "status": "info",
       "reference": 274589334.9,
       "s_ref": 1.5,
-      "calc": 274588797.83883023,
+      "calc": 274588125.9351282,
       "s_calc": 2119.85,
-      "pull": -0.253348,
-      "absolute_miss": 537.061,
-      "r": 358.041
+      "pull": -0.570306,
+      "absolute_miss": 1208.96,
+      "r": 805.977
     },
     {
       "id": "sr87+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
@@ -1032,11 +1032,11 @@
       "status": "info",
       "reference": 290210970.0,
       "s_ref": 2.3,
-      "calc": 290211582.3712985,
+      "calc": 290211823.9836049,
       "s_calc": 2119.85,
-      "pull": 0.288874,
-      "absolute_miss": 612.371,
-      "r": 266.248
+      "pull": 0.40285,
+      "absolute_miss": 853.984,
+      "r": 371.297
     },
     {
       "id": "sr87+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2003",
@@ -1049,11 +1049,11 @@
       "status": "info",
       "reference": 444778796.11,
       "s_ref": 0.04,
-      "calc": 444779037.7194118,
+      "calc": 444778796.1071054,
       "s_calc": 2119.85,
-      "pull": 0.113975,
-      "absolute_miss": 241.609,
-      "r": 6040.24
+      "pull": -1.36549e-6,
+      "absolute_miss": 0.00289464,
+      "r": 0.072366
     },
     {
       "id": "sr87+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
@@ -1066,11 +1066,11 @@
       "status": "info",
       "reference": 710962781.1,
       "s_ref": 0.6,
-      "calc": 710963453.4434861,
+      "calc": 710962781.5397842,
       "s_calc": 2119.85,
-      "pull": 0.317165,
-      "absolute_miss": 672.343,
-      "r": 1120.57
+      "pull": 0.00020746,
+      "absolute_miss": 0.439784,
+      "r": 0.732974
     },
     {
       "id": "sr87+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
@@ -1100,10 +1100,10 @@
       "status": "info",
       "reference": 0.0547,
       "s_ref": null,
-      "calc": 0.05591074718919071,
+      "calc": 0.055910503190004124,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00121075,
+      "absolute_miss": 0.0012105,
       "r": null
     },
     {
@@ -1117,11 +1117,11 @@
       "status": "fail",
       "reference": 0.05502,
       "s_ref": 0.00008,
-      "calc": 0.05591074718919071,
+      "calc": 0.055910503190004124,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000890747,
-      "r": 11.1343
+      "absolute_miss": 0.000890503,
+      "r": 11.1313
     },
     {
       "id": "sr88+.branching_ratio.5p_2p1_2-5s_2s1_2.likforman2016",
@@ -1134,10 +1134,10 @@
       "status": "info",
       "reference": 0.9453,
       "s_ref": null,
-      "calc": 0.9440892528108094,
+      "calc": 0.9440894968099955,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00121075,
+      "absolute_miss": 0.0012105,
       "r": null
     },
     {
@@ -1151,11 +1151,11 @@
       "status": "fail",
       "reference": 0.94498,
       "s_ref": 0.00008,
-      "calc": 0.9440892528108094,
+      "calc": 0.9440894968099955,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000890747,
-      "r": 11.1343
+      "absolute_miss": 0.000890503,
+      "r": 11.1313
     },
     {
       "id": "sr88+.branching_ratio.5p_2p1_2-5s_2s1_2_ratio.zhang2016",
@@ -1168,11 +1168,11 @@
       "status": "fail",
       "reference": 17.175,
       "s_ref": 0.027,
-      "calc": 16.88564900798416,
+      "calc": 16.885727062795922,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.289351,
-      "r": 10.7167
+      "absolute_miss": 0.289273,
+      "r": 10.7138
     },
     {
       "id": "sr88+.branching_ratio.5p_2p1_2-ratio.likforman2016",
@@ -1185,10 +1185,10 @@
       "status": "info",
       "reference": 17.27,
       "s_ref": null,
-      "calc": 16.885649007984128,
+      "calc": 16.885727062796015,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.384351,
+      "absolute_miss": 0.384273,
       "r": null
     },
     {
@@ -1202,11 +1202,11 @@
       "status": "pass",
       "reference": 0.0063,
       "s_ref": 0.0003,
-      "calc": 0.006394652817996836,
+      "calc": 0.006394651212233179,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0000946528,
-      "r": 0.315509
+      "absolute_miss": 0.0000946512,
+      "r": 0.315504
     },
     {
       "id": "sr88+.branching_ratio.5p_2p3_2-4d_2d3_2_ratio.zhang2016",
@@ -1219,11 +1219,11 @@
       "status": "pass",
       "reference": 0.0063,
       "s_ref": 0.0004,
-      "calc": 0.006435807573029797,
+      "calc": 0.00643580594653086,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000135808,
-      "r": 0.339519
+      "absolute_miss": 0.000135806,
+      "r": 0.339515
     },
     {
       "id": "sr88+.branching_ratio.5p_2p3_2-4d_2d5_2_fraction.zhang2016",
@@ -1236,11 +1236,11 @@
       "status": "fail",
       "reference": 0.0531,
       "s_ref": 0.0002,
-      "calc": 0.053944194114622396,
+      "calc": 0.05394431545951463,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000844194,
-      "r": 4.22097
+      "absolute_miss": 0.000844315,
+      "r": 4.22158
     },
     {
       "id": "sr88+.branching_ratio.5p_2p3_2-4d_2d5_2_ratio.zhang2016",
@@ -1253,11 +1253,11 @@
       "status": "fail",
       "reference": 0.05609,
       "s_ref": 0.00021,
-      "calc": 0.05702009731248156,
+      "calc": 0.05702023289011393,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000930097,
-      "r": 4.42903
+      "absolute_miss": 0.000930233,
+      "r": 4.42968
     },
     {
       "id": "sr88+.branching_ratio.5p_2p3_2-5s_2s1_2_fraction.zhang2016",
@@ -1270,11 +1270,11 @@
       "status": "fail",
       "reference": 0.9406,
       "s_ref": 0.0002,
-      "calc": 0.9396611530673806,
+      "calc": 0.9396610333282522,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000938847,
-      "r": 4.69423
+      "absolute_miss": 0.000938967,
+      "r": 4.69483
     },
     {
       "id": "sr88+.branching_ratio.5p_2p3_2-5s_2s1_2_ratio.zhang2016",
@@ -1287,11 +1287,11 @@
       "status": "fail",
       "reference": 15.845,
       "s_ref": 0.071,
-      "calc": 15.573071094923375,
+      "calc": 15.57303820663911,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.271929,
-      "r": 3.82998
+      "absolute_miss": 0.271962,
+      "r": 3.83045
     },
     {
       "id": "sr88+.decay_rate.5p_2p3_2-4d_2d5_2.zhang2016",
@@ -1304,11 +1304,11 @@
       "status": "pass",
       "reference": 8.01,
       "s_ref": 0.089,
-      "calc": 8.089322185194668,
+      "calc": 8.089341326765082,
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0793222,
-      "r": 0.891261
+      "absolute_miss": 0.0793413,
+      "r": 0.891476
     },
     {
       "id": "sr88+.decay_rate.5p_2p3_2-5s_2s1_2.zhang2016",
@@ -1321,11 +1321,11 @@
       "status": "pass",
       "reference": 1.425,
       "s_ref": 0.015,
-      "calc": 1.4090898820218232,
+      "calc": 1.4090898670792782,
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0159101,
-      "r": 1.06067
+      "r": 1.06068
     },
     {
       "id": "sr88+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026",
@@ -1338,11 +1338,11 @@
       "status": "fail",
       "reference": 274589143.7,
       "s_ref": 1.1,
-      "calc": 274588606.26348233,
+      "calc": 274587934.35978025,
       "s_calc": 2119.85,
-      "pull": -0.253525,
-      "absolute_miss": 537.437,
-      "r": 488.579
+      "pull": -0.570483,
+      "absolute_miss": 1209.34,
+      "r": 1099.4
     },
     {
       "id": "sr88+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
@@ -1372,11 +1372,11 @@
       "status": "fail",
       "reference": 290210780.4,
       "s_ref": 0.6,
-      "calc": 290211390.83477825,
+      "calc": 290211632.44708467,
       "s_calc": 2119.85,
-      "pull": 0.287961,
-      "absolute_miss": 610.435,
-      "r": 1017.39
+      "pull": 0.401937,
+      "absolute_miss": 852.047,
+      "r": 1420.08
     },
     {
       "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026",
@@ -1406,11 +1406,11 @@
       "status": "info",
       "reference": 444779044095486.75,
       "s_ref": 0.24,
-      "calc": 444779285707791.5,
+      "calc": 444779044095485.1,
       "s_calc": 2119850000.0,
-      "pull": 0.113976,
-      "absolute_miss": 241612000.0,
-      "r": 1006720000.0
+      "pull": -7.66563e-10,
+      "absolute_miss": 1.625,
+      "r": 6.77083
     },
     {
       "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2005",
@@ -1420,14 +1420,14 @@
       "quantity": "transition_frequency",
       "unit": "Hz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 444779044095484.0,
       "s_ref": 15.0,
-      "calc": 444779285707791.5,
+      "calc": 444779044095485.1,
       "s_calc": 2119850000.0,
-      "pull": 0.113976,
-      "absolute_miss": 241612000.0,
-      "r": 16107500.0
+      "pull": 5.30697e-10,
+      "absolute_miss": 1.125,
+      "r": 0.075
     },
     {
       "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2017",
@@ -1437,14 +1437,14 @@
       "quantity": "transition_frequency",
       "unit": "Hz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 444779044095485.25,
       "s_ref": 0.75,
-      "calc": 444779285707791.5,
+      "calc": 444779044095485.1,
       "s_calc": 2119850000.0,
-      "pull": 0.113976,
-      "absolute_miss": 241612000.0,
-      "r": 322150000.0
+      "pull": -5.89664e-11,
+      "absolute_miss": 0.125,
+      "r": 0.166667
     },
     {
       "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.jian2023",
@@ -1454,14 +1454,14 @@
       "quantity": "transition_frequency",
       "unit": "MHz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 444779044.095485,
       "s_ref": 0.000019,
-      "calc": 444779285.7077915,
+      "calc": 444779044.09548515,
       "s_calc": 2119.85,
-      "pull": 0.113976,
-      "absolute_miss": 241.612,
-      "r": 12716400.0
+      "pull": 8.43521e-11,
+      "absolute_miss": 1.78814e-7,
+      "r": 0.00941126
     },
     {
       "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_cs",
@@ -1471,31 +1471,31 @@
       "quantity": "transition_frequency",
       "unit": "Hz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 444779044095485.5,
       "s_ref": 0.15,
-      "calc": 444779285707791.5,
+      "calc": 444779044095485.1,
       "s_calc": 2119850000.0,
-      "pull": 0.113976,
-      "absolute_miss": 241612000.0,
-      "r": 1610750000.0
+      "pull": -1.76899e-10,
+      "absolute_miss": 0.375,
+      "r": 2.5
     },
     {
       "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_tai",
       "row": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_tai",
-      "class": "transition_frequency",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "this row is the source of a catalog number",
       "quantity": "transition_frequency",
       "unit": "Hz",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 444779044095485.4,
       "s_ref": 0.044,
-      "calc": 444779285707791.5,
+      "calc": 444779044095485.1,
       "s_calc": 2119850000.0,
-      "pull": 0.113976,
-      "absolute_miss": 241612000.0,
-      "r": 5491190000.0
+      "pull": -1.17933e-10,
+      "absolute_miss": 0.25,
+      "r": 5.68182
     },
     {
       "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.madej2012",
@@ -1505,14 +1505,14 @@
       "quantity": "transition_frequency",
       "unit": "Hz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 444779044095485.5,
       "s_ref": 0.9,
-      "calc": 444779285707791.5,
+      "calc": 444779044095485.1,
       "s_calc": 2119850000.0,
-      "pull": 0.113976,
-      "absolute_miss": 241612000.0,
-      "r": 268458000.0
+      "pull": -1.76899e-10,
+      "absolute_miss": 0.375,
+      "r": 0.416667
     },
     {
       "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.margolis2004",
@@ -1522,14 +1522,14 @@
       "quantity": "transition_frequency",
       "unit": "Hz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 444779044095484.6,
       "s_ref": 1.5,
-      "calc": 444779285707791.5,
+      "calc": 444779044095485.1,
       "s_calc": 2119850000.0,
-      "pull": 0.113976,
-      "absolute_miss": 241612000.0,
-      "r": 161075000.0
+      "pull": 2.35865e-10,
+      "absolute_miss": 0.5,
+      "r": 0.333333
     },
     {
       "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026",
@@ -1539,14 +1539,14 @@
       "quantity": "transition_frequency",
       "unit": "MHz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 444779044.0,
       "s_ref": 0.8,
-      "calc": 444779285.7077915,
+      "calc": 444779044.09548515,
       "s_calc": 2119.85,
-      "pull": 0.114021,
-      "absolute_miss": 241.708,
-      "r": 302.135
+      "pull": 0.0000450433,
+      "absolute_miss": 0.0954852,
+      "r": 0.119356
     },
     {
       "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.steinel2023",
@@ -1556,31 +1556,31 @@
       "quantity": "transition_frequency",
       "unit": "Hz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 444779044095485.25,
       "s_ref": 0.059,
-      "calc": 444779285707791.5,
+      "calc": 444779044095485.1,
       "s_calc": 2119850000.0,
-      "pull": 0.113976,
-      "absolute_miss": 241612000.0,
-      "r": 4095120000.0
+      "pull": -5.89664e-11,
+      "absolute_miss": 0.125,
+      "r": 2.11864
     },
     {
       "id": "sr88+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
       "row": "sr88+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
-      "class": "transition_frequency",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "this row is the source of a catalog number",
       "quantity": "transition_frequency",
       "unit": "MHz",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 710962838.3,
       "s_ref": 0.6,
-      "calc": 710963510.2037017,
+      "calc": 710962838.2999998,
       "s_calc": 2119.85,
-      "pull": 0.316958,
-      "absolute_miss": 671.904,
-      "r": 1119.84
+      "pull": -5.62347e-11,
+      "absolute_miss": 1.19209e-7,
+      "r": 1.98682e-7
     },
     {
       "id": "sr88+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",

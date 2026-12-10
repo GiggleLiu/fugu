@@ -68,7 +68,6 @@
   "k39.level_energy.4p1_2.banerjee2002": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.4p1_2.falke2006": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.4p3_2.banerjee2002": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
-  "k39.level_energy.4p3_2.falke2006": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.4p_fs.banerjee2002": "Need the full interval between hyperfine centres of gravity",
   "k39.level_energy.50d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.50s1_2.chen2020": "State '50S' needs an unambiguous fine-structure J and no resolved F",
@@ -86,9 +85,7 @@
   "k39.level_energy.56s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.58d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.58s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
-  "k39.level_energy.5p1_2.johansson1972": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.5p1_2.nist_via_zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
-  "k39.level_energy.5p3_2.johansson1972": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.60d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.61s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.62d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
@@ -1139,8 +1136,8 @@
   {
    "id": "k39.ionization_energy.4s1_2.peper2019",
    "row": "k39.ionization_energy.4s1_2.peper2019",
-   "class": "ionization_energy",
-   "basis": "embedded catalog input",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "atom",
     "show",
@@ -1149,8 +1146,9 @@
    "value": "Ip_cm.value",
    "sigma": "Ip_cm.uncertainty",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "k39.level_energy.100p1_2.peper2019",
@@ -1976,8 +1974,8 @@
   {
    "id": "k39.transition_frequency.4s1_2-4p1_2.tiecke",
    "row": "k39.transition_frequency.4s1_2-4p1_2.tiecke",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "39K",
@@ -1987,8 +1985,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "k39.transition_frequency.4s1_2-4p3_2.tiecke",
@@ -2206,8 +2205,8 @@
   {
    "id": "k40.transition_frequency.4s1_2-4p1_2.tiecke",
    "row": "k40.transition_frequency.4s1_2-4p1_2.tiecke",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "40K",
@@ -2217,14 +2216,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "k40.transition_frequency.4s1_2-4p3_2.tiecke",
    "row": "k40.transition_frequency.4s1_2-4p3_2.tiecke",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "40K",
@@ -2234,8 +2234,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "k41.hyperfine_constant.10s1_2_a.otto2002",
@@ -2736,8 +2737,8 @@
   {
    "id": "k41.transition_frequency.4s1_2-4p1_2.tiecke",
    "row": "k41.transition_frequency.4s1_2-4p1_2.tiecke",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "41K",
@@ -2747,14 +2748,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "k41.transition_frequency.4s1_2-4p3_2.tiecke",
    "row": "k41.transition_frequency.4s1_2-4p3_2.tiecke",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "41K",
@@ -2764,8 +2766,81 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "k39.level_energy.4p3_2.falke2006",
+   "row": "k39.level_energy.4p3_2.falke2006",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "39K"
+   ],
+   "value": "Ip_cm.value",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "atom",
+     "show",
+     "39K"
+    ],
+    "value": "quantum_defects.low_n_anchors.4P3/2.0"
+   },
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "k39.level_energy.5p1_2.johansson1972",
+   "row": "k39.level_energy.5p1_2.johansson1972",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "39K"
+   ],
+   "value": "Ip_cm.value",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "atom",
+     "show",
+     "39K"
+    ],
+    "value": "quantum_defects.low_n_anchors.5P1/2.0"
+   },
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "k39.level_energy.5p3_2.johansson1972",
+   "row": "k39.level_energy.5p3_2.johansson1972",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "39K"
+   ],
+   "value": "Ip_cm.value",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "atom",
+     "show",
+     "39K"
+    ],
+    "value": "quantum_defects.low_n_anchors.5P3/2.0"
+   },
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
   }
  ]
 }

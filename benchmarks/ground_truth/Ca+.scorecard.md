@@ -1,28 +1,39 @@
-97 judged: 21 pass, 74 fail, 2 no answer. 10 shown for information. 46 not yet mapped.
+95 judged: 28 pass, 65 fail, 2 no answer. 12 shown for information. 46 not yet mapped.
 
 ## branching_ratio
 
-N = 8, median r = 5.24313, within 1: 1, within 3: 2, within 10: 6.
+N = 8, median r = 5.24303, within 1: 1, within 3: 2, within 10: 6.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca40+.branching_ratio.3d_2d5_2-4s_2s1_2.shao2017 | 0.9992 | 0.00800000 | 0.999999 | 0.000798631 | 0.0998289 | pass |  |  |
-| ca40+.branching_ratio.4p_2p1_2-3d_2d3_2.ramm2013 | 0.06435 | 7.00000e-5 | 0.0654836 | 0.00113361 | 16.1944 | fail |  |  |
-| ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.hettrich2015 | 0.93572 | 0.000250000 | 0.934516 | -0.00120361 | 4.81443 | fail |  |  |
-| ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.ramm2013 | 0.93565 | 7.00000e-5 | 0.934516 | -0.00113361 | 16.1944 | fail |  |  |
-| ca40+.branching_ratio.4p_2p3_2-3d_2d3_2.gerritsma2008 | 0.00661 | 4.00000e-5 | 0.00671491 | 0.000104908 | 2.62270 | pass |  |  |
-| ca40+.branching_ratio.4p_2p3_2-3d_2d5_2.gerritsma2008 | 0.0587 | 0.000200000 | 0.0598346 | 0.00113459 | 5.67296 | fail |  |  |
-| ca40+.branching_ratio.4p_2p3_2-4s_2s1_2.gerritsma2008 | 0.9347 | 0.000300000 | 0.933450 | -0.00124950 | 4.16500 | fail |  |  |
-| ca40+.branching_ratio.4p_2p3_2-s_over_d.gerritsma2008 | 14.31 | 0.0500000 | 14.0264 | -0.283591 | 5.67183 | fail |  |  |
+| ca40+.branching_ratio.3d_2d5_2-4s_2s1_2.shao2017 | 0.9992 | 0.00800000 | 0.999999 | 0.000798630 | 0.0998288 | pass |  |  |
+| ca40+.branching_ratio.4p_2p1_2-3d_2d3_2.ramm2013 | 0.06435 | 7.00000e-5 | 0.0654837 | 0.00113370 | 16.1957 | fail |  |  |
+| ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.hettrich2015 | 0.93572 | 0.000250000 | 0.934516 | -0.00120370 | 4.81481 | fail |  |  |
+| ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.ramm2013 | 0.93565 | 7.00000e-5 | 0.934516 | -0.00113370 | 16.1957 | fail |  |  |
+| ca40+.branching_ratio.4p_2p3_2-3d_2d3_2.gerritsma2008 | 0.00661 | 4.00000e-5 | 0.00671491 | 0.000104910 | 2.62276 | pass |  |  |
+| ca40+.branching_ratio.4p_2p3_2-3d_2d5_2.gerritsma2008 | 0.0587 | 0.000200000 | 0.0598345 | 0.00113446 | 5.67232 | fail |  |  |
+| ca40+.branching_ratio.4p_2p3_2-4s_2s1_2.gerritsma2008 | 0.9347 | 0.000300000 | 0.933451 | -0.00124937 | 4.16458 | fail |  |  |
+| ca40+.branching_ratio.4p_2p3_2-s_over_d.gerritsma2008 | 14.31 | 0.0500000 | 14.0264 | -0.283563 | 5.67125 | fail |  |  |
+
+## catalog_input
+
+Shown for information because this row is the source of a catalog number.
+
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.zhang2023 | 411042129776400.25 Hz | 0.130000 | 4.11042e14 | -0.250000 | 1.92308 | info | n/a | n/a |
+| ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008 | 755222766.2 MHz | 1.70000 | 7.55223e8 | -1.19209e-7 | 7.01231e-8 | info | n/a | n/a |
 
 ## decay_rate
 
-N = 3, median r = 12.1153, within 1: 0, within 3: 0, within 10: 1.
+N = 3, median r = 12.1148, within 1: 0, within 3: 0, within 10: 1.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca40+.decay_rate.4p_2p3_2-3d_2d3_2.gerritsma2008 | 0.955 x10^6 s^-1 | 0.00600000 | 1.00605 | 0.0510492 | 8.50819 | fail | n/a | n/a |
-| ca40+.decay_rate.4p_2p3_2-3d_2d5_2.gerritsma2008 | 8.48 x10^6 s^-1 | 0.0400000 | 8.96461 | 0.484611 | 12.1153 | fail | n/a | n/a |
+| ca40+.decay_rate.4p_2p3_2-3d_2d3_2.gerritsma2008 | 0.955 x10^6 s^-1 | 0.00600000 | 1.00605 | 0.0510493 | 8.50822 | fail | n/a | n/a |
+| ca40+.decay_rate.4p_2p3_2-3d_2d5_2.gerritsma2008 | 8.48 x10^6 s^-1 | 0.0400000 | 8.96459 | 0.484591 | 12.1148 | fail | n/a | n/a |
 | ca40+.decay_rate.4p_2p3_2-4s_2s1_2.gerritsma2008 | 135 x10^6 s^-1 | 0.400000 | 139.853 | 4.85256 | 12.1314 | fail | n/a | n/a |
 
 ## hyperfine_constant
@@ -132,55 +143,53 @@ N = 35, median r = 80.5815, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 1
 
 ## radiative_lifetime
 
-N = 2, median r = 1.20485, within 1: 1, within 3: 2, within 10: 2.
+N = 2, median r = 1.20503, within 1: 1, within 3: 2, within 10: 2.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca40+.lifetime.4p_2p1_2.hettrich2015 | 6.904 ns | 0.0260000 | 6.86334 | -0.0406557 | 1.56368 | pass | n/a | n/a |
-| ca40+.lifetime.4p_2p3_2.meir2020 | 6.639 ns | 0.0420000 | 6.67453 | 0.0355329 | 0.846021 | pass | n/a | n/a |
+| ca40+.lifetime.4p_2p1_2.hettrich2015 | 6.904 ns | 0.0260000 | 6.86334 | -0.0406645 | 1.56402 | pass | n/a | n/a |
+| ca40+.lifetime.4p_2p3_2.meir2020 | 6.639 ns | 0.0420000 | 6.67453 | 0.0355337 | 0.846042 | pass | n/a | n/a |
 
 ## reduced_e1
 
-N = 4, median r = 1.53035, within 1: 0, within 3: 4, within 10: 4.
+N = 4, median r = 1.53037, within 1: 0, within 3: 4, within 10: 4.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca40+.reduced_e1.3d_2d3_2-4p_2p3_2.meir2020 | 1.097 e a0 | 0.00500000 | 1.10449 | 0.00749085 | 1.49817 | pass | n/a | n/a |
-| ca40+.reduced_e1.3d_2d5_2-4p_2p3_2.meir2020 | 3.3 e a0 | 0.0120000 | 3.32267 | 0.0226734 | 1.88945 | pass | n/a | n/a |
-| ca40+.reduced_e1.4s_2s1_2-4p_2p1_2.hettrich2015 | 2.8928 e a0 | 0.00430000 | 2.89952 | 0.00671892 | 1.56254 | pass | n/a | n/a |
+| ca40+.reduced_e1.3d_2d3_2-4p_2p3_2.meir2020 | 1.097 e a0 | 0.00500000 | 1.10449 | 0.00749095 | 1.49819 | pass | n/a | n/a |
+| ca40+.reduced_e1.3d_2d5_2-4p_2p3_2.meir2020 | 3.3 e a0 | 0.0120000 | 3.32267 | 0.0226737 | 1.88947 | pass | n/a | n/a |
+| ca40+.reduced_e1.4s_2s1_2-4p_2p1_2.hettrich2015 | 2.8928 e a0 | 0.00430000 | 2.89952 | 0.00671893 | 1.56254 | pass | n/a | n/a |
 | ca40+.reduced_e1.4s_2s1_2-4p_2p3_2.meir2020 | 4.115 e a0 | 0.0130000 | 4.10121 | -0.0137892 | 1.06071 | pass | n/a | n/a |
 
 ## reduced_e2
 
-N = 1, median r = 3.59774, within 1: 0, within 3: 0, within 10: 1.
+N = 1, median r = 3.59776, within 1: 0, within 3: 0, within 10: 1.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca40+.reduced_e2.4s_2s1_2-3d_2d5_2.shao2017 | 9.737 e a0^2 | 0.0430000 | 9.89170 | 0.154703 | 3.59774 | fail | n/a | n/a |
+| ca40+.reduced_e2.4s_2s1_2-3d_2d5_2.shao2017 | 9.737 e a0^2 | 0.0430000 | 9.89170 | 0.154704 | 3.59776 | fail | n/a | n/a |
 
 ## transition_frequency
 
-N = 15, median r = 2.40102e8, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 0 (0.0%).
+N = 13, median r = 1.63043, within 1: 3 (23.1%), within 3: 7 (53.8%), within 10: 9 (69.2%).
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | ca40+.transition_frequency.3d_2d3_2-23p_2p1_2.mokhberi2019 | 2433043773 MHz | 12.0000 | 2.43304e9 | -4837.41 | 403.117 | fail | n/a | n/a |
-| ca40+.transition_frequency.3d_2d3_2-4p_2p1_2.gebert2015 | 346000234867 kHz | 96.0000 | 3.46000e11 | -165731 | 1726.36 | fail | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009 | 411042129776393.2 Hz | 1.00000 | 4.11042e14 | -2.88122e8 | 2.88122e8 | info | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.guevarabertsch2026 | 411042129776400.4 Hz | 0.600000 | 4.11042e14 | -2.88122e8 | 4.80203e8 | fail | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_june2011 | 411042129776392.7 Hz | 1.10000 | 4.11042e14 | -2.88122e8 | 2.61929e8 | info | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_may2011 | 411042129776393.3 Hz | 1.90000 | 4.11042e14 | -2.88122e8 | 1.51643e8 | info | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_mean | 411042129776393 Hz | 1.60000 | 4.11042e14 | -2.88122e8 | 1.80076e8 | info | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2016_a | 411042129776400.5 Hz | 1.20000 | 4.11042e14 | -2.88122e8 | 2.40102e8 | fail | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2016_b | 411042129776401.7 Hz | 1.10000 | 4.11042e14 | -2.88122e8 | 2.61929e8 | fail | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_a | 411042129776400.4 Hz | 0.230000 | 4.11042e14 | -2.88122e8 | 1.25270e9 | fail | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_b | 411042129776400.6 Hz | 0.500000 | 4.11042e14 | -2.88122e8 | 5.76244e8 | fail | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.matsubara2008 | 411042129776385 Hz | 18.0000 | 4.11042e14 | -2.88122e8 | 1.60068e7 | fail | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.matsubara2012 | 411042129776398.4 Hz | 1.20000 | 4.11042e14 | -2.88122e8 | 2.40102e8 | fail | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.sokolik2026 | 411042129776400.25 Hz | 0.0400000 | 4.11042e14 | -2.88122e8 | 7.20305e9 | fail | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.zhang2023 | 411042129776400.25 Hz | 0.130000 | 4.11042e14 | -2.88122e8 | 2.21632e9 | fail | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wan2014 | 755222765896 kHz | 88.0000 | 7.55222e11 | -295533 | 3358.33 | fail | n/a | n/a |
-| ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008 | 755222766.2 MHz | 1.70000 | 7.55222e8 | -295.837 | 174.022 | fail | n/a | n/a |
+| ca40+.transition_frequency.3d_2d3_2-4p_2p1_2.gebert2015 | 346000234867 kHz | 96.0000 | 3.46000e11 | 130106 | 1355.27 | fail | n/a | n/a |
+| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009 | 411042129776393.2 Hz | 1.00000 | 4.11042e14 | 6.81250 | 6.81250 | info | n/a | n/a |
+| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.guevarabertsch2026 | 411042129776400.4 Hz | 0.600000 | 4.11042e14 | -0.375000 | 0.625000 | pass | n/a | n/a |
+| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_june2011 | 411042129776392.7 Hz | 1.10000 | 4.11042e14 | 7.31250 | 6.64773 | info | n/a | n/a |
+| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_may2011 | 411042129776393.3 Hz | 1.90000 | 4.11042e14 | 6.68750 | 3.51974 | info | n/a | n/a |
+| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_mean | 411042129776393 Hz | 1.60000 | 4.11042e14 | 7.00000 | 4.37500 | info | n/a | n/a |
+| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2016_a | 411042129776400.5 Hz | 1.20000 | 4.11042e14 | -0.500000 | 0.416667 | pass | n/a | n/a |
+| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2016_b | 411042129776401.7 Hz | 1.10000 | 4.11042e14 | -1.68750 | 1.53409 | pass | n/a | n/a |
+| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_a | 411042129776400.4 Hz | 0.230000 | 4.11042e14 | -0.375000 | 1.63043 | pass | n/a | n/a |
+| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_b | 411042129776400.6 Hz | 0.500000 | 4.11042e14 | -0.625000 | 1.25000 | pass | n/a | n/a |
+| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.matsubara2008 | 411042129776385 Hz | 18.0000 | 4.11042e14 | 15.0000 | 0.833333 | pass | n/a | n/a |
+| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.matsubara2012 | 411042129776398.4 Hz | 1.20000 | 4.11042e14 | 1.62500 | 1.35417 | pass | n/a | n/a |
+| ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.sokolik2026 | 411042129776400.25 Hz | 0.0400000 | 4.11042e14 | -0.250000 | 6.25000 | fail | n/a | n/a |
+| ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wan2014 | 755222765896 kHz | 88.0000 | 7.55223e11 | 304.000 | 3.45455 | fail | n/a | n/a |
 | ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.shi2017 | 761905012606 kHz | 91.0000 | 7.61905e11 | -468146 | 5144.47 | fail | n/a | n/a |
 | ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.wolf2009 | 761905012.7 MHz | 0.500000 | 7.61905e8 | -468.240 | 936.481 | fail | n/a | n/a |
 

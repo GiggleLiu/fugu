@@ -63,8 +63,9 @@
         "sigma_mu": 1e-06,
         "n_min": 19,
         "threshold_cm": 33690.80484,
-        "citation": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221]; Li et al., PRA 67, 052502 (2003); Han et al., PRA 74, 054502 (2006)",
-        "threshold_unc_cm": 1e-05
+        "citation": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+        "threshold_unc_cm": 1e-05,
+        "n_max": 57
       },
       "D5/2": {
         "source": "measured",
@@ -72,8 +73,9 @@
         "sigma_mu": 1e-06,
         "n_min": 19,
         "threshold_cm": 33690.80484,
-        "citation": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221]; Li et al., PRA 67, 052502 (2003); Han et al., PRA 74, 054502 (2006)",
-        "threshold_unc_cm": 1e-05
+        "citation": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+        "threshold_unc_cm": 1e-05,
+        "n_max": 57
       },
       "F5/2": {
         "source": "measured",
@@ -117,15 +119,25 @@
         "sigma_mu": 1e-06,
         "n_min": 19,
         "threshold_cm": 33690.80484,
-        "citation": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221]; Li et al., PRA 67, 052502 (2003); Han et al., PRA 74, 054502 (2006)",
-        "threshold_unc_cm": 1e-05
+        "citation": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+        "threshold_unc_cm": 1e-05,
+        "n_max": 65
       }
     },
     "series": {
       "S1/2": [
-        3.1311807,
-        0.1787,
-        0.0
+        {
+          "value": 3.1311807,
+          "uncertainty": 8e-07,
+          "source": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+          "row": "rb87.quantum_defect.ns1_2.delta0.mack2011"
+        },
+        {
+          "value": 0.1787,
+          "uncertainty": 0.0002,
+          "source": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+          "row": "rb87.quantum_defect.ns1_2.delta2.mack2011"
+        }
       ],
       "P1/2": [
         2.6548849,
@@ -138,14 +150,32 @@
         0.0
       ],
       "D3/2": [
-        1.3480948,
-        -0.6054,
-        0.0
+        {
+          "value": 1.3480948,
+          "uncertainty": 1.1e-06,
+          "source": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+          "row": "rb87.quantum_defect.nd3_2.delta0.mack2011"
+        },
+        {
+          "value": -0.6054,
+          "uncertainty": 0.0004,
+          "source": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+          "row": "rb87.quantum_defect.nd3_2.delta2.mack2011"
+        }
       ],
       "D5/2": [
-        1.3464622,
-        -0.594,
-        0.0
+        {
+          "value": 1.3464622,
+          "uncertainty": 1.1e-06,
+          "source": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+          "row": "rb87.quantum_defect.nd5_2.delta0.mack2011"
+        },
+        {
+          "value": -0.594,
+          "uncertainty": 0.0004,
+          "source": "M. Mack, F. Karlewski, H. Hattermann, S. Hoeckh, F. Jessen, D. Cano, J. Fortagh, Phys. Rev. A 83, 052515 (2011)",
+          "row": "rb87.quantum_defect.nd5_2.delta2.mack2011"
+        }
       ],
       "F5/2": [
         0.0165192,
@@ -167,10 +197,12 @@
         21111.853855,
         "Barwood et al. (1991) / Steck 87Rb"
       ],
-      "5P3/2": [
-        20874.25545,
-        "Ye et al. (1996) / Steck 87Rb"
-      ],
+      "5P3/2": {
+        "value": 20874.255450071716,
+        "uncertainty": 1.0002138284794643e-05,
+        "source": "J. Ye, S. Swartz, P. Jungner, J. L. Hall, Opt. Lett. 21, 1280 (1996)",
+        "row": "rb87.transition_frequency.5s1_2-5p3_2.steck"
+      },
       "6S1/2": [
         13558.2948,
         "Sansonetti, JPCRD 35, 301 (2006) / NIST ASD"
