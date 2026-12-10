@@ -1,14 +1,14 @@
 138 judged: 37 pass, 88 fail, 13 no answer. 4 shown for information. 110 not yet mapped.
 
-Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## hyperfine_constant
 
 N = 36, median r = 11.6111, within 1: 6 (16.7%), within 3: 8 (22.2%), within 10: 16 (44.4%).
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | abs 1.48291 MHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_constant | rel 0.0253626 | 0 | 0 | 4 | 30 | 2 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -70,9 +70,9 @@ N = 36, median r = 11.6111, within 1: 6 (16.7%), within 3: 8 (22.2%), within 10:
 
 N = 1, median r = 187.927, within 1: 0, within 3: 0, within 10: 0.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | abs 2.63097 MHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_splitting | rel 0.0139428 | 0 | 0 | 0 | 1 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -82,9 +82,9 @@ N = 1, median r = 187.927, within 1: 0, within 3: 0, within 10: 0.
 
 N = 3, median r = 0.696377, within 1: 2, within 3: 2, within 10: 2.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| g_factor | abs 8.35652e-5 dimensionless | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| g_factor | rel 7.01283e-5 | 0 | 2 | 1 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -96,9 +96,9 @@ N = 3, median r = 0.696377, within 1: 2, within 3: 2, within 10: 2.
 
 N = 68, median r = 5.46041, within 1: 13 (19.1%), within 3: 25 (36.8%), within 10: 48 (70.6%).
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| level_energy | abs 0.0128607 cm^-1 | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| level_energy | rel 3.23493e-7 | 50 | 14 | 4 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -175,9 +175,9 @@ N = 68, median r = 5.46041, within 1: 13 (19.1%), within 3: 25 (36.8%), within 1
 
 N = 3, median r = 4.25861, within 1: 0, within 3: 0, within 10: 2.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.00548689 | 0 | 0 | 3 | 0 | 0 |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| lifetime | rel 0.00548689 | 0 | 0 | 3 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -189,9 +189,9 @@ N = 3, median r = 4.25861, within 1: 0, within 3: 0, within 10: 2.
 
 N = 14, median r = 14.3836, within 1: 1 (7.1%), within 3: 2 (14.3%), within 10: 3 (21.4%).
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | abs 0.0214446 GHz, 3.61673e-5 THz, 0.00122650 cm^-1, 90.9242 kHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| transition_frequency | rel 7.37673e-8 | 14 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -212,33 +212,21 @@ N = 14, median r = 14.3836, within 1: 1 (7.1%), within 3: 2 (14.3%), within 10: 
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| c3 | 0 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| decay_rate | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| g_factor | 4 | 3 | 0 |  | abs 8.35652e-5 dimensionless | — | — | — | — | — |
-| hyperfine_constant | 72 | 53 | 0 | 19 rows | abs 1.48291 MHz | — | — | — | — | — |
-| hyperfine_splitting | 3 | 1 | 0 | 2 rows | abs 2.63097 MHz | — | — | — | — | — |
-| ionization_energy | 4 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| level_energy | 99 | 68 | 0 |  | abs 0.0128607 cm^-1 | — | — | — | — | — |
-| lifetime | 29 | 3 | 0 |  | rel 0.00548689 | 0 | 0 | 3 | 0 | 0 |
-| linewidth | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| oscillator_strength | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:fine_structure_coefficient | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:fine_structure_interval | 17 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| other:polarizability_ratio | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:vacuum_wavelength | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| polarizability | 9 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| quantum_defect | 30 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| reduced_e1 | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| scattering_length | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| stark_polarizability | 18 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| transition_frequency | 41 | 14 | 0 |  | abs 0.0214446 GHz, 3.61673e-5 THz, 0.00122650 cm^-1, 90.9242 kHz | — | — | — | — | — |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| g_factor | 4 | 3 | 0 |  | rel 7.01283e-5 | 0 | 2 | 1 | 0 | 0 | — |
+| hyperfine_constant | 72 | 53 | 0 | 19 rows | rel 0.0253626 | 0 | 0 | 4 | 30 | 2 | — |
+| hyperfine_splitting | 3 | 1 | 0 | 2 rows | rel 0.0139428 | 0 | 0 | 0 | 1 | 0 | — |
+| level_energy | 99 | 68 | 0 |  | rel 3.23493e-7 | 50 | 14 | 4 | 0 | 0 | — |
+| lifetime | 29 | 3 | 0 |  | rel 0.00548689 | 0 | 0 | 3 | 0 | 0 | — |
+| transition_frequency | 41 | 14 | 0 |  | rel 7.37673e-8 | 14 | 0 | 0 | 0 | 0 | — |
+
+Unmapped quantities: 14. Unmapped measured rows: 141.
 
 ## Skip reasons
 
 
-## Why rows are unavailable
+## Why references are unavailable
 
 - `na23.hyperfine_constant.3p3_2.allegrini-carlsson1989-b`. The electric-quadrupole operator for B is unavailable
 - `na23.hyperfine_constant.3p3_2.allegrini-das2006-b`. The electric-quadrupole operator for B is unavailable

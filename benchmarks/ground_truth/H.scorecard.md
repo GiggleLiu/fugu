@@ -1,14 +1,14 @@
 29 judged: 0 pass, 27 fail, 2 no answer. 1 shown for information. 11 not yet mapped.
 
-Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## hyperfine_splitting
 
 N = 6, median r = 3872.97, within 1: 0, within 3: 0, within 10: 0.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | abs 35881.3 Hz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_splitting | rel 0.000202011 | 0 | 1 | 5 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -23,9 +23,9 @@ N = 6, median r = 3872.97, within 1: 0, within 3: 0, within 10: 0.
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs n/a | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | abs n/a | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -35,9 +35,9 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 N = 21, median r = 6.27709e6, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 0 (0.0%).
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | abs 2.29895e10 Hz, 761.926 MHz, 1.25917e7 kHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| transition_frequency | rel 1.57767e-5 | 0 | 16 | 0 | 0 | 5 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -67,14 +67,13 @@ N = 21, median r = 6.27709e6, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | 7 | 6 | 0 |  | abs 35881.3 Hz | — | — | — | — | — |
-| isotope_shift | 1 | 1 | 0 |  | abs n/a | — | — | — | — | — |
-| other:fine_structure_splitting | 2 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| other:lamb_shift | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:transition_frequency_combination | 6 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| transition_frequency | 29 | 23 | 0 |  | abs 2.29895e10 Hz, 761.926 MHz, 1.25917e7 kHz | — | — | — | — | — |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_splitting | 7 | 6 | 0 |  | rel 0.000202011 | 0 | 1 | 5 | 0 | 0 | — |
+| isotope_shift | 1 | 1 | 0 |  | abs n/a | — | — | — | — | — | 0 |
+| transition_frequency | 29 | 23 | 0 |  | rel 1.57767e-5 | 0 | 16 | 0 | 0 | 5 | — |
+
+Unmapped quantities: 3. Unmapped measured rows: 9.
 
 ## Skip reasons
 

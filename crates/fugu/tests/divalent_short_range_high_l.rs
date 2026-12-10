@@ -305,13 +305,31 @@ fn test_yb171_short_range_pair_peper_and_kuroda_fig11() {
     let lv_5456 = yb171.find_level(0, 1.5, Some(54.561), 54).unwrap();
     let p_5456 =
         yb171.compute_pair_interaction(&lv_5456, 1.5, 90.0, 5.03, 2.2, 5.5, 8, 2.0, 3).unwrap();
+    // Peper et al., PRX 15, 011009 (2025), Fig. 7 and accompanying text.
+    // The dominant Förster channel is a P(F=3/2) + P(F=5/2) pair.
+    let dominant = p_5456.top_forster_channels.first().expect("missing Förster channels");
+    let (a, b) = (&dominant.state_a, &dominant.state_b);
     assert!(
-        p_5456.c6_ghz_um6.abs() > 50.0 && p_5456.c6_ghz_um6.abs() > 2.0 * p90.c6_ghz_um6.abs(),
-        "171Yb 54.56 F=3/2 Forster-enhanced |C6|={:.1} vs 54.28 {:.1}",
-        p_5456.c6_ghz_um6.abs(),
-        p90.c6_ghz_um6.abs()
+        (a.ends_with("_P_F3/2") && b.ends_with("_P_F5/2"))
+            || (a.ends_with("_P_F5/2") && b.ends_with("_P_F3/2")),
+        "171Yb 54.56 dominant Förster channel is {a} + {b}, expected P(F=3/2) + P(F=5/2)"
+    );
+    // Peper gives approximately 3 MHz at zero field and reports 1–2 MHz model deviations.
+    let defect_mhz = dominant.defect_mhz.abs();
+    assert!(
+        (defect_mhz - 3.0).abs() <= 2.0,
+        "171Yb 54.56 dominant zero-field |defect|={defect_mhz:.2} MHz, expected 3 ± 2 MHz"
     );
     let pt_short = &p_5456.curve[0];
+    // The short-range potential deviates strongly from the idealized C6/R^6 scaling.
+    let vd_w_shift_mhz = 1e3 * p_5456.c6_ghz_um6 / pt_short.r_um.powi(6);
+    let shift_mhz = pt_short.energy_shift_mhz;
+    let (shift_abs, vd_w_abs) = (shift_mhz.abs(), vd_w_shift_mhz.abs());
+    assert!(
+        shift_mhz * vd_w_shift_mhz < 0.0 || shift_abs.max(vd_w_abs) > 2.0 * shift_abs.min(vd_w_abs),
+        "171Yb 54.56 shift at {:.2} um is {shift_mhz:.2} MHz vs C6/R^6 = {vd_w_shift_mhz:.2} MHz",
+        pt_short.r_um
+    );
     assert!(
         pt_short.target_overlap_sq < 0.90,
         "171Yb 54.56 F=3/2 at 2.2 um should strongly mix (overlap={:.3})",

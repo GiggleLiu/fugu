@@ -1,14 +1,14 @@
 69 judged: 37 pass, 32 fail, 0 no answer. 25 shown for information. 22 not yet mapped.
 
-Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## branching_ratio
 
 N = 9, median r = 4.42903, within 1: 2, within 3: 2, within 10: 6.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| branching_ratio | rel 0.0161895 | 0 | 0 | 2 | 7 | 0 |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| branching_ratio | rel 0.0161895 | 0 | 0 | 2 | 7 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -29,9 +29,9 @@ N = 9, median r = 4.42903, within 1: 2, within 3: 2, within 10: 6.
 
 N = 4, median r = 0.649190, within 1: 3, within 3: 4, within 10: 4.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| decay_rate | rel 0.0128937 | 0 | 0 | 1 | 3 | 0 |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| decay_rate | rel 0.0128937 | 0 | 0 | 1 | 3 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -44,9 +44,9 @@ N = 4, median r = 0.649190, within 1: 3, within 3: 4, within 10: 4.
 
 N = 8, median r = 63.1541, within 1: 0, within 3: 0, within 10: 1.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | abs 6.68337 MHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_constant | rel 0.111722 | 0 | 0 | 1 | 2 | 5 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -63,9 +63,9 @@ N = 8, median r = 63.1541, within 1: 0, within 3: 0, within 10: 1.
 
 N = 31, median r = 0.403303, within 1: 26 (83.9%), within 3: 29 (93.5%), within 10: 29 (93.5%).
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs 0.551502 MHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | abs 0.551502 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -105,9 +105,9 @@ N = 31, median r = 0.403303, within 1: 26 (83.9%), within 3: 29 (93.5%), within 
 
 N = 2, median r = 0.698947, within 1: 1, within 3: 2, within 10: 2.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.00671696 | 0 | 0 | 1 | 1 | 0 |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| lifetime | rel 0.00671696 | 0 | 0 | 1 | 1 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -118,9 +118,9 @@ N = 2, median r = 0.698947, within 1: 1, within 3: 2, within 10: 2.
 
 N = 15, median r = 1.27164e7, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 0 (0.0%).
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | abs 2.41612e8 Hz, 573.936 MHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| transition_frequency | rel 5.43219e-7 | 10 | 5 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -164,26 +164,21 @@ N = 15, median r = 1.27164e7, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| branching_ratio | 13 | 12 | 0 |  | rel 0.0161895 | 0 | 0 | 2 | 7 | 0 |
-| decay_rate | 4 | 4 | 0 |  | rel 0.0128937 | 0 | 0 | 1 | 3 | 0 |
-| hyperfine_constant | 13 | 8 | 0 | 5 rows | abs 6.68337 MHz | — | — | — | — | — |
-| isotope_shift | 34 | 31 | 0 | 2 rows | abs 0.551502 MHz | — | — | — | — | — |
-| lifetime | 11 | 2 | 0 |  | rel 0.00671696 | 0 | 0 | 1 | 1 | 0 |
-| other:bbr_shift_coefficient | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| other:field_shift_ratio | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:frequency_ratio | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:g_factor_relative_isotope_shift | 2 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| other:quadrupole_moment | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:zeeman_susceptibility_isotope_shift | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| polarizability | 3 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| transition_frequency | 40 | 37 | 0 |  | abs 2.41612e8 Hz, 573.936 MHz | — | — | — | — | — |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| branching_ratio | 13 | 12 | 0 |  | rel 0.0161895 | 0 | 0 | 2 | 7 | 0 | — |
+| decay_rate | 4 | 4 | 0 |  | rel 0.0128937 | 0 | 0 | 1 | 3 | 0 | — |
+| hyperfine_constant | 13 | 8 | 0 | 5 rows | rel 0.111722 | 0 | 0 | 1 | 2 | 5 | — |
+| isotope_shift | 34 | 31 | 0 | 2 rows | abs 0.551502 MHz | — | — | — | — | — | 0 |
+| lifetime | 11 | 2 | 0 |  | rel 0.00671696 | 0 | 0 | 1 | 1 | 0 | — |
+| transition_frequency | 40 | 37 | 0 |  | rel 5.43219e-7 | 10 | 5 | 0 | 0 | 0 | — |
+
+Unmapped quantities: 7. Unmapped measured rows: 26.
 
 ## Skip reasons
 
 
-## Why rows are unavailable
+## Why references are unavailable
 
 - `sr84+.isotope_shift.4d_2d3_2-5p_2p1_2.dubost2014`. combines isotope-pair measurements across holdout groups
 - `sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.dubost2014`. combines isotope-pair measurements across holdout groups

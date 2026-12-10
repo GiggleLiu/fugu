@@ -881,7 +881,9 @@ fn scorecard_is_deterministic() {
     assert_eq!(first, render_scorecard(&reference, &mapping, &scores, None));
     assert!(first.find("| test.calc |").unwrap() < first.find("| test.z |").unwrap());
     assert!(first.contains("| lifetime | 2 | 1 | 1 |"));
-    assert!(first.contains("| isotope_shift | 1 | 0 | 0 | no CLI output |"));
+    assert!(!first.contains("| isotope_shift |"));
+    assert!(first.contains("Unmapped quantities: 4. Unmapped measured rows: 3."));
+    assert!(first.contains("`isotope_shift`. no CLI output"));
     assert!(first.contains("`test.skipped`. duplicate measurement"));
     assert!(!first.contains("2999-05-23") && !first.contains(env!("CARGO_MANIFEST_DIR")));
 }
@@ -959,8 +961,23 @@ fn scorecard_uses_absolute_miss_for_zero_isotope_shifts() {
         Ok(json!({"tau": 2, "uncertainty": {"tau_unc": 0}}))
     })
     .unwrap();
+    let mut khz = score_all(&reference, &mapping, &mut |_| {
+        Ok(json!({"tau": 4000, "uncertainty": {"tau_unc": 0}}))
+    })
+    .unwrap();
+    khz[0].id = "test.khz".into();
+    khz[0].unit = Some("kHz".into());
+    let mut unconvertible = score_all(&reference, &mapping, &mut |_| {
+        Ok(json!({"tau": 100, "uncertainty": {"tau_unc": 0}}))
+    })
+    .unwrap();
+    unconvertible[0].id = "test.other".into();
+    unconvertible[0].unit = Some("eV".into());
+    let scores: Vec<_> = scores.into_iter().chain(khz).chain(unconvertible).collect();
     let card = render_scorecard(&reference, &mapping, &scores, None);
-    assert!(card.contains("| isotope_shift | abs 2.00000 MHz | — | — | — | — | — |"), "{card}");
+    assert!(card.contains("| isotope_shift | abs 3.00000 MHz | — | — | — | — | — | 1 |"), "{card}");
+    assert!(!card.contains("| lifetime_without_sigma |"), "{card}");
+    assert!(card.contains("Unmapped quantities: 3. Unmapped measured rows: 1."), "{card}");
 }
 
 #[test]

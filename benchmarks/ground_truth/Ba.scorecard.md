@@ -1,14 +1,14 @@
 38 judged: 34 pass, 4 fail, 0 no answer. 0 shown for information. 33 not yet mapped.
 
-Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## decay_rate
 
 N = 14, median r = 0.868041, within 1: 8 (57.1%), within 3: 10 (71.4%), within 10: 14 (100.0%).
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| decay_rate | rel 0.0810909 | 0 | 0 | 0 | 10 | 4 |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| decay_rate | rel 0.0810909 | 0 | 0 | 0 | 10 | 4 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -31,9 +31,9 @@ N = 14, median r = 0.868041, within 1: 8 (57.1%), within 3: 10 (71.4%), within 1
 
 N = 18, median r = 1.18438, within 1: 8 (44.4%), within 3: 18 (100.0%), within 10: 18 (100.0%).
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs 1.00459 MHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | abs 1.00459 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -60,9 +60,9 @@ N = 18, median r = 1.18438, within 1: 8 (44.4%), within 3: 18 (100.0%), within 1
 
 N = 4, median r = 1.17011, within 1: 2, within 3: 4, within 10: 4.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.0353793 | 0 | 0 | 2 | 2 | 0 |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| lifetime | rel 0.0353793 | 0 | 0 | 2 | 2 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -75,9 +75,9 @@ N = 4, median r = 1.17011, within 1: 2, within 3: 4, within 10: 4.
 
 N = 1, median r = 0.324440, within 1: 1, within 3: 1, within 10: 1.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | abs 7.13767 a.u. | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| polarizability | rel 0.0266331 | 0 | 0 | 0 | 1 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -87,9 +87,9 @@ N = 1, median r = 0.324440, within 1: 1, within 3: 1, within 10: 1.
 
 N = 1, median r = 1.89103, within 1: 0, within 3: 1, within 10: 1.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | abs 5.67309 MHz, offset from the I2 P(52)(0-15) a1 line at 12636.64357(1) cm^-1 | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| transition_frequency | rel 0.00928492 | 0 | 0 | 1 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -97,24 +97,20 @@ N = 1, median r = 1.89103, within 1: 0, within 3: 1, within 10: 1.
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| branching_ratio | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| decay_rate | 30 | 14 | 0 |  | rel 0.0810909 | 0 | 0 | 0 | 10 | 4 |
-| hyperfine_constant | 8 | 0 | 0 | 8 rows | abs n/a | — | — | — | — | — |
-| ionization_energy | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| isotope_shift | 47 | 18 | 0 | 11 rows | abs 1.00459 MHz | — | — | — | — | — |
-| level_energy | 65 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| lifetime | 6 | 4 | 0 |  | rel 0.0353793 | 0 | 0 | 2 | 2 | 0 |
-| other:cascade_fraction | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:photons_before_leak | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| polarizability | 1 | 1 | 0 |  | abs 7.13767 a.u. | — | — | — | — | — |
-| transition_frequency | 2 | 1 | 0 |  | abs 5.67309 MHz, offset from the I2 P(52)(0-15) a1 line at 12636.64357(1) cm^-1 | — | — | — | — | — |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| decay_rate | 30 | 14 | 0 |  | rel 0.0810909 | 0 | 0 | 0 | 10 | 4 | — |
+| isotope_shift | 47 | 18 | 0 | 11 rows | abs 1.00459 MHz | — | — | — | — | — | 0 |
+| lifetime | 6 | 4 | 0 |  | rel 0.0353793 | 0 | 0 | 2 | 2 | 0 | — |
+| polarizability | 1 | 1 | 0 |  | rel 0.0266331 | 0 | 0 | 0 | 1 | 0 | — |
+| transition_frequency | 2 | 1 | 0 |  | rel 0.00928492 | 0 | 0 | 1 | 0 | 0 | — |
+
+Unmapped quantities: 6. Unmapped measured rows: 114.
 
 ## Skip reasons
 
 
-## Why rows are unavailable
+## Why references are unavailable
 
 - `ba135.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024`. The magnetic-dipole calculation requires one valence electron
 - `ba135.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024`. The magnetic-dipole calculation requires one valence electron

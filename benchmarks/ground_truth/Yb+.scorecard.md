@@ -1,14 +1,14 @@
 18 judged: 1 pass, 15 fail, 2 no answer. 5 shown for information. 63 not yet mapped.
 
-Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## branching_ratio
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| branching_ratio | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| branching_ratio | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -19,9 +19,9 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 N = 2, median r = 53352.9, within 1: 0, within 3: 0, within 10: 0.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | abs 106.438 MHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_constant | rel 1.67662 | 0 | 0 | 0 | 0 | 2 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -32,9 +32,9 @@ N = 2, median r = 53352.9, within 1: 0, within 3: 0, within 10: 0.
 
 N = 6, median r = 2.52083e10, within 1: 0, within 3: 0, within 10: 0.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | abs 3.12931e10 mHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_splitting | rel 0.00247517 | 0 | 0 | 6 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -49,9 +49,9 @@ N = 6, median r = 2.52083e10, within 1: 0, within 3: 0, within 10: 0.
 
 N = 8, median r = 3.94870, within 1: 0, within 3: 1, within 10: 8.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs 1.23893 kHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | abs 0.00123893 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -68,9 +68,9 @@ N = 8, median r = 3.94870, within 1: 0, within 3: 1, within 10: 8.
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | abs n/a | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| transition_frequency | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -82,29 +82,21 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| branching_ratio | 7 | 2 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| hyperfine_constant | 2 | 2 | 0 |  | abs 106.438 MHz | — | — | — | — | — |
-| hyperfine_splitting | 14 | 6 | 1 | 6 rows | abs 3.12931e10 mHz | — | — | — | — | — |
-| isotope_shift | 14 | 8 | 0 | 6 rows | abs 1.23893 kHz | — | — | — | — | — |
-| lifetime | 7 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| linewidth | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:bbr_dynamic_correction | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:branching_ratio_ratio | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:e3_coupling_matrix_element | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:frequency_ratio | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:quadratic_zeeman_coefficient | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:quadratic_zeeman_ratio | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| polarizability | 4 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| reduced_e2 | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| transition_frequency | 43 | 5 | 0 |  | abs n/a | — | — | — | — | — |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| branching_ratio | 7 | 2 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
+| hyperfine_constant | 2 | 2 | 0 |  | rel 1.67662 | 0 | 0 | 0 | 0 | 2 | — |
+| hyperfine_splitting | 14 | 6 | 1 | 6 rows | rel 0.00247517 | 0 | 0 | 6 | 0 | 0 | — |
+| isotope_shift | 14 | 8 | 0 | 6 rows | abs 0.00123893 MHz | — | — | — | — | — | 0 |
+| transition_frequency | 43 | 5 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
+
+Unmapped quantities: 10. Unmapped measured rows: 71.
 
 ## Skip reasons
 
 - `yb171+.hyperfine_splitting.760nm_upper.diepeveen2024`. Diepeveen et al. (arXiv:2408.07380v1, Sec. III D) labels 8877(10) MHz as 3[3/2]3/2. Table II gives 394424969 and 394433848 MHz from the same lower F at 760 nm, a difference of 8879 MHz for 1[3/2]3/2. The 411 nm 3[3/2]3/2 lines differ by 3652 MHz. Fugu has no corresponding core-excited hyperfine state.
 
-## Why rows are unavailable
+## Why references are unavailable
 
 - `yb170+.isotope_shift.2s1_2-2d3_2.yb172.counts2020.improved`. combines isotope-pair measurements across holdout groups
 - `yb170+.isotope_shift.2s1_2-2d3_2.yb174.counts2020.improved`. combines isotope-pair measurements across holdout groups

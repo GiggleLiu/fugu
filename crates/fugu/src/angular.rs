@@ -150,7 +150,18 @@ pub fn ck_l(l1: usize, l2: usize, k: usize) -> f64 {
         * wigner3j(l1 as f64, k as f64, l2 as f64, 0.0, 0.0, 0.0)
 }
 
-/// Reduced spin-orbit coupled tensor element `<l1 j1 || C^(k) || l2 j2>` for spin `s = 1/2`.
+/// Phase from exchanging the arguments of a Clebsch–Gordan coefficient.
+pub(crate) fn coupling_exchange_phase(a: f64, b: f64, c: f64) -> f64 {
+    let exponent = (a + b - c).round() as i32;
+    if exponent.rem_euclid(2) == 0 {
+        1.0
+    } else {
+        -1.0
+    }
+}
+
+/// Reduced tensor element `<(s l1) j1 || C^(k) || (s l2) j2>` for spin `s = 1/2`,
+/// in the spin-first convention used by the electronic-structure solvers.
 pub fn ck_j(l1: usize, j1: f64, l2: usize, j2: f64, k: usize) -> f64 {
     let cl = ck_l(l1, l2, k);
     if cl == 0.0 {
@@ -506,8 +517,8 @@ pub fn mu_z_matrix_elem_lsj(l: usize, s: f64, j1: f64, j2: f64, m: f64) -> f64 {
     sm * wigner3j(j1, 1.0, j2, -m, 0.0, m) * mu_red_lsj(l, s, j1, j2)
 }
 
-/// Exact `LS -> jj` frame transformation `<((s_c l_c) j_c, (s_r l_r) j_r) J | ((s_c s_r) S, (l_c l_r) L) J>`
-/// (Peper et al. PRX 15, 011009, 2025, Eq. A7).
+/// Exact `LS -> jj` frame transformation `<((l_c s_c) j_c, (l_r s_r) j_r) J | ((s_c s_r) S, (l_c l_r) L) J>`.
+/// The exchange phases convert the spin-first bra of Peper et al. (PRX 15, 011009, Eq. A7).
 #[allow(clippy::too_many_arguments)]
 pub fn u_ls_to_jj(
     lc: f64,
@@ -522,7 +533,9 @@ pub fn u_ls_to_jj(
 ) -> f64 {
     let pref =
         ((2.0 * s_tot + 1.0) * (2.0 * l_tot + 1.0) * (2.0 * jc + 1.0) * (2.0 * jr + 1.0)).sqrt();
-    pref * wigner9j(sc, lc, jc, sr, lr, jr, s_tot, l_tot, j_tot)
+    pref * coupling_exchange_phase(sc, lc, jc)
+        * coupling_exchange_phase(sr, lr, jr)
+        * wigner9j(sc, lc, jc, sr, lr, jr, s_tot, l_tot, j_tot)
 }
 
 /// Exact `jj -> FJ` nuclear-spin hyperfine frame transformation
@@ -630,7 +643,7 @@ pub fn u_jj_to_fj_matrix(lr: usize, i_nuc: f64, f_tot: f64) -> JjToFjFrameTransf
     (fj_chans, jj_chans, u)
 }
 
-/// Reduced electric multipole tensor `<(F_c1, l1 j_r1) F1 || C^(k) || (F_c2, l2 j_r2) F2>`
+/// Reduced electric multipole tensor `<(F_c1, (l1 s) j_r1) F1 || C^(k) || (F_c2, (l2 s) j_r2) F2>`
 /// in the `FJ` fragmentation basis for an operator acting solely on the Rydberg electron.
 #[allow(clippy::too_many_arguments)]
 pub fn ck_fj(
@@ -647,7 +660,10 @@ pub fn ck_fj(
     if (fc1 - fc2).abs() > 1.0e-9 {
         return 0.0;
     }
-    let cj = ck_j(l1, jr1, l2, jr2, k);
+    // Convert the electronic tensor on both legs to the orbital-first FJ convention.
+    let cj = coupling_exchange_phase(l1 as f64, 0.5, jr1)
+        * coupling_exchange_phase(l2 as f64, 0.5, jr2)
+        * ck_j(l1, jr1, l2, jr2, k);
     if cj == 0.0 {
         return 0.0;
     }
@@ -704,6 +720,27 @@ pub fn angular_sin2_theta_fj(
     (2.0 / 3.0) * (delta - c20)
 }
 
+// Reduced Rydberg electron moment in the (l_r s_r) j_r order of the frame transform.
+fn mu_red_rydberg_fj(lr: usize, jr1: f64, jr2: f64) -> f64 {
+    let lf = lr as f64;
+    let red_l = if lr > 0 {
+        let pl = (lf + 0.5 + jr2 + 1.0).round() as i32;
+        let sl = if pl.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+        sl * ((2.0 * jr1 + 1.0) * (2.0 * jr2 + 1.0)).sqrt()
+            * wigner6j(lf, jr1, 0.5, jr2, lf, 1.0)
+            * (lf * (lf + 1.0) * (2.0 * lf + 1.0)).sqrt()
+    } else {
+        0.0
+    };
+    let ps = (lf + 0.5 + jr1 + 1.0).round() as i32;
+    let ss = if ps.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+    let red_s = ss
+        * ((2.0 * jr1 + 1.0) * (2.0 * jr2 + 1.0)).sqrt()
+        * wigner6j(0.5, jr1, lf, jr2, 0.5, 1.0)
+        * (0.5 * 1.5 * 2.0_f64).sqrt();
+    red_l + G_S * red_s
+}
+
 /// Reduced paramagnetic Lande `g_F` channel matrix element
 /// `<(J_c I) F_c1, (l_r s_r) j_r1; F || g_s J_c + l_r + g_s s_r || (J_c I) F_c2, (l_r s_r) j_r2; F> / sqrt(F(F+1)(2F+1))`
 /// for an `s_{1/2}` ionic core (`l_c = 0, j_c = 1/2`).
@@ -742,23 +779,7 @@ pub fn g_f_matrix_elem_fj(
 
     // 2. Rydberg electron l_r + g_s * s_r (diagonal in F_c)
     if (fc1 - fc2).abs() < 1.0e-9 {
-        let lf = lr as f64;
-        let red_l = if lr > 0 {
-            let pl = (lf + 0.5 + jr2 + 1.0).round() as i32;
-            let sl = if pl.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-            sl * ((2.0 * jr1 + 1.0) * (2.0 * jr2 + 1.0)).sqrt()
-                * wigner6j(lf, jr1, 0.5, jr2, lf, 1.0)
-                * (lf * (lf + 1.0) * (2.0 * lf + 1.0)).sqrt()
-        } else {
-            0.0
-        };
-        let ps = (lf + 0.5 + jr1 + 1.0).round() as i32;
-        let ss = if ps.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-        let red_s = ss
-            * ((2.0 * jr1 + 1.0) * (2.0 * jr2 + 1.0)).sqrt()
-            * wigner6j(0.5, jr1, lf, jr2, 0.5, 1.0)
-            * (0.5 * 1.5 * 2.0_f64).sqrt();
-        let red_jr = red_l + G_S * red_s;
+        let red_jr = mu_red_rydberg_fj(lr, jr1, jr2);
 
         let pf = (fc1 + jr2 + f_tot + 1.0).round() as i32;
         let sf = if pf.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
@@ -807,23 +828,7 @@ pub fn mu_red_fj(
 
     // 2. Rydberg electron l_r + g_s * s_r (diagonal in F_c)
     if (fc1 - fc2).abs() < 1.0e-9 {
-        let lf = lr as f64;
-        let red_l = if lr > 0 {
-            let pl = (lf + 0.5 + jr2 + 1.0).round() as i32;
-            let sl = if pl.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-            sl * ((2.0 * jr1 + 1.0) * (2.0 * jr2 + 1.0)).sqrt()
-                * wigner6j(lf, jr1, 0.5, jr2, lf, 1.0)
-                * (lf * (lf + 1.0) * (2.0 * lf + 1.0)).sqrt()
-        } else {
-            0.0
-        };
-        let ps = (lf + 0.5 + jr1 + 1.0).round() as i32;
-        let ss = if ps.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-        let red_s = ss
-            * ((2.0 * jr1 + 1.0) * (2.0 * jr2 + 1.0)).sqrt()
-            * wigner6j(0.5, jr1, lf, jr2, 0.5, 1.0)
-            * (0.5 * 1.5 * 2.0_f64).sqrt();
-        let red_jr = red_l + G_S * red_s;
+        let red_jr = mu_red_rydberg_fj(lr, jr1, jr2);
 
         let pf = (fc1 + jr2 + f1 + 1.0).round() as i32;
         let sf = if pf.rem_euclid(2) == 0 { 1.0 } else { -1.0 };

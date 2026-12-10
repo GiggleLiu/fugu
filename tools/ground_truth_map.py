@@ -74,21 +74,9 @@ UNIT_FACTORS = {
         "cm^-1 A^6": C6_WAVENUMBER_TO_GHZ_UM6,  # 100 c Hz per cm^-1 times (A/um)^6.
         "10^7 cm^-1 A^6": 1e7 * C6_WAVENUMBER_TO_GHZ_UM6,  # Printed units of 10^7 cm^-1 A^6.
     },
-    "MHz": {
-        unit: hz / HZ_PER_MHZ
-        for unit, hz in {**FREQUENCY_HZ, "mHz": 1e-3, "MHz (h x MHz)": HZ_PER_MHZ}.items()
-    },
-    "fraction": {
-        None: 1,  # Unscaled dimensionless number.
-        "": 1,  # Unscaled dimensionless number.
-        "dimensionless": 1,  # Unscaled dimensionless number.
-        "%": 1 / 100,  # 1% = 0.01.
-        "10^-5": 1e-5,  # Printed in units of 10^-5.
-        "10^-4": 1e-4,  # Printed in units of 10^-4.
-        "1:N": 1,  # N is unscaled. The expression handles the ratio convention.
-        "10^4": 1e4,  # Printed N in units of 10^4.
-    },
+    **json.loads(Path(__file__).with_name("ground_truth_units.json").read_text(encoding="utf-8")),
 }
+UNIT_FACTORS["fraction"][None] = UNIT_FACTORS["fraction"][""]
 ISOTOPE_SHIFT_UNITS = {
     *FREQUENCY_HZ, "mHz", "2π THz", "eV", "meV", "J", "mJ", "hartree",
 }

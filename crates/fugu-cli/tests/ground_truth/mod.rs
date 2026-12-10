@@ -902,8 +902,9 @@ pub fn relative_miss_band(miss: f64) -> usize {
     }
 }
 
-const MISS_COLUMNS: &str = "Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |";
-const MISS_ALIGNMENT: &str = "---: | ---: | ---: | ---: | ---: | ---: |";
+const MISS_COLUMNS: &str =
+    "Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |";
+const MISS_ALIGNMENT: &str = "---: | ---: | ---: | ---: | ---: | ---: | ---: |";
 
 fn sorted_median(values: &[f64]) -> Option<f64> {
     (!values.is_empty()).then(|| values[(values.len() - 1) / 2].midpoint(values[values.len() / 2]))
@@ -919,22 +920,42 @@ fn miss_cells(quantity: &str, scores: &[&Score]) -> String {
         .iter()
         .filter(|score| score.judge)
         .filter_map(|&score| Some((score, (score.calc? - score.reference).abs())));
-    if absolute.contains_key(quantity) {
-        let mut by_unit = BTreeMap::<&str, Vec<f64>>::new();
+    if let Some(unit) = absolute.get(quantity) {
+        static UNIT_FACTORS: OnceLock<BTreeMap<String, BTreeMap<String, f64>>> = OnceLock::new();
+        let factors = UNIT_FACTORS.get_or_init(|| {
+            serde_json::from_str(include_str!("../../../../tools/ground_truth_units.json"))
+                .expect("invalid ground-truth unit factors")
+        });
+        let mut misses = Vec::new();
+        let mut other_units = 0;
         for (score, miss) in answers {
-            let unit =
-                score.unit.as_deref().filter(|unit| !unit.is_empty()).unwrap_or("dimensionless");
-            by_unit.entry(unit).or_default().push(miss);
+            let source = score.unit.as_deref().unwrap_or_default();
+            let factor = if source == unit {
+                Some(1.0)
+            } else {
+                let source = source
+                    .strip_suffix(')')
+                    .and_then(|text| {
+                        text.split_once(" (printed as ")
+                            .or_else(|| text.split_once(" (branching ratio printed as "))
+                            .map(|(prefix, _)| prefix)
+                    })
+                    .unwrap_or(source);
+                let source = source.strip_prefix("x10^").map_or(source, |_| &source[1..]);
+                factors.get(unit).and_then(|scales| scales.get(source)).copied()
+            };
+            if let Some(factor) = factor {
+                misses.push(miss * factor);
+            } else {
+                other_units += 1;
+            }
         }
-        let medians: Vec<_> = by_unit
-            .into_iter()
-            .map(|(unit, mut misses)| {
-                misses.sort_unstable_by(f64::total_cmp);
-                format!("{} {}", display_number(sorted_median(&misses)), unit.replace('|', "\\|"))
-            })
-            .collect();
-        let median = if medians.is_empty() { "n/a".into() } else { medians.join(", ") };
-        return format!("abs {median} | — | — | — | — | — |");
+        misses.sort_unstable_by(f64::total_cmp);
+        let median = sorted_median(&misses).map_or_else(
+            || "n/a".into(),
+            |value| format!("{} {unit}", six_significant_digits(value)),
+        );
+        return format!("abs {median} | — | — | — | — | — | {other_units} |");
     }
 
     let mut misses: Vec<_> = answers
@@ -948,7 +969,7 @@ fn miss_cells(quantity: &str, scores: &[&Score]) -> String {
         bands[relative_miss_band(miss)] += 1;
     }
     let [a, b, c, d, e] = bands;
-    format!("rel {median} | {a} | {b} | {c} | {d} | {e} |")
+    format!("rel {median} | {a} | {b} | {c} | {d} | {e} | — |")
 }
 
 fn scores_by_quantity<'a>(
@@ -1005,8 +1026,10 @@ pub fn render_scorecard(
     );
     report.push_str(
         "\nMedian miss is the absolute error divided by the reference magnitude (rel) for \
-         judged answers with a nonzero reference, or the absolute error in each printed unit (abs) \
-         for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).\n",
+         judged answers with a nonzero reference. The five bands count relative misses. \
+         Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the \
+         absolute error in one common unit (abs). Other units counts judged answers excluded from \
+         the absolute median because their units could not be converted.\n",
     );
 
     let mut notes = Vec::new();
@@ -1069,17 +1092,24 @@ pub fn render_scorecard(
     }
     let mapped_rows = mapping.mapped_rows();
     let by_quantity = scores_by_quantity(scores);
-    for (quantity, rows) in coverage {
+    let unmapped_quantities =
+        coverage.keys().filter(|quantity| !by_quantity.contains_key(*quantity)).count();
+    let unmapped_measured = reference
+        .rows
+        .iter()
+        .filter(|row| row.kind == "measured" && !mapped_rows.contains(row.id.as_str()))
+        .count();
+    for (quantity, quantity_scores) in &by_quantity {
+        let rows = &coverage[quantity];
         let mapped = rows.iter().filter(|row| mapped_rows.contains(row.id.as_str())).count();
         let skipped = rows.iter().filter(|row| mapping.skip.contains_key(&row.id)).count();
         let count = rows.iter().filter(|row| mapping.not_available.contains_key(&row.id)).count();
-        let reason = match mapping.not_available.get(quantity) {
+        let reason = match mapping.not_available.get(*quantity) {
             Some(reason) => reason.clone(),
             None if count == 1 => "1 row".into(),
             None if count > 1 => format!("{count} rows"),
             None => String::new(),
         };
-        let quantity_scores = by_quantity.get(quantity).map_or(&[][..], Vec::as_slice);
         let miss = miss_cells(quantity, quantity_scores);
         writeln!(
             report,
@@ -1089,15 +1119,23 @@ pub fn render_scorecard(
         .unwrap();
     }
 
+    writeln!(report, "\nUnmapped quantities: {unmapped_quantities}. Unmapped measured rows: {unmapped_measured}.").unwrap();
+
     report.push_str("\n## Skip reasons\n\n");
     for (id, reason) in &mapping.skip {
         writeln!(report, "- `{id}`. {reason}").unwrap();
     }
-    let unavailable_rows: Vec<_> =
-        mapping.not_available.iter().filter(|(id, _)| rows.contains_key(id.as_str())).collect();
-    if !unavailable_rows.is_empty() {
-        report.push_str("\n## Why rows are unavailable\n\n");
-        for (id, reason) in unavailable_rows {
+    let unavailable: Vec<_> = mapping
+        .not_available
+        .iter()
+        .filter(|(id, _)| {
+            let key = id.as_str();
+            rows.contains_key(key) || (coverage.contains_key(key) && !by_quantity.contains_key(key))
+        })
+        .collect();
+    if !unavailable.is_empty() {
+        report.push_str("\n## Why references are unavailable\n\n");
+        for (id, reason) in unavailable {
             writeln!(report, "- `{id}`. {reason}").unwrap();
         }
     }

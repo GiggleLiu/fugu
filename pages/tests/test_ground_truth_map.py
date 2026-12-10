@@ -58,6 +58,8 @@ class GroundTruthMapTest(unittest.TestCase):
         (root / "tools").mkdir()
         self.generator = root / "tools" / GENERATOR.name
         shutil.copyfile(GENERATOR, self.generator)
+        units = GENERATOR.with_name("ground_truth_units.json")
+        shutil.copyfile(units, self.generator.with_name(units.name))
         (root / "atoms").mkdir()
         for name in ["index.json", "88Sr+.json", "nuclear.json"]:
             shutil.copyfile(ROOT / "atoms" / name, root / "atoms" / name)

@@ -1,19 +1,19 @@
-341 judged: 125 pass, 212 fail, 4 no answer. 170 shown for information. 348 not yet mapped.
+341 judged: 198 pass, 139 fail, 4 no answer. 170 shown for information. 348 not yet mapped.
 
-Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## c6
 
-N = 2, median r = 28.3214, within 1: 0, within 3: 1, within 10: 1.
+N = 2, median r = 28.2051, within 1: 0, within 3: 1, within 10: 1.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| c6 | rel 0.932835 | 0 | 0 | 0 | 0 | 2 |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| c6 | rel 0.863066 | 0 | 0 | 0 | 0 | 2 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | yb.c6.6s2_1s0-6s2_1s0.kitagawa2008.safronova2012 | 1932 a.u. | 35.0000 | 0.000761538 | -1932.00 | 55.2000 | fail |  |  |
-| yb171.c6.6s75s_3s1_f3-2.ma2022 | 5 THz um^6 | 3.00000 | 0.671648 | -4.32835 | 1.44278 | pass |  |  |
+| yb171.c6.6s75s_3s1_f3-2.ma2022 | 5 THz um^6 | 3.00000 | 1.36933 | -3.63067 | 1.21022 | pass |  |  |
 
 ## catalog_input
 
@@ -21,10 +21,10 @@ Shown for information because the model's parameters come from this paper.
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| level_energy | abs n/a | — | — | — | — | — |
-| transition_frequency | abs n/a | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| level_energy | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -188,9 +188,9 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 N = 3, median r = 285.498, within 1: 0, within 3: 0, within 10: 0.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | abs 0.0141145 10^-39 C m^2/V, 0.856494 a.u., 0.213053 kHz (kV/cm)^-2 | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| polarizability | rel 0.00587552 | 0 | 0 | 3 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -202,9 +202,9 @@ N = 3, median r = 285.498, within 1: 0, within 3: 0, within 10: 0.
 
 N = 3, median r = 2.00000, within 1: 1, within 3: 2, within 10: 3.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| ionization_energy | rel 6.87904e-9 | 3 | 0 | 0 | 0 | 0 |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| ionization_energy | rel 6.87904e-9 | 3 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -216,9 +216,9 @@ N = 3, median r = 2.00000, within 1: 1, within 3: 2, within 10: 3.
 
 N = 71, median r = 3.16551, within 1: 17 (23.9%), within 3: 35 (49.3%), within 10: 49 (69.0%).
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs 14961.4 Hz, 1.67486 MHz, 34.7027 kHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | abs 0.914402 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -300,11 +300,11 @@ N = 71, median r = 3.16551, within 1: 17 (23.9%), within 3: 35 (49.3%), within 1
 
 ## lande_g_factor
 
-N = 94, median r = 5.38600, within 1: 19 (20.2%), within 3: 29 (30.9%), within 10: 60 (63.8%).
+N = 94, median r = 0.893781, within 1: 51 (54.3%), within 3: 81 (86.2%), within 10: 93 (98.9%).
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| g_factor | abs 0.0822912 dimensionless | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| g_factor | rel 0.0138423 | 0 | 0 | 34 | 59 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -313,78 +313,78 @@ N = 94, median r = 5.38600, within 1: 19 (20.2%), within 3: 29 (30.9%), within 1
 | yb.g_factor.6s6p_3p1.kroeze2025 | 1.49282 | 3.10000e-5 | 1.50116 | 0.00833965 | 269.021 | fail |  |  |
 | yb.g_factor.6s7s_3s1.kroeze2025 | 2.01 | 0.0100000 | 2.00232 | -0.00768070 | 0.768070 | pass |  |  |
 | yb171.g_factor.6s6p_1p1.banerjee2003 | 1.034 | 0.00700000 | 1.00000 | -0.0340000 | 4.85714 | fail | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu30.1979349.peper2025 | 0.761 dimensionless | 0.0200000 | 0.748701 | -0.0122990 | 0.614949 | pass | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu34.2868850.peper2025 | 1.222 dimensionless | 0.0200000 | 1.33130 | 0.109304 | 5.46521 | fail | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu38.1441024.peper2025 | 0.808 dimensionless | 0.0200000 | 0.772512 | -0.0354884 | 1.77442 | pass | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu43.2860914.peper2025 | 1.249 dimensionless | 0.0200000 | 1.32691 | 0.0779120 | 3.89560 | fail | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu47.0499608.peper2025 | 0.784 dimensionless | 0.0200000 | 0.784091 | 9.05325e-5 | 0.00452662 | pass | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu51.2857255.peper2025 | 1.25 dimensionless | 0.0200000 | 1.32443 | 0.0744252 | 3.72126 | fail | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu56.2855662.peper2025 | 1.242 dimensionless | 0.0200000 | 1.32334 | 0.0813360 | 4.06680 | fail | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu61.2854324.peper2025 | 1.24 dimensionless | 0.0200000 | 1.32248 | 0.0824779 | 4.12389 | fail | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu66.2853037.peper2025 | 1.237 dimensionless | 0.0200000 | 1.32174 | 0.0847448 | 4.23724 | fail | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu69.2852147.peper2025 | 1.249 dimensionless | 0.0200000 | 1.32129 | 0.0722896 | 3.61448 | fail | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu74.2849566.peper2025 | 1.262 dimensionless | 0.0200000 | 1.31985 | 0.0578540 | 2.89270 | pass | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu79.2899890.peper2025 | 1.136 dimensionless | 0.0200000 | 1.19198 | 0.0559843 | 2.79921 | pass | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu30.2221074.peper2025 | 1.187 dimensionless | 0.0200000 | 1.25902 | 0.0720160 | 3.60080 | fail | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu34.1986904.peper2025 | 1.254 dimensionless | 0.0200000 | 1.24958 | -0.00442390 | 0.221195 | pass | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu38.2523875.peper2025 | 0.96 dimensionless | 0.0200000 | 0.867573 | -0.0924268 | 4.62134 | fail | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu42.2523037.peper2025 | 1.031 dimensionless | 0.0200000 | 0.864040 | -0.166960 | 8.34802 | fail | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu46.2522491.peper2025 | 0.973 dimensionless | 0.0200000 | 0.862025 | -0.110975 | 5.54877 | fail | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu50.2522103.peper2025 | 0.974 dimensionless | 0.0200000 | 0.860766 | -0.113234 | 5.66172 | fail | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu54.2521809.peper2025 | 0.948 dimensionless | 0.0200000 | 0.859927 | -0.0880728 | 4.40364 | fail | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu58.2521568.peper2025 | 0.962 dimensionless | 0.0200000 | 0.859342 | -0.102658 | 5.13288 | fail | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu62.2521354.peper2025 | 0.968 dimensionless | 0.0200000 | 0.858920 | -0.109080 | 5.45400 | fail | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu66.2521142.peper2025 | 0.953 dimensionless | 0.0200000 | 0.858608 | -0.0943922 | 4.71961 | fail | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu70.2520890.peper2025 | 0.969 dimensionless | 0.0200000 | 0.858378 | -0.110622 | 5.53109 | fail | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu74.2805634.peper2025 | 1.121 dimensionless | 0.0200000 | 1.19396 | 0.0729617 | 3.64808 | fail | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu78.2797743.peper2025 | 1.132 dimensionless | 0.0200000 | 1.19474 | 0.0627374 | 3.13687 | fail | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu83.2522731.peper2025 | 0.965 dimensionless | 0.0200000 | 0.858640 | -0.106360 | 5.31800 | fail | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu32.7115967.kuroda2025 | 0.844 dimensionless | 0.00600000 | 0.923935 | 0.0799348 | 13.3225 | fail | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu33.7080475.kuroda2025 | 0.864 dimensionless | 0.00900000 | 0.924928 | 0.0609280 | 6.76978 | fail | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu37.8571681.kuroda2025 | 1.295 dimensionless | 0.0100000 | 1.31224 | 0.0172413 | 1.72413 | pass | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu37.9374692.kuroda2025 | 1.013 dimensionless | 0.00400000 | 0.930370 | -0.0826300 | 20.6575 | fail | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu41.6696716.kuroda2025 | 0.886 dimensionless | 0.00700000 | 0.947390 | 0.0613896 | 8.76995 | fail | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu41.9361033.kuroda2025 | 1.032 dimensionless | 0.00400000 | 0.941072 | -0.0909282 | 22.7320 | fail | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu45.6399140.kuroda2025 | 0.94 dimensionless | 0.00600000 | 0.970898 | 0.0308980 | 5.14967 | fail | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu45.8241623.kuroda2025 | 1.172 dimensionless | 0.00200000 | 1.25532 | 0.0833200 | 41.6600 | fail | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu45.9352055.kuroda2025 | 1.028 dimensionless | 0.00300000 | 0.948965 | -0.0790350 | 26.3450 | fail | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu49.8100502.kuroda2025 | 1.136 dimensionless | 0.00300000 | 1.22062 | 0.0846163 | 28.2054 | fail | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu49.9345732.kuroda2025 | 1.037 dimensionless | 0.00300000 | 0.954895 | -0.0821045 | 27.3682 | fail | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu54.5352667.kuroda2025 | 1.014 dimensionless | 0.00400000 | 1.03518 | 0.0211820 | 5.29549 | fail | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu54.7956343.kuroda2025 | 1.098 dimensionless | 0.00400000 | 1.17960 | 0.0815984 | 20.3996 | fail | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu54.9340036.kuroda2025 | 1.046 dimensionless | 0.00500000 | 0.960450 | -0.0855501 | 17.1100 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu28.0560523.peper2025 | 1.418 dimensionless | 0.0200000 | 1.73797 | 0.319971 | 15.9985 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu29.8278618.peper2025 | 2.033 dimensionless | 0.0200000 | 1.60809 | -0.424906 | 21.2453 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu31.0525836.peper2025 | 1.414 dimensionless | 0.0200000 | 1.73955 | 0.325555 | 16.2777 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu33.7359502.peper2025 | 2.064 dimensionless | 0.0200000 | 1.60995 | -0.454049 | 22.7025 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu34.7093704.peper2025 | 2.088 dimensionless | 0.0200000 | 1.61346 | -0.474535 | 23.7268 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu35.0477819.peper2025 | 1.395 dimensionless | 0.0200000 | 1.74091 | 0.345911 | 17.2956 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu35.4386363.peper2025 | -0.167 dimensionless | 0.0200000 | -0.0664264 | 0.100574 | 5.02868 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu35.6815855.peper2025 | 2.112 dimensionless | 0.0200000 | 1.61854 | -0.493462 | 24.6731 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu37.6235720.peper2025 | 2.1 dimensionless | 0.0200000 | 1.63227 | -0.467725 | 23.3863 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu38.0434931.peper2025 | 1.387 dimensionless | 0.0200000 | 1.73878 | 0.351776 | 17.5888 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu40.3786900.peper2025 | -0.326 dimensionless | 0.0200000 | -0.0782647 | 0.247735 | 12.3868 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu41.5113915.peper2025 | 2.217 dimensionless | 0.0200000 | 1.61527 | -0.601732 | 30.0866 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu42.0357614.peper2025 | 1.396 dimensionless | 0.0200000 | 1.72585 | 0.329850 | 16.4925 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu42.4877437.peper2025 | 2.203 dimensionless | 0.0200000 | 1.57144 | -0.631557 | 31.5779 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu45.0271345.peper2025 | 1.353 dimensionless | 0.0200000 | 1.69964 | 0.346642 | 17.3321 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu46.2790376.peper2025 | 0.107 dimensionless | 0.0200000 | 0.413678 | 0.306678 | 15.3339 | fail | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu46.4219443.peper2025 | 1.865 dimensionless | 0.0200000 | 1.20542 | -0.659577 | 32.9789 | fail | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu28.0307908.peper2025 | 1.047 dimensionless | 0.0200000 | 1.09286 | 0.0458617 | 2.29308 | pass | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu30.8406204.peper2025 | 0.967 dimensionless | 0.0200000 | 0.763192 | -0.203808 | 10.1904 | fail | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu31.0684215.peper2025 | 1.393 dimensionless | 0.0200000 | 1.53612 | 0.143116 | 7.15582 | fail | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu34.9915709.peper2025 | 1.196 dimensionless | 0.0200000 | 1.21657 | 0.0205711 | 1.02856 | pass | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu35.7298575.peper2025 | 0.974 dimensionless | 0.0200000 | 0.751964 | -0.222036 | 11.1018 | fail | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu38.0641210.peper2025 | 1.252 dimensionless | 0.0200000 | 1.44763 | 0.195626 | 9.78130 | fail | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu42.0625036.peper2025 | 1.219 dimensionless | 0.0200000 | 1.41838 | 0.199383 | 9.96914 | fail | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu46.0612539.peper2025 | 1.165 dimensionless | 0.0200000 | 1.39832 | 0.233318 | 11.6659 | fail | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu52.3628809.peper2025 | 1.021 dimensionless | 0.0200000 | 0.755221 | -0.265779 | 13.2890 | fail | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu58.0587732.peper2025 | 1.122 dimensionless | 0.0200000 | 1.36643 | 0.244427 | 12.2213 | fail | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu59.0586194.peper2025 | 1.129 dimensionless | 0.0200000 | 1.36485 | 0.235846 | 11.7923 | fail | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu59.6706572.peper2025 | 1.353 dimensionless | 0.0200000 | 1.33512 | -0.0178844 | 0.894220 | pass | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu60.6502661.peper2025 | 1.361 dimensionless | 0.0200000 | 1.33537 | -0.0256347 | 1.28173 | pass | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu61.2869307.peper2025 | 1.05 dimensionless | 0.0200000 | 0.767491 | -0.282509 | 14.1254 | fail | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu63.2755815.peper2025 | 1.057 dimensionless | 0.0200000 | 0.770992 | -0.286008 | 14.3004 | fail | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu30.1979349.peper2025 | 0.761 dimensionless | 0.0200000 | 0.745596 | -0.0154044 | 0.770221 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu34.2868850.peper2025 | 1.222 dimensionless | 0.0200000 | 1.22506 | 0.00305606 | 0.152803 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu38.1441024.peper2025 | 0.808 dimensionless | 0.0200000 | 0.771499 | -0.0365014 | 1.82507 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu43.2860914.peper2025 | 1.249 dimensionless | 0.0200000 | 1.22306 | -0.0259406 | 1.29703 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu47.0499608.peper2025 | 0.784 dimensionless | 0.0200000 | 0.783716 | -0.000284289 | 0.0142144 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu51.2857255.peper2025 | 1.25 dimensionless | 0.0200000 | 1.22196 | -0.0280386 | 1.40193 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu56.2855662.peper2025 | 1.242 dimensionless | 0.0200000 | 1.22154 | -0.0204558 | 1.02279 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu61.2854324.peper2025 | 1.24 dimensionless | 0.0200000 | 1.22128 | -0.0187177 | 0.935884 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu66.2853037.peper2025 | 1.237 dimensionless | 0.0200000 | 1.22115 | -0.0158507 | 0.792534 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu69.2852147.peper2025 | 1.249 dimensionless | 0.0200000 | 1.22112 | -0.0278753 | 1.39377 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu74.2849566.peper2025 | 1.262 dimensionless | 0.0200000 | 1.22104 | -0.0409624 | 2.04812 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu79.2899890.peper2025 | 1.136 dimensionless | 0.0200000 | 1.10268 | -0.0333211 | 1.66605 | pass | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu30.2221074.peper2025 | 1.187 dimensionless | 0.0200000 | 1.25305 | 0.0660547 | 3.30273 | fail | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu34.1986904.peper2025 | 1.254 dimensionless | 0.0200000 | 1.24682 | -0.00717827 | 0.358914 | pass | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu38.2523875.peper2025 | 0.96 dimensionless | 0.0200000 | 0.959421 | -0.000578829 | 0.0289415 | pass | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu42.2523037.peper2025 | 1.031 dimensionless | 0.0200000 | 0.954067 | -0.0769328 | 3.84664 | fail | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu46.2522491.peper2025 | 0.973 dimensionless | 0.0200000 | 0.950816 | -0.0221839 | 1.10920 | pass | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu50.2522103.peper2025 | 0.974 dimensionless | 0.0200000 | 0.948660 | -0.0253405 | 1.26702 | pass | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu54.2521809.peper2025 | 0.948 dimensionless | 0.0200000 | 0.947130 | -0.000869689 | 0.0434844 | pass | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu58.2521568.peper2025 | 0.962 dimensionless | 0.0200000 | 0.945981 | -0.0160186 | 0.800931 | pass | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu62.2521354.peper2025 | 0.968 dimensionless | 0.0200000 | 0.945065 | -0.0229348 | 1.14674 | pass | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu66.2521142.peper2025 | 0.953 dimensionless | 0.0200000 | 0.944277 | -0.00872302 | 0.436151 | pass | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu70.2520890.peper2025 | 0.969 dimensionless | 0.0200000 | 0.943509 | -0.0254907 | 1.27453 | pass | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu74.2805634.peper2025 | 1.121 dimensionless | 0.0200000 | 1.11005 | -0.0109515 | 0.547574 | pass | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu78.2797743.peper2025 | 1.132 dimensionless | 0.0200000 | 1.11662 | -0.0153798 | 0.768992 | pass | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu83.2522731.peper2025 | 0.965 dimensionless | 0.0200000 | 0.946915 | -0.0180852 | 0.904259 | pass | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu32.7115967.kuroda2025 | 0.844 dimensionless | 0.00600000 | 0.868961 | 0.0249606 | 4.16011 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu33.7080475.kuroda2025 | 0.864 dimensionless | 0.00900000 | 0.871436 | 0.00743616 | 0.826239 | pass | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu37.8571681.kuroda2025 | 1.295 dimensionless | 0.0100000 | 1.26523 | -0.0297664 | 2.97664 | pass | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu37.9374692.kuroda2025 | 1.013 dimensionless | 0.00400000 | 1.02376 | 0.0107555 | 2.68887 | pass | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu41.6696716.kuroda2025 | 0.886 dimensionless | 0.00700000 | 0.909799 | 0.0237986 | 3.39979 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu41.9361033.kuroda2025 | 1.032 dimensionless | 0.00400000 | 1.03498 | 0.00297800 | 0.744499 | pass | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu45.6399140.kuroda2025 | 0.94 dimensionless | 0.00600000 | 0.942526 | 0.00252631 | 0.421052 | pass | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu45.8241623.kuroda2025 | 1.172 dimensionless | 0.00200000 | 1.18960 | 0.0176026 | 8.80131 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu45.9352055.kuroda2025 | 1.028 dimensionless | 0.00300000 | 1.04311 | 0.0151140 | 5.03799 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu49.8100502.kuroda2025 | 1.136 dimensionless | 0.00300000 | 1.14668 | 0.0106790 | 3.55967 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu49.9345732.kuroda2025 | 1.037 dimensionless | 0.00300000 | 1.04915 | 0.0121537 | 4.05122 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu54.5352667.kuroda2025 | 1.014 dimensionless | 0.00400000 | 1.02218 | 0.00817754 | 2.04439 | pass | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu54.7956343.kuroda2025 | 1.098 dimensionless | 0.00400000 | 1.09840 | 0.000395496 | 0.0988739 | pass | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu54.9340036.kuroda2025 | 1.046 dimensionless | 0.00500000 | 1.05475 | 0.00875197 | 1.75039 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu28.0560523.peper2025 | 1.418 dimensionless | 0.0200000 | 1.40431 | -0.0136898 | 0.684492 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu29.8278618.peper2025 | 2.033 dimensionless | 0.0200000 | 1.97087 | -0.0621288 | 3.10644 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu31.0525836.peper2025 | 1.414 dimensionless | 0.0200000 | 1.40192 | -0.0120825 | 0.604123 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu33.7359502.peper2025 | 2.064 dimensionless | 0.0200000 | 2.01359 | -0.0504139 | 2.52069 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu34.7093704.peper2025 | 2.088 dimensionless | 0.0200000 | 2.03281 | -0.0551899 | 2.75950 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu35.0477819.peper2025 | 1.395 dimensionless | 0.0200000 | 1.39609 | 0.00109155 | 0.0545775 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu35.4386363.peper2025 | -0.167 dimensionless | 0.0200000 | -0.164990 | 0.00200984 | 0.100492 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu35.6815855.peper2025 | 2.112 dimensionless | 0.0200000 | 2.05665 | -0.0553453 | 2.76727 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu37.6235720.peper2025 | 2.1 dimensionless | 0.0200000 | 2.11933 | 0.0193300 | 0.966500 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu38.0434931.peper2025 | 1.387 dimensionless | 0.0200000 | 1.38945 | 0.00244940 | 0.122470 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu40.3786900.peper2025 | -0.326 dimensionless | 0.0200000 | -0.324801 | 0.00119949 | 0.0599746 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu41.5113915.peper2025 | 2.217 dimensionless | 0.0200000 | 2.24446 | 0.0274586 | 1.37293 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu42.0357614.peper2025 | 1.396 dimensionless | 0.0200000 | 1.37427 | -0.0217339 | 1.08670 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu42.4877437.peper2025 | 2.203 dimensionless | 0.0200000 | 2.23209 | 0.0290923 | 1.45461 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu45.0271345.peper2025 | 1.353 dimensionless | 0.0200000 | 1.35235 | -0.000645208 | 0.0322604 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu46.2790376.peper2025 | 0.107 dimensionless | 0.0200000 | 0.103455 | -0.00354456 | 0.177228 | pass | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu46.4219443.peper2025 | 1.865 dimensionless | 0.0200000 | 1.85483 | -0.0101699 | 0.508496 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu28.0307908.peper2025 | 1.047 dimensionless | 0.0200000 | 1.03628 | -0.0107207 | 0.536033 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu30.8406204.peper2025 | 0.967 dimensionless | 0.0200000 | 0.953367 | -0.0136330 | 0.681650 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu31.0684215.peper2025 | 1.393 dimensionless | 0.0200000 | 1.38061 | -0.0123881 | 0.619404 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu34.9915709.peper2025 | 1.196 dimensionless | 0.0200000 | 1.19541 | -0.000587229 | 0.0293614 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu35.7298575.peper2025 | 0.974 dimensionless | 0.0200000 | 0.951093 | -0.0229070 | 1.14535 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu38.0641210.peper2025 | 1.252 dimensionless | 0.0200000 | 1.24986 | -0.00214061 | 0.107031 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu42.0625036.peper2025 | 1.219 dimensionless | 0.0200000 | 1.20309 | -0.0159062 | 0.795309 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu46.0612539.peper2025 | 1.165 dimensionless | 0.0200000 | 1.16896 | 0.00395581 | 0.197790 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu52.3628809.peper2025 | 1.021 dimensionless | 0.0200000 | 0.996223 | -0.0247773 | 1.23886 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu58.0587732.peper2025 | 1.122 dimensionless | 0.0200000 | 1.10798 | -0.0140180 | 0.700898 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu59.0586194.peper2025 | 1.129 dimensionless | 0.0200000 | 1.10457 | -0.0244343 | 1.22172 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu59.6706572.peper2025 | 1.353 dimensionless | 0.0200000 | 1.33919 | -0.0138050 | 0.690252 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu60.6502661.peper2025 | 1.361 dimensionless | 0.0200000 | 1.33968 | -0.0213226 | 1.06613 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu61.2869307.peper2025 | 1.05 dimensionless | 0.0200000 | 1.02561 | -0.0243864 | 1.21932 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu63.2755815.peper2025 | 1.057 dimensionless | 0.0200000 | 1.03176 | -0.0252393 | 1.26196 | pass | n/a | n/a |
 | yb171.g_factor.s_f1-2.nu104.6914198.peper2025 | 0.66 dimensionless | 0.0300000 | 0.686865 | 0.0268647 | 0.895491 | pass | n/a | n/a |
 | yb171.g_factor.s_f1-2.nu110.6674308.peper2025 | 0.79 dimensionless | 0.0500000 | 0.739984 | -0.0500163 | 1.00033 | pass | n/a | n/a |
 | yb171.g_factor.s_f1-2.nu30.5194120.peper2025 | 2.7 dimensionless | 0.160000 | 2.63343 | -0.0665728 | 0.416080 | pass | n/a | n/a |
@@ -407,9 +407,9 @@ N = 94, median r = 5.38600, within 1: 19 (20.2%), within 3: 29 (30.9%), within 1
 
 N = 12, median r = 1.26244, within 1: 4 (33.3%), within 3: 9 (75.0%), within 10: 9 (75.0%).
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| level_energy | abs 0.126244 cm^-1 | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| level_energy | rel 2.51769e-6 | 2 | 9 | 1 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -430,9 +430,9 @@ N = 12, median r = 1.26244, within 1: 4 (33.3%), within 3: 9 (75.0%), within 10:
 
 N = 2, median r = 577.376, within 1: 0, within 3: 0, within 10: 0.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| magic_wavelength | abs 1381.15 MHz, offset from 394 798 000 MHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| magic_wavelength | rel 5.25127 | 0 | 0 | 0 | 0 | 2 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -441,23 +441,23 @@ N = 2, median r = 577.376, within 1: 0, within 3: 0, within 10: 0.
 
 ## other:blockade_radius
 
-N = 1, median r = 2.78053, within 1: 0, within 3: 1, within 10: 1.
+N = 1, median r = 1.87045, within 1: 0, within 3: 1, within 10: 1.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| other:blockade_radius | rel 0.278053 | 0 | 0 | 0 | 0 | 1 |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| other:blockade_radius | rel 0.187045 | 0 | 0 | 0 | 0 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb171.other_blockade_radius.6s75s_3s1.ma2022 | 14 um | 1.40000 | 10.1073 | -3.89274 | 2.78053 | pass |  |  |
+| yb171.other_blockade_radius.6s75s_3s1.ma2022 | 14 um | 1.40000 | 11.3814 | -2.61862 | 1.87045 | pass |  |  |
 
 ## radiative_lifetime
 
 N = 8, median r = 4.97041, within 1: 0, within 3: 3, within 10: 8.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.357708 | 0 | 0 | 0 | 1 | 7 |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| lifetime | rel 0.357708 | 0 | 0 | 0 | 1 | 7 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -476,9 +476,9 @@ N = 8, median r = 4.97041, within 1: 0, within 3: 3, within 10: 8.
 
 N = 2, median r = 5.65115, within 1: 1, within 3: 1, within 10: 1.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| reduced_e1 | rel 0.506870 | 0 | 0 | 0 | 1 | 1 |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| reduced_e1 | rel 0.506870 | 0 | 0 | 0 | 1 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -491,56 +491,56 @@ N = 2, median r = 5.65115, within 1: 1, within 3: 1, within 10: 1.
 
 ## stark_polarizability
 
-N = 74, median r = 45.5637, within 1: 9 (12.2%), within 3: 15 (20.3%), within 10: 18 (24.3%).
+N = 74, median r = 4.64012, within 1: 18 (24.3%), within 3: 36 (48.6%), within 10: 41 (55.4%).
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| stark_polarizability | abs 43.1778 h MHz/(V/cm)^2 | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| stark_polarizability | rel 0.0469460 | 0 | 0 | 13 | 38 | 23 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb171.stark_polarizability.s_f1-2.nu27.5326737.peper2025 | 18.1 h MHz/(V/cm)^2 | 1.40000 | 0.887302 | -17.2127 | 12.2948 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu28.5284580.peper2025 | 37.1 h MHz/(V/cm)^2 | 0.900000 | 1.19627 | -35.9037 | 39.8930 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu29.5240542.peper2025 | 161.5 h MHz/(V/cm)^2 | 1.10000 | 1.61285 | -159.887 | 145.352 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu30.5194120.peper2025 | -128.2 h MHz/(V/cm)^2 | 1.10000 | 2.17219 | 130.372 | 118.520 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025 | 25.6 h MHz/(V/cm)^2 | 1.40000 | 2.92086 | -22.6791 | 16.1994 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025 | -63.4 h MHz/(V/cm)^2 | 1.10000 | 21.6228 | 85.0228 | 77.2934 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu32.5092738.peper2025 | -49.1 h MHz/(V/cm)^2 | 0.900000 | 3.92053 | 53.0205 | 58.9117 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu32.7140304.peper2025 | 43.6 h MHz/(V/cm)^2 | 1.90000 | 28.6154 | -14.9846 | 7.88665 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu33.5037254.peper2025 | -40.9 h MHz/(V/cm)^2 | 0.900000 | 5.25283 | 46.1528 | 51.2809 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu33.7127811.peper2025 | 58.5 h MHz/(V/cm)^2 | 1.20000 | 39.0582 | -19.4418 | 16.2015 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu34.4978290.peper2025 | -38.9 h MHz/(V/cm)^2 | 1.00000 | 7.02610 | 45.9261 | 45.9261 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu34.7115502.peper2025 | -45.7 h MHz/(V/cm)^2 | 1.20000 | 57.6737 | 103.374 | 86.1448 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu35.4915662.peper2025 | -37.6 h MHz/(V/cm)^2 | 0.800000 | 9.38391 | 46.9839 | 58.7299 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu35.7103372.peper2025 | 116.6 h MHz/(V/cm)^2 | 1.60000 | 112.504 | -4.09634 | 2.56021 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu36.7091415.peper2025 | -274 h MHz/(V/cm)^2 | 7.00000 | -301.010 | -27.0098 | 3.85854 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu37.7079633.peper2025 | 3.2 h MHz/(V/cm)^2 | 0.900000 | -18.3448 | -21.5448 | 23.9387 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu38.7068027.peper2025 | 44 h MHz/(V/cm)^2 | 1.60000 | 17.2265 | -26.7735 | 16.7334 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu39.7056598.peper2025 | 71 h MHz/(V/cm)^2 | 0.900000 | 38.2875 | -32.7125 | 36.3472 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu40.7045350.peper2025 | 97.1 h MHz/(V/cm)^2 | 1.70000 | 56.6706 | -40.4294 | 23.7820 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu41.7034283.peper2025 | 122.5 h MHz/(V/cm)^2 | 1.50000 | 75.3744 | -47.1256 | 31.4171 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu42.7023397.peper2025 | 155 h MHz/(V/cm)^2 | 2.00000 | 95.7184 | -59.2816 | 29.6408 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu43.7012692.peper2025 | 186.8 h MHz/(V/cm)^2 | 1.10000 | 118.559 | -68.2406 | 62.0369 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu44.7002163.peper2025 | 225.8 h MHz/(V/cm)^2 | 1.30000 | 144.640 | -81.1599 | 62.4307 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu58.2146355.peper2025 | -989.6 h MHz/(V/cm)^2 | 1.40000 | 354.526 | 1344.13 | 960.090 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu59.1957325.peper2025 | -1142 h MHz/(V/cm)^2 | 5.00000 | 308.295 | 1450.29 | 290.059 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu60.1761918.peper2025 | -1683 h MHz/(V/cm)^2 | 4.00000 | 241.870 | 1924.87 | 481.218 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu61.1560098.peper2025 | -2310 h MHz/(V/cm)^2 | 5.00000 | 137.695 | 2447.69 | 489.539 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu62.1351847.peper2025 | -3476 h MHz/(V/cm)^2 | 5.00000 | -43.2379 | 3432.76 | 686.552 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu63.1137165.peper2025 | -7155 h MHz/(V/cm)^2 | 4.00000 | -404.655 | 6750.35 | 1687.59 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu65.0688651.peper2025 | 1911 h MHz/(V/cm)^2 | 20.0000 | -6466.26 | -8377.26 | 418.863 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu66.0454983.peper2025 | 11526 h MHz/(V/cm)^2 | 28.0000 | 8529.58 | -2996.42 | 107.015 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu67.0215248.peper2025 | 5747 h MHz/(V/cm)^2 | 4.00000 | 3972.39 | -1774.61 | 443.652 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu67.9969702.peper2025 | 4481 h MHz/(V/cm)^2 | 5.00000 | 3170.00 | -1311.00 | 262.200 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu68.6735309.peper2025 | -6104 h MHz/(V/cm)^2 | 410.000 | 707.932 | 6811.93 | 16.6145 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu68.9718735.peper2025 | 3832 h MHz/(V/cm)^2 | 3.00000 | 2952.90 | -879.103 | 293.034 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu69.6713850.peper2025 | -3192 h MHz/(V/cm)^2 | 88.0000 | 785.714 | 3977.71 | 45.2013 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu69.9462919.peper2025 | 3286 h MHz/(V/cm)^2 | 3.00000 | 2964.58 | -321.421 | 107.140 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu70.6688628.peper2025 | -2174 h MHz/(V/cm)^2 | 32.0000 | 828.339 | 3002.34 | 93.8231 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu70.9203113.peper2025 | 3662 h MHz/(V/cm)^2 | 4.00000 | 3122.69 | -539.309 | 134.827 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu71.6658252.peper2025 | -2016 h MHz/(V/cm)^2 | 30.0000 | 821.210 | 2837.21 | 94.5737 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu71.8940606.peper2025 | 3880 h MHz/(V/cm)^2 | 3.00000 | 3395.36 | -484.643 | 161.548 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu72.6620666.peper2025 | -1762 h MHz/(V/cm)^2 | 26.0000 | 743.172 | 2505.17 | 96.3528 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu27.5326737.peper2025 | 18.1 h MHz/(V/cm)^2 | 1.40000 | 16.8175 | -1.28255 | 0.916106 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu28.5284580.peper2025 | 37.1 h MHz/(V/cm)^2 | 0.900000 | 37.1364 | 0.0364430 | 0.0404923 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu29.5240542.peper2025 | 161.5 h MHz/(V/cm)^2 | 1.10000 | 167.935 | 6.43471 | 5.84973 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu30.5194120.peper2025 | -128.2 h MHz/(V/cm)^2 | 1.10000 | -135.416 | -7.21559 | 6.55962 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025 | 25.6 h MHz/(V/cm)^2 | 1.40000 | -63.6492 | -89.2492 | 63.7494 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025 | -63.4 h MHz/(V/cm)^2 | 1.10000 | 31.8687 | 95.2687 | 86.6079 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu32.5092738.peper2025 | -49.1 h MHz/(V/cm)^2 | 0.900000 | -48.1350 | 0.965021 | 1.07225 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu32.7140304.peper2025 | 43.6 h MHz/(V/cm)^2 | 1.90000 | 42.5170 | -1.08302 | 0.570009 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu33.5037254.peper2025 | -40.9 h MHz/(V/cm)^2 | 0.900000 | -42.1078 | -1.20779 | 1.34199 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu33.7127811.peper2025 | 58.5 h MHz/(V/cm)^2 | 1.20000 | 60.9209 | 2.42091 | 2.01742 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu34.4978290.peper2025 | -38.9 h MHz/(V/cm)^2 | 1.00000 | -39.3367 | -0.436708 | 0.436708 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu34.7115502.peper2025 | -45.7 h MHz/(V/cm)^2 | 1.20000 | -43.5246 | 2.17541 | 1.81284 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu35.4915662.peper2025 | -37.6 h MHz/(V/cm)^2 | 0.800000 | -37.9865 | -0.386510 | 0.483138 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu35.7103372.peper2025 | 116.6 h MHz/(V/cm)^2 | 1.60000 | 120.068 | 3.46773 | 2.16733 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu36.7091415.peper2025 | -274 h MHz/(V/cm)^2 | 7.00000 | -285.292 | -11.2916 | 1.61308 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu37.7079633.peper2025 | 3.2 h MHz/(V/cm)^2 | 0.900000 | 3.33242 | 0.132415 | 0.147128 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu38.7068027.peper2025 | 44 h MHz/(V/cm)^2 | 1.60000 | 44.8567 | 0.856745 | 0.535466 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu39.7056598.peper2025 | 71 h MHz/(V/cm)^2 | 0.900000 | 72.4176 | 1.41760 | 1.57511 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu40.7045350.peper2025 | 97.1 h MHz/(V/cm)^2 | 1.70000 | 98.1199 | 1.01989 | 0.599937 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu41.7034283.peper2025 | 122.5 h MHz/(V/cm)^2 | 1.50000 | 125.163 | 2.66325 | 1.77550 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu42.7023397.peper2025 | 155 h MHz/(V/cm)^2 | 2.00000 | 155.053 | 0.0527760 | 0.0263880 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu43.7012692.peper2025 | 186.8 h MHz/(V/cm)^2 | 1.10000 | 188.837 | 2.03705 | 1.85186 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu44.7002163.peper2025 | 225.8 h MHz/(V/cm)^2 | 1.30000 | 227.467 | 1.66747 | 1.28267 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu58.2146355.peper2025 | -989.6 h MHz/(V/cm)^2 | 1.40000 | -1033.31 | -43.7141 | 31.2244 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu59.1957325.peper2025 | -1142 h MHz/(V/cm)^2 | 5.00000 | -1334.92 | -192.916 | 38.5833 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu60.1761918.peper2025 | -1683 h MHz/(V/cm)^2 | 4.00000 | -1769.28 | -86.2760 | 21.5690 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu61.1560098.peper2025 | -2310 h MHz/(V/cm)^2 | 5.00000 | -2458.72 | -148.720 | 29.7440 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu62.1351847.peper2025 | -3476 h MHz/(V/cm)^2 | 5.00000 | -3741.86 | -265.856 | 53.1712 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu63.1137165.peper2025 | -7155 h MHz/(V/cm)^2 | 4.00000 | -7059.78 | 95.2207 | 23.8052 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu65.0688651.peper2025 | 1911 h MHz/(V/cm)^2 | 20.0000 | 1780.21 | -130.792 | 6.53962 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu66.0454983.peper2025 | 11526 h MHz/(V/cm)^2 | 28.0000 | 12059.5 | 533.539 | 19.0549 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu67.0215248.peper2025 | 5747 h MHz/(V/cm)^2 | 4.00000 | 6092.81 | 345.813 | 86.4531 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu67.9969702.peper2025 | 4481 h MHz/(V/cm)^2 | 5.00000 | 4615.72 | 134.721 | 26.9441 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu68.6735309.peper2025 | -6104 h MHz/(V/cm)^2 | 410.000 | -5253.73 | 850.271 | 2.07383 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu68.9718735.peper2025 | 3832 h MHz/(V/cm)^2 | 3.00000 | 4015.66 | 183.662 | 61.2206 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu69.6713850.peper2025 | -3192 h MHz/(V/cm)^2 | 88.0000 | -2955.75 | 236.250 | 2.68466 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu69.9462919.peper2025 | 3286 h MHz/(V/cm)^2 | 3.00000 | 3802.52 | 516.522 | 172.174 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu70.6688628.peper2025 | -2174 h MHz/(V/cm)^2 | 32.0000 | -2064.22 | 109.776 | 3.43051 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu70.9203113.peper2025 | 3662 h MHz/(V/cm)^2 | 4.00000 | 3846.58 | 184.577 | 46.1442 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu71.6658252.peper2025 | -2016 h MHz/(V/cm)^2 | 30.0000 | -1712.17 | 303.826 | 10.1275 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu71.8940606.peper2025 | 3880 h MHz/(V/cm)^2 | 3.00000 | 4103.61 | 223.605 | 74.5351 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu72.6620666.peper2025 | -1762 h MHz/(V/cm)^2 | 26.0000 | -1705.77 | 56.2338 | 2.16284 | pass | n/a | n/a |
 | yb174.stark_polarizability.6s31s_3s1.mj0.peper2025 | 29.9 h MHz/(V/cm)^2 | 0.800000 | -144.438 | -174.338 | 217.923 | fail | n/a | n/a |
 | yb174.stark_polarizability.6s31s_3s1.mj1.peper2025 | 4.7 h MHz/(V/cm)^2 | 0.100000 | 1.68110 | -3.01890 | 30.1890 | fail | n/a | n/a |
 | yb174.stark_polarizability.6s32s_3s1.mj0.peper2025 | 83.4 h MHz/(V/cm)^2 | 0.200000 | -104.623 | -188.023 | 940.117 | fail | n/a | n/a |
@@ -578,9 +578,9 @@ N = 74, median r = 45.5637, within 1: 9 (12.2%), within 3: 15 (20.3%), within 10
 
 N = 65, median r = 82.4829, within 1: 20 (30.8%), within 3: 29 (44.6%), within 10: 31 (47.7%).
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | abs 3.36970e8 Hz, 1.29164 MHz, 0.000170378 THz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| transition_frequency | rel 1.04087e-5 | 14 | 28 | 6 | 14 | 3 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -661,55 +661,22 @@ N = 65, median r = 82.4829, within 1: 20 (30.8%), within 3: 29 (44.6%), within 1
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| branching_ratio | 0 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| c6 | 4 | 2 | 0 |  | rel 0.932835 | 0 | 0 | 0 | 0 | 2 |
-| decay_rate | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| g_factor | 155 | 94 | 0 |  | abs 0.0822912 dimensionless | — | — | — | — | — |
-| hyperfine_constant | 29 | 0 | 0 | 29 rows | abs n/a | — | — | — | — | — |
-| hyperfine_splitting | 6 | 0 | 0 | 2 rows | abs n/a | — | — | — | — | — |
-| ionization_energy | 12 | 3 | 0 |  | rel 6.87904e-9 | 3 | 0 | 0 | 0 | 0 |
-| isotope_shift | 114 | 75 | 0 | 39 rows | abs 14961.4 Hz, 1.67486 MHz, 34.7027 kHz | — | — | — | — | — |
-| level_energy | 181 | 56 | 0 |  | abs 0.126244 cm^-1 | — | — | — | — | — |
-| lifetime | 40 | 10 | 0 |  | rel 0.357708 | 0 | 0 | 0 | 1 | 7 |
-| linewidth | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| magic_wavelength | 14 | 2 | 0 |  | abs 1381.15 MHz, offset from 394 798 000 MHz | — | — | — | — | — |
-| other:autoionization_width_scaling | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:bbr_dynamic_correction | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:bbr_shift | 2 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| other:blockade_radius | 1 | 1 | 0 |  | rel 0.278053 | 0 | 0 | 0 | 0 | 1 |
-| other:hyperfine_anomaly | 7 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| other:hyperfine_component_shift_171_176 | 27 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| other:hyperpolarizability | 4 | 0 | 0 | No lattice hyperpolarizability output | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:hyperpolarizability_fit_coefficient | 1 | 0 | 0 | No thermally averaged lattice hyperpolarizability output | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:hyperpolarizability_shift | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| other:hyperpolarizability_shift_coefficient | 1 | 0 | 0 | No two-photon lattice hyperpolarizability output | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:ice_light_shift_per_intensity | 3 | 0 | 0 | No isolated-core excitation spectroscopy output | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:ice_resonance_offset | 1 | 0 | 0 | No isolated-core autoionization frequency output | abs n/a | — | — | — | — | — |
-| other:ice_resonance_offset_scaling | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:ice_scattering_minimum_detuning | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| other:lattice_quenching_rate | 1 | 0 | 0 | No lattice-induced quenching rate output | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:light_shift_slope | 4 | 0 | 0 | No lattice-recoil-normalized derivative of the differential light shift | abs n/a | — | — | — | — | — |
-| other:line_separation | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:linear_zeeman_coefficient | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:m1e2_light_shift_coefficient | 3 | 0 | 0 | No M1/E2 differential lattice coefficient output | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:magic_frequency_isotope_difference | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| other:operational_magic_offset | 1 | 0 | 0 | No finite-depth operational magic frequency for the thermal lattice ensemble | abs n/a | — | — | — | — | — |
-| other:polarizability_ratio | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:quadrupole_polarizability | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:second_order_zeeman_coefficient | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:stark_shift | 4 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| other:tensor_polarizability | 6 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| other:transition_dipole_moment | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:tweezer_tensor_light_shift | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| other:two_photon_resonance_lattice_frequency | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| polarizability | 7 | 3 | 0 |  | abs 0.0141145 10^-39 C m^2/V, 0.856494 a.u., 0.213053 kHz (kV/cm)^-2 | — | — | — | — | — |
-| quantum_defect | 54 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| reduced_e1 | 16 | 6 | 0 |  | rel 0.506870 | 0 | 0 | 0 | 1 | 1 |
-| stark_polarizability | 156 | 74 | 0 |  | abs 43.1778 h MHz/(V/cm)^2 | — | — | — | — | — |
-| transition_frequency | 293 | 185 | 10 |  | abs 3.36970e8 Hz, 1.29164 MHz, 0.000170378 THz | — | — | — | — | — |
-| tuneout_wavelength | 2 | 0 | 0 | Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| c6 | 4 | 2 | 0 |  | rel 0.863066 | 0 | 0 | 0 | 0 | 2 | — |
+| g_factor | 155 | 94 | 0 |  | rel 0.0138423 | 0 | 0 | 34 | 59 | 1 | — |
+| ionization_energy | 12 | 3 | 0 |  | rel 6.87904e-9 | 3 | 0 | 0 | 0 | 0 | — |
+| isotope_shift | 114 | 75 | 0 | 39 rows | abs 0.914402 MHz | — | — | — | — | — | 0 |
+| level_energy | 181 | 56 | 0 |  | rel 2.51769e-6 | 2 | 9 | 1 | 0 | 0 | — |
+| lifetime | 40 | 10 | 0 |  | rel 0.357708 | 0 | 0 | 0 | 1 | 7 | — |
+| magic_wavelength | 14 | 2 | 0 |  | rel 5.25127 | 0 | 0 | 0 | 0 | 2 | — |
+| other:blockade_radius | 1 | 1 | 0 |  | rel 0.187045 | 0 | 0 | 0 | 0 | 1 | — |
+| polarizability | 7 | 3 | 0 |  | rel 0.00587552 | 0 | 0 | 3 | 0 | 0 | — |
+| reduced_e1 | 16 | 6 | 0 |  | rel 0.506870 | 0 | 0 | 0 | 1 | 1 | — |
+| stark_polarizability | 156 | 74 | 0 |  | rel 0.0469460 | 0 | 0 | 13 | 38 | 23 | — |
+| transition_frequency | 293 | 185 | 10 |  | rel 1.04087e-5 | 14 | 28 | 6 | 14 | 3 | — |
+
+Unmapped quantities: 35. Unmapped measured rows: 592.
 
 ## Skip reasons
 
@@ -724,8 +691,18 @@ N = 65, median r = 82.4829, within 1: 20 (30.8%), within 3: 29 (44.6%), within 1
 - `yb174.transition_frequency.6s39d_3d2-6s40p_1p1.peper2025`. The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.
 - `yb174.transition_frequency.6s40d_3d2-6s41p_1p1.peper2025`. The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.
 
-## Why rows are unavailable
+## Why references are unavailable
 
+- `other:hyperpolarizability`. No lattice hyperpolarizability output
+- `other:hyperpolarizability_fit_coefficient`. No thermally averaged lattice hyperpolarizability output
+- `other:hyperpolarizability_shift_coefficient`. No two-photon lattice hyperpolarizability output
+- `other:ice_light_shift_per_intensity`. No isolated-core excitation spectroscopy output
+- `other:ice_resonance_offset`. No isolated-core autoionization frequency output
+- `other:lattice_quenching_rate`. No lattice-induced quenching rate output
+- `other:light_shift_slope`. No lattice-recoil-normalized derivative of the differential light shift
+- `other:m1e2_light_shift_coefficient`. No M1/E2 differential lattice coefficient output
+- `other:operational_magic_offset`. No finite-depth operational magic frequency for the thermal lattice ensemble
+- `tuneout_wavelength`. Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output
 - `yb168-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026`. specified Zeeman component at finite field
 - `yb170-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026`. specified Zeeman component at finite field
 - `yb171-173.isotope_shift.6s2_1s0-6s6p_3p0.hoyt2005`. resolved hyperfine component

@@ -15,7 +15,7 @@
 //!   following Ding et al., *Phys. Rev. A* **98**, 042505 (2018) and Hummel et al.,
 //!   *Phys. Rev. A* **110**, 042821 (2024) [arXiv:2408.00195].
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::f64::consts::PI;
 
 use anyhow::{bail, ensure, Context, Result};
@@ -23,8 +23,8 @@ use colmat::{Mat, Par, Scale};
 use serde::{Deserialize, Serialize};
 
 use crate::angular::{
-    angular_sin2_theta_fj, ck_fj, g_f_matrix_elem_fj, mu_red_fj, multipole_angular_weight,
-    u_jj_to_fj_matrix, u_ls_to_fj_matrix, u_ls_to_jj, wigner3j,
+    angular_sin2_theta_fj, ck_fj, coupling_exchange_phase, g_f_matrix_elem_fj, mu_red_fj,
+    multipole_angular_weight, u_jj_to_fj_matrix, u_ls_to_fj_matrix, u_ls_to_jj, wigner3j,
 };
 use crate::atoms::AtomData;
 use crate::constants::{
@@ -262,6 +262,18 @@ fn brentq(mut f: impl FnMut(f64) -> f64, mut a: f64, mut b: f64, tol: f64) -> f6
 }
 
 impl FanoMqdtSpec {
+    /// Import the open rows of a printed spin-first frame into the engine's orbital-first basis.
+    /// Each row carries its own `l_r`, including when the model mixes different orbitals.
+    fn rephase_spin_first_open_channels(mut self) -> Self {
+        for ch in &self.open_channels {
+            let phase = coupling_exchange_phase(0.5, ch.lr as f64, ch.jr);
+            for col in 0..self.u_base.ncols() {
+                self.u_base[(ch.idx, col)] *= phase;
+            }
+        }
+        self
+    }
+
     fn eval_f_u_nus_mus(&self, e_cm: f64) -> (Mat<f64>, Mat<f64>, Vec<f64>, Vec<f64>) {
         let nch = self.thresholds_cm.len();
         let eps = (self.e_ref_cm - e_cm) / self.r_mu_cm;
@@ -761,7 +773,7 @@ impl HyperfineMqdtAtom {
                 u[(6, 0)] = -0.5;
                 u[(6, 1)] = 1.0 / 2.0_f64.sqrt();
                 u[(6, 6)] = 0.5;
-                Ok(FanoMqdtSpec {
+                let spec = FanoMqdtSpec {
                     l: 1,
                     f: 0.5,
                     i_nuc: 0.5,
@@ -799,7 +811,8 @@ impl HyperfineMqdtAtom {
                     ],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 6],
-                })
+                };
+                Ok(spec.rephase_spin_first_open_channels())
             }
             // Kuroda 2025 Table S14: unified odd-parity p-f mixed F=3/2 (11 channels: 3 P + 1 F + 7 5d)
             // Note: Table S14 header prints typo "11 (Fc=0)" while threshold I_11 = 50443.217463 (Fc=1).
@@ -819,7 +832,7 @@ impl HyperfineMqdtAtom {
                 // Channel 10: 6snf 3F2 (Fc=1, f5/2) with printed phase U_{11,11} = -1
                 u[(10, 10)] = -1.0;
 
-                Ok(FanoMqdtSpec {
+                let spec = FanoMqdtSpec {
                     l: 1,
                     f: 1.5,
                     i_nuc: 0.5,
@@ -867,7 +880,8 @@ impl HyperfineMqdtAtom {
                     ],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 6, 10],
-                })
+                };
+                Ok(spec.rephase_spin_first_open_channels())
             }
             // Kuroda 2025 Table S15: unified odd-parity p-f mixed F=5/2 (12 channels: 3 F + 1 P + 8 5d)
             (1 | 3, 5) => {
@@ -885,7 +899,7 @@ impl HyperfineMqdtAtom {
                 u[(11, 11)] = (5.0_f64 / 12.0).sqrt();
                 // Channel 7: 6snp 3P2 (Fc=1, p3/2) has U_{8,8} = +1 (already 1 from identity)
 
-                Ok(FanoMqdtSpec {
+                let spec = FanoMqdtSpec {
                     l: 3,
                     f: 2.5,
                     i_nuc: 0.5,
@@ -936,7 +950,8 @@ impl HyperfineMqdtAtom {
                     ],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 7, 11],
-                })
+                };
+                Ok(spec.rephase_spin_first_open_channels())
             }
             // Kuroda 2025 Table S12 / Peper App. E3: 171Yb |nu, L=2, F=1/2> (pure 3D1)
             (2, 1) => Ok(FanoMqdtSpec {
@@ -965,7 +980,7 @@ impl HyperfineMqdtAtom {
                 u[(5, 0)] = -0.5;
                 u[(5, 1)] = 0.5 * (3.0_f64 / 2.0).sqrt();
                 u[(5, 5)] = 0.5 * (3.0_f64 / 2.0).sqrt();
-                Ok(FanoMqdtSpec {
+                let spec = FanoMqdtSpec {
                     l: 2,
                     f: 1.5,
                     i_nuc: 0.5,
@@ -996,7 +1011,8 @@ impl HyperfineMqdtAtom {
                     ],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 5],
-                })
+                };
+                Ok(spec.rephase_spin_first_open_channels())
             }
             // Kuroda 2025 Table S13: 171Yb |nu, L=2, F=5/2> (6 channels)
             (2, 5) => {
@@ -1010,7 +1026,7 @@ impl HyperfineMqdtAtom {
                 u[(5, 0)] = 0.5;
                 u[(5, 1)] = (1.0_f64 / 6.0).sqrt();
                 u[(5, 5)] = 0.5 * (7.0_f64 / 3.0).sqrt();
-                Ok(FanoMqdtSpec {
+                let spec = FanoMqdtSpec {
                     l: 2,
                     f: 2.5,
                     i_nuc: 0.5,
@@ -1041,7 +1057,8 @@ impl HyperfineMqdtAtom {
                     ],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 5],
-                })
+                };
+                Ok(spec.rephase_spin_first_open_channels())
             }
             // Kuroda 2025 Table S13 / Peper App. E3: 171Yb |nu, L=2, F=7/2> (pure 3D3)
             (2, 7) => Ok(FanoMqdtSpec {
@@ -1071,7 +1088,7 @@ impl HyperfineMqdtAtom {
                 u[(7, 0)] = 0.5;
                 u[(7, 1)] = 3.0_f64.sqrt() / 4.0;
                 u[(7, 7)] = 0.75;
-                Ok(FanoMqdtSpec {
+                let spec = FanoMqdtSpec {
                     l: 3,
                     f: 3.5,
                     i_nuc: 0.5,
@@ -1109,7 +1126,8 @@ impl HyperfineMqdtAtom {
                     ],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 7],
-                })
+                };
+                Ok(spec.rephase_spin_first_open_channels())
             }
             // Kuroda 2025 Table S11: 171Yb |nu, l=3, F=9/2> (pure 3F4 converging to I_Fc1)
             (3, 9) => Ok(FanoMqdtSpec {
@@ -1901,23 +1919,16 @@ impl HyperfineMqdtAtom {
         })
     }
 
-    /// Allowed `F'` values for `(l', F')` states of this isotope.
+    /// Allowed `F'` values from coupling each electronic `J` of this orbital manifold to `I`.
     pub(crate) fn allowed_f_for_l(&self, l: usize) -> Vec<f64> {
-        let i_nuc = self.data.nuclear_spin_i.value;
-        let j_max = (l + 1) as f64;
-        let f_min = (i_nuc - j_max).abs();
-        let f_max = i_nuc + j_max;
-        let mut out = Vec::new();
-        let mut f2 = (2.0 * f_min).round() as i32;
-        let f2_max = (2.0 * f_max).round() as i32;
-        while f2 <= f2_max {
-            let fv = 0.5 * f2 as f64;
-            if self.build_model(l, fv).is_ok() {
-                out.push(fv);
+        let i2 = (2.0 * self.data.nuclear_spin_i.value).round() as usize;
+        let mut allowed = BTreeSet::new();
+        for s in [0, 1] {
+            for j2 in (l.abs_diff(s)..=l + s).map(|j| 2 * j) {
+                allowed.extend((i2.abs_diff(j2)..=i2 + j2).step_by(2));
             }
-            f2 += 2;
         }
-        out
+        allowed.into_iter().map(|f2| 0.5 * f2 as f64).collect()
     }
 
     /// Collect all dipole-coupled opposite-parity levels within `nu in [nu_lo, nu_hi]` and
@@ -3704,7 +3715,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             u[(0, 1)] = (1.0_f64 / 3.0).sqrt();
             u[(1, 0)] = -(1.0_f64 / 3.0).sqrt();
             u[(1, 1)] = (2.0_f64 / 3.0).sqrt();
-            Some(FanoMqdtSpec {
+            let spec = FanoMqdtSpec {
                 l: 1,
                 f: 1.0,
                 i_nuc: 0.0,
@@ -3737,7 +3748,8 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                 ],
                 singlet_alpha_indices: vec![0],
                 triplet_alpha_indices: vec![1],
-            })
+            };
+            Some(spec.rephase_spin_first_open_channels())
         }
         // Kuroda 2025 Table S6 (refining Peper Table S2): coupled 6snd 1D2 / 3D2 (5 channels)
         (2, 0 | 1, 2) => {
@@ -3746,7 +3758,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             u[(0, 1)] = (2.0_f64 / 5.0).sqrt();
             u[(1, 0)] = -(2.0_f64 / 5.0).sqrt();
             u[(1, 1)] = (3.0_f64 / 5.0).sqrt();
-            Some(FanoMqdtSpec {
+            let spec = FanoMqdtSpec {
                 l: 2,
                 f: 2.0,
                 i_nuc: 0.0,
@@ -3775,7 +3787,8 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                 ],
                 singlet_alpha_indices: vec![0],
                 triplet_alpha_indices: vec![1],
-            })
+            };
+            Some(spec.rephase_spin_first_open_channels())
         }
         // Kuroda 2025 Table S1: 6snf 3F2 (single channel)
         (3, 1, 2) => Some(FanoMqdtSpec {
@@ -3799,7 +3812,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             u[(0, 1)] = (3.0_f64 / 7.0).sqrt();
             u[(1, 0)] = -(3.0_f64 / 7.0).sqrt();
             u[(1, 1)] = (4.0_f64 / 7.0).sqrt();
-            Some(FanoMqdtSpec {
+            let spec = FanoMqdtSpec {
                 l: 3,
                 f: 3.0,
                 i_nuc: 0.0,
@@ -3835,7 +3848,8 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                 ],
                 singlet_alpha_indices: vec![0],
                 triplet_alpha_indices: vec![1],
-            })
+            };
+            Some(spec.rephase_spin_first_open_channels())
         }
         // Kuroda 2025 Table S1: 6snf 3F4 (single channel)
         (3, 1, 4) => Some(FanoMqdtSpec {
@@ -3910,3 +3924,6 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
         _ => None,
     }
 }
+
+#[cfg(all(test, feature = "embedded-data"))]
+mod tests;

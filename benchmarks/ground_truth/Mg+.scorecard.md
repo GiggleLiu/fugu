@@ -1,14 +1,14 @@
 8 judged: 1 pass, 7 fail, 0 no answer. 7 shown for information. 16 not yet mapped.
 
-Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## isotope_shift
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs n/a | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | abs n/a | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -20,9 +20,9 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 N = 1, median r = 0.0824816, within 1: 1, within 3: 1, within 10: 1.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.00214796 | 0 | 0 | 1 | 0 | 0 |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| lifetime | rel 0.00214796 | 0 | 0 | 1 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -32,9 +32,9 @@ N = 1, median r = 0.0824816, within 1: 1, within 3: 1, within 10: 1.
 
 N = 7, median r = 4184.04, within 1: 0, within 3: 0, within 10: 0.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | abs 1277.21 MHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| transition_frequency | rel 1.19134e-6 | 2 | 4 | 1 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -52,21 +52,18 @@ N = 7, median r = 4184.04, within 1: 0, within 3: 0, within 10: 0.
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| g_factor | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| hyperfine_constant | 3 | 0 | 0 | 3 rows | abs n/a | — | — | — | — | — |
-| hyperfine_splitting | 1 | 0 | 0 | 1 row | abs n/a | — | — | — | — | — |
-| isotope_shift | 3 | 3 | 0 |  | abs n/a | — | — | — | — | — |
-| lifetime | 4 | 1 | 0 |  | rel 0.00214796 | 0 | 0 | 1 | 0 | 0 |
-| linewidth | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:g_factor_ratio | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| transition_frequency | 24 | 11 | 0 |  | abs 1277.21 MHz | — | — | — | — | — |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | 3 | 3 | 0 |  | abs n/a | — | — | — | — | — | 0 |
+| lifetime | 4 | 1 | 0 |  | rel 0.00214796 | 0 | 0 | 1 | 0 | 0 | — |
+| transition_frequency | 24 | 11 | 0 |  | rel 1.19134e-6 | 2 | 4 | 1 | 0 | 0 | — |
+
+Unmapped quantities: 5. Unmapped measured rows: 16.
 
 ## Skip reasons
 
 
-## Why rows are unavailable
+## Why references are unavailable
 
 - `mg25+.hyperfine_constant.2s1_2.a.brewer2019`. scaled or effective hyperfine constant
 - `mg25+.hyperfine_constant.2s1_2.a.itano1981.via_brewer2019`. scaled or effective hyperfine constant

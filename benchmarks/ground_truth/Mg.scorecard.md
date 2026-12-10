@@ -1,14 +1,14 @@
 16 judged: 7 pass, 9 fail, 0 no answer. 1 shown for information. 59 not yet mapped.
 
-Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## isotope_shift
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs n/a | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | abs n/a | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -18,9 +18,9 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 N = 10, median r = 1.42251, within 1: 4 (40.0%), within 3: 7 (70.0%), within 10: 9 (90.0%).
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.138588 | 0 | 0 | 2 | 2 | 6 |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| lifetime | rel 0.138588 | 0 | 0 | 2 | 2 | 6 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -39,9 +39,9 @@ N = 10, median r = 1.42251, within 1: 4 (40.0%), within 3: 7 (70.0%), within 10:
 
 N = 6, median r = 1.12311e6, within 1: 0, within 3: 0, within 10: 0.
 
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | abs 7.65336e7 Hz, 53909.7 kHz | — | — | — | — | — |
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| transition_frequency | rel 1.40586e-7 | 4 | 0 | 2 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -54,28 +54,18 @@ N = 6, median r = 1.12311e6, within 1: 0, within 3: 0, within 10: 0.
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
-| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| branching_ratio | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| decay_rate | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| hyperfine_constant | 4 | 0 | 0 | 4 rows | abs n/a | — | — | — | — | — |
-| ionization_energy | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| isotope_shift | 25 | 1 | 0 | 3 rows | abs n/a | — | — | — | — | — |
-| level_energy | 56 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| lifetime | 25 | 10 | 0 |  | rel 0.138588 | 0 | 0 | 2 | 2 | 6 |
-| magic_wavelength | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| oscillator_strength | 9 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:effective_decay_constant | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| other:lattice_light_shift_slope | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| other:quadratic_zeeman_coefficient | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
-| polarizability | 3 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| quantum_defect | 2 | 0 | 0 |  | abs n/a | — | — | — | — | — |
-| transition_frequency | 16 | 6 | 0 |  | abs 7.65336e7 Hz, 53909.7 kHz | — | — | — | — | — |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | 25 | 1 | 0 | 3 rows | abs n/a | — | — | — | — | — | 0 |
+| lifetime | 25 | 10 | 0 |  | rel 0.138588 | 0 | 0 | 2 | 2 | 6 | — |
+| transition_frequency | 16 | 6 | 0 |  | rel 1.40586e-7 | 4 | 0 | 2 | 0 | 0 | — |
+
+Unmapped quantities: 12. Unmapped measured rows: 122.
 
 ## Skip reasons
 
 
-## Why rows are unavailable
+## Why references are unavailable
 
 - `mg25.hyperfine_constant.3s4s_3s1_a.crawford1949`. The magnetic-dipole calculation requires one valence electron
 - `mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978`. The magnetic-dipole calculation requires one valence electron

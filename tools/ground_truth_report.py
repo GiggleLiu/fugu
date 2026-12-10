@@ -8,17 +8,23 @@ import json
 from pathlib import Path
 from statistics import median
 
+if __package__:
+    from .ground_truth_map import UNIT_FACTORS, Unreviewed, unit_factor
+else:
+    from ground_truth_map import UNIT_FACTORS, Unreviewed, unit_factor
+
 ABSOLUTE_QUANTITIES = json.loads(
     Path(__file__).with_name("ground_truth_miss.json").read_text(encoding="utf-8")
 )
 BAND_HEADERS = ("<1e-6", "1e-6–<1e-4", "1e-4–<1e-2", "1e-2–1e-1", ">1e-1")
-MISS_HEADERS = ("Median miss", *BAND_HEADERS)
+MISS_HEADERS = ("Median miss", *BAND_HEADERS, "Other units")
 MISS_LEGEND = (
     "Median miss is the absolute error divided by the reference magnitude (rel) "
     "for judged answers with a nonzero reference. "
     "For quantities listed in `tools/ground_truth_miss.json`, it is an absolute miss (abs) "
-    "in each printed unit, including answers with a zero reference. "
-    "The five band columns count relative misses."
+    "in one common unit, including answers with a zero reference. "
+    "Other units counts judged answers excluded from the absolute median because their units "
+    "could not be converted. The five band columns count relative misses."
 )
 
 
@@ -81,25 +87,36 @@ def median_text(values):
 
 
 def miss_cells(quantity, scores):
-    absolute = quantity in ABSOLUTE_QUANTITIES
-    misses = defaultdict(list)
+    unit = ABSOLUTE_QUANTITIES.get(quantity)
+    misses = []
+    other_units = 0
     for score in scores:
         if not score["judge"] or score["calc"] is None:
             continue
         reference = float(score["reference"])
         error = abs(float(score["calc"]) - reference)
-        if absolute:
-            misses[score["unit"] or "dimensionless"].append(error)
+        if unit is not None:
+            source = score["unit"]
+            try:
+                if source == unit:
+                    factor = 1
+                elif unit in UNIT_FACTORS:
+                    factor = unit_factor(unit, source)
+                else:
+                    raise Unreviewed(f"No conversion from {source!r} to {unit!r}")
+            except Unreviewed:
+                other_units += 1
+            else:
+                misses.append(error * factor)
         elif reference != 0:
-            misses[""].append(error / abs(reference))
+            misses.append(error / abs(reference))
 
-    if absolute:
-        medians = ", ".join(f"{median_text(values)} {unit}" for unit, values in sorted(misses.items()))
-        return [f"abs {medians or 'n/a'}", *("—" for _ in BAND_HEADERS)]
+    if unit is not None:
+        value = f"{median_text(misses)} {unit}" if misses else "n/a"
+        return [f"abs {value}", *("—" for _ in BAND_HEADERS), other_units]
 
-    relative = misses[""]
-    bands = Counter(map(relative_miss_band, relative))
-    return [f"rel {median_text(relative)}", *(bands[index] for index in range(len(BAND_HEADERS)))]
+    bands = Counter(map(relative_miss_band, misses))
+    return [f"rel {median_text(misses)}", *(bands[index] for index in range(len(BAND_HEADERS))), "—"]
 
 
 def group_by_quantity(scores):
@@ -129,14 +146,13 @@ def distance_table(snapshots):
         yield markdown_row([*cells, *miss_cells(quantity, rows)])
 
 
-def summary_table(measured, scores):
+def summary_table(measured, scores, unmapped_measured):
     groups = group_by_quantity(scores)
     header = ("Quantity", "Measured with σ", "Mapped", "Judged", "Pass", "Fail", "No answer",
               "Info only", "Median r", "Share within 3", *MISS_HEADERS)
     yield markdown_row(header, padding="")
     yield markdown_row(["---", *(["---:"] * (len(header) - 1))], padding="")
-    for quantity in sorted(measured.keys() | groups.keys()):
-        rows = groups[quantity]
+    for quantity, rows in sorted(groups.items()):
         statuses = Counter(score["status"] for score in rows)
         answered = statuses["pass"] + statuses["fail"]
         share = f"{statuses['pass'] / answered:.1%}" if answered else "n/a"
@@ -144,18 +160,27 @@ def summary_table(measured, scores):
                  *(statuses[status] for status in ("pass", "fail", "no_answer", "info")),
                  median_text(judged_distances(rows)), share, *miss_cells(quantity, rows)]
         yield markdown_row(cells, padding="")
+    yield ""
+    yield (f"Unmapped quantities: {len(measured.keys() - groups.keys())}. "
+           f"Unmapped measured rows: {unmapped_measured}.")
 
 
 def render_summary(directory, snapshots):
     manifest = json.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
     measured = {}
     overall = Counter()
+    unmapped_measured = {}
     for filename in sorted(manifest["files"]):
         rows = json.loads((directory / filename).read_text(encoding="utf-8"))["rows"]
         counts = Counter({row["quantity"]: 0 for row in rows})
         counts.update(row["quantity"] for row in rows
                       if row["kind"] == "measured" and row["sigma"] is not None)
-        measured[Path(filename).stem] = counts
+        element = Path(filename).stem
+        mapped_ids = {score["row"] for score in snapshots.get(element, {}).values()}
+        unmapped_measured[element] = sum(
+            row["kind"] == "measured" and row["id"] not in mapped_ids for row in rows
+        )
+        measured[element] = counts
         overall.update(counts)
 
     lines = [
@@ -166,10 +191,13 @@ def render_summary(directory, snapshots):
         "Judged includes no answers. Share within 3 is the fraction of judged answers that pass.", "",
         MISS_LEGEND, "", "## Overall", "",
     ]
-    lines.extend(summary_table(overall, (score for scores in snapshots.values() for score in scores.values())))
+    lines.extend(summary_table(
+        overall, (score for scores in snapshots.values() for score in scores.values()),
+        sum(unmapped_measured.values()),
+    ))
     for element, counts in sorted(measured.items()):
         lines.extend(["", f"## {element}", ""])
-        lines.extend(summary_table(counts, snapshots.get(element, {}).values()))
+        lines.extend(summary_table(counts, snapshots.get(element, {}).values(), unmapped_measured[element]))
     return "\n".join(lines) + "\n"
 
 

@@ -157,6 +157,7 @@ class GroundTruthReportTest(unittest.TestCase):
             ],
             "Yb": [
                 score("pass", r=3, calc=4000, reference=0, quantity="isotope_shift", unit="kHz"),
+                score("pass", id="shift.other", r=2, calc=100, quantity="isotope_shift", unit="eV"),
                 score("fail", id="tau.b", r=10, calc=-6, reference=-10),
                 score("fail", id="tau.zero", r=13, calc=5, reference=0),
                 score("info", id="tau.info", r=10, calc=9000),
@@ -165,9 +166,25 @@ class GroundTruthReportTest(unittest.TestCase):
         }
         sections = self.assert_report(run_report(rows, rows))
         table = sections["Distance by quantity"]
-        self.assertIn("| isotope_shift | 2 | 2 | 1 | 2 | 2 | abs 2 MHz, 4000 kHz | — | — | — | — | — |", table)
-        self.assertIn("| magic_wavelength | 2 | 3 | 0 | 1 | 2 | abs 2 MHz, offset from 400000 MHz, 1 nm |", table)
+        self.assertIn("| isotope_shift | 3 | 2 | 1 | 3 | 3 | abs 3 MHz | — | — | — | — | — | 1 |", table)
+        self.assertIn("| magic_wavelength | 2 | 3 | 0 | 1 | 2 | rel 0.105 | 0 | 0 | 0 | 1 | 1 | — |", table)
         self.assertIn("| lifetime | 3 | 10 | 1 | 1 | 2 | rel 0.3 | 0 | 0 | 0 | 0 | 2 |", table)
+
+    def test_value_quantities_use_relative_misses(self):
+        from tools.ground_truth_report import miss_cells
+
+        for quantity in (
+            "transition_frequency", "level_energy", "ionization_energy", "hyperfine_constant",
+            "hyperfine_splitting", "g_factor", "lifetime", "decay_rate", "branching_ratio",
+            "reduced_e1", "reduced_e2", "polarizability", "stark_polarizability",
+            "magic_wavelength", "tuneout_wavelength", "c6", "quantum_defect",
+            "other:transition_energy", "other:wavenumber_vacuum",
+        ):
+            with self.subTest(quantity=quantity):
+                self.assertEqual(
+                    miss_cells(quantity, [score("pass", calc=-11, reference=-10)]),
+                    ["rel 0.1", 0, 0, 0, 1, 0, "—"],
+                )
 
     def test_distance_table_prints_shares_at_ten_rows(self):
         rows = {"Sr": [
@@ -184,10 +201,10 @@ class GroundTruthReportTest(unittest.TestCase):
             (directory / "MANIFEST.json").write_text(json.dumps({"files": files}))
             for element in elements:
                 references = [
-                    {"quantity": "lifetime", "kind": "measured", "sigma": 1},
-                    {"quantity": "lifetime", "kind": "measured", "sigma": None},
-                    {"quantity": "lifetime", "kind": "derived", "sigma": 1},
-                    {"quantity": "isotope_shift", "kind": "measured", "sigma": 1},
+                    {"id": "example.reference", "quantity": "lifetime", "kind": "measured", "sigma": 1},
+                    {"id": "tau.other", "quantity": "lifetime", "kind": "measured", "sigma": None},
+                    {"id": "tau.derived", "quantity": "lifetime", "kind": "derived", "sigma": 1},
+                    {"id": "shift", "quantity": "isotope_shift", "kind": "measured", "sigma": 1},
                 ]
                 (directory / f"{element}.json").write_text(json.dumps({"rows": references}))
                 if element == "Sr":
@@ -209,7 +226,11 @@ class GroundTruthReportTest(unittest.TestCase):
             path = directory / "SUMMARY.md"
             first = path.read_bytes()
             self.assertIn(b"|lifetime|2|3|2|1|0|1|1|0.4|100.0%|rel 0.04|0|0|0|1|0|", first)
-            self.assertIn(b"|isotope_shift|2|0|0|0|0|0|0|n/a|n/a|abs n/a|", first)
+            self.assertNotIn(b"|isotope_shift|", first)
+            overall, calcium, strontium = first.decode().split("\n## ")[1:]
+            self.assertIn("Unmapped quantities: 1. Unmapped measured rows: 5.", overall)
+            self.assertIn("Unmapped quantities: 2. Unmapped measured rows: 3.", calcium)
+            self.assertIn("Unmapped quantities: 1. Unmapped measured rows: 2.", strontium)
             self.assertLess(first.index(b"## Ca"), first.index(b"## Sr"))
             snapshot.write_text(json.dumps({"element": "Sr", "scores": list(reversed(scores))}))
             self.assertEqual(run("--write-summary").returncode, 0)
