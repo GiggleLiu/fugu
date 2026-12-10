@@ -138,3 +138,26 @@ fn full_core_na_dense_exterior_products() {
     assert!(min_signal > 1e-12, "weak branch signal {min_signal}");
     eprintln!("Full-core Na dense products: max errors [projection, gradient, H drive, H ket, D, H mixed] = {:?}; min nonzero D/H/mixed branch = {min_signal:.3e}",largest.map(|e|format!("{e:.3e}")));
 }
+
+#[test]
+fn full_core_na_rank_two_quadruples_gradient() {
+    let mut cfg = DcbConfig::coulomb_only(11, Some(23), 1);
+    cfg.n_spans = 20;
+    cfg.r_max = 30.;
+    cfg.l_max = 1;
+    let df = DiracFockAtom::solve(cfg);
+    let model = LccsdConfig { l_max: 1, n_virt_per_kappa: 2, k_max: 2, ..Default::default() };
+    let cs = CoulombSpace::build(&df, &model);
+    let cc = solve_ccsd_core(&cs, &model);
+    let valence = EaHamiltonian::new(&cs, &cc, -2).unwrap();
+    let rank_two = Sector::build(valence.hbar.clone(), 2, 0);
+    let left = part(&dense(valence.dimension(), 0.83), valence.singles.len(), 1);
+    let right = part(&dense(valence.dimension(), 2.37), valence.singles.len(), 1);
+    let gradient = EaHProduct::new(&valence, &rank_two, &valence, &right).gradient(&left);
+    let tail = Expansion::ea(&valence, &left).h_tail(&valence.hbar);
+    let expected = tail.gradient(&rank_two, &Expansion::ea(&valence, &right));
+    let error = gradient.iter().zip(&expected).map(|(g, e)| (g - e).abs()).fold(0., f64::max);
+    eprintln!("4p3h rank 2 gradient error={error:.3e}");
+    assert!(expected.iter().any(|g| g.abs() > 1e-8));
+    assert!(error < 1e-13);
+}

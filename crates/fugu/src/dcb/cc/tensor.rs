@@ -14,6 +14,10 @@ pub(super) fn hat(j: f64) -> f64 {
     (2.0 * j + 1.0).sqrt()
 }
 
+pub(super) fn triangle(a: f64, b: f64, rank: f64) -> bool {
+    (a - b).abs() <= rank && rank <= a + b
+}
+
 pub(super) fn pair_norm(p: usize, q: usize) -> f64 {
     if p == q {
         std::f64::consts::FRAC_1_SQRT_2

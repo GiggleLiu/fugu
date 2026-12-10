@@ -6,16 +6,24 @@ use super::*;
 use crate::dcb::all_order::outer_core_energy_cutoff;
 
 pub(super) fn fixture(z: u32, mass: u32) -> (DiracFockAtom, CoulombSpace, CcsdCore, LccsdConfig) {
+    fixture_with_l(z, mass, 1)
+}
+
+fn fixture_with_l(
+    z: u32,
+    mass: u32,
+    l_max: usize,
+) -> (DiracFockAtom, CoulombSpace, CcsdCore, LccsdConfig) {
     let mut radial = DcbConfig::coulomb_only(z, Some(mass), 1);
     radial.n_spans = 20;
     radial.r_max = 30.;
-    radial.l_max = 1;
+    radial.l_max = l_max;
     let df = DiracFockAtom::solve(radial);
     assert!(df.scf_converged);
     let cfg = LccsdConfig {
-        l_max: 1,
+        l_max,
         n_virt_per_kappa: 1,
-        k_max: 2,
+        k_max: 2 * l_max,
         kernel_rank_tol: 1e-13,
         max_iters: 160,
         tol: 5e-16,
@@ -382,4 +390,78 @@ fn li7_scalar_p_three_halves_static_response_is_trace_over_projections() {
     close(scalar, analytic, 1e-11, "P3/2 scalar determinant curvature");
     close(scalar, half_trace, 1e-10, "P3/2 scalar half-step finite-field trace");
     close(half_trace, trace, 1e-10, "P3/2 finite-field step convergence");
+}
+
+#[test]
+fn li7_rank_two_similarity_transform() {
+    use crate::dcb::cc::ea::EaTensor;
+    use crate::dcb::hyperfine::{reduced_e2_hfs_matrix, NuclearQuadrupoleModel};
+
+    let (df, cs, cc, _) = fixture_with_l(3, 7, 2);
+    let o = Oracle::new(&cs, &cc);
+    let dets = electron_determinants(&cs, &o, o.reference.count_ones() + 1, 1, None, 1);
+    let p = Projection::from_determinants(&o, dets);
+    let z = reduced_e2_hfs_matrix(&df, &cs, NuclearQuadrupoleModel::Point);
+    let dbar = p.dbar(&rank_tensor(&cs, &o, 2, &z), &p);
+    let sectors = [-1, -2, -3].map(|k| EaHamiltonian::new(&cs, &cc, k).unwrap());
+    let columns = sectors.each_ref().map(|s| coupled_columns(&o, &p.dets, s));
+
+    for (bra, ket) in [(1, 1), (2, 2), (2, 0), (0, 2)] {
+        let (w, v) = (&sectors[bra], &sectors[ket]);
+        let (jw, jv) = (j_from_kappa(w.kappa), j_from_kappa(v.kappa));
+        let component = (-1.0_f64).powi((jw - 0.5) as i32) * wigner3j(jw, 2., jv, -0.5, 0., 0.5);
+        let expected =
+            projected(&columns[bra], &dbar, &columns[ket]) * colmat::Scale(component.recip());
+        let operator = EaTensor::new(w, v, 2, &z).unwrap();
+        let mut error = 0.0_f64;
+        for i in 0..expected.ncols() {
+            let mut unit = vec![0.; expected.ncols()];
+            unit[i] = 1.;
+            for (j, value) in operator.apply(&unit).into_iter().enumerate() {
+                error = error.max((value - expected[(j, i)]).abs());
+            }
+        }
+        for j in 0..expected.nrows() {
+            let mut unit = vec![0.; expected.nrows()];
+            unit[j] = 1.;
+            for (i, value) in operator.apply_transpose(&unit).into_iter().enumerate() {
+                error = error.max((value - expected[(j, i)]).abs());
+            }
+        }
+        eprintln!("EA rank 2 {}<-{} error={error:.3e}", w.kappa, v.kappa);
+        assert!(error < 1e-13);
+    }
+}
+
+#[test]
+fn li7_rank_two_core_vertices() {
+    use crate::dcb::cc::dipole;
+    use crate::dcb::hyperfine::{reduced_e2_hfs_matrix, NuclearQuadrupoleModel};
+
+    let (df, cs, cc, _) = fixture_with_l(3, 7, 2);
+    let o = Oracle::new(&cs, &cc);
+    let det = Projection::new(&cs, &o, 0);
+    let scalar = EeSector::new(&cs, &cc, 0, 0).unwrap();
+    let rank_two = scalar.with_symmetry(2, 0).unwrap();
+    let u0 = angular_matrix(&o, &scalar, &det.dets);
+    let u2 = angular_matrix(&o, &rank_two, &det.dets);
+    let reference = det.dets.binary_search(&o.reference).unwrap();
+    let lambda: Vec<_> = (0..u0.ncols()).map(|i| 0.1 * ((i + 1) as f64).sin()).collect();
+    let mut ground_left = mul_vec(&u0, &lambda);
+    ground_left[reference] += 1.;
+    let z = reduced_e2_hfs_matrix(&df, &cs, NuclearQuadrupoleModel::Point);
+    let dressed = dipole::dressed(&cs, &cc, &z);
+    let (right, left) = dipole::vectors_with(&scalar.inner, &rank_two.inner, &lambda, &dressed);
+    let dbar = det.dbar(&rank_tensor(&cs, &o, 2, &z), &det);
+    let error = (0..u2.ncols())
+        .map(|i| {
+            let column: Vec<_> = (0..u2.nrows()).map(|j| u2[(j, i)]).collect();
+            let right_error =
+                right[i] - (0..column.len()).map(|j| column[j] * dbar[(j, reference)]).sum::<f64>();
+            let left_error = left[i] - inner(&ground_left, &mul_vec(&dbar, &column));
+            right_error.abs().max(left_error.abs())
+        })
+        .fold(0., f64::max);
+    eprintln!("Li rank 2 core vertices error={error:.3e}");
+    assert!(error < 1e-13);
 }

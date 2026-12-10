@@ -1,9 +1,9 @@
-//! Electronic magnetic dipole hyperfine tensor on four-component radial spinors.
+//! Electronic hyperfine tensors on four-component radial spinors.
 
 use std::f64::consts::PI;
 
 use crate::angular::ck_j;
-use crate::constants::{ALPHA_FS, HA_TO_MHZ, M_E_OVER_M_P};
+use crate::constants::{A0_M, ALPHA_FS, HA_TO_MHZ, M_E_OVER_M_P};
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa, DiracSpinor};
 use crate::dcb::dirac_fock::DiracFockAtom;
 use crate::dcb::nucleus::{gauss_legendre_nodes_weights, NuclearModel, FM_TO_BOHR};
@@ -34,6 +34,91 @@ impl UniformBall {
             },
         }
     }
+}
+
+/// Radial model for the nuclear electric quadrupole potential.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum NuclearQuadrupoleModel {
+    Point,
+    /// Interior potential proportional to r², matched at the sphere radius.
+    UniformBall {
+        r_q_bohr: f64,
+    },
+}
+
+impl UniformBall {
+    /// Match the sphere's rms radius to the nuclear charge rms radius.
+    pub fn quadrupole_from_nuclear_model(nuclear: &NuclearModel) -> NuclearQuadrupoleModel {
+        match *nuclear {
+            NuclearModel::Point => NuclearQuadrupoleModel::Point,
+            NuclearModel::Fermi { r_rms_fm, .. } => NuclearQuadrupoleModel::UniformBall {
+                r_q_bohr: (5.0_f64 / 3.0).sqrt() * r_rms_fm * FM_TO_BOHR,
+            },
+        }
+    }
+}
+
+/// Angular part of the electronic quadrupole hyperfine operator, −C².
+/// The minus sign is the electron charge in the nuclear quadrupole potential.
+pub fn e2_hfs_angular(kappa_a: i32, kappa_b: i32) -> f64 {
+    -ck_j(
+        l_from_kappa(kappa_a),
+        j_from_kappa(kappa_a),
+        l_from_kappa(kappa_b),
+        j_from_kappa(kappa_b),
+        2,
+    )
+}
+
+pub(super) fn quadrupole_weights(df: &DiracFockAtom, model: NuclearQuadrupoleModel) -> Vec<f64> {
+    let radius = match model {
+        NuclearQuadrupoleModel::Point => 0.,
+        NuclearQuadrupoleModel::UniformBall { r_q_bohr } => r_q_bohr,
+    };
+    assert!(radius.is_finite() && radius >= 0., "invalid quadrupole radius");
+    df.grid
+        .r
+        .iter()
+        .map(|&r| if r < radius { (r / radius).powi(2) / radius.powi(3) } else { r.powi(-3) })
+        .collect()
+}
+
+pub(super) fn quadrupole_integral(
+    df: &DiracFockAtom,
+    field: &[f64],
+    a: (&[f64], &[f64]),
+    b: (&[f64], &[f64]),
+) -> f64 {
+    let (pa, qa) = a;
+    let (pb, qb) = b;
+    field.iter().enumerate().map(|(i, f)| df.grid.w[i] * f * (pa[i] * pb[i] + qa[i] * qb[i])).sum()
+}
+
+/// Reduced electronic electric quadrupole hyperfine tensor in inverse cubed Bohr radii.
+pub fn reduced_e2_hfs(
+    df: &DiracFockAtom,
+    a: &DiracSpinor,
+    b: &DiracSpinor,
+    model: NuclearQuadrupoleModel,
+) -> f64 {
+    let angular = e2_hfs_angular(a.kappa, b.kappa);
+    if angular == 0. {
+        return 0.;
+    }
+    angular * quadrupole_integral(df, &quadrupole_weights(df, model), (&a.p, &a.q), (&b.p, &b.q))
+}
+
+/// Convert the diagonal electronic tensor to B/h in MHz for a spectroscopic
+/// nuclear quadrupole moment in barns. Valid for integer and half-integer J >= 1.
+pub fn b_mhz(j: f64, q_barn: f64, reduced_elem: f64) -> f64 {
+    if j < 1.0 {
+        return 0.;
+    }
+    // E_h = e²/(4π ε₀ a₀). Convert one barn to square Bohr radii.
+    const MHZ_PER_BARN: f64 = HA_TO_MHZ * 1e-28 / (A0_M * A0_M);
+    let d = 2. * j;
+    let stretched = 2. * (d * (d - 1.) / ((d + 3.) * (d + 2.) * (d + 1.))).sqrt();
+    MHZ_PER_BARN * q_barn * stretched * reduced_elem
 }
 
 /// Angular factor multiplying (P_a Q_b + Q_a P_b). In the orbital-first
@@ -198,6 +283,37 @@ mod tests {
                 eprintln!("Z={z} n={n} kappa={kappa}: DKB A={actual:.9} vs {expected:.9} MHz, relative={relative:.3e}");
                 assert!(relative < tolerance, "Z={z}, n={n}, κ={kappa}, error={relative:e}");
             }
+        }
+    }
+
+    #[test]
+    fn hydrogenic_2p3_2_quadrupole_sign_and_radial_integral() {
+        let df = point_atom(1);
+        let j = 1.5;
+        let orbital = df.orbital(2, 1, j).unwrap();
+        let reduced = reduced_e2_hfs(&df, orbital, orbital, NuclearQuadrupoleModel::Point);
+        // For n=|κ|, P²+Q² is proportional to r^(2γ) exp(-2Zr/|κ|).
+        let gamma = (4.0 - ALPHA_FS.powi(2)).sqrt();
+        let x = 2. * gamma;
+        let radial = 1. / (x * (x - 1.) * (x - 2.));
+        let got = b_mhz(j, 1., reduced);
+        let expected = 234.964_777 * (2. / 5.) * radial;
+        eprintln!(
+            "H 2p3/2: B/Q={got:.12} MHz/barn, Dirac={expected:.12}, error={:.3e}",
+            (got - expected).abs()
+        );
+        assert!((reduced / (2. / 5.0_f64.sqrt()) / radial - 1.).abs() < 1e-7);
+        assert!(got > 0. && (got - expected).abs() < 3e-7);
+        assert_eq!(b_mhz(0.0, 1., reduced), 0.);
+        assert_eq!(b_mhz(0.5, 1., reduced), 0.);
+        let j1_expected = (HA_TO_MHZ * 1e-28 / (A0_M * A0_M)) * (2. / 30.0_f64.sqrt());
+        assert!((b_mhz(1.0, 1., 1.) - j1_expected).abs() < 1e-12);
+
+        let radius = df.grid.r[df.grid.r.len() / 2];
+        let ball =
+            quadrupole_weights(&df, NuclearQuadrupoleModel::UniformBall { r_q_bohr: radius });
+        for (&r, weight) in df.grid.r.iter().zip(ball) {
+            assert!((weight * r.powi(3) - (r / radius).min(1.).powi(5)).abs() < 2e-15);
         }
     }
 

@@ -1,4 +1,4 @@
-//! Right and left E1 vertices for a closed-shell CCSD reference.
+//! Right and left one-body tensor vertices for a closed-shell CCSD reference.
 //! All one-body coefficients use the reduced Wigner–Eckart convention.
 
 use super::tensor::{lift, phase};
@@ -62,20 +62,25 @@ pub(super) fn dressed(cs: &CoulombSpace, cc: &CcsdCore, reduced: &[f64]) -> Mat<
 
 #[derive(Default)]
 struct Angular {
+    rank: usize,
     recouplings: HashMap<[usize; 7], f64>,
     lifts: HashMap<[usize; 5], f64>,
 }
 
 impl Angular {
+    fn new(rank: usize) -> Self {
+        Self { rank, ..Self::default() }
+    }
+
     fn pair_factor(&mut self, jp: f64, js: f64, jq: f64, bra: usize, ket: usize) -> f64 {
         *self
             .lifts
             .entry([(2. * jp) as usize, (2. * js) as usize, (2. * jq) as usize, bra, ket])
-            .or_insert_with(|| lift(jp, jq, js, bra as f64, ket as f64, 1.0))
+            .or_insert_with(|| lift(jp, jq, js, bra as f64, ket as f64, self.rank as f64))
     }
-    /// Project the exterior product of a rank-one excitation and a rank-l
+    /// Project the exterior product of the operator-rank excitation and a rank-l
     /// excitation onto the normalized ((ab)Jp (ij)Jh)K pair coordinates.
-    /// Only l=0,K=1 and l=1,K=0 enter the ground-state E1 vertices.
+    /// One of the excitation or total ranks is scalar.
     fn wedge(
         &mut self,
         cs: &CoulombSpace,
@@ -84,8 +89,9 @@ impl Angular {
         k: usize,
         mut emit: impl FnMut(usize, usize, usize, usize, f64),
     ) {
-        let couple = if k == 0 { -1.0 / hat(1) } else { 1.0 };
-        let scale = couple * hat(1) * hat(l) * hat(d.jp) * hat(d.jh);
+        let rank_hat = hat(self.rank);
+        let couple = if k == 0 { phase(self.rank as f64) / rank_hat } else { 1.0 };
+        let scale = couple * rank_hat * hat(l) * hat(d.jp) * hat(d.jh);
         for (a, b, wp) in legs(cs, d.a, d.b, d.jp) {
             for (i, j, wh) in legs(cs, d.i, d.j, d.jh) {
                 let (ja, jb, ji, jj) = (cs.orbs[a].j, cs.orbs[b].j, cs.orbs[i].j, cs.orbs[j].j);
@@ -99,7 +105,17 @@ impl Angular {
                     d.jh,
                 ];
                 let w = *self.recouplings.entry(key).or_insert_with(|| {
-                    wigner9j(ja, ji, 1.0, jb, jj, l as f64, d.jp as f64, d.jh as f64, k as f64)
+                    wigner9j(
+                        ja,
+                        ji,
+                        self.rank as f64,
+                        jb,
+                        jj,
+                        l as f64,
+                        d.jp as f64,
+                        d.jh as f64,
+                        k as f64,
+                    )
                 });
                 emit(i, a, j, b, scale * wp * wh * w);
             }
@@ -138,27 +154,33 @@ pub(super) fn vectors(even: &Sector<'_>, odd: &Sector<'_>, lambda: &[f64]) -> (V
     vectors_with(even, odd, lambda, &z)
 }
 
-/// Single-excitation part of the similarity-transformed rank-one tensor on the reference.
-pub(super) fn right_singles(h: &RadialHBar<'_>, singles: &[Single], z: &Mat<f64>) -> Vec<f64> {
+/// Single-excitation part of the similarity-transformed tensor on the reference.
+pub(super) fn right_singles(
+    h: &RadialHBar<'_>,
+    singles: &[Single],
+    rank: usize,
+    z: &Mat<f64>,
+) -> Vec<f64> {
     let scalar = Basis::new(h.cs, 0, 0);
-    singles_with(h, singles, &scalar.doubles, z)
+    singles_with(h, singles, &scalar.doubles, rank, z)
 }
 
 fn singles_with(
     h: &RadialHBar<'_>,
     singles: &[Single],
     doubles: &[Double],
+    rank: usize,
     z: &Mat<f64>,
 ) -> Vec<f64> {
     let cs = h.cs;
-    let mut angular = Angular::default();
+    let mut angular = Angular::new(rank);
     let index: HashMap<_, _> = singles.iter().enumerate().map(|(n, s)| ((s.i, s.a), n)).collect();
-    let mut drive: Vec<_> = singles.iter().map(|s| z[(s.a, s.i)] / hat(1)).collect();
+    let mut drive: Vec<_> = singles.iter().map(|s| z[(s.a, s.i)] / hat(rank)).collect();
     for d in doubles {
         let t = hat(d.jp) * h.ladders.t2(d.jp, d.a, d.b, d.i, d.j);
-        angular.wedge(cs, d, 1, 0, |i, a, hole, b, w| {
+        angular.wedge(cs, d, rank, 0, |i, a, hole, b, w| {
             if let Some(&n) = index.get(&(hole, b)) {
-                drive[n] += w * phase(cs.orbs[a].j - cs.orbs[i].j) * z[(i, a)] * t / hat(1);
+                drive[n] += w * phase(cs.orbs[a].j - cs.orbs[i].j) * z[(i, a)] * t / hat(rank);
             }
         });
     }
@@ -171,9 +193,12 @@ pub(super) fn vectors_with(
     lambda: &[f64],
     z: &Mat<f64>,
 ) -> (Vec<f64>, Vec<f64>) {
-    let mut angular = Angular::default();
+    let rank = odd.basis.k;
+    let mut angular = Angular::new(rank);
     let cs = even.space();
     let j = |p: usize| cs.orbs[p].j;
+    // Reversing bra and ket in the longitudinal 3j also reverses the
+    // projections. The two 3j phases cancel, leaving the WE prefactor.
     let zt = |p, q| phase(j(p) - j(q)) * z[(q, p)];
     let (e, o) = (&even.basis, &odd.basis);
     let n = cs.orbs.len();
@@ -181,7 +206,7 @@ pub(super) fn vectors_with(
     for (s, &l) in e.singles.iter().zip(lambda) {
         scalar_l1[(s.i, s.a)] = l;
     }
-    let mut drive = singles_with(&even.hbar, &o.singles, &e.doubles, z);
+    let mut drive = singles_with(&even.hbar, &o.singles, &e.doubles, rank, z);
     drive.resize(o.diagonal.len(), 0.);
     let mut left = vec![0.; drive.len()];
     let mut odd_indices = HashMap::new();
@@ -194,7 +219,7 @@ pub(super) fn vectors_with(
         for &h in &cs.core_indices {
             v -= scalar_l1[(h, s.a)] * zt(h, s.i) / (2.0 * j(s.a) + 1.0).sqrt();
         }
-        left[ix] = v / hat(1);
+        left[ix] = v / hat(rank);
     }
     let mut particles = Groups::new();
     let mut holes = Groups::new();
@@ -215,11 +240,11 @@ pub(super) fn vectors_with(
                 l: w * l,
             });
         }
-        angular.wedge(cs, d, 1, 0, |i, a, h, b, w| {
+        angular.wedge(cs, d, rank, 0, |i, a, h, b, w| {
             if let Some(&ix) = odd_indices.get(&(h, b)) {
-                let t_part = w * zt(a, i) * t / hat(1);
+                let t_part = w * zt(a, i) * t / hat(rank);
                 u[(h, b)] += t_part;
-                left[ix] += w * z[(a, i)] * l / hat(1);
+                left[ix] += w * z[(a, i)] * l / hat(rank);
             }
         });
     }
@@ -231,7 +256,7 @@ pub(super) fn vectors_with(
                 for v in row {
                     let b = v.active;
                     let f = w * angular.pair_factor(j(a), j(s), j(b), d.jp, d.jh)
-                        / (hat(1) * hat(d.jh));
+                        / (hat(rank) * hat(d.jh));
                     drive[ix] += f * z[(a, b)] * v.t;
                     left[ix] += f * zt(a, b) * v.l;
                 }
@@ -242,14 +267,14 @@ pub(super) fn vectors_with(
                 for v in row {
                     let h = v.active;
                     let f = -w * angular.pair_factor(j(h), j(s), j(i), d.jp, d.jh)
-                        / (hat(1) * hat(d.jp));
+                        / (hat(rank) * hat(d.jp));
                     drive[ix] += f * z[(h, i)] * v.t;
                     left[ix] += f * zt(h, i) * v.l;
                 }
             }
         }
-        angular.wedge(cs, d, 0, 1, |i, a, h, b, w| {
-            left[ix] += w * zt(a, i) / hat(1) * scalar_l1[(h, b)];
+        angular.wedge(cs, d, 0, rank, |i, a, h, b, w| {
+            left[ix] += w * zt(a, i) / hat(rank) * scalar_l1[(h, b)];
         });
     }
 
@@ -259,14 +284,14 @@ pub(super) fn vectors_with(
     let pp = density(cs, &particles);
     for (ix, s) in o.singles.iter().enumerate() {
         for &m in &cs.core_indices {
-            left[ix] -= zt(s.a, m) * hh[(m, s.i)] / hat(1);
+            left[ix] -= zt(s.a, m) * hh[(m, s.i)] / hat(rank);
         }
         for &a in &cs.virt_indices {
-            left[ix] -= zt(a, s.i) * pp[(a, s.a)] / hat(1);
+            left[ix] -= zt(a, s.i) * pp[(a, s.a)] / hat(rank);
         }
     }
     for (d, &l) in e.doubles.iter().zip(&lambda[e.singles.len()..]) {
-        angular.wedge(cs, d, 1, 0, |i, a, h, b, w| {
+        angular.wedge(cs, d, rank, 0, |i, a, h, b, w| {
             if let Some(&ix) = odd_indices.get(&(h, b)) {
                 left[ix] += w * l * u[(i, a)];
             }

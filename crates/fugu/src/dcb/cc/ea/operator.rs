@@ -7,7 +7,7 @@ mod pairs;
 
 use super::super::basis::Single;
 use super::super::dipole;
-use super::super::tensor::{hat, pair_norm, phase};
+use super::super::tensor::{hat, pair_norm, phase, triangle};
 use super::hamiltonian::{EaHamiltonian, EaPair};
 use crate::angular::wigner6j;
 use crate::dcb::all_order::CoulombSpace;
@@ -26,22 +26,27 @@ fn legs(cs: &CoulombSpace, p: &EaPair) -> impl Iterator<Item = (usize, usize, f6
     [(p.a, p.b, norm), (p.b, p.a, swap)].into_iter().take(if p.a == p.b { 1 } else { 2 })
 }
 
-/// P_EA exp(-T) O^(1) exp(T) P_EA in reduced Wigner–Eckart units.
+/// P_EA exp(-T) O^(K) exp(T) P_EA in reduced Wigner–Eckart units.
 /// Rows and columns have the same orthonormal coordinates as their Hamiltonians.
 /// The input radial operator can be non-Hermitian.
-pub struct EaRankOne {
+pub struct EaTensor {
     one_one: Mat<f64>,
     pair_one: Mat<f64>,
     one_pair: Mat<f64>,
     pair_pair: PairBlocks,
 }
 
-// Recouple [x (a i)₁]J to [(x a)p i]J. The closed-core single used by
-// right_singles is a component of a rank-one vector, O_ai / sqrt(3).
-#[derive(Default)]
-pub(super) struct Creation(HashMap<[usize; 5], f64>);
+// Recouple [x (a i)K]J to [(x a)p i]J.
+pub(super) struct Creation {
+    rank: f64,
+    recouplings: HashMap<[usize; 5], f64>,
+}
 
 impl Creation {
+    pub(super) fn new(rank: usize) -> Self {
+        Self { rank: rank as f64, recouplings: HashMap::new() }
+    }
+
     pub(super) fn element(
         &mut self,
         cs: &CoulombSpace,
@@ -57,11 +62,11 @@ impl Creation {
             }
             let (jx, ja, ji, jp) = (cs.orbs[x].j, cs.orbs[a].j, cs.orbs[p.i].j, p.jp as f64);
             let key = [jx, ja, ji, jp, total].map(|v| (v * 2.) as usize);
-            let coeff = *self.0.entry(key).or_insert_with(|| {
+            let coeff = *self.recouplings.entry(key).or_insert_with(|| {
                 phase(jx + ja + ji + total)
                     * hat(total)
                     * hat(jp)
-                    * wigner6j(jx, ja, jp, ji, total, 1.)
+                    * wigner6j(jx, ja, jp, ji, total, self.rank)
             });
             // legs() places the operator's particle first. Swap the ordered
             // pair to the spectator-first order in the recoupling above.
@@ -71,10 +76,41 @@ impl Creation {
     }
 }
 
+/// Rank-one constructor retained for existing E1 and M1 callers.
+pub struct EaRankOne(EaTensor);
+
 impl EaRankOne {
+    /// Build a reduced rank-one operator on a common CCSD reference.
+    pub fn new(bra: &EaHamiltonian<'_>, ket: &EaHamiltonian<'_>, reduced: &[f64]) -> Result<Self> {
+        EaTensor::new(bra, ket, 1, reduced).map(Self)
+    }
+
+    /// Apply the reduced operator to a ket.
+    pub fn apply(&self, x: &[f64]) -> Vec<f64> {
+        self.0.apply(x)
+    }
+
+    /// Apply the transpose of the reduced operator to a bra.
+    pub fn apply_transpose(&self, x: &[f64]) -> Vec<f64> {
+        self.0.apply_transpose(x)
+    }
+
+    /// Directed reduced matrix element between the supplied amplitudes.
+    pub fn moment(&self, left: &[f64], right: &[f64]) -> f64 {
+        self.0.moment(left, right)
+    }
+}
+
+impl EaTensor {
     /// `reduced[p*n + q]` stores ⟨p‖O‖q⟩ on the occupied and virtual spinors
     /// of the common CCSD reference, in the ordering of `CoulombSpace::orbs`.
-    pub fn new(bra: &EaHamiltonian<'_>, ket: &EaHamiltonian<'_>, reduced: &[f64]) -> Result<Self> {
+    pub fn new(
+        bra: &EaHamiltonian<'_>,
+        ket: &EaHamiltonian<'_>,
+        rank: usize,
+        reduced: &[f64],
+    ) -> Result<Self> {
+        ensure!(matches!(rank, 1 | 2), "expected tensor rank 1 or 2");
         let hbar = &bra.hbar;
         let cs = hbar.cs;
         ensure!(
@@ -86,29 +122,34 @@ impl EaRankOne {
             reduced.len() == n * n && reduced.iter().all(|v| v.is_finite()),
             "invalid reduced one-body operator"
         );
-        let z = dipole::dressed(cs, hbar.core, reduced);
         let (jb, jk) = (j_from_kappa(bra.kappa), j_from_kappa(ket.kappa));
+        let k = rank as f64;
+        if !triangle(jb, jk, k) {
+            return Ok(Self {
+                one_one: Mat::zeros(bra.singles.len(), ket.singles.len()),
+                pair_one: Mat::zeros(bra.pairs.len(), ket.singles.len()),
+                one_pair: Mat::zeros(bra.singles.len(), ket.pairs.len()),
+                pair_pair: PairBlocks::default(),
+            });
+        }
+        let z = dipole::dressed(cs, hbar.core, reduced);
         let parity = (l_from_kappa(bra.kappa) + l_from_kappa(ket.kappa)) % 2;
         let mut singles = Vec::new();
         for &i in &cs.core_indices {
             for &a in &cs.virt_indices {
                 let (oa, oi) = (&cs.orbs[a], &cs.orbs[i]);
-                if (oa.l + oi.l) % 2 == parity && (oa.j - oi.j).abs() <= 1. {
+                if (oa.l + oi.l) % 2 == parity && triangle(oa.j, oi.j, k) {
                     singles.push(Single { i, a });
                 }
             }
         }
         let mut drive = Mat::<f64>::zeros(n, n);
-        for (s, v) in singles.iter().zip(dipole::right_singles(hbar, &singles, &z)) {
-            drive[(s.a, s.i)] = hat(1.) * v;
+        for (s, v) in singles.iter().zip(dipole::right_singles(hbar, &singles, rank, &z)) {
+            drive[(s.a, s.i)] = hat(k) * v;
         }
-        let mut create = Creation::default();
+        let mut create = Creation::new(rank);
         let one_one = Mat::from_fn(bra.singles.len(), ket.singles.len(), |r, c| {
-            if (jb - jk).abs() <= 1. {
-                z[(bra.singles[r], ket.singles[c])]
-            } else {
-                0.
-            }
+            z[(bra.singles[r], ket.singles[c])]
         });
         let one_pair = Mat::from_fn(bra.singles.len(), ket.pairs.len(), |r, c| {
             let x = bra.singles[r];
@@ -129,7 +170,7 @@ impl EaRankOne {
                 Mat::from_fn(holes.len(), ket.singles.len(), |r, c| z[(holes[r], ket.singles[c])]);
             pair_one -= matmul(&bra.hole_t, &hv);
         }
-        Ok(Self { one_one, one_pair, pair_one, pair_pair: PairBlocks::new(bra, ket, &z) })
+        Ok(Self { one_one, one_pair, pair_one, pair_pair: PairBlocks::new(bra, ket, k, &z) })
     }
 
     /// Apply the reduced operator to a ket in the incoming attachment sector.

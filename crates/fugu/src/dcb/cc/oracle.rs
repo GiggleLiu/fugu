@@ -30,13 +30,17 @@ fn dipole(cs: &CoulombSpace, o: &Oracle) -> Vec<(Term, f64)> {
 }
 
 fn rank_one(cs: &CoulombSpace, o: &Oracle, reduced: &[f64]) -> Vec<(Term, f64)> {
+    rank_tensor(cs, o, 1, reduced)
+}
+
+fn rank_tensor(cs: &CoulombSpace, o: &Oracle, rank: usize, reduced: &[f64]) -> Vec<(Term, f64)> {
     let mut terms = Vec::new();
     for (p, a) in o.orbitals.iter().enumerate() {
         let m = 0.5 * a.m2 as f64;
         let sign = (-1.0_f64).powi((a.j - m).round() as i32);
         for (q, b) in o.orbitals.iter().enumerate().filter(|(_, b)| b.m2 == a.m2) {
             let d = sign
-                * wigner3j(a.j, 1.0, b.j, -m, 0.0, m)
+                * wigner3j(a.j, rank as f64, b.j, -m, 0.0, m)
                 * reduced[a.radial * cs.orbs.len() + b.radial];
             if d != 0.0 {
                 terms.push((Term::One(p, q), d));

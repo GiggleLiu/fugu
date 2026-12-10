@@ -3,6 +3,7 @@
 //! the interaction contain at most four radial orbitals.
 
 mod diagrams;
+mod quadruples;
 
 use super::field_products::{core_rows, ea_rows, scalar_rows};
 use super::panels::{self, group, Group, Row, Shape, Tree};
@@ -232,10 +233,21 @@ impl EaHProduct {
 
     fn vector(&self, left: &Rows, field: &Rows, out: usize) -> Vec<f64> {
         let mut result = vec![0.; self.dims[out]];
-        self.terms(left, field, &self.ket, |groups, _d, b, k| {
+        self.terms(left, field, &self.ket, |groups, d, b, k| {
             let values = timed!(
-                format_args!("ham panel {_d:?}"),
-                panels::contract_groups(&groups, b, k, out, result.len())
+                format_args!("ham panel {d:?}"),
+                if out == FIELD
+                    && d == (Diagram { vertex: Vertex::Scalar(1), left: 1, field: 1, right: 1 })
+                {
+                    quadruples::gradient(
+                        [&left[1], &field[1], &self.ket[1], &self.h.scalar[1]],
+                        b,
+                        k,
+                        result.len(),
+                    )
+                } else {
+                    panels::contract_groups(&groups, b, k, out, result.len())
+                }
             );
             for (y, v) in result.iter_mut().zip(values) {
                 *y += self.component * v;

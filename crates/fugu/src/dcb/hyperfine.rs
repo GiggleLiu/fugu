@@ -5,11 +5,14 @@ mod ccsd;
 mod composite;
 mod operator;
 pub use active_response::compute_hfs_a_active;
-pub use ccsd::{m1_ccsd_blocks, reduced_m1_matrix, M1CcsdBlocks};
+pub use ccsd::{m1_ccsd_blocks, reduced_e2_hfs_matrix, reduced_m1_matrix, M1CcsdBlocks};
 pub use composite::{
     compute_hfs_a_4c_ccsd, CbsHyperfineLevel, CbsHyperfineMethod, StructureRadiation,
 };
-pub use operator::{a_mhz, reduced_m1, NuclearMagnetizationModel, UniformBall};
+pub use operator::{
+    a_mhz, b_mhz, e2_hfs_angular, reduced_e2_hfs, reduced_m1, NuclearMagnetizationModel,
+    NuclearQuadrupoleModel, UniformBall,
+};
 
 #[cfg(test)]
 pub(super) mod ccsd_oracle;

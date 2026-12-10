@@ -173,9 +173,9 @@ pub(super) fn projected(
     for (&p, &amp) in ground.singles.iter().zip(right) {
         spectator[p] = amp;
     }
-    let coupling = component(channel.kappa, ground.kappa) * hat(1.);
+    let coupling = component(1, channel.kappa, ground.kappa) * hat(1.);
     let jw = j_from_kappa(channel.kappa);
-    let mut create = Creation::default();
+    let mut create = Creation::new(1);
     let mut result = vec![0.; channel.dimension()];
     for (p, out) in channel.pairs.iter().zip(&mut result[channel.singles.len()..]) {
         for &v in [p.a, p.b].iter().take(if p.a == p.b { 1 } else { 2 }) {

@@ -209,6 +209,8 @@ impl Side {
         tree: &Tree,
         groups: &[&[Group]],
         capacity: &BTreeMap<Shell, usize>,
+        ordered: bool,
+        order: Option<&[usize]>,
         links: &mut Vec<(Port, Port)>,
     ) -> Self {
         let mut side = Self { factors: Vec::new(), ports: Vec::new(), choices: BTreeMap::new() };
@@ -228,8 +230,17 @@ impl Side {
             }) {
                 let mut key: Vec<_> =
                     side.ports.iter().map(|&(f, s)| groups[f][choices[f]].shells[s]).collect();
-                key.sort_unstable();
-                if key.chunk_by(|a, b| a == b).all(|run| run.len() <= capacity[&run[0]]) {
+                let mut sorted = key.clone();
+                sorted.sort_unstable();
+                if sorted.chunk_by(|a, b| a == b).all(|run| run.len() <= capacity[&run[0]]) {
+                    if let Some(order) = order {
+                        for (&i, &shell) in order.iter().zip(&key) {
+                            sorted[i] = shell;
+                        }
+                        key = sorted;
+                    } else if !ordered {
+                        key = sorted;
+                    }
                     side.choices.entry(key).or_default().push(index.clone());
                 }
             }
@@ -321,7 +332,13 @@ struct Output {
     values: Mat<f64>,
 }
 
-fn evaluate(groups: &[&[Group]], bra: &Tree, ket: &Tree, mut output: Output) -> Mat<f64> {
+fn evaluate(
+    groups: &[&[Group]],
+    bra: &Tree,
+    ket: &Tree,
+    routing: Option<&[usize]>,
+    mut output: Output,
+) -> Mat<f64> {
     if groups.iter().any(|g| g.is_empty()) {
         return output.values;
     }
@@ -336,8 +353,8 @@ fn evaluate(groups: &[&[Group]], bra: &Tree, ket: &Tree, mut output: Output) -> 
         .map(|(s, ids)| (s, ids.len() * 2 * s.0.unsigned_abs() as usize))
         .collect();
     let mut internal = Vec::new();
-    let left = Side::new(bra, groups, &capacity, &mut internal);
-    let right = Side::new(ket, groups, &capacity, &mut internal);
+    let left = Side::new(bra, groups, &capacity, routing.is_some(), None, &mut internal);
+    let right = Side::new(ket, groups, &capacity, routing.is_some(), routing, &mut internal);
     let n = left.ports.len();
     debug_assert_eq!(n, right.ports.len());
     // Keep the same angular partition and summation order on every target.
@@ -348,16 +365,25 @@ fn evaluate(groups: &[&[Group]], bra: &Tree, ket: &Tree, mut output: Output) -> 
         let Some(ket_choices) = right.choices.get(signature) else {
             continue;
         };
-        let multiplicity = signature
-            .chunk_by(|a, b| a == b)
-            .map(|run| (1..=run.len()).product::<usize>())
-            .product::<usize>();
+        let multiplicity = if routing.is_some() {
+            1
+        } else {
+            signature
+                .chunk_by(|a, b| a == b)
+                .map(|run| (1..=run.len()).product::<usize>())
+                .product::<usize>()
+        };
         for a in bra_choices {
             let i = (0..4).min_by_key(|&i| cost[i]).unwrap();
             batches[i].push((a, ket_choices.as_slice()));
             cost[i] += ket_choices.len() * multiplicity;
         }
     }
+    let fixed_edges: Vec<_> = internal
+        .iter()
+        .copied()
+        .chain(routing.into_iter().flatten().zip(&right.ports).map(|(&i, &p)| (left.ports[i], p)))
+        .collect();
     let accumulate = |batch: &Vec<(&Vec<usize>, &[Vec<usize>])>| {
         let mut output = Output {
             primary: output.primary,
@@ -379,6 +405,18 @@ fn evaluate(groups: &[&[Group]], bra: &Tree, ket: &Tree, mut output: Output) -> 
                 }
                 for (&f, &i) in right.factors.iter().zip(b) {
                     blocks[f] = &groups[f][i];
+                }
+                if let Some(map) = routing {
+                    if fixed_edges[internal.len()..].iter().all(|&((a, s), (b, t))| {
+                        !blocks[a].domains[s].is_disjoint(&blocks[b].domains[t])
+                    }) {
+                        let source = ket.spin(&mut recoupler, &blocks, &mut map.iter().copied());
+                        let factor = recoupler.overlap(target, source);
+                        if factor != 0. {
+                            radial::accumulate(&blocks, &fixed_edges, factor, &mut output);
+                        }
+                    }
+                    continue;
                 }
                 let allowed: Vec<u16> = right
                     .ports
@@ -445,10 +483,22 @@ pub(super) fn contract_groups(
     output: usize,
     len: usize,
 ) -> Vec<f64> {
+    vector(groups, bra, ket, None, output, len)
+}
+
+pub(super) fn vector(
+    groups: &[&[Group]],
+    bra: &Tree,
+    ket: &Tree,
+    routing: Option<&[usize]>,
+    output: usize,
+    len: usize,
+) -> Vec<f64> {
     let matrix = evaluate(
         groups,
         bra,
         ket,
+        routing,
         Output { primary: output, secondary: None, offsets: [0; 2], values: Mat::zeros(len, 1) },
     );
     crate::linalg::mat_to_col_vec(&matrix)
@@ -478,6 +528,7 @@ pub(super) fn contract_block(
         groups,
         bra,
         ket,
+        None,
         Output {
             primary: outputs[0],
             secondary: Some(outputs[1]),

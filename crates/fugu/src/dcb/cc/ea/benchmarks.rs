@@ -233,3 +233,82 @@ fn radial_ea_response_point() -> Result<()> {
     record("complete", json!({}));
     Ok(())
 }
+
+#[test]
+#[ignore = "one timed EA hyperfine point"]
+fn radial_ea_hyperfine_point() -> Result<()> {
+    use crate::dcb::bspline::j_from_kappa;
+    use crate::dcb::hyperfine::{b_mhz, reduced_e2_hfs_matrix};
+
+    let start = Instant::now();
+    let species = std::env::var("FUGU_RESPONSE_SPECIES").unwrap_or_else(|_| "23Na".into());
+    let atom = ISOTOPES
+        .iter()
+        .chain([&POTASSIUM])
+        .find(|a| a.species == species)
+        .context("unknown isotope")?;
+    // Na: Yei et al., PRA 48, 1909 (1993). K: Falke et al., PRA 74, 032503
+    // (2006). Ca+: Silverans et al., Z. Phys. D 18, 351 (1991).
+    // Q in barns follows Stone's nuclear moment compilation entries.
+    let (kappa, a_reference, quadrupole) = match species.as_str() {
+        "23Na" => (-2, 18.534, Some((0.104, 2.724))),
+        "39K" => (-2, 6.093, Some((0.0585, 2.786))),
+        "43Ca+" => (-2, -31.9, Some((-0.0408, -6.7))),
+        "87Sr+" => (-1, -1000.474, None),
+        _ => anyhow::bail!("no hyperfine benchmark reference for {species}"),
+    };
+    let l = 2;
+    let nfno = 3;
+    // Include the outer p doublet. With the same small active space, each
+    // point exercises 4p3h and fits an individual timed invocation.
+    eprintln!("EA_HFS {species} start l={l} nfno={nfno} outer_core=2");
+    let df = DiracFockAtom::solve(radial_config(atom, l));
+    ensure!(df.scf_converged, "DF residual {:e}", df.scf_final_dv);
+    let cutoff = outer_core_energy_cutoff(&df, 2);
+    let fno = build_fno_coulomb_space(&df, &fno_config(l, nfno, cutoff));
+    let cs = &fno.cs_fno;
+    let cfg = LccsdConfig {
+        l_max: l,
+        k_max: 2 * l,
+        n_virt_per_kappa: nfno,
+        core_min_energy_au: cutoff,
+        max_iters: 160,
+        tol: 1e-11,
+        ..Default::default()
+    };
+    let cc = solve_ccsd_core(cs, &cfg);
+    ensure!(cc.is_converged(), "CCSD residual {:e}", cc.core.final_residual);
+    let sector = EaHamiltonian::new(cs, &cc, kappa)?;
+    let val =
+        solve_ccsd_valence(cs, &cc, cs.lowest_valence_idx(kappa).context("missing target")?, &cfg);
+    ensure!(
+        residual_converged(val.final_residual, cfg.tol),
+        "EA residual {:e}",
+        val.final_residual
+    );
+    let root = sector.root(&val)?;
+    let j = j_from_kappa(kappa);
+    let m1 = reduced_m1_matrix(&df, cs, UniformBall::from_nuclear_model(&df.cfg.nuclear));
+    let a = sector.relaxed_m1(&root, &m1)?;
+    let a_value = |x| a_mhz(x, j, atom.spin, atom.moment_nm);
+    eprintln!(
+        "EA_HFS {species} A_MHz fixed={:.9} relaxed={:.9} experiment={a_reference}",
+        a_value(a.fixed),
+        a_value(a.relaxed)
+    );
+    if let Some((q, b_reference)) = quadrupole {
+        let e2 = reduced_e2_hfs_matrix(
+            &df,
+            cs,
+            UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear),
+        );
+        let b = sector.relaxed_e2(&root, &e2)?;
+        eprintln!(
+            "EA_HFS {species} B_MHz fixed={:.9} relaxed={:.9} experiment={b_reference}",
+            b_mhz(j, q, b.fixed),
+            b_mhz(j, q, b.relaxed)
+        );
+    }
+    eprintln!("EA_HFS {species} total_seconds={:.6}", start.elapsed().as_secs_f64());
+    Ok(())
+}

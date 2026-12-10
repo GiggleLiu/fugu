@@ -7,6 +7,7 @@ use super::super::super::tensor::{lift, phase};
 use super::{legs, EaHamiltonian};
 use crate::dcb::all_order::CoulombSpace;
 use crate::dcb::bspline::j_from_kappa;
+use crate::dcb::cc::tensor::triangle;
 use crate::linalg::{matmul, matmul_tr_a};
 use colmat::Mat;
 use std::collections::BTreeMap;
@@ -75,28 +76,29 @@ impl Block {
         z: &Mat<f64>,
         total: (f64, f64),
         shape: Geometry,
+        rank: f64,
         bra: Axis,
         ket: Axis,
     ) -> Option<Self> {
         let (jo, ji) = (j_from_kappa(bra.kappa), j_from_kappa(ket.kappa));
-        if (jo - ji).abs() > 1. {
+        if !triangle(jo, ji, rank) {
             return None;
         }
         let (bo, ki) = total;
         let (po, pi) = (bra.jp as f64, ket.jp as f64);
         let (factor, channels) = match shape {
             Geometry::Particle { other, hole } => (
-                lift(jo, ji, j_from_kappa(other), po, pi, 1.)
-                    * lift(po, pi, j_from_kappa(hole), bo, ki, 1.),
+                lift(jo, ji, j_from_kappa(other), po, pi, rank)
+                    * lift(po, pi, j_from_kappa(hole), bo, ki, rank),
                 &cs.virt_by_kap,
             ),
             Geometry::Hole { jp } => {
                 let p = jp as f64;
                 // Reverse the order of particle pair and hole on each side so
                 // lift() acts on the first constituent. The time-reversed hole
-                // carries -(-1)^(j_o-j_i+1) and the transposed radial element.
+                // carries -(-1)^(j_o-j_i+K) and the transposed radial element.
                 let swaps = phase(p + jo - bo + p + ji - ki);
-                (swaps * phase(jo - ji) * lift(jo, ji, p, bo, ki, 1.), &cs.core_by_kap)
+                (-swaps * phase(jo - ji + rank) * lift(jo, ji, p, bo, ki, rank), &cs.core_by_kap)
             }
         };
         if factor == 0. {
@@ -139,10 +141,16 @@ impl Block {
     }
 }
 
+#[derive(Default)]
 pub(super) struct PairBlocks(Vec<Block>);
 
 impl PairBlocks {
-    pub(super) fn new(bra: &EaHamiltonian<'_>, ket: &EaHamiltonian<'_>, z: &Mat<f64>) -> Self {
+    pub(super) fn new(
+        bra: &EaHamiltonian<'_>,
+        ket: &EaHamiltonian<'_>,
+        rank: f64,
+        z: &Mat<f64>,
+    ) -> Self {
         let cs = bra.hbar.cs;
         let js = (j_from_kappa(bra.kappa), j_from_kappa(ket.kappa));
         let mut local = vec![0; cs.orbs.len()];
@@ -166,7 +174,7 @@ impl PairBlocks {
                 for (&b, right) in bb {
                     let block = blocks
                         .entry((geometry, a, b))
-                        .or_insert_with(|| Block::new(cs, z, js, geometry, a, b));
+                        .or_insert_with(|| Block::new(cs, z, js, geometry, rank, a, b));
                     if let Some(block) = block {
                         block.columns.push((left.clone(), right.clone()));
                     }

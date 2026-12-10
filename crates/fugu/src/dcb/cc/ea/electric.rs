@@ -111,8 +111,8 @@ impl<'s, 'a> EaElectric<'s, 'a> {
             if sector.dimension() == 0 {
                 continue;
             }
-            let in_factor = super::component(kappa, ground.kappa);
-            let out_factor = super::component(ground.kappa, kappa);
+            let in_factor = super::component(1, kappa, ground.kappa);
+            let out_factor = super::component(1, ground.kappa, kappa);
             let drive = EaRankOne::new(&sector, ground, z)?
                 .apply(&root.right)
                 .into_iter()

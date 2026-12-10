@@ -3,7 +3,7 @@
 //! Grouping by radial occupation eliminates overlaps between distinct shells.
 
 use super::coupled::{Overlaps, Tensor};
-use super::EaHamiltonian;
+use super::{longitudinal, EaHamiltonian};
 use crate::dcb::bspline::j_from_kappa;
 use crate::dcb::cc::{
     basis::Basis,
@@ -17,28 +17,6 @@ use std::{collections::BTreeMap, ops::RangeInclusive};
 pub(super) struct Expansion {
     rank: i32,
     terms: BTreeMap<Vec<usize>, Vec<(Tensor, f64)>>,
-}
-
-// Coefficient for coupling the longitudinal component of a tensor to the
-// standard EA component. Arguments and output use doubled angular momenta.
-pub(super) fn longitudinal(k: i32, j: i32, out: i32) -> f64 {
-    if k == 0 {
-        return if j == out { 1. } else { 0. };
-    }
-    if k != 2 {
-        return 0.;
-    }
-    if j == 2 && out == 0 {
-        return -1. / 3f64.sqrt();
-    }
-    let jf = 0.5 * f64::from(j);
-    let v = match out - j {
-        0 if j > 0 => 0.5 / (jf * (jf + 1.)).sqrt(),
-        2 => (((jf + 1.).powi(2) - 0.25) / ((jf + 1.) * (2. * jf + 1.))).sqrt(),
-        -2 if j >= 3 => -((jf * jf - 0.25) / (jf * (2. * jf + 1.))).sqrt(),
-        _ => return 0.,
-    };
-    phase(1. + 0.5 * f64::from(j - out)) * v
 }
 
 impl Expansion {

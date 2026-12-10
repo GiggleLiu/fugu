@@ -471,3 +471,64 @@ struct FieldRoot {
     right: Vec<f64>,
     left: Vec<f64>,
 }
+
+#[test]
+fn relaxed_e2_agrees_with_determinant_finite_field() {
+    use crate::dcb::hyperfine::{reduced_e2_hfs_matrix, NuclearQuadrupoleModel};
+
+    for (z, mass, l_max) in [(3, 7, 2), (11, 23, 1)] {
+        let (df, cs, cc, cfg) = fixture_with_l(z, mass, l_max);
+        let o = Oracle::new(&cs, &cc);
+        let cluster = finite_field::zero_field_cluster(&cs, &o);
+        let reduced = reduced_e2_hfs_matrix(&df, &cs, NuclearQuadrupoleModel::Point);
+        // A stretched P3/2 state excludes the nearby P1/2 root.
+        let projection = 3;
+        let field = FiniteField::with_projection(
+            &cs,
+            &o,
+            &rank_tensor(&cs, &o, 2, &reduced),
+            &cluster,
+            projection,
+        );
+        let dets =
+            electron_determinants(&cs, &o, o.reference.count_ones() + 1, projection, None, 1);
+        let sector = EaHamiltonian::new(&cs, &cc, -2).unwrap();
+        let columns = coupled_columns_at(&o, &dets, &sector, projection);
+        let valence = solve_ccsd_valence(&cs, &cc, cs.lowest_valence_idx(-2).unwrap(), &cfg);
+        let root = sector.root(&valence).unwrap();
+        let index = sector.singles.iter().position(|&i| i == valence.v_idx).unwrap();
+        let (energy, left, right) = field.root_in_sector(&columns, index);
+        let state = field.root(0., 1, energy, &left, &right);
+        let lu = field.core_preconditioners(0., 1);
+        let shift = |f| {
+            let (t, _) = field.solve_core(f, 0., 1, &lu);
+            field.ea_shift(&t, f, 0., 1, &state)
+        };
+        let derivative = |step| {
+            (shift(step) - shift(-step)) / (2. * step) / wigner3j(1.5, 2., 1.5, -1.5, 0., 1.5)
+        };
+        let step = 2e-7;
+        let want = derivative(step);
+        let step_error = (want - derivative(step / 2.)).abs();
+        assert!(step_error < 1e-11, "Z={z} central difference step error={step_error:e}");
+        let got = sector.relaxed_e2(&root, &reduced).unwrap();
+        let error = (got.relaxed - want).abs();
+        eprintln!(
+            "EA relaxed E2 Z={z} fixed={:.12e} relaxed={:.12e} finite-field error={error:.3e}",
+            got.fixed, got.relaxed
+        );
+        assert!(error < 1e-11);
+        if z == 3 {
+            // Symmetry-forbidden J = 1/2 quadrupole moment returns exact zeros.
+            let s_sector = EaHamiltonian::new(&cs, &cc, -1).unwrap();
+            let s_val = solve_ccsd_valence(&cs, &cc, cs.lowest_valence_idx(-1).unwrap(), &cfg);
+            let s_root = s_sector.root(&s_val).unwrap();
+            let zero = s_sector.relaxed_e2(&s_root, &reduced).unwrap();
+            assert_eq!(zero.fixed, 0.);
+            assert_eq!(zero.relaxed, 0.);
+            assert!(!zero.gradient.is_empty());
+            assert!(zero.gradient.iter().all(|&v| v == 0.));
+            assert!(zero.z.iter().all(|&v| v == 0.));
+        }
+    }
+}
