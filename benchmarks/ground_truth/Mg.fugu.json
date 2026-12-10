@@ -5,6 +5,9 @@
  "not_available": {},
  "skip": {},
  "unreviewed": {
+  "mg.branching_ratio.3s4s_3s1-3s3p_3p0.aldenius2007": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
+  "mg.branching_ratio.3s4s_3s1-3s3p_3p1.aldenius2007": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
+  "mg.branching_ratio.3s4s_3s1-3s3p_3p2.aldenius2007": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
   "mg.ionization_energy.3s2_1s0.brown1973": "Isotope/species 'Mg' is unspecified or absent from the fugu catalog",
   "mg.ionization_energy.3s2_1s0.camus1974": "Isotope/species 'Mg' is unspecified or absent from the fugu catalog",
   "mg.ionization_energy.3s2_1s0.martin1980": "Isotope/species 'Mg' is unspecified or absent from the fugu catalog",

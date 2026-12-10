@@ -46,6 +46,48 @@ STARK_FROM_MHZ = {
     "MHz/(kV/cm)^2": V_PER_KV**2,
 }
 
+# CODATA 2022. Keep these values in sync with the score expression constants.
+CODATA_2022 = {
+    "c_m_s": SPEED_OF_LIGHT_M_S,
+    "h_j_s": PLANCK_J_S,
+    "hartree_j": 4.359_744_722_206_0e-18,
+    "bohr_m": 5.291_772_105_44e-11,
+}
+M_PER_UM = 1e-6
+C6_AU_TO_GHZ_UM6 = CODATA_2022["hartree_j"] / PLANCK_J_S / HZ_PER_GHZ * (
+    CODATA_2022["bohr_m"] / M_PER_UM
+)**6
+C6_WAVENUMBER_TO_GHZ_UM6 = HZ_PER_WAVENUMBER / HZ_PER_GHZ * (ANGSTROM_M / M_PER_UM)**6
+
+# Factors multiply the source number to give the output unit. Expressions
+# divide by them to carry fugu's answer back to the printed measurement unit.
+UNIT_FACTORS = {
+    "GHz um^6": {
+        "GHz um^6": 1,  # Same unit.
+        "GHz·µm^6": 1,  # Same unit.
+        "THz um^6": HZ_PER_THZ / HZ_PER_GHZ,  # 1 THz = 1000 GHz.
+        "a.u.": C6_AU_TO_GHZ_UM6,  # (E_h/h) in GHz times a0^6 in um^6.
+        "a.u. (C6 n^-11)": C6_AU_TO_GHZ_UM6,  # Same units, with n^11 handled separately.
+        "10^-58 J m^6": 1e-58 / PLANCK_J_S / HZ_PER_GHZ / M_PER_UM**6,  # E/h and m^6 to um^6.
+        "cm^-1 A^6": C6_WAVENUMBER_TO_GHZ_UM6,  # 100 c Hz per cm^-1 times (A/um)^6.
+        "10^7 cm^-1 A^6": 1e7 * C6_WAVENUMBER_TO_GHZ_UM6,  # Printed units of 10^7 cm^-1 A^6.
+    },
+    "fraction": {
+        None: 1,  # Unscaled dimensionless number.
+        "": 1,  # Unscaled dimensionless number.
+        "dimensionless": 1,  # Unscaled dimensionless number.
+        "%": 1 / 100,  # 1% = 0.01.
+        "10^-5": 1e-5,  # Printed in units of 10^-5.
+        "10^-4": 1e-4,  # Printed in units of 10^-4.
+        "1:N": 1,  # N is unscaled. The expression handles the ratio convention.
+        "10^4": 1e4,  # Printed N in units of 10^4.
+    },
+}
+ISOTOPE_SHIFT_UNITS = {
+    *FREQUENCY_HZ, "mHz", "2π THz", "eV", "meV", "J", "mJ", "hartree",
+}
+WAVELENGTH_UNITS = {"nm", "pm", "µm", "μm", "um", "Å"}
+
 FINE_STRUCTURE = re.compile(r"(\d+)\s*(?:\^?2)?([spdfghik])(\d+)/2", re.I)
 DOUBLE_LABEL = re.compile(r"(\d+)([spdfghik])\s+2\2(\d+)/2", re.I)
 LS_STATE = re.compile(r"(\d+)\s*[sS](2|\d+[spdfghik])?\s+([13])([SPDFGHIK])(\d+)", re.I)
@@ -81,6 +123,48 @@ def checked_scale(unit, scales):
     if unit not in scales:
         raise Unreviewed(f"Unit {unit!r} has no verified conversion for this output")
     return scales[unit]
+
+
+def unit_factor(output_unit, source_unit):
+    if source_unit is not None:
+        source_unit = re.sub(r" \((?:branching ratio )?printed as .*\)$", "", source_unit)
+        if source_unit.startswith("x10^"):
+            source_unit = source_unit[1:]
+    return checked_scale(source_unit, UNIT_FACTORS[output_unit])
+
+
+def resolve_isotope(row, atoms):
+    species = row["species"]
+    if species in atoms:
+        return species
+    missing = f"Isotope/species {species!r} is unspecified or absent from the fugu catalog"
+    if not ELEMENT.fullmatch(species):
+        raise Unreviewed(missing)
+    if row["quantity"] == "quantum_defect":
+        raise Unreviewed("Needs isotope-specific quantum defects")
+    unit = (row["unit"] or "").partition(",")[0]
+    if unit in ISOTOPE_SHIFT_UNITS or (unit in WAVELENGTH_UNITS and "wavelength" in row["quantity"]):
+        raise Unreviewed("needs the isotope-shift model")
+
+    abundances = []
+    for isotope, atom in atoms.items():
+        if isotope.lstrip("0123456789") != species:
+            continue
+        abundance = (atom.get("natural_abundance") or {}).get("value")
+        if not isinstance(abundance, (int, float)) or not 0 <= abundance <= 1:
+            raise Unreviewed(f"Fugu's atom data lacks a natural abundance for {isotope}")
+        abundances.append((abundance, isotope))
+    if not abundances:
+        raise Unreviewed(missing)
+    abundances.sort(reverse=True)
+    abundance, isotope = abundances[0]
+    if abundance == 0 or len(abundances) > 1 and abundances[1][0] == abundance:
+        raise Unreviewed(f"Fugu's atom data does not identify a unique natural-abundance maximum for {species}")
+    return isotope
+
+
+def expression_mapping(calc_class, cmd, expr):
+    return {"class": calc_class, "basis": "model", "cmds": {"a": " ".join(cmd)}, "expr": expr}
 
 
 def exact_state(label, family, nuclear_spin=0.0):
@@ -552,25 +636,74 @@ def forster_defect(row, atom):
 
 
 def c6(row, atom):
-    """Compare asymptotic C6/h for an explicitly identified pair geometry and projection."""
+    """Propose a C6 expression when the source gives the sign and pair geometry."""
     meta = metadata(row)
-    if "ground-state pair" in meta or "ground-state molecular" in meta:
-        raise Unreviewed("The row measures ground-state molecular dispersion, outside the Rydberg pair mapping")
-    if ("theta = 0" not in meta or "zero applied field" not in meta
-            or "v = c6/r^6" not in meta or len(row["states"]) != 1):
-        raise Unreviewed("Need the asymptotic pair C6 sign, zero-field conditions, interatomic angle and magnetic projections")
-    pair = re.fullmatch(r"(.+) m[Jj]=([\d/]+) \+ (.+) m[Jj]=([\d/]+)", row["states"][0])
-    if not pair:
-        raise Unreviewed("Does the measured C6 apply to the specific pair magnetic sublevels addressed by fugu?")
-    first, second = [exact_state(pair[i], atom["class"]) for i in (1, 3)]
-    def projection(text):
-        numerator, sep, denominator = text.partition("/")
-        return str(float(numerator) / float(denominator)) if sep else numerator
+    labels = row["states"]
+    if len(labels) == 1:
+        labels = labels[0].split(" + ")
+    if len(labels) != 2:
+        raise Unreviewed("Need two explicitly identified pair states")
 
-    cmd = ["pair", row["species"], first, "--state2", second,
-           "--mj", projection(pair[2]), "--mj2", projection(pair[4])]
-    scale = checked_scale(row["unit"], {"GHz·µm^6": UNCHANGED, "GHz um^6": UNCHANGED})
-    return mapping("c6", output(cmd, "c6_ghz_um6", "uncertainty.c6_ghz_um6_unc"), scale)
+    if "|c6|" in meta:
+        value = "abs(a.c6_ghz_um6)"
+    elif re.search(r"-\s*(?:f6\(r\)\s*)?c6(?:\(r\))?\s*/", meta):
+        value = "-a.c6_ghz_um6"
+    elif re.search(r"v(?:\(r\))?\s*=\s*\+?c6\s*/", meta):
+        value = "a.c6_ghz_um6"
+    else:
+        raise Unreviewed("Need the source's C6 sign convention or an explicit magnitude")
+
+    projections = [re.fullmatch(r"(.+) m[Jj]=([+-]?[\d/]+)", label) for label in labels]
+    if all(projections):
+        if "theta = 0" not in meta or "zero applied field" not in meta:
+            raise Unreviewed("Need the source's interatomic angle and applied fields")
+        states_and_projections = [(exact_state(match[1], atom["class"]), match[2])
+                                  for match in projections]
+        ((first, m1), (second, m2)) = states_and_projections
+
+        def projection(text):
+            numerator, sep, denominator = text.partition("/")
+            return str(int(numerator) / int(denominator)) if sep else numerator
+
+        projection_args = ["--theta", "0", "--mj", projection(m1), "--mj2", projection(m2)]
+    else:
+        first, second = [exact_state(label, atom["class"]) for label in labels]
+        if not (all(state.endswith("_1S0") for state in (first, second))
+                and ("ground" in meta or "x1sigma_g+" in meta)):
+            raise Unreviewed("Need the pair magnetic projections and interatomic angle")
+        projection_args = []  # The scalar J=0 ground-state pair has no axis dependence.
+
+    unit = row["unit"]
+    factor = unit_factor("GHz um^6", unit)
+    if unit == "a.u. (C6 n^-11)":
+        raise Unreviewed("Need the source's principal quantum number in the C6 scaling")
+    cmd = ["pair", row["species"], first, "--state2", second, *projection_args]
+    return expression_mapping("c6", cmd, f"{value} / {factor}" if factor != 1 else value)
+
+
+def branching_ratio(row, atom):
+    """Propose a fraction or odds when the source identifies the upper state."""
+    meta = metadata(row)
+    odds = re.search(r"\b([a-z])\s*/\s*\(\s*1\s*-\s*\1\s*\)", meta)
+    fraction = re.search(r"branching fraction\b|probability of decay|normalized to unity", meta)
+    if len(row["states"]) != 2 or not (fraction or odds):
+        raise Unreviewed("Need the upper and lower states and a fraction, odds or channel ratio convention")
+    labels = row["states"]
+    upper = [i for i, label in enumerate(labels)
+             if re.search(r"(?:decay from|decay of|fraction of) " + re.escape(label.lower()) + r"\b", meta)]
+    if len(upper) != 1:
+        raise Unreviewed("Need an explicit upper state for the branching fraction")
+    initial = exact_state(labels[upper[0]], atom["class"])
+    final = exact_state(labels[1 - upper[0]], atom["class"])
+    factor = unit_factor("fraction", row["unit"])
+    rate = f"a.top_channels[final_state={final}].rate_s_inv"
+    total = "a.rate_radiative_s_inv"
+    denominator = f"({total} - {rate})" if odds else total
+    expr = f"{rate} / {denominator}"
+    if factor != 1:
+        expr += f" / {factor}"
+    cmd = ["lifetime", row["species"], initial, "--temp", "0"]
+    return expression_mapping("branching_ratio", cmd, expr)
 
 
 def wavelength_vacuum(row, atom):
@@ -602,7 +735,7 @@ def vacuum_wavenumber(row, atom):
 
 COMMON = {rule.__name__: rule for rule in (
     level_energy, transition_frequency, reduced_e1, lifetime, ionization_energy, polarizability,
-    stark_polarizability, g_factor, decay_rate, wavelength_vacuum,
+    stark_polarizability, g_factor, decay_rate, wavelength_vacuum, branching_ratio,
 )}
 COMMON.update({"other:transition_energy": transition_energy, "other:wavenumber_vacuum": vacuum_wavenumber})
 ONE_VALENCE_RULES = {**COMMON, "tuneout_wavelength": tuneout_wavelength, "quantum_defect": quantum_defect,
@@ -712,7 +845,7 @@ def batch_levels(mappings, atoms):
     groups = defaultdict(list)
     for entry in mappings:
         for out in (entry, entry.get("minus")):
-            if not out or out["cmd"][0] != "level":
+            if not out or not out.get("cmd") or out["cmd"][0] != "level":
                 continue
             _, species, state = out["cmd"]
             match = re.fullmatch(r"(\d+)_([13])([SPDFGHIK])(\d+)", state)
@@ -741,7 +874,11 @@ def build(database, existing, atoms, cannot_judge):
     handwritten = [entry for entry in existing.get("mappings", [])
                    if not entry.get("generated", entry.get("require_sigma", False))]
     skip = existing.get("skip", {})
-    covered = {e["row"] for e in handwritten} | skip.keys()
+    not_available = dict(existing.get("not_available", {}))
+    unreviewed = {row_id: reason for row_id, reason in existing.get("unreviewed", {}).items()
+                  if isinstance(reason, dict)}
+    reviewed_quantities = {row["quantity"] for row in database["rows"] if row["id"] in unreviewed}
+    covered = {e["row"] for e in handwritten} | skip.keys() | not_available.keys() | unreviewed.keys()
     pending = defaultdict(list)
     flagged_frequencies = {}
     for row in database["rows"]:
@@ -752,12 +889,10 @@ def build(database, existing, atoms, cannot_judge):
             if key is not None:
                 flagged_frequencies[key] = row["id"]
 
-    not_available = dict(existing.get("not_available", {}))
-    unreviewed = {}
     for quantity, rows in sorted(pending.items()):
         supported = [atoms[r["species"]] for r in rows if r["species"] in atoms]
         reason = not_available.get(quantity) or unavailable(quantity, supported)
-        if reason and len(supported) == len(rows):
+        if reason and len(supported) == len(rows) and quantity not in reviewed_quantities:
             not_available[quantity] = reason
             continue
         # A quantity-wide entry would overlap the explicit isotope reasons.
@@ -765,10 +900,9 @@ def build(database, existing, atoms, cannot_judge):
         # unsupported isotopes.
         not_available.pop(quantity, None)
         for row in sorted(rows, key=lambda r: r["id"]):
-            atom = atoms.get(row["species"])
             try:
-                if not atom:
-                    raise Unreviewed(f"Isotope/species {row['species']!r} is unspecified or absent from the fugu catalog")
+                isotope = resolve_isotope(row, atoms)
+                atom = atoms[isotope]
                 if reason:
                     raise Unreviewed(reason)
                 if source_needs_clarification(row):
@@ -780,7 +914,9 @@ def build(database, existing, atoms, cannot_judge):
                 rule = RULES[atom["class"]].get(quantity)
                 if rule is None:
                     raise Unreviewed(PENDING.get(quantity, f"Need to identify the fugu output and verify its {quantity} convention"))
-                entry = rule(row, atom)
+                entry = rule({**row, "species": isotope}, atom)
+                if isotope != row["species"]:
+                    entry["basis"] += f", reference isotope {isotope} (highest catalog natural abundance)"
             except Unreviewed as exc:
                 unreviewed[row["id"]] = str(exc)
             else:
@@ -820,7 +956,7 @@ def main():
     atoms = {}
     for atom in catalog:
         species = atom["species"]
-        if species in species_in_database:
+        if species in species_in_database or species.lstrip("0123456789") in species_in_database:
             details = json.loads((ROOT / "atoms" / f"{species}.json").read_text(encoding="utf-8"))
             atoms[species] = {**details, **atom, "Ip_cm": details["Ip_cm"]}
     result = build(database, existing, atoms, known["cannot_judge"])

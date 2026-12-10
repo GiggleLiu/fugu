@@ -1,4 +1,4 @@
-118 judged: 94 pass, 24 fail, 0 no answer. 2 shown for information. 280 not yet mapped.
+119 judged: 94 pass, 25 fail, 0 no answer. 2 shown for information. 277 not yet mapped.
 
 ## effective_lifetime
 
@@ -190,6 +190,14 @@ N = 40, median r = 0.633291, within 1: 30 (75.0%), within 3: 36 (90.0%), within 
 | cs133.transition_frequency.6s_2s1_2-6p_2p3_2.udem2000 | 351.7257185 THz | 1.10000e-7 | 351.726 | -1.31082e-8 | 0.119166 | pass | -0.37 | -0.23 |
 | cs133.transition_frequency.72p3_2-90s1_2.sassmannshausen2013.via_deiglmayr2016 | 257008.756 MHz | 0.0100000 | 257009 | 0.0409846 | 4.09846 | fail | 4.10 | 4.10 |
 
+## tuneout_wavelength
+
+N = 1, median r = 10.6638, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| cs133.tuneout_wavelength.6s_2s1_2.ratkata2021 | 880.2179 nm | 0.000407900 | 880.214 | -0.00434976 | 10.6638 | fail |  |  |
+
 ## Coverage
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
@@ -221,10 +229,15 @@ N = 40, median r = 0.633291, within 1: 30 (75.0%), within 3: 36 (90.0%), within 
 | reduced_e1 | 27 | 2 | 0 |  |
 | stark_polarizability | 13 | 5 | 0 |  |
 | transition_frequency | 191 | 40 | 0 |  |
-| tuneout_wavelength | 3 | 0 | 0 |  |
+| tuneout_wavelength | 3 | 1 | 0 | 2 rows |
 
 ## Skip reasons
 
+
+## Why rows are unavailable
+
+- `cs133.tuneout_wavelength.6s_2s1_2.par.ratkata2021`. This polarization-specific value precedes the tensor and applied-field corrections. tuneout gives a scalar zero
+- `cs133.tuneout_wavelength.6s_2s1_2.perp.ratkata2021`. This polarization-specific value precedes the tensor and applied-field corrections. tuneout gives a scalar zero
 
 [^1]: the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision.
 [^2]: the temperature matches, but direct blackbody photoionization is not covered

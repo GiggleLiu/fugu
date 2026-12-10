@@ -5,7 +5,8 @@
  "not_available": {},
  "skip": {},
  "unreviewed": {
-  "ba.branching_ratio.6s6p_1p1-6s5d_3d1.de2009": "Isotope/species 'Ba' is unspecified or absent from the fugu catalog",
+  "ba.branching_ratio.5d6p_3d1-6s2_1s0.de2009": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
+  "ba.branching_ratio.6s6p_1p1-6s5d_3d1.de2009": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
   "ba.decay_rate.5d6p_3d1-5d2_3f2.niggli1987.de2015": "Isotope/species 'Ba' is unspecified or absent from the fugu catalog",
   "ba.decay_rate.5d6p_3d1-6s2_1s0.de2008thesis": "Isotope/species 'Ba' is unspecified or absent from the fugu catalog",
   "ba.decay_rate.5d6p_3d1-6s2_1s0.niggli1987.de2015": "Isotope/species 'Ba' is unspecified or absent from the fugu catalog",

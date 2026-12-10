@@ -13,7 +13,7 @@
   "other:light_shift_slope": "No lattice-recoil-normalized derivative of the differential light shift",
   "other:m1e2_light_shift_coefficient": "No M1/E2 differential lattice coefficient output",
   "other:operational_magic_offset": "No finite-depth operational magic frequency for the thermal lattice ensemble",
-  "tuneout_wavelength": "Divalent tuneout gives clock magic, with no single-state tune-out output"
+  "tuneout_wavelength": "Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output"
  },
  "skip": {
   "yb174.transition_frequency.6s30d_3d2-6s31p_1p1.peper2025": "The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.",
@@ -28,7 +28,9 @@
   "yb174.transition_frequency.6s40d_3d2-6s41p_1p1.peper2025": "The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state."
  },
  "unreviewed": {
-  "yb.c6.6s2_1s0-6s2_1s0.kitagawa2008.safronova2012": "Isotope/species 'Yb' is unspecified or absent from the fugu catalog",
+  "yb.branching_ratio.5d6s_3d1-6s6p_3p0.beloy2012.theory": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
+  "yb.c6.6s2_1s0-6s2_1s0.kitagawa2008.safronova2012": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
+  "yb.c6.6s2_1s0-6s2_1s0.safronova2012.theory": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
   "yb.decay_rate.6s6p_3p1.xu2014.neon": "Isotope/species 'Yb' is unspecified or absent from the fugu catalog",
   "yb.g_factor.6s6p_1p1.baumann1968.kroeze2025": "Isotope/species 'Yb' is unspecified or absent from the fugu catalog",
   "yb.g_factor.6s6p_1p1.grundevik1979.banerjee2003": "Isotope/species 'Yb' is unspecified or absent from the fugu catalog",
@@ -146,7 +148,6 @@
   "yb171-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022": "No isotope-shift output with resolved hyperfine components and isotope sign",
   "yb171-174.isotope_shift.6s2_1s0-6s6p_3p0.poli2008cipm.ono2022": "No isotope-shift output with resolved hyperfine components and isotope sign",
   "yb171-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024": "No isotope-shift output with resolved hyperfine components and isotope sign",
-  "yb171.c6.6s75s_3s1_f3-2.ma2022": "Need the asymptotic pair C6 sign, zero-field conditions, interatomic angle and magnetic projections",
   "yb171.decay_rate.6s6p_3p0.xu2014.neon": "Need a free-atom total spontaneous rate or an identified partial Einstein A multipole",
   "yb171.g_factor.lodd_f3-2.nu33.0043773.kuroda2025": "State '|nu_Fc=1=33.0043773, l=odd (1 or 3), F=3/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.g_factor.lodd_f3-2.nu38.0640952.kuroda2025": "State '|nu_Fc=1=38.0640952, l=odd (1 or 3), F=3/2>' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
@@ -216,7 +217,6 @@
   "yb171.magic_wavelength.6s2_1s0-6s6p_3p0.brown2017.nuzero": "The measured linear light-shift zero includes multipolar terms",
   "yb171.magic_wavelength.6s2_1s0-6s6p_3p0.lemke2009": "Does the reference identify the same E1 clock crossing, with multipolar shifts separated and vacuum wavelength or optical frequency?",
   "yb171.magic_wavelength.6s2_1s0-6s6p_3p0.nemitz2019.nuzero": "Does the reference identify the same E1 clock crossing, with multipolar shifts separated and vacuum wavelength or optical frequency?",
-  "yb171.other_blockade_radius.6s75s_3s1.ma2022": "Need the same finite-distance blockade criterion, angle and asymptotic C6 branch",
   "yb171.other_second_order_zeeman.6s2_1s0-6s6p_3p0.lemke2009": "Need the signed quadratic clock coefficient with hyperfine mixing and stated field units",
   "yb171.other_stark_shift.s_f1-2.nu64.0916080.peper2025": "Need an exact CLI field grid point, resolved magnetic sublevel and its pointwise uncertainty",
   "yb171.other_stark_shift.s_f1-2.nu65.6785389.peper2025": "Need an exact CLI field grid point, resolved magnetic sublevel and its pointwise uncertainty",
@@ -435,7 +435,12 @@
   "yb174-176.isotope_shift.6s2_1s0-4f13_5d6s2_j2.kawasaki2024": "No isotope-shift output with resolved hyperfine components and isotope sign",
   "yb174-176.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022": "No isotope-shift output with resolved hyperfine components and isotope sign",
   "yb174-176.isotope_shift.6s2_1s0-6s6p_3p0.ono2022": "No isotope-shift output with resolved hyperfine components and isotope sign",
-  "yb174.c6.6s50s_3s1.burgers2022.via_ma2022": "Need the asymptotic pair C6 sign, zero-field conditions, interatomic angle and magnetic projections",
+  "yb174.c6.6s50s_3s1.burgers2022": {
+   "reason": "Burgers note [35] and Ma Appendix C give the n=50 blockade coefficient, but neither identifies the quantization-to-pair angle for that measurement"
+  },
+  "yb174.c6.6s50s_3s1.burgers2022.via_ma2022": {
+   "reason": "Burgers note [35] and Ma Appendix C give the n=50 blockade coefficient, but neither identifies the quantization-to-pair angle for that measurement"
+  },
   "yb174.g_factor.6s34g_+_g4.kuroda2025": "State '6s34g + G4' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb174.g_factor.6s34g_-_g4.kuroda2025": "State '6s34g - G4' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb174.g_factor.6s37g_+_g4.kuroda2025": "State '6s37g + G4' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
@@ -9142,6 +9147,28 @@
    },
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "yb171.c6.6s75s_3s1_f3-2.ma2022",
+   "row": "yb171.c6.6s75s_3s1_f3-2.ma2022",
+   "class": "c6",
+   "basis": "Ma Fig. 1(b) shows the y-directed array perpendicular to Bx = 4.11 G. Appendix C gives F = mF = 3/2 and nu = 75 - 4.439 relative to Fc = 1. Fig. 7 infers the magnitude from blockade",
+   "cmds": {
+    "a": "pair 171Yb 70.561_S_F3/2 --theta 90 --mj 1.5 --mj2 1.5 --b-field 4.11 --omega-mhz 0.63"
+   },
+   "expr": "abs(a.c6_ghz_um6) / 1000.0",
+   "judge": true
+  },
+  {
+   "id": "yb171.other_blockade_radius.6s75s_3s1.ma2022",
+   "row": "yb171.other_blockade_radius.6s75s_3s1.ma2022",
+   "class": "other:blockade_radius",
+   "basis": "Ma Fig. 1(b) shows the y-directed array perpendicular to Bx = 4.11 G. Appendix C gives F = mF = 3/2 and nu = 75 - 4.439 relative to Fc = 1. Fig. 7 defines blockade by |C6|/Rb^6 = h times 0.63 MHz",
+   "cmds": {
+    "a": "pair 171Yb 70.561_S_F3/2 --theta 90 --mj 1.5 --mj2 1.5 --b-field 4.11 --omega-mhz 0.63"
+   },
+   "expr": "a.blockade_radius_um",
+   "judge": true
   }
  ]
 }

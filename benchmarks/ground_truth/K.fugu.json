@@ -8,6 +8,7 @@
  },
  "skip": {},
  "unreviewed": {
+  "k.c6.4s-4s.gregoire2015": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
   "k.g_factor.4s1_2.gj.tiecke": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
   "k.lifetime.4p1_2.volz1996": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
   "k.lifetime.4p3_2.volz1996": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
@@ -29,8 +30,12 @@
   "k.polarizability.4s.gregoire2015.au": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
   "k.polarizability.4s.holmgren2010.abs": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
   "k.polarizability.4s.holmgren2010.rec": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
-  "k.tuneout_wavelength.4s.holmgren2012": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
-  "k.tuneout_wavelength.4s.trubko2017": "Isotope/species 'K' is unspecified or absent from the fugu catalog",
+  "k.tuneout_wavelength.4s.holmgren2012": {
+   "reason": "The reference species needs the isotope-shift model, and the source does not identify F"
+  },
+  "k.tuneout_wavelength.4s.trubko2017": {
+   "reason": "The reference species needs the isotope-shift model, and the source does not identify F"
+  },
   "k39.g_factor.nuclear_gi.tiecke": "State 'nucleus (g_I)' needs an unambiguous fine-structure J and no resolved F",
   "k39.hyperfine_splitting.4s1_2.arias2019": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
   "k39.hyperfine_splitting.4s1_2.beckmann1974": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",

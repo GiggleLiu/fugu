@@ -92,7 +92,17 @@ pub struct LifetimeResult {
     /// and direct BBR bound-free photoionization: `1e6 / (rate_radiative + rate_bbr + rate_bbr_pi)`.
     #[serde(default)]
     pub tau_total_with_pi_us: f64,
+    /// All modeled bound-bound decay and excitation channels, sorted by decreasing rate.
     pub top_channels: Vec<DecayChannel>,
+}
+
+/// Reject a zero radiative rate when there should be a decay budget for the requested state.
+pub fn require_modeled_decay(rate_radiative_s_inv: f64, is_ground: bool) -> anyhow::Result<()> {
+    anyhow::ensure!(
+        is_ground || rate_radiative_s_inv != 0.0,
+        "no decay channel in the model for this state"
+    );
+    Ok(())
 }
 
 /// Vapor dielectric constant and refractive index from Clausius-Mossotti.
@@ -584,7 +594,7 @@ pub fn compute_lifetime(
                 let lbl = format!("{}{}{}/2", np, l_letter(lp), (2.0 * jp).round() as i32);
                 if ep < e0 {
                     rate_rad += a_rate;
-                    if a_rate > 10.0 {
+                    if a_rate > 0.0 {
                         channels.push(DecayChannel {
                             final_state: lbl.clone(),
                             frequency_ghz: omega * HA_TO_GHZ,
@@ -599,7 +609,7 @@ pub fn compute_lifetime(
                         let n_bar = 1.0 / (x.exp() - 1.0);
                         let bbr_r = a_rate * n_bar;
                         rate_bbr += bbr_r;
-                        if bbr_r > 10.0 {
+                        if bbr_r > 0.0 {
                             channels.push(DecayChannel {
                                 final_state: lbl,
                                 frequency_ghz: omega * HA_TO_GHZ,
@@ -651,16 +661,13 @@ pub fn compute_lifetime(
                     let a_e2 = atom.einstein_a_e2(n0, l0, j0, np, lp, jp);
                     if a_e2 > 0.0 && a_e2.is_finite() {
                         rate_rad += a_e2;
-                        if a_e2 > 1.0e-6 {
-                            let lbl =
-                                format!("{}{}{}/2", np, l_letter(lp), (2.0 * jp).round() as i32);
-                            channels.push(DecayChannel {
-                                final_state: lbl,
-                                frequency_ghz: (e0 - ep) * HA_TO_GHZ,
-                                rate_s_inv: a_e2,
-                                kind: "spontaneous_e2".to_string(),
-                            });
-                        }
+                        let lbl = format!("{}{}{}/2", np, l_letter(lp), (2.0 * jp).round() as i32);
+                        channels.push(DecayChannel {
+                            final_state: lbl,
+                            frequency_ghz: (e0 - ep) * HA_TO_GHZ,
+                            rate_s_inv: a_e2,
+                            kind: "spontaneous_e2".to_string(),
+                        });
                     }
                 }
             }
@@ -679,22 +686,19 @@ pub fn compute_lifetime(
                     omega.powi(3) * s_m1 / (3.0 * C_AU.powi(5) * (2.0 * j0 + 1.0) * TIME_AU_S);
                 if a_m1 > 0.0 && a_m1.is_finite() {
                     rate_rad += a_m1;
-                    if a_m1 > 1.0e-7 {
-                        let lbl = format!("{}{}{}/2", n0, l_letter(l0), (2.0 * jp).round() as i32);
-                        channels.push(DecayChannel {
-                            final_state: lbl,
-                            frequency_ghz: omega * HA_TO_GHZ,
-                            rate_s_inv: a_m1,
-                            kind: "spontaneous_m1".to_string(),
-                        });
-                    }
+                    let lbl = format!("{}{}{}/2", n0, l_letter(l0), (2.0 * jp).round() as i32);
+                    channels.push(DecayChannel {
+                        final_state: lbl,
+                        frequency_ghz: omega * HA_TO_GHZ,
+                        rate_s_inv: a_m1,
+                        kind: "spontaneous_m1".to_string(),
+                    });
                 }
             }
         }
     }
 
     channels.sort_by(|a, b| b.rate_s_inv.total_cmp(&a.rate_s_inv));
-    channels.truncate(10);
 
     let rate_bbr_pi = compute_bbr_photoionization_rate(atom, n0, l0, j0, temperature_k);
     let rate_tot = rate_rad + rate_bbr;

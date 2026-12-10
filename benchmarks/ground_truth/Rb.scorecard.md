@@ -1,4 +1,4 @@
-74 judged: 62 pass, 12 fail, 0 no answer. 0 shown for information. 355 not yet mapped.
+75 judged: 62 pass, 13 fail, 0 no answer. 1 shown for information. 358 not yet mapped.
 
 ## effective_lifetime
 
@@ -109,6 +109,15 @@ N = 18, median r = 2.42224, within 1: 2 (11.1%), within 3: 12 (66.7%), within 10
 | rb87.transition_frequency.5s1_2-5p1_2.steck | 377.10746338 THz | 1.10000e-8 | 377.107 | 1.05467e-7 | 9.58791 | fail | -2739.74 | n/a |
 | rb87.transition_frequency.5s1_2-5p3_2.steck | 384.2304844685 THz | 6.20000e-9 | 384.230 | 2.14999e-9 | 0.346772 | pass | -21171.39 | n/a |
 
+## tuneout_wavelength
+
+N = 1, median r = 27.6020, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| rb87.tuneout_wavelength.5s1_2f2.leonard2015 | 790.032388 nm | 3.20000e-5 | 790.032 | -0.000883264 | 27.6020 | fail |  |  |
+| rb87.tuneout_wavelength.5s1_2f2.leonard2015-theory | 790.0312 nm | 0.000700000 | 790.032 | 0.000304736 | 0.435337 | info |  |  |
+
 ## Coverage
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
@@ -141,10 +150,17 @@ N = 18, median r = 2.42224, within 1: 2 (11.1%), within 3: 12 (66.7%), within 10
 | reduced_e1 | 11 | 0 | 0 |  |
 | stark_polarizability | 20 | 0 | 0 |  |
 | transition_frequency | 191 | 18 | 0 |  |
-| tuneout_wavelength | 5 | 0 | 0 |  |
+| tuneout_wavelength | 5 | 1 | 0 | 3 rows |
 
 ## Skip reasons
 
+
+## Why rows are unavailable
+
+- `rb87.tuneout_wavelength.5s.herold2012-421`. This crossing involves the 6P lines. tuneout finds the ground-state zero between the 5P D lines
+- `rb87.tuneout_wavelength.5s.herold2012-423`. This crossing involves the 6P lines. tuneout finds the ground-state zero between the 5P D lines
+- `rb87.tuneout_wavelength.5s1_2f1mf0.schmidt2016`. This F=1, mF=0 zero includes the tensor contribution. tuneout gives a scalar zero
+- `rb87.tuneout_wavelength.5s1_2f1mf0.schmidt2016-model`. This F=1, mF=0 zero includes the tensor contribution. tuneout gives a scalar zero
 
 [^1]: the temperature matches, but direct blackbody photoionization is not covered
 [^2]: the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision.

@@ -26,6 +26,47 @@ fn run_json(args: &[&str]) -> Value {
 }
 
 #[test]
+fn lifetime_refuses_excited_states_without_modeled_decay() {
+    for (species, state) in
+        [("171Yb+", "2D5/2"), ("88Sr", "4_1D2"), ("88Sr", "5_3P2"), ("24Mg", "4_3S1")]
+    {
+        let args = ["--json", "lifetime", species, state, "--temp", "0"];
+        let output = run_raw(&args);
+        assert!(!output.status.success(), "{args:?}");
+        assert!(output.stdout.is_empty(), "{args:?}");
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(stderr.contains("no decay channel in the model for this state"), "{stderr}");
+    }
+    for (species, state) in [("87Rb", "5S1/2"), ("88Sr", "5_1S0")] {
+        let result = run_json(&["lifetime", species, state, "--temp", "0"]);
+        assert_eq!(result["rate_radiative_s_inv"], 0.0);
+        assert_eq!(result["top_channels"].as_array().unwrap().len(), 0);
+    }
+}
+
+#[test]
+fn lifetime_json_lists_every_bound_bound_rate_in_the_totals() {
+    for (species, state) in [("87Rb", "70S1/2"), ("88Sr", "61_3S1"), ("171Yb", "54_F1/2")] {
+        let result = run_json(&["lifetime", species, state, "--temp", "300"]);
+        let channels = result["top_channels"].as_array().unwrap();
+        assert!(channels.len() > 10, "{species} {state}");
+        for (prefix, field) in [("spontaneous", "rate_radiative_s_inv"), ("bbr_", "rate_bbr_s_inv")]
+        {
+            let sum: f64 = channels
+                .iter()
+                .filter(|channel| channel["kind"].as_str().unwrap().starts_with(prefix))
+                .map(|channel| channel["rate_s_inv"].as_f64().unwrap())
+                .sum();
+            let total = result[field].as_f64().unwrap();
+            assert!(
+                (sum - total).abs() <= 1e-12 * total,
+                "{species} {state} {field}: {sum} vs. {total}"
+            );
+        }
+    }
+}
+
+#[test]
 fn cli_every_subcommand_emits_valid_json() {
     let atoms = run_json(&["atom", "list"]);
     assert_eq!(atoms.as_array().unwrap().len(), 28);

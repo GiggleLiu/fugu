@@ -1,4 +1,4 @@
-15 judged: 2 pass, 13 fail, 0 no answer. 2 shown for information. 118 not yet mapped.
+15 judged: 2 pass, 13 fail, 0 no answer. 2 shown for information. 117 not yet mapped.
 
 ## scalar_polarizability
 
@@ -50,7 +50,12 @@ N = 13, median r = 3688.78, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 1
 | polarizability | 7 | 2 | 0 |  |
 | quantum_defect | 8 | 0 | 0 |  |
 | transition_frequency | 60 | 15 | 0 |  |
-| tuneout_wavelength | 2 | 0 | 0 |  |
+| tuneout_wavelength | 2 | 0 | 0 | 2 rows |
 
 ## Skip reasons
 
+
+## Why rows are unavailable
+
+- `li7.tuneout_wavelength.2s1_2_f2.scalar.copenhaver2019`. The reported scalar detuning uses a resolved D1 F'=2 reference line. tuneout treats the D1 excited hyperfine levels together
+- `li7.tuneout_wavelength.2s1_2_f2_mf0.sigma_pol.copenhaver2019`. The measured zero includes a polarization-dependent tensor shift and is a detuning from the resolved D1 F'=2 line

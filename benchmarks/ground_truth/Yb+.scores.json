@@ -1,4 +1,39 @@
 {
   "element": "Yb+",
-  "scores": []
+  "scores": [
+    {
+      "id": "yb172+.branching_ratio.2d5_2-2s1_2.taylor1997.via_tan2021",
+      "row": "yb172+.branching_ratio.2d5_2-2s1_2.taylor1997.via_tan2021",
+      "class": "branching_ratio",
+      "basis": "spontaneous 5D5/2 to 6S1/2 rate divided by total radiative rate",
+      "quantity": "branching_ratio",
+      "unit": "%",
+      "judge": true,
+      "status": "no_answer",
+      "reference": 17.0,
+      "s_ref": 4.0,
+      "calc": null,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": null,
+      "r": null
+    },
+    {
+      "id": "yb174+.branching_ratio.2p1_2-2d3_2.olmschenk2007",
+      "row": "yb174+.branching_ratio.2p1_2-2d3_2.olmschenk2007",
+      "class": "branching_ratio",
+      "basis": "spontaneous 6P1/2 to 5D3/2 rate divided by total radiative rate",
+      "quantity": "branching_ratio",
+      "unit": "",
+      "judge": true,
+      "status": "no_answer",
+      "reference": 0.00501,
+      "s_ref": 0.00015,
+      "calc": null,
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": null,
+      "r": null
+    }
+  ]
 }

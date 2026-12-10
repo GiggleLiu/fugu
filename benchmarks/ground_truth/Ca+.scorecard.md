@@ -1,4 +1,19 @@
-64 judged: 7 pass, 57 fail, 0 no answer. 10 shown for information. 85 not yet mapped.
+72 judged: 9 pass, 63 fail, 0 no answer. 10 shown for information. 77 not yet mapped.
+
+## branching_ratio
+
+N = 8, median r = 5.24313, within 1: 1, within 3: 2, within 10: 6.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ca40+.branching_ratio.3d_2d5_2-4s_2s1_2.shao2017 | 0.9992 | 0.00800000 | 0.999999 | 0.000798631 | 0.0998289 | pass |  |  |
+| ca40+.branching_ratio.4p_2p1_2-3d_2d3_2.ramm2013 | 0.06435 | 7.00000e-5 | 0.0654836 | 0.00113361 | 16.1944 | fail |  |  |
+| ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.hettrich2015 | 0.93572 | 0.000250000 | 0.934516 | -0.00120361 | 4.81443 | fail |  |  |
+| ca40+.branching_ratio.4p_2p1_2-4s_2s1_2.ramm2013 | 0.93565 | 7.00000e-5 | 0.934516 | -0.00113361 | 16.1944 | fail |  |  |
+| ca40+.branching_ratio.4p_2p3_2-3d_2d3_2.gerritsma2008 | 0.00661 | 4.00000e-5 | 0.00671491 | 0.000104908 | 2.62270 | pass |  |  |
+| ca40+.branching_ratio.4p_2p3_2-3d_2d5_2.gerritsma2008 | 0.0587 | 0.000200000 | 0.0598346 | 0.00113459 | 5.67296 | fail |  |  |
+| ca40+.branching_ratio.4p_2p3_2-4s_2s1_2.gerritsma2008 | 0.9347 | 0.000300000 | 0.933450 | -0.00124950 | 4.16500 | fail |  |  |
+| ca40+.branching_ratio.4p_2p3_2-s_over_d.gerritsma2008 | 14.31 | 0.0500000 | 14.0264 | -0.283591 | 5.67183 | fail |  |  |
 
 ## decay_rate
 
@@ -134,7 +149,7 @@ N = 15, median r = 2.40102e8, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
 | --- | ---: | ---: | ---: | --- |
-| branching_ratio | 9 | 0 | 0 |  |
+| branching_ratio | 9 | 8 | 0 |  |
 | decay_rate | 7 | 3 | 0 |  |
 | g_factor | 6 | 4 | 0 |  |
 | hyperfine_constant | 19 | 0 | 0 |  |

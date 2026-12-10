@@ -340,7 +340,7 @@ fn filter_without_match_is_no_answer() {
         {"final_state": "5_3P2", "rate_s_inv": 2},
         {"final_state": "5_3P2", "rate_s_inv": 3}
     ]});
-    assert_eq!(lookup(&output, path).unwrap(), Some(&json!(2)));
+    assert!(lookup(&output, path).unwrap_err().contains("multiple matching"));
 
     let (_, mut mapping) = fixtures();
     mapping["mappings"][0]["sigma"] = json!("top_channels[final_state=5_3P2].rate_unc");
@@ -353,6 +353,95 @@ fn filter_without_match_is_no_answer() {
     );
     assert_eq!(score.status, Status::Pass);
     assert_eq!(score.s_calc, None);
+}
+
+#[test]
+fn arithmetic_expressions_use_precedence_and_keep_operators_inside_filters() {
+    use ground_truth::eval;
+    let output = json!({"top_channels": [
+        {"final_state": "4S1/2", "rate_s_inv": 3},
+        {"final_state": "F=+3/-2", "rate_s_inv": 8}
+    ]});
+    let outputs = BTreeMap::from([("a", &output)]);
+    for (expression, expected) in [
+        ("1 + 2 * 3 - 8 / 4 / 2", 6.0),
+        ("abs(-(2 + 3) * 2)", 10.0),
+        ("1e-2 + 2E+1", 20.01),
+        ("a.top_channels[final_state=4S1/2].rate_s_inv-1", 2.0),
+        ("a.top_channels[final_state=F=+3/-2].rate_s_inv", 8.0),
+        ("c_m_s", 299_792_458.0),
+        ("h_j_s", 6.626_070_15e-34),
+        ("hartree_j", 4.359_744_722_206_0e-18),
+        ("bohr_m", 5.291_772_105_44e-11),
+    ] {
+        assert_eq!(eval(expression, &outputs).unwrap(), expected, "{expression}");
+    }
+}
+
+#[test]
+fn expression_errors_include_the_reason() {
+    use ground_truth::eval;
+    let output = json!({"items": [{"n": 1, "rate": 3}, {"n": 1, "rate": 4}], "zero": 0});
+    let outputs = BTreeMap::from([("a", &output)]);
+    for (expression, expected) in [
+        ("a.items[n=2].rate", "no matching element"),
+        ("a.items[n=1].rate", "multiple matching elements"),
+        ("1/a.zero", "division by zero"),
+        ("missing.rate", "unknown alias"),
+        ("missing", "unknown constant"),
+        ("1e309", "finite"),
+        ("1 + 2 )", "unexpected"),
+        ("a.items[n=1", "unclosed filter"),
+    ] {
+        let error = eval(expression, &outputs).unwrap_err();
+        assert!(error.contains(expected), "{expression}: {error}");
+    }
+}
+
+#[test]
+fn an_expression_mapping_reuses_outputs_and_reports_no_answer_reasons() {
+    let (reference, _) = fixtures();
+    let mapping = |expr| {
+        json!({
+            "mappings": [{
+                "id": "test.calc", "row": "test.ref", "class": "test", "basis": "test",
+                "judge": true, "cmds": {"a": "lifetime test", "b": "level other"}, "expr": expr
+            }],
+            "skip": {}, "not_available": {}
+        })
+    };
+    let run = |args: &[String]| match args {
+        [cmd, state] if cmd == "lifetime" && state == "test" => Ok(json!({"p": 4, "q": 3})),
+        [cmd, state] if cmd == "level" && state == "other" => Ok(json!({"p": 5, "q": 0})),
+        _ => panic!("unexpected command {args:?}"),
+    };
+    let mut calls = Vec::new();
+    let scores = score_all(&reference, &mapping("a.p + a.q + b.p"), &mut |args| {
+        calls.push(args.to_vec());
+        run(args)
+    })
+    .unwrap();
+    assert_eq!(calls.len(), 2);
+    assert_eq!(scores[0].calc, Some(12.0));
+    assert_eq!(scores[0].s_calc, None);
+    assert_eq!(scores[0].status, Status::Pass);
+
+    let failed = mapping("a.p / b.q");
+    for command_fails in [false, true] {
+        let scores = score_all(&reference, &failed, &mut |args| {
+            if command_fails {
+                return Err("unknown state".into());
+            }
+            run(args)
+        })
+        .unwrap();
+        let reason = if command_fails { "unknown state" } else { "division by zero" };
+        assert_eq!(scores[0].status, Status::NoAnswer);
+        assert_eq!(scores[0].calc, None);
+        assert!(scores[0].message.as_deref().unwrap().contains(reason));
+        let scorecard = render_scorecard(&reference, &failed, &scores, None);
+        assert!(scorecard.contains(reason));
+    }
 }
 
 #[test]
@@ -574,8 +663,34 @@ fn unreviewed_row_that_is_also_mapped_is_a_hard_error() {
 }
 
 #[test]
-fn snapshot_is_sorted_rounded_and_stable() {
-    let (reference, mut mapping) = fixtures();
+fn a_single_unavailable_row_can_share_a_quantity_with_a_mapping() {
+    let (mut reference, mut mapping) = fixtures();
+    reference["rows"].as_array_mut().unwrap().truncate(1);
+    let mut unavailable = reference["rows"][0].clone();
+    unavailable["id"] = json!("test.unavailable");
+    reference["rows"].as_array_mut().unwrap().push(unavailable);
+    mapping["not_available"]["test.unavailable"] = json!("requires a tensor response");
+
+    check_accounting(&reference, &mapping).unwrap();
+    let scores = score_all(&reference, &mapping, &mut |_| {
+        Ok(json!({"tau": 10, "uncertainty": {"tau_unc": 1}}))
+    })
+    .unwrap();
+    let report = render_scorecard(&reference, &mapping, &scores, None);
+    assert!(report.contains("`test.unavailable`. requires a tensor response"));
+    assert!(report.contains("| lifetime | 2 | 1 | 0 | 1 row |"));
+
+    mapping["unreviewed"]["test.unavailable"] = json!({"reason": "needs review"});
+    assert!(check_accounting(&reference, &mapping).unwrap_err().contains("also"));
+
+    mapping["not_available"]["test.ref"] = json!("cannot compute");
+    assert!(check_accounting(&reference, &mapping).unwrap_err().contains("test.ref"));
+}
+
+#[test]
+fn snapshot_is_sorted_stable_and_preserves_values() {
+    let (mut reference, mut mapping) = fixtures();
+    reference["rows"][0]["value"] = json!(10.00000001);
     let mut later = mapping["mappings"][0].clone();
     later["id"] = json!("test.z");
     later["cmd"] = json!(["lifetime", "unknown"]);
@@ -595,7 +710,8 @@ fn snapshot_is_sorted_rounded_and_stable() {
     let snapshot: Value = serde_json::from_str(&first).unwrap();
     assert_eq!(snapshot["element"], "Sr");
     assert_eq!(snapshot["scores"][0]["id"], "test.calc");
-    assert_eq!(snapshot["scores"][0]["calc"], 1.23457);
+    assert_eq!(snapshot["scores"][0]["calc"], 1.23456789);
+    assert_eq!(snapshot["scores"][0]["reference"], 10.00000001);
     assert_eq!(snapshot["scores"][1]["id"], "test.z");
     assert_eq!(snapshot["scores"][0]["r"], 8.76543);
     assert_eq!(snapshot["scores"][0]["quantity"], "lifetime");

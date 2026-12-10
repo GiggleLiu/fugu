@@ -1,4 +1,23 @@
-17 judged: 2 pass, 15 fail, 0 no answer. 1 shown for information. 102 not yet mapped.
+26 judged: 4 pass, 22 fail, 0 no answer. 4 shown for information. 93 not yet mapped.
+
+## branching_ratio
+
+N = 9, median r = 4.42903, within 1: 2, within 3: 2, within 10: 6.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr88+.branching_ratio.5p_2p1_2-4d_2d3_2.likforman2016 | 0.0547 | n/a | 0.0559107 | 0.00121075 | n/a | info |  |  |
+| sr88+.branching_ratio.5p_2p1_2-4d_2d3_2_fraction.zhang2016 | 0.05502 | 8.00000e-5 | 0.0559107 | 0.000890747 | 11.1343 | fail |  |  |
+| sr88+.branching_ratio.5p_2p1_2-5s_2s1_2.likforman2016 | 0.9453 | n/a | 0.944089 | -0.00121075 | n/a | info |  |  |
+| sr88+.branching_ratio.5p_2p1_2-5s_2s1_2_fraction.zhang2016 | 0.94498 | 8.00000e-5 | 0.944089 | -0.000890747 | 11.1343 | fail |  |  |
+| sr88+.branching_ratio.5p_2p1_2-5s_2s1_2_ratio.zhang2016 | 17.175 | 0.0270000 | 16.8856 | -0.289351 | 10.7167 | fail |  |  |
+| sr88+.branching_ratio.5p_2p1_2-ratio.likforman2016 | 17.27 | n/a | 16.8856 | -0.384351 | n/a | info |  |  |
+| sr88+.branching_ratio.5p_2p3_2-4d_2d3_2_fraction.zhang2016 | 0.0063 | 0.000300000 | 0.00639465 | 9.46528e-5 | 0.315509 | pass |  |  |
+| sr88+.branching_ratio.5p_2p3_2-4d_2d3_2_ratio.zhang2016 | 0.0063 | 0.000400000 | 0.00643581 | 0.000135808 | 0.339519 | pass |  |  |
+| sr88+.branching_ratio.5p_2p3_2-4d_2d5_2_fraction.zhang2016 | 0.0531 | 0.000200000 | 0.0539442 | 0.000844194 | 4.22097 | fail |  |  |
+| sr88+.branching_ratio.5p_2p3_2-4d_2d5_2_ratio.zhang2016 | 0.05609 | 0.000210000 | 0.0570201 | 0.000930097 | 4.42903 | fail |  |  |
+| sr88+.branching_ratio.5p_2p3_2-5s_2s1_2_fraction.zhang2016 | 0.9406 | 0.000200000 | 0.939661 | -0.000938847 | 4.69423 | fail |  |  |
+| sr88+.branching_ratio.5p_2p3_2-5s_2s1_2_ratio.zhang2016 | 15.845 | 0.0710000 | 15.5731 | -0.271929 | 3.82998 | fail |  |  |
 
 ## decay_rate
 
@@ -36,7 +55,7 @@ N = 15, median r = 1.27164e7, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10:
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
 | --- | ---: | ---: | ---: | --- |
-| branching_ratio | 13 | 0 | 0 |  |
+| branching_ratio | 13 | 12 | 0 |  |
 | decay_rate | 4 | 2 | 0 |  |
 | hyperfine_constant | 13 | 0 | 0 |  |
 | isotope_shift | 34 | 0 | 0 |  |

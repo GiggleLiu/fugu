@@ -3,6 +3,8 @@
  "element": "Cs",
  "ground_truth": "Cs.json",
  "not_available": {
+  "cs133.tuneout_wavelength.6s_2s1_2.par.ratkata2021": "This polarization-specific value precedes the tensor and applied-field corrections. tuneout gives a scalar zero",
+  "cs133.tuneout_wavelength.6s_2s1_2.perp.ratkata2021": "This polarization-specific value precedes the tensor and applied-field corrections. tuneout gives a scalar zero",
   "hyperfine_constant": "No resolved electronic hyperfine A or B constants in the CLI outputs",
   "other:fine_structure_expansion": "No fit of the pair of fine-structure Rydberg ladders to the source's interval expansion",
   "other:pair_resonance_detuning": "No photoassociation detuning for an optical macrodimer transition",
@@ -287,10 +289,7 @@
   "cs133.transition_frequency.6s_f3-6p1_2_f3.gerginov2006": "State '6s 2S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
   "cs133.transition_frequency.6s_f3-6p1_2_f4.gerginov2006": "State '6s 2S1/2 F=3' needs an unambiguous fine-structure J and no resolved F",
   "cs133.transition_frequency.6s_f4-6p1_2_f3.gerginov2006": "State '6s 2S1/2 F=4' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.transition_frequency.6s_f4-6p1_2_f4.gerginov2006": "State '6s 2S1/2 F=4' needs an unambiguous fine-structure J and no resolved F",
-  "cs133.tuneout_wavelength.6s_2s1_2.par.ratkata2021": "Need both a state label with F and a wavelength explicitly in vacuum",
-  "cs133.tuneout_wavelength.6s_2s1_2.perp.ratkata2021": "Need both a state label with F and a wavelength explicitly in vacuum",
-  "cs133.tuneout_wavelength.6s_2s1_2.ratkata2021": "Need both a state label with F and a wavelength explicitly in vacuum"
+  "cs133.transition_frequency.6s_f4-6p1_2_f4.gerginov2006": "State '6s 2S1/2 F=4' needs an unambiguous fine-structure J and no resolved F"
  },
  "mappings": [
   {
@@ -2330,6 +2329,22 @@
    "scale": 1000.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "cs133.tuneout_wavelength.6s_2s1_2.ratkata2021",
+   "row": "cs133.tuneout_wavelength.6s_2s1_2.ratkata2021",
+   "class": "tuneout_wavelength",
+   "basis": "Ratkata Secs. IV-V, F = 3 scalar zero between D1 and D2, with tensor and applied-field shifts removed. Convert the calibrated optical frequency to vacuum wavelength",
+   "cmd": [
+    "tuneout",
+    "133Cs",
+    "--state",
+    "6S1/2_F3"
+   ],
+   "value": "wavelength_nm",
+   "sigma": "uncertainty.wavelength_nm_unc",
+   "scale": 1.0,
+   "judge": true
   }
  ]
 }

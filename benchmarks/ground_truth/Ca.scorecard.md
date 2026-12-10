@@ -1,4 +1,13 @@
-7 judged: 1 pass, 6 fail, 0 no answer. 0 shown for information. 76 not yet mapped.
+7 judged: 1 pass, 6 fail, 0 no answer. 2 shown for information. 76 not yet mapped.
+
+## c6
+
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ca40.c6.1s0_1s0.allard | 1.0023 x10^7 cm^-1 A^6 | n/a | 2.53332e-7 | -1.00230 | n/a | info |  |  |
+| ca40.c6.1s0_1s0.pachomow2017 | 1.0348 x10^7 cm^-1 A^6 | n/a | 2.53332e-7 | -1.03480 | n/a | info |  |  |
 
 ## radiative_lifetime
 
@@ -26,7 +35,7 @@ N = 6, median r = 291849, within 1: 0, within 3: 0, within 10: 0.
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
 | --- | ---: | ---: | ---: | --- |
 | c3 | 1 | 0 | 0 |  |
-| c6 | 2 | 0 | 0 |  |
+| c6 | 2 | 2 | 0 |  |
 | decay_rate | 1 | 0 | 0 |  |
 | hyperfine_constant | 10 | 0 | 0 |  |
 | ionization_energy | 4 | 0 | 0 |  |

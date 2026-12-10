@@ -79,13 +79,40 @@ struct MappingFile {
     mappings: Vec<Mapping>,
     skip: BTreeMap<String, String>,
     not_available: BTreeMap<String, String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deserialize_unreviewed")]
     unreviewed: BTreeMap<String, String>,
+}
+
+fn deserialize_unreviewed<'de, D>(deserializer: D) -> Result<BTreeMap<String, String>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Reason {
+        Generated(String),
+        Reviewed { reason: String },
+    }
+
+    let reasons = BTreeMap::<String, Reason>::deserialize(deserializer)?;
+    Ok(reasons
+        .into_iter()
+        .map(|(id, reason)| {
+            let reason = match reason {
+                Reason::Generated(reason) | Reason::Reviewed { reason } => reason,
+            };
+            (id, reason)
+        })
+        .collect())
 }
 
 impl MappingFile {
     fn mapped_rows(&self) -> HashSet<&str> {
         self.mappings.iter().map(|mapping| mapping.row.as_str()).collect()
+    }
+
+    fn is_unavailable(&self, row: &ReferenceRow) -> bool {
+        self.not_available.contains_key(&row.id) || self.not_available.contains_key(&row.quantity)
     }
 }
 
@@ -96,6 +123,19 @@ struct Mapping {
     class: String,
     basis: String,
     judge: bool,
+    #[serde(flatten)]
+    source: MappingSource,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum MappingSource {
+    Expression { cmds: BTreeMap<String, String>, expr: String },
+    Legacy(LegacyMapping),
+}
+
+#[derive(Deserialize)]
+struct LegacyMapping {
     #[serde(flatten)]
     output: Output,
     scale: f64,
@@ -126,7 +166,19 @@ fn required_key<'a>(json: &'a Value, key: &str, path: &str) -> Result<&'a Value,
 
 pub fn lookup<'a>(json: &'a Value, path: &str) -> Result<Option<&'a Value>, String> {
     let mut current = json;
-    for segment in path.split('.') {
+    let mut in_filter = false;
+    for segment in path.split(|c| match c {
+        '[' => {
+            in_filter = true;
+            false
+        }
+        ']' => {
+            in_filter = false;
+            false
+        }
+        '.' => !in_filter,
+        _ => false,
+    }) {
         let Some((key, filter)) = segment.split_once('[') else {
             current = required_key(current, segment, path)?;
             continue;
@@ -156,8 +208,9 @@ pub fn lookup<'a>(json: &'a Value, path: &str) -> Result<Option<&'a Value>, Stri
                     continue 'items;
                 }
             }
-            matched = Some(item);
-            break;
+            if matched.replace(item).is_some() {
+                return Err(format!("multiple matching elements at {path:?}"));
+            }
         }
         let Some(item) = matched else { return Ok(None) };
         current = item;
@@ -192,36 +245,299 @@ fn number_at(json: &Value, path: &str) -> Result<Number, String> {
     }
 }
 
-enum Answer {
-    Number { value: f64, sigma: Option<f64>, divisor: f64 },
+// CODATA 2022, https://physics.nist.gov/cuu/pdf/RevModPhys.97.025002.pdf
+const CONSTANTS: [(&str, f64); 4] = [
+    ("c_m_s", 299_792_458.0),
+    ("h_j_s", 6.626_070_15e-34),
+    ("hartree_j", 4.359_744_722_206_0e-18),
+    ("bohr_m", 5.291_772_105_44e-11),
+];
+
+type Outputs<'a> = BTreeMap<&'a str, &'a Value>;
+
+enum EvaluationError {
+    Invalid(String),
     NoAnswer(String),
 }
 
-fn read_answer(
-    output: &Output,
-    result: &Result<Value, String>,
-    divide_by: Option<&str>,
-) -> Result<Answer, String> {
-    let json = match result {
-        Ok(json) => json,
-        Err(message) => return Ok(Answer::NoAnswer(message.clone())),
+#[derive(Clone, Copy)]
+enum Operator {
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+}
+
+impl Operator {
+    fn precedence(self) -> u8 {
+        match self {
+            Self::Add | Self::Subtract => 1,
+            Self::Multiply | Self::Divide => 2,
+        }
+    }
+}
+
+enum Expr<'a> {
+    Literal(f64),
+    Path(&'a str, &'a str),
+    Negate(Box<Self>),
+    Abs(Box<Self>),
+    Binary(Operator, Box<Self>, Box<Self>),
+    PositiveReciprocal(Box<Self>),
+}
+
+impl<'a> Expr<'a> {
+    fn binary(self, operator: Operator, right: Self) -> Self {
+        Self::Binary(operator, Box::new(self), Box::new(right))
+    }
+
+    fn evaluate(&self, outputs: &Outputs<'_>) -> Result<f64, EvaluationError> {
+        use EvaluationError::{Invalid, NoAnswer};
+        let value = match self {
+            Self::Literal(value) => *value,
+            Self::Path(alias, path) => {
+                let json = outputs
+                    .get(alias)
+                    .ok_or_else(|| Invalid(format!("unknown alias {alias:?}")))?;
+                number_at(json, path).map_err(Invalid)?.required(path).map_err(NoAnswer)?
+            }
+            Self::Negate(expr) => -expr.evaluate(outputs)?,
+            Self::Abs(expr) => expr.evaluate(outputs)?.abs(),
+            Self::Binary(operator, left, right) => {
+                let left = left.evaluate(outputs)?;
+                let right = right.evaluate(outputs)?;
+                match operator {
+                    Operator::Add => left + right,
+                    Operator::Subtract => left - right,
+                    Operator::Multiply => left * right,
+                    Operator::Divide if right == 0.0 => {
+                        return Err(NoAnswer("division by zero".into()));
+                    }
+                    Operator::Divide => left / right,
+                }
+            }
+            Self::PositiveReciprocal(expr) => {
+                let value = expr.evaluate(outputs)?;
+                if value <= 0.0 {
+                    return Err(NoAnswer("reciprocal conversion requires a positive value".into()));
+                }
+                value.recip()
+            }
+        };
+        if value.is_finite() {
+            Ok(value)
+        } else {
+            Err(NoAnswer("expression result is not finite".into()))
+        }
+    }
+}
+
+struct Parser<'a> {
+    rest: &'a str,
+}
+
+impl<'a> Parser<'a> {
+    fn take_while(&mut self, mut pattern: impl FnMut(char) -> bool) -> &'a str {
+        let len = self.rest.find(|ch| !pattern(ch)).unwrap_or(self.rest.len());
+        let (matched, rest) = self.rest.split_at(len);
+        self.rest = rest;
+        matched
+    }
+
+    fn consume(&mut self, token: char) -> bool {
+        self.rest = self.rest.trim_start();
+        if let Some(rest) = self.rest.strip_prefix(token) {
+            self.rest = rest;
+            true
+        } else {
+            false
+        }
+    }
+
+    fn expression(&mut self, min_precedence: u8) -> Result<Expr<'a>, String> {
+        let mut left = self.operand()?;
+        loop {
+            self.rest = self.rest.trim_start();
+            let operator = match self.rest.as_bytes().first() {
+                Some(b'+') => Operator::Add,
+                Some(b'-') => Operator::Subtract,
+                Some(b'*') => Operator::Multiply,
+                Some(b'/') => Operator::Divide,
+                _ => break,
+            };
+            let precedence = operator.precedence();
+            if precedence < min_precedence {
+                break;
+            }
+            self.rest = &self.rest[1..];
+            left = left.binary(operator, self.expression(precedence + 1)?);
+        }
+        Ok(left)
+    }
+
+    fn parenthesized(&mut self) -> Result<Expr<'a>, String> {
+        let expr = self.expression(1)?;
+        if !self.consume(')') {
+            return Err("expected closing ')'".into());
+        }
+        Ok(expr)
+    }
+
+    fn operand(&mut self) -> Result<Expr<'a>, String> {
+        if self.consume('-') {
+            return Ok(Expr::Negate(Box::new(self.operand()?)));
+        }
+        if self.consume('(') {
+            return self.parenthesized();
+        }
+        let start = self.rest;
+        match start.as_bytes().first() {
+            Some(b'0'..=b'9' | b'.') => {
+                self.take_while(|c| c.is_ascii_digit() || c == '.');
+                if self.rest.starts_with(['e', 'E']) {
+                    self.rest = &self.rest[1..];
+                    if self.rest.starts_with(['+', '-']) {
+                        self.rest = &self.rest[1..];
+                    }
+                    self.take_while(|c| c.is_ascii_digit());
+                }
+                let literal = &start[..start.len() - self.rest.len()];
+                let value = literal.parse().map_err(|_| format!("invalid number {literal:?}"))?;
+                Ok(Expr::Literal(value))
+            }
+            Some(b'a'..=b'z' | b'A'..=b'Z' | b'_') => {
+                let name = self.take_while(|c| c.is_ascii_alphanumeric() || c == '_');
+                if let Some(rest) = self.rest.strip_prefix('.') {
+                    self.rest = rest;
+                    let mut in_filter = false;
+                    let path = self.take_while(|c| {
+                        if c == '[' {
+                            in_filter = true;
+                        } else if c == ']' && in_filter {
+                            in_filter = false;
+                            return true;
+                        }
+                        in_filter || c.is_ascii_alphanumeric() || c == '_' || c == '.'
+                    });
+                    if in_filter {
+                        return Err(format!("unclosed filter in path {path:?}"));
+                    }
+                    if path.is_empty() {
+                        return Err(format!("expected a path after alias {name:?}"));
+                    }
+                    Ok(Expr::Path(name, path))
+                } else if name == "abs" && self.consume('(') {
+                    Ok(Expr::Abs(Box::new(self.parenthesized()?)))
+                } else {
+                    CONSTANTS
+                        .iter()
+                        .find_map(|&(key, value)| (key == name).then_some(Expr::Literal(value)))
+                        .ok_or_else(|| format!("unknown constant {name:?}"))
+                }
+            }
+            _ => Err(format!("expected an operand at {start:?}")),
+        }
+    }
+}
+
+pub fn eval(expr: &str, outputs: &Outputs<'_>) -> Result<f64, String> {
+    let mut parser = Parser { rest: expr };
+    let expr = parser.expression(1)?;
+    if !parser.rest.trim().is_empty() {
+        return Err(format!("unexpected input {:?}", parser.rest));
+    }
+    expr.evaluate(outputs).map_err(|error| match error {
+        EvaluationError::Invalid(message) | EvaluationError::NoAnswer(message) => message,
+    })
+}
+
+type CommandCache = HashMap<Vec<String>, Result<Value, String>>;
+
+fn legacy_answer(
+    source: &LegacyMapping,
+    cache: &CommandCache,
+) -> Result<(f64, Option<f64>), EvaluationError> {
+    use EvaluationError::{Invalid, NoAnswer};
+    let json = |output: &Output| cache[&output.cmd].as_ref().map_err(|err| NoAnswer(err.clone()));
+    let primary = json(&source.output)?;
+    let mut outputs = BTreeMap::from([("primary", primary)]);
+    let mut expr = Expr::Path("primary", &source.output.value);
+    let sigma_at = |output: &Output, json| {
+        output.sigma.as_deref().map(|path| number_at(json, path).map_err(Invalid)).transpose().map(
+            |sigma| match sigma {
+                Some(Number::Value(value)) => Some(value),
+                _ => None,
+            },
+        )
     };
-    let value = number_at(json, &output.value)?.required(&output.value);
-    let sigma = match output.sigma.as_deref() {
-        Some(path) => match number_at(json, path)? {
-            Number::Value(sigma) => Some(sigma),
-            Number::Null | Number::Unmatched => None,
-        },
-        None => None,
+    let mut sigma = sigma_at(&source.output, primary)?;
+    if let Some(minus) = &source.minus {
+        let other = json(minus)?;
+        outputs.insert("minus", other);
+        expr = expr.binary(Operator::Subtract, Expr::Path("minus", &minus.value));
+        sigma = sigma.zip(sigma_at(minus, other)?).map(|(a, b)| a.hypot(b));
+    }
+    if let Some(path) = &source.divide_by {
+        if source.output.sigma.is_some()
+            || source.minus.as_ref().is_some_and(|minus| minus.sigma.is_some())
+        {
+            return Err(Invalid("divide_by requires an omitted sigma path".into()));
+        }
+        expr = expr.binary(Operator::Divide, Expr::Path("primary", path));
+    }
+    if source.abs {
+        expr = Expr::Abs(Box::new(expr));
+    }
+    if source.reciprocal {
+        if let Some(s) = sigma {
+            sigma = Some(s / expr.evaluate(&outputs)?.powi(2));
+        }
+        expr = Expr::PositiveReciprocal(Box::new(expr));
+    }
+    expr = Expr::Literal(source.scale)
+        .binary(Operator::Multiply, expr)
+        .binary(Operator::Subtract, Expr::Literal(source.offset));
+    let calc = expr.evaluate(&outputs)?;
+    Ok((calc, sigma.map(|sigma| source.scale.abs() * sigma)))
+}
+
+fn mapping_answer(
+    source: &MappingSource,
+    cache: &mut CommandCache,
+    run: &mut dyn FnMut(&[String]) -> Result<Value, String>,
+) -> Result<(f64, Option<f64>), EvaluationError> {
+    let mut execute = |cmd: &[String]| {
+        cache.entry(cmd.to_vec()).or_insert_with(|| run(cmd));
     };
-    let divisor = match divide_by {
-        Some(path) => number_at(json, path)?.required(path),
-        None => Ok(1.0),
-    };
-    match (value, divisor) {
-        (Err(message), _) | (_, Err(message)) => Ok(Answer::NoAnswer(message)),
-        (Ok(_), Ok(0.0)) => Err(format!("zero divisor at {:?}", divide_by.unwrap())),
-        (Ok(value), Ok(divisor)) => Ok(Answer::Number { value, sigma, divisor }),
+    match source {
+        MappingSource::Legacy(source) => {
+            execute(&source.output.cmd);
+            if let Some(minus) = &source.minus {
+                execute(&minus.cmd);
+            }
+            legacy_answer(source, cache)
+        }
+        MappingSource::Expression { cmds, expr } => {
+            let args: BTreeMap<_, Vec<_>> = cmds
+                .iter()
+                .map(|(alias, cmd)| {
+                    (alias.as_str(), cmd.split_whitespace().map(str::to_owned).collect())
+                })
+                .collect();
+            for cmd in args.values() {
+                execute(cmd);
+            }
+            let outputs = args
+                .iter()
+                .map(|(&alias, cmd)| {
+                    cache[cmd]
+                        .as_ref()
+                        .map(|json| (alias, json))
+                        .map_err(|err| EvaluationError::NoAnswer(err.clone()))
+                })
+                .collect::<Result<_, _>>()?;
+            eval(expr, &outputs).map(|value| (value, None)).map_err(EvaluationError::NoAnswer)
+        }
     }
 }
 
@@ -230,28 +546,17 @@ pub fn distance(calc: Option<f64>, reference: f64, s_ref: Option<f64>) -> Option
     calc.map(|calc| (calc - reference).abs() / sigma)
 }
 
-fn score_mapping<F>(
+fn score_mapping(
     mapping: &Mapping,
     reference: &ReferenceRow,
     cannot_judge: &BTreeMap<String, String>,
-    read: &mut F,
-) -> Result<Score, String>
-where
-    F: FnMut(&Output, Option<&str>) -> Result<Answer, String>,
-{
+    cache: &mut CommandCache,
+    run: &mut dyn FnMut(&[String]) -> Result<Value, String>,
+) -> Result<Score, String> {
     if mapping.judge && !reference.is_eligible_reference(cannot_judge) {
         return Err(format!("reference row {:?} cannot judge", reference.id));
     }
     let judge = mapping.judge && reference.can_judge(cannot_judge);
-    if mapping.divide_by.is_some()
-        && (mapping.output.sigma.is_some()
-            || mapping.minus.as_ref().is_some_and(|minus| minus.sigma.is_some()))
-    {
-        return Err("divide_by requires an omitted sigma path".into());
-    }
-
-    let primary = read(&mapping.output, mapping.divide_by.as_deref())?;
-    let minus = mapping.minus.as_ref().map(|output| read(output, None)).transpose()?;
     let mut score = Score {
         id: mapping.id.clone(),
         row: mapping.row.clone(),
@@ -269,34 +574,16 @@ where
         status: if judge { Status::NoAnswer } else { Status::Info },
         message: None,
     };
-    let (mut value, mut sigma) = match (primary, minus) {
-        (Answer::NoAnswer(message), _) | (_, Some(Answer::NoAnswer(message))) => {
+    let (calc, sigma) = match mapping_answer(&mapping.source, cache, run) {
+        Ok(answer) => answer,
+        Err(EvaluationError::NoAnswer(message)) => {
             score.message = Some(message);
             return Ok(score);
         }
-        (Answer::Number { value, sigma, divisor }, None) => (value / divisor, sigma),
-        (
-            Answer::Number { value, sigma, divisor },
-            Some(Answer::Number { value: other, sigma: other_sigma, .. }),
-        ) => {
-            let sigma = sigma.zip(other_sigma).map(|(a, b)| a.hypot(b));
-            ((value - other) / divisor, sigma)
-        }
+        Err(EvaluationError::Invalid(message)) => return Err(message),
     };
-    if mapping.abs {
-        value = value.abs();
-    }
-    if mapping.reciprocal {
-        if value <= 0.0 {
-            score.message = Some("reciprocal conversion requires a positive value".into());
-            return Ok(score);
-        }
-        sigma = sigma.map(|sigma| sigma / value.powi(2));
-        value = value.recip();
-    }
-    let calc = mapping.scale * value - mapping.offset;
     score.calc = Some(calc);
-    score.s_calc = sigma.map(|sigma| mapping.scale.abs() * sigma);
+    score.s_calc = sigma;
     score.pull = score.s_calc.and_then(|s_calc| {
         let combined_sigma = s_calc.hypot(score.s_ref.unwrap_or(0.0));
         (combined_sigma > 0.0).then(|| (calc - score.reference) / combined_sigma)
@@ -318,11 +605,7 @@ pub fn score_all(
     let reference = ReferenceFile::deserialize(ground_truth).map_err(|err| err.to_string())?;
     let mapping = MappingFile::deserialize(mapping).map_err(|err| err.to_string())?;
     let rows: HashMap<_, _> = reference.rows.iter().map(|row| (row.id.as_str(), row)).collect();
-    let mut outputs = HashMap::new();
-    let mut read = |output: &Output, divide_by: Option<&str>| {
-        let result = outputs.entry(output.cmd.clone()).or_insert_with(|| run(&output.cmd));
-        read_answer(output, result, divide_by)
-    };
+    let mut cache = CommandCache::new();
     mapping
         .mappings
         .iter()
@@ -330,7 +613,7 @@ pub fn score_all(
             let row = rows.get(mapping.row.as_str()).ok_or_else(|| {
                 format!("{}: unknown reference row {:?}", mapping.id, mapping.row)
             })?;
-            score_mapping(mapping, row, cannot_judge, &mut read)
+            score_mapping(mapping, row, cannot_judge, &mut cache, run)
                 .map_err(|err| format!("{}: {err}", mapping.id))
         })
         .collect()
@@ -346,11 +629,19 @@ pub fn check_accounting(
     let mapped = mapping.mapped_rows();
     let mut uncovered = Vec::new();
     for row in &reference.rows {
+        if mapping.not_available.contains_key(&row.id)
+            && (mapped.contains(row.id.as_str()) || mapping.skip.contains_key(&row.id))
+        {
+            return Err(format!(
+                "reference row {:?} is unavailable and also mapped or skipped",
+                row.id
+            ));
+        }
         let reviewed = if mapped.contains(row.id.as_str()) {
             Some("mapped")
         } else if mapping.skip.contains_key(&row.id) {
             Some("in skip")
-        } else if mapping.not_available.contains_key(&row.quantity) {
+        } else if mapping.is_unavailable(row) {
             Some("covered by not_available")
         } else {
             None
@@ -428,9 +719,9 @@ pub fn render_snapshot(element: &str, scores: &[Score]) -> String {
             unit: score.unit.as_deref(),
             judge: score.judge,
             status: score.status.as_str(),
-            reference: round(score.reference),
+            reference: score.reference,
             s_ref: score.s_ref.map(round),
-            calc: score.calc.map(round),
+            calc: score.calc,
             s_calc: score.s_calc.map(round),
             pull: score.pull.map(round),
             absolute_miss: score.calc.map(|calc| round((calc - score.reference).abs())),
@@ -576,7 +867,13 @@ pub fn render_scorecard(
     for (quantity, rows) in coverage {
         let mapped = rows.iter().filter(|row| mapped_rows.contains(row.id.as_str())).count();
         let skipped = rows.iter().filter(|row| mapping.skip.contains_key(&row.id)).count();
-        let reason = mapping.not_available.get(quantity).map_or("", String::as_str);
+        let count = rows.iter().filter(|row| mapping.not_available.contains_key(&row.id)).count();
+        let reason = match mapping.not_available.get(quantity) {
+            Some(reason) => reason.clone(),
+            None if count == 1 => "1 row".into(),
+            None if count > 1 => format!("{count} rows"),
+            None => String::new(),
+        };
         writeln!(report, "| {quantity} | {} | {mapped} | {skipped} | {reason} |", rows.len())
             .unwrap();
     }
@@ -584,6 +881,25 @@ pub fn render_scorecard(
     report.push_str("\n## Skip reasons\n\n");
     for (id, reason) in &mapping.skip {
         writeln!(report, "- `{id}`. {reason}").unwrap();
+    }
+    let unavailable_rows: Vec<_> =
+        mapping.not_available.iter().filter(|(id, _)| rows.contains_key(id.as_str())).collect();
+    if !unavailable_rows.is_empty() {
+        report.push_str("\n## Why rows are unavailable\n\n");
+        for (id, reason) in unavailable_rows {
+            writeln!(report, "- `{id}`. {reason}").unwrap();
+        }
+    }
+    let mut unanswered: Vec<_> = scores
+        .iter()
+        .filter_map(|score| score.message.as_deref().map(|message| (&score.id, message)))
+        .collect();
+    unanswered.sort_unstable();
+    if !unanswered.is_empty() {
+        report.push_str("\n## No answer reasons\n\n");
+        for (id, message) in unanswered {
+            writeln!(report, "- `{id}`. {message}").unwrap();
+        }
     }
     if !notes.is_empty() {
         report.push('\n');

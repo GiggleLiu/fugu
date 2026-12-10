@@ -202,6 +202,30 @@
    "scale": 1000.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "ca40.c6.1s0_1s0.allard",
+   "row": "ca40.c6.1s0_1s0.allard",
+   "class": "c6",
+   "basis": "Pachomow Table II and Eq. (18), isotropic J=0 pair with attractive -C6/R^6 and 10^7 cm^-1 A^6",
+   "cmds": {
+    "a": "pair 40Ca 4_1S0"
+   },
+   "expr": "-a.c6_ghz_um6 / 2.997924580000001e-16",
+   "judge": false,
+   "why_not_judge": "no symmetric positive reference uncertainty"
+  },
+  {
+   "id": "ca40.c6.1s0_1s0.pachomow2017",
+   "row": "ca40.c6.1s0_1s0.pachomow2017",
+   "class": "c6",
+   "basis": "Pachomow Table II and Eq. (18), isotropic J=0 pair with attractive -C6/R^6 and 10^7 cm^-1 A^6",
+   "cmds": {
+    "a": "pair 40Ca 4_1S0"
+   },
+   "expr": "-a.c6_ghz_um6 / 2.997924580000001e-16",
+   "judge": false,
+   "why_not_judge": "no symmetric positive reference uncertainty"
   }
  ]
 }

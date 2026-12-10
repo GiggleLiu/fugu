@@ -5,10 +5,10 @@
  "not_available": {},
  "skip": {},
  "unreviewed": {
-  "ba+.branching_ratio.6p_1_2-5d_3_2.davidson1992.via_demunshi2015": "Isotope/species 'Ba+' is unspecified or absent from the fugu catalog",
-  "ba+.branching_ratio.6p_1_2-5d_3_2.gallagher1967.via_demunshi2015": "Isotope/species 'Ba+' is unspecified or absent from the fugu catalog",
-  "ba+.branching_ratio.6p_1_2-6s_1_2.davidson1992.via_demunshi2015": "Isotope/species 'Ba+' is unspecified or absent from the fugu catalog",
-  "ba+.branching_ratio.6p_1_2-6s_1_2.gallagher1967.via_demunshi2015": "Isotope/species 'Ba+' is unspecified or absent from the fugu catalog",
+  "ba+.branching_ratio.6p_1_2-5d_3_2.davidson1992.via_demunshi2015": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
+  "ba+.branching_ratio.6p_1_2-5d_3_2.gallagher1967.via_demunshi2015": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
+  "ba+.branching_ratio.6p_1_2-6s_1_2.davidson1992.via_demunshi2015": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
+  "ba+.branching_ratio.6p_1_2-6s_1_2.gallagher1967.via_demunshi2015": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
   "ba+.decay_rate.6p_3_2-5d_3_2.gallagher1967.via_kurz2008": "Isotope/species 'Ba+' is unspecified or absent from the fugu catalog",
   "ba+.decay_rate.6p_3_2-5d_3_2.kastberg1993.via_kurz2008": "Isotope/species 'Ba+' is unspecified or absent from the fugu catalog",
   "ba+.decay_rate.6p_3_2-5d_5_2.gallagher1967.via_kurz2008": "Isotope/species 'Ba+' is unspecified or absent from the fugu catalog",
@@ -77,19 +77,6 @@
   "ba137+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017": "Isotope/species '137Ba+' is unspecified or absent from the fugu catalog",
   "ba137+.isotope_shift.6s_1_2-6p_1_2.wendt1984.via_sherman2007": "Isotope/species '137Ba+' is unspecified or absent from the fugu catalog",
   "ba137+.isotope_shift.6s_1_2-6p_3_2.wendt1984.via_sherman2007": "Isotope/species '137Ba+' is unspecified or absent from the fugu catalog",
-  "ba138+.branching_ratio.5d_5_2-5d_3_2.auchter2014": "Need to identify the fugu output and verify its branching_ratio convention",
-  "ba138+.branching_ratio.5d_5_2-6s_1_2.auchter2014": "Need to identify the fugu output and verify its branching_ratio convention",
-  "ba138+.branching_ratio.6p_1_2-5d_3_2.demunshi2015": "Need to identify the fugu output and verify its branching_ratio convention",
-  "ba138+.branching_ratio.6p_1_2-6s_1_2.demunshi2015": "Need to identify the fugu output and verify its branching_ratio convention",
-  "ba138+.branching_ratio.6p_3_2-5d_3_2.dutta2016": "Need to identify the fugu output and verify its branching_ratio convention",
-  "ba138+.branching_ratio.6p_3_2-5d_3_2.kurz2008": "Need to identify the fugu output and verify its branching_ratio convention",
-  "ba138+.branching_ratio.6p_3_2-5d_3_2.zhang2020": "Need to identify the fugu output and verify its branching_ratio convention",
-  "ba138+.branching_ratio.6p_3_2-5d_5_2.dutta2016": "Need to identify the fugu output and verify its branching_ratio convention",
-  "ba138+.branching_ratio.6p_3_2-5d_5_2.kurz2008": "Need to identify the fugu output and verify its branching_ratio convention",
-  "ba138+.branching_ratio.6p_3_2-5d_5_2.zhang2020": "Need to identify the fugu output and verify its branching_ratio convention",
-  "ba138+.branching_ratio.6p_3_2-6s_1_2.dutta2016": "Need to identify the fugu output and verify its branching_ratio convention",
-  "ba138+.branching_ratio.6p_3_2-6s_1_2.kurz2008": "Need to identify the fugu output and verify its branching_ratio convention",
-  "ba138+.branching_ratio.6p_3_2-6s_1_2.zhang2020": "Need to identify the fugu output and verify its branching_ratio convention",
   "ba138+.decay_rate.5d_5_2-5d_3_2.auchter2014": "Need a free-atom total spontaneous rate or an identified partial Einstein A multipole",
   "ba138+.decay_rate.5d_5_2-6s_1_2.auchter2014": "Need a free-atom total spontaneous rate or an identified partial Einstein A multipole",
   "ba138+.decay_rate.6p_1_2-5d_3_2.demunshi2015": "Need a free-atom total spontaneous rate or an identified partial Einstein A multipole",
@@ -230,6 +217,197 @@
    "abs": true,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "ba138+.branching_ratio.5d_5_2-5d_3_2.auchter2014",
+   "row": "ba138+.branching_ratio.5d_5_2-5d_3_2.auchter2014",
+   "class": "branching_ratio",
+   "basis": "Auchter reports the total branch to 5D3/2. Sum its E2 and M1 rates",
+   "cmds": {
+    "a": "lifetime 138Ba+ 5D5/2 --temp 0"
+   },
+   "expr": "(a.top_channels[final_state=5D3/2&kind=spontaneous_e2].rate_s_inv + a.top_channels[final_state=5D3/2&kind=spontaneous_m1].rate_s_inv) / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ba138+.branching_ratio.5d_5_2-6s_1_2.auchter2014",
+   "row": "ba138+.branching_ratio.5d_5_2-6s_1_2.auchter2014",
+   "class": "branching_ratio",
+   "basis": "spontaneous 5D5/2 to 6S1/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 5D5/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=6S1/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_1_2-5d_3_2.arnold2019",
+   "row": "ba138+.branching_ratio.6p_1_2-5d_3_2.arnold2019",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P1/2 to 5D3/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P1/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5D3/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": false,
+   "why_not_judge": "no symmetric positive reference uncertainty"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_1_2-5d_3_2.demunshi2015",
+   "row": "ba138+.branching_ratio.6p_1_2-5d_3_2.demunshi2015",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P1/2 to 5D3/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P1/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5D3/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_1_2-6s_1_2.demunshi2015",
+   "row": "ba138+.branching_ratio.6p_1_2-6s_1_2.demunshi2015",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P1/2 to 6S1/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P1/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=6S1/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_3_2.arnold2019.estimate",
+   "row": "ba138+.branching_ratio.6p_3_2-5d_3_2.arnold2019.estimate",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P3/2 to 5D3/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5D3/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": false,
+   "why_not_judge": "reference derived with theory input"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_3_2.dutta2016",
+   "row": "ba138+.branching_ratio.6p_3_2-5d_3_2.dutta2016",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P3/2 to 5D3/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5D3/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_3_2.kurz2008",
+   "row": "ba138+.branching_ratio.6p_3_2-5d_3_2.kurz2008",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P3/2 to 5D3/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5D3/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_3_2.zhang2020",
+   "row": "ba138+.branching_ratio.6p_3_2-5d_3_2.zhang2020",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P3/2 to 5D3/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5D3/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_5_2.arnold2019.estimate",
+   "row": "ba138+.branching_ratio.6p_3_2-5d_5_2.arnold2019.estimate",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P3/2 to 5D5/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5D5/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": false,
+   "why_not_judge": "reference derived with theory input"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_5_2.dutta2016",
+   "row": "ba138+.branching_ratio.6p_3_2-5d_5_2.dutta2016",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P3/2 to 5D5/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5D5/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_5_2.kurz2008",
+   "row": "ba138+.branching_ratio.6p_3_2-5d_5_2.kurz2008",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P3/2 to 5D5/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5D5/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-5d_5_2.zhang2020",
+   "row": "ba138+.branching_ratio.6p_3_2-5d_5_2.zhang2020",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P3/2 to 5D5/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5D5/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-6s_1_2.arnold2019.estimate",
+   "row": "ba138+.branching_ratio.6p_3_2-6s_1_2.arnold2019.estimate",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P3/2 to 6S1/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=6S1/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": false,
+   "why_not_judge": "reference derived with theory input"
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-6s_1_2.dutta2016",
+   "row": "ba138+.branching_ratio.6p_3_2-6s_1_2.dutta2016",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P3/2 to 6S1/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=6S1/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-6s_1_2.kurz2008",
+   "row": "ba138+.branching_ratio.6p_3_2-6s_1_2.kurz2008",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P3/2 to 6S1/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=6S1/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "ba138+.branching_ratio.6p_3_2-6s_1_2.zhang2020",
+   "row": "ba138+.branching_ratio.6p_3_2-6s_1_2.zhang2020",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P3/2 to 6S1/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 138Ba+ 6P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=6S1/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
   }
  ]
 }

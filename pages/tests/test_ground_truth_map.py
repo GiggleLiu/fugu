@@ -63,6 +63,93 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(self.mapping_path.read_bytes())
 
+    def test_units_convert_source_values_to_fugu_units(self):
+        c, h, hartree, bohr = (
+            rules.CODATA_2022[name] for name in ("c_m_s", "h_j_s", "hartree_j", "bohr_m")
+        )
+        atomic_c6 = (hartree / h) * (bohr / 1e-6)**6 / 1e9
+        spectroscopic_c6 = (100 * c) * (1e-10 / 1e-6)**6 / 1e9
+        expected = {
+            "GHz um^6": {
+                "a.u.": atomic_c6, "a.u. (C6 n^-11)": atomic_c6,
+                "10^-58 J m^6": 1e-58 / h / (1e-6)**6 / 1e9,
+                "cm^-1 A^6": spectroscopic_c6,
+                "10^7 cm^-1 A^6": 1e7 * spectroscopic_c6,
+                "THz um^6": 1e12 / 1e9, "GHz um^6": 1, "GHz·µm^6": 1,
+            },
+            "fraction": {
+                None: 1, "": 1, "dimensionless": 1, "%": 1 / 100,
+                "10^-5": 10**-5, "10^-4": 10**-4,
+                "1:N": 1, "10^4": 10**4,
+            },
+        }
+        self.assertEqual(rules.UNIT_FACTORS.keys(), expected.keys())
+        for target, factors in expected.items():
+            self.assertEqual(rules.UNIT_FACTORS[target].keys(), factors.keys())
+            for unit, factor in factors.items():
+                with self.subTest(target=target, unit=unit):
+                    self.assertAlmostEqual(rules.unit_factor(target, unit) / factor, 1.0, places=14)
+        self.assertEqual(rules.unit_factor("GHz um^6", "x10^-58 J m^6"), expected["GHz um^6"]["10^-58 J m^6"])
+        self.assertEqual(rules.unit_factor("fraction", "10^4 (printed as 1 : N x 10^4)"), 10_000)
+        self.assertEqual(rules.unit_factor("fraction", "1:N (branching ratio printed as 1 : 20 538(342))"), 1)
+
+    def test_reference_isotope_requires_catalog_abundances(self):
+        atoms = {
+            "86Sr": {"natural_abundance": {"value": 0.1}},
+            "88Sr": {"natural_abundance": {"value": 0.8}},
+            "88Sr+": {"natural_abundance": {"value": 0.01}},
+        }
+        lifetime = row("lifetime", species="Sr", quantity="lifetime", unit="ns",
+                       states=["5s5p 1P1"], convention="natural lifetime")
+        catalog = {species: {**atom, "class": "divalent", "nuclear_spin_I": 0}
+                   for species, atom in atoms.items()}
+        entry, = rules.build({"element": "Sr", "rows": [lifetime]}, {}, catalog, {})["mappings"]
+        self.assertEqual(entry["cmd"], ["lifetime", "88Sr", "5_1P1", "--temp", "0"])
+        self.assertIn("highest catalog natural abundance", entry["basis"])
+        self.assertEqual(rules.resolve_isotope(lifetime, atoms), "88Sr")
+        self.assertEqual(rules.resolve_isotope({**lifetime, "species": "86Sr"}, atoms), "86Sr")
+        self.assertEqual(rules.resolve_isotope({**lifetime, "species": "Sr+"}, atoms), "88Sr+")
+        for quantity, unit in [
+            ("transition_frequency", "MHz, offset from 30 MHz"),
+            ("ionization_energy", "eV"),
+            ("wavelength_vacuum", "nm"),
+        ]:
+            with self.subTest(quantity=quantity):
+                with self.assertRaisesRegex(rules.Unreviewed, "needs the isotope-shift model"):
+                    rules.resolve_isotope({**lifetime, "quantity": quantity, "unit": unit}, atoms)
+        with self.assertRaisesRegex(rules.Unreviewed, "quantum defects"):
+            rules.resolve_isotope({**lifetime, "quantity": "quantum_defect", "unit": None}, atoms)
+        with self.assertRaisesRegex(rules.Unreviewed, "natural abundance"):
+            rules.resolve_isotope(lifetime, {**atoms, "88Sr": {}})
+        for tie in [0.1, 0.0]:
+            with self.assertRaisesRegex(rules.Unreviewed, "unique"):
+                rules.resolve_isotope(lifetime, {
+                    "86Sr": {"natural_abundance": {"value": tie}},
+                    "88Sr": {"natural_abundance": {"value": tie}},
+                })
+
+    def test_generator_proposes_a_reviewable_ground_pair_and_branching_fraction(self):
+        branch = row("fraction", species="88Sr+", quantity="branching_ratio",
+                     states=["5S1/2", "5P1/2"], unit="%",
+                     convention="Branching fraction of decay from 5P1/2 to 5S1/2")
+        pair = row("pair", species="88Sr", quantity="c6", unit="a.u.",
+                   states=["5s2 1S0", "5s2 1S0"],
+                   convention="ground-state pair, V = -C6/R^6")
+        result = rules.build({"element": "Sr", "rows": [branch, pair]}, {}, {
+            "88Sr+": {"class": "ion"}, "88Sr": {"class": "divalent"},
+        }, {})
+        fraction, dispersion = result["mappings"]
+        self.assertEqual(fraction["cmds"], {"a": "lifetime 88Sr+ 5P1/2 --temp 0"})
+        self.assertIn("a.top_channels[final_state=5S1/2].rate_s_inv", fraction["expr"])
+        self.assertIn("a.rate_radiative_s_inv", fraction["expr"])
+        self.assertIn("/ 0.01", fraction["expr"])
+        odds = {**branch, "unit": None, "convention": "p/(1-p), p = fraction of 5P1/2 decays to 5S1/2"}
+        self.assertIn(" / (a.rate_radiative_s_inv - a.top_channels", rules.branching_ratio(odds, {"class": "ion"})["expr"])
+        self.assertEqual(dispersion["cmds"], {"a": "pair 88Sr 5_1S0 --state2 5_1S0"})
+        self.assertTrue(dispersion["expr"].startswith("-a.c6_ghz_um6 / "))
+        with self.assertRaisesRegex(rules.Unreviewed, "sign"):
+            rules.c6({**pair, "convention": "ground-state pair"}, {"class": "divalent"})
+
     def test_rule_matches_level_state_energy_zero_and_units(self):
         mapping = self.generate()
         self.assertEqual([entry["row"] for entry in mapping["mappings"]], ["derived", "level"])
@@ -106,6 +193,20 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertIn("isotope", mapping["unreviewed"]["bare-isotope"].lower())
         self.assertIn("hyperfine_constant", mapping["not_available"])
         self.assertIn("hyperfine", mapping["not_available"]["hyperfine_constant"])
+
+    def test_regeneration_preserves_measured_and_informational_source_reviews(self):
+        reviewed = {
+            "level": {"reason": "Source does not identify F"},
+            "theory": {"reason": "Source does not identify the angle"},
+        }
+        self.mapping_path.write_text(json.dumps({
+            "unreviewed": {**reviewed, "bare-isotope": "old generated reason"},
+        }))
+        mapping = self.generate()
+        for id, reason in reviewed.items():
+            self.assertEqual(mapping["unreviewed"][id], reason)
+        self.assertEqual(mapping["unreviewed"]["bare-isotope"], "needs the isotope-shift model")
+        self.assertNotIn("level", {entry["row"] for entry in mapping["mappings"]})
 
     def test_stable_bytes_and_handwritten_mapping(self):
         manual = {

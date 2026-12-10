@@ -1,4 +1,12 @@
-347 judged: 165 pass, 182 fail, 0 no answer. 1 shown for information. 550 not yet mapped.
+349 judged: 167 pass, 182 fail, 0 no answer. 1 shown for information. 551 not yet mapped.
+
+## c6
+
+N = 1, median r = 1.44278, within 1: 0, within 3: 1, within 10: 1.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb171.c6.6s75s_3s1_f3-2.ma2022 | 5 THz um^6 | 3.00000 | 0.671648 | -4.32835 | 1.44278 | pass |  |  |
 
 ## clock_polarizability
 
@@ -188,6 +196,14 @@ N = 2, median r = 577.376, within 1: 0, within 3: 0, within 10: 0.
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | yb171.magic_wavelength.6s2_1s0-6s6p_3p0.nemitz2016 | 265 MHz, offset from 394 798 000 MHz | 9.50000 | 1644.18 | 1379.18 | 145.177 | fail | n/a | n/a |
 | yb171.magic_wavelength.6s2_1s0-6s6p_3p0.nemitz2019.e1 | 261.06 MHz, offset from 394 798 000 MHz | 1.37000 | 1644.18 | 1383.12 | 1009.58 | fail | n/a | n/a |
+
+## other:blockade_radius
+
+N = 1, median r = 2.78053, within 1: 0, within 3: 1, within 10: 1.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb171.other_blockade_radius.6s75s_3s1.ma2022 | 14 um | 1.40000 | 10.1073 | -3.89274 | 2.78053 | pass |  |  |
 
 ## reduced_e1
 
@@ -409,7 +425,7 @@ N = 118, median r = 1.68511, within 1: 42 (35.6%), within 3: 67 (56.8%), within 
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
 | --- | ---: | ---: | ---: | --- |
 | branching_ratio | 0 | 0 | 0 |  |
-| c6 | 4 | 0 | 0 |  |
+| c6 | 4 | 1 | 0 |  |
 | decay_rate | 3 | 0 | 0 |  |
 | g_factor | 155 | 90 | 0 |  |
 | hyperfine_constant | 29 | 0 | 0 | No resolved electronic hyperfine A or B constants in the CLI outputs |
@@ -423,7 +439,7 @@ N = 118, median r = 1.68511, within 1: 42 (35.6%), within 3: 67 (56.8%), within 
 | other:autoionization_width_scaling | 1 | 0 | 0 |  |
 | other:bbr_dynamic_correction | 1 | 0 | 0 |  |
 | other:bbr_shift | 2 | 0 | 0 |  |
-| other:blockade_radius | 1 | 0 | 0 |  |
+| other:blockade_radius | 1 | 1 | 0 |  |
 | other:hyperfine_anomaly | 7 | 0 | 0 |  |
 | other:hyperfine_component_shift_171_176 | 27 | 0 | 0 |  |
 | other:hyperpolarizability | 4 | 0 | 0 | No lattice hyperpolarizability output |
@@ -454,7 +470,7 @@ N = 118, median r = 1.68511, within 1: 42 (35.6%), within 3: 67 (56.8%), within 
 | reduced_e1 | 16 | 1 | 0 |  |
 | stark_polarizability | 156 | 74 | 0 |  |
 | transition_frequency | 293 | 119 | 10 |  |
-| tuneout_wavelength | 2 | 0 | 0 | Divalent tuneout gives clock magic, with no single-state tune-out output |
+| tuneout_wavelength | 2 | 0 | 0 | Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output |
 
 ## Skip reasons
 

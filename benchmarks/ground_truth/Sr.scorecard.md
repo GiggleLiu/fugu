@@ -1,4 +1,24 @@
-84 judged: 17 pass, 60 fail, 7 no answer. 16 shown for information. 469 not yet mapped.
+84 judged: 17 pass, 59 fail, 8 no answer. 29 shown for information. 469 not yet mapped.
+
+## branching_ratio
+
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr88.branching_ratio.5s2_1s0-5s5p_1p1 | 0.99994948 dimensionless | 9.60000e-7 | 0.999276 | -0.000673853 | 701.930 | info |  |  |
+| sr88.branching_ratio.5s2_1s0-5s5p_3p2 | 0.08 dimensionless | 0.0500000 | n/a | n/a | n/a | info |  |  |
+| sr88.branching_ratio.5s4d_1d2-5s5p_3p1 | 0.82 | 0.0400000 | n/a | n/a | n/a | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.cooper2018 | 20500 1:N (branching ratio printed as 1 : 20 500(900)) | 900.000 | 1379.50 | -19120.5 | 21.2450 | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.cooper2018_theory | 20500 | 900.000 | 1379.50 | -19120.5 | 21.2450 | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.okamoto2025 | 3.6 10^4 (printed as 1 : 3.6(3) x 10^4) | 0.300000 | 0.137950 | -3.46205 | 11.5402 | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.theory | 20538 1:N (branching ratio printed as 1 : 20 538(342)) | 342.000 | 1380.50 | -19157.5 | 56.0161 | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s6s_3s1 | 1.31 x10^-4 | 0.220000 | n/a | n/a | n/a | info |  |  |
+| sr88.branching_ratio.5s5p_3p0-5s6s_3s1 | 0.1161 dimensionless | 0.00100000 | 0.111196 | -0.00490404 | 4.90404 | info |  |  |
+| sr88.branching_ratio.5s5p_3p1-5s4d_1d2 | 80.4 % | 5.60000 | n/a | n/a | n/a | info |  |  |
+| sr88.branching_ratio.5s5p_3p1-5s6s_3s1 | 0.3405 dimensionless | 0.00240000 | 0.333440 | -0.00706009 | 2.94170 | info |  |  |
+| sr88.branching_ratio.5s5p_3p2-5s4d_1d2 | 19.6 % | 5.60000 | n/a | n/a | n/a | info |  |  |
+| sr88.branching_ratio.5s5p_3p2-5s6s_3s1 | 0.5432 dimensionless | 0.00250000 | 0.555364 | 0.0121641 | 4.86565 | info |  |  |
 
 ## catalog_input
 
@@ -52,14 +72,14 @@ N = 18, median r = 140.660, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 2
 
 ## low_decay
 
-N = 1, median r = 237.000, within 1: 0, within 3: 0, within 10: 0.
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | branching.4_1D2-5_3P2 | 0.177 | 0.00400000 | n/a | n/a | n/a | info | n/a | n/a |
 | rate.4_1D2-5_3P1 | 1.95 10^3 s^-1 | 0.100000 | 0.00000 | -1.95000 | 19.5000 | info | n/a | n/a |
 | rate.4_1D2-5_3P2 | 418 s^-1 | 9.00000 | 0.00000 | -418.000 | 46.4444 | info | n/a | n/a |
-| rate.4_1D2.total | 2.37 10^3 s^-1 | 0.0100000 | 0.00000 | -2.37000 | 237.000 | fail | n/a | n/a |
+| rate.4_1D2.total | 2.37 10^3 s^-1 | 0.0100000 | n/a | n/a | n/a | no_answer | n/a | n/a |
 | rate.5_1P1-4_1D2.hunter | 3.9 10^3 s^-1 | 1.50000 | 137.752 | 133.852 | 89.2343 | info | -1.86 | 32.70 |
 | rate.5_1P1-4_1D2.okamoto | 5.3 10^3 s^-1 | 0.500000 | 137.752 | 132.452 | 264.903 | info | -8.37 | 95.31 |
 | rate.5_1P1-4_3D1 | 66 s^-1 | 6.00000 | 0.00000 | -66.0000 | 11.0000 | info | n/a | n/a |
@@ -182,7 +202,7 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 | Quantity | Measured or derived | Mapped | Skipped | Not available |
 | --- | ---: | ---: | ---: | --- |
 | abundance | 1 | 0 | 0 | input data, not a fugu output |
-| branching_ratio | 4 | 1 | 3 |  |
+| branching_ratio | 4 | 4 | 0 |  |
 | c6 | 2 | 0 | 0 |  |
 | decay_rate | 70 | 7 | 12 |  |
 | doppler_temperature | 2 | 0 | 0 | follows from the linewidth |
@@ -240,7 +260,7 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 | other:specific_heat_capacity | 1 | 0 | 0 |  |
 | other:tensor_lightshift_coefficient | 2 | 0 | 0 | No tensor lattice-shift coefficient per recoil depth for the specified clock transition |
 | other:transition_energy | 7 | 6 | 0 |  |
-| other:tuneout_wavelength_frequency | 1 | 0 | 0 |  |
+| other:tuneout_wavelength_frequency | 1 | 0 | 0 | Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output |
 | other:vapor_pressure | 2 | 0 | 0 |  |
 | other:vector_lightshift_coefficient | 1 | 0 | 0 | No vector lattice-shift coefficient per recoil depth for the specified clock transition |
 | other:wavenumber_vacuum | 7 | 6 | 0 |  |
@@ -251,7 +271,7 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 | saturation_intensity | 2 | 0 | 0 | follows from the lifetime row |
 | scattering_length | 24 | 0 | 0 |  |
 | transition_frequency | 89 | 24 | 2 |  |
-| tuneout_wavelength | 4 | 0 | 0 | fugu has no tune-out output for divalent atoms |
+| tuneout_wavelength | 4 | 0 | 0 | Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output |
 | wavelength_air | 7 | 0 | 0 | follows from the transition-frequency row |
 | wavelength_vacuum | 7 | 0 | 0 | follows from the transition-frequency row |
 | zeeman_coefficient | 7 | 0 | 0 | same as g_factor |
@@ -261,9 +281,6 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 - `sr.decay_rate.5s4d_1d2_total.husain1988`. the same measurement as sr88.lifetime.5s4d_1d2
 - `sr.lifetime.5s4d_3d.miller1992`. the source does not say which J
 - `sr87.magic_wavelength.5s2_1s0-5s5p_3p0.497nm`. fugu computes only the 813 nm clock magic wavelength
-- `sr88.branching_ratio.5s2_1s0-5s5p_3p2`. M2 decay, which fugu does not model
-- `sr88.branching_ratio.5s4d_1d2-5s5p_3p1`. complement of sr88.branching_ratio.5s4d_1d2-5s5p_3p2
-- `sr88.branching_ratio.5s5p_1p1-5s4d_1d2.okamoto2025`. same result as sr88.decay_rate.5s5p_1p1-5s4d_1d2.okamoto2025
 - `sr88.decay_rate.5s2_1s0-5s5p_3p2.partial`. M2 decay, which fugu does not model
 - `sr88.decay_rate.5s5p_1p1.table6`. inverse of the mapped lifetime row
 - `sr88.decay_rate.5s5p_3p0-5s6s_3s1.partial`. same content as the mapped reduced E1 row
@@ -291,6 +308,25 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 - `sr88.polarizability.clock_differential_static.middelmann2012`. SI-unit form of sr.polarizability.clock_differential_static.middelmann_au
 - `sr88.transition_frequency.5s2_1s0-5s5p_3p0.weighted_mean`. second value for the clock frequency; the table value is mapped
 - `sr88.transition_frequency.5s5p_3p0-5s5p_3p1`. printed as approximate, no uncertainty
+
+## No answer reasons
+
+- `branching.4_1D2-5_3P2`. Error: no decay channel in the model for this state
+- `freq.5_3P2-5_3D2`. Error: no MQDT channel for 88Sr (n=5, l=2, s=1, j=2)
+- `lifetime.4_1D2`. Error: no decay channel in the model for this state
+- `lifetime.5_3P2`. Error: no decay channel in the model for this state
+- `lifetime.87Sr.5_3P0.dorscher`. Error: no decay channel in the model for this state
+- `lifetime.87Sr.5_3P0.muniz`. Error: no decay channel in the model for this state
+- `rate.4_1D2.total`. Error: no decay channel in the model for this state
+- `sr88.branching_ratio.5s2_1s0-5s5p_3p2`. Error: no decay channel in the model for this state
+- `sr88.branching_ratio.5s4d_1d2-5s5p_3p1`. Error: no decay channel in the model for this state
+- `sr88.branching_ratio.5s5p_1p1-5s6s_3s1`. no matching element at "top_channels[final_state=5_1P1].rate_s_inv"
+- `sr88.branching_ratio.5s5p_3p1-5s4d_1d2`. Error: no decay channel in the model for this state
+- `sr88.branching_ratio.5s5p_3p2-5s4d_1d2`. Error: no decay channel in the model for this state
+- `sr88.transition_frequency.5s123f_1f3-5s126d_1d2.fields2021`. Error: no MQDT channel for 88Sr (n=126, l=2, s=0, j=2)
+- `sr88.transition_frequency.5s137f_1f3-5s141d_1d2.fields2021`. Error: no MQDT channel for 88Sr (n=141, l=2, s=0, j=2)
+- `sr88.transition_frequency.5s148f_1f3-5s152d_1d2.fields2021`. Error: no MQDT channel for 88Sr (n=152, l=2, s=0, j=2)
+- `sr88.transition_frequency.5s160f_1f3-5s164d_1d2.fields2021`. Error: no MQDT channel for 88Sr (n=164, l=2, s=0, j=2)
 
 [^1]: the temperature matches, but direct blackbody photoionization is not covered
 [^2]: the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision.

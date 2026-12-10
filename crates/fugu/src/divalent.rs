@@ -986,7 +986,7 @@ impl DivalentAtom {
                         let lbl = lvp.display_label();
                         if ep < e0 {
                             rate_rad += a_rate;
-                            if a_rate > 10.0 {
+                            if a_rate > 0.0 {
                                 channels.push(DecayChannel {
                                     final_state: lbl.clone(),
                                     frequency_ghz: omega * HA_TO_GHZ,
@@ -1001,7 +1001,7 @@ impl DivalentAtom {
                                 let n_bar = 1.0 / (x.exp() - 1.0);
                                 let bbr_r = a_rate * n_bar;
                                 rate_bbr += bbr_r;
-                                if bbr_r > 10.0 {
+                                if bbr_r > 0.0 {
                                     channels.push(DecayChannel {
                                         final_state: lbl,
                                         frequency_ghz: omega * HA_TO_GHZ,
@@ -1020,8 +1020,9 @@ impl DivalentAtom {
             }
         }
 
+        let is_ground = n0 == self.ground_n() && l0 == 0 && s0 == 0 && j0 == 0.0;
+        crate::fields::require_modeled_decay(rate_rad, is_ground)?;
         channels.sort_by(|a, b| b.rate_s_inv.total_cmp(&a.rate_s_inv));
-        channels.truncate(10);
 
         let rate_tot = rate_rad + rate_bbr;
         let tau_rad_us = if rate_rad > 0.0 { 1.0e6 / rate_rad } else { f64::INFINITY };

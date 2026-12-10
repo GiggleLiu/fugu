@@ -1753,7 +1753,7 @@ impl HyperfineMqdtAtom {
                     let a_rate = pref_a * omega.powi(3) * d * d;
                     if ep < e0 {
                         rate_rad += a_rate;
-                        if a_rate > 10.0 {
+                        if a_rate > 0.0 {
                             channels.push(crate::fields::DecayChannel {
                                 final_state: lv_p.display_label(),
                                 frequency_ghz: omega * HA_TO_GHZ,
@@ -1768,7 +1768,7 @@ impl HyperfineMqdtAtom {
                             let n_bar = 1.0 / (x.exp() - 1.0);
                             let bbr_r = a_rate * n_bar;
                             rate_bbr += bbr_r;
-                            if bbr_r > 10.0 {
+                            if bbr_r > 0.0 {
                                 channels.push(crate::fields::DecayChannel {
                                     final_state: lv_p.display_label(),
                                     frequency_ghz: omega * HA_TO_GHZ,
@@ -1786,8 +1786,9 @@ impl HyperfineMqdtAtom {
             }
         }
 
+        // FJ levels here are excited states of the Rydberg manifolds.
+        crate::fields::require_modeled_decay(rate_rad, false)?;
         channels.sort_by(|a, b| b.rate_s_inv.total_cmp(&a.rate_s_inv));
-        channels.truncate(10);
 
         let rate_tot = rate_rad + rate_bbr;
         let tau_rad_us = if rate_rad > 0.0 { 1.0e6 / rate_rad } else { f64::INFINITY };

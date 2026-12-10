@@ -1,4 +1,4 @@
-6 judged: 0 pass, 6 fail, 0 no answer. 0 shown for information. 77 not yet mapped.
+6 judged: 0 pass, 6 fail, 0 no answer. 0 shown for information. 80 not yet mapped.
 
 ## transition_frequency
 

@@ -5,7 +5,7 @@
  "not_available": {},
  "skip": {},
  "unreviewed": {
-  "sr+.branching_ratio.5p_2p1_2-ratio.gallagher1967": "Isotope/species 'Sr+' is unspecified or absent from the fugu catalog",
+  "sr+.branching_ratio.5p_2p1_2-ratio.gallagher1967": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
   "sr+.decay_rate.5p_2p3_2-4d_2d5_2.gallagher1967": "Isotope/species 'Sr+' is unspecified or absent from the fugu catalog",
   "sr+.decay_rate.5p_2p3_2-5s_2s1_2.gallagher1967": "Isotope/species 'Sr+' is unspecified or absent from the fugu catalog",
   "sr+.lifetime.4d_2d3_2.biemont2000_a": "Isotope/species 'Sr+' is unspecified or absent from the fugu catalog",
@@ -91,15 +91,6 @@
   "sr87+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026": "Isotope/species '87Sr+' is unspecified or absent from the fugu catalog",
   "sr87+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026": "Isotope/species '87Sr+' is unspecified or absent from the fugu catalog",
   "sr87+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026": "Isotope/species '87Sr+' is unspecified or absent from the fugu catalog",
-  "sr88+.branching_ratio.5p_2p1_2-4d_2d3_2_fraction.zhang2016": "Need to identify the fugu output and verify its branching_ratio convention",
-  "sr88+.branching_ratio.5p_2p1_2-5s_2s1_2_fraction.zhang2016": "Need to identify the fugu output and verify its branching_ratio convention",
-  "sr88+.branching_ratio.5p_2p1_2-5s_2s1_2_ratio.zhang2016": "Need to identify the fugu output and verify its branching_ratio convention",
-  "sr88+.branching_ratio.5p_2p3_2-4d_2d3_2_fraction.zhang2016": "Need to identify the fugu output and verify its branching_ratio convention",
-  "sr88+.branching_ratio.5p_2p3_2-4d_2d3_2_ratio.zhang2016": "Need to identify the fugu output and verify its branching_ratio convention",
-  "sr88+.branching_ratio.5p_2p3_2-4d_2d5_2_fraction.zhang2016": "Need to identify the fugu output and verify its branching_ratio convention",
-  "sr88+.branching_ratio.5p_2p3_2-4d_2d5_2_ratio.zhang2016": "Need to identify the fugu output and verify its branching_ratio convention",
-  "sr88+.branching_ratio.5p_2p3_2-5s_2s1_2_fraction.zhang2016": "Need to identify the fugu output and verify its branching_ratio convention",
-  "sr88+.branching_ratio.5p_2p3_2-5s_2s1_2_ratio.zhang2016": "Need to identify the fugu output and verify its branching_ratio convention",
   "sr88+.lifetime.5p_2p3_2.pinnington1995": "Isotope/species 'Sr+' is unspecified or absent from the fugu catalog",
   "sr88+.other.frequency_ratio_sr88_yb171e3.filzinger2026": "Need to identify the fugu output and verify its other:frequency_ratio convention",
   "sr88+.other.frequency_ratio_sr88_yb171e3.steinel2023": "Need to identify the fugu output and verify its other:frequency_ratio convention",
@@ -413,6 +404,141 @@
    "scale": 1000.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p1_2-4d_2d3_2.likforman2016",
+   "row": "sr88+.branching_ratio.5p_2p1_2-4d_2d3_2.likforman2016",
+   "class": "branching_ratio",
+   "basis": "spontaneous 5P1/2 to 4D3/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr+ 5P1/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=4D3/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": false,
+   "why_not_judge": "no symmetric positive reference uncertainty"
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p1_2-4d_2d3_2_fraction.zhang2016",
+   "row": "sr88+.branching_ratio.5p_2p1_2-4d_2d3_2_fraction.zhang2016",
+   "class": "branching_ratio",
+   "basis": "spontaneous 5P1/2 to 4D3/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr+ 5P1/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=4D3/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p1_2-5s_2s1_2.likforman2016",
+   "row": "sr88+.branching_ratio.5p_2p1_2-5s_2s1_2.likforman2016",
+   "class": "branching_ratio",
+   "basis": "spontaneous 5P1/2 to 5S1/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr+ 5P1/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5S1/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": false,
+   "why_not_judge": "no symmetric positive reference uncertainty"
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p1_2-5s_2s1_2_fraction.zhang2016",
+   "row": "sr88+.branching_ratio.5p_2p1_2-5s_2s1_2_fraction.zhang2016",
+   "class": "branching_ratio",
+   "basis": "spontaneous 5P1/2 to 5S1/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr+ 5P1/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5S1/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p1_2-5s_2s1_2_ratio.zhang2016",
+   "row": "sr88+.branching_ratio.5p_2p1_2-5s_2s1_2_ratio.zhang2016",
+   "class": "branching_ratio",
+   "basis": "Zhang spontaneous odds p/(1-p) for the selected channel",
+   "cmds": {
+    "a": "lifetime 88Sr+ 5P1/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5S1/2].rate_s_inv / (a.rate_radiative_s_inv - a.top_channels[final_state=5S1/2].rate_s_inv)",
+   "judge": true
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p1_2-ratio.likforman2016",
+   "row": "sr88+.branching_ratio.5p_2p1_2-ratio.likforman2016",
+   "class": "branching_ratio",
+   "basis": "Likforman reports A(5P1/2 to 5S1/2) / A(5P1/2 to 4D3/2)",
+   "cmds": {
+    "a": "lifetime 88Sr+ 5P1/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5S1/2].rate_s_inv / a.top_channels[final_state=4D3/2].rate_s_inv",
+   "judge": false,
+   "why_not_judge": "no symmetric positive reference uncertainty"
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p3_2-4d_2d3_2_fraction.zhang2016",
+   "row": "sr88+.branching_ratio.5p_2p3_2-4d_2d3_2_fraction.zhang2016",
+   "class": "branching_ratio",
+   "basis": "spontaneous 5P3/2 to 4D3/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr+ 5P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=4D3/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p3_2-4d_2d3_2_ratio.zhang2016",
+   "row": "sr88+.branching_ratio.5p_2p3_2-4d_2d3_2_ratio.zhang2016",
+   "class": "branching_ratio",
+   "basis": "Zhang spontaneous odds p/(1-p) for the selected channel",
+   "cmds": {
+    "a": "lifetime 88Sr+ 5P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=4D3/2].rate_s_inv / (a.rate_radiative_s_inv - a.top_channels[final_state=4D3/2].rate_s_inv)",
+   "judge": true
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p3_2-4d_2d5_2_fraction.zhang2016",
+   "row": "sr88+.branching_ratio.5p_2p3_2-4d_2d5_2_fraction.zhang2016",
+   "class": "branching_ratio",
+   "basis": "spontaneous 5P3/2 to 4D5/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr+ 5P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=4D5/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p3_2-4d_2d5_2_ratio.zhang2016",
+   "row": "sr88+.branching_ratio.5p_2p3_2-4d_2d5_2_ratio.zhang2016",
+   "class": "branching_ratio",
+   "basis": "Zhang spontaneous odds p/(1-p) for the selected channel",
+   "cmds": {
+    "a": "lifetime 88Sr+ 5P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=4D5/2].rate_s_inv / (a.rate_radiative_s_inv - a.top_channels[final_state=4D5/2].rate_s_inv)",
+   "judge": true
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p3_2-5s_2s1_2_fraction.zhang2016",
+   "row": "sr88+.branching_ratio.5p_2p3_2-5s_2s1_2_fraction.zhang2016",
+   "class": "branching_ratio",
+   "basis": "spontaneous 5P3/2 to 5S1/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr+ 5P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5S1/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  },
+  {
+   "id": "sr88+.branching_ratio.5p_2p3_2-5s_2s1_2_ratio.zhang2016",
+   "row": "sr88+.branching_ratio.5p_2p3_2-5s_2s1_2_ratio.zhang2016",
+   "class": "branching_ratio",
+   "basis": "Zhang spontaneous odds p/(1-p) for the selected channel",
+   "cmds": {
+    "a": "lifetime 88Sr+ 5P3/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5S1/2].rate_s_inv / (a.rate_radiative_s_inv - a.top_channels[final_state=5S1/2].rate_s_inv)",
+   "judge": true
   }
  ]
 }

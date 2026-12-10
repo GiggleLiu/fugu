@@ -34,10 +34,18 @@
   "yb170+.transition_frequency.412nm.diepeveen2024": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
   "yb170+.transition_frequency.760nm.diepeveen2024": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
   "yb170+.transition_frequency.935nm.diepeveen2024": "Isotope/species '170Yb+' is unspecified or absent from the fugu catalog",
-  "yb171+.branching_ratio.2d5_2_f2-2f7_2.tan2021": "Need to identify the fugu output and verify its branching_ratio convention",
-  "yb171+.branching_ratio.2d5_2_f2-2s1_2.tan2021": "Need to identify the fugu output and verify its branching_ratio convention",
-  "yb171+.branching_ratio.2d5_2_f3-2f7_2.tan2021": "Need to identify the fugu output and verify its branching_ratio convention",
-  "yb171+.branching_ratio.2d5_2_f3-2s1_2.tan2021": "Need to identify the fugu output and verify its branching_ratio convention",
+  "yb171+.branching_ratio.2d5_2_f2-2f7_2.tan2021": {
+   "reason": "lifetime collapses the initial F components and has no 4f13 6s2 2F7/2 final state"
+  },
+  "yb171+.branching_ratio.2d5_2_f2-2s1_2.tan2021": {
+   "reason": "This is the 5d 2D5/2 hyperfine-resolved branch. lifetime collapses the initial F components"
+  },
+  "yb171+.branching_ratio.2d5_2_f3-2f7_2.tan2021": {
+   "reason": "lifetime collapses the initial F components and has no 4f13 6s2 2F7/2 final state"
+  },
+  "yb171+.branching_ratio.2d5_2_f3-2s1_2.tan2021": {
+   "reason": "This is the 5d 2D5/2 hyperfine-resolved branch. lifetime collapses the initial F components"
+  },
   "yb171+.hyperfine_splitting.1_5_2_5_2.diepeveen2024": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
   "yb171+.hyperfine_splitting.2d3_2.f1_f2.tamm2014": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
   "yb171+.hyperfine_splitting.2d5_2.tan2021": "atom show gives ground-state input only; need a CLI output for the stated hyperfine interval",
@@ -72,8 +80,9 @@
   "yb171+.transition_frequency.2s1_2_f0-2d5_2_f2.tan2021": "State '2S1/2 |F=0>' needs an unambiguous fine-structure J and no resolved F",
   "yb171+.transition_frequency.2s1_2_f0-2f7_2_f3.godun2014": "State '2S1/2 (F=0)' needs an unambiguous fine-structure J and no resolved F",
   "yb171+.transition_frequency.2s1_2_f0-2f7_2_f3.lange2021b": "State '2S1/2 (F=0)' needs an unambiguous fine-structure J and no resolved F",
-  "yb172+.branching_ratio.2d5_2-2f7_2.taylor1997.via_tan2021": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
-  "yb172+.branching_ratio.2d5_2-2s1_2.taylor1997.via_tan2021": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
+  "yb172+.branching_ratio.2d5_2-2f7_2.taylor1997.via_tan2021": {
+   "reason": "The isotope is absent and the one-valence model has no 4f13 6s2 2F7/2 final state"
+  },
   "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
   "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020.improved": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
   "yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
@@ -86,7 +95,6 @@
   "yb172+.transition_frequency.412nm.diepeveen2024": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
   "yb172+.transition_frequency.760nm.diepeveen2024": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
   "yb172+.transition_frequency.935nm.diepeveen2024": "Isotope/species '172Yb+' is unspecified or absent from the fugu catalog",
-  "yb174+.branching_ratio.2p1_2-2d3_2.olmschenk2007": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
   "yb174+.isotope_shift.2s1_2-2d3_2.yb176.counts2020": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
   "yb174+.isotope_shift.2s1_2-2d5_2.yb176.counts2020": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
   "yb174+.lifetime.2d5_2.yu2000.via_tan2021": "Isotope/species '174Yb+' is unspecified or absent from the fugu catalog",
@@ -106,5 +114,28 @@
   "yb176+.transition_frequency.760nm.diepeveen2024": "Isotope/species '176Yb+' is unspecified or absent from the fugu catalog",
   "yb176+.transition_frequency.935nm.diepeveen2024": "Isotope/species '176Yb+' is unspecified or absent from the fugu catalog"
  },
- "mappings": []
+ "mappings": [
+  {
+   "id": "yb172+.branching_ratio.2d5_2-2s1_2.taylor1997.via_tan2021",
+   "row": "yb172+.branching_ratio.2d5_2-2s1_2.taylor1997.via_tan2021",
+   "class": "branching_ratio",
+   "basis": "spontaneous 5D5/2 to 6S1/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 172Yb+ 5D5/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=6S1/2].rate_s_inv / a.rate_radiative_s_inv / 0.01",
+   "judge": true
+  },
+  {
+   "id": "yb174+.branching_ratio.2p1_2-2d3_2.olmschenk2007",
+   "row": "yb174+.branching_ratio.2p1_2-2d3_2.olmschenk2007",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6P1/2 to 5D3/2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 174Yb+ 6P1/2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5D3/2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": true
+  }
+ ]
 }

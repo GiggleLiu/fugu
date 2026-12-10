@@ -1282,6 +1282,8 @@ fn main() -> Result<()> {
             let (res, unc) = if data.is_one_valence() {
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 let res = compute_lifetime(&atom, sp.n, sp.l, sp.j, *temp);
+                let is_ground = sp.n == atom.data.n_base(0) && sp.l == 0 && sp.j == 0.5;
+                fugu::fields::require_modeled_decay(res.rate_radiative_s_inv, is_ground)?;
                 let unc = lifetime_unc(&atom, sp.n, sp.l, &res);
                 (res, unc)
             } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
@@ -1346,7 +1348,7 @@ fn main() -> Result<()> {
                     "  {:<10} {:>12}  {:>12}  {:<14}",
                     "final", "freq [GHz]", "rate [s⁻¹]", "process"
                 );
-                for ch in &res.top_channels {
+                for ch in res.top_channels.iter().take(10) {
                     println!(
                         "  {:<10} {:>12.3}  {:>12.1}  {:<14}",
                         ch.final_state, ch.frequency_ghz, ch.rate_s_inv, ch.kind

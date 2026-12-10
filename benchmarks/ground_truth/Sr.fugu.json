@@ -24,10 +24,11 @@
   "other:magic_polarization_ellipticity": "No magic ellipticity output",
   "other:reduced_m2": "transition supports electric E1 and E2; no magnetic M2 reduced element",
   "other:tensor_lightshift_coefficient": "No tensor lattice-shift coefficient per recoil depth for the specified clock transition",
+  "other:tuneout_wavelength_frequency": "Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output",
   "other:vector_lightshift_coefficient": "No vector lattice-shift coefficient per recoil depth for the specified clock transition",
   "recoil": "kinematic value that follows from mass and frequency",
   "saturation_intensity": "follows from the lifetime row",
-  "tuneout_wavelength": "fugu has no tune-out output for divalent atoms",
+  "tuneout_wavelength": "Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output",
   "wavelength_air": "follows from the transition-frequency row",
   "wavelength_vacuum": "follows from the transition-frequency row",
   "zeeman_coefficient": "same as g_factor"
@@ -44,7 +45,6 @@
   "sr88.decay_rate.5s6s_3s1.table10": "inverse of the mapped lifetime row",
   "sr88.decay_rate.5s5p_3p2-5s6s_3s1.partial": "same content as the mapped reduced E1 row",
   "sr88.decay_rate.5s5p_3p2.table12": "inverse of the mapped lifetime row",
-  "sr88.branching_ratio.5s2_1s0-5s5p_3p2": "M2 decay, which fugu does not model",
   "sr88.decay_rate.5s2_1s0-5s5p_3p2.partial": "M2 decay, which fugu does not model",
   "sr88.ionization_energy.ev": "unit conversion of sr88.ionization_energy.cm",
   "sr88.magic_wavelength.5s2_1s0-5s5p_3p0.389nm": "fugu computes only the 813 nm clock magic wavelength",
@@ -60,8 +60,6 @@
   "sr88.transition_frequency.5s5p_3p0-5s5p_3p1": "printed as approximate, no uncertainty",
   "sr88.magic_wavelength.5s5p_3p0-5s5p_3p2_mj0.pucher2024": "fugu computes only the 813 nm clock magic wavelength",
   "sr.decay_rate.5s4d_1d2_total.husain1988": "the same measurement as sr88.lifetime.5s4d_1d2",
-  "sr88.branching_ratio.5s4d_1d2-5s5p_3p1": "complement of sr88.branching_ratio.5s4d_1d2-5s5p_3p2",
-  "sr88.branching_ratio.5s5p_1p1-5s4d_1d2.okamoto2025": "same result as sr88.decay_rate.5s5p_1p1-5s4d_1d2.okamoto2025",
   "sr88.lifetime.5s5p_3p2.yasuda2004": "unequal error bounds; the compilation's 3P2 lifetime row is mapped",
   "sr88.decay_rate.5s5p_3p2.yasuda2004": "same result as the 3P2 lifetime rows",
   "sr.lifetime.5s4d_3d.miller1992": "the source does not say which J",
@@ -71,7 +69,8 @@
   "sr+.hyperfine_splitting.sr+_5s1_2.odahara2026_quoted": "Isotope/species 'Sr+' is unspecified or absent from the fugu catalog",
   "sr+.isotope_shift.sr+_5s1_2-5p1_2_84-88.odahara2026_quoted": "Isotope/species 'Sr+' is unspecified or absent from the fugu catalog",
   "sr+.isotope_shift.sr+_5s1_2-5p1_2_86-88.odahara2026_quoted": "Isotope/species 'Sr+' is unspecified or absent from the fugu catalog",
-  "sr.c6.x1sigmag_ground.stein2010_free": "Isotope/species 'Sr' is unspecified or absent from the fugu catalog",
+  "sr.c6.x1sigmag_ground.stein2010_free": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
+  "sr.c6.x1sigmag_ground.stein2010_recommended": "Fugu's atom data lacks natural abundances for selecting a reference isotope",
   "sr.decay_rate.5s2_1s0-4d5p_1p1.nist2010": "Isotope/species 'Sr' is unspecified or absent from the fugu catalog",
   "sr.decay_rate.5s2_1s0-5s10p_1p1.nist2010": "Isotope/species 'Sr' is unspecified or absent from the fugu catalog",
   "sr.decay_rate.5s2_1s0-5s11p_1p1.nist2010": "Isotope/species 'Sr' is unspecified or absent from the fugu catalog",
@@ -478,7 +477,6 @@
   "sr88.other_magic_wavelength_frequency.5s2_1s0-5s5p_3p1_mj1.473nm": "Need to establish the E1 clock crossing, isotope and branch rather than a sublevel-specific or multipolar crossing",
   "sr88.other_rabi_frequency.5s2_1s0-5s5p_3p2": "Need the same multipole, sublevel transition, beam geometry, and Ω versus Ω/2π definition",
   "sr88.other_transition_energy.5s5p_3p2-5s6s_3s1": "The conversion uses flagged frequency sr88.transition_frequency.5s5p_3p2-5s6s_3s1; which source value is correct?",
-  "sr88.other_tuneout_wavelength_frequency.5s2_1s0.689nm": "Need an isotope-specific single-state tune-out; divalent tuneout gives clock magic",
   "sr88.other_wavenumber_vacuum.5s5p_3p2-5s6s_3s1": "The conversion uses flagged frequency sr88.transition_frequency.5s5p_3p2-5s6s_3s1; which source value is correct?",
   "sr88.quantum_defect.5s121h.fields2021": "fugu prints a defect per level, not Rydberg-Ritz coefficients; the level-energy rows test the same data",
   "sr88.quantum_defect.5s122g_j7_2.fields2021": "fugu prints a defect per level, not Rydberg-Ritz coefficients; the level-energy rows test the same data",
@@ -2291,6 +2289,162 @@
    "scale": 1000.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "sr88.branching_ratio.5s2_1s0-5s5p_1p1",
+   "row": "sr88.branching_ratio.5s2_1s0-5s5p_1p1",
+   "class": "branching_ratio",
+   "basis": "spontaneous 5_1P1 to 5_1S0 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr 5_1P1 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5_1S0].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": false,
+   "why_not_judge": "source calculation shown for information"
+  },
+  {
+   "id": "sr88.branching_ratio.5s2_1s0-5s5p_3p2",
+   "row": "sr88.branching_ratio.5s2_1s0-5s5p_3p2",
+   "class": "branching_ratio",
+   "basis": "spontaneous 5_3P2 to 5_1S0 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr 5_3P2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5_1S0].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": false,
+   "why_not_judge": "reference derived with theory input"
+  },
+  {
+   "id": "sr88.branching_ratio.5s4d_1d2-5s5p_3p1",
+   "row": "sr88.branching_ratio.5s4d_1d2-5s5p_3p1",
+   "class": "branching_ratio",
+   "basis": "spontaneous 4_1D2 to 5_3P1 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr 4_1D2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5_3P1].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": false,
+   "why_not_judge": "reference derived with theory input"
+  },
+  {
+   "id": "sr88.branching_ratio.5s5p_1p1-5s4d_1d2.cooper2018",
+   "row": "sr88.branching_ratio.5s5p_1p1-5s4d_1d2.cooper2018",
+   "class": "branching_ratio",
+   "basis": "The printed 1:N leakage ratio compares the 1D2 rate with the 1S0 rate. N is A(1P1 to 1S0) / A(1P1 to 1D2)",
+   "cmds": {
+    "a": "lifetime 88Sr 5_1P1 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5_1S0].rate_s_inv / a.top_channels[final_state=4_1D2].rate_s_inv",
+   "judge": false,
+   "why_not_judge": "source calculation shown for information"
+  },
+  {
+   "id": "sr88.branching_ratio.5s5p_1p1-5s4d_1d2.cooper2018_theory",
+   "row": "sr88.branching_ratio.5s5p_1p1-5s4d_1d2.cooper2018_theory",
+   "class": "branching_ratio",
+   "basis": "The printed 1:N leakage ratio compares the 1D2 rate with the 1S0 rate. N is A(1P1 to 1S0) / A(1P1 to 1D2)",
+   "cmds": {
+    "a": "lifetime 88Sr 5_1P1 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5_1S0].rate_s_inv / a.top_channels[final_state=4_1D2].rate_s_inv",
+   "judge": false,
+   "why_not_judge": "source calculation shown for information"
+  },
+  {
+   "id": "sr88.branching_ratio.5s5p_1p1-5s4d_1d2.okamoto2025",
+   "row": "sr88.branching_ratio.5s5p_1p1-5s4d_1d2.okamoto2025",
+   "class": "branching_ratio",
+   "basis": "The printed 1:N leakage ratio compares the 1D2 rate with the 1S0 rate. N is A(1P1 to 1S0) / A(1P1 to 1D2)",
+   "cmds": {
+    "a": "lifetime 88Sr 5_1P1 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5_1S0].rate_s_inv / a.top_channels[final_state=4_1D2].rate_s_inv / 10000.0",
+   "judge": false,
+   "why_not_judge": "reference derived with theory input"
+  },
+  {
+   "id": "sr88.branching_ratio.5s5p_1p1-5s4d_1d2.theory",
+   "row": "sr88.branching_ratio.5s5p_1p1-5s4d_1d2.theory",
+   "class": "branching_ratio",
+   "basis": "Pucher Sec. 5.2 prints 1:N for the leakage fraction defined by Eq. (40). N is total rate / 1D2 rate",
+   "cmds": {
+    "a": "lifetime 88Sr 5_1P1 --temp 0"
+   },
+   "expr": "a.rate_radiative_s_inv / a.top_channels[final_state=4_1D2].rate_s_inv",
+   "judge": false,
+   "why_not_judge": "source calculation shown for information"
+  },
+  {
+   "id": "sr88.branching_ratio.5s5p_1p1-5s6s_3s1",
+   "row": "sr88.branching_ratio.5s5p_1p1-5s6s_3s1",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6_3S1 to 5_1P1 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr 6_3S1 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5_1P1].rate_s_inv / a.rate_radiative_s_inv / 0.0001",
+   "judge": false,
+   "why_not_judge": "source calculation shown for information"
+  },
+  {
+   "id": "sr88.branching_ratio.5s5p_3p0-5s6s_3s1",
+   "row": "sr88.branching_ratio.5s5p_3p0-5s6s_3s1",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6_3S1 to 5_3P0 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr 6_3S1 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5_3P0].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": false,
+   "why_not_judge": "source calculation shown for information"
+  },
+  {
+   "id": "sr88.branching_ratio.5s5p_3p1-5s4d_1d2",
+   "row": "sr88.branching_ratio.5s5p_3p1-5s4d_1d2",
+   "class": "branching_ratio",
+   "basis": "spontaneous 4_1D2 to 5_3P1 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr 4_1D2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5_3P1].rate_s_inv / a.rate_radiative_s_inv / 0.01",
+   "judge": false,
+   "why_not_judge": "source calculation shown for information"
+  },
+  {
+   "id": "sr88.branching_ratio.5s5p_3p1-5s6s_3s1",
+   "row": "sr88.branching_ratio.5s5p_3p1-5s6s_3s1",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6_3S1 to 5_3P1 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr 6_3S1 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5_3P1].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": false,
+   "why_not_judge": "source calculation shown for information"
+  },
+  {
+   "id": "sr88.branching_ratio.5s5p_3p2-5s4d_1d2",
+   "row": "sr88.branching_ratio.5s5p_3p2-5s4d_1d2",
+   "class": "branching_ratio",
+   "basis": "spontaneous 4_1D2 to 5_3P2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr 4_1D2 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5_3P2].rate_s_inv / a.rate_radiative_s_inv / 0.01",
+   "judge": false,
+   "why_not_judge": "source calculation shown for information"
+  },
+  {
+   "id": "sr88.branching_ratio.5s5p_3p2-5s6s_3s1",
+   "row": "sr88.branching_ratio.5s5p_3p2-5s6s_3s1",
+   "class": "branching_ratio",
+   "basis": "spontaneous 6_3S1 to 5_3P2 rate divided by total radiative rate",
+   "cmds": {
+    "a": "lifetime 88Sr 6_3S1 --temp 0"
+   },
+   "expr": "a.top_channels[final_state=5_3P2].rate_s_inv / a.rate_radiative_s_inv",
+   "judge": false,
+   "why_not_judge": "source calculation shown for information"
   }
  ]
 }

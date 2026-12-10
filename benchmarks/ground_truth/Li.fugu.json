@@ -4,7 +4,9 @@
  "ground_truth": "Li.json",
  "not_available": {
   "hyperfine_constant": "No resolved electronic hyperfine A or B constants in the CLI outputs",
-  "isotope_shift": "No isotope-shift output with resolved hyperfine components and isotope sign"
+  "isotope_shift": "No isotope-shift output with resolved hyperfine components and isotope sign",
+  "li7.tuneout_wavelength.2s1_2_f2.scalar.copenhaver2019": "The reported scalar detuning uses a resolved D1 F'=2 reference line. tuneout treats the D1 excited hyperfine levels together",
+  "li7.tuneout_wavelength.2s1_2_f2_mf0.sigma_pol.copenhaver2019": "The measured zero includes a polarization-dependent tensor shift and is a detuning from the resolved D1 F'=2 line"
  },
  "skip": {},
  "unreviewed": {
@@ -123,7 +125,6 @@
   "li7.transition_frequency.3s1_2-3p1_2.radziemski1995.via_nasiri2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "li7.transition_frequency.3s1_2-3p3_2.radziemski1995.via_nasiri2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "li7.tuneout_tensor_modulation.2s1_2_f2_mf0.copenhaver2019": "Need to identify the fugu output and verify its other:tuneout_polarization_modulation convention",
-  "li7.tuneout_wavelength.2s1_2_f2_mf0.sigma_pol.copenhaver2019": "Need both a state label with F and a wavelength explicitly in vacuum",
   "li7.two_photon_hfs_interval.2s-3s.bushaw2003.via_noertershaeuser2011": "Need to identify the fugu output and verify its other:two_photon_hyperfine_interval convention",
   "li7.two_photon_hfs_interval.2s-3s.noertershaeuser2011": "Need to identify the fugu output and verify its other:two_photon_hyperfine_interval convention"
  },

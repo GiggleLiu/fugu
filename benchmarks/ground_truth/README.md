@@ -178,10 +178,65 @@ For optical frequency references, the generator can convert a vacuum wavelength 
 `scale / wavelength - offset`, with `scale` based on the speed of light and `offset`
 from the reference's printed unit. The uncertainty uses the derivative of that conversion.
 
-The optional `unreviewed` object maps each pending row ID to a reason. The scorecard counts
-these rows as not yet mapped. A row in `unreviewed` must be outside the mappings, `skip`,
-and quantities covered by `not_available`. These four entries account for all rows that can
-judge, with the existing exemption for quantities starting with `other:`.
+A mapping can use `cmds` and `expr` in place of the fixed calculation fields.
+
+```json
+{
+  "cmds": {"a": "lifetime 40Ca+ 4P1/2 --temp 0"},
+  "expr": "a.top_channels[final_state=4S1/2].rate_s_inv / a.rate_radiative_s_inv"
+}
+```
+
+Each alias names a command whose arguments are separated by whitespace. Repeated references to
+an alias reuse the same JSON output. An expression gives `calc` and leaves `s_calc` null.
+Operands are decimal numbers (including scientific notation), named constants, or paths of
+the form `alias.path`. Paths use dot-separated keys or array indices. A segment can select a
+unique element with `[key=value]`, or with multiple conditions joined by `&`.
+An empty or ambiguous selection, division by zero, or a failed command gives no value and
+the scorecard records the reason.
+
+Unary minus binds first, then multiplication and division, then addition and subtraction.
+Binary operators of equal precedence associate left to right. Parentheses set the order
+explicitly, and `abs(...)` returns an absolute value.
+
+| Operation | Example |
+| --- | --- |
+| Addition | `a.first + a.second` |
+| Subtraction | `a.total - a.partial` |
+| Multiplication | `100 * a.fraction` |
+| Division | `a.rate / b.total` |
+| Unary minus | `-a.c6_ghz_um6` |
+| Grouping | `(a.first + a.second) / a.total` |
+| Absolute value | `abs(a.c6_ghz_um6)` |
+
+The named constants use [CODATA 2022](https://physics.nist.gov/cuu/pdf/RevModPhys.97.025002.pdf).
+
+| Constant | Value |
+| --- | --- |
+| `c_m_s` | `299792458` m/s |
+| `h_j_s` | `6.62607015e-34` J s |
+| `hartree_j` | `4.3597447222060e-18` J |
+| `bohr_m` | `5.29177210544e-11` m |
+
+The generator stores unit factors from the printed source units to the CLI output units.
+For example, the C6 factor for atomic units is `(E_h / h) / 1e9 * (a0 / 1e-6)^6` in
+GHz um^6. Its proposal divides the output by that factor so the score uses the printed
+reference units. Sign, geometry and the normalization of a branching ratio still require
+source review.
+
+A species label without a mass number can use the isotope with the highest natural abundance among
+the matching catalog entries. This requires a natural-abundance fraction for each candidate
+and a unique positive maximum. Frequency, energy and wavelength rows need an isotope-shift
+model. Quantum-defect rows need isotope-specific defects.
+
+The optional `unreviewed` object maps each pending row ID to a reason. The generator can refresh a
+reason stored as a plain string. Store a source-reviewed reason as `{"reason": "..."}` to carry
+the decision through regeneration, including for an informational row. The scorecard counts
+these rows as not yet mapped. A `not_available` key can name a quantity or a row ID.
+Use a row ID when another row for the same quantity can be mapped. The scorecard lists the
+reason for each unavailable row. A row in `unreviewed` must be outside the mappings, `skip`
+and all `not_available` entries. These four entries account for all rows that can judge,
+with the existing exemption for quantities starting with `other:`.
 
 `open_failures.json` records the current judged `fail` and `no_answer` IDs for each element.
 The test requires both lists to match the live results. When a fix makes a row pass, remove
@@ -193,8 +248,9 @@ reviewer's agreement.
 `element` and a `scores` array sorted by mapping ID. Each score records `id`, `row`, `class`,
 `basis`, `quantity`, `unit`, `judge`, `status`, `reference`, `s_ref`, `calc`, `s_calc`,
 `pull`, `absolute_miss` in the reference unit, and `r`.
-The snapshot rounds numbers to six significant digits after scoring, records missing values
-as `null`, and ends with a newline.
+The snapshot writes `calc` and `reference` as the shortest decimals that round-trip to
+their original binary64 values. The remaining numeric fields round to six significant
+digits after scoring. Missing values are `null`.
 
 `make ground-truth-report` writes fresh outputs to `target/ground-truth-new`. After the live
 test passes, it compares the fresh snapshots with the baseline and prints a Markdown report.
