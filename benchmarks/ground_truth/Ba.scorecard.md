@@ -1,8 +1,14 @@
 38 judged: 34 pass, 4 fail, 0 no answer. 0 shown for information. 33 not yet mapped.
 
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+
 ## decay_rate
 
 N = 14, median r = 0.868041, within 1: 8 (57.1%), within 3: 10 (71.4%), within 10: 14 (100.0%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| decay_rate | rel 0.0810909 | 0 | 0 | 0 | 10 | 4 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -24,6 +30,10 @@ N = 14, median r = 0.868041, within 1: 8 (57.1%), within 3: 10 (71.4%), within 1
 ## isotope_shift
 
 N = 18, median r = 1.18438, within 1: 8 (44.4%), within 3: 18 (100.0%), within 10: 18 (100.0%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | abs 1.00459 MHz | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -50,6 +60,10 @@ N = 18, median r = 1.18438, within 1: 8 (44.4%), within 3: 18 (100.0%), within 1
 
 N = 4, median r = 1.17011, within 1: 2, within 3: 4, within 10: 4.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| lifetime | rel 0.0353793 | 0 | 0 | 2 | 2 | 0 |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | ba.lifetime.6s6p_1p1.dammalapati2006thesis.de2015 | 8 ns | 0.500000 | 8.69996 | 0.699965 | 1.39993 | pass |  |  |
@@ -61,6 +75,10 @@ N = 4, median r = 1.17011, within 1: 2, within 3: 4, within 10: 4.
 
 N = 1, median r = 0.324440, within 1: 1, within 3: 1, within 10: 1.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| polarizability | abs 7.13767 a.u. | — | — | — | — | — |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | ba.polarizability.6s2_1s0.schwartz1974 | 268 a.u. | 22.0000 | 275.138 | 7.13767 | 0.324440 | pass |  |  |
@@ -69,25 +87,29 @@ N = 1, median r = 0.324440, within 1: 1, within 3: 1, within 10: 1.
 
 N = 1, median r = 1.89103, within 1: 0, within 3: 1, within 10: 1.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| transition_frequency | abs 5.67309 MHz, offset from the I2 P(52)(0-15) a1 line at 12636.64357(1) cm^-1 | — | — | — | — | — |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | ba138.transition_frequency.6s2_1s0-6s6p_3p1.dammalapati2009 | -611 MHz, offset from the I2 P(52)(0-15) a1 line at 12636.64357(1) cm^-1 | 3.00000 | -616.673 | -5.67309 | 1.89103 | pass | n/a | n/a |
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available |
-| --- | ---: | ---: | ---: | --- |
-| branching_ratio | 2 | 0 | 0 |  |
-| decay_rate | 30 | 14 | 0 |  |
-| hyperfine_constant | 8 | 0 | 0 | 8 rows |
-| ionization_energy | 2 | 0 | 0 |  |
-| isotope_shift | 47 | 18 | 0 | 11 rows |
-| level_energy | 65 | 0 | 0 |  |
-| lifetime | 6 | 4 | 0 |  |
-| other:cascade_fraction | 1 | 0 | 0 |  |
-| other:photons_before_leak | 1 | 0 | 0 |  |
-| polarizability | 1 | 1 | 0 |  |
-| transition_frequency | 2 | 1 | 0 |  |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| branching_ratio | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| decay_rate | 30 | 14 | 0 |  | rel 0.0810909 | 0 | 0 | 0 | 10 | 4 |
+| hyperfine_constant | 8 | 0 | 0 | 8 rows | abs n/a | — | — | — | — | — |
+| ionization_energy | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| isotope_shift | 47 | 18 | 0 | 11 rows | abs 1.00459 MHz | — | — | — | — | — |
+| level_energy | 65 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| lifetime | 6 | 4 | 0 |  | rel 0.0353793 | 0 | 0 | 2 | 2 | 0 |
+| other:cascade_fraction | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:photons_before_leak | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| polarizability | 1 | 1 | 0 |  | abs 7.13767 a.u. | — | — | — | — | — |
+| transition_frequency | 2 | 1 | 0 |  | abs 5.67309 MHz, offset from the I2 P(52)(0-15) a1 line at 12636.64357(1) cm^-1 | — | — | — | — | — |
 
 ## Skip reasons
 

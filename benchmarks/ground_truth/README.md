@@ -334,8 +334,20 @@ its ID by hand. Also remove IDs whose scores become informational. Add an ID onl
 reviewer's agreement.
 
 `make ground-truth` validates the frozen database and regenerates `<El>.scorecard.md` and
-`<El>.scores.json` in this directory for each scored element. Each snapshot contains an
-`element` and a `scores` array sorted by mapping ID. Each score records `id`, `row`, `class`,
+`<El>.scores.json` in this directory for each scored element. It also writes [SUMMARY.md](SUMMARY.md)
+with one table across all elements and one per element. The measured count includes database
+rows of kind `measured` with a stated uncertainty. The mapped count includes separate scores
+for each mapping of the same measurement. The share within 3 uses judged answers, excluding
+rows with no answer. `make check` checks the summary against the database and snapshots.
+
+The scorecards, summary and comparison report show median miss for judged answers. Relative
+miss is `|calc - ref| / |ref|` and excludes zero references. The bands are
+`[0, 1e-6)`, `[1e-6, 1e-4)`, `[1e-4, 1e-2)`, `[1e-2, 1e-1]` and `(1e-1, ∞)`.
+The [quantity policy](../../tools/ground_truth_miss.json) lists the quantities reported as
+absolute miss. Their medians are grouped by the reference's printed unit.
+
+Each snapshot contains an `element` and a `scores` array sorted by mapping ID. Each score
+records `id`, `row`, `class`,
 `basis`, `quantity`, `unit`, `judge`, `status`, `reference`, `s_ref`, `calc`, `s_calc`,
 `pull`, `absolute_miss` in the reference unit, and `r`.
 The snapshot writes `calc` and `reference` as the shortest decimals that round-trip to

@@ -167,8 +167,13 @@ not only a calculator.
   decay. Covers the 41 Sr decay-rate fails, the 1D2 lifetime and the 3P2 lifetime.
 - Ground and clock-state polarizability from the same table, so that tune-out wavelengths near
   689 nm and the ground-state C6 are computed and not looked up.
-- Rydberg D-state lifetimes: a diagnosis first. If the cause is decay through the doubly excited
-  channel, this is a publishable comparison of model against measurement.
+- Rydberg D-state lifetimes. Diagnosed on 2026-12-10
+  (`/private/tmp/claude-501/s/121546893988/scratchpad/diag-srtau/report.md`): the doubly excited
+  channels of a level never radiate in fugu's lifetime sum, and their weight times a plausible
+  width reproduces the missing rate within a factor of two for all 14 D states. Vaillant, Jones
+  and Potvliege (2014) already showed that these perturbers set the D-state lifetimes, so this is
+  a known effect to implement, not a new result. The fix is a coherent sum over all channels of
+  both levels.
 
 ### 4. Diagnose the two Yb blocks
 

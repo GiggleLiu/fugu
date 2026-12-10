@@ -1,8 +1,14 @@
 341 judged: 125 pass, 212 fail, 4 no answer. 170 shown for information. 348 not yet mapped.
 
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+
 ## c6
 
 N = 2, median r = 28.3214, within 1: 0, within 3: 1, within 10: 1.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| c6 | rel 0.932835 | 0 | 0 | 0 | 0 | 2 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -14,6 +20,11 @@ N = 2, median r = 28.3214, within 1: 0, within 3: 1, within 10: 1.
 Shown for information because the model's parameters come from this paper.
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| level_energy | abs n/a | — | — | — | — | — |
+| transition_frequency | abs n/a | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -177,6 +188,10 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 N = 3, median r = 285.498, within 1: 0, within 3: 0, within 10: 0.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| polarizability | abs 0.0141145 10^-39 C m^2/V, 0.856494 a.u., 0.213053 kHz (kV/cm)^-2 | — | — | — | — | — |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | yb171.polarizability.6s2_1s0-6s6p_3p0.sherman2012 | 36.2612 kHz (kV/cm)^-2 | 0.000700000 | 36.0481 | -0.213053 | 304.362 | fail | n/a | n/a |
@@ -187,6 +202,10 @@ N = 3, median r = 285.498, within 1: 0, within 3: 0, within 10: 0.
 
 N = 3, median r = 2.00000, within 1: 1, within 3: 2, within 10: 3.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ionization_energy | rel 6.87904e-9 | 3 | 0 | 0 | 0 | 0 |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | yb171.ionization_energy.6s2_1s0.kroeze2025 | 50443.0676 cm^-1 | 0.00120000 | 50443.1 | 0.00240000 | 2.00000 | pass | n/a | n/a |
@@ -196,6 +215,10 @@ N = 3, median r = 2.00000, within 1: 1, within 3: 2, within 10: 3.
 ## isotope_shift
 
 N = 71, median r = 3.16551, within 1: 17 (23.9%), within 3: 35 (49.3%), within 10: 49 (69.0%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | abs 14961.4 Hz, 1.67486 MHz, 34.7027 kHz | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -278,6 +301,10 @@ N = 71, median r = 3.16551, within 1: 17 (23.9%), within 3: 35 (49.3%), within 1
 ## lande_g_factor
 
 N = 94, median r = 5.38600, within 1: 19 (20.2%), within 3: 29 (30.9%), within 10: 60 (63.8%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| g_factor | abs 0.0822912 dimensionless | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -380,6 +407,10 @@ N = 94, median r = 5.38600, within 1: 19 (20.2%), within 3: 29 (30.9%), within 1
 
 N = 12, median r = 1.26244, within 1: 4 (33.3%), within 3: 9 (75.0%), within 10: 9 (75.0%).
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| level_energy | abs 0.126244 cm^-1 | — | — | — | — | — |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | yb174.level_energy.6s20p_1p1.aymar1984 | 50021.28 cm^-1 | 0.100000 | 50021.4 | 0.126991 | 1.26991 | pass | -27.90 | 1.19 |
@@ -399,6 +430,10 @@ N = 12, median r = 1.26244, within 1: 4 (33.3%), within 3: 9 (75.0%), within 10:
 
 N = 2, median r = 577.376, within 1: 0, within 3: 0, within 10: 0.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| magic_wavelength | abs 1381.15 MHz, offset from 394 798 000 MHz | — | — | — | — | — |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | yb171.magic_wavelength.6s2_1s0-6s6p_3p0.nemitz2016 | 265 MHz, offset from 394 798 000 MHz | 9.50000 | 1644.18 | 1379.18 | 145.177 | fail | n/a | n/a |
@@ -408,6 +443,10 @@ N = 2, median r = 577.376, within 1: 0, within 3: 0, within 10: 0.
 
 N = 1, median r = 2.78053, within 1: 0, within 3: 1, within 10: 1.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| other:blockade_radius | rel 0.278053 | 0 | 0 | 0 | 0 | 1 |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | yb171.other_blockade_radius.6s75s_3s1.ma2022 | 14 um | 1.40000 | 10.1073 | -3.89274 | 2.78053 | pass |  |  |
@@ -415,6 +454,10 @@ N = 1, median r = 2.78053, within 1: 0, within 3: 1, within 10: 1.
 ## radiative_lifetime
 
 N = 8, median r = 4.97041, within 1: 0, within 3: 3, within 10: 8.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| lifetime | rel 0.357708 | 0 | 0 | 0 | 1 | 7 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -433,6 +476,10 @@ N = 8, median r = 4.97041, within 1: 0, within 3: 3, within 10: 8.
 
 N = 2, median r = 5.65115, within 1: 1, within 3: 1, within 10: 1.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| reduced_e1 | rel 0.506870 | 0 | 0 | 0 | 1 | 1 |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999 | 4.13 a.u. | 0.100000 | 4.14800 | 0.0180000 | 0.180000 | info |  |  |
@@ -445,6 +492,10 @@ N = 2, median r = 5.65115, within 1: 1, within 3: 1, within 10: 1.
 ## stark_polarizability
 
 N = 74, median r = 45.5637, within 1: 9 (12.2%), within 3: 15 (20.3%), within 10: 18 (24.3%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| stark_polarizability | abs 43.1778 h MHz/(V/cm)^2 | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -527,6 +578,10 @@ N = 74, median r = 45.5637, within 1: 9 (12.2%), within 3: 15 (20.3%), within 10
 
 N = 65, median r = 82.4829, within 1: 20 (30.8%), within 3: 29 (44.6%), within 10: 31 (47.7%).
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| transition_frequency | abs 3.36970e8 Hz, 1.29164 MHz, 0.000170378 THz | — | — | — | — | — |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | yb168.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518297652280285.8 Hz | 3.70000 | 5.18298e14 | 3.36970e8 | 9.10730e7 | info |  |  |
@@ -606,55 +661,55 @@ N = 65, median r = 82.4829, within 1: 20 (30.8%), within 3: 29 (44.6%), within 1
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available |
-| --- | ---: | ---: | ---: | --- |
-| branching_ratio | 0 | 0 | 0 |  |
-| c6 | 4 | 2 | 0 |  |
-| decay_rate | 3 | 0 | 0 |  |
-| g_factor | 155 | 94 | 0 |  |
-| hyperfine_constant | 29 | 0 | 0 | 29 rows |
-| hyperfine_splitting | 6 | 0 | 0 | 2 rows |
-| ionization_energy | 12 | 3 | 0 |  |
-| isotope_shift | 114 | 75 | 0 | 39 rows |
-| level_energy | 181 | 56 | 0 |  |
-| lifetime | 40 | 10 | 0 |  |
-| linewidth | 3 | 0 | 0 |  |
-| magic_wavelength | 14 | 2 | 0 |  |
-| other:autoionization_width_scaling | 1 | 0 | 0 |  |
-| other:bbr_dynamic_correction | 1 | 0 | 0 |  |
-| other:bbr_shift | 2 | 0 | 0 |  |
-| other:blockade_radius | 1 | 1 | 0 |  |
-| other:hyperfine_anomaly | 7 | 0 | 0 |  |
-| other:hyperfine_component_shift_171_176 | 27 | 0 | 0 |  |
-| other:hyperpolarizability | 4 | 0 | 0 | No lattice hyperpolarizability output |
-| other:hyperpolarizability_fit_coefficient | 1 | 0 | 0 | No thermally averaged lattice hyperpolarizability output |
-| other:hyperpolarizability_shift | 1 | 0 | 0 |  |
-| other:hyperpolarizability_shift_coefficient | 1 | 0 | 0 | No two-photon lattice hyperpolarizability output |
-| other:ice_light_shift_per_intensity | 3 | 0 | 0 | No isolated-core excitation spectroscopy output |
-| other:ice_resonance_offset | 1 | 0 | 0 | No isolated-core autoionization frequency output |
-| other:ice_resonance_offset_scaling | 1 | 0 | 0 |  |
-| other:ice_scattering_minimum_detuning | 1 | 0 | 0 |  |
-| other:lattice_quenching_rate | 1 | 0 | 0 | No lattice-induced quenching rate output |
-| other:light_shift_slope | 4 | 0 | 0 | No lattice-recoil-normalized derivative of the differential light shift |
-| other:line_separation | 1 | 0 | 0 |  |
-| other:linear_zeeman_coefficient | 1 | 0 | 0 |  |
-| other:m1e2_light_shift_coefficient | 3 | 0 | 0 | No M1/E2 differential lattice coefficient output |
-| other:magic_frequency_isotope_difference | 1 | 0 | 0 |  |
-| other:operational_magic_offset | 1 | 0 | 0 | No finite-depth operational magic frequency for the thermal lattice ensemble |
-| other:polarizability_ratio | 3 | 0 | 0 |  |
-| other:quadrupole_polarizability | 2 | 0 | 0 |  |
-| other:second_order_zeeman_coefficient | 3 | 0 | 0 |  |
-| other:stark_shift | 4 | 0 | 0 |  |
-| other:tensor_polarizability | 6 | 0 | 0 |  |
-| other:transition_dipole_moment | 1 | 0 | 0 |  |
-| other:tweezer_tensor_light_shift | 1 | 0 | 0 |  |
-| other:two_photon_resonance_lattice_frequency | 2 | 0 | 0 |  |
-| polarizability | 7 | 3 | 0 |  |
-| quantum_defect | 54 | 0 | 0 |  |
-| reduced_e1 | 16 | 6 | 0 |  |
-| stark_polarizability | 156 | 74 | 0 |  |
-| transition_frequency | 293 | 185 | 10 |  |
-| tuneout_wavelength | 2 | 0 | 0 | Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| branching_ratio | 0 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| c6 | 4 | 2 | 0 |  | rel 0.932835 | 0 | 0 | 0 | 0 | 2 |
+| decay_rate | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| g_factor | 155 | 94 | 0 |  | abs 0.0822912 dimensionless | — | — | — | — | — |
+| hyperfine_constant | 29 | 0 | 0 | 29 rows | abs n/a | — | — | — | — | — |
+| hyperfine_splitting | 6 | 0 | 0 | 2 rows | abs n/a | — | — | — | — | — |
+| ionization_energy | 12 | 3 | 0 |  | rel 6.87904e-9 | 3 | 0 | 0 | 0 | 0 |
+| isotope_shift | 114 | 75 | 0 | 39 rows | abs 14961.4 Hz, 1.67486 MHz, 34.7027 kHz | — | — | — | — | — |
+| level_energy | 181 | 56 | 0 |  | abs 0.126244 cm^-1 | — | — | — | — | — |
+| lifetime | 40 | 10 | 0 |  | rel 0.357708 | 0 | 0 | 0 | 1 | 7 |
+| linewidth | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| magic_wavelength | 14 | 2 | 0 |  | abs 1381.15 MHz, offset from 394 798 000 MHz | — | — | — | — | — |
+| other:autoionization_width_scaling | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:bbr_dynamic_correction | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:bbr_shift | 2 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:blockade_radius | 1 | 1 | 0 |  | rel 0.278053 | 0 | 0 | 0 | 0 | 1 |
+| other:hyperfine_anomaly | 7 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:hyperfine_component_shift_171_176 | 27 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:hyperpolarizability | 4 | 0 | 0 | No lattice hyperpolarizability output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:hyperpolarizability_fit_coefficient | 1 | 0 | 0 | No thermally averaged lattice hyperpolarizability output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:hyperpolarizability_shift | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:hyperpolarizability_shift_coefficient | 1 | 0 | 0 | No two-photon lattice hyperpolarizability output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:ice_light_shift_per_intensity | 3 | 0 | 0 | No isolated-core excitation spectroscopy output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:ice_resonance_offset | 1 | 0 | 0 | No isolated-core autoionization frequency output | abs n/a | — | — | — | — | — |
+| other:ice_resonance_offset_scaling | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:ice_scattering_minimum_detuning | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:lattice_quenching_rate | 1 | 0 | 0 | No lattice-induced quenching rate output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:light_shift_slope | 4 | 0 | 0 | No lattice-recoil-normalized derivative of the differential light shift | abs n/a | — | — | — | — | — |
+| other:line_separation | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:linear_zeeman_coefficient | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:m1e2_light_shift_coefficient | 3 | 0 | 0 | No M1/E2 differential lattice coefficient output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:magic_frequency_isotope_difference | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:operational_magic_offset | 1 | 0 | 0 | No finite-depth operational magic frequency for the thermal lattice ensemble | abs n/a | — | — | — | — | — |
+| other:polarizability_ratio | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:quadrupole_polarizability | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:second_order_zeeman_coefficient | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:stark_shift | 4 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:tensor_polarizability | 6 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:transition_dipole_moment | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:tweezer_tensor_light_shift | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:two_photon_resonance_lattice_frequency | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| polarizability | 7 | 3 | 0 |  | abs 0.0141145 10^-39 C m^2/V, 0.856494 a.u., 0.213053 kHz (kV/cm)^-2 | — | — | — | — | — |
+| quantum_defect | 54 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| reduced_e1 | 16 | 6 | 0 |  | rel 0.506870 | 0 | 0 | 0 | 1 | 1 |
+| stark_polarizability | 156 | 74 | 0 |  | abs 43.1778 h MHz/(V/cm)^2 | — | — | — | — | — |
+| transition_frequency | 293 | 185 | 10 |  | abs 3.36970e8 Hz, 1.29164 MHz, 0.000170378 THz | — | — | — | — | — |
+| tuneout_wavelength | 2 | 0 | 0 | Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output | rel n/a | 0 | 0 | 0 | 0 | 0 |
 
 ## Skip reasons
 

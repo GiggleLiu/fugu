@@ -1,8 +1,14 @@
 97 judged: 19 pass, 68 fail, 10 no answer. 0 shown for information. 115 not yet mapped.
 
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+
 ## hyperfine_constant
 
 N = 73, median r = 36.7047, within 1: 8 (11.0%), within 3: 9 (12.3%), within 10: 16 (21.9%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_constant | abs 20.7806 MHz | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -92,6 +98,10 @@ N = 73, median r = 36.7047, within 1: 8 (11.0%), within 3: 9 (12.3%), within 10:
 
 N = 14, median r = 1.34607, within 1: 6 (42.9%), within 3: 10 (71.4%), within 10: 10 (71.4%).
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | abs 5.36877 MHz | — | — | — | — | — |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | fr208.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014 | 27210 MHz | 4.00000 | 27211.9 | 1.87044 | 0.467610 | pass |  |  |
@@ -113,20 +123,20 @@ N = 14, median r = 1.34607, within 1: 6 (42.9%), within 3: 10 (71.4%), within 10
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available |
-| --- | ---: | ---: | ---: | --- |
-| hyperfine_constant | 106 | 81 | 0 | 25 rows |
-| hyperfine_splitting | 5 | 0 | 0 | 5 rows |
-| ionization_energy | 2 | 0 | 0 |  |
-| isotope_shift | 20 | 16 | 0 | 4 rows |
-| level_energy | 79 | 0 | 0 |  |
-| lifetime | 14 | 0 | 0 |  |
-| other:branching_ratio_product_ratio | 1 | 0 | 0 |  |
-| other:fine_structure_splitting | 1 | 0 | 0 |  |
-| other:line_strength_ratio | 1 | 0 | 0 |  |
-| quantum_defect | 10 | 0 | 0 |  |
-| reduced_e1 | 2 | 0 | 0 |  |
-| transition_frequency | 5 | 0 | 0 |  |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_constant | 106 | 81 | 0 | 25 rows | abs 20.7806 MHz | — | — | — | — | — |
+| hyperfine_splitting | 5 | 0 | 0 | 5 rows | abs n/a | — | — | — | — | — |
+| ionization_energy | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| isotope_shift | 20 | 16 | 0 | 4 rows | abs 5.36877 MHz | — | — | — | — | — |
+| level_energy | 79 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| lifetime | 14 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:branching_ratio_product_ratio | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:fine_structure_splitting | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:line_strength_ratio | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| quantum_defect | 10 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| reduced_e1 | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| transition_frequency | 5 | 0 | 0 |  | abs n/a | — | — | — | — | — |
 
 ## Skip reasons
 

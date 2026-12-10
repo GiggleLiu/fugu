@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
+use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -891,15 +892,81 @@ fn display_number(value: Option<f64>) -> String {
     value.map_or_else(|| "n/a".into(), six_significant_digits)
 }
 
+pub fn relative_miss_band(miss: f64) -> usize {
+    match miss {
+        miss if miss < 1e-6 => 0,
+        miss if miss < 1e-4 => 1,
+        miss if miss < 1e-2 => 2,
+        miss if miss <= 1e-1 => 3,
+        _ => 4,
+    }
+}
+
+const MISS_COLUMNS: &str = "Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |";
+const MISS_ALIGNMENT: &str = "---: | ---: | ---: | ---: | ---: | ---: |";
+
+fn sorted_median(values: &[f64]) -> Option<f64> {
+    (!values.is_empty()).then(|| values[(values.len() - 1) / 2].midpoint(values[values.len() / 2]))
+}
+
+fn miss_cells(quantity: &str, scores: &[&Score]) -> String {
+    static ABSOLUTE_QUANTITIES: OnceLock<BTreeMap<String, String>> = OnceLock::new();
+    let absolute = ABSOLUTE_QUANTITIES.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../../tools/ground_truth_miss.json"))
+            .expect("invalid ground-truth miss policy")
+    });
+    let answers = scores
+        .iter()
+        .filter(|score| score.judge)
+        .filter_map(|&score| Some((score, (score.calc? - score.reference).abs())));
+    if absolute.contains_key(quantity) {
+        let mut by_unit = BTreeMap::<&str, Vec<f64>>::new();
+        for (score, miss) in answers {
+            let unit =
+                score.unit.as_deref().filter(|unit| !unit.is_empty()).unwrap_or("dimensionless");
+            by_unit.entry(unit).or_default().push(miss);
+        }
+        let medians: Vec<_> = by_unit
+            .into_iter()
+            .map(|(unit, mut misses)| {
+                misses.sort_unstable_by(f64::total_cmp);
+                format!("{} {}", display_number(sorted_median(&misses)), unit.replace('|', "\\|"))
+            })
+            .collect();
+        let median = if medians.is_empty() { "n/a".into() } else { medians.join(", ") };
+        return format!("abs {median} | — | — | — | — | — |");
+    }
+
+    let mut misses: Vec<_> = answers
+        .filter(|(score, _)| score.reference != 0.0)
+        .map(|(score, miss)| miss / score.reference.abs())
+        .collect();
+    misses.sort_unstable_by(f64::total_cmp);
+    let median = display_number(sorted_median(&misses));
+    let mut bands = [0; 5];
+    for miss in misses {
+        bands[relative_miss_band(miss)] += 1;
+    }
+    let [a, b, c, d, e] = bands;
+    format!("rel {median} | {a} | {b} | {c} | {d} | {e} |")
+}
+
+fn scores_by_quantity<'a>(
+    scores: impl IntoIterator<Item = &'a Score>,
+) -> BTreeMap<&'a str, Vec<&'a Score>> {
+    let mut by_quantity = BTreeMap::<&str, Vec<&Score>>::new();
+    for score in scores {
+        by_quantity.entry(&score.quantity).or_default().push(score);
+    }
+    by_quantity
+}
+
 fn render_distance_summary(report: &mut String, scores: &[&Score]) {
     let mut distances: Vec<_> =
         scores.iter().filter(|score| score.judge).filter_map(|score| score.r).collect();
     distances.sort_unstable_by(f64::total_cmp);
     let n = distances.len();
-    let median = match n {
-        0 => None,
-        _ => Some(distances[(n - 1) / 2].midpoint(distances[n / 2])),
-    };
+    let median = sorted_median(&distances);
     write!(report, "N = {n}, median r = {}", display_number(median)).unwrap();
     for threshold in [1, 3, 10] {
         let count = distances.partition_point(|&r| r <= f64::from(threshold));
@@ -936,6 +1003,11 @@ pub fn render_scorecard(
         pass + fail + no_answer,
         mapping.unreviewed.len(),
     );
+    report.push_str(
+        "\nMedian miss is the absolute error divided by the reference magnitude (rel) for \
+         judged answers with a nonzero reference, or the absolute error in each printed unit (abs) \
+         for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).\n",
+    );
 
     let mut notes = Vec::new();
     for (class, mut scores) in classes {
@@ -947,6 +1019,11 @@ pub fn render_scorecard(
             writeln!(report, "Shown for information because {}.\n", reasons.join(" or ")).unwrap();
         }
         render_distance_summary(&mut report, &scores);
+        writeln!(report, "| Quantity | {MISS_COLUMNS}\n| --- | {MISS_ALIGNMENT}").unwrap();
+        for (quantity, rows) in scores_by_quantity(scores.iter().copied()) {
+            writeln!(report, "| {quantity} | {}", miss_cells(quantity, &rows)).unwrap();
+        }
+        report.push('\n');
         report.push_str(
             "| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |\n\
              | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |\n",
@@ -976,11 +1053,13 @@ pub fn render_scorecard(
         }
     }
 
-    report.push_str(
+    writeln!(
+        report,
         "\n## Coverage\n\n\
-         | Quantity | Measured or derived | Mapped | Skipped | Not available |\n\
-         | --- | ---: | ---: | ---: | --- |\n",
-    );
+         | Quantity | Measured or derived | Mapped | Skipped | Not available | {MISS_COLUMNS}\n\
+         | --- | ---: | ---: | ---: | --- | {MISS_ALIGNMENT}",
+    )
+    .unwrap();
     let mut coverage = BTreeMap::<&str, Vec<&ReferenceRow>>::new();
     for row in &reference.rows {
         let entries = coverage.entry(&row.quantity).or_default();
@@ -989,6 +1068,7 @@ pub fn render_scorecard(
         }
     }
     let mapped_rows = mapping.mapped_rows();
+    let by_quantity = scores_by_quantity(scores);
     for (quantity, rows) in coverage {
         let mapped = rows.iter().filter(|row| mapped_rows.contains(row.id.as_str())).count();
         let skipped = rows.iter().filter(|row| mapping.skip.contains_key(&row.id)).count();
@@ -999,8 +1079,14 @@ pub fn render_scorecard(
             None if count > 1 => format!("{count} rows"),
             None => String::new(),
         };
-        writeln!(report, "| {quantity} | {} | {mapped} | {skipped} | {reason} |", rows.len())
-            .unwrap();
+        let quantity_scores = by_quantity.get(quantity).map_or(&[][..], Vec::as_slice);
+        let miss = miss_cells(quantity, quantity_scores);
+        writeln!(
+            report,
+            "| {quantity} | {} | {mapped} | {skipped} | {reason} | {miss}",
+            rows.len()
+        )
+        .unwrap();
     }
 
     report.push_str("\n## Skip reasons\n\n");

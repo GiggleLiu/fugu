@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two directories of fugu ground-truth snapshots."""
+"""Compare ground-truth snapshots or generate their coverage and accuracy summary."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -7,12 +7,19 @@ from decimal import Decimal
 import json
 from pathlib import Path
 from statistics import median
-import sys
 
-# Permit both direct script invocation and imports by the offline tests.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from tools.ground_truth_map import FREQUENCY_HZ, HZ_PER_MHZ
+ABSOLUTE_QUANTITIES = json.loads(
+    Path(__file__).with_name("ground_truth_miss.json").read_text(encoding="utf-8")
+)
+BAND_HEADERS = ("<1e-6", "1e-6–<1e-4", "1e-4–<1e-2", "1e-2–1e-1", ">1e-1")
+MISS_HEADERS = ("Median miss", *BAND_HEADERS)
+MISS_LEGEND = (
+    "Median miss is the absolute error divided by the reference magnitude (rel) "
+    "for judged answers with a nonzero reference. "
+    "For quantities listed in `tools/ground_truth_miss.json`, it is an absolute miss (abs) "
+    "in each printed unit, including answers with a zero reference. "
+    "The five band columns count relative misses."
+)
 
 
 def load_snapshots(directory):
@@ -57,49 +64,113 @@ def classify(old, new):
     return None
 
 
-def absolute_miss(score):
-    unit = (score["unit"] or "").partition(",")[0]
-    miss = Decimal(score["absolute_miss"])
-    if unit in FREQUENCY_HZ:
-        return "MHz", miss * FREQUENCY_HZ[unit] / HZ_PER_MHZ
-    if score["reference"] != 0:
-        return "%", 100 * miss / abs(score["reference"])
-    return None
+def relative_miss_band(miss):
+    for index, edge in enumerate((1e-6, 1e-4, 1e-2)):
+        if miss < edge:
+            return index
+    return 3 if miss <= 1e-1 else 4
+
+
+def markdown_row(cells, padding=" "):
+    body = f"{padding}|{padding}".join(str(cell).replace("|", r"\|") for cell in cells)
+    return f"|{padding}{body}{padding}|"
+
+
+def median_text(values):
+    return f"{median(values):.6g}" if values else "n/a"
+
+
+def miss_cells(quantity, scores):
+    absolute = quantity in ABSOLUTE_QUANTITIES
+    misses = defaultdict(list)
+    for score in scores:
+        if not score["judge"] or score["calc"] is None:
+            continue
+        reference = float(score["reference"])
+        error = abs(float(score["calc"]) - reference)
+        if absolute:
+            misses[score["unit"] or "dimensionless"].append(error)
+        elif reference != 0:
+            misses[""].append(error / abs(reference))
+
+    if absolute:
+        medians = ", ".join(f"{median_text(values)} {unit}" for unit, values in sorted(misses.items()))
+        return [f"abs {medians or 'n/a'}", *("—" for _ in BAND_HEADERS)]
+
+    relative = misses[""]
+    bands = Counter(map(relative_miss_band, relative))
+    return [f"rel {median_text(relative)}", *(bands[index] for index in range(len(BAND_HEADERS)))]
+
+
+def group_by_quantity(scores):
+    quantities = defaultdict(list)
+    for score in scores:
+        if "quantity" in score:
+            quantities[score["quantity"]].append(score)
+    return quantities
+
+
+def judged_distances(scores):
+    return [float(score["r"]) for score in scores if score["judge"] and score.get("r") is not None]
 
 
 def distance_table(snapshots):
-    quantities = defaultdict(list)
-    for scores in snapshots.values():
-        for score in scores.values():
-            if "quantity" not in score:
-                continue
-            rows = quantities[score["quantity"]]
-            if score["judge"] and score.get("r") is not None:
-                rows.append(score)
-
-    yield "| Quantity | N | Median r | Within 1 | Within 3 | Within 10 | Median absolute miss |"
-    yield "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"
+    quantities = group_by_quantity(score for scores in snapshots.values() for score in scores.values())
+    header = ("Quantity", "N", "Median r", "Within 1", "Within 3", "Within 10", *MISS_HEADERS)
+    yield markdown_row(header)
+    yield markdown_row(["---", *(["---:"] * (len(header) - 1))])
     for quantity, rows in sorted(quantities.items()):
-        distances = [score["r"] for score in rows]
+        distances = judged_distances(rows)
         n = len(distances)
-        middle = f"{float(median(distances)):.6g}" if distances else "n/a"
-        cells = [quantity, str(n), middle]
+        cells = [quantity, n, median_text(distances)]
         for threshold in (1, 3, 10):
             count = sum(r <= threshold for r in distances)
             cells.append(f"{count / n:.1%}" if n >= 10 else str(count))
+        yield markdown_row([*cells, *miss_cells(quantity, rows)])
 
-        misses = defaultdict(list)
-        for score in rows:
-            result = absolute_miss(score)
-            if result is not None:
-                unit, value = result
-                misses[unit].append(value)
-        medians = [
-            f"{float(median(misses[unit])):.6g}{suffix}"
-            for unit, suffix in (("MHz", " MHz"), ("%", "%")) if unit in misses
-        ]
-        cells.append(", ".join(medians) or "n/a")
-        yield "| " + " | ".join(cells) + " |"
+
+def summary_table(measured, scores):
+    groups = group_by_quantity(scores)
+    header = ("Quantity", "Measured with σ", "Mapped", "Judged", "Pass", "Fail", "No answer",
+              "Info only", "Median r", "Share within 3", *MISS_HEADERS)
+    yield markdown_row(header, padding="")
+    yield markdown_row(["---", *(["---:"] * (len(header) - 1))], padding="")
+    for quantity in sorted(measured.keys() | groups.keys()):
+        rows = groups[quantity]
+        statuses = Counter(score["status"] for score in rows)
+        answered = statuses["pass"] + statuses["fail"]
+        share = f"{statuses['pass'] / answered:.1%}" if answered else "n/a"
+        cells = [quantity, measured[quantity], len(rows), answered + statuses["no_answer"],
+                 *(statuses[status] for status in ("pass", "fail", "no_answer", "info")),
+                 median_text(judged_distances(rows)), share, *miss_cells(quantity, rows)]
+        yield markdown_row(cells, padding="")
+
+
+def render_summary(directory, snapshots):
+    manifest = json.loads((directory / "MANIFEST.json").read_text(encoding="utf-8"))
+    measured = {}
+    overall = Counter()
+    for filename in sorted(manifest["files"]):
+        rows = json.loads((directory / filename).read_text(encoding="utf-8"))["rows"]
+        counts = Counter({row["quantity"]: 0 for row in rows})
+        counts.update(row["quantity"] for row in rows
+                      if row["kind"] == "measured" and row["sigma"] is not None)
+        measured[Path(filename).stem] = counts
+        overall.update(counts)
+
+    lines = [
+        "# Ground-truth summary", "",
+        "Generated by `make ground-truth` from the frozen database and the score snapshots.", "",
+        "Measured with σ counts database rows of kind `measured` with a stated uncertainty. "
+        "Mapped counts scores, including separate mappings of the same measurement. "
+        "Judged includes no answers. Share within 3 is the fraction of judged answers that pass.", "",
+        MISS_LEGEND, "", "## Overall", "",
+    ]
+    lines.extend(summary_table(overall, (score for scores in snapshots.values() for score in scores.values())))
+    for element, counts in sorted(measured.items()):
+        lines.extend(["", f"## {element}", ""])
+        lines.extend(summary_table(counts, snapshots.get(element, {}).values()))
+    return "\n".join(lines) + "\n"
 
 
 def table_cell(score, key):
@@ -134,7 +205,7 @@ def render_report(old, new):
     lines.extend(["", "## Distance by quantity", ""])
     lines.extend(distance_table(new))
     lines.append("")
-    lines.append("Counts are shown for N below 10. A percent miss requires a nonzero reference.")
+    lines.append(f"Counts are shown for N below 10. {MISS_LEGEND}")
     header = "| Element | ID | Old status | New status | Old r | New r | Old calc | New calc |"
     separator = "| --- | --- | --- | --- | ---: | ---: | ---: | ---: |"
     for title, rows in sections.items():
@@ -154,11 +225,26 @@ def render_report(old, new):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("old_dir", type=Path)
-    parser.add_argument("new_dir", type=Path)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--write-summary", action="store_true", help="regenerate SUMMARY.md")
+    modes.add_argument("--check-summary", action="store_true", help="check SUMMARY.md for staleness")
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("new_dir", type=Path, nargs="?")
     args = parser.parse_args()
     try:
-        old = load_snapshots(args.old_dir)
+        old = load_snapshots(args.directory)
+        if args.write_summary or args.check_summary:
+            if args.new_dir is not None:
+                parser.error("summary mode takes one directory")
+            path = args.directory / "SUMMARY.md"
+            summary = render_summary(args.directory, old)
+            if args.write_summary:
+                path.write_text(summary, encoding="utf-8")
+            elif not path.exists() or path.read_bytes() != summary.encode("utf-8"):
+                parser.error(f"{path} is stale. Regenerate it with make ground-truth.")
+            return 0
+        if args.new_dir is None:
+            parser.error("comparison mode takes two directories")
         new = load_snapshots(args.new_dir)
     except (OSError, ValueError) as err:
         parser.error(str(err))

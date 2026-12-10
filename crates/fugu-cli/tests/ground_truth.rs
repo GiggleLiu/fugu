@@ -926,6 +926,41 @@ fn scorecard_shows_counts_for_small_classes_and_shares_for_larger_classes() {
         card.contains("N = 1, median r = 11.0000, within 1: 0, within 3: 0, within 10: 0"),
         "{card}"
     );
+    assert!(card.contains("lifetime | rel 0.550000 | 0 | 0 | 0 | 1 | 9 |"), "{card}");
+    assert!(card.contains("lifetime | rel 1.10000 | 0 | 0 | 0 | 0 | 1 |"), "{card}");
+}
+
+#[test]
+fn relative_miss_bands_include_the_stated_edges() {
+    use ground_truth::relative_miss_band;
+
+    for (miss, band) in [
+        (0.0, 0),
+        (0.999e-6, 0),
+        (1e-6, 1),
+        (0.999e-4, 1),
+        (1e-4, 2),
+        (0.999e-2, 2),
+        (1e-2, 3),
+        (1e-1, 3),
+        (0.10001, 4),
+    ] {
+        assert_eq!(relative_miss_band(miss), band, "{miss}");
+    }
+}
+
+#[test]
+fn scorecard_uses_absolute_miss_for_zero_isotope_shifts() {
+    let (mut reference, mapping) = fixtures();
+    reference["rows"][0]["quantity"] = json!("isotope_shift");
+    reference["rows"][0]["value"] = json!(0);
+    reference["rows"][0]["unit"] = json!("MHz");
+    let scores = score_all(&reference, &mapping, &mut |_| {
+        Ok(json!({"tau": 2, "uncertainty": {"tau_unc": 0}}))
+    })
+    .unwrap();
+    let card = render_scorecard(&reference, &mapping, &scores, None);
+    assert!(card.contains("| isotope_shift | abs 2.00000 MHz | — | — | — | — | — |"), "{card}");
 }
 
 #[test]

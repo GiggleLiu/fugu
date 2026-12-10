@@ -1,8 +1,14 @@
 302 judged: 123 pass, 143 fail, 36 no answer. 30 shown for information. 246 not yet mapped.
 
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+
 ## branching_ratio
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| branching_ratio | rel n/a | 0 | 0 | 0 | 0 | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -24,6 +30,10 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 N = 1, median r = 46.2726, within 1: 0, within 3: 0, within 10: 0.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| c6 | rel 0.999997 | 0 | 0 | 0 | 0 | 1 |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | sr.c6.x1sigmag_ground.stein2010_free | 1.527 10^7 cm^-1 A^6 | 0.0330000 | 4.42388e-6 | -1.52700 | 46.2726 | fail |  |  |
@@ -31,6 +41,11 @@ N = 1, median r = 46.2726, within 1: 0, within 3: 0, within 10: 0.
 ## catalog_input
 
 N = 9, median r = 355.708, within 1: 3, within 3: 3, within 10: 4.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ionization_energy | rel 1.19999e-6 | 1 | 1 | 0 | 0 | 0 |
+| transition_frequency | abs 391.096 MHz, 0.000152506 THz | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -49,6 +64,10 @@ N = 9, median r = 355.708, within 1: 3, within 3: 3, within 10: 4.
 
 N = 1, median r = 1231.54, within 1: 0, within 3: 0, within 10: 0.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| polarizability | abs 8.62079 a.u. | — | — | — | — | — |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | pol.clock_differential_static | 247.374 a.u. | 0.00700000 | 238.753 | -8.62079 | 1231.54 | fail | n/a | n/a |
@@ -56,6 +75,10 @@ N = 1, median r = 1231.54, within 1: 0, within 3: 0, within 10: 0.
 ## decay_rate
 
 N = 42, median r = 5.12599, within 1: 2 (4.8%), within 3: 4 (9.5%), within 10: 33 (78.6%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| decay_rate | rel 0.619343 | 0 | 0 | 0 | 2 | 40 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -108,6 +131,10 @@ N = 42, median r = 5.12599, within 1: 2 (4.8%), within 3: 4 (9.5%), within 10: 3
 
 N = 18, median r = 140.660, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 2 (11.1%).
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| lifetime | rel 4.77846 | 0 | 0 | 0 | 0 | 18 |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | sr88.lifetime.5s10p_1p1.grafstrom1983 | 92 ns | 5.00000 | 250.461 | 158.461 | 31.6923 | fail | 1355.56[^1] | 7.14[^1] |
@@ -132,6 +159,10 @@ N = 18, median r = 140.660, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 2
 ## isotope_shift
 
 N = 35, median r = 5.29934, within 1: 5 (14.3%), within 3: 14 (40.0%), within 10: 20 (57.1%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | abs 7.09074 MHz | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -179,6 +210,10 @@ N = 35, median r = 5.29934, within 1: 5 (14.3%), within 3: 14 (40.0%), within 10
 ## level_energy
 
 N = 73, median r = 2.06584, within 1: 3 (4.1%), within 3: 59 (80.8%), within 10: 65 (89.0%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| level_energy | abs 0.00421154 cm^-1 | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -272,6 +307,10 @@ N = 73, median r = 2.06584, within 1: 3 (4.1%), within 3: 59 (80.8%), within 10:
 
 N = 35, median r = 0.220108, within 1: 24 (68.6%), within 3: 25 (71.4%), within 10: 25 (71.4%).
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| other:level_separation | abs 0.0108263 GHz, 142.150 MHz | — | — | — | — | — |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | sr87.level_separation.5s40s_3s1_f11_2-1s0_f9_2.ding2018 | 16.35 GHz | 0.0800000 | 16.2946 | -0.0554474 | 0.693092 | pass |  |  |
@@ -326,6 +365,11 @@ N = 35, median r = 0.220108, within 1: 24 (68.6%), within 3: 25 (71.4%), within 
 
 N = 1, median r = 76.0553, within 1: 0, within 3: 0, within 10: 0.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| branching_ratio | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| decay_rate | rel 0.320909 | 0 | 0 | 0 | 0 | 1 |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | branching.4_1D2-5_3P2 | 0.177 | 0.00400000 | 0.182541 | 0.00554144 | 1.38536 | info | n/a | n/a |
@@ -341,6 +385,10 @@ N = 1, median r = 76.0553, within 1: 0, within 3: 0, within 10: 0.
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| reduced_e1 | rel n/a | 0 | 0 | 0 | 0 | 0 |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | e1.5_1S0-5_1P1 | 5.252 e a0 | 0.00600000 | 5.25557 | 0.00357025 | 0.595042 | info | -246.34 | 88.71 |
@@ -352,6 +400,10 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 ## low_lifetime
 
 N = 5, median r = 2.19442, within 1: 1, within 3: 3, within 10: 4.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| lifetime | rel 0.0202904 | 0 | 0 | 1 | 3 | 1 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -368,6 +420,10 @@ N = 5, median r = 2.19442, within 1: 1, within 3: 3, within 10: 4.
 
 N = 7, median r = 148547, within 1: 0, within 3: 0, within 10: 0.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| transition_frequency | abs 597423 MHz | — | — | — | — | — |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | freq.4_1D2-8_1P1 | 668917515.3 MHz | 25.3200 | 6.68910e8 | -7066.56 | 279.090 | fail | -30516140.87 | -278.16 |
@@ -383,6 +439,11 @@ N = 7, median r = 148547, within 1: 0, within 3: 0, within 10: 0.
 
 N = 4, median r = 6091.82, within 1: 0, within 3: 0, within 10: 0.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| magic_wavelength | abs 0.938690 nm | — | — | — | — | — |
+| other:magic_frequency | rel 6.52715e-6 | 0 | 1 | 0 | 0 | 0 |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | magic.813.ci | 813.427373 nm | 9.60000e-5 | 814.366 | 0.938690 | 9778.02 | fail | n/a | n/a |
@@ -394,6 +455,10 @@ N = 4, median r = 6091.82, within 1: 0, within 3: 0, within 10: 0.
 
 N = 2, median r = 2.44480, within 1: 0, within 3: 2, within 10: 2.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| lifetime | rel 0.00642259 | 0 | 0 | 2 | 0 | 0 |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | sr.lifetime.5s5p_1p1.puljic2025 | 5.216 ns | 0.0143200 | 5.24698 | 0.0309830 | 2.16361 | pass |  |  |
@@ -402,6 +467,10 @@ N = 2, median r = 2.44480, within 1: 0, within 3: 2, within 10: 2.
 ## rydberg_level
 
 N = 14, median r = 3.36769, within 1: 2 (14.3%), within 3: 7 (50.0%), within 10: 9 (64.3%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| level_energy | abs 33.6769 MHz | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -424,6 +493,10 @@ N = 14, median r = 3.36769, within 1: 2 (14.3%), within 3: 7 (50.0%), within 10:
 
 N = 3, median r = 7.35472, within 1: 0, within 3: 0, within 10: 2.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| lifetime | rel 0.310570 | 0 | 0 | 0 | 0 | 3 |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | rydberg_lifetime.19_1D2 | 880 ns | 30.0000 | 8195.01 | 7315.01 | 243.834 | fail | n/a | 239.67 |
@@ -434,6 +507,12 @@ N = 3, median r = 7.35472, within 1: 0, within 3: 0, within 10: 2.
 ## transition_frequency
 
 N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10: 6 (37.5%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| other:transition_energy | rel 3.36074e-7 | 6 | 0 | 0 | 0 | 0 |
+| other:wavenumber_vacuum | rel 3.30560e-7 | 6 | 0 | 0 | 0 | 0 |
+| transition_frequency | abs 0.771574 MHz | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -460,82 +539,82 @@ N = 16, median r = 390.322, within 1: 6 (37.5%), within 3: 6 (37.5%), within 10:
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available |
-| --- | ---: | ---: | ---: | --- |
-| abundance | 1 | 0 | 0 | input data, not a fugu output |
-| branching_ratio | 4 | 4 | 0 |  |
-| c6 | 2 | 1 | 0 |  |
-| decay_rate | 70 | 51 | 12 |  |
-| doppler_temperature | 2 | 0 | 0 | follows from the linewidth |
-| g_factor | 7 | 0 | 0 | fugu prints g_J with no uncertainty; the 88Sr rows here are formula values, and fugu has no differential clock g-factor |
-| hyperfine_constant | 30 | 0 | 0 | 22 rows |
-| hyperfine_splitting | 3 | 0 | 0 | 2 rows |
-| ionization_energy | 3 | 2 | 1 |  |
-| isotope_shift | 44 | 40 | 0 | 1 row |
-| level_energy | 233 | 99 | 0 |  |
-| lifetime | 41 | 32 | 4 |  |
-| linewidth | 8 | 0 | 0 | follows from the lifetime row |
-| magic_wavelength | 11 | 1 | 10 |  |
-| mass | 2 | 0 | 0 | input data, not a fugu output |
-| nuclear_property | 2 | 0 | 0 | input data, not a fugu output |
-| oscillator_strength | 2 | 0 | 0 | follows from the reduced E1 row |
-| other:autoionization_rate_scaled | 8 | 0 | 0 |  |
-| other:autoionization_width_n_exponent | 1 | 0 | 0 |  |
-| other:bbr_dynamic_coefficient | 2 | 0 | 0 |  |
-| other:bbr_static_coefficient | 1 | 0 | 0 | No differential blackbody clock shift coefficient |
-| other:boiling_point | 2 | 0 | 0 |  |
-| other:branching_ratio_lower_bound | 2 | 0 | 0 |  |
-| other:c10 | 2 | 0 | 0 |  |
-| other:c8 | 1 | 0 | 0 |  |
-| other:clock_light_shift_coefficient | 0 | 0 | 0 |  |
-| other:clock_rabi_constant | 0 | 0 | 0 |  |
-| other:core_transition_shift_vs_free_ion | 1 | 0 | 0 | No core-embedded versus free-ion transition shift output |
-| other:decay_rate_times_branching | 1 | 0 | 0 |  |
-| other:density | 1 | 0 | 0 |  |
-| other:diamagnetic_shift_coefficient | 1 | 0 | 0 |  |
-| other:differential_light_shift_per_trap_depth | 2 | 0 | 0 | No differential response for the specified sublevels and tweezer depth |
-| other:dissociation_energy_D0 | 1 | 0 | 0 |  |
-| other:doppler_shift_recoil | 7 | 0 | 0 |  |
-| other:e2m1_polarizability | 1 | 0 | 0 | No E2/M1 differential lattice polarizability output |
-| other:effective_lifetime | 1 | 0 | 0 |  |
-| other:electron_spin_g_factor | 1 | 0 | 0 |  |
-| other:hyperfine_shift | 2 | 0 | 0 |  |
-| other:hyperpolarizability | 1 | 0 | 0 | No lattice hyperpolarizability output |
-| other:hyperpolarizability_shift_coefficient | 2 | 0 | 0 | No two-photon lattice hyperpolarizability output |
-| other:level_separation | 47 | 47 | 0 |  |
-| other:m1e2_shift_coefficient | 1 | 0 | 0 | No M1/E2 clock shift coefficient output |
-| other:magic_angle | 4 | 0 | 0 | No magic lattice polarization angle output |
-| other:magic_frequency | 1 | 1 | 0 |  |
-| other:magic_polarization_angle | 1 | 0 | 0 | No magic tweezer polarization angle output |
-| other:magic_polarization_ellipticity | 1 | 0 | 0 | No magic ellipticity output |
-| other:magic_wavelength_frequency | 10 | 0 | 0 |  |
-| other:melting_point | 2 | 0 | 0 |  |
-| other:molar_heat_capacity | 1 | 0 | 0 |  |
-| other:molar_volume | 1 | 0 | 0 |  |
-| other:orbital_g_factor | 1 | 0 | 0 |  |
-| other:quadratic_zeeman_coefficient | 0 | 0 | 0 |  |
-| other:rabi_frequency | 7 | 0 | 0 |  |
-| other:reduced_m2 | 1 | 0 | 0 | transition supports electric E1 and E2; no magnetic M2 reduced element |
-| other:resonant_cross_section | 2 | 0 | 0 |  |
-| other:singlet_triplet_mixing_coefficient | 0 | 0 | 0 |  |
-| other:specific_heat_capacity | 1 | 0 | 0 |  |
-| other:tensor_lightshift_coefficient | 2 | 0 | 0 | No tensor lattice-shift coefficient per recoil depth for the specified clock transition |
-| other:transition_energy | 7 | 6 | 0 |  |
-| other:tuneout_wavelength_frequency | 1 | 0 | 0 | Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output |
-| other:vapor_pressure | 2 | 0 | 0 |  |
-| other:vector_lightshift_coefficient | 1 | 0 | 0 | No vector lattice-shift coefficient per recoil depth for the specified clock transition |
-| other:wavenumber_vacuum | 7 | 6 | 0 |  |
-| polarizability | 7 | 1 | 1 |  |
-| quantum_defect | 93 | 0 | 0 |  |
-| recoil | 21 | 0 | 0 | kinematic value that follows from mass and frequency |
-| reduced_e1 | 5 | 5 | 0 |  |
-| saturation_intensity | 2 | 0 | 0 | follows from the lifetime row |
-| scattering_length | 24 | 0 | 0 |  |
-| transition_frequency | 89 | 24 | 2 |  |
-| tuneout_wavelength | 4 | 0 | 0 | Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output |
-| wavelength_air | 7 | 0 | 0 | follows from the transition-frequency row |
-| wavelength_vacuum | 7 | 0 | 0 | follows from the transition-frequency row |
-| zeeman_coefficient | 7 | 0 | 0 | same as g_factor |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| abundance | 1 | 0 | 0 | input data, not a fugu output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| branching_ratio | 4 | 4 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| c6 | 2 | 1 | 0 |  | rel 0.999997 | 0 | 0 | 0 | 0 | 1 |
+| decay_rate | 70 | 51 | 12 |  | rel 0.618579 | 0 | 0 | 0 | 2 | 41 |
+| doppler_temperature | 2 | 0 | 0 | follows from the linewidth | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| g_factor | 7 | 0 | 0 | fugu prints g_J with no uncertainty; the 88Sr rows here are formula values, and fugu has no differential clock g-factor | abs n/a | — | — | — | — | — |
+| hyperfine_constant | 30 | 0 | 0 | 22 rows | abs n/a | — | — | — | — | — |
+| hyperfine_splitting | 3 | 0 | 0 | 2 rows | abs n/a | — | — | — | — | — |
+| ionization_energy | 3 | 2 | 1 |  | rel 1.19999e-6 | 1 | 1 | 0 | 0 | 0 |
+| isotope_shift | 44 | 40 | 0 | 1 row | abs 7.09074 MHz | — | — | — | — | — |
+| level_energy | 233 | 99 | 0 |  | abs 33.6769 MHz, 0.00421154 cm^-1 | — | — | — | — | — |
+| lifetime | 41 | 32 | 4 |  | rel 1.81951 | 0 | 0 | 3 | 3 | 22 |
+| linewidth | 8 | 0 | 0 | follows from the lifetime row | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| magic_wavelength | 11 | 1 | 10 |  | abs 0.938690 nm | — | — | — | — | — |
+| mass | 2 | 0 | 0 | input data, not a fugu output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| nuclear_property | 2 | 0 | 0 | input data, not a fugu output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| oscillator_strength | 2 | 0 | 0 | follows from the reduced E1 row | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:autoionization_rate_scaled | 8 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:autoionization_width_n_exponent | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:bbr_dynamic_coefficient | 2 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:bbr_static_coefficient | 1 | 0 | 0 | No differential blackbody clock shift coefficient | abs n/a | — | — | — | — | — |
+| other:boiling_point | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:branching_ratio_lower_bound | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:c10 | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:c8 | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:clock_light_shift_coefficient | 0 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:clock_rabi_constant | 0 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:core_transition_shift_vs_free_ion | 1 | 0 | 0 | No core-embedded versus free-ion transition shift output | abs n/a | — | — | — | — | — |
+| other:decay_rate_times_branching | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:density | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:diamagnetic_shift_coefficient | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:differential_light_shift_per_trap_depth | 2 | 0 | 0 | No differential response for the specified sublevels and tweezer depth | abs n/a | — | — | — | — | — |
+| other:dissociation_energy_D0 | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:doppler_shift_recoil | 7 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:e2m1_polarizability | 1 | 0 | 0 | No E2/M1 differential lattice polarizability output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:effective_lifetime | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:electron_spin_g_factor | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:hyperfine_shift | 2 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:hyperpolarizability | 1 | 0 | 0 | No lattice hyperpolarizability output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:hyperpolarizability_shift_coefficient | 2 | 0 | 0 | No two-photon lattice hyperpolarizability output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:level_separation | 47 | 47 | 0 |  | abs 0.0108263 GHz, 142.150 MHz | — | — | — | — | — |
+| other:m1e2_shift_coefficient | 1 | 0 | 0 | No M1/E2 clock shift coefficient output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:magic_angle | 4 | 0 | 0 | No magic lattice polarization angle output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:magic_frequency | 1 | 1 | 0 |  | rel 6.52715e-6 | 0 | 1 | 0 | 0 | 0 |
+| other:magic_polarization_angle | 1 | 0 | 0 | No magic tweezer polarization angle output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:magic_polarization_ellipticity | 1 | 0 | 0 | No magic ellipticity output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:magic_wavelength_frequency | 10 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:melting_point | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:molar_heat_capacity | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:molar_volume | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:orbital_g_factor | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:quadratic_zeeman_coefficient | 0 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:rabi_frequency | 7 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:reduced_m2 | 1 | 0 | 0 | transition supports electric E1 and E2; no magnetic M2 reduced element | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:resonant_cross_section | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:singlet_triplet_mixing_coefficient | 0 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:specific_heat_capacity | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:tensor_lightshift_coefficient | 2 | 0 | 0 | No tensor lattice-shift coefficient per recoil depth for the specified clock transition | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:transition_energy | 7 | 6 | 0 |  | rel 3.36074e-7 | 6 | 0 | 0 | 0 | 0 |
+| other:tuneout_wavelength_frequency | 1 | 0 | 0 | Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:vapor_pressure | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:vector_lightshift_coefficient | 1 | 0 | 0 | No vector lattice-shift coefficient per recoil depth for the specified clock transition | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:wavenumber_vacuum | 7 | 6 | 0 |  | rel 3.30560e-7 | 6 | 0 | 0 | 0 | 0 |
+| polarizability | 7 | 1 | 1 |  | abs 8.62079 a.u. | — | — | — | — | — |
+| quantum_defect | 93 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| recoil | 21 | 0 | 0 | kinematic value that follows from mass and frequency | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| reduced_e1 | 5 | 5 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| saturation_intensity | 2 | 0 | 0 | follows from the lifetime row | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| scattering_length | 24 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| transition_frequency | 89 | 24 | 2 |  | abs 3728.83 MHz, 0.000152506 THz | — | — | — | — | — |
+| tuneout_wavelength | 4 | 0 | 0 | Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| wavelength_air | 7 | 0 | 0 | follows from the transition-frequency row | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| wavelength_vacuum | 7 | 0 | 0 | follows from the transition-frequency row | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| zeeman_coefficient | 7 | 0 | 0 | same as g_factor | rel n/a | 0 | 0 | 0 | 0 | 0 |
 
 ## Skip reasons
 

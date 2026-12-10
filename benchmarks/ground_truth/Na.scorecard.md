@@ -1,8 +1,14 @@
 138 judged: 37 pass, 88 fail, 13 no answer. 4 shown for information. 110 not yet mapped.
 
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+
 ## hyperfine_constant
 
 N = 36, median r = 11.6111, within 1: 6 (16.7%), within 3: 8 (22.2%), within 10: 16 (44.4%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_constant | abs 1.48291 MHz | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -64,6 +70,10 @@ N = 36, median r = 11.6111, within 1: 6 (16.7%), within 3: 8 (22.2%), within 10:
 
 N = 1, median r = 187.927, within 1: 0, within 3: 0, within 10: 0.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_splitting | abs 2.63097 MHz | — | — | — | — | — |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | na23.hyperfine_splitting.3p1_2f1-3p1_2f2.das2008 | 188.697 MHz | 0.0140000 | 186.066 | -2.63097 | 187.927 | fail |  |  |
@@ -71,6 +81,10 @@ N = 1, median r = 187.927, within 1: 0, within 3: 0, within 10: 0.
 ## lande_g_factor
 
 N = 3, median r = 0.696377, within 1: 2, within 3: 2, within 10: 2.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| g_factor | abs 8.35652e-5 dimensionless | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -81,6 +95,10 @@ N = 3, median r = 0.696377, within 1: 2, within 3: 2, within 10: 2.
 ## level_energy
 
 N = 68, median r = 5.46041, within 1: 13 (19.1%), within 3: 25 (36.8%), within 10: 48 (70.6%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| level_energy | abs 0.0128607 cm^-1 | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -157,6 +175,10 @@ N = 68, median r = 5.46041, within 1: 13 (19.1%), within 3: 25 (36.8%), within 1
 
 N = 3, median r = 4.25861, within 1: 0, within 3: 0, within 10: 2.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| lifetime | rel 0.00548689 | 0 | 0 | 3 | 0 | 0 |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | na23.lifetime.3p1_2.steck | 16.299 ns | 0.0210000 | 16.2096 | -0.0894309 | 4.25861 | fail | -2.81 | -7.18 |
@@ -166,6 +188,10 @@ N = 3, median r = 4.25861, within 1: 0, within 3: 0, within 10: 2.
 ## transition_frequency
 
 N = 14, median r = 14.3836, within 1: 1 (7.1%), within 3: 2 (14.3%), within 10: 3 (21.4%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| transition_frequency | abs 0.0214446 GHz, 3.61673e-5 THz, 0.00122650 cm^-1, 90.9242 kHz | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -186,28 +212,28 @@ N = 14, median r = 14.3836, within 1: 1 (7.1%), within 3: 2 (14.3%), within 10: 
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available |
-| --- | ---: | ---: | ---: | --- |
-| c3 | 0 | 0 | 0 |  |
-| decay_rate | 2 | 0 | 0 |  |
-| g_factor | 4 | 3 | 0 |  |
-| hyperfine_constant | 72 | 53 | 0 | 19 rows |
-| hyperfine_splitting | 3 | 1 | 0 | 2 rows |
-| ionization_energy | 4 | 0 | 0 |  |
-| level_energy | 99 | 68 | 0 |  |
-| lifetime | 29 | 3 | 0 |  |
-| linewidth | 2 | 0 | 0 |  |
-| oscillator_strength | 2 | 0 | 0 |  |
-| other:fine_structure_coefficient | 1 | 0 | 0 |  |
-| other:fine_structure_interval | 17 | 0 | 0 |  |
-| other:polarizability_ratio | 2 | 0 | 0 |  |
-| other:vacuum_wavelength | 2 | 0 | 0 |  |
-| polarizability | 9 | 0 | 0 |  |
-| quantum_defect | 30 | 0 | 0 |  |
-| reduced_e1 | 2 | 0 | 0 |  |
-| scattering_length | 3 | 0 | 0 |  |
-| stark_polarizability | 18 | 0 | 0 |  |
-| transition_frequency | 41 | 14 | 0 |  |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| c3 | 0 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| decay_rate | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| g_factor | 4 | 3 | 0 |  | abs 8.35652e-5 dimensionless | — | — | — | — | — |
+| hyperfine_constant | 72 | 53 | 0 | 19 rows | abs 1.48291 MHz | — | — | — | — | — |
+| hyperfine_splitting | 3 | 1 | 0 | 2 rows | abs 2.63097 MHz | — | — | — | — | — |
+| ionization_energy | 4 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| level_energy | 99 | 68 | 0 |  | abs 0.0128607 cm^-1 | — | — | — | — | — |
+| lifetime | 29 | 3 | 0 |  | rel 0.00548689 | 0 | 0 | 3 | 0 | 0 |
+| linewidth | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| oscillator_strength | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:fine_structure_coefficient | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:fine_structure_interval | 17 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:polarizability_ratio | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:vacuum_wavelength | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| polarizability | 9 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| quantum_defect | 30 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| reduced_e1 | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| scattering_length | 3 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| stark_polarizability | 18 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| transition_frequency | 41 | 14 | 0 |  | abs 0.0214446 GHz, 3.61673e-5 THz, 0.00122650 cm^-1, 90.9242 kHz | — | — | — | — | — |
 
 ## Skip reasons
 

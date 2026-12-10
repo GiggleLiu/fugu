@@ -135,36 +135,89 @@ class GroundTruthReportTest(unittest.TestCase):
         self.assert_report(proc)
         self.assertNotIn("example.mapping", proc.stdout)
 
-    def test_distance_table_combines_elements_and_converts_absolute_misses(self):
+    def test_relative_miss_band_edges(self):
+        from tools.ground_truth_report import relative_miss_band
+
+        for miss, band in [
+            (0, 0), (0.999e-6, 0), (1e-6, 1), (0.999e-4, 1), (1e-4, 2),
+            (0.999e-2, 2), (1e-2, 3), (1e-1, 3), (0.10001, 4),
+        ]:
+            with self.subTest(miss=miss):
+                self.assertEqual(relative_miss_band(miss), band)
+
+    def test_distance_table_combines_elements_and_uses_quantity_miss_policy(self):
         rows = {
             "Sr": [
-                score("pass", r=1, miss=2, quantity="transition_frequency", unit="MHz"),
+                score("pass", r=1, calc=12, quantity="isotope_shift", unit="MHz"),
                 score("pass", id="wave.a", r=2, miss=1, quantity="magic_wavelength",
-                      unit="nm", reference=100),
+                      unit="nm", reference=100, calc=101),
                 score("fail", id="wave.b", r=4, miss=2, quantity="magic_wavelength",
-                      unit="MHz, offset from 400000 MHz"),
-                score("pass", id="tau.a", r=1, miss=2),
+                      unit="MHz, offset from 400000 MHz", calc=12),
+                score("pass", id="tau.a", r=1, calc=12),
             ],
             "Yb": [
-                score("pass", r=3, miss=4000, quantity="transition_frequency", unit="kHz"),
-                score("fail", id="tau.b", r=10, miss=4, reference=-10),
-                score("fail", id="tau.zero", r=13, miss=5, reference=0),
-                score("info", id="tau.info", r=10, miss=9000),
+                score("pass", r=3, calc=4000, reference=0, quantity="isotope_shift", unit="kHz"),
+                score("fail", id="tau.b", r=10, calc=-6, reference=-10),
+                score("fail", id="tau.zero", r=13, calc=5, reference=0),
+                score("info", id="tau.info", r=10, calc=9000),
                 score("no_answer", id="tau.missing", calc=None),
             ],
         }
         sections = self.assert_report(run_report(rows, rows))
         table = sections["Distance by quantity"]
-        self.assertIn("| transition_frequency | 2 | 2 | 1 | 2 | 2 | 3 MHz |", table)
-        self.assertIn("| magic_wavelength | 2 | 3 | 0 | 1 | 2 | 2 MHz, 1% |", table)
-        self.assertIn("| lifetime | 3 | 10 | 1 | 1 | 2 | 30% |", table)
+        self.assertIn("| isotope_shift | 2 | 2 | 1 | 2 | 2 | abs 2 MHz, 4000 kHz | — | — | — | — | — |", table)
+        self.assertIn("| magic_wavelength | 2 | 3 | 0 | 1 | 2 | abs 2 MHz, offset from 400000 MHz, 1 nm |", table)
+        self.assertIn("| lifetime | 3 | 10 | 1 | 1 | 2 | rel 0.3 | 0 | 0 | 0 | 0 | 2 |", table)
 
     def test_distance_table_prints_shares_at_ten_rows(self):
         rows = {"Sr": [
             score("pass" if r <= 3 else "fail", id=str(r), r=r) for r in range(1, 11)
         ]}
         table = self.assert_report(run_report(rows, rows))["Distance by quantity"]
-        self.assertIn("| lifetime | 10 | 5.5 | 10.0% | 30.0% | 100.0% | 4% |", table)
+        self.assertIn("| lifetime | 10 | 5.5 | 10.0% | 30.0% | 100.0% | rel 0.04 | 0 | 0 | 0 | 10 | 0 |", table)
+
+    def test_summary_is_reproducible_and_check_rejects_a_stale_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            elements = ("Sr", "Ca")
+            files = {f"{element}.json": {} for element in elements}
+            (directory / "MANIFEST.json").write_text(json.dumps({"files": files}))
+            for element in elements:
+                references = [
+                    {"quantity": "lifetime", "kind": "measured", "sigma": 1},
+                    {"quantity": "lifetime", "kind": "measured", "sigma": None},
+                    {"quantity": "lifetime", "kind": "derived", "sigma": 1},
+                    {"quantity": "isotope_shift", "kind": "measured", "sigma": 1},
+                ]
+                (directory / f"{element}.json").write_text(json.dumps({"rows": references}))
+                if element == "Sr":
+                    scores = [score("pass"), score("no_answer", id="missing", calc=None),
+                              score("info", id="info")]
+                    snapshot = directory / f"{element}.scores.json"
+                    snapshot.write_text(
+                        json.dumps({"element": element, "scores": scores}),
+                    )
+
+            def run(flag):
+                return subprocess.run(
+                    [sys.executable, str(REPORT), flag, str(directory)],
+                    cwd=ROOT, capture_output=True, text=True,
+                )
+
+            generated = run("--write-summary")
+            self.assertEqual(generated.returncode, 0, generated.stderr)
+            path = directory / "SUMMARY.md"
+            first = path.read_bytes()
+            self.assertIn(b"|lifetime|2|3|2|1|0|1|1|0.4|100.0%|rel 0.04|0|0|0|1|0|", first)
+            self.assertIn(b"|isotope_shift|2|0|0|0|0|0|0|n/a|n/a|abs n/a|", first)
+            self.assertLess(first.index(b"## Ca"), first.index(b"## Sr"))
+            snapshot.write_text(json.dumps({"element": "Sr", "scores": list(reversed(scores))}))
+            self.assertEqual(run("--write-summary").returncode, 0)
+            self.assertEqual(path.read_bytes(), first)
+            self.assertEqual(run("--check-summary").returncode, 0)
+            path.write_bytes(first + b"stale\n")
+            self.assertNotEqual(run("--check-summary").returncode, 0)
+            self.assertEqual(path.read_bytes(), first + b"stale\n")
 
     def test_new_element_is_listed(self):
         proc = run_report({"Sr": [score("pass")]}, {"Sr": [score("pass")], "Yb": [score("pass")]})

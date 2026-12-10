@@ -1,8 +1,14 @@
 18 judged: 9 pass, 9 fail, 0 no answer. 10 shown for information. 9 not yet mapped.
 
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+
 ## hyperfine_constant
 
 N = 8, median r = 24370.6, within 1: 1, within 3: 1, within 10: 1.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_constant | abs 1.50354e6 Hz, 1.50354 MHz | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -19,6 +25,10 @@ N = 8, median r = 24370.6, within 1: 1, within 3: 1, within 10: 1.
 
 N = 8, median r = 0.994710, within 1: 4, within 3: 8, within 10: 8.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | abs 1.06846 MHz | — | — | — | — | — |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | be10+.isotope_shift.d1.be9.krieger2016 | 17323.57 MHz | 0.840000 | 17326.1 | 2.50221 | 2.97883 | pass |  |  |
@@ -33,6 +43,10 @@ N = 8, median r = 0.994710, within 1: 4, within 3: 8, within 10: 8.
 ## transition_frequency
 
 N = 2, median r = 54.8171, within 1: 0, within 3: 0, within 10: 0.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| transition_frequency | abs 100.059 MHz | — | — | — | — | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -51,14 +65,14 @@ N = 2, median r = 54.8171, within 1: 0, within 3: 0, within 10: 0.
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available |
-| --- | ---: | ---: | ---: | --- |
-| g_factor | 1 | 0 | 0 |  |
-| hyperfine_constant | 10 | 8 | 0 | 1 row |
-| isotope_shift | 8 | 8 | 0 |  |
-| other:g_factor_ratio | 1 | 0 | 0 |  |
-| other:hyperfine_diamagnetic_coefficient | 1 | 0 | 0 |  |
-| transition_frequency | 20 | 12 | 0 |  |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| g_factor | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| hyperfine_constant | 10 | 8 | 0 | 1 row | abs 1.50354e6 Hz, 1.50354 MHz | — | — | — | — | — |
+| isotope_shift | 8 | 8 | 0 |  | abs 1.06846 MHz | — | — | — | — | — |
+| other:g_factor_ratio | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:hyperfine_diamagnetic_coefficient | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| transition_frequency | 20 | 12 | 0 |  | abs 100.059 MHz | — | — | — | — | — |
 
 ## Skip reasons
 

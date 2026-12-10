@@ -1,8 +1,14 @@
 45 judged: 23 pass, 22 fail, 0 no answer. 6 shown for information. 62 not yet mapped.
 
+Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference, or the absolute error in each printed unit (abs) for quantities listed in [the miss policy](../../tools/ground_truth_miss.json).
+
 ## branching_ratio
 
 N = 13, median r = 2.54835, within 1: 4 (30.8%), within 3: 8 (61.5%), within 10: 10 (76.9%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| branching_ratio | rel 0.0104843 | 0 | 1 | 4 | 7 | 1 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -28,6 +34,10 @@ N = 13, median r = 2.54835, within 1: 4 (30.8%), within 3: 8 (61.5%), within 10:
 
 N = 15, median r = 3564.90, within 1: 0 (0.0%), within 3: 1 (6.7%), within 10: 1 (6.7%).
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_constant | abs 3.92122e7 Hz, 19.2278 MHz | — | — | — | — | — |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | ba135+.hyperfine_constant.5d_3_2.a.via_hucul2017 | 169.5892 MHz | 0.000900000 | 153.269 | -16.3204 | 18133.8 | fail |  |  |
@@ -50,6 +60,10 @@ N = 15, median r = 3564.90, within 1: 0 (0.0%), within 3: 1 (6.7%), within 10: 1
 
 N = 10, median r = 0.321266, within 1: 8 (80.0%), within 3: 8 (80.0%), within 10: 9 (90.0%).
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| isotope_shift | abs 0.257575 MHz | — | — | — | — | — |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | ba130+.isotope_shift.6s_1_2-6p_1_2.via_hucul2017 | 355.3 MHz | 4.40000 | 355.058 | -0.242231 | 0.0550526 | pass |  |  |
@@ -67,6 +81,10 @@ N = 10, median r = 0.321266, within 1: 8 (80.0%), within 3: 8 (80.0%), within 10
 
 N = 4, median r = 1.03326, within 1: 1, within 3: 4, within 10: 4.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| lifetime | rel 0.00878736 | 0 | 0 | 3 | 1 | 0 |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | ba+.lifetime.6p_1_2.kuske1978.via_demunshi2015 | 7.92 ns | 0.0800000 | 7.83538 | -0.0846160 | 1.05770 | pass |  |  |
@@ -78,6 +96,10 @@ N = 4, median r = 1.03326, within 1: 1, within 3: 4, within 10: 4.
 
 N = 3, median r = 1.79595, within 1: 1, within 3: 2, within 10: 3.
 
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| reduced_e1 | rel 0.00482262 | 0 | 0 | 2 | 1 | 0 |
+
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | ba138+.reduced_e1.5d_3_2-6p_3_2.dutta2016 | 1.3517 a.u. | 0.00770000 | 1.33787 | -0.0138288 | 1.79595 | pass | n/a | n/a |
@@ -88,25 +110,25 @@ N = 3, median r = 1.79595, within 1: 1, within 3: 2, within 10: 3.
 
 ## Coverage
 
-| Quantity | Measured or derived | Mapped | Skipped | Not available |
-| --- | ---: | ---: | ---: | --- |
-| branching_ratio | 21 | 17 | 0 |  |
-| decay_rate | 16 | 0 | 0 |  |
-| g_factor | 2 | 0 | 0 |  |
-| hyperfine_constant | 32 | 15 | 0 | 8 rows |
-| hyperfine_splitting | 6 | 0 | 0 | 3 rows |
-| isotope_shift | 15 | 10 | 0 |  |
-| lifetime | 23 | 4 | 0 |  |
-| linewidth | 1 | 0 | 0 |  |
-| magic_wavelength | 1 | 0 | 0 |  |
-| other:bbr_shift | 1 | 0 | 0 |  |
-| other:branching_combination | 2 | 0 | 0 |  |
-| other:g_factor_ratio | 1 | 0 | 0 |  |
-| other:light_shift_ratio | 2 | 0 | 0 |  |
-| other:matrix_element_ratio | 5 | 0 | 0 |  |
-| polarizability | 2 | 0 | 0 |  |
-| reduced_e1 | 17 | 5 | 0 |  |
-| transition_frequency | 3 | 0 | 0 |  |
+| Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| branching_ratio | 21 | 17 | 0 |  | rel 0.0104843 | 0 | 1 | 4 | 7 | 1 |
+| decay_rate | 16 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| g_factor | 2 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| hyperfine_constant | 32 | 15 | 0 | 8 rows | abs 3.92122e7 Hz, 19.2278 MHz | — | — | — | — | — |
+| hyperfine_splitting | 6 | 0 | 0 | 3 rows | abs n/a | — | — | — | — | — |
+| isotope_shift | 15 | 10 | 0 |  | abs 0.257575 MHz | — | — | — | — | — |
+| lifetime | 23 | 4 | 0 |  | rel 0.00878736 | 0 | 0 | 3 | 1 | 0 |
+| linewidth | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| magic_wavelength | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:bbr_shift | 1 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| other:branching_combination | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:g_factor_ratio | 1 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:light_shift_ratio | 2 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| other:matrix_element_ratio | 5 | 0 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 |
+| polarizability | 2 | 0 | 0 |  | abs n/a | — | — | — | — | — |
+| reduced_e1 | 17 | 5 | 0 |  | rel 0.00482262 | 0 | 0 | 2 | 1 | 0 |
+| transition_frequency | 3 | 0 | 0 |  | abs n/a | — | — | — | — | — |
 
 ## Skip reasons
 
