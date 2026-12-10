@@ -139,7 +139,10 @@ def states(row, atom, count):
 
 
 def output(cmd, value, sigma=None):
-    return {"cmd": cmd, "value": value, "sigma": sigma}
+    result = {"cmd": cmd, "value": value}
+    if sigma is not None:
+        result["sigma"] = sigma
+    return result
 
 
 def mapping(cls, out, scale=UNCHANGED, **fields):
@@ -687,7 +690,7 @@ def unavailable(quantity, atoms):
 
 
 def can_judge(row):
-    return row["sigma"] is not None and (
+    return (row["sigma"] or 0) > 0 and (
         row["kind"] == "measured" or row["kind"] == "derived" and row["theory_input"] is False
     )
 
@@ -728,14 +731,15 @@ def batch_levels(mappings, atoms):
         for n, out in requests:
             out["cmd"] = cmd
             out["value"] = f"[n={n}].{out['value']}"
-            if out["sigma"]:
+            if out.get("sigma") is not None:
                 out["sigma"] = f"[n={n}].{out['sigma']}"
 
 
 def build(database, existing, atoms, cannot_judge):
     generated = []
-    # The explicit require_sigma marker identifies generated entries on subsequent runs.
-    handwritten = [entry for entry in existing.get("mappings", []) if not entry.get("require_sigma")]
+    # Older mappings used require_sigma to identify generated entries.
+    handwritten = [entry for entry in existing.get("mappings", [])
+                   if not entry.get("generated", entry.get("require_sigma", False))]
     skip = existing.get("skip", {})
     covered = {e["row"] for e in handwritten} | skip.keys()
     pending = defaultdict(list)
@@ -782,7 +786,7 @@ def build(database, existing, atoms, cannot_judge):
             else:
                 row_id = row["id"]
                 mapping = {"id": row_id, "row": row_id, **entry, "judge": row_id not in cannot_judge,
-                           "require_sigma": True}
+                           "generated": True}
                 if not mapping["judge"]:
                     mapping["why_not_judge"] = "disputed measurement, see known_disagreements.json"
                 generated.append(mapping)

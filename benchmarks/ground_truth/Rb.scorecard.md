@@ -1,103 +1,113 @@
-74 judged: 27 pass, 2 fail, 45 no answer. 0 shown for information. 355 not yet mapped.
+74 judged: 62 pass, 12 fail, 0 no answer. 0 shown for information. 355 not yet mapped.
 
 ## effective_lifetime
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| rb85.lifetime.28s1_2.branden2010 | 15.2 +- 0.7 us | 12.6515 ± none µs | -16.7661% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.29d5_2.branden2010 | 13.5 +- 0.7 us | 15.7076 ± none µs | 16.3524% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.29s1_2.branden2010 | 14.9 +- 0.8 us | 14.0047 ± none µs | -6.00906% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.30d5_2.branden2010 | 15.8 +- 0.5 us | 17.2067 ± none µs | 8.90321% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.30s1_2.branden2010 | 18.9 +- 0.8 us | 15.4379 ± none µs | -18.3180% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.31d5_2.branden2010 | 19.5 +- 1.5 us | 18.7862 ± none µs | -3.66039% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.31s1_2.branden2010 | 17.9 +- 0.8 us | 16.9522 ± none µs | -5.29471% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.32d5_2.branden2010 | 19.9 +- 1.2 us | 20.4470 ± none µs | 2.74891% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.32s1_2.branden2010 | 18.1 +- 0.5 us | 18.5486 ± none µs | 2.47836% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.33d5_2.branden2010 | 20.5 +- 2.3 us | 22.1900 ± none µs | 8.24389% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.33s1_2.branden2010 | 20.1 +- 0.8 us | 20.2277 ± none µs | 0.635545% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.34d5_2.branden2010 | 24.1 +- 0.6 us | 24.0159 ± none µs | -0.348861% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.34p3_2.branden2010 | 33.2 +- 1.4 us | 34.6182 ± none µs | 4.27177% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.34s1_2.branden2010 | 23.8 +- 1.7 us | 21.9905 ± none µs | -7.60283% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.35d5_2.branden2010 | 25.4 +- 1.8 us | 25.9256 ± none µs | 2.06924% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.35p3_2.branden2010 | 33.7 +- 1.5 us | 37.1908 ± none µs | 10.3585% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.35s1_2.branden2010 | 24.4 +- 1.0 us | 23.8377 ± none µs | -2.30462% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.36d5_2.branden2010 | 28.6 +- 1.6 us | 27.9197 ± none µs | -2.37861% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.36p3_2.branden2010 | 39.8 +- 1.3 us | 39.8606 ± none µs | 0.152245% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.36s1_2.branden2010 | 25.7 +- 1.4 us | 25.7699 ± none µs | 0.271933% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.37d5_2.branden2010 | 31.5 +- 0.8 us | 29.9990 ± none µs | -4.76507% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.37p3_2.branden2010 | 43.5 +- 1.9 us | 42.6277 ± none µs | -2.00530% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.37s1_2.branden2010 | 26.8 +- 1.0 us | 27.7878 ± none µs | 3.68596% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.38d5_2.branden2010 | 32.3 +- 1.2 us | 32.1641 ± none µs | -0.420663% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.38p3_2.branden2010 | 45.1 +- 2.0 us | 45.4923 ± none µs | 0.869790% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.38s1_2.branden2010 | 28.6 +- 1.1 us | 29.8922 ± none µs | 4.51801% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.39d5_2.branden2010 | 36.4 +- 1.4 us | 34.4157 ± none µs | -5.45136% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.39p3_2.branden2010 | 45.9 +- 1.3 us | 48.4545 ± none µs | 5.56530% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.39s1_2.branden2010 | 34.3 +- 1.5 us | 32.0834 ± none µs | -6.46232% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.40d5_2.branden2010 | 35.0 +- 1.0 us | 36.7543 ± none µs | 5.01242% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.40p3_2.branden2010 | 52.6 +- 1.3 us | 51.5144 ± none µs | -2.06388% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.40s1_2.branden2010 | 34.2 +- 0.9 us | 34.3622 ± none µs | 0.474327% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.41d5_2.branden2010 | 36.9 +- 1.8 us | 39.1806 ± none µs | 6.18054% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.41p3_2.branden2010 | 58.7 +- 3.0 us | 54.6722 ± none µs | -6.86171% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.41s1_2.branden2010 | 38.1 +- 2.1 us | 36.7291 ± none µs | -3.59823% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.42d5_2.branden2010 | 38.7 +- 2.4 us | 41.6951 ± none µs | 7.73919% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.42p3_2.branden2010 | 60.3 +- 1.7 us | 57.9279 ± none µs | -3.93382% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.42s1_2.branden2010 | 40.9 +- 1.2 us | 39.1845 ± none µs | -4.19440% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.43d5_2.branden2010 | 38.9 +- 3.0 us | 44.2982 ± none µs | 13.8771% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.43p3_2.branden2010 | 60.2 +- 2.8 us | 61.2817 ± none µs | 1.79684% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.43s1_2.branden2010 | 40.1 +- 1.6 us | 41.7290 ± none µs | 4.06224% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.44d5_2.branden2010 | 42.0 +- 3.2 us | 46.9905 ± none µs | 11.8822% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.44p3_2.branden2010 | 64.2 +- 2.6 us | 64.7336 ± none µs | 0.831212% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.44s1_2.branden2010 | 47.0 +- 1.7 us | 44.3629 ± none µs | -5.61079% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| rb85.lifetime.45s1_2.branden2010 | 50.8 +- 2.4 us | 47.0868 ± none µs | -7.30937% | n/a | fugu CLI model | no_answer | n/a | n/a |
+N = 45, median r = 1.06440, within 1: 20 (44.4%), within 3: 42 (93.3%), within 10: 45 (100.0%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| rb85.lifetime.28s1_2.branden2010 | 15.2 µs | 0.700000 | 12.6515 | -2.54845 | 3.64065 | fail | -3.61[^1] | -3.46[^1] |
+| rb85.lifetime.29d5_2.branden2010 | 13.5 µs | 0.700000 | 15.7076 | 2.20758 | 3.15368 | fail | 4.08[^2] | 3.25[^1] |
+| rb85.lifetime.29s1_2.branden2010 | 14.9 µs | 0.800000 | 14.0047 | -0.895350 | 1.11919 | pass | -1.09[^1] | -0.94[^1] |
+| rb85.lifetime.30d5_2.branden2010 | 15.8 µs | 0.500000 | 17.2067 | 1.40671 | 2.81342 | pass | 4.24[^2] | 2.98[^1] |
+| rb85.lifetime.30s1_2.branden2010 | 18.9 µs | 0.800000 | 15.4379 | -3.46210 | 4.32762 | fail | -4.29[^1] | -4.13[^1] |
+| rb85.lifetime.31d5_2.branden2010 | 19.5 µs | 1.50000 | 18.7862 | -0.713777 | 0.475851 | pass | 0.04[^2] | -0.41[^1] |
+| rb85.lifetime.31s1_2.branden2010 | 17.9 µs | 0.800000 | 16.9522 | -0.947753 | 1.18469 | pass | -1.14[^1] | -0.97[^1] |
+| rb85.lifetime.32d5_2.branden2010 | 19.9 µs | 1.20000 | 20.4470 | 0.547033 | 0.455861 | pass | 1.16[^2] | 0.55[^1] |
+| rb85.lifetime.32s1_2.branden2010 | 18.1 µs | 0.500000 | 18.5486 | 0.448582 | 0.897165 | pass | 0.98[^1] | 1.28[^1] |
+| rb85.lifetime.33d5_2.branden2010 | 20.5 µs | 2.30000 | 22.1900 | 1.69000 | 0.734781 | pass | 1.13[^2] | 0.79[^1] |
+| rb85.lifetime.33s1_2.branden2010 | 20.1 µs | 0.800000 | 20.2277 | 0.127745 | 0.159681 | pass | 0.22[^2] | 0.42[^1] |
+| rb85.lifetime.34d5_2.branden2010 | 24.1 µs | 0.600000 | 24.0159 | -0.0840755 | 0.140126 | pass | 1.50[^2] | 0.12[^1] |
+| rb85.lifetime.34p3_2.branden2010 | 33.2 µs | 1.40000 | 34.6182 | 1.41823 | 1.01302 | pass | 0.80[^2] | 1.18[^1] |
+| rb85.lifetime.34s1_2.branden2010 | 23.8 µs | 1.70000 | 21.9905 | -1.80947 | 1.06440 | pass | -1.03[^2] | -0.93[^1] |
+| rb85.lifetime.35d5_2.branden2010 | 25.4 µs | 1.80000 | 25.9256 | 0.525586 | 0.291992 | pass | 0.88[^2] | 0.39[^1] |
+| rb85.lifetime.35p3_2.branden2010 | 33.7 µs | 1.50000 | 37.1908 | 3.49082 | 2.32722 | pass | 2.13[^2] | 2.51[^1] |
+| rb85.lifetime.35s1_2.branden2010 | 24.4 µs | 1.00000 | 23.8377 | -0.562327 | 0.562327 | pass | -0.50[^2] | -0.31[^1] |
+| rb85.lifetime.36d5_2.branden2010 | 28.6 µs | 1.60000 | 27.9197 | -0.680283 | 0.425177 | pass | 0.29[^2] | -0.29[^1] |
+| rb85.lifetime.36p3_2.branden2010 | 39.8 µs | 1.30000 | 39.8606 | 0.0605935 | 0.0466104 | pass | -0.18[^2] | 0.28[^1] |
+| rb85.lifetime.36s1_2.branden2010 | 25.7 µs | 1.40000 | 25.7699 | 0.0698867 | 0.0499191 | pass | 0.10[^2] | 0.24[^1] |
+| rb85.lifetime.37d5_2.branden2010 | 31.5 µs | 0.800000 | 29.9990 | -1.50100 | 1.87624 | pass | -0.35[^2] | -1.58[^1] |
+| rb85.lifetime.37p3_2.branden2010 | 43.5 µs | 1.90000 | 42.6277 | -0.872305 | 0.459108 | pass | -0.61[^2] | -0.28[^1] |
+| rb85.lifetime.37s1_2.branden2010 | 26.8 µs | 1.00000 | 27.7878 | 0.987838 | 0.987838 | pass | 1.07[^2] | 1.28[^1] |
+| rb85.lifetime.38d5_2.branden2010 | 32.3 µs | 1.20000 | 32.1641 | -0.135874 | 0.113228 | pass | 0.98[^2] | 0.11[^1] |
+| rb85.lifetime.38p3_2.branden2010 | 45.1 µs | 2.00000 | 45.4923 | 0.392275 | 0.196138 | pass | 0.05[^2] | 0.38[^1] |
+| rb85.lifetime.38s1_2.branden2010 | 28.6 µs | 1.10000 | 29.8922 | 1.29215 | 1.17468 | pass | 1.26[^2] | 1.47[^1] |
+| rb85.lifetime.39d5_2.branden2010 | 36.4 µs | 1.40000 | 34.4157 | -1.98429 | 1.41735 | pass | -0.42[^2] | -1.20[^1] |
+| rb85.lifetime.39p3_2.branden2010 | 45.9 µs | 1.30000 | 48.4545 | 2.55447 | 1.96498 | pass | 1.75[^2] | 2.27[^1] |
+| rb85.lifetime.39s1_2.branden2010 | 34.3 µs | 1.50000 | 32.0834 | -2.21657 | 1.47772 | pass | -1.41[^2] | -1.25[^1] |
+| rb85.lifetime.40d5_2.branden2010 | 35 µs | 1.00000 | 36.7543 | 1.75435 | 1.75435 | pass | 3.24[^2] | 2.09[^1] |
+| rb85.lifetime.40p3_2.branden2010 | 52.6 µs | 1.30000 | 51.5144 | -1.08560 | 0.835077 | pass | -1.05[^2] | -0.50[^1] |
+| rb85.lifetime.40s1_2.branden2010 | 34.2 µs | 0.900000 | 34.3622 | 0.162220 | 0.180244 | pass | 0.32[^2] | 0.60[^1] |
+| rb85.lifetime.41d5_2.branden2010 | 36.9 µs | 1.80000 | 39.1806 | 2.28062 | 1.26701 | pass | 2.15[^2] | 1.47[^1] |
+| rb85.lifetime.41p3_2.branden2010 | 58.7 µs | 3.00000 | 54.6722 | -4.02783 | 1.34261 | pass | -1.43[^2] | -1.18[^1] |
+| rb85.lifetime.41s1_2.branden2010 | 38.1 µs | 2.10000 | 36.7291 | -1.37093 | 0.652822 | pass | -0.59[^2] | -0.46[^1] |
+| rb85.lifetime.42d5_2.branden2010 | 38.7 µs | 2.40000 | 41.6951 | 2.99506 | 1.24794 | pass | 1.95[^2] | 1.42[^1] |
+| rb85.lifetime.42p3_2.branden2010 | 60.3 µs | 1.70000 | 57.9279 | -2.37209 | 1.39535 | pass | -1.55[^2] | -1.09[^1] |
+| rb85.lifetime.42s1_2.branden2010 | 40.9 µs | 1.20000 | 39.1845 | -1.71551 | 1.42959 | pass | -1.31[^2] | -1.07[^1] |
+| rb85.lifetime.43d5_2.branden2010 | 38.9 µs | 3.00000 | 44.2982 | 5.39818 | 1.79939 | pass | 2.39[^2] | 1.95[^1] |
+| rb85.lifetime.43p3_2.branden2010 | 60.2 µs | 2.80000 | 61.2817 | 1.08170 | 0.386320 | pass | 0.30[^2] | 0.59[^1] |
+| rb85.lifetime.43s1_2.branden2010 | 40.1 µs | 1.60000 | 41.7290 | 1.62896 | 1.01810 | pass | 1.12[^2] | 1.31[^1] |
+| rb85.lifetime.44d5_2.branden2010 | 42 µs | 3.20000 | 46.9905 | 4.99052 | 1.55954 | pass | 2.15[^2] | 1.71[^1] |
+| rb85.lifetime.44p3_2.branden2010 | 64.2 µs | 2.60000 | 64.7336 | 0.533638 | 0.205246 | pass | 0.11[^2] | 0.44[^1] |
+| rb85.lifetime.44s1_2.branden2010 | 47 µs | 1.70000 | 44.3629 | -2.63707 | 1.55122 | pass | -1.45[^2] | -1.26[^1] |
+| rb85.lifetime.45s1_2.branden2010 | 50.8 µs | 2.40000 | 47.0868 | -3.71316 | 1.54715 | pass | -1.47[^2] | -1.33[^1] |
 
 ## forster_defect
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| rb85.forster_defect.41d5_2x2-43p3_2+39f7_2.gomes2024 | 202 +- 2 MHz | 199.085 ± 3.00000 MHz | -1.44321% | -0.808557 | fugu CLI model | pass | -1.46 | -1.22 |
-| rb85.forster_defect.42d5_2x2-44p3_2+40f7_2.gomes2024 | 98 +- 2 MHz | 94.6519 ± 3.00000 MHz | -3.41646% | -0.928605 | fugu CLI model | pass | -1.68 | -1.45 |
-| rb85.forster_defect.43d5_2x2-45p3_2+41f7_2.gomes2024 | 11 +- 2 MHz | 8.33801 ± 3.00000 MHz | -24.1999% | -0.738303 | fugu CLI model | pass | -1.33 | -1.12 |
-| rb85.forster_defect.44d5_2x2-46p3_2+42f7_2.gomes2024 | 58 +- 2 MHz | 62.8718 ± 3.00000 MHz | 8.39964% | 1.35119 | fugu CLI model | pass | 2.44 | 2.23 |
-| rb85.forster_defect.45d5_2x2-47p3_2+43f7_2.gomes2024 | 117 +- 2 MHz | 121.463 ± 3.00000 MHz | 3.81449% | 1.23780 | fugu CLI model | pass | 2.23 | 2.04 |
-| rb85.forster_defect.46d5_2x2-48p3_2+44f7_2.gomes2024 | 168 +- 2 MHz | 169.491 ± 3.00000 MHz | 0.887718% | 0.413631 | fugu CLI model | pass | 0.75 | 0.56 |
+N = 6, median r = 1.56586, within 1: 1, within 3: 6, within 10: 6.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| rb85.forster_defect.41d5_2x2-43p3_2+39f7_2.gomes2024 | 202 MHz | 2.00000 | 199.085 | -2.91529 | 1.45765 | pass | -1.46 | -1.22 |
+| rb85.forster_defect.42d5_2x2-44p3_2+40f7_2.gomes2024 | 98 MHz | 2.00000 | 94.6519 | -3.34813 | 1.67407 | pass | -1.68 | -1.45 |
+| rb85.forster_defect.43d5_2x2-45p3_2+41f7_2.gomes2024 | 11 MHz | 2.00000 | 8.33801 | -2.66199 | 1.33099 | pass | -1.33 | -1.12 |
+| rb85.forster_defect.44d5_2x2-46p3_2+42f7_2.gomes2024 | 58 MHz | 2.00000 | 62.8718 | 4.87179 | 2.43589 | pass | 2.44 | 2.23 |
+| rb85.forster_defect.45d5_2x2-47p3_2+43f7_2.gomes2024 | 117 MHz | 2.00000 | 121.463 | 4.46295 | 2.23148 | pass | 2.23 | 2.04 |
+| rb85.forster_defect.46d5_2x2-48p3_2+44f7_2.gomes2024 | 168 MHz | 2.00000 | 169.491 | 1.49137 | 0.745683 | pass | 0.75 | 0.56 |
 
 ## ionization_energy
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| rb85.ionization_energy.5s1_2.johnson2010.m1 | 1010 024 719(8) MHz | 1.01002e9 ± 5.99585 MHz | 2.21989e-6% | 2.24271 | embedded catalog input | pass | -2.38 | n/a |
-| rb85.ionization_energy.5s1_2.johnson2010.m3 | 1010 024 717(8) MHz | 1.01002e9 ± 5.99585 MHz | 2.41791e-6% | 2.44276 | embedded catalog input | pass | -2.13 | n/a |
-| rb87.ionization_energy.5s1_2.steck | 33 690.804 80(20) cm^-1 | 33690.8 ± 1.00000e-5 cm^-1 | 1.18727e-7% | 0.199750 | embedded catalog input | pass | -4.24 | n/a |
+N = 3, median r = 2.80268, within 1: 1, within 3: 2, within 10: 3.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| rb85.ionization_energy.5s1_2.johnson2010.m1 | 1010024719 MHz | 8.00000 | 1.01002e9 | 22.4215 | 2.80268 | pass | -2.38 | n/a |
+| rb85.ionization_energy.5s1_2.johnson2010.m3 | 1010024717 MHz | 8.00000 | 1.01002e9 | 24.4215 | 3.05268 | fail | -2.13 | n/a |
+| rb87.ionization_energy.5s1_2.steck | 33690.8048 cm^-1 | 0.000200000 | 33690.8 | 4.00000e-5 | 0.200000 | pass | -4.24 | n/a |
 
 ## radiative_lifetime
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| rb85.lifetime.7s1_2.gomez2004 | 88.07 +- 0.40 ns | 86.7035 ± 1.30055 ns | -1.55162% | -1.00429 | fugu CLI model | pass | 0.63 | -0.15 |
-| rb87.lifetime.5d3_2.sheng2008 | 246.3(1.6) ns | 256.260 ± 3.84390 ns | 4.04383% | 2.39215 | fugu CLI model | pass | -33.59 | -1.20 |
+N = 2, median r = 4.82063, within 1: 0, within 3: 0, within 10: 2.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| rb85.lifetime.7s1_2.gomez2004 | 88.07 ns | 0.400000 | 86.7035 | -1.36652 | 3.41629 | fail | 0.63 | -0.15 |
+| rb87.lifetime.5d3_2.sheng2008 | 246.3 ns | 1.60000 | 256.260 | 9.95995 | 6.22497 | fail | -33.59 | -1.20 |
 
 ## transition_frequency
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| rb85.transition_frequency.5s1_2-100f7_2.johnson2010 | 1009 695 624 MHz | 1.00970e9 ± 6.02584 MHz | 2.62741e-6% | 2.64877 | fugu CLI model | pass | -1.87 | n/a |
-| rb85.transition_frequency.5s1_2-33f7_2.johnson2010 | 1007 000 764 MHz | 1.00700e9 ± 6.09510 MHz | 4.99281e-7% | 0.499910 | fugu CLI model | pass | -4.55 | n/a |
-| rb85.transition_frequency.5s1_2-35f7_2.johnson2010 | 1007 336 627 MHz | 1.00734e9 ± 6.07455 MHz | 1.65615e-6% | 1.66084 | fugu CLI model | pass | -3.10 | n/a |
-| rb85.transition_frequency.5s1_2-37f7_2.johnson2010 | 1007 619 503 MHz | 1.00762e9 ± 6.06075 MHz | 1.30339e-6% | 1.30853 | fugu CLI model | pass | -3.54 | n/a |
-| rb85.transition_frequency.5s1_2-40f7_2.johnson2010 | 1007 966 892 MHz | 1.00797e9 ± 6.04769 MHz | 1.50356e-6% | 1.51120 | fugu CLI model | pass | -3.29 | n/a |
-| rb85.transition_frequency.5s1_2-43f7_2.johnson2010 | 1008 244 119 MHz | 1.00824e9 ± 6.03998 MHz | 1.30817e-6% | 1.31579 | fugu CLI model | pass | -3.53 | n/a |
-| rb85.transition_frequency.5s1_2-46f7_2.johnson2010 | 1008 468 875 MHz | 1.00847e9 ± 6.03525 MHz | 1.44565e-6% | 1.45481 | fugu CLI model | pass | -3.36 | n/a |
-| rb85.transition_frequency.5s1_2-50f7_2.johnson2010 | 1008 707 917 MHz | 1.00871e9 ± 6.03151 MHz | 2.64770e-6% | 2.66570 | fugu CLI model | pass | -1.84 | n/a |
-| rb85.transition_frequency.5s1_2-55f7_2.johnson2010 | 1008 936 522 MHz | 1.00894e9 ± 6.02900 MHz | 2.17680e-6% | 2.19243 | fugu CLI model | pass | -2.44 | n/a |
-| rb85.transition_frequency.5s1_2-5p1_2.steck | 377.107 385 690(46) THz | 377.107 ± 8.47941e-6 THz | 2.07488e-5% | 9.22753 | fugu CLI model | fail | 1033.76 | n/a |
-| rb85.transition_frequency.5s1_2-5p3_2.steck | 384.230 406 373(14) THz | 384.230 ± 8.47941e-6 THz | 2.04038e-5% | 9.24561 | fugu CLI model | fail | -3797.65 | n/a |
-| rb85.transition_frequency.5s1_2-60f7_2.johnson2010 | 1009 110 376 MHz | 1.00911e9 ± 6.02768 MHz | 2.27071e-6% | 2.28760 | fugu CLI model | pass | -2.32 | n/a |
-| rb85.transition_frequency.5s1_2-65f7_2.johnson2010 | 1009 245 673 MHz | 1.00925e9 ± 6.02695 MHz | 1.64533e-6% | 1.65786 | fugu CLI model | pass | -3.11 | n/a |
-| rb85.transition_frequency.5s1_2-70f7_2.johnson2010 | 1009 353 011 MHz | 1.00935e9 ± 6.02652 MHz | 2.11161e-6% | 2.12796 | fugu CLI model | pass | -2.52 | n/a |
-| rb85.transition_frequency.5s1_2-80f7_2.johnson2010 | 1009 510 477 MHz | 1.00951e9 ± 6.02610 MHz | 1.72779e-6% | 1.74149 | fugu CLI model | pass | -3.00 | n/a |
-| rb85.transition_frequency.5s1_2-90f7_2.johnson2010 | 1009 618 416 MHz | 1.00962e9 ± 6.02592 MHz | 2.52129e-6% | 2.54158 | fugu CLI model | pass | -2.00 | n/a |
-| rb87.transition_frequency.5s1_2-5p1_2.steck | 377.107 463 380(11) THz | 377.107 ± 3.01288e-6 THz | 2.79674e-8% | 0.0350052 | fugu CLI model | pass | -2739.74 | n/a |
-| rb87.transition_frequency.5s1_2-5p3_2.steck | 384.230 484 468 5(62) THz | 384.230 ± 3.01288e-6 THz | 5.59557e-10% | 0.000713598 | fugu CLI model | pass | -21171.39 | n/a |
+N = 18, median r = 2.42224, within 1: 2 (11.1%), within 3: 12 (66.7%), within 10: 16 (88.9%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| rb85.transition_frequency.5s1_2-100f7_2.johnson2010 | 1009695624 MHz | 8.00000 | 1.00970e9 | 26.5289 | 3.31611 | fail | -1.87 | n/a |
+| rb85.transition_frequency.5s1_2-33f7_2.johnson2010 | 1007000764 MHz | 8.00000 | 1.00700e9 | 5.02777 | 0.628471 | pass | -4.55 | n/a |
+| rb85.transition_frequency.5s1_2-35f7_2.johnson2010 | 1007336627 MHz | 8.00000 | 1.00734e9 | 16.6830 | 2.08537 | pass | -3.10 | n/a |
+| rb85.transition_frequency.5s1_2-37f7_2.johnson2010 | 1007619503 MHz | 8.00000 | 1.00762e9 | 13.1332 | 1.64165 | pass | -3.54 | n/a |
+| rb85.transition_frequency.5s1_2-40f7_2.johnson2010 | 1007966892 MHz | 8.00000 | 1.00797e9 | 15.1553 | 1.89442 | pass | -3.29 | n/a |
+| rb85.transition_frequency.5s1_2-43f7_2.johnson2010 | 1008244119 MHz | 8.00000 | 1.00824e9 | 13.1896 | 1.64869 | pass | -3.53 | n/a |
+| rb85.transition_frequency.5s1_2-46f7_2.johnson2010 | 1008468875 MHz | 8.00000 | 1.00847e9 | 14.5790 | 1.82237 | pass | -3.36 | n/a |
+| rb85.transition_frequency.5s1_2-50f7_2.johnson2010 | 1008707917 MHz | 8.00000 | 1.00871e9 | 26.7075 | 3.33844 | fail | -1.84 | n/a |
+| rb85.transition_frequency.5s1_2-55f7_2.johnson2010 | 1008936522 MHz | 8.00000 | 1.00894e9 | 21.9625 | 2.74531 | pass | -2.44 | n/a |
+| rb85.transition_frequency.5s1_2-5p1_2.steck | 377.10738569 THz | 4.60000e-8 | 377.107 | 7.82452e-5 | 1700.98 | fail | 1033.76 | n/a |
+| rb85.transition_frequency.5s1_2-5p3_2.steck | 384.230406373 THz | 1.40000e-8 | 384.230 | 7.83974e-5 | 5599.82 | fail | -3797.65 | n/a |
+| rb85.transition_frequency.5s1_2-60f7_2.johnson2010 | 1009110376 MHz | 8.00000 | 1.00911e9 | 22.9140 | 2.86425 | pass | -2.32 | n/a |
+| rb85.transition_frequency.5s1_2-65f7_2.johnson2010 | 1009245673 MHz | 8.00000 | 1.00925e9 | 16.6055 | 2.07568 | pass | -3.11 | n/a |
+| rb85.transition_frequency.5s1_2-70f7_2.johnson2010 | 1009353011 MHz | 8.00000 | 1.00935e9 | 21.3136 | 2.66419 | pass | -2.52 | n/a |
+| rb85.transition_frequency.5s1_2-80f7_2.johnson2010 | 1009510477 MHz | 8.00000 | 1.00951e9 | 17.4423 | 2.18028 | pass | -3.00 | n/a |
+| rb85.transition_frequency.5s1_2-90f7_2.johnson2010 | 1009618416 MHz | 8.00000 | 1.00962e9 | 25.4554 | 3.18193 | fail | -2.00 | n/a |
+| rb87.transition_frequency.5s1_2-5p1_2.steck | 377.10746338 THz | 1.10000e-8 | 377.107 | 1.05467e-7 | 9.58791 | fail | -2739.74 | n/a |
+| rb87.transition_frequency.5s1_2-5p3_2.steck | 384.2304844685 THz | 6.20000e-9 | 384.230 | 2.14999e-9 | 0.346772 | pass | -21171.39 | n/a |
 
 ## Coverage
 
@@ -135,3 +145,6 @@
 
 ## Skip reasons
 
+
+[^1]: the temperature matches, but direct blackbody photoionization is not covered
+[^2]: the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision.

@@ -121,10 +121,9 @@
     "5P3/2"
    ],
    "value": "einstein_a_s_inv",
-   "sigma": null,
    "scale": 1e-06,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.decay_rate.5p_2p3_2-5s_2s1_2.zhang2016",
@@ -138,10 +137,9 @@
     "5P3/2"
    ],
    "value": "einstein_a_s_inv",
-   "sigma": null,
    "scale": 1e-08,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026",
@@ -158,7 +156,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026",
@@ -175,7 +173,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026",
@@ -192,7 +190,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026",
@@ -209,7 +207,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014",
@@ -226,8 +224,8 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2005",
@@ -244,7 +242,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2017",
@@ -261,7 +259,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.jian2023",
@@ -278,7 +276,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_cs",
@@ -295,7 +293,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_tai",
@@ -312,7 +310,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.madej2012",
@@ -329,7 +327,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.margolis2004",
@@ -346,7 +344,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026",
@@ -363,7 +361,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.steinel2023",
@@ -380,7 +378,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026",
@@ -397,7 +395,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "sr88+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
@@ -414,7 +412,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   }
  ]
 }

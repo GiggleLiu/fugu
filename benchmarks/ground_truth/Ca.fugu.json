@@ -99,7 +99,7 @@
    "sigma": "uncertainty.tau_radiative_us_unc",
    "scale": 1000,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40.transition_frequency.1s0-1p1.salumbides2011",
@@ -116,7 +116,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40.transition_frequency.1s0-3p1.udem2001",
@@ -133,7 +133,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40.transition_frequency.1s0-3p1.udem2001_hggap",
@@ -150,7 +150,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40.transition_frequency.1s0-3p1.wilpers2007",
@@ -167,7 +167,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007",
@@ -184,7 +184,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40.transition_frequency.4s4p_3p2-4s5s_3s1.stalnaker2007",
@@ -201,7 +201,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   }
  ]
 }

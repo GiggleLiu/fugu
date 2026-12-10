@@ -51,7 +51,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
@@ -68,7 +68,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   }
  ]
 }

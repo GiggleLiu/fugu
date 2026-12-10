@@ -29,13 +29,15 @@ pub struct Score {
     pub row: String,
     pub class: String,
     pub basis: String,
+    pub quantity: String,
+    pub unit: Option<String>,
     pub judge: bool,
     pub reference: f64,
-    pub s_ref: f64,
+    pub s_ref: Option<f64>,
     pub calc: Option<f64>,
     pub s_calc: Option<f64>,
     pub pull: Option<f64>,
-    pub no_error_bar: bool,
+    pub r: Option<f64>,
     pub status: Status,
     pub message: Option<String>,
 }
@@ -51,7 +53,6 @@ struct ReferenceRow {
     value: f64,
     sigma: Option<f64>,
     unit: Option<String>,
-    printed: String,
     kind: String,
     quantity: String,
     theory_input: Option<bool>,
@@ -59,8 +60,11 @@ struct ReferenceRow {
 
 impl ReferenceRow {
     fn can_judge(&self, cannot_judge: &BTreeMap<String, String>) -> bool {
+        self.is_eligible_reference(cannot_judge) && self.sigma.is_some_and(|sigma| sigma > 0.0)
+    }
+
+    fn is_eligible_reference(&self, cannot_judge: &BTreeMap<String, String>) -> bool {
         !cannot_judge.contains_key(&self.id)
-            && self.sigma.is_some()
             && (self.kind == "measured"
                 || (self.kind == "derived" && self.theory_input == Some(false)))
     }
@@ -97,8 +101,6 @@ struct Mapping {
     scale: f64,
     #[serde(default)]
     abs: bool,
-    #[serde(default)]
-    require_sigma: bool,
     #[serde(default)]
     reciprocal: bool,
     #[serde(default)]
@@ -207,22 +209,25 @@ fn read_answer(
     let value = number_at(json, &output.value)?.required(&output.value);
     let sigma = match output.sigma.as_deref() {
         Some(path) => match number_at(json, path)? {
-            Number::Null => Ok(None),
-            number => number.required(path).map(Some),
+            Number::Value(sigma) => Some(sigma),
+            Number::Null | Number::Unmatched => None,
         },
-        None => Ok(None),
+        None => None,
     };
     let divisor = match divide_by {
         Some(path) => number_at(json, path)?.required(path),
         None => Ok(1.0),
     };
-    match (value, sigma, divisor) {
-        (Err(message), _, _) | (_, Err(message), _) | (_, _, Err(message)) => {
-            Ok(Answer::NoAnswer(message))
-        }
-        (Ok(_), Ok(_), Ok(0.0)) => Err(format!("zero divisor at {:?}", divide_by.unwrap())),
-        (Ok(value), Ok(sigma), Ok(divisor)) => Ok(Answer::Number { value, sigma, divisor }),
+    match (value, divisor) {
+        (Err(message), _) | (_, Err(message)) => Ok(Answer::NoAnswer(message)),
+        (Ok(_), Ok(0.0)) => Err(format!("zero divisor at {:?}", divide_by.unwrap())),
+        (Ok(value), Ok(divisor)) => Ok(Answer::Number { value, sigma, divisor }),
     }
+}
+
+pub fn distance(calc: Option<f64>, reference: f64, s_ref: Option<f64>) -> Option<f64> {
+    let sigma = s_ref.filter(|&sigma| sigma > 0.0)?;
+    calc.map(|calc| (calc - reference).abs() / sigma)
 }
 
 fn score_mapping<F>(
@@ -234,19 +239,15 @@ fn score_mapping<F>(
 where
     F: FnMut(&Output, Option<&str>) -> Result<Answer, String>,
 {
-    if mapping.judge {
-        if !reference.can_judge(cannot_judge) {
-            return Err(format!("reference row {:?} cannot judge", reference.id));
-        }
-        if !reference.sigma.is_some_and(|sigma| sigma > 0.0) {
-            return Err(format!("reference row {:?} needs a positive sigma", reference.id));
-        }
+    if mapping.judge && !reference.is_eligible_reference(cannot_judge) {
+        return Err(format!("reference row {:?} cannot judge", reference.id));
     }
+    let judge = mapping.judge && reference.can_judge(cannot_judge);
     if mapping.divide_by.is_some()
         && (mapping.output.sigma.is_some()
             || mapping.minus.as_ref().is_some_and(|minus| minus.sigma.is_some()))
     {
-        return Err("divide_by requires null sigma".into());
+        return Err("divide_by requires an omitted sigma path".into());
     }
 
     let primary = read(&mapping.output, mapping.divide_by.as_deref())?;
@@ -256,14 +257,16 @@ where
         row: mapping.row.clone(),
         class: mapping.class.clone(),
         basis: mapping.basis.clone(),
-        judge: mapping.judge,
+        quantity: reference.quantity.clone(),
+        unit: reference.unit.clone(),
+        judge,
         reference: reference.value,
-        s_ref: reference.sigma.unwrap_or(0.0),
+        s_ref: reference.sigma,
         calc: None,
         s_calc: None,
         pull: None,
-        no_error_bar: false,
-        status: if mapping.judge { Status::NoAnswer } else { Status::Info },
+        r: None,
+        status: if judge { Status::NoAnswer } else { Status::Info },
         message: None,
     };
     let (mut value, mut sigma) = match (primary, minus) {
@@ -276,11 +279,7 @@ where
             Answer::Number { value, sigma, divisor },
             Some(Answer::Number { value: other, sigma: other_sigma, .. }),
         ) => {
-            let sigma = match (sigma, other_sigma) {
-                (Some(a), Some(b)) => Some(a.hypot(b)),
-                _ if mapping.require_sigma => None,
-                (a, b) => a.or(b),
-            };
+            let sigma = sigma.zip(other_sigma).map(|(a, b)| a.hypot(b));
             ((value - other) / divisor, sigma)
         }
     };
@@ -297,18 +296,14 @@ where
     }
     let calc = mapping.scale * value - mapping.offset;
     score.calc = Some(calc);
-    score.no_error_bar = sigma.is_none();
-    if mapping.require_sigma && score.no_error_bar {
-        score.message = Some("fugu did not report an uncertainty for this quantity".into());
-        return Ok(score);
-    }
-    let s_calc = mapping.scale.abs() * sigma.unwrap_or(0.0);
-    let combined_sigma = s_calc.hypot(score.s_ref);
-    score.s_calc = Some(s_calc);
-    // An informational row can have no uncertainty on either side.
-    score.pull = (combined_sigma > 0.0).then(|| (calc - score.reference) / combined_sigma);
-    if let (true, Some(pull)) = (mapping.judge, score.pull) {
-        score.status = if pull.abs() <= 3.0 { Status::Pass } else { Status::Fail };
+    score.s_calc = sigma.map(|sigma| mapping.scale.abs() * sigma);
+    score.pull = score.s_calc.and_then(|s_calc| {
+        let combined_sigma = s_calc.hypot(score.s_ref.unwrap_or(0.0));
+        (combined_sigma > 0.0).then(|| (calc - score.reference) / combined_sigma)
+    });
+    score.r = distance(score.calc, score.reference, score.s_ref);
+    if let (true, Some(r)) = (judge, score.r) {
+        score.status = if r <= 3.0 { Status::Pass } else { Status::Fail };
     }
     Ok(score)
 }
@@ -408,13 +403,17 @@ pub fn render_snapshot(element: &str, scores: &[Score]) -> String {
         row: &'a str,
         class: &'a str,
         basis: &'a str,
+        quantity: &'a str,
+        unit: Option<&'a str>,
         judge: bool,
         status: &'a str,
         reference: f64,
-        s_ref: f64,
+        s_ref: Option<f64>,
         calc: Option<f64>,
         s_calc: Option<f64>,
         pull: Option<f64>,
+        absolute_miss: Option<f64>,
+        r: Option<f64>,
     }
 
     let round = |value| six_significant_digits(value).parse().expect("invalid score number");
@@ -425,13 +424,17 @@ pub fn render_snapshot(element: &str, scores: &[Score]) -> String {
             row: &score.row,
             class: &score.class,
             basis: &score.basis,
+            quantity: &score.quantity,
+            unit: score.unit.as_deref(),
             judge: score.judge,
             status: score.status.as_str(),
             reference: round(score.reference),
-            s_ref: round(score.s_ref),
+            s_ref: score.s_ref.map(round),
             calc: score.calc.map(round),
             s_calc: score.s_calc.map(round),
             pull: score.pull.map(round),
+            absolute_miss: score.calc.map(|calc| round((calc - score.reference).abs())),
+            r: score.r.map(round),
         })
         .collect();
     scores.sort_unstable_by_key(|score| score.id);
@@ -456,6 +459,46 @@ fn comparison_deviation(cell: Option<&Value>, row: &ReferenceRow) -> String {
     } else {
         "n/a".into()
     }
+}
+
+fn render_comparison<'a>(
+    cell: Option<&'a Value>,
+    row: &ReferenceRow,
+    notes: &mut Vec<&'a str>,
+) -> String {
+    let mut result = comparison_deviation(cell, row);
+    if let Some(note) = cell.and_then(|cell| cell.get("note")?.as_str()) {
+        let index = notes.iter().position(|&existing| existing == note).unwrap_or_else(|| {
+            notes.push(note);
+            notes.len() - 1
+        });
+        write!(result, "[^{}]", index + 1).unwrap();
+    }
+    result
+}
+
+fn display_number(value: Option<f64>) -> String {
+    value.map_or_else(|| "n/a".into(), six_significant_digits)
+}
+
+fn render_distance_summary(report: &mut String, scores: &[&Score]) {
+    let mut distances: Vec<_> =
+        scores.iter().filter(|score| score.judge).filter_map(|score| score.r).collect();
+    distances.sort_unstable_by(f64::total_cmp);
+    let n = distances.len();
+    let median = match n {
+        0 => None,
+        _ => Some(distances[(n - 1) / 2].midpoint(distances[n / 2])),
+    };
+    write!(report, "N = {n}, median r = {}", display_number(median)).unwrap();
+    for threshold in [1, 3, 10] {
+        let count = distances.partition_point(|&r| r <= f64::from(threshold));
+        write!(report, ", within {threshold}: {count}").unwrap();
+        if n >= 10 {
+            write!(report, " ({:.1}%)", 100.0 * count as f64 / n as f64).unwrap();
+        }
+    }
+    report.push_str(".\n\n");
 }
 
 pub fn render_scorecard(
@@ -484,49 +527,33 @@ pub fn render_scorecard(
         mapping.unreviewed.len(),
     );
 
+    let mut notes = Vec::new();
     for (class, mut scores) in classes {
         writeln!(report, "\n## {class}\n").unwrap();
+        render_distance_summary(&mut report, &scores);
         report.push_str(
-            "| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |\n\
-             | --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |\n",
+            "| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |\n\
+             | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |\n",
         );
         scores.sort_unstable_by(|a, b| a.id.cmp(&b.id));
         for score in scores {
             let row = rows[score.row.as_str()];
-            let printed = row.printed.replace('|', "\\|");
-            let calc = score.calc.map_or_else(
-                || "n/a".into(),
-                |calc| {
-                    let sigma = if score.no_error_bar {
-                        "none".into()
-                    } else {
-                        six_significant_digits(score.s_calc.expect("missing calculated sigma"))
-                    };
-                    let unit = row.unit.as_deref().unwrap_or_default();
-                    format!("{} ± {sigma} {unit}", six_significant_digits(calc))
-                },
-            );
-            let deviation = score.calc.filter(|_| score.reference != 0.0).map_or_else(
-                || "n/a".into(),
-                |calc| {
-                    format!(
-                        "{}%",
-                        six_significant_digits(100.0 * (calc - score.reference) / score.reference)
-                    )
-                },
-            );
-            let pull = score.pull.map_or_else(|| "n/a".into(), six_significant_digits);
+            let unit = row.unit.as_deref().unwrap_or_default().replace('|', "\\|");
+            let measured = format!("{} {unit}", row.value);
+            let uncertainty = display_number(score.s_ref);
+            let calc = display_number(score.calc);
+            let miss = display_number(score.calc.map(|calc| calc - score.reference));
+            let distance = display_number(score.r);
             let cells = comparisons.and_then(|doc| doc.get("cells")?.get(&score.id));
-            let comparison =
-                |tool| comparison_deviation(cells.and_then(|cells| cells.get(tool)), row);
+            let mut comparison =
+                |tool| render_comparison(cells.and_then(|cells| cells.get(tool)), row, &mut notes);
             let arc = comparison("arc");
             let pairinteraction = comparison("pairinteraction");
             writeln!(
                 report,
-                "| {} | {printed} | {} | {deviation} | {pull} | {} | {} | {arc} | {pairinteraction} |",
+                "| {} | {} | {uncertainty} | {calc} | {miss} | {distance} | {} | {arc} | {pairinteraction} |",
                 score.id,
-                calc.trim_end(),
-                score.basis,
+                measured.trim_end(),
                 score.status.as_str(),
             )
             .unwrap();
@@ -557,6 +584,12 @@ pub fn render_scorecard(
     report.push_str("\n## Skip reasons\n\n");
     for (id, reason) in &mapping.skip {
         writeln!(report, "- `{id}`. {reason}").unwrap();
+    }
+    if !notes.is_empty() {
+        report.push('\n');
+        for (index, note) in notes.iter().enumerate() {
+            writeln!(report, "[^{}]: {note}", index + 1).unwrap();
+        }
     }
     report
 }

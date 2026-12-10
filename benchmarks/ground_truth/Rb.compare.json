@@ -14,7 +14,7 @@
     "State assignment": "match the mapped labels and check the isotope at the reference precision",
     "PairInteraction LS terms": "Sr88 SQDT for explicit singlet and triplet labels",
     "PairInteraction MQDT": "unique state within 0.25 cm^-1 of the fugu level at the same n, l and J (or allowed F); for effective-n labels, use the same l and F, nu within 0.01, and energy within 0.01 cm^-1",
-    "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
+    "Lifetime": "match temperature and note when direct blackbody photoionization is absent, including any basis convergence failure on those finite estimates",
     "Scoring": "comparison cells only display (value - reference) / reference sigma"
   },
   "cells": {
@@ -114,452 +114,632 @@
     },
     "rb85.lifetime.28s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 12.672536273810499,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=67",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 12.778541915639897,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.29d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 16.358673218276238,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=68",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 15.774660240021424,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.29s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 14.029980810177129,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=68",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 14.14601013247686,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.30d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 17.917976094423807,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=69",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 17.28861740979043,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.30s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 15.468150458229383,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=69",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 15.594670835432723,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.31d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 19.56079716513814,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=70",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 18.88467422416017,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.31s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 16.988024939014707,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=70",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 17.12550282826981,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.32d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 21.28805975203219,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=71",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 20.5637991597085,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.32s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 18.590525541803736,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=71",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 18.739426302322354,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.33d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 23.10063635613362,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=72",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 22.326909492503734,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.33s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 20.276519118262463,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=72",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 20.437307186270576,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.34d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 24.999351698772216,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=73",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 24.17487461116926,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.34p3_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 34.316920404544646,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=73",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 34.857135151579044,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.34s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 22.046822514027916,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=73",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 22.219961112802494,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.35d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 26.98498611695951,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=74",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 26.10851908007562,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.35p3_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 36.89069297420366,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=74",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 37.459241282191925,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.35s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 23.9022058624622,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=74",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 24.088157041250263,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.36d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 29.058278435051747,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=75",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 28.128625473064346,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.36p3_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 39.562783443003916,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=75",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 40.1601082381535,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.36s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 25.84339596214563,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=75",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 26.042620570226493,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.37d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 31.21992867089695,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=76",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 30.23593699785962,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.37p3_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 42.33335276449481,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=76",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 42.95988340458101,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.37s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 27.8710792981082,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=76",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 28.084036971222773,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.38d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 33.47060059516563,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=77",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 32.43115992752003,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.38p3_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 45.20254729623156,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=77",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 45.85870047693233,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.38s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 29.985904811987012,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=77",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 30.213053969989147,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.39d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 35.810924105291264,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=78",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 34.71496585602909,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.39p3_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 48.17050036734129,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=78",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 48.85668095409983,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.39s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 32.18848645292288,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=78",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 32.43028429993867,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.40d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 38.241497454125515,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=79",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 37.087993791843076,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.40p3_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 51.23733364022651,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=79",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 51.95393544346034,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.40s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 34.49189313690304,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=79",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 34.736308049520275,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.41d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 40.76288926823661,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=80",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 39.55085210256241,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.41p3_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 54.40315831625844,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=80",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 55.15056480539869,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.41s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 36.85921280374939,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=80",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 37.13167482166911,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.42d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 43.37564040793165,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=81",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 42.10412032300894,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.42p3_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 57.66807619220983,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=81",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 58.44666115834971,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.42s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 39.32843059406835,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=81",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 39.616905724660434,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.43d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 46.080265609754086,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=82",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 44.74835083793543,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.43p3_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 61.03218058970841,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=82",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 61.84230876520517,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.43s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 41.88755449515959,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=82",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 42.19249520700925,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.44d5_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 48.87725500936631,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=83",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 47.48407044812881,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.44p3_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 64.49555718573315,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=83",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 65.3375848154616,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.44s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 44.537055124034545,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=83",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 44.85891275298264,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.45s1_2.branden2010": {
       "arc": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 47.27737967687261,
+        "unit": "µs",
+        "basis": "ARC getStateLifetime T=300 K, bound–bound nmax=84",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision."
       },
       "pairinteraction": {
-        "value": null,
-        "reason": "the temperature matches, but direct blackbody photoionization is not covered"
+        "value": 47.616604449304205,
+        "unit": "µs",
+        "basis": "PairInteraction KetAtom.get_lifetime T=300 K (Rb)",
+        "note": "the temperature matches, but direct blackbody photoionization is not covered"
       }
     },
     "rb85.lifetime.7s1_2.gomez2004": {

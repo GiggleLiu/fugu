@@ -72,7 +72,20 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(entry["sigma"], "uncertainty.binding_energy_cm_unc")
         self.assertEqual(entry["scale"], 29979.2458)
         self.assertTrue(entry["judge"])
-        self.assertTrue(entry["require_sigma"])
+        self.assertTrue(entry["generated"])
+        self.assertNotIn("require_sigma", entry)
+
+    def test_generated_outputs_omit_missing_sigma_and_regenerate_old_entries(self):
+        self.assertNotIn("sigma", rules.output(["example"], "value"))
+        mapping = self.generate()
+        for entry in mapping["mappings"]:
+            del entry["generated"]
+            entry["require_sigma"] = True
+            entry["scale"] = -1
+        self.mapping_path.write_text(json.dumps(mapping))
+        regenerated = self.generate()
+        self.assertEqual([entry["scale"] for entry in regenerated["mappings"]], [1.0, 29979.2458])
+        self.assertTrue(all("require_sigma" not in entry for entry in regenerated["mappings"]))
 
     def test_disputed_reference_stays_mapped_for_information(self):
         (self.database / "known_disagreements.json").write_text(

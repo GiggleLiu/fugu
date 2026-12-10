@@ -6,26 +6,34 @@
       "row": "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
       "class": "transition_frequency",
       "basis": "fugu CLI model",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
       "judge": true,
-      "status": "pass",
+      "status": "fail",
       "reference": 957200000.0,
       "s_ref": 0.5337,
       "calc": 957200000.0,
       "s_calc": 2119.85,
-      "pull": -0.0041209
+      "pull": -0.0041209,
+      "absolute_miss": 8.73571,
+      "r": 16.3682
     },
     {
       "id": "be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
       "row": "be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
       "class": "transition_frequency",
       "basis": "fugu CLI model",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
       "judge": true,
-      "status": "pass",
+      "status": "fail",
       "reference": 957397000.0,
       "s_ref": 2.052,
       "calc": 957397000.0,
       "s_calc": 2119.85,
-      "pull": 0.0902806
+      "pull": 0.0902806,
+      "absolute_miss": 191.382,
+      "r": 93.2659
     }
   ]
 }

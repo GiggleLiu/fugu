@@ -112,7 +112,7 @@
    "scale": 1000.0,
    "offset": 378837043.6720195,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   }
  ]
 }

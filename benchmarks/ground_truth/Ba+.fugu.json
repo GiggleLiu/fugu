@@ -137,7 +137,7 @@
    "sigma": "uncertainty.tau_radiative_us_unc",
    "scale": 1000,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ba138+.reduced_e1.5d_3_2-6p_3_2.dutta2016",
@@ -155,7 +155,7 @@
    "scale": 1.0,
    "abs": true,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ba138+.reduced_e1.5d_3_2-6p_3_2.zhang2020",
@@ -173,7 +173,7 @@
    "scale": 1.0,
    "abs": true,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ba138+.reduced_e1.5d_5_2-6p_3_2.dutta2016",
@@ -191,8 +191,8 @@
    "scale": 1.0,
    "abs": true,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "ba138+.reduced_e1.5d_5_2-6p_3_2.zhang2020",
@@ -210,8 +210,8 @@
    "scale": 1.0,
    "abs": true,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "ba138+.reduced_e1.6s_1_2-6p_3_2.dutta2016",
@@ -229,7 +229,7 @@
    "scale": 1.0,
    "abs": true,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   }
  ]
 }

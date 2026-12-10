@@ -164,21 +164,16 @@ original. `left_out.json` lists the numbers that were read and then left out, wi
 The live test runs the CLI commands in each `<El>.fugu.json` and compares their outputs with
 `<El>.json`. It reports any element that has a database but has no mapping file.
 
-A mapping with `judge: true` requires a reference with a `sigma` and either kind `measured` or
-kind `derived` with `theory_input: false`. The reference must also be absent from
-`cannot_judge` in `known_disagreements.json`. The test rejects an ineligible judge. A mapping
-with `judge: false` has status `info`.
-
-```text
-calc   = scale * fugu value (after subtraction, division, or absolute value)
-s_calc = |scale| * fugu sigma
-pull   = (calc - ref) / sqrt(s_calc^2 + s_ref^2). Pass when |pull| <= 3.0.
-```
+A reference can judge when it is measured or derived without theory input, has a positive
+uncertainty, and is absent from `cannot_judge` in `known_disagreements.json`.
+Rows with zero or missing reference uncertainty and mappings with `judge: false` are informational.
+The test scores a judged value by its distance to the measurement,
+`r = |calc - ref| / s_ref`, in units of the reference uncertainty.
+A judged row passes at `r <= 3`, fails above 3, and has status `no_answer` if fugu gives no value.
+The calculated uncertainty and signed pull remain in the snapshot as information.
 
 Regenerate mappings for one element with `python3 tools/ground_truth_map.py EL`.
-Generated mappings set `require_sigma: true`. A missing calculated uncertainty gives
-`no_answer` with the calculated value retained when available and null for its sigma and
-pull. The original handwritten Sr mappings retain their established scoring.
+The `generated` flag identifies entries the generator can replace.
 For optical frequency references, the generator can convert a vacuum wavelength by
 `scale / wavelength - offset`, with `scale` based on the speed of light and `offset`
 from the reference's printed unit. The uncertainty uses the derivative of that conversion.
@@ -196,9 +191,10 @@ reviewer's agreement.
 `make ground-truth` validates the frozen database and regenerates `<El>.scorecard.md` and
 `<El>.scores.json` in this directory for each scored element. Each snapshot contains an
 `element` and a `scores` array sorted by mapping ID. Each score records `id`, `row`, `class`,
-`basis`, `judge`, `status`, `reference`, `s_ref`, `calc`, `s_calc`, and `pull`, in that order.
-The snapshot rounds numbers to six significant digits after scoring, uses `null` for a
-missing `calc`, `s_calc`, or `pull`, and ends with a newline.
+`basis`, `quantity`, `unit`, `judge`, `status`, `reference`, `s_ref`, `calc`, `s_calc`,
+`pull`, `absolute_miss` in the reference unit, and `r`.
+The snapshot rounds numbers to six significant digits after scoring, records missing values
+as `null`, and ends with a newline.
 
 `make ground-truth-report` writes fresh outputs to `target/ground-truth-new`. After the live
 test passes, it compares the fresh snapshots with the baseline and prints a Markdown report.
@@ -225,8 +221,9 @@ Each file records the run date, Python and tool versions, the comparison protoco
 one cell per mapping ID and tool. A cell carries the value in the reference row's unit
 and the method or basis used. A value taken from a tool's stored measurements has
 basis `table lookup`. When the tool lacks the matching isotope, state or observable
-convention, the value is null and the cell gives the reason.
+convention, the value is null and the cell gives the reason. A value with a known
+limitation can carry a note, which the scorecard shows as a footnote.
 
 A null value, mismatched unit or missing reference uncertainty shows `n/a`. A missing
-comparison file leaves the columns blank. Status, fugu's pull, `open_failures.json`,
+comparison file leaves the columns blank. Status, `open_failures.json`,
 and the score snapshots depend solely on the frozen references and fugu outputs.

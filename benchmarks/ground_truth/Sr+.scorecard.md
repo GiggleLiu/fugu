@@ -1,32 +1,36 @@
-17 judged: 15 pass, 0 fail, 2 no answer. 1 shown for information. 102 not yet mapped.
+17 judged: 2 pass, 15 fail, 0 no answer. 1 shown for information. 102 not yet mapped.
 
 ## decay_rate
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| sr88+.decay_rate.5p_2p3_2-4d_2d5_2.zhang2016 | 8.010(89) x10^6 s^-1 | 8.08932 ± none x10^6 s^-1 | 0.990289% | n/a | fugu CLI model | no_answer | n/a | -2.32 |
-| sr88+.decay_rate.5p_2p3_2-5s_2s1_2.zhang2016 | 1.425(15) x10^8 s^-1 | 1.40909 ± none x10^8 s^-1 | -1.11650% | n/a | fugu CLI model | no_answer | n/a | -0.22 |
+N = 2, median r = 0.975968, within 1: 1, within 3: 2, within 10: 2.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr88+.decay_rate.5p_2p3_2-4d_2d5_2.zhang2016 | 8.01 x10^6 s^-1 | 0.0890000 | 8.08932 | 0.0793222 | 0.891261 | pass | n/a | -2.32 |
+| sr88+.decay_rate.5p_2p3_2-5s_2s1_2.zhang2016 | 1.425 x10^8 s^-1 | 0.0150000 | 1.40909 | -0.0159101 | 1.06067 | pass | n/a | -0.22 |
 
 ## transition_frequency
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| sr88+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026 | 274 589 143.7(11) MHz | 2.74589e8 ± 2119.85 MHz | -0.000195724% | -0.253525 | fugu CLI model | pass | n/a | -464.17 |
-| sr88+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026 | 298 616 129.9(6) MHz | 2.98616e8 ± 2119.85 MHz | -0.000119651% | -0.168548 | fugu CLI model | pass | n/a | -555.69 |
-| sr88+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026 | 290 210 780.4(6) MHz | 2.90211e8 ± 2119.85 MHz | 0.000210342% | 0.287961 | fugu CLI model | pass | n/a | 1090.36 |
-| sr88+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026 | 436 373 694.6(9) MHz | 4.36375e8 ± 2119.85 MHz | 0.000277134% | 0.570483 | fugu CLI model | pass | n/a | 1341.46 |
-| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014 | 444 779 044 095 486.71(0.24) Hz | 4.44779e14 ± 2.11985e9 Hz | 5.43219e-5% | 0.113976 | fugu CLI model | info | n/a | 915351334.38 |
-| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2005 | 444 779 044 095 484(15) Hz | 4.44779e14 ± 2.11985e9 Hz | 5.43219e-5% | 0.113976 | fugu CLI model | pass | n/a | 14645621.53 |
-| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2017 | 444 779 044 095 485.27(0.75) Hz | 4.44779e14 ± 2.11985e9 Hz | 5.43219e-5% | 0.113976 | fugu CLI model | pass | n/a | 292912429.00 |
-| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.jian2023 | 444 779 044.095 485(19) MHz | 4.44779e8 ± 2119.85 MHz | 5.43219e-5% | 0.113976 | fugu CLI model | pass | n/a | 11562332.74 |
-| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_cs | 444 779 044 095 485.49(15) Hz | 4.44779e14 ± 2.11985e9 Hz | 5.43219e-5% | 0.113976 | fugu CLI model | pass | n/a | 1464562143.33 |
-| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_tai | 444 779 044 095 485.373(44) Hz | 4.44779e14 ± 2.11985e9 Hz | 5.43219e-5% | 0.113976 | fugu CLI model | pass | n/a | 4992825491.48 |
-| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.madej2012 | 444 779 044 095 485.5(0.9) Hz | 4.44779e14 ± 2.11985e9 Hz | 5.43219e-5% | 0.113976 | fugu CLI model | pass | n/a | 244093690.56 |
-| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.margolis2004 | 444 779 044 095 484.6(1.5) Hz | 4.44779e14 ± 2.11985e9 Hz | 5.43219e-5% | 0.113976 | fugu CLI model | pass | n/a | 146456214.92 |
-| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026 | 444 779 044.0(8) MHz | 4.44779e8 ± 2119.85 MHz | 5.43433e-5% | 0.114021 | fugu CLI model | pass | n/a | 274.72 |
-| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.steinel2023 | 444 779 044 095 485.271(59) Hz | 4.44779e14 ± 2.11985e9 Hz | 5.43219e-5% | 0.113976 | fugu CLI model | pass | n/a | 3723463080.51 |
-| sr88+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026 | 710 962 838.3(6) MHz | 7.10964e8 ± 2119.85 MHz | 9.45062e-5% | 0.316958 | fugu CLI model | pass | n/a | 1161.22 |
-| sr88+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026 | 734 989 824.5(6) MHz | 7.34991e8 ± 2119.85 MHz | 0.000115926% | 0.401935 | fugu CLI model | pass | n/a | 1456.50 |
+N = 15, median r = 1.27164e7, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 0 (0.0%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr88+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026 | 274589143.7 MHz | 1.10000 | 2.74589e8 | -537.437 | 488.579 | fail | n/a | -464.17 |
+| sr88+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026 | 298616129.9 MHz | 0.600000 | 2.98616e8 | -357.298 | 595.496 | fail | n/a | -555.69 |
+| sr88+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026 | 290210780.4 MHz | 0.600000 | 2.90211e8 | 610.435 | 1017.39 | fail | n/a | 1090.36 |
+| sr88+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026 | 436373694.6 MHz | 0.900000 | 4.36375e8 | 1209.34 | 1343.71 | fail | n/a | 1341.46 |
+| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014 | 444779044095486.75 Hz | 0.240000 | 4.44779e14 | 2.41612e8 | 1.00672e9 | info | n/a | 915351334.38 |
+| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2005 | 444779044095484 Hz | 15.0000 | 4.44779e14 | 2.41612e8 | 1.61075e7 | fail | n/a | 14645621.53 |
+| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2017 | 444779044095485.25 Hz | 0.750000 | 4.44779e14 | 2.41612e8 | 3.22150e8 | fail | n/a | 292912429.00 |
+| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.jian2023 | 444779044.095485 MHz | 1.90000e-5 | 4.44779e8 | 241.612 | 1.27164e7 | fail | n/a | 11562332.74 |
+| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_cs | 444779044095485.5 Hz | 0.150000 | 4.44779e14 | 2.41612e8 | 1.61075e9 | fail | n/a | 1464562143.33 |
+| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_tai | 444779044095485.4 Hz | 0.0440000 | 4.44779e14 | 2.41612e8 | 5.49119e9 | fail | n/a | 4992825491.48 |
+| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.madej2012 | 444779044095485.5 Hz | 0.900000 | 4.44779e14 | 2.41612e8 | 2.68458e8 | fail | n/a | 244093690.56 |
+| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.margolis2004 | 444779044095484.6 Hz | 1.50000 | 4.44779e14 | 2.41612e8 | 1.61075e8 | fail | n/a | 146456214.92 |
+| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026 | 444779044 MHz | 0.800000 | 4.44779e8 | 241.708 | 302.135 | fail | n/a | 274.72 |
+| sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.steinel2023 | 444779044095485.25 Hz | 0.0590000 | 4.44779e14 | 2.41612e8 | 4.09512e9 | fail | n/a | 3723463080.51 |
+| sr88+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026 | 710962838.3 MHz | 0.600000 | 7.10964e8 | 671.904 | 1119.84 | fail | n/a | 1161.22 |
+| sr88+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026 | 734989824.5 MHz | 0.600000 | 7.34991e8 | 852.043 | 1420.07 | fail | n/a | 1456.50 |
 
 ## Coverage
 

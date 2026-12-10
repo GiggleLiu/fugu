@@ -133,10 +133,9 @@
     "3P1/2"
    ],
    "value": "lande_gj",
-   "sigma": null,
    "scale": 1.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.g_factor.3p3_2.steck",
@@ -149,10 +148,9 @@
     "3P3/2"
    ],
    "value": "lande_gj",
-   "sigma": null,
    "scale": 1.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.g_factor.3s1_2.steck",
@@ -165,10 +163,9 @@
     "3S1/2"
    ],
    "value": "lande_gj",
-   "sigma": null,
    "scale": 1.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.10d2d3_2.sansonetti2008",
@@ -193,7 +190,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.10d2d5_2.sansonetti2008",
@@ -218,7 +215,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.10p2p1_2.sansonetti2008",
@@ -243,7 +240,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.10p2p3_2.sansonetti2008",
@@ -268,7 +265,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.10s2s1_2.sansonetti2008",
@@ -293,7 +290,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.11d2d3_2.sansonetti2008",
@@ -318,7 +315,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.11d2d5_2.sansonetti2008",
@@ -343,7 +340,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.11p2p1_2.sansonetti2008",
@@ -368,7 +365,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.11p2p3_2.sansonetti2008",
@@ -393,7 +390,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.11s2s1_2.sansonetti2008",
@@ -418,7 +415,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.12d2d3_2.sansonetti2008",
@@ -443,7 +440,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.12d2d5_2.sansonetti2008",
@@ -468,7 +465,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.12p2p1_2.sansonetti2008",
@@ -493,7 +490,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.12p2p3_2.sansonetti2008",
@@ -518,7 +515,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.12s2s1_2.sansonetti2008",
@@ -543,7 +540,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.13s2s1_2.sansonetti2008",
@@ -568,7 +565,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.14d2d3_2.sansonetti2008",
@@ -593,7 +590,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.14d2d5_2.sansonetti2008",
@@ -618,7 +615,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.14p2p1_2.sansonetti2008",
@@ -643,7 +640,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.14p2p3_2.sansonetti2008",
@@ -668,7 +665,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.15s2s1_2.sansonetti2008",
@@ -693,7 +690,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.16d2d3_2.sansonetti2008",
@@ -718,7 +715,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.16d2d5_2.sansonetti2008",
@@ -743,7 +740,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.16p2p1_2.sansonetti2008",
@@ -768,7 +765,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.16p2p3_2.sansonetti2008",
@@ -793,7 +790,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.17s2s1_2.sansonetti2008",
@@ -818,7 +815,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.18g2g7_2.sansonetti2008",
@@ -843,7 +840,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.18g2g9_2.sansonetti2008",
@@ -868,7 +865,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.18p2p1_2.sansonetti2008",
@@ -893,7 +890,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.18p2p3_2.sansonetti2008",
@@ -918,7 +915,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.19d2d3_2.sansonetti2008",
@@ -943,7 +940,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.19d2d5_2.sansonetti2008",
@@ -968,7 +965,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.19s2s1_2.sansonetti2008",
@@ -993,7 +990,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.20p2p1_2.sansonetti2008",
@@ -1018,7 +1015,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.20p2p3_2.sansonetti2008",
@@ -1043,7 +1040,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.20s2s1_2.sansonetti2008",
@@ -1068,7 +1065,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.3d2d3_2.sansonetti2008",
@@ -1093,7 +1090,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.3d2d5_2.sansonetti2008",
@@ -1118,7 +1115,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.3p2p1_2.sansonetti2008",
@@ -1143,7 +1140,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.3p2p3_2.sansonetti2008",
@@ -1168,7 +1165,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.4d2d3_2.sansonetti2008",
@@ -1193,7 +1190,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.4d2d5_2.sansonetti2008",
@@ -1218,7 +1215,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.4p2p1_2.sansonetti2008",
@@ -1243,7 +1240,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.4p2p3_2.sansonetti2008",
@@ -1268,7 +1265,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.4s2s1_2.sansonetti2008",
@@ -1293,7 +1290,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.5d2d3_2.sansonetti2008",
@@ -1318,7 +1315,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.5d2d5_2.sansonetti2008",
@@ -1343,7 +1340,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.5p2p1_2.sansonetti2008",
@@ -1368,7 +1365,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.5p2p3_2.sansonetti2008",
@@ -1393,7 +1390,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.5s2s1_2.sansonetti2008",
@@ -1418,7 +1415,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.6d2d3_2.sansonetti2008",
@@ -1443,7 +1440,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.6d2d5_2.sansonetti2008",
@@ -1468,7 +1465,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.6g2g7_2.sansonetti2008",
@@ -1493,7 +1490,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.6g2g9_2.sansonetti2008",
@@ -1518,7 +1515,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.6h2h11_2.sansonetti2008",
@@ -1543,7 +1540,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.6h2h9_2.sansonetti2008",
@@ -1568,7 +1565,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.6p2p1_2.sansonetti2008",
@@ -1593,7 +1590,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.6p2p3_2.sansonetti2008",
@@ -1618,7 +1615,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.6s2s1_2.sansonetti2008",
@@ -1643,7 +1640,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.7p2p1_2.sansonetti2008",
@@ -1668,7 +1665,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.7p2p3_2.sansonetti2008",
@@ -1693,7 +1690,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.7s2s1_2.sansonetti2008",
@@ -1718,7 +1715,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.8p2p1_2.sansonetti2008",
@@ -1743,7 +1740,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.8p2p3_2.sansonetti2008",
@@ -1768,7 +1765,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.8s2s1_2.sansonetti2008",
@@ -1793,7 +1790,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.9p2p1_2.sansonetti2008",
@@ -1818,7 +1815,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.9p2p3_2.sansonetti2008",
@@ -1843,7 +1840,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.level_energy.9s2s1_2.sansonetti2008",
@@ -1868,7 +1865,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.lifetime.3p1_2.steck",
@@ -1886,7 +1883,7 @@
    "sigma": "uncertainty.tau_radiative_us_unc",
    "scale": 1000,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.lifetime.3p3_2.steck",
@@ -1904,7 +1901,7 @@
    "sigma": "uncertainty.tau_radiative_us_unc",
    "scale": 1000,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.lifetime.3p3_2.steck-volz",
@@ -1922,7 +1919,7 @@
    "sigma": "uncertainty.tau_radiative_us_unc",
    "scale": 1000,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.transition_frequency.32s1_2-33s1_2.fabre1980",
@@ -1939,7 +1936,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.transition_frequency.33s1_2-34s1_2.fabre1980",
@@ -1956,7 +1953,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.transition_frequency.34s1_2-35s1_2.fabre1980",
@@ -1973,7 +1970,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.transition_frequency.36s1_2-37s1_2.fabre1980",
@@ -1990,7 +1987,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.transition_frequency.39s1_2-40s1_2.fabre1980",
@@ -2007,7 +2004,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.transition_frequency.3s1_2-3p1_2.mashburn2026",
@@ -2024,7 +2021,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.transition_frequency.3s1_2-3p1_2.steck",
@@ -2041,7 +2038,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.transition_frequency.3s1_2-3p1_2.steck.2",
@@ -2058,7 +2055,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.03335640951981521,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.transition_frequency.3s1_2-3p3_2.mashburn2026",
@@ -2075,7 +2072,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.transition_frequency.3s1_2-3p3_2.steck",
@@ -2092,7 +2089,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.transition_frequency.3s1_2-3p3_2.steck.2",
@@ -2109,7 +2106,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.03335640951981521,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014",
@@ -2126,7 +2123,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.03335640951981521,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014",
@@ -2143,7 +2140,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.03335640951981521,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "na23.transition_frequency.40s1_2-41s1_2.fabre1980",
@@ -2160,7 +2157,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   }
  ]
 }

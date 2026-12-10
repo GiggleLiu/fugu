@@ -34,6 +34,11 @@ from tools.ground_truth_map import (
 
 CM_TO_GHZ = HZ_PER_WAVENUMBER / HZ_PER_GHZ
 TABLE_LOOKUP = "table lookup"
+TOTAL_LIFETIME_FIELDS = ("tau_total_us", "tau_total_with_pi_us")
+COMPARISON_NOTES = {
+    ("lifetime", "tau_total_with_pi_us"):
+        "the temperature matches, but direct blackbody photoionization is not covered",
+}
 DISTRIBUTIONS = {"arc": "ARC-Alkali-Rydberg-Calculator", "pairinteraction": "pairinteraction"}
 COMPARISON_PROTOCOL = {
     **{key: PROTOCOL[key] for key in ("API", "Convergence", "Unsupported", "Table lookups")},
@@ -42,7 +47,8 @@ COMPARISON_PROTOCOL = {
     "PairInteraction LS terms": "Sr88 SQDT for explicit singlet and triplet labels",
     "PairInteraction MQDT": "unique state within 0.25 cm^-1 of the fugu level at the same n, l and J (or allowed F); "
     "for effective-n labels, use the same l and F, nu within 0.01, and energy within 0.01 cm^-1",
-    "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
+    "Lifetime": "match temperature and note when direct blackbody photoionization is absent, "
+    "including any basis convergence failure on those finite estimates",
     "Scoring": "comparison cells only display (value - reference) / reference sigma",
 }
 
@@ -77,6 +83,15 @@ SR_NON_E1_DECAYS = {
 
 class Unavailable(Exception):
     """The public API cannot supply the matched quantity."""
+
+
+class Unconverged(Unavailable):
+    """The largest basis returned a finite estimate outside the convergence tolerance."""
+
+    def __init__(self, value, basis):
+        super().__init__(f"basis did not converge to 1/10 of the printed precision by {basis}")
+        self.value = value
+        self.basis = basis
 
 
 @dataclass(frozen=True)
@@ -139,7 +154,7 @@ def converged(compute, sizes, row, scale, basis):
     tolerance = displayed_step(row) / (10 * abs(scale))
     value, size = _converge(at, sizes, tolerance)
     if abs(values[-1] - values[-2]) >= tolerance:
-        raise Unavailable(f"basis did not converge to 1/10 of the printed precision by {basis(size)}")
+        raise Unconverged(value, basis(size))
     return value, basis(size)
 
 
@@ -526,10 +541,8 @@ def raw_value(tool, entry, row, scale, *, difference=False):
         temp = float(flag(cmd, "--temp", 0))
         if species in ("87Sr", "88Sr") and cmd[2] in SR_NON_E1_DECAYS:
             raise Unavailable(SR_NON_E1_DECAYS[cmd[2]])
-        if leaf == "tau_total_with_pi_us":
-            raise Unavailable("the temperature matches, but direct blackbody photoionization is not covered")
-        if leaf not in ("tau_radiative_us", "tau_total_us", "rate_radiative_s_inv") or (
-                temp != 0 and leaf != "tau_total_us"):
+        if leaf not in (*TOTAL_LIFETIME_FIELDS, "tau_radiative_us", "rate_radiative_s_inv") or (
+                temp != 0 and leaf not in TOTAL_LIFETIME_FIELDS):
             raise Unavailable("no verified match for the lifetime channels and temperature")
         value, basis = tool.lifetime(species, st, temp, row, scale)
         return (1e6 / value if leaf == "rate_radiative_s_inv" else value), basis
@@ -562,6 +575,18 @@ def raw_value(tool, entry, row, scale, *, difference=False):
     raise Unavailable(reasons.get(command, f"no verified comparison for {command} {path}"))
 
 
+def annotated_value(tool, entry, row, scale, *, difference):
+    note = COMPARISON_NOTES.get((entry["cmd"][0], entry["value"]))
+    try:
+        value, basis = raw_value(tool, entry, row, scale, difference=difference)
+    except Unconverged as exc:
+        if note is None:
+            raise
+        value, basis = exc.value, exc.basis
+        note += ". The basis did not converge to 1/10 of the printed precision."
+    return value, basis, note
+
+
 def cell(tool, row, entry):
     try:
         if isinstance(tool, PairInteraction):
@@ -570,9 +595,12 @@ def cell(tool, row, entry):
         if entry.get("divide_by"):
             raise Unavailable("no verified matching branching fraction with the same total decay channels")
         minus = entry.get("minus")
-        value, basis = raw_value(tool, entry, row, scale, difference=minus is not None)
+        value, basis, note = annotated_value(tool, entry, row, scale, difference=minus is not None)
+        notes = [note] if note is not None else []
         if minus is not None:
-            other, other_basis = raw_value(tool, minus, row, scale, difference=True)
+            other, other_basis, other_note = annotated_value(tool, minus, row, scale, difference=True)
+            if other_note is not None and other_note not in notes:
+                notes.append(other_note)
             value -= other
             if other_basis != basis:
                 basis = f"{basis}; {other_basis}"
@@ -585,7 +613,10 @@ def cell(tool, row, entry):
         value = float(scale * value - entry.get("offset", 0))
         if not math.isfinite(value):
             raise Unavailable("tool returned a nonfinite value")
-        return {"value": value, "unit": row["unit"], "basis": basis}
+        result = {"value": value, "unit": row["unit"], "basis": basis}
+        if notes:
+            result["note"] = " ".join(notes)
+        return result
     except Unavailable as exc:
         return {"value": None, "reason": str(exc)}
     except Exception as exc:  # A failed comparison must not abort other cells.

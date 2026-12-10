@@ -2,27 +2,29 @@
 
 ## transition_frequency
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| h1.transition_frequency.1s_1_2-2s_1_2.matveev2013 | 2 466 061 413 187.018(11) kHz | 2.46604e12 ± 338.925 kHz | -0.000932236% | -67830.8 | fugu CLI model | fail | -1881405.01 | -2089954548.38 |
-| h1.transition_frequency.1s_1_2-2s_1_2.parthey2011 | 2 466 061 413 187.035(10) kHz | 2.46604e12 ± 338.925 kHz | -0.000932236% | -67830.8 | fugu CLI model | fail | -2069547.22 | -2298950004.93 |
-| h1.transition_frequency.1s_1_2-2s_1_2.parthey2011.primary | 2 466 061 413 187 035 (10) Hz | 2.46604e15 ± 338925 Hz | -0.000932236% | -67830.8 | fugu CLI model | fail | -2069547.20 | -2298950004.90 |
-| h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018 | 2 922 743 278 671.5(2.6) kHz | 2.92271e12 ± 330.829 kHz | -0.00106314% | -93921.4 | fugu CLI model | fail | -9720.91 | -11951084.71 |
-| h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.mean | 2 922 743 278 671.5(2.6) kHz | 2.92271e12 ± 330.829 kHz | -0.00106314% | -93921.4 | fugu CLI model | fail | -9720.91 | -11951084.71 |
-| h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2013 | 2 922 743 278 671.6(2.8) kHz | 2.92271e12 ± 330.829 kHz | -0.00106314% | -93920.9 | fugu CLI model | fail | -9026.60 | -11097435.84 |
-| h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2017 | 2 922 743 278 671.0(4.9) kHz | 2.92271e12 ± 330.829 kHz | -0.00106314% | -93914.0 | fugu CLI model | fail | -5157.93 | -6341391.79 |
-| h1.transition_frequency.1s_1_2-3s_1_2.grinin2020 | 2 922 743 278 665.79(72) kHz | 2.92271e12 ± 330.829 kHz | -0.00106314% | -93924.1 | fugu CLI model | fail | -35095.36 | -43156686.87 |
-| h1.transition_frequency.2p_1_2-2s_1_2.bezginov2019 | 1 057 829.8(3.2) kHz | 0.00000 ± 116.250 kHz | -100.000% | -9096.15 | fugu CLI model | fail | 390.47 | -330571.81 |
-| h1.transition_frequency.2p_1_2-2s_1_2.lundeen1981 | 1 057 845.0(9.0) kHz | 0.00000 ± 116.250 kHz | -100.000% | -9072.58 | fugu CLI model | fail | 137.14 | -117538.33 |
-| h1.transition_frequency.2p_1_2-2s_1_2.newton1979 | 1 057 862(20) kHz | 0.00000 ± 116.250 kHz | -100.000% | -8968.12 | fugu CLI model | fail | 60.86 | -52893.10 |
-| h1.transition_frequency.2s_1_2-12d_3_2.schwob1999 | 799 191 710 472.7(9.4) kHz | 7.99179e11 ± 82.2330 kHz | -0.00157555% | -152131 | fugu CLI model | fail | -34243.83 | -1339540.98 |
-| h1.transition_frequency.2s_1_2-12d_5_2.schwob1999 | 799 191 727 403.7(7.0) kHz | 7.99179e11 ± 82.2330 kHz | -0.00157767% | -152776 | fugu CLI model | fail | -48403.29 | -1801230.89 |
-| h1.transition_frequency.2s_1_2-2p_3_2.hagley1994 | 9 911 200(12) kHz | 0.00000 ± 116.250 kHz | -100.000% | -84806.9 | fugu CLI model | fail | 11.49 | -825933.33 |
-| h1.transition_frequency.2s_1_2-8d_3_2.debeauvoir1997 | 770 649 504 450.0(8.3) kHz | 7.70637e11 ± 82.3617 kHz | -0.00162163% | -150969 | fugu CLI model | fail | -27379.83 | -1505668.41 |
-| h1.transition_frequency.2s_1_2-8d_5_2.brandt2022 | 770 649 561 570.9(2.0) kHz | 7.70637e11 ± 82.3617 kHz | -0.00162904% | -152382 | fugu CLI model | fail | -142186.76 | -6277084.36 |
-| h1.transition_frequency.2s_1_2-8d_5_2.brandt2022.primary | 770649561570.9(2.0) kHz | 7.70637e11 ± 82.3617 kHz | -0.00162904% | -152382 | fugu CLI model | fail | -142186.76 | -6277084.36 |
-| h1.transition_frequency.2s_1_2-8d_5_2.debeauvoir1997 | 770 649 561 584.2(6.4) kHz | 7.70637e11 ± 82.3617 kHz | -0.00162904% | -151969 | fugu CLI model | fail | -44435.44 | -1961590.94 |
-| h1.transition_frequency.2s_1_2-8s_1_2.debeauvoir1997 | 770 649 350 012.0(8.6) kHz | 7.70637e11 ± 82.3617 kHz | -0.00160159% | -149048 | fugu CLI model | fail | -8466.82 | -1435187.19 |
+N = 19, median r = 6.27709e6, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 0 (0.0%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| h1.transition_frequency.1s_1_2-2s_1_2.matveev2013 | 2466061413187.018 kHz | 0.0110000 | 2.46604e12 | -2.29895e7 | 2.08996e9 | fail | -1881405.01 | -2089954548.38 |
+| h1.transition_frequency.1s_1_2-2s_1_2.parthey2011 | 2466061413187.035 kHz | 0.0100000 | 2.46604e12 | -2.29895e7 | 2.29895e9 | fail | -2069547.22 | -2298950004.93 |
+| h1.transition_frequency.1s_1_2-2s_1_2.parthey2011.primary | 2466061413187035 Hz | 10.0000 | 2.46604e15 | -2.29895e10 | 2.29895e9 | fail | -2069547.20 | -2298950004.90 |
+| h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018 | 2922743278671.5 kHz | 2.60000 | 2.92271e12 | -3.10728e7 | 1.19511e7 | fail | -9720.91 | -11951084.71 |
+| h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.mean | 2922743278671.5 kHz | 2.60000 | 2.92271e12 | -3.10728e7 | 1.19511e7 | fail | -9720.91 | -11951084.71 |
+| h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2013 | 2922743278671.6 kHz | 2.80000 | 2.92271e12 | -3.10728e7 | 1.10974e7 | fail | -9026.60 | -11097435.84 |
+| h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2017 | 2922743278671 kHz | 4.90000 | 2.92271e12 | -3.10728e7 | 6.34140e6 | fail | -5157.93 | -6341391.79 |
+| h1.transition_frequency.1s_1_2-3s_1_2.grinin2020 | 2922743278665.79 kHz | 0.720000 | 2.92271e12 | -3.10728e7 | 4.31567e7 | fail | -35095.36 | -43156686.87 |
+| h1.transition_frequency.2p_1_2-2s_1_2.bezginov2019 | 1057829.8 kHz | 3.20000 | 0.00000 | -1.05783e6 | 330572 | fail | 390.47 | -330571.81 |
+| h1.transition_frequency.2p_1_2-2s_1_2.lundeen1981 | 1057845 kHz | 9.00000 | 0.00000 | -1.05784e6 | 117538 | fail | 137.14 | -117538.33 |
+| h1.transition_frequency.2p_1_2-2s_1_2.newton1979 | 1057862 kHz | 20.0000 | 0.00000 | -1.05786e6 | 52893.1 | fail | 60.86 | -52893.10 |
+| h1.transition_frequency.2s_1_2-12d_3_2.schwob1999 | 799191710472.7 kHz | 9.40000 | 7.99179e11 | -1.25917e7 | 1.33954e6 | fail | -34243.83 | -1339540.98 |
+| h1.transition_frequency.2s_1_2-12d_5_2.schwob1999 | 799191727403.7 kHz | 7.00000 | 7.99179e11 | -1.26086e7 | 1.80123e6 | fail | -48403.29 | -1801230.89 |
+| h1.transition_frequency.2s_1_2-2p_3_2.hagley1994 | 9911200 kHz | 12.0000 | 0.00000 | -9.91120e6 | 825933 | fail | 11.49 | -825933.33 |
+| h1.transition_frequency.2s_1_2-8d_3_2.debeauvoir1997 | 770649504450 kHz | 8.30000 | 7.70637e11 | -1.24971e7 | 1.50567e6 | fail | -27379.83 | -1505668.41 |
+| h1.transition_frequency.2s_1_2-8d_5_2.brandt2022 | 770649561570.9 kHz | 2.00000 | 7.70637e11 | -1.25542e7 | 6.27709e6 | fail | -142186.76 | -6277084.36 |
+| h1.transition_frequency.2s_1_2-8d_5_2.brandt2022.primary | 770649561570.9 kHz | 2.00000 | 7.70637e11 | -1.25542e7 | 6.27709e6 | fail | -142186.76 | -6277084.36 |
+| h1.transition_frequency.2s_1_2-8d_5_2.debeauvoir1997 | 770649561584.2 kHz | 6.40000 | 7.70637e11 | -1.25542e7 | 1.96159e6 | fail | -44435.44 | -1961590.94 |
+| h1.transition_frequency.2s_1_2-8s_1_2.debeauvoir1997 | 770649350012 kHz | 8.60000 | 7.70637e11 | -1.23426e7 | 1.43519e6 | fail | -8466.82 | -1435187.19 |
 
 ## Coverage
 

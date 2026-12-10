@@ -190,7 +190,7 @@
    "sigma": "Ip_cm.uncertainty",
    "scale": 1.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.100p1_2.peper2019",
@@ -215,7 +215,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.100p3_2.peper2019",
@@ -240,7 +240,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.22p1_2.peper2019",
@@ -265,7 +265,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.22p3_2.peper2019",
@@ -290,7 +290,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.23p3_2.peper2019",
@@ -315,7 +315,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.25p1_2.peper2019",
@@ -340,7 +340,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.25p3_2.peper2019",
@@ -365,7 +365,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.28p1_2.peper2019",
@@ -390,7 +390,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.28p3_2.peper2019",
@@ -415,7 +415,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.32p1_2.peper2019",
@@ -440,7 +440,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.32p3_2.peper2019",
@@ -465,7 +465,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.37p1_2.peper2019",
@@ -490,7 +490,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.37p3_2.peper2019",
@@ -515,7 +515,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.50p1_2.peper2019",
@@ -540,7 +540,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.50p3_2.peper2019",
@@ -565,7 +565,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.56p1_2.peper2019",
@@ -590,7 +590,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.56p3_2.peper2019",
@@ -615,7 +615,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.60p1_2.peper2019",
@@ -640,7 +640,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.66p1_2.peper2019",
@@ -665,7 +665,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.66p3_2.peper2019",
@@ -690,7 +690,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.70p1_2.peper2019",
@@ -715,7 +715,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.70p3_2.peper2019.cfgi",
@@ -740,7 +740,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.70p3_2.peper2019.cfgii",
@@ -765,7 +765,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.76p1_2.peper2019",
@@ -790,7 +790,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.76p3_2.peper2019",
@@ -815,7 +815,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.80p1_2.peper2019",
@@ -840,7 +840,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.80p3_2.peper2019",
@@ -865,7 +865,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.88p1_2.peper2019",
@@ -890,7 +890,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.88p3_2.peper2019",
@@ -915,7 +915,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.level_energy.96p1_2.peper2019",
@@ -940,7 +940,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.lifetime.4p1_2.tiecke",
@@ -958,7 +958,7 @@
    "sigma": "uncertainty.tau_radiative_us_unc",
    "scale": 1000,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.lifetime.4p3_2.tiecke",
@@ -976,7 +976,7 @@
    "sigma": "uncertainty.tau_radiative_us_unc",
    "scale": 1000,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.lifetime.5p1_2.mills2005",
@@ -994,7 +994,7 @@
    "sigma": "uncertainty.tau_radiative_us_unc",
    "scale": 1000,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.transition_frequency.4s1_2-4p1_2.tiecke",
@@ -1011,7 +1011,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k39.transition_frequency.4s1_2-4p3_2.tiecke",
@@ -1028,7 +1028,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k40.transition_frequency.4s1_2-4p1_2.tiecke",
@@ -1045,7 +1045,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k40.transition_frequency.4s1_2-4p3_2.tiecke",
@@ -1062,7 +1062,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k41.transition_frequency.4s1_2-4p1_2.tiecke",
@@ -1079,7 +1079,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "k41.transition_frequency.4s1_2-4p3_2.tiecke",
@@ -1096,7 +1096,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   }
  ]
 }

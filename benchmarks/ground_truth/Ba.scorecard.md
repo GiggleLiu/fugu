@@ -2,9 +2,11 @@
 
 ## transition_frequency
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| ba138.transition_frequency.6s2_1s0-6s6p_3p1.dammalapati2009 | -611(3) MHz | -616.673 ± 442.638 MHz, offset from the I2 P(52)(0-15) a1 line at 12636.64357(1) cm^-1 | 0.928492% | -0.0128162 | fugu CLI model | pass | n/a | n/a |
+N = 1, median r = 1.89103, within 1: 0, within 3: 1, within 10: 1.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ba138.transition_frequency.6s2_1s0-6s6p_3p1.dammalapati2009 | -611 MHz, offset from the I2 P(52)(0-15) a1 line at 12636.64357(1) cm^-1 | 3.00000 | -616.673 | -5.67309 | 1.89103 | pass | n/a | n/a |
 
 ## Coverage
 

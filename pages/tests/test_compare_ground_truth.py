@@ -24,9 +24,13 @@ class ArcAtom:
         assert self.states == states
         return (1, 3.25)
 
-    def getStateLifetime(self, n, l, j, *, temperature):
-        assert (n, l, j, temperature) == (2, 1, 0.5, 0)
-        return 27e-9
+    def getStateLifetime(self, n, l, j, *, temperature, includeLevelsUpTo=None):
+        assert (n, l, j) == (2, 1, 0.5)
+        if temperature == 0:
+            assert includeLevelsUpTo is None
+            return 27e-9
+        assert temperature == 295 and includeLevelsUpTo >= n
+        return 24e-9
 
     def getLandegjExact(self, l, j):
         assert (l, j) == (1, 0.5)
@@ -43,8 +47,8 @@ class PiKet:
         return {5: 0.0, 6: 9000.0 * compare.CM_TO_GHZ}[self.n]
 
     def get_lifetime(self, *, temperature, temperature_unit, unit):
-        assert (temperature, temperature_unit, unit) == (0, "K", "us")
-        return 0.028
+        assert (temperature_unit, unit) == ("K", "us")
+        return {0: 0.028, 295: 0.025}[temperature]
 
 
 class PiTermKet(PiKet):
@@ -190,13 +194,52 @@ class CompareGroundTruthTest(unittest.TestCase):
         self.assertAlmostEqual(compare.cell(self.arc, row, entry)["value"], 27.0)
         entry["cmd"][1:3] = ["87Rb", "5P1/2"]
         self.assertAlmostEqual(compare.cell(self.pi, row, entry)["value"], 28.0)
-        entry["cmd"][-1] = "300"
-        entry["value"] = "tau_total_with_pi_us"
-        self.assertIn("photoionization", compare.cell(self.pi, row, entry)["reason"])
         entry["cmd"][1:3] = ["88Sr", "4_1D2"]
         entry["cmd"][-1] = "0"
         entry["value"] = "tau_radiative_us"
         self.assertIn("intercombination and E2", compare.cell(self.arc, row, entry)["reason"])
+
+    def test_lifetime_can_show_a_value_with_a_channel_note(self):
+        row = reference("r", "ns")
+        note = "the temperature matches, but direct blackbody photoionization is not covered"
+        for tool, species, state, lifetime in (
+            (self.arc, "7Li", "2P1/2", 24.0),
+            (self.pi, "87Rb", "5P1/2", 25.0),
+        ):
+            with self.subTest(tool=tool):
+                entry = mapped("z", "r", ["lifetime", species, state, "--temp", "295"],
+                               "tau_total_with_pi_us", scale=1000)
+                cell = compare.cell(tool, row, entry)
+                self.assertIsNotNone(cell["value"], cell)
+                self.assertAlmostEqual(cell["value"], lifetime)
+                self.assertEqual(cell["unit"], "ns")
+                self.assertIn("T=295 K", cell["basis"])
+                self.assertEqual(cell["note"], note)
+                self.assertNotIn("reason", cell)
+                entry["value"] = "tau_total_us"
+                self.assertNotIn("note", compare.cell(tool, row, entry))
+
+    def test_incomplete_lifetime_displays_the_estimate_and_preserves_convergence_failure(self):
+        class UnconvergedAtom(ArcAtom):
+            def getStateLifetime(self, n, l, j, *, temperature, includeLevelsUpTo):
+                assert temperature == 295
+                return (100 - includeLevelsUpTo) * 1e-9
+
+        arc = compare.Arc(SimpleNamespace(Lithium7=UnconvergedAtom))
+        row = reference("r", "ns")
+        entry = mapped("z", "r", ["lifetime", "7Li", "2P1/2", "--temp", "295"],
+                       "tau_total_with_pi_us", scale=1000)
+        cell = compare.cell(arc, row, entry)
+        self.assertIsNotNone(cell["value"], cell)
+        self.assertAlmostEqual(cell["value"], 59.0)
+        self.assertIn("photoionization is not covered", cell["note"])
+        self.assertIn("basis did not converge", cell["note"])
+        self.assertIn("nmax=41", cell["basis"])
+
+        entry["value"] = "tau_total_us"
+        cell = compare.cell(arc, row, entry)
+        self.assertIsNone(cell["value"])
+        self.assertIn("basis did not converge", cell["reason"])
 
     def test_basis_search_uses_the_printed_unit_and_precision(self):
         calls = []

@@ -1,15 +1,17 @@
-6 judged: 6 pass, 0 fail, 0 no answer. 0 shown for information. 77 not yet mapped.
+6 judged: 0 pass, 6 fail, 0 no answer. 0 shown for information. 77 not yet mapped.
 
 ## transition_frequency
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2008 | 655 058 646 681.7 (1.6) kHz | 6.55059e11 ± 442638 kHz | 2.38801e-6% | 0.0353400 | fugu CLI model | pass | n/a | n/a |
-| mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2011 | 655 058 646 681 861 Hz | 6.55059e14 ± 4.42638e8 Hz | 2.38798e-6% | 0.0353397 | fugu CLI model | pass | n/a | n/a |
-| mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2008 | 655 659 923 839.6 (1.6) kHz | 6.55660e11 ± 442638 kHz | 1.40586e-5% | 0.208243 | fugu CLI model | pass | n/a | n/a |
-| mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2011 | 655 659 923 839 730 (48) Hz | 6.55660e14 ± 4.42638e8 Hz | 1.40586e-5% | 0.208243 | fugu CLI model | pass | n/a | n/a |
-| mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008 | -601 277 157 869.1 (0.6) Hz | -6.01354e11 ± 4.42638e8 Hz | 0.0127285% | -0.172903 | fugu CLI model | pass | n/a | n/a |
-| mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015 | 601 277 157 870.0(0.1) Hz | 6.01354e11 ± 4.42638e8 Hz | 0.0127285% | 0.172903 | fugu CLI model | pass | n/a | n/a |
+N = 6, median r = 1.12311e6, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2008 | 655058646681.7 kHz | 1.60000 | 6.55059e11 | 15642.8 | 9776.78 | fail | n/a | n/a |
+| mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2011 | 655058646681861 Hz | 48.0000 | 6.55059e14 | 1.56427e7 | 325889 | fail | n/a | n/a |
+| mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2008 | 655659923839.6 kHz | 1.60000 | 6.55660e11 | 92176.5 | 57610.3 | fail | n/a | n/a |
+| mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2011 | 655659923839730 Hz | 48.0000 | 6.55660e14 | 9.21763e7 | 1.92034e6 | fail | n/a | n/a |
+| mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008 | -601277157869.1 Hz | 0.600000 | -6.01354e11 | -7.65336e7 | 1.27556e8 | fail | n/a | n/a |
+| mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015 | 601277157870 Hz | 0.100000 | 6.01354e11 | 7.65336e7 | 7.65336e8 | fail | n/a | n/a |
 
 ## Coverage
 

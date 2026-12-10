@@ -1,392 +1,408 @@
-347 judged: 151 pass, 103 fail, 93 no answer. 1 shown for information. 550 not yet mapped.
+347 judged: 165 pass, 182 fail, 0 no answer. 1 shown for information. 550 not yet mapped.
 
 ## clock_polarizability
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| yb171.polarizability.6s2_1s0-6s6p_3p0.sherman2012 | 36.2612(7) kHz (kV/cm)^-2 | 36.0481 ± none kHz (kV/cm)^-2 | -0.587552% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.polarizability.6s2_1s0-6s6p_3p0.sherman2012.au | 145.726(3) a.u. | 144.870 ± none a.u. | -0.587743% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.polarizability.6s2_1s0-6s6p_3p0.sherman2012.si | 2.40269(5) x10^-39 C m^2/V | 2.38858 ± none 10^-39 C m^2/V | -0.587446% | n/a | fugu CLI model | no_answer | n/a | n/a |
+N = 3, median r = 285.498, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb171.polarizability.6s2_1s0-6s6p_3p0.sherman2012 | 36.2612 kHz (kV/cm)^-2 | 0.000700000 | 36.0481 | -0.213053 | 304.362 | fail | n/a | n/a |
+| yb171.polarizability.6s2_1s0-6s6p_3p0.sherman2012.au | 145.726 a.u. | 0.00300000 | 144.870 | -0.856494 | 285.498 | fail | n/a | n/a |
+| yb171.polarizability.6s2_1s0-6s6p_3p0.sherman2012.si | 2.40269 10^-39 C m^2/V | 5.00000e-5 | 2.38858 | -0.0141145 | 282.290 | fail | n/a | n/a |
 
 ## ionization_energy
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| yb171.ionization_energy.6s2_1s0.kroeze2025 | 50 443.0676(12) cm^-1 | 50443.1 ± 0.00100000 cm^-1 | 4.75784e-6% | 1.53644 | embedded catalog input | pass | n/a | n/a |
-| yb174.ionization_energy.6s.lehec2018 | 50443.07041(25) cm^-1 | 50443.1 ± 5.00000e-5 cm^-1 | -3.37014e-8% | -0.0666795 | embedded catalog input | pass | -0.01 | n/a |
-| yb174.ionization_energy.6s.wilson2022 | 50443.07074(4) cm^-1 | 50443.1 ± 5.00000e-5 cm^-1 | -6.87904e-7% | -5.41923 | embedded catalog input | fail | -8.30 | n/a |
+N = 3, median r = 2.00000, within 1: 1, within 3: 2, within 10: 3.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb171.ionization_energy.6s2_1s0.kroeze2025 | 50443.0676 cm^-1 | 0.00120000 | 50443.1 | 0.00240000 | 2.00000 | pass | n/a | n/a |
+| yb174.ionization_energy.6s.lehec2018 | 50443.07041 cm^-1 | 0.000250000 | 50443.1 | -1.70000e-5 | 0.0680000 | pass | -0.01 | n/a |
+| yb174.ionization_energy.6s.wilson2022 | 50443.07074 cm^-1 | 4.00000e-5 | 50443.1 | -0.000347000 | 8.67500 | fail | -8.30 | n/a |
 
 ## lande_g_factor
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| yb171.g_factor.6s6p_1p1.banerjee2003 | 1.034(7) | 1.00000 ± none | -3.28820% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu30.1979349.peper2025 | 0.761(20) | 0.748701 ± none dimensionless | -1.61616% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu34.2868850.peper2025 | 1.222(20) | 1.33130 ± none dimensionless | 8.94470% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu38.1441024.peper2025 | 0.808(20) | 0.772512 ± none dimensionless | -4.39213% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu43.2860914.peper2025 | 1.249(20) | 1.32691 ± none dimensionless | 6.23795% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu47.0499608.peper2025 | 0.784(20) | 0.784091 ± none dimensionless | 0.0115475% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu51.2857255.peper2025 | 1.250(20) | 1.32443 ± none dimensionless | 5.95402% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu56.2855662.peper2025 | 1.242(20) | 1.32334 ± none dimensionless | 6.54879% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu61.2854324.peper2025 | 1.240(20) | 1.32248 ± none dimensionless | 6.65144% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu66.2853037.peper2025 | 1.237(20) | 1.32174 ± none dimensionless | 6.85083% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu69.2852147.peper2025 | 1.249(20) | 1.32129 ± none dimensionless | 5.78780% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu74.2849566.peper2025 | 1.262(20) | 1.31985 ± none dimensionless | 4.58431% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f3-2.nu79.2899890.peper2025 | 1.136(20) | 1.19198 ± none dimensionless | 4.92819% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu30.2221074.peper2025 | 1.187(20) | 1.25902 ± none dimensionless | 6.06706% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu34.1986904.peper2025 | 1.254(20) | 1.24958 ± none dimensionless | -0.352783% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu38.2523875.peper2025 | 0.960(20) | 0.867573 ± none dimensionless | -9.62779% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu42.2523037.peper2025 | 1.031(20) | 0.864040 ± none dimensionless | -16.1940% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu46.2522491.peper2025 | 0.973(20) | 0.862025 ± none dimensionless | -11.4055% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu50.2522103.peper2025 | 0.974(20) | 0.860766 ± none dimensionless | -11.6257% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu54.2521809.peper2025 | 0.948(20) | 0.859927 ± none dimensionless | -9.29038% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu58.2521568.peper2025 | 0.962(20) | 0.859342 ± none dimensionless | -10.6713% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu62.2521354.peper2025 | 0.968(20) | 0.858920 ± none dimensionless | -11.2686% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu66.2521142.peper2025 | 0.953(20) | 0.858608 ± none dimensionless | -9.90474% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu70.2520890.peper2025 | 0.969(20) | 0.858378 ± none dimensionless | -11.4161% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu74.2805634.peper2025 | 1.121(20) | 1.19396 ± none dimensionless | 6.50862% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu78.2797743.peper2025 | 1.132(20) | 1.19474 ± none dimensionless | 5.54217% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.d_f5-2.nu83.2522731.peper2025 | 0.965(20) | 0.858640 ± none dimensionless | -11.0218% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu32.7115967.kuroda2025 | 0.844(6) | 0.923935 ± none dimensionless | 9.47094% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu33.7080475.kuroda2025 | 0.864(9) | 0.924928 ± none dimensionless | 7.05185% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu37.8571681.kuroda2025 | 1.295(10) | 1.31224 ± none dimensionless | 1.33138% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu37.9374692.kuroda2025 | 1.013(4) | 0.930370 ± none dimensionless | -8.15695% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu41.6696716.kuroda2025 | 0.886(7) | 0.947390 ± none dimensionless | 6.92885% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu41.9361033.kuroda2025 | 1.032(4) | 0.941072 ± none dimensionless | -8.81087% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu45.6399140.kuroda2025 | 0.940(6) | 0.970898 ± none dimensionless | 3.28703% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu45.8241623.kuroda2025 | 1.172(2) | 1.25532 ± none dimensionless | 7.10921% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu45.9352055.kuroda2025 | 1.028(3) | 0.948965 ± none dimensionless | -7.68823% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu49.8100502.kuroda2025 | 1.136(3) | 1.22062 ± none dimensionless | 7.44861% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu49.9345732.kuroda2025 | 1.037(3) | 0.954895 ± none dimensionless | -7.91751% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu54.5352667.kuroda2025 | 1.014(4) | 1.03518 ± none dimensionless | 2.08895% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu54.7956343.kuroda2025 | 1.098(4) | 1.17960 ± none dimensionless | 7.43155% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.l3_f7-2.nu54.9340036.kuroda2025 | 1.046(5) | 0.960450 ± none dimensionless | -8.17878% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu28.0560523.peper2025 | 1.418(20) | 1.73797 ± none dimensionless | 22.5649% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu29.8278618.peper2025 | 2.033(20) | 1.60809 ± none dimensionless | -20.9004% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu31.0525836.peper2025 | 1.414(20) | 1.73955 ± none dimensionless | 23.0237% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu33.7359502.peper2025 | 2.064(20) | 1.60995 ± none dimensionless | -21.9985% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu34.7093704.peper2025 | 2.088(20) | 1.61346 ± none dimensionless | -22.7268% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu35.0477819.peper2025 | 1.395(20) | 1.74091 ± none dimensionless | 24.7965% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu35.4386363.peper2025 | -0.167(20) | -0.0664264 ± none dimensionless | -60.2237% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu35.6815855.peper2025 | 2.112(20) | 1.61854 ± none dimensionless | -23.3647% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu37.6235720.peper2025 | 2.100(20) | 1.63227 ± none dimensionless | -22.2726% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu38.0434931.peper2025 | 1.387(20) | 1.73878 ± none dimensionless | 25.3624% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu40.3786900.peper2025 | -0.326(20) | -0.0782647 ± none dimensionless | -75.9924% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu41.5113915.peper2025 | 2.217(20) | 1.61527 ± none dimensionless | -27.1417% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu42.0357614.peper2025 | 1.396(20) | 1.72585 ± none dimensionless | 23.6283% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu42.4877437.peper2025 | 2.203(20) | 1.57144 ± none dimensionless | -28.6681% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu45.0271345.peper2025 | 1.353(20) | 1.69964 ± none dimensionless | 25.6203% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu46.2790376.peper2025 | 0.107(20) | 0.413678 ± none dimensionless | 286.615% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f1-2.nu46.4219443.peper2025 | 1.865(20) | 1.20542 ± none dimensionless | -35.3661% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu28.0307908.peper2025 | 1.047(20) | 1.09286 ± none dimensionless | 4.38030% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu30.8406204.peper2025 | 0.967(20) | 0.763192 ± none dimensionless | -21.0763% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu31.0684215.peper2025 | 1.393(20) | 1.53612 ± none dimensionless | 10.2740% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu34.9915709.peper2025 | 1.196(20) | 1.21657 ± none dimensionless | 1.71999% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu35.7298575.peper2025 | 0.974(20) | 0.751964 ± none dimensionless | -22.7963% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu38.0641210.peper2025 | 1.252(20) | 1.44763 ± none dimensionless | 15.6251% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu42.0625036.peper2025 | 1.219(20) | 1.41838 ± none dimensionless | 16.3563% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu46.0612539.peper2025 | 1.165(20) | 1.39832 ± none dimensionless | 20.0273% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu52.3628809.peper2025 | 1.021(20) | 0.755221 ± none dimensionless | -26.0312% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu58.0587732.peper2025 | 1.122(20) | 1.36643 ± none dimensionless | 21.7849% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu59.0586194.peper2025 | 1.129(20) | 1.36485 ± none dimensionless | 20.8898% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu59.6706572.peper2025 | 1.353(20) | 1.33512 ± none dimensionless | -1.32183% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu60.6502661.peper2025 | 1.361(20) | 1.33537 ± none dimensionless | -1.88352% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu61.2869307.peper2025 | 1.050(20) | 0.767491 ± none dimensionless | -26.9056% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.p_f3-2.nu63.2755815.peper2025 | 1.057(20) | 0.770992 ± none dimensionless | -27.0585% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu104.6914198.peper2025 | 0.66(3) | 0.686865 ± none dimensionless | 4.07041% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu110.6674308.peper2025 | 0.79(5) | 0.739984 ± none dimensionless | -6.33118% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu30.5194120.peper2025 | 2.70(16) | 2.63343 ± none dimensionless | -2.46566% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu50.3436170.peper2025 | 2.44(13) | 2.41555 ± none dimensionless | -1.00204% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu70.6688628.peper2025 | 0.54(3) | 0.533849 ± none dimensionless | -1.13898% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu72.8677352.peper2025 | 2.07(11) | 2.05225 ± none dimensionless | -0.857713% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu74.8162104.peper2025 | 1.95(11) | 1.90517 ± none dimensionless | -2.29886% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu77.7514588.peper2025 | 1.46(8) | 1.42227 ± none dimensionless | -2.58407% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu82.7043100.peper2025 | 0.75(4) | 0.749482 ± none dimensionless | -0.0690005% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu86.6914564.peper2025 | 0.54(4) | 0.640591 ± none dimensionless | 18.6279% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu89.6846347.peper2025 | 0.66(4) | 0.624317 ± none dimensionless | -5.40649% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu92.6771762.peper2025 | 0.65(4) | 0.638536 ± none dimensionless | -1.76372% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu94.9272985.peper2025 | 1.97(11) | 1.98772 ± none dimensionless | 0.899700% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu96.8353882.peper2025 | 1.90(10) | 1.85786 ± none dimensionless | -2.21799% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu99.7332930.peper2025 | 1.17(6) | 1.16502 ± none dimensionless | -0.425464% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb174.g_factor.6s37g_3g3.kuroda2025 | 0.746(4) | 0.749420 ± none dimensionless | 0.458468% | n/a | fugu CLI model | no_answer | n/a | n/a |
-| yb174.g_factor.6s41g_3g3.kuroda2025 | 0.746(3) | 0.749420 ± none dimensionless | 0.458468% | n/a | fugu CLI model | no_answer | n/a | n/a |
+N = 90, median r = 5.30675, within 1: 18 (20.0%), within 3: 28 (31.1%), within 10: 57 (63.3%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb171.g_factor.6s6p_1p1.banerjee2003 | 1.034 | 0.00700000 | 1.00000 | -0.0340000 | 4.85714 | fail | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu30.1979349.peper2025 | 0.761 dimensionless | 0.0200000 | 0.748701 | -0.0122990 | 0.614949 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu34.2868850.peper2025 | 1.222 dimensionless | 0.0200000 | 1.33130 | 0.109304 | 5.46521 | fail | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu38.1441024.peper2025 | 0.808 dimensionless | 0.0200000 | 0.772512 | -0.0354884 | 1.77442 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu43.2860914.peper2025 | 1.249 dimensionless | 0.0200000 | 1.32691 | 0.0779120 | 3.89560 | fail | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu47.0499608.peper2025 | 0.784 dimensionless | 0.0200000 | 0.784091 | 9.05325e-5 | 0.00452662 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu51.2857255.peper2025 | 1.25 dimensionless | 0.0200000 | 1.32443 | 0.0744252 | 3.72126 | fail | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu56.2855662.peper2025 | 1.242 dimensionless | 0.0200000 | 1.32334 | 0.0813360 | 4.06680 | fail | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu61.2854324.peper2025 | 1.24 dimensionless | 0.0200000 | 1.32248 | 0.0824779 | 4.12389 | fail | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu66.2853037.peper2025 | 1.237 dimensionless | 0.0200000 | 1.32174 | 0.0847448 | 4.23724 | fail | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu69.2852147.peper2025 | 1.249 dimensionless | 0.0200000 | 1.32129 | 0.0722896 | 3.61448 | fail | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu74.2849566.peper2025 | 1.262 dimensionless | 0.0200000 | 1.31985 | 0.0578540 | 2.89270 | pass | n/a | n/a |
+| yb171.g_factor.d_f3-2.nu79.2899890.peper2025 | 1.136 dimensionless | 0.0200000 | 1.19198 | 0.0559843 | 2.79921 | pass | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu30.2221074.peper2025 | 1.187 dimensionless | 0.0200000 | 1.25902 | 0.0720160 | 3.60080 | fail | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu34.1986904.peper2025 | 1.254 dimensionless | 0.0200000 | 1.24958 | -0.00442390 | 0.221195 | pass | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu38.2523875.peper2025 | 0.96 dimensionless | 0.0200000 | 0.867573 | -0.0924268 | 4.62134 | fail | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu42.2523037.peper2025 | 1.031 dimensionless | 0.0200000 | 0.864040 | -0.166960 | 8.34802 | fail | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu46.2522491.peper2025 | 0.973 dimensionless | 0.0200000 | 0.862025 | -0.110975 | 5.54877 | fail | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu50.2522103.peper2025 | 0.974 dimensionless | 0.0200000 | 0.860766 | -0.113234 | 5.66172 | fail | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu54.2521809.peper2025 | 0.948 dimensionless | 0.0200000 | 0.859927 | -0.0880728 | 4.40364 | fail | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu58.2521568.peper2025 | 0.962 dimensionless | 0.0200000 | 0.859342 | -0.102658 | 5.13288 | fail | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu62.2521354.peper2025 | 0.968 dimensionless | 0.0200000 | 0.858920 | -0.109080 | 5.45400 | fail | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu66.2521142.peper2025 | 0.953 dimensionless | 0.0200000 | 0.858608 | -0.0943922 | 4.71961 | fail | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu70.2520890.peper2025 | 0.969 dimensionless | 0.0200000 | 0.858378 | -0.110622 | 5.53109 | fail | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu74.2805634.peper2025 | 1.121 dimensionless | 0.0200000 | 1.19396 | 0.0729617 | 3.64808 | fail | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu78.2797743.peper2025 | 1.132 dimensionless | 0.0200000 | 1.19474 | 0.0627374 | 3.13687 | fail | n/a | n/a |
+| yb171.g_factor.d_f5-2.nu83.2522731.peper2025 | 0.965 dimensionless | 0.0200000 | 0.858640 | -0.106360 | 5.31800 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu32.7115967.kuroda2025 | 0.844 dimensionless | 0.00600000 | 0.923935 | 0.0799348 | 13.3225 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu33.7080475.kuroda2025 | 0.864 dimensionless | 0.00900000 | 0.924928 | 0.0609280 | 6.76978 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu37.8571681.kuroda2025 | 1.295 dimensionless | 0.0100000 | 1.31224 | 0.0172413 | 1.72413 | pass | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu37.9374692.kuroda2025 | 1.013 dimensionless | 0.00400000 | 0.930370 | -0.0826300 | 20.6575 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu41.6696716.kuroda2025 | 0.886 dimensionless | 0.00700000 | 0.947390 | 0.0613896 | 8.76995 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu41.9361033.kuroda2025 | 1.032 dimensionless | 0.00400000 | 0.941072 | -0.0909282 | 22.7320 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu45.6399140.kuroda2025 | 0.94 dimensionless | 0.00600000 | 0.970898 | 0.0308980 | 5.14967 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu45.8241623.kuroda2025 | 1.172 dimensionless | 0.00200000 | 1.25532 | 0.0833200 | 41.6600 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu45.9352055.kuroda2025 | 1.028 dimensionless | 0.00300000 | 0.948965 | -0.0790350 | 26.3450 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu49.8100502.kuroda2025 | 1.136 dimensionless | 0.00300000 | 1.22062 | 0.0846163 | 28.2054 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu49.9345732.kuroda2025 | 1.037 dimensionless | 0.00300000 | 0.954895 | -0.0821045 | 27.3682 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu54.5352667.kuroda2025 | 1.014 dimensionless | 0.00400000 | 1.03518 | 0.0211820 | 5.29549 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu54.7956343.kuroda2025 | 1.098 dimensionless | 0.00400000 | 1.17960 | 0.0815984 | 20.3996 | fail | n/a | n/a |
+| yb171.g_factor.l3_f7-2.nu54.9340036.kuroda2025 | 1.046 dimensionless | 0.00500000 | 0.960450 | -0.0855501 | 17.1100 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu28.0560523.peper2025 | 1.418 dimensionless | 0.0200000 | 1.73797 | 0.319971 | 15.9985 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu29.8278618.peper2025 | 2.033 dimensionless | 0.0200000 | 1.60809 | -0.424906 | 21.2453 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu31.0525836.peper2025 | 1.414 dimensionless | 0.0200000 | 1.73955 | 0.325555 | 16.2777 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu33.7359502.peper2025 | 2.064 dimensionless | 0.0200000 | 1.60995 | -0.454049 | 22.7025 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu34.7093704.peper2025 | 2.088 dimensionless | 0.0200000 | 1.61346 | -0.474535 | 23.7268 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu35.0477819.peper2025 | 1.395 dimensionless | 0.0200000 | 1.74091 | 0.345911 | 17.2956 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu35.4386363.peper2025 | -0.167 dimensionless | 0.0200000 | -0.0664264 | 0.100574 | 5.02868 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu35.6815855.peper2025 | 2.112 dimensionless | 0.0200000 | 1.61854 | -0.493462 | 24.6731 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu37.6235720.peper2025 | 2.1 dimensionless | 0.0200000 | 1.63227 | -0.467725 | 23.3863 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu38.0434931.peper2025 | 1.387 dimensionless | 0.0200000 | 1.73878 | 0.351776 | 17.5888 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu40.3786900.peper2025 | -0.326 dimensionless | 0.0200000 | -0.0782647 | 0.247735 | 12.3868 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu41.5113915.peper2025 | 2.217 dimensionless | 0.0200000 | 1.61527 | -0.601732 | 30.0866 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu42.0357614.peper2025 | 1.396 dimensionless | 0.0200000 | 1.72585 | 0.329850 | 16.4925 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu42.4877437.peper2025 | 2.203 dimensionless | 0.0200000 | 1.57144 | -0.631557 | 31.5779 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu45.0271345.peper2025 | 1.353 dimensionless | 0.0200000 | 1.69964 | 0.346642 | 17.3321 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu46.2790376.peper2025 | 0.107 dimensionless | 0.0200000 | 0.413678 | 0.306678 | 15.3339 | fail | n/a | n/a |
+| yb171.g_factor.p_f1-2.nu46.4219443.peper2025 | 1.865 dimensionless | 0.0200000 | 1.20542 | -0.659577 | 32.9789 | fail | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu28.0307908.peper2025 | 1.047 dimensionless | 0.0200000 | 1.09286 | 0.0458617 | 2.29308 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu30.8406204.peper2025 | 0.967 dimensionless | 0.0200000 | 0.763192 | -0.203808 | 10.1904 | fail | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu31.0684215.peper2025 | 1.393 dimensionless | 0.0200000 | 1.53612 | 0.143116 | 7.15582 | fail | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu34.9915709.peper2025 | 1.196 dimensionless | 0.0200000 | 1.21657 | 0.0205711 | 1.02856 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu35.7298575.peper2025 | 0.974 dimensionless | 0.0200000 | 0.751964 | -0.222036 | 11.1018 | fail | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu38.0641210.peper2025 | 1.252 dimensionless | 0.0200000 | 1.44763 | 0.195626 | 9.78130 | fail | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu42.0625036.peper2025 | 1.219 dimensionless | 0.0200000 | 1.41838 | 0.199383 | 9.96914 | fail | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu46.0612539.peper2025 | 1.165 dimensionless | 0.0200000 | 1.39832 | 0.233318 | 11.6659 | fail | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu52.3628809.peper2025 | 1.021 dimensionless | 0.0200000 | 0.755221 | -0.265779 | 13.2890 | fail | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu58.0587732.peper2025 | 1.122 dimensionless | 0.0200000 | 1.36643 | 0.244427 | 12.2213 | fail | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu59.0586194.peper2025 | 1.129 dimensionless | 0.0200000 | 1.36485 | 0.235846 | 11.7923 | fail | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu59.6706572.peper2025 | 1.353 dimensionless | 0.0200000 | 1.33512 | -0.0178844 | 0.894220 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu60.6502661.peper2025 | 1.361 dimensionless | 0.0200000 | 1.33537 | -0.0256347 | 1.28173 | pass | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu61.2869307.peper2025 | 1.05 dimensionless | 0.0200000 | 0.767491 | -0.282509 | 14.1254 | fail | n/a | n/a |
+| yb171.g_factor.p_f3-2.nu63.2755815.peper2025 | 1.057 dimensionless | 0.0200000 | 0.770992 | -0.286008 | 14.3004 | fail | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu104.6914198.peper2025 | 0.66 dimensionless | 0.0300000 | 0.686865 | 0.0268647 | 0.895491 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu110.6674308.peper2025 | 0.79 dimensionless | 0.0500000 | 0.739984 | -0.0500163 | 1.00033 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu30.5194120.peper2025 | 2.7 dimensionless | 0.160000 | 2.63343 | -0.0665728 | 0.416080 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu50.3436170.peper2025 | 2.44 dimensionless | 0.130000 | 2.41555 | -0.0244498 | 0.188076 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu70.6688628.peper2025 | 0.54 dimensionless | 0.0300000 | 0.533849 | -0.00615051 | 0.205017 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu72.8677352.peper2025 | 2.07 dimensionless | 0.110000 | 2.05225 | -0.0177547 | 0.161406 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu74.8162104.peper2025 | 1.95 dimensionless | 0.110000 | 1.90517 | -0.0448278 | 0.407526 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu77.7514588.peper2025 | 1.46 dimensionless | 0.0800000 | 1.42227 | -0.0377275 | 0.471593 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu82.7043100.peper2025 | 0.75 dimensionless | 0.0400000 | 0.749482 | -0.000517503 | 0.0129376 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu86.6914564.peper2025 | 0.54 dimensionless | 0.0400000 | 0.640591 | 0.100591 | 2.51477 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu89.6846347.peper2025 | 0.66 dimensionless | 0.0400000 | 0.624317 | -0.0356828 | 0.892071 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu92.6771762.peper2025 | 0.65 dimensionless | 0.0400000 | 0.638536 | -0.0114642 | 0.286605 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu94.9272985.peper2025 | 1.97 dimensionless | 0.110000 | 1.98772 | 0.0177241 | 0.161128 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu96.8353882.peper2025 | 1.9 dimensionless | 0.100000 | 1.85786 | -0.0421418 | 0.421418 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu99.7332930.peper2025 | 1.17 dimensionless | 0.0600000 | 1.16502 | -0.00497793 | 0.0829654 | pass | n/a | n/a |
+| yb174.g_factor.6s37g_3g3.kuroda2025 | 0.746 dimensionless | 0.00400000 | 0.749420 | 0.00342017 | 0.855043 | pass | n/a | n/a |
+| yb174.g_factor.6s41g_3g3.kuroda2025 | 0.746 dimensionless | 0.00300000 | 0.749420 | 0.00342017 | 1.14006 | pass | n/a | n/a |
 
 ## level_energy
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| yb171.level_energy.d_f3-2.nu108.2851572.peper2025 | 50 433.858 82(10) cm^-1 | 50433.9 ± 0.000133427 cm^-1 | -4.94892e-8% | -0.149689 | fugu CLI model | pass | n/a | -0.28 |
-| yb171.level_energy.d_f3-2.nu120.2851607.peper2025 | 50 435.632 93(10) cm^-1 | 50435.6 ± 0.000133427 cm^-1 | 3.28460e-8% | 0.0993520 | fugu CLI model | pass | n/a | n/a |
-| yb171.level_energy.d_f3-2.nu30.1979349.peper2025 | 50 322.880 83(10) cm^-1 | 50322.9 ± 0.000133434 cm^-1 | -5.19727e-7% | -1.56850 | fugu CLI model | pass | n/a | -2.29 |
-| yb171.level_energy.d_f3-2.nu33.2870262.peper2025 | 50 344.179 13(10) cm^-1 | 50344.2 ± 0.000133493 cm^-1 | 8.31659e-8% | 0.251022 | fugu CLI model | pass | n/a | -0.17 |
-| yb171.level_energy.d_f3-2.nu37.2865448.peper2025 | 50 364.286 31(10) cm^-1 | 50364.3 ± 0.000133466 cm^-1 | 1.45414e-7% | 0.439141 | fugu CLI model | pass | n/a | 0.12 |
-| yb171.level_energy.d_f3-2.nu42.2861525.peper2025 | 50 381.847 48(10) cm^-1 | 50381.8 ± 0.000133451 cm^-1 | 1.46269e-7% | 0.441909 | fugu CLI model | pass | n/a | 0.27 |
-| yb171.level_energy.d_f3-2.nu48.0369755.peper2025 | 50 395.661 77(10) cm^-1 | 50395.7 ± 0.000133427 cm^-1 | -1.02535e-7% | -0.309900 | fugu CLI model | pass | n/a | -0.88 |
-| yb171.level_energy.d_f3-2.nu53.9472525.peper2025 | 50 405.511 00(10) cm^-1 | 50405.5 ± 0.000133426 cm^-1 | -9.03253e-8% | -0.273052 | fugu CLI model | pass | n/a | -0.76 |
-| yb171.level_energy.d_f3-2.nu59.8356318.peper2025 | 50 412.567 36(10) cm^-1 | 50412.6 ± 0.000133426 cm^-1 | -5.18771e-7% | -1.56845 | fugu CLI model | pass | n/a | -2.86 |
-| yb171.level_energy.d_f3-2.nu65.2853303.peper2025 | 50 417.470 86(10) cm^-1 | 50417.5 ± 0.000133431 cm^-1 | -3.46771e-8% | -0.104851 | fugu CLI model | pass | n/a | -0.30 |
-| yb171.level_energy.d_f3-2.nu70.5667202.peper2025 | 50 421.180 30(10) cm^-1 | 50421.2 ± 0.000133426 cm^-1 | -2.35736e-8% | -0.0712848 | fugu CLI model | pass | n/a | -0.30 |
-| yb171.level_energy.d_f3-2.nu75.4142054.peper2025 | 50 423.922 26(10) cm^-1 | 50423.9 ± 0.000133426 cm^-1 | -2.31731e-8% | -0.0700774 | fugu CLI model | pass | n/a | -0.28 |
-| yb171.level_energy.d_f3-2.nu84.2855291.peper2025 | 50 427.770 31(10) cm^-1 | 50427.8 ± 0.000133428 cm^-1 | 1.86727e-7% | 0.564716 | fugu CLI model | pass | n/a | 0.87 |
-| yb171.level_energy.d_f3-2.nu95.2850329.peper2025 | 50 431.130 86(10) cm^-1 | 50431.1 ± 0.000133427 cm^-1 | 1.06179e-7% | 0.321140 | fugu CLI model | pass | n/a | 0.50 |
-| yb171.level_energy.d_f5-2.nu103.1033074.peper2025 | 50 432.894 46(10) cm^-1 | 50432.9 ± 0.000133426 cm^-1 | 2.47139e-9% | 0.00747503 | fugu CLI model | pass | n/a | 0.06 |
-| yb171.level_energy.d_f5-2.nu109.6520011.peper2025 | 50 434.090 79(10) cm^-1 | 50434.1 ± 0.000133426 cm^-1 | -2.40491e-7% | -0.727413 | fugu CLI model | pass | n/a | -1.18 |
-| yb171.level_energy.d_f5-2.nu117.2809751.peper2025 | 50 435.239 53(10) cm^-1 | 50435.2 ± 0.000133426 cm^-1 | -2.53618e-7% | -0.767136 | fugu CLI model | pass | n/a | n/a |
-| yb171.level_energy.d_f5-2.nu30.2221074.peper2025 | 50 323.072 99(10) cm^-1 | 50323.1 ± 0.000133454 cm^-1 | 3.85007e-7% | 1.16181 | fugu CLI model | pass | n/a | 0.99 |
-| yb171.level_energy.d_f5-2.nu37.1768992.peper2025 | 50 363.820 04(10) cm^-1 | 50363.8 ± 0.000133439 cm^-1 | -1.42305e-7% | -0.429804 | fugu CLI model | pass | n/a | -0.37 |
-| yb171.level_energy.d_f5-2.nu44.1104621.peper2025 | 50 386.818 74(10) cm^-1 | 50386.8 ± 0.000133433 cm^-1 | 3.54398e-8% | 0.107091 | fugu CLI model | pass | n/a | 0.56 |
-| yb171.level_energy.d_f5-2.nu51.0193437.peper2025 | 50 401.059 20(10) cm^-1 | 50401.1 ± 0.000133431 cm^-1 | 1.33719e-7% | 0.404187 | fugu CLI model | pass | n/a | 0.97 |
-| yb171.level_energy.d_f5-2.nu57.2810347.peper2025 | 50 409.772 38(10) cm^-1 | 50409.8 ± 0.000133431 cm^-1 | 1.95489e-7% | 0.590995 | fugu CLI model | pass | n/a | 0.91 |
-| yb171.level_energy.d_f5-2.nu64.2808809.peper2025 | 50 416.659 71(10) cm^-1 | 50416.7 ± 0.000133429 cm^-1 | 2.90338e-7% | 0.877869 | fugu CLI model | pass | n/a | 1.41 |
-| yb171.level_energy.d_f5-2.nu71.2807022.peper2025 | 50 421.619 68(10) cm^-1 | 50421.6 ± 0.000133428 cm^-1 | 6.32989e-8% | 0.191411 | fugu CLI model | pass | n/a | 0.29 |
-| yb171.level_energy.d_f5-2.nu78.3374854.peper2025 | 50 425.335 47(10) cm^-1 | 50425.3 ± 0.000133427 cm^-1 | 3.01820e-7% | 0.912750 | fugu CLI model | pass | n/a | 1.57 |
-| yb171.level_energy.d_f5-2.nu85.2810452.peper2025 | 50 428.128 89(10) cm^-1 | 50428.1 ± 0.000133427 cm^-1 | 4.96564e-8% | 0.150177 | fugu CLI model | pass | n/a | 0.22 |
-| yb171.level_energy.d_f5-2.nu92.2807596.peper2025 | 50 430.331 06(10) cm^-1 | 50430.3 ± 0.000133427 cm^-1 | 9.52195e-8% | 0.287988 | fugu CLI model | pass | n/a | 0.46 |
-| yb171.level_energy.d_f5-2.nu97.2804680.peper2025 | 50 431.621 62(10) cm^-1 | 50431.6 ± 0.000133427 cm^-1 | 6.76758e-8% | 0.204688 | fugu CLI model | pass | n/a | 0.33 |
-| yb171.level_energy.s_f1-2.nu107.1548531.peper2025 | 50 433.660 34(10) cm^-1 | 50433.7 ± 0.000133427 cm^-1 | -8.89729e-8% | -0.269113 | fugu CLI model | pass | n/a | -0.61 |
-| yb171.level_energy.s_f1-2.nu112.7840452.peper2025 | 50 434.590 68(10) cm^-1 | 50434.6 ± 0.000133430 cm^-1 | -3.39614e-7% | -1.02722 | fugu CLI model | pass | n/a | n/a |
-| yb171.level_energy.s_f1-2.nu120.1256365.peper2025 | 50 435.612 85(10) cm^-1 | 50435.6 ± 0.000133427 cm^-1 | -1.52344e-7% | -0.460806 | fugu CLI model | pass | n/a | n/a |
-| yb171.level_energy.s_f1-2.nu26.7220724.peper2025 | 50 289.539 00(10) cm^-1 | 50289.5 ± 0.000133891 cm^-1 | 2.38171e-6% | 7.16730 | fugu CLI model | fail | n/a | 2.38 |
-| yb171.level_energy.s_f1-2.nu32.5092738.peper2025 | 50 339.383 70(10) cm^-1 | 50339.4 ± 0.000133431 cm^-1 | 1.10961e-7% | 0.334987 | fugu CLI model | pass | n/a | 1.63 |
-| yb171.level_energy.s_f1-2.nu38.4704128.peper2025 | 50 369.069 63(10) cm^-1 | 50369.1 ± 0.000133432 cm^-1 | -2.44251e-7% | -0.737810 | fugu CLI model | pass | n/a | -1.54 |
-| yb171.level_energy.s_f1-2.nu43.7012692.peper2025 | 50 385.757 62(10) cm^-1 | 50385.8 ± 0.000133512 cm^-1 | 1.19585e-7% | 0.361215 | fugu CLI model | pass | n/a | -1.36 |
-| yb171.level_energy.s_f1-2.nu49.3570751.peper2025 | 50 398.171 66(10) cm^-1 | 50398.2 ± 0.000133434 cm^-1 | 6.43962e-8% | 0.194633 | fugu CLI model | pass | n/a | -0.61 |
-| yb171.level_energy.s_f1-2.nu59.6855734.peper2025 | 50 412.412 94(10) cm^-1 | 50412.4 ± 0.000133453 cm^-1 | 9.18881e-8% | 0.277778 | fugu CLI model | pass | n/a | -0.32 |
-| yb171.level_energy.s_f1-2.nu65.0688651.peper2025 | 50 417.299 09(10) cm^-1 | 50417.3 ± 0.000133434 cm^-1 | 1.62647e-7% | 0.491776 | fugu CLI model | pass | n/a | 0.21 |
-| yb171.level_energy.s_f1-2.nu70.6688628.peper2025 | 50 421.244 15(10) cm^-1 | 50421.2 ± 0.000133438 cm^-1 | -1.00906e-7% | -0.305116 | fugu CLI model | pass | n/a | -1.01 |
-| yb171.level_energy.s_f1-2.nu76.6310624.peper2025 | 50 424.530 34(10) cm^-1 | 50424.5 ± 0.000133428 cm^-1 | -6.45510e-8% | -0.195208 | fugu CLI model | pass | n/a | -0.75 |
-| yb171.level_energy.s_f1-2.nu82.7043100.peper2025 | 50 427.174 17(10) cm^-1 | 50427.2 ± 0.000133438 cm^-1 | -2.12875e-7% | -0.643757 | fugu CLI model | pass | n/a | -1.37 |
-| yb171.level_energy.s_f1-2.nu88.2450112.peper2025 | 50 429.125 51(10) cm^-1 | 50429.1 ± 0.000133428 cm^-1 | -8.93627e-8% | -0.270267 | fugu CLI model | pass | n/a | -0.74 |
-| yb171.level_energy.s_f1-2.nu93.9743364.peper2025 | 50 430.791 46(10) cm^-1 | 50430.8 ± 0.000133429 cm^-1 | -1.63366e-7% | -0.494094 | fugu CLI model | pass | n/a | -1.05 |
-| yb171.level_energy.s_f1-2.nu99.7332930.peper2025 | 50 432.185 08(10) cm^-1 | 50432.2 ± 0.000133433 cm^-1 | -1.57124e-7% | -0.475220 | fugu CLI model | pass | n/a | -0.96 |
-| yb174.level_energy.6s20p_1p1.aymar1984 | 50 021.28(10) cm^-1 | 50021.4 ± 0.00348958 cm^-1 | 0.000253874% | 1.26914 | fugu CLI model | pass | -27.90 | 1.19 |
-| yb174.level_energy.6s20p_3p0.aymar1984 | 50 008.89(10) cm^-1 | 49997.6 ± 0.00329964 cm^-1 | -0.0225507% | -112.712 | fugu CLI model | fail | n/a | n/a |
-| yb174.level_energy.6s20p_3p1.aymar1984 | 50 015.96(10) cm^-1 | 50015.8 ± 0.00307851 cm^-1 | -0.000323222% | -1.61586 | fugu CLI model | pass | n/a | -1.64 |
-| yb174.level_energy.6s20p_3p2.aymar1984 | 50 019.65(10) cm^-1 | 50019.4 ± 0.00300148 cm^-1 | -0.000409631% | -2.04804 | fugu CLI model | pass | n/a | -0.35 |
-| yb174.level_energy.6s25p_1p1.aymar1984 | 50 195.86(10) cm^-1 | 50195.9 ± 0.00303527 cm^-1 | 3.37567e-5% | 0.169367 | fugu CLI model | pass | -0.52 | 0.17 |
-| yb174.level_energy.6s25p_3p0.aymar1984 | 50 188.69(10) cm^-1 | 50184.1 ± 0.00314975 cm^-1 | -0.00905081% | -45.4023 | fugu CLI model | fail | n/a | n/a |
-| yb174.level_energy.6s25p_3p1.aymar1984 | 50 193.66(10) cm^-1 | 50193.6 ± 0.00309406 cm^-1 | -2.79030e-5% | -0.139988 | fugu CLI model | pass | n/a | -0.15 |
-| yb174.level_energy.6s25p_3p2.aymar1984 | 50 196.37(10) cm^-1 | 50196.5 ± 0.00300090 cm^-1 | 0.000217702% | 1.09229 | fugu CLI model | pass | n/a | -0.42 |
-| yb174.level_energy.6s29p_1p1.aymar1984 | 50 268.44(10) cm^-1 | 50268.4 ± 0.00301566 cm^-1 | -0.000160934% | -0.808621 | fugu CLI model | pass | -0.87 | -0.81 |
-| yb174.level_energy.6s29p_3p1.aymar1984 | 50 266.66(10) cm^-1 | 50266.5 ± 0.00311657 cm^-1 | -0.000249664% | -1.25437 | fugu CLI model | pass | n/a | -1.26 |
-| yb174.level_energy.6s30p_3p0.aymar1984 | 50 276.24(10) cm^-1 | 50274.7 ± 0.00307631 cm^-1 | -0.00297019% | -14.9259 | fugu CLI model | fail | n/a | n/a |
-| yb174.level_energy.6s30p_3p2.aymar1984 | 50 281.83(10) cm^-1 | 50281.9 ± 0.00300068 cm^-1 | 0.000190693% | 0.958406 | fugu CLI model | pass | n/a | -0.40 |
+N = 56, median r = 0.734649, within 1: 37 (66.1%), within 3: 52 (92.9%), within 10: 52 (92.9%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb171.level_energy.d_f3-2.nu108.2851572.peper2025 | 50433.85882 cm^-1 | 0.000100000 | 50433.9 | -2.49593e-5 | 0.249593 | pass | n/a | -0.28 |
+| yb171.level_energy.d_f3-2.nu120.2851607.peper2025 | 50435.63293 cm^-1 | 0.000100000 | 50435.6 | 1.65661e-5 | 0.165661 | pass | n/a | n/a |
+| yb171.level_energy.d_f3-2.nu30.1979349.peper2025 | 50322.88083 cm^-1 | 0.000100000 | 50322.9 | -0.000261542 | 2.61542 | pass | n/a | -2.29 |
+| yb171.level_energy.d_f3-2.nu33.2870262.peper2025 | 50344.17913 cm^-1 | 0.000100000 | 50344.2 | 4.18692e-5 | 0.418692 | pass | n/a | -0.17 |
+| yb171.level_energy.d_f3-2.nu37.2865448.peper2025 | 50364.28631 cm^-1 | 0.000100000 | 50364.3 | 7.32369e-5 | 0.732369 | pass | n/a | 0.12 |
+| yb171.level_energy.d_f3-2.nu42.2861525.peper2025 | 50381.84748 cm^-1 | 0.000100000 | 50381.8 | 7.36930e-5 | 0.736930 | pass | n/a | 0.27 |
+| yb171.level_energy.d_f3-2.nu48.0369755.peper2025 | 50395.66177 cm^-1 | 0.000100000 | 50395.7 | -5.16731e-5 | 0.516731 | pass | n/a | -0.88 |
+| yb171.level_energy.d_f3-2.nu53.9472525.peper2025 | 50405.511 cm^-1 | 0.000100000 | 50405.5 | -4.55289e-5 | 0.455289 | pass | n/a | -0.76 |
+| yb171.level_energy.d_f3-2.nu59.8356318.peper2025 | 50412.56736 cm^-1 | 0.000100000 | 50412.6 | -0.000261526 | 2.61526 | pass | n/a | -2.86 |
+| yb171.level_energy.d_f3-2.nu65.2853303.peper2025 | 50417.47086 cm^-1 | 0.000100000 | 50417.5 | -1.74833e-5 | 0.174833 | pass | n/a | -0.30 |
+| yb171.level_energy.d_f3-2.nu70.5667202.peper2025 | 50421.1803 cm^-1 | 0.000100000 | 50421.2 | -1.18861e-5 | 0.118861 | pass | n/a | -0.30 |
+| yb171.level_energy.d_f3-2.nu75.4142054.peper2025 | 50423.92226 cm^-1 | 0.000100000 | 50423.9 | -1.16848e-5 | 0.116848 | pass | n/a | -0.28 |
+| yb171.level_energy.d_f3-2.nu84.2855291.peper2025 | 50427.77031 cm^-1 | 0.000100000 | 50427.8 | 9.41622e-5 | 0.941622 | pass | n/a | 0.87 |
+| yb171.level_energy.d_f3-2.nu95.2850329.peper2025 | 50431.13086 cm^-1 | 0.000100000 | 50431.1 | 5.35475e-5 | 0.535475 | pass | n/a | 0.50 |
+| yb171.level_energy.d_f5-2.nu103.1033074.peper2025 | 50432.89446 cm^-1 | 0.000100000 | 50432.9 | 1.24639e-6 | 0.0124639 | pass | n/a | 0.06 |
+| yb171.level_energy.d_f5-2.nu109.6520011.peper2025 | 50434.09079 cm^-1 | 0.000100000 | 50434.1 | -0.000121289 | 1.21289 | pass | n/a | -1.18 |
+| yb171.level_energy.d_f5-2.nu117.2809751.peper2025 | 50435.23953 cm^-1 | 0.000100000 | 50435.2 | -0.000127913 | 1.27913 | pass | n/a | n/a |
+| yb171.level_energy.d_f5-2.nu30.2221074.peper2025 | 50323.07299 cm^-1 | 0.000100000 | 50323.1 | 0.000193747 | 1.93747 | pass | n/a | 0.99 |
+| yb171.level_energy.d_f5-2.nu37.1768992.peper2025 | 50363.82004 cm^-1 | 0.000100000 | 50363.8 | -7.16704e-5 | 0.716704 | pass | n/a | -0.37 |
+| yb171.level_energy.d_f5-2.nu44.1104621.peper2025 | 50386.81874 cm^-1 | 0.000100000 | 50386.8 | 1.78570e-5 | 0.178570 | pass | n/a | 0.56 |
+| yb171.level_energy.d_f5-2.nu51.0193437.peper2025 | 50401.0592 cm^-1 | 0.000100000 | 50401.1 | 6.73960e-5 | 0.673960 | pass | n/a | 0.97 |
+| yb171.level_energy.d_f5-2.nu57.2810347.peper2025 | 50409.77238 cm^-1 | 0.000100000 | 50409.8 | 9.85454e-5 | 0.985454 | pass | n/a | 0.91 |
+| yb171.level_energy.d_f5-2.nu64.2808809.peper2025 | 50416.65971 cm^-1 | 0.000100000 | 50416.7 | 0.000146379 | 1.46379 | pass | n/a | 1.41 |
+| yb171.level_energy.d_f5-2.nu71.2807022.peper2025 | 50421.61968 cm^-1 | 0.000100000 | 50421.6 | 3.19163e-5 | 0.319163 | pass | n/a | 0.29 |
+| yb171.level_energy.d_f5-2.nu78.3374854.peper2025 | 50425.33547 cm^-1 | 0.000100000 | 50425.3 | 0.000152194 | 1.52194 | pass | n/a | 1.57 |
+| yb171.level_energy.d_f5-2.nu85.2810452.peper2025 | 50428.12889 cm^-1 | 0.000100000 | 50428.1 | 2.50408e-5 | 0.250408 | pass | n/a | 0.22 |
+| yb171.level_energy.d_f5-2.nu92.2807596.peper2025 | 50430.33106 cm^-1 | 0.000100000 | 50430.3 | 4.80195e-5 | 0.480195 | pass | n/a | 0.46 |
+| yb171.level_energy.d_f5-2.nu97.2804680.peper2025 | 50431.62162 cm^-1 | 0.000100000 | 50431.6 | 3.41300e-5 | 0.341300 | pass | n/a | 0.33 |
+| yb171.level_energy.s_f1-2.nu107.1548531.peper2025 | 50433.66034 cm^-1 | 0.000100000 | 50433.7 | -4.48723e-5 | 0.448723 | pass | n/a | -0.61 |
+| yb171.level_energy.s_f1-2.nu112.7840452.peper2025 | 50434.59068 cm^-1 | 0.000100000 | 50434.6 | -0.000171283 | 1.71283 | pass | n/a | n/a |
+| yb171.level_energy.s_f1-2.nu120.1256365.peper2025 | 50435.61285 cm^-1 | 0.000100000 | 50435.6 | -7.68355e-5 | 0.768355 | pass | n/a | n/a |
+| yb171.level_energy.s_f1-2.nu26.7220724.peper2025 | 50289.539 cm^-1 | 0.000100000 | 50289.5 | 0.00119775 | 11.9775 | fail | n/a | 2.38 |
+| yb171.level_energy.s_f1-2.nu32.5092738.peper2025 | 50339.3837 cm^-1 | 0.000100000 | 50339.4 | 5.58573e-5 | 0.558573 | pass | n/a | 1.63 |
+| yb171.level_energy.s_f1-2.nu38.4704128.peper2025 | 50369.06963 cm^-1 | 0.000100000 | 50369.1 | -0.000123027 | 1.23027 | pass | n/a | -1.54 |
+| yb171.level_energy.s_f1-2.nu43.7012692.peper2025 | 50385.75762 cm^-1 | 0.000100000 | 50385.8 | 6.02540e-5 | 0.602540 | pass | n/a | -1.36 |
+| yb171.level_energy.s_f1-2.nu49.3570751.peper2025 | 50398.17166 cm^-1 | 0.000100000 | 50398.2 | 3.24545e-5 | 0.324545 | pass | n/a | -0.61 |
+| yb171.level_energy.s_f1-2.nu59.6855734.peper2025 | 50412.41294 cm^-1 | 0.000100000 | 50412.4 | 4.63230e-5 | 0.463230 | pass | n/a | -0.32 |
+| yb171.level_energy.s_f1-2.nu65.0688651.peper2025 | 50417.29909 cm^-1 | 0.000100000 | 50417.3 | 8.20021e-5 | 0.820021 | pass | n/a | 0.21 |
+| yb171.level_energy.s_f1-2.nu70.6688628.peper2025 | 50421.24415 cm^-1 | 0.000100000 | 50421.2 | -5.08781e-5 | 0.508781 | pass | n/a | -1.01 |
+| yb171.level_energy.s_f1-2.nu76.6310624.peper2025 | 50424.53034 cm^-1 | 0.000100000 | 50424.5 | -3.25495e-5 | 0.325495 | pass | n/a | -0.75 |
+| yb171.level_energy.s_f1-2.nu82.7043100.peper2025 | 50427.17417 cm^-1 | 0.000100000 | 50427.2 | -0.000107347 | 1.07347 | pass | n/a | -1.37 |
+| yb171.level_energy.s_f1-2.nu88.2450112.peper2025 | 50429.12551 cm^-1 | 0.000100000 | 50429.1 | -4.50649e-5 | 0.450649 | pass | n/a | -0.74 |
+| yb171.level_energy.s_f1-2.nu93.9743364.peper2025 | 50430.79146 cm^-1 | 0.000100000 | 50430.8 | -8.23868e-5 | 0.823868 | pass | n/a | -1.05 |
+| yb171.level_energy.s_f1-2.nu99.7332930.peper2025 | 50432.18508 cm^-1 | 0.000100000 | 50432.2 | -7.92412e-5 | 0.792412 | pass | n/a | -0.96 |
+| yb174.level_energy.6s20p_1p1.aymar1984 | 50021.28 cm^-1 | 0.100000 | 50021.4 | 0.126991 | 1.26991 | pass | -27.90 | 1.19 |
+| yb174.level_energy.6s20p_3p0.aymar1984 | 50008.89 cm^-1 | 0.100000 | 49997.6 | -11.2774 | 112.774 | fail | n/a | n/a |
+| yb174.level_energy.6s20p_3p1.aymar1984 | 50015.96 cm^-1 | 0.100000 | 50015.8 | -0.161663 | 1.61663 | pass | n/a | -1.64 |
+| yb174.level_energy.6s20p_3p2.aymar1984 | 50019.65 cm^-1 | 0.100000 | 50019.4 | -0.204896 | 2.04896 | pass | n/a | -0.35 |
+| yb174.level_energy.6s25p_1p1.aymar1984 | 50195.86 cm^-1 | 0.100000 | 50195.9 | 0.0169445 | 0.169445 | pass | -0.52 | 0.17 |
+| yb174.level_energy.6s25p_3p0.aymar1984 | 50188.69 cm^-1 | 0.100000 | 50184.1 | -4.54248 | 45.4248 | fail | n/a | n/a |
+| yb174.level_energy.6s25p_3p1.aymar1984 | 50193.66 cm^-1 | 0.100000 | 50193.6 | -0.0140055 | 0.140055 | pass | n/a | -0.15 |
+| yb174.level_energy.6s25p_3p2.aymar1984 | 50196.37 cm^-1 | 0.100000 | 50196.5 | 0.109278 | 1.09278 | pass | n/a | -0.42 |
+| yb174.level_energy.6s29p_1p1.aymar1984 | 50268.44 cm^-1 | 0.100000 | 50268.4 | -0.0808989 | 0.808989 | pass | -0.87 | -0.81 |
+| yb174.level_energy.6s29p_3p1.aymar1984 | 50266.66 cm^-1 | 0.100000 | 50266.5 | -0.125498 | 1.25498 | pass | n/a | -1.26 |
+| yb174.level_energy.6s30p_3p0.aymar1984 | 50276.24 cm^-1 | 0.100000 | 50274.7 | -1.49330 | 14.9330 | fail | n/a | n/a |
+| yb174.level_energy.6s30p_3p2.aymar1984 | 50281.83 cm^-1 | 0.100000 | 50281.9 | 0.0958838 | 0.958838 | pass | n/a | -0.40 |
 
 ## magic_wavelength
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| yb171.magic_wavelength.6s2_1s0-6s6p_3p0.nemitz2016 | 265.0(9.5) MHz | 1644.18 ± 5199.16 MHz, offset from 394 798 000 MHz | 520.445% | 0.265269 | fugu CLI model | pass | n/a | n/a |
-| yb171.magic_wavelength.6s2_1s0-6s6p_3p0.nemitz2019.e1 | 261.06(1.37) MHz | 1644.18 ± 5199.16 MHz, offset from 394 798 000 MHz | 529.809% | 0.266027 | fugu CLI model | pass | n/a | n/a |
+N = 2, median r = 577.376, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb171.magic_wavelength.6s2_1s0-6s6p_3p0.nemitz2016 | 265 MHz, offset from 394 798 000 MHz | 9.50000 | 1644.18 | 1379.18 | 145.177 | fail | n/a | n/a |
+| yb171.magic_wavelength.6s2_1s0-6s6p_3p0.nemitz2019.e1 | 261.06 MHz, offset from 394 798 000 MHz | 1.37000 | 1644.18 | 1383.12 | 1009.58 | fail | n/a | n/a |
 
 ## reduced_e1
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| yb171.reduced_e1.6s2_1s0-6s6p_3p1.beloy2012 | 0.542(2) a.u. | 0.544000 ± 0.0272000 a.u. | 0.369004% | 0.0733314 | fugu CLI model | pass | n/a | n/a |
+N = 1, median r = 1.00000, within 1: 0, within 3: 1, within 10: 1.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb171.reduced_e1.6s2_1s0-6s6p_3p1.beloy2012 | 0.542 a.u. | 0.00200000 | 0.544000 | 0.00200000 | 1.00000 | pass | n/a | n/a |
 
 ## stark_polarizability
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| yb171.stark_polarizability.s_f1-2.nu27.5326737.peper2025 | 18.1(14) MHz/(V/cm)^2 | 0.887302 ± 0.0133095 h MHz/(V/cm)^2 | -95.0978% | -12.2942 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu28.5284580.peper2025 | 37.1(9) MHz/(V/cm)^2 | 1.19627 ± 0.0179441 h MHz/(V/cm)^2 | -96.7755% | -39.8851 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu29.5240542.peper2025 | 161.5(11) MHz/(V/cm)^2 | 1.61285 ± 0.0241927 h MHz/(V/cm)^2 | -99.0013% | -145.317 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu30.5194120.peper2025 | -128.2(11) MHz/(V/cm)^2 | 2.17219 ± 0.0325828 h MHz/(V/cm)^2 | -101.694% | 118.468 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025 | 25.6(14) MHz/(V/cm)^2 | 2.92086 ± 0.0438129 h MHz/(V/cm)^2 | -88.5904% | -16.1915 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025 | -63.4(11) MHz/(V/cm)^2 | 21.6228 ± 0.324342 h MHz/(V/cm)^2 | -134.105% | 74.1378 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu32.5092738.peper2025 | -49.1(9) MHz/(V/cm)^2 | 3.92053 ± 0.0588079 h MHz/(V/cm)^2 | -107.985% | 58.7863 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu32.7140304.peper2025 | 43.6(19) MHz/(V/cm)^2 | 28.6154 ± 0.429231 h MHz/(V/cm)^2 | -34.3684% | -7.69279 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu33.5037254.peper2025 | -40.9(9) MHz/(V/cm)^2 | 5.25283 ± 0.0787925 h MHz/(V/cm)^2 | -112.843% | 51.0855 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu33.7127811.peper2025 | 58.5(12) MHz/(V/cm)^2 | 39.0582 ± 0.585873 h MHz/(V/cm)^2 | -33.2339% | -14.5590 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu34.4978290.peper2025 | -38.9(10) MHz/(V/cm)^2 | 7.02610 ± 0.105391 h MHz/(V/cm)^2 | -118.062% | 45.6731 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu34.7115502.peper2025 | -45.7(12) MHz/(V/cm)^2 | 57.6737 ± 0.865106 h MHz/(V/cm)^2 | -226.201% | 69.8789 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu35.4915662.peper2025 | -37.6(8) MHz/(V/cm)^2 | 9.38391 ± 0.140759 h MHz/(V/cm)^2 | -124.957% | 57.8414 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu35.7103372.peper2025 | 116.6(16) MHz/(V/cm)^2 | 112.504 ± 1.68755 h MHz/(V/cm)^2 | -3.51316% | -1.76151 | fugu CLI model | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu36.7091415.peper2025 | -274(7) MHz/(V/cm)^2 | -301.010 ± 4.51515 h MHz/(V/cm)^2 | 9.85758% | -3.24253 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu37.7079633.peper2025 | 3.2(9) MHz/(V/cm)^2 | -18.3448 ± 0.275172 h MHz/(V/cm)^2 | -673.276% | -22.8926 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu38.7068027.peper2025 | 44.0(16) MHz/(V/cm)^2 | 17.2265 ± 0.258398 h MHz/(V/cm)^2 | -60.8488% | -16.5194 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu39.7056598.peper2025 | 71.0(9) MHz/(V/cm)^2 | 38.2875 ± 0.574312 h MHz/(V/cm)^2 | -46.0740% | -30.6403 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu40.7045350.peper2025 | 97.1(17) MHz/(V/cm)^2 | 56.6706 ± 0.850058 h MHz/(V/cm)^2 | -41.6369% | -21.2710 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu41.7034283.peper2025 | 122.5(15) MHz/(V/cm)^2 | 75.3744 ± 1.13062 h MHz/(V/cm)^2 | -38.4699% | -25.0885 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu42.7023397.peper2025 | 155(2) MHz/(V/cm)^2 | 95.7184 ± 1.43578 h MHz/(V/cm)^2 | -38.2462% | -24.0786 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu43.7012692.peper2025 | 186.8(11) MHz/(V/cm)^2 | 118.559 ± 1.77839 h MHz/(V/cm)^2 | -36.5314% | -32.6339 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu44.7002163.peper2025 | 225.8(13) MHz/(V/cm)^2 | 144.640 ± 2.16960 h MHz/(V/cm)^2 | -35.9433% | -32.0883 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu58.2146355.peper2025 | -989.6(14) MHz/(V/cm)^2 | 354.526 ± 5.31789 h MHz/(V/cm)^2 | -135.825% | 244.427 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu59.1957325.peper2025 | -1142(5) MHz/(V/cm)^2 | 308.295 ± 4.62442 h MHz/(V/cm)^2 | -126.996% | 212.944 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu60.1761918.peper2025 | -1683(4) MHz/(V/cm)^2 | 241.870 ± 3.62805 h MHz/(V/cm)^2 | -114.371% | 356.441 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu61.1560098.peper2025 | -2310(5) MHz/(V/cm)^2 | 137.695 ± 2.06542 h MHz/(V/cm)^2 | -105.961% | 452.456 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu62.1351847.peper2025 | -3476(5) MHz/(V/cm)^2 | -43.2379 ± 0.648569 h MHz/(V/cm)^2 | -98.7561% | 680.848 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu63.1137165.peper2025 | -7155(4) MHz/(V/cm)^2 | -404.655 ± 6.06982 h MHz/(V/cm)^2 | -94.3444% | 928.610 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu65.0688651.peper2025 | 1911(20) MHz/(V/cm)^2 | -6466.26 ± 96.9939 h MHz/(V/cm)^2 | -438.370% | -84.5894 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu66.0454983.peper2025 | 11 526(28) MHz/(V/cm)^2 | 8529.58 ± 127.944 h MHz/(V/cm)^2 | -25.9971% | -22.8784 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu67.0215248.peper2025 | 5747(4) MHz/(V/cm)^2 | 3972.39 ± 59.5859 h MHz/(V/cm)^2 | -30.8789% | -29.7155 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu67.9969702.peper2025 | 4481(5) MHz/(V/cm)^2 | 3170.00 ± 47.5500 h MHz/(V/cm)^2 | -29.2569% | -27.4199 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu68.6735309.peper2025 | -6104(410) MHz/(V/cm)^2 | 707.932 ± 10.6190 h MHz/(V/cm)^2 | -111.598% | 16.6089 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu68.9718735.peper2025 | 3832(3) MHz/(V/cm)^2 | 2952.90 ± 44.2935 h MHz/(V/cm)^2 | -22.9411% | -19.8019 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu69.6713850.peper2025 | -3192(88) MHz/(V/cm)^2 | 785.714 ± 11.7857 h MHz/(V/cm)^2 | -124.615% | 44.8013 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu69.9462919.peper2025 | 3286(3) MHz/(V/cm)^2 | 2964.58 ± 44.4687 h MHz/(V/cm)^2 | -9.78154% | -7.21165 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu70.6688628.peper2025 | -2174(32) MHz/(V/cm)^2 | 828.339 ± 12.4251 h MHz/(V/cm)^2 | -138.102% | 87.4614 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu70.9203113.peper2025 | 3662(4) MHz/(V/cm)^2 | 3122.69 ± 46.8404 h MHz/(V/cm)^2 | -14.7272% | -11.4720 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu71.6658252.peper2025 | -2016(30) MHz/(V/cm)^2 | 821.210 ± 12.3181 h MHz/(V/cm)^2 | -140.735% | 87.4859 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu71.8940606.peper2025 | 3880(3) MHz/(V/cm)^2 | 3395.36 ± 50.9304 h MHz/(V/cm)^2 | -12.4908% | -9.49933 | fugu CLI model | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu72.6620666.peper2025 | -1762(26) MHz/(V/cm)^2 | 743.172 ± 11.1476 h MHz/(V/cm)^2 | -142.178% | 88.5563 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s31s_3s1.mj0.peper2025 | 29.9(8) h·MHz/(V/cm)^2 | -144.438 ± 2.16657 h MHz/(V/cm)^2 | -583.071% | -75.4857 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s31s_3s1.mj1.peper2025 | 4.7(1) h·MHz/(V/cm)^2 | 1.68110 ± 0.0252166 h MHz/(V/cm)^2 | -64.2318% | -29.2726 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s32s_3s1.mj0.peper2025 | 83.4(2) h·MHz/(V/cm)^2 | -104.623 ± 1.56935 h MHz/(V/cm)^2 | -225.448% | -118.848 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s32s_3s1.mj1.peper2025 | 3.8(1) h·MHz/(V/cm)^2 | 2.47994 ± 0.0371991 h MHz/(V/cm)^2 | -34.7385% | -12.3723 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s33s_3s1.mj0.peper2025 | -751(3) h·MHz/(V/cm)^2 | -96.6920 ± 1.45038 h MHz/(V/cm)^2 | -87.1249% | 196.359 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s33s_3s1.mj1.peper2025 | 6.9(1) h·MHz/(V/cm)^2 | 3.62984 ± 0.0544476 h MHz/(V/cm)^2 | -47.3936% | -28.7204 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s34s_3s1.mj0.peper2025 | -113.4(3) h·MHz/(V/cm)^2 | -98.5864 ± 1.47880 h MHz/(V/cm)^2 | -13.0631% | 9.81734 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s34s_3s1.mj1.peper2025 | 9.2(3) h·MHz/(V/cm)^2 | 5.27855 ± 0.0791782 h MHz/(V/cm)^2 | -42.6245% | -12.6387 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s35s_1s0.peper2025 | 22.6(7) h·MHz/(V/cm)^2 | 24.1550 ± 0.362325 h MHz/(V/cm)^2 | 6.88066% | 1.97285 | fugu CLI model | pass | n/a | n/a |
-| yb174.stark_polarizability.6s35s_3s1.mj0.peper2025 | -79.2(2) h·MHz/(V/cm)^2 | -105.744 ± 1.58616 h MHz/(V/cm)^2 | 33.5148% | -16.6032 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s35s_3s1.mj1.peper2025 | 11.3(2) h·MHz/(V/cm)^2 | 7.63709 ± 0.114556 h MHz/(V/cm)^2 | -32.4152% | -15.8922 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s36s_1s0.peper2025 | 32.3(7) h·MHz/(V/cm)^2 | 31.4751 ± 0.472126 h MHz/(V/cm)^2 | -2.55387% | -0.976982 | fugu CLI model | pass | n/a | n/a |
-| yb174.stark_polarizability.6s36s_3s1.mj0.peper2025 | -69.3(10) h·MHz/(V/cm)^2 | -116.796 ± 1.75195 h MHz/(V/cm)^2 | 68.5375% | -23.5451 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s36s_3s1.mj1.peper2025 | 15.5(2) h·MHz/(V/cm)^2 | 11.0098 ± 0.165147 h MHz/(V/cm)^2 | -28.9691% | -17.3119 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s37s_1s0.peper2025 | 42.7(11) h·MHz/(V/cm)^2 | 41.5970 ± 0.623956 h MHz/(V/cm)^2 | -2.58305% | -0.872153 | fugu CLI model | pass | n/a | n/a |
-| yb174.stark_polarizability.6s38s_1s0.peper2025 | 57.1(6) h·MHz/(V/cm)^2 | 57.0321 ± 0.855482 h MHz/(V/cm)^2 | -0.118849% | -0.0649457 | fugu CLI model | pass | n/a | n/a |
-| yb174.stark_polarizability.6s39s_1s0.peper2025 | 87.1(9) h·MHz/(V/cm)^2 | 87.1734 ± 1.30760 h MHz/(V/cm)^2 | 0.0843224% | 0.0462675 | fugu CLI model | pass | n/a | n/a |
-| yb174.stark_polarizability.6s39s_3s1.mj0.peper2025 | -78.5(14) h·MHz/(V/cm)^2 | -171.207 ± 2.56811 h MHz/(V/cm)^2 | 118.099% | -31.6956 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s39s_3s1.mj1.peper2025 | 38.9(3) h·MHz/(V/cm)^2 | 32.8760 ± 0.493140 h MHz/(V/cm)^2 | -15.4859% | -10.4362 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s40s_1s0.peper2025 | 231.4(11) h·MHz/(V/cm)^2 | 241.154 ± 3.61730 h MHz/(V/cm)^2 | 4.21502% | 2.57972 | fugu CLI model | pass | n/a | n/a |
-| yb174.stark_polarizability.6s40s_3s1.mj0.peper2025 | -85.8(13) h·MHz/(V/cm)^2 | -197.069 ± 2.95604 h MHz/(V/cm)^2 | 129.684% | -34.4565 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s40s_3s1.mj1.peper2025 | 62.8(3) h·MHz/(V/cm)^2 | 47.6731 ± 0.715097 h MHz/(V/cm)^2 | -24.0874% | -19.5065 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s41s_1s0.peper2025 | -62.5(5) h·MHz/(V/cm)^2 | -62.7663 ± 0.941495 h MHz/(V/cm)^2 | 0.426108% | -0.249823 | fugu CLI model | pass | n/a | n/a |
-| yb174.stark_polarizability.6s42s_1s0.peper2025 | 21.2(9) h·MHz/(V/cm)^2 | 21.3054 ± 0.319580 h MHz/(V/cm)^2 | 0.496992% | 0.110321 | fugu CLI model | pass | n/a | n/a |
-| yb174.stark_polarizability.6s43s_1s0.peper2025 | 54.3(7) h·MHz/(V/cm)^2 | 53.4679 ± 0.802019 h MHz/(V/cm)^2 | -1.53237% | -0.781633 | fugu CLI model | pass | n/a | n/a |
-| yb174.stark_polarizability.6s44s_1s0.peper2025 | 78.1(8) h·MHz/(V/cm)^2 | 78.8297 ± 1.18245 h MHz/(V/cm)^2 | 0.934344% | 0.511137 | fugu CLI model | pass | n/a | n/a |
-| yb174.stark_polarizability.6s45s_1s0.peper2025 | 103.4(5) h·MHz/(V/cm)^2 | 103.849 ± 1.55774 h MHz/(V/cm)^2 | 0.434584% | 0.274667 | fugu CLI model | pass | n/a | n/a |
-| yb174.stark_polarizability.6s46s_1s0.peper2025 | 130.3(9) h·MHz/(V/cm)^2 | 130.662 ± 1.95992 h MHz/(V/cm)^2 | 0.277465% | 0.167635 | fugu CLI model | pass | n/a | n/a |
-| yb174.stark_polarizability.6s47s_1s0.peper2025 | 160.1(10) h·MHz/(V/cm)^2 | 159.294 ± 2.38941 h MHz/(V/cm)^2 | -0.503286% | -0.311077 | fugu CLI model | pass | n/a | n/a |
-| yb174.stark_polarizability.6s48s_1s0.peper2025 | 192.7(5) h·MHz/(V/cm)^2 | 220.914 ± 3.31372 h MHz/(V/cm)^2 | 14.6416% | 8.41912 | fugu CLI model | fail | n/a | n/a |
-| yb174.stark_polarizability.6s49s_1s0.peper2025 | 231.3(11) h·MHz/(V/cm)^2 | 232.166 ± 3.48249 h MHz/(V/cm)^2 | 0.374444% | 0.237149 | fugu CLI model | pass | n/a | n/a |
-| yb174.stark_polarizability.6s50s_1s0.peper2025 | 276.7(8) h·MHz/(V/cm)^2 | 275.401 ± 4.13101 h MHz/(V/cm)^2 | -0.469547% | -0.308772 | fugu CLI model | pass | n/a | n/a |
+N = 74, median r = 45.5637, within 1: 9 (12.2%), within 3: 15 (20.3%), within 10: 18 (24.3%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb171.stark_polarizability.s_f1-2.nu27.5326737.peper2025 | 18.1 h MHz/(V/cm)^2 | 1.40000 | 0.887302 | -17.2127 | 12.2948 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu28.5284580.peper2025 | 37.1 h MHz/(V/cm)^2 | 0.900000 | 1.19627 | -35.9037 | 39.8930 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu29.5240542.peper2025 | 161.5 h MHz/(V/cm)^2 | 1.10000 | 1.61285 | -159.887 | 145.352 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu30.5194120.peper2025 | -128.2 h MHz/(V/cm)^2 | 1.10000 | 2.17219 | 130.372 | 118.520 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025 | 25.6 h MHz/(V/cm)^2 | 1.40000 | 2.92086 | -22.6791 | 16.1994 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025 | -63.4 h MHz/(V/cm)^2 | 1.10000 | 21.6228 | 85.0228 | 77.2934 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu32.5092738.peper2025 | -49.1 h MHz/(V/cm)^2 | 0.900000 | 3.92053 | 53.0205 | 58.9117 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu32.7140304.peper2025 | 43.6 h MHz/(V/cm)^2 | 1.90000 | 28.6154 | -14.9846 | 7.88665 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu33.5037254.peper2025 | -40.9 h MHz/(V/cm)^2 | 0.900000 | 5.25283 | 46.1528 | 51.2809 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu33.7127811.peper2025 | 58.5 h MHz/(V/cm)^2 | 1.20000 | 39.0582 | -19.4418 | 16.2015 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu34.4978290.peper2025 | -38.9 h MHz/(V/cm)^2 | 1.00000 | 7.02610 | 45.9261 | 45.9261 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu34.7115502.peper2025 | -45.7 h MHz/(V/cm)^2 | 1.20000 | 57.6737 | 103.374 | 86.1448 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu35.4915662.peper2025 | -37.6 h MHz/(V/cm)^2 | 0.800000 | 9.38391 | 46.9839 | 58.7299 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu35.7103372.peper2025 | 116.6 h MHz/(V/cm)^2 | 1.60000 | 112.504 | -4.09634 | 2.56021 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu36.7091415.peper2025 | -274 h MHz/(V/cm)^2 | 7.00000 | -301.010 | -27.0098 | 3.85854 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu37.7079633.peper2025 | 3.2 h MHz/(V/cm)^2 | 0.900000 | -18.3448 | -21.5448 | 23.9387 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu38.7068027.peper2025 | 44 h MHz/(V/cm)^2 | 1.60000 | 17.2265 | -26.7735 | 16.7334 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu39.7056598.peper2025 | 71 h MHz/(V/cm)^2 | 0.900000 | 38.2875 | -32.7125 | 36.3472 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu40.7045350.peper2025 | 97.1 h MHz/(V/cm)^2 | 1.70000 | 56.6706 | -40.4294 | 23.7820 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu41.7034283.peper2025 | 122.5 h MHz/(V/cm)^2 | 1.50000 | 75.3744 | -47.1256 | 31.4171 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu42.7023397.peper2025 | 155 h MHz/(V/cm)^2 | 2.00000 | 95.7184 | -59.2816 | 29.6408 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu43.7012692.peper2025 | 186.8 h MHz/(V/cm)^2 | 1.10000 | 118.559 | -68.2406 | 62.0369 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu44.7002163.peper2025 | 225.8 h MHz/(V/cm)^2 | 1.30000 | 144.640 | -81.1599 | 62.4307 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu58.2146355.peper2025 | -989.6 h MHz/(V/cm)^2 | 1.40000 | 354.526 | 1344.13 | 960.090 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu59.1957325.peper2025 | -1142 h MHz/(V/cm)^2 | 5.00000 | 308.295 | 1450.29 | 290.059 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu60.1761918.peper2025 | -1683 h MHz/(V/cm)^2 | 4.00000 | 241.870 | 1924.87 | 481.218 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu61.1560098.peper2025 | -2310 h MHz/(V/cm)^2 | 5.00000 | 137.695 | 2447.69 | 489.539 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu62.1351847.peper2025 | -3476 h MHz/(V/cm)^2 | 5.00000 | -43.2379 | 3432.76 | 686.552 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu63.1137165.peper2025 | -7155 h MHz/(V/cm)^2 | 4.00000 | -404.655 | 6750.35 | 1687.59 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu65.0688651.peper2025 | 1911 h MHz/(V/cm)^2 | 20.0000 | -6466.26 | -8377.26 | 418.863 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu66.0454983.peper2025 | 11526 h MHz/(V/cm)^2 | 28.0000 | 8529.58 | -2996.42 | 107.015 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu67.0215248.peper2025 | 5747 h MHz/(V/cm)^2 | 4.00000 | 3972.39 | -1774.61 | 443.652 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu67.9969702.peper2025 | 4481 h MHz/(V/cm)^2 | 5.00000 | 3170.00 | -1311.00 | 262.200 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu68.6735309.peper2025 | -6104 h MHz/(V/cm)^2 | 410.000 | 707.932 | 6811.93 | 16.6145 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu68.9718735.peper2025 | 3832 h MHz/(V/cm)^2 | 3.00000 | 2952.90 | -879.103 | 293.034 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu69.6713850.peper2025 | -3192 h MHz/(V/cm)^2 | 88.0000 | 785.714 | 3977.71 | 45.2013 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu69.9462919.peper2025 | 3286 h MHz/(V/cm)^2 | 3.00000 | 2964.58 | -321.421 | 107.140 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu70.6688628.peper2025 | -2174 h MHz/(V/cm)^2 | 32.0000 | 828.339 | 3002.34 | 93.8231 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu70.9203113.peper2025 | 3662 h MHz/(V/cm)^2 | 4.00000 | 3122.69 | -539.309 | 134.827 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu71.6658252.peper2025 | -2016 h MHz/(V/cm)^2 | 30.0000 | 821.210 | 2837.21 | 94.5737 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu71.8940606.peper2025 | 3880 h MHz/(V/cm)^2 | 3.00000 | 3395.36 | -484.643 | 161.548 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu72.6620666.peper2025 | -1762 h MHz/(V/cm)^2 | 26.0000 | 743.172 | 2505.17 | 96.3528 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s31s_3s1.mj0.peper2025 | 29.9 h MHz/(V/cm)^2 | 0.800000 | -144.438 | -174.338 | 217.923 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s31s_3s1.mj1.peper2025 | 4.7 h MHz/(V/cm)^2 | 0.100000 | 1.68110 | -3.01890 | 30.1890 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s32s_3s1.mj0.peper2025 | 83.4 h MHz/(V/cm)^2 | 0.200000 | -104.623 | -188.023 | 940.117 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s32s_3s1.mj1.peper2025 | 3.8 h MHz/(V/cm)^2 | 0.100000 | 2.47994 | -1.32006 | 13.2006 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s33s_3s1.mj0.peper2025 | -751 h MHz/(V/cm)^2 | 3.00000 | -96.6920 | 654.308 | 218.103 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s33s_3s1.mj1.peper2025 | 6.9 h MHz/(V/cm)^2 | 0.100000 | 3.62984 | -3.27016 | 32.7016 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s34s_3s1.mj0.peper2025 | -113.4 h MHz/(V/cm)^2 | 0.300000 | -98.5864 | 14.8136 | 49.3786 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s34s_3s1.mj1.peper2025 | 9.2 h MHz/(V/cm)^2 | 0.300000 | 5.27855 | -3.92145 | 13.0715 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s35s_1s0.peper2025 | 22.6 h MHz/(V/cm)^2 | 0.700000 | 24.1550 | 1.55503 | 2.22147 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s35s_3s1.mj0.peper2025 | -79.2 h MHz/(V/cm)^2 | 0.200000 | -105.744 | -26.5437 | 132.719 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s35s_3s1.mj1.peper2025 | 11.3 h MHz/(V/cm)^2 | 0.200000 | 7.63709 | -3.66291 | 18.3146 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s36s_1s0.peper2025 | 32.3 h MHz/(V/cm)^2 | 0.700000 | 31.4751 | -0.824901 | 1.17843 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s36s_3s1.mj0.peper2025 | -69.3 h MHz/(V/cm)^2 | 1.00000 | -116.796 | -47.4965 | 47.4965 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s36s_3s1.mj1.peper2025 | 15.5 h MHz/(V/cm)^2 | 0.200000 | 11.0098 | -4.49021 | 22.4511 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s37s_1s0.peper2025 | 42.7 h MHz/(V/cm)^2 | 1.10000 | 41.5970 | -1.10296 | 1.00269 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s38s_1s0.peper2025 | 57.1 h MHz/(V/cm)^2 | 0.600000 | 57.0321 | -0.0678628 | 0.113105 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s39s_1s0.peper2025 | 87.1 h MHz/(V/cm)^2 | 0.900000 | 87.1734 | 0.0734448 | 0.0816053 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s39s_3s1.mj0.peper2025 | -78.5 h MHz/(V/cm)^2 | 1.40000 | -171.207 | -92.7075 | 66.2196 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s39s_3s1.mj1.peper2025 | 38.9 h MHz/(V/cm)^2 | 0.300000 | 32.8760 | -6.02401 | 20.0800 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s40s_1s0.peper2025 | 231.4 h MHz/(V/cm)^2 | 1.10000 | 241.154 | 9.75356 | 8.86687 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s40s_3s1.mj0.peper2025 | -85.8 h MHz/(V/cm)^2 | 1.30000 | -197.069 | -111.269 | 85.5917 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s40s_3s1.mj1.peper2025 | 62.8 h MHz/(V/cm)^2 | 0.300000 | 47.6731 | -15.1269 | 50.4229 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s41s_1s0.peper2025 | -62.5 h MHz/(V/cm)^2 | 0.500000 | -62.7663 | -0.266318 | 0.532635 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s42s_1s0.peper2025 | 21.2 h MHz/(V/cm)^2 | 0.900000 | 21.3054 | 0.105362 | 0.117069 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s43s_1s0.peper2025 | 54.3 h MHz/(V/cm)^2 | 0.700000 | 53.4679 | -0.832076 | 1.18868 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s44s_1s0.peper2025 | 78.1 h MHz/(V/cm)^2 | 0.800000 | 78.8297 | 0.729723 | 0.912154 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s45s_1s0.peper2025 | 103.4 h MHz/(V/cm)^2 | 0.500000 | 103.849 | 0.449360 | 0.898719 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s46s_1s0.peper2025 | 130.3 h MHz/(V/cm)^2 | 0.900000 | 130.662 | 0.361537 | 0.401708 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s47s_1s0.peper2025 | 160.1 h MHz/(V/cm)^2 | 1.00000 | 159.294 | -0.805760 | 0.805760 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s48s_1s0.peper2025 | 192.7 h MHz/(V/cm)^2 | 0.500000 | 220.914 | 28.2144 | 56.4287 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s49s_1s0.peper2025 | 231.3 h MHz/(V/cm)^2 | 1.10000 | 232.166 | 0.866088 | 0.787353 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s50s_1s0.peper2025 | 276.7 h MHz/(V/cm)^2 | 0.800000 | 275.401 | -1.29924 | 1.62405 | pass | n/a | n/a |
 
 ## transition_frequency
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| yb171.transition_frequency.6s2_1s0-6s6p_1p1.kroeze2025 | 751.527 471 1(8) THz | 751.526 ± 0.00268529 THz | -0.000143973% | -0.402933 | fugu CLI model | pass | n/a | n/a |
-| yb171.transition_frequency.6s2_1s0-6s6p_3p0.cipm2018.ono2022 | 518 295 836 590 863.6(0.3) Hz | 5.18294e14 ± 2.68529e9 Hz | -0.000284454% | -0.549032 | fugu CLI model | pass | n/a | n/a |
-| yb171.transition_frequency.6s2_1s0-6s6p_3p0.goti2023 | 518 295 836 590 863.44(14) Hz | 5.18294e14 ± 2.68529e9 Hz | -0.000284454% | -0.549032 | fugu CLI model | pass | n/a | n/a |
-| yb171.transition_frequency.6s2_1s0-6s6p_3p0.lemke2009 | 518 295 836 590 865.2(0.7) Hz | 5.18294e14 ± 2.68529e9 Hz | -0.000284454% | -0.549032 | fugu CLI model | pass | n/a | n/a |
-| yb171.transition_frequency.6s2_1s0-6s6p_3p1.kroeze2025 | 539.388 426 84(12) THz | 539.387 ± 0.00268529 THz | -0.000301555% | -0.605726 | fugu CLI model | pass | n/a | n/a |
-| yb172.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518 295 018 023 803.6(3.1) Hz | 5.18294e14 ± 1.27209e8 Hz | -0.000126520% | -5.15487 | fugu CLI model | fail | n/a | n/a |
-| yb173.transition_frequency.6s2_1s0-6s6p_3p0.clivati2016.ono2022 | 518 294 576 845 268(10) Hz | 5.18294e14 ± 2.23932e9 Hz | -4.13985e-5% | -0.0958176 | fugu CLI model | pass | n/a | n/a |
-| yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016 | 751 525 987.761(60) MHz | 7.51526e8 ± 127.209 MHz | 5.34041e-5% | 3.15502 | fugu CLI model | info | 6688.56 | -2541.72 |
-| yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016 | 751 526 533.49(33) MHz | 7.51526e8 ± 127.209 MHz | -1.92120e-5% | -1.13500 | fugu CLI model | pass | -437.62 | -2115.85 |
-| yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016 | 751 526 650(60) MHz | 7.51526e8 ± 127.209 MHz | -3.47151e-5% | -1.85493 | fugu CLI model | pass | -4.35 | -13.58 |
-| yb174.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518 294 025 309 216.9(2.3) Hz | 5.18294e14 ± 1.27209e8 Hz | 6.50152e-5% | 2.64895 | fugu CLI model | pass | 146498977.74 | n/a |
-| yb174.transition_frequency.6s2_1s0-6s6p_3p0.poli2008.ono2022 | 518 294 025 309 217.8(0.9) Hz | 5.18294e14 ± 1.27209e8 Hz | 6.50152e-5% | 2.64895 | fugu CLI model | pass | 374386275.42 | n/a |
-| yb174.transition_frequency.6s30d_3d2-6s31p_3p0.peper2025 | -218 431.0(10) h·MHz | -245649 ± 109.800 MHz | 12.4608% | -247.880 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s30d_3d2-6s31p_3p2.peper2025 | -54 957.40(10) MHz | -51090.8 ± 108.126 MHz | -7.03562% | 35.7600 | fugu CLI model | fail | n/a | 1.23 |
-| yb174.transition_frequency.6s30s_1s0-6s30p_1p1.peper2025 | 125 083.25(10) MHz | 125083 ± 127.654 MHz | -2.90914e-6% | -2.85056e-5 | fugu CLI model | pass | -922.72 | 0.24 |
-| yb174.transition_frequency.6s31d_1d2-6s29f_1f3.kuroda2025 | -164206.72(10) MHz | -164207 ± 62.0092 MHz | -3.44348e-5% | 0.000911867 | fugu CLI model | pass | 3632346.90 | n/a |
-| yb174.transition_frequency.6s31d_1d2-6s29f_3f2.kuroda2025 | -106543.58(10) MHz | -106543 ± 61.9859 MHz | -0.000159645% | 0.00274404 | fugu CLI model | pass | 3055715.50 | n/a |
-| yb174.transition_frequency.6s31d_3d2-6s32p_3p0.peper2025 | -202 698.6(10) h·MHz | -222146 ± 109.609 MHz | 9.59404% | -177.414 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s31s_1s0-6s31p_1p1.peper2025 | 111 552.79(10) MHz | 111553 ± 127.598 MHz | -0.000151346% | -0.00132314 | fugu CLI model | pass | -506.55 | -0.97 |
-| yb174.transition_frequency.6s32s_1s0-6s32p_1p1.peper2025 | 99 908.78(10) MHz | 99908.7 ± 127.553 MHz | -7.36036e-5% | -0.000576519 | fugu CLI model | pass | -157.40 | 0.12 |
-| yb174.transition_frequency.6s33d_1d2-6s31f_3f2.kuroda2025 | -86620.74(10) MHz | -86620.8 ± 61.9239 MHz | 6.03740e-5% | -0.000844527 | fugu CLI model | pass | 2492828.81 | n/a |
-| yb174.transition_frequency.6s33d_1d2-6s31f_3f3.kuroda2025 | -81935.64(10) MHz | -81935.5 ± 61.9833 MHz | -0.000153034% | 0.00202295 | fugu CLI model | pass | 2445977.81 | n/a |
-| yb174.transition_frequency.6s33d_3d2-6s34p_3p0.peper2025 | -174 533.8(10) h·MHz | -183176 ± 109.305 MHz | 4.95188% | -79.0664 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s33s_1s0-6s33p_1p1.peper2025 | 89 832.20(10) MHz | 89832.2 ± 127.515 MHz | 3.82016e-5% | 0.000269124 | fugu CLI model | pass | -46.00 | 1.17 |
-| yb174.transition_frequency.6s34d_3d2-6s35p_3p0.peper2025 | -161 992.9(10) h·MHz | -166990 ± 109.183 MHz | 3.08477% | -45.7662 | fugu CLI model | fail | n/a | 3.07 |
-| yb174.transition_frequency.6s34d_3d2-6s36p_3p2.peper2025 | 172 078.74(10) MHz | 174907 ± 108.120 MHz | 1.64332% | 26.1544 | fugu CLI model | fail | n/a | -4.74 |
-| yb174.transition_frequency.6s35d_1d2-6s33f_1f3.kuroda2025 | -110995.57(10) MHz | -110996 ± 61.9067 MHz | 0.000141464% | -0.00253637 | fugu CLI model | pass | 2456120.63 | n/a |
-| yb174.transition_frequency.6s35d_1d2-6s33f_3f2.kuroda2025 | -71392.41(10) MHz | -71392.5 ± 61.8964 MHz | 0.000114855% | -0.00132475 | fugu CLI model | pass | 2060089.03 | n/a |
-| yb174.transition_frequency.6s35d_3d2-6s36p_3p0.peper2025 | -150 399.2(10) h·MHz | -152612 ± 109.077 MHz | 1.47103% | -20.2822 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s35d_3d2-6s37p_3p2.peper2025 | 156 685.04(10) MHz | 159335 ± 108.119 MHz | 1.69153% | 24.5136 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s36d_1d2-6s34f_3f2.kuroda2025 | -65108.14(10) MHz | -65108.2 ± 61.8879 MHz | 0.000157224% | -0.00165404 | fugu CLI model | pass | 1880942.67 | n/a |
-| yb174.transition_frequency.6s36d_3d2-6s38p_3p2.peper2025 | 143 074.41(10) MHz | 145559 ± 108.118 MHz | 1.73654% | 22.9799 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s37d_3d2-6s39p_3p2.peper2025 | 130 996.14(10) MHz | 133326 ± 108.118 MHz | 1.77850% | 21.5484 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s38d_1d2-6s34g_3g3.kuroda2025 | -208325.48(10) MHz | -208325 ± 61.8761 MHz | -3.40419e-5% | 0.00114613 | fugu CLI model | pass | 43510.57 | n/a |
-| yb174.transition_frequency.6s38d_3d2-6s40p_3p2.peper2025 | 120 240.54(10) MHz | 122426 ± 108.117 MHz | 1.81763% | 20.2144 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s38s_1s0-6s37p_1p1.peper2025 | -118 631.36(10) MHz | -118631 ± 127.406 MHz | -9.27575e-5% | 0.000863694 | fugu CLI model | pass | 12.15 | -0.23 |
-| yb174.transition_frequency.6s39d_1d2-6s40d_1d2.maeda1992 | 132 194.90(80) h·MHz | 132195 ± 84.8642 MHz | 0.000148730% | 0.00231669 | fugu CLI model | pass | 0.75 | n/a |
-| yb174.transition_frequency.6s39d_3d2-6s37f_1f3.kuroda2025 | -73381.29(10) MHz | -73381.7 ± 61.8499 MHz | 0.000516926% | -0.00613303 | fugu CLI model | pass | 1736477.07 | n/a |
-| yb174.transition_frequency.6s39s_1s0-6s38p_1p1.peper2025 | -108 614.16(10) MHz | -108614 ± 127.389 MHz | -0.000105789% | 0.000901975 | fugu CLI model | pass | 10.45 | -0.15 |
-| yb174.transition_frequency.6s40d_1d2-6s38f_3f3.kuroda2025 | -44469.84(10) MHz | -44469.9 ± 61.8830 MHz | 9.98375e-5% | -0.000717442 | fugu CLI model | pass | 1323078.74 | n/a |
-| yb174.transition_frequency.6s40d_1d2-6s41s_1s0.maeda1992 | -72 974.18(80) h·MHz | -72973.0 ± 108.190 MHz | -0.00167689% | 0.0113103 | fugu CLI model | pass | -2.16 | n/a |
-| yb174.transition_frequency.6s40d_1d2-6s42p_1p1.lehec2017thesis | 94 245.3(5) MHz | 94246.5 ± 108.230 MHz | 0.00125878% | 0.0109612 | fugu CLI model | pass | -4.25 | n/a |
-| yb174.transition_frequency.6s40s_1s0-6s39p_1p1.peper2025 | -99 693.21(10) MHz | -99693.1 ± 127.374 MHz | -0.000143311% | 0.00112167 | fugu CLI model | pass | 7.69 | 0.16 |
-| yb174.transition_frequency.6s40s_1s0-6s41s_1s0.maeda1992 | 138 420.36(80) h·MHz | 138419 ± 127.318 MHz | -0.000777956% | -0.00845780 | fugu CLI model | pass | -1.62 | -1.21 |
-| yb174.transition_frequency.6s41d_1d2-6s37g_3g3.kuroda2025 | -162327.74(10) MHz | -162328 ± 61.8653 MHz | 3.79268e-5% | -0.000995155 | fugu CLI model | pass | 33777.62 | n/a |
-| yb174.transition_frequency.6s41d_1d2-6s38f_3f2.kuroda2025 | -168201.53(10) MHz | -168202 ± 61.8653 MHz | 2.74934e-5% | -0.000747499 | fugu CLI model | pass | 1340658.35 | n/a |
-| yb174.transition_frequency.6s41d_1d2-6s39f_3f2.kuroda2025 | -42680.44(10) MHz | -42680.4 ± 61.8653 MHz | 1.21169e-5% | -8.35938e-5 | fugu CLI model | pass | 1238815.68 | n/a |
-| yb174.transition_frequency.6s41d_1d2-6s42d_1d2.maeda1992 | 112 780.92(80) h·MHz | 112781 ± 84.8555 MHz | 3.85470e-5% | 0.000512303 | fugu CLI model | pass | -0.81 | n/a |
-| yb174.transition_frequency.6s41d_1d2-6s42s_1s0.maeda1992 | -67 385.66(80) h·MHz | -67383.8 ± 108.183 MHz | -0.00281981% | 0.0175637 | fugu CLI model | pass | -0.50 | n/a |
-| yb174.transition_frequency.6s41d_3d2-6s43p_3p2.peper2025 | 94 279.05(10) MHz | 96090.2 ± 108.116 MHz | 1.92106% | 16.7519 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s41s_1s0-6s42p_3p1.peper2025 | 122 420.24(10) MHz | 122420 ± 132.973 MHz | 4.46363e-5% | 0.000410941 | fugu CLI model | pass | n/a | 0.00 |
-| yb174.transition_frequency.6s41s_1s0-6s42s_1s0.maeda1992 | 127 563.40(80) h·MHz | 127564 ± 127.309 MHz | 0.000290137% | 0.00290711 | fugu CLI model | pass | 0.23 | 0.59 |
-| yb174.transition_frequency.6s42d_1d2-6s42f_1f3.kuroda2025 | 148111.99(10) MHz | 148112 ± 61.8668 MHz | -8.66448e-6% | -0.000207432 | fugu CLI model | pass | 1182648.75 | n/a |
-| yb174.transition_frequency.6s42d_3d2-6s45p_1p1.peper2025 | 139 878.25(10) MHz | 183261 ± 108.196 MHz | 31.0146% | 400.964 | fugu CLI model | fail | 433825.96 | n/a |
-| yb174.transition_frequency.6s42s_1s0-6s43p_3p1.peper2025 | 110 051.61(10) MHz | 110052 ± 133.029 MHz | 1.64419e-5% | 0.000136019 | fugu CLI model | pass | n/a | -0.31 |
-| yb174.transition_frequency.6s43d_1d2-6s40f_3f3.kuroda2025 | -142553.73(10) MHz | -142554 ± 61.8719 MHz | -6.12413e-5% | 0.00141101 | fugu CLI model | pass | 1132818.16 | n/a |
-| yb174.transition_frequency.6s43d_1d2-6s43f_3f2.kuroda2025 | 155548.62(10) MHz | 155549 ± 61.8607 MHz | -4.54589e-6% | -0.000114306 | fugu CLI model | pass | 920751.07 | n/a |
-| yb174.transition_frequency.6s43d_1d2-6s44d_1d2.maeda1992 | 96 989.66(80) h·MHz | 96989.4 ± 84.8492 MHz | -0.000256659% | -0.00293369 | fugu CLI model | pass | -0.86 | n/a |
-| yb174.transition_frequency.6s43d_3d2-6s45p_3p2.lehec2017thesis | 80 998.1(5) MHz | 82601.8 ± 108.116 MHz | 1.97989% | 14.8328 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s43s_1s0-6s44p_3p1.peper2025 | 99 037.32(10) MHz | 99037.3 ± 133.006 MHz | -2.44752e-5% | -0.000182245 | fugu CLI model | pass | n/a | -0.69 |
-| yb174.transition_frequency.6s43s_1s0-6s44s_1s0.maeda1992 | 109 032.84(80) h·MHz | 109033 ± 127.294 MHz | 0.000114463% | 0.000980411 | fugu CLI model | pass | -0.01 | 0.26 |
-| yb174.transition_frequency.6s44d_1d2-6s41f_3f2.kuroda2025 | -133595.46(10) MHz | -133595 ± 61.8588 MHz | -0.000114535% | 0.00247360 | fugu CLI model | pass | 1064111.54 | n/a |
-| yb174.transition_frequency.6s44d_1d2-6s44f_3f2.kuroda2025 | 144724.15(10) MHz | 144724 ± 61.8588 MHz | -2.87943e-5% | -0.000673666 | fugu CLI model | pass | 858665.34 | n/a |
-| yb174.transition_frequency.6s44d_1d2-6s44f_3f3.kuroda2025 | 145705.65(10) MHz | 145705 ± 61.8659 MHz | -0.000157139% | -0.00370090 | fugu CLI model | pass | 848850.34 | n/a |
-| yb174.transition_frequency.6s44d_1d2-6s45s_1s0.maeda1992 | -53 693.84(80) h·MHz | -53692.5 ± 108.168 MHz | -0.00253210% | 0.0125689 | fugu CLI model | pass | 0.44 | n/a |
-| yb174.transition_frequency.6s44d_1d2-6s46p_1p1.lehec2017thesis | 69 537.7(5) MHz | 69538.5 ± 108.200 MHz | 0.00120936% | 0.00777219 | fugu CLI model | pass | -0.01 | n/a |
-| yb174.transition_frequency.6s44s_1s0-6s45p_3p1.peper2025 | 89 241.46(10) MHz | 89241.5 ± 132.903 MHz | 7.54484e-5% | 0.000506621 | fugu CLI model | pass | n/a | 0.25 |
-| yb174.transition_frequency.6s45d_1d2-6s41g_3g3.kuroda2025 | -119860.50(10) MHz | -119861 ± 61.8572 MHz | 8.30960e-5% | -0.00161015 | fugu CLI model | pass | 24854.61 | n/a |
-| yb174.transition_frequency.6s45d_1d2-6s46d_1d2.maeda1992 | 84 013.80(80) h·MHz | 84013.5 ± 84.8445 MHz | -0.000331543% | -0.00328283 | fugu CLI model | pass | -0.68 | n/a |
-| yb174.transition_frequency.6s45d_3d2-6s45f_3f2.kuroda2025 | 138041.33(10) MHz | 138041 ± 61.8422 MHz | -9.06921e-5% | -0.00202439 | fugu CLI model | pass | 802044.40 | n/a |
-| yb174.transition_frequency.6s45d_3d2-6s46d_3d3.kuroda2025 | 85831.61(10) MHz | 86553.7 ± 108.114 MHz | 0.841344% | 6.67943 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s45s_1s0-6s46p_3p1.lehec2017thesis | 80 542.0(5) MHz | 80542.0 ± 132.728 MHz | -3.09535e-5% | -0.000187832 | fugu CLI model | pass | n/a | -0.13 |
-| yb174.transition_frequency.6s45s_1s0-6s46s_1s0.maeda1992 | 93 924.12(80) h·MHz | 93923.8 ± 127.282 MHz | -0.000342193% | -0.00252507 | fugu CLI model | pass | -0.51 | -0.32 |
-| yb174.transition_frequency.6s46d_1d2-6s46f_3f2.kuroda2025 | 125910.68(10) MHz | 125911 ± 61.8558 MHz | 0.000110301% | 0.00224524 | fugu CLI model | pass | 750283.64 | n/a |
-| yb174.transition_frequency.6s46d_1d2-6s47s_1s0.maeda1992 | -46 566.70(80) h·MHz | -46564.9 ± 108.160 MHz | -0.00380136% | 0.0163658 | fugu CLI model | pass | 1.52 | n/a |
-| yb174.transition_frequency.6s46d_3d2-6s47d_3d3.kuroda2025 | 80078.09(10) MHz | 80754.3 ± 108.114 MHz | 0.844469% | 6.25483 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s46d_3d3-6s46f_3f4.kuroda2025 | 126444.06(10) MHz | 125721 ± 91.2033 MHz | -0.571876% | -7.92847 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s47d_1d2-6s47f_3f3.kuroda2025 | 118486.92(10) MHz | 118487 ± 61.8598 MHz | -0.000121677% | -0.00233062 | fugu CLI model | pass | 695202.07 | n/a |
-| yb174.transition_frequency.6s47d_1d2-6s48d_1d2.maeda1992 | 73 253.24(80) h·MHz | 73252.8 ± 84.8408 MHz | -0.000660042% | -0.00569868 | fugu CLI model | pass | -0.79 | n/a |
-| yb174.transition_frequency.6s47d_3d2-6s48d_3d3.kuroda2025 | 74831.41(10) MHz | 75461.7 ± 108.114 MHz | 0.842237% | 5.82958 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s47d_3d2-6s50p_3p0.peper2025 | 83 958.5(10) h·MHz | 88832.0 ± 108.412 MHz | 5.80463% | 44.9516 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s47d_3d3-6s47f_3f4.kuroda2025 | 118209.09(10) MHz | 117534 ± 91.2033 MHz | -0.570855% | -7.39888 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s47s_1s0-6s48s_1s0.maeda1992 | 81 481.92(80) h·MHz | 81481.8 ± 127.272 MHz | -0.000175312% | -0.00112236 | fugu CLI model | pass | -0.24 | -0.11 |
-| yb174.transition_frequency.6s48d_1d2-6s46f_1f3.kuroda2025 | -40482.28(10) MHz | -40482.1 ± 61.8563 MHz | -0.000378349% | 0.00247613 | fugu CLI model | pass | 897814.33 | n/a |
-| yb174.transition_frequency.6s48d_1d2-6s48f_3f2.kuroda2025 | 110221.93(10) MHz | 110222 ± 61.8534 MHz | 0.000106872% | 0.00190444 | fugu CLI model | pass | 659397.56 | n/a |
-| yb174.transition_frequency.6s48d_1d2-6s48f_3f3.kuroda2025 | 110933.77(10) MHz | 110934 ± 61.8582 MHz | -0.000182045% | -0.00326471 | fugu CLI model | pass | 652279.16 | n/a |
-| yb174.transition_frequency.6s48d_1d2-6s49s_1s0.maeda1992 | -40 645.06(80) h·MHz | -40644.4 ± 108.153 MHz | -0.00174036% | 0.00654028 | fugu CLI model | pass | 0.51 | n/a |
-| yb174.transition_frequency.6s48d_3d2-6s49d_3d3.kuroda2025 | 70028.11(10) MHz | 70621.6 ± 108.114 MHz | 0.847521% | 5.48962 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s48d_3d2-6s50p_3p2.lehec2017thesis | 57 136.5(5) MHz | 58336.4 ± 108.115 MHz | 2.10007% | 11.0984 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s48d_3d3-6s48f_3f4.kuroda2025 | 110674.37(10) MHz | 110043 ± 91.2032 MHz | -0.570114% | -6.91828 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s49d_1d2-6s50d_1d2.maeda1992 | 64 254.32(80) h·MHz | 64253.9 ± 84.8379 MHz | -0.000604812% | -0.00458051 | fugu CLI model | pass | -0.57 | n/a |
-| yb174.transition_frequency.6s49d_3d2-6s50d_3d3.kuroda2025 | 65632.47(10) MHz | 66186.8 ± 108.114 MHz | 0.844587% | 5.12723 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s49d_3d2-6s52p_1p1.peper2025 | 76 569.51(10) MHz | 113034 ± 108.166 MHz | 47.6233% | 337.118 | fugu CLI model | fail | 364664.12 | n/a |
-| yb174.transition_frequency.6s49d_3d3-6s49f_3f4.kuroda2025 | 103766.85(10) MHz | 103176 ± 91.2032 MHz | -0.569492% | -6.47942 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s49s_1s0-6s50p_1p1.lehec2017thesis | 93 411.1(5) MHz | 93411.0 ± 127.288 MHz | -0.000151642% | -0.00111282 | fugu CLI model | pass | 2.15 | -0.30 |
-| yb174.transition_frequency.6s49s_1s0-6s50s_1s0.maeda1992 | 71 143.62(80) h·MHz | 71143.5 ± 127.263 MHz | -0.000144366% | -0.000807028 | fugu CLI model | pass | -0.16 | -0.07 |
-| yb174.transition_frequency.6s50d_1d2-6s50f_3f3.kuroda2025 | 97649.88(10) MHz | 97649.8 ± 61.8556 MHz | -9.84053e-5% | -0.00155350 | fugu CLI model | pass | 576468.35 | n/a |
-| yb174.transition_frequency.6s50d_3d3-6s50f_3f4.kuroda2025 | 97422.14(10) MHz | 96868.3 ± 91.2032 MHz | -0.568525% | -6.07291 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s51d_1d2-6s46g_3g3.kuroda2025 | -145576.92(10) MHz | -145577 ± 61.8507 MHz | -4.34534e-5% | 0.00102275 | fugu CLI model | pass | 17618.09 | n/a |
-| yb174.transition_frequency.6s51d_1d2-6s52d_1d2.maeda1992 | 56 670.98(80) h·MHz | 56670.7 ± 84.8355 MHz | -0.000477609% | -0.00319033 | fugu CLI model | pass | -0.37 | n/a |
-| yb174.transition_frequency.6s51d_3d2-6s52d_3d3.kuroda2025 | 57884.10(10) MHz | 58371.7 ± 108.113 MHz | 0.842392% | 4.51018 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s51d_3d3-6s51f_3f4.kuroda2025 | 91584.75(10) MHz | 91064.6 ± 91.2032 MHz | -0.567968% | -5.70344 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s51s_1s0-6s52s_1s0.maeda1992 | 62 482.74(80) h·MHz | 62482.6 ± 127.257 MHz | -0.000243652% | -0.00119630 | fugu CLI model | pass | -0.20 | -0.14 |
-| yb174.transition_frequency.6s52d_3d2-6s55p_3p2.lehec2017thesis | 95 241.7(5) MHz | 96157.5 ± 108.114 MHz | 0.961557% | 8.47062 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s52d_3d3-6s52f_3f4.kuroda2025 | 86204.42(10) MHz | 85715.5 ± 91.2032 MHz | -0.567188% | -5.36101 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s52d_3d3-6s53f_3f4.kuroda2025 | 134615.34(10) MHz | 134126 ± 91.2032 MHz | -0.363327% | -5.36267 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s52s_1s0-6s53s_1s0.maeda1992 | 58 675.66(80) h·MHz | 58675.9 ± 127.254 MHz | 0.000376540% | 0.00173616 | fugu CLI model | pass | 0.27 | 0.32 |
-| yb174.transition_frequency.6s53d_1d2-6s54d_1d2.maeda1992 | 50 235.96(80) h·MHz | 50235.3 ± 84.8336 MHz | -0.00124747% | -0.00738682 | fugu CLI model | pass | -0.78 | n/a |
-| yb174.transition_frequency.6s53d_1d2-6s56p_1p1.lehec2017thesis | 86 628.3(5) MHz | 86628.8 ± 108.160 MHz | 0.000593412% | 0.00475273 | fugu CLI model | pass | 6.05 | n/a |
-| yb174.transition_frequency.6s53d_3d3-6s54f_3f4.kuroda2025 | 126930.25(10) MHz | 126470 ± 91.2032 MHz | -0.362759% | -5.04863 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s53s_1s0-6s55p_3p1.lehec2017thesis | 90 699.2(5) MHz | 139970 ± 129.854 MHz | 54.3231% | 379.426 | fugu CLI model | fail | n/a | 98541.31 |
-| yb174.transition_frequency.6s55d_1d2-6s56d_1d2.maeda1992 | 44 739.32(80) h·MHz | 44738.6 ± 84.8320 MHz | -0.00163154% | -0.00860413 | fugu CLI model | pass | -0.89 | n/a |
-| yb174.transition_frequency.6s55d_1d2-6s58p_1p1.lehec2017thesis | 77 202.2(5) MHz | 77202.8 ± 108.156 MHz | 0.000720085% | 0.00513996 | fugu CLI model | pass | 6.79 | n/a |
-| yb174.transition_frequency.6s57d_3d2-6s60p_3p2.lehec2017thesis | 71 593.1(5) MHz | 72305.5 ± 108.114 MHz | 0.995001% | 6.58885 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s58s_1s0-6s60p_1p1.lehec2017thesis | 92 647.5(5) MHz | 92647.5 ± 127.254 MHz | 1.68140e-5% | 0.000122413 | fugu CLI model | pass | 6.39 | 0.01 |
-| yb174.transition_frequency.6s61d_3d2-6s65p_3p2.lehec2017thesis | 87 619.3(5) MHz | 88182.9 ± 108.113 MHz | 0.643237% | 5.21298 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s62s_1s0-6s65p_3p1.lehec2017thesis | 82 870.6(5) MHz | 111970 ± 128.380 MHz | 35.1149% | 226.669 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s66d_3d2-6s70p_3p2.lehec2017thesis | 68 806.7(5) MHz | 69259.5 ± 108.113 MHz | 0.658076% | 4.18816 | fugu CLI model | fail | n/a | n/a |
-| yb174.transition_frequency.6s72d_3d2-6s76p_3p2.lehec2017thesis | 52 712.0(5) MHz | 53066.8 ± 108.113 MHz | 0.673136% | 3.28193 | fugu CLI model | fail | n/a | n/a |
+N = 118, median r = 1.68511, within 1: 42 (35.6%), within 3: 67 (56.8%), within 10: 69 (58.5%).
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| yb171.transition_frequency.6s2_1s0-6s6p_1p1.kroeze2025 | 751.5274711 THz | 8.00000e-7 | 751.526 | -0.00108199 | 1352.49 | fail | n/a | n/a |
+| yb171.transition_frequency.6s2_1s0-6s6p_3p0.cipm2018.ono2022 | 518295836590863.6 Hz | 0.300000 | 5.18294e14 | -1.47431e9 | 4.91437e9 | fail | n/a | n/a |
+| yb171.transition_frequency.6s2_1s0-6s6p_3p0.goti2023 | 518295836590863.44 Hz | 0.140000 | 5.18294e14 | -1.47431e9 | 1.05308e10 | fail | n/a | n/a |
+| yb171.transition_frequency.6s2_1s0-6s6p_3p0.lemke2009 | 518295836590865.2 Hz | 0.700000 | 5.18294e14 | -1.47431e9 | 2.10616e9 | fail | n/a | n/a |
+| yb171.transition_frequency.6s2_1s0-6s6p_3p1.kroeze2025 | 539.38842684 THz | 1.20000e-7 | 539.387 | -0.00162655 | 13554.6 | fail | n/a | n/a |
+| yb172.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518295018023803.6 Hz | 3.10000 | 5.18294e14 | -6.55744e8 | 2.11530e8 | fail | n/a | n/a |
+| yb173.transition_frequency.6s2_1s0-6s6p_3p0.clivati2016.ono2022 | 518294576845268 Hz | 10.0000 | 5.18294e14 | -2.14566e8 | 2.14566e7 | fail | n/a | n/a |
+| yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016 | 751525987.761 MHz | 0.0600000 | 7.51526e8 | 401.346 | 6689.10 | info | 6688.56 | -2541.72 |
+| yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016 | 751526533.49 MHz | 0.330000 | 7.51526e8 | -144.383 | 437.524 | fail | -437.62 | -2115.85 |
+| yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016 | 751526650 MHz | 60.0000 | 7.51526e8 | -260.893 | 4.34822 | fail | -4.35 | -13.58 |
+| yb174.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518294025309216.9 Hz | 2.30000 | 5.18294e14 | 3.36970e8 | 1.46509e8 | fail | 146498977.74 | n/a |
+| yb174.transition_frequency.6s2_1s0-6s6p_3p0.poli2008.ono2022 | 518294025309217.8 Hz | 0.900000 | 5.18294e14 | 3.36970e8 | 3.74411e8 | fail | 374386275.42 | n/a |
+| yb174.transition_frequency.6s30d_3d2-6s31p_3p0.peper2025 | -218431 MHz | 1.00000 | -245649 | -27218.2 | 27218.2 | fail | n/a | n/a |
+| yb174.transition_frequency.6s30d_3d2-6s31p_3p2.peper2025 | -54957.4 MHz | 0.100000 | -51090.8 | 3866.59 | 38665.9 | fail | n/a | 1.23 |
+| yb174.transition_frequency.6s30s_1s0-6s30p_1p1.peper2025 | 125083.25 MHz | 0.100000 | 125083 | -0.00363885 | 0.0363885 | pass | -922.72 | 0.24 |
+| yb174.transition_frequency.6s31d_1d2-6s29f_1f3.kuroda2025 | -164206.72 MHz | 0.100000 | -164207 | 0.0565443 | 0.565443 | pass | 3632346.90 | n/a |
+| yb174.transition_frequency.6s31d_1d2-6s29f_3f2.kuroda2025 | -106543.58 MHz | 0.100000 | -106543 | 0.170092 | 1.70092 | pass | 3055715.50 | n/a |
+| yb174.transition_frequency.6s31d_3d2-6s32p_3p0.peper2025 | -202698.6 MHz | 1.00000 | -222146 | -19447.0 | 19447.0 | fail | n/a | n/a |
+| yb174.transition_frequency.6s31s_1s0-6s31p_1p1.peper2025 | 111552.79 MHz | 0.100000 | 111553 | -0.168831 | 1.68831 | pass | -506.55 | -0.97 |
+| yb174.transition_frequency.6s32s_1s0-6s32p_1p1.peper2025 | 99908.78 MHz | 0.100000 | 99908.7 | -0.0735365 | 0.735365 | pass | -157.40 | 0.12 |
+| yb174.transition_frequency.6s33d_1d2-6s31f_3f2.kuroda2025 | -86620.74 MHz | 0.100000 | -86620.8 | -0.0522964 | 0.522964 | pass | 2492828.81 | n/a |
+| yb174.transition_frequency.6s33d_1d2-6s31f_3f3.kuroda2025 | -81935.64 MHz | 0.100000 | -81935.5 | 0.125389 | 1.25389 | pass | 2445977.81 | n/a |
+| yb174.transition_frequency.6s33d_3d2-6s34p_3p0.peper2025 | -174533.8 MHz | 1.00000 | -183176 | -8642.70 | 8642.70 | fail | n/a | n/a |
+| yb174.transition_frequency.6s33s_1s0-6s33p_1p1.peper2025 | 89832.2 MHz | 0.100000 | 89832.2 | 0.0343174 | 0.343174 | pass | -46.00 | 1.17 |
+| yb174.transition_frequency.6s34d_3d2-6s35p_3p0.peper2025 | -161992.9 MHz | 1.00000 | -166990 | -4997.10 | 4997.10 | fail | n/a | 3.07 |
+| yb174.transition_frequency.6s34d_3d2-6s36p_3p2.peper2025 | 172078.74 MHz | 0.100000 | 174907 | 2827.81 | 28278.1 | fail | n/a | -4.74 |
+| yb174.transition_frequency.6s35d_1d2-6s33f_1f3.kuroda2025 | -110995.57 MHz | 0.100000 | -110996 | -0.157019 | 1.57019 | pass | 2456120.63 | n/a |
+| yb174.transition_frequency.6s35d_1d2-6s33f_3f2.kuroda2025 | -71392.41 MHz | 0.100000 | -71392.5 | -0.0819977 | 0.819977 | pass | 2060089.03 | n/a |
+| yb174.transition_frequency.6s35d_3d2-6s36p_3p0.peper2025 | -150399.2 MHz | 1.00000 | -152612 | -2212.42 | 2212.42 | fail | n/a | n/a |
+| yb174.transition_frequency.6s35d_3d2-6s37p_3p2.peper2025 | 156685.04 MHz | 0.100000 | 159335 | 2650.38 | 26503.8 | fail | n/a | n/a |
+| yb174.transition_frequency.6s36d_1d2-6s34f_3f2.kuroda2025 | -65108.14 MHz | 0.100000 | -65108.2 | -0.102365 | 1.02365 | pass | 1880942.67 | n/a |
+| yb174.transition_frequency.6s36d_3d2-6s38p_3p2.peper2025 | 143074.41 MHz | 0.100000 | 145559 | 2484.55 | 24845.5 | fail | n/a | n/a |
+| yb174.transition_frequency.6s37d_3d2-6s39p_3p2.peper2025 | 130996.14 MHz | 0.100000 | 133326 | 2329.77 | 23297.7 | fail | n/a | n/a |
+| yb174.transition_frequency.6s38d_1d2-6s34g_3g3.kuroda2025 | -208325.48 MHz | 0.100000 | -208325 | 0.0709179 | 0.709179 | pass | 43510.57 | n/a |
+| yb174.transition_frequency.6s38d_3d2-6s40p_3p2.peper2025 | 120240.54 MHz | 0.100000 | 122426 | 2185.53 | 21855.3 | fail | n/a | n/a |
+| yb174.transition_frequency.6s38s_1s0-6s37p_1p1.peper2025 | -118631.36 MHz | 0.100000 | -118631 | 0.110039 | 1.10039 | pass | 12.15 | -0.23 |
+| yb174.transition_frequency.6s39d_1d2-6s40d_1d2.maeda1992 | 132194.9 MHz | 0.800000 | 132195 | 0.196613 | 0.245766 | pass | 0.75 | n/a |
+| yb174.transition_frequency.6s39d_3d2-6s37f_1f3.kuroda2025 | -73381.29 MHz | 0.100000 | -73381.7 | -0.379327 | 3.79327 | fail | 1736477.07 | n/a |
+| yb174.transition_frequency.6s39s_1s0-6s38p_1p1.peper2025 | -108614.16 MHz | 0.100000 | -108614 | 0.114902 | 1.14902 | pass | 10.45 | -0.15 |
+| yb174.transition_frequency.6s40d_1d2-6s38f_3f3.kuroda2025 | -44469.84 MHz | 0.100000 | -44469.9 | -0.0443976 | 0.443976 | pass | 1323078.74 | n/a |
+| yb174.transition_frequency.6s40d_1d2-6s41s_1s0.maeda1992 | -72974.18 MHz | 0.800000 | -72973.0 | 1.22369 | 1.52962 | pass | -2.16 | n/a |
+| yb174.transition_frequency.6s40d_1d2-6s42p_1p1.lehec2017thesis | 94245.3 MHz | 0.500000 | 94246.5 | 1.18634 | 2.37268 | pass | -4.25 | n/a |
+| yb174.transition_frequency.6s40s_1s0-6s39p_1p1.peper2025 | -99693.21 MHz | 0.100000 | -99693.1 | 0.142871 | 1.42871 | pass | 7.69 | 0.16 |
+| yb174.transition_frequency.6s40s_1s0-6s41s_1s0.maeda1992 | 138420.36 MHz | 0.800000 | 138419 | -1.07685 | 1.34606 | pass | -1.62 | -1.21 |
+| yb174.transition_frequency.6s41d_1d2-6s37g_3g3.kuroda2025 | -162327.74 MHz | 0.100000 | -162328 | -0.0615657 | 0.615657 | pass | 33777.62 | n/a |
+| yb174.transition_frequency.6s41d_1d2-6s38f_3f2.kuroda2025 | -168201.53 MHz | 0.100000 | -168202 | -0.0462444 | 0.462444 | pass | 1340658.35 | n/a |
+| yb174.transition_frequency.6s41d_1d2-6s39f_3f2.kuroda2025 | -42680.44 MHz | 0.100000 | -42680.4 | -0.00517156 | 0.0517156 | pass | 1238815.68 | n/a |
+| yb174.transition_frequency.6s41d_1d2-6s42d_1d2.maeda1992 | 112780.92 MHz | 0.800000 | 112781 | 0.0434736 | 0.0543420 | pass | -0.81 | n/a |
+| yb174.transition_frequency.6s41d_1d2-6s42s_1s0.maeda1992 | -67385.66 MHz | 0.800000 | -67383.8 | 1.90015 | 2.37519 | pass | -0.50 | n/a |
+| yb174.transition_frequency.6s41d_3d2-6s43p_3p2.peper2025 | 94279.05 MHz | 0.100000 | 96090.2 | 1811.15 | 18111.5 | fail | n/a | n/a |
+| yb174.transition_frequency.6s41s_1s0-6s42p_3p1.peper2025 | 122420.24 MHz | 0.100000 | 122420 | 0.0546438 | 0.546438 | pass | n/a | 0.00 |
+| yb174.transition_frequency.6s41s_1s0-6s42s_1s0.maeda1992 | 127563.4 MHz | 0.800000 | 127564 | 0.370109 | 0.462636 | pass | 0.23 | 0.59 |
+| yb174.transition_frequency.6s42d_1d2-6s42f_1f3.kuroda2025 | 148111.99 MHz | 0.100000 | 148112 | -0.0128331 | 0.128331 | pass | 1182648.75 | n/a |
+| yb174.transition_frequency.6s42d_3d2-6s45p_1p1.peper2025 | 139878.25 MHz | 0.100000 | 183261 | 43382.7 | 433827 | fail | 433825.96 | n/a |
+| yb174.transition_frequency.6s42s_1s0-6s43p_3p1.peper2025 | 110051.61 MHz | 0.100000 | 110052 | 0.0180945 | 0.180945 | pass | n/a | -0.31 |
+| yb174.transition_frequency.6s43d_1d2-6s40f_3f3.kuroda2025 | -142553.73 MHz | 0.100000 | -142554 | 0.0873017 | 0.873017 | pass | 1132818.16 | n/a |
+| yb174.transition_frequency.6s43d_1d2-6s43f_3f2.kuroda2025 | 155548.62 MHz | 0.100000 | 155549 | -0.00707108 | 0.0707108 | pass | 920751.07 | n/a |
+| yb174.transition_frequency.6s43d_1d2-6s44d_1d2.maeda1992 | 96989.66 MHz | 0.800000 | 96989.4 | -0.248933 | 0.311166 | pass | -0.86 | n/a |
+| yb174.transition_frequency.6s43d_3d2-6s45p_3p2.lehec2017thesis | 80998.1 MHz | 0.500000 | 82601.8 | 1603.68 | 3207.35 | fail | n/a | n/a |
+| yb174.transition_frequency.6s43s_1s0-6s44p_3p1.peper2025 | 99037.32 MHz | 0.100000 | 99037.3 | -0.0242396 | 0.242396 | pass | n/a | -0.69 |
+| yb174.transition_frequency.6s43s_1s0-6s44s_1s0.maeda1992 | 109032.84 MHz | 0.800000 | 109033 | 0.124803 | 0.156003 | pass | -0.01 | 0.26 |
+| yb174.transition_frequency.6s44d_1d2-6s41f_3f2.kuroda2025 | -133595.46 MHz | 0.100000 | -133595 | 0.153014 | 1.53014 | pass | 1064111.54 | n/a |
+| yb174.transition_frequency.6s44d_1d2-6s44f_3f2.kuroda2025 | 144724.15 MHz | 0.100000 | 144724 | -0.0416723 | 0.416723 | pass | 858665.34 | n/a |
+| yb174.transition_frequency.6s44d_1d2-6s44f_3f3.kuroda2025 | 145705.65 MHz | 0.100000 | 145705 | -0.228960 | 2.28960 | pass | 848850.34 | n/a |
+| yb174.transition_frequency.6s44d_1d2-6s45s_1s0.maeda1992 | -53693.84 MHz | 0.800000 | -53692.5 | 1.35958 | 1.69948 | pass | 0.44 | n/a |
+| yb174.transition_frequency.6s44d_1d2-6s46p_1p1.lehec2017thesis | 69537.7 MHz | 0.500000 | 69538.5 | 0.840958 | 1.68192 | pass | -0.01 | n/a |
+| yb174.transition_frequency.6s44s_1s0-6s45p_3p1.peper2025 | 89241.46 MHz | 0.100000 | 89241.5 | 0.0673313 | 0.673313 | pass | n/a | 0.25 |
+| yb174.transition_frequency.6s45d_1d2-6s41g_3g3.kuroda2025 | -119860.5 MHz | 0.100000 | -119861 | -0.0995993 | 0.995993 | pass | 24854.61 | n/a |
+| yb174.transition_frequency.6s45d_1d2-6s46d_1d2.maeda1992 | 84013.8 MHz | 0.800000 | 84013.5 | -0.278542 | 0.348178 | pass | -0.68 | n/a |
+| yb174.transition_frequency.6s45d_3d2-6s45f_3f2.kuroda2025 | 138041.33 MHz | 0.100000 | 138041 | -0.125193 | 1.25193 | pass | 802044.40 | n/a |
+| yb174.transition_frequency.6s45d_3d2-6s46d_3d3.kuroda2025 | 85831.61 MHz | 0.100000 | 86553.7 | 722.139 | 7221.39 | fail | n/a | n/a |
+| yb174.transition_frequency.6s45s_1s0-6s46p_3p1.lehec2017thesis | 80542 MHz | 0.500000 | 80542.0 | -0.0249306 | 0.0498612 | pass | n/a | -0.13 |
+| yb174.transition_frequency.6s45s_1s0-6s46s_1s0.maeda1992 | 93924.12 MHz | 0.800000 | 93923.8 | -0.321402 | 0.401752 | pass | -0.51 | -0.32 |
+| yb174.transition_frequency.6s46d_1d2-6s46f_3f2.kuroda2025 | 125910.68 MHz | 0.100000 | 125911 | 0.138881 | 1.38881 | pass | 750283.64 | n/a |
+| yb174.transition_frequency.6s46d_1d2-6s47s_1s0.maeda1992 | -46566.7 MHz | 0.800000 | -46564.9 | 1.77017 | 2.21271 | pass | 1.52 | n/a |
+| yb174.transition_frequency.6s46d_3d2-6s47d_3d3.kuroda2025 | 80078.09 MHz | 0.100000 | 80754.3 | 676.234 | 6762.34 | fail | n/a | n/a |
+| yb174.transition_frequency.6s46d_3d3-6s46f_3f4.kuroda2025 | 126444.06 MHz | 0.100000 | 125721 | -723.103 | 7231.03 | fail | n/a | n/a |
+| yb174.transition_frequency.6s47d_1d2-6s47f_3f3.kuroda2025 | 118486.92 MHz | 0.100000 | 118487 | -0.144172 | 1.44172 | pass | 695202.07 | n/a |
+| yb174.transition_frequency.6s47d_1d2-6s48d_1d2.maeda1992 | 73253.24 MHz | 0.800000 | 73252.8 | -0.483502 | 0.604377 | pass | -0.79 | n/a |
+| yb174.transition_frequency.6s47d_3d2-6s48d_3d3.kuroda2025 | 74831.41 MHz | 0.100000 | 75461.7 | 630.258 | 6302.58 | fail | n/a | n/a |
+| yb174.transition_frequency.6s47d_3d2-6s50p_3p0.peper2025 | 83958.5 MHz | 1.00000 | 88832.0 | 4873.48 | 4873.48 | fail | n/a | n/a |
+| yb174.transition_frequency.6s47d_3d3-6s47f_3f4.kuroda2025 | 118209.09 MHz | 0.100000 | 117534 | -674.802 | 6748.02 | fail | n/a | n/a |
+| yb174.transition_frequency.6s47s_1s0-6s48s_1s0.maeda1992 | 81481.92 MHz | 0.800000 | 81481.8 | -0.142847 | 0.178559 | pass | -0.24 | -0.11 |
+| yb174.transition_frequency.6s48d_1d2-6s46f_1f3.kuroda2025 | -40482.28 MHz | 0.100000 | -40482.1 | 0.153164 | 1.53164 | pass | 897814.33 | n/a |
+| yb174.transition_frequency.6s48d_1d2-6s48f_3f2.kuroda2025 | 110221.93 MHz | 0.100000 | 110222 | 0.117796 | 1.17796 | pass | 659397.56 | n/a |
+| yb174.transition_frequency.6s48d_1d2-6s48f_3f3.kuroda2025 | 110933.77 MHz | 0.100000 | 110934 | -0.201949 | 2.01949 | pass | 652279.16 | n/a |
+| yb174.transition_frequency.6s48d_1d2-6s49s_1s0.maeda1992 | -40645.06 MHz | 0.800000 | -40644.4 | 0.707372 | 0.884215 | pass | 0.51 | n/a |
+| yb174.transition_frequency.6s48d_3d2-6s49d_3d3.kuroda2025 | 70028.11 MHz | 0.100000 | 70621.6 | 593.503 | 5935.03 | fail | n/a | n/a |
+| yb174.transition_frequency.6s48d_3d2-6s50p_3p2.lehec2017thesis | 57136.5 MHz | 0.500000 | 58336.4 | 1199.91 | 2399.82 | fail | n/a | n/a |
+| yb174.transition_frequency.6s48d_3d3-6s48f_3f4.kuroda2025 | 110674.37 MHz | 0.100000 | 110043 | -630.970 | 6309.70 | fail | n/a | n/a |
+| yb174.transition_frequency.6s49d_1d2-6s50d_1d2.maeda1992 | 64254.32 MHz | 0.800000 | 64253.9 | -0.388618 | 0.485773 | pass | -0.57 | n/a |
+| yb174.transition_frequency.6s49d_3d2-6s50d_3d3.kuroda2025 | 65632.47 MHz | 0.100000 | 66186.8 | 554.323 | 5543.23 | fail | n/a | n/a |
+| yb174.transition_frequency.6s49d_3d2-6s52p_1p1.peper2025 | 76569.51 MHz | 0.100000 | 113034 | 36464.9 | 364649 | fail | 364664.12 | n/a |
+| yb174.transition_frequency.6s49d_3d3-6s49f_3f4.kuroda2025 | 103766.85 MHz | 0.100000 | 103176 | -590.944 | 5909.44 | fail | n/a | n/a |
+| yb174.transition_frequency.6s49s_1s0-6s50p_1p1.lehec2017thesis | 93411.1 MHz | 0.500000 | 93411.0 | -0.141650 | 0.283300 | pass | 2.15 | -0.30 |
+| yb174.transition_frequency.6s49s_1s0-6s50s_1s0.maeda1992 | 71143.62 MHz | 0.800000 | 71143.5 | -0.102707 | 0.128384 | pass | -0.16 | -0.07 |
+| yb174.transition_frequency.6s50d_1d2-6s50f_3f3.kuroda2025 | 97649.88 MHz | 0.100000 | 97649.8 | -0.0960926 | 0.960926 | pass | 576468.35 | n/a |
+| yb174.transition_frequency.6s50d_3d3-6s50f_3f4.kuroda2025 | 97422.14 MHz | 0.100000 | 96868.3 | -553.869 | 5538.69 | fail | n/a | n/a |
+| yb174.transition_frequency.6s51d_1d2-6s46g_3g3.kuroda2025 | -145576.92 MHz | 0.100000 | -145577 | 0.0632581 | 0.632581 | pass | 17618.09 | n/a |
+| yb174.transition_frequency.6s51d_1d2-6s52d_1d2.maeda1992 | 56670.98 MHz | 0.800000 | 56670.7 | -0.270666 | 0.338332 | pass | -0.37 | n/a |
+| yb174.transition_frequency.6s51d_3d2-6s52d_3d3.kuroda2025 | 57884.1 MHz | 0.100000 | 58371.7 | 487.611 | 4876.11 | fail | n/a | n/a |
+| yb174.transition_frequency.6s51d_3d3-6s51f_3f4.kuroda2025 | 91584.75 MHz | 0.100000 | 91064.6 | -520.172 | 5201.72 | fail | n/a | n/a |
+| yb174.transition_frequency.6s51s_1s0-6s52s_1s0.maeda1992 | 62482.74 MHz | 0.800000 | 62482.6 | -0.152240 | 0.190300 | pass | -0.20 | -0.14 |
+| yb174.transition_frequency.6s52d_3d2-6s55p_3p2.lehec2017thesis | 95241.7 MHz | 0.500000 | 96157.5 | 915.803 | 1831.61 | fail | n/a | n/a |
+| yb174.transition_frequency.6s52d_3d3-6s52f_3f4.kuroda2025 | 86204.42 MHz | 0.100000 | 85715.5 | -488.941 | 4889.41 | fail | n/a | n/a |
+| yb174.transition_frequency.6s52d_3d3-6s53f_3f4.kuroda2025 | 134615.34 MHz | 0.100000 | 134126 | -489.093 | 4890.93 | fail | n/a | n/a |
+| yb174.transition_frequency.6s52s_1s0-6s53s_1s0.maeda1992 | 58675.66 MHz | 0.800000 | 58675.9 | 0.220938 | 0.276172 | pass | 0.27 | 0.32 |
+| yb174.transition_frequency.6s53d_1d2-6s54d_1d2.maeda1992 | 50235.96 MHz | 0.800000 | 50235.3 | -0.626678 | 0.783347 | pass | -0.78 | n/a |
+| yb174.transition_frequency.6s53d_1d2-6s56p_1p1.lehec2017thesis | 86628.3 MHz | 0.500000 | 86628.8 | 0.514063 | 1.02813 | pass | 6.05 | n/a |
+| yb174.transition_frequency.6s53d_3d3-6s54f_3f4.kuroda2025 | 126930.25 MHz | 0.100000 | 126470 | -460.451 | 4604.51 | fail | n/a | n/a |
+| yb174.transition_frequency.6s53s_1s0-6s55p_3p1.lehec2017thesis | 90699.2 MHz | 0.500000 | 139970 | 49270.6 | 98541.2 | fail | n/a | 98541.31 |
+| yb174.transition_frequency.6s55d_1d2-6s56d_1d2.maeda1992 | 44739.32 MHz | 0.800000 | 44738.6 | -0.729938 | 0.912423 | pass | -0.89 | n/a |
+| yb174.transition_frequency.6s55d_1d2-6s58p_1p1.lehec2017thesis | 77202.2 MHz | 0.500000 | 77202.8 | 0.555921 | 1.11184 | pass | 6.79 | n/a |
+| yb174.transition_frequency.6s57d_3d2-6s60p_3p2.lehec2017thesis | 71593.1 MHz | 0.500000 | 72305.5 | 712.352 | 1424.70 | fail | n/a | n/a |
+| yb174.transition_frequency.6s58s_1s0-6s60p_1p1.lehec2017thesis | 92647.5 MHz | 0.500000 | 92647.5 | 0.0155778 | 0.0311556 | pass | 6.39 | 0.01 |
+| yb174.transition_frequency.6s61d_3d2-6s65p_3p2.lehec2017thesis | 87619.3 MHz | 0.500000 | 88182.9 | 563.599 | 1127.20 | fail | n/a | n/a |
+| yb174.transition_frequency.6s62s_1s0-6s65p_3p1.lehec2017thesis | 82870.6 MHz | 0.500000 | 111970 | 29099.9 | 58199.8 | fail | n/a | n/a |
+| yb174.transition_frequency.6s66d_3d2-6s70p_3p2.lehec2017thesis | 68806.7 MHz | 0.500000 | 69259.5 | 452.800 | 905.600 | fail | n/a | n/a |
+| yb174.transition_frequency.6s72d_3d2-6s76p_3p2.lehec2017thesis | 52712 MHz | 0.500000 | 53066.8 | 354.823 | 709.647 | fail | n/a | n/a |
 
 ## Coverage
 

@@ -1,21 +1,25 @@
-7 judged: 7 pass, 0 fail, 0 no answer. 0 shown for information. 76 not yet mapped.
+7 judged: 1 pass, 6 fail, 0 no answer. 0 shown for information. 76 not yet mapped.
 
 ## radiative_lifetime
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| ca40.lifetime.4s4p_1p1.zinner2000 | 4.535(28) ns | 4.58543 ± 0.275126 ns | 1.11209% | 0.182367 | fugu CLI model | pass | n/a | n/a |
+N = 1, median r = 1.80118, within 1: 0, within 3: 1, within 10: 1.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ca40.lifetime.4s4p_1p1.zinner2000 | 4.535 ns | 0.0280000 | 4.58543 | 0.0504331 | 1.80118 | pass | n/a | n/a |
 
 ## transition_frequency
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| ca40.transition_frequency.1s0-1p1.salumbides2011 | 709 078 373.01(35) MHz | 7.09078e8 ± 442.638 MHz | -1.94136e-5% | -0.310994 | fugu CLI model | pass | -393.40 | n/a |
-| ca40.transition_frequency.1s0-3p1.udem2001 | 455 986 240 494 158(26) Hz | 4.55986e14 ± 4.42638e8 Hz | -5.08429e-6% | -0.0523761 | fugu CLI model | pass | -892439.05 | n/a |
-| ca40.transition_frequency.1s0-3p1.udem2001_hggap | 455 986 240 494 143(40) Hz | 4.55986e14 ± 4.42638e8 Hz | -5.08429e-6% | -0.0523761 | fugu CLI model | pass | -580085.01 | n/a |
-| ca40.transition_frequency.1s0-3p1.wilpers2007 | 455 986 240 494 135.8 Hz +- 3.4 Hz | 4.55986e14 ± 4.42638e8 Hz | -5.08429e-6% | -0.0523761 | fugu CLI model | pass | -6824527.37 | n/a |
-| ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007 | 489 544 285 713(56) kHz | 4.89544e11 ± 442638 kHz | -4.69846e-5% | -0.519636 | fugu CLI model | pass | -4107.71 | n/a |
-| ca40.transition_frequency.4s4p_3p2-4s5s_3s1.stalnaker2007 | 486 370 098(9) MHz | 4.86370e8 ± 442.638 MHz | -5.03409e-5% | -0.553030 | fugu CLI model | pass | -27.21 | n/a |
+N = 6, median r = 291849, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ca40.transition_frequency.1s0-1p1.salumbides2011 | 709078373.01 MHz | 0.350000 | 7.09078e8 | -137.658 | 393.308 | fail | -393.40 | n/a |
+| ca40.transition_frequency.1s0-3p1.udem2001 | 455986240494158 Hz | 26.0000 | 4.55986e14 | -2.31837e7 | 891680 | fail | -892439.05 | n/a |
+| ca40.transition_frequency.1s0-3p1.udem2001_hggap | 455986240494143 Hz | 40.0000 | 4.55986e14 | -2.31837e7 | 579591 | fail | -580085.01 | n/a |
+| ca40.transition_frequency.1s0-3p1.wilpers2007 | 455986240494135.8 Hz | 3.40000 | 4.55986e14 | -2.31837e7 | 6.81872e6 | fail | -6824527.37 | n/a |
+| ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007 | 489544285713 kHz | 56.0000 | 4.89544e11 | -230011 | 4107.33 | fail | -4107.71 | n/a |
+| ca40.transition_frequency.4s4p_3p2-4s5s_3s1.stalnaker2007 | 486370098 MHz | 9.00000 | 4.86370e8 | -244.843 | 27.2048 | fail | -27.21 | n/a |
 
 ## Coverage
 

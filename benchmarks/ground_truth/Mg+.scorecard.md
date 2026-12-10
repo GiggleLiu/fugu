@@ -1,22 +1,26 @@
-8 judged: 8 pass, 0 fail, 0 no answer. 0 shown for information. 27 not yet mapped.
+8 judged: 1 pass, 7 fail, 0 no answer. 0 shown for information. 27 not yet mapped.
 
 ## radiative_lifetime
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| mg24+.lifetime.3p3_2.herrmann2009 | 3.84(10) ns | 3.83175 ± 0.0229905 ns | -0.214796% | -0.0803845 | fugu CLI model | pass | n/a | n/a |
+N = 1, median r = 0.0824816, within 1: 1, within 3: 1, within 10: 1.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| mg24+.lifetime.3p3_2.herrmann2009 | 3.84 ns | 0.100000 | 3.83175 | -0.00824816 | 0.0824816 | pass | n/a | n/a |
 
 ## transition_frequency
 
-| Mapping ID | Reference | fugu value ± sigma | Deviation | Pull | Basis | Status | ARC | PairInteraction |
-| --- | --- | --- | ---: | ---: | --- | --- | ---: | ---: |
-| mg24+.transition_frequency.3p1_2-3p3_2.batteiger2009 | 2 744 591.767 (88) MHz | 2.74520e6 ± 2119.85 MHz | 0.0221443% | 0.286704 | fugu CLI model | pass | n/a | n/a |
-| mg24+.transition_frequency.3s1_2-3p1_2.batteiger2009 | 1 069 338 342.56 (16) MHz | 1.06934e9 ± 2119.85 MHz | 6.26038e-5% | 0.315799 | fugu CLI model | pass | n/a | n/a |
-| mg24+.transition_frequency.3s1_2-3p1_2.pickering.via_batteiger2009 | 1 069 338 293 (60) MHz | 1.06934e9 ± 2119.85 MHz | 6.72384e-5% | 0.339042 | fugu CLI model | pass | n/a | n/a |
-| mg24+.transition_frequency.3s1_2-3p3_2.batteiger2009 | 1 072 082 934.33 (16) MHz | 1.07208e9 ± 2119.85 MHz | 0.000119134% | 0.602501 | fugu CLI model | pass | n/a | n/a |
-| mg24+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009 | 1 072 082 833 (120) MHz | 1.07208e9 ± 2119.85 MHz | 0.000128586% | 0.649262 | fugu CLI model | pass | n/a | n/a |
-| mg24+.transition_frequency.3s1_2-3p3_2.herrmann2009 | 1 072 082 934.33(16) MHz | 1.07208e9 ± 2119.85 MHz | 0.000119134% | 0.602501 | fugu CLI model | pass | n/a | n/a |
-| mg24+.transition_frequency.3s1_2-3p3_2.pickering.via_batteiger2009 | 1 072 082 862 (60) MHz | 1.07208e9 ± 2119.85 MHz | 0.000125881% | 0.636367 | fugu CLI model | pass | n/a | n/a |
+N = 7, median r = 4184.04, within 1: 0, within 3: 0, within 10: 0.
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| mg24+.transition_frequency.3p1_2-3p3_2.batteiger2009 | 2744591.767 MHz | 0.0880000 | 2.74520e6 | 607.771 | 6906.49 | fail | n/a | n/a |
+| mg24+.transition_frequency.3s1_2-3p1_2.batteiger2009 | 1069338342.56 MHz | 0.160000 | 1.06934e9 | 669.446 | 4184.04 | fail | n/a | n/a |
+| mg24+.transition_frequency.3s1_2-3p1_2.pickering.via_batteiger2009 | 1069338293 MHz | 60.0000 | 1.06934e9 | 719.006 | 11.9834 | fail | n/a | n/a |
+| mg24+.transition_frequency.3s1_2-3p3_2.batteiger2009 | 1072082934.33 MHz | 0.160000 | 1.07208e9 | 1277.21 | 7982.59 | fail | n/a | n/a |
+| mg24+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009 | 1072082833 MHz | 120.000 | 1.07208e9 | 1378.54 | 11.4879 | fail | n/a | n/a |
+| mg24+.transition_frequency.3s1_2-3p3_2.herrmann2009 | 1072082934.33 MHz | 0.160000 | 1.07208e9 | 1277.21 | 7982.59 | fail | n/a | n/a |
+| mg24+.transition_frequency.3s1_2-3p3_2.pickering.via_batteiger2009 | 1072082862 MHz | 60.0000 | 1.07208e9 | 1349.54 | 22.4924 | fail | n/a | n/a |
 
 ## Coverage
 

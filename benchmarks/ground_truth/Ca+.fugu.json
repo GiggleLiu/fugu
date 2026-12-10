@@ -104,10 +104,9 @@
     "4P3/2"
    ],
    "value": "einstein_a_s_inv",
-   "sigma": null,
    "scale": 1e-06,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.decay_rate.4p_2p3_2-3d_2d5_2.gerritsma2008",
@@ -121,10 +120,9 @@
     "4P3/2"
    ],
    "value": "einstein_a_s_inv",
-   "sigma": null,
    "scale": 1e-06,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.decay_rate.4p_2p3_2-4s_2s1_2.gerritsma2008",
@@ -138,10 +136,9 @@
     "4P3/2"
    ],
    "value": "einstein_a_s_inv",
-   "sigma": null,
    "scale": 1e-06,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.g_factor.3d_2d5_2.benhelm2007",
@@ -154,10 +151,9 @@
     "3D5/2"
    ],
    "value": "lande_gj",
-   "sigma": null,
    "scale": 1.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.g_factor.3d_2d5_2.chwalla2009",
@@ -170,10 +166,9 @@
     "3D5/2"
    ],
    "value": "lande_gj",
-   "sigma": null,
    "scale": 1.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.g_factor.3d_2d5_2.guevarabertsch2026",
@@ -186,10 +181,9 @@
     "3D5/2"
    ],
    "value": "lande_gj",
-   "sigma": null,
    "scale": 1.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.g_factor.4s_2s1_2.tommaseo2003",
@@ -202,10 +196,9 @@
     "4S1/2"
    ],
    "value": "lande_gj",
-   "sigma": null,
    "scale": 1.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.ionization_energy.all.andrijauskas2021",
@@ -221,8 +214,8 @@
    "sigma": "Ip_cm.uncertainty",
    "scale": 29.9792458,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "ca40+.ionization_energy.d.andrijauskas2021",
@@ -238,8 +231,8 @@
    "sigma": "Ip_cm.uncertainty",
    "scale": 29.9792458,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "ca40+.ionization_energy.highs.andrijauskas2021",
@@ -255,8 +248,8 @@
    "sigma": "Ip_cm.uncertainty",
    "scale": 29.9792458,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "ca40+.ionization_energy.mokhberi2019",
@@ -272,8 +265,8 @@
    "sigma": "Ip_cm.uncertainty",
    "scale": 1.0,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "ca40+.ionization_energy.nist.andrijauskas2021",
@@ -289,8 +282,8 @@
    "sigma": "Ip_cm.uncertainty",
    "scale": 29.9792458,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "ca40+.ionization_energy.s.andrijauskas2021",
@@ -306,8 +299,8 @@
    "sigma": "Ip_cm.uncertainty",
    "scale": 29.9792458,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.22f_2f5_2.mokhberi2019q",
@@ -332,7 +325,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.23p_2p1_2.mokhberi2019",
@@ -357,7 +350,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.37d5_2.andrijauskas2021",
@@ -382,7 +375,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.38d5_2.andrijauskas2021",
@@ -407,7 +400,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.38s1_2.andrijauskas2021",
@@ -432,7 +425,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.39d5_2.andrijauskas2021",
@@ -457,7 +450,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.39s1_2.andrijauskas2021",
@@ -482,7 +475,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.40d5_2.andrijauskas2021",
@@ -507,7 +500,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.40s1_2.andrijauskas2021",
@@ -532,7 +525,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.41d5_2.andrijauskas2021",
@@ -557,7 +550,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.41s1_2.andrijauskas2021",
@@ -582,7 +575,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.42d5_2.andrijauskas2021",
@@ -607,7 +600,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.42s1_2.andrijauskas2021",
@@ -632,7 +625,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.43d5_2.andrijauskas2021",
@@ -657,7 +650,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.43s1_2.andrijauskas2021",
@@ -682,7 +675,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.44d5_2.andrijauskas2021",
@@ -707,7 +700,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.44s1_2.andrijauskas2021",
@@ -732,7 +725,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.45d5_2.andrijauskas2021",
@@ -757,7 +750,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.45s1_2.andrijauskas2021",
@@ -782,7 +775,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.46d5_2.andrijauskas2021",
@@ -807,7 +800,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.46s1_2.andrijauskas2021",
@@ -832,7 +825,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.47d5_2.andrijauskas2021",
@@ -857,7 +850,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.48d5_2.andrijauskas2021",
@@ -882,7 +875,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.48s1_2.andrijauskas2021",
@@ -907,7 +900,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.49d5_2.andrijauskas2021",
@@ -932,7 +925,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.50d5_2.andrijauskas2021",
@@ -957,7 +950,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.50s1_2.andrijauskas2021",
@@ -982,7 +975,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.52f_2f5_2.mokhberi2019q",
@@ -1007,7 +1000,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.52s1_2.andrijauskas2021",
@@ -1032,7 +1025,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.53f_2f5_2.mokhberi2019q",
@@ -1057,7 +1050,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.55s1_2.andrijauskas2021",
@@ -1082,7 +1075,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.5p_2p3_2.andrijauskas2021",
@@ -1107,7 +1100,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.60s1_2.andrijauskas2021",
@@ -1132,7 +1125,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.65s1_2.andrijauskas2021",
@@ -1157,7 +1150,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.level_energy.66f_2f5_2.mokhberi2019q",
@@ -1182,7 +1175,7 @@
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.lifetime.4p_2p1_2.hettrich2015",
@@ -1200,7 +1193,7 @@
    "sigma": "uncertainty.tau_radiative_us_unc",
    "scale": 1000,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.lifetime.4p_2p3_2.meir2020",
@@ -1218,7 +1211,7 @@
    "sigma": "uncertainty.tau_radiative_us_unc",
    "scale": 1000,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.reduced_e1.3d_2d3_2-4p_2p3_2.meir2020",
@@ -1236,7 +1229,7 @@
    "scale": 1.0,
    "abs": true,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.reduced_e1.3d_2d5_2-4p_2p3_2.meir2020",
@@ -1254,7 +1247,7 @@
    "scale": 1.0,
    "abs": true,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.reduced_e1.4s_2s1_2-4p_2p1_2.hettrich2015",
@@ -1272,7 +1265,7 @@
    "scale": 1.0,
    "abs": true,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.reduced_e1.4s_2s1_2-4p_2p3_2.meir2020",
@@ -1290,7 +1283,7 @@
    "scale": 1.0,
    "abs": true,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.reduced_e2.4s_2s1_2-3d_2d5_2.shao2017",
@@ -1310,7 +1303,7 @@
    "scale": 1.0,
    "abs": true,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.3d_2d3_2-23p_2p1_2.mokhberi2019",
@@ -1327,7 +1320,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.3d_2d3_2-4p_2p1_2.gebert2015",
@@ -1344,7 +1337,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009",
@@ -1361,8 +1354,8 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.guevarabertsch2026",
@@ -1379,7 +1372,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_june2011",
@@ -1396,8 +1389,8 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_may2011",
@@ -1414,8 +1407,8 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_mean",
@@ -1432,8 +1425,8 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2016_a",
@@ -1450,7 +1443,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2016_b",
@@ -1467,7 +1460,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_a",
@@ -1484,7 +1477,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_b",
@@ -1501,7 +1494,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.matsubara2008",
@@ -1518,7 +1511,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.matsubara2012",
@@ -1535,7 +1528,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.sokolik2026",
@@ -1552,7 +1545,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.zhang2023",
@@ -1569,7 +1562,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wan2014",
@@ -1586,7 +1579,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008",
@@ -1603,7 +1596,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.shi2017",
@@ -1620,7 +1613,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.wolf2009",
@@ -1637,7 +1630,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   }
  ]
 }

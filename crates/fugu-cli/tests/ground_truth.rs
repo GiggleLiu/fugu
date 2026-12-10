@@ -44,14 +44,13 @@ fn check_open_failures(scores: &[Score], expected: &OpenFailures) -> Result<(), 
                 write!(differences, "{label} {change} {id}").unwrap();
                 if let Some(score) = by_id.get(id) {
                     let calc = score.calc.map_or_else(|| "none".into(), |calc| calc.to_string());
-                    let pull = score.pull.map_or_else(|| "none".into(), |pull| pull.to_string());
-                    write!(differences, " (ref {}, fugu {calc}, pull {pull})", score.reference)
-                        .unwrap();
+                    let r = score.r.map_or_else(|| "none".into(), |r| r.to_string());
+                    write!(differences, " (ref {}, fugu {calc}, r {r})", score.reference).unwrap();
                     if let Some(message) = &score.message {
                         write!(differences, " {message}").unwrap();
                     }
                 } else {
-                    write!(differences, " (mapping absent, pull none)").unwrap();
+                    write!(differences, " (mapping absent, r none)").unwrap();
                 }
                 differences.push('\n');
             }
@@ -234,10 +233,21 @@ fn score_one(mapping: &Value, output: Value) -> Score {
 }
 
 #[test]
-fn pull_rule_passes_at_three_and_fails_above() {
+fn distance_requires_a_value_and_positive_reference_sigma() {
+    use ground_truth::distance;
+
+    assert_eq!(distance(Some(6.0), 10.0, Some(2.0)), Some(2.0));
+    assert_eq!(distance(Some(14.0), 10.0, Some(2.0)), Some(2.0));
+    assert_eq!(distance(None, 10.0, Some(2.0)), None);
+    assert_eq!(distance(Some(14.0), 10.0, None), None);
+    assert_eq!(distance(Some(14.0), 10.0, Some(0.0)), None);
+}
+
+#[test]
+fn distance_rule_passes_at_three_and_fails_above() {
     let (_, mapping) = fixtures();
     let at_limit = score_one(&mapping, json!({"tau": 13, "uncertainty": {"tau_unc": 0}}));
-    assert_eq!(at_limit.pull, Some(3.0));
+    assert_eq!(at_limit.r, Some(3.0));
     assert_eq!(at_limit.status, Status::Pass);
     for tau in [13.01, 6.99] {
         let score = score_one(&mapping, json!({"tau": tau, "uncertainty": {"tau_unc": 0}}));
@@ -285,10 +295,10 @@ fn abs_minus_and_divide_by() {
     let output = json!({"tau": 1, "total": 4, "uncertainty": {"tau_unc": 3}});
     let error = score_all(&reference, &mapping, &mut |_| Ok(output.clone())).unwrap_err();
     assert!(error.contains("test.calc") && error.contains("divide_by"), "{error}");
-    mapping["mappings"][0]["sigma"] = Value::Null;
+    mapping["mappings"][0].as_object_mut().unwrap().remove("sigma");
     let score = score_one(&mapping, output);
     assert_eq!(score.calc, Some(0.25));
-    assert!(score.no_error_bar);
+    assert_eq!(score.s_calc, None);
 }
 
 #[test]
@@ -297,7 +307,7 @@ fn null_value_or_failed_command_is_no_answer() {
     let score = score_one(&mapping, json!({"tau": null, "uncertainty": {"tau_unc": null}}));
     assert_eq!(score.status, Status::NoAnswer);
     assert_eq!(score.calc, None);
-    assert_eq!(score.pull, None);
+    assert_eq!(score.r, None);
     assert!(score.message.unwrap().contains("tau"));
 
     let mut duplicate = mapping["mappings"][0].clone();
@@ -319,7 +329,7 @@ fn filter_without_match_is_no_answer() {
     let (_, mut mapping) = fixtures();
     let path = "top_channels[final_state=5_3P2].rate_s_inv";
     mapping["mappings"][0]["value"] = json!(path);
-    mapping["mappings"][0]["sigma"] = Value::Null;
+    mapping["mappings"][0].as_object_mut().unwrap().remove("sigma");
     mapping["mappings"][0]["divide_by"] = json!("rate_radiative_s_inv");
     let score = score_one(&mapping, json!({"top_channels": [], "rate_radiative_s_inv": 0}));
     assert_eq!(score.status, Status::NoAnswer);
@@ -335,14 +345,14 @@ fn filter_without_match_is_no_answer() {
     let (_, mut mapping) = fixtures();
     mapping["mappings"][0]["sigma"] = json!("top_channels[final_state=5_3P2].rate_unc");
     let score = score_one(&mapping, json!({"tau": 10, "top_channels": []}));
-    assert_eq!(score.status, Status::NoAnswer);
-    assert!(score.message.unwrap().contains("rate_unc"));
+    assert_eq!(score.status, Status::Pass);
+    assert_eq!(score.s_calc, None);
     let score = score_one(
         &mapping,
         json!({"tau": 10, "top_channels": [{"final_state": "5_3P2", "rate_unc": null}]}),
     );
     assert_eq!(score.status, Status::Pass);
-    assert!(score.no_error_bar);
+    assert_eq!(score.s_calc, None);
 }
 
 #[test]
@@ -358,39 +368,43 @@ fn missing_key_is_a_hard_error() {
 }
 
 #[test]
-fn missing_sigma_counts_as_zero_and_is_flagged() {
+fn a_value_without_calculated_sigma_is_judged() {
     let (_, mut mapping) = fixtures();
-    let score = score_one(&mapping, json!({"tau": 14, "uncertainty": {"tau_unc": null}}));
-    assert!(score.no_error_bar);
-    assert_eq!(score.s_calc, Some(0.0));
-    assert_eq!(score.pull, Some(4.0));
-    assert_eq!(score.status, Status::Fail);
+    let score = score_one(&mapping, json!({"tau": 12, "uncertainty": {"tau_unc": null}}));
+    assert_eq!(score.s_calc, None);
+    assert_eq!(score.r, Some(2.0));
+    assert_eq!(score.status, Status::Pass);
 
-    mapping["mappings"][0]["sigma"] = Value::Null;
+    mapping["mappings"][0].as_object_mut().unwrap().remove("sigma");
     let score = score_one(&mapping, json!({"tau": 12}));
-    assert!(score.no_error_bar);
-    assert_eq!(score.s_calc, Some(0.0));
-    assert_eq!(score.pull, Some(2.0));
+    assert_eq!(score.s_calc, None);
+    assert_eq!(score.r, Some(2.0));
     assert_eq!(score.status, Status::Pass);
 }
 
 #[test]
-fn required_sigma_preserves_the_value_but_never_scores_without_its_error_bar() {
-    let (_, mut mapping) = fixtures();
-    mapping["mappings"][0]["require_sigma"] = json!(true);
-    for path in [json!("uncertainty.tau_unc"), Value::Null] {
-        mapping["mappings"][0]["sigma"] = path;
-        let score = score_one(&mapping, json!({"tau": 14, "uncertainty": {"tau_unc": null}}));
-        assert_eq!(score.status, Status::NoAnswer);
-        assert_eq!(score.calc, Some(14.0));
-        assert_eq!(score.s_calc, None);
-        assert_eq!(score.pull, None);
-        assert!(score.no_error_bar);
-    }
-    mapping["mappings"][0]["sigma"] = json!("uncertainty.tau_unc");
-    let score = score_one(&mapping, json!({"tau": 14, "uncertainty": {"tau_unc": 0}}));
+fn large_calculated_sigma_does_not_hide_a_failure() {
+    let (_, mapping) = fixtures();
+    let score = score_one(&mapping, json!({"tau": 60, "uncertainty": {"tau_unc": 1000}}));
+    assert_eq!(score.s_calc, Some(1000.0));
+    assert!(score.pull.unwrap().abs() < 1.0);
+    assert_eq!(score.r, Some(50.0));
     assert_eq!(score.status, Status::Fail);
-    assert_eq!(score.pull, Some(4.0));
+}
+
+#[test]
+fn null_or_zero_reference_sigma_is_informational() {
+    let (mut reference, mapping) = fixtures();
+    for sigma in [Value::Null, json!(0)] {
+        reference["rows"][0]["sigma"] = sigma;
+        let scores = score_all(&reference, &mapping, &mut |_| {
+            Ok(json!({"tau": 12, "uncertainty": {"tau_unc": 1}}))
+        })
+        .unwrap();
+        assert_eq!(scores[0].calc, Some(12.0));
+        assert_eq!(scores[0].r, None);
+        assert_eq!(scores[0].status, Status::Info);
+    }
 }
 
 #[test]
@@ -424,7 +438,7 @@ fn reciprocal_conversion_uses_the_wavelength_sigma_and_printed_frequency_offset(
     assert_eq!(score.calc, Some(11.0));
     assert_eq!(score.s_calc, Some(2.0));
     assert_eq!(score.pull, Some(1.0 / 5.0_f64.sqrt()));
-    assert!(render_scorecard(&reference, &mapping, &scores, None).contains("11.0000 ± 2.00000 |"));
+    assert!(render_scorecard(&reference, &mapping, &scores, None).contains("11.0000 | 1.00000 |"));
 }
 
 #[test]
@@ -487,14 +501,13 @@ fn mapping_to_unknown_row_is_a_hard_error() {
 #[test]
 fn judge_true_on_a_row_that_cannot_judge_is_a_hard_error() {
     let (reference, mut mapping) = fixtures();
-    for row in ["test.derived_with_theory", "test.no_sigma"] {
-        mapping["mappings"][0]["row"] = json!(row);
-        let error = score_all(&reference, &mapping, &mut |_| {
-            panic!("invalid mapping should be rejected before the command")
-        })
-        .unwrap_err();
-        assert!(error.contains(row) && error.contains("cannot judge"), "{error}");
-    }
+    let row = "test.derived_with_theory";
+    mapping["mappings"][0]["row"] = json!(row);
+    let error = score_all(&reference, &mapping, &mut |_| {
+        panic!("invalid mapping should be rejected before the command")
+    })
+    .unwrap_err();
+    assert!(error.contains(row) && error.contains("cannot judge"), "{error}");
 }
 
 #[test]
@@ -584,6 +597,11 @@ fn snapshot_is_sorted_rounded_and_stable() {
     assert_eq!(snapshot["scores"][0]["id"], "test.calc");
     assert_eq!(snapshot["scores"][0]["calc"], 1.23457);
     assert_eq!(snapshot["scores"][1]["id"], "test.z");
+    assert_eq!(snapshot["scores"][0]["r"], 8.76543);
+    assert_eq!(snapshot["scores"][0]["quantity"], "lifetime");
+    assert_eq!(snapshot["scores"][0]["unit"], "ns");
+    assert_eq!(snapshot["scores"][0]["absolute_miss"], 8.76543);
+    assert_eq!(snapshot["scores"][1].get("r"), Some(&Value::Null));
     assert_eq!(snapshot["scores"][1].get("pull"), Some(&Value::Null));
 }
 
@@ -619,16 +637,44 @@ fn scorecard_is_deterministic() {
 }
 
 #[test]
-fn scorecard_shows_none_for_missing_error_bar() {
+fn scorecard_shows_distance_without_calculated_sigma() {
     let (reference, mut mapping) = fixtures();
-    mapping["mappings"][0]["sigma"] = Value::Null;
+    mapping["mappings"][0].as_object_mut().unwrap().remove("sigma");
     let scores = score_all(&reference, &mapping, &mut |_| Ok(json!({"tau": 12.345678}))).unwrap();
     let scorecard = render_scorecard(&reference, &mapping, &scores, None);
     assert!(
-        scorecard.contains(
-            "| test.calc | 10(1) ns | 12.3457 ± none ns | 23.4568% | 2.34568 | model | pass |"
-        ),
+        scorecard.contains("| test.calc | 10 ns | 1.00000 | 12.3457 | 2.34568 | 2.34568 | pass |"),
         "{scorecard}"
+    );
+}
+
+#[test]
+fn scorecard_shows_counts_for_small_classes_and_shares_for_larger_classes() {
+    let (reference, mut mapping) = fixtures();
+    let original = mapping["mappings"][0].clone();
+    mapping["mappings"] = json!((0..13)
+        .map(|id| {
+            let mut entry = original.clone();
+            entry["id"] = json!(format!("test.{id}"));
+            entry["class"] = json!(if id < 10 { "large" } else { "small" });
+            entry["judge"] = json!(id != 11);
+            entry["cmd"] = json!(["lifetime", id.to_string()]);
+            entry
+        })
+        .collect::<Vec<_>>());
+    let scores = score_all(&reference, &mapping, &mut |args| {
+        let i = args[1].parse::<i32>().unwrap();
+        if i == 12 {
+            return Err("unavailable".into());
+        }
+        Ok(json!({"tau": 11 + i, "uncertainty": {"tau_unc": 0}}))
+    })
+    .unwrap();
+    let card = render_scorecard(&reference, &mapping, &scores, None);
+    assert!(card.contains("N = 10, median r = 5.50000, within 1: 1 (10.0%), within 3: 3 (30.0%), within 10: 10 (100.0%)"), "{card}");
+    assert!(
+        card.contains("N = 1, median r = 11.0000, within 1: 0, within 3: 0, within 10: 0"),
+        "{card}"
     );
 }
 
@@ -681,4 +727,21 @@ fn comparison_cells_do_not_change_any_status_or_the_snapshot() {
     }
     assert_eq!(render_snapshot("Test", &scores), snapshot);
     assert!(!snapshot.contains("pairinteraction") && !snapshot.contains("\"arc\""));
+}
+
+#[test]
+fn scorecard_marks_comparison_values_with_notes() {
+    let (reference, mapping) = fixtures();
+    let scores = score_all(&reference, &mapping, &mut |_| {
+        Ok(json!({"tau": 10, "uncertainty": {"tau_unc": 1}}))
+    })
+    .unwrap();
+    let note = "the temperature matches, but direct blackbody photoionization is not covered";
+    let comparisons = json!({"cells": {"test.calc": {
+        "arc": {"value": 11, "unit": "ns", "basis": "model", "note": note},
+        "pairinteraction": {"value": 9, "unit": "ns", "basis": "model", "note": note}
+    }}});
+    let scorecard = render_scorecard(&reference, &mapping, &scores, Some(&comparisons));
+    assert!(scorecard.contains("| pass | 1.00[^1] | -1.00[^1] |"), "{scorecard}");
+    assert_eq!(scorecard.matches(&format!("[^1]: {note}")).count(), 1);
 }

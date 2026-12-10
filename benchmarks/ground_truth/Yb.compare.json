@@ -14,7 +14,7 @@
     "State assignment": "match the mapped labels and check the isotope at the reference precision",
     "PairInteraction LS terms": "Sr88 SQDT for explicit singlet and triplet labels",
     "PairInteraction MQDT": "unique state within 0.25 cm^-1 of the fugu level at the same n, l and J (or allowed F); for effective-n labels, use the same l and F, nu within 0.01, and energy within 0.01 cm^-1",
-    "Lifetime": "match temperature and included spontaneous or blackbody loss channels",
+    "Lifetime": "match temperature and note when direct blackbody photoionization is absent, including any basis convergence failure on those finite estimates",
     "Scoring": "comparison cells only display (value - reference) / reference sigma"
   },
   "cells": {
@@ -1935,7 +1935,7 @@
       },
       "pairinteraction": {
         "value": null,
-        "reason": "table not downloaded"
+        "reason": "no MQDT state in the quantum number range"
       }
     },
     "yb174.g_factor.6s37g_3g3.kuroda2025": {

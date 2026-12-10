@@ -143,8 +143,8 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
@@ -161,8 +161,8 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.03335640951981521,
    "judge": false,
-   "require_sigma": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "disputed measurement, see known_disagreements.json",
+   "generated": true
   },
   {
    "id": "li6.transition_frequency.2s1_2-2p3_2.cog.brown2013",
@@ -179,7 +179,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "li6.transition_frequency.2s1_2-2p3_2.cog.li2020",
@@ -196,7 +196,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "li6.transition_frequency.2s1_2-3s1_2.7li_plus_is.sanchez2009",
@@ -213,7 +213,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "li6.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009",
@@ -230,7 +230,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "li6.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009",
@@ -247,7 +247,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "li6.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009",
@@ -264,7 +264,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.03335640951981521,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "li6.transition_frequency.2s1_2-3s1_2.sanchez2009",
@@ -281,7 +281,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "li7.polarizability.2s1_2.jacquey2008",
@@ -297,7 +297,7 @@
    "sigma": "uncertainty.alpha_scalar_au_unc",
    "scale": 1.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "li7.polarizability.2s1_2.miffre2006",
@@ -313,7 +313,7 @@
    "sigma": "uncertainty.alpha_scalar_au_unc",
    "scale": 1.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
@@ -330,7 +330,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.03335640951981521,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "li7.transition_frequency.2s1_2-2p3_2.cog.brown2013",
@@ -347,7 +347,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "li7.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009",
@@ -364,7 +364,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "li7.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009",
@@ -381,7 +381,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "li7.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009",
@@ -398,7 +398,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.03335640951981521,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   },
   {
    "id": "li7.transition_frequency.2s1_2-3s1_2.sanchez2009",
@@ -415,7 +415,7 @@
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
-   "require_sigma": true
+   "generated": true
   }
  ]
 }
