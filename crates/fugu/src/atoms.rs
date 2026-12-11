@@ -194,6 +194,41 @@ pub struct MqdtCoupledD2Data {
     pub x11: Vec<f64>,
     pub anchors_1d2: Vec<[f64; 2]>,
     pub anchors_3d2: Vec<[f64; 2]>,
+    /// Optional default `[n_lo, n_hi]` window used by `build_builtin_mqdt_fit_input`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fit_n_range: Option<[usize; 2]>,
+}
+
+/// Single-channel Rydberg-Ritz defect series for a penetrating high-`L` divalent series
+/// (`mu(n) = mu_int + poly[0] + poly[1]/nu^2 + poly[2]/nu^4 + ...`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MqdtHighLRitzData {
+    pub mu_int: f64,
+    pub poly: Vec<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
+}
+
+/// Published clock-transition (`1S0` / `3P0`) dynamic polarizability dipole-sum table.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ClockPolarizabilityTable {
+    pub source: String,
+    pub e_3p0_cm: f64,
+    pub s0_core_au: f64,
+    pub s0_tail_au: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub s0_tail_pole_cm: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub s0_tail_pole_au: Option<f64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub s0_lines_cm_d: Vec<[f64; 2]>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub s0_lines_au_a0: Vec<[f64; 2]>,
+    pub p0_core_au: f64,
+    pub p0_tail_au: f64,
+    pub p0_tail_pole_cm: f64,
+    pub p0_lines_upper_cm_d: Vec<[f64; 2]>,
+    pub magic_bracket_cm: [f64; 2],
 }
 
 /// Complete MQDT database block for a divalent species.
@@ -207,6 +242,15 @@ pub struct MqdtTable {
     /// in `cm^-1` for radiative decay and two-photon excitation ladders.
     #[serde(default, deserialize_with = "deserialize_levels")]
     pub low_n_levels_cm: BTreeMap<String, f64>,
+    /// Single-channel Rydberg-Ritz defect series for high-`L` (`F`/`G`) states (keyed e.g. `"3F2"`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub high_l_ritz: BTreeMap<String, MqdtHighLRitzData>,
+    /// Published low-`n` resonance E1 reduced matrix elements in `e*a0` (keyed `"n_1S0-n_1P1"`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub low_n_e1_au: BTreeMap<String, f64>,
+    /// Published `1S0`/`3P0` dynamic polarizability sum table for clock-magic reference checks.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clock_polarizability: Option<ClockPolarizabilityTable>,
 }
 
 fn default_z_net() -> u32 {
@@ -245,6 +289,12 @@ pub struct AtomData {
     pub ground_hfs_ghz: Option<Quantity>,
     #[serde(rename = "core_hfs_GHz", default)]
     pub core_hfs_ghz: Option<Quantity>,
+    /// Signed magnetic-dipole hyperfine constant `A_core` of the `ns 2S1/2` ionic core in `GHz`.
+    #[serde(rename = "core_hfs_a_GHz", default, skip_serializing_if = "Option::is_none")]
+    pub core_hfs_a_ghz: Option<Quantity>,
+    /// Optional hyperfine center-of-gravity ionization threshold in `cm^-1` (defaults to `ip_cm.value`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ip_cog_cm: Option<f64>,
     #[serde(default)]
     pub excited_core_thresholds_cm: BTreeMap<String, f64>,
     #[serde(default)]
@@ -335,6 +385,8 @@ impl AtomData {
             },
             ground_hfs_ghz: None,
             core_hfs_ghz: None,
+            core_hfs_a_ghz: None,
+            ip_cog_cm: None,
             excited_core_thresholds_cm: BTreeMap::new(),
             quantum_defects: None,
             mqdt: None,
@@ -560,6 +612,13 @@ impl AtomData {
     /// Lowest valence principal quantum number for angular momentum `l`.
     pub fn n_base(&self, l: usize) -> usize {
         l + 1 + crate::constants::core_shells_by_l_znet(self.atomic_number(), self.z_net.max(1), l)
+    }
+
+    /// Ground-state `s`-shell valence principal quantum number (`M^{2+}` closed core for divalent
+    /// species, `z_net` core for one-valence species).
+    pub fn ground_valence_n(&self) -> usize {
+        let core_charge = if self.is_divalent() { 2 } else { self.z_net.max(1) };
+        1 + crate::constants::core_shells_by_l_znet(self.atomic_number(), core_charge, 0)
     }
 }
 

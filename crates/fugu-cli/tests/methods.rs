@@ -82,6 +82,7 @@ fn registry_matches_method_enum() {
         let entry = &registry[method.id()];
         assert_eq!(entry["display_name"], method.display_name());
         assert_eq!(entry["description"], method.description());
+        assert!(matches!(entry["role"].as_str(), Some("method" | "step")));
         assert_eq!(json!(method), method.id());
     }
 }

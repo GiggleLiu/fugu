@@ -1,6 +1,9 @@
-//! Magnetic hyperfine matrix elements in the linked SD wavefunction functional.
+//! Active-space hyperfine matrices and the linked SD magnetic functional.
 
-use super::operator::{m1_angular, radial_integral, radial_weights, NuclearMagnetizationModel};
+use super::operator::{
+    e2_hfs_angular, m1_angular, quadrupole_integral, quadrupole_weights, radial_integral,
+    radial_weights, NuclearMagnetizationModel, NuclearQuadrupoleModel,
+};
 use crate::dcb::all_order::{
     linked_rank_one_blocks, CoulombSpace, LccsdCore, LccsdValence, OperatorParity,
 };
@@ -14,19 +17,36 @@ pub fn reduced_m1_matrix(
     model: NuclearMagnetizationModel,
 ) -> Vec<f64> {
     let field = radial_weights(df, model);
+    reduced_matrix(cs, m1_angular, |a, b| radial_integral(df, &field, a, b))
+}
+
+/// Bare electronic E2 hyperfine tensor on the active spinors, indexed as
+/// `matrix[bra * cs.orbs.len() + ket]`. Units are inverse cubed Bohr radii.
+pub fn reduced_e2_hfs_matrix(
+    df: &DiracFockAtom,
+    cs: &CoulombSpace,
+    model: NuclearQuadrupoleModel,
+) -> Vec<f64> {
+    let field = quadrupole_weights(df, model);
+    reduced_matrix(cs, e2_hfs_angular, |a, b| quadrupole_integral(df, &field, a, b))
+}
+
+fn reduced_matrix(
+    cs: &CoulombSpace,
+    angular: impl Fn(i32, i32) -> f64,
+    radial: impl Fn((&[f64], &[f64]), (&[f64], &[f64])) -> f64,
+) -> Vec<f64> {
     let n = cs.orbs.len();
-    let mut matrix = vec![0.0; n * n];
+    let mut matrix = vec![0.; n * n];
     for (i, a) in cs.orbs.iter().enumerate() {
         for (j, b) in cs.orbs[..=i].iter().enumerate() {
-            let angular = m1_angular(a.kappa, b.kappa);
-            if angular == 0.0 {
+            let forward = angular(a.kappa, b.kappa);
+            if forward == 0. {
                 continue;
             }
-            // The radial integral is symmetric. Reversing the spin-angular
-            // matrix element supplies (−1)^(j_a−j_b), also for this time-odd tensor.
-            let radial = radial_integral(df, &field, (&a.p, &a.q), (&b.p, &b.q));
-            matrix[i * n + j] = angular * radial;
-            matrix[j * n + i] = m1_angular(b.kappa, a.kappa) * radial;
+            let r = radial((&a.p, &a.q), (&b.p, &b.q));
+            matrix[i * n + j] = forward * r;
+            matrix[j * n + i] = angular(b.kappa, a.kappa) * r;
         }
     }
     matrix

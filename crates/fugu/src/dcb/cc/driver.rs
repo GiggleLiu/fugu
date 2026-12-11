@@ -1,0 +1,772 @@
+//! Atomic spectroscopy on a common spherical CCSD reference.
+
+use std::collections::BTreeMap;
+use std::time::Instant;
+
+use anyhow::{ensure, Context, Result};
+use serde::Serialize;
+
+use super::ea::{EaElectric, EaHamiltonian, EaTensor};
+use super::tensor::triangle;
+use super::triples::CoreTriples;
+use super::{EeElectric, EeResponse, EeSector, EeTensor};
+use crate::constants::{l_letter, HA_TO_CM};
+use crate::dcb::all_order::{
+    residual_converged, solve_ccsd_core, solve_ccsd_valence, CcsdCore, CoulombSpace, LccsdConfig,
+};
+use crate::dcb::breit::BreitMode;
+use crate::dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
+use crate::dcb::fno::{build_fno_coulomb_space_with_multipoles, FnoConfig};
+use crate::dcb::hyperfine::{a_mhz, b_mhz, reduced_e2_hfs_matrix, reduced_m1_matrix, UniformBall};
+use crate::dcb::multipole::{
+    einstein_a_e1_s_inv, einstein_a_e2_s_inv, einstein_a_m1_s_inv, lande_g, reduced_e2_matrix,
+    reduced_magnetic_dipole_matrix,
+};
+use crate::dcb::qed::QedConfig;
+use crate::Method;
+
+const EA_CHANNELS: [i32; 5] = [-1, 1, -2, 2, -3];
+const EE_SECTORS: [(usize, u8, usize); 4] = [(0, 1, 1), (1, 1, 2), (2, 1, 1), (2, 0, 2)];
+
+#[derive(Debug, Clone, Serialize)]
+pub struct NuclearMoments {
+    /// Nuclear spin I. Use zero with zero magnetic moment for quadrupole-only input.
+    pub spin_i: f64,
+    pub mu_nm: f64,
+    pub q_barn: Option<f64>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub enum CcSectorKind {
+    OneValenceEa,
+    ClosedShellEe,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CcConfig {
+    pub z: u32,
+    pub mass_number: Option<u32>,
+    pub ion_charge: u32,
+    pub l_max: usize,
+    /// Number of retained virtual orbitals per kappa, including protected orbitals.
+    pub n_fno: usize,
+    pub n_spans: usize,
+    /// Cavity radius in Bohr. Defaults to 40 for EA and 30 for EE.
+    pub r_max: Option<f64>,
+    /// Keep occupied shells at or above this energy. Zero correlates all shells.
+    pub core_min_energy_au: f64,
+    pub breit: BreitMode,
+    pub qed: QedConfig,
+    pub nuclear_moments: Option<NuclearMoments>,
+    pub include_relaxed_moments: bool,
+    pub include_polarizability: bool,
+    pub include_triples: bool,
+}
+
+impl Default for CcConfig {
+    fn default() -> Self {
+        Self {
+            z: 3,
+            mass_number: None,
+            ion_charge: 0,
+            l_max: 3,
+            n_fno: 4,
+            n_spans: 32,
+            r_max: None,
+            core_min_energy_au: -5.0,
+            breit: BreitMode::FullStaticBreit,
+            qed: QedConfig::default(),
+            nuclear_moments: None,
+            include_relaxed_moments: true,
+            include_polarizability: true,
+            include_triples: false,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct CcStateReport {
+    #[serde(rename = "method")]
+    pub methods: Vec<Method>,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub field_methods: BTreeMap<&'static str, Vec<Method>>,
+    pub label: String,
+    pub j: f64,
+    /// 0 for even, 1 for odd.
+    pub parity: u8,
+    pub root_index: usize,
+    /// Positive binding energy for a bound EA state, excitation energy for EE.
+    pub energy_au: f64,
+    pub energy_cm: f64,
+    /// Additive connected triples shift to `energy_cm`.
+    pub triples_shift_cm: Option<f64>,
+    pub g_j: Option<f64>,
+    pub g_j_relaxed: Option<f64>,
+    pub hfs_a_per_gi_mhz: Option<f64>,
+    pub hfs_a_mhz: Option<f64>,
+    pub hfs_a_fixed_mhz: Option<f64>,
+    pub hfs_b_per_q_mhz_per_barn: Option<f64>,
+    pub hfs_b_mhz: Option<f64>,
+    pub hfs_b_fixed_mhz: Option<f64>,
+    pub alpha0_au: Option<f64>,
+    pub alpha2_au: Option<f64>,
+    /// Lifetime against the downward lines included in this report.
+    pub lifetime_s: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CcTransitionReport {
+    #[serde(rename = "method")]
+    pub methods: Vec<Method>,
+    pub upper: String,
+    pub lower: String,
+    pub multipole: String,
+    pub omega_cm: f64,
+    pub wavelength_nm: f64,
+    /// Geometric mean of the magnitudes of the two directed reduced vertices.
+    pub reduced_me: f64,
+    pub units: String,
+    pub einstein_a_s_inv: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CcReport {
+    #[serde(rename = "method")]
+    pub methods: Vec<Method>,
+    pub field_methods: BTreeMap<&'static str, Vec<Method>>,
+    pub z: u32,
+    pub mass_number: Option<u32>,
+    pub ion_charge: u32,
+    pub sector_kind: CcSectorKind,
+    pub active_core_electrons: usize,
+    /// Occupied active Dirac subshells as (n, kappa).
+    pub active_core_shells: Vec<(usize, i32)>,
+    pub n_virt_radials: usize,
+    pub l_max: usize,
+    pub n_fno: usize,
+    pub core_corr_au: f64,
+    pub ground_alpha0_eom_au: Option<f64>,
+    pub ground_alpha0_ccsd_au: Option<f64>,
+    pub states: Vec<CcStateReport>,
+    pub transitions: Vec<CcTransitionReport>,
+    pub wall_time_s: f64,
+}
+
+/// Solve DF and nonlinear CCSD, then evaluate atomic properties in the EA or EE sector.
+pub fn compute_cc_properties(cfg: &CcConfig) -> Result<CcReport> {
+    let start = Instant::now();
+    let electrons = cfg.z.checked_sub(cfg.ion_charge).context("ion charge exceeds Z")?;
+    ensure!(electrons > 0, "CC properties require at least one electron");
+    let ea = electrons % 2 == 1;
+    let sector_kind = if ea { CcSectorKind::OneValenceEa } else { CcSectorKind::ClosedShellEe };
+    let z_net = cfg.ion_charge + u32::from(ea);
+    let occupied = validate_closed_core(cfg.z, z_net).map_err(anyhow::Error::msg)?;
+    ensure!(cfg.n_fno > 0, "FNO count must be positive");
+    ensure!(cfg.n_spans >= 4, "at least four B-spline spans are required");
+    ensure!(cfg.l_max >= 1, "l_max must be at least one");
+    ensure!(cfg.core_min_energy_au.is_finite(), "core energy cutoff must be finite");
+    if let Some(n) = &cfg.nuclear_moments {
+        ensure!(
+            n.spin_i.is_finite()
+                && n.spin_i >= 0.0
+                && n.mu_nm.is_finite()
+                && (n.spin_i > 0.0 || n.mu_nm == 0.0)
+                && n.q_barn.is_none_or(f64::is_finite),
+            "invalid nuclear spin or moments"
+        );
+    }
+
+    let occupied_l = occupied.iter().map(|&(_, l, _, _)| l).max().unwrap_or(0);
+    let mut df_cfg = DcbConfig::standard(cfg.z, cfg.mass_number, z_net);
+    df_cfg.l_max = cfg.l_max.max(occupied_l);
+    df_cfg.n_spans = cfg.n_spans;
+    df_cfg.r_max = cfg.r_max.unwrap_or(if ea { 40.0 } else { 30.0 });
+    ensure!(df_cfg.r_max.is_finite() && df_cfg.r_max > 0.0, "invalid cavity radius");
+    df_cfg.order_k = df_cfg.order_k.max(df_cfg.l_max + 3);
+    df_cfg.n_gauss = df_cfg.order_k + 2;
+    df_cfg.breit_mode = cfg.breit;
+    df_cfg.breit_in_scf = cfg.breit != BreitMode::None;
+    df_cfg.qed = cfg.qed;
+    df_cfg.qed_in_scf = cfg.qed.any_enabled();
+    let df = DiracFockAtom::solve(df_cfg);
+    ensure!(df.scf_converged, "DF residual {:e}", df.scf_final_dv);
+
+    // Keep at least the entire shallowest (n,l) shell, including both kappa partners.
+    let cutoff = (cfg.core_min_energy_au < 0.0).then(|| {
+        let shallowest = df.core_orbitals.iter().max_by(|a, b| a.energy_au.total_cmp(&b.energy_au));
+        shallowest.map_or(cfg.core_min_energy_au, |shell| {
+            df.core_orbitals
+                .iter()
+                .filter(|o| (o.n, o.l) == (shell.n, shell.l))
+                .map(|o| o.energy_au)
+                .fold(cfg.core_min_energy_au, f64::min)
+        })
+    });
+    let active_l = df
+        .core_orbitals
+        .iter()
+        .filter(|o| cutoff.is_none_or(|min| o.energy_au >= min))
+        .map(|o| o.l)
+        .max()
+        .unwrap_or(0);
+    let mut solver_cfg = LccsdConfig {
+        l_max: cfg.l_max,
+        k_max: 2 * cfg.l_max.max(active_l),
+        n_virt_per_kappa: 24.max(cfg.n_fno + 1),
+        core_min_energy_au: cutoff,
+        kernel_rank_tol: 1e-12,
+        max_iters: 160,
+        tol: 1e-10,
+        ..Default::default()
+    };
+    let full = CoulombSpace::build(&df, &solver_cfg);
+    let targets: Vec<_> = EA_CHANNELS
+        .into_iter()
+        .filter(|k| full.lowest_valence_idx(*k).is_some())
+        .map(|k| (k, 0))
+        .collect();
+    let mut fno = FnoConfig {
+        compute_fno_mp2_diagnostics: false,
+        kernel_rank_tol: solver_cfg.kernel_rank_tol,
+        ..FnoConfig::for_valence_states(&targets, cfg.l_max, cfg.n_fno, cutoff)
+    };
+    if !ea {
+        fno.core_weight = 1.0;
+        fno.valence_weight = 0.0;
+    }
+    let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
+    drop(full);
+    solver_cfg.n_virt_per_kappa = cfg.n_fno;
+    let cc = solve_ccsd_core(&cs, &solver_cfg);
+    ensure!(cc.is_converged(), "CCSD residual {:e}", cc.core.final_residual);
+
+    let mut report = CcReport {
+        methods: vec![Method::Ccsd],
+        field_methods: BTreeMap::new(),
+        z: cfg.z,
+        mass_number: cfg.mass_number,
+        ion_charge: cfg.ion_charge,
+        sector_kind,
+        active_core_electrons: cs
+            .core_indices
+            .iter()
+            .map(|&i| (2.0 * cs.orbs[i].j + 1.0) as usize)
+            .sum(),
+        active_core_shells: cs
+            .core_indices
+            .iter()
+            .map(|&i| (cs.orbs[i].n, cs.orbs[i].kappa))
+            .collect(),
+        n_virt_radials: cs.virt_indices.len(),
+        l_max: cfg.l_max,
+        n_fno: cfg.n_fno,
+        core_corr_au: cc.e_corr_core_au,
+        ground_alpha0_eom_au: None,
+        ground_alpha0_ccsd_au: None,
+        states: Vec::new(),
+        transitions: Vec::new(),
+        wall_time_s: 0.0,
+    };
+    let operators = Operators::new(&df, &cs);
+    if ea {
+        ea_properties(cfg, &cs, &cc, &solver_cfg, &operators, &mut report)?;
+    } else {
+        ee_properties(cfg, &cs, &cc, &operators, &mut report)?;
+    }
+    report.wall_time_s = start.elapsed().as_secs_f64();
+    Ok(report)
+}
+
+struct Operators {
+    m1: Vec<f64>,
+    e2: Vec<f64>,
+    hfs_m1: Vec<f64>,
+    hfs_e2: Vec<f64>,
+}
+
+impl Operators {
+    fn new(df: &DiracFockAtom, cs: &CoulombSpace) -> Self {
+        Self {
+            m1: reduced_magnetic_dipole_matrix(df, cs),
+            e2: reduced_e2_matrix(df, cs),
+            hfs_m1: reduced_m1_matrix(df, cs, UniformBall::from_nuclear_model(&df.cfg.nuclear)),
+            hfs_e2: reduced_e2_hfs_matrix(
+                df,
+                cs,
+                UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear),
+            ),
+        }
+    }
+
+    fn radiation<'a>(&'a self, cs: &'a CoulombSpace) -> [Radiation<'a>; 3] {
+        [
+            Radiation {
+                name: "E1",
+                rank: 1,
+                parity: 1,
+                units: "e a0",
+                matrix: &cs.z_e1,
+                rate: einstein_a_e1_s_inv,
+            },
+            Radiation {
+                name: "E2",
+                rank: 2,
+                parity: 0,
+                units: "e a0^2",
+                matrix: &self.e2,
+                rate: einstein_a_e2_s_inv,
+            },
+            Radiation {
+                name: "M1",
+                rank: 1,
+                parity: 0,
+                units: "mu_B",
+                matrix: &self.m1,
+                rate: einstein_a_m1_s_inv,
+            },
+        ]
+    }
+}
+
+struct Radiation<'a> {
+    name: &'static str,
+    rank: usize,
+    parity: u8,
+    units: &'static str,
+    matrix: &'a [f64],
+    rate: fn(f64, f64, f64) -> f64,
+}
+
+impl Radiation<'_> {
+    fn allows(&self, lower: &CcStateReport, upper: &CcStateReport) -> bool {
+        lower.parity ^ upper.parity == self.parity && triangle(lower.j, upper.j, self.rank as f64)
+    }
+
+    fn line(
+        &self,
+        lower: &CcStateReport,
+        upper: &CcStateReport,
+        omega: f64,
+        reduced_me: f64,
+    ) -> CcTransitionReport {
+        let omega_cm = omega * HA_TO_CM;
+        CcTransitionReport {
+            methods: Method::combine(&lower.methods, &upper.methods),
+            upper: upper.label.clone(),
+            lower: lower.label.clone(),
+            multipole: self.name.into(),
+            omega_cm,
+            wavelength_nm: 1e7 / omega_cm,
+            reduced_me,
+            units: self.units.into(),
+            einstein_a_s_inv: (self.rate)(omega, upper.j, reduced_me),
+        }
+    }
+}
+
+fn set_hyperfine(
+    state: &mut CcStateReport,
+    nuclear: Option<&NuclearMoments>,
+    m1: f64,
+    e2: f64,
+    ea_fixed: Option<(f64, f64)>,
+) {
+    let j = state.j;
+    let a = |m| if j > 0.0 { a_mhz(m, j, 1.0, 1.0) } else { 0.0 };
+    let b = |m| b_mhz(j, 1.0, m);
+    state.hfs_a_per_gi_mhz = Some(a(m1));
+    state.hfs_b_per_q_mhz_per_barn = Some(b(e2));
+    if let Some(n) = nuclear {
+        let gi = (n.spin_i > 0.0).then(|| n.mu_nm / n.spin_i);
+        state.hfs_a_mhz = gi.map(|g| g * a(m1));
+        state.hfs_b_mhz = n.q_barn.map(|q| q * b(e2));
+        if let Some((mf, qf)) = ea_fixed {
+            state.hfs_a_fixed_mhz = gi.map(|g| g * a(mf));
+            state.hfs_b_fixed_mhz = n.q_barn.map(|q| q * b(qf));
+        }
+    }
+}
+
+fn finish_lifetimes(report: &mut CcReport) {
+    for state in &mut report.states {
+        let rate: f64 = report
+            .transitions
+            .iter()
+            .filter(|t| t.upper == state.label)
+            .map(|t| t.einstein_a_s_inv)
+            .sum();
+        state.lifetime_s = (rate > 0.0).then(|| rate.recip());
+    }
+}
+
+fn ea_properties(
+    cfg: &CcConfig,
+    cs: &CoulombSpace,
+    cc: &CcsdCore,
+    solver_cfg: &LccsdConfig,
+    ops: &Operators,
+    report: &mut CcReport,
+) -> Result<()> {
+    let base = EaHamiltonian::new(cs, cc, -1)?;
+    let triples = cfg.include_triples.then(|| CoreTriples::new(base.hbar.clone())).transpose()?;
+    let mut roots = Vec::new();
+    for kappa in EA_CHANNELS {
+        let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
+        let orb = &cs.orbs[i];
+        let sector = base.with_symmetry(kappa)?;
+        let val = solve_ccsd_valence(cs, cc, i, solver_cfg);
+        ensure!(
+            residual_converged(val.final_residual, solver_cfg.tol),
+            "EA kappa={kappa} residual {:e}",
+            val.final_residual
+        );
+        let root = sector.root(&val).with_context(|| format!("EA kappa={kappa}"))?;
+        // Skip unbound finite-cavity continuum states.
+        if root.energy >= 0.0 {
+            continue;
+        }
+        let binding = -root.energy;
+        let mut state = CcStateReport {
+            methods: vec![Method::EaEomCcsd],
+            label: format!(
+                "{}{}{}/2",
+                orb.n,
+                l_letter(orb.l).to_uppercase(),
+                (2.0 * orb.j) as usize
+            ),
+            j: orb.j,
+            parity: (orb.l % 2) as u8,
+            energy_au: binding,
+            energy_cm: binding * HA_TO_CM,
+            ..Default::default()
+        };
+        if let Some(core) = &triples {
+            state.triples_shift_cm = Some(-sector.triples_with_core(&root, core)?.total * HA_TO_CM);
+            state.field_methods.insert("triples_shift_cm", vec![Method::EaEomCcsdTriples]);
+        }
+        let moment = |rank, matrix: &[f64]| -> Result<(f64, f64)> {
+            if !triangle(orb.j, orb.j, rank as f64) {
+                return Ok((0.0, 0.0));
+            }
+            if cfg.include_relaxed_moments {
+                let m = match rank {
+                    1 => sector.relaxed_m1(&root, matrix)?,
+                    _ => sector.relaxed_e2(&root, matrix)?,
+                };
+                Ok((m.fixed, m.relaxed))
+            } else {
+                let m =
+                    EaTensor::new(&sector, &sector, rank, matrix)?.moment(&root.left, &root.right);
+                Ok((m, m))
+            }
+        };
+        let (g_fixed, g_relaxed) = moment(1, &ops.m1)?;
+        let (m1_fixed, m1) = moment(1, &ops.hfs_m1)?;
+        let (e2_fixed, e2) = moment(2, &ops.hfs_e2)?;
+        state.g_j = Some(lande_g(orb.j, g_fixed));
+        state.g_j_relaxed = cfg.include_relaxed_moments.then(|| lande_g(orb.j, g_relaxed));
+        set_hyperfine(
+            &mut state,
+            cfg.nuclear_moments.as_ref(),
+            m1,
+            e2,
+            cfg.include_relaxed_moments.then_some((m1_fixed, e2_fixed)),
+        );
+        if cfg.include_relaxed_moments {
+            for field in ["g_j_relaxed", "hfs_a_per_gi_mhz", "hfs_b_per_q_mhz_per_barn"] {
+                state.field_methods.insert(field, vec![Method::EaCcsdResponse]);
+            }
+            if state.hfs_a_mhz.is_some() {
+                state.field_methods.insert("hfs_a_mhz", vec![Method::EaCcsdResponse]);
+            }
+            if state.hfs_b_mhz.is_some() {
+                state.field_methods.insert("hfs_b_mhz", vec![Method::EaCcsdResponse]);
+            }
+        }
+        roots.push((sector, root, state));
+    }
+    roots.sort_by(|a, b| a.1.energy.total_cmp(&b.1.energy));
+    if cfg.include_polarizability {
+        if let Some((sector, root, state)) = roots.first_mut() {
+            let alpha = EaElectric::new(sector, root)?.polarizability(0.0)?;
+            state.alpha0_au = Some(alpha.total);
+            if state.j < 1.0 {
+                state.alpha2_au = Some(0.0);
+            }
+            report.ground_alpha0_ccsd_au = Some(alpha.total);
+            report.field_methods.insert("ground_alpha0_ccsd_au", vec![Method::EaCcsdResponse]);
+            state.field_methods.insert("alpha0_au", vec![Method::EaCcsdResponse]);
+        }
+    }
+
+    for (i, (upper_sector, upper_root, upper)) in roots.iter().enumerate() {
+        for (lower_sector, lower_root, lower) in &roots[..i] {
+            let omega = upper_root.energy - lower_root.energy;
+            if omega <= 0.0 {
+                continue;
+            }
+            for radiation in ops.radiation(cs).iter().filter(|r| r.allows(lower, upper)) {
+                let forward =
+                    EaTensor::new(lower_sector, upper_sector, radiation.rank, radiation.matrix)?;
+                let reverse =
+                    EaTensor::new(upper_sector, lower_sector, radiation.rank, radiation.matrix)?;
+                let a = forward.moment(&lower_root.left, &upper_root.right);
+                let b = reverse.moment(&upper_root.left, &lower_root.right);
+                report.transitions.push(radiation.line(
+                    lower,
+                    upper,
+                    omega,
+                    a.abs().sqrt() * b.abs().sqrt(),
+                ));
+            }
+        }
+    }
+    report.states = roots.into_iter().map(|(_, _, state)| state).collect();
+    finish_lifetimes(report);
+    Ok(())
+}
+
+fn ee_properties(
+    cfg: &CcConfig,
+    cs: &CoulombSpace,
+    cc: &CcsdCore,
+    ops: &Operators,
+    report: &mut CcReport,
+) -> Result<()> {
+    let base = EeSector::new(cs, cc, 1, 1)?;
+    let triples =
+        cfg.include_triples.then(|| CoreTriples::new(base.inner.hbar.clone())).transpose()?;
+    let mut ground = CcStateReport {
+        methods: vec![Method::Ccsd],
+        label: "1S0".into(),
+        g_j: Some(0.0),
+        ..Default::default()
+    };
+    set_hyperfine(&mut ground, cfg.nuclear_moments.as_ref(), 0.0, 0.0, None);
+    let response = EeResponse::from_dipole_sector(base.clone())?;
+    if cfg.include_polarizability {
+        let alpha = response.polarizabilities()?;
+        report.ground_alpha0_eom_au = Some(alpha.eom);
+        report.ground_alpha0_ccsd_au = Some(alpha.ccsd);
+        ground.alpha0_au = Some(alpha.ccsd);
+        ground.alpha2_au = Some(0.0);
+        report.field_methods.insert("ground_alpha0_eom_au", vec![Method::EeEomCcsd]);
+        report.field_methods.insert("ground_alpha0_ccsd_au", vec![Method::CcsdResponse]);
+        ground.field_methods.insert("alpha0_au", vec![Method::CcsdResponse]);
+    }
+
+    let radiation = ops.radiation(cs);
+    let mut groups = Vec::new();
+    for (j, parity, count) in EE_SECTORS {
+        let sector = base.with_symmetry(j, parity)?;
+        let n = count.min(sector.dimension());
+        if n == 0 {
+            continue;
+        }
+        let roots = sector.solve(n, 1e-9).with_context(|| format!("EE J={j}, parity={parity}"))?;
+        let parity_name = if parity == 0 { "even" } else { "odd" };
+        let diagonal = |rank, matrix: &[f64]| -> Result<Option<EeTensor>> {
+            if j * 2 < rank {
+                return Ok(None);
+            }
+            Ok(Some(EeTensor::new(&sector, &sector, rank, matrix)?))
+        };
+        let g = diagonal(1, &ops.m1)?;
+        let a = diagonal(1, &ops.hfs_m1)?;
+        let b = diagonal(2, &ops.hfs_e2)?;
+        let ground_operator = match (j, parity) {
+            (1, 0) => Some(&radiation[2]),
+            (2, 0) => Some(&radiation[1]),
+            _ => None,
+        };
+        let ground_response =
+            ground_operator.map(|op| EeResponse::for_operator(&sector, op.matrix)).transpose()?;
+        let mut states = Vec::new();
+        for (index, root) in roots.iter().enumerate() {
+            let moment = |tensor: &Option<EeTensor>| -> Result<f64> {
+                tensor.as_ref().map_or(Ok(0.0), |t| t.diagonal_moment(root))
+            };
+            let mut state = CcStateReport {
+                methods: vec![Method::EeEomCcsd],
+                label: format!("J={j} {parity_name} #{index}"),
+                j: j as f64,
+                parity,
+                root_index: index,
+                energy_au: root.omega,
+                energy_cm: root.omega * HA_TO_CM,
+                g_j: Some(lande_g(j as f64, moment(&g)?)),
+                ..Default::default()
+            };
+            if let Some(core) = &triples {
+                state.triples_shift_cm =
+                    Some(sector.triples_with_core(root, core)?.total * HA_TO_CM);
+                state.field_methods.insert("triples_shift_cm", vec![Method::EeEomCcsdTriples]);
+            }
+            set_hyperfine(&mut state, cfg.nuclear_moments.as_ref(), moment(&a)?, moment(&b)?, None);
+            if cfg.include_polarizability {
+                let alpha = EeElectric::new(&sector, root)?
+                    .polarizability(0.0)
+                    .with_context(|| format!("static polarizability of {}", state.label))?;
+                state.alpha0_au = Some(alpha.scalar);
+                state.alpha2_au = Some(alpha.tensor);
+            }
+            let transition = match (j, parity) {
+                (1, 1) => Some((&radiation[0], &response)),
+                _ => ground_operator.zip(ground_response.as_ref()),
+            };
+            if let Some((op, vertex)) = transition.filter(|_| root.omega > 0.0) {
+                report.transitions.push(op.line(
+                    &ground,
+                    &state,
+                    root.omega,
+                    vertex.transition(root)?,
+                ));
+            }
+            states.push(state);
+        }
+        groups.push((sector, roots, states));
+    }
+
+    for (i, (a_sector, a_roots, a_states)) in groups.iter().enumerate() {
+        for (b_sector, b_roots, b_states) in &groups[..=i] {
+            for op in radiation.iter().filter(|r| r.allows(&a_states[0], &b_states[0])) {
+                let same = std::ptr::eq(a_sector, b_sector);
+                if same && a_states.len() < 2 {
+                    continue;
+                }
+                let forward = EeTensor::new(a_sector, b_sector, op.rank, op.matrix)?;
+                let reverse = (!same)
+                    .then(|| EeTensor::new(b_sector, a_sector, op.rank, op.matrix))
+                    .transpose()?;
+                let rev = reverse.as_ref().unwrap_or(&forward);
+                for (a_root, a) in a_roots.iter().zip(a_states) {
+                    for (b_root, b) in b_roots.iter().zip(b_states) {
+                        if a.energy_au >= b.energy_au && same {
+                            continue;
+                        }
+                        let omega = (a.energy_au - b.energy_au).abs();
+                        if omega == 0.0 {
+                            continue;
+                        }
+                        let (lower, upper) =
+                            if a.energy_au < b.energy_au { (a, b) } else { (b, a) };
+                        let reduced = EeTensor::transition_strength(&forward, rev, a_root, b_root)?;
+                        report.transitions.push(op.line(lower, upper, omega, reduced));
+                    }
+                }
+            }
+        }
+    }
+    report.states.push(ground);
+    report.states.extend(groups.into_iter().flat_map(|(_, _, states)| states));
+    finish_lifetimes(report);
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_lines(report: &CcReport) {
+        for multipole in ["E1", "E2", "M1"] {
+            assert!(
+                report
+                    .transitions
+                    .iter()
+                    .any(|t| t.multipole == multipole && t.einstein_a_s_inv > 0.0),
+                "missing {multipole}"
+            );
+        }
+        for state in &report.states {
+            let rate: f64 = report
+                .transitions
+                .iter()
+                .filter(|t| t.upper == state.label)
+                .map(|t| t.einstein_a_s_inv)
+                .sum();
+            if rate > 0.0 {
+                assert!((state.lifetime_s.unwrap() * rate - 1.0).abs() < 1e-12);
+            } else {
+                assert_eq!(state.lifetime_s, None);
+            }
+            assert!(state.g_j.unwrap().is_finite());
+            assert!(state.hfs_a_per_gi_mhz.unwrap().is_finite());
+            let b = state.hfs_b_per_q_mhz_per_barn.unwrap();
+            assert!(b.is_finite());
+            if state.j < 1.0 {
+                assert_eq!(b, 0.0);
+            }
+        }
+    }
+
+    #[test]
+    fn lithium_attachment_properties() -> Result<()> {
+        let report = compute_cc_properties(&CcConfig {
+            z: 3,
+            mass_number: Some(7),
+            l_max: 1,
+            n_fno: 2,
+            n_spans: 20,
+            r_max: Some(25.0),
+            nuclear_moments: Some(NuclearMoments {
+                spin_i: 1.5,
+                mu_nm: 3.256427,
+                q_barn: Some(-0.04),
+            }),
+            include_triples: true,
+            ..Default::default()
+        })?;
+        eprintln!("Li CC {:.3} s", report.wall_time_s);
+        assert_eq!(report.sector_kind, CcSectorKind::OneValenceEa);
+        assert!(report.states.iter().all(|s| s.energy_au > 0.0));
+        assert!(report.states.iter().all(|s| s.triples_shift_cm.unwrap().abs() > 0.));
+        let ground = &report.states[0];
+        assert_eq!(ground.label, "2S1/2");
+        assert!((ground.g_j.unwrap() - 2.0).abs() < 0.01);
+        assert!(ground.g_j_relaxed.unwrap().is_finite());
+        assert!(ground.hfs_a_mhz.unwrap() > 0.0);
+        assert_eq!(ground.hfs_b_mhz, Some(0.0));
+        assert!(ground.alpha0_au.unwrap() > 0.0);
+        assert_lines(&report);
+        Ok(())
+    }
+
+    #[test]
+    fn beryllium_excitation_properties() -> Result<()> {
+        let report = compute_cc_properties(&CcConfig {
+            z: 4,
+            mass_number: Some(9),
+            l_max: 2,
+            n_fno: 2,
+            n_spans: 20,
+            r_max: Some(20.0),
+            include_triples: true,
+            ..Default::default()
+        })?;
+        eprintln!("Be CC {:.3} s", report.wall_time_s);
+        assert_eq!(report.sector_kind, CcSectorKind::ClosedShellEe);
+        assert_eq!(report.states[0].label, "1S0");
+        assert_eq!(report.states[0].energy_au, 0.0);
+        assert!(report.ground_alpha0_eom_au.unwrap() > 0.0);
+        assert!(report.ground_alpha0_ccsd_au.unwrap() > 0.0);
+        for state in &report.states[1..] {
+            assert!(state.triples_shift_cm.unwrap().is_finite());
+            assert!(state.energy_au > 0.0);
+            assert!(state.alpha0_au.unwrap().is_finite());
+            assert!(state.alpha2_au.unwrap().is_finite());
+        }
+        assert!(report.states[1].alpha0_au.unwrap() > 0.0);
+        for (label, g) in [("J=1 odd #0", 1.5), ("J=1 odd #1", 1.0), ("J=2 odd #0", 1.5)] {
+            let state = report.states.iter().find(|s| s.label == label).unwrap();
+            assert!((state.g_j.unwrap() - g).abs() < 0.02, "{label} g_J={:?}", state.g_j);
+        }
+        assert_lines(&report);
+        Ok(())
+    }
+
+    #[test]
+    fn rejects_open_shell_carbon() {
+        let error = compute_cc_properties(&CcConfig { z: 6, ..Default::default() }).unwrap_err();
+        assert!(error.to_string().contains("not a supported neutral closed-shell reference"));
+    }
+}

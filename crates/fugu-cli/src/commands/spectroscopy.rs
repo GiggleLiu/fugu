@@ -1,0 +1,883 @@
+use std::path::PathBuf;
+
+use anyhow::{bail, Result};
+use serde::Serialize;
+
+use fugu::constants::{l_letter, CM_TO_GHZ};
+use fugu::uncertainty::{
+    alkali_level_unc, divalent_e1_lifetime_unc, divalent_level_unc, divalent_lifetime_unc,
+    hyperfine_level_unc, lifetime_unc, mqdt_fit_unc, E1_UNCERTAINTY_UNAVAILABLE,
+};
+use fugu::{
+    build_anchor_mqdt_fit_input, build_builtin_mqdt_fit_input, compute_breit_rabi,
+    compute_cooling_properties, compute_lifetime, fit_mqdt_pole_safe, list_atoms, AlkaliAtom,
+    DivalentAtom, E1Source, HyperfineMqdtAtom, Method, MqdtFitInput, StateSpec,
+};
+
+use crate::{
+    datasheet, load_species, parse_field_state, resolve_species_and_state, with_methods,
+    AtomAction, Cli, Commands,
+};
+
+pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
+    match &cli.command {
+        Commands::Atom { action } => match action {
+            AtomAction::List => {
+                let all = list_atoms()?;
+                if cli.json {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(
+                            &all.iter()
+                                .map(|atom| with_methods(atom, &[Method::StoredCatalog]))
+                                .collect::<Result<Vec<_>>>()?
+                        )?
+                    );
+                } else {
+                    println!("Built-in isotopes ({} total)", all.len());
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────"
+                    );
+                    println!(
+                        "  {:<7} {:>3}  {:<9} {:<14} {:>12}  {:>4}  {:>8}",
+                        "species", "Z", "class", "core", "Ip [cm⁻¹]", "I", "α_d"
+                    );
+                    for a in &all {
+                        println!(
+                            "  {:<7} {:>3}  {:<9} {:<14} {:>12.4}  {:>4.1}  {:>8.3}",
+                            a.species,
+                            a.atomic_number(),
+                            a.atom_class,
+                            a.core,
+                            a.ip_cm.value,
+                            a.nuclear_spin_i.value,
+                            a.alpha_d_core_au.value
+                        );
+                    }
+                }
+            }
+            AtomAction::Show { species } => {
+                let a = load_species(cli, Some(species))?;
+                if cli.json {
+                    let mut output = with_methods(&a, &[Method::StoredCatalog])?;
+                    if !a.ionization_methods.is_empty() {
+                        output["field_methods"] = serde_json::json!({
+                            "Ip_cm": a.ionization_methods,
+                            "R_mu_cm": [Method::HydrogenAnalytic],
+                        });
+                        if a.quantum_defects.is_some() {
+                            output["field_methods"]["quantum_defects"] =
+                                serde_json::to_value(&a.ionization_methods)?;
+                            output["field_methods"]["alpha_d_core_au"] =
+                                serde_json::json!([Method::DiracFockRpa]);
+                            output["field_methods"]["alpha_q_core_au"] =
+                                serde_json::json!([Method::DiracFockRpa]);
+                        }
+                    }
+                    println!("{}", serde_json::to_string_pretty(&output)?);
+                } else {
+                    println!("Isotope {}", a.species);
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────"
+                    );
+                    println!("  class            {} (Z_net = {})", a.atom_class, a.z_net);
+                    println!("  Z                {} ({})", a.atomic_number(), a.z.source);
+                    println!("  core             {}", a.core);
+                    println!(
+                        "  mass             {:.9} {} ({})",
+                        a.mass_amu.value, a.mass_amu.unit, a.mass_amu.source
+                    );
+                    println!("  nuclear spin I   {:.1}", a.nuclear_spin_i.value);
+                    if let Some(ip_u) = a.ip_cm.uncertainty {
+                        println!(
+                            "  Ip               {:.6} ± {:.6} cm⁻¹ ({})",
+                            a.ip_cm.value, ip_u, a.ip_cm.source
+                        );
+                    } else {
+                        println!(
+                            "  Ip               {:.6} cm⁻¹ ({})",
+                            a.ip_cm.value, a.ip_cm.source
+                        );
+                    }
+                    println!("  R_μ              {:.6} cm⁻¹", a.r_mu_cm.value);
+                    println!(
+                        "  α_d (core)       {:.4} a₀³ ({})",
+                        a.alpha_d_core_au.value, a.alpha_d_core_au.source
+                    );
+                    if let Some(ref hfs) = a.ground_hfs_ghz {
+                        println!(
+                            "  ground HFS       {:.9} {} ({})",
+                            hfs.value, hfs.unit, hfs.source
+                        );
+                    }
+                    if !a.excited_core_thresholds_cm.is_empty() {
+                        println!("\nExcited ionic-core thresholds [cm⁻¹]");
+                        for (k, v) in &a.excited_core_thresholds_cm {
+                            println!("  {:<16} {:>12.4}", k, v);
+                        }
+                    }
+                }
+            }
+        },
+        Commands::Level { species, state, ab_initio } => {
+            let (data, state_str) = resolve_species_and_state(cli, species, state.as_deref())?;
+            let sp = StateSpec::parse_for_atom(&state_str, &data)?;
+            if data.is_one_valence() {
+                // `--ab-initio` uses the unscaled solver: the calibrated one fits its low-n
+                // eigenvalues to the measured anchors and would just echo them.
+                let atom = AlkaliAtom::new_with_options(data, cache.as_deref(), !*ab_initio)?;
+                let lv = atom.level_resolved(&sp, *ab_initio)?;
+                let unc = alkali_level_unc(&atom.data, &lv);
+                if cli.json {
+                    #[derive(Serialize)]
+                    struct LevelWrap<'a> {
+                        #[serde(flatten)]
+                        level: &'a fugu::AlkaliLevel,
+                        uncertainty: fugu::uncertainty::LevelUncertainty,
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&with_methods(
+                            LevelWrap { level: &lv, uncertainty: unc },
+                            &lv.methods
+                        )?)?
+                    );
+                } else {
+                    println!("Level {} {}", lv.species, sp.display_label());
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────"
+                    );
+                    println!(
+                        "  binding energy   {:.6} ± {:.6} cm⁻¹   ({:.6} ± {:.6} GHz)",
+                        lv.binding_energy_cm,
+                        unc.binding_energy_cm_unc,
+                        lv.binding_energy_ghz,
+                        unc.binding_energy_ghz_unc
+                    );
+                    println!("  energy (a.u.)    {:.10} Ha", lv.energy_au);
+                    println!("  effective n*     {:.7}", lv.nu);
+                    println!("  quantum defect   {:.7}", lv.quantum_defect);
+                    println!("  RPA core α_d     {:.4} a₀³", atom.core.alpha_d_rpa_0);
+                    if let Some(hf) = &lv.hyperfine {
+                        println!(
+                            "  hyperfine A      {:.8} MHz ({}, {})",
+                            hf.a_mhz, hf.kind, hf.source
+                        );
+                        println!("  hyperfine shift  {:+.8} MHz", hf.shift_mhz);
+                    }
+                    println!("  method           {}", lv.method);
+                    println!("  est. 1σ          {}", unc.basis);
+                    if let Some(ref c) = unc.caveat {
+                        println!("  caveat           {c}");
+                    }
+                }
+            } else if sp.f.is_some() {
+                let hf = HyperfineMqdtAtom::new(data)?;
+                let lv = hf.level_resolved(&sp)?;
+                let unc = hyperfine_level_unc(&lv);
+                let input_number_kind = if sp.nu_target.is_some() {
+                    "effective_quantum_number"
+                } else {
+                    "principal_quantum_number"
+                };
+                if cli.json {
+                    #[derive(Serialize)]
+                    struct HfLevelWrap {
+                        #[serde(flatten)]
+                        level: fugu::HyperfineMqdtLevel,
+                        input_number_kind: &'static str,
+                        uncertainty: fugu::uncertainty::LevelUncertainty,
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&HfLevelWrap {
+                            level: lv,
+                            input_number_kind,
+                            uncertainty: unc
+                        })?
+                    );
+                } else {
+                    println!("Hyperfine FJ MQDT level {} {}", lv.species, lv.display_label());
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────"
+                    );
+                    println!(
+                        "  total energy     {:.6} ± {:.5} cm⁻¹",
+                        lv.energy_cm, unc.binding_energy_cm_unc
+                    );
+                    println!(
+                        "  binding energy   {:.6} ± {:.5} cm⁻¹   ({:.4} ± {:.4} GHz)",
+                        lv.binding_energy_cm,
+                        unc.binding_energy_cm_unc,
+                        lv.binding_energy_cm * CM_TO_GHZ,
+                        unc.binding_energy_ghz_unc
+                    );
+                    println!("  effective ν      {:.7}  (ref upper Fc threshold)", lv.nu);
+                    println!("  input number     {}", input_number_kind.replace('_', " "));
+                    println!(
+                        "  spin character   singlet = {:.4},  triplet = {:.4},  open = {:.4}",
+                        lv.singlet_fraction, lv.triplet_fraction, lv.open_channel_fraction
+                    );
+                    println!("  Lande g_F        {:.5}  (incl. radial overlap O_ii')", lv.lande_gf);
+                    println!("  est. 1σ          {}", unc.basis);
+                }
+            } else {
+                let atom = DivalentAtom::new(data)?;
+                let lv = atom.level(sp.n, sp.l, sp.s.round() as usize, sp.j)?;
+                let unc = divalent_level_unc(&atom.data, &lv);
+                if cli.json {
+                    #[derive(Serialize)]
+                    struct DivLevelWrap {
+                        #[serde(flatten)]
+                        level: fugu::DivalentLevel,
+                        uncertainty: fugu::uncertainty::LevelUncertainty,
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&DivLevelWrap {
+                            level: lv,
+                            uncertainty: unc,
+                        })?
+                    );
+                } else {
+                    println!("Divalent MQDT level {} {}", atom.data.species, sp.display_label());
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────"
+                    );
+                    println!(
+                        "  total energy     {:.6} ± {:.4} cm⁻¹",
+                        lv.energy_cm, unc.binding_energy_cm_unc
+                    );
+                    println!(
+                        "  binding energy   {:.6} ± {:.4} cm⁻¹   ({:.4} ± {:.4} GHz)",
+                        lv.binding_energy_cm,
+                        unc.binding_energy_cm_unc,
+                        lv.binding_energy_cm * CM_TO_GHZ,
+                        unc.binding_energy_ghz_unc
+                    );
+                    println!("  effective n*     {:.7}", lv.nu);
+                    println!("  quantum defect   {:.7}", lv.quantum_defect);
+                    println!(
+                        "  open fraction    {:.4}  (|¹L|²={:.4}, |³L|²={:.4})",
+                        lv.open_channel_fraction,
+                        lv.ls_singlet_amp * lv.ls_singlet_amp,
+                        lv.ls_triplet_amp * lv.ls_triplet_amp
+                    );
+                    println!(
+                        "  closed admixture {:.4}  (Lande g_J = {:.5})",
+                        1.0 - lv.open_channel_fraction,
+                        lv.lande_gj
+                    );
+                    println!("  est. 1σ          {}", unc.basis);
+                    if let Some(ref c) = unc.caveat {
+                        println!("  caveat           {c}");
+                    }
+                }
+            }
+        }
+        Commands::Hyperfine { species, state } => {
+            let hfs = fugu::hyperfine_a(species, state).map_err(anyhow::Error::msg)?;
+            let levels = &hfs.levels_of_theory;
+            let values = [
+                ("a_df_mhz", levels.a_df_mhz, "Dirac-Fock"),
+                ("a_rpa_mhz", levels.a_rpa_mhz, "Dirac-Fock + M1 core polarization"),
+                ("a_brueckner_bare_mhz", levels.a_brueckner_bare_mhz, "Brueckner"),
+                (
+                    "a_brueckner_rpa_mhz",
+                    levels.a_brueckner_rpa_mhz,
+                    "Brueckner + M1 core polarization",
+                ),
+                (
+                    "a_brueckner_rpa_znorm_mhz",
+                    levels.a_brueckner_rpa_znorm_mhz,
+                    "Brueckner + M1 core polarization + residue",
+                ),
+            ];
+            let b_reason = "quadrupole operator not implemented";
+            if cli.json {
+                let theory: std::collections::BTreeMap<_, _> =
+                    values.into_iter().map(|(key, value, _)| (key, value)).collect();
+                let mut output = serde_json::json!({
+                    "species": hfs.species,
+                    "state": hfs.state,
+                    "a_mhz": hfs.a_mhz,
+                    "method": hfs.methods,
+                    "levels_of_theory": theory,
+                    "bohr_weisskopf_rel_shift": levels.bohr_weisskopf_rel_shift,
+                    "rpa_converged": levels.rpa_converged,
+                    "nuclear": hfs.nuclear,
+                    "b_mhz": null,
+                    "b_reason": b_reason,
+                });
+                if let Some(stored) = hfs.stored_measurement {
+                    output["stored"] = serde_json::to_value(stored)?;
+                }
+                println!("{}", serde_json::to_string_pretty(&output)?);
+            } else {
+                println!("Hyperfine {} {}", hfs.species, hfs.state);
+                println!("  A = {:.8} MHz", hfs.a_mhz);
+                for (_, value, description) in values {
+                    println!("  {description:<49} {value:>14.8} MHz");
+                }
+                println!(
+                    "  Bohr-Weisskopf shift  {:+.6}%",
+                    100.0 * levels.bohr_weisskopf_rel_shift
+                );
+                println!(
+                    "  nuclear spin I = {}, μ = {} μ_N ({})",
+                    hfs.nuclear.spin, hfs.nuclear.mu_n, hfs.nuclear.source
+                );
+                if let Some(stored) = hfs.stored_measurement {
+                    println!("  stored measurement  {:.8} MHz ({})", stored.a_mhz, stored.source);
+                }
+                println!("  B unavailable ({b_reason})");
+            }
+        }
+        Commands::Series { species, l, j, s, f, n_min, n_max } => {
+            let data = load_species(cli, species.as_deref())?;
+            if data.is_one_valence() {
+                let j_val = if *j == 0.0 { *l as f64 + 0.5 } else { *j };
+                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+                let levels: Vec<_> = (*n_min..=*n_max)
+                    .map(|n| {
+                        let lv = atom.level(n, *l, j_val);
+                        let unc = alkali_level_unc(&atom.data, &lv);
+                        (lv, unc)
+                    })
+                    .collect();
+                if cli.json {
+                    #[derive(Serialize)]
+                    struct Row<'a> {
+                        #[serde(flatten)]
+                        level: &'a fugu::AlkaliLevel,
+                        uncertainty: &'a fugu::uncertainty::LevelUncertainty,
+                    }
+                    let rows = levels
+                        .iter()
+                        .map(|(lv, u)| with_methods(Row { level: lv, uncertainty: u }, &lv.methods))
+                        .collect::<Result<Vec<_>>>()?;
+                    println!("{}", serde_json::to_string_pretty(&rows)?);
+                } else {
+                    println!(
+                        "Series {} {}{}/2  (n = {}..{})",
+                        atom.data.species,
+                        l_letter(*l),
+                        (2.0 * j_val).round() as i32,
+                        n_min,
+                        n_max
+                    );
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────────────"
+                    );
+                    println!(
+                        "  {:>4}  {:>13}  {:>10}  {:>14}  {:>11}  {:>10}",
+                        "n", "E_bind [cm⁻¹]", "± cm⁻¹", "E_bind [GHz]", "n*", "defect"
+                    );
+                    for (lv, u) in &levels {
+                        println!(
+                            "  {:>4}  {:>13.6}  {:>10.5}  {:>14.6}  {:>11.6}  {:>10.6}",
+                            lv.n,
+                            lv.binding_energy_cm,
+                            u.binding_energy_cm_unc,
+                            lv.binding_energy_ghz,
+                            lv.nu,
+                            lv.quantum_defect
+                        );
+                    }
+                    if let Some((_, u)) = levels.last() {
+                        println!("  est. 1σ: {}", u.basis);
+                    }
+                }
+            } else if data.nuclear_spin_i.value > 0.0 && (f.is_some() || (*j == 0.0 && *s == 0)) {
+                let f_val = f.unwrap_or(data.nuclear_spin_i.value);
+                let hf = HyperfineMqdtAtom::new(data)?;
+                let levels: Vec<_> = hf
+                    .series_nu(*l, f_val, *n_min as f64, *n_max as f64)?
+                    .into_iter()
+                    .map(|lv| {
+                        let u = hyperfine_level_unc(&lv);
+                        (lv, u)
+                    })
+                    .collect();
+                if cli.json {
+                    #[derive(Serialize)]
+                    struct Row<'a> {
+                        #[serde(flatten)]
+                        level: &'a fugu::HyperfineMqdtLevel,
+                        uncertainty: &'a fugu::uncertainty::LevelUncertainty,
+                    }
+                    let rows: Vec<_> =
+                        levels.iter().map(|(lv, u)| Row { level: lv, uncertainty: u }).collect();
+                    println!("{}", serde_json::to_string_pretty(&rows)?);
+                } else {
+                    println!(
+                        "Hyperfine FJ MQDT series {} L={} F={:.1}  (ν = {}..{})",
+                        hf.data.species,
+                        l_letter(*l),
+                        f_val,
+                        n_min,
+                        n_max
+                    );
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────────────"
+                    );
+                    println!(
+                        "  {:>10}  {:>12}  {:>11}  {:>8}  {:>8}  {:>8}",
+                        "ν", "E [cm⁻¹]", "E_bind", "|¹L|²", "|³L|²", "g_F"
+                    );
+                    for (lv, _) in &levels {
+                        println!(
+                            "  {:>10.5}  {:>12.5}  {:>11.5}  {:>8.4}  {:>8.4}  {:>8.4}",
+                            lv.nu,
+                            lv.energy_cm,
+                            lv.binding_energy_cm,
+                            lv.singlet_fraction,
+                            lv.triplet_fraction,
+                            lv.lande_gf
+                        );
+                    }
+                    if let Some((_, u)) = levels.last() {
+                        println!("  est. 1σ: {}", u.basis);
+                    }
+                }
+            } else {
+                let atom = DivalentAtom::new(data)?;
+                let levels: Vec<_> = atom
+                    .series(*l, *s, *j, *n_min, *n_max)
+                    .into_iter()
+                    .map(|lv| {
+                        let u = divalent_level_unc(&atom.data, &lv);
+                        (lv, u)
+                    })
+                    .collect();
+                if cli.json {
+                    #[derive(Serialize)]
+                    struct Row<'a> {
+                        #[serde(flatten)]
+                        level: &'a fugu::DivalentLevel,
+                        uncertainty: &'a fugu::uncertainty::LevelUncertainty,
+                    }
+                    let rows: Vec<_> =
+                        levels.iter().map(|(lv, u)| Row { level: lv, uncertainty: u }).collect();
+                    println!("{}", serde_json::to_string_pretty(&rows)?);
+                } else {
+                    println!(
+                        "Divalent MQDT series {} {}{}{}  (n = {}..{})",
+                        atom.data.species,
+                        2 * s + 1,
+                        l_letter(*l),
+                        j.round() as i32,
+                        n_min,
+                        n_max
+                    );
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────────────"
+                    );
+                    println!(
+                        "  {:>4}  {:>12}  {:>9}  {:>12}  {:>10}  {:>9}  {:>8}  {:>7}",
+                        "n", "E [cm⁻¹]", "± cm⁻¹", "E_bind", "n*", "defect", "|Z_o|²", "g_J"
+                    );
+                    for (lv, u) in &levels {
+                        println!(
+                            "  {:>4}  {:>12.4}  {:>9.4}  {:>12.4}  {:>10.5}  {:>9.5}  {:>8.4}  {:>7.4}",
+                            lv.n,
+                            lv.energy_cm,
+                            u.binding_energy_cm_unc,
+                            lv.binding_energy_cm,
+                            lv.nu,
+                            lv.quantum_defect,
+                            lv.open_channel_fraction,
+                            lv.lande_gj
+                        );
+                    }
+                    if let Some((_, u)) = levels.last() {
+                        println!("  est. 1σ: {}", u.basis);
+                        if let Some(ref c) = u.caveat {
+                            println!("  caveat: {c}");
+                        }
+                    }
+                }
+            }
+        }
+        Commands::Transition(args) => crate::transition::run(cli, args)?,
+        Commands::FitIsotopeShifts { rows } => crate::isotope_fit::run(rows, &cli.holdout)?,
+        Commands::Lifetime { species, state, temp } => {
+            let (data, state_str) = resolve_species_and_state(cli, species, state.as_deref())?;
+            let sp = parse_field_state("lifetime", &state_str, &data)?;
+            let (res, unc) = if data.is_one_valence() {
+                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+                let res = compute_lifetime(&atom, sp.n, sp.l, sp.j, *temp);
+                let is_ground = sp.n == atom.data.n_base(0) && sp.l == 0 && sp.j == 0.5;
+                fugu::fields::require_modeled_decay(res.rate_radiative_s_inv, is_ground)?;
+                let unc = lifetime_unc(&atom, sp.n, sp.l, &res);
+                (res, Some(unc))
+            } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
+                let hf = HyperfineMqdtAtom::new(data)?;
+                let lv = hf.level_resolved(&sp)?;
+                let res = hf.compute_lifetime(&lv, *temp)?;
+                let unc = divalent_lifetime_unc(&res);
+                (res, Some(unc))
+            } else {
+                let atom = DivalentAtom::new(data)?.with_cache_dir(cache.clone());
+                let res = atom.compute_lifetime(sp.n, sp.l, sp.s.round() as usize, sp.j, *temp)?;
+                let unc = divalent_e1_lifetime_unc(&res);
+                (res, unc)
+            };
+            let uncertainty_note = unc.is_none().then_some(E1_UNCERTAINTY_UNAVAILABLE);
+            if cli.json {
+                let mut channel_fields = Vec::new();
+                let (mut radiative, mut bbr) = (false, false);
+                for (index, ch) in res.top_channels.iter().enumerate() {
+                    if ch.rate_s_inv > 0.0 && ch.e1_source == Some(E1Source::StoredLiterature) {
+                        channel_fields.push(format!("top_channels.{index}.rate_s_inv"));
+                        if ch.kind == "spontaneous" {
+                            radiative = true;
+                        } else {
+                            bbr = true;
+                        }
+                    }
+                }
+                let stored_literature = radiative || bbr;
+                let mut fields = Vec::new();
+                if stored_literature {
+                    fields.extend(["tau_total_us", "tau_total_with_pi_us"]);
+                }
+                if radiative {
+                    fields.extend(["rate_radiative_s_inv", "tau_radiative_us"]);
+                }
+                if bbr {
+                    fields.extend(["rate_bbr_s_inv", "tau_bbr_us"]);
+                }
+                #[derive(Serialize)]
+                struct LifeWrap<'a> {
+                    #[serde(flatten)]
+                    result: &'a fugu::LifetimeResult,
+                    stored_literature: bool,
+                    stored_literature_fields: Vec<String>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    uncertainty: Option<fugu::uncertainty::LifetimeUncertainty>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    uncertainty_note: Option<&'static str>,
+                }
+                let total = res.rate_methods(true, true, false);
+                let radiative = res.rate_methods(true, false, false);
+                let bbr = res.rate_methods(false, true, false);
+                let photoionization = res.rate_methods(false, false, true);
+                let with_pi = res.rate_methods(true, true, true);
+                let mut output = with_methods(
+                    LifeWrap {
+                        result: &res,
+                        stored_literature,
+                        stored_literature_fields: fields
+                            .into_iter()
+                            .map(str::to_owned)
+                            .chain(channel_fields)
+                            .collect(),
+                        uncertainty: unc,
+                        uncertainty_note,
+                    },
+                    &total,
+                )?;
+                output["field_methods"] = serde_json::json!({
+                    "tau_radiative_us": radiative,
+                    "rate_radiative_s_inv": radiative,
+                    "tau_bbr_us": bbr,
+                    "rate_bbr_s_inv": bbr,
+                    "rate_bbr_pi_s_inv": photoionization,
+                    "tau_total_with_pi_us": with_pi,
+                });
+                for (index, channel) in res.top_channels.iter().enumerate() {
+                    output["top_channels"][index]["method"] = serde_json::to_value(
+                        Method::combine(&channel.energy_methods, channel.matrix_method.as_slice()),
+                    )?;
+                    output["top_channels"][index]["field_methods"] = serde_json::json!({
+                        "frequency_ghz": channel.energy_methods,
+                    });
+                }
+                println!("{}", serde_json::to_string_pretty(&output)?);
+            } else {
+                println!(
+                    "Lifetime {} {}  (T = {:.1} K)",
+                    res.species, res.state, res.temperature_k
+                );
+                println!("──────────────────────────────────────────────────────────────────────");
+                let estimate = |value: f64, sigma: Option<f64>| match sigma {
+                    Some(sigma) => format!("{value:.2} ± {sigma:.2}"),
+                    None => format!("{value:.2}"),
+                };
+                let unc = unc.as_ref();
+                println!(
+                    "  radiative τ₀     {} μs   (rate = {:.1} s⁻¹)",
+                    estimate(res.tau_radiative_us, unc.map(|u| u.tau_radiative_us_unc)),
+                    res.rate_radiative_s_inv
+                );
+                println!(
+                    "  BBR τ_BBR        {} μs   (rate = {:.1} s⁻¹)",
+                    estimate(res.tau_bbr_us, unc.and_then(|u| u.tau_bbr_us_unc)),
+                    res.rate_bbr_s_inv
+                );
+                if let Some(unc) = unc {
+                    println!(
+                        "  total lifetime   {:.2} ± {:.2} μs   ({:.1}%, bound-bound; excludes BBR PI)",
+                        res.tau_total_us, unc.tau_total_us_unc, 100.0 * unc.rel_unc
+                    );
+                } else {
+                    println!(
+                        "  total lifetime   {:.2} μs   (bound-bound; excludes BBR PI)",
+                        res.tau_total_us
+                    );
+                }
+                if res.rate_bbr_pi_s_inv > 0.0 {
+                    println!(
+                        "  incl. BBR PI     {:.2} μs   (Γ_PI = {:.1} s⁻¹)",
+                        res.tau_total_with_pi_us, res.rate_bbr_pi_s_inv
+                    );
+                }
+                if let Some(unc) = unc {
+                    println!("  est. 1σ          {}", unc.basis);
+                }
+                if let Some(note) = uncertainty_note {
+                    println!("  {note}");
+                }
+                let sources: std::collections::BTreeSet<_> = res
+                    .top_channels
+                    .iter()
+                    .filter_map(|ch| ch.e1_source.map(E1Source::as_str))
+                    .collect();
+                if !sources.is_empty() {
+                    println!(
+                        "  E1 sources       {}",
+                        sources.into_iter().collect::<Vec<_>>().join(", ")
+                    );
+                }
+                println!("\nDominant channels");
+                println!(
+                    "  {:<10} {:>12}  {:>12}  {:<14}",
+                    "final", "freq [GHz]", "rate [s⁻¹]", "process"
+                );
+                for ch in res.top_channels.iter().take(10) {
+                    println!(
+                        "  {:<10} {:>12.3}  {:>12.1}  {:<14}",
+                        ch.final_state, ch.frequency_ghz, ch.rate_s_inv, ch.kind
+                    );
+                }
+            }
+        }
+        Commands::Cooling { species } => {
+            let data = load_species(cli, Some(species.as_str()))?;
+            let res = if data.is_one_valence() {
+                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+                compute_cooling_properties(&atom)
+            } else {
+                let atom = DivalentAtom::new(data)?;
+                atom.compute_cooling_properties()?
+            };
+            if cli.json {
+                println!("{}", serde_json::to_string_pretty(&res)?);
+            } else {
+                println!(
+                    "Laser Cooling {}  (mass = {:.4} u, I = {:.1})",
+                    res.species, res.mass_amu, res.nuclear_spin_i
+                );
+                println!("  cycling: {}", res.cycling_transition);
+                println!("──────────────────────────────────────────────────────────────────────");
+                println!(
+                    "  {:<4} {:>9} {:>8} {:>7} {:>8} {:>7} {:>7} {:>8}",
+                    "line", "λ [nm]", "Γ/2π", "τ [ns]", "Isat", "v_rec", "T_D", "a_max"
+                );
+                for t in &res.transitions {
+                    println!(
+                        "  {:<4} {:>9.3} {:>7.3}M {:>7.2} {:>7.3}  {:>6.3}  {:>6.1}μ {:>6.1}k",
+                        t.label,
+                        t.wavelength_vac_nm,
+                        t.gamma_mhz,
+                        t.lifetime_ns,
+                        t.i_sat_mw_cm2,
+                        t.v_recoil_mm_s,
+                        t.t_doppler_uk,
+                        t.a_max_km_s2
+                    );
+                }
+            }
+        }
+        Commands::BreitRabi { species, b_min, b_max, steps } => {
+            let data = load_species(cli, Some(species.as_str()))?;
+            if !data.is_one_valence() {
+                bail!(
+                    "`fugu breit-rabi` currently supports alkali hyperfine ground states (got {})",
+                    data.species
+                );
+            }
+            let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+            let res = compute_breit_rabi(&atom, *b_min, *b_max, *steps)?;
+            if cli.json {
+                println!("{}", serde_json::to_string_pretty(&res)?);
+            } else {
+                println!(
+                    "Breit-Rabi {} {}  (I = {:.1}, Δν_HFS = {:.6} GHz)",
+                    res.species, res.ground_state, res.nuclear_spin_i, res.hfs_ghz
+                );
+                println!("──────────────────────────────────────────────────────────────────────");
+                println!("  {:>10} {:>16} {:>16}", "B [G]", "clock shift [kHz]", "dν/dB [Hz/G]");
+                for p in &res.points {
+                    println!(
+                        "  {:>10.2} {:>+16.3} {:>+16.2}",
+                        p.b_field_gauss, p.clock_shift_khz, p.clock_df_db_hz_per_g
+                    );
+                }
+            }
+        }
+        Commands::CatalogExport { out_dir, species, n_step } => {
+            let sp_list: Vec<String> = if species.trim().eq_ignore_ascii_case("all") {
+                list_atoms()?.into_iter().map(|a| a.species).collect()
+            } else {
+                species
+                    .split(',')
+                    .map(|s| s.trim())
+                    .filter(|s| !s.is_empty())
+                    .map(|s| s.to_string())
+                    .collect()
+            };
+            let (index_path, count) =
+                datasheet::export::export(out_dir, &sp_list, *n_step, cache.as_deref())?;
+            if cli.json {
+                println!(
+                    "{}",
+                    serde_json::json!({
+                        "out_dir": out_dir,
+                        "catalog_json": index_path,
+                        "species_count": count,
+                    })
+                );
+            } else {
+                println!("Exported {} species to {}", count, index_path.display());
+            }
+        }
+        Commands::FitMqdt { species, series, input, cv_split, from_anchors, train_n_max } => {
+            if !cv_split.eq_ignore_ascii_case("structural") {
+                bail!("unsupported --cv-split '{}'; expected 'structural'", cv_split);
+            }
+            let mut fit_in: MqdtFitInput = if let Some(ref path) = input {
+                if *from_anchors {
+                    bail!("--from-anchors cannot be combined with --input");
+                }
+                let raw = std::fs::read_to_string(path)?;
+                serde_json::from_str(&raw)?
+            } else {
+                let data = load_species(cli, Some(species.as_str()))?;
+                if *from_anchors {
+                    build_anchor_mqdt_fit_input(&data, series)?
+                } else {
+                    build_builtin_mqdt_fit_input(&data, series)?
+                }
+            };
+            let held = train_n_max.map(|n| fugu::mqdt_fit::split_train_n_max(&mut fit_in, n));
+            let res = fit_mqdt_pole_safe(&fit_in);
+            let unc = mqdt_fit_unc(&res);
+            #[derive(Serialize)]
+            struct HoldoutLevel {
+                id: String,
+                n: usize,
+                exp_cm: f64,
+                pred_cm: Option<f64>,
+                resid_cm: Option<f64>,
+            }
+            let holdout: Option<Vec<HoldoutLevel>> = held.as_ref().map(|lvls| {
+                lvls.iter()
+                    .map(|lv| {
+                        let pred = res.query_energies_cm.get(&lv.id).copied();
+                        HoldoutLevel {
+                            id: lv.id.clone(),
+                            n: lv.n,
+                            exp_cm: lv.energy_cm,
+                            pred_cm: pred,
+                            resid_cm: pred.map(|p| p - lv.energy_cm),
+                        }
+                    })
+                    .collect()
+            });
+            let holdout_missing =
+                holdout.as_ref().map(|h| h.iter().filter(|x| x.pred_cm.is_none()).count());
+            let holdout_rms_cm = holdout.as_ref().map(|h| {
+                let r: Vec<f64> = h.iter().filter_map(|x| x.resid_cm).collect();
+                (!r.is_empty())
+                    .then(|| (r.iter().map(|x| x * x).sum::<f64>() / r.len() as f64).sqrt())
+            });
+            if cli.json {
+                #[derive(Serialize)]
+                struct FitWrap {
+                    method: [Method; 1],
+                    #[serde(flatten)]
+                    result: fugu::MqdtFitResult,
+                    uncertainty: fugu::uncertainty::MqdtFitUncertainty,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    holdout: Option<Vec<HoldoutLevel>>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    holdout_missing: Option<usize>,
+                    #[serde(skip_serializing_if = "Option::is_none")]
+                    holdout_rms_cm: Option<Option<f64>>,
+                }
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&FitWrap {
+                        method: [Method::MqdtFit],
+                        result: res,
+                        uncertainty: unc,
+                        holdout,
+                        holdout_missing,
+                        holdout_rms_cm,
+                    })?
+                );
+            } else {
+                println!(
+                    "Pole-safe MQDT fit {} {}  (cv = {}, status = {})",
+                    res.species, res.series, cv_split, res.status
+                );
+                println!("──────────────────────────────────────────────────────────────────────");
+                if res.status != "ok" {
+                    if let Some(ref d) = res.diagnostic {
+                        println!("  diagnostic       {d}");
+                    }
+                    println!(
+                        "  SVD guard        cond = {:.2e},  eff_rank = {:.2}",
+                        res.condition_number, res.effective_rank
+                    );
+                } else {
+                    println!(
+                        "  selected tier    {}  ({} params, {} train levels)",
+                        res.tier, res.n_params, res.n_train
+                    );
+                    println!(
+                        "  pole safety      {} in window, {} stray poles, {} branch swaps",
+                        res.pole_count_in_window,
+                        res.stray_poles_detected,
+                        res.branch_swaps_detected
+                    );
+                    if !res.pole_energies_cm.is_empty() {
+                        let ps: Vec<String> =
+                            res.pole_energies_cm.iter().map(|p| format!("{p:.2}")).collect();
+                        println!("  pole energies    [{}] cm⁻¹", ps.join(", "));
+                    }
+                    println!(
+                        "  train residuals  RMS = {:.4} cm⁻¹,  σ_μ = {:.2e}",
+                        res.train_rms_cm, res.sigma_mu_est
+                    );
+                    println!(
+                        "  SVD Jacobian     cond = {:.2e},  eff_rank = {:.2} / {}",
+                        res.condition_number, res.effective_rank, res.n_params
+                    );
+                    println!("  held-out queries {} predicted", res.query_energies_cm.len());
+                    for (qid, e_cm) in res.query_energies_cm.iter().take(6) {
+                        println!("    {:<12}   {:.4} cm⁻¹", qid, e_cm);
+                    }
+                }
+                println!("  est. 1σ          {}", unc.basis);
+                if let Some(ref c) = unc.caveat {
+                    println!("  caveat           {c}");
+                }
+            }
+        }
+        _ => unreachable!("run called with unrelated command"),
+    }
+    Ok(())
+}

@@ -1307,3 +1307,45 @@ fn principal_hyperfine_transition_matches_resolved_levels() {
         * fugu::constants::CM_TO_GHZ;
     assert!((transition["frequency_ghz"].as_f64().unwrap() - interval).abs() < 1e-9);
 }
+
+#[test]
+fn cli_dcb_cc_report() {
+    for (z, mass, l, r, sector) in
+        [("3", "7", "1", "25", "OneValenceEa"), ("4", "9", "2", "20", "ClosedShellEe")]
+    {
+        let report = run_json(&[
+            "dcb",
+            "--z",
+            z,
+            "--mass-number",
+            mass,
+            "--cc",
+            "--l-max",
+            l,
+            "--n-virt",
+            "2",
+            "--n-spans",
+            "20",
+            "--r-max",
+            r,
+        ]);
+        assert_eq!(report["sector_kind"], sector);
+        assert_eq!(report["method"], serde_json::json!(["ccsd"]));
+        assert_eq!(report["mass_number"].as_u64(), Some(mass.parse().unwrap()));
+        assert_eq!(report["n_fno"], 2);
+        assert!(report["core_corr_au"].as_f64().unwrap() < 0.0);
+        let states = report["states"].as_array().unwrap();
+        let sector_method = if sector == "OneValenceEa" { "ea_eom_ccsd" } else { "ee_eom_ccsd" };
+        assert!(states.iter().any(|state| state["method"] == serde_json::json!([sector_method])));
+        assert!(states[0]["alpha0_au"].as_f64().unwrap() > 0.0);
+        assert!(states.iter().any(|state| state["lifetime_s"].as_f64().is_some_and(|t| t > 0.0)));
+        assert!(states[0]["hfs_a_per_gi_mhz"].as_f64().unwrap().is_finite());
+        assert!(states[0]["hfs_b_mhz"].is_null());
+        assert!(report["transitions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|line| line["multipole"] == "E1"
+                && line["einstein_a_s_inv"].as_f64().unwrap() > 0.0));
+    }
+}
