@@ -15,7 +15,10 @@ mod solver;
 mod tensor;
 mod traces;
 mod triples;
-pub use ee::{EePolarizabilities, EeResponse, EeRightRoot, EeRoot, EeSector, EeTensor};
+pub use ee::{
+    EeElectric, EeMagicWavelength, EePolarizabilities, EeResponse, EeRightRoot, EeRoot, EeSector,
+    EeStatePolarizability, EeTensor,
+};
 
 #[cfg(test)]
 mod benchmarks;

@@ -14,6 +14,7 @@ use crate::linalg::{lu_solve_vec, matmul, matmul_tr_a, symmetric_eigen};
 
 mod curvature;
 mod ea;
+mod ee_electric;
 mod ee_tensor;
 mod finite_field;
 mod triples;
@@ -104,14 +105,19 @@ impl Projection {
     }
 
     fn from_determinants(o: &Oracle, dets: Vec<u32>) -> Self {
-        let kets: Vec<_> = dets.iter().map(|&d| o.dressed_ket(d)).collect();
-        let bras: Vec<_> = dets
-            .iter()
-            .map(|&d| exponential(&o.minus_adjoint, &State::from([(d, 1.0)]), o.reference, 2))
-            .collect();
+        let (kets, bras) = Self::dressed(o, &dets);
         let h_bras: Vec<_> = dets.iter().map(|&d| o.dressed_bra(d)).collect();
         let h = Mat::from_fn(dets.len(), dets.len(), |i, j| dot(&h_bras[i], &kets[j]));
         Self { dets, h, kets, bras }
+    }
+
+    fn dressed(o: &Oracle, dets: &[u32]) -> (Vec<State>, Vec<State>) {
+        let kets = dets.iter().map(|&d| o.dressed_ket(d)).collect();
+        let bras = dets
+            .iter()
+            .map(|&d| exponential(&o.minus_adjoint, &State::from([(d, 1.0)]), o.reference, 2))
+            .collect();
+        (kets, bras)
     }
 
     fn dbar(&self, terms: &[(Term, f64)], ket: &Self) -> Mat<f64> {
@@ -473,7 +479,11 @@ fn bare_matrix(bra: &[u32], ket: &[u32], terms: &[(Term, f64)], constant: f64) -
 // only on occupation changes. This avoids subtracting large core energies
 // when forming the small gap in a near-resonant Floquet denominator.
 fn normal_hamiltonian(cs: &CoulombSpace, o: &Oracle, dets: &[u32]) -> Mat<f64> {
-    let mut h = Mat::zeros(dets.len(), dets.len());
+    normal_hamiltonian_between(cs, o, dets, dets)
+}
+
+fn normal_hamiltonian_between(cs: &CoulombSpace, o: &Oracle, bra: &[u32], ket: &[u32]) -> Mat<f64> {
+    let mut h = Mat::zeros(bra.len(), ket.len());
     let interactions: Vec<_> =
         o.hn.iter()
             .filter_map(|&(op, g)| match op {
@@ -481,17 +491,22 @@ fn normal_hamiltonian(cs: &CoulombSpace, o: &Oracle, dets: &[u32]) -> Mat<f64> {
                 _ => None,
             })
             .collect();
-    for (col, &mask) in dets.iter().enumerate() {
+    for (col, &mask) in ket.iter().enumerate() {
         let delta = |p: usize| f64::from((mask >> p) & 1) - f64::from((o.reference >> p) & 1);
-        h[(col, col)] = o
-            .orbitals
-            .iter()
-            .enumerate()
-            .map(|(p, so)| delta(p) * cs.orbs[so.radial].energy_au)
-            .sum();
+        let diagonal = bra.binary_search(&mask).ok();
+        if let Some(row) = diagonal {
+            h[(row, col)] = o
+                .orbitals
+                .iter()
+                .enumerate()
+                .map(|(p, so)| delta(p) * cs.orbs[so.radial].energy_au)
+                .sum();
+        }
         for &(p, q, r, s, g) in &interactions {
             let (op, w) = if (p, q) == (r, s) {
-                h[(col, col)] += g * delta(p) * delta(q);
+                if let Some(row) = diagonal {
+                    h[(row, col)] += g * delta(p) * delta(q);
+                }
                 continue;
             } else if p == r {
                 (Term::One(q, s), g * delta(p))
@@ -505,7 +520,7 @@ fn normal_hamiltonian(cs: &CoulombSpace, o: &Oracle, dets: &[u32]) -> Mat<f64> {
                 (Term::Two(p, q, r, s), g)
             };
             if let Some((out, sgn)) = op.apply(mask) {
-                if let Ok(row) = dets.binary_search(&out) {
+                if let Ok(row) = bra.binary_search(&out) {
                     h[(row, col)] += sgn * w;
                 }
             }

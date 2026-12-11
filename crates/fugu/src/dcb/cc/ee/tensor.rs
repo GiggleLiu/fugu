@@ -271,12 +271,18 @@ impl EeTensor {
     pub fn matrix_element(&self, bra: &EeRoot, ket: &EeRoot) -> Result<f64> {
         self.bra.check(bra)?;
         self.ket.check(ket)?;
-        let mut value = solver::dot(&bra.left, &self.apply(&ket.right));
+        Ok(solver::dot(&bra.left, &self.apply_with_reference(&ket.right)))
+    }
+
+    pub(super) fn apply_with_reference(&self, right: &[f64]) -> Vec<f64> {
+        let mut drive = self.apply(right);
         if let Some(reference) = &self.reference {
-            let r0 = -solver::dot(&reference.lambda, &ket.right);
-            value += r0 * solver::dot(&bra.left, &reference.drive);
+            let r0 = -solver::dot(&reference.lambda, right);
+            for (v, &d) in drive.iter_mut().zip(&reference.drive) {
+                *v += r0 * d;
+            }
         }
-        Ok(value)
+        drive
     }
 
     /// Biorthogonal reduced moment of a state in the common bra and ket sector.

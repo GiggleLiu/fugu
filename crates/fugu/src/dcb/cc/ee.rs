@@ -5,7 +5,9 @@ use crate::dcb::all_order::{CcsdCore, CoulombSpace};
 use anyhow::{ensure, Result};
 use std::sync::Arc;
 
+mod electric;
 mod tensor;
+pub use electric::{EeElectric, EeMagicWavelength, EeStatePolarizability};
 pub use tensor::EeTensor;
 
 /// An excitation energy and its unit-norm right eigenvector.
@@ -58,6 +60,17 @@ impl<'a> EeSector<'a> {
             symmetry: (j, parity),
             key: self.key,
         })
+    }
+
+    fn check_root(&self, root: &EeRoot) -> Result<()> {
+        ensure!(
+            root.sector == self.symmetry
+                && root.basis_key == self.key
+                && root.left.len() == self.dimension()
+                && root.right.len() == self.dimension(),
+            "root belongs to a different sector or reference"
+        );
+        Ok(())
     }
 
     pub fn dimension(&self) -> usize {
@@ -168,7 +181,7 @@ impl<'a> EeSector<'a> {
     }
 }
 
-/// Two static polarizabilities (a₀³) obtained from the same odd-parity response.
+/// Two polarizabilities (a₀³) obtained from the same odd-parity response.
 #[derive(Clone, Copy, Debug)]
 pub struct EePolarizabilities {
     /// Biorthogonal EOM sum over states, evaluated through the resolvent.
@@ -225,13 +238,7 @@ impl<'a> EeResponse<'a> {
     /// Signed magnetic-component vertices (〈L₀|Ō₀|Rₖ〉, 〈Lₖ|Ō₀|0〉)
     /// at M = 0 and q = 0 in the phases and normalization of `root`.
     pub fn magnetic_transition_vertices(&self, root: &EeRoot) -> Result<(f64, f64)> {
-        ensure!(
-            root.sector == self.odd.symmetry
-                && root.basis_key == self.odd.key
-                && root.left.len() == self.odd.dimension()
-                && root.right.len() == self.odd.dimension(),
-            "root belongs to a different sector or reference"
-        );
+        self.odd.check_root(root)?;
         Ok((solver::dot(&self.deexc, &root.right), solver::dot(&root.left, &self.drive)))
     }
     /// Signed reduced vertices (〈L₀‖Ō‖Rₖ〉, 〈Lₖ‖Ō‖0〉).
@@ -261,7 +268,17 @@ impl<'a> EeResponse<'a> {
     }
     /// EOM sum-over-states polarizability (a₀³), using the full SD resolvent.
     pub fn eom_polarizability(&self) -> Result<f64> {
-        Ok(2.0 * solver::dot(&self.deexc, &self.amplitudes(0.0)?))
+        self.dynamic_eom_polarizability(0.0)
+    }
+    /// Dynamic EOM sum-over-states polarizability (a₀³) at real frequency in Hartree,
+    /// without evaluating the stationary CCSD curvature correction.
+    pub fn dynamic_eom_polarizability(&self, omega: f64) -> Result<f64> {
+        let plus = self.amplitudes(omega)?;
+        if omega == 0.0 {
+            return Ok(2.0 * solver::dot(&self.deexc, &plus));
+        }
+        let minus = self.amplitudes(-omega)?;
+        Ok(solver::dot(&self.deexc, &plus) + solver::dot(&self.deexc, &minus))
     }
     /// Analytic −d²E_CCSD/dF² for H(F)=H−F D₀ at fixed orbitals.
     pub fn static_polarizability(&self) -> Result<f64> {
@@ -270,12 +287,17 @@ impl<'a> EeResponse<'a> {
 
     /// Stationary CCSD dynamic polarizability in a₀³ at real frequency in Hartree.
     pub fn dynamic_polarizability(&self, omega: f64) -> Result<f64> {
-        if omega == 0.0 {
-            return self.static_polarizability();
-        }
+        Ok(self.dynamic_polarizabilities(omega)?.ccsd)
+    }
+
+    /// EOM pole sum and stationary CCSD response at real frequency in Hartree.
+    pub fn dynamic_polarizabilities(&self, omega: f64) -> Result<EePolarizabilities> {
         let plus = self.amplitudes(omega)?;
+        if omega == 0.0 {
+            return self.responses_from_amplitudes(&plus, &plus);
+        }
         let minus = self.amplitudes(-omega)?;
-        self.polarizability_from_amplitudes(&plus, &minus)
+        self.responses_from_amplitudes(&plus, &minus)
     }
 
     /// Closed-core response from the two positive-resolvent solutions
@@ -285,6 +307,10 @@ impl<'a> EeResponse<'a> {
         plus: &[f64],
         minus: &[f64],
     ) -> Result<f64> {
+        Ok(self.responses_from_amplitudes(plus, minus)?.ccsd)
+    }
+
+    fn responses_from_amplitudes(&self, plus: &[f64], minus: &[f64]) -> Result<EePolarizabilities> {
         let poles = solver::dot(&self.deexc, plus) + solver::dot(&self.deexc, minus);
         let correction = super::curvature::correction(
             &self.even.inner,
@@ -293,15 +319,11 @@ impl<'a> EeResponse<'a> {
             plus,
             minus,
         )?;
-        Ok(poles - correction)
+        Ok(EePolarizabilities { eom: poles, ccsd: poles - correction })
     }
 
     /// Compute the EOM pole sum and the analytic CCSD energy curvature with one linear solve.
     pub fn polarizabilities(&self) -> Result<EePolarizabilities> {
-        let x = self.amplitudes(0.0)?;
-        let sos = 2.0 * solver::dot(&self.deexc, &x);
-        let correction =
-            super::curvature::correction(&self.even.inner, &self.odd.inner, &self.lambda, &x, &x)?;
-        Ok(EePolarizabilities { eom: sos, ccsd: sos - correction })
+        self.dynamic_polarizabilities(0.0)
     }
 }

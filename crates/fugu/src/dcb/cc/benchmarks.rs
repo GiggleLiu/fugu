@@ -674,3 +674,114 @@ fn radial_ee_transitions_and_moments_point() -> Result<()> {
     p.record("ee_tensor_done", json!({}));
     Ok(())
 }
+
+/// One compact neutral E1 response point. Select 24Mg, 88Sr or 174Yb
+/// with FUGU_EE_SPECIES.
+#[test]
+#[ignore = "timed neutral EE polarizabilities and clock magic wavelengths"]
+fn radial_ee_polarizability_point() -> Result<()> {
+    let species = std::env::var("FUGU_EE_SPECIES").unwrap_or_else(|_| "24Mg".into());
+    let (z, mass) = match species.as_str() {
+        "24Mg" => (12, 24),
+        "88Sr" => (38, 88),
+        "174Yb" => (70, 174),
+        _ => bail!("unsupported FUGU_EE_SPECIES={species}"),
+    };
+    let p = Point { z, mass, n: 3, l: 2, started: Instant::now() };
+    p.record("ee_electric_start", json!({"species":species}));
+    let (df, cs, cfg) = p.space(true)?;
+    let cc = solve_ccsd_core(&cs, &cfg);
+    ensure!(cc.is_converged(), "CCSD residual {:e}", cc.core.final_residual);
+    let ground = EeResponse::new(&cs, &cc)?;
+    let alpha = ground.polarizabilities()?;
+    p.record("ee_electric_static", json!({"state":"1S0","eom":alpha.eom,"ccsd":alpha.ccsd}));
+
+    let mut states = Vec::new();
+    for j in 0..=2 {
+        let sector = ground.dipole_sector().with_symmetry(j, 1)?;
+        let roots = sector.solve(3.min(sector.dimension()), 1e-9)?;
+        let root = roots
+            .iter()
+            .find(|r| {
+                let (valence, singlet) = radial_valence_character(&df, &cs, &sector, r, j, 1);
+                valence > 0.25 && singlet < 0.5 * valence
+            })
+            .with_context(|| format!("missing valence 3P{j}"))?;
+        let electric = super::EeElectric::new(&sector, root)?;
+        let alpha = electric.polarizability(0.0)?;
+        p.record(
+            "ee_electric_static",
+            json!({"state":format!("3P{j}"),
+            "omega":root.omega,"scalar":alpha.scalar,"tensor":alpha.tensor}),
+        );
+        states.push((root.omega, electric));
+    }
+    let (clock_energy, clock) = &states[0];
+    let odd = ground.dipole_sector();
+    let even = odd.with_symmetry(1, 0)?;
+    let odd_roots = odd.solve_right(3.min(odd.dimension()), 1e-10)?;
+    let even_roots = even.solve_right(3.min(even.dimension()), 1e-10)?;
+    // The highest calculated pole in each spectrum bounds the search.
+    // Split the bracket at every lower pole, including downward lines.
+    let limit =
+        odd_roots.last().unwrap().omega.min(even_roots.last().unwrap().omega - clock_energy);
+    ensure!(limit > 0.0, "no positive clock frequency window");
+    let mut poles = vec![0.0, limit];
+    poles.extend(odd_roots.iter().map(|r| r.omega).filter(|&w| 0.0 < w && w < limit));
+    poles.extend(
+        even_roots.iter().map(|r| (r.omega - clock_energy).abs()).filter(|&w| 0.0 < w && w < limit),
+    );
+    poles.sort_by(f64::total_cmp);
+    p.record("ee_electric_poles", json!({"omega":poles}));
+
+    let mut brackets = [None, None];
+    for interval in poles.windows(2) {
+        let (lo, hi) = (interval[0], interval[1]);
+        if hi - lo < 1e-8 {
+            continue;
+        }
+        let mut previous: Option<(f64, [f64; 2])> = None;
+        for fraction in [0.02, 0.5, 0.98] {
+            let w = lo + fraction * (hi - lo);
+            let a = clock.polarizability(w)?.scalar;
+            let g = ground.dynamic_polarizabilities(w)?;
+            let diff = [a - g.eom, a - g.ccsd];
+            if let Some((w_prev, diff_prev)) = previous {
+                for k in 0..2 {
+                    if brackets[k].is_none() && diff[k].signum() != diff_prev[k].signum() {
+                        brackets[k] = Some((w_prev, w));
+                    }
+                }
+            }
+            previous = Some((w, diff));
+            if brackets.iter().all(Option::is_some) {
+                break;
+            }
+        }
+        if brackets.iter().all(Option::is_some) {
+            break;
+        }
+    }
+    for (method, bracket) in ["eom", "ccsd"].into_iter().zip(brackets) {
+        let Some((lo, hi)) = bracket else {
+            p.record(
+                "ee_electric_magic",
+                json!({"ground":method,"status":"no bracket in search window"}),
+            );
+            continue;
+        };
+        let result = if method == "eom" {
+            clock.magic_wavelength(&ground, lo, hi, 1e-7)?
+        } else {
+            clock.magic_wavelength_against(lo, hi, 1e-7, |w| ground.dynamic_polarizability(w))?
+        };
+        p.record(
+            "ee_electric_magic",
+            json!({"ground":method,"lambda_nm":result.wavelength_nm,
+            "alpha_au":result.alpha_au,"residual_au":result.alpha_residual_au,
+            "evaluations":result.evaluations}),
+        );
+    }
+    p.record("ee_electric_done", json!({"species":species}));
+    Ok(())
+}
