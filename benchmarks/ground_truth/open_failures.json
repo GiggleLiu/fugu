@@ -1048,7 +1048,6 @@
       "rydberg_lifetime.19_1D2",
       "rydberg_lifetime.20_1S0",
       "rydberg_lifetime.84Sr.38_3S1",
-      "sr.c6.x1sigmag_ground.stein2010_free",
       "sr.decay_rate.5s2_1s0-5s10p_1p1.nist2010",
       "sr.decay_rate.5s2_1s0-5s11p_1p1.nist2010",
       "sr.decay_rate.5s2_1s0-5s12p_1p1.nist2010",
@@ -1159,6 +1158,7 @@
     "no_answer": [
       "freq.5_3P2-5_3D2",
       "lifetime.87Sr.5_3P0.muniz",
+      "sr.c6.x1sigmag_ground.stein2010_free",
       "sr.decay_rate.5s5p_3p1-5s5d_3d2.nist2010",
       "sr.decay_rate.5s5p_3p2-5s5d_3d2.nist2010",
       "sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026",
@@ -1224,7 +1224,6 @@
   },
   "Yb": {
     "fail": [
-      "yb.c6.6s2_1s0-6s2_1s0.kitagawa2008.safronova2012",
       "yb.g_factor.6s6p_1p1.baumann1968.kroeze2025",
       "yb.g_factor.6s6p_1p1.grundevik1979.banerjee2003",
       "yb.g_factor.6s6p_3p1.kroeze2025",
@@ -1357,6 +1356,7 @@
       "yb176.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
     ],
     "no_answer": [
+      "yb.c6.6s2_1s0-6s2_1s0.kitagawa2008.safronova2012",
       "yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.enomoto2016.kleinert2016",
       "yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.kleinert2016",
       "yb171.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005",

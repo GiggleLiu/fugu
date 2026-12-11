@@ -1274,21 +1274,15 @@
       "quantity": "c6",
       "unit": "10^7 cm^-1 A^6",
       "judge": true,
-      "status": "fail",
+      "status": "no_answer",
       "reference": 1.527,
       "s_ref": 0.033,
-      "calc": 4.423878759455418e-6,
-      "method": [
-        "stored_catalog",
-        "two_electron_mqdt",
-        "ritz_quantum_defect",
-        "coulomb_radial",
-        "perturbative_pair"
-      ],
+      "calc": null,
+      "method": [],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.527,
-      "r": 46.2726
+      "absolute_miss": null,
+      "r": null
     },
     {
       "id": "sr.decay_rate.5s2_1s0-5s10p_1p1.nist2010",

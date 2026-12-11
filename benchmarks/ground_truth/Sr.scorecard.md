@@ -1,4 +1,4 @@
-298 judged: 128 pass, 134 fail, 36 no answer. 34 shown for information. 246 not yet mapped.
+298 judged: 128 pass, 133 fail, 37 no answer. 34 shown for information. 246 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -28,15 +28,15 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## c6
 
-N = 1, median r = 46.2726, within 1: 0, within 3: 0, within 10: 0.
+N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| c6 | rel 0.999997 | 0 | 0 | 0 | 0 | 1 | — |
+| c6 | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr.c6.x1sigmag_ground.stein2010_free | 1.527 10^7 cm^-1 A^6 | 0.0330000 | 4.42388e-6 | -1.52700 | 46.2726 | fail |  |  |
+| sr.c6.x1sigmag_ground.stein2010_free | 1.527 10^7 cm^-1 A^6 | 0.0330000 | n/a | n/a | n/a | no_answer |  |  |
 
 ## catalog_input
 
@@ -542,7 +542,7 @@ N = 16, median r = 0.771577, within 1: 12 (75.0%), within 3: 12 (75.0%), within 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | branching_ratio | 4 | 4 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
-| c6 | 2 | 1 | 0 |  | rel 0.999997 | 0 | 0 | 0 | 0 | 1 | — |
+| c6 | 2 | 1 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | decay_rate | 70 | 51 | 12 |  | rel 0.618579 | 0 | 0 | 0 | 2 | 41 | — |
 | ionization_energy | 3 | 2 | 1 |  | rel 2.39997e-6 | 0 | 1 | 0 | 0 | 0 | — |
 | isotope_shift | 44 | 40 | 0 | 1 row | abs 7.09074 MHz | — | — | — | — | — | 0 |
@@ -653,6 +653,7 @@ Unmapped quantities: 59. Unmapped measured rows: 249.
 - `lifetime.5_3P2`. Error: no decay channel in the model for this state
 - `lifetime.87Sr.5_3P0.dorscher`. Error: no decay channel in the model for this state
 - `lifetime.87Sr.5_3P0.muniz`. Error: no decay channel in the model for this state
+- `sr.c6.x1sigmag_ground.stein2010_free`. Error: pair interaction not available for 88Sr 5_1S0. This state is outside the Rydberg model domain, and there is no applicable imaginary-frequency polarizability method for this pair.
 - `sr.decay_rate.5s5p_3p1-5s5d_3d2.nist2010`. Error: no MQDT channel for 88Sr (n=5, l=2, s=1, j=2)
 - `sr.decay_rate.5s5p_3p2-5s5d_3d2.nist2010`. Error: no MQDT channel for 88Sr (n=5, l=2, s=1, j=2)
 - `sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026`. Error: Sr level Sr+ core 5s1/2 nl is not connected to ground 5_1S0 by retained transitions

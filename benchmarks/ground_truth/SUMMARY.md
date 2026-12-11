@@ -11,7 +11,7 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |branching_ratio|32|53|32|12|18|2|21|4.32563|40.0%|rel 0.0155293|0|1|10|18|1|—|
-|c6|6|5|3|1|2|0|2|46.2726|33.3%|rel 0.999997|0|0|0|0|3|—|
+|c6|6|5|3|1|0|2|2|1.21022|100.0%|rel 0.726133|0|0|0|0|1|—|
 |decay_rate|87|72|66|18|46|2|6|4.41805|28.1%|rel 0.523676|0|0|1|18|45|—|
 |forster_defect|0|6|6|6|0|0|0|1.56586|100.0%|abs 3.13171 MHz|—|—|—|—|—|0|
 |g_factor|168|109|109|87|22|0|0|0.935884|79.8%|rel 0.01172|0|9|40|59|1|—|
@@ -220,7 +220,7 @@ Unmapped quantities: 17. Unmapped measured rows: 294.
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |branching_ratio|0|14|0|0|0|0|14|n/a|n/a|rel n/a|0|0|0|0|0|—|
-|c6|0|1|1|0|1|0|0|46.2726|0.0%|rel 0.999997|0|0|0|0|1|—|
+|c6|0|1|1|0|0|1|0|n/a|n/a|rel n/a|0|0|0|0|0|—|
 |decay_rate|53|51|45|4|39|2|6|5.20833|9.3%|rel 0.618579|0|0|0|2|41|—|
 |ionization_energy|1|2|1|1|0|0|1|0.734904|100.0%|rel 2.39997e-06|0|1|0|0|0|—|
 |isotope_shift|42|40|39|14|21|4|1|5.29934|40.0%|abs 7.09074 MHz|—|—|—|—|—|0|
@@ -254,7 +254,7 @@ Unmapped quantities: 7. Unmapped measured rows: 26.
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|c6|2|2|2|1|1|0|0|28.2051|50.0%|rel 0.863066|0|0|0|0|2|—|
+|c6|2|2|2|1|0|1|0|1.21022|100.0%|rel 0.726133|0|0|0|0|1|—|
 |g_factor|149|94|94|81|13|0|0|0.893781|86.2%|rel 0.0138423|0|0|34|59|1|—|
 |ionization_energy|3|3|2|1|1|0|1|4.3715|50.0%|rel 3.60803e-09|2|0|0|0|0|—|
 |isotope_shift|90|75|71|35|36|0|4|3.16551|49.3%|abs 0.914402 MHz|—|—|—|—|—|0|

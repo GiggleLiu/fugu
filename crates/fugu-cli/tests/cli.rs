@@ -916,6 +916,46 @@ fn cli_removed_commands_are_rejected() {
 }
 
 #[test]
+fn cli_pair_refuses_states_outside_the_rydberg_domain() {
+    let cases = [
+        &["pair", "174Yb", "6_1S0", "--state2", "6_1S0"][..],
+        &["pair", "88Sr", "5_1S0", "--state2", "5_1S0"],
+        &["pair", "40Ca", "4_1S0"],
+        &["pair", "88Sr", "60_1S0", "--state2", "5_3P1"],
+        &["pair", "88Sr", "5_1S0", "--e-vec", "1,0,1", "--b-field", "1"],
+        &["pair", "87Rb", "60S1/2", "--state2", "5P3/2"],
+        &["pair", "87Rb", "15S1/2"],
+    ];
+    let mut failures = Vec::new();
+    for args in cases {
+        let out = fugu_bin().arg("--json").args(args).output().unwrap();
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        if out.status.success()
+            || !out.stdout.is_empty()
+            || !stderr.contains("pair interaction not available")
+            || !stderr.contains("outside the Rydberg model domain")
+            || !stderr.contains("no applicable imaginary-frequency polarizability method")
+        {
+            failures.push(format!("{args:?}: exit {}, stderr {stderr:?}", out.status));
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn cli_pair_preserves_ground_casimir_polder_and_divalent_rydberg() {
+    let rb = run_json(&["pair", "87Rb", "5S1/2", "--state2", "5S1/2"]);
+    assert_eq!(rb["method"], serde_json::json!(["casimir_polder"]));
+    let c6 = rb["c6_au"].as_f64().unwrap();
+    assert!((c6 - 4725.971254).abs() < 1e-6, "Rb ground C6 = {c6}");
+
+    let sr = run_json(&["pair", "88Sr", "60_1S0", "--steps", "2"]);
+    assert!(sr["method"].as_array().unwrap().contains(&serde_json::json!("two_electron_mqdt")));
+    let c6 = sr["c6_ghz_um6"].as_f64().unwrap();
+    assert!((c6 + 87.64519545483404).abs() < 1e-10, "Sr Rydberg C6 = {c6}");
+}
+
+#[test]
 fn cli_pair_rejects_surface_flags() {
     for args in [
         &["pair", "87Rb", "70S1/2", "--steps", "2", "--surface-z-um", "5"][..],

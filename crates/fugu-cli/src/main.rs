@@ -8,7 +8,7 @@ use clap::{CommandFactory, Parser, Subcommand};
 use serde::Serialize;
 
 use fugu::angular::u_ls_to_fj_matrix;
-use fugu::constants::{l_letter, CM_TO_GHZ, HA_TO_CM};
+use fugu::constants::{core_shells_by_l_znet, l_letter, CM_TO_GHZ, HA_TO_CM};
 use fugu::core_df::default_cache_dir;
 use fugu::fedvr::FeDvr;
 use fugu::seaton::SeatonInterpolator;
@@ -664,6 +664,54 @@ fn refuse_f(command: &str, supported: bool, labels: &[&str]) -> Result<()> {
 fn parse_field_state(command: &str, label: &str, data: &fugu::AtomData) -> Result<StateSpec> {
     refuse_f(command, !data.is_one_valence() && data.nuclear_spin_i.value > 0.0, &[label])?;
     StateSpec::parse_for_atom(label, data)
+}
+
+fn pair_valence_n_base(data: &fugu::AtomData, l: usize) -> usize {
+    // The divalent ionization limit leaves one active electron on the ion.
+    let core_charge = data.z_net.max(1) + u32::from(!data.is_one_valence());
+    l + 1 + core_shells_by_l_znet(data.atomic_number(), core_charge, l)
+}
+
+fn is_ground_s_state(data: &fugu::AtomData, state: &StateSpec) -> bool {
+    state.nu_target.is_none()
+        && state.l == 0
+        && state.n == pair_valence_n_base(data, 0)
+        && (data.is_one_valence() || (state.s == 0.0 && state.j == 0.0))
+}
+
+fn require_rydberg_pair_state(data: &fugu::AtomData, state: &StateSpec) -> Result<()> {
+    // An effective-n label is resolved directly in the FJ Rydberg ladder.
+    if state.nu_target.is_some() {
+        return Ok(());
+    }
+    let outside_domain =
+        if is_ground_s_state(data, state) || state.n < pair_valence_n_base(data, state.l) {
+            true
+        } else if data.is_one_valence() {
+            let series = format!("{}{}/2", l_letter(state.l), (2.0 * state.j).round() as i32);
+            data.n_min_for_series(&series).is_some_and(|n_min| state.n < n_min)
+                || data.quantum_defects.as_ref().is_some_and(|qd| {
+                    qd.low_n_anchors.contains_key(&format!("{}{series}", state.n))
+                })
+        } else {
+            let lsj = StateSpec { f: None, ..state.clone() };
+            // A solved coupled ladder can take precedence over a catalog entry.
+            data.mqdt
+                .as_ref()
+                .is_some_and(|mqdt| mqdt.low_n_levels_cm.contains_key(&lsj.display_label()))
+                && DivalentAtom::new(data.clone())?
+                    .level(state.n, state.l, state.s.round() as usize, state.j)?
+                    .methods
+                    .contains(&Method::StoredCatalog)
+        };
+    ensure!(
+        !outside_domain,
+        "pair interaction not available for {} {}. This state is outside the Rydberg model domain, \
+         and there is no applicable imaginary-frequency polarizability method for this pair.",
+        data.species,
+        state.display_label()
+    );
+    Ok(())
 }
 
 fn cache_dir_for(cli: &Cli) -> Option<PathBuf> {
@@ -2073,6 +2121,7 @@ fn main() -> Result<()> {
                     resolve_species_and_state(&cli, species, state.as_deref())?;
                 let sp1 = parse_field_state("pair", &state_str, &data1)?;
                 refuse_f("pair --forster", false, &[state2.as_deref().unwrap_or_default()])?;
+                require_rydberg_pair_state(&data1, &sp1)?;
                 let res = if data1.is_one_valence() {
                     let sp2 = if let Some(ref s2_str) = state2 {
                         StateSpec::parse(s2_str)?
@@ -2104,6 +2153,7 @@ fn main() -> Result<()> {
                         None
                     };
                     let atom2 = atom2_owned.as_ref().unwrap_or(&atom1);
+                    require_rydberg_pair_state(&atom2.data, &sp2)?;
                     scan_forster_resonances(
                         &atom1,
                         (sp1.n, sp1.l, sp1.j, mj1_v),
@@ -2214,12 +2264,12 @@ fn main() -> Result<()> {
             };
             let is_isotropic_ground_ss = data1.is_one_valence()
                 && data2.is_one_valence()
-                && sp1.n == data1.n_base(0)
-                && sp1.l == 0
-                && sp2_parsed.n == data2.n_base(0)
-                && sp2_parsed.l == 0
+                && is_ground_s_state(&data1, &sp1)
+                && is_ground_s_state(&data2, &sp2_parsed)
                 && geom_3d.e_mag_v_cm() < 1.0e-12
-                && geom_3d.b_mag_gauss() < 1.0e-12;
+                && geom_3d.b_mag_gauss() < 1.0e-12
+                && e_field.abs() < 1.0e-12
+                && b_field.abs() < 1.0e-12;
             let is_hetero_species = data1.species != data2.species;
             let use_pair_3d = !is_isotropic_ground_ss
                 && (is_non_collinear
@@ -2230,6 +2280,10 @@ fn main() -> Result<()> {
                 use_pair_3d || sp1.f.is_some(),
                 &[state2.as_deref().unwrap_or_default()],
             )?;
+            if !is_isotropic_ground_ss {
+                require_rydberg_pair_state(&data1, &sp1)?;
+                require_rydberg_pair_state(&data2, &sp2_parsed)?;
+            }
             if use_pair_3d {
                 let sp2 = sp2_parsed;
                 let order = (*multipole_order).clamp(3, 5);

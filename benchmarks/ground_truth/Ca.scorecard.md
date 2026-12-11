@@ -12,8 +12,8 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca40.c6.1s0_1s0.allard | 1.0023 x10^7 cm^-1 A^6 | n/a | 2.53332e-7 | -1.00230 | n/a | info |  |  |
-| ca40.c6.1s0_1s0.pachomow2017 | 1.0348 x10^7 cm^-1 A^6 | n/a | 2.53332e-7 | -1.03480 | n/a | info |  |  |
+| ca40.c6.1s0_1s0.allard | 1.0023 x10^7 cm^-1 A^6 | n/a | n/a | n/a | n/a | info |  |  |
+| ca40.c6.1s0_1s0.pachomow2017 | 1.0348 x10^7 cm^-1 A^6 | n/a | n/a | n/a | n/a | info |  |  |
 
 ## catalog_input
 
@@ -92,3 +92,8 @@ Unmapped quantities: 16. Unmapped measured rows: 75.
 - `ca43.hyperfine_constant.4s4p_3p2_b.tang2025`. The magnetic-dipole calculation requires one valence electron
 - `ca43.hyperfine_constant.4s5p_1p1_a.mortensen2004`. The magnetic-dipole calculation requires one valence electron
 - `ca43.hyperfine_constant.4s5p_1p1_b.mortensen2004`. The magnetic-dipole calculation requires one valence electron
+
+## No answer reasons
+
+- `ca40.c6.1s0_1s0.allard`. Error: pair interaction not available for 40Ca 4_1S0. This state is outside the Rydberg model domain, and there is no applicable imaginary-frequency polarizability method for this pair.
+- `ca40.c6.1s0_1s0.pachomow2017`. Error: pair interaction not available for 40Ca 4_1S0. This state is outside the Rydberg model domain, and there is no applicable imaginary-frequency polarizability method for this pair.

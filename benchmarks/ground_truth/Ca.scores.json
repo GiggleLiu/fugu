@@ -192,17 +192,11 @@
       "status": "info",
       "reference": 1.0023,
       "s_ref": null,
-      "calc": 2.5333212496138794e-7,
-      "method": [
-        "stored_catalog",
-        "two_electron_mqdt",
-        "one_electron_model_potential",
-        "coulomb_radial",
-        "perturbative_pair"
-      ],
+      "calc": null,
+      "method": [],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.0023,
+      "absolute_miss": null,
       "r": null
     },
     {
@@ -216,17 +210,11 @@
       "status": "info",
       "reference": 1.0348,
       "s_ref": null,
-      "calc": 2.5333212496138794e-7,
-      "method": [
-        "stored_catalog",
-        "two_electron_mqdt",
-        "one_electron_model_potential",
-        "coulomb_radial",
-        "perturbative_pair"
-      ],
+      "calc": null,
+      "method": [],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.0348,
+      "absolute_miss": null,
       "r": null
     },
     {

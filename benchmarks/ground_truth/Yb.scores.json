@@ -9,21 +9,15 @@
       "quantity": "c6",
       "unit": "a.u.",
       "judge": true,
-      "status": "fail",
+      "status": "no_answer",
       "reference": 1932.0,
       "s_ref": 35.0,
-      "calc": 0.000761537916449157,
-      "method": [
-        "stored_catalog",
-        "two_electron_mqdt",
-        "ritz_quantum_defect",
-        "coulomb_radial",
-        "perturbative_pair"
-      ],
+      "calc": null,
+      "method": [],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1932.0,
-      "r": 55.2
+      "absolute_miss": null,
+      "r": null
     },
     {
       "id": "yb.g_factor.6s6p_1p1.baumann1968.kroeze2025",

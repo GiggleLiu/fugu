@@ -1,18 +1,18 @@
-337 judged: 202 pass, 131 fail, 4 no answer. 174 shown for information. 348 not yet mapped.
+337 judged: 202 pass, 130 fail, 5 no answer. 174 shown for information. 348 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## c6
 
-N = 2, median r = 28.2051, within 1: 0, within 3: 1, within 10: 1.
+N = 1, median r = 1.21022, within 1: 0, within 3: 1, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| c6 | rel 0.863066 | 0 | 0 | 0 | 0 | 2 | — |
+| c6 | rel 0.726133 | 0 | 0 | 0 | 0 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb.c6.6s2_1s0-6s2_1s0.kitagawa2008.safronova2012 | 1932 a.u. | 35.0000 | 0.000761538 | -1932.00 | 55.2000 | fail |  |  |
+| yb.c6.6s2_1s0-6s2_1s0.kitagawa2008.safronova2012 | 1932 a.u. | 35.0000 | n/a | n/a | n/a | no_answer |  |  |
 | yb171.c6.6s75s_3s1_f3-2.ma2022 | 5 THz um^6 | 3.00000 | 1.36933 | -3.63067 | 1.21022 | pass |  |  |
 
 ## catalog_input
@@ -664,7 +664,7 @@ N = 62, median r = 2.17778, within 1: 23 (37.1%), within 3: 34 (54.8%), within 1
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| c6 | 4 | 2 | 0 |  | rel 0.863066 | 0 | 0 | 0 | 0 | 2 | — |
+| c6 | 4 | 2 | 0 |  | rel 0.726133 | 0 | 0 | 0 | 0 | 1 | — |
 | g_factor | 155 | 94 | 0 |  | rel 0.0138423 | 0 | 0 | 34 | 59 | 1 | — |
 | ionization_energy | 12 | 3 | 0 |  | rel 3.60803e-9 | 2 | 0 | 0 | 0 | 0 | — |
 | isotope_shift | 114 | 75 | 0 | 39 rows | abs 0.914402 MHz | — | — | — | — | — | 0 |
@@ -777,6 +777,7 @@ Unmapped quantities: 35. Unmapped measured rows: 592.
 
 ## No answer reasons
 
+- `yb.c6.6s2_1s0-6s2_1s0.kitagawa2008.safronova2012`. Error: pair interaction not available for 174Yb 6_1S0. This state is outside the Rydberg model domain, and there is no applicable imaginary-frequency polarizability method for this pair.
 - `yb.lifetime.6s6p_1p1.kroeze2025`. fugu returns a stored literature value
 - `yb.lifetime.6s6p_3p1.kroeze2025`. fugu returns a stored literature value
 - `yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999`. fugu returns a stored literature value
