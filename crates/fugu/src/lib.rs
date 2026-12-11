@@ -54,6 +54,7 @@ pub mod nuclear_data;
 pub mod numerov;
 pub mod pair;
 pub mod pair_3d;
+pub(crate) mod pair_collinear;
 pub mod provenance;
 pub mod seaton;
 pub mod solve;
@@ -84,6 +85,10 @@ pub use dcb::breit::BreitMode;
 pub use dcb::cache::{
     DcbCacheKey, DcbCacheRecord, DcbCacheStore, PoleEntry, PoleSpectrumCache,
     DCB_CACHE_SCHEMA_VERSION,
+};
+pub use dcb::cc::{
+    compute_cc_properties, CcConfig, CcReport, CcSectorKind, CcStateReport, CcTransitionReport,
+    NuclearMoments,
 };
 pub use dcb::ci_mbpt::{
     solve_divalent_clock_4c, solve_sector_1o_with_open_core, try_solve_divalent_clock_4c,
@@ -147,6 +152,7 @@ pub use pair_3d::{
     compute_pair_3d, solve_single_atom_3d, BareAtomLevel, DressedSingle3DState, FieldGeometry3D,
     Pair3DConfig, SingleAtom3DResult, SingleAtomManifold,
 };
+pub use pair_collinear::require_rydberg_pair_state;
 pub use provenance::{CalculationProvenance, ElectronicDataSource, InputMode};
 pub use solve::{
     execute_solve_problem, HyperfinePolicy, ProblemSpecies, SelfEnergyModel, SolveMode,

@@ -539,27 +539,29 @@ pub fn divalent_level_unc(data: &AtomData, lv: &DivalentLevel) -> LevelUncertain
     };
     let is_odd_isotope = data.nuclear_spin_i.value > 0.0;
     let is_coupled_d2 = lv.l == 2 && (lv.j - 2.0).abs() < 1.0e-6;
-    let is_yb_fg = data.atomic_number() == 70 && (lv.l == 3 || lv.l == 4);
-    let is_non_pen_pol = (data.atomic_number() == 70 && lv.l >= 5)
-        || (data.atomic_number() == 38 && lv.l >= 4)
-        || (data.atomic_number() != 70 && data.atomic_number() != 38 && lv.l >= 3);
+    let high_l_key =
+        format!("{}{}{}", 2 * lv.s + 1, crate::constants::l_letter(lv.l), lv.j.round() as i32);
+    let high_l_entry = data.mqdt.as_ref().and_then(|m| m.high_l_ritz.get(&high_l_key));
+    let is_high_l_calibrated = lv.l >= 3 && high_l_entry.is_some();
+    let is_non_pen_pol = lv.l >= 3 && high_l_entry.is_none();
 
     // Local MQDT sensitivity scales with dE/dmu = 2 R_mu / nu^3 and closed-channel perturber mixing.
     let de_dmu_cm = 2.0 * data.r_mu_cm.value / lv.nu.max(4.0).powi(3);
     let pert_unc = (0.025 * closed_mix).hypot(if is_coupled_d2 { 0.004 } else { 0.002 });
-    let mut eb_unc = if is_coupled_d2 && data.atomic_number() == 38 {
-        if lv.n < 10 {
-            0.10
+    let low_n_coupled_cut = data
+        .mqdt
+        .as_ref()
+        .and_then(|m| m.coupled_d2.as_ref())
+        .and_then(|c| c.fit_n_range)
+        .map(|[lo, _]| lo)
+        .unwrap_or(10);
+    let mut eb_unc = if is_coupled_d2 {
+        if lv.n < low_n_coupled_cut {
+            0.05
         } else {
-            (0.004 + 0.02 * closed_mix).hypot(ip_unc)
+            (0.003 + 0.018 * closed_mix).hypot(ip_unc)
         }
-    } else if is_coupled_d2 && data.atomic_number() == 70 {
-        if lv.n < 15 {
-            0.03
-        } else {
-            (0.002 + 0.015 * closed_mix).hypot(ip_unc)
-        }
-    } else if is_yb_fg {
+    } else if is_high_l_calibrated {
         (0.0005 + 0.005 * closed_mix).hypot(ip_unc)
     } else if is_non_pen_pol {
         let pol_cm = de_dmu_cm * lv.quantum_defect.abs();
@@ -568,14 +570,12 @@ pub fn divalent_level_unc(data: &AtomData, lv: &DivalentLevel) -> LevelUncertain
         (0.003 + 0.01 * closed_mix).hypot(ip_unc)
     };
 
-    let is_yb_1s0_fano = data.atomic_number() == 70
-        && lv.l == 0
-        && lv.s == 0
-        && lv.closed_channel_fractions.len() == 5;
-    let mut basis = if is_yb_fg {
-        "Kuroda 2025 microwave-calibrated Fano MQDT (174Yb F/G, sub-MHz to few MHz)".to_string()
-    } else if is_yb_1s0_fano {
-        "Peper 2025 Table S1 6-channel Fano MQDT model (174Yb 6sns 1S0)".to_string()
+    let is_multichannel_1s0_fano = lv.l == 0 && lv.s == 0 && lv.closed_channel_fractions.len() == 5;
+    let mut basis = if let Some(spec) = high_l_entry.filter(|_| lv.l >= 3) {
+        let src = spec.source.as_deref().unwrap_or("calibrated high-L Rydberg-Ritz");
+        format!("{src} high-L Rydberg-Ritz / Fano MQDT")
+    } else if is_multichannel_1s0_fano {
+        "6-channel Fano MQDT model (ns 1S0)".to_string()
     } else if is_non_pen_pol {
         "adiabatic core-polarization + hydrogenic fine-structure non-penetrating model (~10% of defect)"
             .to_string()

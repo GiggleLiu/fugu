@@ -100,6 +100,20 @@ methods! {
     ZoraRpa => ("zora_rpa", "ZORA Dirac–Fock + RPA"),
     /// Includes leading iterative triples feedback in the coupled-cluster amplitudes.
     Ccsdt1b => ("ccsdt_1b", "CCSDT-1b"),
+    /// Solves nonlinear coupled-cluster singles and doubles on a four-component Dirac–Fock reference.
+    Ccsd => ("ccsd", "Nonlinear CCSD"),
+    /// Computes electron-attachment roots and properties of the similarity-transformed four-component CCSD Hamiltonian.
+    EaEomCcsd => ("ea_eom_ccsd", "EA-EOM-CCSD"),
+    /// Computes excitation energies and properties of the similarity-transformed four-component CCSD Hamiltonian.
+    EeEomCcsd => ("ee_eom_ccsd", "EE-EOM-CCSD"),
+    /// Computes the perturbative connected triples correction to an electron-attachment root.
+    EaEomCcsdTriples => ("ea_eom_ccsd_triples", "EA-EOM-CCSD with connected triples"),
+    /// Computes the perturbative connected triples correction to an excitation root.
+    EeEomCcsdTriples => ("ee_eom_ccsd_triples", "EE-EOM-CCSD(T)(a)*"),
+    /// Differentiates the electron-attachment energy including the response of the coupled-cluster core.
+    EaCcsdResponse => ("ea_ccsd_response", "Relaxed EA-CCSD response"),
+    /// Computes the response of the closed-shell coupled-cluster ground state including amplitude relaxation.
+    CcsdResponse => ("ccsd_response", "CCSD linear response"),
 }
 
 impl Method {

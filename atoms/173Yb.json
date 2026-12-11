@@ -753,8 +753,142 @@
           34,
           50330.710371
         ]
+      ],
+      "fit_n_range": [
+        20,
+        50
       ]
+    },
+    "high_l_ritz": {
+      "3F2": {
+        "mu_int": 1.0,
+        "poly": [
+          0.0718252326,
+          -1.00091963,
+          -106.291066
+        ],
+        "source": "Kuroda 2025 Table S1"
+      },
+      "1F3": {
+        "mu_int": 1.0,
+        "poly": [
+          0.276158949,
+          -12.7258012
+        ],
+        "source": "Kuroda 2025 Table S1"
+      },
+      "3F3": {
+        "mu_int": 1.0,
+        "poly": [
+          0.0715123712,
+          -0.768462937
+        ],
+        "source": "Kuroda 2025 Table S1"
+      },
+      "3F4": {
+        "mu_int": 1.0,
+        "poly": [
+          0.0839027969,
+          -2.91009023
+        ],
+        "source": "Kuroda 2025 Table S1"
+      },
+      "3G3": {
+        "mu_int": 0.0,
+        "poly": [
+          0.0260964574,
+          -0.14139526
+        ],
+        "source": "Kuroda 2025 Table S1"
+      },
+      "1G4": {
+        "mu_int": 0.0,
+        "poly": [
+          0.0262659964,
+          -0.148808463
+        ],
+        "source": "Kuroda 2025 Table S1"
+      },
+      "3G4": {
+        "mu_int": 0.0,
+        "poly": [
+          0.0254568575,
+          -0.134219071
+        ],
+        "source": "Kuroda 2025 Table S1"
+      },
+      "3G5": {
+        "mu_int": 0.0,
+        "poly": [
+          0.02529201,
+          -0.11588052
+        ],
+        "source": "Kuroda 2025 Table S1"
+      }
+    },
+    "clock_polarizability": {
+      "source": "Beloy (2012) & Safronova et al. (2012) tabulated CI+all-order dipole sums",
+      "e_3p0_cm": 17288.439,
+      "s0_core_au": 6.0,
+      "s0_tail_au": 9.4,
+      "s0_tail_pole_au": 0.2,
+      "s0_lines_au_a0": [
+        [
+          0.081978,
+          2.4
+        ],
+        [
+          0.114219,
+          100.4
+        ],
+        [
+          0.131482,
+          21.1
+        ],
+        [
+          0.1735,
+          1.6
+        ]
+      ],
+      "p0_core_au": 6.2,
+      "p0_tail_au": 28.06,
+      "p0_tail_pole_cm": 33500.0,
+      "p0_lines_upper_cm_d": [
+        [
+          24489.102,
+          2.83
+        ],
+        [
+          32694.692,
+          1.96
+        ],
+        [
+          39808.72,
+          2.25
+        ],
+        [
+          43805.42,
+          2.06
+        ],
+        [
+          41615.04,
+          0.5
+        ]
+      ],
+      "magic_bracket_cm": [
+        10500.0,
+        15000.0
+      ]
+    },
+    "low_n_e1_au": {
+      "6_1S0-6_1P1": 4.148,
+      "6_1S0-6_3P1": 0.544
     }
   },
-  "z_net": 1
+  "z_net": 1,
+  "core_hfs_a_GHz": {
+    "value": -3.49724007985,
+    "unit": "GHz",
+    "source": "Munch et al., PRA 35, 4147 (1987); inverted 6s 2S1/2 Fc=3..2 splitting"
+  }
 }

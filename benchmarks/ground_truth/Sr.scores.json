@@ -12,7 +12,7 @@
       "status": "info",
       "reference": 0.177,
       "s_ref": 0.004,
-      "calc": 0.18254148836368744,
+      "calc": 0.1825414883636866,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -55,7 +55,7 @@
       "status": "info",
       "reference": 0.15102,
       "s_ref": 0.00015,
-      "calc": 0.14932621925504605,
+      "calc": 0.14932621925504608,
       "method": [
         "dcb_ci"
       ],
@@ -76,7 +76,7 @@
       "status": "info",
       "reference": 1.97,
       "s_ref": 0.017,
-      "calc": 1.953711288932534,
+      "calc": 1.9537112889325343,
       "method": [
         "dcb_ci"
       ],
@@ -97,7 +97,7 @@
       "status": "info",
       "reference": 3.439,
       "s_ref": 0.029,
-      "calc": 3.4077428167080717,
+      "calc": 3.4077428167080708,
       "method": [
         "dcb_ci"
       ],
@@ -118,7 +118,7 @@
       "status": "info",
       "reference": 4.526,
       "s_ref": 0.036,
-      "calc": 4.47557560035742,
+      "calc": 4.475575600357419,
       "method": [
         "dcb_ci"
       ],
@@ -144,8 +144,8 @@
         "two_electron_mqdt",
         "stored_catalog"
       ],
-      "s_calc": 3001.16,
-      "pull": -2.35423,
+      "s_calc": 1505.43,
+      "pull": -4.6928,
       "absolute_miss": 7065.66,
       "r": 279.055
     },
@@ -305,8 +305,8 @@
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 2999.29,
-      "pull": 0.0969957,
+      "s_calc": 1501.69,
+      "pull": 0.193546,
       "absolute_miss": 291.009,
       "r": 3.88012
     },
@@ -407,8 +407,8 @@
         "two_electron_mqdt",
         "stored_catalog"
       ],
-      "s_calc": 2999.29,
-      "pull": 941.6,
+      "s_calc": 1501.69,
+      "pull": 1880.63,
       "absolute_miss": 2824130.0,
       "r": 1412070.0
     },
@@ -528,8 +528,8 @@
       "method": [
         "two_electron_mqdt"
       ],
-      "s_calc": 154.138,
-      "pull": 0.112549,
+      "s_calc": 120.859,
+      "pull": 0.143352,
       "absolute_miss": 17.3846,
       "r": 1.73846
     },
@@ -548,8 +548,8 @@
       "method": [
         "two_electron_mqdt"
       ],
-      "s_calc": 163.095,
-      "pull": -0.66123,
+      "s_calc": 128.91,
+      "pull": -0.835637,
       "absolute_miss": 108.046,
       "r": 10.8046
     },
@@ -568,8 +568,8 @@
       "method": [
         "two_electron_mqdt"
       ],
-      "s_calc": 156.305,
-      "pull": -0.730014,
+      "s_calc": 122.807,
+      "pull": -0.927971,
       "absolute_miss": 114.338,
       "r": 11.4338
     },
@@ -608,8 +608,8 @@
       "method": [
         "two_electron_mqdt"
       ],
-      "s_calc": 142.041,
-      "pull": 0.101835,
+      "s_calc": 109.988,
+      "pull": 0.131296,
       "absolute_miss": 14.5005,
       "r": 1.45005
     },
@@ -668,8 +668,8 @@
       "method": [
         "two_electron_mqdt"
       ],
-      "s_calc": 122.662,
-      "pull": -0.0508134,
+      "s_calc": 92.5821,
+      "pull": -0.0671552,
       "absolute_miss": 6.25353,
       "r": 0.625353
     },
@@ -748,8 +748,8 @@
       "method": [
         "two_electron_mqdt"
       ],
-      "s_calc": 120.652,
-      "pull": -0.216061,
+      "s_calc": 90.7779,
+      "pull": -0.286416,
       "absolute_miss": 26.1576,
       "r": 2.61576
     },
@@ -784,7 +784,7 @@
       "status": "fail",
       "reference": 412.0,
       "s_ref": 10.0,
-      "calc": 319.4330446700887,
+      "calc": 319.4330446700872,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -828,7 +828,7 @@
       "status": "fail",
       "reference": 21.28,
       "s_ref": 0.04,
-      "calc": 21.76149454986451,
+      "calc": 21.761494549864494,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -868,7 +868,7 @@
       "status": "pass",
       "reference": 13.89,
       "s_ref": 0.21,
-      "calc": 14.171843317193177,
+      "calc": 14.171843317193185,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -1030,7 +1030,7 @@
       "status": "info",
       "reference": 1.95,
       "s_ref": 0.1,
-      "calc": 2.5590918825589437,
+      "calc": 2.5590918825589584,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -1052,7 +1052,7 @@
       "status": "info",
       "reference": 418.0,
       "s_ref": 9.0,
-      "calc": 571.4546175152818,
+      "calc": 571.4546175152817,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -1074,7 +1074,7 @@
       "status": "fail",
       "reference": 2.37,
       "s_ref": 0.01,
-      "calc": 3.1305465000742263,
+      "calc": 3.13054650007424,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -1140,7 +1140,7 @@
       "status": "info",
       "reference": 66.0,
       "s_ref": 6.0,
-      "calc": 100.66793719368404,
+      "calc": 100.6679371936842,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -1162,7 +1162,7 @@
       "status": "info",
       "reference": 2.4,
       "s_ref": 0.2,
-      "calc": 2.430279899107591,
+      "calc": 2.4302798991075854,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -2140,7 +2140,7 @@
       "status": "pass",
       "reference": 2.7,
       "s_ref": 0.2,
-      "calc": 2.408094067523824,
+      "calc": 2.4080940675238223,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -2249,7 +2249,7 @@
       "status": "pass",
       "reference": 4.2,
       "s_ref": 0.4,
-      "calc": 3.824829755538776,
+      "calc": 3.824829755538774,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -5781,7 +5781,7 @@
       "status": "info",
       "reference": 0.82,
       "s_ref": 0.04,
-      "calc": 0.8174585116363124,
+      "calc": 0.8174585116363133,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -5891,7 +5891,7 @@
       "status": "info",
       "reference": 1.31,
       "s_ref": 0.22,
-      "calc": 1.2559162073423042,
+      "calc": 1.2559162073423074,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -5913,7 +5913,7 @@
       "status": "info",
       "reference": 0.1161,
       "s_ref": 0.001,
-      "calc": 0.11655421009482705,
+      "calc": 0.11655421009482711,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -5935,7 +5935,7 @@
       "status": "info",
       "reference": 80.4,
       "s_ref": 5.6,
-      "calc": 81.74585116363124,
+      "calc": 81.74585116363133,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -5957,7 +5957,7 @@
       "status": "info",
       "reference": 0.3405,
       "s_ref": 0.0024,
-      "calc": 0.3412713181801004,
+      "calc": 0.34127131818010037,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -5979,7 +5979,7 @@
       "status": "info",
       "reference": 19.6,
       "s_ref": 5.6,
-      "calc": 18.254148836368746,
+      "calc": 18.25414883636866,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -6726,8 +6726,8 @@
       "method": [
         "two_electron_mqdt"
       ],
-      "s_calc": 127.975,
-      "pull": 0.00419889,
+      "s_calc": 95.7219,
+      "pull": 0.00561356,
       "absolute_miss": 0.53737,
       "r": 0.53737,
       "e1_source": "coulomb"
@@ -6765,8 +6765,8 @@
       "method": [
         "two_electron_mqdt"
       ],
-      "s_calc": 127.975,
-      "pull": 0.00612831,
+      "s_calc": 93.7699,
+      "pull": 0.00836356,
       "absolute_miss": 0.784294,
       "r": 0.784294,
       "e1_source": "coulomb"
@@ -6804,8 +6804,8 @@
       "method": [
         "two_electron_mqdt"
       ],
-      "s_calc": 127.975,
-      "pull": 0.00592957,
+      "s_calc": 92.635,
+      "pull": 0.00819146,
       "absolute_miss": 0.75886,
       "r": 0.75886,
       "e1_source": "coulomb"
@@ -6843,8 +6843,8 @@
       "method": [
         "two_electron_mqdt"
       ],
-      "s_calc": 127.975,
-      "pull": 0.00705929,
+      "s_calc": 92.1266,
+      "pull": 0.00980593,
       "absolute_miss": 0.90344,
       "r": 0.90344,
       "e1_source": "coulomb"

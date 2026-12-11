@@ -1,0 +1,329 @@
+//! Neutral excitation energies and one-body tensor response in a radial CCSD basis.
+
+use super::{dipole, hbar::RadialHBar, lambda, sector_2p2h::Sector, solver};
+use crate::dcb::all_order::{CcsdCore, CoulombSpace};
+use anyhow::{ensure, Result};
+use std::sync::Arc;
+
+mod electric;
+mod tensor;
+pub use electric::{EeElectric, EeMagicWavelength, EeStatePolarizability};
+pub use tensor::EeTensor;
+
+/// An excitation energy and its unit-norm right eigenvector.
+#[derive(Debug, Clone)]
+pub struct EeRightRoot {
+    pub omega: f64,
+    pub right: Vec<f64>,
+    pub singles_weight: f64,
+    sector: (usize, u8),
+    basis_key: u64,
+}
+
+/// An eigenstate in the orthonormal coupled excitation basis, with unit
+/// right norm and left normalization LᵀR=1.
+#[derive(Debug, Clone)]
+pub struct EeRoot {
+    pub state: EeRightRoot,
+    pub left: Vec<f64>,
+}
+
+impl std::ops::Deref for EeRoot {
+    type Target = EeRightRoot;
+    fn deref(&self) -> &Self::Target {
+        &self.state
+    }
+}
+
+/// Connected CCSD Jacobian for one angular momentum and parity.
+#[derive(Clone)]
+pub struct EeSector<'a> {
+    pub(super) inner: Arc<Sector<'a>>,
+    symmetry: (usize, u8),
+    key: u64,
+}
+
+impl<'a> EeSector<'a> {
+    pub fn new(cs: &'a CoulombSpace, core: &'a CcsdCore, j: usize, parity: u8) -> Result<Self> {
+        Ok(Self::from_inner(Sector::new(cs, core, j, parity)?))
+    }
+
+    fn from_inner(inner: Sector<'a>) -> Self {
+        let symmetry = (inner.basis.k, inner.basis.parity);
+        let key = inner.hbar.key;
+        Self { inner: Arc::new(inner), symmetry, key }
+    }
+
+    pub fn with_symmetry(&self, j: usize, parity: u8) -> Result<Self> {
+        Ok(Self {
+            inner: Arc::new(self.inner.with_symmetry(j, parity)?),
+            symmetry: (j, parity),
+            key: self.key,
+        })
+    }
+
+    fn check_root(&self, root: &EeRoot) -> Result<()> {
+        ensure!(
+            root.sector == self.symmetry
+                && root.basis_key == self.key
+                && root.left.len() == self.dimension()
+                && root.right.len() == self.dimension(),
+            "root belongs to a different sector or reference"
+        );
+        Ok(())
+    }
+
+    pub fn dimension(&self) -> usize {
+        self.inner.basis.diagonal.len()
+    }
+
+    pub fn apply(&self, x: &[f64], transpose: bool) -> Vec<f64> {
+        if transpose {
+            self.inner.apply_transpose(x)
+        } else {
+            self.inner.apply(x)
+        }
+    }
+
+    /// Radial (hole, particle, squared amplitude) decomposition of R₁.
+    pub fn single_weights(&self, root: &EeRightRoot) -> Vec<(usize, usize, f64)> {
+        assert!(
+            self.symmetry == root.sector && self.key == root.basis_key,
+            "root belongs to another EE sector"
+        );
+        self.inner.basis.singles.iter().zip(&root.right).map(|(s, &v)| (s.i, s.a, v * v)).collect()
+    }
+
+    /// Compute energies and right eigenvectors when only the spectrum or
+    /// excitation character is required.
+    pub fn solve_right(&self, nroots: usize, tol: f64) -> Result<Vec<EeRightRoot>> {
+        let block = self.inner.singles_block();
+        let mut guesses = Vec::new();
+        if nroots < self.dimension() && block.ncols() > 0 {
+            let (_, eigenvectors) = crate::linalg::symmetric_eigen(block);
+            for root in 0..nroots.min(block.nrows()) {
+                let mut v = vec![0.; self.dimension()];
+                for i in 0..block.nrows() {
+                    v[i] = eigenvectors[(i, root)];
+                }
+                guesses.push(v);
+            }
+        }
+        let seeds: Vec<_> = guesses.iter().map(Vec::as_slice).collect();
+        let roots = solver::davidson(&self.inner.basis.diagonal, nroots, tol, &seeds, |x| {
+            self.apply(x, false)
+        })?;
+        Ok(roots
+            .into_iter()
+            .map(|r| {
+                let mut right = r.vector;
+                let norm = solver::dot(&right, &right).sqrt();
+                right.iter_mut().for_each(|v| *v /= norm);
+                let singles = &right[..self.inner.basis.singles.len()];
+                EeRightRoot {
+                    omega: r.omega,
+                    singles_weight: solver::dot(singles, singles),
+                    right,
+                    sector: self.symmetry,
+                    basis_key: self.key,
+                }
+            })
+            .collect())
+    }
+
+    /// Find the lowest real Ritz roots using matrix-free right and transpose actions.
+    pub fn solve(&self, nroots: usize, tol: f64) -> Result<Vec<EeRoot>> {
+        let right = self.solve_right(nroots, tol)?;
+        // Quasi-Hermiticity makes converged right vectors useful guesses for the
+        // adjoint solve. The independent transpose residual controls convergence.
+        let guesses: Vec<_> = right.iter().map(|r| r.right.as_slice()).collect();
+        let left = solver::davidson(&self.inner.basis.diagonal, nroots, tol, &guesses, |x| {
+            self.apply(x, true)
+        })?;
+        for (r, l) in right.iter().zip(&left) {
+            ensure!(
+                (r.omega - l.omega).abs() <= 20.0 * tol.max(1e-14) * (1.0 + r.omega.abs()),
+                "unmatched left EE root at {} Ha",
+                r.omega
+            );
+        }
+        // The inverse overlap biorthogonalizes the whole invariant subspace,
+        // including degenerate roots whose individual left/right overlap is zero.
+        let overlap = colmat::Mat::from_fn(nroots, nroots, |i, j| {
+            solver::dot(&left[i].vector, &right[j].right)
+        });
+        let inverse = crate::linalg::LuFactor::new(&overlap)
+            .try_inverse()
+            .ok_or_else(|| anyhow::anyhow!("defective EE eigenspace"))?;
+        let mut roots = Vec::with_capacity(nroots);
+        for (i, state) in right.into_iter().enumerate() {
+            let mut vector = vec![0.; self.dimension()];
+            let mut residual = vec![0.; self.dimension()];
+            for (j, l) in left.iter().enumerate() {
+                let weight = inverse[(i, j)];
+                for (u, &v) in vector.iter_mut().zip(&l.vector) {
+                    *u += weight * v;
+                }
+                for ((u, &av), &v) in residual.iter_mut().zip(&l.image).zip(&l.vector) {
+                    *u += weight * (av - state.omega * v);
+                }
+            }
+            let norm = solver::dot(&vector, &vector).sqrt();
+            let err = solver::dot(&residual, &residual).sqrt() / norm;
+            ensure!(
+                err <= (4.0 * tol).max(50.0 * f64::EPSILON * (1.0 + state.omega.abs())),
+                "biorthogonal transpose residual {err:e} at {} Ha",
+                state.omega
+            );
+            roots.push(EeRoot { state, left: vector });
+        }
+        Ok(roots)
+    }
+}
+
+/// Two polarizabilities (a₀³) obtained from the same odd-parity response.
+#[derive(Clone, Copy, Debug)]
+pub struct EePolarizabilities {
+    /// Biorthogonal EOM sum over states, evaluated through the resolvent.
+    pub eom: f64,
+    /// Stationary CCSD energy curvature, −d²E/dF², at fixed orbitals.
+    pub ccsd: f64,
+}
+
+/// Ground-to-excited one-body tensor vertices and E1 polarizability.
+pub struct EeResponse<'a> {
+    pub(super) odd: EeSector<'a>,
+    pub(super) even: EeSector<'a>,
+    pub(super) lambda: Vec<f64>,
+    drive: Vec<f64>,
+    deexc: Vec<f64>,
+}
+
+impl<'a> EeResponse<'a> {
+    pub fn new(cs: &'a CoulombSpace, core: &'a CcsdCore) -> Result<Self> {
+        Self::from_dipole_sector(EeSector::new(cs, core, 1, 1)?)
+    }
+
+    pub(super) fn from_hbar(hbar: Arc<RadialHBar<'a>>) -> Result<Self> {
+        Self::from_dipole_sector(EeSector::from_inner(Sector::build(hbar, 1, 1)))
+    }
+
+    pub(super) fn from_dipole_sector(odd: EeSector<'a>) -> Result<Self> {
+        ensure!(odd.symmetry == (1, 1), "electric response requires J=1 and odd parity");
+        let z = dipole::dressed(odd.inner.space(), odd.inner.core(), &odd.inner.space().z_e1);
+        Self::with_dressed(odd, &z)
+    }
+
+    /// Ground vertices for a reduced one-body matrix of the sector's rank and parity.
+    pub fn for_operator(sector: &EeSector<'a>, reduced: &[f64]) -> Result<Self> {
+        let (rank, parity) = sector.symmetry;
+        let cs = sector.inner.space();
+        tensor::validate(cs, rank, parity, reduced)?;
+        let z = dipole::dressed(cs, sector.inner.core(), reduced);
+        Self::with_dressed(sector.clone(), &z)
+    }
+
+    fn with_dressed(odd: EeSector<'a>, z: &colmat::Mat<f64>) -> Result<Self> {
+        let even = odd.with_symmetry(0, 0)?;
+        let lambda = lambda::ground(&even.inner)?;
+        let (drive, deexc) = dipole::vectors_with(&even.inner, &odd.inner, &lambda, z);
+        Ok(Self { odd, even, lambda, drive, deexc })
+    }
+
+    /// The excited sector used to construct both ground-state vertices.
+    pub fn dipole_sector(&self) -> &EeSector<'a> {
+        &self.odd
+    }
+
+    /// Signed magnetic-component vertices (〈L₀|Ō₀|Rₖ〉, 〈Lₖ|Ō₀|0〉)
+    /// at M = 0 and q = 0 in the phases and normalization of `root`.
+    pub fn magnetic_transition_vertices(&self, root: &EeRoot) -> Result<(f64, f64)> {
+        self.odd.check_root(root)?;
+        Ok((solver::dot(&self.deexc, &root.right), solver::dot(&root.left, &self.drive)))
+    }
+    /// Signed reduced vertices (〈L₀‖Ō‖Rₖ〉, 〈Lₖ‖Ō‖0〉).
+    pub fn reduced_transition_vertices(&self, root: &EeRoot) -> Result<(f64, f64)> {
+        let (left, right) = self.magnetic_transition_vertices(root)?;
+        let rank = self.odd.symmetry.0 as f64;
+        let scale = super::tensor::hat(rank);
+        Ok((super::tensor::phase(rank) * scale * left, scale * right))
+    }
+
+    /// Geometric mean of the magnitudes of the two reduced vertices.
+    pub fn transition(&self, root: &EeRoot) -> Result<f64> {
+        let (left, right) = self.reduced_transition_vertices(root)?;
+        Ok(left.abs().sqrt() * right.abs().sqrt())
+    }
+    pub(super) fn amplitudes(&self, shift: f64) -> Result<Vec<f64>> {
+        ensure!(self.odd.symmetry == (1, 1), "polarizability requires a rank-1 odd tensor");
+        ensure!(shift.is_finite(), "nonfinite response frequency");
+        let diagonal: Vec<_> = self.odd.inner.basis.diagonal.iter().map(|&d| d - shift).collect();
+        solver::linear(&diagonal, &self.drive, 1e-14, |x| {
+            let mut y = self.odd.apply(x, false);
+            for (out, &v) in y.iter_mut().zip(x) {
+                *out -= shift * v;
+            }
+            y
+        })
+    }
+    /// EOM sum-over-states polarizability (a₀³), using the full SD resolvent.
+    pub fn eom_polarizability(&self) -> Result<f64> {
+        self.dynamic_eom_polarizability(0.0)
+    }
+    /// Dynamic EOM sum-over-states polarizability (a₀³) at real frequency in Hartree,
+    /// without evaluating the stationary CCSD curvature correction.
+    pub fn dynamic_eom_polarizability(&self, omega: f64) -> Result<f64> {
+        let plus = self.amplitudes(omega)?;
+        if omega == 0.0 {
+            return Ok(2.0 * solver::dot(&self.deexc, &plus));
+        }
+        let minus = self.amplitudes(-omega)?;
+        Ok(solver::dot(&self.deexc, &plus) + solver::dot(&self.deexc, &minus))
+    }
+    /// Analytic −d²E_CCSD/dF² for H(F)=H−F D₀ at fixed orbitals.
+    pub fn static_polarizability(&self) -> Result<f64> {
+        Ok(self.polarizabilities()?.ccsd)
+    }
+
+    /// Stationary CCSD dynamic polarizability in a₀³ at real frequency in Hartree.
+    pub fn dynamic_polarizability(&self, omega: f64) -> Result<f64> {
+        Ok(self.dynamic_polarizabilities(omega)?.ccsd)
+    }
+
+    /// EOM pole sum and stationary CCSD response at real frequency in Hartree.
+    pub fn dynamic_polarizabilities(&self, omega: f64) -> Result<EePolarizabilities> {
+        let plus = self.amplitudes(omega)?;
+        if omega == 0.0 {
+            return self.responses_from_amplitudes(&plus, &plus);
+        }
+        let minus = self.amplitudes(-omega)?;
+        self.responses_from_amplitudes(&plus, &minus)
+    }
+
+    /// Closed-core response from the two positive-resolvent solutions
+    /// (A ∓ ω)⁻¹ D. The attachment response reuses both solutions.
+    pub(super) fn polarizability_from_amplitudes(
+        &self,
+        plus: &[f64],
+        minus: &[f64],
+    ) -> Result<f64> {
+        Ok(self.responses_from_amplitudes(plus, minus)?.ccsd)
+    }
+
+    fn responses_from_amplitudes(&self, plus: &[f64], minus: &[f64]) -> Result<EePolarizabilities> {
+        let poles = solver::dot(&self.deexc, plus) + solver::dot(&self.deexc, minus);
+        let correction = super::curvature::correction(
+            &self.even.inner,
+            &self.odd.inner,
+            &self.lambda,
+            plus,
+            minus,
+        )?;
+        Ok(EePolarizabilities { eom: poles, ccsd: poles - correction })
+    }
+
+    /// Compute the EOM pole sum and the analytic CCSD energy curvature with one linear solve.
+    pub fn polarizabilities(&self) -> Result<EePolarizabilities> {
+        self.dynamic_polarizabilities(0.0)
+    }
+}

@@ -19,7 +19,7 @@ use crate::dcb::bspline::{BSplineGrid, DkbChannelBasis};
 use crate::dcb::nucleus::{gauss_legendre_nodes_weights, NuclearModel};
 
 /// Version of the Flambaum-Ginges electric self-energy fit parameters.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 pub enum QedModel {
     /// Original Flambaum & Ginges, PRA 72, 052115 (2005).
     FlambaumGinges2005,
@@ -29,7 +29,7 @@ pub enum QedModel {
 }
 
 /// Switches selecting individual QED radiative potential components.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize)]
 pub struct QedConfig {
     pub model: QedModel,
     pub uehling: bool,

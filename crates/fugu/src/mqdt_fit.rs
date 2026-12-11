@@ -1989,8 +1989,7 @@ pub fn build_builtin_mqdt_fit_input(data: &AtomData, series: &str) -> Result<Mqd
         })?;
         let mut train = Vec::new();
         let mut query = Vec::new();
-        let (n_lo, n_hi) =
-            if data.atomic_number() == 70 { (20usize, 50usize) } else { (10usize, 36usize) };
+        let (n_lo, n_hi) = cd.fit_n_range.map(|[a, b]| (a, b)).unwrap_or((10usize, 36usize));
         for n in n_lo..=n_hi {
             for s in [0usize, 1usize] {
                 if let Ok(lv) = atom.level(n, 2, s, 2.0) {

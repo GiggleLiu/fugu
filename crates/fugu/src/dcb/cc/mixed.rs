@@ -1,0 +1,292 @@
+//! Rectangular EE Jacobian blocks in a pair-coupled basis.
+//!
+//! Given a one-body tensor R, its two-particle matrix element between
+//! (ab)P and (ij)H follows from one 6j and a Kronecker delta on the
+//! spectator. Holding (ij)H fixed gives W(VV,OV) R(OV,HH). Holding
+//! (ab)P fixed gives −R(VV,OV) W(OV,HH). The reverse blocks use the
+//! de-excitation vertices and the same reduced spectator maps.
+
+#[cfg(test)]
+mod tests;
+mod vertices;
+
+use super::basis::{Basis, Single};
+use super::hbar::RadialHBar;
+use super::tensor::{lift, pair_norm, phase};
+use super::traces::TracePlan;
+use crate::dcb::all_order::CoulombSpace;
+use crate::linalg::{matmul, matmul_tr_a, matmul_tr_a_add};
+use colmat::Mat;
+#[cfg(not(target_arch = "wasm32"))]
+use rayon::prelude::*;
+use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
+pub(super) use vertices::Vertices;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+struct Pair(usize, usize);
+
+impl Pair {
+    fn norm(self) -> f64 {
+        pair_norm(self.0, self.1)
+    }
+    fn orderings(self, cs: &CoulombSpace, j: usize) -> [(Pair, f64); 2] {
+        let swap = -phase(cs.orbs[self.0].j + cs.orbs[self.1].j - j as f64);
+        [(self, 1.), (Pair(self.1, self.0), swap)]
+    }
+}
+
+struct Panel {
+    doubles: Vec<(usize, usize)>,
+    singles: Vec<(usize, usize, f64)>,
+}
+
+struct Group {
+    particle_pair: bool,
+    channel: usize,
+    panels: Vec<Panel>,
+}
+
+type PairDelta = (Vec<(usize, f64)>, Vec<(usize, f64)>);
+
+struct SingleTrace {
+    pairs: Vec<(usize, usize)>,
+    kernel: Mat<f64>,
+}
+
+pub(super) struct Mixed<'a> {
+    v: Arc<Vertices<'a>>,
+    groups: Vec<Group>,
+    particle_trace: SingleTrace,
+    hole_trace: SingleTrace,
+    n_singles: usize,
+}
+
+impl<'a> Mixed<'a> {
+    pub(super) fn new(hbar: &RadialHBar<'a>, basis: &Basis) -> Self {
+        let v = hbar.mixed.clone();
+        let cs = hbar.cs;
+        let single_ids: HashMap<_, _> =
+            basis.singles.iter().copied().enumerate().map(|(z, s)| (s, z)).collect();
+        let channel = |p: Pair, j: usize| 2 * j + (cs.orbs[p.0].l + cs.orbs[p.1].l) % 2;
+        let pair_ids: Vec<_> = v
+            .channels
+            .iter()
+            .map(|ch| {
+                let lookup = |pairs: &[Pair]| -> HashMap<Pair, usize> {
+                    pairs.iter().copied().enumerate().map(|(z, p)| (p, z)).collect()
+                };
+                [lookup(&ch.hh), lookup(&ch.vv)]
+            })
+            .collect();
+        let mut plan = BTreeMap::<_, BTreeMap<_, Vec<(usize, usize)>>>::new();
+        for (d, row) in basis.doubles.iter().enumerate() {
+            let hh = Pair(row.i, row.j);
+            let vv = Pair(row.a, row.b);
+            for (pp, pair, rank, fixed, fixed_rank) in
+                [(true, vv, row.jp, hh, row.jh), (false, hh, row.jh, vv, row.jp)]
+            {
+                let c = channel(pair, rank);
+                let double_pair_id = pair_ids[c][usize::from(pp)][&pair];
+                plan.entry((pp, c))
+                    .or_default()
+                    .entry((fixed, fixed_rank))
+                    .or_default()
+                    .push((double_pair_id, d));
+            }
+        }
+        let k = basis.k;
+        let mut angular = HashMap::new();
+        let groups = plan
+            .into_iter()
+            .map(|((pp, c), parts)| {
+                let ch = &v.channels[c];
+                let panels = parts
+                    .into_iter()
+                    .map(|((fixed, j), mut doubles)| {
+                        doubles.sort_unstable_by_key(|&(row, _)| row);
+                        let mut singles = Vec::new();
+                        for (s, &mixed) in ch.ov.iter().enumerate() {
+                            // The hole-spectator operator is +W R. The particle-
+                            // spectator contribution is −R W in the EE commutator.
+                            let (out, input, p, h, sign) = if pp {
+                                (mixed, fixed, c / 2, j, 1.)
+                            } else {
+                                (fixed, mixed, j, c / 2, -1.)
+                            };
+                            for (Pair(a, u), wa) in out.orderings(cs, p) {
+                                for (Pair(i, t), wi) in input.orderings(cs, h) {
+                                    if u != t {
+                                        continue;
+                                    }
+                                    let Some(&col) = single_ids.get(&Single { i, a }) else {
+                                        continue;
+                                    };
+                                    let [ja, ju, ji] = [a, u, i].map(|x| cs.orbs[x].j);
+                                    let key = ([ja, ju, ji].map(|x| (2. * x) as usize), p, h);
+                                    let w = *angular.entry(key).or_insert_with(|| {
+                                        lift(ja, ji, ju, p as f64, h as f64, k as f64)
+                                    });
+                                    if w != 0. {
+                                        singles.push((
+                                            s,
+                                            col,
+                                            sign * out.norm() * input.norm() * wa * wi * w,
+                                        ));
+                                    }
+                                }
+                            }
+                        }
+                        Panel { doubles, singles }
+                    })
+                    .collect();
+                Group { particle_pair: pp, channel: c, panels }
+            })
+            .collect();
+        let build_trace = |particles: bool| -> SingleTrace {
+            let ids = if particles { &cs.virt_indices } else { &cs.core_indices };
+            let rank = k as f64;
+            let pairs_full: Vec<_> = ids
+                .iter()
+                .enumerate()
+                .flat_map(|(a, &p)| {
+                    ids.iter().enumerate().filter_map(move |(b, &q)| {
+                        let (op, oq) = (&cs.orbs[p], &cs.orbs[q]);
+                        ((op.l + oq.l) % 2 == usize::from(basis.parity)
+                            && (op.j - oq.j).abs() <= rank
+                            && rank <= op.j + oq.j)
+                            .then_some((a, b, p, q))
+                    })
+                })
+                .collect();
+            let rows: Vec<_> = pairs_full
+                .iter()
+                .map(|&(_, _, a, e)| if particles { Pair(a, e) } else { Pair(e, a) })
+                .collect();
+            let cols: Vec<_> = basis.singles.iter().map(|s| Pair(s.a, s.i)).collect();
+            let mut kernel = v.ph_matrix(k, &rows, &cols);
+            if !particles {
+                for (r, &(_, _, a, e)) in pairs_full.iter().enumerate() {
+                    let sign = -phase(1. + cs.orbs[a].j + cs.orbs[e].j + rank);
+                    for s in 0..cols.len() {
+                        kernel[(r, s)] *= sign;
+                    }
+                }
+            }
+            let pairs = pairs_full.into_iter().map(|(a, b, _, _)| (a, b)).collect();
+            SingleTrace { pairs, kernel }
+        };
+        let particle_trace = build_trace(true);
+        let hole_trace = build_trace(false);
+        Self { v, groups, particle_trace, hole_trace, n_singles: basis.singles.len() }
+    }
+
+    pub(super) fn apply(&self, traces: &TracePlan, x: &[f64], y: &mut [f64], transpose: bool) {
+        let ns = self.n_singles;
+        let (xs, xd) = x.split_at(ns);
+        let (ys, yd) = y.split_at_mut(ns);
+        #[cfg(not(target_arch = "wasm32"))]
+        let partials: Vec<_> = self
+            .groups
+            .par_iter()
+            .map(|group| self.pair_action_delta(group, xs, xd, transpose))
+            .collect();
+        #[cfg(target_arch = "wasm32")]
+        let partials: Vec<_> = self
+            .groups
+            .iter()
+            .map(|group| self.pair_action_delta(group, xs, xd, transpose))
+            .collect();
+        for (s_delta, d_delta) in partials {
+            for (i, v) in s_delta {
+                ys[i] += v;
+            }
+            for (d, v) in d_delta {
+                yd[d] += v;
+            }
+        }
+        let (mut zp, mut zh) = if transpose {
+            traces.one_body_adjoint(xd)
+        } else {
+            let cs = self.v.cs;
+            (
+                Mat::zeros(cs.virt_indices.len(), cs.virt_indices.len()),
+                Mat::zeros(cs.core_indices.len(), cs.core_indices.len()),
+            )
+        };
+        self.apply_single_trace(&self.particle_trace, &mut zp, xs, ys, transpose);
+        self.apply_single_trace(&self.hole_trace, &mut zh, xs, ys, transpose);
+        if !transpose {
+            traces.add_from_one_body(&zp, &zh, yd);
+        }
+    }
+
+    fn pair_action_delta(&self, g: &Group, xs: &[f64], xd: &[f64], tr: bool) -> PairDelta {
+        let ch = &self.v.channels[g.channel];
+        let (ds, sd) =
+            if g.particle_pair { (&ch.vv_ov, &ch.ov_vv) } else { (&ch.ov_hh_tr, &ch.hh_ov) };
+        let (right, left) = if tr { (sd, ds) } else { (ds, sd) };
+        let rows = right.nrows();
+        let columns = if g.particle_pair { g.panels.len().max(1) } else { 64 };
+        let mut s_out = Vec::new();
+        let mut d_out = Vec::new();
+        for panels in g.panels.chunks(columns) {
+            let n = panels.len();
+            let mut sr = Mat::zeros(ch.ov.len(), n);
+            for (col, p) in panels.iter().enumerate() {
+                for &(row, s, w) in &p.singles {
+                    sr[(row, col)] += w * xs[s];
+                }
+            }
+            let dl = matmul(right, &sr);
+            let mut dr = Mat::zeros(rows, n);
+            for (col, p) in panels.iter().enumerate() {
+                for &(row, d) in &p.doubles {
+                    dr[(row, col)] = xd[d];
+                    let val = dl[(row, col)];
+                    if val != 0.0 {
+                        d_out.push((d, val));
+                    }
+                }
+            }
+            let mut sl = Mat::zeros(ch.ov.len(), n);
+            matmul_tr_a_add(&mut sl, 1., left, &dr);
+            for (col, p) in panels.iter().enumerate() {
+                for &(row, s, w) in &p.singles {
+                    let val = w * sl[(row, col)];
+                    if val != 0.0 {
+                        s_out.push((s, val));
+                    }
+                }
+            }
+        }
+        (s_out, d_out)
+    }
+
+    fn apply_single_trace(
+        &self,
+        trace: &SingleTrace,
+        z: &mut Mat<f64>,
+        xs: &[f64],
+        ys: &mut [f64],
+        tr: bool,
+    ) {
+        if trace.pairs.is_empty() || xs.is_empty() {
+            return;
+        }
+        if tr {
+            let one =
+                Mat::from_fn(trace.pairs.len(), 1, |r, _| z[(trace.pairs[r].0, trace.pairs[r].1)]);
+            let projected = matmul_tr_a(&trace.kernel, &one);
+            for (s, v) in ys.iter_mut().enumerate() {
+                *v += projected[(s, 0)];
+            }
+        } else {
+            let one = Mat::from_fn(xs.len(), 1, |s, _| xs[s]);
+            let projected = matmul(&trace.kernel, &one);
+            for (r, &(a, b)) in trace.pairs.iter().enumerate() {
+                z[(a, b)] += projected[(r, 0)];
+            }
+        }
+    }
+}
