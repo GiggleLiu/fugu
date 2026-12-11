@@ -1,11 +1,38 @@
 //! Bare four-component electromagnetic multipoles in the length and static-field limits.
 
 use crate::angular::ck_j;
-use crate::constants::ALPHA_FS;
+use crate::constants::{ALPHA_FS, TIME_AU_S};
 use crate::dcb::all_order::{ActiveOrb, CoulombSpace};
 use crate::dcb::bspline::DiracSpinor;
 use crate::dcb::dirac_fock::DiracFockAtom;
 use crate::dcb::hyperfine::m1_angular;
+
+/// Spontaneous E1 decay rate in s⁻¹ for a photon energy in Hartree.
+pub fn einstein_a_e1_s_inv(omega_au: f64, j_upper: f64, reduced_e1_ea0: f64) -> f64 {
+    if omega_au <= 0.0 {
+        return 0.0;
+    }
+    (4.0 / 3.0) * ALPHA_FS.powi(3) * omega_au.powi(3) * reduced_e1_ea0.powi(2)
+        / ((2.0 * j_upper + 1.0) * TIME_AU_S)
+}
+
+/// Spontaneous E2 decay rate in s⁻¹ for a photon energy in Hartree.
+pub fn einstein_a_e2_s_inv(omega_au: f64, j_upper: f64, reduced_e2_ea02: f64) -> f64 {
+    if omega_au <= 0.0 {
+        return 0.0;
+    }
+    (1.0 / 15.0) * ALPHA_FS.powi(5) * omega_au.powi(5) * reduced_e2_ea02.powi(2)
+        / ((2.0 * j_upper + 1.0) * TIME_AU_S)
+}
+
+/// Spontaneous M1 decay rate in s⁻¹ for a photon energy in Hartree.
+pub fn einstein_a_m1_s_inv(omega_au: f64, j_upper: f64, reduced_m1_mu_b: f64) -> f64 {
+    if omega_au <= 0.0 {
+        return 0.0;
+    }
+    (1.0 / 3.0) * ALPHA_FS.powi(5) * omega_au.powi(3) * reduced_m1_mu_b.powi(2)
+        / ((2.0 * j_upper + 1.0) * TIME_AU_S)
+}
 
 /// Reduced length-form E1 tensor in units of `e a0`.
 pub fn reduced_e1(df: &DiracFockAtom, a: &DiracSpinor, b: &DiracSpinor) -> f64 {
@@ -208,5 +235,36 @@ mod tests {
                 assert!((m1_matrix[entry] - reduced_magnetic_dipole(&df, da, db)).abs() < 1e-14);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod radiative_rates {
+    use super::*;
+    use crate::constants::HA_TO_CM;
+
+    #[test]
+    fn rates_match_nist_wavelength_prefactors() {
+        let wavelength_angstrom: f64 = 5000.0;
+        let omega = 1e8 / (wavelength_angstrom * HA_TO_CM);
+        let j = 1.5;
+        for (rate, expected) in [
+            (einstein_a_e1_s_inv(omega, j, -1.0), 2.02613e18 / wavelength_angstrom.powi(3)),
+            (einstein_a_e2_s_inv(omega, j, -1.0), 1.11995e18 / wavelength_angstrom.powi(5)),
+            (einstein_a_m1_s_inv(omega, j, -1.0), 2.69735e13 / wavelength_angstrom.powi(3)),
+        ] {
+            assert!((rate * (2.0 * j + 1.0) / expected - 1.0).abs() < 1e-4);
+        }
+        assert_eq!(einstein_a_e1_s_inv(0.0, j, 1.0), 0.0);
+        assert_eq!(einstein_a_e2_s_inv(-omega, j, 1.0), 0.0);
+        assert_eq!(einstein_a_m1_s_inv(-omega, j, 1.0), 0.0);
+    }
+
+    #[test]
+    fn hydrogen_2p_lifetime() {
+        // Nonrelativistic 1s–2p radial integral times the J=3/2 angular factor.
+        let reduced = (256.0 / (81.0 * 6.0_f64.sqrt())) * (4.0_f64 / 3.0).sqrt();
+        let lifetime_ns = 1e9 / einstein_a_e1_s_inv(0.375, 1.5, reduced);
+        assert!((lifetime_ns - 1.595).abs() < 0.001);
     }
 }

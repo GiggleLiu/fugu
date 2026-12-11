@@ -785,3 +785,59 @@ fn radial_ee_polarizability_point() -> Result<()> {
     p.record("ee_electric_done", json!({"species":species}));
     Ok(())
 }
+
+/// One uniform CC property calculation for a controlled radial/angular ladder.
+#[test]
+#[ignore = "run one isotope and basis per invocation"]
+fn radial_cc_convergence_point() -> Result<()> {
+    use super::{compute_cc_properties, CcConfig, NuclearMoments};
+    use crate::dcb::hyperfine::benchmarks::ISOTOPES;
+
+    let species = std::env::var("FUGU_CC_SPECIES").unwrap_or_else(|_| "23Na".into());
+    let (z, mass, ion_charge, nuclear_moments) = match species.as_str() {
+        "87Sr" => {
+            (38, 87, 0, Some(NuclearMoments { spin_i: 4.5, mu_nm: -1.093603, q_barn: Some(0.305) }))
+        }
+        "88Sr" => (38, 88, 0, None),
+        "174Yb" => (70, 174, 0, None),
+        "23Na" | "43Ca+" | "87Sr+" => {
+            let isotope =
+                ISOTOPES.iter().find(|i| i.species == species).context("missing isotope")?;
+            let q_barn = match species.as_str() {
+                "23Na" => 0.104,
+                "43Ca+" => -0.0408,
+                _ => 0.305,
+            };
+            (
+                isotope.z,
+                isotope.mass,
+                isotope.net_core_charge - 1,
+                Some(NuclearMoments {
+                    spin_i: isotope.spin,
+                    mu_nm: isotope.moment_nm,
+                    q_barn: Some(q_barn),
+                }),
+            )
+        }
+        _ => bail!("unsupported FUGU_CC_SPECIES={species}"),
+    };
+    let core_min_energy_au = match std::env::var("FUGU_CC_CORE_MIN") {
+        Ok(value) => value.parse().context("invalid FUGU_CC_CORE_MIN")?,
+        Err(std::env::VarError::NotPresent) => -5.0,
+        Err(error) => return Err(error.into()),
+    };
+    let cfg = CcConfig {
+        z,
+        mass_number: Some(mass),
+        ion_charge,
+        nuclear_moments,
+        l_max: setting("FUGU_CC_L_MAX", 2)?,
+        n_fno: setting("FUGU_CC_NV", 3)?,
+        core_min_energy_au,
+        ..Default::default()
+    };
+    eprintln!("CC_CONVERGENCE_START {species} {}", serde_json::to_string(&cfg)?);
+    let report = compute_cc_properties(&cfg)?;
+    eprintln!("CC_CONVERGENCE {species} {}", serde_json::to_string(&report)?);
+    Ok(())
+}

@@ -871,3 +871,42 @@ fn cli_pair_forster_and_tuneout_provenance_contracts() {
     let lv = run_json(&["level", "87Rb", "60S1/2"]);
     assert_eq!(lv["uncertainty"]["components"]["model_discrepancy_status"], "derived_input_only");
 }
+
+#[test]
+fn cli_dcb_cc_report() {
+    for (z, mass, l, r, sector) in
+        [("3", "7", "1", "25", "OneValenceEa"), ("4", "9", "2", "20", "ClosedShellEe")]
+    {
+        let report = run_json(&[
+            "dcb",
+            "--z",
+            z,
+            "--mass-number",
+            mass,
+            "--cc",
+            "--l-max",
+            l,
+            "--n-virt",
+            "2",
+            "--n-spans",
+            "20",
+            "--r-max",
+            r,
+        ]);
+        assert_eq!(report["sector_kind"], sector);
+        assert_eq!(report["mass_number"].as_u64(), Some(mass.parse().unwrap()));
+        assert_eq!(report["n_fno"], 2);
+        assert!(report["core_corr_au"].as_f64().unwrap() < 0.0);
+        let states = report["states"].as_array().unwrap();
+        assert!(states[0]["alpha0_au"].as_f64().unwrap() > 0.0);
+        assert!(states.iter().any(|state| state["lifetime_s"].as_f64().is_some_and(|t| t > 0.0)));
+        assert!(states[0]["hfs_a_per_gi_mhz"].as_f64().unwrap().is_finite());
+        assert!(states[0]["hfs_b_mhz"].is_null());
+        assert!(report["transitions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|line| line["multipole"] == "E1"
+                && line["einstein_a_s_inv"].as_f64().unwrap() > 0.0));
+    }
+}

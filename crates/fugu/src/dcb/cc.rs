@@ -3,6 +3,11 @@
 mod basis;
 mod curvature;
 mod dipole;
+pub mod driver;
+pub use driver::{
+    compute_cc_properties, CcConfig, CcReport, CcSectorKind, CcStateReport, CcTransitionReport,
+    NuclearMoments,
+};
 pub mod ea;
 pub mod ee;
 mod hbar;

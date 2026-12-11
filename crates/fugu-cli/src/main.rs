@@ -410,20 +410,43 @@ pub(crate) enum Commands {
         /// Run 4c DKB Dirac-Fock + 4c RPA only (skip all-order LCCSD)
         #[arg(long)]
         df_only: bool,
+        /// Run nonlinear CCSD atomic properties with automatic EA/EE sector selection
+        #[arg(long, conflicts_with_all = ["df_only", "ccsdpt", "divalent_clock", "frozen_core", "bloch_qdt", "bloch_mqdt"])]
+        cc: bool,
+        /// Nuclear spin I for the signed magnetic hyperfine constant
+        #[arg(long, requires_all = ["cc", "nuclear_mu"])]
+        nuclear_spin: Option<f64>,
+        /// Magnetic moment in nuclear magnetons
+        #[arg(long, requires_all = ["cc", "nuclear_spin"], allow_negative_numbers = true)]
+        nuclear_mu: Option<f64>,
+        /// Electric quadrupole moment in barns
+        #[arg(long, requires = "cc", allow_negative_numbers = true)]
+        nuclear_q: Option<f64>,
+        /// Include perturbative triples shifts in closed-shell EE
+        #[arg(long, requires = "cc")]
+        triples: bool,
+        /// Skip static polarizability calculations in CC mode
+        #[arg(long, requires = "cc")]
+        no_pol: bool,
         /// Maximum orbital angular momentum l_max for DKB basis and LCCSD
-        #[arg(long, default_value_t = 4)]
+        #[arg(long, default_value_t = 4, default_value_if("cc", "true", "3"))]
         l_max: usize,
         /// Number of sinh B-spline knot spans
         #[arg(long, default_value_t = 32)]
         n_spans: usize,
-        /// Number of virtual orbitals per kappa kept in LCCSD active space
-        #[arg(long, default_value_t = 20)]
+        /// Number of virtual orbitals per kappa kept in the LCCSD or CC active space
+        #[arg(long, default_value_t = 20, default_value_if("cc", "true", "4"))]
         n_virt: usize,
-        /// Cavity radius R in Bohr radii
-        #[arg(long, default_value_t = 45.0)]
-        r_max: f64,
-        /// Minimum core orbital energy (Ha) correlated in LCCSD (0.0 correlates all core shells)
-        #[arg(long, default_value_t = -50.0, allow_hyphen_values = true)]
+        /// Cavity radius in Bohr (45 by default, or 40 for EA CC and 30 for EE CC)
+        #[arg(
+            long,
+            default_value = "45.0",
+            default_value_if("cc", "true", None),
+            allow_negative_numbers = true
+        )]
+        r_max: Option<f64>,
+        /// Minimum correlated core orbital energy in Ha (0.0 correlates all core shells)
+        #[arg(long, default_value_t = -50.0, default_value_if("cc", "true", "-5.0"), allow_hyphen_values = true)]
         core_min_ha: f64,
         /// Run 4c relativistic divalent clock solver (`V^{N-2}` CI + Sigma_1^(inf) + Sigma_2^(RPA) + 4c RPA + open-core 3p1h)
         #[arg(long)]

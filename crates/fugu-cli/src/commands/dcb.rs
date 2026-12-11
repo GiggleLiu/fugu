@@ -4,12 +4,13 @@ use serde::Serialize;
 use fugu::constants::{l_letter, HA_TO_CM};
 use fugu::{
     compute_ab_initio_ritz_table_bloch_qdt, compute_ab_initio_ritz_table_direct_bloch_cc,
-    compute_dcb_ccsdpt_imag_pol_and_c6, compute_nuclear_radius_sensitivity,
+    compute_cc_properties, compute_dcb_ccsdpt_imag_pol_and_c6, compute_nuclear_radius_sensitivity,
     run_tier1_monovalent_with_rpa, solve_divalent_clock_4c,
     try_run_tier1_monovalent_ccsdpt_with_rpa, validate_closed_core, BlochQdtCbsConfig, BreitMode,
-    DcbConfig, DiracFockAtom, DirectBlochCcConfig, DivalentBlochMqdtWorkspace, DivalentCiConfig,
-    DivalentClock4cConfig, LccsdConfig, NuclearModel, NuclearRadiusSensitivity, QedConfig,
-    QedModel, Rpa4cSolution, SigmaInfConfig, SigmaInfEngine, Tier1CcsdptConfig,
+    CcConfig, CcReport, CcSectorKind, DcbConfig, DiracFockAtom, DirectBlochCcConfig,
+    DivalentBlochMqdtWorkspace, DivalentCiConfig, DivalentClock4cConfig, LccsdConfig, NuclearModel,
+    NuclearMoments, NuclearRadiusSensitivity, QedConfig, QedModel, Rpa4cSolution, SigmaInfConfig,
+    SigmaInfEngine, Tier1CcsdptConfig,
 };
 
 use crate::{default_mass_for_z, Cli, Commands};
@@ -25,6 +26,12 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             no_qed,
             qed_model,
             df_only,
+            cc,
+            nuclear_spin,
+            nuclear_mu,
+            nuclear_q,
+            triples,
+            no_pol,
             l_max,
             n_spans,
             n_virt,
@@ -41,6 +48,44 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             bloch_mqdt,
         } => {
             ensure!(*z >= 1, "--z must be >= 1, got {z}");
+            if *cc {
+                let model = parse_qed_model(&qed_model.to_lowercase())?;
+                let nuclear_moments =
+                    (nuclear_spin.is_some() || nuclear_q.is_some()).then(|| NuclearMoments {
+                        spin_i: nuclear_spin.unwrap_or(0.0),
+                        mu_nm: nuclear_mu.unwrap_or(0.0),
+                        q_barn: *nuclear_q,
+                    });
+                let cfg = CcConfig {
+                    z: *z,
+                    mass_number: *mass_number,
+                    ion_charge: *ion_charge,
+                    l_max: *l_max,
+                    n_fno: *n_virt,
+                    n_spans: *n_spans,
+                    r_max: *r_max,
+                    core_min_energy_au: *core_min_ha,
+                    breit: if *no_breit {
+                        BreitMode::None
+                    } else if *gaunt_only {
+                        BreitMode::GauntOnly
+                    } else {
+                        BreitMode::FullStaticBreit
+                    },
+                    qed: if *no_qed {
+                        QedConfig::none()
+                    } else {
+                        QedConfig { model, ..Default::default() }
+                    },
+                    nuclear_moments,
+                    include_triples: *triples,
+                    include_polarizability: !*no_pol,
+                    ..Default::default()
+                };
+                return print_cc_report(cli.json, &compute_cc_properties(&cfg)?);
+            }
+            let legacy_r_max = r_max.unwrap_or(45.0);
+            let r_max = &legacy_r_max;
             if *bloch_qdt {
                 let z_net = ion_charge
                     .checked_add(1)
@@ -263,11 +308,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             if *divalent_clock {
                 validate_closed_core(*z, 2).map_err(|e| anyhow::anyhow!(e))?;
                 let qed_norm = qed_model.to_lowercase();
-                let parsed_qed_model = match qed_norm.as_str() {
-                    "fg2005" => QedModel::FlambaumGinges2005,
-                    "gb2016" => QedModel::GingesBerengut2016,
-                    other => bail!("unknown --qed-model '{other}' (expected fg2005 or gb2016)"),
-                };
+                let parsed_qed_model = parse_qed_model(&qed_norm)?;
                 let l_eff = if *l_max == 4 { 6 } else { *l_max };
                 let spans_eff = if *n_spans == 32 { 36 } else { *n_spans };
                 let r_eff = if (*r_max - 45.0).abs() < 1.0e-9 { 26.0 } else { *r_max };
@@ -419,11 +460,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             );
             ensure!(core_min_ha.is_finite(), "--core-min-ha must be finite, got {core_min_ha}");
             let qed_norm = qed_model.to_lowercase();
-            let parsed_qed_model = match qed_norm.as_str() {
-                "fg2005" => QedModel::FlambaumGinges2005,
-                "gb2016" => QedModel::GingesBerengut2016,
-                other => bail!("unknown --qed-model '{other}' (expected fg2005 or gb2016)"),
-            };
+            let parsed_qed_model = parse_qed_model(&qed_norm)?;
 
             let mut df_cfg = DcbConfig::standard(*z, *mass_number, z_net);
             if *ccsdpt {
@@ -1051,6 +1088,98 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             }
         }
         _ => unreachable!("run called with unrelated command"),
+    }
+    Ok(())
+}
+
+fn parse_qed_model(model: &str) -> Result<QedModel> {
+    match model {
+        "fg2005" => Ok(QedModel::FlambaumGinges2005),
+        "gb2016" => Ok(QedModel::GingesBerengut2016),
+        other => bail!("unknown --qed-model '{other}' (expected fg2005 or gb2016)"),
+    }
+}
+
+fn print_cc_report(json: bool, report: &CcReport) -> Result<()> {
+    if json {
+        println!("{}", serde_json::to_string_pretty(report)?);
+        return Ok(());
+    }
+    let (method, energy) = match report.sector_kind {
+        CcSectorKind::OneValenceEa => ("EA-EOM-CCSD", "Binding"),
+        CcSectorKind::ClosedShellEe => ("EE-EOM-CCSD", "Excitation"),
+    };
+    println!(
+        "{method}  Z={}  ion charge={}  {} active electrons  {} virtual radials  {:.2} s",
+        report.z,
+        report.ion_charge,
+        report.active_core_electrons,
+        report.n_virt_radials,
+        report.wall_time_s
+    );
+    println!("Core correlation {:+.9} Ha", report.core_corr_au);
+    let fmt = |x: Option<f64>| x.map_or_else(|| "—".into(), |x| format!("{x:.6e}"));
+    println!(
+        "Ground α₀ (a₀³)  EOM {}  CCSD {}",
+        fmt(report.ground_alpha0_eom_au),
+        fmt(report.ground_alpha0_ccsd_au)
+    );
+    println!(
+        "\n{:<17} {:>16} {:>13} {:>13} {:>13} {:>13} {:>13} {:>13}",
+        "State",
+        format!("{energy} cm⁻¹"),
+        "g_J",
+        "g_J relaxed",
+        "α₀ a₀³",
+        "α₂ a₀³",
+        "τ s",
+        "Δ(T) cm⁻¹"
+    );
+    for s in &report.states {
+        println!(
+            "{:<17} {:>16.5} {:>13} {:>13} {:>13} {:>13} {:>13} {:>13}",
+            s.label,
+            s.energy_cm,
+            fmt(s.g_j),
+            fmt(s.g_j_relaxed),
+            fmt(s.alpha0_au),
+            fmt(s.alpha2_au),
+            fmt(s.lifetime_s),
+            fmt(s.triples_shift_cm)
+        );
+    }
+    println!(
+        "\n{:<17} {:>13} {:>13} {:>13} {:>13} {:>13} {:>13}",
+        "State", "A/g_I MHz", "B/Q MHz/b", "A MHz", "B MHz", "A fixed MHz", "B fixed MHz"
+    );
+    for s in &report.states {
+        println!(
+            "{:<17} {:>13} {:>13} {:>13} {:>13} {:>13} {:>13}",
+            s.label,
+            fmt(s.hfs_a_per_gi_mhz),
+            fmt(s.hfs_b_per_q_mhz_per_barn),
+            fmt(s.hfs_a_mhz),
+            fmt(s.hfs_b_mhz),
+            fmt(s.hfs_a_fixed_mhz),
+            fmt(s.hfs_b_fixed_mhz)
+        );
+    }
+    println!(
+        "\n{:<17} {:<17} {:<4} {:>14} {:>15} {:>14} {:>13} {:>13}",
+        "Upper", "Lower", "Type", "ω cm⁻¹", "λ nm", "Reduced ME", "Units", "A s⁻¹"
+    );
+    for t in &report.transitions {
+        println!(
+            "{:<17} {:<17} {:<4} {:>14.5} {:>15.6e} {:>14.6e} {:>13} {:>13.6e}",
+            t.upper,
+            t.lower,
+            t.multipole,
+            t.omega_cm,
+            t.wavelength_nm,
+            t.reduced_me,
+            t.units,
+            t.einstein_a_s_inv
+        );
     }
     Ok(())
 }

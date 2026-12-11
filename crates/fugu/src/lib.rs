@@ -82,6 +82,10 @@ pub use dcb::cache::{
     DcbCacheKey, DcbCacheRecord, DcbCacheStore, PoleEntry, PoleSpectrumCache,
     DCB_CACHE_SCHEMA_VERSION,
 };
+pub use dcb::cc::{
+    compute_cc_properties, CcConfig, CcReport, CcSectorKind, CcStateReport, CcTransitionReport,
+    NuclearMoments,
+};
 pub use dcb::ci_mbpt::{
     solve_divalent_clock_4c, solve_sector_1o_with_open_core, try_solve_divalent_clock_4c,
     CiSectorSolution, CiValenceOrbital, DivalentCiConfig, DivalentCiSpace, DivalentClock4cConfig,
